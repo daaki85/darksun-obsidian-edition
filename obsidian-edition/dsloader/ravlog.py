@@ -1132,8 +1132,8 @@ class RavGameData(game.GameData):
         return values if len(values) == 6 and all(3 <= v <= 25 for v in values) else None
 
     def counted_ac(self, creature: int) -> Optional[int]:
-        """SL's, and with RULE_HELMS a worn Helm of the sequel's type 55 counting AC 1 (DSCLOG2's
-        PROBE_HELM_AC: ravager.HELM_TYPE, HELM_NAME; its type reads AC 0, as a hat's), and the mod's Bone
+        """SL's, and with RULE_HELMS a worn helm of the sequel's type 55 counting AC 1 (DSCLOG2's
+        PROBE_HELM_AC: ravager.HELM_TYPE, any but the hat's HAT_NAME; its type reads AC 0), and the mod's Bone
         Helm (ravager.BONE_HELM_TYPE, whatever its name)."""
         ac = super().counted_ac(creature)
         if ac is None or not self.rules & game.RULE_HELMS:
@@ -1143,7 +1143,7 @@ class RavGameData(game.GameData):
                 continue
             kind = struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
             if kind == ravager.BONE_HELM_TYPE or (
-                    kind == ravager.HELM_TYPE and struct.unpack_from("<H", item, ravager.ITEM_NAME)[0] == ravager.HELM_NAME):
+                    kind == ravager.HELM_TYPE and struct.unpack_from("<H", item, ravager.ITEM_NAME)[0] != ravager.HAT_NAME):
                 ac -= 1
         return ac
 
@@ -2734,8 +2734,9 @@ class RavDiceLog(dicelog.DiceLog):
     _chitinward_at = None
 
     def _mend_chitinward(self) -> None:
-        """Repoint a saved +2 Chitinward piece still on the +1's object number (saves before #496) to its own
-        picture, in every item record, under the item gate."""
+        """A saved game's Chitinward pieces as they are now (ravgear.mended_shell), in every item record, under the
+        item gate: the greater set +1 (it was +2) on its own objects (before #496 the lesser set's), a transferred
+        lesser one with no plus (it was +1)."""
         from . import icons, ravgear
         gd = self.game
         if gd is None or self.tsr_hdr is None:
@@ -2747,7 +2748,7 @@ class RavDiceLog(dicelog.DiceLog):
         if not base:
             return
         table = self.guest.read(base, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
-        if not any(ravgear.legacy_shell(table[i:i + game.ITEM_SIZE])
+        if not any(ravgear.mended_shell(table[i:i + game.ITEM_SIZE])
                    for i in range(0, len(table) - game.ITEM_SIZE + 1, game.ITEM_SIZE)):
             self._chitinward_at = area
             return
@@ -2762,13 +2763,22 @@ class RavDiceLog(dicelog.DiceLog):
             # Every record in the table, read again under the gate: worn, packed, in a bag, on the ground or
             # a seller's (ravgear.chunks keeps the old numbers drawable meanwhile, so nothing shows a hole).
             for index in range(itemgate.ITEM_RECORDS):
-                picture = ravgear.legacy_shell(items.item(index))
-                if picture is not None and ("BMP ", picture) in objects:
-                    at = items.items + index * game.ITEM_SIZE
+                record = items.item(index)
+                mended = ravgear.mended_shell(record)
+                if mended is None:
+                    continue
+                at = items.items + index * game.ITEM_SIZE
+                picture, plus, value = mended
+                if picture != -struct.unpack_from("<h", record)[0]:
+                    if ("BMP ", picture) not in objects:
+                        continue  # (its +2 kept: with the old number it is what tells it from a lesser piece)
                     cache = at + icons.PICTURE_CACHE
                     with self._writable([(at, 2), (cache, 2)]):
                         self.guest.write(cache, bytes(2))
                         self.guest.write(at, struct.pack("<h", -picture))
+                with self._writable([(at + ravgear.ITEM_VALUE, 2), (at + ravgear.ITEM_PLUS, 1)]):
+                    self.guest.write(at + ravgear.ITEM_VALUE, struct.pack("<H", value))
+                    self.guest.write(at + ravgear.ITEM_PLUS, bytes([plus]))
             self._chitinward_at = area
         finally:
             itemgate.release(gd)
