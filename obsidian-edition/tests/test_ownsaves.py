@@ -1,0 +1,103 @@
+"""The mod's saves in a folder of their own (ownsaves.py), as Dark Sun Recompiled asks for when
+RecompLauncher starts it: the game's folder is never changed. Run from the obsidian-edition folder with
+"python -m unittest tests.test_ownsaves"."""
+
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from dsloader import areatest, gff, launch, namedsaves, ownsaves, quicksave, ravager, ravtransfer, sfxvolume  # noqa: E402
+from test_ravsheet import gff_file, record_list  # noqa: E402
+from test_sfxvolume import roster, sl_pref  # noqa: E402
+
+
+class OwnSaves(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.game = self.root / "game"
+        self.game.mkdir()
+        self.sequel = False
+        for patch in (mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "saves")}),
+                      mock.patch.object(ravager, "is_wotr_dir", lambda folder: self.sequel)):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def own(self):
+        return self.root / "saves" / ("wakeofravager-obsidian" if self.sequel else "shatteredlands-obsidian")
+
+    def files(self):
+        return {p.name: p.read_bytes() for p in self.game.iterdir()}
+
+    def test_without_the_programs_word_the_saves_are_the_game_folders(self):
+        with mock.patch.dict(os.environ):
+            del os.environ[ownsaves.SAVES_ENV]
+            self.assertIsNone(ownsaves.folder(str(self.game)))
+            self.assertEqual(ownsaves.bring(str(self.game)), str(self.game))
+            self.assertEqual(namedsaves.saves_dir(str(self.game), overlay=False), str(self.game))
+
+    def test_the_saves_are_brought_once_with_their_dates(self):
+        for self.sequel in (False, True):
+            (self.game / "save01.sav").write_bytes(b"old")
+            os.utime(self.game / "save01.sav", (1000, 1000))
+            self.assertEqual(ownsaves.bring(str(self.game)), str(self.own()))
+            self.assertEqual(os.stat(self.own() / "SAVE01.SAV").st_mtime, 1000)
+            (self.own() / "SAVE01.SAV").write_bytes(b"played since")
+            ownsaves.bring(str(self.game))
+            self.assertEqual((self.own() / "SAVE01.SAV").read_bytes(), b"played since")
+
+    def test_each_save_is_read_from_its_own_folder_first(self):
+        for self.sequel in (False, True):
+            (self.game / "SAVQ01.SAV").write_bytes(b"game")
+            self.assertEqual(quicksave.slot_path(str(self.game), 1, self.sequel, False), str(self.game / "SAVQ01.SAV"))
+            self.own().mkdir(parents=True)
+            (self.own() / "SAVQ01.SAV").write_bytes(b"own")
+            for overlay in (False, True):
+                self.assertEqual(quicksave.slot_path(str(self.game), 1, self.sequel, overlay), str(self.own() / "SAVQ01.SAV"))
+
+    def test_the_sequels_sheets_are_widened_in_the_saves_own_folder_alone(self):
+        self.sequel = True
+        (self.game / "CHARSAVE.GFF").write_bytes(gff_file({("CHAR", 32): record_list(0x42)}))
+        before = self.files()
+        with mock.patch.object(ravager, "prepare", lambda *a: None), mock.patch.object(launch, "find_game_dir", lambda *a: None):
+            launch._prepare_wotr(str(self.game), {})
+        self.assertEqual(self.files(), before)
+        wide = gff.read_gff((self.own() / "CHARSAVE.GFF").read_bytes())
+        self.assertEqual(ravager.resized_chunks(wide, ravager.SHEET_SIZE), {})
+        self.assertNotEqual((self.own() / "CHARSAVE.GFF").read_bytes(), before["CHARSAVE.GFF"])
+
+    def test_shattered_lands_volume_is_set_in_the_saves_own_folder_alone(self):
+        (self.game / "CHARSAVE.GFF").write_bytes(roster(sl_pref(255, 63, 255)))
+        before = self.files()
+        ownsaves.bring(str(self.game))
+        self.assertEqual(sfxvolume.set_roster(str(self.game), *sfxvolume.sl_level(False)), [str(self.own() / "CHARSAVE.GFF")])
+        self.assertEqual(self.files(), before)
+
+    def test_the_party_transfer_writes_the_saves_own_roster(self):
+        self.sequel = True
+        (self.game / "CHARSAVE.GFF").write_bytes(b"roster")
+        self.assertEqual(ravtransfer.roster_file(str(self.game)), str(self.own() / "CHARSAVE.GFF"))
+        self.assertEqual((self.own() / "CHARSAVE.GFF").read_bytes(), b"roster")
+
+    def test_a_save_put_back_goes_to_the_saves_own_folder(self):
+        self.assertEqual(namedsaves.saves_dir(str(self.game), False, False), str(self.own()))
+
+    def test_an_area_test_puts_the_saves_back(self):
+        (self.game / "SAVE01.SAV").write_bytes(b"mine")
+        test = areatest.Test.__new__(areatest.Test)
+        test.keep_saves(self.game)
+        (self.own() / "SAVE01.SAV").write_bytes(b"the test's")
+        (self.own() / "SAVE02.SAV").write_bytes(b"the test's")
+        test.restore_saves()
+        self.assertEqual({p.name: p.read_bytes() for p in self.own().iterdir()}, {"SAVE01.SAV": b"mine"})
+
+
+if __name__ == "__main__":
+    unittest.main()
