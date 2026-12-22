@@ -50,6 +50,13 @@ and the warehouse with 227–234. The red sand junctions are in tribe
 210–250. The market bank keeps its original numbers. Choose house
 for the extra tiles on area 36.
 
+Trodden earth meets plain sand in an uneven line. Those edges are in
+market 252–285 and tribe 251–300, drawn for the square's place in the
+two by two ground, so copy them from the maps instead of laying them by
+hand. In market 286–296 the paving gives way to the earth a stone at a
+time. A map still holds 255 designs at most, but an Isles set may hold
+up to 999.
+
 Each bank contains at least twenty hex strings of 256 one-byte local colour indices
 in row order. The accompanying RGB table is the artist's swatch list.
 The Loader matches each used colour to the current palette, excluding

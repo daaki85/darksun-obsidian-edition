@@ -10594,7 +10594,7 @@
    10,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -10602,7 +10602,7 @@
    10,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -10610,7 +10610,7 @@
    10,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -11594,7 +11594,7 @@
    11,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 254
    }
   ],
   [
@@ -11602,7 +11602,7 @@
    11,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 255
    }
   ],
   [
@@ -11610,7 +11610,7 @@
    11,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -11618,7 +11618,7 @@
    11,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -11634,7 +11634,7 @@
    11,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -11642,7 +11642,7 @@
    11,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 258
    }
   ],
   [
@@ -11650,7 +11650,7 @@
    11,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 255
    }
   ],
   [
@@ -11658,7 +11658,7 @@
    11,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 254
    }
   ],
   [
@@ -11666,7 +11666,7 @@
    11,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 255
    }
   ],
   [
@@ -12602,7 +12602,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -12610,7 +12610,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 260
    }
   ],
   [
@@ -12618,7 +12618,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 261
    }
   ],
   [
@@ -12626,7 +12626,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 262
    }
   ],
   [
@@ -12634,7 +12634,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -12666,7 +12666,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 68
    }
   ],
   [
@@ -12674,7 +12674,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 262
    }
   ],
   [
@@ -12682,7 +12682,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 261
    }
   ],
   [
@@ -12690,7 +12690,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 262
    }
   ],
   [
@@ -12698,7 +12698,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -12706,7 +12706,7 @@
    12,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -13618,7 +13618,7 @@
    13,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -13626,7 +13626,7 @@
    13,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -13730,7 +13730,7 @@
    13,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -13738,7 +13738,7 @@
    13,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -14634,7 +14634,7 @@
    14,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -14642,7 +14642,7 @@
    14,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -14762,7 +14762,7 @@
    14,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 267
    }
   ],
   [
@@ -14770,7 +14770,7 @@
    14,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -15650,7 +15650,7 @@
    15,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -15658,7 +15658,7 @@
    15,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -15794,7 +15794,7 @@
    15,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -15802,7 +15802,7 @@
    15,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -16658,7 +16658,7 @@
    16,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 33
    }
   ],
   [
@@ -16666,7 +16666,7 @@
    16,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 259
    }
   ],
   [
@@ -16674,7 +16674,7 @@
    16,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -16826,7 +16826,7 @@
    16,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 267
    }
   ],
   [
@@ -16834,7 +16834,7 @@
    16,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -17674,7 +17674,7 @@
    17,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -17682,7 +17682,7 @@
    17,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 268
    }
   ],
   [
@@ -17690,7 +17690,7 @@
    17,
    {
     "art": "grey-isles/tribe",
-    "tile": 71
+    "tile": 264
    }
   ],
   [
@@ -17850,7 +17850,7 @@
    17,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -17858,7 +17858,7 @@
    17,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -18690,7 +18690,7 @@
    18,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -18698,7 +18698,7 @@
    18,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -18866,7 +18866,7 @@
    18,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -18874,7 +18874,7 @@
    18,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -19714,7 +19714,7 @@
    19,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 273
    }
   ],
   [
@@ -19850,7 +19850,7 @@
    19,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -19858,7 +19858,7 @@
    19,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -19866,7 +19866,7 @@
    19,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -19874,7 +19874,7 @@
    19,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -19882,7 +19882,7 @@
    19,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -19890,7 +19890,7 @@
    19,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -20730,7 +20730,7 @@
    20,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -20738,7 +20738,7 @@
    20,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -20866,7 +20866,7 @@
    20,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -20874,7 +20874,7 @@
    20,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -21746,7 +21746,7 @@
    21,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 29
    }
   ],
   [
@@ -21754,7 +21754,7 @@
    21,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 276
    }
   ],
   [
@@ -21882,7 +21882,7 @@
    21,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -21890,7 +21890,7 @@
    21,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -22770,7 +22770,7 @@
    22,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 251
    }
   ],
   [
@@ -22778,7 +22778,7 @@
    22,
    {
     "art": "grey-isles/tribe",
-    "tile": 71
+    "tile": 261
    }
   ],
   [
@@ -22890,7 +22890,7 @@
    22,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 68
    }
   ],
   [
@@ -22898,7 +22898,7 @@
    22,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 271
    }
   ],
   [
@@ -22906,7 +22906,7 @@
    22,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -23794,7 +23794,7 @@
    23,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 273
    }
   ],
   [
@@ -23914,7 +23914,7 @@
    23,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 269
    }
   ],
   [
@@ -23922,7 +23922,7 @@
    23,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 270
    }
   ],
   [
@@ -24810,7 +24810,7 @@
    24,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 32
    }
   ],
   [
@@ -24818,7 +24818,7 @@
    24,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 277
    }
   ],
   [
@@ -24930,7 +24930,7 @@
    24,
    {
     "art": "grey-isles/tribe",
-    "tile": 93
+    "tile": 271
    }
   ],
   [
@@ -24938,7 +24938,7 @@
    24,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 272
    }
   ],
   [
@@ -24954,7 +24954,7 @@
    24,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -24962,7 +24962,7 @@
    24,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 260
    }
   ],
   [
@@ -24970,7 +24970,7 @@
    24,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -24978,7 +24978,7 @@
    24,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -25834,7 +25834,7 @@
    25,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 254
    }
   ],
   [
@@ -25842,7 +25842,7 @@
    25,
    {
     "art": "grey-isles/tribe",
-    "tile": 71
+    "tile": 256
    }
   ],
   [
@@ -25954,7 +25954,7 @@
    25,
    {
     "art": "grey-isles/tribe",
-    "tile": 68
+    "tile": 278
    }
   ],
   [
@@ -25962,7 +25962,7 @@
    25,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 30
    }
   ],
   [
@@ -25978,7 +25978,7 @@
    25,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 276
    }
   ],
   [
@@ -26002,7 +26002,7 @@
    25,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -26010,7 +26010,7 @@
    25,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -26858,7 +26858,7 @@
    26,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -26978,7 +26978,7 @@
    26,
    {
     "art": "grey-isles/tribe",
-    "tile": 68
+    "tile": 262
    }
   ],
   [
@@ -26986,7 +26986,7 @@
    26,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 280
    }
   ],
   [
@@ -27002,7 +27002,7 @@
    26,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -27034,7 +27034,7 @@
    26,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 281
    }
   ],
   [
@@ -27882,7 +27882,7 @@
    27,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 276
    }
   ],
   [
@@ -28002,7 +28002,7 @@
    27,
    {
     "art": "grey-isles/tribe",
-    "tile": 93
+    "tile": 282
    }
   ],
   [
@@ -28010,7 +28010,7 @@
    27,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 283
    }
   ],
   [
@@ -28026,7 +28026,7 @@
    27,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 276
    }
   ],
   [
@@ -28058,7 +28058,7 @@
    27,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 284
    }
   ],
   [
@@ -28066,7 +28066,7 @@
    27,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 255
    }
   ],
   [
@@ -28906,7 +28906,7 @@
    28,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 285
    }
   ],
   [
@@ -28914,7 +28914,7 @@
    28,
    {
     "art": "grey-isles/tribe",
-    "tile": 68
+    "tile": 286
    }
   ],
   [
@@ -29026,7 +29026,7 @@
    28,
    {
     "art": "grey-isles/tribe",
-    "tile": 71
+    "tile": 287
    }
   ],
   [
@@ -29034,7 +29034,7 @@
    28,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 32
    }
   ],
   [
@@ -29050,7 +29050,7 @@
    28,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 285
    }
   ],
   [
@@ -29058,7 +29058,7 @@
    28,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 286
    }
   ],
   [
@@ -29090,7 +29090,7 @@
    28,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 262
    }
   ],
   [
@@ -29098,7 +29098,7 @@
    28,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 280
    }
   ],
   [
@@ -29930,7 +29930,7 @@
    29,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 30
    }
   ],
   [
@@ -29938,7 +29938,7 @@
    29,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 273
    }
   ],
   [
@@ -30050,7 +30050,7 @@
    29,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 278
    }
   ],
   [
@@ -30058,7 +30058,7 @@
    29,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 30
    }
   ],
   [
@@ -30082,7 +30082,7 @@
    29,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 288
    }
   ],
   [
@@ -30090,7 +30090,7 @@
    29,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -30098,7 +30098,7 @@
    29,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -30122,7 +30122,7 @@
    29,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 284
    }
   ],
   [
@@ -30130,7 +30130,7 @@
    29,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -30138,7 +30138,7 @@
    29,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -30962,7 +30962,7 @@
    30,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -30970,7 +30970,7 @@
    30,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 291
    }
   ],
   [
@@ -31074,7 +31074,7 @@
    30,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 287
    }
   ],
   [
@@ -31122,7 +31122,7 @@
    30,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 277
    }
   ],
   [
@@ -31130,7 +31130,7 @@
    30,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 68
    }
   ],
   [
@@ -31162,7 +31162,7 @@
    30,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 281
    }
   ],
   [
@@ -31994,7 +31994,7 @@
    31,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -32002,7 +32002,7 @@
    31,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -32098,7 +32098,7 @@
    31,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 278
    }
   ],
   [
@@ -32146,7 +32146,7 @@
    31,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 288
    }
   ],
   [
@@ -32154,7 +32154,7 @@
    31,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 293
    }
   ],
   [
@@ -32186,7 +32186,7 @@
    31,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 294
    }
   ],
   [
@@ -33026,7 +33026,7 @@
    32,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -33034,7 +33034,7 @@
    32,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 291
    }
   ],
   [
@@ -33114,7 +33114,7 @@
    32,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -33122,7 +33122,7 @@
    32,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -33178,7 +33178,7 @@
    32,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -33210,7 +33210,7 @@
    32,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 267
    }
   ],
   [
@@ -33218,7 +33218,7 @@
    32,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -34058,7 +34058,7 @@
    33,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 276
    }
   ],
   [
@@ -34130,7 +34130,7 @@
    33,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -34138,7 +34138,7 @@
    33,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -34202,7 +34202,7 @@
    33,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -34210,7 +34210,7 @@
    33,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -34242,7 +34242,7 @@
    33,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -34250,7 +34250,7 @@
    33,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -34258,7 +34258,7 @@
    33,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 255
    }
   ],
   [
@@ -35082,7 +35082,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 285
    }
   ],
   [
@@ -35090,7 +35090,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 286
    }
   ],
   [
@@ -35138,7 +35138,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -35146,7 +35146,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -35154,7 +35154,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -35202,7 +35202,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -35210,7 +35210,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 280
    }
   ],
   [
@@ -35234,7 +35234,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -35242,7 +35242,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 291
    }
   ],
   [
@@ -35282,7 +35282,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 287
    }
   ],
   [
@@ -35450,7 +35450,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -35458,7 +35458,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 260
    }
   ],
   [
@@ -35466,7 +35466,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -35474,7 +35474,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 260
    }
   ],
   [
@@ -35482,7 +35482,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -35490,7 +35490,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 260
    }
   ],
   [
@@ -35498,7 +35498,7 @@
    34,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 280
    }
   ],
   [
@@ -36114,7 +36114,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 288
    }
   ],
   [
@@ -36122,7 +36122,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 293
    }
   ],
   [
@@ -36138,7 +36138,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 93
    }
   ],
   [
@@ -36146,7 +36146,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 282
    }
   ],
   [
@@ -36154,7 +36154,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -36162,7 +36162,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -36218,7 +36218,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -36226,7 +36226,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -36234,7 +36234,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 284
    }
   ],
   [
@@ -36242,7 +36242,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 255
    }
   ],
   [
@@ -36266,7 +36266,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -36274,7 +36274,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -36306,7 +36306,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 278
    }
   ],
   [
@@ -36330,7 +36330,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 30
    }
   ],
   [
@@ -36338,7 +36338,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 263
    }
   ],
   [
@@ -36346,7 +36346,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -36354,7 +36354,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -36362,7 +36362,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -36370,7 +36370,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -36378,7 +36378,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -36386,7 +36386,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -36394,7 +36394,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -36402,7 +36402,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 255
    }
   ],
   [
@@ -36410,7 +36410,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 30
    }
   ],
   [
@@ -36466,7 +36466,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -36474,7 +36474,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -36522,7 +36522,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 284
    }
   ],
   [
@@ -36530,7 +36530,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 268
    }
   ],
   [
@@ -36538,7 +36538,7 @@
    35,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 265
    }
   ],
   [
@@ -37146,7 +37146,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 285
    }
   ],
   [
@@ -37154,7 +37154,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -37162,7 +37162,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 297
    }
   ],
   [
@@ -37170,7 +37170,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 296
    }
   ],
   [
@@ -37234,7 +37234,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -37242,7 +37242,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -37266,7 +37266,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 262
    }
   ],
   [
@@ -37274,7 +37274,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 280
    }
   ],
   [
@@ -37298,7 +37298,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 277
    }
   ],
   [
@@ -37330,7 +37330,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 287
    }
   ],
   [
@@ -37338,7 +37338,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 32
    }
   ],
   [
@@ -37346,7 +37346,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 251
    }
   ],
   [
@@ -37354,7 +37354,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 252
    }
   ],
   [
@@ -37362,7 +37362,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 67
+    "tile": 266
    }
   ],
   [
@@ -37426,7 +37426,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 67
+    "tile": 262
    }
   ],
   [
@@ -37434,7 +37434,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 252
    }
   ],
   [
@@ -37442,7 +37442,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -37482,7 +37482,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -37490,7 +37490,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -37554,7 +37554,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 67
    }
   ],
   [
@@ -37562,7 +37562,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 281
    }
   ],
   [
@@ -37618,7 +37618,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -37626,7 +37626,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -37634,7 +37634,7 @@
    36,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -38250,7 +38250,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -38258,7 +38258,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -38298,7 +38298,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 284
    }
   ],
   [
@@ -38306,7 +38306,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 255
    }
   ],
   [
@@ -38322,7 +38322,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 288
    }
   ],
   [
@@ -38330,7 +38330,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 293
    }
   ],
   [
@@ -38354,7 +38354,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -38362,7 +38362,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 258
    }
   ],
   [
@@ -38370,7 +38370,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 71
+    "tile": 256
    }
   ],
   [
@@ -38466,7 +38466,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -38474,7 +38474,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -38506,7 +38506,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 276
    }
   ],
   [
@@ -38578,7 +38578,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 71
    }
   ],
   [
@@ -38586,7 +38586,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 294
    }
   ],
   [
@@ -38610,7 +38610,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -38618,7 +38618,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -38626,7 +38626,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -38634,7 +38634,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -38642,7 +38642,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -38658,7 +38658,7 @@
    37,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 278
    }
   ],
   [
@@ -39266,7 +39266,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -39274,7 +39274,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -39330,7 +39330,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 262
    }
   ],
   [
@@ -39338,7 +39338,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 280
    }
   ],
   [
@@ -39354,7 +39354,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -39498,7 +39498,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 267
    }
   ],
   [
@@ -39506,7 +39506,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -39530,7 +39530,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -39594,7 +39594,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -39602,7 +39602,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 298
    }
   ],
   [
@@ -39610,7 +39610,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 272
    }
   ],
   [
@@ -39626,7 +39626,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -39634,7 +39634,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -39666,7 +39666,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -39674,7 +39674,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -39682,7 +39682,7 @@
    38,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -40290,7 +40290,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 273
    }
   ],
   [
@@ -40354,7 +40354,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 71
    }
   ],
   [
@@ -40362,7 +40362,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 294
    }
   ],
   [
@@ -40378,7 +40378,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 276
    }
   ],
   [
@@ -40530,7 +40530,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -40538,7 +40538,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -40554,7 +40554,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -40562,7 +40562,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -40610,7 +40610,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -40618,7 +40618,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -40642,7 +40642,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -40650,7 +40650,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -40682,7 +40682,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -40690,7 +40690,7 @@
    39,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -41306,7 +41306,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 259
    }
   ],
   [
@@ -41314,7 +41314,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 266
    }
   ],
   [
@@ -41378,7 +41378,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -41386,7 +41386,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -41402,7 +41402,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -41554,7 +41554,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -41562,7 +41562,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -41586,7 +41586,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -41594,7 +41594,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 291
    }
   ],
   [
@@ -41626,7 +41626,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -41634,7 +41634,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -41650,7 +41650,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 251
    }
   ],
   [
@@ -41658,7 +41658,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 252
    }
   ],
   [
@@ -41666,7 +41666,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -41698,7 +41698,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -41706,7 +41706,7 @@
    40,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -42322,7 +42322,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 263
    }
   ],
   [
@@ -42330,7 +42330,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 264
    }
   ],
   [
@@ -42338,7 +42338,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 71
    }
   ],
   [
@@ -42394,7 +42394,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -42402,7 +42402,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -42418,7 +42418,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 263
    }
   ],
   [
@@ -42426,7 +42426,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 264
    }
   ],
   [
@@ -42578,7 +42578,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 278
    }
   ],
   [
@@ -42618,7 +42618,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -42626,7 +42626,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -42634,7 +42634,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -42642,7 +42642,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -42650,7 +42650,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -42674,7 +42674,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 273
    }
   ],
   [
@@ -42682,7 +42682,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 93
    }
   ],
   [
@@ -42714,7 +42714,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -42722,7 +42722,7 @@
    41,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -43314,7 +43314,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 33
    }
   ],
   [
@@ -43322,7 +43322,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 259
    }
   ],
   [
@@ -43330,7 +43330,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 253
    }
   ],
   [
@@ -43338,7 +43338,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 259
    }
   ],
   [
@@ -43346,7 +43346,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 266
    }
   ],
   [
@@ -43354,7 +43354,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 68
    }
   ],
   [
@@ -43394,7 +43394,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 67
    }
   ],
   [
@@ -43402,7 +43402,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 295
    }
   ],
   [
@@ -43410,7 +43410,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -43418,7 +43418,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -43442,7 +43442,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 277
    }
   ],
   [
@@ -43450,7 +43450,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 68
    }
   ],
   [
@@ -43474,7 +43474,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 67
    }
   ],
   [
@@ -43482,7 +43482,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 295
    }
   ],
   [
@@ -43490,7 +43490,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 67
+    "tile": 286
    }
   ],
   [
@@ -43570,7 +43570,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 67
+    "tile": 271
    }
   ],
   [
@@ -43578,7 +43578,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 68
+    "tile": 291
    }
   ],
   [
@@ -43586,7 +43586,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 67
+    "tile": 271
    }
   ],
   [
@@ -43594,7 +43594,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 297
    }
   ],
   [
@@ -43602,7 +43602,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -43690,7 +43690,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -43698,7 +43698,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -43722,7 +43722,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 68
    }
   ],
   [
@@ -43730,7 +43730,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 271
    }
   ],
   [
@@ -43738,7 +43738,7 @@
    42,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -44330,7 +44330,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -44338,7 +44338,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 268
    }
   ],
   [
@@ -44346,7 +44346,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 93
+    "tile": 264
    }
   ],
   [
@@ -44354,7 +44354,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 67
+    "tile": 257
    }
   ],
   [
@@ -44362,7 +44362,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 71
+    "tile": 264
    }
   ],
   [
@@ -44410,7 +44410,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -44418,7 +44418,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 274
    }
   ],
   [
@@ -44426,7 +44426,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 283
    }
   ],
   [
@@ -44466,7 +44466,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 288
    }
   ],
   [
@@ -44474,7 +44474,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 293
    }
   ],
   [
@@ -44498,7 +44498,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 282
    }
   ],
   [
@@ -44506,7 +44506,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 283
    }
   ],
   [
@@ -44514,7 +44514,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 288
    }
   ],
   [
@@ -44522,7 +44522,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 93
+    "tile": 275
    }
   ],
   [
@@ -44530,7 +44530,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 71
+    "tile": 289
    }
   ],
   [
@@ -44586,7 +44586,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 93
    }
   ],
   [
@@ -44594,7 +44594,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 278
    }
   ],
   [
@@ -44602,7 +44602,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 292
    }
   ],
   [
@@ -44610,7 +44610,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 270
    }
   ],
   [
@@ -44618,7 +44618,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 30
    }
   ],
   [
@@ -44674,7 +44674,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -44682,7 +44682,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -44690,7 +44690,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -44698,7 +44698,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -44706,7 +44706,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -44714,7 +44714,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -44738,7 +44738,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 71
    }
   ],
   [
@@ -44746,7 +44746,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 269
    }
   ],
   [
@@ -44754,7 +44754,7 @@
    43,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 270
    }
   ],
   [
@@ -45346,7 +45346,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -45354,7 +45354,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -45426,7 +45426,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -45434,7 +45434,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -45498,7 +45498,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 285
    }
   ],
   [
@@ -45506,7 +45506,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 286
    }
   ],
   [
@@ -45514,7 +45514,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 68
    }
   ],
   [
@@ -45522,7 +45522,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 262
    }
   ],
   [
@@ -45530,7 +45530,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 280
    }
   ],
   [
@@ -45538,7 +45538,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 33
    }
   ],
   [
@@ -45546,7 +45546,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 32
    }
   ],
   [
@@ -45554,7 +45554,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 290
    }
   ],
   [
@@ -45562,7 +45562,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 291
    }
   ],
   [
@@ -45610,7 +45610,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 68
    }
   ],
   [
@@ -45618,7 +45618,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 287
    }
   ],
   [
@@ -45682,7 +45682,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -45690,7 +45690,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -45698,7 +45698,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -45754,7 +45754,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -45762,7 +45762,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 298
    }
   ],
   [
@@ -45770,7 +45770,7 @@
    44,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 272
    }
   ],
   [
@@ -46362,7 +46362,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -46370,7 +46370,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -46442,7 +46442,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -46450,7 +46450,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -46530,7 +46530,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 288
    }
   ],
   [
@@ -46538,7 +46538,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 293
    }
   ],
   [
@@ -46554,7 +46554,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 284
    }
   ],
   [
@@ -46562,7 +46562,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 255
    }
   ],
   [
@@ -46586,7 +46586,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 276
    }
   ],
   [
@@ -46634,7 +46634,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 93
    }
   ],
   [
@@ -46642,7 +46642,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 257
    }
   ],
   [
@@ -46650,7 +46650,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -46658,7 +46658,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -46666,7 +46666,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 258
    }
   ],
   [
@@ -46674,7 +46674,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 255
    }
   ],
   [
@@ -46682,7 +46682,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 254
    }
   ],
   [
@@ -46690,7 +46690,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 268
    }
   ],
   [
@@ -46698,7 +46698,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 258
    }
   ],
   [
@@ -46706,7 +46706,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -46770,7 +46770,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -46778,7 +46778,7 @@
    45,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -47378,7 +47378,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -47386,7 +47386,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -47458,7 +47458,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -47466,7 +47466,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -47562,7 +47562,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -47586,7 +47586,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 287
    }
   ],
   [
@@ -47610,7 +47610,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -47690,7 +47690,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 68
    }
   ],
   [
@@ -47698,7 +47698,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 262
    }
   ],
   [
@@ -47706,7 +47706,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 261
    }
   ],
   [
@@ -47714,7 +47714,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 67
    }
   ],
   [
@@ -47722,7 +47722,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 68
    }
   ],
   [
@@ -47786,7 +47786,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -47794,7 +47794,7 @@
    46,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -48402,7 +48402,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 273
    }
   ],
   [
@@ -48474,7 +48474,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -48482,7 +48482,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -48586,7 +48586,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 276
    }
   ],
   [
@@ -48610,7 +48610,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -48618,7 +48618,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -48626,7 +48626,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -48634,7 +48634,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -48690,7 +48690,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 71
    }
   ],
   [
@@ -48698,7 +48698,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 93
    }
   ],
   [
@@ -48722,7 +48722,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 71
    }
   ],
   [
@@ -48730,7 +48730,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 93
    }
   ],
   [
@@ -48794,7 +48794,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -48802,7 +48802,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -48810,7 +48810,7 @@
    47,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -49426,7 +49426,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -49434,7 +49434,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 291
    }
   ],
   [
@@ -49482,7 +49482,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 93
+    "tile": 295
    }
   ],
   [
@@ -49490,7 +49490,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 298
    }
   ],
   [
@@ -49498,7 +49498,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -49610,7 +49610,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -49642,7 +49642,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 267
    }
   ],
   [
@@ -49650,7 +49650,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -49698,7 +49698,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -49706,7 +49706,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -49714,7 +49714,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 298
    }
   ],
   [
@@ -49722,7 +49722,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 297
    }
   ],
   [
@@ -49730,7 +49730,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -49738,7 +49738,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -49746,7 +49746,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -49754,7 +49754,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 291
    }
   ],
   [
@@ -49802,7 +49802,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -49810,7 +49810,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -49818,7 +49818,7 @@
    48,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -50458,7 +50458,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -50466,7 +50466,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -50498,7 +50498,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -50506,7 +50506,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 283
    }
   ],
   [
@@ -50514,7 +50514,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 29
    }
   ],
   [
@@ -50626,7 +50626,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 263
    }
   ],
   [
@@ -50634,7 +50634,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 264
    }
   ],
   [
@@ -50714,7 +50714,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -50722,7 +50722,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -50778,7 +50778,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -50786,7 +50786,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -50794,7 +50794,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -50802,7 +50802,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -50810,7 +50810,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -50818,7 +50818,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -50826,7 +50826,7 @@
    49,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -51490,7 +51490,7 @@
    50,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -51498,7 +51498,7 @@
    50,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 291
    }
   ],
   [
@@ -51514,7 +51514,7 @@
    50,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 68
    }
   ],
   [
@@ -51522,7 +51522,7 @@
    50,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 287
    }
   ],
   [
@@ -51650,7 +51650,7 @@
    50,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 277
    }
   ],
   [
@@ -51658,7 +51658,7 @@
    50,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 68
    }
   ],
   [
@@ -51730,7 +51730,7 @@
    50,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -51738,7 +51738,7 @@
    50,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -51938,7 +51938,7 @@
    50,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 251
    }
   ],
   [
@@ -51946,7 +51946,7 @@
    50,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 280
    }
   ],
   [
@@ -52522,7 +52522,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -52530,7 +52530,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -52538,7 +52538,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 275
    }
   ],
   [
@@ -52546,7 +52546,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 270
    }
   ],
   [
@@ -52658,7 +52658,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 263
    }
   ],
   [
@@ -52666,7 +52666,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 258
    }
   ],
   [
@@ -52674,7 +52674,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 256
    }
   ],
   [
@@ -52682,7 +52682,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 93
    }
   ],
   [
@@ -52746,7 +52746,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 93
+    "tile": 269
    }
   ],
   [
@@ -52754,7 +52754,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 270
    }
   ],
   [
@@ -52946,7 +52946,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 263
    }
   ],
   [
@@ -52954,7 +52954,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 258
    }
   ],
   [
@@ -52962,7 +52962,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 256
    }
   ],
   [
@@ -52970,7 +52970,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 284
    }
   ],
   [
@@ -52978,7 +52978,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -52986,7 +52986,7 @@
    51,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -53666,7 +53666,7 @@
    52,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 251
    }
   ],
   [
@@ -53674,7 +53674,7 @@
    52,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 252
    }
   ],
   [
@@ -53682,7 +53682,7 @@
    52,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 266
    }
   ],
   [
@@ -53690,7 +53690,7 @@
    52,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 68
    }
   ],
   [
@@ -53770,7 +53770,7 @@
    52,
    {
     "art": "grey-isles/tribe",
-    "tile": 68
+    "tile": 267
    }
   ],
   [
@@ -53778,7 +53778,7 @@
    52,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 253
    }
   ],
   [
@@ -53962,7 +53962,7 @@
    52,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -53970,7 +53970,7 @@
    52,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 266
    }
   ],
   [
@@ -53978,7 +53978,7 @@
    52,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 68
    }
   ],
   [
@@ -54010,7 +54010,7 @@
    52,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 281
    }
   ],
   [
@@ -54610,7 +54610,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 29
    }
   ],
   [
@@ -54618,7 +54618,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 254
    }
   ],
   [
@@ -54626,7 +54626,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -54634,7 +54634,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -54642,7 +54642,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 255
    }
   ],
   [
@@ -54650,7 +54650,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 254
    }
   ],
   [
@@ -54658,7 +54658,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -54666,7 +54666,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -54674,7 +54674,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -54682,7 +54682,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -54690,7 +54690,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 256
    }
   ],
   [
@@ -54698,7 +54698,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 93
    }
   ],
   [
@@ -54762,7 +54762,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 93
    }
   ],
   [
@@ -54770,7 +54770,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 71
    }
   ],
   [
@@ -54802,7 +54802,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -54810,7 +54810,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -54978,7 +54978,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -54986,7 +54986,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -55034,7 +55034,7 @@
    53,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 294
    }
   ],
   [
@@ -55466,7 +55466,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 259
    }
   ],
   [
@@ -55474,7 +55474,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 260
    }
   ],
   [
@@ -55482,7 +55482,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 280
    }
   ],
   [
@@ -55498,7 +55498,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 259
    }
   ],
   [
@@ -55506,7 +55506,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 260
    }
   ],
   [
@@ -55514,7 +55514,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 252
    }
   ],
   [
@@ -55522,7 +55522,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 260
    }
   ],
   [
@@ -55530,7 +55530,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 252
    }
   ],
   [
@@ -55538,7 +55538,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 253
    }
   ],
   [
@@ -55626,7 +55626,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -55634,7 +55634,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 260
    }
   ],
   [
@@ -55642,7 +55642,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 68
+    "tile": 261
    }
   ],
   [
@@ -55666,7 +55666,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 67
+    "tile": 262
    }
   ],
   [
@@ -55674,7 +55674,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 68
+    "tile": 261
    }
   ],
   [
@@ -55786,7 +55786,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 295
    }
   ],
   [
@@ -55794,7 +55794,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 286
    }
   ],
   [
@@ -55834,7 +55834,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 267
    }
   ],
   [
@@ -55842,7 +55842,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 253
    }
   ],
   [
@@ -55994,7 +55994,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -56002,7 +56002,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -56058,7 +56058,7 @@
    54,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 281
    }
   ],
   [
@@ -56490,7 +56490,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 264
    }
   ],
   [
@@ -56498,7 +56498,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 71
    }
   ],
   [
@@ -56506,7 +56506,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 284
    }
   ],
   [
@@ -56514,7 +56514,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -56522,7 +56522,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 264
    }
   ],
   [
@@ -56530,7 +56530,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 71
    }
   ],
   [
@@ -56538,7 +56538,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 93
    }
   ],
   [
@@ -56554,7 +56554,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 93
    }
   ],
   [
@@ -56562,7 +56562,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 257
    }
   ],
   [
@@ -56570,7 +56570,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -56578,7 +56578,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 255
    }
   ],
   [
@@ -56642,7 +56642,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -56650,7 +56650,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -56738,7 +56738,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -56746,7 +56746,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 293
    }
   ],
   [
@@ -56754,7 +56754,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 71
    }
   ],
   [
@@ -56762,7 +56762,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 93
    }
   ],
   [
@@ -56794,7 +56794,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 93
+    "tile": 269
    }
   ],
   [
@@ -56802,7 +56802,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 274
    }
   ],
   [
@@ -56810,7 +56810,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -56818,7 +56818,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 273
    }
   ],
   [
@@ -56826,7 +56826,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 93
    }
   ],
   [
@@ -56834,7 +56834,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 71
    }
   ],
   [
@@ -56858,7 +56858,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 93
    }
   ],
   [
@@ -56866,7 +56866,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 278
    }
   ],
   [
@@ -57010,7 +57010,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -57018,7 +57018,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -57066,7 +57066,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -57074,7 +57074,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -57082,7 +57082,7 @@
    55,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -57498,7 +57498,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -57506,7 +57506,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -57602,7 +57602,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 262
    }
   ],
   [
@@ -57610,7 +57610,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -57618,7 +57618,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 260
    }
   ],
   [
@@ -57626,7 +57626,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 280
    }
   ],
   [
@@ -57650,7 +57650,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -57658,7 +57658,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -57666,7 +57666,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -57738,7 +57738,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -57746,7 +57746,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -57754,7 +57754,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -57762,7 +57762,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -57770,7 +57770,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 279
    }
   ],
   [
@@ -57778,7 +57778,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 67
    }
   ],
   [
@@ -57786,7 +57786,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 68
    }
   ],
   [
@@ -57818,7 +57818,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 281
    }
   ],
   [
@@ -57826,7 +57826,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 33
    }
   ],
   [
@@ -57842,7 +57842,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 290
    }
   ],
   [
@@ -57850,7 +57850,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 297
    }
   ],
   [
@@ -57858,7 +57858,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 286
    }
   ],
   [
@@ -57866,7 +57866,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 68
    }
   ],
   [
@@ -57890,7 +57890,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 287
    }
   ],
   [
@@ -58026,7 +58026,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -58034,7 +58034,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -58074,7 +58074,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -58082,7 +58082,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -58090,7 +58090,7 @@
    56,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -58514,7 +58514,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -58650,7 +58650,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 284
    }
   ],
   [
@@ -58658,7 +58658,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 255
    }
   ],
   [
@@ -58674,7 +58674,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 273
    }
   ],
   [
@@ -58746,7 +58746,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -58754,7 +58754,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -58762,7 +58762,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -58786,7 +58786,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -58794,7 +58794,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -58834,7 +58834,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 71
    }
   ],
   [
@@ -58842,7 +58842,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 294
    }
   ],
   [
@@ -58882,7 +58882,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 288
    }
   ],
   [
@@ -58890,7 +58890,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 293
    }
   ],
   [
@@ -58914,7 +58914,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 257
    }
   ],
   [
@@ -58922,7 +58922,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 265
    }
   ],
   [
@@ -59002,7 +59002,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -59010,7 +59010,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -59018,7 +59018,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -59026,7 +59026,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -59034,7 +59034,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -59042,7 +59042,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -59050,7 +59050,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -59082,7 +59082,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -59090,7 +59090,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -59098,7 +59098,7 @@
    57,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -59546,7 +59546,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -59554,7 +59554,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -59562,7 +59562,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -59570,7 +59570,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 286
    }
   ],
   [
@@ -59666,7 +59666,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -59674,7 +59674,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -59682,7 +59682,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -59698,7 +59698,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 277
    }
   ],
   [
@@ -59722,7 +59722,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -59730,7 +59730,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -59738,7 +59738,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -59746,7 +59746,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -59754,7 +59754,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 291
    }
   ],
   [
@@ -59762,7 +59762,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 271
    }
   ],
   [
@@ -59770,7 +59770,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -59802,7 +59802,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -59810,7 +59810,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -59842,7 +59842,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -59850,7 +59850,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -59858,7 +59858,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 298
    }
   ],
   [
@@ -59866,7 +59866,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 272
    }
   ],
   [
@@ -59914,7 +59914,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -59938,7 +59938,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 67
    }
   ],
   [
@@ -59946,7 +59946,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 281
    }
   ],
   [
@@ -59978,7 +59978,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -59986,7 +59986,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 260
    }
   ],
   [
@@ -59994,7 +59994,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 280
    }
   ],
   [
@@ -60002,7 +60002,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -60010,7 +60010,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -60018,7 +60018,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 260
    }
   ],
   [
@@ -60026,7 +60026,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -60098,7 +60098,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -60106,7 +60106,7 @@
    58,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -60594,7 +60594,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 288
    }
   ],
   [
@@ -60602,7 +60602,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -60610,7 +60610,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -60634,7 +60634,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 93
    }
   ],
   [
@@ -60642,7 +60642,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 282
    }
   ],
   [
@@ -60650,7 +60650,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 293
    }
   ],
   [
@@ -60658,7 +60658,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 282
    }
   ],
   [
@@ -60666,7 +60666,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -60674,7 +60674,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -60682,7 +60682,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -60690,7 +60690,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -60722,7 +60722,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 288
    }
   ],
   [
@@ -60730,7 +60730,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -60738,7 +60738,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -60746,7 +60746,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -60778,7 +60778,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 292
    }
   ],
   [
@@ -60786,7 +60786,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 270
    }
   ],
   [
@@ -60818,7 +60818,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -60826,7 +60826,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -60858,7 +60858,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -60866,7 +60866,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -60938,7 +60938,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -60946,7 +60946,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -60954,7 +60954,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 293
    }
   ],
   [
@@ -60962,7 +60962,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -60978,7 +60978,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -60986,7 +60986,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -60994,7 +60994,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -61002,7 +61002,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -61018,7 +61018,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 284
    }
   ],
   [
@@ -61026,7 +61026,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -61090,7 +61090,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 71
    }
   ],
   [
@@ -61098,7 +61098,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 269
    }
   ],
   [
@@ -61106,7 +61106,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -61114,7 +61114,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -61122,7 +61122,7 @@
    59,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -61634,7 +61634,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -61642,7 +61642,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -61650,7 +61650,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -61658,7 +61658,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 297
    }
   ],
   [
@@ -61666,7 +61666,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 296
    }
   ],
   [
@@ -61674,7 +61674,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 285
    }
   ],
   [
@@ -61682,7 +61682,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 296
    }
   ],
   [
@@ -61842,7 +61842,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 277
    }
   ],
   [
@@ -61874,7 +61874,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -61882,7 +61882,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -61970,7 +61970,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -61986,7 +61986,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -61994,7 +61994,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 279
    }
   ],
   [
@@ -62002,7 +62002,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 67
    }
   ],
   [
@@ -62098,7 +62098,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 67
    }
   ],
   [
@@ -62106,7 +62106,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 295
    }
   ],
   [
@@ -62114,7 +62114,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 298
    }
   ],
   [
@@ -62122,7 +62122,7 @@
    60,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 272
    }
   ],
   [
@@ -62794,7 +62794,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -62802,7 +62802,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -62810,7 +62810,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -62818,7 +62818,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -62826,7 +62826,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -62866,7 +62866,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 273
    }
   ],
   [
@@ -62882,7 +62882,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -62890,7 +62890,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -62898,7 +62898,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -62986,7 +62986,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 254
    }
   ],
   [
@@ -62994,7 +62994,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 256
    }
   ],
   [
@@ -63002,7 +63002,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 294
    }
   ],
   [
@@ -63018,7 +63018,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 292
    }
   ],
   [
@@ -63026,7 +63026,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 289
    }
   ],
   [
@@ -63106,7 +63106,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -63114,7 +63114,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -63122,7 +63122,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 274
    }
   ],
   [
@@ -63130,7 +63130,7 @@
    61,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 283
    }
   ],
   [
@@ -63810,7 +63810,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -63818,7 +63818,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -63850,7 +63850,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 267
    }
   ],
   [
@@ -63858,7 +63858,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -63890,7 +63890,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -63898,7 +63898,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -63906,7 +63906,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -63938,7 +63938,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -63946,7 +63946,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -63954,7 +63954,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -64002,7 +64002,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -64010,7 +64010,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 261
    }
   ],
   [
@@ -64018,7 +64018,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 67
    }
   ],
   [
@@ -64026,7 +64026,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 267
    }
   ],
   [
@@ -64034,7 +64034,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -64050,7 +64050,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 277
    }
   ],
   [
@@ -64114,7 +64114,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -64122,7 +64122,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -64130,7 +64130,7 @@
    62,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -64826,7 +64826,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -64834,7 +64834,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -64882,7 +64882,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -64890,7 +64890,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -64946,7 +64946,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 29
    }
   ],
   [
@@ -64954,7 +64954,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 254
    }
   ],
   [
@@ -64962,7 +64962,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -64978,7 +64978,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 257
    }
   ],
   [
@@ -64986,7 +64986,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -65026,7 +65026,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 273
    }
   ],
   [
@@ -65058,7 +65058,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 278
    }
   ],
   [
@@ -65074,7 +65074,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 288
    }
   ],
   [
@@ -65082,7 +65082,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -65090,7 +65090,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -65098,7 +65098,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -65106,7 +65106,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 289
    }
   ],
   [
@@ -65114,7 +65114,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 93
    }
   ],
   [
@@ -65122,7 +65122,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 282
    }
   ],
   [
@@ -65130,7 +65130,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -65138,7 +65138,7 @@
    63,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -65842,7 +65842,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -65850,7 +65850,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -65906,7 +65906,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -65914,7 +65914,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -65930,7 +65930,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -65938,7 +65938,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 260
    }
   ],
   [
@@ -65946,7 +65946,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 252
    }
   ],
   [
@@ -65954,7 +65954,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 260
    }
   ],
   [
@@ -65962,7 +65962,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 252
    }
   ],
   [
@@ -65970,7 +65970,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 260
    }
   ],
   [
@@ -65978,7 +65978,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 68
+    "tile": 261
    }
   ],
   [
@@ -66010,7 +66010,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 267
    }
   ],
   [
@@ -66018,7 +66018,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 253
    }
   ],
   [
@@ -66042,7 +66042,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -66050,7 +66050,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -66074,7 +66074,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -66082,7 +66082,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -66130,7 +66130,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 290
    }
   ],
   [
@@ -66138,7 +66138,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 297
    }
   ],
   [
@@ -66146,7 +66146,7 @@
    64,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 296
    }
   ],
   [
@@ -66858,7 +66858,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -66866,7 +66866,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -66922,7 +66922,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -66930,7 +66930,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -66946,7 +66946,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -66954,7 +66954,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -66978,7 +66978,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 71
    }
   ],
   [
@@ -66986,7 +66986,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 93
    }
   ],
   [
@@ -67042,7 +67042,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 278
    }
   ],
   [
@@ -67058,7 +67058,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -67066,7 +67066,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -67098,7 +67098,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 294
    }
   ],
   [
@@ -67130,7 +67130,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -67138,7 +67138,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 268
    }
   ],
   [
@@ -67146,7 +67146,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 258
    }
   ],
   [
@@ -67154,7 +67154,7 @@
    65,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 255
    }
   ],
   [
@@ -67874,7 +67874,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -67882,7 +67882,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -67914,7 +67914,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -67922,7 +67922,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -67930,7 +67930,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -67938,7 +67938,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -67946,7 +67946,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -67962,7 +67962,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 259
    }
   ],
   [
@@ -67970,7 +67970,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 266
    }
   ],
   [
@@ -68066,7 +68066,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 287
    }
   ],
   [
@@ -68082,7 +68082,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 277
    }
   ],
   [
@@ -68114,7 +68114,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -68122,7 +68122,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -68146,7 +68146,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -68154,7 +68154,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -68178,7 +68178,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 262
    }
   ],
   [
@@ -68186,7 +68186,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 252
    }
   ],
   [
@@ -68194,7 +68194,7 @@
    66,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 253
    }
   ],
   [
@@ -68890,7 +68890,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -68898,7 +68898,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -68930,7 +68930,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -68938,7 +68938,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -68978,7 +68978,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 263
    }
   ],
   [
@@ -68986,7 +68986,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 264
    }
   ],
   [
@@ -69034,7 +69034,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 93
    }
   ],
   [
@@ -69042,7 +69042,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 71
    }
   ],
   [
@@ -69082,7 +69082,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 93
+    "tile": 269
    }
   ],
   [
@@ -69090,7 +69090,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 270
    }
   ],
   [
@@ -69106,7 +69106,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 273
    }
   ],
   [
@@ -69138,7 +69138,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 278
    }
   ],
   [
@@ -69162,7 +69162,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -69170,7 +69170,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -69210,7 +69210,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 93
    }
   ],
   [
@@ -69218,7 +69218,7 @@
    67,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 278
    }
   ],
   [
@@ -69906,7 +69906,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -69914,7 +69914,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -69946,7 +69946,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -69954,7 +69954,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -70002,7 +70002,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 290
    }
   ],
   [
@@ -70010,7 +70010,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 291
    }
   ],
   [
@@ -70058,7 +70058,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 68
    }
   ],
   [
@@ -70066,7 +70066,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 67
    }
   ],
   [
@@ -70106,7 +70106,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 67
+    "tile": 267
    }
   ],
   [
@@ -70114,7 +70114,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 260
    }
   ],
   [
@@ -70122,7 +70122,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 280
    }
   ],
   [
@@ -70130,7 +70130,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 277
    }
   ],
   [
@@ -70154,7 +70154,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 68
    }
   ],
   [
@@ -70162,7 +70162,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 287
    }
   ],
   [
@@ -70178,7 +70178,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -70186,7 +70186,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -70234,7 +70234,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 68
    }
   ],
   [
@@ -70242,7 +70242,7 @@
    68,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 287
    }
   ],
   [
@@ -70930,7 +70930,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 288
    }
   ],
   [
@@ -70938,7 +70938,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 293
    }
   ],
   [
@@ -70962,7 +70962,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -70970,7 +70970,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -71026,7 +71026,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 263
    }
   ],
   [
@@ -71034,7 +71034,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 264
    }
   ],
   [
@@ -71138,7 +71138,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 282
    }
   ],
   [
@@ -71146,7 +71146,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 299
    }
   ],
   [
@@ -71154,7 +71154,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 256
    }
   ],
   [
@@ -71178,7 +71178,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 269
    }
   ],
   [
@@ -71186,7 +71186,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 270
    }
   ],
   [
@@ -71194,7 +71194,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 254
    }
   ],
   [
@@ -71202,7 +71202,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 256
    }
   ],
   [
@@ -71250,7 +71250,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -71258,7 +71258,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 275
    }
   ],
   [
@@ -71266,7 +71266,7 @@
    69,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 270
    }
   ],
   [
@@ -71962,7 +71962,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 285
    }
   ],
   [
@@ -71970,7 +71970,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 286
    }
   ],
   [
@@ -71978,7 +71978,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -71986,7 +71986,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -72050,7 +72050,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -72058,7 +72058,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 291
    }
   ],
   [
@@ -72162,7 +72162,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 287
    }
   ],
   [
@@ -72170,7 +72170,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 279
    }
   ],
   [
@@ -72178,7 +72178,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 67
    }
   ],
   [
@@ -72194,7 +72194,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -72202,7 +72202,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -72218,7 +72218,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 279
    }
   ],
   [
@@ -72226,7 +72226,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 67
    }
   ],
   [
@@ -72266,7 +72266,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 68
    }
   ],
   [
@@ -72274,7 +72274,7 @@
    70,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 287
    }
   ],
   [
@@ -72994,7 +72994,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 288
    }
   ],
   [
@@ -73002,7 +73002,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -73082,7 +73082,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -73090,7 +73090,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -73178,7 +73178,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 93
    }
   ],
   [
@@ -73186,7 +73186,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 278
    }
   ],
   [
@@ -73194,7 +73194,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 276
    }
   ],
   [
@@ -73202,7 +73202,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 282
    }
   ],
   [
@@ -73210,7 +73210,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -73218,7 +73218,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -73242,7 +73242,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 276
    }
   ],
   [
@@ -73282,7 +73282,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 93
+    "tile": 282
    }
   ],
   [
@@ -73290,7 +73290,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 275
    }
   ],
   [
@@ -73298,7 +73298,7 @@
    71,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 270
    }
   ],
   [
@@ -74114,7 +74114,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 277
    }
   ],
   [
@@ -74122,7 +74122,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 68
    }
   ],
   [
@@ -74170,7 +74170,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 68
+    "tile": 295
    }
   ],
   [
@@ -74178,7 +74178,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 68
+    "tile": 298
    }
   ],
   [
@@ -74186,7 +74186,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 71
+    "tile": 297
    }
   ],
   [
@@ -74194,7 +74194,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 298
    }
   ],
   [
@@ -74202,7 +74202,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 297
    }
   ],
   [
@@ -74210,7 +74210,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 296
    }
   ],
   [
@@ -74218,7 +74218,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 32
+    "tile": 285
    }
   ],
   [
@@ -74226,7 +74226,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 300
    }
   ],
   [
@@ -74234,7 +74234,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 252
    }
   ],
   [
@@ -74242,7 +74242,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 33
+    "tile": 253
    }
   ],
   [
@@ -74266,7 +74266,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 279
    }
   ],
   [
@@ -74274,7 +74274,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 67
    }
   ],
   [
@@ -74306,7 +74306,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 71
+    "tile": 262
    }
   ],
   [
@@ -74314,7 +74314,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 280
    }
   ],
   [
@@ -74466,7 +74466,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -74474,7 +74474,7 @@
    72,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 280
    }
   ],
   [
@@ -75138,7 +75138,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 29
+    "tile": 288
    }
   ],
   [
@@ -75146,7 +75146,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 275
    }
   ],
   [
@@ -75154,7 +75154,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -75162,7 +75162,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -75170,7 +75170,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -75178,7 +75178,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 275
    }
   ],
   [
@@ -75186,7 +75186,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 274
    }
   ],
   [
@@ -75194,7 +75194,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 283
    }
   ],
   [
@@ -75202,7 +75202,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 29
    }
   ],
   [
@@ -75210,7 +75210,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 30
    }
   ],
   [
@@ -75218,7 +75218,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 29
    }
   ],
   [
@@ -75250,7 +75250,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 273
    }
   ],
   [
@@ -75258,7 +75258,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 93
    }
   ],
   [
@@ -75266,7 +75266,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 60
+    "tile": 257
    }
   ],
   [
@@ -75274,7 +75274,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 265
    }
   ],
   [
@@ -75290,7 +75290,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 30
+    "tile": 292
    }
   ],
   [
@@ -75298,7 +75298,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 274
    }
   ],
   [
@@ -75306,7 +75306,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 293
    }
   ],
   [
@@ -75330,7 +75330,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 282
    }
   ],
   [
@@ -75338,7 +75338,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -75482,7 +75482,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -75490,7 +75490,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -75498,7 +75498,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 284
    }
   ],
   [
@@ -75506,7 +75506,7 @@
    73,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 255
    }
   ],
   [
@@ -76178,7 +76178,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -76186,7 +76186,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -76274,7 +76274,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 277
    }
   ],
   [
@@ -76298,7 +76298,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 281
    }
   ],
   [
@@ -76330,7 +76330,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 285
    }
   ],
   [
@@ -76338,7 +76338,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 286
    }
   ],
   [
@@ -76346,7 +76346,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 295
    }
   ],
   [
@@ -76354,7 +76354,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 296
    }
   ],
   [
@@ -76498,7 +76498,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 251
    }
   ],
   [
@@ -76506,7 +76506,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 261
    }
   ],
   [
@@ -76530,7 +76530,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 95
+    "tile": 262
    }
   ],
   [
@@ -76538,7 +76538,7 @@
    74,
    {
     "art": "grey-isles/tribe",
-    "tile": 61
+    "tile": 280
    }
   ],
   [
@@ -77298,7 +77298,7 @@
    75,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 273
    }
   ],
   [
@@ -77322,7 +77322,7 @@
    75,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 294
    }
   ],
   [
@@ -77362,7 +77362,7 @@
    75,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 288
    }
   ],
   [
@@ -77370,7 +77370,7 @@
    75,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 283
    }
   ],
   [
@@ -77514,7 +77514,7 @@
    75,
    {
     "art": "grey-isles/tribe",
-    "tile": 59
+    "tile": 254
    }
   ],
   [
@@ -77522,7 +77522,7 @@
    75,
    {
     "art": "grey-isles/tribe",
-    "tile": 70
+    "tile": 256
    }
   ],
   [
@@ -77562,7 +77562,7 @@
    75,
    {
     "art": "grey-isles/tribe",
-    "tile": 94
+    "tile": 294
    }
   ],
   [
@@ -78322,7 +78322,7 @@
    76,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -78330,7 +78330,7 @@
    76,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 297
    }
   ],
   [
@@ -78338,7 +78338,7 @@
    76,
    {
     "art": "grey-isles/tribe",
-    "tile": 98
+    "tile": 298
    }
   ],
   [
@@ -78346,7 +78346,7 @@
    76,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -78538,7 +78538,7 @@
    76,
    {
     "art": "grey-isles/tribe",
-    "tile": 66
+    "tile": 279
    }
   ],
   [
@@ -78578,7 +78578,7 @@
    76,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -78586,7 +78586,7 @@
    76,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -79562,7 +79562,7 @@
    77,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -79570,7 +79570,7 @@
    77,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 289
    }
   ],
   [
@@ -79594,7 +79594,7 @@
    77,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 269
    }
   ],
   [
@@ -79602,7 +79602,7 @@
    77,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -80594,7 +80594,7 @@
    78,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 290
    }
   ],
   [
@@ -80602,7 +80602,7 @@
    78,
    {
     "art": "grey-isles/tribe",
-    "tile": 80
+    "tile": 291
    }
   ],
   [
@@ -80610,7 +80610,7 @@
    78,
    {
     "art": "grey-isles/tribe",
-    "tile": 96
+    "tile": 271
    }
   ],
   [
@@ -80618,7 +80618,7 @@
    78,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 272
    }
   ],
   [
@@ -81626,7 +81626,7 @@
    79,
    {
     "art": "grey-isles/tribe",
-    "tile": 79
+    "tile": 292
    }
   ],
   [
@@ -81634,7 +81634,7 @@
    79,
    {
     "art": "grey-isles/tribe",
-    "tile": 97
+    "tile": 270
    }
   ],
   [
@@ -126837,8 +126837,8 @@
   [
    null,
    [
-    824,
-    1176,
+    447,
+    1078,
     0,
     8,
     -9100
@@ -126847,8 +126847,8 @@
   [
    null,
    [
-    840,
-    1192,
+    1698,
+    226,
     0,
     136,
     -9100
@@ -126877,8 +126877,8 @@
   [
    null,
    [
-    696,
-    1096,
+    1234,
+    198,
     0,
     8,
     -9008
@@ -126947,8 +126947,8 @@
   [
    null,
    [
-    744,
-    616,
+    897,
+    1207,
     0,
     8,
     -9007
@@ -126967,8 +126967,8 @@
   [
    null,
    [
-    1160,
-    1224,
+    460,
+    305,
     0,
     8,
     -9007
@@ -126977,8 +126977,8 @@
   [
    null,
    [
-    696,
-    664,
+    1798,
+    1040,
     0,
     8,
     -9004
@@ -126987,8 +126987,8 @@
   [
    null,
    [
-    1320,
-    1224,
+    1627,
+    1172,
     0,
     8,
     -9007
@@ -127037,8 +127037,8 @@
   [
    null,
    [
-    824,
-    1080,
+    1666,
+    329,
     0,
     8,
     -9100
@@ -128809,8 +128809,8 @@
   [
    null,
    [
-    1131,
-    987,
+    1899,
+    503,
     0,
     8,
     -9003
@@ -128981,8 +128981,8 @@
   [
    null,
    [
-    683,
-    1003,
+    1695,
+    576,
     0,
     8,
     -9003
@@ -128991,8 +128991,8 @@
   [
    null,
    [
-    971,
-    1099,
+    881,
+    274,
     0,
     8,
     -9003
@@ -129011,8 +129011,8 @@
   [
    null,
    [
-    427,
-    859,
+    888,
+    265,
     0,
     8,
     -9003
@@ -129041,8 +129041,8 @@
   [
    null,
    [
-    1419,
-    939,
+    1894,
+    487,
     0,
     8,
     -9003
@@ -129051,8 +129051,8 @@
   [
    null,
    [
-    619,
-    347,
+    887,
+    250,
     0,
     8,
     -9003
@@ -129061,8 +129061,8 @@
   [
    null,
    [
-    1880,
-    312,
+    1039,
+    1275,
     0,
     8,
     -9008
@@ -129091,8 +129091,8 @@
   [
    null,
    [
-    664,
-    824,
+    1576,
+    697,
     0,
     136,
     -9004
@@ -129101,8 +129101,8 @@
   [
    null,
    [
-    1800,
-    504,
+    1687,
+    343,
     0,
     8,
     -9008
@@ -129131,8 +129131,8 @@
   [
    null,
    [
-    1496,
-    1160,
+    497,
+    1080,
     0,
     8,
     -9007
@@ -129141,8 +129141,8 @@
   [
    null,
    [
-    1784,
-    264,
+    456,
+    297,
     0,
     8,
     -9007
@@ -129151,8 +129151,8 @@
   [
    null,
    [
-    1768,
-    568,
+    584,
+    1257,
     0,
     136,
     -9008
@@ -129171,8 +129171,8 @@
   [
    null,
    [
-    1752,
-    488,
+    402,
+    1387,
     0,
     136,
     -9007
@@ -129181,8 +129181,8 @@
   [
    null,
    [
-    1528,
-    712,
+    1495,
+    313,
     0,
     8,
     -9008
@@ -129191,8 +129191,8 @@
   [
    null,
    [
-    1544,
-    536,
+    1065,
+    1275,
     0,
     136,
     -9004
@@ -129221,8 +129221,8 @@
   [
    null,
    [
-    1912,
-    264,
+    1262,
+    188,
     0,
     8,
     -9004
@@ -129241,8 +129241,8 @@
   [
    null,
    [
-    344,
-    1352,
+    1816,
+    1049,
     0,
     8,
     -9007
@@ -129271,8 +129271,8 @@
   [
    null,
    [
-    1496,
-    1240,
+    472,
+    1081,
     0,
     136,
     -9008
@@ -129301,8 +129301,8 @@
   [
    null,
    [
-    1848,
-    472,
+    447,
+    1093,
     0,
     8,
     -9007
@@ -129311,8 +129311,8 @@
   [
    null,
    [
-    808,
-    232,
+    1648,
+    1170,
     0,
     136,
     -9007
@@ -129321,8 +129321,8 @@
   [
    null,
    [
-    824,
-    248,
+    1594,
+    697,
     0,
     8,
     -9004
@@ -129351,8 +129351,8 @@
   [
    null,
    [
-    1560,
-    1160,
+    890,
+    1174,
     0,
     8,
     -9004
@@ -129371,8 +129371,8 @@
   [
    null,
    [
-    1592,
-    584,
+    456,
+    825,
     0,
     136,
     -9008
@@ -129381,8 +129381,8 @@
   [
    null,
    [
-    1608,
-    600,
+    904,
+    1193,
     0,
     136,
     -9008
@@ -129391,8 +129391,8 @@
   [
    null,
    [
-    1608,
-    1192,
+    1048,
+    1289,
     0,
     8,
     -9008
@@ -129401,8 +129401,8 @@
   [
    null,
    [
-    520,
-    392,
+    1060,
+    1303,
     0,
     136,
     -9008
@@ -129411,8 +129411,8 @@
   [
    null,
    [
-    536,
-    408,
+    1720,
+    233,
     0,
     8,
     -9008
@@ -129441,8 +129441,8 @@
   [
    null,
    [
-    568,
-    1160,
+    1033,
+    1303,
     0,
     8,
     -9007
@@ -129491,8 +129491,8 @@
   [
    null,
    [
-    696,
-    232,
+    1880,
+    265,
     0,
     136,
     -9008
@@ -129501,8 +129501,8 @@
   [
    null,
    [
-    712,
-    248,
+    882,
+    1186,
     0,
     8,
     -9100
@@ -129521,8 +129521,8 @@
   [
    null,
    [
-    1480,
-    1048,
+    466,
+    284,
     0,
     136,
     -9007
@@ -129531,8 +129531,8 @@
   [
    null,
    [
-    1496,
-    1064,
+    1640,
+    1161,
     0,
     136,
     -9007
@@ -129551,8 +129551,8 @@
   [
    null,
    [
-    1176,
-    664,
+    1492,
+    282,
     0,
     136,
     -9008
@@ -129571,8 +129571,8 @@
   [
    null,
    [
-    1576,
-    632,
+    1727,
+    220,
     0,
     8,
     -9007
@@ -129591,8 +129591,8 @@
   [
    null,
    [
-    1336,
-    168,
+    1235,
+    1101,
     0,
     136,
     -9004
@@ -129601,8 +129601,8 @@
   [
    null,
    [
-    1352,
-    184,
+    1265,
+    196,
     0,
     136,
     -9007
@@ -129631,8 +129631,8 @@
   [
    null,
    [
-    776,
-    296,
+    1249,
+    172,
     0,
     8,
     -9007
@@ -129641,8 +129641,8 @@
   [
    null,
    [
-    1528,
-    1208,
+    579,
+    1241,
     0,
     8,
     -9004
@@ -129651,8 +129651,8 @@
   [
    null,
    [
-    1256,
-    632,
+    404,
+    1376,
     0,
     136,
     -9007
@@ -129671,8 +129671,8 @@
   [
    null,
    [
-    1800,
-    1016,
+    1240,
+    185,
     0,
     8,
     -9008
@@ -129681,8 +129681,8 @@
   [
    null,
    [
-    824,
-    168,
+    1213,
+    1084,
     0,
     136,
     -9007
@@ -129691,8 +129691,8 @@
   [
    null,
    [
-    840,
-    184,
+    1688,
+    329,
     0,
     136,
     -9008
@@ -129701,8 +129701,8 @@
   [
    null,
    [
-    568,
-    1256,
+    578,
+    1272,
     0,
     8,
     -9004
@@ -129711,8 +129711,8 @@
   [
    null,
    [
-    1400,
-    1160,
+    459,
+    810,
     0,
     136,
     -9008
@@ -129721,8 +129721,8 @@
   [
    null,
    [
-    1416,
-    1176,
+    1231,
+    1094,
     0,
     8,
     -9004
@@ -129731,8 +129731,8 @@
   [
    null,
    [
-    1304,
-    1384,
+    1883,
+    278,
     0,
     8,
     -9007
@@ -129751,8 +129751,8 @@
   [
    null,
    [
-    872,
-    296,
+    275,
+    816,
     0,
     8,
     -9004
@@ -129771,8 +129771,8 @@
   [
    null,
    [
-    1688,
-    488,
+    396,
+    1415,
     0,
     136,
     -9008
@@ -129781,8 +129781,8 @@
   [
    null,
    [
-    1704,
-    504,
+    1218,
+    1110,
     0,
     136,
     -9007
@@ -130001,8 +130001,8 @@
   [
    null,
    [
-    840,
-    696,
+    387,
+    1400,
     0,
     8,
     -9100
@@ -130011,8 +130011,8 @@
   [
    null,
    [
-    440,
-    344,
+    597,
+    1243,
     0,
     8,
     -9004
@@ -130021,8 +130021,8 @@
   [
    null,
    [
-    1800,
-    392,
+    408,
+    1401,
     0,
     8,
     -9008
@@ -130031,8 +130031,8 @@
   [
    null,
    [
-    808,
-    808,
+    1723,
+    247,
     0,
     136,
     -9007
@@ -130041,8 +130041,8 @@
   [
    null,
    [
-    1640,
-    1096,
+    1912,
+    489,
     0,
     8,
     -9003
@@ -130061,8 +130061,8 @@
   [
    null,
    [
-    1192,
-    264,
+    886,
+    284,
     0,
     8,
     -9100
@@ -130071,8 +130071,8 @@
   [
    null,
    [
-    552,
-    248,
+    424,
+    1388,
     0,
     8,
     -9004
@@ -130081,8 +130081,8 @@
   [
    null,
    [
-    712,
-    744,
+    475,
+    1068,
     0,
     136,
     -9008
@@ -130101,8 +130101,8 @@
   [
    null,
    [
-    1256,
-    520,
+    1688,
+    585,
     0,
     8,
     -9003
@@ -130131,8 +130131,8 @@
   [
    null,
    [
-    1432,
-    184,
+    280,
+    825,
     0,
     8,
     -9004
@@ -130141,8 +130141,8 @@
   [
    null,
    [
-    1464,
-    552,
+    1208,
+    1097,
     0,
     8,
     -9008
@@ -130151,8 +130151,8 @@
   [
    null,
    [
-    1144,
-    1144,
+    486,
+    1094,
     0,
     8,
     -9007
@@ -130181,8 +130181,8 @@
   [
    null,
    [
-    536,
-    744,
+    593,
+    1268,
     0,
     136,
     -9100
@@ -130201,8 +130201,8 @@
   [
    null,
    [
-    888,
-    792,
+    1496,
+    297,
     0,
     8,
     -9008
@@ -130211,8 +130211,8 @@
   [
    null,
    [
-    1736,
-    184,
+    1818,
+    1036,
     0,
     136,
     -9007
@@ -130221,8 +130221,8 @@
   [
    null,
    [
-    600,
-    1064,
+    1908,
+    476,
     0,
     136,
     -9003

@@ -257,6 +257,7 @@ class Stock:
         borrowed = borrowed or areaart.Imports(self)
         borrowed.palette = palette
         borrowed.area = dst
+        borrowed.source = src
         if layout.get("items"):
             from . import areaitems
             areaitems.prepare(borrowed, layout)
@@ -289,7 +290,7 @@ class Stock:
         # Ravager has TILE 0, but DSUN.EXE clears squares numbered zero.
         available = [i for i in range(1, 256) if i not in used]
         for i, (a, t) in edits.items():
-            number(t, 0, 255)
+            number(t, 0, 255 if a < 256 else 999)  # An Isles bank may hold more designs than one map can.
             if a != src:
                 if (a, t) not in imports:
                     if not available:
