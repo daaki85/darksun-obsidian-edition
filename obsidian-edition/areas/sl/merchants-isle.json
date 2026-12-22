@@ -5664,7 +5664,7 @@
     [null,[1176,488,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1805,488,0,8,-9379]],
     [null,[312,490,0,8,-9362]], [null,[1751,491,0,8,-9384]], [null,[348,491,0,8,-9362]],
     [null,[1783,491,0,8,-9380]], [null,[1718,494,0,8,-9369]],
-    [null,[1056,496,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
+    [null,[1056,496,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard","ac":10,"abilities":[17,18,18,12,16,12]}}]],
     [null,[252,499,0,8,-9362]], [null,[1846,501,0,8,-9362]], [null,[1789,502,0,8,-9361]],
     [null,[1757,503,0,8,-9383]], [null,[186,506,0,8,-9380]], [null,[590,507,0,8,-9362]],
     [null,[1884,508,0,8,-9393]], [null,[1831,509,0,8,-9291]], [null,[251,509,0,8,-9361]],
@@ -5710,7 +5710,7 @@
     [null,[632,683,0,8,-9549]], [null,[1304,696,0,8,{"art":"grey-isles/crate"}]],
     [null,[1320,696,0,8,{"art":"grey-isles/crate"}]], [null,[1336,699,0,8,-9521]],
     [null,[1368,699,0,8,-9549]], [null,[1287,699,0,8,-10010]], [null,[1544,699,0,8,-9521]],
-    [null,[1152,704,0,0,{"art":"grey-isles/agent","base":105,"stats":{"name":"House agent"}}]],
+    [null,[1152,704,0,0,{"art":"grey-isles/agent","base":105,"stats":{"name":"House agent","ac":10,"abilities":[17,18,18,12,16,12]}}]],
     [null,[1796,706,0,8,{"art":"grey-isles/olom"}]], [null,[411,711,0,8,-9370]],
     [null,[1496,712,0,8,{"art":"grey-isles/salt-sledge"}]], [null,[180,713,0,8,{"art":"grey-isles/olom"}]],
     [null,[1352,715,0,8,-9521]], [null,[332,720,0,8,-9366]], [null,[1786,723,0,8,{"art":"grey-isles/olom"}]],
@@ -5946,7 +5946,15 @@
       }
     },
     {
-      "at": [1152, 704, {"art": "grey-isles/agent", "base": 105, "stats": {"name": "House agent"}}],
+      "at": [
+        1152,
+        704,
+        {
+          "art": "grey-isles/agent",
+          "base": 105,
+          "stats": {"name": "House agent", "ac": 10, "abilities": [17, 18, 18, 12, 16, 12]}
+        }
+      ],
       "mood": "talk",
       "group": "Agent",
       "talk": [
@@ -6082,7 +6090,15 @@
       ]
     },
     {
-      "at": [1056, 496, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
+      "at": [
+        1056,
+        496,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {"name": "House Guard", "ac": 10, "abilities": [17, 18, 18, 12, 16, 12]}
+        }
+      ],
       "mood": "talk",
       "group": "Gate watch",
       "talk": [

@@ -64,7 +64,9 @@ the Isles carried anything. Now the silt runners fight as *Terrors of the Desert
 spearmen carry a bone polearm and an obsidian javelin (a new item and picture), their leaders a bone short sword and a
 wooden shield (AC 5 with it); both also bite. The pens' guard and the house guards carry the bone polearm they are drawn with
 and take their AC from the leather they wear (chest, arms, legs: AC 7). The house's captain wears a second Inixhide with
-leather arms and legs (AC 6). Some
+leather arms and legs. The house's soldiers (the guards, the captain, the gate watch, the agent) have the arena guard's
+abilities (STR 17, DEX 18, CON 18), so the armoured guards fight at AC 3 and the captain at AC 2; the giants' chief keeps
+the book's 2d8+8 with no giant STR on top. **Dev**: a layout's creature `stats` may set `abilities` (six, 3 to 25). Some
 runners, guards and raiders carry a guava or grapes, as the slave pens' templar does. **Dev**: a peaceful or talking
 creature can carry loot once a fight or an ambush names its group or its own talk turns on the party
 (`areastory.fought`); the editor shows its loot list then. The Isles' item pictures gain `javelin`.
