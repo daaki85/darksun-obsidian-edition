@@ -71,6 +71,11 @@ shuts each trigger drawn across a way and walks the map from every arrival. If t
 it names a square on the way round. `missable` in the trigger's instructions silences it (`areaways.py`). It also
 warns of four or more people, creatures or beds in even rows, which the games' own maps do once each (`arealook.py`).
 
+**Tyr no longer stays black by day** (branch `claude/tyr-day-black-screen`). **Fixed**: the elven evenings (#1314)
+ended the area's own script early in both games. In Wake of the Ravager the screen was then never lit on coming into
+Tyr by day, and in Shattered Lands' Elven Caravan one place of the game's own, at (8, 88), did nothing. The evenings'
+script now goes back to the area's with 19h (`elvenevenings.py`).
+
 **Elven evenings** (both games, branch `claude/elven-evenings`). **New**: with Day and night on, from 18:00 to 06:00
 elves dance round a fire at Shattered Lands' Elven Caravan and in Tyr's Shadow Square, and an elf throws dice with the
 party for 5, 20 or 50 ceramic pieces. In the caravan Madame Larissa reads the moons for 50, and tells of something the
