@@ -117,6 +117,24 @@ class DoorMendTests(unittest.TestCase):
         self.assertFalse(self.m.check(self.gd))
         self.assertEqual(self.gd.square(), 192)
 
+    def test_one_leaf_twice_is_not_both(self):
+        """Two open records of one leaf and none of the other (#1365): left shut, and the wait starts again."""
+        both = self.gd.things_of
+        for there in kd.LEAVES:
+            with self.subTest(leaf=there):
+                self.gd.square(192)
+                self.gd.things_of = both
+                self.assertFalse(self.m.check(self.gd))
+                self.gd.things_of = lambda obj: list(LEAF_THINGS.values()) if obj == there else []
+                self.gd.clock += kd.SHUT_FOR
+                self.assertFalse(self.m.check(self.gd))
+                self.assertEqual(self.gd.square(), 192)
+                self.gd.things_of = both
+                self.assertFalse(self.m.check(self.gd))
+                self.gd.clock += kd.SHUT_FOR
+                self.assertTrue(self.m.check(self.gd))
+                self.assertEqual(self.gd.square(), kd.FLOOR)
+
 
 if __name__ == "__main__":
     unittest.main()

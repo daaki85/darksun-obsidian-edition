@@ -113,10 +113,10 @@ TYPES = (  # as DSCLOG's EXTRA_TYPES has them
     bytes.fromhex("010010006e00fa00010501010a0100" "406e160002"),
     # the Chitinward (worldgear.py; game.KREEN_TYPES): the game's leather chest, arm and leg armour's (6, 7, 8),
     # their weights too, of no material, for every class a thri-kreen may be (+10h 137Fh: the clerics, druid,
-    # fighter, gladiator, psionicist, ranger), AC 1, 0 and 0 (the plus on top); a kreen's alone (DSCLOG's KREEN_RACE)
+    # fighter, gladiator, psionicist, ranger), AC 1 each as leather's (a plus on top); a kreen's alone (DSCLOG's KREEN_RACE)
     bytes.fromhex("000000006000fa004001000000000080" "7f130101"),
-    bytes.fromhex("000000002400fa004003000000000080" "7f130000"),
-    bytes.fromhex("000000001200fa00400a000000000080" "7f130000"),
+    bytes.fromhex("000000002400fa004003000000000080" "7f130100"),
+    bytes.fromhex("000000001200fa00400a000000000080" "7f130100"),
     # Torch: one pound, hand slot, all classes, no weapon flags, damage dice or AC.
     bytes.fromhex("000000000a00fa004005000000000000ff1f0000"),
     # Hooded lantern: two pounds, light slot, no armour or material prefix.

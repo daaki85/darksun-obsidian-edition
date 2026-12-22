@@ -444,7 +444,7 @@ def costume(imports, made, objects, number, gear):
         return
     oj = bytearray(made["OJFF", number])
     original = areaitems.word(oj, 12)
-    target = imports.allocate(creature=True)
+    target = imports.allocate(f"worn by {number}", creature=True)
     for combat in (False, True):
         tag, off = ("CBMP", 0) if rav and combat else ("BMP ", int(combat))
         bank = objects.get((tag, original+off))

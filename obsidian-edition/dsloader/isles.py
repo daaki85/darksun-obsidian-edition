@@ -206,7 +206,8 @@ def creature(stock, objects, ref, number, sheets=None):
     # change all the others' max HP, attacks, saves and defences.
     identity = number
     if rules and sheets is not None:
-        identity = sheets.setdefault((rules, tuple(values[k] for k in LIMITS if k != "side")), number)
+        identity = sheets.setdefault((rules, tuple(values[k] for k in LIMITS if k != "side"),
+                                      tuple(values["abilities"])), number)
     struct.pack_into("<h", s, b(0x10), -identity)
     data = dataitems.chunk([r._replace(data=bytes(buf)) for r, buf in zip(rows, (c, s))], end)
     return dataitems.renumbered(data, number)
@@ -309,8 +310,8 @@ def build(imports, ref, change=False):
     name = key(ref)
     rav = imports.stock.game == "wotr"
     base_object(imports.stock, name)
-    obj = imports.allocate(creature=True)
     part = "change" if change else "base"
+    obj = imports.allocate(f"figure {name} {part}", creature=True)
     pic = imports.figures.setdefault((name, part), obj)
     if pic == obj:
         imports.chunks["BMP ", pic] = picture(name, part, rav)
