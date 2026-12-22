@@ -6271,7 +6271,7 @@
       ]
     },
     {
-      "rect": [58, 73, 6, 1],
+      "rect": [48, 71, 26, 1],
       "if": ["Raid fought", {"dead": "Raiders"}],
       "unless": "Heard the raider",
       "actions": [

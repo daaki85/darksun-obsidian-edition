@@ -857,6 +857,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-curse-ruins-layout.md) | The curse ruins' new layout: seen by day and at 23:00, the west yard's ambush set off; raised scenery pieces that vanish |
 | [2026-12-22](2026-12-22-fear-maze-layout.md) | The fear maze's new layout: walked from the stair to the court, two ambushes, the prisoner, the great glass opened; switched pictures need both frames |
 | [2026-12-22](2026-12-22-tribe-village-layout.md) | The Grey Isles' tribe village on the game's own cliffs and ground: the landing, the huts, the chief's seat and the shaman's fire, by day and at 23:00 |
+| [2026-12-22](2026-12-22-merchants-isle-layout.md) | Merchants' Isle's new layout: the market, the pier, the night raid and the raider's last words; the view follows the pointer after a `startat.py` |
 | [2026-12-22](2026-12-22-feyrs-in-tyr.md) | Feyrs in Tyr's streets: three streets, a pack a night, the bite's fear, sunlight; a freeze of the game's own keyboard code found |
 | [2026-12-22](2026-12-22-ravager-area-shade.md) | Wake of the Ravager's shade after a move to another area: the last area's colours before, right at the first drawing after, on five areas; Shattered Lands not affected |
 | [2026-12-22](2026-12-22-two-keys-freeze.md) | Two keys pressed close together stop either game for good; the guard mended, with a control |
