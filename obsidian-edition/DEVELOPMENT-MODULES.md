@@ -144,6 +144,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `scriptfixes.py` | bugs in the game's scripts, mended in the Loader's copy | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `kurzak.py` | Kurzak notices Legcrusher is gone; Legcrusher at the fountain | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `kurzakdoor.py` | Kurzak's door, open but barring the way, opened on the walk map too | [GAME-BUGS](GAME-BUGS.md#scripts-that-stuck-or-ran-twice) (its docstring) |
+| `kurzakweapons.py` | Kurzak, once bribed, sells a party with a broken weapon another | [CONTENT: Kurzak's weapons](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `stuckwalk.py` | people whose scripted walk stopped for good set walking again | [GAME-BUGS](GAME-BUGS.md#scripts-that-stuck-or-ran-twice) (its docstring) |
 | `psiblast.py` | Psionic Blast's imagined wounds healed as the fight ends | [CONTENT: Psionic Blast](DEVELOPMENT-CONTENT.md#worn-items-the-gladiators-armour-and-psionic-blast) |
 | `quiver.py` | a party archer's arrows left, over its figure | [CONTENT: an archer's last arrow](DEVELOPMENT-CONTENT.md#an-archers-last-arrow-and-a-dry-quiver) |
