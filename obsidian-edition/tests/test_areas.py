@@ -581,8 +581,7 @@ class AreaChecks:
         walker = isles.picture("wall-walker", "base", rav)
         for i in range(3):
             w, h, _ = art.decode_frame(walker, i)
-            # (its body is a man's length; the claws and the raised tail reach past it)
-            self.assertLessEqual(max(w, h), 38)
+            self.assertLessEqual(max(w, h), 34)
 
     def test_isles_motion_advances_only_during_walks(self):
         import struct

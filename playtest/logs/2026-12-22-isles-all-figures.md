@@ -41,3 +41,13 @@ figures left alone before. Shattered Lands on the same giants' isle camp, `start
 - Wake: giant, wall-walker, kank, floater and erdlu seen standing; giant, wall-walker and kank in a fight (`ravfight.py tabfight`).
 - A lone foe three squares or more out of the party's sight does not start a fight: place it within three squares.
 - The recorder's grabs tear now and then (a striped or black frame). The next grab is always whole.
+
+## The fourth pass
+
+Daaki kept Codex's wall-walker and floater and the second pass of the doppelganger and ruler, and asked for a new Druid
+and sick crewman. Same camps as above.
+
+- Standing in Shattered Lands: Druid, sick crewman, doppelganger, ruler, wall-walker and floater. In a fight: the Druid (on the
+  agent's rules record), doppelganger and ruler. No crash and no missing frame.
+- Wake: Druid, doppelganger, ruler, wall-walker and floater seen standing. The Druid's green cape came out brown with the ramp the
+  other figures use, so his sheet there has that game's own greens (113 to 117), seen again. The sick crewman is not in Wake.

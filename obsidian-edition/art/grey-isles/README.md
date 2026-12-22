@@ -3,7 +3,7 @@
 These figures ship with the area editor and Loader. The
 [original art archive](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-creatures/pictures.zip)
 records the first designs. Use the banks here at run time. The SL
-redraws have their own anchors in `sl/anchors.json`. The 19 figures that
+redraws have their own anchors in `sl/anchors.json`. The figures that
 Wake has too are the same drawings in its own steady colours, with their
 anchors in `anchors.json`.
 
@@ -23,11 +23,19 @@ anchors in `anchors.json`.
 Layouts refer to a figure by name. The Loader chooses picture numbers and
 reads the base creature's rules from the local game when building a map.
 
-The wall-walker has its own 15 base and 11 combat frames, built like the game's giant scorpion at two
-thirds of its size. Six legs carry it, and the front pair are heavy claws, which strike as City by the Silt
-Sea describes (monster book p. 30). Overlapping stone-grey and brown scales take the place of plates. The bone-yellow sting rises
-above its back. It has no talk portrait. Each walk pose moves four pixels per active axis, including on
-diagonals.
+The wall-walker has its own 15 base and 11 combat frames. Four feet
+plant while the other four swing forward. The front legs lift and
+reach as the head strikes. The scales use stable colours in both games.
+Stone-grey highlights catch the joints. Dark brown and grey shadows
+reach the edges of the limbs. Overlapping grey and brown scales and
+an articulated sting appear in both banks in each game. The sting rises
+above its back, and the front stance is 33 by 28 including the claws.
+It has no talk portrait. The front,
+rear and side views share the same ground contact across cropped frames.
+Each walk pose moves four pixels per active axis, including on diagonals.
+The planted feet move back by the same amount in the side view. The
+knees fold on the return swing. The attack raises the forelegs, extends
+the head and claws, then lowers them before returning to stance.
 
 The ruler uses the common doppelganger’s grey ramp. Its front stance is
 29 × 36 pixels beside the common 22 × 28. Pale raised scars cross the
@@ -87,8 +95,9 @@ and proportions of the drawings. No donor pictures are shipped.
 | 312, unarmed | `doppelganger`, `ruler` |
 | 182, Gilal | `heir` (reclined, keep stationary) |
 
-All 35 figures were redrawn on 2026-12-22, nearly all from a body of the game's own with new light, clothes and
-head. The number before the slash is the body's walking picture, the one after its fights.
+The figures were redrawn on 2026-12-22, all but `wall-walker` and `floater`, which keep their first pictures.
+Nearly all come from a body of the game's own with new light, clothes and head. The number before the slash is
+the body's walking picture, the one after its fights.
 
 | Body | Figures |
 | --- | --- |
@@ -105,11 +114,10 @@ head. The number before the slash is the body's walking picture, the one after i
 | 563 / 564, bald man with an axe | `salt-guard` |
 | 1131 / 1132, boulder walker | `wood-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
-| 381 / 382, giant scorpion | `wall-walker` |
 | 2079 / 2080, great beetle | `kank` |
 
-`heir` (in his bed), `survivor` (on his mat) and `floater` are drawn from nothing. `erdlu` keeps its first
-shape under new scales and a yellow neck.
+`heir` (in his bed) is drawn from nothing. `survivor` is the head and chest of `survivor-well`, propped on his pack
+with a blanket over his legs. `erdlu` keeps its first shape under new scales and a yellow neck.
 
 Where a body of the game's own lies under a figure, each pixel takes its light from the same pixel of that body
 and its colour from the figure's own cloth, skin or scale. That brings back the game's near-black folds and
