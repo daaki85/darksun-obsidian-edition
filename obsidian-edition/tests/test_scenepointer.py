@@ -39,6 +39,21 @@ class PointerDataTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             scenepointer.pointer_data(picture([[1] * 20] * 20), bytes(768))
 
+    def test_damaged_files_leave_no_file(self):
+        """A blank arrow, or a palette cut inside one of its colours: the file is taken away, so DSCLOG
+        draws its own arrow (GitHub issue 1346)."""
+        import os, tempfile
+        from unittest import mock
+        blank = struct.pack("<IHI", 0, 1, 10) + struct.pack("<HH", 1, 1) + b"\xff"
+        dest = os.path.join(tempfile.mkdtemp(), scenepointer.POINTER_FILE)
+        for icon, palette, made in ((blank, bytes(768), False), (picture([[5]]), bytes(range(17)), False),
+                                    (picture([[5]]), bytes(range(18)), True)):
+            open(dest, "wb").close()
+            chunks = {("ICON", scenepointer.POINTER_ICON): icon, ("PAL ", scenepointer.PALETTE): palette}
+            with mock.patch.object(scenepointer.gff, "read_gff", return_value=chunks):
+                self.assertEqual(scenepointer.write_pointer(__file__, __file__, dest), made)
+            self.assertEqual(os.path.exists(dest), made)
+
     def test_no_game_files(self):
         import os, tempfile
         dest = os.path.join(tempfile.mkdtemp(), scenepointer.POINTER_FILE)

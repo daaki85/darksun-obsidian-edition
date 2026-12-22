@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.8 ([release notes](release-notes/v2.21.8.md)).
 
+**Two fixes from Codex's review** (both games, #1355, branch `claude/pointer-and-walk-timer`). **Fixed**: with a damaged game file,
+the pointer in the scenes could vanish or show a wrong colour; the mod's plain arrow is drawn instead (`scenepointer.py`,
+#1346). Someone new, or someone given a new script, who starts to walk where a person had stood still is no longer stopped
+at once: the half minute before a stuck walk is taken back starts again for them (`stuckwalk.py`, #1341).
+
 **Gaps and stray pixels in the class outfits** (both games, #1322, branch `claude/outfit-pixel-fixes`). **Changed**: every human,
 half-elf, halfling and Mul Druid, alone or in a mix of classes, wears one long green cape in every picture. From the
 front it wraps both arms down to the wrist and shows its black lining. Each keeps the tunic it had, the human man his
