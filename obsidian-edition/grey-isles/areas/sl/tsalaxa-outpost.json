@@ -110330,7 +110330,10 @@
    "number": 164,
    "bit": 1
   },
-  "Audience roll": 165,
+  "Audience roll": {
+   "number": 165,
+   "bit": 0
+  },
   "Paid for the raid": {
    "number": 164,
    "bit": 2
@@ -110367,9 +110370,18 @@
    "number": 164,
    "bit": 10
   },
-  "Watch roll": 168,
-  "Young roll": 169,
-  "Captain roll": 170,
+  "Watch roll": {
+   "number": 165,
+   "bit": 1
+  },
+  "Young roll": {
+   "number": 165,
+   "bit": 2
+  },
+  "Captain roll": {
+   "number": 165,
+   "bit": 3
+  },
   "Plea heard": {
    "number": 164,
    "bit": 11
@@ -110378,7 +110390,30 @@
    "number": 164,
    "bit": 12
   },
-  "Pact roll": 195
+  "Pact roll": {
+   "number": 165,
+   "bit": 4
+  },
+  "Captain called": {
+   "number": 165,
+   "bit": 5
+  },
+  "Guard called": {
+   "number": 165,
+   "bit": 6
+  },
+  "Daughter hurt": {
+   "number": 165,
+   "bit": 7
+  },
+  "Daughter dead": {
+   "number": 165,
+   "bit": 8
+  },
+  "Grief": {
+   "number": 165,
+   "bit": 9
+  }
  },
  "external": [
   "Night"
@@ -110777,13 +110812,28 @@
    "mood": "talk",
    "talk": [
     {
+     "if": "Daughter dead",
+     "unless": "Grief",
+     "text": "You killed my daughter. I would have you flayed, but no one else will help my son. Get out of my sight.",
+     "actions": [
+      {
+       "set": "Grief"
+      }
+     ],
+     "answers": [
+      {
+       "text": "Goodbye."
+      }
+     ]
+    },
+    {
      "text": "The pens are empty, and they will stay empty. One thing is still yours.",
      "if": "Pact",
      "unless": "Ironbulwark given",
      "answers": [
       {
        "text": "  What is it?",
-       "next": 31
+       "next": 32
       },
       {
        "text": "Goodbye."
@@ -110806,11 +110856,11 @@
       {
        "text": "  It's dead. We found your husband, too.",
        "if": "True bones",
-       "next": 26
+       "next": 27
       },
       {
        "text": "  It's dead.",
-       "next": 26
+       "next": 27
       }
      ]
     },
@@ -110834,7 +110884,7 @@
         "Toma cured",
         "Third measure"
        ],
-       "next": 18,
+       "next": 19,
        "actions": [
         {
          "take": {
@@ -110851,7 +110901,7 @@
         }
        },
        "unless": "Toma cured",
-       "next": 18
+       "next": 19
       },
       {
        "text": "  Give this to your son.",
@@ -110864,7 +110914,7 @@
         "Toma cured"
        ],
        "unless": "Third measure",
-       "next": 18
+       "next": 19
       },
       {
        "text": "Not yet. Goodbye."
@@ -110879,20 +110929,20 @@
       {
        "text": "  Free your slaves.",
        "unless": "Pens freed",
-       "next": 22
+       "next": 23
       },
       {
        "text": "  Free your slaves.",
        "if": "Pens freed",
-       "next": 23
-      },
-      {
-       "text": "  Two thousand ceramic.",
        "next": 24
       },
       {
-       "text": "  Nothing. Keep it.",
+       "text": "  Two thousand ceramic.",
        "next": 25
+      },
+      {
+       "text": "  Nothing. Keep it.",
+       "next": 26
       }
      ]
     },
@@ -110926,6 +110976,9 @@
           "set": "Signet given"
          },
          {
+          "message": "The party gains 4,000 experience points!"
+         },
+         {
           "xp": 4000
          }
         ]
@@ -110946,7 +110999,7 @@
        "text": "  Someone here is wearing stolen faces.",
        "if": "Saw a false face",
        "unless": "Hall called",
-       "next": 15
+       "next": 16
       },
       {
        "text": "Goodbye."
@@ -110959,7 +111012,7 @@
      "answers": [
       {
        "text": "  What is it?",
-       "next": 12
+       "next": 13
       },
       {
        "text": "Goodbye."
@@ -110971,7 +111024,7 @@
      "answers": [
       {
        "text": "Who are you?",
-       "next": 11
+       "next": 12
       },
       {
        "text": "Goodbye."
@@ -110991,7 +111044,7 @@
      "answers": [
       {
        "text": "  What's wrong with him?",
-       "next": 13
+       "next": 14
       }
      ]
     },
@@ -111000,7 +111053,7 @@
      "answers": [
       {
        "text": "  Your husband isn't his father?",
-       "next": 17
+       "next": 18
       }
      ]
     },
@@ -111025,7 +111078,7 @@
      "answers": [
       {
        "text": "  What do we do?",
-       "next": 16
+       "next": 17
       },
       {
        "text": "Goodbye."
@@ -111050,7 +111103,7 @@
      "answers": [
       {
        "text": "  Why tell us?",
-       "next": 14
+       "next": 15
       }
      ]
     },
@@ -111059,7 +111112,7 @@
      "answers": [
       {
        "text": "  No. But then he has to live with the Druid.",
-       "next": 19
+       "next": 20
       }
      ]
     },
@@ -111068,7 +111121,7 @@
      "answers": [
       {
        "text": "  A year. Does he know who his father is?",
-       "next": 20
+       "next": 21
       }
      ]
     },
@@ -111077,10 +111130,13 @@
      "answers": [
       {
        "text": "  Give him the cure first.",
-       "next": 21,
+       "next": 22,
        "actions": [
         {
          "set": "Heir cured"
+        },
+        {
+         "sound": 96
         },
         {
          "message": "She holds the cup to the boy's mouth. The gray on his arm stops spreading, and he sleeps."
@@ -111107,20 +111163,20 @@
       {
        "text": "  Free your slaves.",
        "unless": "Pens freed",
-       "next": 22
+       "next": 23
       },
       {
        "text": "  Free your slaves.",
        "if": "Pens freed",
-       "next": 23
-      },
-      {
-       "text": "  Two thousand ceramic.",
        "next": 24
       },
       {
-       "text": "  Nothing. Keep it.",
+       "text": "  Two thousand ceramic.",
        "next": 25
+      },
+      {
+       "text": "  Nothing. Keep it.",
+       "next": 26
       }
      ]
     },
@@ -111203,7 +111259,7 @@
      "answers": [
       {
        "text": "  The tribe's shaman is here.",
-       "next": 27
+       "next": 28
       }
      ]
     },
@@ -111212,11 +111268,11 @@
      "answers": [
       {
        "text": "  Swear you'll take no more of them.",
-       "next": 29
+       "next": 30
       },
       {
        "text": "  Hire her hunters, and pay them.",
-       "next": 28
+       "next": 29
       }
      ]
     },
@@ -111225,7 +111281,7 @@
      "answers": [
       {
        "text": "  Swear you'll take no more of them.",
-       "next": 29
+       "next": 30
       }
      ]
     },
@@ -111234,7 +111290,7 @@
      "answers": [
       {
        "text": "  Shaman, will the tribe take that?",
-       "next": 30,
+       "next": 31,
        "actions": [
         {
          "when": {
@@ -111286,7 +111342,7 @@
      "answers": [
       {
        "text": "  Then it's settled.",
-       "next": 31
+       "next": 32
       }
      ]
     },
@@ -111386,7 +111442,31 @@
       }
      ]
     }
-   ]
+   ],
+   "attacked": {
+    "unless": "Daughter hurt",
+    "actions": [
+     {
+      "set": "Daughter hurt"
+     },
+     {
+      "say": "Mother! Mother, they're killing me!"
+     }
+    ]
+   },
+   "killed": {
+    "actions": [
+     {
+      "set": "Daughter dead"
+     },
+     {
+      "sound": 45
+     },
+     {
+      "message": "In the next room, the matriarch screams."
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -111467,7 +111547,19 @@
      ]
     }
    ],
-   "group": "Barracks"
+   "group": "Barracks",
+   "sight": {
+    "range": 5,
+    "unless": "Captain called",
+    "actions": [
+     {
+      "set": "Captain called"
+     },
+     {
+      "talk": true
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -111488,6 +111580,9 @@
      "text": "You let them go?! Guards! Guards!",
      "if": "Pens freed",
      "actions": [
+      {
+       "sound": 26
+      },
       {
        "fight": "self"
       }
@@ -111583,7 +111678,23 @@
       }
      ]
     }
-   ]
+   ],
+   "sight": {
+    "range": 4,
+    "unless": [
+     "Pens freed",
+     "Guard bribed",
+     "Guard called"
+    ],
+    "actions": [
+     {
+      "set": "Guard called"
+     },
+     {
+      "talk": true
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -111931,6 +112042,9 @@
                ]
               },
               {
+               "sound": 72
+              },
+              {
                "message": "You say 'salt road', and the glyph goes dark. The door swings open!"
               }
              ],
@@ -111969,6 +112083,9 @@
                    96,
                    66
                   ]
+                 },
+                 {
+                  "sound": 72
                  },
                  {
                   "message": "You pick the lock and say 'salt road'. The glyph goes dark, and the door swings open!"
@@ -112210,6 +112327,9 @@
      "leave": "Barracks"
     },
     {
+     "sound": 26
+    },
+    {
      "message": "Torches fill the warehouse. The captain shouts, 'Thieves in the pens! Kill them!'"
     },
     {
@@ -112256,1478 +112376,6 @@
    "quest": true,
    "shared": true,
    "icon": "cure"
-  }
- },
- "drafted": {
-  "objects": 1,
-  "was": {
-   "actors": [
-    {
-     "at": [
-      1016,
-      680,
-      {
-       "art": "grey-isles/keepers-bell"
-      }
-     ],
-     "switch": {
-      "actions": [
-       {
-        "when": {
-         "if": [
-          {
-           "class": "Preserver"
-          },
-          {
-           "check": [
-            "INT",
-            0,
-            0
-           ]
-          }
-         ],
-         "actions": [
-          {
-           "message": "The marks are a tally of sledge loads. This bell came from the halfling stair!"
-          }
-         ],
-         "else": [
-          {
-           "message": "An old bell hangs from a beam, green with age. Small marks are cut around its rim."
-          }
-         ]
-        }
-       }
-      ]
-     }
-    },
-    {
-     "at": [
-      1008,
-      864,
-      {
-       "art": "grey-isles/patriarch",
-       "base": 78,
-       "stats": {
-        "name": "Patriarch"
-       }
-      }
-     ],
-     "mood": "talk",
-     "group": "Audience",
-     "talk": [
-      {
-       "text": "My wife has called the whole hall together. What is this?",
-       "if": "Hall called",
-       "unless": "Patriarch unmasked",
-       "answers": [
-        {
-         "text": "  Ask him, lady.",
-         "next": 17,
-         "actions": [
-          {
-           "message": "The matriarch steps up. 'What did you call our daughter, the night she was born? Go on. Everyone is listening.'"
-          }
-         ]
-        }
-       ]
-      },
-      {
-       "text": "Thieves! You robbed this house. Get out, before my guards finish you.",
-       "if": "Pens freed",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "You have your ceramic. What else do you want?",
-       "if": "Paid for the raid",
-       "answers": [
-        {
-         "text": "  We've seen your pens.",
-         "if": "Saw the pens",
-         "unless": "Kept the secret",
-         "next": 14
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "So the raiders are dead. Good! Here is what the house promised.",
-       "if": [
-        "Hired",
-        "Raid fought"
-       ],
-       "actions": [
-        {
-         "set": "Paid for the raid"
-        },
-        {
-         "money": 500
-        }
-       ],
-       "answers": [
-        {
-         "text": "What did they want here?",
-         "next": 13
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "The raiders come after dark. Be at the docks when they do.",
-       "if": "Hired",
-       "answers": [
-        {
-         "text": "  We've seen your pens.",
-         "if": "Saw the pens",
-         "unless": "Kept the secret",
-         "next": 14
-        },
-        {
-         "text": "Goodbye."
-        }
-       ],
-       "unless": "Raid fought"
-      },
-      {
-       "text": "Have you thought about my offer?",
-       "if": "Met the patriarch",
-       "answers": [
-        {
-         "text": "  We've seen your pens.",
-         "if": "Saw the pens",
-         "unless": "Kept the secret",
-         "next": 14
-        },
-        {
-         "text": "What was the work again?",
-         "next": 9
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Travellers! No skimmer brought you, so you came up the old stair. House Tsalaxa can use people like you.",
-       "actions": [
-        {
-         "set": "Met the patriarch"
-        }
-       ],
-       "answers": [
-        {
-         "text": "Who are you?",
-         "next": 8
-        },
-        {
-         "text": "What kind of work?",
-         "next": 9
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "I am the patriarch of this house. The docks, the market and this outpost answer to me.",
-       "answers": [
-        {
-         "text": "What kind of work?",
-         "next": 9
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Ssurrans raid my docks at night. They cut my skimmers loose and kill my guards. Stop them, and the house will pay you well.",
-       "answers": [
-        {
-         "text": "We'll stop them.",
-         "next": 10,
-         "actions": [
-          {
-           "set": "Hired"
-          }
-         ]
-        },
-        {
-         "text": "Why do they raid you?",
-         "next": 11
-        },
-        {
-         "text": "How much will you pay?",
-         "next": 12
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Good! My captain keeps the docks. The raiders come after dark, so be there when they do.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Their chief hates the house. We offered the tribe honest work. They chose to raid us instead.",
-       "answers": [
-        {
-         "text": "We'll stop them.",
-         "next": 10,
-         "actions": [
-          {
-           "set": "Hired"
-          }
-         ]
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Five hundred ceramic pieces, when the raiders are dead.",
-       "answers": [
-        {
-         "text": "We'll stop them.",
-         "next": 10,
-         "actions": [
-          {
-           "set": "Hired"
-          }
-         ]
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Plunder, and meat. Ssurrans are no better than animals.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "So you have been down to the cellar. The house trades in what sells. Say nothing, and this is yours.",
-       "answers": [
-        {
-         "text": "  We'll keep quiet.",
-         "next": 16,
-         "actions": [
-          {
-           "set": "Kept the secret"
-          },
-          {
-           "money": 1000
-          }
-         ]
-        },
-        {
-         "text": "  You keep children in cages!",
-         "next": 15
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "They are ssurrans. In Draj, their young fetch a fair price at the arenas.",
-       "answers": [
-        {
-         "text": "  We'll keep quiet.",
-         "next": 16,
-         "actions": [
-          {
-           "set": "Kept the secret"
-          },
-          {
-           "money": 1000
-          }
-         ]
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Good. The house remembers who serves it.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "I... It was... Enough of this!",
-       "actions": [
-        {
-         "set": "Patriarch unmasked"
-        },
-        {
-         "reveal": [
-          "self",
-          "Hall masks"
-         ]
-        }
-       ]
-      }
-     ],
-     "unmasked": {
-      "level": 9,
-      "hp": 65,
-      "ac": 0,
-      "thac0": 11,
-      "xp": 3000
-     }
-    },
-    {
-     "at": [
-      1392,
-      736,
-      {
-       "art": "grey-isles/matriarch",
-       "base": 118,
-       "stats": {
-        "name": "Matriarch"
-       }
-      }
-     ],
-     "mood": "talk",
-     "talk": [
-      {
-       "text": "My husband is gone. Find what took his face.",
-       "if": "Signet given",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "A year, and it was not him. This ring was on its hand. Take it, and find where that thing came from.",
-       "if": "Patriarch unmasked",
-       "actions": [
-        {
-         "give": {
-          "item": "signet"
-         }
-        },
-        {
-         "when": {
-          "if": {
-           "has": {
-            "item": "signet"
-           }
-          },
-          "actions": [
-           {
-            "set": "Signet given"
-           },
-           {
-            "xp": 4000
-           }
-          ]
-         }
-        }
-       ],
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Go quietly. Find the Druid, and a cure for my son.",
-       "if": "Plea heard",
-       "answers": [
-        {
-         "text": "  Someone here is wearing stolen faces.",
-         "if": "Saw a false face",
-         "unless": "Hall called",
-         "next": 10
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Come in, and close the door. My husband must not hear this.",
-       "if": "Kept the secret",
-       "answers": [
-        {
-         "text": "  What is it?",
-         "next": 7
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "You are my husband's new hirelings? Then do his work, and stay out of these rooms.",
-       "answers": [
-        {
-         "text": "Who are you?",
-         "next": 6
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "His wife. That is all you need to know.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "My son is sick. Gray scales grow on his arm, more every night. And the fever will not break.",
-       "answers": [
-        {
-         "text": "  What's wrong with him?",
-         "next": 8
-        }
-       ]
-      },
-      {
-       "text": "I do not know. His real father might. He is the Druid of these isles.",
-       "answers": [
-        {
-         "text": "  Your husband isn't his father?",
-         "next": 12
-        }
-       ]
-      },
-      {
-       "text": "You know how to keep quiet. Nobody in this house will help me. Find the Druid. Find a cure, before I lose my son.",
-       "answers": [
-        {
-         "text": "  We'll find him.",
-         "actions": [
-          {
-           "set": "Plea heard"
-          }
-         ]
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Then I am not mad. My husband has not been himself for a year.",
-       "answers": [
-        {
-         "text": "  What do we do?",
-         "next": 11
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "I will ask him one thing, in the hall, in front of his guards. Meet me there.",
-       "actions": [
-        {
-         "set": "Hall called"
-        }
-       ],
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "No. I took the boy from the Druid when he was a baby.",
-       "answers": [
-        {
-         "text": "  Why tell us?",
-         "next": 9
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      1520,
-      736,
-      {
-       "art": "grey-isles/daughter",
-       "base": 118,
-       "stats": {
-        "name": "Daughter"
-       }
-      }
-     ],
-     "mood": "talk",
-     "talk": [
-      {
-       "text": "Mother says I can't talk to hirelings. Go away before she sees you!",
-       "answers": [
-        {
-         "text": "Who's in the other room?",
-         "next": 2
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "My brother. He's been sick a long time. Mother won't let anyone near him.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      1632,
-      720,
-      {
-       "art": "grey-isles/heir",
-       "base": 78,
-       "stats": {
-        "name": "Heir"
-       }
-      }
-     ],
-     "mood": "talk",
-     "talk": [
-      {
-       "text": "So hot.... Don't look at my arm. Please don't look....",
-       "answers": [
-        {
-         "text": "Leave him be."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      656,
-      976,
-      {
-       "art": "grey-isles/captain",
-       "base": 55,
-       "stats": {
-        "name": "Captain"
-       }
-      }
-     ],
-     "mood": "talk",
-     "talk": [
-      {
-       "text": "So you cleared the docks. Not bad, for hirelings.",
-       "if": "Raid fought",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "So you're here about the raids. Fine. They come up out of the shallows at night. Keep your torches lit!",
-       "if": "Hired",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ],
-       "unless": "Raid fought"
-      },
-      {
-       "text": "You're not house guards. Keep your hands off your weapons, or I'll have you thrown in the silt.",
-       "answers": [
-        {
-         "text": "Who are you?",
-         "next": 4
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "The house captain. The guards and the skimmers are mine.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ],
-     "group": "Barracks"
-    },
-    {
-     "at": [
-      1584,
-      976,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "talk",
-     "group": "Pens guard",
-     "talk": [
-      {
-       "text": "You let them go?! Guards! Guards!",
-       "if": "Pens freed",
-       "actions": [
-        {
-         "fight": "self"
-        }
-       ]
-      },
-      {
-       "text": "You again? I never saw you. Go on.",
-       "if": "Guard bribed",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Halt! Nobody goes down there. House orders.",
-       "answers": [
-        {
-         "text": "  What's down there?",
-         "next": 4
-        },
-        {
-         "text": "  We'll pay you for the way in.",
-         "next": 5
-        },
-        {
-         "text": "  Tell us the way in, or else.",
-         "next": 7
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Salt jars. What's it to you?",
-       "answers": [
-        {
-         "text": "  We'll pay you for the way in.",
-         "next": 5
-        },
-        {
-         "text": "  Tell us the way in, or else.",
-         "next": 7
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "A hundred ceramic. And you never heard it from me.",
-       "answers": [
-        {
-         "text": "  Here's your hundred.",
-         "if": {
-          "purse": 100
-         },
-         "next": 6,
-         "actions": [
-          {
-           "pay": 100
-          },
-          {
-           "set": "Know the word"
-          },
-          {
-           "set": "Lock open"
-          },
-          {
-           "set": "Guard bribed"
-          }
-         ]
-        },
-        {
-         "text": "That's too much. Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Say 'salt road' at the door, and the glyph won't touch you. I left the lock open.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Or else what? Come on, then!",
-       "actions": [
-        {
-         "fight": "self"
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      1520,
-      1136,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "talk",
-     "group": "Young",
-     "talk": [
-      {
-       "text": "Unscaled ones. Have you come to take more of us to the arenas?",
-       "answers": [
-        {
-         "text": "  No. We came to get you out.",
-         "next": 3
-        },
-        {
-         "text": "  Who are you?",
-         "next": 2
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "We are hatchlings of the tribe. The house took us from the shallows, one by one.",
-       "answers": [
-        {
-         "text": "  We came to get you out.",
-         "next": 3
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Then let us go. We know the way home across the silt.",
-       "answers": [
-        {
-         "text": "  Go. You're free.",
-         "actions": [
-          {
-           "set": "Pens freed"
-          },
-          {
-           "message": "The young slip past you and up the stair, without a sound."
-          },
-          {
-           "leave": "Young"
-          }
-         ]
-        },
-        {
-         "text": "Not yet. Goodbye."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      1488,
-      1088,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1520,
-      1088,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1552,
-      1088,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1584,
-      1088,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1488,
-      1136,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1552,
-      1136,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1584,
-      1136,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1488,
-      1184,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1520,
-      1184,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1552,
-      1184,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1584,
-      1184,
-      {
-       "art": "grey-isles/young",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Young"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Young"
-    },
-    {
-     "at": [
-      1344,
-      1152,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "House guards"
-    },
-    {
-     "at": [
-      1376,
-      1120,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "House guards"
-    },
-    {
-     "at": [
-      1408,
-      1120,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "House guards"
-    },
-    {
-     "at": [
-      1424,
-      1152,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "House guards"
-    },
-    {
-     "at": [
-      1544,
-      1080,
-      {
-       "art": "grey-isles/glyph-door"
-      }
-     ],
-     "switch": {
-      "actions": [
-       {
-        "when": {
-         "if": "Pens open",
-         "actions": [
-          {
-           "message": "The door stands open. The glyph on it is dark."
-          }
-         ],
-         "else": [
-          {
-           "when": {
-            "unless": "Know the word",
-            "actions": [
-             {
-              "message": "A glyph glows on the locked door. Cross it without the word, and it blinds you!"
-             }
-            ],
-            "else": [
-             {
-              "when": {
-               "if": "Lock open",
-               "actions": [
-                {
-                 "set": "Pens open"
-                },
-                {
-                 "set": "Glyph shown"
-                },
-                {
-                 "set": "Saw the pens"
-                },
-                {
-                 "toggle": [
-                  96,
-                  67
-                 ]
-                },
-                {
-                 "unblock": [
-                  96,
-                  66
-                 ]
-                },
-                {
-                 "message": "You say 'salt road', and the glyph goes dark. The door swings open!"
-                }
-               ],
-               "else": [
-                {
-                 "when": {
-                  "if": [
-                   {
-                    "class": "Thief"
-                   },
-                   {
-                    "skill": "open locks"
-                   }
-                  ],
-                  "actions": [
-                   {
-                    "set": "Lock open"
-                   },
-                   {
-                    "set": "Pens open"
-                   },
-                   {
-                    "set": "Glyph shown"
-                   },
-                   {
-                    "set": "Saw the pens"
-                   },
-                   {
-                    "toggle": [
-                     96,
-                     67
-                    ]
-                   },
-                   {
-                    "unblock": [
-                     96,
-                     66
-                    ]
-                   },
-                   {
-                    "message": "You pick the lock and say 'salt road'. The glyph goes dark, and the door swings open!"
-                   }
-                  ],
-                  "else": [
-                   {
-                    "message": "You say 'salt road', and the glyph goes dark. But the door is still locked."
-                   }
-                  ]
-                 }
-                }
-               ]
-              }
-             }
-            ]
-           }
-          }
-         ]
-        }
-       }
-      ]
-     }
-    },
-    {
-     "at": [
-      1304,
-      1096,
-      {
-       "art": "grey-isles/hold-bars"
-      }
-     ],
-     "switch": {
-      "actions": [
-       {
-        "message": "Bars and a chained lock close off the hold. Sleeping mats cover its floor."
-       }
-      ]
-     }
-    },
-    {
-     "at": [
-      1392,
-      1136,
-      {
-       "art": "grey-isles/captain",
-       "base": 55,
-       "stats": {
-        "name": "Captain",
-        "level": 7,
-        "hp": 45,
-        "ac": 5,
-        "thac0": 14,
-        "xp": 650
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "House guards"
-    },
-    {
-     "at": [
-      960,
-      848,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Hall masks"
-    },
-    {
-     "at": [
-      1056,
-      848,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Hall masks"
-    },
-    {
-     "at": [
-      1088,
-      816,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Hall masks"
-    }
-   ],
-   "triggers": [
-    {
-     "rect": [
-      62,
-      65,
-      3,
-      1
-     ],
-     "actions": [
-      {
-       "clear": "Glyph shown"
-      },
-      {
-       "move": [
-        36,
-        63,
-        32
-       ]
-      }
-     ]
-    },
-    {
-     "rect": [
-      87,
-      76,
-      3,
-      1
-     ],
-     "actions": [
-      {
-       "clear": "Glyph shown"
-      },
-      {
-       "move": [
-        36,
-        88,
-        43
-       ]
-      }
-     ]
-    },
-    {
-     "rect": [
-      94,
-      62,
-      5,
-      3
-     ],
-     "actions": [
-      {
-       "when": {
-        "if": {
-         "dead": "Pens guard"
-        },
-        "unless": "Know the word",
-        "actions": [
-         {
-          "set": "Know the word"
-         },
-         {
-          "set": "Lock open"
-         },
-         {
-          "message": "A key hangs from the dead guard's belt. 'Salt road' is scratched on its tag."
-         }
-        ]
-       }
-      },
-      {
-       "when": {
-        "if": "Pens open",
-        "unless": "Glyph shown",
-        "actions": [
-         {
-          "set": "Glyph shown"
-         },
-         {
-          "toggle": [
-           96,
-           67
-          ]
-         },
-         {
-          "unblock": [
-           96,
-           66
-          ]
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "rect": [
-      93,
-      61,
-      6,
-      1
-     ],
-     "if": "Pens freed",
-     "unless": "House fought",
-     "actions": [
-      {
-       "set": "House fought"
-      },
-      {
-       "leave": "Barracks"
-      },
-      {
-       "message": "Torches fill the warehouse. The captain shouts, 'Thieves in the pens! Kill them!'"
-      },
-      {
-       "ambush": "House guards"
-      }
-     ]
-    }
-   ],
-   "encounter": [
-    {
-     "visit": "Audience roll",
-     "every": true,
-     "unless": "Night",
-     "chance": 100,
-     "group": "Audience"
-    },
-    {
-     "visit": "Watch roll",
-     "every": true,
-     "unless": "Night",
-     "chance": 100,
-     "group": "Pens guard"
-    },
-    {
-     "visit": "Young roll",
-     "every": true,
-     "unless": "Pens freed",
-     "chance": 100,
-     "group": "Young"
-    },
-    {
-     "visit": "Captain roll",
-     "every": true,
-     "unless": "Pens freed",
-     "chance": 100,
-     "group": "Barracks"
-    }
-   ],
-   "flags": {
-    "Night": 163,
-    "Met the patriarch": {
-     "number": 164,
-     "bit": 0
-    },
-    "Hired": {
-     "number": 164,
-     "bit": 1
-    },
-    "Audience roll": 165,
-    "Paid for the raid": {
-     "number": 164,
-     "bit": 2
-    },
-    "Know the word": {
-     "number": 164,
-     "bit": 3
-    },
-    "Lock open": {
-     "number": 164,
-     "bit": 4
-    },
-    "Pens open": {
-     "number": 164,
-     "bit": 5
-    },
-    "Glyph shown": {
-     "number": 164,
-     "bit": 6
-    },
-    "Pens freed": {
-     "number": 164,
-     "bit": 7
-    },
-    "Kept the secret": {
-     "number": 164,
-     "bit": 8
-    },
-    "Saw the pens": {
-     "number": 164,
-     "bit": 9
-    },
-    "House fought": {
-     "number": 164,
-     "bit": 10
-    },
-    "Watch roll": 168,
-    "Young roll": 169,
-    "Captain roll": 170,
-    "Plea heard": {
-     "number": 164,
-     "bit": 11
-    },
-    "Guard bribed": {
-     "number": 164,
-     "bit": 12
-    }
-   },
-   "shared": {
-    "Raid fought": "merchants-isle.json",
-    "Patriarch unmasked": "merchants-isle.json",
-    "Hall called": "merchants-isle.json",
-    "Signet given": "merchants-isle.json",
-    "Saw a false face": "merchants-isle.json"
-   },
-   "items": {
-    "signet": {
-     "base": 2244,
-     "name": "Signet Ring",
-     "quest": true,
-     "shared": true
-    }
-   },
-   "requires": [
-    "merchants-isle.json"
-   ],
-   "external": [
-    "Night"
-   ],
-   "night flag": "Night",
-   "starlight flag": null,
-   "counters": {
-    "Deaths: Pens guard": 174
-   },
-   "rest": null
   }
  },
  "shadows": {
