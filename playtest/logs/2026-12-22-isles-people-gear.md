@@ -26,8 +26,21 @@ beside the runners ([img](img/2026-12-22-isles-people-gear/runners-before.png)).
 **USE screen.** From the spells page (the eye on a member, `talkat.sh`-style), the bottom bar's first icon (52,172)
 opens VIEW CHARACTER and the second (76,172) the items page.
 
-**Not played.** The pens' guard, the house guards and the ssurran raiders with their new loot: the builds list it
-(a Bone Polearm on each guard, a Guava or Grapes on some), and the guards are human sheets, which the game arms from the
-pack. A thrown javelin. Movement 48 against a slower party in open ground.
+**Second build: the bite, the short sword, AC from armour.** The user asked for a bite on the spearmen and leaders, a
+short sword for the leaders (a layout copy of the bone long sword, 1d6, value 10), and the guards' and captain's AC
+from the armour they wear: their sheets now say AC 10, and they wear leather chest, arm and leg armour; the captain wears
+a second Inixhide (a layout copy of Leather Chest Armor, +1, value 6,000) with leather arms and legs.
+
+- The pens' guard: `startat.py 24 99 64`, his talk, then the party attacked. The dice log showed him at "target AC 7"
+  (10 less the three leather pieces). `bodyitems.py`: Bone Polearm (worn 5, in hand), Leather Chest Armor (worn 1),
+  Leather Arm Armor (worn 3), Leather Leg Armor (worn 10) and two Guavas: the game put on all of it.
+- The raid again (day, over the Cliff's edge, the roll came up on the first entry; `startat.py 19 100 42`): "Fight over:
+  2 rounds, 8 kills; the party dealt 151 damage and took 7." A spearman struck twice with his Bone Polearm and then bit
+  (a third attack with no weapon named): the bite lands beside the weapon. The leader died before his turn.
+
+**Not played.** The captain in a fight (his house is friendly unless the party turns it): the build lists Inixhide
+(AC 1, +1), Leather Arm and Leg Armor, sheet AC 10, so AC 6 worn. The house guards (the same sheet and gear as the
+pens' guard), the ssurran raiders' fruit, the leader's short sword and bite, a thrown javelin, movement 48 against a
+slower party in open ground.
 
 **Water.** Nothing new: the Far Sands' camp is as before.

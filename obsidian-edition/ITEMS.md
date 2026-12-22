@@ -400,8 +400,9 @@ too). Magic ones come along the way through the game, the weaker early (where ea
 [missile weapons](#missile-weapons-and-ammunition)).
 
 **What the Grey Isles' foes carry.** The people the party fights there drop what they fight with. The silt runners'
-spearmen carry an obsidian javelin (1d6, thrown, a new item) and a bone polearm. Their leaders carry a bone long sword and
-a wooden shield. The outpost's house guards and the pens' guard carry bone polearms. Some runners, guards and ssurran
+spearmen carry an obsidian javelin (1d6, thrown, a new item) and a bone polearm. Their leaders carry a bone short sword and
+a wooden shield. The outpost's house guards and the pens' guard carry bone polearms and wear leather on chest, arms and
+legs, which is all their AC; the house's captain wears a second Inixhide with leather arms and legs. Some runners, guards and ssurran
 raiders carry a guava or grapes, as the slave pens' templar does. The people the party only talks to carry nothing
 worth taking.
 

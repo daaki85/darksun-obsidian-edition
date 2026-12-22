@@ -189,6 +189,9 @@ class Staging(unittest.TestCase):
         # carry loot; one nobody fights may not (2026-12-22, the user's ask).
         self.assertEqual(islesrules.SILT_RUNNER.strikes, ((2, 1, 3, 0), (1, 1, 6, 0)))
         self.assertEqual((islesrules.SILT_LEADER.level, islesrules.SILT_LEADER.ac, islesrules.SILT_LEADER.xp), (4, 6, 120))
+        # The spearmen and leaders bite beside their weapon (the user's ask, 2026-12-22).
+        for armed in (islesrules.SILT_SPEARMAN, islesrules.SILT_LEADER):
+            self.assertEqual(armed.strikes[1], (1, 1, 6, 0))
         sands = json.loads((STAGE / "far-sands.json").read_bytes())
         self.assertEqual(sands["items"]["javelin"]["icon"], "javelin")
         spear = [a for a in sands["actors"] if a["at"][2].get("art") == "grey-isles/silt-spearman"]
@@ -197,6 +200,14 @@ class Staging(unittest.TestCase):
         guard = next(a for a in house["actors"] if a.get("group") == "Pens guard")
         self.assertEqual(guard["mood"], "talk")
         self.assertTrue(areastory.fought(house, guard))
+        # The guards and the captain take their AC from what they wear: bare sheets, leather on, the captain's
+        # second Inixhide (the user's ask, 2026-12-22).
+        armed = [a for a in house["actors"] if a.get("group") in ("Pens guard", "House guards")]
+        self.assertEqual(len(armed), 6)
+        for a in armed:
+            self.assertEqual(a["at"][2]["stats"]["ac"], 10)
+            self.assertTrue({1023, 1026} <= set(i for i in a["loot"] if isinstance(i, int)))
+        self.assertEqual(house["items"]["inixhide"], {"base": 1022, "name": "Inixhide", "bonus": 1, "value": 6000})
         self.stock.build(house, borrowed=areaart.Imports(self.stock))
         barracks = next(a for a in house["actors"] if a.get("group") == "Barracks")
         self.assertFalse(areastory.fought(house, barracks))

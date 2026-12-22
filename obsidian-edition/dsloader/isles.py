@@ -107,9 +107,11 @@ def stats(stock, ref):
                dice=s[b(game.SHEET_NATURAL_COUNT)], sides=s[b(game.SHEET_NATURAL_SIDES)],
                bonus=struct.unpack_from("b", s, b(game.SHEET_NATURAL_BONUS))[0],
                xp=struct.unpack_from("<I", s, game.SHEET_XP_VALUE)[0], side=1 if rav else 4)
+    at = b(game.SHEET_ABILITIES)
+    out["abilities"] = list(s[at:at+6])
     rules = profile(ref)
     if rules:
-        out.update(rules.defaults())
+        out.update(rules.defaults(), abilities=list(rules.abilities))
     edits = ref.get("stats", {})
     if not isinstance(edits, dict) or set(edits) - out.keys():
         raise ValueError("Unknown creature stats")
@@ -123,6 +125,10 @@ def stats(stock, ref):
         if type(out[k]) is not int:
             raise ValueError(f"Enter a whole number for {k}")
         out[k] = min(high, max(low, out[k]))
+    # STR, DEX, CON, INT, WIS, CHA, as the sheet keeps them; the game's tables run 3 to 25.
+    if (not isinstance(out["abilities"], list) or len(out["abilities"]) != 6
+            or not all(type(v) is int and 3 <= v <= 25 for v in out["abilities"])):
+        raise ValueError("Give six abilities from 3 to 25")
     return out
 
 
@@ -190,6 +196,8 @@ def creature(stock, objects, ref, number, sheets=None):
     rules = profile(ref)
     if rules:
         apply_profile(c, s, a, b, rules, values)
+    for buf, at in ((c, a(game.CREATURE_ABILITIES)), (s, b(game.SHEET_ABILITIES))):
+        buf[at:at+6] = bytes(values["abilities"])
     # Both games intern sheets by the signed entity word, independently
     # of the creature number. Reusing the donor lets the last one loaded
     # change all the others' max HP, attacks, saves and defences.
