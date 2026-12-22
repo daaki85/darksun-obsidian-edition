@@ -306,7 +306,7 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
         items = [item(objects, n) for n in loot]
         if "shop" in actor and any(struct.unpack_from("<H", it, 6)[0] in (0, 9999) for it in items):
             # (9999 marks what isn't for sale. Dearer things sell: Kel's Veiled Robe is 40,000.)
-            raise ValueError("Shop items need a value, and not 9999, which is not for sale")
+            raise ValueError("Shop items need a sale price: not 0, and not 9999, which is not for sale")
         if "prices" in actor:
             prices = actor["prices"]
             if not isinstance(prices, list) or len(prices) != len(items):
