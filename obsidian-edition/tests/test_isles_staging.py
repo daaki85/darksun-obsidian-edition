@@ -276,8 +276,9 @@ class Staging(unittest.TestCase):
             self.assertEqual((layout["area"], layout["sky"]), (num, sky))
             # Act 2's content goes in slice by slice: the landing first (the crossing).
             # Then the house (slice B): its people, doors and the patriarch's offer; then the village (C).
-            # Acts 3 and 4 add the signet and the relic, given in talk.
-            story = {"actors", "triggers", "items"}
+            # Acts 3 and 4 add the signet and the relic, given in talk, and the village's
+            # questions for Laussa (GPL 78).
+            story = {"actors", "triggers", "items", "questions"}
             self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"} - story)
             region, extra = self.stock.build(layout)
             self.assertEqual(self.stock.scripts["PAL ", num], extra["PAL ", num])
