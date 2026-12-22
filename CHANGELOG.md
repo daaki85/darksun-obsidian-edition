@@ -57,6 +57,10 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
+**Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
+`codex/light-items` are off its keep list. Their work came in long ago by other pull requests. A one-time
+list (`DELETE_ONCE`) has it delete eleven old branches the user approved, each only at the commit that was checked.
+
 ## Unreleased (branch `obsidian-edition`)
 
 **Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Changed**: every human,
@@ -70,6 +74,12 @@ Thief's hair stays inside her hood. White dots and grey beads on the halflings, 
 wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
 woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
 **Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
+
+**Sick Toma redrawn, and no more floating** (Grey Isles, both games, branch `claude/toma-sickbed`). **Changed**: the bitten
+crewman lies on a hide on the ground, his head on his pack and one knee up under a blanket, and tosses and turns with the waits of
+the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw a standing figure's shadow, which left a gap
+under them, so they seemed to float. The game's own patient throws none, and now they don't either (`isles.no_shadow`: the
+top row of each picture is listed last, and DSCLOG and DSCLOG2 throw a shadow from the last row listed).
 
 **The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
 Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
