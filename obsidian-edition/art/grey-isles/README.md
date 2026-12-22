@@ -110,7 +110,9 @@ square. The [handoff](../../grey-isles/areas/sl/README.md) lists them.
 `tent`, `lodge`, `reed-hut`, `shaman-hut` and the stalls carry the shade
 they throw south-east in their pictures, so skip them under **Shadows**.
 The shade takes the map's own colors on 36 and 16 and stays off maps
-built from any other source.
+built from any other source. The Druid's hut and the giants' huts have no drawn
+shade. On 25 and 37 theirs is painted on the ground, so paint it again
+under **Shadows** if you move them.
 
 ## Shattered Lands scenery for the outer isles
 

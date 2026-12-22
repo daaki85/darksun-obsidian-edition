@@ -15,3 +15,11 @@ Pictures: the pull request's.
 - Trees and boulders moved with their blocked squares on 25 and 37. The area check and a flood fill of the
   walking squares found nothing cut off. Not walked through in the game.
 - Arrivals only. No talk, no fight. Not run on DOSBox-X or the recompiled program.
+
+## The Druid's hut and the giants' huts
+
+- The Druid's hut had a black oval under it like the reed huts. It's gone, and that hut and the three
+  giants' huts now shade the ground one square to the south and east.
+- The first try stopped the game with an error on the way into 25. Only four staged maps had been copied. 25 requires
+  the outpost, so the Loader had left 25 out. With every staged map in place it loaded.
+- Looked at: 25 (74,22) and 37 (62,31). The shade shows the earth's own texture, darker, along each foot.
