@@ -69,6 +69,12 @@ fight with bone cahulaks, not two clubs; Legcrusher, the monster trainer, has a 
 are Arant's; the wild muls, Hototo, Dagger, Draxans, a Templar and a Gladiator no longer carry spare weapons they never
 used. People already met in a saved game keep what they had.
 
+**Three bugs the docs review found** (branch `claude/loot-celgor-area-order`). **Fixed**: Celgor wears his own grey
+mantle in the arena's opening show again (Shattered Lands; his dagger had given him the stock Defiler's figure,
+`celgor.py`). In the area editor, "Choose loot" works on a chest that has none yet (`areaeditstory.py`). A map of a
+player's own that uses the number of one of the mod's maps is the one left out, with a line saying why; before, it
+could push out the mod's maps (`areas.py`; `areas/sl-numbers.json` names each shipped map's file). Both games.
+
 **Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
 bare-handed (claw, claw, bite) and one with a bone polearm and an obsidian javelin, joins the two muls and two halflings of the arena's second
 trip. The random fights draw on the Isles' beasts too: one pick in five from the sixth trip on, one kind a fight, the
