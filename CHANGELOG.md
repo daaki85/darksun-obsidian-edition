@@ -97,7 +97,9 @@ low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard n
 Thief's hair stays inside her hood. White dots and grey beads on the halflings, bracer metal on the half-giants' bare
 wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
 woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
-**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
+**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game. The pages on
+outfits tell of the cape, and what it hides from behind. The manual's search index has a line for each section, so two
+branches that change different pages no longer conflict in it (branch `claude/druid-cape-docs`).
 
 **A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
