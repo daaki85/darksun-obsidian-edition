@@ -100,6 +100,12 @@ flags you tick, in either game. The map needn't be saved first, and saves made i
 (`spawn`, `send`) and ask questions that read and set flags in a Shattered Lands talk. **Check all maps** finds
 what one map's check can't: missing maps, moves into walls, flags nobody sets, saved numbers running out.
 
+**Two keys pressed close together no longer stop the game** (both games, branch `claude/keys-freeze-fix`). **Fixed: a bug
+of the original game**: its keyboard interrupt looks for a key and then reads it, and the test that should keep a second
+keyboard interrupt out in between was never true. A key pressed or let go in that moment took the first one's key, and
+the game waited for a key for ever, deaf to every key and click. One byte in each game's copy (`keys_once`) mends the
+test. Found in Wake of the Ravager during a fight in Tyr.
+
 **The area editor shows how the game's own maps work** (branch `claude/stock-map-view`).
 **New**: **What's here**, over a map opened with **Open area** or seen through **View**, marks its exits,
 triggers, foes, talks, things to use and chests in either game. A click shows what each is, what it carries

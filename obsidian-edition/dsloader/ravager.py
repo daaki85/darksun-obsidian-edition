@@ -1463,6 +1463,9 @@ PATCHES: Tuple[Patch, ...] = (
     # "xor si,si" is the routine's own at 851BEh (ES:BX already the target, from 8516Bh)
     Patch("energy_kinds", 0x85192, bytes.fromhex("f7460c79fd750cc45e0826f6470904740233f6"),
           bytes.fromhex("8b460ca979fd750b85c0740726f647090475" + "19")),
+    # The keyboard interrupt's guard against a second one (39E15h), which never held: a key pressed as another was
+    # being read stopped every key and click for good (gamepatch "keys_once", the same code)
+    Patch("keys_once", 0x39E1E, bytes.fromhex("2ef606100000"), bytes.fromhex("2ef606100001")),
     # Detonate never offered at a level up (the walkthrough's bugs): the psionicists' pop-up lists a
     # discipline's powers through 93DA6h (a power's discipline, the power 0-33 its record 235 on), whose
     # "or ax,ax / jle" (93DB1h) skips the 235 for power 0, Detonate, so its discipline was -1 and it never

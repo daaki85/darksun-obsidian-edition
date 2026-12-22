@@ -304,6 +304,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 **Screens and memory** (both games, but the recent spells' panel: the sequel hasn't that bug)
 
 - **[Fixed]** In a busy area things stopped being drawn: the game's 300 picture slots are now reused.
+- **[Fixed]** Two keys pressed close together could stop the game for good, deaf to every key and click.
 - **[Fixed]** **CHOOSE A SPELL** set its icons off-centre above 15 spells; the Effects screen showed stray charges; magic items stood still in a **shop**.
 - **[Fixed]** A **stack sold in a shop** was offered at the price of one and paid for in full: the offer is now the total. A stack priced over 65,535 was shown (and in Shattered Lands charged) at only what was left past it.
 - **[Fixed]** A **talk menu** of more than one page paged on from where the last one stopped; the six recent spells' panel greyed a psionic power by the wrong number; View Character's **EXP** line lost the space after its colon.
