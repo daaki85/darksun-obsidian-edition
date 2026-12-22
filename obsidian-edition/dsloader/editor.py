@@ -70,8 +70,9 @@ class Editor:
         ttk.Label(self.surface, text="Dark Sun area editor", font=("TkDefaultFont", 18, "bold")).pack(pady=10)
         ttk.Label(self.surface, text="Choose your Shattered Lands or Wake of the Ravager folder.").pack(pady=8)
         ttk.Button(self.surface, text="Choose game folder...", command=self.folder).pack(pady=10)
-        root.bind("<Control-z>", lambda e: self.under_dialog() or self.undo())
-        root.bind("<Control-s>", lambda e: self.under_dialog() or self.save())
+        for key, action in (("z", self.undo), ("s", self.save)):
+            for letter in (key, key.upper()):  # (a capital with Caps Lock on)
+                root.bind(f"<Control-{letter}>", lambda e, action=action: self.under_dialog() or action())
         root.bind("<Escape>", lambda e: self.under_dialog() or self.layout and self.escape())
         root.report_callback_exception = self.failed
         root.protocol("WM_DELETE_WINDOW", lambda: self.under_dialog() or self.discard() and root.destroy())

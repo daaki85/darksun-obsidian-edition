@@ -39,6 +39,9 @@ class Window(unittest.TestCase):
         except tk.TclError as error:
             self.skipTest(f"No Tk display: {error}")
         self.addCleanup(self.close)
+        errors = patch.object(editor.messagebox, "showerror", side_effect=AssertionError)  # (a real one waits for a click)
+        errors.start()
+        self.addCleanup(errors.stop)
         source, area = COPY[game]
         window = editor.Editor(root)
         window.start(self.stocks[game], {"game": game, "source": source, "area": area, "version": 1, **more}, path)
@@ -256,21 +259,32 @@ class Window(unittest.TestCase):
         import tkinter as tk
         from dsloader import areaeditstory
         for game, base in ("sl", "1033"), ("wotr", "813"):
-            with self.subTest(game), patch.object(areaeditstory.messagebox, "showerror") as error:
+            with self.subTest(game):
                 window = self.open(game)
                 page = self.scripts(window)
                 self.press(page.window, "Items")
                 key, number, name = [w for w in self.widgets(page.body) if type(w) is tk.Entry][:3]
                 for box, text in (key, "grey"), (number, base), (name, "Grey scale"):
                     box.insert(0, text)
-                self.press(page.window, "Apply")
+                with patch.object(areaeditstory.messagebox, "showerror") as error:
+                    self.press(page.window, "Apply")
                 self.assertIn("Keep item", error.call_args.args[1])
                 self.assertEqual(name.get(), "Grey scale")
-                error.reset_mock()
                 self.press(page.window, "Keep item")
                 self.press(page.window, "Apply")
-                error.assert_not_called()
                 self.assertEqual(window.layout["items"], {"grey": {"name": "Grey scale", "base": int(base)}})
+
+    def test_the_keys_work_with_caps_lock_on(self):
+        window = self.open("sl")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            window.path = Path(tmp, "mine.json")
+            window.before()
+            window.layout["tiles"] = [[1, 1, 2, 5]]
+            window.map.focus_force()
+            window.map.event_generate("<Key>", keysym="S", state=4 | 2)  # (Ctrl and Caps Lock)
+            self.assertEqual(json.loads(window.path.read_text()), window.layout)
+            window.map.event_generate("<Key>", keysym="Z", state=4 | 2)
+            self.assertNotIn("tiles", window.layout)
 
 
 if __name__ == "__main__":
