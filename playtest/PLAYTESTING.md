@@ -1025,6 +1025,15 @@ to check the clear approach to the seat.
 
 ## Talking
 
+- **A talk that calls another script (14h) forgets its locals**: the game clears them all as it loads a
+  different script, and again coming back. A menu line shown by a yes/no local is gone after the call. Test an
+  added reply by checking the other lines are still offered after it.
+  [Stock scenes](logs/2026-12-22-stock-scenes.md)
+
+- **The last battle without the story** (SL area 10): `gameflags.py 270=1 n49=1` (2 for the commander), then
+  `startat.py` to another area and back to 0x0A. `hp.py 1` lowers allies too.
+  [Stock scenes](logs/2026-12-22-stock-scenes.md)
+
 - **Do the people here move?** Put the walk arrow up and run `whereis.py` every 3 seconds, five times: a
   figure whose place never changes stands still. Most do in stock towns too
   ([the counts](logs/2026-12-22-isles-content-check.md)).

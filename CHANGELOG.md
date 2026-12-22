@@ -59,6 +59,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Area builder: sounds, people who speak first, and neighbours who help** (branch `claude/isles-content-additions`).
+**New (the area builder, both games)**: a `sound` instruction, and any "gains N experience" notice plays the games'
+own fanfare. A creature can act on **First sight**, **When attacked** and **When killed**: call out under its own
+face, open its talk, raise its group. A visit flag can be one bit of a word. A world gift can be on sale in a shop,
+and things dearer than 9,998 sell. **Fixed (the area builder)**: an `every` group placed a second copy of anyone
+still alive from the last visit, in the shipped Act 1 maps too. **Fixed (the dice log)**: someone who spoke first
+could be named after a creature off the screen. **Changed (Grey Isles, Act 1)**: Garr, who guards the salt, no longer offers
+salt that can't be bought, and stone breaks as the tunnel's elemental rises.
+
+**Memory tools: a layout with a bad text length is refused** (issue #1284, branch
+`claude/memory-string-lengths`). **Fixed (the Loader)**: **Reload layout** took a name or text field whose
+length was negative or not a whole number. Reading a character then failed, or showed the name cut short.
+The Loader now says what is wrong and keeps the working layout, in both games. The shipped layout is unaffected.
+
 **Grey Isles: the rest of Acts 3 and 4 placed in the staged maps** (branch `claude/isles-acts-3-4-placed`).
 **Dev**: the drafts of slices 3A-3C and 4B-4D (the Druid's isle, the giants' isle, the cure and the peace, the
 ruins, the fear maze) go into the staged layouts with the drafts' `place.py`, on the merged outer maps (#1272)

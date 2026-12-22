@@ -2631,11 +2631,11 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "Hadra's gone after her brother. I'm watching the salt till she's back. Buy some or move on.",
+          "text": "Hadra's gone after her brother. I'm watching the salt till she's back. Don't lean on it.",
           "if": "Told Hadra"
         },
         {
-          "text": "Buy salt or move on. The runners came twice this week. I'm in no mood for strangers."
+          "text": "Don't touch the salt. It's sold already. The runners came twice this week, and I'm in no mood for strangers."
         }
       ]
     },
