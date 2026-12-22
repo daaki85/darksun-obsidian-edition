@@ -65,10 +65,29 @@ the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw
 under them, so they seemed to float. The game's own patient throws none, and now they don't either (`isles.no_shadow`: the
 top row of each picture is listed last, and DSCLOG and DSCLOG2 throw a shadow from the last row listed).
 
+**The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
+Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
+in the README. The magic weapons by class tables are on the items pages, one for each game. Each class's weapons are listed
+in full once, under "What each class may use". **Dev**: `tests/test_classweapons.py` checks that list, and the clerics' by
+sphere, against the game's item types and the Loader's class rules.
+
+**The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
+players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80
+wrong statements put right, and new sections in the player's guide: falling, dying and raising the dead, leaving a fight,
+difficulty and common questions. Steps for Linux in the README. What was tested, and what is left open:
+[the report](reports/docs-review-2026-12-22.md).
+
 **The kank, the giants and the heir's bed redrawn** (Grey Isles, both games, branch `claude/heir-in-bed`). **Changed**:
 the kank is a giant black ant with six long legs, no longer a recoloured beetle. The giants' legs pass each other when they
 walk sideways. Their chief wears the crown and string of teeth of his portrait, and is a little larger than his people. The
 sick heir lies in a bed like the game's own patient's, and tosses and turns in it (`isles.RESTLESS`).
+
+**The mod's saves in a folder of their own when Dark Sun Recompiled asks** (both games, branch
+`claude/launcher-saves-folder`). **New**: RecompLauncher keeps a game's saves in its own data folder. When Dark Sun
+Recompiled starts the Loader from there (`DS_LOADER_SAVES`), the Loader reads and writes the saves and the roster in
+that folder, and leaves the game's folder as it was. Without it nothing changes (`ownsaves.py`).
+**Fixed** on the way (Wake of the Ravager): older saves keep their dates when the Loader makes their character sheets
+bigger, so a quick save still replaces the oldest one and quick load still loads the newest (`ravager.widen_files`).
 
 **New maps entered from Tyr** (area editor, both games, branch `claude/doorway-from-tyr`). **Fixed**: a new map with a
 doorway from Tyr was left out of the start ("Unexpected end of MAS 50") since the feyrs came to its streets, as was one

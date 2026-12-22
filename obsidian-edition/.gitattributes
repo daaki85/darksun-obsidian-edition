@@ -18,5 +18,7 @@ docs/viewer.png export-ignore
 # No campaign staging files in either release archive. The Grey Isles' Act 1 layouts in areas/sl ship
 # and play in every Shattered Lands game (Daaki, 2026-12-20); their route notes and trial script don't.
 /grey-isles export-ignore
+# The City of Draj's maps wait here until they play.
+/draj export-ignore
 /areas/sl/README.md export-ignore
 /areas/sl/trial.py export-ignore

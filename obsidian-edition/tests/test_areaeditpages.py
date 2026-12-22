@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areacheck, areaeditpages, areaeditstory, areas, areastory, layoutfile  # noqa: E402
 from tests.test_areahooks import GAMES  # noqa: E402
 
-STAGED = Path(areastory.STAGED) / "sl"
+STAGED = areastory.STAGED[0] / "sl"
 
 
 class Text(unittest.TestCase):

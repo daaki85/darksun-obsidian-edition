@@ -11,7 +11,7 @@ from dsloader import layoutfile  # noqa: E402
 
 class Layouts(unittest.TestCase):
     def test_one_format(self):
-        files = [f for top in ("areas", "grey-isles/areas") for f in (FOLDER / top).glob("*/*.json")]
+        files = [f for top in ("areas", "grey-isles/areas", "draj/areas") for f in (FOLDER / top).glob("*/*.json")]
         self.assertTrue(files)
         for path in files:
             with self.subTest(path.name):

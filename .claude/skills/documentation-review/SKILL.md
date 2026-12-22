@@ -9,7 +9,8 @@ disable-model-invocation: true
 A strict review of the documentation for the state of the current branch, or for the files or area
 the user names. The pages (as of 2026-12-20):
 
-- **The player's pages** (`obsidian-edition/`, in the release zip): README (install and start), LOADER
+- **The player's pages** (`obsidian-edition/`, in the release zip): README (install and start), ENGINES (the two DOSBoxes),
+  RECOMPILED (Dark Sun Recompiled with the mod, its wide view), LOADER
   (the Loader's window and its Options table), PLAYER-GUIDE (the rules of play), AREA-EDITOR (making an area with the
   area editor), CHARACTERS (creation,
   classes, kits, XP), MAGIC, PLAYING-WITH-THE-MOD, FEATURES (a short catalogue), RAVAGER (the sequel's

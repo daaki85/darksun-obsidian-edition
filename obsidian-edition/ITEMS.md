@@ -12,13 +12,13 @@ Ravager's items](ITEMS-RAVAGER.md), the sequel's and the mod's in it, have a pag
 ## Contents
 
 - [Every magic item](#every-magic-item): [weapons](#weapons), [missile
-  weapons](#missile-weapons-and-ammunition), [by weapon spec](#by-weapon-spec), [body
-  armour](#body-armour), [arm and leg armour](#arm-and-leg-armour), [head](#head), [shields and
+  weapons](#missile-weapons-and-ammunition), [by weapon spec](#by-weapon-spec), [by
+  class](#magic-weapons-by-class), [body armour](#body-armour), [arm and leg armour](#arm-and-leg-armour), [head](#head), [shields and
   gloves](#shields-and-gloves), [other worn items](#other-worn-items), [held
   items](#held-or-used-from-the-pack)
 - [Every mundane weapon](#every-mundane-weapon)
 - [Every mundane armour piece](#every-mundane-armour-piece)
-- [The mod's new items](#the-mods-new-items): [prices](#prices), [the Warden's Plate](#the-wardens-plate),
+- [The mod's new items](#the-mods-new-items): [carried lights](#carried-lights), [prices](#prices), [the Warden's Plate](#the-wardens-plate),
   [the Chitinward](#the-chitinward), [Bracers of Defense](#bracers-of-defense), [robes](#robes), [icons and names](#icons-and-names),
   [Alagorn's stories](#alagorns-stories), [Pehtucl's chest](#pehtucls-chest)
 - [Items against acid](#items-against-acid): [chest](#chest), [arms and legs](#arms-and-legs),
@@ -36,7 +36,8 @@ whoever it hits, every hit, with no charge used; one the game counts as helpful
 (Shadowseeker's Detect Invisibility) is on its wielder instead while it is
 readied. The powers here are the item's own, from the data. What Alagorn says of
 an item when shown it isn't always what it does: the Golden Torque has no power
-(two of his stories are corrected: [Alagorn's stories](#alagorns-stories)). The items that change a
+(two of his stories are corrected: [Alagorn's stories](#alagorns-stories)). **The Loader** is the
+program that starts the game with the mod. The items that change a
 score (Draketooth, Dag's Dagger, the Helm and Belt of Might, El's Ring, the
 Steadfast Ring and the Ring of Insight) do it while worn (the two weapons while
 wielded), the Belt of Might making STR at least 24.
@@ -151,6 +152,29 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | Javelin | ***Javelin +1*** |
 | Darts | ***Darts +1*** |
 
+### Magic weapons by class
+
+The magic weapons each class can wield, by the rules in [what each class may
+use](CHARACTERS.md#what-each-class-may-use). A character of several classes may wield those
+any of its classes may, less what any class's limits forbid (a cleric's sphere,
+a psionicist's weapons). Those the mod adds or changes are marked \* ([new
+items](PLAYER-GUIDE.md#new-items) says what they are).
+
+| Class | Magic weapons | Its kits |
+|---|---|---|
+| Fighter | every one but the double spears and trikals (gladiators' alone) | **Ravager:** none of the bows, slings, Windlash\*, chatkchas, Dag's Dagger, Javelin\* +1 or Darts\* +1 (thrown) |
+| Gladiator | every one | **Twin-blade:** none of the two-handed ones (great axes, gythkas, polearms, quarterstaffs, two-handed swords, lotulises, double spears, trikals, bows, staff sling), but the cahulaks, a blade in each hand. **Brute:** in melee only Great Axe +3, Headsman\*, the gythkas, the polearms, the quarterstaffs and Wake of the Ravager's two-handed swords, lotulises, double spears and trikals (not the cahulaks); any missile weapon |
+| Ranger | every one but the double spears and trikals (gladiators' alone) | **Seeker:** only its sphere's, bows too: air, the daggers, the cahulaks, bows, slings, Windlash\*, the chatkchas, Javelin\* +1, Darts\* +1; earth, the metal, obsidian, stone and wooden ones (wooden bows; no bone, no slings); fire, the obsidian ones alone (no bow); water, the bone and wooden ones. It has no ranger's expertise with the bow either, unless the bow is its weapon spec |
+| Thief | every one but the double spears, trikals and Javelin\* +1 | **Shinobi:** only Greenbright\*, Searing Blade\*, Shadowseeker\*, Mindshard\*, Stillwater\*, Dag's Dagger, Terror Blade, Galefang\*, Nightsliver\*, Hayneedle\*, the quarterstaffs, bows, slings, Windlash\*, the chatkchas and Darts\* +1 |
+| Preserver | Hornblade +1 (a bone long sword the game lets preservers use), Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Quarterstaff +2, Balk's Staff +1, Parting Staff +1, Sling +2, Sling +1, Windlash\* +1, Darts\* +1 | **Battle Mage:** also those of its chosen weapon spec |
+| Cleric of air | every dagger (Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1), Bow +2, Phrain's Bow +1, Dunesong\* +1, Sling +2, Sling +1, Windlash\* +1, Skycutter\* +2, Chatkcha +1, Ironwhirl\* +2, Cahulaks +2\*, Emberlash\* +1, Cahulaks +1\*, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
+| Cleric of earth | Dragonsbane +4, El's Drinker +2, Dark Flame +2, Bloodwrath +1, Greenbright\* +2, Searing Blade\* +2, Shadowseeker\* +1, Mindshard\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Glasshewer\* +2, Soulcrusher +1, Axe +1, Great Axe +3, Headsman\* +2, Linebreaker\* +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, Deepbiter\* +1, Ironwhirl\* +2, Emberlash\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Great Sword\* +3, Great Sword\* +2, Lotulis\* +2, Lotulis\* +1, Obsidian Lotulis\* +1, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
+| Cleric of fire | Dark Flame +2, Bloodwrath +1, Searing Blade\* +2, Mindshard\* +1, Nightsliver\* +2, Glasshewer\* +2, Blackmace +1, Emberlash\* +1, Skycutter\* +2, Chatkcha +1, Obsidian Lotulis\* +1, Javelin\* +1 (not the obsidian Terror Blade: the game's own lists keep it from fire clerics) | **Elementalist:** its second sphere's too |
+| Cleric of water | Stillwater\* +1, Hayneedle\* +1, Drakejaw\* +1, Gythka +3, Gythka +2\*, Kreenfang\* +1, Polearm +1, Thornwall\* +1, Mace +2, the three quarterstaffs, Gutterknot\* +1, Cahulaks +2\*, Cahulaks +1\*, Bow +2, Phrain's Bow +1, Dunesong\* +1, Bone Great Sword\* +1, Darts\* +1 (not the bone Swiftbite, Draketooth or Hornblade: the game's own lists keep them from water clerics) | **Elementalist:** its second sphere's too |
+| Druid | every one but Great Axe +3, Headsman\*, the great swords, double spears and trikals | **Grove Warden:** only those its sphere allows, as a cleric of that sphere. **Lifebinder:** only Mace +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, the slings and Windlash\* |
+| Psionicist | Searing Blade\* +2, Mindshard\* +1, Stillwater\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Gutterknot\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Darts\* +1; with a fighter, gladiator, ranger or thief class, also the metal short swords Greenbright\* +2 and Shadowseeker\* +1 (the game's lists give no psionicist a metal sword), Mace +2, Blackmace +1, Sling +2 and Sling +1, its other class's lists allowing them; with a cleric class, only those its sphere allows too, and its cleric's list adds some (Greenbright\* and Shadowseeker\* with earth, Blackmace +1 with earth or fire, Mace +2 with water, the slings with air) (the Searing Blade and Mindshard with fire or earth, Stillwater with water) | — |
+| Cleric with a fighter class | its sphere's, as a cleric of that sphere, and those the game's lists keep from that sphere's clerics alone (the Terror Blade with fire; Swiftbite, Draketooth and Hornblade with water) | **Battle Dancer** (an elf cleric/fighter): only the long swords and bows, whatever its sphere: Dragonsbane +4, Swiftbite +2, El's Drinker +2, Dark Flame +2, Draketooth +1, Hornblade +1, Bloodwrath +1, Bow +2, Phrain's Bow +1, Dunesong\* +1 |
+
 ### Body armour
 
 | Icon | Material | Item | Bonus / power | Where |
@@ -190,7 +214,7 @@ Worn in a hand, in this game.
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
 | ![](docs/items/els-shield.png) | Leather | El's Shield | +2 | Notaku's payment in the Red Sands Plateau for a mastyrial's stinger; Zenalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
-| ![](docs/items/drake-shield.png) | Leather | Drake Shield | +1, Resist Fire on its wearer while worn | the Hot Springs' Templar |
+| ![](docs/items/drake-shield.png) | Leather | Drake Shield | +1 (AC 3 better in a hand), Resist Fire on its wearer while worn | the Hot Springs' Templar |
 | ![](docs/items/gutterward.png) | Wooden | ***Gutterward*** | the game's wooden shield +1: AC 2 better in a hand | on a **skeleton** in the Tari's warrens (the sewers): one of the three there |
 | ![](docs/items/ironbulwark.png) | Metal | ***Ironbulwark*** | a metal shield +3, the game's first: AC 4 better in a hand | carried by the **Guardian** of Balkazar's fortress (the one with the Chatkcha +1), with the Chitinward Arms |
 | ![](docs/items/chameleon-gloves.png) | Leather | Chameleon Gloves | blind whoever they touch | Mikquetzl |
@@ -214,6 +238,7 @@ Worn in a hand, in this game.
 | ![](docs/items/cloak-of-elvenkind.png) | Cloak | ***Cloak of Elvenkind*** | a grey cloak: [all but invisible](PLAYER-GUIDE.md#hiding-in-shadows) in a fight (hiding at 95 under the open sky, 90 under a roof, whatever the light); thieves and rangers only | the **Elven Leader**'s gift with his Gythka +2, after the fight with his men: "And take this cloak, woven by my own tribe for our best runners..." (left on the ground by him when it can't be carried, as the Gythka is); Assalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | Biofeedback on its wearer while worn | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
 | ![](docs/items/amulet-of-magic-resistance.png) | Neck | ***Amulet of Magic Resistance*** | 15% magic resistance, added to the wearer's own (as from Mind Bar); it never shatters | carried by the **greater earth elemental** in the Grey Isles' Collapsed Tunnel, dropped where it dies |
+| ![](docs/items/eternal-light-coin-necklace.png) | Neck | Eternal Light Coin | a light that never runs out ([carried lights](#carried-lights)) | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)) |
 | ![](docs/items/obsidian-necklace.png) | Neck | Obsidian Necklace | Disintegrate, cast from the USE screen (7 charges) | the Troop Leader |
 | ![](docs/items/iron-necklace.png) | Neck | Iron Necklace | Fireball, cast from the USE screen (12 charges) | the Hermit |
 | ![](docs/items/golden-torque.png) | Neck | Golden Torque | none in the data (no spell or plus): metal, so the Wand of Metal Detection points to whoever carries it; Alagorn's story says its wearer takes on its maker's morals | — (no script gives it) |
@@ -236,7 +261,7 @@ Worn in a hand, in this game.
 | ![](docs/items/wildwynd-wand.png) | Wildwynd Wand | Confusion (70 charges) | dropped by Queen Cheee-smak-tunk! of the dark spiders in Undermountain (Darkhold) when she is defeated |
 | ![](docs/items/wand-of-metal-detection.png) | Wand of Metal Detection ("Metal Detection" in the game) | detects metal (25 charges) | the sage's gift in the Red Sands Plateau, after he identifies the party's magic items (with an obelisk gem) |
 | ![](docs/items/llods-rod.png) | Llod's Rod | travel between the obelisks | the Visionary |
-| ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | read as a scroll is (right-click it in the inventory, click its icon): the one whose pack it is in gains a point of WIS for good (at most 25), and the tome is gone. Not in a fight, as no scroll can be read in one | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
+| ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | read as a scroll is (right-click it in the inventory, click its icon): the one whose pack it is in gains a point of WIS for good (at most 25), and the tome is gone. Not in a fight, as no scroll can be read in one (in Wake of the Ravager it is the other way round: [only in a fight](RAVAGER.md#the-mods-gear-in-the-sequel)) | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
 | ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/celgor-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Celgor's six scrolls*** | used once | many places; Celgor's in [his shop](FEATURES.md#celgor) in the slave pens, spells the game has no scroll of; and a scroll of any preserver spell on a defiler's body ([defilers' scrolls](FEATURES.md#defilers-scrolls)) |
 
 ## Every mundane weapon
@@ -341,13 +366,14 @@ the Arrows +3, and the game's leather Helm (![](docs/items/leather-helm.png)) on
 
 ## The mod's new items
 
-Three missing objects found by ElWardoLoco (Preserver Engine) use the game's existing encounters.
+Three things the game meant to give and never did (found by ElWardoLoco, Preserver Engine) are in it
+with the mod:
 
 | Item | Value in ceramic | Where to find it |
 |---|---:|---|
-| Announcer's money box (1067) | 500 inside | Spare the defeated Announcer. Open the coin heap at his feet for five sacks of 100. |
-| Feather (1269) | 5 | Hit the arena quirri for two feathers. One nest also holds a feather with the magical fruit. |
-| Helm +1 (2643) | 4,000 | Chest 1205 in the Subterranean Temple holds one. It uses the game's helm picture. |
+| Announcer's money box | 500 inside | Spare the defeated Announcer. Open the coin heap at his feet for five sacks of 100. |
+| Feather | 5 | Hit the arena's vulture for two feathers. One nest also holds a feather with the magical fruit. |
+| [Leather Helm +1](#head) | 4,000 | A chest in the Subterranean Temple beneath Teaquetzl. |
 
 What the mod's [new items](FEATURES.md#new-items) cost, the armour that needs saying more of,
 their icons and names, what Alagorn tells of them, and Pehtucl's chest. Where each is, and what it does, is in the
@@ -476,8 +502,8 @@ greater set, +2: the chest 3 better and the arms and legs 2 each, AC 5 to AC −
 and its chest gives Free Action while worn. Neither is armour to the class
 rules, as Bracers of Defense aren't, so a thri-kreen druid (Thy'rokh, K'ratchek)
 or psionicist may wear it under the [class restrictions](CHARACTERS.md#what-each-class-may-use);
-a kit that wears no armour may too. Its pieces have no material. Worn, every piece counts as armour, the arm
-piece too, for a thri-kreen gladiator's armour bonus (a fifth of its level), in both games.
+a kit that wears no armour may too. Its pieces have no material. The one rule that
+counts it as armour, every piece of it worn, is a thri-kreen gladiator's armour bonus (a fifth of its level), in both games.
 
 The lesser set is spread over Shattered Lands' thri-kreen foes: the chest is worn by the
 champions' Tohr-kreen, so it is there only in a game where the [champions'
@@ -538,10 +564,10 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 The [item tables](#every-magic-item) show each magic item's inventory icon. Many adapt the
 plain item's picture. The named weapons, shields and each tier of Bracers of Defense are
 drawn pixel by pixel (Codex drew the named weapons, the worn items and the bracers). Each shimmers in its story colour as the game cycles its palette. No glow
-covers more than 15% of an icon: where a whole blade or head would glow, sparks run along it.
+covers more than about 15% of an icon (a small one keeps at least four pixels): where a whole blade or head would glow, sparks run along it.
 
 Bloodwrath is the original game's fire example. In the mod, the Searing Blade, Emberlash,
-Nightsliver, Drakejaw and the Drake Armor also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
+Nightsliver, Drakejaw, Headsman, the Obsidian Lotulis +1 and the Drake Armor also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
 the Boots of Speed, the Sling +1, Greenbright and Ironbulwark (both of the Green Age's iron) shine green. Silk Armor, the Living Cloak
 and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
 Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
@@ -566,7 +592,7 @@ Soulcrusher, the magic arrows, El's Drinker, Balk's Staff, El's Shield, the Helm
 Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces. The mod's own magic
 items are never in fire by default: they shine as their story has it (fire for the burning ones,
 such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that kind (water's
-blue, the air's white and blue, violet or green). The games' own glows cover 3 to 12% of an icon.
+blue, the air's white and blue, violet or green). Most of the games' own glows cover 3 to 20% of an icon.
 
 Dropped items show their icons on the map. A magic weapon glints on its wielder's figure
 in the same colours. The game's names are at most 15 letters, so the rings are
@@ -582,10 +608,11 @@ first: **Leather Inixhide**, **Metal +1 Shadowseeker** in the item box.
 
 **Alagorn**, the wizard of the Painted Badlands who identifies magic items,
 tells the story of every one of the mod's magic items in [Every magic
-item](#every-magic-item) but the plain Gythka +2, the Cahulaks +1 and +2, the
-Boots of Speed, the two girdles, the Amulet of Magic Resistance, the spell
-arrows and Celgor's scrolls when
-the party carries it, in the menu the game would put it in (swords, weapons,
+item](#every-magic-item) when the party carries it, but for the plain Gythka +2, the
+Cahulaks +1 and +2, [the sequel's weapon kinds](#the-mods-new-items) (great swords, lotulis,
+double spears, trikals, javelin and darts), the Chitinward, the Boots of Speed, the two girdles, the
+Amulet of Magic Resistance, the spell arrows and Celgor's scrolls. The story is in the
+menu the game would put the item in (swords, weapons,
 rings, armor, shields, clothes or other items), before "Nothing". As with the
 game's own, one story for each kind: the five pairs of bracers share one, and
 so do both rings of protection. The pieces of [the Warden's Plate](#the-wardens-plate) a game from
@@ -658,9 +685,9 @@ Each piece on its own, as the chest.
 |---|---|---|
 | Leather arm or leg armour | 0% | 55% (needs 10) |
 | Ring, brigandine or scale arm or leg armour (bone) | 0% | 50% (needs 11) |
-| Chain arm or leg armour; Grey's Scale (metal) | 0% | 40% (needs 13) |
+| Chain arm or leg armour | 0% | 40% (needs 13) |
 | The sequel's ***Warden's Arms***, ***Warden's Legs*** (metal, +1) | 0% | 45% (needs 12) |
-| Tanelyv's Armor arms or legs (metal, +2) | 0% | 50% (needs 11) |
+| Tanelyv's Armor arms or legs; Grey's Scale (metal, +2) | 0% | 50% (needs 11) |
 | ***Chitinward Arms***, ***Chitinward Legs*** (none, chitin: cloth's, +1) | 0% | 50% (needs 11) |
 | The sequel's ***Chitinward Arms***, ***Chitinward Legs*** (+2) | 0% | 55% (needs 10) |
 | ***Bracers of Defense*** AC 9 (the sequel's plain pair; no material: cloth's, +1) | 0% | 50% (needs 11) |
