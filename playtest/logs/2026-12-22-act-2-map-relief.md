@@ -52,4 +52,4 @@ Pictures: the pull request's.
   and (60,68). The strips follow each piece's foot, and the borders drew as in the editor. Arrivals only.
 - The start failed until a stale `/tmp/.X55-lock` was removed: its Xvfb had died in the last pause.
 - The clumps had put 51 plants, stones and bones partly over walls and cliffs on 36 and 16. All now
-  stand clear of them, most within 25 pixels of where they were. Not looked at in the game since.
+  stand clear of them, most within 25 pixels of where they were. Seen at 36 (24,40) and (106,22) and at 16 (104,22).

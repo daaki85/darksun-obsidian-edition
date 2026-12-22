@@ -23,7 +23,7 @@ BOXES, FREE = 0x09, 0x30 + 0x32D  # the box list's head and the free list's, in 
 SIZE, NEXT, NONE = 13, 0x0B, 0xFFFF
 ROUND = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
 # (a save's own files, in the game's folder and GOG's cloud_saves)
-SAVED = ("*.SAV", "*.sav", "CHARSAVE.GFF", "charsave.gff")
+CHARACTERS = "charsave.gff"
 
 
 def choices(layout, game_name):
@@ -204,8 +204,9 @@ def _writable(log, ranges):
 
 
 def _saves(folders):
-    return sorted({path for folder in folders for pattern in SAVED for path in folder.glob(pattern)
-                   if path.is_file()})
+    """However their names are spelt: on Linux too the game and the Loader find Save01.Sav."""
+    return sorted(path for folder in folders for path in folder.iterdir()
+                  if (path.suffix.lower() == ".sav" or path.name.lower() == CHARACTERS) and path.is_file())
 
 
 CURRENT = None  # the Test of this run
