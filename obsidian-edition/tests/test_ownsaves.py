@@ -54,6 +54,23 @@ class OwnSaves(unittest.TestCase):
             ownsaves.bring(str(self.game))
             self.assertEqual((self.own() / "SAVE01.SAV").read_bytes(), b"played since")
 
+    def test_wakes_saves_from_gogs_shortcut_fill_only_empty_slots(self):
+        """Wake's saves in cloud_saves, where GOG's shortcut keeps them, never showed in the Loader's game: each
+        in a slot the game's folder has nothing in is copied, with its date; a slot in both stays as it is."""
+        self.assertEqual(ownsaves.bring_cloud(str(self.game), str(self.game)), [])  # (no such folder)
+        cloud = self.game / "cloud_saves"
+        cloud.mkdir()
+        for name in ("save01.sav", "SAVE02.SAV", "CHARSAVE.GFF", "DARKRUN.GFF", "SAVE01-backup.SAV"):
+            (cloud / name).write_bytes(b"cloud")
+        os.utime(cloud / "save01.sav", (1000, 1000))
+        (self.game / "SAVE02.SAV").write_bytes(b"game")
+        self.assertEqual(ownsaves.bring_cloud(str(self.game), str(self.game)), ["SAVE01.SAV"])
+        self.assertEqual((self.game / "SAVE01.SAV").read_bytes(), b"cloud")
+        self.assertEqual(os.stat(self.game / "SAVE01.SAV").st_mtime, 1000)
+        self.assertEqual((self.game / "SAVE02.SAV").read_bytes(), b"game")
+        self.assertFalse((self.game / "DARKRUN.GFF").exists())
+        self.assertEqual(len(list(cloud.iterdir())), 5)
+
     def test_each_save_is_read_from_its_own_folder_first(self):
         for self.sequel in (False, True):
             (self.game / "SAVQ01.SAV").write_bytes(b"game")

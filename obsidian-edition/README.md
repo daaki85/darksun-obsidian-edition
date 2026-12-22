@@ -339,8 +339,8 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
 | Start `launch --dosbox` | DOSBox from then on: Dark Sun Recompiled isn't looked for until `--recompiled` names it again. |
 | Press **Restore defaults** | The **DOSBox** section's engine choice is cleared, so the default row applies again. A choice made with `--recompiled` or `--dosbox` is kept. |
 
-With no engine chosen, the **DOSBox** section still shows one as if it were, though Dark Sun Recompiled is
-what starts. A click on the one shown changes nothing: click the other first, then the one you want.
+The **DOSBox** section shows the engine the next start uses. When the Loader finds Dark Sun Recompiled, it is
+the first in the list: choose it to go back to it after an emulator.
 
 The line at the head of the Options tab's **Dark Sun Recompiled** section says whether the next start
 is on it. The dice log says which engine runs as the game starts.
@@ -674,8 +674,8 @@ drops the weapon specs.
 |---|---|---|
 | Shattered Lands in DOSBox-X or GOG's DOSBox (from the Loader, or GOG's way) | The game folder's `cloud_saves` folder, if it has one (GOG's release makes it). A slot that isn't there is read from the game folder. With no `cloud_saves` folder, the game folder. | The mod, on any engine. The original game reads only page 1 of the save window (`SAVE*`, its own ten saves), and only a save with none of the new items. The other pages (`SAVB*`, `SAVC*`, `SAVD*`, `SAVQ*`) need the mod. |
 | Shattered Lands on Dark Sun Recompiled | The game folder only. An older copy of the same slot may still be in `cloud_saves`, from a game in DOSBox. | As above. Check which copy is the newer before you move or replace a slot. |
-| Wake of the Ravager from the Loader, on any engine | The sequel's own folder (a save in its `cloud_saves` folder doesn't show). Each start converts the roster, `DARKRUN.GFF`, `DARKSAVE.GFF` and the saves there, the quick saves too. | Only the Loader, until you convert them back. |
-| Wake of the Ravager without the Loader, GOG's way | GOG's setup puts the `cloud_saves` folder over the sequel's, as it does Shattered Lands', so look in both. To play such a save from the Loader or on Dark Sun Recompiled, copy it from `cloud_saves` into the sequel's folder (keep a copy of any file it would replace). | As the next row. |
+| Wake of the Ravager from the Loader, on any engine | The sequel's own folder (a save GOG's shortcut keeps in its `cloud_saves` folder is copied here at the start, if its slot here is empty). Each start converts the roster, `DARKRUN.GFF`, `DARKSAVE.GFF` and the saves there, the quick saves too. | Only the Loader, until you convert them back. |
+| Wake of the Ravager without the Loader, GOG's way | GOG's setup puts the `cloud_saves` folder over the sequel's, as it does Shattered Lands', so look in both. The Loader copies such a save into an empty slot by itself. To play one whose slot is taken, or on Dark Sun Recompiled without the mod, copy it from `cloud_saves` into the sequel's folder (keep a copy of any file it would replace). | As the next row. |
 | Wake of the Ravager on Dark Sun Recompiled without the mod | The sequel's folder only, the files in the game's own form. | The plain sequel. A file the Loader converted must be [converted back](RAVAGER.md#your-sequel-saves-are-converted) first, or put back from a backup. |
 
 `Show Save.bat` shows the party in any of these files ([other ways to start](#other-ways-to-start)).

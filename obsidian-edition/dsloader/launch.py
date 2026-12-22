@@ -1806,10 +1806,25 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
     LEFT_OUT.extend(areas.LEFT_OUT)  # (the new areas' layouts that couldn't be built: told, the game starts)
     try:
-        ravager.widen_files(ownsaves.bring(game_dir))
+        saves = ownsaves.bring(game_dir)
+        ownsaves.bring_cloud(game_dir, saves)
+        ravager.widen_files(saves)
     except OSError as e:
         raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
     sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
+
+
+def _start_gog_dosbox(exe: str, settings_conf: str, conf: str, dosbox_dir: str) -> subprocess.Popen:
+    """GOG's own DOSBox (either game) started with its settings and then ours. It is a Windows program:
+    where it can't run (Linux, macOS), a LaunchError that says what to do instead."""
+    try:
+        return subprocess.Popen([exe, "-conf", settings_conf, "-conf", conf, "-noconsole"], cwd=dosbox_dir)
+    except OSError as e:
+        if os.name == "nt":
+            raise LaunchError(f"The game's DOSBox couldn't be started ({exe}: {e.strerror or e}).") from None
+        raise LaunchError("The DOSBox that comes with the game is a Windows program and can't run here "
+                          f"({exe}: {e.strerror or e}). Install DOSBox-X (2025.01.01 or later) and choose its "
+                          "program on the Options tab, under DOSBox, or play with Dark Sun Recompiled.") from None
 
 
 def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
@@ -1836,7 +1851,7 @@ def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tup
     _prepare_wotr(game_dir, settings)
     _clear_end_files()
     conf = write_conf_wotr(game_dir, settings=settings)
-    return subprocess.Popen([exe, "-conf", settings_conf, "-conf", conf, "-noconsole"], cwd=dosbox_dir), None
+    return _start_gog_dosbox(exe, settings_conf, conf, dosbox_dir), None
 
 
 def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str,
@@ -1968,6 +1983,4 @@ def _launch(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[su
     if exe is None:
         raise LaunchError(f"No DOSBox.exe in {dosbox_dir}")
     conf = write_conf(game_dir, dice_log=problem is None, settings=settings)
-    return subprocess.Popen(
-        [exe, "-conf", settings_conf, "-conf", conf, "-noconsole"],
-        cwd=dosbox_dir), problem
+    return _start_gog_dosbox(exe, settings_conf, conf, dosbox_dir), problem
