@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 from typing import NamedTuple
 
-from . import areaart, areacheck, areas, dataitems, regionmap as art
+from . import areaart, areacheck, areas, dataitems, islesart, regionmap as art
 from .areas import COLS, OBJECT, ROWS, SQ
 
 SPECK = 30  # Pixels: a smaller picture is dust, not a piece of scenery.
@@ -29,6 +29,7 @@ REPEATS = .25
 EVEN = {"sl": 1.15, "wotr": 1.45}
 HIDING = .04
 SHOWN = 5  # pieces over walls told one by one
+ROW, SLACK, STRIDE = 4, 4, 7*SQ  # figures in an even row, and pixels: off their places, and from one to the next
 
 
 class Look(NamedTuple):
@@ -46,6 +47,7 @@ class Map(NamedTuple):
     things: list  # (x, y, left, top, frame, mirrored, object) for each scenery picture
     black: set
     dark: set
+    people: tuple = ()  # (x, y) for each person and creature
 
 
 def read(files, area, ground, objects):
@@ -59,10 +61,11 @@ def read(files, area, ground, objects):
                 black.add(t)
             if used and sum(n * sum(colours[3*i:3*i+3]) for n, i in used) <= DARK * 3 * sum(n for n, _ in used):
                 dark.add(t)
-    things = []
+    things, people = [], []
     for x, y, height, flags, obj in OBJECT.iter_unpack(region["ETAB", area]):
         record = objects.get(("RDFF", abs(obj)))
         if record and dataitems.HEADER.unpack_from(record)[2] in (2, 5):
+            people.append((x, y))
             continue
         try:
             dx, dy, frame = art.object_frame(files, obj)
@@ -70,7 +73,7 @@ def read(files, area, ground, objects):
             continue
         if frame.mask.convert("L").histogram()[255] >= SPECK and 0 <= x < COLS*SQ and 0 <= y < ROWS*SQ:
             things.append((x, y, x - dx, y - dy - height, frame, bool(flags & 0x80), abs(obj)))
-    return Map(region["GMAP", area], region[ground, area], things, black, dark)
+    return Map(region["GMAP", area], region[ground, area], things, black, dark, tuple(people))
 
 
 def stock_map(stock, area):
@@ -246,6 +249,35 @@ def look(place, off_walls):
                 hidden, loose)
 
 
+def even_rows(points):
+    """[the points of each block with ROW or more in a line, all the same step apart. Rows side by side are one block]."""
+    points = sorted(set(points))
+    groups = []
+
+    def at(x, y):
+        return next((p for p in points if abs(p[0]-x) <= SLACK and abs(p[1]-y) <= SLACK), None)
+    for i, a in enumerate(points):
+        for b in points[i+1:]:
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            if not 2*SLACK < max(dx, abs(dy)) <= STRIDE:
+                continue
+            row = [a, b]
+            while (after := at(row[-1][0] + dx, row[-1][1] + dy)) and after not in row:
+                row.append(after)
+            if len(row) >= ROW:
+                joined = [g for g in groups if any(math.dist(p, q) <= STRIDE for p in g for q in row)]
+                groups = [g for g in groups if g not in joined] + [set(row).union(*joined)]
+    return [sorted(group) for group in groups]
+
+
+def called(layout):
+    """Where the groups wait that a script calls onto the map: nobody sees them stand there."""
+    from .areaset import walk
+    names = {node["ambush"] for node in walk({k: layout.get(k) for k in ("actors", "triggers", "encounters", "hooks")})
+             if isinstance(node.get("ambush"), str)}
+    return {tuple(a["at"][:2]) for a in layout.get("actors", []) if a.get("group") in names}
+
+
 def warnings(stock, layout):
     """(words, square or None) for each way a map is unlike the ones the game shipped."""
     place = layout_map(stock, layout)
@@ -268,6 +300,13 @@ def warnings(stock, layout):
             yield f"The piece at {x}, {y} hides a wall. Plants, stones and bones stand clear of walls", (x, y)
         if len(found.covering) > SHOWN:
             yield f"{len(found.covering) - SHOWN} more pieces hide a wall", found.covering[SHOWN]
+    beds = [tuple(row[:2]) for _, row in layout.get("objects", []) if row and (
+        islesart.scenery(row[4]) in ("bed", "pallet") or type(row[4]) is int and stock.names.get(abs(row[4])) == "Bed")]
+    for points, what in ((set(place.people) - called(layout), "people or creatures"), (beds, "beds")):
+        for group in even_rows(points):
+            x, y = group[0]
+            yield (f"{len(group)} {what} stand in even rows. Move some a step or two. The game's own maps hardly ever "
+                   "line up four"), (x//SQ, y//SQ)
 
 
 def main(argv=None):

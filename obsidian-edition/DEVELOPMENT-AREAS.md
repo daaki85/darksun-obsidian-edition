@@ -53,8 +53,31 @@ put.squares, put.tiles, put.left, put.notes                    # changed squares
 - **`"recolour": {"33": [9013]}`** names the objects drawn for another area's palette. The build gives each a private
   copy in the map's colours (`Imports.shaded`). A negative area is the other game's. Doors are left out: the engine
   knows them by number (`areastory.DOOR_NUMBERS`).
-- `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h. The other game's
-  fixtures come as plain scenery (`areaart.pictures_only`), as a record would make them a gem to pick up.
+- `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h.
+
+### Fixtures from the other game
+
+A torch, a well, a chest, shutters or a fire ring of the other game does here what it does at home
+(`areaart.standing`, `Imports.fixture`). An item's record would make it a gem to pick up, so it takes one of this
+game's plain fixtures (`FIXTURES`), by the type's second flag byte (`areacheck.USES`, +0Fh in Shattered Lands'
+types and +0Bh in Wake's):
+
+- **Bit 1, `WORKS`**: Use plays the object's `SCMD` from slot 34, then slot 0 again. Torches, candles, wardrobes,
+  shutters.
+- **Bit 8, `OPENS`**: Use shows the contents. A chest comes empty, as pieces leave loot behind.
+- **Neither**: Look names it. Doors stay pictures.
+
+The name comes from this game's list, or `NAMED`. Shattered Lands' Look box reads it from the record's `NAME`
+attribute, not from the item.
+
+- **Wells and fire rings** work by a script or by their number. `areaart.at_home` gives each a `water` or `rest`
+  use, unless the layout has its own. A game's own wells get theirs too. A map that forbids rest keeps its rings cold.
+- **Lights.** `worldlights` knows a light by its picture, and a copy's number is new. `worldlights.copied` gives it one
+  from 23000, 70 for each light, plus the area, so the Loader can tell what it is.
+- **Colours.** With no `recolour` entry, a borrowed object is taken from the colours of the area that holds the most
+  of it (`Stock.homes`). Area 1's palette has bright pink where others have their shade.
+- **Trap**: Wake gives no use to a thing with a number from 12000 on, the range other borrowed scenery takes. Its
+  fixtures start at 25000. 8790 and 24990 worked too.
 
 `areaeditpiece.py` is the window and the piece on the pointer. `tests/test_areapiece.py` compares a copied house with the
 original pixel by pixel.
@@ -72,6 +95,7 @@ python -m dsloader.arealook "C:/Games/Shattered Lands" my-map.json --other "C:/G
 |---|---|---|
 | borders | how deep each side is with only plain ground nobody can walk on. The black outside a building doesn't count | 5 squares at most |
 | mirror | how far the open ground matches its mirror image: 1 is wholly, 0 is chance | 0.60 at most |
+| rows (a warning only) | people, creatures or beds, four or more in a line the same step apart within 4 pixels. Groups an `ambush` calls in are left out | one line in each game |
 | repeats | the share of open ground in 11 by 11 stretches of a shape found three times or more | 0.16 at most |
 | even | how far apart pieces stand, against as many thrown at random | 0.39 to 1.08 (SL), 0.53 to 1.41 (Wake) |
 | over walls | plants, stones and bones whose picture is a tenth over a wall | 4% at most |
@@ -991,6 +1015,14 @@ only allows an action once. Mark externally supplied flags with
 `"external":["Orders"]`, and flags this map sets that only other maps read
 (the isle's `Two guards`). This only suppresses a warning. It never
 shares a number or writes anything to another layout.
+
+**Scenes the party can miss** (`areaways.py`): a trigger with a scene (a message, a fight, a reward) that spans a
+way is shut, and the party walks from each arrival. If it still reaches both sides, the finding names the square of
+the shortest way round that lies farthest from the trigger. A long thin trigger's two sides are its long ones. Any
+other spans a way when the ground within two squares of it falls apart without it. Triggers that share the flag that
+stops them (`unless Seen` and `set Seen`) are one scene. Ground that a script opens counts once the party can reach
+that script. A creature's `sight` is tried too, when another script waits for a flag only it sets. `"missable": true`
+on a trigger or a `sight` leaves it out. The engine ignores the key.
 
 It also warns of three script mistakes found in play: two reveals on one
 path (only the last changes), `class` or `race` in a walk trigger (they read

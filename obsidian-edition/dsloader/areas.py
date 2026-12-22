@@ -1,4 +1,5 @@
 """Build area layouts from stock art. The editor and the Loader use the same builder."""
+import collections
 import json
 import struct
 from functools import cached_property, lru_cache
@@ -181,6 +182,20 @@ class Stock:
     def names(self):
         return areaart.object_names(self, self.resources)
 
+    @cached_property
+    def homes(self):
+        """{object: the area that holds the most of it}: the area whose colours it was drawn for."""
+        held = collections.defaultdict(collections.Counter)
+        for n in range(1, 255):  # (255 is the engine's own store)
+            if self.filename(n) not in self.files:
+                continue
+            region = gff.read_gff(self.files[self.filename(n)].read_bytes())
+            if ("PAL ", n) not in (self.scripts if self.game == "sl" else region):
+                continue
+            for *_, obj in OBJECT.iter_unpack(region.get(("ETAB", n), b"")):
+                held[abs(obj)][n] += 1
+        return {obj: counts.most_common(1)[0][0] for obj, counts in held.items()}
+
     def palette(self, n):
         """The colours one of this game's own areas is drawn in."""
         return self.scripts["PAL ", n] if self.game == "sl" else self.region(n)["PAL ", n]
@@ -303,8 +318,9 @@ class Stock:
             areaitems.prepare(borrowed, layout)
             layout = dict(layout)
             del layout["items"]
+        layout = areaart.at_home(self, layout)
         if areaart.needs_other(layout, "object"):
-            borrowed.inert = areaart.pictures_only(self, layout)
+            borrowed.fixtures = areaart.standing(self, layout)
         if borrowed.item_ids or areaart.has_art(layout) or areaart.needs_other(layout, "object"):
             layout = borrowed.resolve(layout)
         local = areaart.local_art(layout)

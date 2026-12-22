@@ -862,3 +862,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-two-keys-freeze.md) | Two keys pressed close together stop either game for good; the guard mended, with a control |
 | [2026-12-22](2026-12-22-elven-evenings.md) | Elven evenings at the caravan and in Shadow Square: dance, dice, moon reading, night shop, dawn, a fight, save and load; the sequel's room for people found |
 | [2026-12-22](2026-12-22-outfit-pixels.md) | Stray and missing pixels in the class outfits repaired: single pictures of an outfit held on the party in both games, before and after (`outfitpose.py`) |
+| [2026-12-22](2026-12-22-borrowed-fixtures.md) | Torches, wells, fires, shutters and chests of one game on a map of the other: lit, put out, drunk from, opened; candles that are out no longer light the ground |
