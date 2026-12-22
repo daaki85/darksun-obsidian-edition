@@ -36,6 +36,13 @@ for two weapons (DEX 12). Three guards beside the party struck six times in a ro
 
 - A jump to (80, 48) in 0x28 lands the leader on top of a wall, and no jump or walk leaves it. Reload, and use (84, 44).
 
+Arant (0x04, a jump to (81, 65); his guard's "Halt!" comes up, Goodbye closes it) was played on two builds:
+
+- With PR 1361, which moves Greenbright to the Isles, and his shield taken off with it: Bone Cahulaks +1 in hand, no shield,
+  the new figure. In a fight he swings three times a round, twice with the main head and once with the other (THAC0 13, 1 better
+  for the weapon, 2 and 4 worse for two heads).
+- Without it: Greenbright and his shield in hand, their figure, the cahulaks in his pack.
+
 ## Wake of the Ravager
 
 - The Pyramid garden's five defilers carry the bone dagger (item type 126). It is in the pack until a fight starts,
