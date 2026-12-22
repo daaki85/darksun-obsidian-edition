@@ -62,13 +62,25 @@ class Cliffs(unittest.TestCase):
 
     def test_the_kit_holds_stencils_and_numbers_only(self):
         kit = arearecast.kit("cliffs")
-        self.assertEqual(set(kit), {"about", "area", "rock", "low", "corner", "rim", "face", "foot", "land", "walls"})
+        self.assertEqual(set(kit), {"about", "area", "rock", "low", "corner", "rim", "face", "foot", "land", "walls",
+                                    "shade"})
         self.assertEqual(set(kit["walls"]), set(range(1, 13)))
         self.assertTrue(all(len(row) == 16 for rows in kit["land"].values() for row in rows))
         self.assertEqual({len(rows) for rows in kit["land"].values()}, {16})
         for wrong in ("ridge", "../tiles/sl/druid"):
             with self.assertRaises(ValueError):
                 arearecast.kit(wrong)
+
+    def test_the_ruins_kit_too(self):
+        kit = arearecast.kit("ruins")
+        self.assertEqual(set(kit), {"about", "area", "rock", "low", "land", "shade", "walls"})
+        colours = [c for step in kit["rock"] for c in step]
+        self.assertEqual(len(colours), len(set(colours)))
+        for group in ("land", "shade"):
+            self.assertTrue(all(len(rows) == 16 and all(len(row) == 16 for row in rows) for rows in kit[group].values()))
+        for tile in set(kit["land"]) & set(kit["shade"]):  # no pixel is both lit and shaded
+            self.assertFalse(any(a and b for lit, dark in zip(kit["land"][tile], kit["shade"][tile])
+                                 for a, b in zip(lit, dark)))
 
 
 @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")
@@ -98,6 +110,23 @@ class Recast(unittest.TestCase):
         self.assertEqual(number[8, 8], number[9, 9])  # bare rock takes one number wherever it stands
         rim = art.decode_frame(chunks["WALL", 2504])[2]
         self.assertEqual(len(rim), art.decode_frame(self.stock.scripts["WALL", 504])[1])
+
+    def test_a_ruined_wall_stands_on_the_layouts_ground_and_shades_it(self):
+        lit, dark = [33, 166], [33, 151]
+        ruins = {"kit": "ruins", "ramp": list(range(96, 111)), "land": [lit]*4, "low": [dark]*4}
+        layout = {**self.layout, "recast": {"31": ruins}, "walls": [[22, 31, 22]]}
+        spots = {(4, 4): 60, (5, 5): 60, (8, 8): 67}
+        region, chunks = self.stock.build(dict(layout, tiles=[[x, y, 31, n] for (x, y), n in spots.items()]))
+        number = {at: region["RMAP", 25][at[1] * areas.COLS + at[0]] for at in spots}
+        self.assertEqual(number[4, 4], number[5, 5])  # one plain ground: one number on every square
+        palette = self.stock.scripts["PAL ", 35]
+        built = art.decode_frame(region["TILE", number[4, 4]])[2]
+        for tile, columns in ((lit, range(8, 16)), (dark, range(8))):  # 60 is shade beside the wall, then light
+            plain = art.decode_frame(self.stock.tile(*tile, palette, True))[2]
+            self.assertEqual([[row[x] for x in columns] for row in built], [[row[x] for x in columns] for row in plain])
+        brick = art.decode_frame(region["TILE", number[8, 8]])[2]
+        self.assertLessEqual({c for row in brick for c in row}, set(ruins["ramp"]))
+        self.assertIn(("WALL", 2521), chunks)
 
     def test_a_wrong_rule_is_refused(self):
         for wrong in ({"5": dict(RULE, land=RULE["land"][:3])}, {"5": dict(RULE, ramp=[96])}, {"4": RULE},

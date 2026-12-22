@@ -652,6 +652,22 @@ a piece of high ground, west to east. It works out the tiles, the rims, the ends
 squares the rock closes. Lay the pieces from north to south, so each covers the
 face behind it, and pass `crag=True` for a rock that stands on the ground.
 
+The kit `ruins` borrows area 31's broken brick walls, for the key `"31"`. They stand on one ground
+all round, so `land` is that ground and `low` is the same ground in a wall's shade. Give one tile
+four times where the numbers are short: each piece then takes one number. A layout with this kit
+can't use area 31's plain sand under its own name, as the kit would color it: use a set with `clear`.
+
+- A wall across the map is two rows of face: tiles 67 to 72 over 80 to 85. Wall picture 22 is its
+  top course, on the row above, and tile 95 its shade, on the row below.
+- Where it has fallen only the lower row is left, 87 to 89 with pictures 27 to 29 above. Picture 23 over
+  tile 86 steps down from the full height and 24 steps up to it. It ends in tile 104 with picture 25 in the
+  west, tile 90 with picture 26 in the east.
+- A wall down the map is 56, 53, 57 and the shade 60. Rubble on it is 100, then 109 and 119 in turn, then 127.
+  It ends in 129, 96, 97 over 130, 105, 106. Its north end is picture 22 with 19 and 20 beside it.
+- Corners: 92, 101 and 111 down the west side where a wall across comes in from the west, and 53
+  in place of 56 or 57 on the row above the face where one goes out.
+- Walls take grid 192. Ground with rubble or shade on it is open.
+
 Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
 kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
 `"rims": [[40, 22, 5], ...]`. The build makes them scenery with the flag 20h, as Wake's own

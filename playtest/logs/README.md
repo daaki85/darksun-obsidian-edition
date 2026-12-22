@@ -854,6 +854,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-arant-night-guards.md) | Arant's camp by night: two on watch, twelve back by day, a night raid with four foes, nobody back after it |
 | [2026-12-22](2026-12-22-druids-isle-layout.md) | The Druid's isle's new layout: seen by day and at 23:00, the maze walked both sides of the clearing |
 | [2026-12-22](2026-12-22-giants-isle-layout.md) | The giants' isle's new layout: seen by day and at 23:00, the causeway's warning and fight, the chief's talk |
+| [2026-12-22](2026-12-22-curse-ruins-layout.md) | The curse ruins' new layout: seen by day and at 23:00, the west yard's ambush set off; raised scenery pieces that vanish |
 | [2026-12-22](2026-12-22-feyrs-in-tyr.md) | Feyrs in Tyr's streets: three streets, a pack a night, the bite's fear, sunlight; a freeze of the game's own keyboard code found |
 | [2026-12-22](2026-12-22-ravager-area-shade.md) | Wake of the Ravager's shade after a move to another area: the last area's colours before, right at the first drawing after, on five areas; Shattered Lands not affected |
 | [2026-12-22](2026-12-22-two-keys-freeze.md) | Two keys pressed close together stop either game for good; the guard mended, with a control |

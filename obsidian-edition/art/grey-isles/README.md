@@ -197,6 +197,13 @@ The Druid's maze is made that way.
 `chief-hut`, `squat-hut` and `fallen-hut` are the giants' three homes, in the basalt and earth
 colours of the lava maps (source areas 6 and 27). On another palette their colours are wrong.
 
+`fallen-column`, `fallen-shaft` and `fallen-drum` lie beside Shattered Lands' own standing
+columns (scenery 10158 and 10165) and take their greys. They block the squares under them.
+On a map from area 6 they match. `broken-column` is the older, blue one.
+
+The walls of the curse ruins are the game's own, from area 31, recast in black stone:
+see [`recast`](../../DEVELOPMENT-AREAS.md#what-the-layout-records).
+
 Use `tomb` as the switch and `tomb-open` for a fixed open picture.
 Only `ember-vent` emits light. `halfling-bloom` is supplied
 as a separate inventory picture in items/sl. `heir-well`, `survivor-well` and `chief-giant`
