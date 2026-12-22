@@ -37,7 +37,7 @@ can't be turned off, even by an older settings file that has it unticked.
 - [Rule changes](#rule-changes): [rules the game got wrong](#rules-the-game-got-wrong),
   [characters](#characters), [weapons and armour](#weapons-and-armour), [magic](#magic)
 - [More character customization](#more-character-customization)
-- [New content](#new-content): the new spells, people and items, the area editor and [the Grey Isles, Act 1](#the-grey-isles-act-1)
+- [New content](#new-content): the new spells, people and items, the area editor and [the Grey Isles](#the-grey-isles)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
 - [Day and night](#day-and-night), [the Merchants' Calendar](#the-merchants-calendar)
@@ -584,11 +584,15 @@ things, people and doorways, and connects it to a map in either game; the Loader
 next start. **Always on** (a tool of its own; no switch). More: [Make your own area](AREA-EDITOR.md). How it
 works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md). **Both games.**
 
-### The Grey Isles, Act 1
+### The Grey Isles
 
-A road toward the Grey Isles, east from the Elven Slavers' camp through the Far Sands, a cliff over the
-silt and an old halfling tunnel. It brings new people and foes, two Journal quests and five of the mod's
-magic items, up to a cave-in left for a later act. **Always on** (with *New items* off its finds are plainer). More: [the Grey
+SSI's dropped expansion, in four acts. A road runs east from the Elven Slavers' camp through the Far Sands
+and a cliff over the silt to an old halfling tunnel (Act 1). Past its lamps lie the merchants' isle, House
+Tsalaxa's outpost and a ssurran village at odds with each other (Act 2), then the Druid's isle, the giants'
+isle and the ruins of an old curse (Act 3), and a maze below them where shapechangers keep their ruler (Act
+4). It brings new people, foes, Journal quests, the Grey's Scale's chest and helm and eight of the mod's
+magic items, and a war band from the Isles at the game's last battle if the tribe and the house make peace.
+**Always on** (with *New items* off its finds are plainer). More: [the Grey
 Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); its people, [People](PEOPLE.md#the-grey-isles-road), and its
 items, [Items](ITEMS.md) (spoilers). How it works:
 [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles). **Shattered Lands only.**

@@ -27,6 +27,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
 - [The cooked vulture](#the-cooked-vulture)
 - [Legcrusher at the fountain](#legcrusher-at-the-fountain)
 - [The Grey Isles road](#the-grey-isles-road)
+- [On the Grey Isles](#on-the-grey-isles)
   - [Hadra, Garr and Toma](#hadra-garr-and-toma)
   - [The Old Watcher](#the-old-watcher)
 
@@ -299,7 +300,8 @@ never a second.
 Bring the cord to Hadra ("We found Toma. He sent this.") for her salt money, **300 ceramic**, and
 **1,500 XP**. She leaves at once for the Cliff, whatever Toma said, and Garr keeps the camp. On the
 Cliff she waits by Toma and asks the party to find a cure for his bite from the tunnel's lamp keeper.
-The Journal's "Hadra's brother" ends on her plea. The cure is for a later act.
+The Journal's "Hadra's brother" ends on her plea. The Druid's cure, brought back to Toma, starts "Toma's
+arm", and Hadra pays for it with Linebreaker, a metal polearm +2.
 
 ### The Old Watcher
 
@@ -313,3 +315,25 @@ He also answers about the way on (there is none: find another) and about going b
 hunt the east fork in pairs). Once the party has seen the boat carved in the floor, he answers about
 that too. Asked about a cure, he says his people's healers went over to the isle long ago. A cleric
 who passes a WIS check can ask what he swore to do.
+
+## On the Grey Isles
+
+Past the tunnel's lamps (Acts 2 to 4; the Journal keeps their quests under "The Grey Isles"). Every
+one of them has a secret that comes out later in the story, so this list keeps to who they seem.
+
+- **House Tsalaxa's outpost** on the merchants' isle: the **patriarch**, who hires fighters against the
+  ssurran raiders; the **matriarch**, cold to strangers; their **daughter**; their sick son, the **heir**,
+  kept from view; the **captain** of the guards; and the **house agent** in the market, who sends fighters
+  to the hall by day. A **relic trader** in the market sells relics dug from under the isle and some of the
+  mod's own weapons and robes.
+- **The ssurran village** across the silt: **Dirssa**, chief since he killed the old chief, Kivssan; the
+  **shaman**, loyal to Kivssan's memory; and Kivssan's **spirit** by his grave.
+- **The matriarch's pilot**, at the isle's pier, sails the party to the outer isles.
+- **The Druid** on his own isle, who made the Grey's Scale; he gives its chest piece to those who bring
+  him his son, and enchants its helm.
+- **The giants' chief**, who welcomes guests who signal from the shoal and wants his cove cleared, and the
+  **Old Gardener**, the Old Watcher's twin, in the halflings' garden on the giants' isle.
+- **A prisoner** in the cells of the maze below the ruins of the curse.
+
+At the end the house and the tribe can make peace. If they do, two ssurran warriors (level 9, 46 hit
+points, as the game's own Village Hero) join the party at Shattered Lands' last battle.

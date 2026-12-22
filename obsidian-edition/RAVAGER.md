@@ -348,7 +348,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [The Merchants' Calendar](FEATURES.md#the-merchants-calendar) | yes | a year later: Wind's Reverence; the birthdays the same |
 | [Festivals](FEATURES.md#festivals) | partly | the festival days, the dice log's line and the shops' 10% off; a shop, the Harbinger's Roost and Zhur's Tavern in Tyr greet the party; no arena and no prizes ([festivals](PLAYING-WITH-THE-MOD.md#festivals)) |
 | [Make your own area](FEATURES.md#make-your-own-area) | yes | — (the editor opens either game's maps) |
-| [The Grey Isles, Act 1](FEATURES.md#the-grey-isles-act-1) | no | Shattered Lands only |
+| [The Grey Isles](FEATURES.md#the-grey-isles) | no | Shattered Lands only |
 | [Picture and music](FEATURES.md#picture-and-music) | the picture | the music device isn't needed: the sequel's music is its CD's audio |
 | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | Wide view, Smooth scrolling, Map zoom at the start, the map edge and Full log | the MT-32 ROMs and GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
 | [Shattered Lands' screens and icons in the sequel](FEATURES.md#shattered-lands-screens-and-icons-in-the-sequel) | the sequel's alone | [Shattered Lands' look](#shattered-lands-look-in-the-sequel) |

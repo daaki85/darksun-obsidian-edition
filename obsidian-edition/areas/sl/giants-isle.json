@@ -6505,7 +6505,7 @@
           "text": "This is the last one. I'll cut it so it grows back. If you'd done it, you'd have pulled up the roots!",
           "answers": [
             {
-              "text": "  Thank you. How do we stop the shapechangers?",
+              "text": "  Thanks. How do we stop the shapechangers?",
               "next": 9,
               "actions": [
                 {"give": {"item": "bloom"}},

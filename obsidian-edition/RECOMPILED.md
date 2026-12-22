@@ -28,9 +28,9 @@ your DOSBox installation and [back up your saves](README.md#files-backups-and-re
 
 **Installing it.** Unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
 folder, the one with `Start Obsidian Edition.bat`: the program is then `darksun-recompiled\dsun.exe` here. A
-`darksun-recompiled...` folder beside this one works too, but only when you start the game from the Loader:
-the program's own window looks for the mod around itself and doesn't know this folder's name. From then on the Loader starts it instead of DOSBox, with the dice log and the
-Loader's window as usual, unless an engine is chosen in the Options tab's **DOSBox** section
+`darksun-recompiled...` folder beside this one works too. Up to 0.2.7 that is only when you start the game from
+the Loader; from 0.2.8 the program's own window finds this folder as well, under the name its zip gives it. From
+then on the Loader starts it instead of DOSBox, with the dice log and the Loader's window as usual, unless an engine is chosen in the Options tab's **DOSBox** section
 (**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
 starts](ENGINES.md#which-engine-starts)). The dice log says
 which one runs as the game starts. The game's own `DSUN.EXE` is never taken for it. If you

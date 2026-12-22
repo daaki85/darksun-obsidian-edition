@@ -7,7 +7,8 @@ while one walks keeps the order but not the way: loaded, they stand with it for 
 script never runs again (the game's own way too: the Trustee of one save stood at a corner of
 his rounds, busy for good after a talk). The Loader takes such an order back (0, no order) once
 the person has stood still for STILL_FOR game seconds with it, out of fights; their script then
-sends them on, as it would have.
+sends them on, as it would have. The count is that person's, with that script, in that place: anyone else
+there, or a new script, starts it again.
 
 The table (DSUN's 3972:08AAh, a 13h-byte entry for each of the first 48 objects: +00h the order,
 +04h the script's address, +08h its file) is the game's per-creature scripts'. Wake of the Ravager's is
@@ -30,7 +31,7 @@ POSITIONS, POSITION_SIZE = ring.POSITIONS, ring.POSITION_SIZE  # (DS: each map t
 
 class StuckWalkers:
     def __init__(self):
-        self._still: Dict[int, Tuple[Tuple[int, int], int]] = {}  # object: (place, since)
+        self._still: Dict[int, Tuple[tuple, int]] = {}  # object: (whose walk and where, since)
 
     def forget(self) -> None:
         self._still.clear()
@@ -54,10 +55,11 @@ class StuckWalkers:
             if order != WALK or not script or kind != THING_CREATURE:
                 self._still.pop(thing, None)
                 continue
-            place = struct.unpack_from("<HH", places, thing * POSITION_SIZE)
+            # (another creature in the object's place, or another script, has a walk of its own: counted afresh)
+            walk = (who, entry[ADDRESS:FILE + 2], struct.unpack_from("<HH", places, thing * POSITION_SIZE))
             was = self._still.get(thing)
-            if was is None or was[0] != place or now < was[1]:
-                self._still[thing] = (place, now)
+            if was is None or was[0] != walk or now < was[1]:
+                self._still[thing] = (walk, now)
                 continue
             if now - was[1] >= STILL_FOR:
                 gd.guest.write(base + thing * ENTRY + ORDER, struct.pack("<H", 0))
