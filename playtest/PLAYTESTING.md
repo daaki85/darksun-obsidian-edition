@@ -1025,6 +1025,9 @@ to check the clear approach to the seat.
 
 ## Talking
 
+- **Do the people here move?** Put the walk arrow up and run `whereis.py` every 3 seconds, five times: a
+  figure whose place never changes stands still. Most do in stock towns too
+  ([the counts](logs/2026-12-22-isles-content-check.md)).
 - **A Look box click a pixel off the lips** prints the creature's whole stats line with PRESS CONTINUE
   instead of opening its talk. Click Continue (30,157) and click the lips again, a pixel lower or to the
   left. The dice log can name the speaker of a first line after an older portrait ("[Matriarch]" over
