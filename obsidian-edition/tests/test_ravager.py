@@ -731,9 +731,11 @@ class PrepareTests(unittest.TestCase):
     PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER, ravarrows.SKIP,
              ravspells.SUNSTROKE_SKIP]  # (the parts prepare looks for: all made)
 
-    def skips(self, resource_parts):
-        """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer): the SKIP
-        each of the other writers is then given."""
+    PEOPLE = ["tyr_feyrs", "elven_evenings"]  # (those of the OBJEX.GFF copy)
+
+    def skips(self, resource_parts, people=PEOPLE):
+        """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer) and an
+        OBJEX.GFF copy that holds PEOPLE: the SKIP each of the other writers is then given."""
         from unittest.mock import patch
         skips = {}
 
@@ -749,9 +751,16 @@ class PrepareTests(unittest.TestCase):
                 patch.object(ravager, "write_resources", writer("resources", resource_parts)), \
                 patch.object(ravager, "write_patched", writer("program")), \
                 patch.object(ravager, "write_scripts", writer("scripts")), \
-                patch.object(ravager, "write_objects", writer("objects")):
+                patch.object(ravager, "write_objects", writer("objects", people)):
             self.assertIsNone(ravager.prepare(game_dir, dos, {}))
         return skips
+
+    def test_no_people_no_scripts_for_them(self):
+        """An OBJEX.GFF that has our numbers already (another mod's) gets no feyrs or elves, so the scripts that
+        make them stay out too (Codex's review of #1306)."""
+        for missing in self.PEOPLE:
+            made = self.skips(self.PARTS, [who for who in self.PEOPLE if who != missing])
+            self.assertEqual(made["scripts"], {missing})
 
     def test_every_part_made_nothing_left_out(self):
         self.assertEqual(self.skips(self.PARTS), {"resources": frozenset(), "program": frozenset(),

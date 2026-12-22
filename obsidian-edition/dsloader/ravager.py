@@ -3190,7 +3190,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     items in OBJEX.GFF's with Shattered Lands' folder SL_DIR, their pictures'). The three GFF copies, the slow
     ones, are kept from the last start when nothing they are made from has changed (prepcache). Returns why
     the game can't be patched, or None."""
-    from . import prepcache, ravitems
+    from . import elvenevenings, prepcache, ravitems, tyrfeyrs
     skip = skipped(settings)
 
     def cached(copy: str, write, *extra):  # (built again only when what it is made from changed)
@@ -3209,10 +3209,12 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         if ravspells.SUNSTROKE_SKIP not in resources:  # (no Sunstroke record of 2 rounds a level: the game's own spell)
             skip |= set(ravspells.SUNSTROKE_PATCHES)
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
-        cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
-        cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
-               prepcache.file_stamp(os.path.join(dos_dir, ravitems.ADDED_FILE)))
+        objects = cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
+                         prepcache.file_stamp(os.path.join(dos_dir, ravitems.ADDED_FILE)))
+        # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)
+        skip |= {tyrfeyrs.SKIP, elvenevenings.SKIP} - set(objects)
+        cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         write_regions(game_dir, dos_dir, skip)
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:
         return str(e)

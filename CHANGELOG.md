@@ -64,7 +64,8 @@ elves dance round a fire at Shattered Lands' Elven Caravan and in Tyr's Shadow S
 party for 5, 20 or 50 ceramic pieces. In the caravan Madame Larissa reads the moons for 50, and tells of something the
 party has yet to see to. In the square a Night Trader sells twelve scrolls, potions and fruits no shop of the sequel
 has. The day's people and shops all stay. No saved number is used (`elvenevenings.py`). **Fixed**: a game saved in Tyr
-with feyrs about keeps their hooks (`tyrfeyrs.py`: they had no entry point, by which a save keeps a script's part).
+with feyrs about keeps their hooks (`tyrfeyrs.py`: they had no entry point, by which a save keeps a script's part). The sequel's scripts
+for the feyrs and the elves stay out when their objects could not be made (another mod's file with their numbers).
 
 **Shade in the right colours on entering an area, Wake of the Ravager** (branch `claude/wall-shade-area-change`).
 **Fixed: DSCLOG2**: after a move to another area the shade beside walls and under figures was drawn through
