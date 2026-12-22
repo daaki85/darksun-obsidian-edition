@@ -335,8 +335,10 @@ class Stock:
             number(t, 0, 255 if a < 256 else 999)  # An Isles bank may hold more designs than one map can.
             if a != src:
                 shown = islesart.clear_colours(self.game, a, t) if a in blocks else []
-                # One design over the four squares of a repeating ground is four pictures.
-                phase = (islesart.phase(self.game, a, t, i % COLS, i // COLS) if shown else
+                # One design over the four squares of a repeating ground is four pictures, and over a ground
+                # of one tile only one.
+                repeats = any(len(set(blocks[a][n][1])) > 1 for n in shown)
+                phase = ((islesart.phase(self.game, a, t, i % COLS, i // COLS) if repeats else 0) if shown else
                          recasts[a].phase(t, i % COLS, i // COLS) if a in recasts else None)
                 key = keys[i] = (a, t) if phase is None else (a, t, phase)
                 if key not in imports:

@@ -42,8 +42,9 @@ wheeled skimmers for the dock encounter.
 
 The west ridge carries the halfling stair. Keep the narrow path
 between the ridge and the barracks open. The cliffs fall away
-on either side of the pier. The pale silt along the harbor edge
-is blocked. Only the eastern wade lane leads across the silt.
+on either side of the pier to a small beach. The pier is the only way
+onto the dock: six columns, 58–63, from row 68. Only the eastern
+wade lane leads across the silt.
 
 Both mouths face south. Allow a turning stair under the ridge.
 The party goes north through the seal, turns back underground and
@@ -138,6 +139,7 @@ three files.
 | 36 | Halfling stair | (30,35), carvings (27,36) and (33,36). Arrive (30,39), leave across (29,35,3,1). |
 | 36 | Market | Spice (42,41), (71,39), (54,53). Silk (49,36), (46,49), (70,49). Relics (59,38), trader (59,39), house agent (72,44). |
 | 36 | Camp | Fire (41,65), stand at (41,66). |
+| 36 | Dock | Pier (58,68,6,20), decks (54,76,10,6) and (58,78,10,4), arms (47,82,11,5) and (64,81,10,6). Strip (58,74,6,1). |
 | 36 | Skimmers | Moorings (49,80) and (70,80). Board from (51,83) and (69,83). |
 | 36 | Outpost | Gate (63,29), entry (62,30,3,1), return (63,32). |
 | 36 | Warehouse | (88,40), entrance (87,41,3,1), return (88,43). |
