@@ -5,7 +5,7 @@ import re
 import struct
 from pathlib import Path
 
-from . import dataitems, isles, prices, ravager
+from . import dataitems, game, isles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin")
@@ -17,6 +17,11 @@ RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (1
 # 0 for none: Resist Fire, Shattered Lands' 87, is 88). SL keeps it in the byte at 0Fh and the word at 2
 # (worldgear.head_item); Wake in the words at 2 and 10h (ravgear.ITEM_SPELL, ITEM_POWER).
 INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127), "power": (15, 255)}
+# "type": one of the Loader's own Shattered Lands weapon types in place of the base's, so the item is that
+# weapon everywhere (its dice, its kind for specialization, its look in a hand, its type in Wake after a
+# transfer) and only its name and picture are the layout's.
+LOADER_TYPES = {"javelin": game.JAVELIN_TYPE, "bone short sword": game.BONE_SHORT_SWORD_TYPE,
+                "obsidian short sword": game.OBSIDIAN_SHORT_SWORD_TYPE, "metal short sword": game.METAL_SHORT_SWORD_TYPE}
 
 
 def limits(key, rav):
@@ -79,7 +84,13 @@ def prepare(imports, layout):
     for key, spec in definitions.items():
         if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", key):
             raise ValueError("Use a short lowercase item key without spaces")
-        areastory.keys(spec, "base name edit icon worn quest shared " + " ".join((*RULES, *INSTANCE)))
+        areastory.keys(spec, "base name edit icon worn quest shared type " + " ".join((*RULES, *INSTANCE)))
+        loader_type = spec.get("type")
+        if loader_type is not None:
+            if loader_type not in LOADER_TYPES:
+                raise ValueError(f"Unknown item type {loader_type}: use one of {', '.join(LOADER_TYPES)}")
+            if rav or any(k in spec for k in (*RULES, "worn", "quest", "edit")):
+                raise ValueError("An item of the Loader's types is a Shattered Lands weapon: name, picture and value only")
         for option in ("edit", "quest", "shared"):
             if type(spec.get(option, False)) is not bool:
                 raise ValueError(f"{option} must be true or false")
@@ -127,6 +138,19 @@ def prepare(imports, layout):
         if spec.get("quest"):
             # Both games accept a zero-price sale and take the item.
             put(record, 6, prices.NOT_FOR_SALE)
+        if loader_type is not None:
+            kind = LOADER_TYPES[loader_type]
+            put(record, 10, kind)
+            imports.inventory[str(obj)] = dict(name=name, worn=None, base=kind, slot=slot)
+            oj = bytearray(imports.objects["OJFF", base])
+            put(oj, 12, number)
+            imports.chunks["OJFF", obj] = bytes(oj)
+            imports.chunks["BMP ", number] = icon(imports, spec.get("icon"), base, obj)
+            rows, end = dataitems.records(imports.objects["RDFF", base])
+            rows[0] = rows[0]._replace(data=bytes(record))
+            rows[1] = rows[1]._replace(number=kind)
+            imports.chunks["RDFF", obj] = dataitems.chunk(rows, end)
+            continue
         kind = word(record, 10)
         table = imports.objects[ravager.TYPES_CHUNK] if rav else stock.scripts["IT1R", 1]
         size = 15 if rav else 20
