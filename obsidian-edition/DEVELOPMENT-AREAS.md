@@ -321,7 +321,9 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   dead or gone are placed: one left alive last time stays the one
   there is. `"if"` and
   `"unless"` take a flag the roll needs, such as `"unless":"Night"`
-  for a band that hunts by day. The Far Sands has both:
+  for a band that hunts by day. A visit that fails the test takes
+  away anyone of the group who is still there from an earlier one, so
+  the day's people don't stand among the night's. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
   sends the silt runners at the salt traders' camp half the days.
   An `"every"` group may be friendly too, with `"chance":100`: the

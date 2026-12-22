@@ -1139,7 +1139,7 @@ class Story:
                 self.hurt(script, areas.number(value, 1, 100))
             elif key == "message":
                 face = self.talk_face if "rect" not in node else None
-                if self.stock.game == "sl":
+                if self.stock.game == "sl" and ("rect" in node or face is not None or actor is not None):
                     # Emblem: narration is nobody's line. In a talk, the speaker's face
                     # comes back for the next line (a hall scene showed the matriarch's
                     # words under the patriarch's face, 2026-12-21). What somebody seen or a thing used
@@ -1555,9 +1555,10 @@ class Story:
             def say():
                 command(part, 0x16, 0, ("var", 2, 3))
                 part.say(words(node["text"]))
-                last_words = not node.get("answers") and bool(fought_groups(node.get("actions", [])))
-                if last_words:
-                    part.page()  # (the fight's start wipes the box, so the words wait for a click first)
+                if not node.get("answers"):
+                    # Last words wait for a click before anything is done: a fight, someone going,
+                    # narration and an award's level-up each wipe the box (played, 2026-12-22).
+                    part.page()
                 self.actions(part, node, obj)
                 replies = [(words(a["text"], 52), reply(a), self.condition(a))
                            for a in node.get("answers", [])]
@@ -1565,8 +1566,6 @@ class Story:
                     if not any(test == kalzith.ALWAYS for _, _, test in replies):
                         replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))
                     part.menu(replies)
-                elif not last_words:
-                    part.page()
 
             test = [dispatch, "==", number(i)]
             if i in starts:
@@ -1693,13 +1692,18 @@ class Story:
                 else:
                     command(script, *place)
 
+        def away():
+            for obj in group:
+                command(script, 0x5e, -obj, OFF_MAP, 99, 99, 0)
+
         def roll():
             gate = {k: encounter[k] for k in ("if", "unless") if k in encounter}
             if gate:
                 # Its own condition (night or day, a quest flag) is tested before the roll,
-                # so a visit that fails it spends no random number.
+                # so a visit that fails it spends no random number. The living of an earlier visit
+                # still stand there then, and go (the day's people met the night's, 2026-12-22).
                 self.guarded(script, gate,
-                             lambda: self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn))
+                             lambda: self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn), away)
             else:
                 self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn)
 
