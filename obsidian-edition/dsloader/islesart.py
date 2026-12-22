@@ -51,10 +51,15 @@ LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
 TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall",
            *OUTER_PAIRS, "tomb")
+# Names the game lacks, for LOOKS: entries in SL's NAME chunk past the Loader's own (names.OWN +
+# names.EXTRA) and below the area items' (areaitems.finish: 400 on). The area builder writes them
+# into the Loader's copy of GPLDATA; the game reserves as much memory as the chunk is long.
+LAMP = 399
+NAMES = {LAMP: b"Lamp"}
 # What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
-# by number). Without one it shows the donor's, "Junk" or "Lever".
+# by number), or one of NAMES. Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {
-    **dict.fromkeys(LAMP_SWITCHES, 249),  # Brazier
+    **dict.fromkeys(("lit-orb", *LAMP_SWITCHES), LAMP),  # the tunnel's five lamps
     "crate": 52, "chest": 52, "jars": 242, "obelisk": 217, "keepers-bell": 166,  # Chest (two), Jar, Obelisk, Gong
     **dict.fromkeys(("standing-stones", "keepers-stone", "kivssan-stone", "collapse"), 165),  # Rock
     **dict.fromkeys(("glyph-door", "curse-door"), 234),  # Door
