@@ -1145,7 +1145,7 @@ object 2550) is in the Hot Springs' Templar's pack (object 34); up to 2.18.0 it
 was the Flame Blade, an obsidian long sword +1 (type 45) of the same name entry
 and picture, so a saved game's keeps its new name and icon and the dice log
 makes it the Searing Blade wherever it lies in the region it is in (its type,
-plus and price: `worldgear.mend_searing_blade`, each pass, as the pens' defiler's scrolls
+plus and price: `worldgear.mend_items`, each pass, as the pens' defiler's scrolls
 are mended). An object can only have so many
 records: the routine that reads them (DSUN.EXE 68000h) keeps a 6-byte entry for
 each in a table on its stack, 80 of them, and gives up on an object with 80 or

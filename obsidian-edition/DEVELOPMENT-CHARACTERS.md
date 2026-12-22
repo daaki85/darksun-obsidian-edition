@@ -1119,7 +1119,7 @@ and its program keeps every routine of SL's that reads it, at its own addresses:
 20186h(member, 1), the STR table's maximum press at DS:07B0h; "Too heavy a load to carry") never refuses:
 field 59h is the weight of an item *type* (GPL class 4, offset 2), which an item (class 1, its offset -1)
 hasn't, so the total is 0. SL's (field 6) never refused either. Both seen 2026-11-26 with STR 1 in memory.
-SSI left 71 of its 102 types at 0. `ravager.RAV_WEIGHTS` gives 69 types the Loader's weight
+SSI left 71 of its 102 types at 0. `ravager.RAV_WEIGHTS` gives 70 types the Loader's weight
 (SSI's byte checked first: a table that isn't the GOG release's stops the copy), from SL's type of the
 same kind and material (ITEMS.BIN's pairs), the Loader's backported sequel weapons (`npcitems.TYPES`
 148-153) for the ones SSI made oddly light (the Twohand Sword and Crystal sword 150, the Lotulis 100),

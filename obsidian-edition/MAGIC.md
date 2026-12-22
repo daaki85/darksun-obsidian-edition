@@ -3,9 +3,9 @@
 Spells in **Dark Sun: Shattered Lands** with the Obsidian Edition mod: spell slots, how a preserver learns
 spells, how spells work, the spells and psionics as the game's manual describes them, the spell lists,
 status effects and resting. It is part of [the player's guide](PLAYER-GUIDE.md) and, like it,
-**spoiler-free** and written for the mod's **default options**; **Wake of the Ravager** plays by the same
+**spoiler-free** and written for the mod's **default options**; **Wake of the Ravager** (the sequel) plays by the same
 rules, unless an *In Wake of the Ravager* line says what differs. Psionics are in [the player's
-guide](PLAYER-GUIDE.md#psionics).
+guide](PLAYER-GUIDE.md#psionics). **The Loader** is the program that starts the game with the mod.
 
 ## Contents
 
@@ -23,7 +23,8 @@ guide](PLAYER-GUIDE.md#psionics).
 
 ### Spell slots
 
-Casting uses a slot of the spell's level; resting fills them.
+Casting uses a slot of the spell's level; resting fills them. There is nothing to memorise: any spell
+the caster knows can be cast while a slot of its level is left.
 
 AD&D's tables (the slots at 1st, 2nd, 3rd... spell level), to the highest
 level each class reaches under the XP cap (a druid's 12th, a cleric's and a
@@ -182,8 +183,10 @@ limits:
 ### How spells work
 
 - **Damage** grows with the caster's level up to **10th**: Fireball and
-  Lightning Bolt do at most 10d6. Someone Out Cold gets no save and takes the
-  most the dice can do.
+  Lightning Bolt do at most 10d6. Someone Out Cold or Paralyzed gets no save and
+  takes the most the dice can do.
+- **Interrupted spells.** A caster hit in a round can't choose a spell until the next round, and one
+  chosen before the hit is dropped. A Battle Mage isn't interrupted ([initiative](PLAYER-GUIDE.md#initiative)).
 - **Duration** is so much a caster level plus dice; a round is a minute of game
   time.
 - **Caster level** is the caster's best level in a class whose sphere has the
@@ -273,7 +276,7 @@ limits:
 - **Cause Serious and Critical Wounds** do 2d8+1 and 3d8+3, as the Cure spells
   heal (Light: 1d8 both ways). *Without the mod:* 2d9 and 3d9.
 - **Enlarge** adds 10% a caster level to the weapon's dice only, rounded up;
-  STR and magic are added after, as the Player's Handbook (p. 173) has it, and an Enlarged creature
+  STR and magic are added after, as the Player's Handbook (p. 133) has it, and an Enlarged creature
   counts as large ([size](PLAYER-GUIDE.md#size)). *Without the mod:* to the whole melee damage, STR included,
   rounded down.
 
@@ -283,7 +286,7 @@ limits:
 - Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. A weapon
   spec counts with them as with a club, a long sword and a mace. Flame Blade
   does 2 more to an undead target, and Spiritual Hammer is +1 to hit and damage
-  for every 6 caster levels, +3 at most ([as the books](#spells-and-psionics-as-the-manual-describes-them)); the dice log names
+  at caster levels 1-6, +2 at 7-12 and +3 from 13th ([as the books](#spells-and-psionics-as-the-manual-describes-them)); the dice log names
   each (`+2 Flame Blade on undead`, `+2 Spiritual Hammer (level 13)`).
 - Six **new wizard spells**, from AD&D's *Spells & Magic*, the *Player's Handbook* and the Dark Sun
   books, added to the game's own 69 and learnt like any other (at a level up, as starting spells,
@@ -379,7 +382,7 @@ the game parts from them and the manual says nothing different), in both games:
 | Spell | The game | As the books |
 |---|---|---|
 | Flame Blade | 1d4+4, nothing more against undead | 2 more damage against undead (p. 205) |
-| Spiritual Hammer | +1 at any level | +1 to hit and damage for every 6 caster levels, +3 at most (p. 207) |
+| Spiritual Hammer | +1 at any level | +1 to hit and damage at caster levels 1-6, +2 at 7-12, +3 from 13th (p. 207) |
 | Entangle | holds 1 round | holds 1 turn, 10 rounds (p. 200) |
 | Psychic Crush | 1d8, half on a save | 1d8, nothing on a save (p. 76) |
 | Animal Affinity | claws crushing | claws cutting (p. 50) |
@@ -514,7 +517,6 @@ manual says, or the change would make a different spell rather than fix one:
 | Invisibility | ends when its creature casts any spell | ends on an attack, or a spell at an enemy |
 | Protection from Normal Missiles, Deflection, Inertial Barrier | stop normal missiles (Inertial Barrier: halves breath, missiles, gas, acid) | one effect for all three: a missile weapon's hit does no damage, and breath weapons miss outright; no spell is stopped, Magic Missile included. They differ only in time (a turn a level; level + 5d3 rounds; while kept up), who can have them (anyone touched; the caster alone) and cost |
 | Control Body | the controlled creature fights at -6 | Charmed 5 rounds, no -6 |
-| Mass Domination | up to five creatures | one |
 | Detonate | 1d10 to everyone within 10' | the target only |
 | Quicksand | held 1 turn + 1 round a level | Stuck a round at a time, put on again each round while the quicksand lasts (5d3 rounds of its own); its record's time changes nothing |
 | Feeblemind | INT and WIS drop "dramatically" | to 3 (the game's own choice, an idiot's in AD&D) |
@@ -741,12 +743,13 @@ stay on the map: [spells on the ground](PLAYING-WITH-THE-MOD.md#how-the-party-lo
 
 ### Resting
 
+**Cure poison first:** anyone still Poisoned when the rest ends dies.
+
 Use a **fire ring** (the Look pointer on it, out of a fight) to rest 8 hours.
 The game then fills every member's spell slots and PSP, brings STR back (but
 a diseased member's), and a cleric or druid of 5th level or more among those
 Okay casts Cure Disease, Remove Curse and Remove Paralysis on everyone, a
-druid of 7th or more Neutralize Poison too. Anyone still **Poisoned** when the
-rest ends dies.
+druid of 7th or more Neutralize Poison too.
 
 With **Resting as in AD&D** (a rule change, always on), the rest heals as
 AD&D's does:

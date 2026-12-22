@@ -3,8 +3,8 @@
 *Part of Obsidian Edition's documentation, from the [README](README.md) and
 [Features and rules](FEATURES.md#wake-of-the-ravager).*
 
-Dark Sun: Wake of the Ravager, the sequel (GOG sells it with Shattered Lands), starts from the Loader
-with most of the mod, and a Shattered Lands party can go on into it. This page is what the mod does
+Dark Sun: Wake of the Ravager, the sequel (GOG sells it with Shattered Lands), starts from **the Loader**
+(the program that starts either game with the mod) with most of the mod, and a Shattered Lands party can go on into it. This page is what the mod does
 there: how to start it, how the party comes across, and the mod's rules, screens and keys in the
 sequel, and [how it looks](#shattered-lands-look-in-the-sequel), with [its figures redrawn](#the-sequels-figures-redrawn). Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). Which of
 the game's bugs are mended there: [the game's bugs](GAME-BUGS.md#in-wake-of-the-ravager). The levels
@@ -12,6 +12,9 @@ past Shattered Lands': [Characters](CHARACTERS.md#in-wake-of-the-ravager). Its c
 figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice log](DICE-LOG.md#in-wake-of-the-ravager).
 
 ## Starting the sequel
+
+**Always play the sequel from the Loader**: once it has converted your saves, the sequel started by itself
+can't read them ([below](#your-sequel-saves-are-converted)).
 
 **Play Wake of the Ravager**, beside **Play Shattered Lands** at the top of the window, starts it
 from its folder in the same engine as Shattered Lands ([the
@@ -145,9 +148,8 @@ Ar'Anda starts the sequel with a Longsword +1 in her hand, though no psionicist 
 put it down she could never take it up again. The Loader gives her **Shadowseeker** in its place (Shattered
 Lands' short sword +1, Kurzak's: whoever wields it sees the invisible), in the same hand and readied, its Detect
 Invisibility on her at once, when a game is begun or loaded (a game under way is mended too). It comes with the
-mod's new items, whose picture it has; without them she keeps the Longsword. With the game's whole 192 effects
-in play (spells and powers on anyone), there is no room for the sword's: she keeps the Longsword until a later
-load finds room.
+mod's new items, whose picture it has; without them she keeps the Longsword. If too many spells and
+powers are in play for the sword's to be added, she keeps the Longsword until a later load.
 
 ## Saves in the sequel
 
@@ -170,7 +172,7 @@ on the QUICK page (`SAVQ01.SAV` to `SAVQ10.SAV` beside the game's `SAVE..`) with
 is shut the window is back on the page of 1 to 4 shown last (the sequel's own F1 and F2 windows never open on
 the QUICK page by themselves). Its autosaves have shorter names, to fit its narrower rows (`Auto 15 Octavus, 08:06
 fight`; where the area would be cut short the hour goes: `Auto 15 Octavus Mines 1`). Each quick save keeps its own part of the map's limits, which the sequel stores beside a save, so
-loading one never takes another save's. There is no camp in the sequel, so no camp autosave. While the
+loading one never takes another save's. While the
 switch is on and the Loader is there, F5 is the quick save, not the sequel's own F5 (the sound effects on
 and off: F4 and the game's menu still have the music, and the menu the sound effects); with the switch off
 or without the Loader, F5 is the game's again.
@@ -219,11 +221,11 @@ which bugs of its own are mended. First, what differs at more length.
 - **Spells as the sequel's own manual describes them**, where its records slipped: Lower Resistance lasts 1 turn
   + 1 round a level (not 1 round + 1 a level); Sand Spray blinds 1d6 rounds and deals 1d10, a save stopping both;
   the priests' Confusion lasts rounds, not turns, and allows a save at -2 as the wizards'; Sandstorm no longer
-  gives its targets protection from lightning, nor +5 on their save; Heat Exhaustion allows no save; Thorns of
+  gives its targets protection from lightning, nor +5 on their save; Heat Exhaustion allows no save, and is -2 to hit and to saves for 1 turn a level; Thorns of
   Binding lasts 1 turn + 1 turn a level; Sunray blinds 1d3 rounds, and Symbol of Persuasion lasts 2d10 turns (the
   manual's 1 to 20). Ironskin stops a blow a caster level, and Bestow Curse works [as in Shattered
-  Lands](MAGIC.md#the-spells-and-powers-it-changes) (its record gave 1 turn a level); Heat
-  Exhaustion's -1, the same Cursed, goes the same way. What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
+  Lands](MAGIC.md#the-spells-and-powers-it-changes) (its record gave 1 turn a level).
+  What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
 - **Items weigh what they do in Shattered Lands** (most weighed nothing: [the sequel's own
   bugs](GAME-BUGS.md#the-sequels-own-bugs)), so the sequel's own rules of [weight and
   carrying](HOW-THE-GAME-WORKS.md#weight-and-carrying) work again: two heavy weapons (over 3 lb each: metal
@@ -232,17 +234,18 @@ which bugs of its own are mended. First, what differs at more length.
   weapons SSI made oddly light weigh as Shattered Lands' copies of them do (the two-handed sword 15 lb,
   the lotulis 10). As in Shattered Lands, no load is too heavy and nothing slows a loaded character.
 - **The story's timers run on the game clock**, as every timer in Shattered Lands does (the clock the mod's
-  ages and the combat log's `16 Fortuary, 14:20` read): the sequel counted the volcano's countdown, the escape after it
-  and the earth temple's hours in passes of its scripts, so they ran faster or slower with the computer's speed and
+  ages and the combat log's `16 Fortuary, 14:20` read): the sequel by itself counted the volcano's countdown, the escape
+  after it and the earth temple's hours another way, so they ran faster or slower with the computer's speed and
   stood still in the Look pointer and the menus. With more time too: the volcano's core 4 hours, 3, 2½ or 2 by
   difficulty, the escape 90, 75, 60 or 45 minutes, half an hour left on the way back through the temple; the
   countdown still flashes red at each quarter, and resting at the temple's fire ring still sets off the eruption.
-  The temple's crafts (Kell's crystal sword, Elovan's gloves, Xarax's potions) take 4 hours of game time where they
-  took a day, and Romila waits 15 minutes for the party where she waited 6. Aravinda's and the Cup of Life's times
+  The temple's crafts take a sixth of the time: Kell's crystal sword and Elovan's gloves 4 hours of game time (a day
+  before), Zydeko's scrolls and Xarax's potions 8 to 36 hours; and Romila waits 15 minutes for the party where she waited 6. Aravinda's and the Cup of Life's times
   were on the game clock already and are as they were.
 - **The mod's items** work as they did, by the sequel's own rules where those differ: Focus Heat burns for
-  2d6+6. The Tome of Understanding is read from its box (right-click it in the pack, then its icon) in a
-  fight, on its reader's turn: outside a fight its icon does nothing.
+  2d6+6. The Tome of Understanding works the other way round from Shattered Lands: it is read **only
+  in a fight**, on its reader's turn (right-click it in the pack, then click its icon). Outside a fight its icon
+  does nothing.
 
 **Screens, keys and the mouse**
 
@@ -278,8 +281,7 @@ which bugs of its own are mended. First, what differs at more length.
   scripts (the Elder Brain, Helmine in the drakes' nest, Fayina's debt, the halflings of the tunnels and the
   rest), each listed once the game has marked it or its reward's message
   is in the journal. As in Shattered Lands, most show only once finished: six can appear while still in
-  progress, and the rest are finds and fights no one asks for. The Memory tools tab (a developer tab) reads the sequel's records. The **Freeze report** reads the sequel too:
-  the mod's helper in the game notes where the game was as its timer strikes.
+  progress, and the rest are finds and fights no one asks for. The **Freeze report** works for the sequel too.
 
 ### Every feature in the sequel
 
@@ -290,7 +292,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 |---|---|---|
 | [The combat log in the game](FEATURES.md#the-combat-log-in-the-game) | yes | its panel is darker, from the sequel's own colours, and each kind of line takes the nearest of them that reads at 5:1 or better and stays apart from the other kinds (the sequel has few of the Loader's colours) |
 | [What hurts a monster (the Look box)](FEATURES.md#what-hurts-a-monster-the-look-box) | yes | — (a monster's whole description in the dialogue window, as here) |
-| [Names over figures](FEATURES.md#names-over-figures) | yes | the arrows left show for a bow or a crossbow (the sequel's slings take no stones) |
+| [Names over figures](FEATURES.md#names-over-figures) | yes | the arrows left show for a bow (the sequel's slings take no stones) |
 | [The chance to hit before the swing](FEATURES.md#the-chance-to-hit-before-the-swing) | yes | — |
 | [Squares in reach](FEATURES.md#squares-in-reach) | yes | — |
 | [F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back) | yes | after the last step, close the sequel's own END MOVE menu first ([above](#the-mod-in-the-sequel)) |
@@ -301,7 +303,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Hit dice: the better of two](FEATURES.md#hit-dice-the-better-of-two) | yes, the same switch | — |
 | [Scores and hit points as rolled](FEATURES.md#scores-and-hit-points-as-rolled) | yes | — |
 | [AD&D's class tables](FEATURES.md#adds-class-tables) | yes | on to the sequel's higher levels ([the tables](CHARACTERS.md#in-wake-of-the-ravager)); past 20th, Dragon Kings' slots for a preserver's 10th spell level and a cleric's 8th to 10th, and illusions for a thief ([spell slots](MAGIC.md#spell-slots)) |
-| [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | its second saving-throw routine, which names no spell, gives a dwarf's or halfling's bonus on its paralysis/poison/death and rod/staff/wand saves ([dwarves' and halflings' saves](GAME-BUGS.md#saving-throws)) |
+| [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | a save the dice log names no spell for gives a dwarf's or halfling's bonus against paralysis/poison/death and rods/staves/wands ([dwarves' and halflings' saves](GAME-BUGS.md#saving-throws)) |
 | [Ages and magical aging](FEATURES.md#ages-and-magical-aging) | yes | the party ages between the games ([taking it across](#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greys on the map and in a fight |
 | [Dual-classing as the manual has it](FEATURES.md#dual-classing-as-the-manual-has-it) | yes | — |
 | [Level cap by XP](FEATURES.md#level-cap-by-xp) | a cap of its own | 5,625,000 XP, levels on to 30th ([above](#the-mod-in-the-sequel)) |
@@ -434,13 +436,9 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   Shattered Lands does: a 32 by 32 face in a 48-pixel stone frame at the box's top left, the box 58 high
   and the text from the same place as Shattered Lands' (five lines, as there). The empty frame at the end
   of a fight ("Each party member receives ... experience points!") and the merchant's face in a shop are
-  the smaller size too. The faces are the sequel's own made smaller, with the sequel's own
-  frame cut down round them at each start: each small pixel the average colour of the big pixels it covers, put back
-  to the nearest colour the face itself uses, so it is smooth shading as in Shattered Lands' faces, not
-  the big picture's dithering left as speckle ([the faces side by side](docs/ravager-portrait-resample.png)).
-  The 176 character faces come finished with the Loader: shrunk so, then a few pixels a face around the
-  eyes, nose and mouth touched up by a colour-sampling pass, so the features read at that
-  size; the two symbols (PORTs 165 and 178) are shrunk at each start.
+  the smaller size too. The faces are the sequel's own made smaller
+  ([side by side](docs/ravager-portrait-resample.png)), the eyes, nose and mouth touched up so they read at
+  that size.
   ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
   With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (taken from the
   player's Shattered Lands with its interface; the sequel's grey wash without it), and the shop's
@@ -556,9 +554,8 @@ names where it has them), and what a party brings of Shattered Lands' Steadfast 
 Wind Ring, Belt of Might, Helm of Might and Helm of Contemplation keeps its name. A game saved before keeps the
 names its items had.
 
-Every one of these is on someone the party fights, in a shop it uses or a body or chest it can loot. Optional places count; friendly people don't, so the Cahulaks +1, the Polearm +1, the Arrow
-of Harm and the plain weapons first given to Alhena, a Veiled Alliance guard, Surrakina, the Humbleton
-halflings, Irma, Jumah, Dhukkar and Arslan are on Draxans, templars, a gladiator and Tantris instead.
+Every one of these is on someone the party fights, in a shop it uses or a body or chest it can loot, some
+in optional places. None is on a friend.
 
 | Item | Where |
 |---|---|
@@ -567,7 +564,7 @@ halflings, Irma, Jumah, Dhukkar and Arslan are on Draxans, templars, a gladiator
 | Short Sword +3 | a body in the Crypt |
 | Pick +1 | the receptionist who sells picks |
 | Pick +2 | a crate in the third mine level |
-| Pick +3 | the silt giants' leader |
+| Pick +3 | Keign, the wolf-headed giants' leader on the Silt Sea Islands |
 | Great Axe +1 | a Draxan in Tyr |
 | Great Axe +2 | a Draxan in the Pyramid |
 | Cahulaks +1 | a Draxan with cahulaks |
@@ -584,7 +581,7 @@ halflings, Irma, Jumah, Dhukkar and Arslan are on Draxans, templars, a gladiator
 | Warden's Legs | Keign, the wolf-headed giants' leader on the Silt Sea Islands |
 | Warden's Chest | the Templar who breaks the bridge in the volcano's core |
 
-The weaponer sells all 13 plain weapons; the armourers the Bone Helm; other stalls a few each. A game
+The weaponer sells every plain weapon but the pick; the receptionist and two other stalls sell that; the armourers the Bone Helm; other stalls a few each. A game
 saved before has them in its shops too: the Loader stocks each seller once, as you meet it, and what you
 buy isn't put back; its other people and chests keep what they had. The Bone Helm gives AC 1 with
 [Helms give AC 1](FEATURES.md#helms-give-ac-1), as in Shattered Lands (a transferred one too). The Loader
@@ -632,7 +629,7 @@ as before.
 **The sequel's lost items.** Some of the sequel's own items were in its data but in no one's hands: no
 person, body, chest or script gave them, and two only SSI's own party transfer (CHARTRAN) made, for
 Draketooth and Dag's Dagger, which the Loader's transfer keeps as they are. With the Loader each of the
-seventeen (Agafari Sage, Sandstrider, the Metal Dagger +1, the Trikal +2, the Double Spear +3, the Polearm
+nineteen (Agafari Sage, Sandstrider, the Metal Dagger +1, the Trikal +2, the Double Spear +3, the Polearm
 +3, the Darts +1 and Arrow of Binding, the Javelin +2 and Javelin Lightning, the Arrow of Harm, the Helm +3,
 the Shield +3, the Leather Armor +3 of Free Action, the Scale Armor +1, the two Ioun Stones, the Circlet of
 Clarity and the Gem of Sunray) is in a new game, with the sequel's own stats; the Ioun Stone that gave
@@ -661,9 +658,8 @@ themselves is planned for the [recompiled program](https://github.com/daaki85/da
 
 ## Not in the sequel yet
 
-Both games get each change; a part of the mod the sequel lacks yet would be listed here, and none is
-waiting now. The rows of [the table above](#every-feature-in-the-sequel) that say "partly", "most" or
-"no" are not gaps of that kind: Shattered Lands' story (Celgor, Semyon, the cooked vulture, the
+Nothing is waiting. The rows of [the table above](#every-feature-in-the-sequel) that say "partly", "mostly" or
+"no" are meant so: Shattered Lands' story (Celgor, Semyon, the cooked vulture, the
 champions' bout) and the fixes to its people, quests and items are that game's alone; the new items
 the sequel's shops and people do not hold come with a party taken across; and the spells on the
 ground keep the sequel's own pictures, with the mod's Whirlwind funnel.
