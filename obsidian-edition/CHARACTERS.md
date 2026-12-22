@@ -419,15 +419,16 @@ the party looks](PLAYING-WITH-THE-MOD.md#how-the-party-looks)).
 | [Fighter](#fighter) | d10 | STR | all | any | any non-gladiator | Myrmidon, Sentinel, Ravager |
 | [Gladiator](#gladiator) | d10 | STR | all | any | any | Arena Champion, Twin-blade, Brute |
 | [Ranger](#ranger) | d10 | STR, DEX, WIS | not dwarf, mul | any (two weapons without penalty in light only) | any non-gladiator | Stalker, Justifier, Seeker |
-| [Thief](#thief) | d6 | DEX | not half-giant, thri-kreen | light (with another class: heavier, without thief skills) | any non-gladiator but javelins | Swashbuckler, Assassin, Shinobi |
-| [Preserver](#preserver) | d4 | INT | elf, half-elf, human | none | daggers, darts, quarterstaffs, slings and staff slings | Scholar, Battle Mage, Arcanist |
+| [Thief](#thief) | d6 | DEX | not half-giant, thri-kreen | light (with another class: heavier, without thief skills) | most | Swashbuckler, Assassin, Shinobi |
+| [Preserver](#preserver) | d4 | INT | elf, half-elf, human | none | a few light ones | Scholar, Battle Mage, Arcanist |
 | [Cleric](#cleric) | d8 | WIS | all | any | its sphere's | Elementalist, Healer, Crusader |
-| [Druid](#druid) | d8 | WIS, CHA | half-elf, halfling, human, mul, thri-kreen | none | any non-gladiator but great axes and two-handed swords | Grove Warden, Lifebinder, Wanderer |
-| [Psionicist](#psionicist) | d6 | CON, WIS | all | light | small weapons | Mind Bender, Mind Warrior, Kineticist |
+| [Druid](#druid) | d8 | WIS, CHA | half-elf, halfling, human, mul, thri-kreen | none | most | Grove Warden, Lifebinder, Wanderer |
+| [Psionicist](#psionicist) | d6 | CON, WIS | all | light | small ones | Mind Bender, Mind Warrior, Kineticist |
 
 The [THAC0](#thac0-by-level) and [experience](#experience-and-levels) tables
 cover every class; [new items](PLAYER-GUIDE.md#new-items) lists what the mod adds to find, and
-[magic weapons by class](PLAYER-GUIDE.md#magic-weapons-by-class) which of them each class can wield.
+[magic weapons by class](ITEMS.md#magic-weapons-by-class) which of them each class can wield.
+Each class's weapons in full: [what each class may use](#what-each-class-may-use).
 
 **In Wake of the Ravager** the classes go on past Shattered Lands' levels: its XP cap, 5,625,000
 shared by a character's classes, takes a single class up to 30th ([the highest levels, class by
@@ -469,16 +470,20 @@ armour it can't use in the backpack.
 
 ### What each class may use
 
-The game's own lists still need only one of a character's classes; on top of
-them, the mod's limits below apply to every class, the strictest winning:
+Each class's armour, shields and weapons in full. A character of several classes needs only one of
+them to be on the game's own list for an item; on top of that, the mod's limits below apply to every
+class, the strictest winning:
 
 | Class | Armour and helms | Shields | Weapons |
 |---|---|---|---|
-| Psionicist, whatever its other classes | light only (leather, hide, silk) | none alone; leather with a fighter, gladiator, ranger or cleric class | daggers, darts, bone and obsidian short swords, clubs, chatkchas, bows; with another class, also the maces, metal short sword and slings its lists allow |
-| Thief | light only; with a warrior or cleric class, as that class allows, but no thief skills in heavier armour | leather ones only; with another class, only if that class is fighter, gladiator, ranger or cleric | as its classes allow |
-| Preserver, one class | none | none | as the game's lists allow: a preserver's |
-| Druid | none | none | as the game's lists allow: any non-gladiator weapon but great axes and two-handed swords |
-| Cleric | any | any | air: missile and thrown weapons, daggers, cahulaks; earth: stone, obsidian, metal, wood; fire: obsidian; water: bone, wood |
+| Fighter | any | any | every one but double spears and trikals (gladiators' alone) |
+| Gladiator | any | any | every one |
+| Ranger | any (light only to fight with two weapons without penalty) | any | every one but double spears and trikals |
+| Psionicist, whatever its other classes | light only (leather, hide, silk) | none alone; leather with a fighter, gladiator, ranger or cleric class | daggers, darts, clubs, chatkchas, bows, bone and obsidian short swords; with another class, also the maces, metal short sword and slings its lists allow |
+| Thief | light only; with a warrior or cleric class, as that class allows, but no thief skills in heavier armour | leather ones only; with another class, only if that class is fighter, gladiator, ranger or cleric | every one but javelins, double spears and trikals; with another class, as its classes allow |
+| Preserver, one class | none | none | daggers, darts, quarterstaffs, slings, staff slings |
+| Druid | none but the mod's two robes | none | every one but great axes, two-handed swords, double spears and trikals |
+| Cleric | any | any | its sphere's: [weapons by sphere](#cleric) lists them |
 
 - A preserver with another class may wear what that class allows, but casts
   no spells while wearing armour (a helm counts, a shield doesn't). Bracers
@@ -508,7 +513,8 @@ them, the mod's limits below apply to every class, the strictest winning:
 *Without the mod:* an item was allowed if **any** of the character's classes
 allowed it, and a preserver with another class cast in armour.
 
-Which magic weapons that leaves each class: [magic weapons by class](PLAYER-GUIDE.md#magic-weapons-by-class).
+Which magic weapons that leaves each class: [magic weapons by class](ITEMS.md#magic-weapons-by-class) and
+[in the sequel](ITEMS-RAVAGER.md#magic-weapons-by-class-in-the-sequel).
 
 **Weaker materials.** Athas is short of metal, and the game makes a plain
 weapon of anything else worse: wood −3 to hit and −2 damage, bone −1 and −1,
@@ -543,8 +549,8 @@ mastery at 17th and grand mastery at 21st (a Myrmidon's third), and from 13th ev
 [attack rate](WEAPON-SPECS.md#attacks-a-round) is a step higher (5/2 with a chosen weapon spec in
 melee, 7/2 for a grand master). [Weapon specs past 13th](WEAPON-SPECS.md#past-13th-level).
 
-**Weapons and armour.** Everything but the gladiators' double spear and trikal. A fighter with other classes is held to
-theirs ([what each class may use](#what-each-class-may-use)).
+**Weapons and armour.** Any armour and shield, and nearly every weapon ([what each class may use](#what-each-class-may-use)).
+A fighter with other classes is held to theirs.
 
 **Kits.**
 
@@ -592,7 +598,7 @@ and 25th (eight in all), and the attack rates a step higher from 13th
 ([past 13th](WEAPON-SPECS.md#past-13th-level)). The armour optimizing goes on, 1 better every 5
 gladiator levels: AC 3 better at 15th, 4 at 20th, 5 at 25th.
 
-**Weapons and armour.** Everything.
+**Weapons and armour.** Everything ([what each class may use](#what-each-class-may-use)).
 
 **Kits.**
 
@@ -647,8 +653,8 @@ the open sky to strike from behind, and learn clerical magic later on. Any non-g
 higher than 9th ([spell slots](MAGIC.md#spell-slots)). Hiding in shadows and moving silently follow the thief's table
 to 17th, and the attack rates are a step higher from 13th.
 
-**Weapons and armour.** Everything but the gladiators' double spear and trikal; any multiclass ranger keeps the bow
-whatever its other classes allow (a Seeker: its sphere's weapons).
+**Weapons and armour.** Any armour and shield, and nearly every weapon ([what each class may use](#what-each-class-may-use)).
+Any multiclass ranger keeps the bow whatever its other classes allow (a Seeker: its sphere's weapons).
 
 **Kits.**
 
@@ -706,7 +712,7 @@ go on to 17th (the table's open locks and find/remove traps reach 99 at 17th, hi
 still no chance above 95), the same past it; a backstab
 multiplies the weapon's dice ×5 from 13th (an Assassin's ×6).
 
-**Weapons and armour.** Any non-gladiator weapon but a javelin, but only one no heavier than a long sword
+**Weapons and armour.** Most weapons ([what each class may use](#what-each-class-may-use)), but only one no heavier than a long sword
 backstabs (see [Equipment](PLAYER-GUIDE.md#equipment)); light armour only (leather, hide,
 silk), and of shields only leather ones (the game's own rule), with another
 class only if that class allows shields. A thief with a warrior or cleric
@@ -774,9 +780,8 @@ spells** (6th at 12th, 7th at 14th, 8th at 16th, 9th at 18th: 5 5 5 5 5 3 3 2 1 
 from the sequel's own [spell lists](MAGIC.md#spell-lists). The level up offers a spell up to 9th level
 (10th from 20th, in Dragon Kings' 10th-level slots).
 
-**Weapons and armour.** No armour or shield as a single class. Daggers, darts,
-quarterstaffs, slings and staff slings (and the odd magic weapon the game
-allows them).
+**Weapons and armour.** No armour or shield as a single class. A few light weapons
+([what each class may use](#what-each-class-may-use)), and the odd magic weapon the game allows them.
 
 **Kits.**
 
@@ -846,7 +851,7 @@ sequel's own [spell lists](MAGIC.md#spell-lists), with WIS's bonus slots as ever
 | Air | missile and thrown weapons, daggers, cahulaks | daggers (any material), cahulaks, chatkcha, bow, sling, staff sling; obsidian and metal javelins; darts |
 | Earth | stone, obsidian, metal, wood | obsidian and metal long swords, daggers and short swords; stone dagger; metal and obsidian maces, axes and great axes; club; stone and metal picks; quarterstaff; metal polearm; metal and obsidian cahulaks; chatkcha; bow; obsidian and metal two-handed swords; stone, obsidian and metal lotulises; obsidian and metal javelins; darts |
 | Fire | obsidian | obsidian long sword, dagger, short sword, mace, axe, great axe and cahulaks; chatkcha; obsidian two-handed sword, lotulis and javelin |
-| Water | bone, wood | bone long sword, dagger, short sword, mace, axe, great axe and polearm; club; quarterstaff; gythka; cahulaks; bow; bone two-handed sword; darts |
+| Water | bone, wood | bone long sword, dagger, short sword, mace, axe, great axe, polearm, gythka and cahulaks; club; quarterstaff; bow; bone two-handed sword; darts |
 
 *In Wake of the Ravager:* the same rule, by the weapon's material: each sphere wields the sequel's
 weapons of the materials above, and the sequel's club and bow are wood and its sling leather with
@@ -896,9 +901,8 @@ fire and electricity.
 [spell slots](MAGIC.md#spell-slots) grow as a cleric's to 15th
 (6 6 6 6 4 2 1, 7th-level spells from 14th) and stay there.
 
-**Weapons and armour.** No armour or shield, but the mod's two robes. Every
-weapon but the great axes, the two-handed swords and the gladiators' double spear and trikal (the
-game's lists).
+**Weapons and armour.** No armour or shield, but the mod's two robes. Most weapons, by the game's
+lists ([what each class may use](#what-each-class-may-use)).
 
 **Kits.**
 
@@ -945,10 +949,8 @@ picks a power at each level (two at odd levels and at 4th); with all 34 known, a
 number instead ([psionics](PLAYER-GUIDE.md#psionics)).
 
 **Weapons and armour.** Light armour, or one of the mod's
-robes. Daggers, darts, bone and obsidian short swords, clubs, chatkchas and bows (the
-game's lists leave out its maces, slings and the metal short sword). With
-another class, also the maces, metal short sword and slings that class's lists
-allow. No shield alone; a leather one with a fighter, gladiator, ranger or
+robes. Small weapons: the game's lists leave out its maces, slings and the metal short sword, which it
+may use with another class whose lists allow them ([what each class may use](#what-each-class-may-use)). No shield alone; a leather one with a fighter, gladiator, ranger or
 cleric class.
 
 **Kits.**
