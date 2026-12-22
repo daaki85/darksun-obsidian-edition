@@ -353,6 +353,22 @@ class AreaChecks:
         with self.assertRaisesRegex(ValueError, "spacing"):
             numbers()
 
+    def test_doorway_on_a_map_with_the_loaders_own_scenes(self):
+        # (Tyr's night feyrs run from past the end of its master script: a map entered from Tyr was left out)
+        from dsloader import areahooks
+        src = self.layout["door"]["from"]
+        plain, longer = dict(self.stock.scripts), dict(self.stock.scripts)
+        master = longer["MAS ", src]
+        longer["MAS ", src] = master + areas._command(0x64, len(master) - 1)
+        for scripts in (plain, longer):
+            areas.doorway(scripts, self.layout)
+        boxes = [[o.args for o in gpl.decode(scripts["MAS ", src], areahooks.fields(scripts)) if o.code == 0x6a]
+                 for scripts in (plain, longer)]
+        self.assertEqual(boxes[1][-1], boxes[0][-1])
+        self.assertEqual(sorted(map(str, boxes[0])), sorted(map(str, boxes[1])))
+        code = longer["MAS ", src]
+        self.assertEqual(code[0], 0x64)  # (the script's first command is the jump to the doorway)
+
     def test_switch_targets_primary_from_right_leaf(self):
         from dsloader import areaart, areastory
         rav = self.game == "wotr"
