@@ -24,3 +24,24 @@ interrupts off, and the routine gave the game back its flags with `RETF 2` while
 - **The Tyr thieves' fight from this save**: `python3 ravgo.py y 1224 x 1835 y 1253 x 1841` with the walk pointer, answer
   2, then Space. Two thieves and two thugs.
 - DOSBox was not tested: the fault is in the helper, so it is the same there, but how long the game stands still can differ.
+
+## The second fault: shadows that flash
+
+**What**: in a fight, and on the map, the shadows on the ground turned white, gold or blue for up to a second. Seen in the
+sequel, where the shop's walls and the fighters throw many shadows.
+
+**The cause**: both games turn their moving colours (1 to 31) from the timer. They read them from the VGA's palette, which
+leaves its read place at colour 32. The helpers read all 256 colours in one run, so a timer tick in the middle made the
+rest of the run start at colour 32 again. The table of darkened colours for the shadows then held the wrong ones until the
+next look at the palette, about a second later. The helpers now read one colour at a time with interrupts off
+(`DAC_READ` in `shared_routines.inc`).
+
+| Helper | In the Tyr thieves' fight |
+|---|---|
+| DSCLOG2 of 688864f0 | The table was wrong in 1 of 104 looks; 4 of 70 pictures of an earlier run showed the flash |
+| DSCLOG2 of 6c886aae | The table was right in all 169 looks |
+
+Shattered Lands has the same code and the same fix; its flash was not seen in play.
+
+- **A flash too short to catch by eye**: read the helper's table from the game's memory every few milliseconds and compare
+  it with the table before. A picture every second misses most of them.

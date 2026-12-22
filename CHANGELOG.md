@@ -67,7 +67,16 @@ the game heard no key and no click: a sword pointer's click on the shopkeeper so
 it for a minute or more. Each now puts them back as the game had them (`KP_IF_FRAME`). A freeze report of 6 December
 from the opening ambush (no timer tick noted) shows the same signs. Shattered Lands' helper had every such routine right.
 **Dev**: `test_dsclog2_room` reads both helpers' sources and fails on a `RETF 2` with nothing before it to turn interrupts
-back on. The helper changed: Recompiled needs new entry lists for it.
+back on.
+
+**Shadows no longer flash white, gold or blue for a second** (branch `claude/ravager-interrupts-back`, both games).
+**Fixed: DSCLOG, DSCLOG2**: the shadows of walls and figures take their colours from a table made from the screen's
+palette. The helpers read that palette in one run of 768 reads. The games turn their moving colours (water, fire) round
+from the timer, and that reads the same port: when it fell inside the helper's run, the run went on from colour 32, and
+the table came out wrong until the next look a second later. The combat log's labels and the cinematics' pointer took
+their colours the same way. Every read now takes one colour at a time with interrupts off, as the games' own do
+(`DAC_READ`, `dos/shared_routines.inc`; `tests/test_palette_read.py`). Seen in Wake of the Ravager's Tyr with a spell
+pointer over a target; Shattered Lands has the same read and the same moving colours.
 
 **Grey Isles: the greater doppelgangers' mirror images** (branch `claude/grey-isles-mirror-images`).
 **Dev (DSCLOG)**: at its first turn of a fight, a greater doppelganger (kind 24 at THAC0 11 or better: the

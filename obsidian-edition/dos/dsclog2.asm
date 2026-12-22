@@ -23783,13 +23783,7 @@ dac_tick:
         inc word [cs:dac_reads]
         mov es, [cs:far_seg]
         mov di, FAR_DAC
-        mov dx, 0x3C7
-        xor al, al
-        out dx, al
-        mov dx, 0x3C9
-        mov cx, 768
-        cld
-        rep insb
+        DAC_READ
         mov si, FAR_DAC                 ; (changed since the last read: counted, DAC_CHANGES)
         mov cx, 768
         xor bx, bx
@@ -26482,17 +26476,17 @@ dark_check:
         cmp dx, WS_EVERY
         jb .ret
 .look:  mov [cs:dark_tried], ax
-        mov dx, 0x3C7
-        xor al, al
-        out dx, al
-        mov dx, 0x3C9
+        push es
+        push fs
+        pop es
+        mov di, FAR_WS_DAC
+        DAC_READ
+        pop es
         mov di, FAR_WS_DAC
         mov cx, 768
         xor ebx, ebx                    ; (EBX: a checksum; SI: how bright in all)
         xor si, si
-.read:  in al, dx
-        mov [fs:di], al
-        movzx eax, al
+.read:  movzx eax, byte [fs:di]
         add si, ax
         cmp cx, 768 - 1*3               ; (the sum leaves out the cycled colours, 1-31:
         ja .sum                         ;  they change every frame)
