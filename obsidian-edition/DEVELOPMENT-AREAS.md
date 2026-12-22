@@ -847,6 +847,9 @@ The view reads the installed game and cannot change it.
   Only the rules described under **Borrow pictures from the other game** apply.
   **Restore stock** removes this placement's
   changes. The game must already treat the object as a container.
+- A creature who starts peaceful or talking may carry `loot` once a `fight` or an `ambush` names its group, or its own
+  talk or reactions fight. The items are added to those it already has, so don't list what the game's own creature
+  carries (`playtest/npcgear.py` lists it). An empty `gear`, `{}`, takes that away: a townsman with empty hands.
 - **Triggers** adds entries to `triggers`. Each has a `rect` array giving
   column, row, width and height in squares and an `actions` list. Drag the
   orange marker in the area to move it. Shift-click to work underneath.
@@ -933,6 +936,13 @@ on `sight` makes a guard call the party over once and for all.
 `{"unless":"Roused","actions":[{"set":"Roused"},{"say":"To arms!"},{"fight":"Villagers"}]}`
 on `attacked` brings the neighbours into the fight: set a flag so that the cry
 comes once.
+
+A line that starts a fight and has no answers waits for a click first: the fight's start wipes the box. A merchant's
+`face` is shown in the shop too; without one the shop shows whoever spoke last.
+
+The game keeps one character sheet for each own word (sheet offset 16, Wake 14), and only so many: past them a creature
+is not made at all (a slave of Draj's market went missing). `share_sheet` gives placements of one creature with the same
+sheet changes one word, as the game's own guards have, so give a group one set of changes.
 
 Sight is command 1Bh, as the caravan's guards use it (SL MAS 26). Both
 blows come from 65h, one script a creature, so the builder joins them and

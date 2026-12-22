@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
+day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
+**Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the
+fight began, on two of the Grey Isles too), a shop shows its own seller's face, and a crowded map no longer leaves someone
+out. **New: the area editor**: someone who talks first and fights later can carry loot.
+
 **Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Changed**: every human,
 half-elf, halfling and Mul Druid, alone or in a mix of classes, wears one long green cape in every picture. From the
 front it wraps both arms down to the wrist and shows its black lining. Each keeps the tunic it had, the human man his

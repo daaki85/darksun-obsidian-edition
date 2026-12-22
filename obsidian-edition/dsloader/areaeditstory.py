@@ -919,7 +919,9 @@ class StoryDialog:
         for event, label in REACTIONS.items():
             if event != "sight" or actor["mood"] != "hostile":
                 self.button(bar, label, lambda e=event: self.switch(lambda: self.reaction(actor, e)))
-        if actor["mood"] in ("hostile", "merchant"):
+        # (a guard who talks, or a peaceful guardian, carries what he fights with once a fight or an
+        # ambush names his group or his own talk turns on the party)
+        if actor["mood"] in ("hostile", "merchant") or areastory.fought(self.data, actor):
             self.loot(actor)
         if actor["mood"] == "talk":
             self.menu.label(bar, "Face").pack(side="left", padx=6)
