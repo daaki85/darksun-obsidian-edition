@@ -629,6 +629,29 @@ ground under `still`. Those keep to the first of the four and take one number.
 A map using a set with `clear` colors needs this entry, or the bare
 color shows. The editor keeps it when it saves.
 
+The optional `recast` borrows a set of the game's own cliffs for a map with other
+ground and colors. Shattered Lands builds the coasts and crags of areas 2 to 5 from
+one set, and area 5's numbers are the ones to use:
+
+```json
+"recast": {"5": {"kit": "cliffs", "ramp": [96, 97, 98, 99, 100],
+                 "land": [[33, 166], [33, 167], [33, 175], [33, 176]],
+                 "low": [[33, 151], [33, 152], [33, 173], [33, 159]]}}
+```
+
+`ramp` gives colors of the map's palette for the rock, dark to light. `land` and `low`
+are the four tiles of the ground above and below the cliff, each `[area, tile]` or
+`{"art": "grey-isles/druid", "tile": 103}`. After that `tiles` entries name area 5's
+rock faces, and `walls` entries its wall pictures 1 to 12, which are the rims
+along the north side. `art/grey-isles/recast/cliffs.json` holds our own stencils of
+where the ground shows and none of the game's pixels.
+
+`areacliffs.py` lays them. The game's cliffs go up or down one row at most over each
+pair of columns, and `Terrain.slab(north, south)` keeps to that. Give it the corners of
+a piece of high ground, west to east. It works out the tiles, the rims, the ends and the
+squares the rock closes. Lay the pieces from north to south, so each covers the
+face behind it, and pass `crag=True` for a rock that stands on the ground.
+
 The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
 the order shown in the window. The Loader registers the two rectangles in the
 area scripts, adds party moves to an existing GPL script and gives each a

@@ -5,7 +5,7 @@ from functools import cached_property, lru_cache
 from typing import NamedTuple, Optional
 from pathlib import Path
 
-from . import areaart, areamap, dataitems, gff, gpl, islesart, kalzith
+from . import areaart, areamap, arearecast, dataitems, gff, gpl, islesart, kalzith
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 SLOTS = {"sl": set(range(1, 46)), "wotr": {1, *range(50, 70)}}
@@ -231,6 +231,11 @@ class Stock:
         # on the next. Preserve index-based imports for older layouts.
         return self.recolour(chunk, a, palette) if remap else chunk
 
+    def ground_tile(self, ref, palette):
+        """One tile a layout names, [area, tile] or {"art", "tile"}, in the palette's colours."""
+        (_, _, area, tile), = self.tiles({"tiles": [[0, 0, *(ref if isinstance(ref, list) else [ref])]]})
+        return self.tile(area, tile, palette, True)
+
     def grounds(self, layout):
         """The repeating 2 by 2 blocks that show through an Isles bank's clear colours.
 
@@ -261,6 +266,7 @@ class Stock:
             raise ValueError(f"Unknown source area {src}")
         region = dict(base if base is not None else self.region(src))
         art = {}
+        recasts = arearecast.load(self, layout, src)
         if self.game == "sl":
             art["PAL ", dst] = self.scripts["PAL ", src]
             for w in range(1, 32):
@@ -270,7 +276,8 @@ class Stock:
             for w, donor, picture in layout.get("walls", []):
                 key = ("WALL", dst * 100 + number(w, 1, 31) - 1)
                 chunk = self.scripts["WALL", number(donor, 1, 45) * 100 + number(picture, 1, 31) - 1]
-                art[key] = self.recolour(chunk, donor, self.palette(src)) if layout.get("remap tiles") else chunk
+                art[key] = (recasts[donor].wall(picture, chunk) if donor in recasts else
+                            self.recolour(chunk, donor, self.palette(src)) if layout.get("remap tiles") else chunk)
         else:
             if "name" in layout:
                 name = layout["name"].encode("cp437")
@@ -328,14 +335,15 @@ class Stock:
             if a != src:
                 shown = islesart.clear_colours(self.game, a, t) if a in blocks else []
                 # One design over the four squares of a repeating ground is four pictures.
-                phase = islesart.phase(self.game, a, t, i % COLS, i // COLS) if shown else None
-                key = keys[i] = (a, t, phase) if shown else (a, t)
+                phase = (islesart.phase(self.game, a, t, i % COLS, i // COLS) if shown else
+                         recasts[a].phase(t, i % COLS, i // COLS) if a in recasts else None)
+                key = keys[i] = (a, t) if phase is None else (a, t, phase)
                 if key not in imports:
                     if not available:
                         raise ValueError("No tile numbers left in this area")
                     imports[key] = available.pop(0)
                     remap = layout.get("remap tiles")
-                    chunk = self.tile(a, t, palette, remap)
+                    chunk = recasts[a].tile(t, phase) if a in recasts else self.tile(a, t, palette, remap)
                     if shown:
                         chunk = islesart.over(self.game, a, t, chunk, {
                             n: self.tile(blocks[a][n][0], blocks[a][n][1][phase], palette, remap) for n in shown})
