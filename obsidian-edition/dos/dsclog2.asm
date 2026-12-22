@@ -132,9 +132,10 @@ world_on db 0
 world_profiles times 320*2 db 0
 %include "light_sizes.inc"
            LIGHT_SIZE_TABLES
-NAMES_ROOM  equ 162                 ; (ITEM_NAMES: SITE_NAME's)
+NAMES_ROOM  equ 165                 ; (ITEM_NAMES: SITE_NAME's)
 NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as the Loader's names.NAMES)
-NAME_STORAGE_ROWS equ NAMES_ROOM + 1  ; last name uses two rows; SITE_NAME still rejects index 418
+NAME_STORAGE_ROWS equ NAMES_ROOM
+NO_NAME     equ 418                 ; (ravager.NO_NAME: its row holds the end of 417's name; SITE_NAME gives none)
 item_names times NAME_STORAGE_ROWS * NAME_KEPT db 0    ; (first in the tail, zeros in the file though buffers, with
 ; LBL_SLOTS after: the emulator tests' way back, a HLT at CS:FFF0, lands in them, not in a table, as in DSCLOG)
 LBL_SLOTS  equ 4                    ; (LABELS': a slot for each label the Loader writes)
@@ -1358,6 +1359,7 @@ missile_rear:
         call item_rear                  ; (the girdles: ITEM_REAR)
         call thief_rear                 ; (class restrictions: no backstab in heavy armour)
         call stab_first                 ; (Thieves as in AD&D: a member's first attack of a round only)
+        call dark_rear                  ; (no backstab into or out of magical darkness)
         mov al, [bp - 0x19]
         iret
 RULE_STEALTH equ 64
@@ -3684,6 +3686,7 @@ SHOP_MERCHANT equ 0x1A30        ; DS: the shop's merchant (a thing) ...
 SOLD_THING    equ 0x1A32        ; ... and the thing holding the item sold
 ITEM_PLUS_AT  equ 0x16
 ITEM_POWER_AT equ 0x10
+RAV_DARK_LANTERN equ 420      ; (... of worldgear.DARK_LANTERN_NAME, the continual light's 419 before it)
 RAV_LIGHT_COIN equ 417        ; (ravager.mod_name of worldgear.LIGHT_COIN_NAME: kept though it has no plus)
 ITEM_SLOT_AT  equ 0x13
 THING_ITEMS   equ 1
@@ -3882,7 +3885,10 @@ sell_keep:
         cmp byte [es:di + ITEM_PLUS_AT], 0
         jg .magic
         cmp word [es:di + ITEM_NAME_W], RAV_LIGHT_COIN  ; (the Eternal Light Coin: Daaki's, 2026-12-06)
-        je .magic
+        jb .power
+        cmp word [es:di + ITEM_NAME_W], RAV_DARK_LANTERN  ; (... to the continual lanterns)
+        jbe .magic
+.power:
         cmp word [es:di + ITEM_POWER_AT], 0
         je .push
 .magic: mov bx, [SHOP_MERCHANT]
@@ -4288,6 +4294,8 @@ name_push:
         jb .game
         cmp bx, (NAMES_GAME + NAMES_ROOM) * 4
         jae .none
+        cmp bx, NO_NAME * 4
+        je .none
         push word [cs:tail_seg]
         push ax
         mov ax, bx
@@ -12281,7 +12289,7 @@ light_dirty:
         jae .next
         shl bx, 1
         movzx ax, byte [cs:world_profiles+bx]
-        and al, 0x7F                    ; (the top bit: the thing standing in a light, NIGHT_HIT's)
+        and al, ~LIT_BITS & 0xFF        ; (the top bits: the thing standing in a light or in the dark)
         shr bx, 1
         jmp .source
 .party:
@@ -20741,6 +20749,12 @@ unseen:
         pop di                          ; (the target)
         cmp ax, 1
         jbe .out
+        mov bx, si                      ; (into or out of magical darkness: never)
+        call in_the_dark
+        jc .blind
+        mov bx, di
+        call in_the_dark
+        jc .blind
         xchg ax, si
         call fighter_creature           ; (the attacker's creature)
         jc .out
@@ -20749,7 +20763,7 @@ unseen:
         call night_dark
         cmp ax, STARLIGHT
         jne .out
-        mov bp, sp
+.blind: mov bp, sp
         dec word [bp + 18]              ; (the AX for the game: -1)
 .out:   pop es
         pop ds
@@ -31999,8 +32013,6 @@ dn_sunlit:
 ; race without infravision (NO_INFRAVISION) at a target in no light: daynight.night_to_hit, DSCLOG's NIGHT_HIT.
 ; All registers kept.
 night_hit:
-        test byte [cs:kit_outdoors], DN_NIGHT
-        jz .ret
         push ax
         push bx
         push es
@@ -32010,15 +32022,24 @@ night_hit:
         call kit_sheet_ax
         cmp byte [es:bx + SHEET_RACE], UNDEAD_RACE
         jne .dark
-        dec word [bp + 0x0A]            ; (+1 to hit)
-        jmp .out
+        mov al, [cs:kit_outdoors]       ; (+1 to hit at night)
+        and ax, DN_NIGHT
+        shr al, 4
+        jmp .sum
 .dark:  mov ax, [TARGET]
         call night_dark
-        add [bp + 0x0A], ax
+        neg ax
+.sum:   call dark_hit                   ; (magical darkness' 4)
+        sub [bp + 0x0A], ax
 .out:   pop es
         pop bx
         pop ax
-.ret:   ret
+        ret
+DARK_BLIND equ 4                ; (magical darkness: this much worse to hit for anyone in it, and easier to hit:
+                                ;   daynight.DARK_BLIND; Daaki's 2026-12-22)
+        SHARED_in_the_dark
+        SHARED_dark_hit
+        SHARED_dark_rear {byte [bp - 0x21]}, {word [bp - 0x1E]}
 
 ; NIGHT_DARK: AX MOONLIGHT, or STARLIGHT with DN_STARLIGHT, when the attacker with sheet ES:BX, of a race
 ; without infravision (NO_INFRAVISION), is in the dark (DN_DARK) at combatant AX in no light (a target

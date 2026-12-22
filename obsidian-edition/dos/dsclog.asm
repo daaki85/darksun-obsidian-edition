@@ -17032,13 +17032,19 @@ unseen:
         pop di                  ; (the target)
         cmp ax, 1
         jbe .out
+        mov bx, si              ; (into or out of magical darkness: never)
+        call in_the_dark
+        jc .blind
+        mov bx, di
+        call in_the_dark
+        jc .blind
         xchg ax, si
         call thing_sheet
         xchg ax, di
         call night_sight
         cmp ax, -STARLIGHT
         jne .out
-        mov bp, sp
+.blind: mov bp, sp
         dec word [bp + 18]      ; (the AX for the game: -1)
 .out:   pop es
         pop ds
@@ -23009,6 +23015,7 @@ SOLD_THING   equ 0x179E         ; DS: the thing holding the item sold ...
 SHOP_MERCHANT equ 0x179C        ; ... and the shop's merchant
 ITEM_PLUS_AT equ 0x14
 ITEM_POWER_AT equ 0x0F
+DARK_LANTERN_NAME equ 0x180    ; (worldgear.DARK_LANTERN_NAME, the continual light's 17Fh before it: the same)
 LIGHT_COIN_NAME equ 0x17E      ; (worldgear.LIGHT_COIN_NAME: its name entry, kept though it has no plus)
 sell_keep:
         push ax
@@ -23035,7 +23042,10 @@ sell_keep:
         cmp byte [es:bx + ITEM_PLUS_AT], 0
         jg .beat
         cmp word [es:bx + 0x12], LIGHT_COIN_NAME  ; (the Eternal Light Coin: Daaki's, 2026-12-06)
-        je .beat
+        jb .power
+        cmp word [es:bx + 0x12], DARK_LANTERN_NAME  ; (... to the continual lanterns)
+        jbe .beat
+.power:
         cmp byte [es:bx + ITEM_POWER_AT], 0
         je .push
 .beat:  push ax
@@ -23401,7 +23411,7 @@ ns_fist:
 ; ones the game read have the Loader's: with the game's own file they haven't.
 NAMES_OWN    equ 0x142
 NAME_SIZE    equ 25
-NAMES_EXTRA  equ 61             ; (the Loader's names.EXTRA: test_header_offsets checks; a new name: names.py's steps)
+NAMES_EXTRA  equ 63             ; (the Loader's names.EXTRA: test_header_offsets checks; a new name: names.py's steps)
 NAMES_PTR    equ 0x166D         ; DS: far pointer to the name table
 
 ; PROBE_NAMES_FILL: INT VEC_NAMES_FILL replaces "add sp,0Ch" (3 bytes: INT + NOP) after the call
@@ -23856,6 +23866,7 @@ probe_stealth:
         call thief_rear
         call kit_rear
         call stab_first
+        call dark_rear          ; (no backstab into or out of magical darkness)
         push word [bp-0x1A]
         push word [cs:s_fl]
         push word [cs:s_cs]
@@ -27490,9 +27501,15 @@ night_hit:
         call sheet_of_ax
         mov ax, [TARGET]
         call night_sight
+        call dark_hit           ; (magical darkness' 4)
         pop es
         pop bx
         ret
+DARK_BLIND equ 4                ; (magical darkness: this much worse to hit for anyone in it, and easier to hit:
+                                ;   daynight.DARK_BLIND; Daaki's 2026-12-22)
+        SHARED_in_the_dark
+        SHARED_dark_hit
+        SHARED_dark_rear {word [bp-0x24]}, {word [bp-0x20]}
 ; NIGHT_SIGHT: NIGHT_HIT's AX for the attacker with sheet ES:BX at combatant AX. BX, ES changed.
 night_sight:
         push ax                 ; (the target)

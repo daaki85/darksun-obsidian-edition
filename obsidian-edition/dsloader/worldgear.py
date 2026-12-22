@@ -308,8 +308,15 @@ TROOP_LEADER, WYRMIAS = 18, 32
 # The torch uses the game's Torch name. The lantern has a material-free girdle type.
 LANTERN_NAME, LIGHT_COIN_NAME = 0x17D, 0x17E
 NAMES.update({LANTERN_NAME: b"Hooded Lantern", LIGHT_COIN_NAME: b"Eternal Light Coin"})
+# the lanterns of Continual Light and its reverse (Daaki's, 2026-12-22): the coin's reach, and the coin's price for
+# the one; the dark's, a fighting tool, five times that
+LIGHT_LANTERN_NAME, DARK_LANTERN_NAME = 0x17F, 0x180
+NAMES.update({LIGHT_LANTERN_NAME: b"Lantern/Light", DARK_LANTERN_NAME: b"Lantern/Dark"})
+FULL_NAMES.update({LIGHT_LANTERN_NAME: "Lantern of Continual Light", DARK_LANTERN_NAME: "Lantern of Continual Darkness"})
 TORCH_ITEM = torchfuel.fresh(armour(game.TORCH_TYPE, 44, 0x10000 - lightart.TORCH, 1, plus=0))
 LANTERN_ITEM = armour(game.LANTERN_TYPE, LANTERN_NAME, 0x10000 - lightart.LANTERN, 10, plus=0)
+LIGHT_LANTERN_ITEM = armour(game.LANTERN_TYPE, LIGHT_LANTERN_NAME, 0x10000 - lightart.LIGHT_LANTERN, 500, plus=0)
+DARK_LANTERN_ITEM = armour(game.LANTERN_TYPE, DARK_LANTERN_NAME, 0x10000 - lightart.DARK_LANTERN, 2500, plus=0)
 LIGHT_COIN_ITEM = armour(36, LIGHT_COIN_NAME, 0x10000 - lightart.COIN, 500, plus=0)  # (sells: Daaki, 2026-12-06)
 
 
@@ -847,7 +854,7 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
     numbers = header_numbers(chunks)
     lights = [TORCH_ITEM, LANTERN_ITEM] if on.get("world_gear", True) is not False else []
     if on.get("world_magic", True) is not False:
-        lights.append(LIGHT_COIN_ITEM)
+        lights += [LIGHT_COIN_ITEM, LIGHT_LANTERN_ITEM, DARK_LANTERN_ITEM]
     for item in lights:
         kind, = struct.unpack_from("<H", item, game.ITEM_TYPE)
         obj = -struct.unpack_from("<h", item)[0]

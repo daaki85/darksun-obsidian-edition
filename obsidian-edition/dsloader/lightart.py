@@ -6,8 +6,21 @@ from pathlib import Path
 
 TORCH, LANTERN, COIN = 2750, 2752, 2754
 LIGHT_LANTERN, DARK_LANTERN = 2758, 2760  # (continual light and continual darkness)
+LANTERNS = (LANTERN, LIGHT_LANTERN, DARK_LANTERN)  # (what the lantern square takes)
+CONTINUAL = (COIN, LIGHT_LANTERN)  # (the spell's light, worn at the neck or in the lantern square)
 FILES = {TORCH: "torch.png", LANTERN: "lantern.png", COIN: "light-coin.png",
          LIGHT_LANTERN: "light-lantern.png", DARK_LANTERN: "dark-lantern.png"}
+
+
+def picture(data) -> int:
+    """Item record DATA's picture as Shattered Lands numbers it (the sequel's past stealth.LIGHT_OFFSET)."""
+    from . import stealth
+    return -struct.unpack_from("<h", data)[0] - stealth.LIGHT_OFFSET
+
+
+def is_continual(data) -> bool:
+    """Whether item record DATA is the lantern of Continual Light or of Continual Darkness."""
+    return picture(data) in (LIGHT_LANTERN, DARK_LANTERN)
 
 
 def drawing(obj):

@@ -2371,6 +2371,69 @@ aoo_old:
         ret
 %endmacro
 
+; IN_THE_DARK: carry set if combatant BX stands in magical darkness, a continual darkness lantern's (the
+; Loader's IN_DARK bit of its WORLD_PROFILES kind byte: worldlights.dark_things). BX, ES changed.
+%macro SHARED_in_the_dark 0
+in_the_dark:
+        cmp bx, 320
+        jae .out                        ; (carry clear)
+        shl bx, 1
+        mov es, [cs:tail_seg]
+        test byte [es:world_profiles + bx], IN_DARK
+        jz .out
+        stc
+.out:   ret
+%endmacro
+; DARK_HIT: AX (what the night adds to the weapon attack's to hit) with magical darkness' (daynight.dark_to_hit):
+; the attacker ([BP+18h]) in it DARK_BLIND less, the target in it DARK_BLIND more, and no moonlight's or
+; starlight's besides. BX, ES changed.
+%macro SHARED_dark_hit 0
+dark_hit:
+        push cx
+        xor cx, cx
+        mov bx, [TARGET]
+        call in_the_dark
+        jnc .attacker
+        inc cx
+        add ch, DARK_BLIND
+.attacker:
+        mov bx, [bp + 0x18]
+        call in_the_dark
+        jnc .sum
+        inc cx
+        sub ch, DARK_BLIND
+.sum:   or cl, cl
+        jz .out
+        or ax, ax
+        jns .add
+        xor ax, ax
+.add:   add al, ch
+        cbw
+.out:   pop cx
+        ret
+%endmacro
+; DARK_REAR: in the attack's set-up (SI the attacker, DI the target, combatants), no backstab with either in
+; magical darkness (Combat & Tactics' total darkness): the flag %1 cleared, its 2 to hit given back on %2.
+; All registers kept.
+%macro SHARED_dark_rear 2
+dark_rear:
+        cmp %1, 0
+        je .ret
+        push bx
+        push es
+        mov bx, si
+        call in_the_dark
+        jc .blind
+        mov bx, di
+        call in_the_dark
+        jnc .out
+.blind: mov %1, 0
+        add %2, 2
+.out:   pop es
+        pop bx
+.ret:   ret
+%endmacro
+
 ; Process a lit row in groups of four bytes on the same VGA plane.
 %macro LIGHT_PIXELS 0
         push bp
