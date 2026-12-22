@@ -94,6 +94,11 @@ and proportions of the drawings. No donor pictures are shipped.
 | 312, unarmed | `doppelganger`, `ruler` |
 | 182, Gilal | `heir` (reclined, keep stationary) |
 
+Three SL figures are drawn on other bodies (trial, 2026-12-22): `patriarch` on Dagolar's robe
+(pictures 1563 and 1564), `ruler` on the Blind One (48 and 49, a head taller than the common
+doppelganger) and `giant` on this mod's redrawn Gilad from Wake of the Ravager (picture 2469), with
+the redrawn Beasthead Giant's attack poses (914). Their Wake sheets are unchanged.
+
 The new art templates supply no encounter stats. The five new figures
 use editor record templates 55 (captain), 78 (heir), 84 (shaman and
 young) and 284 (relic trader). Use the existing captain and son
