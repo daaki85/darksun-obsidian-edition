@@ -9,7 +9,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, arealimits, areas, areastory, gpl, gff, isles, islesart, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, arealimits, areas, areaset, areastory, gpl, gff, isles, islesart, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
@@ -455,7 +455,54 @@ class Editor:
             # Keep navigable findings even while the story is incomplete.
             usage = []
             issues.append(areacheck.Finding(f"Cannot measure area  {error}"))
-        window, panel = self.menu.dialog(self.root, "Check area")
+        def visit(issue):
+            self.visit(issue, layout, dialog)
+        window, panel = self.findings("Check area", issues, visit, usage)
+        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        if dialog:
+            window.bind("<Destroy>", lambda e: dialog.window.grab_set() if e.widget == window else None)
+        else:
+            self.menu.button(panel, "Check all maps", lambda: (window.destroy(), self.check_all())).pack(pady=6)
+        self.menu.show(window)
+        return window
+
+    def check_all(self):
+        """Every map of this game together, shipped and staged, with this one as it stands."""
+        paths = areaset.files(self.stock.game)
+        try:
+            layouts = {name: json.loads(path.read_text(encoding="utf-8")) for name, path in paths.items()}
+            here = self.path.name if self.path and self.path.name in paths else None
+            if here:
+                layouts[here] = self.layout
+            elif self.layout["area"] in areas.FREE[self.stock.game]:
+                layouts["(this map)"] = self.layout
+
+            def progress(name):
+                self.status.set(f"Checking {name}")
+                self.root.update_idletasks()
+            rows = areaset.check(self.stock, layouts, progress)
+        except ERRORS as error:
+            messagebox.showerror("Check all maps", str(error))
+            return
+        used, total = areaset.words(self.stock, layouts)
+        self.status.set(f"{len(layouts)} maps checked")
+
+        def visit(row):
+            if row.file in paths and row.file != here:
+                self.load(paths[row.file])
+                if self.path != paths[row.file]:
+                    return
+            if row.file:
+                self.visit(row.finding, self.layout)
+        window, panel = self.findings("Check all maps", rows, visit)
+        self.menu.label(panel, f"{len(layouts)} maps together    {total - used} of {total} saved numbers free",
+                        GOLD).pack()
+        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
+        self.menu.show(window)
+        return window
+
+    def findings(self, title, issues, visit, usage=()):
+        window, panel = self.menu.dialog(self.root, title)
         for row in usage:
             self.menu.label(panel, str(row), AMBER if row.level else INK).pack(anchor="w", padx=12)
         if usage:
@@ -466,44 +513,42 @@ class Editor:
         body.pack()
         listing = StoryDialog.listing(body, [issue.text for issue in issues], 88, 10)
 
-        def visit(event):
-            if not issues:
-                return
-            issue = issues[listing.nearest(event.y)]
-            window.destroy()
-            if not issue.square:
-                if not dialog:
-                    self.door()
-                return
-            if self.neighbour != issue.neighbour:
-                self.flip()
-            if issue.actor is not None:
-                self.switch("Objects")
-                at = layout["actors"][issue.actor]["at"]
-                self.select(next((i for i, row in enumerate(self.placed)
-                                  if anchor(row, self.borrowed.refs) == at), None))
-            x, y = issue.square
-            self.map.xview_moveto(((x+.5)*SQ - self.map.winfo_width()/self.zoom/2) / art.W)
-            self.map.yview_moveto(((y+.5)*SQ - self.map.winfo_height()/self.zoom/2) / art.H)
-            size = SQ*self.zoom
-            self.map.create_rectangle(x*size, y*size, (x+1)*size, (y+1)*size,
-                                      outline=GOLD, width=3, tags="finding")
-            self.status.set(issue.text)
-            if issue.actor is not None or issue.trigger is not None:
-                page = dialog or StoryDialog(self, ERRORS)
-                if dialog and issue.actor is not None:
-                    page.switch(page.placement)
-                if issue.trigger is not None:
-                    page.switch(lambda: page.triggers(issue.trigger))
-                elif issue.line:
-                    page.jump(issue.line)
+        def clicked(event):
+            if issues:
+                issue = issues[listing.nearest(event.y)]
+                window.destroy()
+                visit(issue)
         self.map.delete("finding")
-        listing.bind("<ButtonRelease-1>", visit)
-        self.menu.button(panel, "Close", window.destroy).pack(pady=6)
-        if dialog:
-            window.bind("<Destroy>", lambda e: dialog.window.grab_set() if e.widget == window else None)
-        self.menu.show(window)
-        return window
+        listing.bind("<ButtonRelease-1>", clicked)
+        return window, panel
+
+    def visit(self, issue, layout, dialog=None):
+        if not issue.square:
+            if not dialog and "door" in layout:
+                self.door()
+            return
+        if self.neighbour != issue.neighbour:
+            self.flip()
+        if issue.actor is not None:
+            self.switch("Objects")
+            at = layout["actors"][issue.actor]["at"]
+            self.select(next((i for i, row in enumerate(self.placed)
+                              if anchor(row, self.borrowed.refs) == at), None))
+        x, y = issue.square
+        self.map.xview_moveto(((x+.5)*SQ - self.map.winfo_width()/self.zoom/2) / art.W)
+        self.map.yview_moveto(((y+.5)*SQ - self.map.winfo_height()/self.zoom/2) / art.H)
+        size = SQ*self.zoom
+        self.map.create_rectangle(x*size, y*size, (x+1)*size, (y+1)*size,
+                                  outline=GOLD, width=3, tags="finding")
+        self.status.set(issue.text)
+        if issue.actor is not None or issue.trigger is not None:
+            page = dialog or StoryDialog(self, ERRORS)
+            if dialog and issue.actor is not None:
+                page.switch(page.placement)
+            if issue.trigger is not None:
+                page.switch(lambda: page.triggers(issue.trigger))
+            elif issue.line:
+                page.jump(issue.line)
 
     def scripts(self):
         if self.layout and not self.neighbour:

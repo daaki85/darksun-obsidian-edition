@@ -3,10 +3,8 @@ import copy
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
-
-REVEALS = ("reveal", "reveal-ruler", "reveal-bound")
 
 
 def anchor(record, refs=None):
@@ -59,6 +57,24 @@ def parse_test(value):
             return {"quantity": [parse_item(name), op, int(target)]}
         return {key: [name, op, int(target)]}
     return value
+
+
+def parse_group(key, value):
+    """The figures of "spawn Name at X Y, X Y as foe" and "send Name to AREA X Y"."""
+    if key == "send":
+        name, _, to = value.rpartition(" to ")
+        return {"group": name.strip(), "to": list(map(int, to.split()))}
+    name, _, places = value.rpartition(" at ")
+    places, _, side = places.partition(" as ")
+    spec = {"group": name.strip(), "at": [list(map(int, place.split())) for place in places.split(",")]}
+    return {**spec, "side": side.strip().lower()} if side else spec
+
+
+def group_text(key, value):
+    if key == "send":
+        return f"{value['group']} to {' '.join(map(str, value['to']))}"
+    side = f" as {value['side']}" if "side" in value else ""
+    return f"{value['group']} at {', '.join(f'{x} {y}' for x, y in value['at'])}{side}"
 
 
 def test_text(test):
@@ -155,16 +171,18 @@ def parse(text, talk):
                 value = int(value)
             elif key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block"):
                 value = list(map(int, value.split()))
-            elif key in REVEALS and not value:
+            elif key in ("spawn", "send"):
+                value = parse_group(key, value)
+            elif key in areastory.REVEALS and not value:
                 value = "self"
-            elif key in REVEALS and "," in value:
+            elif key in areastory.REVEALS and "," in value:
                 # reveal self, Hall masks: the speaker and a group change together.
                 value = [name.strip() for name in value.split(",")]
             elif key in ("rest", "leave", "talk") and not value:
                 value = True
             elif key == "rest":
                 value = int(value)  # the hours, when not the usual eight
-            elif key not in ("set", "clear", "message", "say", "fight", "ambush", *REVEALS, "leave"):
+            elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave"):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
     if blocks:
@@ -201,7 +219,9 @@ def steps(actions, indent=""):
         if key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block",
                    "add", "sub", "setcount"):
             value = " ".join(map(str, value))
-        elif key in REVEALS and isinstance(value, list):
+        elif key in ("spawn", "send"):
+            value = group_text(key, value)
+        elif key in areastory.REVEALS and isinstance(value, list):
             value = ", ".join(value)
         yield indent + (key if value is True else f"{key} {value}")
 
@@ -305,7 +325,8 @@ class StoryDialog:
         self.flush = None
         self.taken = areastory.reservations(self.stock.game, editor.path)
         for label, page in (("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
-                            ("Triggers", self.triggers), ("Rest", self.rest), ("Read scripts", self.read)):
+                            ("Triggers", self.triggers), ("Rest", self.rest),
+                            ("Original scenes", lambda: areaeditstock.page(self)), ("Read scripts", self.read)):
             self.button(self.tabs, label, lambda p=page: self.switch(p))
         bottom = tk.Frame(panel, bg=NIGHT)
         bottom.pack()
@@ -538,14 +559,14 @@ class StoryDialog:
         self.button(bar, "New", load)
         self.button(bar, "Find base", lambda: choose("base"))
         self.button(bar, "Find picture", lambda: choose("icon"))
-        self.button(bar, "Keep item", lambda: self.switch_to_item(save))
+        self.button(bar, "Keep item", lambda: self.attempt(save))
         self.button(bar, "Remove", remove)
 
-    def switch_to_item(self, save):
+    def attempt(self, action):
         try:
-            save()
+            action()
         except self.errors as error:
-            messagebox.showerror("Check item", str(error), parent=self.window)
+            messagebox.showerror("Check the script", str(error), parent=self.window)
 
     def items(self, parent, stock_only=False, local=False):
         values = []
@@ -879,11 +900,14 @@ class StoryDialog:
         refresh()
         return refresh
 
-    def writer(self, initial, talk):
+    def writer(self, initial, talk, acting=True):
+        """The instructions box. ACTING: one character sets it off, whose class and skill it can ask about."""
         hint = ("Line text   /   Answer 2 text   /   Answer end text   /   walk X Y   /   rest   /   fight self   /   reveal self   /   reveal-ruler self   /   leave" if talk else
                 "message text   /   sound 72   /   move area column row   /   rest   /   fight group   /   reveal group")
         for line in (hint, "if name   /   unless name   /   set name   /   add Hides 1   /   if count Hides >= 3",
-                     "if check STR 15   /   if chance 25   /   if class Ranger   /   if race Elf   /   if dead Raiders"):
+                     "if check STR 15   /   if chance 25   /   if class Ranger   /   if race Elf   /   if dead Raiders"
+                     if acting else
+                     "if chance 25   /   if member Ranger   /   if has 1234   /   if purse 50   /   if gone Raiders"):
             tk.Label(self.body, text=line, bg=NIGHT, fg=INK).pack()
         bar = self.row()
         text = tk.Text(bar, width=45 if talk else 55, height=12, wrap="word", bg=WELL, fg=GOLD, insertbackground=INK)
@@ -941,41 +965,11 @@ class StoryDialog:
         coords = self.menu.entry(bar, 18)
         coords.insert(0, " ".join(map(str, node["rect"])))
         coords.pack(side="left")
-        text = self.writer("\n".join(instructions(node)), False)
+        text = self.writer("\n".join(instructions(node)), False, acting=False)
 
         def store():
             rows[index] = dict(parse(text.get("1.0", "end"), False), rect=list(map(int, coords.get().split())))
         self.flush = store
 
-    def read(self):
-        decoded, speakers = stock_steps(self.stock)
-        choices = {f"Area {n}": ("MAS ", n, 0) for k, n in sorted(decoded) if k == "MAS "}
-        for n, links in sorted(speakers.items()):
-            for script, start, code in sorted(links):
-                choices[f"{self.item(n)}  {STEPS[code]} ({script}, {start})"] = ("GPL ", script, start)
-        choices.update({f"Script {n}": (k, n, 0) for k, n in sorted(decoded) if k == "GPL "})
-        row = self.row()
-        box = self.listing(row, choices, 32, 19)
-        text = tk.Text(row, width=60, height=24, bg=WELL, fg=INK, wrap="word")
-        scroll = ttk.Scrollbar(row, command=text.yview)
-        text.configure(yscrollcommand=scroll.set)
-        text.pack(side="left")
-        scroll.pack(side="left", fill="y")
-
-        def show(event=None):
-            if box.curselection():
-                kind, n, start = choices[box.get(box.curselection()[0])]
-                text.configure(state="normal")
-                text.delete("1.0", "end")
-                for op in decoded[kind, n]:
-                    if op.at == start:
-                        text.mark_set("entry", "end-1c")
-                        text.mark_gravity("entry", "left")
-                    text.insert("end", f"{op.at:5}   {step(op)}\n")
-                if "entry" in text.mark_names():
-                    text.yview("entry")
-                    text.mark_unset("entry")
-                text.configure(state="disabled")
-        box.bind("<<ListboxSelect>>", show)
-        box.selection_set(0)
-        show()
+    def read(self, at=None):
+        areaeditstock.read(self, at)

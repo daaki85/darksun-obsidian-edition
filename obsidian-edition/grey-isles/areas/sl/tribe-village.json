@@ -131024,7 +131024,7 @@
     {
      "when": {
       "if": {
-       "class": "Ranger"
+       "member": "Ranger"
       },
       "actions": [
        {
@@ -131038,7 +131038,7 @@
        {
         "when": {
          "if": {
-          "class": "Druid"
+          "member": "Druid"
          },
          "actions": [
           {
