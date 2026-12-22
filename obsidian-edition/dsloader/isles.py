@@ -169,6 +169,9 @@ def apply_profile(c, s, a, b, rules, values):
         for offset, value in ((game.SHEET_NATURAL_HALVES, n*2), (game.SHEET_NATURAL_COUNT, dice),
                               (game.SHEET_NATURAL_SIDES, sides), (game.SHEET_NATURAL_BONUS, bonus)):
             s[b(offset)+slot] = value
+        if rules.armed:
+            # One blow by weapon (Terrors of the Desert, Silt Runner, PDF p. 82), the bite on its own set.
+            s[b(game.SHEET_ATTACKS)] = 2 * rules.strikes[0][0]
 
 
 def creature(stock, objects, ref, number, sheets=None):

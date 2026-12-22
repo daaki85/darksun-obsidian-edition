@@ -22,6 +22,8 @@ class Profile:
     # The games use a fighter sheet for monsters. The earth druid is class 6.
     profession: int = 9
     abilities: tuple = (12,) * 6  # unmodified attacks, as on SL's ssurran sheet
+    # Fights with a weapon from its pack for the first set: the sheet's weapon rate is that set's alone.
+    armed: bool = False
     psp: int = 0
     resistance: int = 0
     sl_kind: int = 0
@@ -83,9 +85,9 @@ SILT_SPAWN = Profile(2, average(2), 8, 19, 15, "M", 65, ((1, 1, 8, 0),))
 SILT_RUNNER = Profile(2, average(2), 7, 19, 48, "S", 35, ((2, 1, 3, 0), (1, 1, 6, 0)), alignment=9)
 # The armed ones strike with the weapon in hand and keep the bite (the user's ask, 2026-12-22: the book gives
 # the weapon in place of all three).
-SILT_SPEARMAN = Profile(2, average(2), 7, 19, 48, "S", 35, ((1, 1, 6, 0), (1, 1, 6, 0)), alignment=9)
+SILT_SPEARMAN = Profile(2, average(2), 7, 19, 48, "S", 35, ((1, 1, 6, 0), (1, 1, 6, 0)), alignment=9, armed=True)
 # (AC 6 bare: the wooden shield he carries makes it the book's 5)
-SILT_LEADER = Profile(4, average(4), 6, 17, 48, "S", 120, ((1, 1, 8, 0), (1, 1, 6, 0)), alignment=9)
+SILT_LEADER = Profile(4, average(4), 6, 17, 48, "S", 120, ((1, 1, 8, 0), (1, 1, 6, 0)), alignment=9, armed=True)
 
 PROFILES = {
     "doppelganger": MASK, "ruler": MASK, "dirssa": SSURRAN, "female": SSURRAN,
