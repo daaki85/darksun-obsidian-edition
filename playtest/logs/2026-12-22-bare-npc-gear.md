@@ -68,3 +68,20 @@ the shadow side. Seen on the arena's own sand on the two wild muls, and on Arant
 and the hand round the shaft. The Tari's axe head got a dark edge too: without one it was lost on the warren's pale tiles.
 
 Check a new drawing's colours against `spritegear.REGIONAL` first. Browns 80-127 change with the area; 64, 134 and 168 don't.
+
+## The axe, clubs and polearms from the game's own pictures
+
+The axe's dark edge and the straight, flat polearms did not look like the game's figures. Most stock people share one set of
+poses (picture 1712's 24 frames are 239's: 0:0, 1:0 to 1:2, 0:1, 1:3 to 1:5, 0:2, 1:6 to 1:8, 0:3 to 0:14), so the weapons now
+come from the stock frame of the same pose: the Tari's axe is picture 239's with a bone head, their second club the stock Tari's own,
+and the polearms are the staff of 559, 724, 1179 and 1448 (the pixels those four have in common), made longer and given a head.
+Zeefram, Seref and Legcrusher hold it on the side the stock staff is held.
+
+Every armed person's carried weapon was then compared with the drawn one, in both games, on the build with PR 1361. Three were wrong: the Troop
+Leader (0x21) drew a sword and fights with a quarterstaff, and the Guardian (0x0D) drew nothing and has a gythka, both since their gifts went to the Isles;
+in Wake Sureshot has a long sword. The first two were seen in the game on that build, with the Tari, Legcrusher, Zeefram and Seref. The Tari's fight was filmed
+at 12 frames a second: the axe's raised swing shows. Not seen: Sureshot (a jump to 0x01 (80, 14) shows the trees and no people); his picture
+is two other halflings'.
+
+- `panel.sh hide` before a picture: the combat log hides whoever stands in the lower right of the window.
+- `click.py` takes the game's 200 lines: a point read off a 240-line picture is 1.2 times too low.
