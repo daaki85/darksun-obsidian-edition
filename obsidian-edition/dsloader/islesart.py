@@ -47,7 +47,7 @@ TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall",
 # by number). Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {
     **dict.fromkeys(LAMP_SWITCHES, 249),  # Brazier
-    "crate": 52, "jars": 242, "obelisk": 217, "keepers-bell": 166,  # Chest, Jar, Obelisk, Gong
+    "crate": 52, "chest": 52, "jars": 242, "obelisk": 217, "keepers-bell": 166,  # Chest (two), Jar, Obelisk, Gong
     **dict.fromkeys(("standing-stones", "keepers-stone", "kivssan-stone", "collapse"), 165),  # Rock
     **dict.fromkeys(("glyph-door", "curse-door"), 234),  # Door
     "crawl-seal": 283, "hold-bars": 45,  # A Wall, Grate
