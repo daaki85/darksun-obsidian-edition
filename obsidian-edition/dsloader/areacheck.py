@@ -201,6 +201,10 @@ def check(stock, layout, region):
         for mode in ("use", "switch", "door"):
             if mode in actor:
                 nodes.append((actor[mode], (label, where)))
+                if "flag" in actor[mode]:  # (the find sets its own flag, and tests it)
+                    own = actor[mode]["flag"]
+                    nodes.append(({"actions": [{"set": own}]}, (label, where)))
+                    nodes.append(({"unless": own}, (label, where)))
         lines = actor.get("talk", [])
         linked = areastory.reachable(lines)
         for j, line in enumerate(lines, 1):

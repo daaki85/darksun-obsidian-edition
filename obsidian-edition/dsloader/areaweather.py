@@ -3,23 +3,27 @@ import json
 import struct
 from pathlib import Path
 
-from . import game, stealth
+from . import daynight, game, stealth
 
 
 def settings(layout):
-    if "sky" not in layout and "night flag" not in layout:
+    if not {"sky", "night flag", "starlight flag"} & layout.keys():
         return None
     from . import areas
     sky = layout.get("sky")
     if layout["game"] != "sl" or layout["area"] not in areas.FREE["sl"] or sky not in ("open", "roofed"):
         raise ValueError("Choose open or roofed sky for an SL area")
-    flag = layout.get("night flag")
-    word = None
-    if flag is not None:
-        word = layout.get("flags", {}).get(flag)
-        if type(word) is not int or flag not in layout.get("external", []):
-            raise ValueError("Choose a whole external flag for the night clock")
-    return [sky, word]
+    words = []
+    for clock in ("night flag", "starlight flag"):
+        flag = layout.get(clock)
+        word = None
+        if flag is not None:
+            word = layout.get("flags", {}).get(flag)
+            if type(word) is not int or flag not in layout.get("external", []):
+                raise ValueError("Choose a whole external flag for the night clock")
+        words.append(word)
+    night, stars = words
+    return [sky, night] if stars is None else [sky, night, [], stars]
 
 
 def attach(gd, dos):
@@ -30,7 +34,7 @@ def attach(gd, dos):
         data = json.loads((Path(dos) / (variant + "-areas.json")).read_bytes())
         if not isinstance(data, dict):
             return
-        sky, words, stalls = {}, set(), {}
+        sky, words, stars, stalls = {}, set(), set(), {}
         for key, row in data.items():
             if row is None:
                 continue
@@ -43,10 +47,13 @@ def attach(gd, dos):
             sky[n] = kind == "open"
             if type(word) is int and word in areastory.POOLS["sl"]:
                 words.add(word)
+            if len(extra) > 1 and type(extra[1]) is int and extra[1] in areastory.POOLS["sl"]:
+                stars.add(extra[1])
         gd.timed_stalls = stalls
         if variant == "sl":
             gd.area_sky = sky
             gd.night_words = words
+            gd.star_words = stars
     except (OSError, TypeError, ValueError):
         return
 
@@ -55,8 +62,12 @@ def mark(gd, clock):
     # Refresh before entering a new map too. Numbers may move during load.
     numbers = game.numbers_pointer(gd)
     if numbers:
-        night = struct.pack("<H", int(stealth.night_hour(game.hour_of(clock))))
-        for word in gd.night_words:
+        hour = game.hour_of(clock)
+        # Starlight is midnight to 03:00, the darkest part of the night tint (daynight.py).
+        now = [(word, int(stealth.night_hour(hour))) for word in gd.night_words]
+        now += [(word, int(daynight.STARLIGHT_FROM <= hour < daynight.STARLIGHT_UNTIL)) for word in getattr(gd, "star_words", ())]
+        for word, on in now:
+            night = struct.pack("<H", on)
             if game.numbers_pointer(gd) != numbers:
                 break
             at = numbers + 2 * word
