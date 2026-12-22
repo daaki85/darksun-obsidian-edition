@@ -409,6 +409,7 @@ STATS_ANSWER_IDLE = 0.5  # ... while the game isn't attached, or a look failed
 BEAT_STEP = 0.25  # seconds between the Loader's heartbeats (LOADER_BEAT), from the stats thread
 ITEMS_STILL_WAIT = 0.06  # seconds the game's free lists are watched for, before the Loader changes item lists
 NEAR_SPEAKER = 4 * 16  # map units: a speaker beside the party (a talk without replies: _follow_talk)
+SEEN_SPEAKER = 12 * 16  # ... and one on the screen with it: a talk with replies is with no one farther off
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
 NATURAL_JUMP = 2 * 24 * 60 * 60  # game seconds between looks past which the clock may be a load's: aging waits a look
@@ -3049,8 +3050,10 @@ class DiceLog:
         replies for the party may be a script's that isn't started on its speaker (Kurzak's call
         to the arena, while the Trustee's rounds were the script running: "Portrait 5 is
         Trustee", 2026-11-05): from one, a name is learned only when that creature stands beside
-        the party (NEAR_SPEAKER: Legcrusher fetching it); a talk with replies teaches its name in
-        any case (and puts a wrong one right)."""
+        the party (NEAR_SPEAKER: Legcrusher fetching it); a talk with replies teaches its name from
+        anyone on the screen (SEEN_SPEAKER), and puts a wrong one right. Someone who speaks first as
+        the party comes near leaves an older script's creature as the one started on: the giant
+        chief was learned as a "Silt Spawn" 43 squares away (played, 2026-12-22)."""
         if rec.kind == KIND_PORTRAIT:
             if self._talk is None:
                 try:
@@ -3058,14 +3061,15 @@ class DiceLog:
                 except (struct.error, IndexError, ValueError):
                     target, far = None, None
                 near = far is not None and far <= NEAR_SPEAKER
-                self._talk = {"portraits": set(), "with": target, "replies": False, "near": near}
+                self._talk = {"portraits": set(), "with": target, "replies": False, "near": near,
+                              "seen": far is None or far <= SEEN_SPEAKER}
             if rec.value:
                 self._talk["portraits"].add(rec.value)
         elif rec.kind == KIND_SHOW_REPLIES and self._talk is not None:
             self._talk["replies"] = True  # (a talk the party answers: one started on its speaker)
         elif rec.kind == KIND_TEXT and rec.text == "CLOSE" and self._talk is not None:
             talk, self._talk = self._talk, None
-            if len(talk["portraits"]) == 1 and talk["with"] and (talk["replies"] or talk["near"]):
+            if len(talk["portraits"]) == 1 and talk["with"] and (talk["near"] or talk["replies"] and talk["seen"]):
                 portrait = next(iter(talk["portraits"]))
                 if speakers.named(portrait):
                     pass  # known already (the Announcer calls out mid-fight, "started on" a fighter)

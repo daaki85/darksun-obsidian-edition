@@ -448,7 +448,7 @@ class CampaignTests(unittest.TestCase):
         region, art = stock.build(layout, borrowed=imports)
         crossing, = [t for t in layout["triggers"] if {"fight": "Stone"} in t["actions"]]
         guard = crossing["unless"]
-        self.assertEqual(crossing["actions"], [{"set": guard}, {"fight": "Stone"}])
+        self.assertEqual(crossing["actions"], [{"set": guard}, {"sound": 67}, {"fight": "Stone"}])
         watcher, = [a for a in layout["actors"] if "talk" in a]
         self.assertEqual(watcher["talk"][0]["if"], guard)
         self.assertNotIn("answers", watcher["talk"][1])

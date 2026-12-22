@@ -134,6 +134,16 @@ the order is closed then open. Use `glyph-open`, `hold-open` or `crawl-open` to
 preview the far side. Opening a passage also requires an accessible
 square. The [handoff](../../grey-isles/areas/sl/README.md) lists them.
 
+`tent`, `lodge`, `reed-hut`, `shaman-hut` and the stalls carry the shade
+they throw south-east in their pictures, so skip them under **Shadows**.
+The shade takes the map's own colors on 36 and 16 and stays off maps
+built from any other source. The Druid's hut and the giants' huts have no drawn
+shade. On 25 and 37 theirs is painted on the ground, so paint it again
+under **Shadows** if you move them.
+
+Stand loose plants, stones and bones in clumps beside walls and cliffs, clear
+of the wall's own picture. Shattered Lands' maps hardly ever let one overlap.
+
 ## Shattered Lands scenery for the outer isles
 
 Use the first name for scenery that changes in play. Its first picture

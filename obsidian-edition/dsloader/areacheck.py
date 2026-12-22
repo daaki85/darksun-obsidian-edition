@@ -3,7 +3,7 @@ import operator
 import re
 from dataclasses import dataclass
 
-from . import areas, areastory, dataitems, isles, islesart
+from . import areahooks, areas, areastory, dataitems, isles, islesart
 
 COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
            ">=": operator.ge, "<=": operator.le}
@@ -59,6 +59,36 @@ def counts(changes):
     return seen
 
 
+def paths(actions):
+    """The actions of every way through ACTIONS, one list for each choice of its when branches."""
+    ways = [[]]
+    for action in actions:
+        branch = action.get("when") if isinstance(action, dict) else None
+        if isinstance(branch, dict):
+            inner = [*paths(branch.get("actions", [])), *paths(branch.get("else", []))]
+        else:
+            inner = [[action]]
+        # (a script has a handful of whens; past that one long path stands for all)
+        ways = [way + more for way in ways for more in inner][:256]
+    return ways
+
+
+def mistakes(node, group_dead_counts=True):
+    """What a script asks for that the game does another way, each found in play."""
+    ways = paths(node.get("actions", []))
+    if any(sum(any(key in areastory.REVEALS for key in action) for action in way) > 1 for way in ways):
+        yield "Two reveals in one script change only the last. Name all the groups in one reveal"
+    tests = [test for branch in [node, *areastory.branches(node)] for _, test in areastory.conditions(branch)
+             if isinstance(test, dict)]
+    if "rect" in node:
+        for key in ("class", "race"):
+            if any(key in test for test in tests):
+                yield (f"In a trigger {key} asks about the party's first member only" +
+                       (". Use member for anyone" if key == "class" else ""))
+    if not group_dead_counts and any("dead" in test for test in tests):
+        yield "Deaths on the game's own maps are not counted. Use gone"
+
+
 def rewards(lines, start):
     todo = [start]
     seen = set()
@@ -73,13 +103,30 @@ def rewards(lines, start):
             todo.append(lines[target-1])
 
 
+def opened(layout):
+    """Squares the layout's scripts unblock."""
+    scripts = [*layout.get("triggers", []), *(node for node, _ in areahooks.nodes(layout))]
+    for actor in layout.get("actors", []):
+        scripts += [actor[mode] for mode in ("use", "switch", "door") if mode in actor]
+        for line in actor.get("talk", []):
+            scripts += [line, *line.get("answers", [])]
+    for script in scripts:
+        for node in [script, *areastory.branches(script)]:
+            for action in node.get("actions", []):
+                if "unblock" in action:
+                    yield action["unblock"]
+
+
 def check(stock, layout, region):
     results = []
     placed, checked = set(), set()
     def note(ref, target):
         if isinstance(ref, dict) and isinstance(ref.get("item"), str):
             target.add(ref["item"])
-    grid = region["GMAP", layout["area"]]
+    # Ground a script opens counts as open (the ruins' black door).
+    grid = bytearray(region["GMAP", layout["area"]])
+    for x, y in opened(layout):
+        grid[y*areas.COLS + x] = 0
     door = layout.get("door", {})
     starts = []
     for x, y in layout.get("arrivals", []):
@@ -205,6 +252,8 @@ def check(stock, layout, region):
                     own = actor[mode]["flag"]
                     nodes.append(({"actions": [{"set": own}]}, (label, where)))
                     nodes.append(({"unless": own}, (label, where)))
+        nodes.extend((actor[event], (f"{label}  {event.capitalize()}", where))
+                     for event in areastory.EVENTS if event in actor)
         lines = actor.get("talk", [])
         linked = areastory.reachable(lines)
         for j, line in enumerate(lines, 1):
@@ -227,6 +276,14 @@ def check(stock, layout, region):
         tests = {k: encounter[k] for k in ("if", "unless") if k in encounter}
         if tests:
             nodes.append((tests, (f"Encounter {encounter['group']}", {})))
+    for node, place in nodes:
+        for text in mistakes(node):
+            warn(text, place)
+    # What the layout adds to the game's own conversations and scenes.
+    for node, label in areahooks.nodes(layout):
+        nodes.append((node, (label, {})))
+        for text in mistakes(node, group_dead_counts=False):
+            warn(text, (label, {}))
     # A when action is a branch with its own tests: check it as a node of its own.
     nodes.extend((branch, place) for node, place in list(nodes) for branch in areastory.branches(node))
     changes, tested, written, possible = {}, {}, {}, {}
