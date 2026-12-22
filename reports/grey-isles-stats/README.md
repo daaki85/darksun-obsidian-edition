@@ -24,6 +24,19 @@ The new column applies in both games. The crowned ruler is the later costume.
 | Kank | DT 84 | 6/40/2/13 · 4×3d6 · 4000 | 8/50/2/11 · 2×3d4 · 4000 | 2/10/5/19 · 1×1d6 · 35 | 15 / L | 14/16/15/17/17 |
 | Erdlu | WC 123 | 8/40/-5/13 · 2×1d4+7 · 37000 | 25/170/-2/5 · 1×3d10 · 34000 | 3/13/7/17 · 1×1d6, 1×1d4 · 65 | 18 / M | 13/15/14/16/16 |
 
+These are placed in Acts 2 to 4 with numbers of their own. **Ours** marks what no book gives.
+
+| Placement | Source | HD / HP / AC / THAC0 · attacks · XP | MV | Saves |
+|---|---|---|---|---|
+| Silt spawn (12, 37) | *City by the Silt Sea*, monster book p. 26 | 2/9/8/19 · 1×1d8 · 65 | 15 | 14/16/15/17/17 |
+| Wood golem (25) | *Dragon's Crown* p. 43, its 1d6 for thorns averaged down to 3 | 8/47/6/13 · 2×2d8+3 · 3000 | 9 (the book's 6) | 8/10/9/9/11 |
+| House captain (24) | Ours | 7/45/10/14 · 1×1d1 · 650. AC 2 in his armour | 12 | 13/15/14/16/16 |
+| Raiders' leader (36) and champion (16) | TBT 103, one with maximum hit points | 3/27 and 3/30/4/17 · 2×1d8+4 · 270 | 12 | 13/15/14/16/16 |
+| Shaman (16, 24) and the young | SL's own ssurran | 6/30/4/15 · 1×1d8+4 · 420 | 12 | 11/13/12/13/14 |
+| The war band, allies (16) | Ours | 9/46/4/12 · 1.5×1d8+4 · 1400 | 12 | 8/10/9/9/11 |
+| The false patriarch and false Dirssa, unmasked | Ours | 9/65/0/11 · 3000 | | |
+| The ruler, unmasked (21) | Ours | 12/90/-6/9, AC 2 when bound · 2d4+6 · 6000 | | |
+
 ### Sources and conversion
 
 * **TBT** is *Dark Sun Monstrous Compendium Appendix II, Terrors Beyond Tyr*. Printed pages 75, 84 and 103 are PDF pages 76, 85 and 104.

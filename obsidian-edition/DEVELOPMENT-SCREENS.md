@@ -1024,6 +1024,9 @@ What the game's code does, and the Loader after it:
   the target Invisible, 23, or Invisible to Undead, 24, against the undead, unless the attacker has
   Detect Invis, 15); Biofeedback (4) 1 better. Not read: 7BD4Bh's first test of the target (5C0:20h
   with 1Bh), which makes it seen.
+- **In Wake of the Ravager** the effects have other numbers (`game.BLUR_EFFECT` and `game.FOG_EFFECT` name
+  each game's), and `RavDiceLog._predict` adds what only its to-hit routine counts: the target's Life
+  Drained, the attacker's Berserk and Soothe (`_routine_parts`), In Pain (4 worse) and Reverse Winds.
 - **What DSCLOG adds to the AC**: a ring of protection's plus is counted (`PROBE_RING_AC`: every
   ring's, or with AD&D's protection rule the better one's and none over magical armour; the
   Templar's ring at the fountain was the first prediction's 1 off). The rest (`KIT_AC`,
@@ -1511,7 +1514,7 @@ its record (one `push dword`). The game's `mov ax,377Eh` stays at `CA15h`: DOS
 adds the load segment to that word as the game loads (the EXE's relocation
 table), so other code put there runs garbled:
 `gamepatch.patched` refuses any patch that changes a word DOS relocates
-(`gamepatch.relocated`). Out of a fight the same routine runs too (the arena's
+(`gamepatch.relocated`) or one the overlay manager fixes up (`gamepatch.overlay_fixed`). Out of a fight the same routine runs too (the arena's
 opening, the party walking out through the gate: held still, the party never
 left the view and the scene never went on), so there it is as the game has it,
 as is the map's own walking.

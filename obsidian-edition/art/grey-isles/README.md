@@ -53,7 +53,7 @@ and Wake chunks. See the
 Scenery defaults to frame zero. Names in
 `dsloader/islesart.py` determine which pictures the editor offers.
 
-The Old Watcher is a separate halfling raaig. His 22-pixel figure
+The Old Watcher is a separate halfling raaig. His 21-pixel figure
 carries a lamp. Gaps in his robe let the floor show through. His hair
 and robe carry their own highlights and shadows to the outer pixels. Each
 game has its own 32 by 32 portrait palette. Kivssan keeps his
@@ -135,8 +135,8 @@ Where a body of the game's own lies under a figure, each pixel takes its light f
 and its colour from the figure's own cloth, skin or scale. That brings back the game's near-black folds and
 hatched scales. The giants swing on Gilad's own redrawn body in every frame, because his original attack
 pictures show a thinner man. Most hit and fallen frames follow the game's own
-(pictures 2054 to 2100, frames 12 and 13). The table of poses above gives the rules records, which stay as
-they were: a figure given another base record than its own stops the game on entering the area.
+(pictures 2054 to 2100, frames 12 and 13). The rules records are in `dsloader/isles.py` (`BASES` and
+`ART_BASES`) and stay as they were: a figure given another base record than its own stops the game on entering the area.
 
 To judge a figure, compare it with the game's own people, not with averages. No outline: the edge of the
 body is its own cloth or skin, a step darker at the right and below. The light falls from above and slightly

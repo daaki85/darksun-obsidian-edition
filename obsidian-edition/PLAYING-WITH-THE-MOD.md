@@ -692,17 +692,30 @@ switch. They were an expansion SSI planned and dropped, and the mod builds it in
 ridge on the east side of the Elven Slavers' area opens the way. Laussa and the sage each have a new answer
 about the old tunnel there.
 
+![The Far Sands by day: the party on the path in from the east, between broken pillars, boulders and cactus](docs/isles-far-sands.png)
+
 - **Act 1, the road**: the Far Sands, a cliff over the Silt Sea and an old halfling tunnel towards the isles.
   Salt traders camp on the sands, and one of them has lost her brother.
 - **Act 2, two sides**: past the tunnel's lamps lies the merchants' isle. House Tsalaxa keeps an outpost
   there, and a ssurran tribe lives across the silt. Each side blames the other.
 - **Act 3, the truth**: the Druid's isle, the giants' isle and the ruins of an old curse. Something on the
   isles steals people's faces, and a cure is needed.
-- **Act 4, the maze**: below the ruins, the shapechangers' maze and their ruler. How the house and the tribe
-  part decides who comes to help at the game's last battle.
+- **Act 4, the maze**: below the ruins, the shapechangers' maze and their ruler. If the house and the tribe
+  make peace at the end, help comes at the game's last battle.
+
+![The ssurran tribe's village by day: the party among the villagers, a hut and two tall bone totems beside them](docs/isles-village.png)
+
+- **When to go**: the way in is open as soon as the party can reach the Elven Slavers' area, but the fights are
+  set for a party of about levels 7 to 10. Bring a good weapon of +2 or better: lesser ones can't hurt the foe
+  that bars the tunnel.
 - **What is there**: new people, foes, treasure, and a set of armour to finish. Deeds earn experience as
-  well as fights. Some foes come back on a later visit, even after a win. Some fights want magic weapons.
-- **Resting**: there are fires to rest at, and water, on the road.
+  well as fights. Some foes come back on a later visit, even after a win.
+- **Day and night** matter there. The outpost's gate and the market keep to the day; other people and foes come
+  only after dark (18:00 to 06:00).
+- **Resting**: there are safe fires at the camp in the Far Sands, by the lamp keeper in the tunnel (with jars
+  of water) and in the Druid's grove. The fires on the other isles are only scenery, so rest before you cross.
+- **Shops**: one, the relic trader in the merchants' isle's market, by day.
+- **Stuck?** [The way through the Isles](PEOPLE.md#the-way-through-the-isles) has the steps (spoilers).
 - **The Journal** (the [Loader's Journal tab](LOADER.md#the-journal-tab)) keeps the road's two stories under
   "The Grey Isles road" and the isles' own under "The Grey Isles".
 - **Saving**: save outside the Isles' maps. A later release that changes any Isles map can break a save made

@@ -434,7 +434,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     was at (1116,132) on 2026-11-27; a section's header toggles it, or settings.json's `options_open`
     (a list of the sections' keys: `in_game`, `rules`, `custom`, `new_content`, `engine`, `speed`,
     `picture`, `ravager`, `saves`, `recompiled`: name all ten) opens them as the window starts. The picture is
-    x 608-1314 from y 116 to 10 rows under Restore defaults (706x3282 on 2026-12-07, 706x3336 on 2026-12-15: longer
+    x 608-1314 from y 116 to 10 rows under Restore defaults (696x3433 from (620,100) on 2026-12-22, 706x3282 on 2026-12-07, 706x3336 on 2026-12-15: longer
     labels wrap), saved as a 256-colour PNG. **Stop any game first**: the window attaches to a DOSBox running on
     another display too (2026-12-15: "Connected to the game", a second Loader beside start.sh's dice log). Earlier sizes and set-ups: [HISTORY.md](HISTORY.md#pictures-for-the-docs).
 - **`docs/dicelog-readable.png`** (logs/2026-11-29-docs-pictures-bracers.md): the Loader's window
@@ -691,11 +691,11 @@ No game play is needed for these.
 
 - **The area editor's five pictures** (`docs/area-editor/`): run `python3 -m dsloader.editor` from a scratch copy of
   `obsidian-edition/` (`cp -r` to /tmp), so **New from** and **Save** can't touch the repository's `areas/`.
-  Xvfb 1440x900 on a display of its own. The game folder must have had a Loader start, so Act 1's layouts show on
-  1, 19 and 22 under **Free areas**. With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
+  Xvfb 1440x900 on a display of its own. The game folder must have had a Loader start, so the Isles' layouts show under
+  **Free areas** (17, 23 and 32 are left). With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
   clear with End and BackSpace, not Ctrl+A; in a text box Ctrl+slash selects all. `sl-ground-1x`: New from 2 into
-  12, Art from area 3, the doorway of AREA-EDITOR's example (2; 59 57 5 1; 61 60), 1x. `wotr-objects-2x`: New from
-  50 into 53, Find 12, select the Preserver, 2x. `talk`: the Druid (43) on area 12, a quest flag The watch,
+  17, Art from area 3, the doorway of AREA-EDITOR's example (2; 59 57 5 1; 61 60), 1x. `wotr-objects-2x`: New from
+  50 into 53, Find 12, select the Preserver, 2x. `talk`: the Druid (43) on area 17, a quest flag The watch,
   Placement > Talk with the page's five lines. `trigger`: area 53, New trigger, the page's three lines, rect 74 88 3 1
   (75 84 overlaps the doorway). `import -window`, then quantize to 256 colours.
 - **viewer.png** (the Loader window): a DOSBox copy renamed (`dbfake`) running `FAKEPTY.COM -exit`, then

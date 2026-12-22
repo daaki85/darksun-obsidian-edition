@@ -4,12 +4,12 @@
 are, where they are and what happens with them. [Features and rules](FEATURES.md#new-content) has
 each one's switch, without the story.*
 
-The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what
-Dinos and the Trustee say of them, the champions' bout, the cooked vulture and Legcrusher at the
-fountain. On the road to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma
-and the Old Watcher. All but Legcrusher's scene and the Grey Isles road have a switch in the Options
-tab's **New content** section, on by default. People and the bout count from the next start, in
-places not yet visited; a saved game keeps what it already has.
+The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what Dinos and
+the Trustee say of them, the champions' bout, the cooked vulture and Legcrusher at the fountain. On the road
+to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma and the Old Watcher; past them,
+[the people of the Isles](#on-the-grey-isles). All but Legcrusher's scene and the Grey Isles have a switch
+in the Options tab's **New content** section, on by default. People and the bout count from the next start,
+in places not yet visited; a saved game keeps what it already has.
 
 *In Wake of the Ravager* (the sequel): these people and scenes are Shattered Lands' story, so it has none of
 them. There **Notaku**, in Tyr, sells a spellbook of each new wizard spell ([the mod's gear in the
@@ -27,9 +27,10 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
 - [The cooked vulture](#the-cooked-vulture)
 - [Legcrusher at the fountain](#legcrusher-at-the-fountain)
 - [The Grey Isles road](#the-grey-isles-road)
-- [On the Grey Isles](#on-the-grey-isles)
   - [Hadra, Garr and Toma](#hadra-garr-and-toma)
   - [The Old Watcher](#the-old-watcher)
+- [On the Grey Isles](#on-the-grey-isles)
+  - [The way through the Isles](#the-way-through-the-isles)
 
 ## Celgor
 
@@ -297,43 +298,110 @@ at it. Hear him out and say "We'll tell Hadra you're alive." for **1,000 XP** (o
 cord**. With a full pack he can't hand it over, and offers it again the next time; he gives one cord,
 never a second.
 
-Bring the cord to Hadra ("We found Toma. He sent this.") for her salt money, **300 ceramic**, and
-**1,500 XP**. She leaves at once for the Cliff, whatever Toma said, and Garr keeps the camp. On the
-Cliff she waits by Toma and asks the party to find a cure for his bite from the tunnel's lamp keeper.
-The Journal's "Hadra's brother" ends on her plea. The Druid's cure, brought back to Toma, starts "Toma's
-arm", and Hadra pays for it with Linebreaker, a metal polearm +2.
+Bring the cord to Hadra ("We found Toma. He sent this.") for her salt money, **300 ceramic**, and **1,500
+XP**. She leaves at once for the Cliff, whatever Toma said, and Garr keeps the camp. On the Cliff she waits
+by Toma and asks the party to find a cure for his bite from the tunnel's lamp keeper. The Journal's "Hadra's
+brother" ends on her plea. The Druid's cure, brought back to Toma, ends in the Journal's "Toma's arm" (3,000
+XP), and Hadra pays for it with Linebreaker, a metal polearm +2.
 
 ### The Old Watcher
 
-The **Old Watcher**, a halfling's ghost, keeps the lamps of the Collapsed Tunnel by its fire pit and
-water jars. Until the party has faced the greater earth elemental at the bend, he only warns them off
-("Get back! That thing will bring the roof down on us!"). Afterwards he talks. His people lit the
-lamps just by thinking, and a keeper on the isle rang a bell as each load arrived, until the roof fell
-behind the last sledge. He had known the traders on it for years, yet they didn't know his name
-either. His tale of the islanders, which names the Druid and his Grey Scale, gives **2,000 XP** once.
-He also answers about the way on (there is none: find another) and about going back (wall-walkers
-hunt the east fork in pairs). Once the party has seen the boat carved in the floor, he answers about
-that too. Asked about a cure, he says his people's healers went over to the isle long ago. A cleric
-who passes a WIS check can ask what he swore to do.
+The **Old Watcher**, a halfling's ghost, keeps the lamps of the Collapsed Tunnel by its fire pit and water
+jars. Until the party has faced the greater earth elemental at the bend, he only warns them off ("Get back!
+That thing will bring the roof down on us!"). Afterwards he talks. His people lit the lamps just by
+thinking, and a keeper on the isle rang a bell as each load arrived, until the roof fell behind the last
+sledge. He had known the traders on it for years, yet they didn't know his name either. His tale of the
+islanders, which names the Druid and his Grey Scale, gives **2,000 XP** once. He also answers about the way
+on (he knows one, for a promise: [the way through the Isles](#the-way-through-the-isles)) and about going
+back (wall-walkers hunt the east fork in pairs). Once the party has seen the boat carved in the floor, he
+answers about that too. Asked about a cure, he says his people's healers went over to the isle long ago. A
+cleric who passes a WIS check can ask what he swore to do.
+
+The promise is to tell his brother that his lamp never went out. The brother is the Old Gardener on the
+giants' isle. Give him the message, then bring his answer back to the Watcher for **2,000 XP**.
 
 ## On the Grey Isles
 
-Past the tunnel's lamps (Acts 2 to 4; the Journal keeps their quests under "The Grey Isles"). Every
-one of them has a secret that comes out later in the story, so this list keeps to who they seem.
+Past the tunnel's lamps (Acts 2 to 4; the Journal keeps their quests under "The Grey Isles"). Several of
+them have a secret that comes out later in the story, so this list keeps to who they seem.
 
 - **House Tsalaxa's outpost** on the merchants' isle: the **patriarch**, who hires fighters against the
   ssurran raiders; the **matriarch**, cold to strangers; their **daughter**; their sick son, the **heir**,
   kept from view; the **captain** of the guards; and the **house agent** in the market, who sends fighters
-  to the hall by day. A **relic trader** in the market sells relics dug from under the isle and some of the
-  mod's own weapons and robes.
+  to the hall by day. A **relic trader** in the market, by day, sells four of the mod's plainer weapons, the
+  Veiled Robe, a lantern, torches and a relic dug from under the isle. **House guards** watch the gate after
+  dark and the warehouse's cellar by day, and **ssurran young** are caged below it.
 - **The ssurran village** across the silt: **Dirssa**, chief since he killed the old chief, Kivssan; the
-  **shaman**, loyal to Kivssan's memory; and Kivssan's **spirit** by his grave.
-- **The matriarch's pilot**, at the isle's pier, sails the party to the outer isles.
+  **shaman**, loyal to Kivssan's memory; and Kivssan's **spirit** by his grave, after dark, once the party has
+  met the Druid. A few of the tribe talk by the huts. Attack one, and the hunters join the fight.
+- **The skimmer pilot** on the dock takes the party to the ssurran village for 20 ceramic, one way. The way back
+  is on foot over the shallows.
+- **The old pilot**, the matriarch's own, waits at the same pier. Once she trusts the party he sails it to the
+  outer isles for nothing, and waits there to sail it on or back.
 - **The Druid** on his own isle, who made the Grey's Scale; he gives its chest piece to those who bring
-  him his son, and enchants its helm.
-- **The giants' chief**, who welcomes guests who signal from the shoal and wants his cove cleared, and the
-  **Old Gardener**, the Old Watcher's twin, in the halflings' garden on the giants' isle.
-- **A prisoner** in the cells of the maze below the ruins of the curse.
+  him his son, and enchants its helm. The heir talks there too, once he is home.
+- **The giants' chief**, who welcomes guests who signal from the shoal and wants his cove cleared; his
+  **herder**, short of four erdlus; and the **Old Gardener**, the Old Watcher's twin, in the halflings' garden
+  on the giants' isle.
+- **A prisoner** in the cells of the maze below the ruins of the curse, and three living people among the
+  still figures in its hall of pillars. Send them up the stair for **1,000 XP**.
 
 At the end the house and the tribe can make peace. If they do, two ssurran warriors (level 9, 46 hit
 points, as the game's own Village Hero) join the party at Shattered Lands' last battle.
+
+**Laussa** hears the news too. Once the caged young are free, the party can tell her so, and the same once
+Dirssa is shown for what he is. Tell her the party was paid to keep quiet about the young, and she never
+speaks to it again.
+
+### The way through the Isles
+
+**Spoilers:** the whole story in order, for a party that is stuck. The XP is what each deed gives, beside the fights.
+
+1. **Past the fall.** With the earth elemental fought, ask the Old Watcher for a way to the isles, then for
+   another way across, and promise him. Touch the five lamps in the order the road passes them: the two in
+   the northern hall (west, then east), the one before the elemental's bend, then the two by the Watcher
+   (south-west of him, then north-east). A wrong one puts them all out: begin again. A crawlway opens beside
+   the fall.
+2. **The house.** The outpost's gate opens by day. Take the patriarch's work, then walk onto the pier after
+   dark for the raid. He pays **500 ceramic** by day. The nearest fire to wait for night by is the tunnel's.
+3. **The cages.** They are under the warehouse. Its own doors are barred, so go through the house: east
+   along the family's gallery, then south. By day a guard sells the word and the open lock for 100 ceramic;
+   dead, he leaves the key. The shaman also knows the word, but then a thief must pick the lock.
+4. **Free the young or keep quiet.** The matriarch asks for help either way.
+   - *Free them* (**1,000 XP** when the shaman thanks the party): the guards attack on the steps, the
+     patriarch won't pay any more and the gate is shut. Go back to the halfling stair on the isle, where the
+     daughter brings her mother's plea. The gate opens again after it.
+   - *Tell the patriarch and take his **1,000 ceramic***, then see the matriarch in her rooms. The tribe
+     turns cold until the young are free. Kivssan's spirit won't talk before then either, unless a cleric
+     prays at his stone.
+5. **The Druid.** The old pilot sails there. The grove is north through the thorns (**3,000 XP**). A golem
+   in the middle attacks, but bows to a party with a druid (**3,000 XP**). Ask about the bite, then the
+   cure: it needs a flower.
+6. **The giants.** Light the pyre on the shoal and wait to be called *before* going up. Clear the chief's
+   cove (**4,000 XP**, **800 ceramic**), then ask the Old Gardener for the flower (**2,000 XP**). Go up
+   uninvited a second time and four giants attack. The party can still have the flower then, but not the
+   chief's work.
+7. **The cure.** The Druid brews three drinks in a night. **Give the heir his before the ruler dies**:
+   afterwards his mother talks only of the peace, and the Grey's Scale chest and helm are lost with him. The
+   other two are for Toma and for the tribe's bitten hunter (ask the shaman, once the young are home or
+   Dirssa is dead: **2,000 XP**). The heir's cure gives **6,000 XP** and a choice of reward: the slaves'
+   freedom, 2,000 ceramic or nothing. Bring him to the Druid for **4,000 XP** and the chest piece.
+8. **The helm.** Ask the Druid what else he made. The plain helm is in the tomb west of the ruins' square.
+   He also needs earth from the jars in his grove, water from the spring in the thorns, wind from the
+   giants' highest ledge and a coal from the crack east of the ruins' square. None of the four can be taken
+   before he asks.
+9. **Dirssa.** After meeting the Druid, reach the village after dark and hear Kivssan's spirit at the horned
+   stone, north of the huts (**3,000 XP**). Tell the shaman, then face Dirssa. The shaman gives the black
+   relic (**4,000 XP**).
+10. **The patriarch.** Tell the matriarch that someone is wearing stolen faces. The spirit's story is proof
+    enough; so is the guard who talks at the gate after dark and then again on the pier. Meet her in the
+    hall by day. She then gives the signet ring (**4,000 XP**).
+11. **The black door** in the north of the ruins opens for the ring and the relic, only from midnight to
+    03:00 (**3,000 XP**). The old pilot there will wait with the party, two hours at a time, and the wait is
+    a full rest.
+12. **The maze.** In the four rooms alike, take the way by the carved eye: west, north, east, north. In the
+    cells, look at the dead man in the rich robe, then ask the prisoner about him: two fewer foes stand by
+    the ruler. Take the Face-Binder from its stand and show it to the ruler, or he is far harder to hit (AC
+    -6, not 2). His death gives **15,000 XP**.
+13. **The peace.** See the matriarch again. The shaman is with her. Settle it for **10,000 XP** and
+    Ironbulwark.

@@ -1179,8 +1179,8 @@ each time the game reads its table in (`TYPES_EXTRA`; its weapon types by item
 type, `kind_of_type`, cover them too). As it copies them in (`PROBE_TYPES_FILL`)
 it also sets the air cleric's class bit (+10h, 1) on the game's dagger types
 (17, 33, 84, 94), makes the Great Axe +3's type (2) metal (+8, from the 40h of no material, a
-ring's: the icon's head is the metal axe's grey and teal, the weight 70 the metal great axe's), as its own daggers have it, so an air cleric of one class may
-use any dagger, as its sphere allows; the Loader's item names
+ring's: the icon's head is the metal axe's grey and teal, the weight 70 the metal great axe's) and lets an earth cleric wield it, and the game's own daggers
+have the air cleric's bit, so an air cleric of one class may use any dagger, as its sphere allows; the Loader's item names
 (`dsloader/names.py`) are entries it adds after the game's 322 (the game puts
 the item type's material before the name when it shows one); and the icons are
 objects in the Loader's copy of `SEGOBJEX.GFF` (`dsloader/icons.py`), which DSCLOG has the game open instead of its own (its `INT 21h` hook). The copy also
