@@ -62,6 +62,8 @@ Releases, newest first (2.20.0 and older in the archive):
 **The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
 the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
 then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.
+Its icon is a hooded cloak in pale cloth with blue glints, the wide item box names it whole with a note of its own, and
+Alagorn tells its story.
 **Changed**: strike the giants' chief and all seven other giants join him; killed, he
 drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them yet; three of the others carry a fruit. **Dev**: an area script's `fight` may name several groups at once (a
 second `fight` in one script brings nobody).

@@ -547,6 +547,20 @@ def doorway(chunks, layout):
 LEFT_OUT = []
 
 
+def item_numbers(dos, game):
+    """The object number of each item the layouts make, by its identity (areaitems.reserve)."""
+    from . import areaitems
+    layouts = []
+    for path in sorted((LAYOUTS / game).glob("*.json")):
+        try:
+            layout = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):  # (install leaves it out, and says so)
+            continue
+        if isinstance(layout, dict):
+            layouts.append(layout)
+    return areaitems.reserve(dos, game, layouts)
+
+
 def install(folder, dos, game, other_folder=None):
     """Apply layouts after the normal copies. A layout that can't be built is left out (LEFT_OUT) and
     the others still go in; returns None, or why none could (the game then starts without them)."""

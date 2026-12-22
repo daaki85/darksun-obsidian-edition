@@ -219,6 +219,8 @@ BLURBS = {
     "gloves": "Gloves of thick leather, sewn tight to the hand for a firm grip on a weapon.",
     "cloak": "A loose, sleeveless cloak, often hooded and pinned at the throat against wind and sand; armor fits "
              "beneath it.",
+    "displacement cloak": "A plain-looking cloak that bends the light around it. Whoever wears it stands a step "
+                          "away from where you see them.",
     "finger ring": "A ring for the finger. Most magic rings look alike: only wearing one shows what it does.",
     "necklace": "A chain of metal worn at the neck, often set with stones; on Athas any metal makes it precious.",
     "amulet": "A charm hung on a chain at the neck, or pinned to a shirt or cloak; the magic is in the charm, not "
@@ -368,7 +370,8 @@ BLURBS = {
 }
 NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
-         ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"))
+         ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"),
+         ("Cloak/Displacmt", "displacement cloak"))
 ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
                 ("Chain", "chain"), ("Promere", "chain"), ("Silk", "silk"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
                 ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
@@ -426,7 +429,7 @@ ITEM_ROW = "<32s24s4s24s224s224s128s40s"  # name, kind, the hands for each membe
 FULL_NAMES = {  # (the names the games cut short to fit their small item box, whole on the wide parchment)
     "Lantern/Light": "Lantern of Continual Light", "Lantern/Dark": "Lantern of Continual Darkness",
     "Ring/Protection": "Ring of Protection", "Cloak/Protectn": "Cloak of Protection",
-    "Boots/Elvenkind": "Boots of Elvenkind", "Cloak/Elvenkind": "Cloak of Elvenkind",
+    "Boots/Elvenkind": "Boots of Elvenkind", "Cloak/Elvenkind": "Cloak of Elvenkind", "Cloak/Displacmt": "Cloak of Displacement",
     "Bracers/Defns": "Bracers of Defense", "Helm/Contempltn": "Helm of Contemplation",
     "Amulet/MagicRes": "Amulet of Magic Resistance", "Girdle/Back Def": "Girdle of Back Defense",
     "Girdle of Urnst": "Golden Girdle of Urnst", "Tome/Understand": "Tome of Understanding",

@@ -946,7 +946,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             gamepatch.write_patched(source, exe, skip if lantern_slot else skip | gamepatch.LANTERN_PATCHES)
         except (gamepatch.PatchError, OSError) as e:
             return str(e)
-    from . import isles, kraxis
+    from . import areas, isles, kraxis
     pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
     try:
@@ -998,6 +998,10 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # copy has him too (the pens naming an object that isn't there would stop the game)
     # (Semyon, the vulture and the pens' questions are in the scripts' copy too: with Kalzith off,
     # or no objects copy with him, it is written without him, and the pens' region is the game's)
+    try:
+        area_items = areas.item_numbers(DOS_DIR, "sl")  # (Alagorn knows the new areas' items by them)
+    except (OSError, ValueError):  # (no story for them; areas.install says what is wrong)
+        area_items = {}
     files = [(kalzith.SCRIPTS_FILE, lambda source, dest: kalzith.write_scripts(
         source, dest, with_kalzith, on["semyon"], on["vulture"], on["arena_ring"],
         on["magic_arms"] and objects_ok, on["world_magic"] and objects_ok,
@@ -1006,7 +1010,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot, commander=pair[1] if objects_ok and pair else None,
         night=chosen.get("night_tint", True) is not False,
         spear=worldgear.ARANT_SPEARMAN in new_objects,
-        elves=elvenevenings.FIRE in new_objects, arena_foes=arenafoes.FIRST in new_objects))]  # (Alagorn knows
+        elves=elvenevenings.FIRE in new_objects, arena_foes=arenafoes.FIRST in new_objects, area_items=area_items))]  # (Alagorn knows
     # the weapons by their own pictures; the Elven Leader gives the cloak, Father Garyn the tome and
     # Merzol's hay stash Hayneedle, of its own object)
     if with_kalzith:
@@ -1051,7 +1055,6 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
             _remove_override(os.path.join(DOS_DIR, kalzith.SCRIPTS_FILE))
         LEFT_OUT.append(f"the new scripts: Celgor, Semyon, the new people's talk ({kalzith.SCRIPTS_FILE}: {e})"
                         + gifts_too + items_too)
-    from . import areas
     areas.install(game_dir, DOS_DIR, "sl")  # (a layout that can't be built is left out, not a stopped start)
     LEFT_OUT.extend(areas.LEFT_OUT)
     # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
