@@ -1823,7 +1823,12 @@ class LayoutHolderTests(unittest.TestCase):
             if not name.startswith("dsloader.") or module is None or module in holders:
                 continue
             for key in profile:
-                if key in vars(module) and hasattr(game, key) and vars(module)[key] == getattr(game, key) != profile[key]:
+                if key not in vars(module) or not hasattr(game, key) or getattr(game, key) == profile[key]:
+                    continue
+                # (the sequel's value too, but in its own modules: one first imported while the sequel is
+                # attached, as spellbook by an earlier test here, copies that)
+                own = name.startswith("dsloader.rav")
+                if vars(module)[key] == getattr(game, key) or not own and vars(module)[key] == profile[key]:
                     copies.append(f"{name}.{key}")
         self.assertEqual(copies, [], "read these through game (game.NAME), not a copy")
 class PassStepTests(unittest.TestCase):
