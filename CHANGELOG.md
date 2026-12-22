@@ -59,10 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Lanterns of Continual Light and Continual Darkness** (both games, branch `claude/continual-lanterns`). **New**: two lanterns
+for the lantern square. One shines like the Eternal Light Coin; it is in the lamp keeper's box in the Grey Isles' Collapsed
+Tunnel and on Urik's dead in Wake of the Ravager's Crypt. The other spreads magical darkness as far, day and night: everyone in
+it is 4 worse to hit and 4 easier to hit, nobody shoots in or out and nobody backstabs (*Combat & Tactics*' total darkness). It
+starts when the false patriarch of House Tsalaxa takes his true form, and Solurnis wears it in El's temple. Where light and dark
+meet both go out. Both have icons, notes in the wide item box and stories from Alagorn. **Fixed**: the map could flash a frame
+of stripes in DOSBox when a night's lights took long to draw (the VGA's 256-colour bit was off meanwhile). **Dev**: an
+area's `gift` knows both lanterns; `playtest/giveobj.py` gives loose items such as the lights.
+
 **The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
 the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
 then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.
-Its icon is a hooded cloak in pale cloth with blue glints, the wide item box names it whole with a note of its own, and
+Its icon is the game's cloak shape in pale sand cloth with blue glints, the wide item box names it whole with a note of its own, and
 Alagorn tells its story.
 **Changed**: strike the giants' chief and all seven other giants join him; killed, he
 drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them yet; three of the others carry a fruit. **Dev**: an area script's `fight` may name several groups at once (a

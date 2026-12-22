@@ -404,7 +404,8 @@ def compile_story(borrowed, region, chunks, taken=None):
 
 # Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling, Arrows +2 or a plain
 # one of its kind.
-GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Windlash": 1016, "Arrowbane": 2274,
+GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Lantern of Continual Light": 1233,
+         "Lantern of Continual Darkness": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
          "Linebreaker": 1186, "Ironbulwark": 1189, "Boots of Speed": 1051, "Greenbright": 1014,
          "Headsman": 1183, "Ring of Protection +1": 2274, "Inixhide": 1022,
@@ -443,7 +444,9 @@ def world_gift(imports, name):
         raise ValueError(f"Unknown world gift {name}")
     objects = imports.objects
     # A light has no owner to leave: one more is made of the Loader's own object.
-    light = {"Hooded Lantern": worldgear.LANTERN_ITEM, "Eternal Light Coin": worldgear.LIGHT_COIN_ITEM}.get(name)
+    light = {"Hooded Lantern": worldgear.LANTERN_ITEM, "Eternal Light Coin": worldgear.LIGHT_COIN_ITEM,
+             "Lantern of Continual Light": worldgear.LIGHT_LANTERN_ITEM,
+             "Lantern of Continual Darkness": worldgear.DARK_LANTERN_ITEM}.get(name)
     if light is not None:
         lamp = -struct.unpack_from("<h", light)[0]
         if worldgear.game_object_item(objects, lamp) == dataitems.placed(light):

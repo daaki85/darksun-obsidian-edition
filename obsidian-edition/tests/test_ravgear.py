@@ -62,7 +62,7 @@ class TableTests(unittest.TestCase):
         magic = [k for k, g in ravgear.GEAR.items() if g.plus]
         self.assertEqual(len(magic), 26)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
         # Protection, the Robe +3, the greater Chitinward, the Warden's Plate, and Ar'Anda's Shadowseeker)
-        self.assertEqual(len(ravgear.GEAR) - len(magic), 18)
+        self.assertEqual(len(ravgear.GEAR) - len(magic), 20)  # (with the two continual lanterns)
 
     def test_greater_chitinward(self):
         """The greater Chitinward (the user's, 2026-11-30): the thri-kreen's types (ravager.KREEN_OWN on, made from

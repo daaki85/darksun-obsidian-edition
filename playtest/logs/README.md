@@ -876,3 +876,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-item-moves.md) | Greenbright in an old grave, the Boots of Speed in the maze's trapped chest, Headsman in the house captain's hands; a find's false "You can't carry any more!" fixed |
 | [2026-12-22](2026-12-22-cloak-of-displacement.md) | The Cloak of Displacement on the party, the fear maze's ruler and in the sequel: the first attack misses, a natural 20 too; the giants' chief struck, and all seven others join him |
 | [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
+| [2026-12-22](2026-12-22-continual-lanterns.md) | The Lanterns of Continual Light and Darkness in both games: the false patriarch's dark, Solurnis's, the keeper's box; stripes from the VGA's 256-colour bit |

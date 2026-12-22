@@ -6203,7 +6203,7 @@
       "mood": "merchant",
       "group": "Trader",
       "shop": [
-        {"item": "fire-ring"},
+        {"item": "fire-ring"}, 1447,
         {"gift": "Veiled Robe"},
         {"gift": "Metal Great Sword"},
         {"gift": "Metal Lotulis"},

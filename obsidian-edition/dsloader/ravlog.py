@@ -1558,10 +1558,10 @@ class RavGameData(game.GameData):
         names = self._name_list()
         if 1 <= name_index <= len(names) and names[name_index - 1]:
             return names[name_index - 1]
-        if ravager.NAMES_GAME <= name_index < ravager.NAMES_GAME + ravager.NAMES_ROOM:
+        if ravager.NAMES_GAME <= name_index < ravager.NAMES_GAME + ravager.NAMES_ROOM and name_index != ravager.NO_NAME:
             table = self.mod_names if self.mod_names is not None else ravager.item_names()
             at = (name_index - ravager.NAMES_GAME) * ravager.NAME_KEPT
-            end = len(table) if name_index == ravager.NAMES_GAME + ravager.NAMES_ROOM - 1 else at + ravager.NAME_KEPT
+            end = at + ravager.NAME_KEPT * (2 if name_index == ravager.LONG_NAME else 1)
             raw = table[at:end].split(b"\0", 1)[0]
             if raw and game.plain_name(raw):
                 return raw.decode("ascii")
@@ -1830,7 +1830,7 @@ class RavDiceLog(dicelog.DiceLog):
         if count >= 160:  # previous helper has the same first 160 rows
             # Older helpers have no continuation row. Never write a partial string.
             size = min(count, ravager.NAME_STORAGE_ROWS) * ravager.NAME_KEPT
-            if count == ravager.NAMES_ROOM:
+            if count == ravager.LONG_NAME + 1 - ravager.NAMES_GAME:
                 size -= ravager.NAME_KEPT
             self.guest.guest.write(at, names[:size])
 
@@ -1960,6 +1960,8 @@ class RavDiceLog(dicelog.DiceLog):
         span = nighttint.LIGHT_BYTES
         if self._rav_night.world_capable:
             span += 5 + len(nighttint.worldlights.EMPTY)
+        if self._rav_night.dark_capable:
+            span = nighttint.TAIL_SPAN
         with self._writable([(at, span), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
             self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
     _rav_night: Optional[nighttint.NightTint] = None

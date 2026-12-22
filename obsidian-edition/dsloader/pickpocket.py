@@ -136,8 +136,8 @@ def pocket_sized(typ: bytes) -> bool:
 def _light(data: bytes) -> bool:
     """Whether item record DATA is a torch or a hooded lantern (by its picture, lightart's: the sequel's past
     stealth.LIGHT_OFFSET, as ravlog sets it)."""
-    from . import lightart, stealth
-    return -struct.unpack_from("<h", data, 0)[0] - stealth.LIGHT_OFFSET in (lightart.TORCH, lightart.LANTERN)
+    from . import lightart
+    return lightart.picture(data) in (lightart.TORCH, *lightart.LANTERNS)
 
 
 def _carried(gd: GameData, it: ring.Items, creature: int,

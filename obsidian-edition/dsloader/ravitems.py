@@ -231,7 +231,7 @@ class Names:
             self.kept.append(text)
         number = ravager.KEEPSAKE_NAMES_FIRST + self.kept.index(text)
         # (past the keepsakes' room, before the sequel's own names RAV_NAMES: no name, as past the table)
-        return number if number < ravager.RAV_NAMES_FIRST else ravager.NAMES_GAME + ravager.NAMES_ROOM
+        return number if number < ravager.RAV_NAMES_FIRST else ravager.NO_NAME
 
 
 SCREEN_OWN = range(1, 16)  # (palette numbers the sequel's screens set for themselves)
@@ -320,8 +320,8 @@ def make(sl_items: Dict[int, bytes], sl_objects: gff.Chunks, sequel_objects: gff
             failed.append((sl, "no picture"))
             continue
         wotr_type = sequel_type(struct.unpack_from("<H", rec, SL_ITEM_TYPE)[0], types, sl_table, type_table)
-        tome = ravtransfer.is_tome(rec)
-        if tome:  # (the Tome of Understanding: a scroll of the sequel's, read through DSCLOG2's TOME)
+        book = ravtransfer.book_spell(rec)
+        if book:  # (the Tome of Understanding, the Manual of Quickness: a scroll of the sequel's, read through DSCLOG2's TOME)
             wotr_type = ravtransfer.WIZARD_SCROLL
             oj = sequel_objects.get(("OJFF", TOME_LIKE), oj)
         t = type_table[wotr_type * ravager.TYPE_SIZE:(wotr_type + 1) * ravager.TYPE_SIZE]
@@ -334,7 +334,7 @@ def make(sl_items: Dict[int, bytes], sl_objects: gff.Chunks, sequel_objects: gff
         chunks[("OJFF", own)] = bytes(record)
         chunks[("BMP ", own)] = picture(pic, sl_palette, stable)
         chunks[("RDFF", own)] = item_records(own, number, t, wotr_type, name,
-                                             ravtransfer.WOTR_TOME_SPELL + 1 if tome else 0)
+                                             book + 1 if book else 0)
         pairs[sl] = own
         number += 1
     return pairs, chunks, failed

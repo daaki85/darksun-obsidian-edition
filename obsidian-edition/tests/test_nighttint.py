@@ -409,6 +409,12 @@ class Game:
     def leader_square(self):
         return tuple(v >> 4 for v in self.pos)
 
+    def combatant_creature(self, thing):
+        return None
+
+    def combatants(self):
+        return {}
+
 
 MIDNIGHT = 16 * 3600  # (the clock's 0 is 08:00 to the light: game.CLOCK_START)
 HDR, TAIL, NIGHT, FAR, DAC = 0x10000, 0x2000, 0x40, 0x3000, 0x100

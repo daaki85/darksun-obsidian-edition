@@ -17032,13 +17032,19 @@ unseen:
         pop di                  ; (the target)
         cmp ax, 1
         jbe .out
+        mov bx, si              ; (into or out of magical darkness: never)
+        call in_the_dark
+        jc .blind
+        mov bx, di
+        call in_the_dark
+        jc .blind
         xchg ax, si
         call thing_sheet
         xchg ax, di
         call night_sight
         cmp ax, -STARLIGHT
         jne .out
-        mov bp, sp
+.blind: mov bp, sp
         dec word [bp + 18]      ; (the AX for the game: -1)
 .out:   pop es
         pop ds
@@ -19143,15 +19149,19 @@ hp_again db 0
 ; (+1Fh) and the creature record (+26h), at most TOME_MOST, and the game goes on as for a psionic
 ; power taught (8B7E2h): it uses the scroll up and shows the message in its buffer at [BP-54h],
 ; here "<name> reads the tome: WIS <n>." At TOME_MOST already, only the message ("... can grow no
-; wiser."), shown as the game shows its own (8B810h), and the tome is kept. Any other scroll: the
-; game's message.
+; wiser."), shown as the game shows its own (8B810h), and the tome is kept. The Manual of Quickness in
+; Action, MANUAL_SPELL, is the same for DEX (+1Ch and +23h): "... reads the manual: DEX <n>.", "... can
+; grow no quicker.". Any other scroll: the game's message.
 TOME_SPELL   equ 0xB0             ; (172-195: the game lets the icon be clicked for below 196)
+MANUAL_SPELL equ 0xB1             ; (tome.py's too)
 TOME_MOST    equ 25
 TOME_WHO     equ 0x8B7E4 - 0x8B80E   ; (the segment in that "mov ax", less the INT's way back)
 TOME_USE     equ 0x8B7E2 - 0x8B80E
 TOME_SHOW    equ 0x8B810 - 0x8B80E
 probe_tome:
         cmp byte [bp - 3], TOME_SPELL
+        je .tome
+        cmp byte [bp - 3], MANUAL_SPELL
         je .tome
         pop word [cs:tm_ip]
         pop word [cs:tm_cs]
@@ -19168,21 +19178,29 @@ probe_tome:
         mov fs, [es:di + TOME_WHO]
         mov bx, [fs:0x25B]              ; the reader
         mov byte [cs:tm_used], 0
+        mov word [cs:tm_text], tm_reads
+        mov word [cs:tm_full], tm_wiser
         les di, [0x1661]
         imul ax, bx, 0x47
         add di, ax                      ; ES:DI: their sheet
         lfs si, [0x1665]
         imul ax, bx, 0x3A
         add si, ax                      ; FS:SI: their creature record
-        mov al, [es:di + 0x1F]
+        xor bx, bx                      ; (BX: the ability, from WIS)
+        cmp byte [bp - 3], MANUAL_SPELL
+        jne .raise
+        mov bx, -3                      ; DEX: STR DEX CON INT WIS CHA
+        mov word [cs:tm_text], tm_moves
+        mov word [cs:tm_full], tm_quicker
+.raise: mov al, [es:bx + di + 0x1F]
         cmp al, TOME_MOST
         jae .text
         inc al
-        mov [es:di + 0x1F], al
+        mov [es:bx + di + 0x1F], al
         mov byte [cs:tm_used], 1
-        cmp byte [fs:si + 0x26], TOME_MOST
+        cmp byte [fs:bx + si + 0x26], TOME_MOST
         jae .text
-        inc byte [fs:si + 0x26]
+        inc byte [fs:bx + si + 0x26]
 .text:  mov [cs:tm_wis], al
         push ss
         pop es
@@ -19197,10 +19215,10 @@ probe_tome:
 .named: push ds
         push cs
         pop ds
-        mov si, tm_reads
-        cmp byte [cs:tm_used], 0
+        mov si, [tm_text]
+        cmp byte [tm_used], 0
         jne .copy
-        mov si, tm_wiser
+        mov si, [tm_full]
 .copy:  lodsb
         stosb
         or al, al
@@ -19250,8 +19268,12 @@ tm_fl    dw 0
 tm_ax    dw 0
 tm_wis   db 0
 tm_used  db 0
+tm_text  dw 0
+tm_full  dw 0
 tm_reads db " reads the tome: WIS ", 0
+tm_moves db " reads the manual: DEX ", 0
 tm_wiser db " can grow no wiser.", 0
+tm_quicker db " can grow no quicker.", 0
 
 probe_mc_con:
         call con_share
@@ -23032,6 +23054,7 @@ SOLD_THING   equ 0x179E         ; DS: the thing holding the item sold ...
 SHOP_MERCHANT equ 0x179C        ; ... and the shop's merchant
 ITEM_PLUS_AT equ 0x14
 ITEM_POWER_AT equ 0x0F
+DARK_LANTERN_NAME equ 0x180    ; (worldgear.DARK_LANTERN_NAME, the continual light's 17Fh before it: the same)
 LIGHT_COIN_NAME equ 0x17E      ; (worldgear.LIGHT_COIN_NAME: its name entry, kept though it has no plus)
 sell_keep:
         push ax
@@ -23058,7 +23081,10 @@ sell_keep:
         cmp byte [es:bx + ITEM_PLUS_AT], 0
         jg .beat
         cmp word [es:bx + 0x12], LIGHT_COIN_NAME  ; (the Eternal Light Coin: Daaki's, 2026-12-06)
-        je .beat
+        jb .power
+        cmp word [es:bx + 0x12], DARK_LANTERN_NAME  ; (... to the continual lanterns)
+        jbe .beat
+.power:
         cmp byte [es:bx + ITEM_POWER_AT], 0
         je .push
 .beat:  push ax
@@ -23424,7 +23450,7 @@ ns_fist:
 ; ones the game read have the Loader's: with the game's own file they haven't.
 NAMES_OWN    equ 0x142
 NAME_SIZE    equ 25
-NAMES_EXTRA  equ 61             ; (the Loader's names.EXTRA: test_header_offsets checks; a new name: names.py's steps)
+NAMES_EXTRA  equ 64             ; (the Loader's names.EXTRA: test_header_offsets checks; a new name: names.py's steps)
 NAMES_PTR    equ 0x166D         ; DS: far pointer to the name table
 
 ; PROBE_NAMES_FILL: INT VEC_NAMES_FILL replaces "add sp,0Ch" (3 bytes: INT + NOP) after the call
@@ -23879,6 +23905,7 @@ probe_stealth:
         call thief_rear
         call kit_rear
         call stab_first
+        call dark_rear          ; (no backstab into or out of magical darkness)
         push word [bp-0x1A]
         push word [cs:s_fl]
         push word [cs:s_cs]
@@ -27513,9 +27540,15 @@ night_hit:
         call sheet_of_ax
         mov ax, [TARGET]
         call night_sight
+        call dark_hit           ; (magical darkness' 4)
         pop es
         pop bx
         ret
+DARK_BLIND equ 4                ; (magical darkness: this much worse to hit for anyone in it, and easier to hit:
+                                ;   daynight.DARK_BLIND; Daaki's 2026-12-22)
+        SHARED_in_the_dark
+        SHARED_dark_hit
+        SHARED_dark_rear {word [bp-0x24]}, {word [bp-0x20]}
 ; NIGHT_SIGHT: NIGHT_HIT's AX for the attacker with sheet ES:BX at combatant AX. BX, ES changed.
 night_sight:
         push ax                 ; (the target)
@@ -29293,7 +29326,7 @@ night_far:
         out dx, ax
         mov ax, 0xFF08
         out dx, ax
-        mov ax, 0x0005
+        mov ax, 0x4005                  ;   (40h kept: the 256 colours; off, a long pass showed as stripes)
         out dx, ax
         call light_collect
         call world_collect
