@@ -60,7 +60,14 @@ Releases, newest first (2.20.0 and older in the archive):
 ## Unreleased (branch `obsidian-edition`)
 
 **Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
-`codex/light-items` are off its keep list. Their work came in long ago by other pull requests.
+`codex/light-items` are off its keep list. Their work came in long ago by other pull requests. A one-time
+list (`DELETE_ONCE`) has it delete eleven old branches the user approved, each only at the commit that was checked.
+
+**The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
+players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80
+wrong statements put right, and new sections in the player's guide: falling, dying and raising the dead, leaving a fight,
+difficulty and common questions. Steps for Linux in the README. What was tested, and what is left open:
+[the report](reports/docs-review-2026-12-22.md).
 
 **The kank, the giants and the heir's bed redrawn** (Grey Isles, both games, branch `claude/heir-in-bed`). **Changed**:
 the kank is a giant black ant with six long legs, no longer a recoloured beetle. The giants' legs pass each other when they

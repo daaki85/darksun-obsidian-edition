@@ -7,14 +7,15 @@ the curious. The mod's rules are in [the player's guide](PLAYER-GUIDE.md), [Char
 Loader patches it: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).*
 
 What the game does that its manual doesn't say, from its code and checked in
-play. The dice log shows each as it happens, and the [rule
-changes](FEATURES.md#rule-changes) change some of it. Several findings were
+play. The dice log shows each as it happens. **The mod's [rule
+changes](FEATURES.md#rule-changes) change some of it, always**: "(the mod: ...)" or "with the Loader" says what
+your game does instead. The Loader is the program that starts the game with the mod; the copy of the game it
+starts is the patched game. Several findings were
 first pointed out by the notes of
 [yuan-ti](https://github.com/CalvinRodo/yuan-ti), CalvinRodo's new engine for
 the game, and checked here in the game's own code.
 
-**Wake of the Ravager** runs on the same engine, and the mod's rules were ported to it routine by
-routine, so much of this page holds there too; but its findings were made and checked in Shattered
+**Wake of the Ravager** (the sequel) runs on the same engine and has the mod's rules too, so much of this page holds there too; but its findings were made and checked in Shattered
 Lands. A section notes it where the sequel was checked or differs ([the game's keys](#the-games-keys),
 [weight and carrying](#weight-and-carrying), [attacks from behind and
 backstabs](#attacks-from-behind-and-backstabs), [resting](#resting)); with no such word, take a
@@ -76,7 +77,9 @@ rolls a new character. From the game's code, and checked against the screen:
   warrior's full bonus (+1 at CON 15, +2 at 16, +3 at 17, +4 at 18, +5 at
   19-20, +6 at 21-23, +7 at 24-25; −1 at 4-6, −2 at 2-3, −3 at 0-1), and at
   most +2 for levels in the other classes. There is no automatic maximum at
-  first level: the first level rolls like the rest.
+  first level: the first level rolls like the rest. (The mod: each die is [the better of
+  two](FEATURES.md#hit-dice-the-better-of-two), and CON's bonus goes on each die [before the total is
+  shared](FEATURES.md#multiclass-hit-points).)
 * **Choices without dice.** Raising a score to a new class's minimum (adding
   Thief raises DEX to 9) and PSP aren't rolled, so they don't appear in the
   log. The creation screen's other random numbers only choose pictures.
@@ -133,11 +136,11 @@ From the game's code, and walked in the game square by square:
   where its turn began, with the points it had. It works while some movement
   is left. Once the last step is taken F10 still puts the member back, and the
   name box shows the Move again, but no click walks it (the game gives the
-  points back without the leave to walk). It gives back the place and the
+  points back without the leave to walk; the mod: it can walk again). It gives back the place and the
   points and nothing else: an attack made stays made. An attack ends the
   member's turn, unless it kills: then the turn goes on, and F10 puts the
   member back as before. F10 doesn't look at effects: a member Paralyzed or
-  Stuck is put back too, with its points.
+  Stuck is put back too, with its points (the mod: left where it is).
 
 With the Loader the squares one click reaches are marked on the floor
 ([squares in reach](FEATURES.md#squares-in-reach)), and a move taken back
@@ -196,9 +199,12 @@ that is all the d20 does: the game has no critical hits or fumbles. Its attack
 routine uses the d20 only for those two checks and the comparison with THAC0,
 and never passes it to the damage routine, so a hit on a 20 rolls the same
 damage as any other. Two things multiply a blow's damage by a whole number: a backstab, and a
-[helpless target](#helpless-targets-take-double) (Enlarge scales it by 10% a caster level).
+[helpless target](#helpless-targets-take-double) (the mod: a backstab multiplies the weapon's dice alone, and a
+helpless target takes normal damage). Enlarge scales it by 10% a caster level (the mod: the weapon's dice alone).
 
 ## Helpless targets take double
+
+(The mod: such a blow hits automatically, for normal damage: [held targets](FEATURES.md#held-targets).)
 
 A creature that is **Paralyzed** (Hold Person, Hold Monster, a sand howler's gaze, Blood Flow...)
 or **Out Cold** takes **double damage from every weapon blow** that hits it, and makes no saving
@@ -210,11 +216,12 @@ comes after a backstab's multiple (a backstab x3 on a held target is x6) and bef
 and the manual says nothing of any of it. A spell's damage comes with its own second number,
 the most its dice can do, which a helpless target takes instead.
 
-With [Held targets as in AD&D](FEATURES.md#held-targets) (always on) the mod has such a
-blow hit automatically for normal damage instead, as AD&D's 2nd edition does, and the dice log
-shows it under the attack (`Paralyzed: hit automatically, for normal damage`).
+The mod's rule is AD&D's 2nd edition's, and the dice log shows it under the attack (`Paralyzed: hit
+automatically, for normal damage`).
 
 ## The game's two weapons
+
+(The mod: AD&D's penalties, [two weapons](PLAYER-GUIDE.md#two-weapons).)
 
 The manual says a character with two weapons ready uses the second "at a
 disadvantage", unless a ranger or dextrous. The game's code does something
@@ -224,8 +231,7 @@ and never below 0, and rangers are left out. That comes to a **bonus** of +6 at
 DEX 1, +4 at 2, +3 at 3, +2 at 4 and +1 at 5, and nothing at DEX 6 and up, so
 in practice there is no off-hand penalty at all: both weapons hit as well as a
 single one would. It looks like a sign slip: AD&D uses the same DEX adjustment to make two-weapon
-fighting *harder* at low DEX. The mod always uses AD&D's rule instead ([Two
-weapons](FEATURES.md#two-weapons)).
+fighting *harder* at low DEX.
 
 Which weapon swings first: the game takes a character's weapons in the order the items were got, not
 by hand, so a weapon in the left hand got before the right hand's swung first, and with it a hidden
@@ -316,10 +322,13 @@ mace 100, as AD&D's 1, 3 and 10 lb), so the limit is 4 lb. Missile weapons
 | Lotulis (Wake of the Ravager's) | stone, obsidian, metal (100) | 1d10 | no |
 | Two-handed sword (Wake of the Ravager's great sword) | bone, obsidian, metal (150) | 1d10 | no |
 
-About a dozen more weapon types are in the game's tables with no item of
-theirs in its data (monsters' own, made by scripts, or unused).
+Three more weapon types are in the game's tables with no item of theirs in its data.
 
 ## The game's saving throws
+
+(The mod: spells are saved against [with the spell save](FEATURES.md#spells-saved-against-with-the-spell-save),
+DEX helps against fire, cold and electricity in place of the doubled d20, and dwarves and halflings have Dark
+Sun's bonus: [the rules in your game](PLAYER-GUIDE.md#saving-throws).)
 
 From the game's saving throw routine. The spell names which of the character
 sheet's five saves to use; a natural 1 always fails and a natural 20 always
@@ -379,11 +388,11 @@ Class, race and abilities:
 
 Spells with rules of their own: creatures of 6th level or lower can't save
 against Cloudkill; against Chaos only warriors (fighters, gladiators and
-rangers) can; against Dismissal the target adds its level and takes away the
+rangers) can (the mod: [both as the manual has them](MAGIC.md#the-spells-and-powers-it-changes)); against Dismissal the target adds its level and takes away the
 caster's. But "can't save" is −100 on the save, and the game compares the total
-with the number needed unsigned ([where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-saves-and-the-other-spells-and-psionics)), so a total such as −85 reads as 171
+wrongly ([where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-saves-and-the-other-spells-and-psionics)), so a total such as −85 reads as 171
 and the creature **always saves** (seen in DOSBox: Arena Guards "unable to
-save" took half Cloudkill's damage). The patched game's compare is signed, so
+save" took half Cloudkill's damage). In the patched game
 "can't save" fails, even on a natural 20 (which the game took as a save before
 adding the −100), whatever the Options ([The game's bugs,
 fixed](GAME-BUGS.md#spells-and-psionics)). Against Scare no one saves at all: its record allows no save, so the
@@ -392,8 +401,7 @@ never run. Those rules: 6th level and up always save and everyone below can't,
 but for some elf or half-elf priests (AD&D gives elves, half-elves and priests
 a bonus), which it asks for as a creature that is both an elf and a half-elf,
 so no one qualifies. The patched game allows the save, so the rules run (6th
-level and up always save; below 6th, no save, the signed compare making the −100
-fail), and lets an elf or half-elf priest save:
+level and up always save; below 6th, no save), and lets an elf or half-elf priest save:
 [The game's bugs, fixed](GAME-BUGS.md#spells-and-psionics).
 
 Rules in the code that never come into play: Cloak of Bravery's +4 against
@@ -485,25 +493,25 @@ hit](FEATURES.md#spells-roll-to-hit) they roll against
 the target's AC as a weapon does.
 
 **Saves.** Almost every spell is saved against with petrification/polymorph,
-and against fire, cold and electricity the save's d20 counts double: see
-[The game's saving throws](#the-games-saving-throws).
+and against fire, cold and electricity the save's d20 counts double (the mod: the spell save, and
+DEX in place of the doubling): see [The game's saving throws](#the-games-saving-throws).
 
 **How long.** A duration is (caster level × so much + dice) × a unit of time.
 A round is 60 game seconds. Some effects last a number of uses instead
 (charges):
-- Stoneskin: 1 a level + 1d4. Any damage uses a charge, even fire that gets
+- Stoneskin: 1 every 2 levels + 1d4. Any damage uses a charge, even fire that gets
   through, but only blows are stopped. A blow that carries a power (the
   Rampager's acid claw) uses two, one for the blow and one for its power, and
   Ironskin and Armor do the same (with the Loader: one, [The game's bugs,
   fixed](GAME-BUGS.md#effects-that-did-the-wrong-thing)).
-- Ironskin: 1d6 blows stopped.
-- Mirror Image: 1 a level + 1d4 images. They stop no weapon blow, and take a
+- Ironskin: 1d6 blows stopped (the mod: one for each caster level).
+- Mirror Image: 1 every 3 levels + 1d4 images. They stop no weapon blow, and take a
   spell for one creature three times in four, whoever cast it, so Armor cast on
   oneself is lost, and an image with it. (With the Loader: [each hit and each foe's
   spell](GAME-BUGS.md#spells-and-psionics).)
 - Invisibility: one attack or hostile spell ends it. Improved Invisibility is
   timed instead, so attacking doesn't end it.
-- Minor Spell Turning: one spell turned back.
+- Minor Spell Turning: one spell turned back (the mod: every 1st- to 3rd-level spell, for 3 rounds a caster level).
 - Armor: a number of damaging hits, one charge each (with the Loader: see
   [The game's bugs, fixed](GAME-BUGS.md#spells-and-psionics)).
 
@@ -583,7 +591,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Spell | The manual | The game |
 |---|---|---|
 | Bless | +1 to hit; not on anyone next to a monster; 6 rounds | +1 to hit and +1 on saves; not on anyone next to an enemy (the patched game measures that from where each stands); beside Curse the two cancel out, and Bless no longer ends it (it did in the game); 6 rounds |
-| Cause Fear | flees 1d4 rounds; save | Afraid for 1 round a level on a failed save; undead immune; Cloak of Bravery +4 (with the patched game) |
+| Cause Fear | flees 1d4 rounds; save | Afraid for 1 round a level on a failed save (the mod: 1d4 rounds); undead immune; Cloak of Bravery +4 (with the patched game) |
 | Cause Light Wounds | 1d8 | 1d8, no save |
 | Cure Light Wounds | heals 1d8 | heals 1d8 |
 | Curse | −1 to hit; not next to the party; 6 rounds | −1 to hit, no save; ends Bless; 6 rounds, or until Remove Curse ends it (Dispel Magic doesn't) |
@@ -601,7 +609,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Flame Blade | a blade of fire, 1d4+6; 4 rounds + 1 per 2 levels | a Flame Blade in an empty hand, as Shillelagh: 1d4+4 (the book's), nothing more against undead (with the Loader +2, as the book) |
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; only the peoples human to mul: never a thri-kreen or a monster (no save) |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
-| Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; 3 + 1 a level rounds (with the Loader +1 for every 6 caster levels, +3 at most, as the Player's Handbook) |
+| Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh, +1 at any level; 3 + 1 a level rounds (with the Loader +1 at caster levels 1-6, +2 at 7-12, +3 from 13th, as the Player's Handbook) |
 | Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](MAGIC.md#the-spells-and-powers-it-changes); the log: the save, the effect and its end |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
@@ -616,7 +624,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Remove Paralysis | ends paralysis and slow | ends Paralyzed and Slowed |
 | Summon Insects | a cloud: 4 a round, AC 2 worse, −2 to hit | summons a creature for 1 round a level |
 | Abjure | sends extraplanar creatures home | d20 of 11 − caster level + the target's level or more, then a summoned creature is sent away (1000 damage); the log: the d20 and the result |
-| Blood Flow | heals 2d6, or stuns an enemy up to 4 rounds; save | heals its own side 2d6; anyone else is Paralyzed for 1d4 rounds, no save, and takes no damage; the log: the roll, or the effect |
+| Blood Flow | heals 2d6, or stuns an enemy up to 4 rounds; save | heals its own side 2d6; anyone else is Paralyzed for 1d4 rounds, no save (the mod: a save stops it), and takes no damage; the log: the roll, or the effect |
 | Cloak of Bravery | +4 on saves against fear, once | ends fear; the next fear fails and ends it; +4 against fear spells (with the patched game) |
 | Cloak of Fear | the first who hits it must save or flee, once | the first who hits it has Cause Fear cast on them; the log: the effect, then the Cause Fear |
 | Condense | 3d6 | 3d6 crushing, no save |
@@ -625,7 +633,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Dehydrate | 2d6 + 1 a level | the same, no save |
 | Dust Cloud | blocks sight and missiles | a cloud on the ground; its record has no damage or effect |
 | Focus Heat | 2d6 + 1 a level; save for half | the same, fire (the game doubles the save's d20; the mod counts DEX instead) |
-| Free Action | breaks slow, hold and webs | ends Paralyzed and Slowed when cast; then can't be Paralyzed, Slowed or Stuck, 1 turn a level |
+| Free Action | breaks slow, hold and webs | ends Paralyzed and Slowed when cast; then can't be Paralyzed, Slowed or Stuck, 1 turn a level (the mod: also frees the Stuck when cast) |
 | Neutralize Poison | ends poison | ends Poisoned |
 | Poison | save or die | Poisoned on a failed save against paralysis/poison/death: no harm in a fight, but 1000 damage once time passes out of one (a rest) before it's cured |
 | Produce Fire | 2–5 in a 12' square | 1d6 fire, no save |
@@ -638,8 +646,8 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Dispel Evil | AC −7 against summoned evil creatures, which save when hit | AC −7 against evil; no save for the creature |
 | Flame Strike | 6d8; save for half | the same, fire |
 | Insect Plague | 1 a round, blocks sight, no spellcasting | each round in the cloud: no spells for a round, and on a failed save 1 damage and Afraid, 2 rounds a level (seen in DOSBox) |
-| Ironskin | immune to weapons | 1d6 blows stopped |
-| Quicksand | sinks and is held; 1 turn + 1 round a level | Stuck on a failed save, for 1 round |
+| Ironskin | immune to weapons | 1d6 blows stopped (the mod: one a caster level) |
+| Quicksand | sinks and is held; 1 turn + 1 round a level | Stuck on a failed save, for 1 round (the mod: no save, for as long as it stands in the quicksand) |
 | Raise Dead | by CON and how long dead; −1 CON; 1 HP | always works on someone dead who isn't an elf: −1 CON, 1 HP; the log: the HP and the CON change |
 | Slay Living | dies on a failed save, 3–17 if saved | HP + 10 damage on a failed save against paralysis/poison/death; half of 4d8 (2–16) if saved, as the Loader's description now says |
 | Wall of Fire | fire to those passing through | 4d4 + 1 a level fire, no save |
@@ -647,6 +655,9 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 Kits that heal more (the Healer, Lifebinder, Rescuer) are on [the kits page](KITS.md).
 
 ### Turn Undead
+
+(The mod: AD&D's table, where the undead flee or are destroyed and a failure bars another try that fight: [the
+mod's turning table](MAGIC.md#adds-turning-table).)
 
 A cleric's Turn Undead is a button on the USE screen (the spell 190), not a spell: it takes no slot.
 The button shows for a character whose sheet has a cleric's element (air, earth, fire or water); druids
@@ -682,9 +693,6 @@ level cleric can't turn those at all).
 
 The dice log shows each try: `Seneca turns Zombie: d20 = 12, needs 7+ (priest level 3 vs 2 HD) ->
 destroyed` ([where in the code](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#turn-undead-minute-meteors-and-flame-arrow)).
-
-**With the mod** ("Spells and psionics as the manual describes them", always on) a priest's Turn Undead
-goes by AD&D's turning table instead: [the mod's turning table](MAGIC.md#adds-turning-table).
 
 ## Psionics
 
@@ -767,8 +775,8 @@ also logs the power check and the PSP spent; a power with a save logs the save.
 | Graft Weapon | +1 to hit, can't switch weapons | +1 to hit; stops picking pockets, locks and climbing | the effect |
 | Lend Health | gives HP, within both maximums | gives the target's missing HP, keeping the user at 5 or more | the HP both ways |
 | Share Strength | gives STR at 2 for 1 | target + a, user − 2a (a up to 24 − its STR and (the user's STR − 3) / 2) | the effects (not the amount) |
-| Domination | controls the target; combat only | Charmed for 5 rounds on a failed spell save; combat only | the save and the charm |
-| Mass Domination | up to 5 creatures | its record targets one creature, as Domination, for 10 rounds | the save and the charm |
+| Domination | controls the target; combat only | Charmed for 5 rounds on a failed save vs petrification/polymorph (vs spells with [the mod's rule](FEATURES.md#spells-saved-against-with-the-spell-save)); combat only | the save and the charm |
+| Mass Domination | up to 5 creatures | up to five creatures, each aimed at in turn, for one PSP cost (by the first one's level); each saves as against Domination or is Charmed for 10 rounds | each save and charm |
 | Psychic Crush | up to 6 damage | 1d8, half on a save vs paralysis/poison/death (with the Loader a save takes it all, as the Complete Psionics Handbook); psionic defence first | the defence, save and damage |
 | Superior Invisibility | unseen; ends if it attacks | Invisible; attacking or casting at an enemy ends it | the effect |
 | Ego Whip | stunned 1d4 rounds | can't attack or cast harmful spells for 1d4 rounds; psionic defence, no save | the defence and the effect |
@@ -785,6 +793,9 @@ Domination and Mass Domination 3, 8, 13 or 18 by the target's level (below 6,
 below 11, below 16, and up). Defence modes cost nothing to keep up.
 
 ## How the game works out thief skills
+
+(The mod: the chance is AD&D's table by thief level, race and DEX, with no equipment penalty: [the
+tables](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets).)
 
 Without the mod the game never shows thief skills (the mod shows them on [the
 inventory screen's panel](FEATURES.md#thac0-saves-and-thief-skills) and the Loader's Characters
@@ -811,9 +822,6 @@ chance out as:
   rule, not what the code does.) (With the Loader: [no equipment
   penalty](GAME-BUGS.md#thief-skills).)
 - plus the situation's bonus or penalty (a hard lock, say).
-
-With the mod ([Thief skills from AD&D's table](FEATURES.md#thief-skills-from-adds-table)),
-the first two and the DEX part are AD&D's instead.
 
 Only characters with thief levels have the skills; everyone else's chance is
 0. The character's condition must be Okay (the status the character screen
