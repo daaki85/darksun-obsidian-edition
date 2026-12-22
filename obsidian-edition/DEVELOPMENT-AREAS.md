@@ -18,6 +18,7 @@ saved games out of your layout.
 
 - [The Grey Isles](#the-grey-isles): Act 1's layouts, linked maps, encounters and rewards
 - [The editor and its files](#the-editor-and-its-files): launching, numbers, blocking bytes, the free areas, saves
+- [What's here](#whats-here): the marks over the game's own maps, and its scripts in plain words
 - [Example layouts](#example-layouts)
 - [Borrow pictures from the other game](#borrow-pictures-from-the-other-game) and [unused SSI art](#unused-ssi-art)
 - [Grey Isles creatures](#grey-isles-creatures)
@@ -313,6 +314,40 @@ numbers and kept objects in saves. Keep a save made outside a new map, and use t
 filenames when loading a save made inside one. The Loader adds doors in filename order. A save made
 before a door was added has the old triggers for the area where it was made: **leave and re-enter
 that area** to see the door.
+
+## What's here
+
+The switch over one of the game's own maps ([the player's
+steps](AREA-EDITOR.md#see-how-one-of-the-games-own-maps-works)) is three modules:
+
+- **`areaexplain.Reader(stock)`** turns a part of a script into `Line`s (depth, text, whether every
+  command in it is known). A part starts at an offset and ends at 15h, 19h or 31h outside its tests.
+  Parts called by 13h and 14h, and a menu's replies, are written out where they are called, each once in an
+  explanation, to `DEEPEST` calls and `LONGEST` lines. `unexplained()` counts what is left.
+- **`areaview.Atlas(stock)`** finds what is on a map. It walks the area's master script (`MAS`) and the
+  parts it calls with the tests on the way: 68h and 6Ah boxes become `Place`s, an exit when a part they can
+  reach moves the party (5Eh, 7FFEh) to another area; a `Thing` takes the events of its object number. Events
+  that only a GPL script sets up are listed too, with that script's number, whichever area it is for.
+  Boxes a script works out as it runs, and those a GPL script adds later, are not on the map.
+- **`areaeditview.View(editor)`** draws the marks (canvas tag `here`) and the panel. While it is on, the
+  editor's clicks go to it and nothing else. It never writes to the layout.
+
+A command left out of `KNOWN`, or an action of 22h left out of `ACTIONS`, shows as "Step 62h (meaning not
+known)". Add one only when the program or a play shows what it does. `tests/test_areaexplain.py` holds the
+counts, so a new meaning lowers a number there:
+
+| Game | Commands in all scripts | Not known | Which |
+| --- | --- | --- | --- |
+| Shattered Lands | 67,566 | 100 | 62h (99), 32h (1) |
+| Wake of the Ravager | 108,215 | 263 | 62h (76), 22h's actions 39 (40), 52 (37), 25 (36), 31 (25), 22 (23), 36 (11), 51 (6), 35, 53 and one set by a number (1 each), 32h (5), 07h (1) |
+
+Fields without a name in `FIELDS` show by number, and changing one shows "(meaning not known)" too (these are
+not in the counts). 62h gives a creature order 17, whatever that is.
+
+Most meanings come from the programs' own handlers or from commands the Loader already writes. These come
+from how the stock scripts use them, not from the program: special number 36 as the area, 38 as the one a
+script runs for, 51h as a new line, 6Ch as picking up, 1Ch as losing sight, and the sequel's actions 21
+(the party's size) and 27 (shaking the screen).
 
 ## Example layouts
 

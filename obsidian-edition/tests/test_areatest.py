@@ -140,6 +140,52 @@ class Installed(unittest.TestCase):
                 chunks = gff.read_gff((dos / next(iter(copies.values()))).read_bytes())
                 self.assertEqual(chunks["GPL ", test.number], areatest.script(area, (20, 20), test.values))
 
+    def test_from_the_editor(self):
+        """The button, a click on open ground, a flag ticked, and the plan the game is started with."""
+        import tkinter as tk
+        from unittest.mock import patch
+        from dsloader import editor
+        try:
+            root = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(f"No Tk display: {error}")
+        self.addCleanup(root.destroy)
+        path = areas.LAYOUTS / "sl" / "far-sands.json"
+        layout = json.loads(path.read_text(encoding="utf-8"))
+        window = editor.Editor(root)
+        with patch.object(editor.messagebox, "showerror", side_effect=AssertionError):
+            window.start(areas.Stock(SL, "sl", WOTR), layout, path)
+            window.map.xview_moveto(0)
+            window.map.yview_moveto(0)
+            root.update()
+
+            def click(col, row):
+                window.test_here()
+                window.press(SimpleNamespace(x=int(col*16+8-window.map.canvasx(0)), y=int(row*16+8-window.map.canvasy(0)), state=0))
+                root.update()
+                return root.grab_current()
+            grid = window.region["GMAP", layout["area"]]
+            wall = next(i for i, value in enumerate(grid) if value >= 192)
+            self.assertIsNone(click(wall % areas.COLS, wall // areas.COLS))
+            self.assertIn("blocked", window.status.get())
+            dialog = click(*layout["arrivals"][0])
+
+            def parts(widget):
+                yield widget
+                for child in widget.winfo_children():
+                    yield from parts(child)
+            ticks = {w["text"]: w for w in parts(dialog) if isinstance(w, tk.Checkbutton)}
+            self.assertEqual(list(ticks), ["Asked about Toma", "At the stones", "Told Hadra"])
+            ticks["Told Hadra"].invoke()
+            with tempfile.TemporaryDirectory() as tmp, patch.object(editor.tempfile, "gettempdir", return_value=tmp), \
+                    patch.object(editor.subprocess, "Popen") as started:
+                next(w for w in parts(dialog) if isinstance(w, tk.Button) and w["text"] == "Start the game").invoke()
+                command = started.call_args[0][0]
+                plan = json.loads(Path(command[-1]).read_text(encoding="utf-8"))
+        self.assertEqual(command[2:6], ["dsloader", "play", "--game-dir", SL])
+        self.assertEqual((plan["file"], plan["square"], plan["hour"], plan["on"]),
+                         ("far-sands.json", layout["arrivals"][0], 12, ["Told Hadra"]))
+
 
 if __name__ == "__main__":
     unittest.main()

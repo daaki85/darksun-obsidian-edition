@@ -68,6 +68,12 @@ flags you tick, in either game. The map needn't be saved first, and saves made i
 (`spawn`, `send`) and ask questions that read and set flags in a Shattered Lands talk. **Check all maps** finds
 what one map's check can't: missing maps, moves into walls, flags nobody sets, saved numbers running out.
 
+**The area editor shows how the game's own maps work** (branch `claude/stock-map-view`).
+**New**: **What's here**, over a map opened with **Open area** or seen through **View**, marks its exits,
+triggers, foes, talks, things to use and chests in either game. A click shows what each is, what it carries
+and what its scripts do in plain words. Steps nobody has worked out say so (100 of 67,566 commands in
+Shattered Lands, 263 of 108,215 in Wake of the Ravager).
+
 **Grey Isles: the rest of Acts 3 and 4 placed in the staged maps** (branch `claude/isles-acts-3-4-placed`).
 **Dev**: the drafts of slices 3A-3C and 4B-4D (the Druid's isle, the giants' isle, the cure and the peace, the
 ruins, the fear maze) go into the staged layouts with the drafts' `place.py`, on the merged outer maps (#1272)
