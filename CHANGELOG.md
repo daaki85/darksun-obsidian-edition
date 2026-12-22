@@ -57,11 +57,17 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
-## Unreleased (branch `obsidian-edition`)
-
 **Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
 `codex/light-items` are off its keep list. Their work came in long ago by other pull requests. A one-time
 list (`DELETE_ONCE`) has it delete eleven old branches the user approved, each only at the commit that was checked.
+
+## Unreleased (branch `obsidian-edition`)
+
+**The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
+Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
+in the README. The magic weapons by class tables are on the items pages, one for each game. Each class's weapons are listed
+in full once, under "What each class may use". **Dev**: `tests/test_classweapons.py` checks that list, and the clerics' by
+sphere, against the game's item types and the Loader's class rules.
 
 **The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
 players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80

@@ -85,7 +85,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue(any(n.startswith("art/grey-isles/") for n in names))
         self.assertIn("dsloader/quests.py", names)  # (the quest table itself ships)
         self.assertEqual(importers_of("questdraft"), [])
-        for kept in ("README.md", "LOADER.md", "PLAYER-GUIDE.md", "CHARACTERS.md", "MAGIC.md", "PLAYING-WITH-THE-MOD.md", "FEATURES.md", "KITS.md", "ITEMS-RAVAGER.md", "manual/index.html",
+        for kept in ("README.md", "ENGINES.md", "RECOMPILED.md", "LOADER.md", "PLAYER-GUIDE.md", "CHARACTERS.md", "MAGIC.md", "PLAYING-WITH-THE-MOD.md", "FEATURES.md", "KITS.md", "ITEMS-RAVAGER.md", "manual/index.html",
                      "manual/changes.html", "manual/manual.css", "dsloader/__init__.py", "dsloader/viewer.py",
                      "Start Obsidian Edition.bat", "LICENSE"):
             self.assertIn(kept, names)
