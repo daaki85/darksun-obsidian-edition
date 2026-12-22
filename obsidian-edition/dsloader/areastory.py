@@ -1132,6 +1132,7 @@ class Story:
             self.fanfare(script)
         command(script, 0x4f, 98, kalzith.MORE)
         command(script, 0x4f, 98, kalzith.CLEAR)
+        script.shown = 0
 
     def guarded(self, script, node, body, failure=None):
         condition = self.condition(node, "rect" in node, script)

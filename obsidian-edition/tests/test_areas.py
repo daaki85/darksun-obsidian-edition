@@ -1022,6 +1022,17 @@ class AreaChecks:
             with self.assertRaisesRegex(ValueError, message):
                 story.actions(kalzith._Script(), ui.parse(bad, False))
 
+    def test_each_message_starts_with_a_clear_window(self):
+        """The lines of the message before still counted, so a second one was cut in two, or an award asked for a
+        click on an empty box first (the patriarch's 6,000 experience points)."""
+        from dsloader import areastory
+        script = kalzith._Script()
+        story = areastory.Story(self.stock, self.watch(), {})
+        long = "The stones ahead shift on their own, and something under them is breathing. " * 2
+        story.actions(script, {"actions": [{"message": long}, {"message": long}]})
+        told = [op.args[1] for op in gpl.decode(script.bytes(), b"") if op.code == 0x4F]
+        self.assertEqual(told.count(kalzith.MORE), 2)
+
     def test_long_loop(self):
         from dsloader import areastory
         layout = self.watch()
