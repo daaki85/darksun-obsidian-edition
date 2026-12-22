@@ -487,7 +487,7 @@ class Crossing(unittest.TestCase):
         hiss = next(t for t in isle["triggers"] if t.get("unless") == "Heard the raider")
         self.assertEqual((raid["if"], raid["unless"], raid["actions"][0], raid["actions"][-1]),
                          (["Hired", "Night"], "Raid fought", {"set": "Raid fought"}, {"ambush": "Raiders"}))
-        self.assertEqual(hiss["if"], ["Raid fought", {"dead": "Raiders"}])
+        self.assertEqual(hiss["if"], ["Raid fought", {"gone": "Raiders"}])
         self.assertLess(hiss["rect"][1], raid["rect"][1])
         self.assertEqual(sum(a.get("group") == "Raiders" for a in isle["actors"]), 6)
         # The patriarch pays once, after the raid.
@@ -584,7 +584,7 @@ class Crossing(unittest.TestCase):
         self.assertEqual(house["counters"], {"Deaths: Pens guard": 174})
         dirssa = next(a for a in village["actors"] if a["at"][2]["art"] == "grey-isles/dirssa")
         self.assertTrue(any({"fight": "Champion"} in line.get("actions", []) for line in dirssa["talk"]))
-        self.assertTrue(any(line.get("if") == {"dead": "Champion"} for line in dirssa["talk"]))
+        self.assertTrue(any(line.get("if") == {"gone": "Champion"} for line in dirssa["talk"]))
         shaman = next(a for a in village["actors"] if a["at"][2]["art"] == "grey-isles/shaman")
         self.assertTrue(any({"set": "Know the word"} in line.get("actions", []) for line in shaman["talk"]))
         matriarch = next(a for a in house["actors"] if a["at"][2]["art"] == "grey-isles/matriarch")
