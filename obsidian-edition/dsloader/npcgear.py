@@ -16,9 +16,14 @@ import zipfile
 from . import art, dataitems, npcloadouts, sprites
 
 DATA = Path(__file__).with_name("npcgear.zip")
+# The studies were drawn in the arena's palette and Tyr's. These numbers of theirs are set by each
+# area for itself: a brown haft there was pink, orange or white elsewhere, and in the sequel a black
+# outline magenta. Each goes to the nearest colour no area changes.
+SL_STEADY = {91: 128, 93: 134, 103: 143, 104: 185}
+WAKE_STEADY = {32: 233, 40: 198, 43: 221, 55: 254, 58: 214, 60: 218, 62: 222, 83: 254, 88: 254, 90: 254}
 
 
-def _bank(bank, edits):
+def _bank(bank, edits, steady):
     frames, offsets = [], []
     for i in range(struct.unpack_from("<H", bank, 4)[0]):
         width, height, rows = art.decode_frame(bank, i)
@@ -38,7 +43,7 @@ def _bank(bank, edits):
         frame.extend([None] * left + row + [None] * left for row in rows)
         frame.extend(blank[:] for _ in range(bottom))
         for x, y, colour in points:
-            frame[y + top][x + left] = None if colour == 255 else colour
+            frame[y + top][x + left] = None if colour == 255 else steady.get(colour, colour)
         frames.append(frame)
     return sprites.encode_frames(frames), offsets
 
@@ -61,7 +66,7 @@ def _picture(chunks, archive, tag, spec, wake):
     made, offsets = {}, []
     with archive.open(tag) as edits:
         for old, new in zip(banks(source), banks(target)):
-            made[new], shifts = _bank(chunks[old], edits)
+            made[new], shifts = _bank(chunks[old], edits, WAKE_STEADY if wake else SL_STEADY)
             offsets.append(shifts)
         if edits.read(1):
             return {}
