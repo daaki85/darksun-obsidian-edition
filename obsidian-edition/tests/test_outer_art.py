@@ -34,7 +34,7 @@ class OuterArt(unittest.TestCase):
             self.assertEqual(len(islesart.tiles("wotr", donor)["tiles"]), 20)
 
     def test_clear_colours_are_the_banks_own(self):
-        for name, grounds in (("druid", 2), ("giants", 2), ("ruins", 1), ("maze", 1)):
+        for name, grounds in (("druid", 2), ("giants", 2), ("ruins", 1)):
             with self.subTest(name=name):
                 donor = islesart.DONORS[name]
                 bank = islesart.tiles("sl", donor)
@@ -101,7 +101,7 @@ class OuterArt(unittest.TestCase):
             layout = json.loads((STAGE / (name + ".json")).read_bytes())
             banks = {t[2]["art"].split("/")[1] for t in layout["tiles"] if isinstance(t[2], dict)}
             with self.subTest(name=name):
-                self.assertEqual(set(layout["grounds"]),
+                self.assertEqual(set(layout.get("grounds", {})),
                                  {b for b in banks if islesart.tiles("sl", islesart.DONORS[b]).get("clear")})
 
     @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")

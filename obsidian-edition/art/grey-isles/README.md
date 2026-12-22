@@ -201,8 +201,13 @@ colours of the lava maps (source areas 6 and 27). On another palette their colou
 columns (scenery 10158 and 10165) and take their greys. They block the squares under them.
 On a map from area 6 they match. `broken-column` is the older, blue one.
 
-The walls of the curse ruins are the game's own, from area 31, recast in black stone:
-see [`recast`](../../DEVELOPMENT-AREAS.md#what-the-layout-records).
+The walls of the curse ruins are the game's own, from area 31, recast in black stone, and those of
+the fear maze are area 28's in slate: see [`recast`](../../DEVELOPMENT-AREAS.md#what-the-layout-records).
+
+`mirror-door` is black glass between stone posts, drawn for a doorway three squares wide in those walls. Its
+clear picture shows the floor and the party through it.
+`carved-eye` and `claw-marks` go on the face of a dungeon wall, `wall-crack` stands at its foot, and
+`floor-mask` lies on the floor. None of them blocks a square. Their colours are for a map from area 6.
 
 Use `tomb` as the switch and `tomb-open` for a fixed open picture.
 Only `ember-vent` emits light. `halfling-bloom` is supplied

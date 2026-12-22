@@ -18,6 +18,9 @@ and "walls" are our own stencils, a bit for each pixel where the plain ground ab
 
 Area 31's ruined brick walls are the kit "ruins". Its "rock" lists the brick's colours in steps from dark to light,
 and its "shade" stencils show where the wall shades the ground: there "low" is the four tiles of shaded ground.
+
+Area 28's dungeon is the kit "dungeon". Its floor is part of the set, lit and shaded, so it needs no "land" or "low":
+a second ramp, "floor", colours it. areadungeon.py lays it.
 """
 import json
 import struct
@@ -52,17 +55,12 @@ class Recast:
         if area != key(stock.game, rule["kit"]):
             raise ValueError(f"The {rule['kit']} kit isn't area {area}'s")
         self.owner = stock.other if area < 0 else stock
-        ramp = rule["ramp"]
-        if len(ramp) < 2 or not all(isinstance(c, int) and 0 < c < 256 for c in ramp):
-            raise ValueError("A recast needs a ramp of the map's own colour numbers, dark to light")
-        steps = self.kit["rock"]
-        if not isinstance(steps[0], list):
-            steps = [[c] for c in range(steps[0], steps[1] + 1)]
-        self.colours, last = dict(default), len(steps) - 1
-        for i, step in enumerate(steps):
-            self.colours.update(dict.fromkeys(step, ramp[(2 * i * (len(ramp) - 1) + last) // (2 * last)]))
+        self.colours = dict(default)
+        self.ramp(self.kit["rock"], rule["ramp"])
+        if "floor" in self.kit:
+            self.ramp(self.kit["floor"], rule.get("floor", []))
         self.grounds, self.plain = [], True
-        for name in ("land", "low"):
+        for name in () if "floor" in self.kit else ("land", "low"):
             tiles = [stock.ground_tile(ref, palette) for ref in rule[name]]
             if len(tiles) != 4:
                 raise ValueError(f"Give the four tiles of the {name} ground")
@@ -70,6 +68,16 @@ class Recast:
             self.plain &= len(set(tiles)) == 1
         self.low = set(self.kit["low"])
         self.source = {}
+
+    def ramp(self, steps, ramp):
+        """The kit's colours, given dark to light, take the layout's."""
+        if len(ramp) < 2 or not all(isinstance(c, int) and 0 < c < 256 for c in ramp):
+            raise ValueError("A recast needs a ramp of the map's own colour numbers, dark to light")
+        if not isinstance(steps[0], list):
+            steps = [[c] for c in range(steps[0], steps[1] + 1)]
+        last = len(steps) - 1
+        for i, step in enumerate(steps):
+            self.colours.update(dict.fromkeys(step, ramp[(2 * i * (len(ramp) - 1) + last) // (2 * last)]))
 
     def rows(self, tile):
         if tile not in self.source:
