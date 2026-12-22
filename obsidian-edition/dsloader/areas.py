@@ -221,9 +221,8 @@ class Stock:
         """Return the region and preview art. Pass Imports to collect object overrides separately."""
         if layout["game"] != self.game or layout["version"] != 1:
             raise ValueError("Wrong game or layout version")
-        if "sky" in layout or "night flag" in layout:
-            from . import areaweather
-            areaweather.settings(layout)
+        from . import areaweather
+        areaweather.settings(layout)
         src = number(layout["source"], 1, 255)
         dst = number(layout["area"], 1, 255)
         if dst not in SLOTS[self.game] or (dst != src and dst not in FREE[self.game]):

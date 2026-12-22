@@ -52,6 +52,16 @@ class Stars(unittest.TestCase):
                 areaweather.mark(gd, hour*3600 - game.CLOCK_START)
                 self.assertEqual((memory[4+2*181], memory[4+2*182]), (night, stars), hour)
 
+    def test_the_two_clocks_need_a_word_each(self):
+        layout = {"game": "sl", "area": 12, "sky": "open", "night flag": "Clock", "starlight flag": "Clock",
+                  "flags": {"Clock": 181, "Stars": 181}, "external": ["Clock", "Stars"]}
+        for stars in ("Clock", "Stars"):  # the same flag, and another name for its word
+            layout["starlight flag"] = stars
+            with self.assertRaisesRegex(ValueError, "different flags"):
+                areaweather.settings(layout)
+        del layout["night flag"], layout["starlight flag"]
+        self.assertEqual(areaweather.settings(layout), ["open", None])  # no clock at all is no clash
+
 
 @unittest.skipUnless(SL, "needs Shattered Lands")
 class Building(unittest.TestCase):

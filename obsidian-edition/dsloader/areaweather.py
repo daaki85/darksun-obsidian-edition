@@ -23,6 +23,9 @@ def settings(layout):
                 raise ValueError("Choose a whole external flag for the night clock")
         words.append(word)
     night, stars = words
+    if night is not None and night == stars:
+        # mark() writes both clocks, so one word would end up holding starlight alone.
+        raise ValueError("Choose different flags for the night and starlight clocks")
     return [sky, night] if stars is None else [sky, night, [], stars]
 
 
