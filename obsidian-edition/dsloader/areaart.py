@@ -7,15 +7,19 @@ from . import art, dataitems, game, icons, isles, islesart, ravager, ravdress, r
 TITLES = {"sl": "Shattered Lands", "wotr": "Wake of the Ravager"}
 
 
+def item_names(stock, resources):
+    """The names items are given by number."""
+    if stock.game == "wotr":
+        return [b""] + resources.get(("TEXT", 1000), b"").splitlines()
+    raw = stock.scripts.get(("NAME", 1), b"")
+    size = game.ITEM_NAME_SIZE
+    return [raw[i:i+size] for i in range(0, len(raw), size)]
+
+
 def object_names(stock, resources):
     """Read just the root record. A chest's inventory is not its name."""
     rav = stock.game == "wotr"
-    if rav:
-        names = [b""] + resources.get(("TEXT", 1000), b"").splitlines()
-    else:
-        raw = stock.scripts.get(("NAME", 1), b"")
-        size = game.ITEM_NAME_SIZE
-        names = [raw[i:i+size] for i in range(0, len(raw), size)]
+    names = item_names(stock, resources)
     creature = ravager.creature_field(game.CREATURE_NAME) if rav else game.CREATURE_NAME
     item = ravitems.ITEM_NAME if rav else game.ITEM_NAME
     result = {}

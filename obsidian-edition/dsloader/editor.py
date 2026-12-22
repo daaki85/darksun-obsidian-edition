@@ -11,6 +11,7 @@ from PIL import Image, ImageTk
 
 from . import areaart, areacheck, arealimits, areas, areaset, areastory, gpl, gff, isles, islesart, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
+from .areaeditview import View, HINT
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
 
@@ -208,7 +209,7 @@ class Editor:
 
     def view_controls(self):
         state = (self.grid.get(), self.blocks.get(), self.zoom, self.neighbour, self.layout["area"],
-                 self.layout.get("door", {}).get("from"))
+                 self.layout.get("door", {}).get("from"), self.view.on)
         if getattr(self.viewbar, "state", None) == state:
             return
         self.viewbar.state = state
@@ -225,6 +226,7 @@ class Editor:
             self.menu.button(self.viewbar, f"Back {other}" if self.neighbour else f"View {other}",
                              self.flip, active=self.neighbour).pack(side="left", padx=(6, 1))
             self.menu.button(self.viewbar, "Locate", self.locate).pack(side="left")
+        self.view.controls(self.viewbar)
 
     def toggle(self, var):
         var.set(not var.get())
@@ -269,6 +271,9 @@ class Editor:
         self.zoom = 1
         self.neighbour = self.panning = self.space = False
         self.door_drag = self.pending = None
+        if hasattr(self, "view"):
+            self.view.close()
+        self.view = View(self)
         self.map.xview_moveto(0)
         self.map.yview_moveto(0)
         self.draw()
@@ -616,6 +621,7 @@ class Editor:
             lit.update(self.borrowed.lit_tiles)
             lit[self.stock.ground, n] = self.borrowed.lit_ground
             shown = art.Files(chunks=[lit, *self.files.chunks[1:]])
+        self.showing = shown
         self.shown = shown.region()
         self.ground = self.shown[self.stock.ground, n]
         if not self.neighbour:
@@ -639,6 +645,7 @@ class Editor:
         self.map.configure(scrollregion=(0, 0, art.W*self.zoom, art.H*self.zoom))
         self.viewport()
         self.mark_door()
+        self.view.draw()
         if self.selected is not None and not self.neighbour:
             self.select(self.selected)
 
@@ -820,7 +827,9 @@ class Editor:
         self.tools()
 
     def hint(self):
-        if self.neighbour:
+        if self.view.active():
+            self.status.set(HINT)
+        elif self.neighbour:
             self.status.set("Neighbour preview. Drag the door or arrival square. Switch back to edit terrain.")
         else:
             self.status.set({
@@ -1200,7 +1209,9 @@ class Editor:
             block = self.shown["GMAP", self.number][i]
             info = f"Square {x//SQ}, {y//SQ}     Pixel {x}, {y}     Tile {tile}     GMAP {block}"
             key = self.door_at(x, y)
-            if key:
+            if self.view.active():
+                info = f"Square {x//SQ}, {y//SQ}     {self.view.hover(x, y)}"
+            elif key:
                 info += "     Drag to move. Shift-click to edit beneath."
             elif self.mode.get() == "Objects" and not self.neighbour:
                 index = self.nearest(x, y)
@@ -1212,15 +1223,15 @@ class Editor:
                     info += f"     Imported from area {self.area_label(donor)}, tile {t}"
             self.status.set(info)
 
-    def nearest(self, x, y):
+    def nearest(self, x, y, placed=None, files=None):
         candidates = []
-        for i, (ox, oy, z, flags, n) in enumerate(self.placed):
+        for i, (ox, oy, z, flags, n) in enumerate(self.placed if placed is None else placed):
             distance = (ox-x)**2 + (oy-y)**2
             if distance <= 64:
                 candidates.append((distance, i))
                 continue
             try:
-                dx, dy, frame = art.object_frame(self.files, n)
+                dx, dy, frame = art.object_frame(files or self.files, n)
             except KeyError:
                 continue
             u, v = x-ox+dx, y-oy+dy+z
@@ -1293,6 +1304,9 @@ class Editor:
         if self.space:
             self.panning = True
             self.map.scan_mark(event.x, event.y)
+            return
+        if self.view.active():
+            self.view.press(x, y)
             return
         col, row = x//SQ, y//SQ
         key = self.door_at(x, y)
