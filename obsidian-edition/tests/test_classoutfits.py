@@ -72,6 +72,7 @@ class HalfElfEquipmentTests(unittest.TestCase):
             for figure in (306, 307):
                 for combat, tag, count in ((False, "walk", 15), (True, "combat", 14)):
                     art_by_frame = [{} for _ in range(count)]
+                    caped = (4, 5, 8, 13) if combat else (1, 2, 7, 8, 9, 10, 13)
                     for role in HALF_ELF_BUILDS:
                         prefix = f"{figure}/{role}/{tag}"
                         suffixes = ("", "-regions", "-head", "-cloak")
@@ -88,8 +89,10 @@ class HalfElfEquipmentTests(unittest.TestCase):
                                 image = frame.image
                                 self.assertTrue(any(c not in (None, 255) for row in image for c in row))
                                 pixels = tuple(tuple(row) for row in image)
-                                self.assertIsNone(art_by_frame[f].get(pixels), "another class uses the same outfit")
-                                art_by_frame[f][pixels] = role
+                                same = art_by_frame[f].setdefault(pixels, role)
+                                # (two Druid builds can look alike where the long cape hides what tells them apart)
+                                if not (same.startswith("Druid") and role.startswith("Druid") and f in caped):
+                                    self.assertEqual(same, role, "another class uses the same outfit")
                                 self.assertTrue(frame.head)
                                 self.assertEqual(bool(frame.regions[classoutfits.BOW]), combat and f in (9, 10, 11))
                                 self.assertFalse(set(frame.regions[classoutfits.LEFT_FOOT])
@@ -513,10 +516,9 @@ class HumanOutfitTests(unittest.TestCase):
                     for bit in (classoutfits.CHEST, classoutfits.ARMS, classoutfits.LEGS):
                         self.assertTrue(cells.isdisjoint(pose.regions[bit]))
 
-    def test_woman_thief_hood_has_a_crown_and_leaves_free_hair_below_it(self):
-        # Crown above the stock hairline; a visible lock below the turned rim.
-        cases = ((False, 0, (8, -1), (1, 8)),
-                 (False, 2, (5, -1), (0, 8)), (True, 1, (10, -1), (8, 9)))
+    def test_woman_thief_hood_has_a_crown_and_leaves_what_it_does_not_cover(self):
+        # Crown above the stock hairline; below the turned rim, her own picture shows.
+        cases = ((False, 0, (8, -1), (1, 8)), (True, 1, (10, -1), (8, 9)))
         for combat, index, crown, lock in cases:
             with self.subTest(combat=combat, frame=index):
                 hood = classoutfits.frames("Thief", combat, 2099)[index]
@@ -528,6 +530,20 @@ class HumanOutfitTests(unittest.TestCase):
                 self.assertNotIn(lock, dye)
                 x, y = lock
                 self.assertEqual(hood.image[y + 6][x + 6], bare_head.image[y + 6][x + 6])
+
+    def test_woman_thief_hair_is_inside_her_hood(self):
+        """The lock at her nape is the hood's cloth, which a worn cloak dyes; what flew out behind her is gone."""
+        for combat, index, lock, loose in ((False, 2, (0, 8), None), (False, 14, (4, 6), (3, 4)),
+                                           (True, 7, (10, 5), (8, 3))):
+            with self.subTest(combat=combat, frame=index):
+                hood = classoutfits.frames("Thief", combat, 2099)[index]
+                x, y = lock
+                self.assertIn(hood.image[y + 6][x + 6], range(17, 29))
+                self.assertIn(lock, {(x, y) for x, y, _ in hood.cloak})
+                self.assertNotIn(lock, hood.head)
+                if loose:
+                    self.assertEqual(hood.image[loose[1] + 6][loose[0] + 6], 255)
+                    self.assertNotIn(loose, hood.head)
 
     def test_thief_rear_panel_and_moving_crown_take_cloak_dye(self):
         # Previously these pixels exposed a dark wedge on the back or hair above the brim.
@@ -618,7 +634,8 @@ class HumanOutfitTests(unittest.TestCase):
                 hem[x] = max(y, hem.get(x, 0))
             bottom = max(hem.values())
             self.assertGreaterEqual(bottom, 16, f)
-            self.assertGreaterEqual(len({y for y in hem.values() if y >= bottom - 2}), 3, f)
+            if f != 1:  # (the game's own cape hangs straight where she stands still)
+                self.assertGreaterEqual(len({y for y in hem.values() if y >= bottom - 2}), 3, f)
             hems.append(bottom)
         self.assertLessEqual(max(hems) - min(hems), 2)
 
@@ -864,7 +881,7 @@ class DwarfOutfitTests(unittest.TestCase):
 
 class HumanClothContinuityTests(unittest.TestCase):
     def test_woman_second_profile_step_has_continuous_shoulder_cloth(self):
-        for role in ("Priest", "Druid", "Thief", "Mage", "Psionicist"):
+        for role in ("Priest", "Thief", "Mage", "Psionicist"):  # (the Druid's cape there is the game's own)
             pose = classoutfits.frames(role, False, 2099)[12]
             folds = {(x, y): rank for x, y, rank in pose.cloak}
             for x in (6, 7):
