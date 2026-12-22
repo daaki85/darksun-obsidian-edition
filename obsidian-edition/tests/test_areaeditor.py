@@ -119,6 +119,63 @@ class Window(unittest.TestCase):
                 window.map.event_generate("<Control-z>")
                 self.assertNotEqual(window.layout, layout)
 
+    def test_escape_asks_before_it_drops_a_story(self):
+        from dsloader import areaeditstory
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game)
+                self.person(window)
+                page = self.scripts(window)
+                self.press(page.window, "Attack on sight")
+                self.press(page.window, "Apply")
+                before = copy.deepcopy(window.layout)
+                with patch.object(areaeditstory.messagebox, "askyesno", return_value=False) as ask:
+                    page = self.scripts(window)
+                    for label in ("Items", "Quest flags", "Triggers", "Rest", "This map", "Visits", "Hours", "Placement"):
+                        self.press(page.window, label)
+                    self.escape(page.window)
+                    ask.assert_not_called()  # (nothing but looking)
+                    self.assertFalse(page.window.winfo_exists())
+                    page = self.scripts(window)
+                    self.press(page.window, "Talk")
+                    page.text.insert("1.0", "Line Hours of work.\n")
+                    self.escape(page.window)
+                    ask.assert_called_once()
+                    self.assertTrue(page.window.winfo_exists())
+                    page.text.insert("1.0", "half a line\n")  # (nothing the page can read back)
+                    self.press(page.window, "Cancel")
+                    self.assertEqual(ask.call_count, 2)
+                    ask.return_value = True
+                    self.press(page.window, "Cancel")
+                self.assertFalse(page.window.winfo_exists())
+                self.assertEqual(window.layout, before)
+
+    def escape(self, window):
+        window.focus_force()
+        window.event_generate("<Escape>")
+
+    def test_a_talk_comes_back_after_another_choice(self):
+        import tkinter as tk
+        from dsloader import areaeditstory
+        window = self.open("sl")
+        self.person(window)
+        page = self.scripts(window)
+        self.press(page.window, "Talk")
+        page.text.delete("1.0", "end")
+        page.text.insert("1.0", "Line Hours of work.")
+        actor, = page.data["actors"]
+        group = next(w for bar in page.body.winfo_children() for w in bar.winfo_children() if type(w) is tk.Entry)
+        group.insert(0, "Watch")
+        for label in ("Peaceful", "Restore stock", "Merchant", "Talk"):
+            self.press(page.window, label)
+            if label == "Peaceful":
+                self.assertEqual(page.data["actors"], [{"at": actor["at"], "mood": "peaceful", "group": "Watch"}])
+        self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
+        with patch.object(areaeditstory.messagebox, "askyesno", return_value=False) as ask:
+            self.press(page.window, "Healer")
+        ask.assert_called_once()
+        self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
+
 
 if __name__ == "__main__":
     unittest.main()

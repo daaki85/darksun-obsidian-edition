@@ -326,6 +326,17 @@ def stock_steps(stock):
 REACTIONS = {"sight": "First sight", "attacked": "When attacked", "killed": "When killed"}
 
 
+SAMPLE = parse("Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
+
+
+def role(actor):
+    """What the Placement page's buttons made of ACTOR."""
+    if "mood" in actor:
+        return actor["mood"]
+    return "exposed" if actor.get("rest") == "exposed" else next(
+        (key for key in ("rest", "use", "switch", "door", "water") if key in actor), "loot")
+
+
 STONE = "#6d6590"  # the other maps' part of the story memory's bar
 
 
@@ -358,7 +369,11 @@ class StoryDialog:
         bottom.pack()
         self.button(bottom, "Check area", lambda: editor.check_area(self))
         self.button(bottom, "Apply", lambda: self.switch(self.apply))
-        self.button(bottom, "Cancel", self.window.destroy)
+        self.button(bottom, "Cancel", self.close)
+        self.window.bind("<Escape>", lambda e: self.close())
+        self.window.protocol("WM_DELETE_WINDOW", self.close)
+        self.settled, self.touched = copy.deepcopy(self.data), False
+        self.put_by = {}  # {(a placement, what it did): its actor}, for changing back
         self.switch(self.placement)
 
     def button(self, bar, label, command):
@@ -379,11 +394,37 @@ class StoryDialog:
             self.flush = None
             for widget in self.body.winfo_children():
                 widget.destroy()
+            self.changed()
             page()
+            self.settle()
             self.measure()
             self.menu.show(self.window)
         except self.errors as error:
             messagebox.showerror("Check the script", str(error), parent=self.window)
+
+    def settle(self):
+        """Take the page as it opens for unchanged. Reading one back can write the same thing another way."""
+        try:
+            if self.flush:
+                self.flush()
+        except self.errors:
+            pass  # (what it can't read back it says when the page is left)
+        self.settled = copy.deepcopy(self.data)
+
+    def changed(self):
+        """Something here differs from what it opened with."""
+        self.touched = self.touched or self.data != self.settled
+        return self.touched
+
+    def close(self):
+        try:
+            if self.flush:
+                self.flush()
+            lost = self.changed()
+        except self.errors:
+            lost = True  # (half-written lines)
+        if not lost or messagebox.askyesno("Unsaved changes", "Discard your changes to the scripts?", parent=self.window):
+            self.window.destroy()
 
     def measure(self):
         """The bar that shows how full the story memory is: this map's part, the other maps' and what is free."""
@@ -407,7 +448,7 @@ class StoryDialog:
         areastory.compile_story(borrowed, region, chunks, self.taken)
         if "counters" in borrowed.layout:
             self.data["counters"] = borrowed.layout["counters"]
-        if self.editor.layout != self.data:
+        if self.changed():
             self.editor.before()
             self.editor.layout = self.data
             self.editor.commit()
@@ -777,27 +818,32 @@ class StoryDialog:
             kind = 0
 
         def change(value):
+            try:
+                if self.flush:
+                    self.flush()  # (a group name just typed goes along)
+            except self.errors:
+                pass
+            if (value == "healer" and actor and actor.get("talk", SAMPLE) != SAMPLE and not messagebox.askyesno(
+                    "Healer", "Replace this conversation with a healer's?", parent=self.window)):
+                return
             if actor:
                 actors.remove(actor)
+                self.put_by[str(at), role(actor)] = actor
             if value:
-                new = {"at": at}
-                if actor and "sheet" in actor:
-                    new["sheet"] = actor["sheet"]
-                if actor and "gear" in actor and value not in ("loot", "use"):
-                    new["gear"] = actor["gear"]
+                # What was written for it before comes back: a talk is long to write and one click away from Peaceful.
+                new = self.put_by.get((str(at), value), {"at": at})
                 if value in ("rest", "exposed"):
                     new["rest"] = True if value == "rest" else "exposed"
                 elif value in ("use", "switch", "door", "water"):
-                    new[value] = {}
+                    new.setdefault(value, {})
                 elif value != "loot":
                     new["mood"] = "talk" if value == "healer" else value
                     if value == "healer":
                         new["talk"] = parse("Line Shall I heal your party for 25 ceramics?\n"
                                             "Answer end Yes.\nheal 25\nAnswer end No.", True)
-                    if actor and actor.get("group"):
-                        new["group"] = actor["group"]
-                    new.update({k: actor[k] for k in areastory.EVENTS
-                                if actor and k in actor and (k, value) != ("sight", "hostile")})
+                    for key in ("group", "sheet", "gear", "unmasked", "bound", *areastory.EVENTS) if actor else ():
+                        if key != "sight" or "hostile" not in (value, actor.get("mood")):
+                            areaeditpages.put(new, key, actor.get(key))
                 actors.append(new)
             self.flush = None
             self.switch(self.placement)
@@ -868,7 +914,7 @@ class StoryDialog:
             face.set(str(actor.get("face", "Automatic")))
             face.pack(side="left")
             text = self.writer(conversation(actor["talk"]) if "talk" in actor else
-                               "Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
+                               conversation(SAMPLE), True)
 
         art = self.editor.borrowed.refs.get(number)
         disguised = (isinstance(art, dict) and art.get("art", "").split("/")[-1] in isles.FIGURES
