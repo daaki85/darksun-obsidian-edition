@@ -97,6 +97,15 @@ bare-handed (claw, claw, bite) and one with a bone polearm and an obsidian javel
 trip. The random fights draw on the Isles' beasts too: one pick in five from the sixth trip on, one kind a fight, the
 number of foes as before (`arenafoes.py`). **Fixed**: a change to the Isles' pictures alone now makes the objects' copy again.
 
+**The Chitinward's plus lowered** (both games, branch `claude/chitinward-lower-plus`, Daaki's ask). **Changed**: the
+thri-kreen's own armour has no plus in Shattered Lands (it was +1) and is +1 in Wake of the Ravager (it was +2, its
+chest still of Free Action). Every piece's own AC is 1 now, as leather's (the arms and legs had none, so without a plus
+they would have done nothing): the full set takes a thri-kreen from AC 5 to 2 in Shattered Lands (was 1) and to −1 in the
+sequel (was −2). A saved game's pieces change as it plays (`worldgear.mend_items`, `ravgear.mended_shell`), an older
+save's on its way to the sequel too. The champions' Tohr-kreen, who wears the chest, is AC −2 (was −3). The prices are
+plain metal armour's in Shattered Lands (chest 1,500, arms and legs 3,000 each; were 10,000 and 6,000), and 8,000 and
+6,000 in the sequel (were 30,000 and 20,000).
+
 **The Grey Isles, Acts 2 to 4, ship** (Shattered Lands, branch `claude/grey-isles-ship-acts-2-4`). **New**: the
 seven later maps (merchants' isle 36, Tsalaxa outpost 24, the tribe's village 16, the Druid's isle 25, the giants'
 isle 37, the ruins of the curse 12, the fear maze 21) move from `grey-isles/areas/sl/` into `areas/sl/` with the
@@ -161,11 +170,23 @@ the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw
 under them, so they seemed to float. The game's own patient throws none, and now they don't either (`isles.no_shadow`: the
 top row of each picture is listed last, and DSCLOG and DSCLOG2 throw a shadow from the last row listed).
 
+**Reverse Winds, Turn Undead and two helms** (Wake of the Ravager, branch `claude/winds-turning-helms`, from
+[the audit](reports/audit-2026-12-22.md)). **Fixed: DSCLOG2**: Reverse Winds' -5 to missiles no longer carries into the next
+fight, and ends with the winds with New spells off too. The Cloud Helm and the Helm of Might give the AC 1 that every helm
+gives. Dispel Magic weighs Turn Undead's fear at the turner's priest level (recorded as spell 306, not 310).
+
 **The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
 Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
 in the README. The magic weapons by class tables are on the items pages, one for each game. Each class's weapons are listed
 in full once, under "What each class may use". **Dev**: `tests/test_classweapons.py` checks that list, and the clerics' by
 sphere, against the game's item types and the Loader's class rules.
+
+**The slig is large** (Shattered Lands, branch `claude/book-sizes`, Daaki's choice from
+[the audit](reports/audit-2026-12-22.md)). **Changed**: the Slig is large, 7 feet as *Terrors Beyond Tyr* has it (p. 98),
+man-sized before: weapons roll their dice against the large (a long sword 1d12, not 1d8), and the cahulaks and the trikal
+can't tangle one. Wake of the Ravager has no slig. Both mastyrials stay large though the book has them smaller, as the
+game draws them taller than a half-giant. **Docs**: the audit's report said the Terror Blade does 2d4 in Shattered Lands.
+It does 1d4 in both games.
 
 **The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
 players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80

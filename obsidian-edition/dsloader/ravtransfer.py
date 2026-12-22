@@ -320,7 +320,7 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
     counterpart, or the money bag when there is none or the counterpart has no record (ITEMS.BIN
     pairs a few SL objects with sequel objects that are only a picture, as 1572 with 2228:
     CHARTRAN gives those the money bag too)."""
-    from . import greyscale
+    from . import greyscale, worldgear
     spell = None
     if sequel.loader and is_scroll(rec):
         spell = scroll_spell(rec)
@@ -333,6 +333,8 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
         new = sequel.counterparts.get(sl_object(rec), MONEY_BAG)
     if sequel.loader and greyscale.is_plain(rec):  # (a save from before 2.21.8, not opened in the game since
         rec = greyscale.plus2(rec)  # (worldgear.mend_items): its Grey's Scale +2 as Shattered Lands has it now, #1254)
+    elif sequel.loader and worldgear.is_old_chitinward(rec):  # (... and its Chitinward plain)
+        rec = worldgear.plain_chitinward(rec)
     if ("RDFF", new) not in sequel.objects:
         new, spell = MONEY_BAG, None
     out = bytearray(sequel.record(new))

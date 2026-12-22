@@ -185,7 +185,7 @@ The first wave is seven **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
 |---|---|---|
-| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1's chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
+| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward**'s chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
 | Half-giant | a metal great sword (Wake of the Ravager's two-handed sword) | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
