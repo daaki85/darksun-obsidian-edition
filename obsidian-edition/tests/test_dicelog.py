@@ -3008,7 +3008,8 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 28)
         self.assertEqual(log.hp_changes(after + 1.0), ["  Mountain Stalker now 28 HP (-7)"])
 
-    def test_speakers_learned_from_conversations(self):
+    def talks(self):
+        """A log, who the game says is talked to ([name]), and a conversation with these portraits."""
         log = make_game()
         struct.pack_into("<H", log.guest.mem, HDR + dicelog.TSR_SLOTS_OFF, 0x1800)  # spell slots out of the way
         talking_to = [None]
@@ -3027,6 +3028,10 @@ class NewLinesTests(unittest.TestCase):
             struct.pack_into("<H", log.guest.mem, HDR + 126, start + len(data))
             log.lines(now=100.0)
             log.take_dialogue()
+        return log, talking_to, conversation
+
+    def test_speakers_learned_from_conversations(self):
+        log, talking_to, conversation = self.talks()
         talking_to[0] = "Dominy"
         self.assertEqual(log.speaker(26), "Serf / Dominy")  # (a face the game gives several people)
         conversation(5, 26)  # two faces: a scene, can't tell who is who
@@ -3038,6 +3043,14 @@ class NewLinesTests(unittest.TestCase):
         conversation(100)  # Legcrusher's face is his alone: no name learned over it
         self.assertEqual(log.take_speakers(), {})
         self.assertEqual(log.speaker(100), "Legcrusher")
+        talking_to[0] = None
+        conversation(57)  # not started on anyone
+        self.assertEqual(log.take_speakers(), {})
+        log.speaker_names = {26: "Well master"}  # the player's name comes first
+        self.assertEqual(log.speaker(26), "Well master")
+
+    def test_no_speaker_learned_from_off_the_screen(self):
+        log, talking_to, conversation = self.talks()
         talking_to[0] = "Silt Spawn"  # the giant chief speaks first: the last script's creature isn't on the screen
         log.game.talk_target_distance = lambda: 43 * 16
         conversation(188, replies=True)
@@ -3046,11 +3059,6 @@ class NewLinesTests(unittest.TestCase):
         log.game.talk_target_distance = lambda: 6 * 16
         conversation(188, replies=True)
         self.assertEqual(log.take_speakers(), {188: "Giant Chief"})
-        talking_to[0] = None
-        conversation(57)  # not started on anyone
-        self.assertEqual(log.take_speakers(), {})
-        log.speaker_names = {26: "Well master"}  # the player's name comes first
-        self.assertEqual(log.speaker(26), "Well master")
 
     def test_the_reply_chosen(self):
         log = make_game()
