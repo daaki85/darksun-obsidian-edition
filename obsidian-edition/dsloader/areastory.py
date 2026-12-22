@@ -496,6 +496,25 @@ def free_counter(stock, taken, claims):
     raise ValueError("No whole number left for a counter")
 
 
+def numbered(lines):
+    """A talk's lines with every name as its number: `"id": "news"` on a line, `"next": "news"` on an answer."""
+    names = {line["id"]: n for n, line in enumerate(lines, 1) if "id" in line}
+    if len(names) != sum("id" in line for line in lines):
+        raise ValueError("Two lines of the talk have one name")
+    for name in names:
+        if not isinstance(name, str) or not name or " " in name:
+            raise ValueError("A line's name is one word")
+
+    def answer(node):
+        if not isinstance(node.get("next"), str):
+            return node
+        if node["next"] not in names:
+            raise ValueError(f"No line named {node['next']}")
+        return {**node, "next": names[node["next"]]}
+    return [{key: [answer(a) for a in value] if key == "answers" else value
+             for key, value in line.items() if key != "id"} for line in lines]
+
+
 def greetings(lines):
     for i, node in enumerate(lines, 1):
         yield i
@@ -1374,6 +1393,7 @@ class Story:
         lines = actor["talk"]
         if not isinstance(lines, list) or not 1 <= len(lines) <= 128:
             raise ValueError("Use 1 to 128 lines")
+        lines = numbered(lines)
         for i, node in enumerate(lines, 1):
             keys(node, "text answers if unless actions")
             answers = node.get("answers", [])
