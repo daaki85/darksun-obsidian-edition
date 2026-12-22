@@ -39,7 +39,7 @@ next look at the palette, about a second later. The helpers now read one colour 
 | Helper | In the Tyr thieves' fight |
 |---|---|
 | DSCLOG2 of 688864f0 | The table was wrong in 1 of 104 looks; 4 of 70 pictures of an earlier run showed the flash |
-| DSCLOG2 of 6c886aae | The table was right in all 169 looks |
+| DSCLOG2 of 6c886aae | The table was right in all 618 looks |
 
 Shattered Lands has the same code and the same fix; its flash was not seen in play.
 
