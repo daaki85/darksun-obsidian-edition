@@ -57,10 +57,10 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 
 ## What's new
 
-**Obsidian Edition 2.21.8** is out. The Grey Isles open in Shattered Lands: all four acts of the expansion SSI
+**Obsidian Edition 2.22.0** is out. The Grey Isles open in Shattered Lands: all four acts of the expansion SSI
 planned and dropped, from the Elven Slavers' ridge to the shapechangers' maze. Your party's figures show the missile they throw or sling, with clearer
 blades and shields, the mod's own lines read in the games' style, and an unlit lamp no longer lights a foe at night
-([release notes](release-notes/v2.21.8.md)).
+([release notes](release-notes/v2.22.0.md)).
 **2.21.7** made the people you fight carry their own weapons and shields on the map (Kraxis wields Dragonsbane and
 his Great Axe), tidied the Loader's Options tab and let the Trustee's key be picked ([its notes](release-notes/v2.21.7.md)).
 Every earlier release has its notes in [`release-notes`](release-notes) and on the

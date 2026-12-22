@@ -618,7 +618,7 @@ menu the game would put the item in (swords, weapons,
 rings, armor, shields, clothes or other items), before "Nothing". As with the
 game's own, one story for each kind: the five pairs of bracers share one, and
 so do both rings of protection. The pieces of [the Warden's Plate](#the-wardens-plate) a game from
-before 2.21.8 may hold each tell a part of Haldren's, the last of the Wardens.
+before 2.22.0 may hold each tell a part of Haldren's, the last of the Wardens.
 
 Two of the game's own stories now say what the item does (always, a fix of the
 game's text): the **Quicksilver Glove** (his menus called it "Quicksilver
