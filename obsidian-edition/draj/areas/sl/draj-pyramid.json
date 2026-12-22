@@ -5,7 +5,7 @@
   "area": 32,
   "name": "The Pyramid",
   "sky": "roofed",
-  "arrivals": [[83, 95], [65, 14]],
+  "arrivals": [[83, 95], [65, 14], [83, 93]],
   "fill": 1,
   "tiles": [
     [0,0,28,1], [1,0,28,1], [2,0,28,1], [3,0,28,1], [4,0,28,1], [5,0,28,1], [6,0,28,1], [7,0,28,1],
@@ -2851,5 +2851,19 @@
       10220
     ],
     "11": [9438, 9543, 9544, 9552, 9561]
-  }
+  },
+  "triggers": [
+    {
+      "rect": [79, 95, 9, 2],
+      "actions": [
+        {
+          "when": {
+            "ask": "The gate leads out to the market. Do you leave the pyramid?",
+            "actions": [{"move": [17, 83, 14]}]
+          }
+        }
+      ]
+    }
+  ],
+  "requires": ["draj-market.json", "draj-villa.json", "draj-sewers.json", "draj-teaquetzl.json"]
 }

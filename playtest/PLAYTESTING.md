@@ -366,6 +366,9 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
 - **Grab the window, not the screen**: `import -window $(xdotool search --class dosbox | tail -1)`. A crop of
   the root window misses: after `ravload.sh` the sequel's 640x480 window doesn't sit at the screen's corner
   ([2026-11-28](logs/2026-11-28-outfit-colours.md)).
+- **One walking or fighting picture of an outfit, held still**: `outfitpose.py OBJECT=FIGURE:OUTFIT:POSE`, in both
+  games, with `PT_CODE` for the build before a change. The party's close ranks hide some members (in the
+  sequel object 300): put the figure to look at on 305 or 308. Two games on one display cover each other's grabs ([2026-12-22](logs/2026-12-22-outfit-pixels.md)).
 - **A dressed figure checked with `outfitlive.py`** matches the Loader's copy only with the portrait palette set
   (`spritegear.set_palette`, which the tool now does): without it the steady-colour remap is skipped on the
   tool's side and every dressed figure reads "as built [False, False]"
@@ -1086,6 +1089,12 @@ to check the clear approach to the seat.
 - **A `startat.py` jump skips the map's exit**, which is what clears an `every` group's visit flag, so the group
   never rolls again: `gameflags.py nWORD=0` before the jump back (logs/2026-12-22-isles-content-additions.md).
   Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group.
+- **A trigger fires on walking into it**, not when a move sets the party down inside it, so a line for an arrival goes
+  before the move. The party stops a row or two short of a map's edge: an exit strip on the last row is never
+  reached. To walk to a map's foot use `click.py 160 175` (`walkto.py` aims too high there), and answer a yes/no box
+  with the `y` or `n` key. [Draj](logs/2026-12-22-draj-way-in.md)
+- **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
+  more, alone, and wait for `loadsave.sh` to end before setting a flag.
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
   click on the lips lands under the Look box and only shuts it. [Toma's bed](logs/2026-12-22-toma-bed.md)
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not
@@ -1562,6 +1571,9 @@ tools, and where each is described:
   puts the party in region 0Bh before the council hall; flags 135=1
   and 650=1 make Chahl's talk his "Welcome back" (script 184; 630=0 lets it come again). Walking up to him
   starts it. The hut's large chests are at squares (107, 59) and (114, 59); rewards lie on the floor in front.
+- **A leak check: `memtour.py`** (logs/2026-12-22-memory-pass.md) takes the party round a list of areas several times
+  with `startat.py` and prints the game's spare memory by area and round, in either game and program. Its header names
+  the sequel's areas to leave out. **If a jump says NOT MOVED in the sequel**, walk the leader a few squares and jump again.
 - **Start the party anywhere: `startat.py`** (logs/2026-12-21-start-here.md): after any load, `python3
   startat.py tunnel` (a layout's name: its first arrival square), `startat.py far-sands 29 35`, `startat.py 0x0B 62 37`
   (a region number and a square), `--rav` for the sequel; `--list` names the layouts, `--shot FILE` takes a picture on

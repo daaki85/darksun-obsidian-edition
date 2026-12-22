@@ -1,7 +1,10 @@
+import os
 import struct
+import sys
 import unittest
 
-from dsloader import heapcheck
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from dsloader import heapcheck  # noqa: E402
 
 LOAD = 0x0200
 
@@ -48,6 +51,41 @@ class SampleTests(unittest.TestCase):
         lines = w.lines()
         self.assertIn("60,000 bytes", lines[0])
         self.assertIn("2 pieces", lines[1])
+
+
+class RavagerTests(unittest.TestCase):
+    """Wake of the Ravager's heap words and map flag: the low line, none about pieces, and the report's lines."""
+    DS = 0x3800
+
+    def setUp(self):
+        self.m = memory()
+        words = LOAD * 16 + heapcheck.HEAP_VARS
+        struct.pack_into("<HHH", self.m, LOAD * 16 + heapcheck.RAV_HEAP_VARS, 0x2000, 0x3000, 0x2400)
+        struct.pack_into("<HHH", self.m, words, 0, 0, 0)  # (nothing at Shattered Lands' place)
+        self.w = heapcheck.Watch(wotr=True)
+
+    def take(self):
+        return self.w.take(reader(self.m), LOAD, self.DS)
+
+    def test_low_only_with_the_map_open(self):
+        self.assertEqual(self.take(), [])
+        self.m[self.DS * 16 + heapcheck.RAV_MAP_OPEN] = 1
+        out = self.take()
+        self.assertEqual(len(out), 1)
+        self.assertIn("Memory is running low", out[0])
+        self.assertEqual(self.take(), [])
+
+    def test_no_line_about_pieces(self):
+        self.m[self.DS * 16 + heapcheck.RAV_MAP_OPEN] = 1
+        struct.pack_into("<H", self.m, 0x2400 * 16, 0x800)  # (32 KB in one piece, 45 KB in all)
+        self.assertEqual(self.take(), [])
+
+    def test_report(self):
+        self.take()
+        lines = self.w.lines()
+        self.assertEqual(len(lines), 3)
+        self.assertIn("lowest this session", lines[2])
+        self.assertNotIn("overlay", " ".join(lines))
 
 
 class NoteTests(unittest.TestCase):

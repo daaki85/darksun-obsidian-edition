@@ -5,7 +5,9 @@ the combat log's header."""
 import os
 import struct
 import sys
+import types
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -202,7 +204,7 @@ class PredictTests(unittest.TestCase):
         """The target's Blur 2 worse, its Fogbolt 2 better, its Golden Girdle of Urnst 3 worse
         for a long or short sword in melee, not a mace (#1054)."""
         log = fight()
-        set_effects(log, [(FOE, FOE, hitchance.BLUR)])
+        set_effects(log, [(FOE, FOE, game.BLUR_EFFECT)])
         self.assertEqual(needs(log)[0][1], 9)
         set_effects(log, [(FOE, 0, game.FOG_EFFECT)])
         self.assertEqual(needs(log)[0][1], 5)
@@ -219,6 +221,22 @@ class PredictTests(unittest.TestCase):
             struct.pack_into("<H", m, ITEMS + 5 * game.ITEM_SIZE + game.ITEM_TYPE, item_type)
             with self.subTest(item_type=item_type):
                 self.assertEqual(needs(log)[0][1], need)
+
+    def test_the_sequels_blur(self):
+        """Wake of the Ravager's Blur is its effect 13; SL's 55 is its Spell Invulnerability, which the attack
+        takes no account of (its to-hit routine, 8599Eh, tests the target's 13 alone of the two)."""
+        from dsloader import ravlog
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        hit = game.WeaponHit(5, game.WEAPON_HANDS[0], "Bone Axe", 12, [], 0, None, 9, 60, 1, 0)
+        on = []
+        gd = types.SimpleNamespace(combatant_creature=lambda c: c, attack_ac=lambda *a: 2, effects=lambda: on,
+                                   weapon_hits=lambda *a, **k: [hit], sheet=lambda c: b"", kit_ids=lambda c: [],
+                                   wears_type=lambda *a: False, facing=lambda c: None, helpless=lambda c: None)
+        with mock.patch.object(hitchance, "squares", lambda *a: 1):
+            for effect, need in ((13, 12), (55, 10)):
+                on[:] = [types.SimpleNamespace(owner=FOE, id=effect)]
+                self.assertEqual([s.need for s in hitchance.predict(gd, 0, FOE)], [need], effect)
 
     def test_a_held_target(self):
         """AD&D's held target (always on): a Paralyzed one is hit whatever the roll."""

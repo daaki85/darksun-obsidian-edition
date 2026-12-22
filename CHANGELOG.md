@@ -63,6 +63,39 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.8 ([release notes](release-notes/v2.21.8.md)).
 
+**Gaps and stray pixels in the class outfits** (both games, #1322, branch `claude/outfit-pixel-fixes`). **Changed**: every human,
+half-elf, halfling and Mul Druid, alone or in a mix of classes, wears one long green cape in every picture. From the
+front it wraps both arms down to the wrist and shows its black lining. Each keeps the tunic it had, the human man his
+leafy collar over the cape and the Mul one bare shoulder. In Wake of the Ravager green cloth shows four shades, not
+three (`ravdress.py`). **Fixed**: the Mul's tunic keeps its top in two
+swings, halfling Psionicists keep their trousers seen from behind, the half-giants' tunic no longer all but goes in the
+low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard no longer comes and goes. The human woman
+Thief's hair stays inside her hood. White dots and grey beads on the halflings, bracer metal on the half-giants' bare
+wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
+woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
+**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
+
+**A detailed code audit** (both games, #1347, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
+**Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
+The Options tab shows the engine the next start uses (DOSBox-X looked chosen while Dark Sun Recompiled started), a click on it
+is saved, and Dark Sun Recompiled can be chosen there. Wake's saves made from GOG's own shortcut are copied into empty slots
+(`ownsaves.bring_cloud`). On Linux and macOS, GOG's DOSBox that can't run there says so in plain words. A start short of disk
+room leaves no area naming people the game can't find. **Fixed: both games**: NPCs' weapons and shields keep their colours in
+every area; Arant's guards, the elven evenings and Madame Larissa's menu behave by night. **Fixed** (Shattered Lands): an earth
+cleric wields the Great Axe +3. **Fixed** (Wake of the Ravager): the dice log calls Turn Undead and Conjure Fire Elemental by
+their own names, names the higher priest spells' and psionic powers' rolls, counts Blur, Impeded, Heat Exhaustion, Berserk,
+Life Drained, Soothe, Fogbolt and Nauseated in the chance to hit, and says an Enlarged target is too big for Hold Person; the
+three bags show shut and open; the Greater Earth Elemental's moss and Magnolia's trousers stay green.
+**Fixed: new maps**: a group's deaths are counted when someone falls, not at every swing; no empty box between two messages;
+people and triggers on maps the Loader adds scripts to are built; whoever gives up a weapon to a new map isn't drawn with it.
+**Fixed: the area editor**: moving something below a drawn cliff (Wake) changes nothing else; the map waits while a dialog is
+open; Scripts and Save ask before they drop or write over work; Scatter's pieces block the way and keep clear of people and
+narrow ways; Cliffs takes steep sides and the map's edge, leaves no loose chips or unseen blocked squares, and leaves the plain
+round an enlarged plateau open; painting another area's wall leaves the walls already there alone; a test of how many the party
+has survives the text page; a world gift can be given on a map without new art. **Changed**: starting with new maps takes about
+half the time; Check area says when a map has no way in, lists scenes behind a visit or a question as ones to miss, and Check all maps
+names any map that can't be built; actions after a talk, which never ran, are refused.
+
 **All 35 Grey Isles figures redrawn** (#1286, Shattered Lands and Wake of the Ravager's sheets). **Changed**: every
 Isles figure is drawn again in the game's own style, with new anchors. In Act 1 that is the salt trader and his guard,
 the sick crewman, the silt runners, the kanks, the wall-walkers, the floaters and the Watcher. No helper changes.
@@ -87,6 +120,13 @@ fire rings work with no `actors` in its layout (#1329). **Fixed** (Shattered Lan
 no longer leaves part of the party unrested (#1307), and Hayneedle's script edit leaves a cut-short script alone (#1335).
 **Fixed** (Wake of the Ravager): the log names Fermin's Dusk Robe for its +1 on saves (#1312). **Docs**: when Windows
 can ask again about a downloaded file (#1331), and what the arena's body holds (`worldgear.py`, #1316).
+
+**A memory pass** (both games, #1345, branch `claude/memory-pass-dec-22`). **New: Wake of the Ravager**: the Loader watches the
+game's memory as it does Shattered Lands', so a crash report gives it and the log says to save and restart when it runs
+low. **Fixed**: Celgor's show could write past the game's table of 192 effects, or undo an effect the game changed at that
+moment; Kurzak's door was looked for in DOS's own memory while the map was away. **Changed**: the area editor's undo list
+takes 5 MB for 40 steps on the Merchants' Isle, not 151, and a step is quicker. **Dev**: every map toured again and again
+in both games ([the figures](reports/memory-pass-2026-12-22.md)).
 
 **The mod's figures in the area editor** (both games, #1323, branch `claude/redrawn-in-editor`). **Fixed**: the editor showed
 Wake of the Ravager's old figures, and a Shattered Lands map that borrowed one got the old one. Both have the redrawn
@@ -633,6 +673,10 @@ cut to the developer's side, with a contents list and links into the area editor
 modules. The Dragon Kings' slot tables, Bigby's Fist and the sequel's spell texts are documented, and the zip ships
 Act 1's layouts. Strays in `reports/` and `playtest/logs/files` are moved or removed, and ROUTE tells the fire ring
 and the well apart.
+
+**Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
+`codex/light-items` are off its keep list. It can also delete branches the user approved from a one-time list
+(`DELETE_ONCE`), each only at the commit that was checked. Eleven old ones went that way, and the list is empty again.
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 

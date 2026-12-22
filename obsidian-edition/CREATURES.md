@@ -173,7 +173,7 @@ says, in brackets, where each is met.
 | ![](docs/creatures/dark-spider-monster.png) | Dark Spider | L | no: too big |
 | ![](docs/creatures/djinn-monster.png) | Djinn | L | no: too big |
 | ![](docs/creatures/drummer-monster.png) | Drummer | L | no: too big |
-| ![](docs/creatures/dune-reaper-monster.png) | Dune Reaper | H | no: too big |
+| ![](docs/creatures/dune-reaper-monster.png) | Dune Reaper | L | no: too big |
 | ![](docs/creatures/dust-devil-monster.png) | Dust Devil | M ? | no: nothing to tangle |
 | ![](docs/creatures/earth-elemental-monster.png) | Earth Elemental | L | no: nothing to tangle |
 | ![](docs/creatures/evards-tentacle-monster.png) | Evard's Tentacle | L ? | no: nothing to tangle |

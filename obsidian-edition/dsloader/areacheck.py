@@ -63,7 +63,7 @@ def scenery(stock, layout, region):
     pieces = 0
     for x, y, _, _, ref in areas.OBJECT.iter_unpack(region["ETAB", layout["area"]]):
         thing = stock.objects.get(("RDFF", abs(ref)))
-        pieces += (x, y) not in acting and not (thing and dataitems.records(thing)[0][0].kind in (1, 2))
+        pieces += (x, y) not in acting and not (thing and dataitems.records(thing)[0][0].kind in (1, 2, 5))
     grid = region["GMAP", layout["area"]]
     floor = sum(walkable(grid, x, y) for x in range(areas.COLS) for y in range(areas.ROWS))
     return 100 * pieces / floor if floor else 0
@@ -201,6 +201,9 @@ def check(stock, layout, region):
         if not other:
             starts.append((x, y))
             exits = cells
+    if not starts and layout["area"] != layout["source"]:
+        results.append(Finding("No way in, so no paths were checked. Add a doorway, or list the squares a move "
+                               "brings the party to as arrivals"))
     reached = flood(grid, starts, exits) if starts else None
     if reached is not None and exits and not exits & reached:
         results.append(Finding("No path back to the doorway", tuple(door["inside"][:2])))
@@ -250,7 +253,7 @@ def check(stock, layout, region):
         missing(ref, (f"At {x//16}, {y//16}", dict(square=(x//16, y//16))), False)
         try:
             source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
-            if dataitems.records(source.objects["RDFF", n])[0][0].kind in (1, 2) and not fixture(source, n):
+            if dataitems.records(source.objects["RDFF", n])[0][0].kind in (1, 2, 5) and not fixture(source, n):
                 placements.add((x, y))
         except (ValueError, OSError, TypeError, IndexError, KeyError):
             pass

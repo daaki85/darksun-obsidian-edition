@@ -133,6 +133,45 @@ class GamePatchTests(unittest.TestCase):
         with self.assertRaises(gamepatch.PatchError):
             gamepatch.patched(bytes(data))
 
+    def test_overlay_fixups_kept(self):
+        """A word the overlay manager fixes up as it loads an overlay (its fixups after the overlay's code)
+        must be left as it was: a changing class's two far calls (86DE7h, 86DF2h) are jumped past, their
+        segments' words kept (NOPs there became a word of the game's data, run as code); a patch changing
+        such a word is refused."""
+        data = fake_dsun()
+        head, table, stub, code = 0x50000, 0x50100, 0x50200, 0x86DE4
+        data[head:head + 4] = b"FBOV"
+        struct.pack_into("<HH", data, 6, 0, 0)  # (no DOS relocations, the image at offset 0)
+        struct.pack_into("<II", data, head + 8, table, 1)
+        struct.pack_into("<HHH", data, table, stub >> 4, 0, 3)
+        data[stub:stub + 2] = b"\xcd\x3f"
+        # (its code's 22 bytes, then two fixups, in the bytes after them that no patch has)
+        size = 0x86E20 - code
+        struct.pack_into("<IHH", data, stub + 4, code - head - 16, size, 4)
+        struct.pack_into("<HH", data, code + size, 6, 17)
+        self.assertEqual(gamepatch.overlay_fixed(bytes(data)), {0x86DEA, 0x86DF5})
+        by = {p.name: p for p in gamepatch.PATCHES}
+        p = by["dual_spells"]
+        self.assertEqual(p.replacement[:4], bytes((0xCD, gamepatch.VEC_DUAL_SPELLS, 0xEB, len(p.original) - 4)))
+        patched = gamepatch.patched(bytes(data))
+        for at in (0x86DEA, 0x86DF5):
+            self.assertEqual(patched[at:at + 2], b"\x00\x05")
+        nops = [q._replace(replacement=q.replacement[:2] + b"\x90" * 20) if q is p else q for q in gamepatch.PATCHES]
+        with self.assertRaisesRegex(gamepatch.PatchError, "dual_spells.*overlay manager"):
+            gamepatch.patched(bytes(data), patches=nops)
+
+    def test_overlay_fixups_in_the_games(self):
+        """Both games' own files: no patch of either table changes a word the overlay manager fixes up."""
+        for exe, patches, size in ((SL_EXE, None, gamepatch.GOG_SIZE),
+                                   (os.path.join(os.environ.get("DSUN_WOTR", ""), "DSUN.EXE"), ravager.PATCHES,
+                                    ravager.WOTR_SIZE)):
+            if not os.path.exists(exe):
+                continue
+            with self.subTest(exe=exe), open(exe, "rb") as f:
+                data = f.read()
+                self.assertGreater(len(gamepatch.overlay_fixed(data)), 8000)
+                gamepatch.patched(data, patches=patches, size=size)
+
     def test_camera_still(self):
         """The fight's step tests whether its figure is on the screen (the game's own routine,
         0AC0:AC7Ah, from 0AC0:C9F2h: a near call) before the view is moved, and pushes the same

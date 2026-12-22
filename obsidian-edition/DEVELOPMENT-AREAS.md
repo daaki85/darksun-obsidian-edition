@@ -326,7 +326,8 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   sends the silt runners at the salt traders' camp half the days.
   An `"every"` group may be friendly too, with `"chance":100`: the
   Cliff's `{"visit":"Sister roll","every":true,"if":"Cord given",...}`
-  puts Hadra by Toma on every visit once she has his cord.
+  puts Hadra by Toma on every visit once she has his cord. The group
+  can be the game's own creatures as well as the new figures.
 * For scripted exits use
   `"encounter":{"visit":"Hunt roll","ready":"Hunt ready","repeat_after":"Stone","group":"Hunters","chance":35}`.
   The first entry spends the visit without rolling. Each outgoing
@@ -876,6 +877,7 @@ a way out when all answers are conditional.
 | `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
 | `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
 | `if purse 100`, `pay 100` | Offer a reply only when the party has 100 ceramic pieces, and take them (a bribe or a fee). Without the money `pay` takes nothing and says so. |
+| `if fact 138` | True when the game's own yes/no number 138 is on (1 to 755, read with variable 8Dh). Shattered Lands turns 138 on once the war is won. A layout can only read these. |
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
@@ -902,6 +904,11 @@ A `switch` is built on the lever (SL 2243), which plays its object's SCMD at
 every Use. On such scenery the builder starts the switch's script with one more
 22h 5 to cancel that, so the picture changes only on a `toggle` (the glyph door
 flipped at every look before, 2026-12-21).
+
+`when ask Do you climb down?` puts a yes-or-no question to the player, as the
+game does at a way out (SL GPL 60 at 0A0Eh: the words, then command 38h). The
+rows inside run on yes, and those after `else` on no. In JSON the question is
+the branch's `"ask"`, in place of `if` and `unless`.
 
 In JSON, a flag condition uses its name as the value of `if` or `unless`.
 Actions run in order. Each is an object with one key, such as
@@ -1005,15 +1012,18 @@ name beside the automatic counter crashed the game on entering the map. Use `add
 with a name and an amount from 0 to 32767. Arithmetic stops at either
 limit. Compare with `==`, `!=`, `>=`, `<=`, `>` or `<`. For `dead` the
 editor reserves the group's death counter on Apply. Each member gets a
-65h handler that increments it. Check Area counts those increments
+65h handler that increments it at the killing blow: 65h runs at every blow, a
+miss too, so the handler reads the status of the one struck, as the game's own
+counts do (SL GPL 154 at 94h). Check Area counts those increments
 wherever a `dead` test names the group, so a `count` test on
 `Deaths: <group>` is reachable. Keep group names and members stable while
 using a save.
 
-**SL limitation.** In the [tunnel playtest](../playtest/logs/2026-12-20-isles-review.md#why-the-crossing-has-its-own-flag)
-the counter advanced on a hit even at full HP. Do not rely on `dead`
-to prove a kill. For a fight that should start once, set a flag on the
-walk trigger before `fight` and guard the trigger with `unless` that flag.
+Until 2026-12-22 the counter rose at every blow (seen in the [tunnel
+playtest](../playtest/logs/2026-12-20-isles-review.md#why-the-crossing-has-its-own-flag)).
+A death that no blow brings may still go uncounted, so end a story fight with
+`gone`. For a fight that should start once, set a flag on the walk trigger
+before `fight` and guard the trigger with `unless` that flag.
 
 A Search once object without a `flag` of its own marks itself with a bit
 of the layout's `Finds 0` word (`Finds 1` past sixteen searches, and so on),

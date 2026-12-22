@@ -1,0 +1,291 @@
+"""The area editor's window: a map maker's work kept through odd orders of clicks, in both games."""
+import copy
+import json
+import os
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dsloader import areacoast, areas
+
+GAMES = {"sl": os.environ.get("DSUN_SL"), "wotr": os.environ.get("DSUN_WOTR")}
+COPY = {"sl": (2, 12), "wotr": (50, 53)}  # a map with people on it, and a free number
+
+
+@unittest.skipUnless(all(GAMES.values()), "Needs both games")
+class Window(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stocks = {game: areas.Stock(folder, game, GAMES["wotr" if game == "sl" else "sl"])
+                      for game, folder in GAMES.items()}
+
+    root = None
+
+    def close(self):
+        if self.root:
+            self.root.destroy()
+        self.root = None
+
+    def open(self, game, path=None, **more):
+        import tkinter as tk
+        from dsloader import editor
+        self.close()  # (Pillow's pictures go to the first window there is)
+        try:
+            root = self.root = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(f"No Tk display: {error}")
+        self.addCleanup(self.close)
+        errors = patch.object(editor.messagebox, "showerror", side_effect=AssertionError)  # (a real one waits for a click)
+        errors.start()
+        self.addCleanup(errors.stop)
+        source, area = COPY[game]
+        window = editor.Editor(root)
+        window.start(self.stocks[game], {"game": game, "source": source, "area": area, "version": 1, **more}, path)
+        root.update()
+        return window
+
+    def test_a_thing_below_a_drawn_rim_is_the_one_that_moves(self):
+        from dsloader import editor
+        window = self.open("wotr")
+        window.switch("Objects")
+        window.cliffs.use = areacoast.grounds(window.stock, window.layout)
+        window.cliffs.lay([(40, 40), (60, 40), (60, 60), (40, 60)], editor.ERRORS)
+        rims = window.layout["rims"]
+        self.assertTrue(rims)
+        below = max(row[1] for row in rims) * 16 + 40
+        index = next(i for i, row in enumerate(window.placed) if row[1] > below and row[4] not in
+                     window.borrowed.rims.values())
+        others = window.placed[:index] + window.placed[index+1:]
+        thing = window.placed[index]
+        moved = (thing[0] - 1, *thing[1:])
+        window.select(index)
+        window.replace(list(moved))
+        self.assertEqual(window.placed[window.selected], moved)
+        self.assertEqual(window.placed[:index] + window.placed[index+1:], others)
+        window.delete()
+        self.assertEqual(window.placed, others)
+
+    def person(self, window):
+        """Select someone on the map."""
+        from dsloader import dataitems
+        objects = window.stock.objects
+        window.switch("Objects")
+        window.select(next(i for i, row in enumerate(window.placed) if ("RDFF", abs(row[4])) in objects and
+                           dataitems.records(objects["RDFF", abs(row[4])])[0][0].kind == 2))
+
+    def scripts(self, window):
+        from dsloader import areaeditstory, editor
+        return areaeditstory.StoryDialog(window, editor.ERRORS)
+
+    def widgets(self, parent):
+        found = [parent]
+        for widget in found:
+            found += widget.winfo_children()
+        return found
+
+    def press(self, dialog, label):
+        import tkinter as tk
+        next(w for w in self.widgets(dialog) if isinstance(w, tk.Button) and w["text"] == label).invoke()
+
+    def test_the_map_waits_while_a_dialog_is_up(self):
+        import tkinter as tk
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game, tiles=[[1, 1, COPY[game][0], 5]])
+                window.before()
+                window.layout["tiles"].append([2, 1, COPY[game][0], 5])
+                window.commit()
+                self.person(window)
+                page = self.scripts(window)
+                self.press(page.window, "Peaceful")
+                self.press(page.window, "Sheet")
+                sheet, = (w for w in page.window.winfo_children() if isinstance(w, tk.Toplevel))
+                self.assertEqual(str(window.root.tk.call("grab", "current", ".")), str(sheet))
+                sheet.destroy()  # (as Escape and the close button do)
+                self.assertEqual(str(window.root.tk.call("grab", "current", ".")), str(page.window))
+                layout = copy.deepcopy(window.layout)
+                with patch.object(window, "save") as save, patch.object(window.root, "bell"), \
+                        patch.object(window, "discard", return_value=True):
+                    window.map.focus_force()
+                    for key in ("<Control-z>", "<Control-s>"):
+                        window.map.event_generate(key)
+                    window.root.tk.call(window.root.protocol("WM_DELETE_WINDOW"))
+                    self.assertTrue(page.window.winfo_exists())
+                    save.assert_not_called()
+                self.assertEqual(window.layout, layout)
+                page.window.destroy()
+                window.map.focus_force()
+                window.map.event_generate("<Control-z>")
+                self.assertNotEqual(window.layout, layout)
+
+    def test_escape_asks_before_it_drops_a_story(self):
+        from dsloader import areaeditstory
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game)
+                self.person(window)
+                page = self.scripts(window)
+                self.press(page.window, "Attack on sight")
+                self.press(page.window, "Apply")
+                before = copy.deepcopy(window.layout)
+                with patch.object(areaeditstory.messagebox, "askyesno", return_value=False) as ask:
+                    page = self.scripts(window)
+                    for label in ("Items", "Quest flags", "Triggers", "Rest", "This map", "Visits", "Hours", "Placement"):
+                        self.press(page.window, label)
+                    self.escape(page.window)
+                    ask.assert_not_called()  # (nothing but looking)
+                    self.assertFalse(page.window.winfo_exists())
+                    page = self.scripts(window)
+                    self.press(page.window, "Talk")
+                    page.text.insert("1.0", "Line Hours of work.\n")
+                    self.escape(page.window)
+                    ask.assert_called_once()
+                    self.assertTrue(page.window.winfo_exists())
+                    page.text.insert("1.0", "half a line\n")  # (nothing the page can read back)
+                    self.press(page.window, "Cancel")
+                    self.assertEqual(ask.call_count, 2)
+                    ask.return_value = True
+                    self.press(page.window, "Cancel")
+                self.assertFalse(page.window.winfo_exists())
+                self.assertEqual(window.layout, before)
+
+    def escape(self, window):
+        window.focus_force()
+        window.event_generate("<Escape>")
+
+    def test_a_talk_comes_back_after_another_choice(self):
+        import tkinter as tk
+        from dsloader import areaeditstory
+        window = self.open("sl")
+        self.person(window)
+        page = self.scripts(window)
+        self.press(page.window, "Talk")
+        page.text.delete("1.0", "end")
+        page.text.insert("1.0", "Line Hours of work.")
+        actor, = page.data["actors"]
+        group = next(w for w in self.widgets(page.body) if type(w) is tk.Entry)
+        group.insert(0, "Watch")
+        for label in ("Peaceful", "Restore stock", "Merchant", "Talk"):
+            self.press(page.window, label)
+            if label == "Peaceful":
+                self.assertEqual(page.data["actors"], [{"at": actor["at"], "mood": "peaceful", "group": "Watch"}])
+        self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
+        with patch.object(areaeditstory.messagebox, "askyesno", return_value=False) as ask:
+            self.press(page.window, "Healer")
+        ask.assert_called_once()
+        self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
+
+    def click(self, window, col, row):
+        window.map.xview_moveto(0)
+        window.map.yview_moveto(0)
+        window.press(SimpleNamespace(x=col*16+8, y=row*16+8, state=0))
+        window.release(SimpleNamespace(x=col*16+8, y=row*16+8, state=0))
+
+    def test_a_save_asks_before_it_undoes_an_edit_made_elsewhere(self):
+        from dsloader import editor
+        for game in GAMES:
+            with self.subTest(game), tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+                path = Path(tmp, game, "mine.json")
+                path.parent.mkdir()
+                window = self.open(game, path)
+                donor = COPY[game][0]
+                with patch.object(editor.messagebox, "askyesno", return_value=False) as ask:
+                    window.save()  # (a new file)
+                    window.before()
+                    window.layout["tiles"] = [[1, 1, donor, 5]]
+                    window.save()
+                    path.write_text(json.dumps(json.loads(path.read_text()), indent=1))  # (the same map, written another way)
+                    window.save()
+                    ask.assert_not_called()
+                    other = {**json.loads(path.read_text()), "tiles": [[9, 9, donor, 5]]}
+                    path.write_text(json.dumps(other))
+                    window.save()
+                    ask.assert_called_once()
+                    self.assertEqual(json.loads(path.read_text()), other)
+                    path.write_text("{ half a file")
+                    window.save()
+                    self.assertEqual(path.read_text(), "{ half a file")
+                    ask.return_value = True
+                    window.save()
+                self.assertEqual(json.loads(path.read_text()), window.layout)
+
+    def test_a_test_not_started_is_forgotten(self):
+        window = self.open("sl")
+        with patch.object(window, "test_page") as page:
+            window.test_here()
+            self.click(window, 40, 40)
+            page.assert_called_once_with(40, 40)
+            for leave in (window.escape, lambda: window.start(window.stock, copy.deepcopy(window.layout)),
+                          lambda: self.press(window.copy_piece(), "Cancel")):
+                window.test_here()
+                leave()
+                self.click(window, 40, 40)
+            page.assert_called_once()
+            window.cliffs.active = True  # (a click goes to the test, not to the tool that had the pointer)
+            page.reset_mock()
+            window.test_here()
+            self.click(window, 40, 40)
+            page.assert_called_once()
+
+    def test_the_doorway_page_keeps_what_it_does_not_show(self):
+        import tkinter as tk
+        door = {"from": 20, "outside": [1, 40, 1, 6], "enter": [100, 40], "inside": [120, 40, 1, 6], "leave": [4, 42],
+                "cleanup": True}
+        window = self.open("sl", door=dict(door))
+        for neighbour, kept in ("20", True), ("2", False):
+            window.door()
+            page, = (w for w in window.root.winfo_children() if isinstance(w, tk.Toplevel))
+            field = next(w for w in self.widgets(page) if type(w) is tk.Entry)
+            field.delete(0, "end")
+            field.insert(0, neighbour)
+            self.press(page, "Apply")
+            self.assertEqual("cleanup" in window.layout["door"], kept)
+            self.assertEqual(window.layout["door"]["from"], int(neighbour))
+
+    def test_a_fault_in_a_button_is_told(self):
+        import tkinter as tk
+        from dsloader import editor
+        window = self.open("sl")
+        button = tk.Button(window.root, command=lambda: {}["gone"])
+        with patch.object(editor.messagebox, "showerror") as box, patch("traceback.print_exception"):
+            window.root.tk.call(button, "invoke")
+        self.assertIn("KeyError: 'gone'", box.call_args.args[1])
+
+    def test_an_item_not_kept_is_not_dropped_in_silence(self):
+        import tkinter as tk
+        from dsloader import areaeditstory
+        for game, base in ("sl", "1033"), ("wotr", "813"):
+            with self.subTest(game):
+                window = self.open(game)
+                page = self.scripts(window)
+                self.press(page.window, "Items")
+                key, number, name = [w for w in self.widgets(page.body) if type(w) is tk.Entry][:3]
+                for box, text in (key, "grey"), (number, base), (name, "Grey scale"):
+                    box.insert(0, text)
+                with patch.object(areaeditstory.messagebox, "showerror") as error:
+                    self.press(page.window, "Apply")
+                self.assertIn("Keep item", error.call_args.args[1])
+                self.assertEqual(name.get(), "Grey scale")
+                self.press(page.window, "Keep item")
+                self.press(page.window, "Apply")
+                self.assertEqual(window.layout["items"], {"grey": {"name": "Grey scale", "base": int(base)}})
+
+    def test_the_keys_work_with_caps_lock_on(self):
+        window = self.open("sl")
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+            window.path = Path(tmp, "mine.json")
+            window.before()
+            window.layout["tiles"] = [[1, 1, 2, 5]]
+            window.map.focus_force()
+            window.map.event_generate("<Key>", keysym="S", state=4 | 2)  # (Ctrl and Caps Lock)
+            self.assertEqual(json.loads(window.path.read_text()), window.layout)
+            window.map.event_generate("<Key>", keysym="Z", state=4 | 2)
+            self.assertNotIn("tiles", window.layout)
+
+
+if __name__ == "__main__":
+    unittest.main()

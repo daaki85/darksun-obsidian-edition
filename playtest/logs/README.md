@@ -863,8 +863,11 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-ravager-area-shade.md) | Wake of the Ravager's shade after a move to another area: the last area's colours before, right at the first drawing after, on five areas; Shattered Lands not affected |
 | [2026-12-22](2026-12-22-two-keys-freeze.md) | Two keys pressed close together stop either game for good; the guard mended, with a control |
 | [2026-12-22](2026-12-22-elven-evenings.md) | Elven evenings at the caravan and in Shadow Square: dance, dice, moon reading, night shop, dawn, a fight, save and load; the sequel's room for people found |
+| [2026-12-22](2026-12-22-outfit-pixels.md) | Stray and missing pixels in the class outfits repaired: single pictures of an outfit held on the party in both games, before and after (`outfitpose.py`) |
 | [2026-12-22](2026-12-22-borrowed-fixtures.md) | Torches, wells, fires, shutters and chests of one game on a map of the other: lit, put out, drunk from, opened; candles that are out no longer light the ground |
 | [2026-12-22](2026-12-22-walls-and-scatter.md) | The area editor's drawn rooms, brick walls and scattered pieces, walked in both games; a way out through the south walls found and closed |
 | [2026-12-22](2026-12-22-isles-last-touches.md) | The giants' isle's cove, the village's shallows and the loosened groups in the ruins, the maze and the village: walked, fought and seen by day and at 23:00; hidden walls on the cove's shore found and opened |
 | [2026-12-22](2026-12-22-kank-giants-heir.md) | The kank as an ant, the giants' side walk, their chief and the heir's bed, in both games |
+| [2026-12-22](2026-12-22-draj-way-in.md) | The way into Draj after the last battle: the serf, the sewers' pipe, the exits, the quiet arena |
+| [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
 | [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
