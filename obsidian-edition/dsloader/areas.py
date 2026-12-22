@@ -596,7 +596,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             # too; a folder without that copy or RESOURCE.GFF keeps the old empty map)
             overhead = (game == "sl" and "RESOURCE.GFF" in stock.files and object_path.exists()
                         and areamap.needed(stock.resources, dst))
-            if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or
+            if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or layout.get("rims") or
                                     layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
