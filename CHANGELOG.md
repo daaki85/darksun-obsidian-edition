@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The kank, the giants and the heir's bed redrawn** (Grey Isles, both games, branch `claude/heir-in-bed`). **Changed**:
+the kank is a giant black ant with six long legs, no longer a recoloured beetle. The giants' legs pass each other when they
+walk sideways. Their chief wears the crown and string of teeth of his portrait, and is a little larger than his people. The
+sick heir lies in a bed like the game's own patient's, and tosses and turns in it (`isles.RESTLESS`).
+
 **The mod's figures in the area editor** (both games, branch `claude/redrawn-in-editor`). **Fixed**: the editor showed
 Wake of the Ravager's old figures, and a Shattered Lands map that borrowed one got the old one. Both have the redrawn
 figures now, and the weapons people carry. **New**: Celgor (3150), the thri-kreen's body (2666) and Tyr's small feyrs

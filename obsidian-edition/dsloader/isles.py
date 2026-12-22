@@ -27,6 +27,10 @@ ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
 # Figures drawn lying down (the heir on Gilal's pose): placed on a bed, talked to from beside it.
 LYING = ("heir",)
+# The heir never leaves his bed, so he only tosses and turns: the frame and its wait, over and over, as the
+# game's own sick patient has them (SCMD 17).
+RESTLESS = {"heir": ((0, 60), (1, 10), (2, 30), (3, 20), (4, 110), (5, 20), (4, 20), (3, 40), (2, 100), (4, 30), (5, 50),
+                     (3, 100), (2, 20), (1, 20), (5, 85))}
 FIGURES = (*BASES, *ART_BASES)
 MORE_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
@@ -259,6 +263,11 @@ def motion(name, rav, change=False):
         sequence(slot+7, diagonal, 1 if slot < 16 else -1, -1 if slot in (0, 24) else 1)
     if not change:
         sequence(32, [("combat", 10)])
+    if name in RESTLESS:
+        x, y = points["base"][0]
+        slots = [0] * 36  # (one way only, as the games' own sleepers)
+        steps = b"".join(struct.pack("<BBBbbBBB", frame, wait, 0, 0, 0, x, y, 0) for frame, wait in RESTLESS[name])
+        steps += struct.pack("<BBBbbBBB", 0, 0, 1, 0, 0, x, y, 0)  # (1: back to the first)
     data = struct.pack("<36H", *slots) + steps
     return ravdress.wr_script(data, b"") if rav else data
 
