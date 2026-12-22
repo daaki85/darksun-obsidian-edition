@@ -3,8 +3,9 @@
 These figures ship with the area editor and Loader. The
 [original art archive](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-creatures/pictures.zip)
 records the first designs. Use the banks here at run time. The SL
-redraws have their own anchors in `sl/anchors.json`. Wake keeps the
-original pictures and registration points.
+redraws have their own anchors in `sl/anchors.json`. The 15 figures that
+Wake has too are the same drawings in its own steady colours, with their
+anchors in `anchors.json`.
 
 * `sl` holds the Shattered Lands pictures. `wr` uses Wake of the Ravager's
   stable region colours. Each figure has a base and combat bank.
@@ -36,8 +37,8 @@ The planted feet move back by the same amount in the side view. The
 knees fold on the return swing. The attack raises the forelegs, extends
 the head and claws, then lowers them before returning to stance.
 
-The ruler uses the common doppelganger’s grey ramp. In Wake its front stance is
-26 × 39 pixels beside the common 21 × 33. Pale raised scars cross the
+The ruler uses the common doppelganger’s grey ramp. Its front stance is
+29 × 36 pixels beside the common 22 × 28. Pale raised scars cross the
 chest and arms. A single glint marks the obsidian point in the brow.
 Use the disguise’s face before `reveal-ruler self` and `ruler` for the true form. The six additional
 32 by 32 talk faces (captain, son, giant chief, elder, ruler and the Old Watcher) have separate SL
@@ -51,7 +52,7 @@ The Old Watcher is a separate halfling raaig. His 22-pixel figure
 carries a lamp. Gaps in his robe let the floor show through. His hair
 and robe carry their own highlights and shadows to the outer pixels. Each
 game has its own 32 by 32 portrait palette. Kivssan keeps his
-original face and banks.
+original face.
 
 The skimmer has two 64 × 57 pictures in both palettes. Use `skimmer`
 for the wreck with the detached wheel and `skimmer-intact` for the
@@ -94,10 +95,31 @@ and proportions of the drawings. No donor pictures are shipped.
 | 312, unarmed | `doppelganger`, `ruler` |
 | 182, Gilal | `heir` (reclined, keep stationary) |
 
-Three SL figures are drawn on other bodies (trial, 2026-12-22): `patriarch` on Dagolar's robe
-(pictures 1563 and 1564), `ruler` on the Blind One (48 and 49, a head taller than the common
-doppelganger) and `giant` on this mod's redrawn Gilad from Wake of the Ravager (picture 2469), with
-the redrawn Beasthead Giant's attack poses (914). Their Wake sheets are unchanged.
+The figures were redrawn on 2026-12-22, each from a body of the game's own with new light, clothes and
+head. The number before the slash is the body's walking picture, the one after its fights.
+
+| Body | Figures |
+| --- | --- |
+| 280 / 281, ssurran | `warrior`, `female`, `dirssa`, `chief`, `shaman`, `young`, `kivssan` |
+| 1563 / 1564, robed man | `patriarch` |
+| 1124 / 1125, robed woman | `matriarch` |
+| 384 / 385, slim woman | `daughter`, `heir-well` |
+| 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well` |
+| 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid` |
+| 154 / 155, robed woman | `watcher` |
+| 2329 / 2330, bare man | `doppelganger` |
+| 48 / 49, Blind One | `ruler` |
+| Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
+| 1781 / 1782, half-giant (pose only) | `wood-golem` |
+
+`silt-spawn` and `heir` (in his bed) are drawn from nothing. Most hit and fallen frames follow the game's own
+(pictures 2054 to 2100, frames 12 and 13). The table of poses above gives the rules records, which stay as
+they were: a figure given another base record than its own stops the game on entering the area.
+
+To judge a figure, compare it with the game's own people, not with averages. No outline: the edge of the
+body is its own cloth or skin, a step darker at the right and below. The light falls from above and slightly
+left, with one highlight to a muscle or fold. Folds are one pixel wide. Near-white is kept for steel, bone
+and hair.
 
 The new art templates supply no encounter stats. The five new figures
 use editor record templates 55 (captain), 78 (heir), 84 (shaman and
