@@ -576,6 +576,13 @@ For example, Dirssa in Shattered Lands can use
 `{"art":"grey-isles/dirssa","base":84,"stats":{"name":"Dirssa","hp":39}}`.
 A reference can omit the stats or override just some of them. The Loader
 and editor both clamp the values to the ranges beside the fields.
+A layout may also set `"abilities"`: STR, DEX, CON, INT, WIS and CHA, six
+numbers from 3 to 25 (the editor's window keeps them as they are). They work
+as on any sheet: STR to hit and damage, DEX on AC and initiative. Monsters
+stay at 12s when the book's attack already holds their strength (the giants'
+2d8+8); people who fight get scores (the house's soldiers, 17/18/18/12/16/12).
+A profile marked `armed` (the spearmen and leaders) strikes once with its
+weapon, the second set (the bite) beside it.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager, for the 19 figures with a book profile. `isles.ART_BASES` adds the figures that are
