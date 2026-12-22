@@ -41,7 +41,7 @@ class LoaderTests(unittest.TestCase):
     def test_big_table(self):
         """A bit for each combatant that can't be tangled: too big by sizes.py (by race and name: the
         monster Guard, not a human one), shapeless, or kept from it; a half-giant too."""
-        names = ["Cermak", "Bulette", "Mastyrial", "Tyrian Slime", "Wyvern", "Djinn", "Guard", "Guard", "Gerakis", "Xorn"]
+        names = ["Cermak", "Bulette", "Babau", "Tyrian Slime", "Wyvern", "Djinn", "Guard", "Guard", "Gerakis", "Xorn"]
         races = [1, 12, 14, 12, 13, 14, 12, 1, 5, 12]
         p = game.PARTY_SIZE  # (all past the party: a party member's name is never a monster's, #1141)
 

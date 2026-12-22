@@ -13,7 +13,8 @@ arena's, and the champions) are on [their own page](PEOPLE.md).
 **Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
 one, so the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
 from AD&D's and Dark Sun's monster books. A few differ from their book by the mod's own choice (the Xorn and
-the Psurlon, man-sized there, are large). A **?** marks the mod's estimate, for the games' own creatures
+the Psurlon, man-sized there, are large; so are both mastyrials, smaller there, as the game draws them
+taller than a half-giant). A **?** marks the mod's estimate, for the games' own creatures
 no book describes. [Creature size](PLAYER-GUIDE.md#size) matters in a fight: a large creature (or
 bigger) takes AD&D's large weapon dice, and Hold Person and Charm Person don't hold or charm it (nor, in
 Shattered Lands, does Charm Person or Mammal cast on a person). Check the Size column before you try
@@ -159,7 +160,7 @@ says, in brackets, where each is met.
 | ![](docs/creatures/animated-statue-monster.png) | Animated Statue | L ? | no: too big |
 | ![](docs/creatures/aposs-undead.png) | Aposs | M | yes |
 | ![](docs/creatures/babau-monster.png) | Babau | M | yes |
-| ![](docs/creatures/black-mastyrial-monster.png) | Black Mastyrial | S | yes |
+| ![](docs/creatures/black-mastyrial-monster.png) | Black Mastyrial | L | no: too big |
 | ![](docs/creatures/blind-one-monster.png) | Blind One | L | no: too big |
 | ![](docs/creatures/blue-slaad-monster.png) | Blue Slaad | L | no: too big |
 | ![](docs/creatures/bulette-monster.png) | Bulette | L | no: too big |
@@ -188,7 +189,7 @@ says, in brackets, where each is met.
 | ![](docs/creatures/lsr-earth-elem-monster.png) | Lsr Earth Elem | M ? | no: nothing to tangle |
 | ![](docs/creatures/lsr-fire-elem-monster.png) | Lsr Fire Elem | M ? | no: nothing to tangle |
 | ![](docs/creatures/magera-monster.png) | Magera | L | no: too big |
-| ![](docs/creatures/mastyrial-monster.png) | Mastyrial | M | yes |
+| ![](docs/creatures/mastyrial-monster.png) | Mastyrial | L | no: too big |
 | ![](docs/creatures/mountain-stalker-monster.png) | Mountain Stalker | L ? | no: too big |
 | ![](docs/creatures/otyugh-monster.png) | Otyugh | L | no: too big |
 | ![](docs/creatures/outcast-monster.png) | Outcast | M | yes |

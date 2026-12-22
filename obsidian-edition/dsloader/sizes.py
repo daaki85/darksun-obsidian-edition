@@ -25,10 +25,11 @@ NAMES: Dict[str, str] = {
     "Aposs": "M", "Convert": "M", "Cragg": "M", "Shadow": "M", "Shadow Guard": "M", "Shadow King": "M",
     "Shadow Prince": "M", "Shadow Worker": "M", "Skull Elder": "M", "Tanelyv": "M", "Tara's Follower": "M",
     "Tristram": "M", "Tynan": "M", "Zombie": "M",
-    # spiders and scorpions (the mastyrials, and the Slig above, as Terrors Beyond Tyr has them, pp.68 and 98:
-    # Daaki's call, 2026-12-22)
+    # spiders and scorpions (both mastyrials are large on purpose: Terrors Beyond Tyr, p.68, has them 5 to 6 feet and
+    # 3 feet long, M and S, but the game draws them taller than a half-giant: Daaki's call, 2026-12-22. The Slig above
+    # is the book's, p.98: 7 feet)
     "Dark Spider": "L", "Spider Mage": "L", "Cheee-smak-tunk!": "L", "Churr-te-tunk!": "L",
-    "Click-tunk!": "L", "Mastyrial": "M", "Black Mastyrial": "S", "Alita": "L",
+    "Click-tunk!": "L", "Mastyrial": "L", "Black Mastyrial": "L", "Alita": "L",
     # beasts
     "Bulette": "L", "Rampager": "L", "Silt Horror": "G", "Mountain Stalker": "L", "Otyugh": "L",
     "Wyvern": "L", "Dune Reaper": "L", "Styr": "L", "Fire Eel": "L", "Screamer Beetle": "L",
