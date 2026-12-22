@@ -47,12 +47,22 @@ class RepairTests(unittest.TestCase):
                                              [part] if part in costume.regions else [])
                             if part == repairs.CLOTH:  # (a worn cloak dyes it)
                                 self.assertEqual(folds.count(point), 1)
-                                if costume.equipped_cape:
-                                    self.assertEqual([fold[:2] for fold in costume.equipped_cape].count(point), 1)
                             if trim:
                                 self.assertIn(point, costume.armor_trim)
                             if paint == repairs.CLEAR:
                                 self.assertNotIn(point, costume.armor_trim.union(folds))
+
+    def test_human_man_druid_wears_the_games_cape_in_every_pose(self):
+        for combat in (repairs.WALK, repairs.FIGHT):
+            for f, costume in enumerate(co.frames("Druid", combat, 2095)):
+                scraps = repairs._CAPE_SCRAPS.get((combat, f), set())
+                cape = {(x, y) for x, y, _ in costume.equipped_cape} - scraps
+                folds = [fold[:2] for fold in costume.cloak]
+                with self.subTest(combat=combat, frame=f):
+                    self.assertGreater(len(cape), 20)
+                    self.assertLessEqual(cape, set(folds))
+                    self.assertEqual(len(folds), len(set(folds)))
+                    self.assertFalse(cape & set().union(*costume.regions.values()))
 
     def test_a_shoulder_guard_lies_on_the_body(self):
         """The elf man's side walks have a wider image than their masks: the guard is in the image's columns."""

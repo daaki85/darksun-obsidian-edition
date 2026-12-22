@@ -529,14 +529,18 @@ class HumanOutfitTests(unittest.TestCase):
                 self.assertEqual(hood.image[y + 6][x + 6], bare_head.image[y + 6][x + 6])
 
     def test_woman_thief_hair_is_inside_her_hood(self):
-        """The lock at her nape and the one that flew out behind her are the hood's cloth, which a worn cloak dyes."""
-        for combat, index, lock in ((False, 2, (0, 8)), (False, 14, (3, 4)), (True, 7, (8, 3))):
+        """The lock at her nape is the hood's cloth, which a worn cloak dyes; what flew out behind her is gone."""
+        for combat, index, lock, loose in ((False, 2, (0, 8), None), (False, 14, (4, 6), (3, 4)),
+                                           (True, 7, (10, 5), (8, 3))):
             with self.subTest(combat=combat, frame=index):
                 hood = classoutfits.frames("Thief", combat, 2099)[index]
                 x, y = lock
                 self.assertIn(hood.image[y + 6][x + 6], range(17, 29))
                 self.assertIn(lock, {(x, y) for x, y, _ in hood.cloak})
                 self.assertNotIn(lock, hood.head)
+                if loose:
+                    self.assertEqual(hood.image[loose[1] + 6][loose[0] + 6], 255)
+                    self.assertNotIn(loose, hood.head)
 
     def test_thief_rear_panel_and_moving_crown_take_cloak_dye(self):
         # Previously these pixels exposed a dark wedge on the back or hair above the brim.
