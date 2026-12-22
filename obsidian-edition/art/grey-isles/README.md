@@ -112,6 +112,9 @@ they throw south-east in their pictures, so skip them under **Shadows**.
 The shade takes the map's own colors on 36 and 16 and stays off maps
 built from any other source.
 
+Stand loose plants, stones and bones in clumps beside walls and cliffs, clear
+of the wall's own picture. Shattered Lands' maps hardly ever let one overlap.
+
 ## Shattered Lands scenery for the outer isles
 
 Use the first name for scenery that changes in play. Its first picture
