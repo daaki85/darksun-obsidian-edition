@@ -65,7 +65,7 @@ and helm and the silt runners' Javelin and Short Sword came across as nameless k
 wielded, and the Isles' quest items (the Skimmer Key, the Halfling Cure and the rest) lost their names. Now each item
 keeps its name, and a changed type takes a sequel type that fits it (material, slot, damage, AC; a weapon of the kind
 its name says): Grey's Scale's chest becomes the metal chest armour of AC 3 (plate's) and its helm the sequel's metal
-helm, both still +2. The Javelin becomes the mod's obsidian javelin and the Short Sword its bone short sword, each 1d6.
+helm, both still +2. The Javelin and the Short Sword are the mod's own obsidian javelin and bone short sword (below), so they cross as those.
 Items from an earlier transfer are made again. **Dev**: `areaitems.sl_made` reads them back from the layouts, the
 slots the Loader keeps and its copy of `GPLDATA.GFF`; `tests/test_ravitems_isles.py`.
 
@@ -80,7 +80,13 @@ the book's 2d8+8 with no giant STR on top. Some runners, guards and raiders carr
 templar does. **Docs**: trying an example layout moves all eleven Isles layouts out together. **Dev**: a layout's creature
 `stats` may set `abilities` (six, 3 to 25), and a profile marked `armed` strikes once by weapon. A peaceful or talking
 creature can carry loot once a fight or an ambush names its group or its own talk turns on the party
-(`areastory.fought`); the editor shows its loot list then. The Isles' item pictures gain `javelin`.
+(`areastory.fought`); the editor shows its loot list then. The Isles' item pictures gain `javelin`. A layout item may
+take one of the Loader's own weapon types (`"type": "javelin"`, `"bone short sword"`): the javelin and short sword are
+those, so weapon specialization counts them and they hit as the mod's (1d6). **Fixed** (the docs review): the matriarch
+takes the cure before her pact and ruler greetings (the cure was lost if the ruler died first); killing the pens' guard
+gives the key even after the shaman told the word; the soldier kanks, giants' herder and chief, wood golem and runner
+leaders take their right sizes; the wood golem, the giants' chief and the captain have profiles (fighters' saves, no
+donor resistance).
 
 **Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
 bare-handed (claw, claw, bite) and one with a bone polearm and an obsidian javelin, joins the two muls and two halflings of the arena's second
