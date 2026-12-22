@@ -853,7 +853,7 @@ class AreaChecks:
         words = areastory.pool(self.stock)
         first, second = words[:2]
         free = areastory.free_flags(self.stock, {})
-        self.assertEqual(len(free), 752 if self.game == "sl" else 656)
+        self.assertEqual(len(free), 752 if self.game == "sl" else 640)
         packed = {"number": first, "bit": 15}
         for a, b in ((first, first), (packed, first), (first, packed), (packed, packed)):
             with self.assertRaisesRegex(ValueError, "old"):

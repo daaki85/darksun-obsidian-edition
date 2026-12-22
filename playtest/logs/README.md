@@ -850,3 +850,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-hunters-after-dark.md) | Hunters after dark: 32 arrivals on two wilderness maps, foes on 11 of 16 at night and 5 of 16 by day, rampagers at night only |
 | [2026-12-22](2026-12-22-arant-night-guards.md) | Arant's camp by night: two on watch, twelve back by day, a night raid with four foes, nobody back after it |
 | [2026-12-22](2026-12-22-druids-isle-layout.md) | The Druid's isle's new layout: seen by day and at 23:00, the maze walked both sides of the clearing |
+| [2026-12-22](2026-12-22-feyrs-in-tyr.md) | Feyrs in Tyr's streets: three streets, a pack a night, the bite's fear, sunlight; a freeze of the game's own keyboard code found |

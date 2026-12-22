@@ -240,6 +240,10 @@ Fleeing Humans 231 and 232 use warriors 458 and 459 (figures 2419 and 2462,
 portraits 99 and 97). Fleeing Dwarf 233 uses warrior 460 (figure 2422,
 portrait 86). All three leave without loot or an XP award.
 
+**Feyrs** come out in Tyr's streets at night, one to four together
+([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)). They are the mod's: small (S), with the Great
+Feyr's figure made smaller, so the cahulaks can tangle them.
+
 Every creature [the sequel](RAVAGER.md) defines (its OBJEX.GFF), each with its figure as the mod draws it
 standing and facing you (the pose its animation script stands in, in Tyr's colours): the **Drawn** column
 says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
