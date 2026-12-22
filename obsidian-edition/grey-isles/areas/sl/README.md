@@ -118,8 +118,9 @@ three files.
 | Area | Place | Object, square or strip |
 | --- | --- | --- |
 | 25 | South shore | Arrive (61,79), travel (62,81), skimmer (65,88). |
-| 25 | Hedges | Enter (58,66). Heart (57,42,13,13), fountain (63,49), golem (63,42). Leave the heart through (75,52,2,3). North exit (68,35). |
+| 25 | Thickets | Enter (58,66). Heart (57,42,13,13), fountain (63,49), golem (63,42). Into the heart from the west (56,42,2,6), out through (69,51,2,5). North exit (68,35), strip (67,35,4,1). |
 | 25 | Dead ends | (63,38), (68,58), (73,58) and (83,63). |
+| 25 | Strips | Ashore (2,76,102,1). To the grove (20,28,107,1). |
 | 25 | Short way | Gate (88,58). Toggle and unblock (87,58,3,1). Approach (88,59). |
 | 25 | Grove | Working stone (57,22), Druid (57,23). Hut (74,19), pallet (76,22), bedside (75,23). Camp at (70,27), fire pit (70,26). |
 | 22 | Five lamps | Keep the Act 1 switches at (52,16) and (59,52). The other three have new switches at (57,20), (89,68) and (95,59). |
@@ -145,13 +146,14 @@ three files.
 | 16 | Shaman | Hut (83,43), shaman (83,45), fire (82,47), approach (82,48). |
 | 16 | Burial ground | Kivssan's marker (43,24), approach (43,25). |
 | 37 | Outer shoal | Arrive (57,85), travel (57,86), mooring (56,92). Pyre (68,81), light it from (68,82). |
-| 37 | Causeway | Cross (62,66,3,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
-| 37 | Camp | Doorways (44,38), (64,27), (85,39). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (69,42). |
-| 37 | Pen | Gap (41,49,1,2), trough (32,48). Herd at (32,50), (35,50), (38,50), (32,53), (35,53), (38,53). |
-| 37 | East cove | Approach (100,38). Eight places at columns 105,107,109,111 on rows 38 and 41. |
-| 37 | Terrace | Steps (48,28,3,2). Stones (45,23) and (55,23), bloom (50,22). Approach (50,23). |
-| 37 | Wind ledge | Steps (72,16,3,2). Stand at (73,6). |
-| 37 | Vents | (40,54), (84,49), (57,30), (73,22), (33,36), (92,45), (95,34), (76,60). |
+| 37 | Causeway | Cross (62,66,4,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
+| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (69,42). The vent the chief warns of (71,38). |
+| 37 | Pen | A ring of boulders. Gap (41,48,1,4), trough (32,48). Herd at (32,50), (35,50), (38,50), (32,53), (35,53), (38,53). |
+| 37 | East cove | Approach (100,38), strip (103,36,1,8). Eight places at columns 105,107,109,111 on rows 38 and 41. |
+| 37 | Terrace | Steps (48,27,4,6), strips (48,29,4,1) and (38,25,20,1). Stones (45,23) and (55,23), bloom (50,22). Approach (50,23). |
+| 37 | Wind ledge | Steps (78,14,4,6). Stand at (73,6). |
+| 37 | Great crater | (94,65). Reach it from the north-west, between the crag and the cliff. |
+| 37 | Ruined arch | (108,26), on the point north of the cove. |
 
 For the lamp hooks use the existing two actor anchors and the new
 `lamp-switch-1`, `lamp-switch-2` and `lamp-switch-3` at pixel positions
