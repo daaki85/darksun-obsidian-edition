@@ -19,6 +19,8 @@ the same places in both.
 | half-elf woman Psionicist, Gladiator | a loose piece of sleeve in a bow picture | cleared |
 | Mul | no top of the tunic in the low swing (Psionicist) and the high one (Cleric, Fighter, Psionicist) | drawn |
 | half-giants | hardly any tunic at the side in the low swing | drawn |
+| Mul Thief and his mixes | a piece of hood in the air before his face with the bow | cleared |
+| half-giant man | two pale studs of his old clothes on his skirt with the bow | cloth |
 | halfling Psionicists | trousers missing from behind, a brown gap at the hip | drawn |
 | elves, half-elf man, half-giant man, Fighters | the white shoulder guard missing in some pictures | drawn |
 
@@ -30,9 +32,10 @@ Left alone: the human man Druid's long cape, which shows only from the side, and
 by the new one, with a grab of each. Each grab of a pair differed only on the figures repaired, apart from the
 clock, the party's own small movements and turning colours.
 
-- **Shattered Lands**: `pens-after-arena`, the party standing in the arena. Thirteen rounds of
+- **Shattered Lands**: `pens-after-arena`, the party standing in the arena. Fourteen rounds of
   three figures.
-- **Wake of the Ravager**: `ravager-roost`, then `startat.py --rav 1 40 30`. The same thirteen rounds.
+- **Wake of the Ravager**: `ravager-roost`, then `startat.py --rav 1 40 30`. The same rounds, with the Mul
+  Thief in one of his own. The half-giant man's studs were behind the halfling there.
 
 The Loader's own dresser was also run without the tool, in a walk and a fight in Shattered Lands: the pictures
 in the game's copy matched the build byte for byte.

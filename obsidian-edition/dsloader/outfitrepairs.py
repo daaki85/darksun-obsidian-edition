@@ -38,7 +38,8 @@ SPOTS = {
     # The half-giants: the studs of a bracer on the wrist that holds the bow, and on the woman's raised one.
     (2072, FIGHT, 11): {(27, 12): (OWN, 147), (29, 12): (OWN, 147), (26, 13): (OWN, 146), (27, 13): (OWN, 131),
                         (28, 13): (OWN, 146), (29, 13): (OWN, 131), (26, 14): (OWN, 146), (27, 14): (OWN, 134),
-                        (28, 14): (OWN, 146), (29, 14): (OWN, 134), (28, 15): (OWN, 88)},
+                        (28, 14): (OWN, 146), (29, 14): (OWN, 134), (28, 15): (OWN, 88),
+                        (9, 25): (OWN, 134), (23, 27): (OWN, 129)},  # (and studs of his old clothes)
     (2074, FIGHT, 11): {(27, 12): (OWN, 147), (29, 12): (OWN, 147), (26, 13): (OWN, 146), (27, 13): (OWN, 131),
                         (28, 13): (OWN, 146), (29, 13): (OWN, 131), (26, 14): (OWN, 146), (27, 14): (OWN, 134),
                         (28, 14): (OWN, 146), (29, 14): (OWN, 134)},
@@ -97,6 +98,10 @@ _patch((2099,), ("Psionicist",), None, {
 # The half-elf woman's: a piece of sleeve, or of the bare arm, that hung in the air beside her head.
 _patch((307,), ("Psionicist", "Gladiator"), None, {
     (FIGHT, 9): {(4, 5): (CLEAR,), (3, 6): (CLEAR, CLEAR), (2, 7): (CLEAR, CLEAR), (2, 8): (CLEAR,)}})
+# The Mul's hood with the bow: a piece of it hung in the air before his face.
+_patch((2093,), ("Thief", "Fighter/Thief", "Psionicist/Thief", "Fighter/Psionicist/Thief", "Cleric/Thief",
+                 "Cleric/Fighter/Thief", "Druid/Thief", "Druid/Fighter/Thief"), None, {
+    (FIGHT, 9): {(14, 2): (CLEAR, CLEAR), (14, 3): (CLEAR, CLEAR), (14, 4): (CLEAR, CLEAR)}})
 
 # The Mul's tunic where he bends low: only its skirt was drawn.
 _patch((2093,), ("Psionicist",), CHEST, {
@@ -118,6 +123,12 @@ for _model, _down in ((2072, 0), (2074, 1)):
             (21, 11 + _down): (_dark,), (19, 12 + _down): (_mid, _mid, _dark), (21, 13 + _down): (_dark,),
             (21, 14 + _down): (_dark,), (21, 15 + _down): (_dark,), (20, 16 + _down): (_mid, _dark),
             (18, 17 + _down): (_mid, _light, _mid), (18, 18 + _down): (_mid, _mid, _dark)}})
+
+# The half-giant man's skirt with the bow: two studs of his old clothes, in the woman's paint for each outfit.
+for _roles, _edge, _fold in ((("Cleric", "Cleric/Fighter", "Cleric/Psionicist", "Cleric/Ranger"), 92, 97),
+                             (("Fighter", "Fighter/Psionicist"), 204, 209), (("Gladiator",), 195, 195),
+                             (("Psionicist", "Psionicist/Ranger"), 70, 70), (("Ranger",), 94, 93)):
+    _patch((2072,), _roles, LEGS, {(FIGHT, 11): {(21, 29): (_edge,), (12, 30): (_fold,)}})
 
 # The halflings' Psionicist seen walking from behind: a belt and the blue trousers of the other poses, cut as the
 # Fighter's are. (The woman's picture is a row lower, and in frame 7 a column to the right.)

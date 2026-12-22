@@ -63,7 +63,7 @@ Releases, newest first (2.20.0 and older in the archive):
 keeps its top in two swings, halfling Psionicists keep their trousers seen from behind, the half-giants' tunic no longer
 all but goes in the low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard no longer comes and
 goes. White dots and grey beads on the halflings, bracer metal on the half-giants' bare wrists, small holes, loose scraps
-of cloak and sleeve, and the half-elf woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
+of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
 **Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
 
 **Borrowed torches and wells work** (area editor, both games, branch `claude/borrowed-torches`). **Fixed**: torches,
