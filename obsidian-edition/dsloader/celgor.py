@@ -407,7 +407,7 @@ def face_chunk() -> bytes:
 #
 # The show's Defiler is object 296, which the arena's waves and the war's Defilers share, and the
 # pens' defiler is Kalzith's object 1000 (kalzith.py): both drawn with the arena Defiler's picture,
-# STOCK (STOCK + 1 in a fight). So the object keeps it and Celgor's map thing is given FIGURE in
+# STOCK (STOCK + 1 in a fight), or npcgear.py's of it with a dagger. So the object keeps it and Celgor's map thing is given FIGURE in
 # its place as he is seen, only where he is Celgor: in the show (in_show) and on his walk to the party after it
 # (RESULT at WON or WALKING),
 # and in the pens once he has come back to them (RESULT at GONE). A map thing names its picture at
@@ -485,13 +485,15 @@ def own_figure(gd) -> bool:
     obj = _figure_object(gd)
     if obj is None:
         return False
+    from . import npcgear
     base = gd.ds * 16 + THINGS
     table = gd.guest.read(base, game.MAP_THING_COUNT * THING_SIZE)
+    drawn = npcgear.pictures_of(STOCK)  # (with his dagger in hand, where the Loader drew one)
     changed = False
     for thing in range(game.PARTY_SIZE, game.MAP_THING_COUNT):
         at = thing * THING_SIZE
         picture, number = struct.unpack_from("<Hh", table, at + THING_PICTURE)
-        if picture == STOCK and number == obj:
+        if picture in drawn and number == obj:
             gd.guest.write(base + at + THING_SLOT, struct.pack("<H", NO_SLOT))
             gd.guest.write(base + at + THING_PICTURE, struct.pack("<H", FIGURE))
             changed = True
