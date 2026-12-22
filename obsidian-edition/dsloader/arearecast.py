@@ -9,7 +9,8 @@ A layout can borrow the set and have its own ground there instead:
                    "low": [{"art": "grey-isles/druid", "tile": 103}, ...]}}
 
 In Wake of the Ravager the key is "-5", as the kit is the other game's. Wake has no wall pictures, so its rims are
-scenery, listed by square: "rims": [[column, row, picture], ...].
+scenery, listed by square: "rims": [[column, row, picture], ...]. A fourth number names the area of another kit
+than the cliffs: [40, 22, 3, 28].
 
 "land" and "low" are the four tiles of a repeating ground, in reading order. "ramp" lists colours of the
 layout's palette, dark to light, for the kit's rock. The kit (art/grey-isles/recast/NAME.json) holds no picture:
@@ -17,7 +18,8 @@ layout's palette, dark to light, for the kit's rock. The kit (art/grey-isles/rec
 and "walls" are our own stencils, a bit for each pixel where the plain ground above the cliff shows.
 
 Area 31's ruined brick walls are the kit "ruins". Its "rock" lists the brick's colours in steps from dark to light,
-and its "shade" stencils show where the wall shades the ground: there "low" is the four tiles of shaded ground.
+and its "shade" stencils show where the wall shades the ground: there "low" is the four tiles of shaded ground. Without "low" the
+builder shades the land itself.
 
 Area 28's dungeon is the kit "dungeon". Its floor is part of the set, lit and shaded, so it needs no "land" or "low":
 a second ramp, "floor", colours it. areadungeon.py lays it.
@@ -30,6 +32,7 @@ from . import art, icons, isles
 
 SIDE = 16
 # A tile that shows this much ground is made for the square of the ground it stands on; the rest keep one.
+# A layout short of tile numbers can ask for more in its own "open".
 OPEN = 48
 
 
@@ -50,7 +53,8 @@ def stencil(rows):
 
 
 class Recast:
-    def __init__(self, stock, area, rule, palette, default):
+    def __init__(self, stock, layout, area, palette, default):
+        rule = layout["recast"][str(area)]
         self.stock, self.area, self.kit = stock, area, kit(rule["kit"])
         if area != key(stock.game, rule["kit"]):
             raise ValueError(f"The {rule['kit']} kit isn't area {area}'s")
@@ -61,12 +65,20 @@ class Recast:
             self.ramp(self.kit["floor"], rule.get("floor", []))
         self.grounds, self.plain = [], True
         for name in () if "floor" in self.kit else ("land", "low"):
+            if name == "low" and name not in rule and self.kit["shade"]:
+                from . import areashadows
+                dark = areashadows.table(stock, layout.get("shadows", {}), layout["source"], palette)
+                self.grounds.append([[[dark[c] for c in row] for row in rows] for rows in self.grounds[0]])
+                continue
             tiles = [stock.ground_tile(ref, palette) for ref in rule[name]]
             if len(tiles) != 4:
                 raise ValueError(f"Give the four tiles of the {name} ground")
             self.grounds.append([art.decode_frame(chunk)[2] for chunk in tiles])
             self.plain &= len(set(tiles)) == 1
         self.low = set(self.kit["low"])
+        self.open = rule.get("open", OPEN)
+        if type(self.open) is not int or not OPEN <= self.open <= SIDE * SIDE:
+            raise ValueError(f"A recast's \"open\" is a number of pixels, {OPEN} to {SIDE * SIDE}")
         self.source = {}
 
     def ramp(self, steps, ramp):
@@ -94,7 +106,7 @@ class Recast:
         land, shade = self.kit["land"].get(tile), self.kit["shade"].get(tile)
         shown = sum(self.ground(c, land and land[r][k], shade and shade[r][k]) is not None
                     for r, row in enumerate(self.rows(tile)) for k, c in enumerate(row))
-        return x % 2 + y % 2 * 2 if shown >= OPEN else 0
+        return x % 2 + y % 2 * 2 if shown >= self.open else 0
 
     def paint(self, rows, land, phase, shade=None):
         out = []
@@ -144,11 +156,11 @@ def load(stock, layout):
     if not rules:
         return {}
     palette = palette_of(stock, layout)
-    return {int(area): Recast(stock, int(area), rule, palette, nearest(stock, int(area), palette))
-            for area, rule in rules.items()}
+    return {int(area): Recast(stock, layout, int(area), palette, nearest(stock, int(area), palette))
+            for area in rules}
 
 
-# Wake's own rims have this flag. Feet are drawn over them.
+# Wake's own rims have this flag. Feet are drawn over them. The tops of walls go without it, and hide whoever is behind.
 FLAT = 32
 
 
@@ -157,16 +169,17 @@ def rims(stock, layout, recasts, imports):
     listed = layout.get("rims", [])
     if not listed:
         return []
-    if stock.game != "wotr" or not recasts:
-        raise ValueError("Rims are for a Wake of the Ravager map with a cliff kit")
-    (area, recast), = recasts.items()
-    rows = []
-    for x, y, picture in listed:
+    rows, cliffs = [], kit("cliffs")["area"]
+    for x, y, picture, *owner in listed:
+        area = -owner[0] if owner else -cliffs
+        if stock.game != "wotr" or area not in recasts:
+            raise ValueError('Rims are for a Wake of the Ravager map with their kit under "recast"')
+        name = area, picture
         chunk = stock.other.scripts["WALL", -area*100 + picture - 1]
         height = art.decode_frame(chunk)[1]
-        if picture not in imports.rims:
-            obj = imports.rims[picture] = imports.allocate()
-            imports.chunks["BMP ", obj] = recast.wall(picture, chunk)
+        if name not in imports.rims:
+            obj = imports.rims[name] = imports.allocate()
+            imports.chunks["BMP ", obj] = recasts[area].wall(picture, chunk)
             imports.chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, SIDE//2, height, obj, 0)
-        rows.append((x*SIDE + SIDE//2, (y+1)*SIDE, 0, FLAT, imports.rims[picture]))
+        rows.append((x*SIDE + SIDE//2, (y+1)*SIDE, 0, 0 if owner else FLAT, imports.rims[name]))
     return rows

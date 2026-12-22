@@ -111,6 +111,12 @@ class Recast(unittest.TestCase):
         rim = art.decode_frame(chunks["WALL", 2504])[2]
         self.assertEqual(len(rim), art.decode_frame(self.stock.scripts["WALL", 504])[1])
 
+    def test_a_map_short_of_numbers_keeps_more_rock_to_one(self):
+        spots = [(4, 4), (5, 4), (4, 5), (5, 5)]
+        for rule, numbers in ((RULE, 4), (dict(RULE, open=256), 1)):
+            region, _ = self.stock.build(dict(self.layout, recast={"5": rule}, tiles=[[x, y, 5, 20] for x, y in spots]))
+            self.assertEqual(len({region["RMAP", 25][y * areas.COLS + x] for x, y in spots}), numbers)
+
     def test_a_ruined_wall_stands_on_the_layouts_ground_and_shades_it(self):
         lit, dark = [33, 166], [33, 151]
         ruins = {"kit": "ruins", "ramp": list(range(96, 111)), "land": [lit]*4, "low": [dark]*4}
@@ -130,6 +136,6 @@ class Recast(unittest.TestCase):
 
     def test_a_wrong_rule_is_refused(self):
         for wrong in ({"5": dict(RULE, land=RULE["land"][:3])}, {"5": dict(RULE, ramp=[96])}, {"4": RULE},
-                      {"5": dict(RULE, kit="ridge")}):
+                      {"5": dict(RULE, kit="ridge")}, {"5": dict(RULE, open=47)}, {"5": dict(RULE, open="80")}):
             with self.assertRaises(ValueError):
                 self.stock.build(dict(self.layout, tiles=[], recast=wrong))

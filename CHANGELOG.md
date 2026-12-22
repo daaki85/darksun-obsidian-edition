@@ -66,6 +66,11 @@ goes. White dots and grey beads on the halflings, bracer metal on the half-giant
 of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
 **Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
 
+**The mod's figures in the area editor** (both games, branch `claude/redrawn-in-editor`). **Fixed**: the editor showed
+Wake of the Ravager's old figures, and a Shattered Lands map that borrowed one got the old one. Both have the redrawn
+figures now, and the weapons people carry. **New**: Celgor (3150), the thri-kreen's body (2666) and Tyr's small feyrs
+(7000) can be placed in either game (`areaart.modded`, `celgor.py`).
+
 **Borrowed torches and wells work** (area editor, both games, branch `claude/borrowed-torches`). **Fixed**: torches,
 candles, braziers, wells, fire rings, shutters, wardrobes and chests taken from the other game came as pictures only.
 Now Use lights a torch or puts it out, a well gives a drink, a fire ring a rest, a chest opens, and Look names each. They
@@ -77,6 +82,15 @@ and night): a candle or candelabra that is out no longer lights the ground.
 shuts each trigger drawn across a way and walks the map from every arrival. If the party still gets to the other side,
 it names a square on the way round. `missable` in the trigger's instructions silences it (`areaways.py`). It also
 warns of four or more people, creatures or beds in even rows, which the games' own maps do once each (`arealook.py`).
+
+**Figures on film** (branch `claude/figure-film`). **Dev**: `playtest/figfilm.py` films a test fight in either game and
+lists which of an Isles figure's pictures were drawn, checked pixel by pixel against the art. All 35 redrawn figures
+were filmed with it ([log](playtest/logs/2026-12-22-figures-on-film.md)).
+
+**Tyr no longer stays black by day** (branch `claude/tyr-day-black-screen`). **Fixed**: the elven evenings (#1314)
+ended the area's own script early in both games. In Wake of the Ravager the screen was then never lit on coming into
+Tyr by day, and in Shattered Lands' Elven Caravan one place of the game's own, at (8, 88), did nothing. The evenings'
+script now goes back to the area's with 19h (`elvenevenings.py`).
 
 **Elven evenings** (both games, branch `claude/elven-evenings`). **New**: with Day and night on, from 18:00 to 06:00
 elves dance round a fire at Shattered Lands' Elven Caravan and in Tyr's Shadow Square, and an elf throws dice with the

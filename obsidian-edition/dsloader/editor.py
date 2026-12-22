@@ -14,6 +14,9 @@ from PIL import Image, ImageTk
 from . import areaart, areacheck, arealimits, areas, areaset, areastory, areatest, gpl, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .areaeditcliff import Cliffs
+from .areaeditcompare import Compare
+from .areaeditscatter import Scatter
+from .areaeditwalls import Walls
 from .areaeditpiece import Pieces
 from .areaeditview import View, HINT
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
@@ -89,7 +92,9 @@ class Editor:
         bar.pack(fill="x")
         for label, command in (("Game folder", self.folder), ("Open area", self.open_area),
                                ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load), ("Copy a piece", self.copy_piece),
-                               ("Cliffs", self.draw_cliffs),
+                               ("Cliffs", lambda: self.draw_with(self.cliffs)),
+                               ("Walls", lambda: self.draw_with(self.walls)),
+                               ("Scatter", lambda: self.draw_with(self.scattering)),
                                ("Save", self.save), ("Save as", lambda: self.save(True)),
                                ("Undo", self.undo), ("Doorway", self.door), ("Scripts", self.scripts),
                                ("Check area", self.check_area), ("Test from here", self.test_here), ("Shadows", lambda: self.switch("Shadows"))):
@@ -97,7 +102,7 @@ class Editor:
         buttons = bar.winfo_children()
         def wrap(event):
             widths = [b.winfo_reqwidth() for b in buttons]
-            columns = next((n for n in (len(buttons), 8, 7) if
+            columns = next((n for n in (len(buttons), 9, 6) if
                             event.width >= sum(max(widths[i::n]) for i in range(n))), 5)
             if getattr(bar, "columns", None) == columns:
                 return
@@ -236,6 +241,7 @@ class Editor:
             self.menu.button(self.viewbar, f"Back {other}" if self.neighbour else f"View {other}",
                              self.flip, active=self.neighbour).pack(side="left", padx=(6, 1))
             self.menu.button(self.viewbar, "Locate", self.locate).pack(side="left")
+        self.menu.button(self.viewbar, "Compare", lambda: self.compare.show(ERRORS)).pack(side="left", padx=(6, 1))
         self.view.controls(self.viewbar)
 
     def toggle(self, var):
@@ -285,7 +291,8 @@ class Editor:
             self.view.close()
         self.view = View(self)
         self.pieces = Pieces(self)
-        self.cliffs = Cliffs(self)
+        self.cliffs, self.walls, self.scattering = Cliffs(self), Walls(self), Scatter(self)
+        self.compare = Compare(self)
         self.map.xview_moveto(0)
         self.map.yview_moveto(0)
         self.draw()
@@ -468,6 +475,8 @@ class Editor:
             return
         try:
             usage = arealimits.preview(self.stock, layout)
+            memory = areastory.memory(self.stock, layout, areastory.reservations(self.stock.game, self.path))
+            usage.append(arealimits.Usage("Story memory (all maps)", memory.total - memory.free, memory.total))
         except ERRORS as error:
             # Keep navigable findings even while the story is incomplete.
             usage = []
@@ -924,34 +933,44 @@ class Editor:
             return
         if self.view.on:
             self.view.toggle()
-        self.cliffs.stop()
+        self.put_down()
         return self.pieces.choose(ERRORS)
 
-    def draw_cliffs(self):
+    @property
+    def drawing(self):
+        """The one of Cliffs, Walls and Scatter that has the map's clicks."""
+        return next((tool for tool in (self.cliffs, self.walls, self.scattering) if tool.active), None)
+
+    def put_down(self):
+        if self.drawing:
+            self.drawing.stop()
+
+    def draw_with(self, tool):
         if not self.layout or self.neighbour:
-            self.status.set("Open the area you want the cliffs on first.")
+            self.status.set("Open the area you want to draw on first.")
             return
         if self.view.on:
             self.view.toggle()
         self.pieces.drop()
+        self.put_down()
         try:
-            return self.cliffs.choose(ERRORS)
+            return tool.choose(ERRORS)
         except ERRORS as error:
-            self.cliffs.stop()
-            messagebox.showerror("Cliffs", str(error))
+            tool.stop()
+            messagebox.showerror(tool.NAME, str(error))
 
     def escape(self):
         """Put down whatever the pointer holds."""
         if self.pieces.carried:
             self.pieces.drop()
-        if self.cliffs.active:
-            self.cliffs.back(ERRORS)
+        if self.drawing:
+            self.drawing.back(ERRORS)
 
     def hint(self):
         if self.pieces.carried:
             self.pieces.hint()
-        elif self.cliffs.active:
-            self.cliffs.hint()
+        elif self.drawing:
+            self.drawing.hint()
         elif self.view.active():
             self.status.set(HINT)
         elif self.neighbour:
@@ -1438,8 +1457,8 @@ class Editor:
         if self.pieces.carried and not self.neighbour:
             self.pieces.press(x, y, ERRORS)
             return
-        if self.cliffs.active and not self.neighbour:
-            self.cliffs.press(x, y, ERRORS)
+        if self.drawing and not self.neighbour:
+            self.drawing.press(x, y, ERRORS)
             return
         if self.testing:
             self.testing = False
@@ -1506,8 +1525,8 @@ class Editor:
         if self.panning:
             self.map.scan_dragto(event.x, event.y, gain=1)
             return
-        if self.cliffs.points:
-            self.cliffs.drag(*self.point(event))
+        if self.drawing and self.drawing.points:
+            self.drawing.drag(*self.point(event))
             return
         if self.door_drag:
             x, y = self.point(event)
@@ -1578,8 +1597,8 @@ class Editor:
         if self.panning:
             self.panning = False
             return
-        if self.cliffs.points:
-            self.cliffs.release(ERRORS)
+        if self.drawing and self.drawing.points:
+            self.drawing.release(ERRORS)
             return
         if self.door_drag:
             self.drag(event)

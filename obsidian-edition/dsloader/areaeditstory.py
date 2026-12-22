@@ -326,7 +326,12 @@ def stock_steps(stock):
 REACTIONS = {"sight": "First sight", "attacked": "When attacked", "killed": "When killed"}
 
 
+STONE = "#6d6590"  # the other maps' part of the story memory's bar
+
+
 class StoryDialog:
+    GAUGE = 760  # How wide the story memory's bar is.
+
     def __init__(self, editor, errors):
         self.editor, self.errors = editor, errors
         self.menu, self.stock = editor.menu, editor.stock
@@ -335,6 +340,8 @@ class StoryDialog:
         tabs = [tk.Frame(panel, bg=NIGHT) for _ in range(2)]
         for bar in tabs:
             bar.pack(pady=2)
+        self.gauge = tk.Canvas(panel, bg=NIGHT, highlightthickness=0, width=self.GAUGE, height=40)
+        self.gauge.pack(pady=(4, 0))
         self.body = tk.Frame(panel, bg=NIGHT)
         self.body.pack(fill="both", pady=8)
         self.flush = None
@@ -373,9 +380,23 @@ class StoryDialog:
             for widget in self.body.winfo_children():
                 widget.destroy()
             page()
+            self.measure()
             self.menu.show(self.window)
         except self.errors as error:
             messagebox.showerror("Check the script", str(error), parent=self.window)
+
+    def measure(self):
+        """The bar that shows how full the story memory is: this map's part, the other maps' and what is free."""
+        memory = areastory.memory(self.stock, self.data, self.taken)
+        self.gauge.delete("all")
+        full = memory.free * 10 < memory.total
+        self.gauge.create_text(self.GAUGE//2, 9, text=str(memory), fill=AMBER if full else INK, font=("Helvetica", -14))
+        self.gauge.create_rectangle(0, 21, self.GAUGE-1, 37, fill=WELL, outline=INK)
+        x = 1
+        for count, colour in ((memory.others, STONE), (memory.here, GOLD)):
+            wide = round(count * (self.GAUGE-2) / memory.total)
+            self.gauge.create_rectangle(x, 22, x+wide, 36, fill=colour, outline="")
+            x += wide
 
     def apply(self):
         borrowed = areaart.Imports(self.stock)
@@ -841,7 +862,7 @@ class StoryDialog:
             self.loot(actor)
         if actor["mood"] == "talk":
             self.menu.label(bar, "Face").pack(side="left", padx=6)
-            choices = ["Automatic", *isles.faces(self.stock.game)]
+            choices = ["Automatic", *isles.FACES]
             choices.extend(map(str, ssiart.FACES[self.stock.game]))
             face = ttk.Combobox(bar, values=choices, state="readonly", width=14)
             face.set(str(actor.get("face", "Automatic")))
@@ -850,7 +871,7 @@ class StoryDialog:
                                "Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
 
         art = self.editor.borrowed.refs.get(number)
-        disguised = (isinstance(art, dict) and art.get("art", "").split("/")[-1] in isles.figures(self.stock.game)
+        disguised = (isinstance(art, dict) and art.get("art", "").split("/")[-1] in isles.FIGURES
                      and "change" in isles.bank(isles.key(art)))
         keep_reveal = areaeditpages.reveal_fields(self, actor) if disguised else None
 

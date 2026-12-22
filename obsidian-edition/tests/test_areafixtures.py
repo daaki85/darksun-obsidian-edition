@@ -96,5 +96,27 @@ class Borrowed(unittest.TestCase):
         self.assertTrue(areacheck.item_flags(stock.other, 1326, areacheck.USES) & areaart.OPENS)
 
 
+@unittest.skipUnless(SL and WOTR, "needs both games")
+class OurArt(unittest.TestCase):
+    """The editor shows, and a map borrows, the figures as the mod draws them."""
+    def test_our_people_are_listed(self):
+        stock = areas.Stock(SL, "sl", WOTR)
+        self.assertEqual((stock.names[3150], stock.names[2666], stock.other.names[7000]),
+                         ("Celgor", "Dead Body", "Feyr"))
+        self.assertEqual(struct.unpack_from("<H", stock.objects["OJFF", 3150], 12)[0], 3150)
+        for kind, n in (("BMP ", 3150), ("BMP ", 3151), ("BMP ", 7000)):
+            self.assertIn((kind, n), stock.objects if n != 7000 else stock.other.objects)
+
+    def test_a_borrowed_figure_is_the_redrawn_one(self):
+        from dsloader import gff, ravfigures
+        stock = areas.Stock(SL, "sl", WOTR)
+        original = gff.read_gff((Path(WOTR) / "OBJEX.GFF").read_bytes())
+        redrawn = ravfigures.object_chunks(original)
+        obj = next(n for kind, n in redrawn if kind == "OJFF")
+        self.assertNotEqual(stock.other.objects["OJFF", obj], original["OJFF", obj])
+        picture, = struct.unpack_from("<H", stock.other.objects["OJFF", obj], 12)
+        self.assertNotIn(("BMP ", picture), original)
+
+
 if __name__ == "__main__":
     unittest.main()

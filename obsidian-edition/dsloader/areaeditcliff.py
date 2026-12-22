@@ -30,13 +30,26 @@ def inside(points):
 
 
 class Cliffs:
+    NAME, SHAPES = "Cliffs", SHAPES
+
     def __init__(self, editor):
         self.editor = editor
-        self.shape = "ground"
+        self.shape = self.SHAPES[0][1]
         self.active = False  # Drawing: the map's clicks are ours.
         self.picking = None  # "land" or "low" while the next click chooses that ground.
         self.use = None
         self.points = []
+        self.map = None  # Which map the colours were chosen for.
+
+    def fresh(self):
+        """Choose the grounds and colours again once another map is open."""
+        now = self.editor.path, *(self.editor.layout[k] for k in ("game", "source", "area"))
+        if now != self.map:
+            self.forget()
+            self.map = now
+
+    def forget(self):
+        self.use = None
 
     # ---- on the map ----
     def hint(self):
@@ -47,10 +60,10 @@ class Cliffs:
         self.editor.status.set(f"{self.title()}. {self.told()} Escape when done.")
 
     def title(self):
-        return next(title for title, shape, _ in SHAPES if shape == self.shape)
+        return next(title for title, shape, _ in self.SHAPES if shape == self.shape)
 
     def told(self):
-        return next(text for _, shape, text in SHAPES if shape == self.shape)
+        return next(text for _, shape, text in self.SHAPES if shape == self.shape)
 
     def back(self, errors):
         """Escape: from choosing a ground to the window, else out of drawing."""
@@ -77,11 +90,12 @@ class Cliffs:
         at = max(0, min(COLS-1, x//SQ)), max(0, min(ROWS-1, y//SQ))
         if not self.points or at == self.points[-1]:
             return
-        size = SQ * self.editor.zoom
-        a, b = self.points[-1]
-        self.editor.map.create_line((a+.5)*size, (b+.5)*size, (at[0]+.5)*size, (at[1]+.5)*size,
-                                    fill=MARK, width=3, tags="cliff")
+        self.trace(self.points[-1], at, SQ * self.editor.zoom)
         self.points.append(at)
+
+    def trace(self, last, at, size):
+        """Show the stroke as it grows."""
+        self.editor.map.create_line(*((v+.5)*size for v in (*last, *at)), fill=MARK, width=3, tags="cliff")
 
     def release(self, errors):
         points, self.points = self.points, []
@@ -99,8 +113,12 @@ class Cliffs:
         try:
             drawn = areacoast.draw(editor.stock, editor.layout, self.shape, squares, self.use)
         except errors as error:
-            messagebox.showerror("Cliffs", str(error))
+            messagebox.showerror(self.NAME, str(error))
             return
+        self.keep(drawn)
+
+    def keep(self, drawn):
+        editor = self.editor
         editor.before()
         editor.layout = drawn.layout
         if editor.commit():
@@ -112,6 +130,7 @@ class Cliffs:
         editor, menu = self.editor, self.editor.menu
         self.active = True
         self.picking = None
+        self.fresh()
         self.use = self.use or areacoast.grounds(editor.stock, editor.layout)
         window, panel = menu.dialog(editor.root, "Cliffs")
         shapes = tk.Frame(panel, bg=NIGHT)
@@ -146,13 +165,25 @@ class Cliffs:
             menu.button(grounds, "Pick on the map", sample).grid(row=2, column=column, padx=24)
         menu.label(panel, "The rock's colours", AMBER).pack(pady=(12, 4))
         ramps = areacoast.ramps(editor.stock, editor.layout)
-        if self.use.ramp not in ramps:
-            ramps.insert(0, self.use.ramp)
+        self.swatches(panel, ramps, self.use.ramp, lambda ramp: setattr(self, "use", self.use._replace(ramp=ramp)))
+        if "recast" in editor.layout:
+            menu.label(panel, "Every cliff on the map takes these grounds and colours.", GOLD).pack(pady=(8, 0))
+        window.start = self.foot(window, panel)
+        row()
+        window.pick = pick
+        menu.show(window)
+        return window
+
+    def swatches(self, panel, ramps, now, choose):
+        """Bars of the palette's colours to click on. CHOOSE is called with the one clicked."""
+        editor = self.editor
+        if now not in ramps:
+            ramps.insert(0, now)
         bars = tk.Canvas(panel, bg=NIGHT, highlightthickness=0, width=512, height=26 * ((len(ramps)+1) // 2))
         bars.pack()
         palette = arearecast.palette_of(editor.stock, editor.layout)
 
-        def paint():
+        def paint(now):
             bars.delete("all")
             for i, ramp in enumerate(ramps):
                 x, y = i % 2 * 258, i // 2 * 26
@@ -160,18 +191,21 @@ class Cliffs:
                     c = ramp[n * len(ramp) // 240]
                     bars.create_line(x+6+n, y+4, x+6+n, y+20, fill="#%02x%02x%02x" % tuple(
                         v*255//63 for v in palette[3*c:3*c+3]))
-                if ramp == self.use.ramp:
+                if ramp == now:
                     bars.create_rectangle(x+3, y+1, x+248, y+22, outline=MARK, width=2)
 
-        def rock(event):
+        def click(event):
             i = event.y // 26 * 2 + event.x // 258
             if i < len(ramps):
-                self.use = self.use._replace(ramp=ramps[i])
-                paint()
-        bars.bind("<Button-1>", rock)
-        paint()
-        if "recast" in editor.layout:
-            menu.label(panel, "Every cliff on the map takes these grounds and colours.", GOLD).pack(pady=(8, 0))
+                choose(ramps[i])
+                paint(ramps[i])
+        bars.bind("<Button-1>", click)
+        paint(now)
+        return bars
+
+    def foot(self, window, panel):
+        """The window's Draw and Cancel. Gives what Draw does."""
+        menu = self.editor.menu
         foot = tk.Frame(panel, bg=NIGHT)
         foot.pack(pady=(12, 0))
 
@@ -182,15 +216,13 @@ class Cliffs:
         def cancel():
             window.destroy()
             self.stop()
-        menu.button(foot, "Draw", start, active=True).pack(side="left", padx=6)
+        window.draw = menu.button(foot, "Draw", start, active=True)
+        window.draw.pack(side="left", padx=6)
         menu.button(foot, "Cancel", cancel).pack(side="left", padx=6)
         window.protocol("WM_DELETE_WINDOW", cancel)
         window.bind("<Return>", lambda e: start())
         window.bind("<Escape>", lambda e: cancel())
-        row()
-        window.start, window.pick = start, pick
-        menu.show(window)
-        return window
+        return start
 
     def ground(self, refs):
         """A picture of a ground's four tiles, twice across."""

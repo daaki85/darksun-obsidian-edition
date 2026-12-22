@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areas, art, dataitems, game, gpl, kalzith, stealth, wotrart  # noqa: E402
+from dsloader import areas, art, dataitems, game, gff, gpl, kalzith, stealth, wotrart  # noqa: E402
 from dsloader import elvenevenings as ee  # noqa: E402
 from test_nighthunters import Run  # noqa: E402
 
@@ -84,6 +84,19 @@ class Evenings(unittest.TestCase):
             for flag in place.hostile:
                 self.assertEqual(Square(place, ee.ARRIVE, 22, flags=(flag,)).there, {})
 
+    def test_a_called_script_goes_back(self):
+        """19h goes back to the script that called (14h). 31h and 15h end that one too: Tyr stayed black by day,
+        its master script never reaching the command that lights the screen."""
+        for place, _ in PLACES:
+            for night in (True, False):
+                made = {n: gpl.decode(code, b"") for n, code in ee.scripts(place, night).items()}
+                called = {op.args[1][1] for ops in made.values() for op in ops if op.code == 0x14} \
+                    | {place.scripts + ee.ARRIVE}  # (the master script's)
+                self.assertEqual(called, {place.scripts + ee.ARRIVE})
+                for number in called:
+                    ends = [op.code for op in made[number][1:] if op.code in (0x15, 0x19, 0x31)]
+                    self.assertEqual(ends[0], 0x19, number)
+
     def test_struck_they_stay_away_for_the_night(self):
         for place, _ in PLACES:
             left = Square(place, ee.FLEE, 22, ee._objects(place))
@@ -141,7 +154,8 @@ class GameFiles(unittest.TestCase):
 
     def test_the_people(self):
         for place, wake in PLACES:
-            stock = self.stock[wake].objects
+            files = self.stock[wake].files  # (the game's own: Stock.objects has these people already)
+            stock = gff.read_gff(files["OBJEX.GFF" if wake else "SEGOBJEX.GFF"].read_bytes())
             made = ee.object_chunks(stock, wake)
             self.assertFalse(set(made) & set(stock))
             sheets = set()
