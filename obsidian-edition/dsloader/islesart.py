@@ -36,7 +36,7 @@ OUTER_PAIRS = {
 }
 OUTER = (*OUTER_PAIRS, *OUTER_PAIRS.values(), "spring-fountain")
 LANDSCAPE = ("druid-hut", "conifer", "olive", "grove-stone", "giant-hut", "giant-seat",
-             "boulder-pile", "smoke-vent", "broken-column", "tomb", "tomb-open", "ember-vent", "bone-heap")
+             "chief-hut", "squat-hut", "fallen-hut", "boulder-pile", "smoke-vent", "broken-column", "tomb", "tomb-open", "ember-vent", "bone-heap")
 # The thorns the Druid's maze is grown from. They stand close, each over its neighbour.
 THICKETS = tuple(f"{kind}-{n}" for kind, count in (("thicket", 6), ("wide-thicket", 4), ("low-thicket", 3))
                  for n in range(1, count + 1))

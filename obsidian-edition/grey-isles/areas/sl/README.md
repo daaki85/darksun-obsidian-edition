@@ -146,13 +146,14 @@ three files.
 | 16 | Shaman | Hut (83,43), shaman (83,45), fire (82,47), approach (82,48). |
 | 16 | Burial ground | Kivssan's marker (43,24), approach (43,25). |
 | 37 | Outer shoal | Arrive (57,85), travel (57,86), mooring (56,92). Pyre (68,81), light it from (68,82). |
-| 37 | Causeway | Cross (62,66,3,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
-| 37 | Camp | Doorways (44,38), (64,27), (85,39). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (69,42). |
-| 37 | Pen | Gap (41,49,1,2), trough (32,48). Herd at (32,50), (35,50), (38,50), (32,53), (35,53), (38,53). |
-| 37 | East cove | Approach (100,38). Eight places at columns 105,107,109,111 on rows 38 and 41. |
-| 37 | Terrace | Steps (48,28,3,2). Stones (45,23) and (55,23), bloom (50,22). Approach (50,23). |
-| 37 | Wind ledge | Steps (72,16,3,2). Stand at (73,6). |
-| 37 | Vents | (40,54), (84,49), (57,30), (73,22), (33,36), (92,45), (95,34), (76,60). |
+| 37 | Causeway | Cross (62,66,4,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
+| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (69,42). The vent the chief warns of (71,38). |
+| 37 | Pen | A ring of boulders. Gap (41,48,1,4), trough (32,48). Herd at (32,50), (35,50), (38,50), (32,53), (35,53), (38,53). |
+| 37 | East cove | Approach (100,38), strip (103,36,1,8). Eight places at columns 105,107,109,111 on rows 38 and 41. |
+| 37 | Terrace | Steps (48,27,4,6), strips (48,29,4,1) and (38,25,20,1). Stones (45,23) and (55,23), bloom (50,22). Approach (50,23). |
+| 37 | Wind ledge | Steps (78,14,4,6). Stand at (73,6). |
+| 37 | Great crater | (94,65). Reach it from the north-west, between the crag and the cliff. |
+| 37 | Ruined arch | (108,26), on the point north of the cove. |
 
 For the lamp hooks use the existing two actor anchors and the new
 `lamp-switch-1`, `lamp-switch-2` and `lamp-switch-3` at pixel positions

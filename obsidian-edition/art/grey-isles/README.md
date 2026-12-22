@@ -156,6 +156,9 @@ to `wide-thicket-4` and `low-thicket-1` to `low-thicket-3` close together, each 
 the next, and block the squares under them (grid 192, which also stops the view).
 The Druid's maze is made that way.
 
+`chief-hut`, `squat-hut` and `fallen-hut` are the giants' three homes, in the basalt and earth
+colours of the lava maps (source areas 6 and 27). On another palette their colours are wrong.
+
 Use `tomb` as the switch and `tomb-open` for a fixed open picture.
 Only `ember-vent` emits light. `halfling-bloom` is supplied
 as a separate inventory picture in items/sl. `heir-well`, `survivor-well` and `chief-giant`
