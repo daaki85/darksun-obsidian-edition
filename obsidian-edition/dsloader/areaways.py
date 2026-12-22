@@ -176,7 +176,7 @@ def needed(layout, node):
         if isinstance(value, list):
             for part in value:
                 look(part)
-    look([layout.get(key, []) for key in ("actors", "triggers", "encounters", "hooks", "shifts")])
+    look([layout.get(key, []) for key in ("actors", "triggers", "encounter", "questions", "hooks", "shifts")])
     return sorted(mine & asked - others)
 
 
