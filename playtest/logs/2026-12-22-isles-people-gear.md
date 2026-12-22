@@ -44,6 +44,9 @@ sets added up (4 halves), so the spearman struck twice with the polearm. `islesr
 party dealt 139 damage and took 3." A spearman: one Bone Polearm blow, then the bite. A bare runner: claw, claw, bite, as
 before. The leader died before his turn again.
 
+**In the arena** (the arena thread, on this branch at c71e83d5a, the second trip): the spearman struck once with his
+Bone Polearm (1d10), then bit K'ratchek for 4 (1d6); the bare runner made three attacks, a claw hitting for 1 (1d3).
+
 **Abilities.** The house's real soldiers have the Arena Guard's abilities (17/18/18/12/16/12, the user's pick). The pens'
 guard showed "target AC 3" (10, less 3 for leather, less 4 for DEX 18) and "+2 DEX" on his initiative.
 
