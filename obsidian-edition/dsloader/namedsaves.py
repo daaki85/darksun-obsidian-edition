@@ -257,6 +257,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
             except OSError:
                 pass
     folder = saves_dir(game_dir, wotr, overlay)
+    os.makedirs(folder, exist_ok=True)  # (a folder of the saves' own is first made by a start: ownsaves.bring)
     filename = slot_file(page, slot)
     path = existing_slot(folder, filename) or os.path.join(folder, filename)
     write_atomic(path, data)

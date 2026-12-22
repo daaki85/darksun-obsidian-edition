@@ -68,6 +68,8 @@ sick heir lies in a bed like the game's own patient's, and tosses and turns in i
 `claude/launcher-saves-folder`). **New**: RecompLauncher keeps a game's saves in its own data folder. When Dark Sun
 Recompiled starts the Loader from there (`DS_LOADER_SAVES`), the Loader reads and writes the saves and the roster in
 that folder, and leaves the game's folder as it was. Without it nothing changes (`ownsaves.py`).
+**Fixed** on the way (Wake of the Ravager): older saves keep their dates when the Loader makes their character sheets
+bigger, so a quick save still replaces the oldest one and quick load still loads the newest (`ravager.widen_files`).
 
 **New maps entered from Tyr** (area editor, both games, branch `claude/doorway-from-tyr`). **Fixed**: a new map with a
 doorway from Tyr was left out of the start ("Unexpected end of MAS 50") since the feyrs came to its streets, as was one

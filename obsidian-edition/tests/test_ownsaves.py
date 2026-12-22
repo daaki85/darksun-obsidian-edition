@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import areatest, gff, launch, namedsaves, ownsaves, quicksave, ravager, ravtransfer, sfxvolume  # noqa: E402
+from test_namedsaves import build_gff, save  # noqa: E402
 from test_ravsheet import gff_file, record_list  # noqa: E402
 from test_sfxvolume import roster, sl_pref  # noqa: E402
 
@@ -72,6 +73,26 @@ class OwnSaves(unittest.TestCase):
         wide = gff.read_gff((self.own() / "CHARSAVE.GFF").read_bytes())
         self.assertEqual(ravager.resized_chunks(wide, ravager.SHEET_SIZE), {})
         self.assertNotEqual((self.own() / "CHARSAVE.GFF").read_bytes(), before["CHARSAVE.GFF"])
+
+    def test_quick_saves_keep_their_order_when_widened(self):
+        self.sequel = True
+        for slot in range(1, 6):  # (1 the newest)
+            path = self.game / f"SAVQ{slot:02d}.SAV"
+            path.write_bytes(gff_file({("CHAR", 32): record_list(0x42)}))
+            os.utime(path, (2000 - slot, 2000 - slot))
+        self.assertEqual(len(ravager.widen_files(ownsaves.bring(str(self.game)))), 5)
+        self.assertEqual(quicksave.newest_slot(str(self.game), True), 1)
+        self.assertEqual(quicksave.next_slot(str(self.game), (1, 2, 3, 4, 5), True), 5)
+
+    def test_a_save_put_back_before_the_first_start_makes_the_folder(self):
+        for self.sequel in (False, True):
+            data = build_gff({ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
+                              ("STXT", 1): b"Trustee\0"}) if self.sequel else save("Trustee")
+            copy = self.root / "copy.sav"
+            copy.write_bytes(data)
+            namedsaves.restore(str(copy), str(self.game), 1, 1, str(self.root / "named"), self.sequel, False)
+            self.assertEqual(namedsaves.save_name((self.own() / "SAVE01.SAV").read_bytes(), self.sequel), "Trustee")
+            self.assertEqual(self.files(), {})
 
     def test_shattered_lands_volume_is_set_in_the_saves_own_folder_alone(self):
         (self.game / "CHARSAVE.GFF").write_bytes(roster(sl_pref(255, 63, 255)))
