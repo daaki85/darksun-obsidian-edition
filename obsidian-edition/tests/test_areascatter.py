@@ -90,6 +90,21 @@ class Games(unittest.TestCase):
             self.assertTrue(any("game" in ref for ref in refs) and any("art" in ref for ref in refs))
             stock.build(thrown.layout)
 
+    def test_the_isles_pieces_shut_what_they_stand_on(self):
+        """On ground with blocking of its own, and on a game's map as it comes, where the builder sees to it."""
+        inside = [(x, y) for x in range(30, 90) for y in range(20, 80)]
+        for stock in self.stocks:
+            crate = [p for p in areascatter.isles(stock) if p.name == "crate"]
+            mine = field(stock)
+            theirs = {k: mine[k] for k in ("game", "area", "version", "name")} | {"source": HOME[stock.game]}
+            for layout in (mine, theirs):
+                thrown = areascatter.scatter(stock, layout, inside, crate, 4, seed=1).layout
+                old, new = (stock.build(one)[0]["GMAP", layout["area"]] for one in (layout, thrown))
+                shut = {(i % areas.COLS, i // areas.COLS) for i, v in enumerate(new) if v >= 64 > old[i]}
+                rows = [row for i, row in thrown["objects"] if i is None]
+                self.assertEqual(shut, {(x//SQ, y//SQ) for x, y, *_ in rows}
+                                 | {((x+i)//SQ, y//SQ) for x, y, *_ in rows for i in (-4, 4)})
+
     def test_nothing_fits_in_a_wall(self):
         stock = self.stocks[0]
         layout = areawalls.draw(stock, field(stock), "rock", [(20, 20), (50, 50)]).layout

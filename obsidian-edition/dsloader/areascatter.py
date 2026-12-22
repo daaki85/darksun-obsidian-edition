@@ -122,7 +122,7 @@ def isles(stock):
 
 def under(pick, x, y):
     """The squares a piece shuts, its foot at a point."""
-    return below(pick.frame, x, y)
+    return below(pick.frame, x, y) if pick.area else set(islesart.footprint(*pick.spot(x, y), pick.left))
 
 
 def below(frame, x, y):
@@ -251,8 +251,9 @@ def put(stock, layout, placed):
     edits = {(r[0], r[1]): r for r in layout.get("grid", [])}
     for pick, x, y, turned in placed:
         layout.setdefault("objects", []).append([None, [*pick.spot(x, y), 0, pick.habit.flags | (0x80 if turned else 0), pick.ref]])
-        if pick.habit.blocks and pick.area:  # (the builder shuts the squares under the Isles' own)
-            for at in under(pick, x, y):
+        for at in under(pick, x, y) if pick.habit.blocks else ():
+            # The builder shuts the squares under the Isles' own, but for those the layout has a value for.
+            if pick.area or at in edits:
                 edits[at] = [*at, grid[square(*at)] & 31 | BLOCKED]
     if edits:
         layout["grid"] = list(edits.values())
