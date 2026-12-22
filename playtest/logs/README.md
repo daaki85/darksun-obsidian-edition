@@ -861,3 +861,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-ravager-area-shade.md) | Wake of the Ravager's shade after a move to another area: the last area's colours before, right at the first drawing after, on five areas; Shattered Lands not affected |
 | [2026-12-22](2026-12-22-two-keys-freeze.md) | Two keys pressed close together stop either game for good; the guard mended, with a control |
 | [2026-12-22](2026-12-22-elven-evenings.md) | Elven evenings at the caravan and in Shadow Square: dance, dice, moon reading, night shop, dawn, a fight, save and load; the sequel's room for people found |
+| [2026-12-22](2026-12-22-outfit-pixels.md) | Stray and missing pixels in the class outfits repaired: single pictures of an outfit held on the party in both games, before and after (`outfitpose.py`) |

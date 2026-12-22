@@ -366,6 +366,9 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
 - **Grab the window, not the screen**: `import -window $(xdotool search --class dosbox | tail -1)`. A crop of
   the root window misses: after `ravload.sh` the sequel's 640x480 window doesn't sit at the screen's corner
   ([2026-11-28](logs/2026-11-28-outfit-colours.md)).
+- **One walking or fighting picture of an outfit, held still**: `outfitpose.py OBJECT=FIGURE:OUTFIT:POSE`, in both
+  games, with `PT_CODE` for the build before a change. The party's close ranks hide some members (in the
+  sequel object 300): put the figure to look at on 305 or 308. Two games on one display cover each other's grabs ([2026-12-22](logs/2026-12-22-outfit-pixels.md)).
 - **A dressed figure checked with `outfitlive.py`** matches the Loader's copy only with the portrait palette set
   (`spritegear.set_palette`, which the tool now does): without it the steady-colour remap is skipped on the
   tool's side and every dressed figure reads "as built [False, False]"

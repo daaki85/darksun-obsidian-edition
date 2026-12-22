@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Gaps and stray pixels in the class outfits** (both games, branch `claude/outfit-pixel-fixes`). **Fixed**: the Mul's tunic
+keeps its top in two swings, halfling Psionicists keep their trousers seen from behind, the half-giants' tunic no longer
+all but goes in the low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard no longer comes and
+goes. White dots and grey beads on the halflings, bracer metal on the half-giants' bare wrists, small holes, loose scraps
+of cloak and sleeve, and the half-elf woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
+**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
+
 **Elven evenings** (both games, branch `claude/elven-evenings`). **New**: with Day and night on, from 18:00 to 06:00
 elves dance round a fire at Shattered Lands' Elven Caravan and in Tyr's Shadow Square, and an elf throws dice with the
 party for 5, 20 or 50 ceramic pieces. In the caravan Madame Larissa reads the moons for 50, and tells of something the

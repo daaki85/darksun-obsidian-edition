@@ -3,13 +3,17 @@
 SPOTS are for every outfit of a figure: specks of the game's own picture that no outfit painted over (a white dot,
 a grey bead of an old bracelet) and pixels several outfits left empty. A spot is repaired only where the outfit
 holds what the table says is wrong there, so a kit that covers it keeps its own paint.
-PATCHES are for the outfits named: holes in a tunic, and scraps of a cloak that hang from nothing.
+PATCHES are for the outfits named: holes in a tunic, a part of the outfit that one pose left out (the top of a
+tunic, trousers, a shoulder guard), and scraps of a cloak that hang from nothing.
 
 Points are (x, y) in the game's own picture, as an outfit's regions are; a scrap can stand left of it or above it.
 """
+from typing import NamedTuple, Optional
+
 WALK, FIGHT = False, True
 OWN, CLEAR = None, 255  # what a layer holds: the game's own pixel shows, or nothing does
-LEGS = 4  # (classoutfits.LEGS: worn leg armour covers the patch as it does the tunic round it)
+# classoutfits' regions: armour worn on that part covers the patch as it does the outfit round it.
+CHEST, ARMS, LEGS = 1, 2, 4
 
 # (model, combat, frame): {(x, y): (what the outfit holds there, its paint)}
 SPOTS = {
@@ -21,7 +25,9 @@ SPOTS = {
     (2070, FIGHT, 3): {(12, 5): (OWN, 146)},
     (2070, FIGHT, 7): {(0, 20): (OWN, 134)},
     (2070, FIGHT, 12): {(1, 2): (OWN, 129), (3, 12): (OWN, 134)},
-    # The halfling man: a grey bead of his bracelets.
+    # The halfling man: a grey bead of his bracelets, and two on his ankles.
+    (2068, WALK, 7): {(3, 15): (OWN, 146)},
+    (2068, WALK, 9): {(11, 15): (OWN, 129)},
     (2068, FIGHT, 1): {(16, 10): (OWN, 134)},
     (2068, FIGHT, 2): {(7, 13): (OWN, 134)},
     (2068, FIGHT, 3): {(9, 5): (OWN, 134)},
@@ -40,49 +46,164 @@ SPOTS = {
     (2074, FIGHT, 10): {(15, 31): (OWN, 129), (16, 31): (134, 146)},  # (a hole in the bare thigh, and its rim)
     # The half-elf woman: a hole in her neck.
     (307, WALK, 12): {(13, 6): (CLEAR, 146)},
+    # ... and what was left of the human woman's long hair behind her shoulder.
+    (307, FIGHT, 9): {(1, 6): (180, CLEAR), (2, 6): (179, CLEAR), (1, 7): (179, CLEAR)},
     # The human woman: two pixels of a bare calf that her picture's black cloak behind them turned black.
     (2099, WALK, 1): {(13, 20): (133, 146), (14, 21): (134, 129)},
 }
 
+
+class Patch(NamedTuple):
+    roles: tuple
+    part: Optional[int]  # the region the paint joins, None for a scrap that goes
+    points: dict  # {(x, y): its paint}
+    trim: bool  # it keeps its own colours under worn armour, as the rest of that guard does
+
+
+PATCHES = {}  # (model, combat, frame): the patches of that pose
+
+
+def _patch(models, roles, part, poses, trim=False):
+    """POSES of MODELS: {(combat, frame): {(x, y): the paints from there to the right}}."""
+    for (combat, f), runs in poses.items():
+        points = {(x + i, y): paint for (x, y), run in runs.items() for i, paint in enumerate(run)}
+        for model in models:
+            PATCHES.setdefault((model, combat, f), []).append(Patch(roles, part, points, trim))
+
+
 _FIGHTERS = ("Fighter", "Fighter/Psionicist", "Fighter/Thief", "Fighter/Psionicist/Thief")
-# (model, combat, frame): (the outfits, the part of the body or None, {(x, y): its paint})
-PATCHES = {
-    # The dwarves' Fighter tunic: the ground showed through its hem.
-    (2055, WALK, 0): (_FIGHTERS, LEGS, {(7, 14): 89}),
-    (2055, WALK, 3): (_FIGHTERS, LEGS, {(11, 13): 207, (6, 14): 89, (9, 14): 17}),
-    (2055, WALK, 4): (_FIGHTERS, LEGS, {(6, 12): 207}),
-    (2055, FIGHT, 9): (_FIGHTERS, LEGS, {(7, 13): 17, (7, 14): 17}),
-    (2055, FIGHT, 11): (_FIGHTERS, LEGS, {(10, 16): 89}),
-    (2055, FIGHT, 13): (_FIGHTERS, LEGS, {(4, 4): 17}),
-    (2053, WALK, 3): (_FIGHTERS, LEGS, {(9, 14): 17}),
-    (2053, FIGHT, 9): (_FIGHTERS, LEGS, {(7, 13): 17, (7, 14): 17}),
-    # The human man's Druid cape: a loop of single pixels in the air behind his shoulder.
-    (2095, WALK, 2): (("Druid",), None, dict.fromkeys(((-2, 9), (-1, 9), (-3, 10)), CLEAR)),
-    (2095, WALK, 11): (("Druid",), None, dict.fromkeys(((-1, 9), (0, 9), (-2, 10)), CLEAR)),
-    (2095, WALK, 12): (("Druid",), None, dict.fromkeys(((1, 9), (2, 9), (0, 10)), CLEAR)),
-    (2095, WALK, 13): (("Druid",), None, dict.fromkeys(((-1, 8), (0, 8), (-2, 9), (1, 9)), CLEAR)),
-    (2095, WALK, 14): (("Druid",), None, dict.fromkeys(((1, 9), (2, 9), (0, 10)), CLEAR)),
-    (2095, FIGHT, 7): (("Druid",), None, dict.fromkeys(((2, 9), (3, 9), (1, 10), (2, 11), (3, 11), (3, 12)), CLEAR)),
-    # The human woman's Psionicist wrap: what was left of the cloak it took the place of.
-    (2099, FIGHT, 6): (("Psionicist",), None, dict.fromkeys(
-        ((7, 15), (8, 15), (7, 16), (8, 16), (7, 17), (8, 17), (8, 18), (9, 18)), CLEAR)),
-    (2099, FIGHT, 11): (("Psionicist",), None, dict.fromkeys(((3, 11), (3, 12), (3, 13)), CLEAR)),
+# The dwarves' Fighter tunic: the ground showed through its hem.
+_patch((2055,), _FIGHTERS, LEGS, {
+    (WALK, 0): {(7, 14): (89,)},
+    (WALK, 3): {(11, 13): (207,), (6, 14): (89,)},
+    (WALK, 4): {(6, 12): (207,)},
+    (FIGHT, 11): {(10, 16): (89,)},
+    (FIGHT, 13): {(4, 4): (17,)}})
+_patch((2053, 2055), _FIGHTERS, LEGS, {
+    (WALK, 3): {(9, 14): (17,)},
+    (FIGHT, 9): {(7, 13): (17,), (7, 14): (17,)}})
+# The human man's Druid cape: a loop of single pixels in the air behind his shoulder.
+_patch((2095,), ("Druid",), None, {
+    (WALK, 2): {(-2, 9): (CLEAR, CLEAR), (-3, 10): (CLEAR,)},
+    (WALK, 11): {(-1, 9): (CLEAR, CLEAR), (-2, 10): (CLEAR,)},
+    (WALK, 12): {(1, 9): (CLEAR, CLEAR), (0, 10): (CLEAR,)},
+    (WALK, 13): {(-1, 8): (CLEAR, CLEAR), (-2, 9): (CLEAR,), (1, 9): (CLEAR,)},
+    (WALK, 14): {(1, 9): (CLEAR, CLEAR), (0, 10): (CLEAR,)},
+    (FIGHT, 7): {(2, 9): (CLEAR, CLEAR), (1, 10): (CLEAR,), (2, 11): (CLEAR, CLEAR), (3, 12): (CLEAR,)}})
+# The human woman's Psionicist wrap: what was left of the cloak it took the place of.
+_patch((2099,), ("Psionicist",), None, {
+    (FIGHT, 6): {(7, 15): (CLEAR, CLEAR), (7, 16): (CLEAR, CLEAR), (7, 17): (CLEAR, CLEAR), (8, 18): (CLEAR, CLEAR)},
+    (FIGHT, 11): {(3, 11): (CLEAR,), (3, 12): (CLEAR,), (3, 13): (CLEAR,)}})
+# The half-elf woman's: a piece of sleeve, or of the bare arm, that hung in the air beside her head.
+_patch((307,), ("Psionicist", "Gladiator"), None, {
+    (FIGHT, 9): {(4, 5): (CLEAR,), (3, 6): (CLEAR, CLEAR), (2, 7): (CLEAR, CLEAR), (2, 8): (CLEAR,)}})
+
+# The Mul's tunic where he bends low: only its skirt was drawn.
+_patch((2093,), ("Psionicist",), CHEST, {
+    (FIGHT, 2): {(13, 7): (69,), (12, 8): (70, 71, 69), (13, 9): (71, 69), (13, 10): (70, 69), (14, 11): (69,)},
+    (FIGHT, 12): {(10, 4): (70, 69), (8, 5): (70, 71, 70, 69), (8, 6): (71, 40, 70, 69), (8, 7): (71, 70, 70, 69),
+                  (8, 8): (40, 71, 70, 69), (8, 9): (71, 70, 71, 69)}})
+_patch((2093,), ("Fighter", "Fighter/Psionicist"), CHEST, {
+    (FIGHT, 12): {(10, 4): (199, 194), (8, 5): (209, 199, 62, 194), (8, 6): (209, 209, 196, 17),
+                  (8, 7): (17, 209, 17, 208), (8, 8): (209, 17, 209, 208), (8, 9): (17, 209, 17, 208)}})
+_patch((2093,), ("Cleric", "Cleric/Fighter", "Cleric/Psionicist"), CHEST, {
+    (FIGHT, 12): {(10, 4): (61, 205), (8, 5): (61, 199, 61, 205), (8, 6): (199, 62, 206, 207),
+                  (8, 7): (62, 61, 206), (8, 8): (199, 62, 194), (8, 9): (61, 206)}})
+
+# The half-giants' tunic in the low swing: the side and the hip were bare. (The woman's picture is a row lower.)
+for _model, _down in ((2072, 0), (2074, 1)):
+    for _roles, _shades in ((("Psionicist",), (69, 70, 71)), (("Fighter", "Fighter/Psionicist"), (208, 17, 209))):
+        _dark, _mid, _light = _shades
+        _patch((_model,), _roles, CHEST, {(FIGHT, 2): {
+            (21, 11 + _down): (_dark,), (19, 12 + _down): (_mid, _mid, _dark), (21, 13 + _down): (_dark,),
+            (21, 14 + _down): (_dark,), (21, 15 + _down): (_dark,), (20, 16 + _down): (_mid, _dark),
+            (18, 17 + _down): (_mid, _light, _mid), (18, 18 + _down): (_mid, _mid, _dark)}})
+
+# The halflings' Psionicist seen walking from behind: a belt and the blue trousers of the other poses, cut as the
+# Fighter's are. (The woman's picture is a row lower, and in frame 7 a column to the right.)
+_TROUSERS = {
+    1: {(7, 11): (90, 88, 207, 92, 90, 88), (6, 12): (70, 70, 71, 70, 69, 69, 70, 69),
+        (6, 13): (70, 71, 70, 69, 69, 70, 70, 70, 69), (6, 14): (70, 70, 71, 69, 69, 70, 69, 69, 69),
+        (6, 15): (70, 71, 69), (12, 15): (70, 71, 69), (6, 16): (71, 69)},
+    7: {(4, 11): (90, 88, 207, 92, 90), (3, 12): (70, 70, 71, 69, 69, 70, 69),
+        (3, 13): (70, 71, 70, 69, 69, 70, 70, 69), (3, 14): (70, 70, 71, 69, 69, 70, 69, 69),
+        (3, 15): (70, 71, 69), (9, 15): (70,), (3, 16): (71, 70)},
+    8: {(3, 11): (90, 88, 207, 92, 90, 88), (3, 12): (70, 70, 71, 69, 69, 70, 69),
+        (3, 13): (70, 71, 70, 69, 69, 70, 70, 69), (3, 14): (70, 70, 71, 69, 69, 70, 69),
+        (3, 15): (70, 71, 69), (3, 16): (71, 69)},
+    9: {(5, 11): (90, 88, 207, 92, 90, 88), (4, 12): (70, 70, 71, 69, 69, 70, 69),
+        (4, 13): (70, 71, 70, 69, 69, 70, 69), (4, 14): (70, 70, 71, 69, 69, 70, 69),
+        (4, 15): (70, 71, 69), (9, 15): (70, 69)},
+    10: {(5, 11): (90, 88, 207, 92, 90, 88), (4, 12): (70, 70, 71, 69, 69, 70, 69),
+         (4, 13): (70, 71, 70, 69, 69, 70, 69), (4, 14): (70, 70, 71, 69, 69, 70, 69),
+         (4, 15): (70, 71, 69), (9, 15): (70, 69)},
 }
+for _f, _runs in _TROUSERS.items():
+    _patch((2068,), ("Psionicist",), LEGS, {(WALK, _f): _runs})
+    _patch((2070,), ("Psionicist",), LEGS, {
+        (WALK, _f): {(x + (_f == 7), y + 1): run for (x, y), run in _runs.items()}})
+
+# The Fighters' shoulder guards of bone, which came and went from pose to pose. (From behind, the Fighter/Thief's
+# cloak covers them.)
+_patch((2061, 306), ("Fighter",), ARMS, {
+    (WALK, 12): {(5, 6): (199, 155), (5, 7): (199,)},
+    (WALK, 13): {(3, 6): (199, 199)},
+    (FIGHT, 0): {(5, 15): (155,), (4, 16): (199, 199)},
+    (FIGHT, 3): {(2, 8): (155,), (3, 9): (199,)},
+    (FIGHT, 4): {(5, 16): (199, 155), (4, 17): (199,)},
+    (FIGHT, 5): {(15, 7): (155,), (15, 8): (199, 199)},
+    (FIGHT, 10): {(7, 9): (199,)}}, trim=True)
+_patch((2061,), ("Fighter/Thief",), ARMS, {
+    (WALK, 12): {(5, 6): (199, 155), (5, 7): (199,)},
+    (WALK, 13): {(3, 6): (199, 199)},
+    (FIGHT, 0): {(5, 15): (155,), (4, 16): (199, 199)}}, trim=True)
+_patch((2059,), ("Fighter", "Fighter/Thief"), ARMS, {
+    (WALK, 2): {(4, 7): (199, 155)},
+    (WALK, 11): {(5, 7): (199, 155)},
+    (WALK, 12): {(8, 7): (199, 155)},
+    (WALK, 13): {(4, 7): (155, 199)},
+    (WALK, 14): {(8, 7): (199,), (8, 8): (155,)},
+    (FIGHT, 0): {(4, 16): (199,), (3, 17): (155,)},
+    (FIGHT, 9): {(11, 7): (199,)},
+    (FIGHT, 11): {(5, 10): (155,), (5, 11): (199,), (12, 9): (199,)}}, trim=True)
+_patch((2059,), ("Fighter",), ARMS, {
+    (FIGHT, 3): {(8, 6): (199, 199)},
+    (FIGHT, 4): {(9, 17): (199, 155)},
+    (FIGHT, 5): {(13, 7): (199, 155)}}, trim=True)
+# (as the half-giant woman's)
+_patch((2072,), ("Fighter",), ARMS, {
+    (FIGHT, 1): {(9, 6): (62, 63), (9, 7): (62, 63, 121), (9, 8): (206, 199)},
+    (FIGHT, 12): {(13, 6): (63, 62, 194), (13, 7): (62, 206, 205)}})
 
 
-def mended(frame, model, role, combat, f, origin):
-    """FRAME, pose F of ROLE's outfit on MODEL, with its repairs. ORIGIN: the game's first pixel on its image."""
-    left, top = origin
+def mended(frame, model, role, combat, f):
+    """FRAME, pose F of ROLE's outfit on MODEL, with its repairs."""
+    left, top = frame.corner
+    cleared = set()
     for (x, y), (wrong, paint) in SPOTS.get((model, combat, f), {}).items():
         if frame.image[y + top][x + left] == wrong:
             frame.image[y + top][x + left] = paint
-    roles, part, patch = PATCHES.get((model, combat, f), ((), None, {}))
-    if role not in roles:
-        return frame
-    for (x, y), paint in patch.items():
-        frame.image[y + top][x + left] = paint
-        if part is not None:
-            frame.regions[part].append((x, y))
-    gone = {point for point, paint in patch.items() if paint == CLEAR}
-    return frame._replace(cloak=tuple(fold for fold in frame.cloak if fold[:2] not in gone),
-                          armor_trim=frame.armor_trim - gone)
+            if paint == CLEAR:
+                cleared.add((x, y))
+    for patch in PATCHES.get((model, combat, f), ()):
+        if role not in patch.roles:
+            continue
+        for (x, y), paint in patch.points.items():
+            frame.image[y + top][x + left] = paint
+        if patch.part is None:
+            cleared.update(patch.points)
+            continue
+        region = frame.regions[patch.part]
+        region.extend(point for point in patch.points if point not in region)
+        if patch.trim:
+            frame = frame._replace(armor_trim=frame.armor_trim.union(patch.points))
+    return _without(frame, cleared) if cleared else frame
+
+
+def _without(frame, cleared):
+    """FRAME with the CLEARED points in none of its parts, so nothing worn is drawn on them."""
+    return frame._replace(regions={part: [point for point in points if point not in cleared]
+                                   for part, points in frame.regions.items()},
+                          cloak=tuple(fold for fold in frame.cloak if fold[:2] not in cleared),
+                          head=tuple(point for point in frame.head if point not in cleared),
+                          armor_trim=frame.armor_trim - cleared)

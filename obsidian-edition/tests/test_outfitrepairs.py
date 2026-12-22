@@ -3,12 +3,13 @@ import os
 import unittest
 from pathlib import Path
 
-from dsloader import (art, classoutfits as co, figures, gff, halfelf, outfitrepairs as repairs, spritegear as sg, sprites,
-                      spriteskin)
+from dsloader import art, classoutfits as co, figures, gff, halfelf, outfitrepairs as repairs, spritegear as sg
+from dsloader import sprites, spriteskin
 
 HUMAN = co.CLASSES[1:]
 ROLES = {2095: HUMAN, 2099: HUMAN, 2053: co.DWARF_ROLES.values(), 2055: co.DWARF_ROLES.values(),
-         halfelf.WOMAN: co.HALF_ELF_ROLES.values(),
+         2059: co.ELF_WOMAN_ROLES.values(), 2061: co.ELF_ROLES.values(),
+         halfelf.MAN: co.HALF_ELF_ROLES.values(), halfelf.WOMAN: co.HALF_ELF_ROLES.values(),
          **{model: co.FITTED_ROLES[race].values() for model, race in co.FITTED_RACES.items()}}
 
 
@@ -19,8 +20,9 @@ def frame(rows, **parts):
 
 class RepairTests(unittest.TestCase):
     def painted(self, model, role, combat, f, point):
-        left, top = co._origin(model, combat, f)
-        return co.frames(role, combat, model)[f].image[point[1] + top][point[0] + left]
+        costume = co.frames(role, combat, model)[f]
+        left, top = costume.corner
+        return costume.image[point[1] + top][point[0] + left]
 
     def test_no_outfit_keeps_a_wrong_spot(self):
         for (model, combat, f), spots in repairs.SPOTS.items():
@@ -31,18 +33,31 @@ class RepairTests(unittest.TestCase):
                     self.assertIn(paint, held)
 
     def test_patches_are_for_the_outfits_named(self):
-        for (model, combat, f), (roles, part, patch) in repairs.PATCHES.items():
-            self.assertLessEqual(set(roles), set(ROLES[model]))
-            for role in roles:
-                costume = co.frames(role, combat, model)[f]
-                folds = {fold[:2] for fold in costume.cloak}
-                for point, paint in patch.items():
-                    with self.subTest(model=model, role=role, combat=combat, frame=f, point=point):
-                        self.assertEqual(self.painted(model, role, combat, f, point), paint)
-                        if part is not None:
-                            self.assertIn(point, costume.regions[part])
-                        if paint == repairs.CLEAR:
-                            self.assertNotIn(point, folds | costume.armor_trim)
+        for (model, combat, f), patches in repairs.PATCHES.items():
+            for roles, part, points, trim in patches:
+                self.assertLessEqual(set(roles), set(ROLES[model]))
+                for role in roles:
+                    costume = co.frames(role, combat, model)[f]
+                    folds = {fold[:2] for fold in costume.cloak}
+                    for point, paint in points.items():
+                        with self.subTest(model=model, role=role, combat=combat, frame=f, point=point):
+                            self.assertEqual(self.painted(model, role, combat, f, point), paint)
+                            if part is not None:
+                                self.assertEqual(costume.regions[part].count(point), 1)
+                            if trim:
+                                self.assertIn(point, costume.armor_trim)
+                            if paint == repairs.CLEAR:
+                                self.assertNotIn(point, folds | costume.armor_trim)
+
+    def test_a_shoulder_guard_lies_on_the_body(self):
+        """The elf man's side walks have a wider image than their masks: the guard is in the image's columns."""
+        for f in (12, 13):
+            costume = co.frames("Fighter", repairs.WALK, 2061)[f]
+            left, top = costume.corner
+            for patch in repairs.PATCHES[2061, repairs.WALK, f]:
+                for x, y in patch.points:
+                    beside = [costume.image[y + top + dy][x + left + dx] for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+                    self.assertGreaterEqual(sum(paint not in (None, repairs.CLEAR) for paint in beside), 4)
 
     def test_a_kit_over_a_spot_keeps_its_own_paint(self):
         key = (2070, repairs.WALK, 5)
@@ -50,12 +65,12 @@ class RepairTests(unittest.TestCase):
         for held, expected in ((wrong, paint), (18, 18), (repairs.CLEAR, repairs.CLEAR)):
             rows = [[None] * (x + 5) for _ in range(y + 3)]
             rows[y + 2][x + 4] = held
-            mended = repairs.mended(frame(rows), key[0], "Fighter", *key[1:], (4, 2))
+            mended = repairs.mended(frame(rows, corner=(4, 2)), key[0], "Fighter", *key[1:])
             self.assertEqual(mended.image[y + 2][x + 4], expected)
 
     def test_another_outfit_gets_no_patch(self):
         rows = [[None] * 30 for _ in range(30)]
-        same = repairs.mended(frame(rows), 2055, "Gladiator", repairs.WALK, 3, (4, 4))
+        same = repairs.mended(frame(rows, corner=(4, 4)), 2055, "Gladiator", repairs.WALK, 3)
         self.assertEqual(same.image, [[None] * 30 for _ in range(30)])
         self.assertEqual(same.regions[co.LEGS], [])
 

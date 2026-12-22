@@ -252,6 +252,7 @@ class Frame(NamedTuple):
     equipped_cape: tuple = ()  # native (x, y, original cloth color) on a separately donned cape
     belt: Optional[tuple] = None  # authored native waist, empty when the garment hides it
     plate_regions: Optional[dict] = None  # fitted steel visible over long clerical robes
+    corner: tuple = (0, 0)  # the column and row of the image that hold the game's own first pixel
 
     def canvas(self, source, pad):
         """Apply authored pixels to the matching pose read from the player's install."""
@@ -364,7 +365,8 @@ def frames(role, combat, model=2095):
             head = tuple((x - left, y - top)
                          for y, row in enumerate(art.decode_frame(heads, f)[2])
                          for x, pixel in enumerate(row) if pixel is not None)
-        frame = Frame(image, regions, folds, head, native_cloak=native_cloak)
+        corner = left + (len(image[0]) - len(mask[0])) // 2, top  # (some images are wider than their masks)
+        frame = Frame(image, regions, folds, head, native_cloak=native_cloak, corner=corner)
         pose = f + 15 * combat
         cape = ()
         if capes is not None:
@@ -441,5 +443,4 @@ def frames(role, combat, model=2095):
                 for x, ink in enumerate(row):
                     if ink is not None:
                         pose.image[y][x] = ink
-    return tuple(outfitrepairs.mended(pose, model, role, combat, f, _origin(model, combat, f))
-                 for f, pose in enumerate(poses))
+    return tuple(outfitrepairs.mended(pose, model, role, combat, f) for f, pose in enumerate(poses))

@@ -192,6 +192,13 @@ Tyr); a weapon painted in the same colour replaces the tag. The half-giants keep
 the halfling man keeps his. `tests/test_spriteskin.py`; the measurements and DOSBox comparison are in
 the [play log](../playtest/logs/2026-12-21-skin.md).
 
+`outfitrepairs.py` repairs the class outfits by the pixel after their layers are read: `SPOTS` for every
+outfit of a figure (the game's own white dots, holes), `PATCHES` for the outfits named (a piece one pose
+left out, a loose scrap). A patch joins its region, so armour covers it like the cloth round it. Points are
+in the game's own picture; `Frame.corner` says where that picture begins on the layer's wider image. To see
+one picture of an outfit in the running game, use `playtest/outfitpose.py`
+([play log](../playtest/logs/2026-12-22-outfit-pixels.md)).
+
 The game keeps every picture it loads in a table of 300 slots and a store of
 a fixed 741,376 bytes, appends a slot (and the room after the last) for each
 picture number it hasn't got, and gives neither back until an area loads. So
