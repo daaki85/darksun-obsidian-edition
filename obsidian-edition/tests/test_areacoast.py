@@ -149,6 +149,19 @@ class Maps(unittest.TestCase):
                 self.assertEqual({grid[areas.square(x, y)] for x in range(COLS) for y in range(ROWS)
                                   if land.kind[y][x] == areacoast.LOW and not land.wall[y][x]}, {value})
 
+    def test_high_ground_over_a_crag_opens_its_top(self):
+        for stock in self.stocks:
+            layout, use = silt(stock)
+            plain = [(x, y) for y in range(ROWS) for x in range(100)]  # it runs out into the silt without a cliff
+            layout["tiles"] += [[x, y, *use.land[x % 2 + y % 2 * 2]] for x, y in plain]
+            layout["grid"] += [[x, y, 0] for x, y in plain]
+            crag = areacoast.draw(stock, layout, "crag", oval(50, 40, 14, 6), use).layout
+            at = areas.square(50, 40)
+            self.assertGreaterEqual(stock.build(crag)[0]["GMAP", crag["area"]][at], 64)
+            over = areacoast.draw(stock, crag, "ground", oval(50, 40, 30, 20), use).layout
+            grid = stock.build(over)[0]["GMAP", crag["area"]]
+            self.assertFalse(any(grid[areas.square(x, y)] for x in range(40, 60) for y in range(36, 46)))
+
     def test_a_crag_and_lines_on_the_ground(self):
         for stock in self.stocks:
             layout, use = silt(stock)

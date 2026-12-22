@@ -13,7 +13,7 @@ from collections import Counter
 from typing import NamedTuple
 
 from . import areapiece, areas, arearecast, ravshine
-from .areacliffs import BLOCKED, FACE, LAND, LOW, Terrain, steps
+from .areacliffs import BLOCKED, FACE, LAND, LOW, TOP, Terrain, steps
 from .areas import COLS, ROWS
 
 SHAPES = "ground", "crag", "front", "back"
@@ -263,7 +263,27 @@ def standing(stock, layout, use):
     for x, y, picture, *owner in layout.get("rims", []):
         if not owner:
             land.wall[y][x] = picture
+    # A crag's top is the same ground, shut. It shows where rock with rubble at its foot stands before it.
+    shut = {(i % COLS, i // COLS) for i, value in enumerate(grid) if value >= BLOCKED}
+    shut = {(x, y) for x, y in shut if land.kind[y][x] == LAND}
+    for x, y in areapiece.spread([(x, y-1) for (x, y), *_ in rubble(land)], shut):
+        land.kind[y][x] = TOP
     return land
+
+
+def rubble(land):
+    """The columns of rock with rubble at their foot, as a crag's are. Each is a list of squares from the top down."""
+    faces = {t for rows in land.kit["face"].values() for pair in rows for t in pair}
+    feet = {t for pair in land.kit["foot"].values() for t in pair[-1]} - faces
+    found = []
+    for x in range(COLS):
+        for y in range(ROWS):
+            if land.rock[y][x] in feet:
+                top = y
+                while top and land.rock[top-1][x]:
+                    top -= 1
+                found.append([(x, row) for row in range(top, y+1)])
+    return found
 
 
 def meets(land, x, row, wall):
@@ -298,16 +318,8 @@ def touched(land, squares):
 
 def clear(land, island):
     """Take an island away, to lay it again. Gives the squares of the rocks that stand on it."""
-    kit = arearecast.kit(KIT)
-    feet = {t for pair in kit["foot"].values() for t in pair[-1]} - {t for rows in kit["face"].values() for r in rows for t in r}
-    rocks = set()
-    for x, y in island:
-        if land.wall[y][x] and land.kind[y][x] == LAND:
-            rocks.add((x, y))
-        if land.rock[y][x] in feet:
-            while land.rock[y][x]:
-                rocks.add((x, y))
-                y -= 1
+    rocks = {(x, y) for x, y in island if land.kind[y][x] == TOP or land.wall[y][x] and land.kind[y][x] == LAND}
+    rocks.update(at for column in rubble(land) if column[-1] in island for at in column)
     for x, y in island:
         land.put(x, y, LOW)
         land.shut[y][x] = False
