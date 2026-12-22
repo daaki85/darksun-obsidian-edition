@@ -27,10 +27,11 @@ ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
 # Figures drawn lying down (the heir on Gilal's pose): placed on a bed, talked to from beside it.
 LYING = ("heir",)
-# The heir never leaves his bed, so he only tosses and turns: the frame and its wait, over and over, as the
-# game's own sick patient has them (SCMD 17).
-RESTLESS = {"heir": ((0, 60), (1, 10), (2, 30), (3, 20), (4, 110), (5, 20), (4, 20), (3, 40), (2, 100), (4, 30), (5, 50),
-                     (3, 100), (2, 20), (1, 20), (5, 85))}
+# The heir and Toma never leave their beds, so they only toss and turn: the frame and its wait, over and over,
+# as the game's own sick patient has them (SCMD 17).
+TOSSING = ((0, 60), (1, 10), (2, 30), (3, 20), (4, 110), (5, 20), (4, 20), (3, 40), (2, 100), (4, 30), (5, 50),
+           (3, 100), (2, 20), (1, 20), (5, 85))
+RESTLESS = {"heir": TOSSING, "survivor": TOSSING}
 FIGURES = (*BASES, *ART_BASES)
 MORE_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")

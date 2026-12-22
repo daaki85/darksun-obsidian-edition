@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Sick Toma redrawn** (Grey Isles, both games, branch `claude/toma-sickbed`). **Changed**: the bitten crewman lies on a hide
+on the ground, his pack under his head and a blanket over him, drawn from the game's own sick patient as the heir is. He
+tosses and turns (`isles.RESTLESS`).
+
 **The kank, the giants and the heir's bed redrawn** (Grey Isles, both games, branch `claude/heir-in-bed`). **Changed**:
 the kank is a giant black ant with six long legs, no longer a recoloured beetle. The giants' legs pass each other when they
 walk sideways. Their chief wears the crown and string of teeth of his portrait, and is a little larger than his people. The
