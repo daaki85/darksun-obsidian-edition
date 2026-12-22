@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areaeditpages, areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
 
 
@@ -115,6 +115,9 @@ def parse(text, talk):
             raise ValueError("Close each when with end before the next line or answer.")
         if talk and key == "line":
             node = {"text": value}
+            if value.startswith("@"):
+                name, _, words = value.partition(" ")
+                node = {"id": name[1:], "text": words.strip()}
             lines.append(node)
         elif node is None:
             raise ValueError("Start with Line followed by the speaker's words.")
@@ -153,7 +156,7 @@ def parse(text, talk):
             target, _, reply = value.partition(" ")
             node = {"text": reply}
             if target.lower() != "end":
-                node["next"] = int(target)
+                node["next"] = target[1:] if target.startswith("@") else int(target)
             lines[-1].setdefault("answers", []).append(node)
         elif key in ("if", "unless"):
             test = parse_test(value)
@@ -232,9 +235,13 @@ def steps(actions, indent=""):
 def conversation(lines):
     rows = []
     for line in lines:
-        rows.extend(["Line " + line["text"], *instructions(line)])
+        name = f"@{line['id']} " if "id" in line else ""
+        rows.extend([f"Line {name}{line['text']}", *instructions(line)])
         for answer in line.get("answers", []):
-            rows.extend([f"Answer {answer.get('next', 'end')} {answer['text']}", *instructions(answer)])
+            target = answer.get("next", "end")
+            if isinstance(target, str) and "next" in answer:
+                target = "@" + target
+            rows.extend([f"Answer {target} {answer['text']}", *instructions(answer)])
         rows.append("")
     return "\n".join(rows)
 
@@ -321,16 +328,21 @@ class StoryDialog:
         self.menu, self.stock = editor.menu, editor.stock
         self.data = copy.deepcopy(editor.layout)
         self.window, panel = self.menu.dialog(editor.root, "Area scripts")
-        self.tabs = tk.Frame(panel, bg=NIGHT)
-        self.tabs.pack()
+        tabs = [tk.Frame(panel, bg=NIGHT) for _ in range(2)]
+        for bar in tabs:
+            bar.pack(pady=2)
         self.body = tk.Frame(panel, bg=NIGHT)
         self.body.pack(fill="both", pady=8)
         self.flush = None
         self.taken = areastory.reservations(self.stock.game, editor.path)
-        for label, page in (("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
-                            ("Triggers", self.triggers), ("Rest", self.rest),
-                            ("Original scenes", lambda: areaeditstock.page(self)), ("Read scripts", self.read)):
-            self.button(self.tabs, label, lambda p=page: self.switch(p))
+        for bar, pages in zip(tabs, ((
+                ("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
+                ("Triggers", self.triggers), ("Rest", self.rest)), (
+                ("This map", lambda: areaeditpages.map_page(self)), ("Visits", lambda: areaeditpages.visits_page(self)),
+                ("Hours", lambda: areaeditpages.hours_page(self)),
+                ("Original scenes", lambda: areaeditstock.page(self)), ("Read scripts", self.read)))):
+            for label, page in pages:
+                self.button(bar, label, lambda p=page: self.switch(p))
         bottom = tk.Frame(panel, bg=NIGHT)
         bottom.pack()
         self.button(bottom, "Check area", lambda: editor.check_area(self))
@@ -440,17 +452,17 @@ class StoryDialog:
         field = self.menu.entry(bar, 25)
         field.pack(side="left")
 
-        def add(counter=False):
+        def add(counter=False, visit=False):
             name = field.get().strip()
             if (not name or name in flags or name in counters or
                     name.startswith(("Deaths: ", "Finds ")) or name in areastory.TALK_WORDS):
                 return messagebox.showerror("Quest", "Use a new name.", parent=self.window)
-            if counter:
+            if counter or visit:
                 try:
                     word = areastory.free_counter(self.stock, self.taken, claims)
                 except ValueError as error:
                     return messagebox.showerror("Quest", str(error), parent=self.window)
-                self.data.setdefault("counters", {})[name] = word
+                self.data.setdefault("flags" if visit else "counters", {})[name] = word
             elif free:
                 word, bit = free[0]
                 flags[name] = {"number": word, "bit": bit}
@@ -459,6 +471,7 @@ class StoryDialog:
             self.switch(self.flags)
         self.button(bar, "Add flag", add)
         self.button(bar, "Add counter", lambda: add(True))
+        self.button(bar, "Add visit flag", lambda: add(visit=True))  # (a whole number: the night's too)
         field.bind("<Return>", lambda event: add())
         field.focus_set()
 
@@ -832,7 +845,14 @@ class StoryDialog:
             text = self.writer(conversation(actor["talk"]) if "talk" in actor else
                                "Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
 
+        art = self.editor.borrowed.refs.get(number)
+        disguised = (isinstance(art, dict) and art.get("art", "").split("/")[-1] in isles.figures(self.stock.game)
+                     and "change" in isles.bank(isles.key(art)))
+        keep_reveal = areaeditpages.reveal_fields(self, actor) if disguised else None
+
         def store():
+            if keep_reveal:
+                keep_reveal()
             actor.pop("group", None)
             if group.get().strip():
                 actor["group"] = group.get().strip()
@@ -890,13 +910,14 @@ class StoryDialog:
             box.delete(0, "end")
             try:
                 lines = parse(raw, True)
-                linked = areastory.reachable(lines)
+                linked = areastory.reachable(areastory.numbered(lines))
             except ValueError:
                 box.insert("end", "Check instructions")
                 return
             for i, node in enumerate(lines, 1):
                 targets = ", ".join(str(a.get("next", "end")) for a in node.get("answers", []))
-                box.insert("end", f"{i}  >  {targets or 'end'}" if i in linked else f"{i}  Unlinked")
+                name = f"{i} {node['id']}" if "id" in node else str(i)
+                box.insert("end", f"{name}  >  {targets or 'end'}" if i in linked else f"{name}  Unlinked")
                 if i not in linked:
                     box.itemconfigure(i-1, fg=AMBER)
         text.bind("<KeyRelease>", refresh)

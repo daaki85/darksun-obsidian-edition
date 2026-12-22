@@ -192,8 +192,13 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   * Each shift needs a flag of its own. It remembers who we took off, so
     someone dead or gone in the story is never made again.
   * Everyone with the object number goes together: number 82 is twelve of
-    Arant's guards. `at` and `away` then need one square each. If the party
-    has killed some of the twelve, those come back with the rest.
+    Arant's guards. `at` and `away` then need one square each. `"left":"Guards left"`, a counter of its own, keeps
+    how many went, so those the party has killed stay dead. The rest take
+    the first squares of the list. Without it the dead come back too.
+    One person alone needs no counter.
+  * The count is 22h action 20 (`20, area, 0, 0`): how many people are alive
+    on the map, read before and after they are taken off. Hostile ones count
+    too, and the dead don't (played in both games).
   * They are made again with 25h before the rest of the map's script,
     which then gives them their orders and talk. 5Eh doesn't bring back someone sent to area
     255. To a square of the same map it only sets them walking straight at
@@ -210,8 +215,8 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
 ### Encounters and linked rewards in the Act 1 layouts
 
 The [route notes](../reports/grey-isles-act-1-concepts/encounters.md)
-list the squares and optional checks. These extra fields are authored
-in JSON. Test with a save made before visiting the route.
+list the squares and optional checks. The editor's **Visits** page writes
+these fields, except `ready` and `repeat_after`, which it keeps. Test with a save made before visiting the route.
 
 * `"encounter":{"visit":"On watch","appeared":"Seen","chance":35,"group":"Soldiers"}`
   reserves one flag for the visit and a separate permanent flag. The visit
@@ -579,6 +584,10 @@ area scripts, adds party moves to an existing GPL script and gives each a
 GPLI entry so the return trip still works after loading. A new area doesn't
 inherit the source's story scripts. Only commit layouts you made yourself.
 
+**Save** writes one format (`layoutfile.text`): short values on one line, long
+tables packed. A tool that writes layouts should use it too, or run
+`python -m dsloader.layoutfile FILE...` on them, so a change reads as a few lines.
+
 The editor shares the play kit's renderer, ported from John Glassmyer's
 [region-tool in dsun_music](https://github.com/JohnGlassmyer/dsun_music)
 (MIT, copyright 2018 John Glassmyer).
@@ -811,6 +820,10 @@ is 06:00 to 17:59 and `[18,6]` the night. It goes wherever `if` and
 `unless` do, a stock scene's hook too.
 
 ### Talks and checks
+
+A line can have a name, `"id":"thanks"`, and an answer can lead to it with
+`"next":"thanks"` in place of a number (`areastory.numbered`). Names are one
+word. The editor writes them `Line @thanks` and `Answer @thanks`.
 
 The opening lines are tried in order through the first unconditional
 line. The first passing greeting runs. A direct answer link to a line with
