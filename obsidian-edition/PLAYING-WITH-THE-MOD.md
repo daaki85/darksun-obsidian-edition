@@ -718,8 +718,8 @@ about the old tunnel there.
 - **Stuck?** [The way through the Isles](PEOPLE.md#the-way-through-the-isles) has the steps (spoilers).
 - **The Journal** (the [Loader's Journal tab](LOADER.md#the-journal-tab)) keeps the road's two stories under
   "The Grey Isles road" and the isles' own under "The Grey Isles".
-- **Saving**: save outside the Isles' maps. A later release that changes any Isles map can break a save made
-  on one ([older saves](README.md#compatibility-with-older-saves)).
+- **Saving**: you can save anywhere in the Isles. The save carries on after you update the mod
+  ([older saves](README.md#compatibility-with-older-saves)).
 
 With the mod's [new items](FEATURES.md#new-items) off, its magic items there give way to plainer finds,
 such as a torch, a plain staff sling or arrows. Where each item is: [items](ITEMS.md) (spoilers). Wake of the Ravager has no Grey Isles.

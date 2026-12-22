@@ -23,11 +23,11 @@ No save after a memory edit.
 - **Celgor's stocked things**: an old save has global 763 set, so his body lacked the bracers. His lists emptied and
   763 set to 0 in memory stock him again.
 - **An Escape too many** on the map opens EXIT GAME?, and the next click quits.
-- **Celgor's own figure is missing in the opening show.** He wears the stock brown Defiler there and on the walk to
+- **Celgor's own figure is missing in the opening show** (put right the same day, [the log](2026-12-22-celgor-dagger-figure.md); `celgor-wins.png` shows it as it is now). He wears the stock brown Defiler there and on the walk to
   the party (the thing's picture stays 7540, read live). `celgor.py`'s `own_figure` waits for 2123, and the
   show's Defiler has had 7540 since npcgear gave him a dagger. With 7540 let through in a scratch copy, his own figure
-  (3150) came from the fight's start. In the pens it is right. `celgor-wins.png` and the left half of
-  `celgor-own-figure.png` are left as they were.
+  (3150) came from the fight's start. In the pens it is right. The left half of
+  `celgor-own-figure.png` is the older picture, which has his own figure.
 - **Checked and the same**: `half-elves.png` (all 30 figures, by pixel), `docs/outfits/` (docoutfits.py's output is
   byte for byte the same), `creation-store-recall.png`'s fighter (32 pixels' shades).
 - **Still to retake**: `floating-charges.png` ("Improved AC on Gerakis: one charge used, 9 left" came once, and the

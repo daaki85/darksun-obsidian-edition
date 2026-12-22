@@ -415,9 +415,9 @@ A save from the original game or an earlier version of the mod loads in this one
 fix and rule change from the moment it is loaded (what an old bug already did stays in it). Kits,
 fuller starting gear and much of the new content come only with a new game, and new gear only in
 areas the save hasn't been to. The road to the Grey Isles opens in an older save too. A save made on
-the elven slavers' map needs the party to leave it and come back first. **Save outside the Grey Isles'
-maps**: the Loader numbers an Isles map's people and scripts in order, so a later release that changes
-any Isles map can break a save made on one. A save made anywhere else carries on.
+the elven slavers' map needs the party to leave it and come back first. You can save on the
+Grey Isles' maps as well: their people, doors and talk keep the same numbers from one release to the next, so
+the save still finds them after an update.
 
 A save made with a newer version may not load in an older one: one made with 2.18.0 or later doesn't
 load in 2.17 or earlier. Each release that changed what a save holds explains this in [its release
