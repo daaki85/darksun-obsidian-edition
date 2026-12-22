@@ -165,7 +165,8 @@ class TextTests(unittest.TestCase):
                     replies = line.get("answers", [])
                     if any("next" not in reply for reply in replies):
                         # (Replies that all lead on are a moment with no way out: Dirssa's unmasking.)
-                        self.assertEqual(replies[-1], {"text": "Goodbye."})
+                        self.assertTrue(replies[-1]["text"].endswith("Goodbye.") and "next" not in replies[-1],
+                                        replies[-1])  # ("Not yet. Goodbye." too)
                     for reply in replies:
                         box(reply["text"], 45)
                         nodes.append(reply)
