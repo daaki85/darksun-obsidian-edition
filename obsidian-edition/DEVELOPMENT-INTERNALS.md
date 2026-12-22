@@ -633,6 +633,10 @@ place it gives back as it closes), once until a piece has been 8 KB more than
 the map's block again. Nothing can be given back to the game from outside:
 every block is its own.
 
+Wake of the Ravager's log watches its game the same way (`RavDiceLog._memory_pass`): its heap's words at
+the load segment + 135Bh, its map open while the byte DS:265Ch is 1, the same 24 KB and 32 KB, and the
+same lines in its crash report. It has no line about one large piece: its view takes smaller ones.
+
 How the ring, the text buffer and the rest shrank or moved to get here is in
 the [CHANGELOG](../CHANGELOG.md) (with a
 note at #88 on how its older entries count DSCLOG's sizes).

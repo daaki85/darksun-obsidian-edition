@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
@@ -1763,6 +1763,7 @@ class RavDiceLog(dicelog.DiceLog):
         # (and the dust's LIGHT: made for the old helper's count of palette changes, which the new one's may match,
         # so its DUST_ON was never set. The combat log's panel forgets its own in the base attach)
         self._dust_light = None
+        heapcheck.WATCH = heapcheck.Watch(wotr=True)  # (the base attach's is Shattered Lands')
         # A new game (a restart reattaches this log): the tint, the ghosts and the Dresser are made
         # again from it at their next pass, as SL's attach makes its own, never kept from the last
         # game (the tint's tables at the old helper's address, the Dresser's old GameData).
@@ -3122,6 +3123,11 @@ class RavDiceLog(dicelog.DiceLog):
         finally:
             itemgate.release(gd)
 
+    def _memory_pass(self) -> List[str]:
+        """The game's memory as Shattered Lands' log has it: a crash report's lines, and one when it runs low."""
+        gd = self.game
+        return [] if gd is None else heapcheck.WATCH.take(self.guest.read, gd.load_seg, gd.ds)
+
     def _walkers_pass(self) -> List[str]:
         """Shattered Lands' stuck walkers (DiceLog._watches' stuckwalk): a person a saved walk left standing for
         good set walking again, the sequel's table (rav_items) writable while it runs."""
@@ -3327,6 +3333,7 @@ RavDiceLog.PASS = (
     _own("aging", lambda log, now, loading: log._aging_pass()
          if log.game is not None and log.game.rules & game.RULE_AGING else None, dicelog.EFFECTS),
     _own("own_party", lambda log, now, loading: log._party_pass(), dicelog.EFFECTS),  # (its weapon specs and features)
+    _own("memory", lambda log, now, loading: log._memory_pass(), dicelog.EFFECTS, quiet=True),  # (heapcheck)
     _take("loading"),
     _take("torch_fuel"),
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
