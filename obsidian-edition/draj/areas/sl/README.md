@@ -1,13 +1,30 @@
 # The City of Draj: maps in waiting
 
-Three maps for a chapter after the last battle. They have no people, exits or story yet, so they
-stay here, outside the Loader's search path and the release zip.
+Three maps for a chapter after the last battle, and what leads to them. The way in and out works; the city has no
+people or story yet, so all of it stays here, outside the Loader's search path and the release zip.
 
 | Slot | Layout | Built from | Sky |
 | --- | --- | --- | --- |
 | 17 | `draj-market.json` | Area 11's houses in the arena's colors, under the arena's own front | Open |
 | 23 | `draj-villa.json` | Area 11's houses again, as the house's front court in the market; the pool is area 41's | Indoors |
 | 32 | `draj-pyramid.json` | Area 28's walls in the arena's red | Indoors |
+| 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
+| 11 | `draj-teaquetzl.json` | The game's own Teaquetzl, with one person added | As the game has it |
+
+## The way in
+
+Everything waits for the game's own yes/no number 138, set when the last battle is won (GPL 62, 1685h).
+
+- **The news.** A serf waits in Teaquetzl (57, 86) and speaks to the party when he sees them. He walked from Draj to
+  tell them that the king is back, and names the dye drain. The party needn't have met him to climb in.
+- **In.** The green pool in the sewers (122-125, 36-39) asks, then leads up the pens' old grate into the market (25, 55).
+- **Out.** The grate leads back down. The market's north gate leads to the pyramid, the alley on its east side to the
+  villa, and each leads back. The Golden Moon gate only turns the party around.
+- **The arena.** GPL 2 no longer starts bouts in the king's honor and GPL 3 lets the party out by the pens' corridor
+  (hooks in `draj-market.json`).
+
+Saved numbers: 168 (bit 0 News, 1 In the city, 2 Arena quiet) and 169 (bit 0 Serf roll). Kept for this chapter and
+still free: 170, 195, 197. The five files need each other (`requires`), so the Loader takes all or none.
 
 ## Where things are (columns, rows)
 
@@ -36,4 +53,5 @@ workroom, four jaguar cages (97-123, 51-60) with one burst, their keeper, and th
 Veiled Alliance hides behind the kitchen (20-60, 86-95), by a gap at 38-40, 83-88 that a script still has to hide.
 
 To try them, copy the JSON files into `areas/sl/`, start the game, and use `playtest/startat.py 17` (or 23, 32).
+For the way in, set the war as won first, once the save has loaded: `playtest/gameflags.py 138=1`.
 Take the copies out again before the tests and any commit.
