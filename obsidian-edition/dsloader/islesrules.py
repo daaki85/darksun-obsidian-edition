@@ -72,9 +72,14 @@ ERDLU = Profile(3, average(3), 7, 17, 18, "M", 65, ((1, 1, 6, 0), (1, 1, 4, 0)))
 WALL_WALKER = Profile(6, average(6), 3, 14, 9, "M", 1500, ((2, 2, 6, 0), (1, 2, 4, 0)),
                       alignment=3, abilities=(12, 12, 12, 6, 12, 12), psp=80, sl_kind=27, wake_resist=15)
 
+# City by the Silt Sea, monster book p. 26: no special defences, no special attacks (the slime the
+# figure is built on is immune to crushing and pointed weapons and burns with acid: kind 0 clears both).
+SILT_SPAWN = Profile(2, average(2), 8, 19, 15, "M", 65, ((1, 1, 8, 0),))
+
 PROFILES = {
     "doppelganger": MASK, "ruler": MASK, "dirssa": SSURRAN, "female": SSURRAN,
     "warrior": SSURRAN, "chief": CHIEF, "kivssan": RAAIG, "watcher": RAAIG, "patriarch": IBL,
     "matriarch": VES, "daughter": VES, "guard": WAVIR, "agent": CROSSBOW, "druid": DRUID,
     "floater": FLOATER, "giant": GIANT, "kank": KANK, "erdlu": ERDLU, "wall-walker": WALL_WALKER,
+    "silt-spawn": SILT_SPAWN,
 }

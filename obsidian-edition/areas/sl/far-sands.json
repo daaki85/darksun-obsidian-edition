@@ -2979,7 +2979,7 @@
   ],
   "triggers": [
     {
-      "rect": [13, 28, 1, 26],
+      "rect": [13, 26, 1, 30],
       "if": "Night",
       "unless": "At the stones",
       "actions": [
@@ -2988,10 +2988,8 @@
       ]
     },
     {"rect": [126, 50, 1, 12], "actions": [{"move": [1, 3, 56]}]},
-    {"rect": [12, 27, 1, 28], "actions": [{"clear": "At the stones"}]},
-    {"rect": [14, 27, 1, 28], "actions": [{"clear": "At the stones"}]},
-    {"rect": [13, 27, 1, 1], "actions": [{"clear": "At the stones"}]},
-    {"rect": [13, 54, 1, 1], "actions": [{"clear": "At the stones"}]}
+    {"rect": [12, 25, 1, 32], "actions": [{"clear": "At the stones"}]},
+    {"rect": [14, 25, 1, 32], "actions": [{"clear": "At the stones"}]}
   ],
   "remap tiles": true,
   "encounter": [

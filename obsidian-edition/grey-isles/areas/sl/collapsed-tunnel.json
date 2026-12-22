@@ -3756,7 +3756,7 @@
       "actions": [{"set": "At the lamps"}, {"message": "It's dark outside. As you enter, the lamps flare up!"}]
     },
     {
-      "rect": [109, 27, 2, 12],
+      "rect": [109, 25, 2, 14],
       "unless": "At the sign",
       "actions": [
         {"set": "At the sign"},
@@ -3765,9 +3765,8 @@
     },
     {"rect": [6, 86, 16, 1], "actions": [{"clear": "At the lamps"}]},
     {"rect": [6, 88, 16, 1], "actions": [{"clear": "At the lamps"}]},
-    {"rect": [108, 26, 1, 13], "actions": [{"clear": "At the sign"}]},
-    {"rect": [111, 26, 1, 13], "actions": [{"clear": "At the sign"}]},
-    {"rect": [109, 26, 2, 1], "actions": [{"clear": "At the sign"}]},
+    {"rect": [108, 24, 1, 15], "actions": [{"clear": "At the sign"}]},
+    {"rect": [111, 25, 1, 14], "actions": [{"clear": "At the sign"}]},
     {
       "rect": [25, 63, 1, 3],
       "unless": "Paving",
@@ -3790,7 +3789,7 @@
       ]
     },
     {
-      "rect": [112, 29, 1, 9],
+      "rect": [112, 28, 1, 10],
       "unless": "Reached the fall",
       "actions": [{"set": "Reached the fall"}, {"message": "The party gains 3,000 experience points!"}, {"xp": 3000}]
     },

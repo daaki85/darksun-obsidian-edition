@@ -85,6 +85,15 @@ class Building(unittest.TestCase):
         hook = [op for op in ops if op.code == code][-1]
         return gpl.decode(scripts["GPL ", hook.args[arg][1]], b"")
 
+    def test_silt_spawn_lose_the_slimes_defences(self):
+        """The silt spawn's figure is built on the Dagolar slime (kind 22: crushing and pointed weapons
+        can't hurt it, 2d6 acid). The book's silt spawn has neither: in the cove a party with a gythka
+        and a club fought it for 40 rounds."""
+        ref = {"art": "grey-isles/silt-spawn", "base": 157, "stats": {"name": "Silt Spawn"}}
+        records, _ = dataitems.records(isles.creature(self.stock, self.stock.objects, ref, 4000))
+        self.assertEqual(int.from_bytes(records[0].data[0x16:0x18], "little"), 0)
+        self.assertEqual(isles.stats(self.stock, ref)["xp"], 65)
+
     def test_look_names_scenery_as_the_game_does(self):
         """Searched and switched Isles scenery showed the donor's name: "Junk" or "Lever". The tunnel's
         lamps showed "Lever" and "Brazier": the game has no lamp, so the build adds one (islesart.NAMES)."""
