@@ -74,6 +74,16 @@ game's own people by the hour. A disguised figure's unmasked stats are on Placem
 scene keep hours. A layout's `shifts` take some of the game's own people off their map, or to another square, outside
 the hours given, in both games ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#linked-maps-and-the-clock)).
 
+**Cliffs and coasts drawn by hand** (branch `claude/cliff-brush`).
+**New**: the area editor's **Cliffs** turns an outline or a line into a coast, a crag, a rock face or a rim, laid by the
+game's own rules over your map's ground, in both games ([AREA-EDITOR.md](obsidian-edition/AREA-EDITOR.md#draw-cliffs-and-coasts)).
+
+**Copy a piece, and does it look like the game** (branch `claude/area-look-tools`).
+**New**: the area editor's **Copy a piece** takes a house, a ruin or a cliff from any map of either game and sets it on
+yours, in your map's colours. **Check area** now also warns of wide empty edges, mirrored halves, repeated rooms,
+evenly spread scenery and plants over walls, each measured against the games' own maps
+([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps)).
+
 **The area editor's Test from here** (branch `claude/area-test-here`).
 **New**: a click on the map starts the game with the party going to that square, at the hour and with the story
 flags you tick, in either game. The map needn't be saved first, and saves made in a test aren't kept.
@@ -93,6 +103,13 @@ Shattered Lands, 263 of 108,215 in Wake of the Ravager).
 arriving at the camp between 18:00 and 06:00 finds ten of the twelve guards in their tents and two on watch by
 torchlight. By day all twelve are back. Once the camp has been attacked nobody moves with the hour, so the guards
 the party killed stay dead. No saved number is used (`arantnight.py`).
+
+**Feyrs in Tyr's streets at night** (Wake of the Ravager, branch `claude/feyrs-in-tyr`). **New**: with Day and night
+on, one pack of 1-4 common feyrs a night, 18:00 to 06:00, in the first of three of Tyr's streets the party walks: before
+the Pyramid, the middle street or the south road. They have the *Monstrous Manual*'s numbers (AC 2, 4 hit dice, THAC0
+17, one bite for 1-4, 975 XP), the game's own fear for a feyr's bite, and the Great Feyr's figure made small. Sunlight
+ends them, and they stop once the Mistress of the Garden is dead. The night of the last pack is Wake of the Ravager's
+saved number 197 (`tyrfeyrs.py`).
 
 **Hunters after dark in Shattered Lands' wilderness** (branch `claude/hunters-after-dark`). **New**: with Day and
 night on, arriving on a wilderness map between 18:00 and 06:00 doubles the chance of wandering foes, and the

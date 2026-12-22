@@ -1,9 +1,10 @@
 """Advisory checks on a layout. Never change the layout or allocate save words."""
 import operator
 import re
+import struct
 from dataclasses import dataclass
 
-from . import areahooks, areas, areastory, dataitems, isles, islesart
+from . import areahooks, areas, areastory, dataitems, game, isles, islesart, ravager, usable
 
 COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
            ">=": operator.ge, "<=": operator.le}
@@ -19,11 +20,28 @@ class Finding:
     neighbour: bool = False
 
 
+def open_square(value):
+    """Whether a grid byte lets the party through."""
+    return value < 192 and not 64 <= value < 96
+
+
 def walkable(grid, x, y):
-    if not (0 <= x < areas.COLS and 0 <= y < areas.ROWS):
+    return 0 <= x < areas.COLS and 0 <= y < areas.ROWS and open_square(grid[y*areas.COLS + x])
+
+
+def fixture(stock, n):
+    """An object with an item's record that is part of the place and not to be picked up: a door, a torch,
+    a well. False for a chest or a body that holds things."""
+    records = dataitems.records(stock.objects["RDFF", n])[0]
+    if records[0].kind != dataitems.ITEM or dataitems.top_items(records):
         return False
-    v = grid[y*areas.COLS + x]
-    return v < 192 and not 64 <= v < 96
+    kind, = struct.unpack_from("<H", records[0].data, game.ITEM_TYPE)
+    if stock.game == "wotr":  # (its 15-byte types leave out four of Shattered Lands' first eight bytes)
+        table, size, flags = stock.objects[ravager.TYPES_CHUNK], ravager.TYPE_SIZE, usable.TYPE_FLAGS - 4
+    else:
+        table, size, flags = stock.scripts["IT1R", 1], game.ITEM_TYPE_SIZE, usable.TYPE_FLAGS
+    at = kind*size + flags
+    return at < len(table) and bool(table[at] & usable.SCENERY)  # (SL's traps have a type past the table)
 
 
 # Scenery for each 100 open squares: the least to aim for, and what half the game's own maps pass.
@@ -149,6 +167,8 @@ def check(stock, layout, region):
         if found < least:
             results.append(Finding(f"Warning: bare map. {found:.1f} pieces of scenery for each 100 open squares, "
                                    f"where the game's own maps have about {usual}. Aim for {least} or more."))
+        from . import arealook
+        results += [Finding(f"Warning: {text}", square or ()) for text, square in arealook.warnings(stock, layout)]
     door = layout.get("door", {})
     starts = []
     for x, y in layout.get("arrivals", []):
@@ -221,7 +241,7 @@ def check(stock, layout, region):
         missing(ref, (f"At {x//16}, {y//16}", dict(square=(x//16, y//16))), False)
         try:
             source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
-            if dataitems.records(source.objects["RDFF", n])[0][0].kind in (1, 2):
+            if dataitems.records(source.objects["RDFF", n])[0][0].kind in (1, 2) and not fixture(source, n):
                 placements.add((x, y))
         except (ValueError, OSError, TypeError, IndexError, KeyError):
             pass

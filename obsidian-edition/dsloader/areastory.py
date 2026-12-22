@@ -6,7 +6,7 @@ import struct
 from functools import lru_cache
 
 from . import (areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
-               ravgear, ravlog, ravscripts, scriptfixes)
+               ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -16,7 +16,7 @@ LOADER_WORDS = {
            *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
            haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, *journal.NUMBERS},
     "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
-             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], *journal.NUMBERS},
+             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], tyrfeyrs.NUMBER, *journal.NUMBERS},
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
@@ -153,12 +153,14 @@ def item(objects, n):
     return record.data
 
 
+# The engines recognise only these numbers as doors and find the other leaf by parity.
+# SL DSUN.EXE 62D85h, Wake 69450h and 69698h.
+DOOR_NUMBERS = {"sl": ((2051, 2200), (1131, 1180)), "wotr": ((2401, 2949),)}
+
+
 def door_pairs(objects, rav):
-    """The engines recognise only these numbers and find the other leaf by parity.
-    SL DSUN.EXE 62D85h, Wake 69450h and 69698h. Never replace a stock picture or record.
-    """
-    ranges = ((2401, 2949),) if rav else ((2051, 2200), (1131, 1180))
-    for first, last in ranges:
+    """Free pairs of door numbers. Never replace a stock picture or record."""
+    for first, last in DOOR_NUMBERS["wotr" if rav else "sl"]:
         for odd in range(first, last, 2):
             if all((key, n) not in objects for n in (odd, odd+1) for key in ("OJFF", "RDFF")):
                 yield odd

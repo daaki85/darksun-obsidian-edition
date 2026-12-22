@@ -13,6 +13,8 @@ from PIL import Image, ImageTk
 
 from . import areaart, areacheck, arealimits, areas, areaset, areastory, areatest, gpl, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
+from .areaeditcliff import Cliffs
+from .areaeditpiece import Pieces
 from .areaeditview import View, HINT
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
@@ -66,6 +68,7 @@ class Editor:
         ttk.Button(self.surface, text="Choose game folder...", command=self.folder).pack(pady=10)
         root.bind("<Control-z>", lambda e: self.undo())
         root.bind("<Control-s>", lambda e: self.save())
+        root.bind("<Escape>", lambda e: self.layout and self.escape())
         root.protocol("WM_DELETE_WINDOW", lambda: self.discard() and root.destroy())
 
     def workspace(self, menu):
@@ -85,7 +88,8 @@ class Editor:
         bar = tk.Frame(self.surface, bg=NIGHT, pady=3)
         bar.pack(fill="x")
         for label, command in (("Game folder", self.folder), ("Open area", self.open_area),
-                               ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load),
+                               ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load), ("Copy a piece", self.copy_piece),
+                               ("Cliffs", self.draw_cliffs),
                                ("Save", self.save), ("Save as", lambda: self.save(True)),
                                ("Undo", self.undo), ("Doorway", self.door), ("Scripts", self.scripts),
                                ("Check area", self.check_area), ("Test from here", self.test_here), ("Shadows", lambda: self.switch("Shadows"))):
@@ -93,7 +97,8 @@ class Editor:
         buttons = bar.winfo_children()
         def wrap(event):
             widths = [b.winfo_reqwidth() for b in buttons]
-            columns = len(buttons) if event.width >= sum(widths) else 7 if event.width >= 7*max(widths) else 5
+            columns = next((n for n in (len(buttons), 8, 7) if
+                            event.width >= sum(max(widths[i::n]) for i in range(n))), 5)
             if getattr(bar, "columns", None) == columns:
                 return
             bar.columns = columns
@@ -279,6 +284,8 @@ class Editor:
         if hasattr(self, "view"):
             self.view.close()
         self.view = View(self)
+        self.pieces = Pieces(self)
+        self.cliffs = Cliffs(self)
         self.map.xview_moveto(0)
         self.map.yview_moveto(0)
         self.draw()
@@ -911,8 +918,41 @@ class Editor:
         self.mode.set(mode)
         self.tools()
 
+    def copy_piece(self):
+        if not self.layout or self.neighbour:
+            self.status.set("Open the area you want the piece in first.")
+            return
+        if self.view.on:
+            self.view.toggle()
+        self.cliffs.stop()
+        return self.pieces.choose(ERRORS)
+
+    def draw_cliffs(self):
+        if not self.layout or self.neighbour:
+            self.status.set("Open the area you want the cliffs on first.")
+            return
+        if self.view.on:
+            self.view.toggle()
+        self.pieces.drop()
+        try:
+            return self.cliffs.choose(ERRORS)
+        except ERRORS as error:
+            self.cliffs.stop()
+            messagebox.showerror("Cliffs", str(error))
+
+    def escape(self):
+        """Put down whatever the pointer holds."""
+        if self.pieces.carried:
+            self.pieces.drop()
+        if self.cliffs.active:
+            self.cliffs.back(ERRORS)
+
     def hint(self):
-        if self.view.active():
+        if self.pieces.carried:
+            self.pieces.hint()
+        elif self.cliffs.active:
+            self.cliffs.hint()
+        elif self.view.active():
             self.status.set(HINT)
         elif self.neighbour:
             self.status.set("Neighbour preview. Drag the door or arrival square. Switch back to edit terrain.")
@@ -1288,7 +1328,9 @@ class Editor:
         if not self.layout:
             return
         x, y = self.point(event)
-        if 0 <= x < art.W and 0 <= y < art.H:
+        if self.pieces.carried and not self.neighbour:
+            self.pieces.hover(x, y)
+        elif 0 <= x < art.W and 0 <= y < art.H:
             i = areas.square(x//SQ, y//SQ)
             tile = self.ground[i]
             block = self.shown["GMAP", self.number][i]
@@ -1310,7 +1352,10 @@ class Editor:
 
     def nearest(self, x, y, placed=None, files=None):
         candidates = []
+        rims = self.borrowed.rims.values() if placed is None else ()  # part of the ground, drawn by Cliffs
         for i, (ox, oy, z, flags, n) in enumerate(self.placed if placed is None else placed):
+            if n in rims:
+                continue
             distance = (ox-x)**2 + (oy-y)**2
             if distance <= 64:
                 candidates.append((distance, i))
@@ -1390,6 +1435,12 @@ class Editor:
             self.panning = True
             self.map.scan_mark(event.x, event.y)
             return
+        if self.pieces.carried and not self.neighbour:
+            self.pieces.press(x, y, ERRORS)
+            return
+        if self.cliffs.active and not self.neighbour:
+            self.cliffs.press(x, y, ERRORS)
+            return
         if self.testing:
             self.testing = False
             self.test_page(x//SQ, y//SQ)
@@ -1454,6 +1505,9 @@ class Editor:
     def drag(self, event):
         if self.panning:
             self.map.scan_dragto(event.x, event.y, gain=1)
+            return
+        if self.cliffs.points:
+            self.cliffs.drag(*self.point(event))
             return
         if self.door_drag:
             x, y = self.point(event)
@@ -1523,6 +1577,9 @@ class Editor:
     def release(self, event):
         if self.panning:
             self.panning = False
+            return
+        if self.cliffs.points:
+            self.cliffs.release(ERRORS)
             return
         if self.door_drag:
             self.drag(event)

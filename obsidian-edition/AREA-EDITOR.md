@@ -81,6 +81,62 @@ as the game keeps it, use **Read scripts** ([below](#add-to-the-games-own-talks-
 
 ![Laussa on Shattered Lands area 10 with What's here on: her stats, and where she walks when she has nothing to do](docs/area-editor/whats-here.png)
 
+### Draw cliffs and coasts
+
+The games build every cliff from one set of rocks: a light rim along the north,
+a tall face along the south and a notched coast between. **Cliffs** lays
+that set for you, over your map's own ground.
+
+1. Press **Cliffs** and choose a shape:
+   - **High ground**: draw round an island or a plateau.
+   - **Crag**: draw round a rock that stands on the ground. Nobody
+     reaches its top.
+   - **Rock face**: draw a line. The high ground is north of it.
+   - **Rim**: draw a line. The high ground is south of it.
+2. Check the two grounds. **Pick on the map** changes one: click a square of
+   the ground you want.
+3. Choose the rock's colours and press **Draw**.
+4. Drag on the map. For the first two shapes, the outline closes itself when
+   you let go. Draw as many as you like and press Escape when you have enough.
+
+The rock blocks the way and the high ground is open to walk on. Draw over the
+edge of an island to make it larger: its whole coast is cut afresh, and the
+crags on it stay. Draw past the edge of the map and the ground runs off it.
+**Undo** takes back one drawing at a time.
+
+A map has one high ground, one low ground and one rock for all its cliffs. A
+cliff takes about 80 of the 255 tile pictures a map can hold, and the next one
+few or none. In Wake of the Ravager the rocks come from Shattered Lands, so
+that map needs both games.
+
+![Cliffs: the shapes, the two grounds and the rock's colours](docs/area-editor/cliffs.png)
+
+![An island and a coast being drawn round it](docs/area-editor/cliffs-drawing.png)
+
+### Copy a piece of the games' own maps
+
+A house, a ruin or a stretch of cliff from any map can stand on yours.
+
+1. Press **Copy a piece** and choose the area. The button with the game's name
+   switches to the other game's maps.
+2. Drag a box round the piece. **Leave out the ground round it** keeps the house
+   and its floor and drops the open ground outside. The dark squares stay
+   behind. Click a single square to leave it out or put it back.
+3. Press **Take it**. The piece hangs on the pointer. Click your map to set it
+   down, and again for another. Press Escape when you have enough.
+
+The piece takes your map's colours. Walls block, doors open and torches stand
+where they stood. People, chests and loose items stay behind. Any scenery of
+yours that it covers goes, and **Undo** brings it all back. After that every
+square and thing in it is yours to paint, move or delete.
+
+The bottom bar counts the new tile pictures. A map can hold 255. Shattered
+Lands' stone houses can't go into Wake of the Ravager, which has no place for
+their wall pictures. Doors open only in their own game, so a piece from the
+other one comes with open doorways.
+
+![Copy a piece: a stone house picked out of Shattered Lands area 3, the ground outside left out](docs/area-editor/copy-a-piece.png)
+
 ### Use SSI's unused pictures
 
 Open **Objects → Unused SSI art**. Click a picture and then click the
@@ -450,8 +506,18 @@ can't reach and rewards you promised but forgot to give. These are clues.
 A warning about a reward won't stop you saving. To silence the warning
 that a flag is never set, select it in **Quest flags** and press
 **Suppress never-set warning**. This only marks the flag for the checker.
-A map you filled from scratch gets a warning if it has much less scenery than
-the game's own maps.
+
+A map you filled from scratch is also held against the maps the game came
+with. **Check area** warns when yours does what they hardly ever do:
+
+- It has much less scenery than they have.
+- A wide strip along an edge has nothing in it.
+- One half mirrors the other.
+- The same shapes of room or cliff come back again and again.
+- The scenery is spread evenly. In the games it stands in clumps, by walls
+  and cliffs.
+- A plant or a stone hides part of a wall.
+
 Two layouts cannot share a saved number, even if their flags have the
 same name.
 
