@@ -97484,6 +97484,106 @@
      "art": "grey-isles/keepers-stone"
     }
    ]
+  ],
+  [
+   null,
+   [
+    1200,
+    1328,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1232,
+    1312,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1200,
+    1280,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1168,
+    1296,
+    0,
+    0,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ]
   ]
  ],
  "grid": [
@@ -116703,23 +116803,6 @@
    ]
   ]
  },
- "drafted": {
-  "objects": 25,
-  "was": {
-   "actors": null,
-   "triggers": null,
-   "encounter": null,
-   "flags": null,
-   "shared": null,
-   "items": null,
-   "requires": null,
-   "external": null,
-   "night flag": null,
-   "starlight flag": null,
-   "counters": null,
-   "rest": null
-  }
- },
  "flags": {
   "Pyre lit": {
    "number": 175,
@@ -116753,10 +116836,6 @@
    "number": 175,
    "bit": 7
   },
-  "Knows the device": {
-   "number": 175,
-   "bit": 8
-  },
   "Watcher told": {
    "number": 175,
    "bit": 9
@@ -116776,6 +116855,18 @@
   "Saw the brother": {
    "number": 175,
    "bit": 13
+  },
+  "Shoal roll": {
+   "number": 187,
+   "bit": 0
+  },
+  "Chief called": {
+   "number": 187,
+   "bit": 1
+  },
+  "Camp roused": {
+   "number": 187,
+   "bit": 2
   }
  },
  "shared": {
@@ -116789,9 +116880,6 @@
   "druids-isle.json",
   "merchants-isle.json",
   "collapsed-tunnel.json"
- ],
- "external": [
-  "Knows the device"
  ],
  "items": {
   "bloom": {
@@ -116914,6 +117002,9 @@
              68,
              81
             ]
+           },
+           {
+            "sound": 62
            },
            {
             "message": "The pyre catches, and black smoke climbs over the shoal. You wait...."
@@ -117132,7 +117223,29 @@
       }
      ]
     }
-   ]
+   ],
+   "sight": {
+    "range": 6,
+    "unless": [
+     "Giants fought",
+     "Chief called"
+    ],
+    "actions": [
+     {
+      "set": "Chief called"
+     },
+     {
+      "talk": true
+     }
+    ]
+   },
+   "killed": {
+    "actions": [
+     {
+      "set": "Giants fought"
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -117156,7 +117269,22 @@
       }
      ]
     }
-   ]
+   ],
+   "group": "Camp",
+   "attacked": {
+    "unless": "Camp roused",
+    "actions": [
+     {
+      "set": "Camp roused"
+     },
+     {
+      "say": "The little people want to fight! They want to fight ME!"
+     },
+     {
+      "fight": "Camp"
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -117170,7 +117298,22 @@
      }
     }
    ],
-   "mood": "peaceful"
+   "mood": "peaceful",
+   "group": "Camp",
+   "attacked": {
+    "unless": "Camp roused",
+    "actions": [
+     {
+      "set": "Camp roused"
+     },
+     {
+      "say": "The little people want to fight! They want to fight ME!"
+     },
+     {
+      "fight": "Camp"
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -117220,7 +117363,22 @@
       }
      ]
     }
-   ]
+   ],
+   "group": "Camp",
+   "attacked": {
+    "unless": "Camp roused",
+    "actions": [
+     {
+      "set": "Camp roused"
+     },
+     {
+      "say": "The little people want to fight! They want to fight ME!"
+     },
+     {
+      "fight": "Camp"
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -117766,11 +117924,6 @@
     },
     {
      "text": "It's at the bottom of their maze, on a stand. They keep it where they can watch it. It scares them!",
-     "actions": [
-      {
-       "set": "Knows the device"
-      }
-     ],
      "answers": [
       {
        "text": "Goodbye."
@@ -117830,6 +117983,102 @@
      }
     ]
    }
+  },
+  {
+   "at": [
+    1200,
+    1328,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shoal spawn"
+  },
+  {
+   "at": [
+    1232,
+    1312,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shoal spawn"
+  },
+  {
+   "at": [
+    1200,
+    1280,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shoal spawn"
+  },
+  {
+   "at": [
+    1168,
+    1296,
+    {
+     "art": "grey-isles/silt-spawn",
+     "base": 157,
+     "stats": {
+      "name": "Silt Spawn",
+      "level": 2,
+      "hp": 9,
+      "ac": 8,
+      "thac0": 19,
+      "attacks": 2,
+      "dice": 1,
+      "sides": 8,
+      "bonus": 0,
+      "xp": 65
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shoal spawn"
   }
  ],
  "triggers": [
@@ -117865,6 +118114,9 @@
    "actions": [
     {
      "set": "Warned"
+    },
+    {
+     "sound": 67
     },
     {
      "message": "A boulder smashes down in front of you! 'Go home, little people!' a voice roars. 'Nobody asked you!'"
@@ -117915,6 +118167,9 @@
      "set": "Cove fight"
     },
     {
+     "sound": 103
+    },
+    {
      "message": "The silt boils! Flat shapes full of teeth burst up all around you!"
     },
     {
@@ -117940,8 +118195,8 @@
     {
      "move": [
       37,
-      49,
-      32
+      52,
+      33
      ]
     }
    ]
@@ -117962,6 +118217,14 @@
      "message": "An old halfling kneels in a flower bed. You've seen that face before, under the lamps in the tunnel!"
     }
    ]
+  }
+ ],
+ "encounter": [
+  {
+   "visit": "Shoal roll",
+   "every": true,
+   "chance": 35,
+   "group": "Shoal spawn"
   }
  ]
 }

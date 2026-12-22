@@ -3,7 +3,8 @@
  "requires": [
   "collapsed-tunnel.json",
   "tsalaxa-outpost.json",
-  "druids-isle.json"
+  "druids-isle.json",
+  "tribe-village.json"
  ],
  "game": "sl",
  "source": 9,
@@ -26,6 +27,10 @@
   [
    121,
    57
+  ],
+  [
+   69,
+   82
   ]
  ],
  "fill": 1,
@@ -126363,6 +126368,86 @@
     136,
     -9004
    ]
+  ],
+  [
+   null,
+   [
+    976,
+    656,
+    0,
+    0,
+    {
+     "art": "grey-isles/relic-trader",
+     "base": 284,
+     "stats": {
+      "name": "Relic Trader"
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1664,
+    832,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1712,
+    896,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1664,
+    928,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1616,
+    864,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
   ]
  ],
  "actors": [
@@ -126500,7 +126585,19 @@
      ]
     }
    ],
-   "face": 111
+   "face": 111,
+   "sight": {
+    "range": 4,
+    "unless": "Agent called",
+    "actions": [
+     {
+      "set": "Agent called"
+     },
+     {
+      "talk": true
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -126664,7 +126761,22 @@
       }
      ]
     }
-   ]
+   ],
+   "sight": {
+    "range": 7,
+    "unless": [
+     "Plea heard",
+     "Daughter called"
+    ],
+    "actions": [
+     {
+      "set": "Daughter called"
+     },
+     {
+      "talk": true
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -127041,6 +127153,126 @@
      ]
     }
    ]
+  },
+  {
+   "at": [
+    976,
+    656,
+    {
+     "art": "grey-isles/relic-trader",
+     "base": 284,
+     "stats": {
+      "name": "Relic Trader"
+     }
+    }
+   ],
+   "mood": "merchant",
+   "group": "Trader",
+   "shop": [
+    {
+     "gift": "Veiled Robe"
+    },
+    {
+     "gift": "Metal Great Sword"
+    },
+    {
+     "gift": "Metal Lotulis"
+    },
+    {
+     "gift": "Double Spear"
+    },
+    {
+     "gift": "Trikal"
+    },
+    {
+     "gift": "Hooded Lantern"
+    },
+    1233,
+    1233,
+    1233,
+    {
+     "item": "mysk"
+    }
+   ],
+   "sight": {
+    "range": 4,
+    "unless": "Trader called",
+    "actions": [
+     {
+      "set": "Trader called"
+     },
+     {
+      "say": "Old things, travellers! I dig them up myself, right under this isle."
+     }
+    ]
+   },
+   "killed": {
+    "actions": [
+     {
+      "set": "Trader dead"
+     }
+    ]
+   }
+  },
+  {
+   "at": [
+    1664,
+    832,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shore floaters"
+  },
+  {
+   "at": [
+    1712,
+    896,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shore floaters"
+  },
+  {
+   "at": [
+    1664,
+    928,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shore floaters"
+  },
+  {
+   "at": [
+    1616,
+    864,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shore floaters"
   }
  ],
  "triggers": [
@@ -127149,6 +127381,9 @@
      "set": "Raid fought"
     },
     {
+     "sound": 26
+    },
+    {
      "message": "Shapes climb out of the silt onto the pier. Ssurrans!"
     },
     {
@@ -127202,7 +127437,10 @@
  ],
  "flags": {
   "Night": 161,
-  "Agent roll": 162,
+  "Agent roll": {
+   "number": 162,
+   "bit": 0
+  },
   "Raid fought": {
    "number": 166,
    "bit": 0
@@ -127211,7 +127449,10 @@
    "number": 166,
    "bit": 1
   },
-  "Messenger roll": 171,
+  "Messenger roll": {
+   "number": 162,
+   "bit": 1
+  },
   "Two guards": {
    "number": 178,
    "bit": 0
@@ -127272,8 +127513,38 @@
    "number": 178,
    "bit": 14
   },
-  "Gate roll": 187,
-  "Dock roll": 188
+  "Gate roll": {
+   "number": 162,
+   "bit": 2
+  },
+  "Dock roll": {
+   "number": 162,
+   "bit": 3
+  },
+  "Trader roll": {
+   "number": 162,
+   "bit": 4
+  },
+  "Shore roll": {
+   "number": 162,
+   "bit": 5
+  },
+  "Agent called": {
+   "number": 166,
+   "bit": 2
+  },
+  "Daughter called": {
+   "number": 166,
+   "bit": 3
+  },
+  "Trader called": {
+   "number": 166,
+   "bit": 4
+  },
+  "Trader dead": {
+   "number": 166,
+   "bit": 5
+  }
  },
  "external": [
   "Night",
@@ -127312,6 +127583,23 @@
    "unless": "Two guards",
    "chance": 100,
    "group": "Dock masks"
+  },
+  {
+   "visit": "Trader roll",
+   "every": true,
+   "unless": [
+    "Night",
+    "Trader dead"
+   ],
+   "chance": 100,
+   "group": "Trader"
+  },
+  {
+   "visit": "Shore roll",
+   "every": true,
+   "if": "Night",
+   "chance": 35,
+   "group": "Shore floaters"
   }
  ],
  "shared": {
@@ -127324,835 +127612,6 @@
  },
  "counters": {
   "Deaths: Raiders": 167
- },
- "drafted": {
-  "objects": 1,
-  "was": {
-   "actors": [
-    {
-     "at": [
-      440,
-      584,
-      {
-       "art": "grey-isles/keepers-stone"
-      }
-     ],
-     "switch": {
-      "actions": [
-       {
-        "when": {
-         "if": [
-          {
-           "class": "Preserver"
-          },
-          {
-           "check": [
-            "INT",
-            0,
-            0
-           ]
-          }
-         ],
-         "actions": [
-          {
-           "message": "The marks are a tally of sledge loads. The last one has a bell cut beside it."
-          }
-         ],
-         "else": [
-          {
-           "message": "Rows of small marks are cut into the stone."
-          }
-         ]
-        }
-       }
-      ]
-     }
-    },
-    {
-     "at": [
-      536,
-      584,
-      {
-       "art": "grey-isles/keepers-stone"
-      }
-     ],
-     "switch": {
-      "actions": [
-       {
-        "when": {
-         "if": [
-          {
-           "class": "Preserver"
-          },
-          {
-           "check": [
-            "INT",
-            0,
-            0
-           ]
-          }
-         ],
-         "actions": [
-          {
-           "message": "The marks are a tally of sledge loads. The last one has a bell cut beside it."
-          }
-         ],
-         "else": [
-          {
-           "message": "Rows of small marks are cut into the stone."
-          }
-         ]
-        }
-       }
-      ]
-     }
-    },
-    {
-     "at": [
-      1152,
-      704,
-      {
-       "art": "grey-isles/agent",
-       "base": 105,
-       "stats": {
-        "name": "House agent"
-       }
-      }
-     ],
-     "mood": "talk",
-     "group": "Agent",
-     "talk": [
-      {
-       "text": "Looking for work? House Tsalaxa pays in good ceramic. Ask for the patriarch in the hall!",
-       "answers": [
-        {
-         "text": "Where's the hall?",
-         "next": 2
-        },
-        {
-         "text": "What's House Tsalaxa?",
-         "next": 3
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Up the road, through the big gate. Go by day. The gate's barred after dark.",
-       "answers": [
-        {
-         "text": "What's House Tsalaxa?",
-         "next": 3
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "A Draj house. Salt, silk, spice -- whatever crosses the silt, we carry it.",
-       "answers": [
-        {
-         "text": "Where's the hall?",
-         "next": 2
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ],
-     "face": 111
-    },
-    {
-     "at": [
-      880,
-      1328,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Raider"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Raiders"
-    },
-    {
-     "at": [
-      944,
-      1360,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Raider"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Raiders"
-    },
-    {
-     "at": [
-      1008,
-      1328,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Raider"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Raiders"
-    },
-    {
-     "at": [
-      1072,
-      1360,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Raider"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Raiders"
-    },
-    {
-     "at": [
-      1136,
-      1328,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Raider"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Raiders"
-    },
-    {
-     "at": [
-      1008,
-      1376,
-      {
-       "art": "grey-isles/warrior",
-       "base": 84,
-       "stats": {
-        "name": "Ssurran Raider",
-        "hp": 27,
-        "attacks": 4
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Raiders"
-    },
-    {
-     "at": [
-      512,
-      656,
-      {
-       "art": "grey-isles/daughter",
-       "base": 118,
-       "stats": {
-        "name": "Daughter"
-       }
-      }
-     ],
-     "mood": "talk",
-     "group": "Messenger",
-     "talk": [
-      {
-       "text": "Wait! Mother sent me. If the guards see you, they'll kill you.",
-       "answers": [
-        {
-         "text": "  What does she want?",
-         "next": 2
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "It's my brother. There are gray scales growing on his arm. He's burning up every night!",
-       "answers": [
-        {
-         "text": "  Go on.",
-         "next": 3
-        }
-       ]
-      },
-      {
-       "text": "Mother told me a secret. He's not Father's son. His real father is the Druid of the isles.",
-       "answers": [
-        {
-         "text": "  Why tell us?",
-         "next": 4
-        }
-       ]
-      },
-      {
-       "text": "You let the young ones go. Mother says you're the only ones who'd care. Please find the Druid, and a cure!",
-       "answers": [
-        {
-         "text": "  We'll find him.",
-         "actions": [
-          {
-           "set": "Plea heard"
-          },
-          {
-           "set": "Let in"
-          },
-          {
-           "message": "She nods. 'The gate guards will let you in now. Mother saw to it.' She runs off toward the house."
-          },
-          {
-           "leave": true
-          }
-         ]
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      832,
-      1312,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "Skimmer Pilot"
-       }
-      }
-     ],
-     "mood": "talk",
-     "talk": [
-      {
-       "text": "Thieves! Get off my dock before I call the guards!",
-       "if": "Pens freed",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Need a skimmer? Twenty ceramic to the ssurrans' isle. I don't wait, so you walk back.",
-       "answers": [
-        {
-         "text": "  Here's twenty.",
-         "if": {
-          "purse": 20
-         },
-         "actions": [
-          {
-           "pay": 20
-          },
-          {
-           "move": [
-            16,
-            23,
-            57
-           ]
-          }
-         ]
-        },
-        {
-         "text": "  The ssurrans' isle?",
-         "next": 3
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "East, across the shallows. You can wade it when the wind's down. If you know the way.",
-       "answers": [
-        {
-         "text": "  Here's twenty.",
-         "if": {
-          "purse": 20
-         },
-         "actions": [
-          {
-           "pay": 20
-          },
-          {
-           "move": [
-            16,
-            23,
-            57
-           ]
-          }
-         ]
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      1056,
-      496,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "talk",
-     "group": "Gate watch",
-     "talk": [
-      {
-       "text": "Gate's barred till morning. Who are you?",
-       "answers": [
-        {
-         "text": "  Hirelings of the house.",
-         "next": 2,
-         "actions": [
-          {
-           "set": "Gate guard spoke"
-          }
-         ]
-        },
-        {
-         "text": "  Travellers, looking for a bed.",
-         "next": 3,
-         "actions": [
-          {
-           "set": "Gate guard spoke"
-          }
-         ]
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Then you know the rules. Nobody goes in after dark.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Try the market at first light. Nobody goes in after dark.",
-       "answers": [
-        {
-         "text": "Goodbye."
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      992,
-      1264,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "talk",
-     "group": "Dock masks",
-     "talk": [
-      {
-       "text": "Move along. There's nothing to see on the pier.",
-       "answers": [
-        {
-         "text": "  Didn't we just see you at the gate?",
-         "if": "Gate guard spoke",
-         "next": 2
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Me? I've been on this pier all night.",
-       "answers": [
-        {
-         "text": "  You asked us who we were.",
-         "next": 3
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "Did I? Then you know what you told me.",
-       "answers": [
-        {
-         "text": "  You tell us. What did we say?",
-         "next": 4
-        },
-        {
-         "text": "Goodbye."
-        }
-       ]
-      },
-      {
-       "text": "You said... you said... Bah! Enough!",
-       "actions": [
-        {
-         "set": "Two guards"
-        },
-        {
-         "set": "Saw a false face"
-        },
-        {
-         "reveal": "Dock masks"
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "at": [
-      960,
-      1296,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Dock masks"
-    },
-    {
-     "at": [
-      1024,
-      1296,
-      {
-       "art": "grey-isles/guard",
-       "base": 105,
-       "stats": {
-        "name": "House Guard"
-       }
-      }
-     ],
-     "mood": "peaceful",
-     "group": "Dock masks"
-    }
-   ],
-   "triggers": [
-    {
-     "rect": [
-      29,
-      35,
-      3,
-      1
-     ],
-     "actions": [
-      {
-       "move": [
-        22,
-        108,
-        27
-       ]
-      }
-     ]
-    },
-    {
-     "rect": [
-      62,
-      30,
-      3,
-      1
-     ],
-     "actions": [
-      {
-       "when": {
-        "if": "Pens freed",
-        "actions": [
-         {
-          "when": {
-           "if": "Let in",
-           "unless": "Night",
-           "actions": [
-            {
-             "move": [
-              24,
-              63,
-              61
-             ]
-            }
-           ],
-           "else": [
-            {
-             "message": "The gate is barred. A guard on the wall shouts, 'No thieves in this house!'"
-            }
-           ]
-          }
-         }
-        ],
-        "else": [
-         {
-          "when": {
-           "if": "Night",
-           "actions": [
-            {
-             "message": "The gate is barred for the night."
-            }
-           ],
-           "else": [
-            {
-             "move": [
-              24,
-              63,
-              61
-             ]
-            }
-           ]
-          }
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "rect": [
-      87,
-      41,
-      3,
-      1
-     ],
-     "actions": [
-      {
-       "message": "The warehouse doors are barred from inside."
-      }
-     ]
-    },
-    {
-     "rect": [
-      58,
-      71,
-      6,
-      1
-     ],
-     "if": [
-      "Hired",
-      "Night"
-     ],
-     "unless": "Raid fought",
-     "actions": [
-      {
-       "set": "Raid fought"
-      },
-      {
-       "message": "Shapes climb out of the silt onto the pier. Ssurrans!"
-      },
-      {
-       "ambush": "Raiders"
-      }
-     ]
-    },
-    {
-     "rect": [
-      58,
-      68,
-      6,
-      1
-     ],
-     "if": [
-      "Raid fought",
-      {
-       "dead": "Raiders"
-      }
-     ],
-     "unless": "Heard the raider",
-     "actions": [
-      {
-       "set": "Heard the raider"
-      },
-      {
-       "message": "One raider still breathes. 'Our hatchlings....' it hisses. 'The house keeps them under the floor....'"
-      }
-     ]
-    },
-    {
-     "rect": [
-      126,
-      55,
-      1,
-      5
-     ],
-     "actions": [
-      {
-       "message": "You wade out into the shallows, testing the silt with every step."
-      },
-      {
-       "move": [
-        16,
-        6,
-        57
-       ]
-      }
-     ]
-    }
-   ],
-   "encounter": [
-    {
-     "visit": "Agent roll",
-     "every": true,
-     "unless": "Night",
-     "chance": 100,
-     "group": "Agent"
-    },
-    {
-     "visit": "Messenger roll",
-     "every": true,
-     "if": "Pens freed",
-     "unless": "Plea heard",
-     "chance": 100,
-     "group": "Messenger"
-    },
-    {
-     "visit": "Gate roll",
-     "every": true,
-     "if": "Night",
-     "chance": 100,
-     "group": "Gate watch"
-    },
-    {
-     "visit": "Dock roll",
-     "every": true,
-     "if": "Night",
-     "unless": "Two guards",
-     "chance": 100,
-     "group": "Dock masks"
-    }
-   ],
-   "flags": {
-    "Night": 161,
-    "Agent roll": 162,
-    "Raid fought": {
-     "number": 166,
-     "bit": 0
-    },
-    "Heard the raider": {
-     "number": 166,
-     "bit": 1
-    },
-    "Messenger roll": 171,
-    "Two guards": {
-     "number": 178,
-     "bit": 0
-    },
-    "Two warriors": {
-     "number": 178,
-     "bit": 1
-    },
-    "Kivssan spoke": {
-     "number": 178,
-     "bit": 2
-    },
-    "Patriarch unmasked": {
-     "number": 178,
-     "bit": 3
-    },
-    "Dirssa unmasked": {
-     "number": 178,
-     "bit": 4
-    },
-    "Gate guard spoke": {
-     "number": 178,
-     "bit": 5
-    },
-    "Saw the lane watch": {
-     "number": 178,
-     "bit": 6
-    },
-    "Saw the fire hunter": {
-     "number": 178,
-     "bit": 7
-    },
-    "Hall called": {
-     "number": 178,
-     "bit": 8
-    },
-    "Tribe gathered": {
-     "number": 178,
-     "bit": 9
-    },
-    "Signet given": {
-     "number": 178,
-     "bit": 10
-    },
-    "Relic given": {
-     "number": 178,
-     "bit": 11
-    },
-    "Let in": {
-     "number": 178,
-     "bit": 12
-    },
-    "Grave honored": {
-     "number": 178,
-     "bit": 13
-    },
-    "Saw a false face": {
-     "number": 178,
-     "bit": 14
-    },
-    "Gate roll": 187,
-    "Dock roll": 188
-   },
-   "shared": {
-    "Hired": "tsalaxa-outpost.json",
-    "Pens freed": "tsalaxa-outpost.json",
-    "Plea heard": "tsalaxa-outpost.json"
-   },
-   "items": null,
-   "requires": [
-    "collapsed-tunnel.json",
-    "tsalaxa-outpost.json"
-   ],
-   "external": [
-    "Night",
-    "Saw a false face"
-   ],
-   "night flag": "Night",
-   "starlight flag": null,
-   "counters": {
-    "Deaths: Raiders": 167
-   },
-   "rest": null
-  }
  },
  "shadows": {
   "walls": true,
@@ -131083,5 +130542,11 @@
     "erase"
    ]
   ]
+ },
+ "items": {
+  "mysk": {
+   "base": 1502,
+   "name": "Worn Mysk"
+  }
  }
 }

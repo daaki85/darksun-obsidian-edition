@@ -103349,10 +103349,10 @@
     0,
     0,
     {
-     "art": "grey-isles/relic-trader",
-     "base": 284,
+     "art": "grey-isles/guard",
+     "base": 105,
      "stats": {
-      "name": "Trader"
+      "name": "House Guard"
      }
     }
    ]
@@ -103466,6 +103466,42 @@
      "stats": {
       "name": "Daughter"
      }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    312,
+    648,
+    0,
+    0,
+    {
+     "art": "grey-isles/bone-heap"
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1096,
+    648,
+    0,
+    0,
+    {
+     "art": "grey-isles/chest"
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1160,
+    104,
+    0,
+    0,
+    {
+     "art": "grey-isles/chest"
     }
    ]
   ]
@@ -118212,23 +118248,6 @@
    ]
   ]
  },
- "drafted": {
-  "objects": 19,
-  "was": {
-   "actors": null,
-   "triggers": null,
-   "encounter": null,
-   "flags": null,
-   "shared": null,
-   "items": null,
-   "requires": null,
-   "external": null,
-   "night flag": null,
-   "starlight flag": null,
-   "counters": null,
-   "rest": null
-  }
- },
  "flags": {
   "Lost once": {
    "number": 177,
@@ -118289,6 +118308,22 @@
   "Saw the glass": {
    "number": 177,
    "bit": 14
+  },
+  "Prisoner called": {
+   "number": 171,
+   "bit": 0
+  },
+  "Healer found": {
+   "number": 171,
+   "bit": 1
+  },
+  "Lost pack": {
+   "number": 171,
+   "bit": 2
+  },
+  "Mirror box": {
+   "number": 171,
+   "bit": 3
   }
  },
  "requires": [
@@ -118423,6 +118458,9 @@
        "set": "Caught out"
       },
       {
+       "sound": 75
+      },
+      {
        "message": "He laughs, and his face runs like wet clay. Then the cell is empty."
       },
       {
@@ -118430,7 +118468,19 @@
       }
      ]
     }
-   ]
+   ],
+   "sight": {
+    "range": 4,
+    "unless": "Prisoner called",
+    "actions": [
+     {
+      "set": "Prisoner called"
+     },
+     {
+      "talk": true
+     }
+    ]
+   }
   },
   {
    "at": [
@@ -118614,10 +118664,10 @@
     1152,
     1392,
     {
-     "art": "grey-isles/relic-trader",
-     "base": 284,
+     "art": "grey-isles/guard",
+     "base": 105,
      "stats": {
-      "name": "Trader"
+      "name": "House Guard"
      }
     }
    ],
@@ -118737,6 +118787,9 @@
           120,
           62
          ]
+        },
+        {
+         "sound": 72
         },
         {
          "message": "You make yourself look until the end. The black drains out of the glass, and you can see a hall behind it."
@@ -119014,6 +119067,73 @@
    ],
    "mood": "peaceful",
    "group": "Court two"
+  },
+  {
+   "at": [
+    312,
+    648,
+    {
+     "art": "grey-isles/bone-heap"
+    }
+   ],
+   "use": {
+    "flag": "Healer found",
+    "closed": "There's nothing more under the bones.",
+    "actions": [
+     {
+      "message": "A halfling's bones lie here with those of some horned beast. There's a leather bag under them. The fruit inside has dried, but it's still good."
+     },
+     {
+      "give": 31018
+     },
+     {
+      "give": 31019
+     }
+    ]
+   }
+  },
+  {
+   "at": [
+    1096,
+    648,
+    {
+     "art": "grey-isles/chest"
+    }
+   ],
+   "use": {
+    "flag": "Lost pack",
+    "trap": true,
+    "skill_xp": 250,
+    "closed": "The chest is empty.",
+    "actions": [
+     {
+      "message": "Someone lost in here hid his money and meant to come back for it."
+     },
+     {
+      "money": 450
+     }
+    ]
+   }
+  },
+  {
+   "at": [
+    1160,
+    104,
+    {
+     "art": "grey-isles/chest"
+    }
+   ],
+   "use": {
+    "flag": "Mirror box",
+    "trap": true,
+    "skill_xp": 250,
+    "closed": "You leave the mirror where it is.",
+    "actions": [
+     {
+      "message": "There's only a mirror inside. It shows the room behind you, with one person too many in it."
+     }
+    ]
+   }
   }
  ],
  "triggers": [
@@ -119415,6 +119535,9 @@
      "set": "Face one"
     },
     {
+     "sound": 72
+    },
+    {
      "message": "The old pilot stands in the middle of the room. 'I got tired of waiting,' he says, and his face slides off."
     },
     {
@@ -119434,6 +119557,9 @@
    "actions": [
     {
      "set": "Face two"
+    },
+    {
+     "sound": 72
     },
     {
      "message": "The matriarch waits by the wall. 'My son is dead,' she says. 'You took too long.' Then she smiles with too many teeth."
@@ -119658,6 +119784,9 @@
      "set": "Ruler fallen"
     },
     {
+     "sound": 100
+    },
+    {
      "message": "The thing on the floor changes face after face. The last one has no face at all."
     },
     {
@@ -119685,6 +119814,9 @@
    "actions": [
     {
      "set": "Ruler fallen"
+    },
+    {
+     "sound": 100
     },
     {
      "message": "The thing on the floor changes face after face. The last one has no face at all."

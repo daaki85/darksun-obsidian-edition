@@ -96844,6 +96844,70 @@
      "art": "grey-isles/jars"
     }
    ]
+  ],
+  [
+   null,
+   [
+    736,
+    1168,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    784,
+    1136,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1248,
+    1168,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
+  ],
+  [
+   null,
+   [
+    1296,
+    1184,
+    0,
+    0,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ]
   ]
  ],
  "grid": [
@@ -117873,23 +117937,6 @@
    ]
   ]
  },
- "drafted": {
-  "objects": 7,
-  "was": {
-   "actors": null,
-   "triggers": null,
-   "encounter": null,
-   "flags": null,
-   "shared": null,
-   "items": null,
-   "requires": null,
-   "external": null,
-   "night flag": null,
-   "starlight flag": null,
-   "counters": null,
-   "rest": null
-  }
- },
  "flags": {
   "Met the Druid": {
    "number": 189,
@@ -117991,7 +118038,15 @@
    "number": 179,
    "bit": 8
   },
-  "Boy roll": 180
+  "Boy roll": {
+   "number": 180,
+   "bit": 0
+  },
+  "Shore roll": {
+   "number": 180,
+   "bit": 1
+  },
+  "Night": 188
  },
  "shared": {
   "Signet given": "merchants-isle.json",
@@ -118004,7 +118059,8 @@
   "tsalaxa-outpost.json"
  ],
  "external": [
-  "Heir cured"
+  "Heir cured",
+  "Night"
  ],
  "items": {
   "bloom": {
@@ -118074,6 +118130,13 @@
    "if": "Heir cured",
    "chance": 100,
    "group": "Boy"
+  },
+  {
+   "visit": "Shore roll",
+   "every": true,
+   "if": "Night",
+   "chance": 35,
+   "group": "Shore floaters"
   }
  ],
  "actors": [
@@ -119079,6 +119142,66 @@
      }
     ]
    }
+  },
+  {
+   "at": [
+    736,
+    1168,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shore floaters"
+  },
+  {
+   "at": [
+    784,
+    1136,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shore floaters"
+  },
+  {
+   "at": [
+    1248,
+    1168,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shore floaters"
+  },
+  {
+   "at": [
+    1296,
+    1184,
+    {
+     "art": "grey-isles/floater",
+     "base": 177,
+     "stats": {
+      "name": "Floater"
+     }
+    }
+   ],
+   "mood": "hostile",
+   "group": "Shore floaters"
   }
  ],
  "triggers": [
@@ -119209,6 +119332,9 @@
         "set": "Golem passed"
        },
        {
+        "sound": 3
+       },
+       {
         "message": "The hedge moves! A golem of thorns steps out, bows its head to your druid and steps back."
        },
        {
@@ -119219,6 +119345,9 @@
        }
       ],
       "else": [
+       {
+        "sound": 3
+       },
        {
         "message": "The hedge moves! A golem of thorns tears itself loose and comes at you!"
        },
@@ -119274,5 +119403,6 @@
     }
    ]
   }
- ]
+ ],
+ "night flag": "Night"
 }

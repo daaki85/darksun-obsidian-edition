@@ -80,7 +80,7 @@ class Quest(NamedTuple):
 ARENA, PENS, SEWERS = "The arena", "The slave pens", "The sewers of Draj"
 WAGONS, TEMPLE, NOTAKU, TEAQUETZL = "The wagon train", "The buried temple", "Notaku the trader", "Teaquetzl"
 SPRINGS, CASTLE, DARKHOLD = "The hot springs", "Tara's castle", "Darkhold"
-ISLES_ROAD = "The Grey Isles road"
+ISLES_ROAD, ISLES = "The Grey Isles road", "The Grey Isles"
 
 QUESTS: Tuple[Quest, ...] = (
     # ---- the arena and the slave pens (regions 42 and 41) ----
@@ -270,6 +270,59 @@ QUESTS: Tuple[Quest, ...] = (
           "Toma is alive, but the bite on his arm won't heal. Hadra asks you to find a cure.",
           "Hadra's brother Toma took a skimmer across the silt and hasn't come back.",
           given=(B(151, 2), B(150, 1)), done=(B(151, 3),), steps=(B(150, 1),), ours=True),
+    # ---- the Grey Isles (grey-isles/areas/sl until each act ships: tests/test_quests.py names the bits) ----
+    Quest("isles-raiders", "Raiders at the docks", ISLES,
+          "The raid on House Tsalaxa's docks was beaten.",
+          "Raiders come to the docks after dark. House Tsalaxa will pay you to stop them.",
+          given=(B(164, 1),), done=(B(166, 0),), ours=True),
+    Quest("isles-pens", "The cages under the warehouse", ISLES,
+          "The young ssurrans were let out of their cages.",
+          "House Tsalaxa keeps young ssurrans in cages under its warehouse.",
+          given=(B(166, 1), B(164, 9)), done=(B(164, 7),), ours=True),
+    Quest("isles-heir", "The matriarch's son", ISLES,
+          "The boy drank the Druid's cure, and the gray on his arm stopped spreading.",
+          "Gray scales grow on the boy's arm. His mother asks you to find the Druid, and a cure.",
+          given=(B(164, 11), B(189, 3), B(175, 7), B(189, 4)), done=(B(189, 5),),
+          steps=(B(189, 3), B(175, 7), B(189, 4)), ours=True),
+    Quest("isles-chief", "The chief of the tribe", ISLES,
+          "Dirssa wore a stolen face. The tribe has seen what was under it.",
+          "Dirssa killed the old chief, Kivssan. Kivssan's spirit asks you to show the tribe what Dirssa is.",
+          given=(B(178, 2), B(178, 9)), done=(B(178, 4),), ours=True),
+    Quest("isles-patriarch", "The head of House Tsalaxa", ISLES,
+          "The thing in the patriarch's chair wasn't the matriarch's husband.",
+          "The matriarch will ask her husband one thing in the hall. She wants you there.",
+          given=(B(178, 8),), done=(B(178, 3),), ours=True),
+    Quest("isles-faces", "Stolen faces", ISLES,
+          "The black door in the ruins opened for the ring and the relic.",
+          "Something on the isles steals people's faces. Find where it came from.",
+          given=(B(178, 10), B(178, 11)), done=(B(176, 3),), steps=(B(178, 10), B(178, 11)), ours=True),
+    Quest("isles-flower", "The healers' flower", ISLES,
+          "The old gardener cut the flower and wrapped it in wet moss.",
+          "The Druid needs a flower for the cure. Light the pyre on the shoal, and wait for the giants to call.",
+          given=(B(189, 3),), done=(B(175, 7),), ours=True),
+    Quest("isles-cove", "The giants' cove", ISLES,
+          "The spawn in the giants' cove are dead.",
+          "Something in the giants' cove is eating their erdlus. The chief wants it gone.",
+          given=(B(175, 4),), done=(B(175, 5),), ours=True),
+    Quest("isles-helm", "The Druid's helm", ISLES,
+          "The stone hummed under the helm until the sun came up. The Druid's magic is in it now.",
+          "The Druid wants the helm he made for his son. He also needs earth, water, wind and fire.",
+          given=(B(189, 10), B(179, 4), B(179, 5), B(175, 12), B(176, 5)), done=(B(189, 11),),
+          steps=(B(179, 4), B(179, 5), B(175, 12), B(176, 5)), ours=True),
+    Quest("isles-toma-cure", "Toma's arm", ISLES,
+          "Toma drank the cure. The gray on his arm cracked, and there's pink skin under it.",
+          done=(B(189, 7),), ours=True),
+    Quest("isles-hunter", "The bitten hunter", ISLES,
+          "The tribe's bitten hunter drank the cure. By dawn he asked for water and for his mate.",
+          done=(B(189, 8),), ours=True),
+    Quest("isles-peace", "The house and the tribe", ISLES,
+          "House Tsalaxa pays the tribe's hunters to walk the silt. No one takes their young now.",
+          done=(B(189, 12),), ours=True),
+    Quest("isles-ruler", "Under the black door", ISLES,
+          "The ruler of the shapechangers is dead.",
+          "The shapechangers' maze is behind the black door, and someone is screaming down there.",
+          given=(B(176, 3), B(177, 5), B(177, 7)), done=(B(177, 6),),
+          steps=(B(177, 5), B(177, 7)), ours=True),
 )
 
 # The rewards of script 74's routines the table leaves out, and why: (GPL script, offset).
