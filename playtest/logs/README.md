@@ -868,3 +868,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-last-touches.md) | The giants' isle's cove, the village's shallows and the loosened groups in the ruins, the maze and the village: walked, fought and seen by day and at 23:00; hidden walls on the cove's shore found and opened |
 | [2026-12-22](2026-12-22-kank-giants-heir.md) | The kank as an ant, the giants' side walk, their chief and the heir's bed, in both games |
 | [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
+| [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |

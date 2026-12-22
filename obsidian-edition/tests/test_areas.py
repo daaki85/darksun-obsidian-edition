@@ -535,8 +535,9 @@ class AreaChecks:
                     colours = {p for row in pixels for p in row if p is not None}
                     # The game's own animated bodies go down to 9 colours a frame, its people to 12 (1610).
                     self.assertGreaterEqual(len(colours), 10, (name, part, i))
-                    if name == "survivor":
-                        self.assertEqual((w, h, pixels), art.decode_frame(bank, 0))
+                    if name == "survivor":  # (he tosses in 1, 2, 4 and 5; every other slot lies as the first)
+                        same = (w, h, pixels) == art.decode_frame(bank, 0)
+                        self.assertEqual(same, part == "combat" or i not in (1, 2, 4, 5), (part, i))
                     self.assertFalse(any(p in cycled for row in pixels for p in row))
             ports = dict(self.stock.scripts) if rav else imports.chunks  # (Wake's faces take the frame of one of its own)
             face = isles.portrait(self.stock, ports, name)
@@ -636,17 +637,42 @@ class AreaChecks:
                         self.assertEqual(cycle, [(True, facing*3 + i) for i in range(3)]
                                          + [(False, facing)])
 
-    def test_heir_tosses_in_bed(self):
+    def test_the_lying_throw_no_shadow(self):
+        import struct
+        from dsloader import art, isles
+        rav = self.game == "wotr"
+        for name in isles.LYING:
+            for part in ("base", "combat"):
+                bank = isles.picture(name, part, rav)
+                drawn = isles.chunk(f"*/{name}/{part}.chunk", rav)
+                self.assertEqual(len(bank), len(drawn))
+                for i in range(struct.unpack_from("<H", bank, 4)[0]):
+                    self.assertEqual(art.decode_frame(bank, i), art.decode_frame(drawn, i))
+                    pos, listed = struct.unpack_from("<I", bank, 6 + 4*i)[0] + 4, []
+                    while bank[pos] != 0xFF:
+                        listed.append(bank[pos])
+                        pos += 1
+                        while True:
+                            flags, size = bank[pos + 1], bank[pos + 3]
+                            pos += 4 + size
+                            if flags & 0x80:
+                                break
+                    self.assertEqual(listed[-1], min(listed))  # (the shadow's feet: FEET_ROW)
+                    self.assertEqual(listed[:-1], sorted(listed[:-1]))
+
+    def test_the_sick_toss_in_bed(self):
         import struct
         from dsloader import isles
         rav = self.game == "wotr"
-        data = isles.motion("heir", rav)
-        slots = struct.unpack_from("<36H", data)
-        self.assertEqual(slots, (0, *[0xFFFF if rav else 0]*35))  # (as each game's own sleepers)
-        steps = [data[k:k+8] for k in range(72, len(data), 8)]
-        self.assertEqual([tuple(step[:2]) for step in steps[:-1]], list(isles.RESTLESS["heir"]))
-        self.assertEqual([step[2] for step in steps], [0]*(len(steps)-1) + [1])  # (over and over)
-        self.assertEqual({step[3:5] for step in steps}, {b"\0\0"})  # (he never leaves the bed)
+        self.assertEqual(set(isles.RESTLESS), {"heir", "survivor"})
+        for name in isles.RESTLESS:
+            data = isles.motion(name, rav)
+            slots = struct.unpack_from("<36H", data)
+            self.assertEqual(slots, (0, *[0xFFFF if rav else 0]*35))  # (as each game's own sleepers)
+            steps = [data[k:k+8] for k in range(72, len(data), 8)]
+            self.assertEqual([tuple(step[:2]) for step in steps[:-1]], list(isles.TOSSING))
+            self.assertEqual([step[2] for step in steps], [0]*(len(steps)-1) + [1])  # (over and over)
+            self.assertEqual({step[3:5] for step in steps}, {b"\0\0"})  # (they never leave the bed)
 
     def test_wall_walker_motion(self):
         from dsloader import art, isles
