@@ -266,6 +266,14 @@ run side by side (logs/2026-12-21-isles-act-1-balance.md, where the numbers show
   moves it. The squares with value 0 in the layout's `grid` are floor.
 - **A rested party without resting**: write each slot's most over its left count (`SLOTS_LEFT` + 1Eh x member + level).
 
+### Every pose of a figure, on film
+
+`figfilm.py record DIR` films a fight that is on, and `figfilm.py check DIR FOE=ART` lists which of an Isles figure's 26
+pictures the game drew and how many of their pixels match the art. Put three to five copies of the figure round the party
+in a test layout, each with its own name: two or three some squares off (the walks), one straight above a member and one
+straight below (the attacks to the front and the back). [What a map thing's record holds, and why no foe is ever drawn
+hurt or fallen](logs/2026-12-22-figures-on-film.md)
+
 ### An archer's shots
 
 - **A Computer Control archer in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).

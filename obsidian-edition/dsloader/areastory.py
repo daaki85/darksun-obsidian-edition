@@ -4,6 +4,7 @@ import collections
 import re
 import struct
 from functools import lru_cache
+from typing import NamedTuple
 
 from . import (areas, ssiart, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
                ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
@@ -138,6 +139,34 @@ def free_flags(stock, used):
     available = sorted(pool(stock), key=lambda n: n not in partial)
     return [(word, bit) for word in available for bit in range(16)
             if (word, bit) not in used and word not in used]
+
+
+class Memory(NamedTuple):
+    """The saved numbers the original scripts leave free, and who has them."""
+    here: int  # this layout's
+    others: int
+    total: int
+    spare: int  # flags that still fit in the numbers this layout has
+
+    @property
+    def free(self):
+        return self.total - self.here - self.others
+
+    def __str__(self):
+        return (f"Numbers for 16 flags each   This map {self.here}   Other maps {self.others}   Free {self.free} of {self.total}"
+                f"   Room for {self.spare} more flags in this map's")
+
+
+def memory(stock, layout, taken):
+    """How full the story memory is, with TAKEN the other layouts' numbers (reservations)."""
+    words, mine, used = set(pool(stock)), set(), set()
+    for table in ("flags", "counters"):
+        for value in layout.get(table, {}).values():
+            word, bit = location(value)
+            if word in words - set(taken):
+                mine.add(word)
+                used.update(slots(value))
+    return Memory(len(mine), len(words & set(taken)), len(words), 16*len(mine) - len(used))
 
 
 def flag_mask(bit):
@@ -1341,7 +1370,7 @@ class Story:
         """The portrait ACTOR speaks under, or None for the game's own."""
         if "face" in actor:
             face = actor["face"]
-            if face in isles.faces(self.stock.game):
+            if face in isles.FACES:
                 return isles.portrait(self.stock, self.chunks, face)
             if (type(face) is not int or face not in ssiart.FACES[self.stock.game]
                     or ("PORT", face) not in self.chunks):
@@ -1356,7 +1385,7 @@ class Story:
         """ACTOR speaks or acts first, once a visit, as the party comes near (the caravan's
         guards, SL MAS 26: 1Bh, then nothing in the middle of a fight)."""
         node = actor["sight"]
-        keys(node, "range if unless actions")
+        keys(node, "range if unless actions missable")
         if not node.get("actions"):
             raise ValueError("Give sight an action")
         if any("talk" in a for a in node["actions"][:-1]):
@@ -1682,7 +1711,7 @@ class Story:
             ref = self.imports.refs.get(stock_id, {}) if self.imports else {}
             if islesart.scenery(ref) in islesart.TOGGLES:
                 self.toggles.add(obj)
-            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.figures(self.stock.game):
+            if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.FIGURES:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
             if "unmasked" in actor:
                 if obj not in self.figures or not isinstance(actor["unmasked"], dict):
@@ -1817,7 +1846,7 @@ class Story:
                 self.actions(script, {"actions": [{"fight": actor.get("group", "self")}]}, obj)
                 self.register(script, 0x1b, -obj, 5)
         for trigger in self.layout.get("triggers", []):
-            keys(trigger, "rect if unless actions")
+            keys(trigger, "rect if unless actions missable")  # (missable: for Check area alone)
             if not trigger.get("actions"):
                 raise ValueError("Give each trigger an action")
             x, y, w, h = trigger["rect"]

@@ -226,8 +226,8 @@ def designs(stock, layout):
     recasts = arearecast.load(stock, layout)
     found = {(src, t) for i, t in enumerate(base) if i not in edits}
     for i, (a, t) in edits.items():
-        if a in blocks and islesart.clear_colours(stock.game, a, t):
-            found.add((a, t, islesart.phase(stock.game, a, t, i % COLS, i // COLS)))
+        if a in blocks and (shown := islesart.clear_colours(stock.game, a, t)):
+            found.add((a, t, islesart.phase(stock.game, a, t, i % COLS, i // COLS, [blocks[a][n][1] for n in shown])))
         else:
             found.add((a, t, recasts[a].phase(t, i % COLS, i // COLS)) if a in recasts and a != src else (a, t))
     return found
@@ -241,6 +241,20 @@ def regional(source, obj, own, target):
         return False
     counts = frame.pix.histogram(frame.mask.convert("L"))
     return any(counts[i] and own[3*i:3*i+3] != target[3*i:3*i+3] for i in range(1, 256))
+
+
+def recolour(stock, layout, area, objects):
+    """Have the builder redraw an area's scenery in the map's colours, where its own differ there."""
+    source = donor(stock, area)
+    own, target = source.palette(abs(area)), arearecast.palette_of(stock, layout)
+    if own == target:
+        return
+    listed = areaart.recoloured(layout)
+    fresh = [n for n in objects if n not in listed and not (area > 0 and door(stock.game, n))
+             and regional(source, n, own, target)]
+    if fresh:
+        table = layout.setdefault("recolour", {})
+        table[str(area)] = sorted({*table.get(str(area), []), *fresh})
 
 
 def walls(stock, layout, piece):
@@ -359,19 +373,11 @@ def place(stock, layout, piece, col, row, clear=True):
             grid[col+x, row+y] = [col+x, row+y, v & ~WALL | numbers.get(v & WALL, 0)]
     layout["grid"] = list(grid.values())
 
-    regional_things = set()
     for x, y, height, flags, obj in piece.things:
-        if changes and not (piece.area > 0 and door(stock.game, abs(obj))) and regional(source, obj, own, target):
-            regional_things.add(abs(obj))
         ref = {"game": source.game, "object": abs(obj)} if piece.area < 0 else obj
         layout.setdefault("objects", []).append(
             [None, [col*SQ + x, row*SQ + y, height, flags & 0x80 if piece.area < 0 else flags, ref]])
-    if regional_things:
-        table = layout.setdefault("recolour", {})
-        listed = areaart.recoloured(layout)
-        fresh = sorted(n for n in regional_things if n not in listed)
-        if fresh:
-            table[str(piece.area)] = sorted({*table.get(str(piece.area), []), *fresh})
+    recolour(stock, layout, piece.area, {abs(row[4]) for row in piece.things})
 
     standing = sum((x//SQ, y//SQ) in squares for x, y, *_ in
                    OBJECT.iter_unpack(stock.build({**layout, "rims": []})[0]["ETAB", layout["area"]]))
