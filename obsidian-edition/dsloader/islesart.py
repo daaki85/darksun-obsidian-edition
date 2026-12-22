@@ -47,13 +47,14 @@ TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall",
 # by number). Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {
     **dict.fromkeys(LAMP_SWITCHES, 249),  # Brazier
-    "crate": 52, "jars": 242, "obelisk": 217, "keepers-bell": 166,  # Chest, Jar, Obelisk, Gong
+    "crate": 52, "chest": 52, "jars": 242, "obelisk": 217, "keepers-bell": 166,  # Chest (two), Jar, Obelisk, Gong
     **dict.fromkeys(("standing-stones", "keepers-stone", "kivssan-stone", "collapse"), 165),  # Rock
     **dict.fromkeys(("glyph-door", "curse-door"), 234),  # Door
     "crawl-seal": 283, "hold-bars": 45,  # A Wall, Grate
     "device-stand": 219, "mirror-door": 132, "tomb": 105,  # altar, Mirrors, Coffin
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
     "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
+    "bone-heap": 282,  # Animal Bones
 }
 
 # Pieces whose Shattered Lands picture also holds the shade they throw. It falls south-east, past the
@@ -99,6 +100,30 @@ def tiles(game, donor):
 
 def tile_numbers(game, donor):
     return [n for n, pixels in enumerate(tiles(game, donor)["tiles"], 1) if pixels]
+
+
+def clear_colours(game, donor, number):
+    """Which of the layout's grounds show through this tile, in the bank's order."""
+    bank = tiles(game, donor)
+    pixels = bank["tiles"][number-1] if 1 <= number <= len(bank["tiles"]) else None
+    used = set(bytes.fromhex(pixels or ""))
+    return [n for n, i in enumerate(bank.get("clear", [])) if i in used]
+
+
+def phase(game, donor, number, x, y):
+    """Which square of the repeating block lies under this tile. A bank's "still" designs, which show
+    little ground, always take the first: a full map has no numbers for four pictures of each."""
+    return 0 if number in tiles(game, donor).get("still", []) else x % 2 + y % 2 * 2
+
+
+def over(game, donor, number, chunk, grounds):
+    """Lay a tile's drawn pixels over the grounds {order: chunk} that its clear colours stand for."""
+    bank = tiles(game, donor)
+    pixels = bytes.fromhex(bank["tiles"][number-1])
+    under = {bank["clear"][n]: art.decode_frame(c)[2] for n, c in grounds.items()}
+    rows = art.decode_frame(chunk)[2]
+    return icons.encode([[under[pixels[y*16+x]][y][x] if pixels[y*16+x] in under else rows[y][x]
+                          for x in range(16)] for y in range(16)])
 
 
 @lru_cache(maxsize=512)

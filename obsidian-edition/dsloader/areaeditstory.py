@@ -173,7 +173,7 @@ def parse(text, talk):
             elif key in ("add", "sub", "setcount"):
                 name, amount = value.rsplit(None, 1)
                 value = [name, int(amount)]
-            elif key in ("xp", "money", "heal", "pay"):
+            elif key in ("xp", "money", "heal", "pay", "sound"):
                 value = int(value)
             elif key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block"):
                 value = list(map(int, value.split()))
@@ -184,11 +184,11 @@ def parse(text, talk):
             elif key in areastory.REVEALS and "," in value:
                 # reveal self, Hall masks: the speaker and a group change together.
                 value = [name.strip() for name in value.split(",")]
-            elif key in ("rest", "leave") and not value:
+            elif key in ("rest", "leave", "talk") and not value:
                 value = True
             elif key == "rest":
                 value = int(value)  # the hours, when not the usual eight
-            elif key not in ("set", "clear", "message", "fight", "ambush", *areastory.REVEALS, "leave"):
+            elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave"):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
     if blocks:
@@ -317,6 +317,9 @@ def stock_steps(stock):
                 if ("GPL ", script) in decoded:
                     speakers.setdefault(abs(obj), set()).add((script, start, op.code))
     return decoded, speakers
+
+
+REACTIONS = {"sight": "First sight", "attacked": "When attacked", "killed": "When killed"}
 
 
 class StoryDialog:
@@ -768,6 +771,8 @@ class StoryDialog:
                                             "Answer end Yes.\nheal 25\nAnswer end No.", True)
                     if actor and actor.get("group"):
                         new["group"] = actor["group"]
+                    new.update({k: actor[k] for k in areastory.EVENTS
+                                if actor and k in actor and (k, value) != ("sight", "hostile")})
                 actors.append(new)
             self.flush = None
             self.switch(self.placement)
@@ -825,6 +830,9 @@ class StoryDialog:
         group = self.menu.entry(bar, 25)
         group.pack(side="left")
         group.insert(0, actor.get("group", ""))
+        for event, label in REACTIONS.items():
+            if event != "sight" or actor["mood"] != "hostile":
+                self.button(bar, label, lambda e=event: self.switch(lambda: self.reaction(actor, e)))
         if actor["mood"] in ("hostile", "merchant"):
             self.loot(actor)
         if actor["mood"] == "talk":
@@ -854,6 +862,30 @@ class StoryDialog:
                 if selected != "Automatic":
                     actor["face"] = int(selected) if selected.isdigit() else selected
                 actor["talk"] = parse(text.get("1.0", "end"), True)
+        self.flush = store
+
+    def reaction(self, actor, event):
+        """What a creature does on seeing the party, when attacked or when killed."""
+        node = actor.get(event, {})
+        bar = self.row()
+        self.menu.label(bar, REACTIONS[event], GOLD).pack(side="left", padx=8)
+        if event == "sight":
+            self.menu.label(bar, "Squares away").pack(side="left")
+            reach = self.menu.entry(bar, 4)
+            reach.insert(0, str(node.get("range", 5)))
+            reach.pack(side="left", padx=6)
+        self.button(bar, "Back", lambda: self.switch(self.placement))
+        self.menu.label(self.body, "say speaks the creature's own words. Leave the box empty for nothing.").pack()
+        text = self.writer("\n".join(instructions(node)), False)
+
+        def store():
+            edited = parse(text.get("1.0", "end"), False)
+            if not edited:
+                actor.pop(event, None)
+                return
+            if event == "sight":
+                edited["range"] = areas.number(int(reach.get()), 1, 20)
+            actor[event] = edited
         self.flush = store
 
     def jump(self, line):
@@ -895,7 +927,7 @@ class StoryDialog:
     def writer(self, initial, talk, acting=True):
         """The instructions box. ACTING: one character sets it off, whose class and skill it can ask about."""
         hint = ("Line text   /   Answer 2 text   /   Answer end text   /   walk X Y   /   rest   /   fight self   /   reveal self   /   reveal-ruler self   /   leave" if talk else
-                "message text   /   move area column row   /   rest   /   fight group   /   reveal group")
+                "message text   /   sound 72   /   move area column row   /   rest   /   fight group   /   reveal group")
         for line in (hint, "if name   /   unless name   /   set name   /   add Hides 1   /   if count Hides >= 3",
                      "if check STR 15   /   if chance 25   /   if class Ranger   /   if race Elf   /   if dead Raiders"
                      if acting else

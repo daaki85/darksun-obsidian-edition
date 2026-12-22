@@ -274,6 +274,8 @@ def check(stock, layout, region):
                     own = actor[mode]["flag"]
                     nodes.append(({"actions": [{"set": own}]}, (label, where)))
                     nodes.append(({"unless": own}, (label, where)))
+        nodes.extend((actor[event], (f"{label}  {event.capitalize()}", where))
+                     for event in areastory.EVENTS if event in actor)
         lines = areastory.numbered(actor.get("talk", []))
         linked = areastory.reachable(lines)
         for j, line in enumerate(lines, 1):

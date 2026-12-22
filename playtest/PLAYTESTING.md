@@ -1055,10 +1055,13 @@ to check the clear approach to the seat.
   absolute path: a helper that changes folder first copies nothing, and the last build stays.
   [The village](logs/2026-12-21-isles-act-2-village.md)
 
+- **A `startat.py` jump skips the map's exit**, which is what clears an `every` group's visit flag, so the group
+  never rolls again: `gameflags.py nWORD=0` before the jump back (logs/2026-12-22-isles-content-additions.md).
+  Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group.
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not
   run the map's opening script again, so a group that rolled no on the way in stays away, and a
-  visit word stays set. Jump to another map and back, or clear the roll's word with `gameflags.py`
-  first. **A level gained in a talk** opens the spell or psionic pick windows over it: pick an icon,
+  visit word stays set. Clear the roll's word with `gameflags.py`, then jump to another map and
+  back. **A level gained in a talk** opens the spell or psionic pick windows over it: pick an icon,
   EXIT (and EXIT on "You have more"), then the talk goes on. **A talk's gift goes to the character who
   talks**: with a full pack it is refused ("You can't carry any more!"); press 1-4 on the map to make
   another member the leader and talk again. [Night faces](logs/2026-12-21-isles-night-faces.md)
@@ -1561,7 +1564,8 @@ tools, and where each is described:
 - **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md): copy the staged layouts from
   `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
-  while they are there. A **walk trigger never fires on the square a party arrives on**: words for an arrival go
+  while they are there. Copy all of them: a map whose `requires` names one left behind is left out too, and
+  `startat.py` into it stops the game with an error (2026-12-22). A **walk trigger never fires on the square a party arrives on**: words for an arrival go
   before the move. **A walk trigger does fire in a fight**, when a member steps on it in combat (the Isles' dying
   raider spoke in round one, 2026-12-21): words for after a fight need `dead` and a rectangle behind the party.
   `startat.py` moves the party within an area too, so it can stand beside a talker (`startat.py 0x18 41 63`). **Scenery a script switches** (`toggle`, 22h 5) needs an animation script (SCMD slot 34) or its
