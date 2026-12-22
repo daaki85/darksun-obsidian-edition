@@ -135,6 +135,13 @@ DRAWN_SHADE = {
 }
 
 
+def recoloured(layout):
+    """{object: the area whose colours it was drawn for}, from the layout's "recolour".
+
+    A negative area is one of the other game's."""
+    return {n: int(area) for area, objects in layout.get("recolour", {}).items() for n in objects}
+
+
 def drawn_shade(source, obj):
     """The colour changes for one stock object on a map with this source's palette."""
     return {i: first + i - low for objects, runs in DRAWN_SHADE.get(source, {}).items() if obj in objects
@@ -144,10 +151,11 @@ def drawn_shade(source, obj):
 def local_art(layout):
     """Stock scenery that needs a copy in this map's own colours."""
     placed = {row[-1] for _, row in layout.get("objects", []) if row and isinstance(row[-1], int)}
+    listed = {n for n, area in recoloured(layout).items() if area > 0}
     if layout["game"] == "wotr":
-        return placed & FOUNTAINS.keys()
+        return placed & (FOUNTAINS.keys() | listed)
     # Placements are negative here, and the actors on them name the plain number.
-    return {sign for n in placed if drawn_shade(layout["source"], abs(n)) for sign in (n, -n)}
+    return {sign for n in placed if abs(n) in listed or drawn_shade(layout["source"], abs(n)) for sign in (n, -n)}
 
 
 class Imports:
@@ -170,6 +178,7 @@ class Imports:
         self.kept = 0
         self.reverse = stock.game == "sl"
         self.source = None  # The map whose palette the layout takes.
+        self.donors = {}  # Objects drawn for another map's palette (recoloured).
 
     def resolve(self, value):
         if isinstance(value, dict):
@@ -277,14 +286,29 @@ class Imports:
             self.refs[obj] = original
         return self.fountains[original]
 
+    def local(self, original, source):
+        """The private copy of one stock object that local_art lists."""
+        if self.stock.game == "wotr" and original not in self.donors:
+            return self.fountain(original)
+        return self.shaded(original, source)
+
     def shaded(self, original, source):
-        """A copy of stock scenery with its drawn shade in this map's colours."""
+        """A copy of stock scenery in this map's colours: its drawn shade, or all of it."""
         n = abs(original)
         if n not in self.fountains:
             obj = self.allocate(shaded=True)
             oj = bytearray(self.objects["OJFF", n])
             pic, = struct.unpack_from("<H", oj, 12)
-            self.chunks["BMP ", obj] = icons.recolour_frames(self.objects["BMP ", pic], drawn_shade(source, n))
+            shade = drawn_shade(source, n)
+            if donor := self.donors.get(n):
+                drawn_for = self.stock.palette(donor)
+                shade = {**colours(drawn_for, self.palette, self.reverse, same_game=True), **shade}
+                self.chunks["BMP ", obj] = picture(self.objects["BMP ", pic], shade)
+            else:
+                self.chunks["BMP ", obj] = icons.recolour_frames(self.objects["BMP ", pic], shade)
+            # Wake finds an animation by its picture's number.
+            if not self.reverse and (steps := self.objects.get(("SCMD", pic))):
+                self.chunks["SCMD", obj] = steps
             struct.pack_into("<H", oj, 12, obj)
             self.chunks["OJFF", obj] = bytes(oj)
             if rdff := self.objects.get(("RDFF", n)):
@@ -298,7 +322,7 @@ class Imports:
         obj = self.allocate()
         oj = bytearray(other.objects["OJFF", n])
         pic, script = struct.unpack_from("<HH", oj, 12)
-        mapping = self.stock.mapping(self.palette)
+        mapping = self.stock.mapping(self.palette, -self.donors[n] if self.donors.get(n, 0) < 0 else None)
         self.chunks["BMP ", obj] = picture(other.objects["BMP ", pic], mapping)
         steps = other.objects.get(("SCMD", pic if self.reverse else script))
         if steps:

@@ -153,12 +153,14 @@ def item(objects, n):
     return record.data
 
 
+# The engines recognise only these numbers as doors and find the other leaf by parity.
+# SL DSUN.EXE 62D85h, Wake 69450h and 69698h.
+DOOR_NUMBERS = {"sl": ((2051, 2200), (1131, 1180)), "wotr": ((2401, 2949),)}
+
+
 def door_pairs(objects, rav):
-    """The engines recognise only these numbers and find the other leaf by parity.
-    SL DSUN.EXE 62D85h, Wake 69450h and 69698h. Never replace a stock picture or record.
-    """
-    ranges = ((2401, 2949),) if rav else ((2051, 2200), (1131, 1180))
-    for first, last in ranges:
+    """Free pairs of door numbers. Never replace a stock picture or record."""
+    for first, last in DOOR_NUMBERS["wotr" if rav else "sl"]:
         for odd in range(first, last, 2):
             if all((key, n) not in objects for n in (odd, odd+1) for key in ("OJFF", "RDFF")):
                 yield odd
