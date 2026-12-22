@@ -17,7 +17,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from dsloader import areaitems, areas, dataitems, gff, names, ravager, ravitems, ravtransfer as rt  # noqa: E402
+from dsloader import areaitems, areas, dataitems, game, gff, names, ravager, ravitems, ravtransfer as rt  # noqa: E402
 
 WOTR, SL = os.environ.get("DSUN_WOTR"), os.environ.get("DSUN_SL")
 SAVES = os.path.join(os.path.dirname(__file__), "..", "..", "playtest", "saves")
@@ -184,10 +184,12 @@ class GameTests(unittest.TestCase):
         row = {k: self.table[w * 15:(w + 1) * 15] for k, w in kind.items()}
         self.assertEqual((row["chest"][4] & 15, row["chest"][5], row["chest"][14]), (4, 1, 3))  # (metal chest, AC 3)
         self.assertEqual((row["helm"][4] & 15, row["helm"][5], row["helm"][14]), (4, 6, 1))  # (metal helm, AC 1)
-        self.assertEqual(specialize.KINDS[ravager.rav_kinds()[kind["javelin"]]], "javelin")
-        self.assertEqual(specialize.KINDS[ravager.rav_kinds()[kind["short-sword"]]], "short sword")
-        self.assertEqual(tuple(row["javelin"][8:11]), (6, 1, 0))
-        self.assertEqual(tuple(row["short-sword"][8:11]), (6, 1, 0))
+        # (the javelin and the short sword are the Loader's own weapon types, areaitems.LOADER_TYPES: no type of
+        # their own to map, the mod's own types in Wake)
+        self.assertNotIn("javelin", kind)
+        self.assertNotIn("short-sword", kind)
+        for loader_type, want in ((game.JAVELIN_TYPE, "javelin"), (game.BONE_SHORT_SWORD_TYPE, "short sword")):
+            self.assertEqual(specialize.KINDS[ravager.rav_kinds()[ravitems.sequel_type(loader_type, types)]], want)
         self.assertNotIn(ravitems.KEEPSAKE_TYPE, area.values())
         for t, (_, rec) in made.items():
             self.assertTrue(ravitems.fits(rec, area[t], self.table), t)
@@ -202,7 +204,7 @@ class GameTests(unittest.TestCase):
         _, moved = rt.roster(save, self.sequel)
         carried = [old for m in moved for old, _ in m.items][:3]
         slot = {k.split("/")[1]: s for k, s in self.reserved.items()}
-        made = [(slot["chest"], 1033, True), (slot["javelin"], 1010, True), (slot["skimmer-key"], 2244, False)]
+        made = [(slot["chest"], 1033, True), (slot["javelin"], 1010, game.JAVELIN_TYPE), (slot["skimmer-key"], 2244, False)]
         items = bytearray(save[("SAVE", rt.ITEMS)])
         objects = {}
         swap = {}
@@ -213,7 +215,7 @@ class GameTests(unittest.TestCase):
             data = bytearray(rows[0].data)
             struct.pack_into("<h", data, 0, -obj)
             if typed:
-                struct.pack_into("<H", data, 0x0A, areaitems.TYPE_FIRST + s)
+                struct.pack_into("<H", data, 0x0A, areaitems.TYPE_FIRST + s if typed is True else typed)
             struct.pack_into("<H", data, 0x12, areaitems.SL_NAME_FIRST + s)
             rows[0] = rows[0]._replace(data=bytes(data))
             objects["RDFF", obj] = dataitems.chunk(rows, end)
