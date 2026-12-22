@@ -76,7 +76,6 @@ SHOW_SPELLS = ((game.EFFECT_SPIRIT_ARMOR, SPIRIT_ARMOR, None), (game.EFFECT_STON
                (game.MIRROR_EFFECT, MIRROR_IMAGE, 3), (game.BLUR_EFFECT, BLUR, None))
 
 SHEET_STR = 0x1B  # (the sheet's first score)
-EFFECT_LIMIT = 400  # (a count past it: the table read mid-change)
 FIRST_HANDLE = 200  # (an effect's handle of ours: no timer, it lasts the fight)
 SEEN = 64  # creature records looked at
 BEATEN = (3, 4, 5)  # (game.STATUS_NAMES: Out Cold, Dying, Dead)
@@ -315,12 +314,17 @@ class Show:
             wanted += [(effect, spell, n) for (effect, spell, _), n in zip(SHOW_SPELLS, self.charges)]
         base = (gd.load_seg + game.EFFECTS_SEG) * 16 + game.EFFECTS_OFF
         for effect, spell, charges in wanted:
-            count = gd._word(game.EFFECT_COUNT)
-            if not 0 <= count < EFFECT_LIMIT:
+            entries = self._effect_records(gd, base)
+            if entries is None:
                 return
-            entries = [gd.guest.read(base + i * 10, 10) for i in range(count)]
             if any(struct.unpack_from("<h", e)[0] == combatant and e[6] == effect for e in entries):
                 continue
+            # (the records and their count are written back whole: the game held still from the reading to
+            # the last write, so an effect it adds or ends meanwhile isn't undone)
+            itemgate.hold(gd)
+            entries = self._effect_records(gd, base)
+            if entries is None:
+                return
             handles = {e[7] for e in entries if struct.unpack_from("<h", e)[0] == combatant}
             handle = next(h for h in range(FIRST_HANDLE, 256) if h not in handles)
             at = next((i for i, e in enumerate(entries) if struct.unpack_from("<h", e)[0] > combatant), len(entries))
@@ -329,6 +333,16 @@ class Show:
             gd.guest.write(gd.ds * 16 + game.EFFECT_COUNT, struct.pack("<H", len(entries)))
             self.lines.append(f"effect {effect}" + (f" ({charges})" if charges else ""))
         self.cast.add(celgor)
+
+    @staticmethod
+    def _effect_records(gd, base: int) -> Optional[List[bytes]]:
+        """The effects' records at BASE, or None with no room for one more (game.EFFECTS_MAX: what is past
+        them is other data) or a count that is none (read mid-change)."""
+        count = gd._word(game.EFFECT_COUNT)
+        if not 0 <= count < game.EFFECTS_MAX:
+            return None
+        data = gd.guest.read(base, count * 10)
+        return [data[i:i + 10] for i in range(0, len(data), 10)]
 
     def _dress(self, gd, celgor: int) -> None:
         """His dagger taken (out of every list he has, back to the game's free items) and the robe

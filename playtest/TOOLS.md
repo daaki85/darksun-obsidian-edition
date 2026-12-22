@@ -106,6 +106,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `memaudit.py` | DOS memory now: every block, its owner and size, and DSCLOG's header figures. |
 | `memberpos.py N` | party member N's figure on screen, to click (its feet x, and y - 12), from its map position and the camera; |
 | `memsample.py [LABEL]` | one line of the game's memory: the map's flag, the heap, its free blocks, DOS memory free after the game. |
+| `memtour.py ROUNDS [--rav] [--out FILE] AREA[:COL:ROW]...` | a leak check: the party taken round the areas ROUNDS times with startat.py, the game's memory read after each arrival, then a table by area, a column a round. |
 | `movestate.py [R]` | in a fight, whose turn it is, its square, the movement points it has left (37BD:022Bh + creature x 2) and its turn's flags (37BD:01D5h; |
 | `msgbox.sh` | exit 0 if a message waits for a click: the speech box with a portrait at the top (its frame's pixel at 60,3 is 154,154,178) or the grey message window (113,113,138 at 200,50). |
 | `musicwatch.py [SECONDS]` | Shattered Lands' music state, one line each time it changes (polled every 10 ms; |
@@ -118,6 +119,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `outfitcycle.py MEMBER SLOT N [SECONDS]` | changes MEMBER's outfit N times and prints the picture store after each. |
 | `outfitgame.py OBJECT=OUTFIT[,...]` | the outfit prototype's pictures (prototypes/outfits.py) put into the Loader's copy of SEGOBJEX.GFF, to look at them in the game. |
 | `outfitlive.py MEMBER [classes=C1,C2,C3] [slot=SLOT]` | checks the Loader's class outfit live: sets party member MEMBER's three class bytes (sheet +21h, the creation codes: 1 cleric, 6 druid, 9 fighter, 10 gladiator, 11 preserver, 12 psionicist, 13 ranger, 17 thief)... |
+| `outfitpose.py OBJECT=FIGURE:OUTFIT:POSE[,...] -- COMMAND [ARGUMENT ...]` | runs the Loader's dresser with party members held in one picture of a class outfit, to look at a single walking or fighting frame in the running game. |
 | `pacerec.sh on\|off OUT.mkv` | a recording for docs/steady-pace.gif: pens-after-arena, steady pace on or off, the party walked east and back, recorded at 70 frames a second from the X display (the DOSBox window at 0,0, 320x240) |
 | `paintshots.py GAME OUT [--menu] FIGURE:BUILD[,BUILD...] ...` | the creation screen's big painting (the inventory's, for the classes picked) of each figure and class build, a 320x200 picture of the screen for each, in either game. |
 | `panel.sh hide\|show` | the combat log panel (bottom right) hidden or shown, by its frame's pixel at 137,150 in the 320x240 window grab (137,125 in the 320x200 capture; |

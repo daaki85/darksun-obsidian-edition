@@ -1,0 +1,124 @@
+"""What the area builder writes and refuses, on the players' real game files."""
+import os
+import sys
+import struct
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from dsloader import areaart, areacheck, arealimits, areahooks, areas, areaset, areastory, dataitems, gpl, kalzith
+
+SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
+
+
+@unittest.skipUnless(SL, "needs Shattered Lands")
+class ShatteredLands(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stock = areas.Stock(SL, "sl", WOTR)
+
+    def test_a_world_gift_on_a_map_without_new_art(self):
+        """Save and Check area said "'NoneType' object has no attribute 'get'"."""
+        for gift in ("Hooded Lantern", "Windlash", "Lotulis +1"):
+            with self.subTest(gift):
+                layout = dict(version=1, game="sl", source=2, area=19, objects=[[None, [800, 800, 0, 0, -1063]]],
+                              actors=[{"at": [800, 800, 1063], "use": {"actions": [{"give": {"gift": gift}}]}}])
+                for _ in range(2):  # (nor does one build leave the gift in the next one's way)
+                    self.assertTrue(arealimits.preview(self.stock, layout))
+
+    def test_who_gives_up_a_weapon_is_not_drawn_with_it(self):
+        """The Hot Springs guard kept the figure drawn with the lotulis that a new area had given to someone else."""
+        kind, stock = ("OJFF", 2624), self.stock.objects  # (the guard's own copy, as worldgear makes it from 168)
+        armed = stock["OJFF", 168][:12] + struct.pack("<HH", 7510, 7510)
+        pack = dataitems.with_items(stock["RDFF", 168], [areastory.gift_owner("Lotulis +1")[1]])
+        chunks = {**stock, kind: armed, ("RDFF", 2624): pack}
+        imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={})
+        areastory.world_gift(imports, "Lotulis +1")
+        self.assertEqual(struct.unpack_from("<HH", imports.chunks[kind], 12), (1484, 2))
+        self.assertEqual(imports.chunks[kind][:12], armed[:12])
+
+
+@unittest.skipUnless(SL and WOTR, "needs both games")
+class BothGames(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stocks = {"sl": areas.Stock(SL, "sl", WOTR), "wotr": areas.Stock(WOTR, "wotr", SL)}
+
+    def test_a_rim_off_the_map_is_refused(self):
+        """One far off stopped "Check all maps". One nearer was built outside the map."""
+        ground = [[50, 1]] * 4
+        for rim in ([200, 10, 3], [-3, 10, 3], [5000, 10, 3]):
+            with self.subTest(rim), self.assertRaisesRegex(ValueError, "Expected a number"):
+                self.stocks["wotr"].build(dict(
+                    version=1, game="wotr", source=50, area=53, rims=[rim],
+                    recast={"-5": {"kit": "cliffs", "ramp": [96, 97, 98], "land": ground, "low": ground}}))
+
+    def test_scripts_on_a_stock_map_the_loader_adds_to(self):
+        """Tyr's streets with a trigger painted on were saved, then left out: "Area script needs an end"."""
+        for game, area in (("sl", 4), ("wotr", 50)):
+            stock, key = self.stocks[game], ("MAS ", area)
+            fields = areahooks.fields(stock.scripts)
+            stock_ops = gpl.decode(stock.scripts[key], fields)
+            loaders = dict(stock.scripts)
+            scene = kalzith._Script()
+            areastory.command(scene, 0x5D, 72)
+            # (as the Loader's own scenes go in: the script's end becomes a jump past it, and one back)
+            areahooks.insert(loaders, key, stock_ops, len(stock_ops) - 2, scene)
+            self.assertFalse(loaders[key].endswith(b"\x31"))
+            for chunks in (dict(stock.scripts), loaders):
+                with self.subTest(game, plain=chunks is not loaders):
+                    layout = dict(version=1, game=game, source=area, area=area, triggers=[
+                        {"rect": [60 + i, 60, 1, 1], "actions": [{"message": "You see a mark."}]} for i in (0, 1)])
+                    borrowed = areaart.Imports(stock)
+                    region, _ = stock.build(layout, borrowed=borrowed)
+                    areastory.compile_story(borrowed, region, chunks)
+                    found = self.walk(gpl.decode(chunks[key], fields))
+                    marks = [[a[1] for a in op.args[:4]] for op in found if op.code == 0x6A]
+                    self.assertEqual([m for m in marks if m[1:] == [60, 1, 1]], [[60, 60, 1, 1], [61, 60, 1, 1]])
+                    had = [op.code for op in stock_ops if op.code != 0x31]
+                    self.assertEqual(sorted(op.code for op in found if op.code not in (0x31, 0x64)),
+                                     sorted(had + [0x6A, 0x6A] + [0x5D] * (chunks is loaders)))
+
+    def test_a_map_nobody_can_enter(self):
+        for game, source, area in (("sl", 2, 12), ("wotr", 50, 64)):
+            stock = self.stocks[game]
+            layout = dict(version=1, game=game, source=source, area=area)
+            for extra, told in (({}, True), ({"arrivals": [[60, 60]]}, False), ({"area": source}, False)):
+                with self.subTest(game, extra=extra):
+                    made = {**layout, **extra}
+                    found = [f.text for f in areacheck.check(stock, made, stock.build(made)[0])]
+                    self.assertEqual(any("No way in" in text for text in found), told)
+
+    @staticmethod
+    def walk(ops):
+        """The commands of a map script in the order they run, by its plain jumps (its tests all passed)."""
+        at, order = {op.at: i for i, op in enumerate(ops)}, []
+        i = 0
+        while i < len(ops) and len(order) < 2 * len(ops):
+            order.append(ops[i])
+            if ops[i].code == 0x31:
+                break
+            i = at[ops[i].args[0][1]] if ops[i].code == 0x64 else i + 1
+        return order
+
+    def test_whatever_one_map_raises_the_others_are_checked(self):
+        for game, stock in self.stocks.items():
+            first, second = sorted(areas.FREE[game])[-2:]
+            source = 2 if game == "sl" else 50
+            layouts = {f"{n}.json": dict(version=1, game=game, source=source, area=n) for n in (first, second)}
+            build = stock.build
+
+            def broken(layout, *args, **options):
+                if layout["area"] == first:
+                    raise struct.error("a number too big")
+                return build(layout, *args, **options)
+            with self.subTest(game), patch.object(stock, "build", broken), patch.object(areaset, "build", return_value=[]):
+                rows = areaset.check(stock, layouts)
+                self.assertEqual([(r.file, "a number too big" in r.text) for r in rows if "Cannot" in r.text],
+                                 [(f"{first}.json", True)])
+
+
+if __name__ == "__main__":
+    unittest.main()

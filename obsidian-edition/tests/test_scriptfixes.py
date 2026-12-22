@@ -405,7 +405,7 @@ class TextTests(unittest.TestCase):
         source = os.path.join(SL, kalzith.SCRIPTS_FILE)
         with tempfile.TemporaryDirectory() as d:
             dest = os.path.join(d, kalzith.SCRIPTS_FILE)
-            kalzith.write_scripts(source, dest, cloak=True, tome=True, hay=True, champions=True)
+            kalzith.write_scripts(source, dest, cloak=True, tome=True, hay=True, champions=True, elves=True)
             with open(dest, "rb") as f:
                 scripts, types = gpl.load_scripts(f.read())
         for number, at, words, mended in sf.TEXT_FIXES:

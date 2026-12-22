@@ -1230,6 +1230,7 @@ class Own(NamedTuple):
     not_cloak: FrozenSet[sp.Point] = frozenset()  # pixels in them that aren't the cloak (wristbands)
     worn: Optional[FrozenSet[sp.Point]] = None  # the pixels that were clothing in the source (None: any)
     back: Optional[Callable[[int, int], int]] = None  # where a pixel (x, y) of it is across the source
+    ears: FrozenSet[sp.Point] = frozenset()  # drawn beside the head, where the source has nothing
 
 
 def paint_region(rows, cells, shades, pad):

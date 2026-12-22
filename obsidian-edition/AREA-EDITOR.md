@@ -448,7 +448,8 @@ give @cure
 
 ### Locks, switches and services
 
-* To check a quantity in the party's packs use **if count @device >= 1**.
+* To check a quantity in the party's packs use **if count @device >= 1**, or
+  **if quantity 1011 >= 2** for one of the games' own items.
   Without the @, count reads a quest counter.
 * On a chest, **Choose loot** also offers **Lock**. Leave it blank,
   choose **skill open locks** or enter a condition such as **has @key**.

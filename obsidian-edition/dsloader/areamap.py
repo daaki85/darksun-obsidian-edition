@@ -30,7 +30,7 @@ def rows(region, area: int, palette: bytes) -> List[List[int]]:
     ground, grid = region["RMAP", area], region["GMAP", area]
     tiles = _tiles(region)
     kinds = [[0] * COLUMNS for _ in range(ROWS)]
-    votes: Dict[int, collections.Counter] = {1: collections.Counter(), 2: collections.Counter()}
+    laid: Dict[int, collections.Counter] = {1: collections.Counter(), 2: collections.Counter()}  # squares of each tile
     for y in range(ROWS):
         for x in range(COLUMNS):
             tile = tiles.get(ground[y * COLUMNS + x])
@@ -38,7 +38,12 @@ def rows(region, area: int, palette: bytes) -> List[List[int]]:
                 continue
             kind = 2 if grid[y * COLUMNS + x] & BLOCKED else 1
             kinds[y][x] = kind
-            votes[kind].update(p for row in tile for p in row if p)
+            laid[kind][ground[y * COLUMNS + x]] += 1
+    votes: Dict[int, collections.Counter] = {1: collections.Counter(), 2: collections.Counter()}
+    for kind, counts in laid.items():
+        for i, squares in counts.items():
+            for colour, pixels in collections.Counter(p for row in tiles[i] for p in row if p).items():
+                votes[kind][colour] += squares * pixels
     colours = art.palette_colours(palette)
     dark = min(range(1, 256), key=lambda i: sum(colours[i]))
     paint = {0: dark}

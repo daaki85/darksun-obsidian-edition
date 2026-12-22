@@ -108,12 +108,17 @@ class Colours:
     kept (nearer than weighted RGB: 10-20% less colour error over the outfits, hair and skin closer to SL's,
     2026-11-27's comparison in project files class-figures/outfit-colour-comparison/)."""
 
-    def __init__(self, sl_palette: Sequence[RGB], stable: Sequence[Tuple[int, RGB]], *, reverse=False):
+    # Green cloth, dark to light: the sequel's four nearest greens in the same order. By distance alone 55 and 56
+    # became one colour with 54 close to it, and a cape's folds went flat.
+    CLOTH = {53: 156, 54: 155, 225: 155, 55: 154, 226: 154, 227: 154, 56: 153}
+
+    def __init__(self, sl_palette: Sequence[RGB], stable: Sequence[Tuple[int, RGB]], *, reverse=False, cloth=False):
         from . import ravshine
         self.cycle = ravshine.original_colour if reverse else ravshine.sequel_colour
         self.sl, self.stable = sl_palette, stable
         self._labs = [(n, _lab(c)) for n, c in stable]
-        self.cache: Dict[int, int] = {}
+        steady = {n for n, _ in stable}
+        self.cache: Dict[int, int] = dict(self.CLOTH) if cloth and steady.issuperset(self.CLOTH.values()) else {}
 
     # Skin on the redrawn party figures, ordered by SL index 128 through 153.
     # The brown shadows and rose midtones share indices with gear in SL.
@@ -169,7 +174,7 @@ class Sources:
         spritegear.set_palette(list(sl_palette))  # (the half-elves' own figures and the outfits' colours read it)
         self.sl = sl_objects
         self.pics = sprites.Pictures(sl_objects)
-        self.colours = Colours(sl_palette, stable)
+        self.colours = Colours(sl_palette, stable, cloth=True)
         self.sl_table, self.pairs = sl_table, pairs or {}  # (for gear_types: GPLDATA's types, ITEMS.BIN's pairs)
 
     @classmethod

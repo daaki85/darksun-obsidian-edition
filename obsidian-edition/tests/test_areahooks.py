@@ -34,6 +34,22 @@ def at(code, offset):
     return next(i for i, op in enumerate(code) if op.at == offset)
 
 
+class Register(unittest.TestCase):
+    def test_a_script_whose_last_byte_only_looks_like_its_end(self):
+        """The Loader's addition to a map's script ends with a jump back, here to 131h: its last byte is an end's."""
+        jump = lambda to: areas._command(0x64, to)  # noqa: E731
+        key = ("MAS ", 4)
+        main = b"".join(jump(at + 3) for at in range(0, 0x132, 3)) + b"\x31"
+        chunks = {key: main + jump(0x131)}
+        new = jump(0x20)
+        areahooks.register(chunks, key, new)
+        found = [op.args[0][1] for op in gpl.decode(chunks[key], b"") if op.code == 0x64]
+        self.assertIn(0x131, found)
+        self.assertIn(0x20, found)
+        # The first command now goes to the new ones, past itself moved and its jump back.
+        self.assertEqual(found[0], len(main) + 3 + 6)
+
+
 @unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
 class ShatteredLands(unittest.TestCase):
     @classmethod

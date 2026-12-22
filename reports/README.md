@@ -9,6 +9,7 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 - [docs-review-2026-12-22.md](docs-review-2026-12-22.md): Documentation review, 22 December 2026: the docs tested (install steps, facts, 100 players' questions, cold readers)
 - [docs-review-2026-12-21.md](docs-review-2026-12-21.md): Documentation review, 21 December 2026 (mod #1157-#1241, Recompiled #275-#307)
 - [docs-review-2026-12-20.md](docs-review-2026-12-20.md): Weekly documentation review, 20 December 2026 (mod #1004-#1156)
+- [memory-pass-2026-12-22.md](memory-pass-2026-12-22.md): Memory pass, 22 December 2026 (both games, every map toured again and again)
 - [docs-review-2026-12-17.md](docs-review-2026-12-17.md): Documentation review before 2.21.6 / 0.2.6 alpha (2026-12-17)
 - [docs-review-2026-12-15-evening.md](docs-review-2026-12-15-evening.md): Docs review before 2.21.5 (15 December, evening)
 - [docs-review-2026-12-15.md](docs-review-2026-12-15.md): Documentation review, 15 December 2026 (mod #777-#861, Recompiled #174-#208; five pictures retaken)
