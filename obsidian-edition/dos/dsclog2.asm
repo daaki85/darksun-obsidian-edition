@@ -23794,13 +23794,35 @@ dac_tick:
         inc si
         loop .sum
         cmp bx, [cs:dac_sum]
-        je .out
+        je .same
         mov [cs:dac_sum], bx
         inc word [cs:dac_changes]
+.same:  call dark_tick
 .out:   pop es
         popa
         ret
 dac_sum dw 0
+
+; DARK_TICK: (DAC_TICK's, about once a second) DARK looked at while the view stands still too: an area
+; entered draws its floor before its palette is in, and DARK_CHECK, which only that drawing called, kept
+; the last area's: pink and purple specks for shade beside the walls until the view moved. DARK made
+; again has the view drawn again (DARK_CHECK). DS the game's; may change AX.
+dark_tick:
+        mov ax, [cs:wall_shadows]
+        or ax, [cs:fig_shadows]
+        jz .ret                         ; (neither shadow drawn: DARK not used)
+        call on_map
+        jne .ret                        ; (a screen's own palette, not the area's)
+        pushad                          ; (WS_BUILD's 32-bit registers: the game's halves kept)
+        push fs
+        mov fs, [cs:far_seg]
+        pushf
+        sti                             ; (the main loop's INT has them off: WS_BUILD is long)
+        call dark_check
+        popf
+        pop fs
+        popad
+.ret:   ret
 
 ; LABEL_TICK: from the main loop (DS the game's): the labels placed, the old places of those gone or
 ; moved drawn again, then all put
@@ -25013,7 +25035,8 @@ align 2
 ; read maroon on the sequel's grey cobbles; in the palette's 6-bit values about x 0.74 a channel,
 ; 51 for a grey 69), then the nearest of WS_FIRST to
 ; WS_LAST to that (the sequel cycles 1-31: water, flame, a turn's marker; the top, 240-255, is its grey ramp, the street's too), made from
-; the palette when it changes (at most once a second, not while the screen is dark: a fade).
+; the palette when it changes (at most once a second, not while the screen is dark: a fade), for the
+; area it was made in: in another there is no shade till its own palette is in (DARK_CHECK).
 WS_FIRST    equ 32
 WS_LAST     equ 255
 GMAP_PTR    equ 0x0538              ; DS: the region's GMAP, far
@@ -26462,13 +26485,21 @@ dust_floor:
 
 ; DARK_CHECK: at most every WS_EVERY ticks, the palette read; when it differs from the one DARK was
 ; made from and isn't a fade's dark, DARK made from it (DSCLOG's BUILD_DARK: the nearest at 3/4,
-; keeping the hue). FS: the far block.
+; keeping the hue), and the view drawn again with it (VIEW_REDRAW: what stands on the screen was
+; darkened through the old one). FS: the far block.
 dark_check:
         push ds
+        mov ds, [cs:pointer_ds]
+        mov dx, [LOCK_REGION]
         xor ax, ax
         mov ds, ax
         mov ax, [0x046C]                ; (BIOS ticks)
         pop ds
+        cmp dx, [cs:dark_region]        ; (another area: no shade at all till its palette is in, rather
+        je .area                        ;  than the last one's colours: a talk may open over that drawing)
+        mov [cs:dark_region], dx
+        mov byte [cs:dark_ready], 0
+.area:
         mov dx, ax
         sub dx, [cs:dark_tried]
         cmp byte [cs:dark_ready], 0
@@ -26483,19 +26514,26 @@ dark_check:
         DAC_READ
         pop es
         mov di, FAR_WS_DAC
-        mov cx, 768
+        mov cx, 256
         xor ebx, ebx                    ; (EBX: a checksum; SI: how bright in all)
         xor si, si
-.read:  movzx eax, byte [fs:di]
+.read:  movzx eax, byte [fs:di]         ; (a colour: its three parts in one number)
         add si, ax
-        cmp cx, 768 - 1*3               ; (the sum leaves out the cycled colours, 1-31:
-        ja .sum                         ;  they change every frame)
-        cmp cx, 768 - WS_FIRST*3
+        movzx edx, byte [fs:di + 1]
+        add si, dx
+        shl eax, 6
+        or eax, edx
+        mov dl, [fs:di + 2]
+        add si, dx
+        shl eax, 6
+        or eax, edx
+        cmp cx, 256                     ; (the sum leaves out the cycled colours, 1-31:
+        je .sum                         ;  they change every frame)
+        cmp cx, 256 - WS_FIRST
         ja .skip
-.sum:
-        rol ebx, 3
-        xor ebx, eax
-.skip:  inc di
+.sum:   imul eax, eax                   ; (its square, added: the same whatever the colours' order, since some
+        add ebx, eax                    ;  areas turn others round too, the mosaic museum 32-36, and DARK was
+.skip:  add di, 3                       ;  made again for each turn)
         loop .read
         cmp si, WS_LIT
         jb .ret                         ; (a fade: kept as it was)
@@ -26507,6 +26545,7 @@ dark_check:
         call ws_build
         inc word [cs:dark_builds]
         mov byte [cs:dark_ready], 1
+        mov word [cs:view_redraw], 1
 .ret:   ret
 
 ws_build:
@@ -26655,6 +26694,7 @@ r_y1       dw 0
 n_spans    dw 0
 dark_ready db 0
 dark_tried dw 0
+dark_region dw 0xFFFF            ; (the area DARK is for)
 ws_dac_sum    dd 0
 want       db 0, 0, 0
 diffs      db 0, 0, 0
