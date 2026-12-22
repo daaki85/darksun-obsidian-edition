@@ -650,6 +650,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-three-figures.md) | The redrawn giant, patriarch and ruler standing and fighting; a test layout needs an `objects` row for each actor |
 | [2026-12-22](2026-12-22-isles-all-figures.md) | All 25 redrawn Isles figures standing and fighting; what a test layout may take out, and which record each figure needs |
 | [2026-12-22](2026-12-22-isles-ground-textures.md) | The outer isles on the game's own grass, earth, basalt and sand |
+| [2026-12-22](2026-12-22-isles-content-additions.md) | Grey Isles: the added sounds, first words, helpers, returning foes and trader; living foes no longer doubled |
 | [2026-12-21](2026-12-21-isles-mirror-images.md) | The greater doppelgangers' mirror images (DSCLOG): Dirssa made 5 at his first turn and five blows struck them, his guards none |
 | [2026-12-21](2026-12-21-isles-night-faces.md) | Acts 3 and 4 start: two guards and a hunter by night turn into doppelgangers, Kivssan's spirit, the hall question and the tribe's song unmask the patriarch and Dirssa (65 HP each); two reveals in one talk left Dirssa half changed, a full pack lost the relic's reward, narration showed the speaker's face |
 | [2026-12-21](2026-12-21-isles-act-2-village.md) | Act 2's village and plea: the skimmer pilot, the wade lane and blackwash, the shaman's word, Dirssa's trial, the matriarch's and her daughter's plea; a death counter under `flags` crashed the map |
