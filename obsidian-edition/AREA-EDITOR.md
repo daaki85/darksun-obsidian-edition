@@ -216,6 +216,10 @@ it. Blue labels mark pictures from the other game. You can use its tiles,
 creatures, items and scenery. For a Ravager wall in Shattered Lands, place
 the scenery and paint the squares it blocks.
 
+People and creatures look as the mod draws them, with Wake's figures
+redrawn. Celgor, Tyr's small feyrs and the thri-kreen's body are in the
+lists too.
+
 Things work as they do at home. Torches, candles and braziers light the
 ground at night, and Use puts them out. Wells and fountains give a drink. Fire rings
 give a rest, shutters and wardrobes open, and chests open empty. Doors
