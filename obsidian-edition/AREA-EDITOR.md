@@ -419,6 +419,9 @@ answers each. For a message after a fight, put `if dead Raiders` above
 the message on a trigger. Give every enemy in that fight the group
 name `Raiders`. The editor adds a counter for their deaths.
 
+For opening hours, put `if hour 6 18` above a line, an answer or a
+message: it is true from 06:00 until 18:00. `if hour 18 6` is the night.
+
 Press **Check area** before playing. Click a finding to visit its square
 or open its script. Look for blocked paths, missing items, replies you
 can't reach and rewards you promised but forgot to give. These are clues.

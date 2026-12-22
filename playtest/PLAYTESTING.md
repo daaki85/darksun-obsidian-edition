@@ -1034,9 +1034,21 @@ to check the clear approach to the seat.
   areatest.py) sets a layout's flags by name and rolls its encounters, which `startat.py` doesn't. On Linux it
   needs a stand-in `DOSBOX/DOSBox.exe` that runs `dosbox "$@"`. [Test from here](logs/2026-12-22-test-from-here.md)
 
+- **The clock in a Test from here game goes forward only**: a clock set back looks like a loaded save, and the test
+  sets its own hour again. Use `gameclock.py +10` (`ravclock.py +10` in the sequel), the next 10:00. If the save already
+  stands on the map tested, that map's own script doesn't run at the start: leave and come back
+  (`startat.py`, `--rav` in the sequel). [Hours and shifts](logs/2026-12-22-hours-and-shifts.md)
+
 - **The last battle without the story** (SL area 10): `gameflags.py 270=1 n49=1` (2 for the commander), then
   `startat.py` to another area and back to 0x0A. `hp.py 1` lowers allies too.
   [Stock scenes](logs/2026-12-22-stock-scenes.md)
+  To keep allies alive through it: `hp.py 1`, `foeset.py N hp=200` for each ally, then `KEEP_HP=1 HEAL=1
+  fightout.sh` (a Psionic Blast can still kill one, and the party is paid XP for an ally a foe kills).
+- **Laussa (SL area 10) wanders fast**: `pointer.py look`, `whereis.py Laussa`, `teleport.py` beside her, her figure,
+  then the lips (the first lips click gave her stats line: Continue, and a pixel off). Her word 65 picks her talk:
+  faking 3 or 5 (her visits to Ssovan) in area 10 opens those menus, but their way out loops back for ever there
+  (local 32 is set only outside area 10): restart after. `startat.py` into area 10 can meet scorpions.
+  [Laussa and the last battle](logs/2026-12-22-isles-laussa-last-battle.md)
 
 - **Do the people here move?** Put the walk arrow up and run `whereis.py` every 3 seconds, five times: a
   figure whose place never changes stands still. Most do in stock towns too

@@ -646,9 +646,11 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-ruins-and-maze.md) | Acts 3 and 4's drafts in the ruins and the maze: the saved numbers ran out (a search now takes a bit), the masks, the black door at starlight, the mirror, the ruler's true form and `gone`, the pilot's two-hour wait |
 | [2026-12-22](2026-12-22-isles-helm-and-talks.md) | Grey Isles: the maze's second wrong turn, the giants' boulder and guards, the helm's enchanting at the Druid's stones, and some of the reworded talks |
 | [2026-12-22](2026-12-22-stock-scenes.md) | A layout's own questions and scenes in the games' stock scripts: Laussa, the last battle, Reyhan; a call to another script clears a talk's locals; the village sinkhole |
+| [2026-12-22](2026-12-22-hours-and-shifts.md) | The game's own people moved by the hour: Arant's guards and the Draxans gone at night, back by day |
 | [2026-12-22](2026-12-22-test-from-here.md) | The area editor's Test from here, started from its button in both games |
 | [2026-12-22](2026-12-22-isles-content-check.md) | The Isles' content beside the stock maps: the market, who moves, a silent award, an attack on a villager |
 | [2026-12-22](2026-12-22-isles-ground-textures.md) | The outer isles on the game's own grass, earth, basalt and sand |
+| [2026-12-22](2026-12-22-isles-laussa-last-battle.md) | Laussa's news of the Isles (the young, Kivssan, the hush money and her cold shoulder) and the Isles war band in the last battle; her Ssovan menu loops in area 10 |
 | [2026-12-22](2026-12-22-isles-content-additions.md) | Grey Isles: the added sounds, first words, helpers, returning foes and trader; living foes no longer doubled |
 | [2026-12-21](2026-12-21-isles-mirror-images.md) | The greater doppelgangers' mirror images (DSCLOG): Dirssa made 5 at his first turn and five blows struck them, his guards none |
 | [2026-12-21](2026-12-21-isles-night-faces.md) | Acts 3 and 4 start: two guards and a hunter by night turn into doppelgangers, Kivssan's spirit, the hall question and the tribe's song unmask the patriarch and Dirssa (65 HP each); two reveals in one talk left Dirssa half changed, a full pack lost the relic's reward, narration showed the speaker's face |

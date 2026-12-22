@@ -276,8 +276,9 @@ class Staging(unittest.TestCase):
             self.assertEqual((layout["area"], layout["sky"]), (num, sky))
             # Act 2's content goes in slice by slice: the landing first (the crossing).
             # Then the house (slice B): its people, doors and the patriarch's offer; then the village (C).
-            # Acts 3 and 4 add the signet and the relic, given in talk.
-            story = {"actors", "triggers", "items"}
+            # Acts 3 and 4 add the signet and the relic, given in talk, and the village's
+            # questions for Laussa (GPL 78).
+            story = {"actors", "triggers", "items", "questions"}
             self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"} - story)
             region, extra = self.stock.build(layout)
             self.assertEqual(self.stock.scripts["PAL ", num], extra["PAL ", num])
@@ -562,7 +563,7 @@ class Crossing(unittest.TestCase):
         plea = [answer for line in matriarch["talk"] for answer in line.get("answers", [])
                 if {"set": "Plea heard"} in answer.get("actions", [])]
         self.assertEqual(len(plea), 1)
-        self.assertEqual(matriarch["talk"][8]["if"], "Kept the secret")  # (after Acts 3 and 4's five lines)
+        self.assertEqual(matriarch["talk"][9]["if"], "Kept the secret")  # (after Acts 3 and 4's six lines)
         region, scripts, _ = self.build(village)
         self.assertEqual(areacheck.check(self.stock, village, region), [])
         for layout in (isle, house):
@@ -572,6 +573,33 @@ class Crossing(unittest.TestCase):
         broken["flags"]["Deaths: Champion"] = broken.pop("counters")["Deaths: Champion"]
         with self.assertRaisesRegex(ValueError, "under counters"):
             self.build(broken)
+
+    def test_content_beside_the_stock_maps(self):
+        # What the comparison with the game's own maps found missing (2026-12-22): foes who come
+        # back, people who speak first, neighbours who help, and a trader with things to sell.
+        layouts = {n: json.loads((STAGE / f"{n}.json").read_bytes()) for n in
+                   ("merchants-isle", "tribe-village", "tsalaxa-outpost", "druids-isle", "giants-isle",
+                    "curse-ruins", "fear-maze")}
+        rolls = {n: [e["group"] for e in layout.get("encounter", []) if e.get("chance") == 35]
+                 for n, layout in layouts.items()}
+        self.assertEqual(rolls, {
+            "merchants-isle": ["Shore floaters"], "tribe-village": ["Lane runners"], "tsalaxa-outpost": [],
+            "druids-isle": ["Shore floaters"], "giants-isle": ["Shoal spawn"],
+            "curse-ruins": ["Street spawn", "Night floaters"], "fear-maze": []})
+        first = {n: sum("sight" in a for a in layout["actors"]) for n, layout in layouts.items()}
+        self.assertEqual(first, {"merchants-isle": 3, "tribe-village": 1, "tsalaxa-outpost": 2, "druids-isle": 0,
+                                 "giants-isle": 1, "curse-ruins": 1, "fear-maze": 1})
+        isle = layouts["merchants-isle"]
+        trader = next(a for a in isle["actors"] if a.get("group") == "Trader")
+        self.assertEqual([i["gift"] for i in trader["shop"][:5]],
+                         ["Veiled Robe", "Metal Great Sword", "Metal Lotulis", "Double Spear", "Trikal"])
+        # One the party kills stays dead: the group's roll reads his death.
+        roll = next(e for e in isle["encounter"] if e["group"] == "Trader")
+        self.assertEqual((roll["unless"], trader["killed"]), (["Night", "Trader dead"], {"actions": [{"set": "Trader dead"}]}))
+        for name, group, flag in (("tribe-village", "Villagers", "Village roused"), ("giants-isle", "Camp", "Camp roused")):
+            struck = [a["attacked"] for a in layouts[name]["actors"] if "attacked" in a]
+            self.assertTrue(len(struck) >= 3 and all(
+                s["unless"] == flag and {"fight": group} in s["actions"] for s in struck))
 
     def test_night_faces_and_the_unmasking(self):
         # Acts 3 and 4 (slices 3D and 4A): two guards on the isle by night, a hunter at the
@@ -652,7 +680,8 @@ class Crossing(unittest.TestCase):
 
     def test_isle_stair_leads_back(self):
         layout = json.loads((STAGE / "merchants-isle.json").read_bytes())
-        self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json", "druids-isle.json"])
+        self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json", "druids-isle.json",
+                                              "tribe-village.json"])
         stair = layout["triggers"][0]
         self.assertEqual(stair, {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]})
         # The landing's words come before the move, in the tunnel: a walk trigger
