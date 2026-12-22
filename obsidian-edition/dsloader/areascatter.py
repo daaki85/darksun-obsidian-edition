@@ -168,7 +168,8 @@ class Ground:
         self.walls = {(i % COLS, i // COLS) for i, v in enumerate(grid) if v >= BLOCKED} - {
             (x//SQ + i, y//SQ) for x, y in things for i in (-1, 0, 1)}
         self.standing = [(x, y, 24) for x, y in things]
-        self.free = (set(squares) & self.open) - self.kept(layout)
+        self.clear = self.kept(layout)
+        self.free = (set(squares) & self.open) - self.clear
 
     @staticmethod
     def kept(layout):
@@ -198,7 +199,7 @@ class Ground:
         if over * 12 > pick.size:
             return False
         shut = under(pick, x, y)
-        return not pick.habit.blocks or shut <= self.open and keeps_ways(self.open, shut)
+        return not pick.habit.blocks or shut <= self.open - self.clear and keeps_ways(self.open, shut)
 
     def stand(self, pick, x, y):
         self.standing.append((x, y, pick.frame.w))
