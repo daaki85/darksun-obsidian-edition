@@ -43,6 +43,18 @@ LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
 TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall", "relic-stall",
            *OUTER_PAIRS, "tomb")
+# What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
+# by number). Without one it shows the donor's, "Junk" or "Lever".
+LOOKS = {
+    **dict.fromkeys(LAMP_SWITCHES, 249),  # Brazier
+    "crate": 52, "jars": 242, "obelisk": 217, "keepers-bell": 166,  # Chest, Jar, Obelisk, Gong
+    **dict.fromkeys(("standing-stones", "keepers-stone", "kivssan-stone", "collapse"), 165),  # Rock
+    **dict.fromkeys(("glyph-door", "curse-door"), 234),  # Door
+    "crawl-seal": 283, "hold-bars": 45,  # A Wall, Grate
+    "device-stand": 219, "mirror-door": 132, "tomb": 105,  # altar, Mirrors, Coffin
+    "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
+    "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
+}
 
 
 def toggle_script(dx, dy):

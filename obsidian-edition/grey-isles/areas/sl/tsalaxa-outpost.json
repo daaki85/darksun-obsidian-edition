@@ -3757,7 +3757,7 @@
               "next": 17,
               "actions": [
                 {
-                  "message": "The matriarch steps up. 'What did you call her, the night she was born? Go on. Everyone is listening.'"
+                  "message": "The matriarch steps up. 'What did you call our daughter, the night she was born? Go on. Everyone is listening.'"
                 }
               ]
             }
@@ -3773,7 +3773,7 @@
           ]
         },
         {
-          "text": "You have your ceramic. The house remembers who served it.",
+          "text": "You have your ceramic. What else do you want?",
           "if": "Paid for the raid",
           "answers": [
             {
@@ -3930,7 +3930,7 @@
           ]
         },
         {
-          "text": "Five hundred ceramic pieces when the raiders are dead. The house rewards people who serve it.",
+          "text": "Five hundred ceramic pieces, when the raiders are dead.",
           "answers": [
             {
               "text": "We'll stop them.",
@@ -4053,7 +4053,7 @@
           ]
         },
         {
-          "text": "So it was never him. This ring was on its hand. Take it, and finish whatever made that thing.",
+          "text": "A year, and it was not him. This ring was on its hand. Take it, and find where that thing came from.",
           "if": "Patriarch unmasked",
           "actions": [
             {
@@ -4090,7 +4090,7 @@
           "if": "Plea heard",
           "answers": [
             {
-              "text": "  We've seen faces that belong to others.",
+              "text": "  Someone here is wearing stolen faces.",
               "if": "Saw a false face",
               "unless": "Hall called",
               "next": 10
@@ -4134,7 +4134,7 @@
           ]
         },
         {
-          "text": "My son is sick. Grey scales grow on his arm, more every night. And he burns with fever.",
+          "text": "My son is sick. Gray scales grow on his arm, more every night. And the fever will not break.",
           "answers": [
             {
               "text": "  What's wrong with him?",
@@ -4143,16 +4143,16 @@
           ]
         },
         {
-          "text": "He is not my husband's son. His father is the Druid of these isles. I took the boy from him as a baby.",
+          "text": "I do not know. His real father might. He is the Druid of these isles.",
           "answers": [
             {
-              "text": "  Why tell us?",
-              "next": 9
+              "text": "  Your husband isn't his father?",
+              "next": 12
             }
           ]
         },
         {
-          "text": "You know how to keep quiet. Nobody in this house will help me. Find the Druid. Find a cure, before my son burns away.",
+          "text": "You know how to keep quiet. Nobody in this house will help me. Find the Druid. Find a cure, before I lose my son.",
           "answers": [
             {
               "text": "  We'll find him.",
@@ -4189,6 +4189,15 @@
           "answers": [
             {
               "text": "Goodbye."
+            }
+          ]
+        },
+        {
+          "text": "No. I took the boy from the Druid when he was a baby.",
+          "answers": [
+            {
+              "text": "  Why tell us?",
+              "next": 9
             }
           ]
         }
@@ -4278,7 +4287,7 @@
           ]
         },
         {
-          "text": "So he hired you for the raids. Fine. They come up out of the shallows at night. Keep your torches lit!",
+          "text": "So you're here about the raids. Fine. They come up out of the shallows at night. Keep your torches lit!",
           "if": "Hired",
           "answers": [
             {
@@ -4364,7 +4373,7 @@
           ]
         },
         {
-          "text": "Stock for the arenas. That's all you need to know.",
+          "text": "Salt jars. What's it to you?",
           "answers": [
             {
               "text": "  We'll pay you for the way in.",
@@ -4442,7 +4451,7 @@
       "group": "Young",
       "talk": [
         {
-          "text": "Unscaled ones. You come to take more of us to the arenas?",
+          "text": "Unscaled ones. Have you come to take more of us to the arenas?",
           "answers": [
             {
               "text": "  No. We came to get you out.",

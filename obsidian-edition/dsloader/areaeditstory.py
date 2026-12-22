@@ -416,7 +416,7 @@ class StoryDialog:
         def add(counter=False):
             name = field.get().strip()
             if (not name or name in flags or name in counters or
-                    name.startswith("Deaths: ") or name in areastory.TALK_WORDS):
+                    name.startswith(("Deaths: ", "Finds ")) or name in areastory.TALK_WORDS):
                 return messagebox.showerror("Quest", "Use a new name.", parent=self.window)
             if counter:
                 try:

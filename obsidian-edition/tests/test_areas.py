@@ -1294,12 +1294,17 @@ class AreaChecks:
         self.assertIn(gpl.ACTION_TRAP if self.game == "sl" else 46, [a[0][1] for a in actions])
 
     def test_searches_at_one_anchor_keep_their_own_counters(self):
-        """Issue #1176: two Search once objects at one anchor each get a counter of their own."""
+        """Issue #1176: two Search once objects at one anchor each get a mark of their own.
+
+        Since 2026-12-22 a find's mark is a bit of the layout's Finds word, sixteen to a word
+        (the free words ran out); a layout that names a find's word keeps it."""
         from dsloader import areaart, areastory
         chest, gem = (1063, 1347) if self.game == "sl" else (2201, 950)
 
-        def words(objects, actors):
+        def marks(objects, actors, counters=None):
             layout = dict(self.layout, objects=objects, actors=actors)
+            if counters:
+                layout["counters"] = dict(counters)
             imports = areaart.Imports(self.stock)
             region, _ = self.stock.build(layout, borrowed=imports)
             scripts = dict(self.stock.scripts)
@@ -1307,25 +1312,28 @@ class AreaChecks:
             areastory.compile_story(imports, region, scripts)
             ops = gpl.decode(scripts["MAS ", self.dst], b"")
             hooks = {o.args[2][1]: o.args[1][1] for o in ops if o.code == 0x6d}
-            used = {obj: {w for k, w in areastory.variables(gpl.decode(scripts["GPL ", routine], b""))
-                          if k == 7} for obj, routine in hooks.items()}
-            return used, imports.layout["counters"]
+            written = {obj: [op.args[0] for op in gpl.decode(scripts["GPL ", routine], b"")
+                             if op.code == 0x16 and op.args[1][0] == "var" and op.args[1][1] == 7]
+                       for obj, routine in hooks.items()}
+            return written, imports.layout.get("counters", {})
 
         search = lambda text: dict(actions=[dict(message=text)])
-        used, counters = words([[None, [200, 300, 0, 0, chest]], [None, [200, 300, 0, 0, gem]]],
-                               [dict(at=[200, 300, chest], use=search("A chest.")),
-                                dict(at=[200, 300, gem], use=search("A gem."))])
-        self.assertEqual(len(used), 2)
-        first, second = used.values()
+        two = [[None, [200, 300, 0, 0, chest]], [None, [200, 300, 0, 0, gem]]]
+        written, counters = marks(two, [dict(at=[200, 300, chest], use=search("A chest.")),
+                                        dict(at=[200, 300, gem], use=search("A gem."))])
+        self.assertEqual(len(written), 2)
+        self.assertEqual([name for name in counters if name.startswith("Used")], [])
+        word = counters["Finds 0"]
+        first, second = ({n for arg in w for n in map(str, arg[1]) if "('n'," in n} for w in written.values())
         self.assertTrue(first and second)
-        self.assertFalse(first & second)
-        self.assertEqual({f"Used 200 300 {chest}", f"Used 200 300 {gem}"} - counters.keys(), set())
-        # One search at an anchor keeps the name older saves use.
-        _, counters = words([[None, [200, 300, 0, 0, chest]], [None, [280, 300, 0, 0, gem]]],
-                            [dict(at=[200, 300, chest], use=search("A chest.")),
-                             dict(at=[280, 300, gem], use=search("A gem."))])
-        self.assertIn("Used 200 300", counters)
-        self.assertIn("Used 280 300", counters)
+        self.assertNotEqual(first, second)  # bit 0 and bit 1 of the one word
+        self.assertTrue(all(op_word_ok for op_word_ok in [str(("var", 0x87, word)) in str(w) for w in written.values()]))
+        # A layout that names a find's word keeps it (the old saves' word).
+        written, counters = marks([[None, [200, 300, 0, 0, chest]]],
+                                  [dict(at=[200, 300, chest], use=search("A chest."))],
+                                  counters={"Used 200 300": 175})
+        self.assertNotIn("Finds 0", counters)
+        self.assertEqual([w for ws in written.values() for w in ws], [("n", 1)])
 
     def test_check_area_counts_group_deaths(self):
         """Issue #1189: a dead test registers a death count that other tests may read."""

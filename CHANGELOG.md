@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles: a search marks itself with one bit** (branch `claude/isles-search-bits`).
+**Fixed (the area builder)**: a one-time search took a whole saved number of its own, and with every
+Acts 3 and 4 draft placed the 47 free numbers ran out: the tunnel, the Cliff and the Druid's isle were
+left out of the start. A search now takes a bit of its layout's "Finds" word, sixteen to a word. A layout
+that names a search's word under `counters` keeps it; the Act 1 layouts' three (157-159) are dropped, as
+no released save has them. Played: the Isles maps all build, and the maze's searches work.
+
 **Grey Isles: the area builder's tools for Acts 3 and 4** (branch `claude/grey-isles-story-tools`).
 **Dev**: from the drafts of the rest of Acts 3 and 4. A search can set its own named flag (`"flag"`) and
 give its own "closed" message. New tests: `gone` (nobody of a group left on the map, in either form) and
