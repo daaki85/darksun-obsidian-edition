@@ -874,3 +874,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
 | [2026-12-22](2026-12-22-isles-people-gear.md) | The Grey Isles foes geared: the Far Sands raid fought by Computer Control, the runners clawing and biting, the leader sword and shield, the spearmen polearms; the javelin looted |
 | [2026-12-22](2026-12-22-isles-item-moves.md) | Greenbright in an old grave, the Boots of Speed in the maze's trapped chest, Headsman in the house captain's hands; a find's false "You can't carry any more!" fixed |
+| [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |

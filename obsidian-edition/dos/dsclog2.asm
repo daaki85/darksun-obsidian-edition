@@ -1827,7 +1827,11 @@ acid_round:
         call tangle_clear               ; (the cahulaks' tangles: none at a fight's start)
         call tu_clear                   ; (and no failed turnings)
         mov word [cs:poison_used], 0    ; (and each Poisoner's weapon poisons again: POISON_HIT)
-.on:    push word aoo_mark              ; (the squares as the round begins: AOO_OLD, the tail's)
+        push word rw_round              ; (nobody in the last fight's Reverse Winds: this and .on's
+        call tail_call                  ;   together empty both rounds' marks)
+.on:    push word rw_round              ; (Reverse Winds: last round's marks kept a round, this round's
+        call tail_call                  ;   anew; the game's own spell, so with New spells off too)
+        push word aoo_mark              ; (the squares as the round begins: AOO_OLD, the tail's)
         call tail_call
         test byte [cs:rules], RULE_NEW_SPELLS
         jz .flags
@@ -7033,7 +7037,6 @@ priest_sphere:
 section tail
 ; WW_START (ACID_ROUND's, TAIL_CALL, BX its frame): the funnels' places worked out again and Whirlwind's damage done.
 ww_start:
-        call rw_round                   ; (Reverse Winds: last round's marks kept a round, this round's anew)
         push gs
         call seg_gs
         call whirl_clear
@@ -7465,7 +7468,7 @@ ww_gate:
         jmp .skip
 ; REVERSE WINDS (the priests' 8th, 231; Daaki's choice 2026-12-17, the Priest's Spell Compendium's erratic winds):
 ; a lasting area (HS_AREAS: Insect Host's cloud, its own picture) whose creatures WW_GATE marks each round in
-; RW_NOW (a bit a combatant, as WW_HIT); WW_START moves RW_NOW to RW_LAST at each round's start, so a creature
+; RW_NOW (a bit a combatant, as WW_HIT); ACID_ROUND moves RW_NOW to RW_LAST at each round's start, so a creature
 ; counts in the winds for the round it was touched and the next. RW_SWING: a missile's swing ([BP+16h] above 1)
 ; from or at a creature in the winds is 5 worse ([BP+0Ah]), as the book's -5 to missile fire in the winds.
 RW_SPELL   equ 231
@@ -10392,7 +10395,7 @@ hold_hd:
         iret
 ; TU_SITE (site 15, "turn_undead_manual"): Turn Undead AD&D's way, SL's TURN_SITE (tu_site). The
 ; game's turning of one undead (97C50h, SL's 7ADB7h, called from the handler for spells with rules of
-; their own, 66179h, Turn Undead's case 310: [BP+6] the target, [BP+8] the priest, [BP+0Ch] the priest
+; their own, 66179h, Turn Undead's case 306: [BP+6] the target, [BP+8] the priest, [BP+0Ch] the priest
 ; level, [BP-4] the undead's sheet number, ES:BX its sheet) works out its number from "mov
 ; al,[es:bx+1Eh]" (97C9Ch; 4 bytes: the hit dice, SL's +24h), rolls a d20 at 97CE9h, destroys at 97CFCh
 ; (598:7Fh, 1000 damage) and calls 0C8h:6E1h on a failure (97D12h). The site never comes back to the
@@ -10401,7 +10404,7 @@ hold_hd:
 ; it the failure's way and the priest's bit (combatants 0-7) set in TU_FAILED (a byte a target, under
 ; TANGLE_MOST), a later try by the same priest refused with no roll (cleared at a fight's first round,
 ; ACID_ROUND, and by a turning out of a fight); T turned; turned: 3d4 rounds Afraid (the sequel's 35)
-; through 608h:3Eh (7F9E6h, the add: target, priest, spell 310, 35, dword rounds x 60, 0) in a frame
+; through 608h:3Eh (7F9E6h, the add: target, priest, spell 306, 35, dword rounds x 60, 0) in a frame
 ; the overlay manager can fix up (RAINBOW_HURT's); D the destroy; D*: the destroy, and 2d4 more of
 ; that sheet this cast (TU_MORE, cleared by CAST_START) destroyed with no roll; "---" the end.
 ; Recorded as KIND_TURN (13, SL's): the d20 (0 none) and TU_FRAME (dicelog's _turn_manual).
@@ -10410,7 +10413,7 @@ TU_BACK    equ 0x97C9C + 3              ; (the INT's way back: the site's byte's
 TU_DESTROY equ 0x97CFC - TU_BACK
 TU_FAIL    equ 0x97D12 - TU_BACK
 TU_END     equ 0x97D1B - TU_BACK
-TU_SPELL   equ 310
+TU_SPELL   equ 306
 TU_AFRAID  equ 35
 ADD_ENTRY  equ 0x3E                     ; (608h's: the effect adder, END_STUB's stub segment)
 TU_T       equ 21                       ; (TU_CELL's: 1-20 the number, 0 none)
@@ -18600,13 +18603,13 @@ kit_inits    dw 0
 ; read at 58EBDh): ES:BX the type's record, CX the type, DI the worn list's index (the list at
 ; [BP-324h], 10 bytes an entry, the item at +0). PROBE_BOX_AC: INT VEC_BOX_AC replaces the same at the
 ; item box's "AC BONUS:" (9A4B7h; SL's 8C15Ah): SI the type, [BP+6] the item. AX the type's AC; with
-; RULE_HELMS, 1 for a Helm of type 55 (HELM_TYPE: the leather helm's AC 0, which hats share: only an
-; item named Helm, HELM_NAME, counts), and for the mod's Bone Helm (BONE_HELM_TYPE: the Loader's type for
+; RULE_HELMS, 1 for a helm of type 55 (HELM_TYPE: the leather helm's AC 0, which the hat shares: any
+; item but one named Hat, HAT_NAME, counts, the Cloud Helm and the Helm of Might by their own names too), and for the mod's Bone Helm (BONE_HELM_TYPE: the Loader's type for
 ; Shattered Lands' 117, ravager.mod_type, which only it has; SL's HELM_BONE). The sequel's other helm type
 ; (56, a Helm and the Helm of Domination) has AC 1 of its own already.
 HELM_TYPE    equ 55
 BONE_HELM_TYPE equ 104
-HELM_NAME    equ 0x24           ; (an item's name, +14h: TEXT 1000's "Helm"; a hat's 27h)
+HAT_NAME     equ 0x27           ; (an item's name, +14h: TEXT 1000's hat; a plain Helm's 24h)
 HELM_LIST    equ -0x324         ; (the AC function's worn list, from its BP)
 probe_helm_ac:
         movsx ax, byte [es:bx + 0x0E]
@@ -18636,17 +18639,17 @@ helm_rule_iret:                 ; a Bone Helm: AX 1 if RULE_HELMS is on
         jz .done
         mov ax, 1
 .done:  iret
-helm_named:                     ; DI an item of HELM_TYPE: AX 1 if it is a Helm and RULE_HELMS is on
+helm_named:                     ; DI an item of HELM_TYPE: AX 1 if it isn't a hat and RULE_HELMS is on
         test word [cs:rules], RULE_HELMS
         jz .ret
         push bx
         push es
         imul di, di, ITEM_SIZE
         les bx, [ITEMS_PTR]
-        cmp word [es:bx + di + 0x14], HELM_NAME
+        cmp word [es:bx + di + 0x14], HAT_NAME
         pop es
         pop bx
-        jne .ret
+        je .ret
         mov ax, 1
 .ret:   ret
 
