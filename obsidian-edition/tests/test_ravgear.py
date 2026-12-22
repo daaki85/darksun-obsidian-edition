@@ -433,16 +433,20 @@ class BoneHelmTests(unittest.TestCase):
         exe, cls.sym = build(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos", "dsclog2.asm"))
         cls.image = exe[struct.unpack_from("<H", exe, 8)[0] * 16:]
 
-    def ac(self, probe, kind, rules, type_ac=0):
-        tsr, types, ss = 0x1000, 0x6000, 0x4000
+    def ac(self, probe, kind, rules, type_ac=0, name=0):
+        tsr, types, ss, items = 0x1000, 0x6000, 0x4000, 0x7000
         mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
         mu.mem_write(tsr * 16, self.image)
         mu.mem_write(tsr * 16 + self.sym["rules"], struct.pack("<H", rules))
         mu.mem_write(tsr * 16 + 0xFFF0, b"\xf4")
         mu.mem_write(types * 16 + 0x0E, bytes([type_ac]))
+        mu.mem_write(0x5000 * 16 + 0x19C1, struct.pack("<HH", 0, items))  # (ITEMS_PTR; the item worn, record 3)
+        mu.mem_write(items * 16 + 3 * ravager.ITEM_SIZE + ravager.ITEM_NAME, struct.pack("<H", name))
+        mu.mem_write(ss * 16 + 0x606, struct.pack("<H", 3))
+        mu.mem_write(ss * 16 + 0x600 - 0x324, struct.pack("<H", 3))  # (HELM_LIST's first entry)
         mu.mem_write(ss * 16 + 0x7FA, struct.pack("<HHH", 0xFFF0, tsr, 0x202))
-        regs = dict(cs=tsr, ds=0x5000, es=types, ss=ss, esp=0x7FA, ebp=0x600, ebx=0, eax=0x7777)
+        regs = dict(cs=tsr, ds=0x5000, es=types, ss=ss, esp=0x7FA, ebp=0x600, ebx=0, eax=0x7777, edi=0)
         regs["ecx" if probe == "probe_helm_ac" else "esi"] = kind
         for name, value in regs.items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
@@ -454,6 +458,14 @@ class BoneHelmTests(unittest.TestCase):
             self.assertEqual(self.ac(probe, ravager.BONE_HELM_TYPE, game.RULE_HELMS), 1, probe)
             self.assertEqual(self.ac(probe, ravager.BONE_HELM_TYPE, 0), 0, probe)
             self.assertEqual(self.ac(probe, 60, game.RULE_HELMS, 3), 3, probe)
+
+    def test_named_helms_count_as_the_plain_one(self):
+        """The Cloud Helm and the Helm of Might (RAV_NAMED) are helms too; the hat of their type isn't."""
+        for name, want in ((0x24, 1), (ravager.rav_name(b"Cloud Helm"), 1), (ravager.rav_name(b"Helm of Might"), 1),
+                           (ravager.HAT_NAME, 0)):
+            for probe in ("probe_helm_ac", "probe_box_ac"):
+                with self.subTest(name=name, probe=probe):
+                    self.assertEqual(self.ac(probe, ravager.HELM_TYPE, game.RULE_HELMS, name=name), want)
 
     def test_the_gears_helm_is_that_type(self):
         self.assertEqual(ravgear.GEAR["bone helm"].type, ravager.BONE_HELM_TYPE)

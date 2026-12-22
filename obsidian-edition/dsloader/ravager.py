@@ -117,9 +117,9 @@ RULES_PORTED = (game.RULE_HP_BEST | game.RULE_HELMS | game.RULE_HELD | game.RULE
                 | game.RULE_CON | game.RULE_DUAL_CLASS | game.RULE_AGING | game.RULE_STEALTH
                 | game.RULE_SPECIALIZE | game.RULE_KITS | game.RULE_THIEF_TABLE | game.RULE_CHA_PRICES
                 | game.RULE_LEVEL_10 | game.RULE_NEW_SPELLS)
-# Helms: the sequel's two helm types, 55 (AC 0, hats too: only an item named Helm, its name 24h, counts
-# AC 1 with RULE_HELMS: DSCLOG2's PROBE_HELM_AC) and 56 (a Helm and the Helm of Domination: AC 1 of its own)
-HELM_TYPE, HELM_NAME, ITEM_NAME = 55, 0x24, 0x14
+# Helms: the sequel's two helm types, 55 (AC 0, the hat too: any item of it but one named a hat, name 27h, counts
+# AC 1 with RULE_HELMS: DSCLOG2's PROBE_HELM_AC; the Cloud Helm and the Helm of Might, RAV_NAMED, among them) and 56 (a Helm and the Helm of Domination: AC 1 of its own)
+HELM_TYPE, HAT_NAME, ITEM_NAME = 55, 0x27, 0x14
 # Two of the sequel's own items add more to thief skills than any boots or gloves (the user's, 2026-11-29: DSCLOG2's
 # THIEF GEAR, RavGameData.boots_quiet and climb_gear): its Boots (the cluebook's Ranger Boots, the power 147h on the
 # feet: movement +6) RANGER_QUIET to moving silently, where other boots add stealth.BOOTS_QUIET; Elovan's drake-claw

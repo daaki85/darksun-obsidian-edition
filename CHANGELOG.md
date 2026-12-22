@@ -143,6 +143,11 @@ the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw
 under them, so they seemed to float. The game's own patient throws none, and now they don't either (`isles.no_shadow`: the
 top row of each picture is listed last, and DSCLOG and DSCLOG2 throw a shadow from the last row listed).
 
+**Reverse Winds, Turn Undead and two helms** (Wake of the Ravager, branch `claude/winds-turning-helms`, from
+[the audit](reports/audit-2026-12-22.md)). **Fixed: DSCLOG2**: Reverse Winds' -5 to missiles no longer carries into the next
+fight, and ends with the winds with New spells off too. The Cloud Helm and the Helm of Might give the AC 1 that every helm
+gives. Dispel Magic weighs Turn Undead's fear at the turner's priest level (recorded as spell 306, not 310).
+
 **The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
 Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
 in the README. The magic weapons by class tables are on the items pages, one for each game. Each class's weapons are listed
