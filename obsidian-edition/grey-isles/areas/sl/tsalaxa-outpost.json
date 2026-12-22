@@ -2238,8 +2238,12 @@
         {
           "text": "So the raiders are dead. Good! Here is what the house promised.",
           "if": ["Hired", "Raid fought"],
-          "actions": [{"set": "Paid for the raid"}, {"money": 500}],
-          "answers": [{"text": "What did they want here?", "next": 13}, {"text": "Goodbye."}]
+          "actions": [
+            {"set": "Paid for the raid"},
+            {"money": 500},
+            {"message": "The party receives 500 ceramic pieces!"}
+          ],
+          "answers": [{"text": "  What did they want here?", "next": 13}, {"text": "Goodbye."}]
         },
         {
           "text": "The raiders come after dark. Be at the docks when they do.",

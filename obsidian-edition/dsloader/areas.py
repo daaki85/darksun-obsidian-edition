@@ -150,8 +150,10 @@ class Stock:
 
     @cached_property
     def objects(self):
+        """The game's objects and pictures as the mod shows them: redrawn figures, carried weapons, its own people."""
         name = "OBJEX.GFF" if self.game == "wotr" else "SEGOBJEX.GFF"
-        return gff.read_gff(self.files[name].read_bytes())
+        chunks = gff.read_gff(self.files[name].read_bytes())
+        return {**chunks, **areaart.modded(self.game, chunks)}
 
     @cached_property
     def spell_sets(self):
@@ -259,10 +261,10 @@ class Stock:
         lays its own plain ground so."""
         blocks = {}
         for bank, rows in layout.get("grounds", {}).items():
-            if bank not in islesart.DONORS or self.game != "sl":
+            if bank not in islesart.DONORS:
                 raise ValueError(f"Unknown Isles tile set {bank}")
             donor = islesart.DONORS[bank]
-            if len(rows) != len(islesart.tiles(self.game, donor).get("clear", [])) or any(len(r) != 5 for r in rows):
+            if len(rows) != len(islesart.tiles("sl", donor).get("clear", [])) or any(len(r) != 5 for r in rows):
                 raise ValueError(f"Give one area and four tiles for each ground of {bank}")
             blocks[donor] = [(number(area, 1, 255), [number(t, 1, 255) for t in block]) for area, *block in rows]
         return blocks
@@ -374,7 +376,7 @@ class Stock:
         variants = {}
         for i, key in edits.items():
             a, t = key
-            if a < 256 or len(keys.get(i, ())) == 3 or str(t) not in islesart.tiles(self.game, a).get("alternates", {}):
+            if a < 256 or len(keys.get(i, ())) == 3 or str(t) not in islesart.bank(self.game, a, t).get("alternates", {}):
                 continue
             y, x = divmod(i, COLS)
             along = y if edits.get(i - COLS) == key or edits.get(i + COLS) == key else x
@@ -617,6 +619,9 @@ def _install(folder, dos, game, other_folder, paths=None):
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
+                # An addition of the mod's that is switched off (Tyr's feyrs) can still stand on a map.
+                absent = {n for kind, n in stock.objects if kind == "OJFF" and ("OJFF", n) not in objects}
+                objects.update((key, chunk) for key, chunk in stock.objects.items() if key[1] in absent)
             borrowed = areaart.Imports(stock, objects)
             borrowed.installing = True
             borrowed.reserved = dict(reserved)

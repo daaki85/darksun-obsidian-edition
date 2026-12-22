@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areas, art, dataitems, game, gpl, kalzith, stealth, wotrart  # noqa: E402
+from dsloader import areas, art, dataitems, game, gff, gpl, kalzith, stealth, wotrart  # noqa: E402
 from dsloader import elvenevenings as ee  # noqa: E402
 from test_nighthunters import Run  # noqa: E402
 
@@ -154,7 +154,8 @@ class GameFiles(unittest.TestCase):
 
     def test_the_people(self):
         for place, wake in PLACES:
-            stock = self.stock[wake].objects
+            files = self.stock[wake].files  # (the game's own: Stock.objects has these people already)
+            stock = gff.read_gff(files["OBJEX.GFF" if wake else "SEGOBJEX.GFF"].read_bytes())
             made = ee.object_chunks(stock, wake)
             self.assertFalse(set(made) & set(stock))
             sheets = set()

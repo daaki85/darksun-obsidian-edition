@@ -55,6 +55,14 @@ put.squares, put.tiles, put.left, put.notes                    # changed squares
   knows them by number (`areastory.DOOR_NUMBERS`).
 - `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h.
 
+### The mod's own figures
+
+`Stock.objects` holds the game's objects as the mod's copy of the file has them (`areaart.modded`): the sequel's
+redrawn figures, the weapons people carry, Tyr's small feyrs (7000), the thri-kreen's body (2666), the evening's
+elves (7010 to 7014) and Celgor (3150, the show's Defiler under his own name and picture). So the editor lists and
+draws them, and a map of the other game borrows them. An addition that the player has switched off is put in the copy
+when an area needs it.
+
 ### Fixtures from the other game
 
 A torch, a well, a chest, shutters or a fire ring of the other game does here what it does at home
@@ -565,10 +573,10 @@ A reference can omit the stats or override just some of them. The Loader
 and editor both clamp the values to the ranges beside the fields.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
-Ravager, for the 19 figures both games offer. `isles.SL_BASES` adds six Shattered
-Lands art templates (the silt runners and the salt traders' people, listed in the
-[art README](art/grey-isles/README.md#act-1-additions-for-shattered-lands)). They take
-the stock record's rules and have no book profile. The SL ssurran wears picture 280 on object 84. Ravager uses its
+Ravager, for the 19 figures with a book profile. `isles.ART_BASES` adds the figures that are
+art alone, such as the silt runners and the salt traders' people (listed in the
+[art README](art/grey-isles/README.md#act-1-additions)). They take
+the stock record's rules, so give them `stats`. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
 uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
 and a birdlike monster or their local counterparts. The wall-walker
@@ -586,7 +594,7 @@ Ravager the combat bank is CBMP at the base number. The two versions
 of the pictures already use their own palette indices. Dirssa, the three
 merchant family members, the druid and Kivssan have talk portraits.
 `isles.EXTRA_FACES` adds the captain, son, giant chief, elder, ruler and the
-Old Watcher (and in SL the salt trader, salt guard and survivor).
+Old Watcher, and `isles.MORE_FACES` the salt trader, salt guard, survivor, shaman and relic trader.
 
 The ruler has a figure of its own. Use `reveal-ruler self` or
 `reveal-ruler groupname` to end a change in that form. An actor's optional
@@ -691,6 +699,8 @@ can't use area 31's plain sand under its own name, as the kit would color it: us
 - Corners: 92, 101 and 111 down the west side where a wall across comes in from the west, and 53
   in place of 56 or 57 on the row above the face where one goes out.
 - Walls take grid 192. Ground with rubble or shade on it is open.
+- `arearuins.py` lays all this from a list of walls, and leaves out `low`: without it the builder darkens
+  the land itself.
 
 The kit `dungeon` borrows area 28's stone walls and its floor, for the key `"28"`:
 
@@ -734,6 +744,30 @@ drawn.layout, drawn.squares, drawn.left          # a new layout, what changed, t
   Rocks standing on it go back in place. Without closed cliffs, `join` drops the new face where
   the old ground goes on.
 - `grounds` reads the map's cliffs, or the commonest open and blocked ground on each of the four squares of a block.
+
+`areawalls.py` draws the kits `dungeon` and `ruins` on a layout, and the editor's **Walls** (`areaeditwalls.py`) is
+its window:
+
+```python
+drawn = areawalls.draw(stock, layout, "room", points, use, worn)   # or passage, rock, wall, house, breach
+```
+
+- `use` is `Colours(ramp, ground)`, or None for the map's own. `worn` goes from 0 to 2 and is for brick alone.
+- A dungeon is read back from its tiles, so rooms join whatever stands on the map. Only the squares whose
+  picture changes are written. `carve` moves an edge up to two squares where the set has no piece for the drawn one.
+- The dungeon's south wall is open ground in the games, and the rock behind it stops the party. Where open
+  ground lies behind instead, `close` blocks those squares.
+- Brick is kept as a list, `"ruins": [["across", 10, 5, 29, 1], ...]`: the direction, the row or column, the two
+  ends and how worn it is. Each drawing lays the list again and writes the squares whose piece changed,
+  so one painted by hand stays until its own piece does.
+- In Wake a rim takes a fourth number, its kit's area: `[40, 22, 5, 31]`. Those hide who stands behind them
+  and have no flag. Walls take 64 there, as Wake shades the ground beside a 192 by itself.
+
+`areascatter.py` puts loose pieces on open ground (**Scatter**, `areaeditscatter.py`). `loose(stock, area)` gives the
+small scenery of a map that stands on open ground by itself, and `scatter(stock, layout, squares, picks,
+thick, seed)` places it in clumps by the foot of its picture, nearer to walls as in the games (`habits`).
+`areaeditcompare.py` is **Compare**; its figures come from `arealook.py`. `areastory.memory` counts the saved numbers for
+the bar in **Scripts**.
 
 The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
 the order shown in the window. The Loader registers the two rectangles in the

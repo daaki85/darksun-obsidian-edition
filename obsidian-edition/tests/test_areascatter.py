@@ -1,0 +1,139 @@
+"""Plants, stones and bones thrown on a layout in clumps, in both games, and the editor's Scatter window."""
+import copy
+import os
+import sys
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dsloader import arealook, areas, areascatter, areawalls
+from dsloader.areas import SQ, square
+from test_areawalls import SL, WOTR, field
+
+HOME = {"sl": 33, "wotr": 66}
+
+
+class Ways(unittest.TestCase):
+    def test_a_gap_stays_open(self):
+        lane = {(x, 5) for x in range(20)}
+        self.assertFalse(areascatter.keeps_ways(lane, {(8, 5)}))
+        wide = lane | {(x, 6) for x in range(20)}
+        self.assertTrue(areascatter.keeps_ways(wide, {(8, 5)}))
+        self.assertFalse(areascatter.keeps_ways(wide - {(9, 6)}, {(8, 5)}))
+
+
+@unittest.skipUnless(SL and WOTR, "needs both games")
+class Games(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stocks = areas.Stock(SL, "sl", WOTR), areas.Stock(WOTR, "wotr", SL)
+
+    @staticmethod
+    def foot(picks, row):
+        x, y, _, _, ref = row
+        pick = next(p for p in picks if p.ref == ref)
+        return ((x - pick.left + pick.frame.w//2) // SQ,
+                (y - pick.top + pick.frame.h - areascatter.FOOT) // SQ)
+
+    def test_clumps_on_open_ground(self):
+        inside = [(x, y) for x in range(4, 90) for y in range(4, 80)]
+        for stock in self.stocks:
+            layout = areawalls.draw(stock, field(stock), "house", [(20, 20), (50, 50)]).layout
+            layout["arrivals"] = [[70, 40]]
+            before = copy.deepcopy(layout)
+            picks = areascatter.loose(stock, HOME[stock.game])[:5]
+            thrown = areascatter.scatter(stock, layout, inside, picks, 4, seed=3)
+            self.assertEqual(layout, before)
+            self.assertGreater(thrown.count, 200)
+            added = [row for i, row in thrown.layout["objects"] if i is None]
+            self.assertEqual(len(added), thrown.count)
+            old, new = (stock.build(one)[0]["GMAP", layout["area"]] for one in (layout, thrown.layout))
+            feet = [self.foot(picks, row) for row in added]
+            for col, row in feet:
+                self.assertLess(old[square(col, row)], 64)
+                self.assertGreater(max(abs(col - 70), abs(row - 40)), 2)
+            blocking = {p.ref for p in picks if p.habit.blocks}
+            self.assertTrue(blocking)
+            for (*_, ref), at in zip(added, feet):
+                if ref in blocking:
+                    self.assertGreaterEqual(new[square(*at)], 64)
+            # Everywhere reached before but what a piece stands on is reached still.
+            place = arealook.layout_map(stock, thrown.layout)
+            whole = arealook.open_ground(arealook.layout_map(stock, layout))
+            shut = sum(v >= 64 for v in new) - sum(v >= 64 for v in old)
+            self.assertGreater(len(arealook.open_ground(place)), len(whole) - shut - 30)
+            self.assertFalse([text for text, _ in arealook.warnings(stock, thrown.layout)
+                              if "evenly" in text or "hides a wall" in text])
+
+    def test_no_piece_reaches_over_a_trigger(self):
+        for stock, number in zip(self.stocks, (9263, 11319)):
+            layout = dict(field(stock), triggers=[{"rect": [41, 40, 1, 1], "actions": [["message", "Here."]]}])
+            pick = [p for p in areascatter.loose(stock, HOME[stock.game]) if abs(p.ref) == number]
+            self.assertEqual(len(pick), 1)
+            strip = [(x, 40) for x in range(36, 47)]
+            shut = set()
+            for seed in range(30):
+                thrown = areascatter.scatter(stock, layout, strip, pick, 40, seed=seed)
+                grid = stock.build(thrown.layout)[0]["GMAP", layout["area"]]
+                shut |= {x for x in range(34, 49) if grid[square(x, 40)] >= 64}
+            self.assertNotIn(41, shut)
+            self.assertTrue({40, 42} <= shut)
+
+    def test_from_the_other_game_and_the_isles(self):
+        inside = [(x, y) for x in range(30, 60) for y in range(30, 60)]
+        for stock, other in zip(self.stocks, reversed(self.stocks)):
+            picks = areascatter.loose(stock, -HOME[other.game])[:2] + areascatter.isles(stock)[:2]
+            thrown = areascatter.scatter(stock, field(stock), inside, picks, 8, seed=1)
+            refs = [row[4] for i, row in thrown.layout["objects"] if i is None]
+            self.assertTrue(any("game" in ref for ref in refs) and any("art" in ref for ref in refs))
+            stock.build(thrown.layout)
+
+    def test_nothing_fits_in_a_wall(self):
+        stock = self.stocks[0]
+        layout = areawalls.draw(stock, field(stock), "rock", [(20, 20), (50, 50)]).layout
+        picks = areascatter.loose(stock, 33)[:1]
+        with self.assertRaisesRegex(ValueError, "Nothing fits"):
+            areascatter.scatter(stock, layout, [(30, 30), (31, 30)], picks, 4)
+        with self.assertRaisesRegex(ValueError, "Choose what"):
+            areascatter.scatter(stock, layout, [(5, 5)], [], 4)
+
+    def test_window(self):
+        try:
+            import tkinter as tk
+            root = tk.Tk()
+        except (ImportError, RuntimeError) as error:
+            self.skipTest(f"No Tk: {error}")
+        except tk.TclError as error:
+            self.skipTest(f"No Tk display: {error}")
+        self.addCleanup(root.destroy)
+        from dsloader.editor import Editor
+        for stock in self.stocks:
+            editor = Editor(root) if stock.game == "sl" else editor
+            editor.start(stock, field(stock))
+            window = editor.draw_with(editor.scattering)
+            window.start()  # nothing chosen, so the window stays
+            self.assertTrue(window.winfo_exists())
+            for area in (0, -HOME[stock.other_game], HOME[stock.game]):
+                window.show(area)
+                window.click(SimpleNamespace(x=20, y=20))
+            self.assertEqual(len(editor.scattering.picks), 3)
+            window.click(SimpleNamespace(x=20, y=20))
+            self.assertEqual(len(editor.scattering.picks), 2)
+            window.start()
+            before = copy.deepcopy(editor.layout)
+            at = [SimpleNamespace(x=x, y=y, state=0) for x, y in ((200, 200), (700, 210), (690, 600), (210, 590))]
+            editor.press(at[0])
+            for event in at[1:]:
+                editor.drag(event)
+            editor.release(at[-1])
+            self.assertIn("pieces set down", editor.status.get())
+            editor.undo()
+            self.assertEqual(editor.layout, before)
+            editor.escape()
+            self.assertIsNone(editor.drawing)
+
+
+if __name__ == "__main__":
+    unittest.main()

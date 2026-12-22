@@ -7,6 +7,23 @@ from . import art, dataitems, game, icons, isles, islesart, ravager, ravdress, r
 TITLES = {"sl": "Shattered Lands", "wotr": "Wake of the Ravager"}
 
 
+def modded(game_id, chunks):
+    """What the mod draws anew or adds in its copy of the objects file (icons.py's and ravager.py's), so the
+    editor shows, and a map of the other game borrows, what the player sees."""
+    from . import celgor, champions, elvenevenings, npcgear, ravfigures, tyrfeyrs
+    wake = game_id == "wotr"
+    steps = ((ravfigures.object_chunks, lambda c: npcgear.object_chunks(c, wake=True), tyrfeyrs.object_chunks,
+              lambda c: elvenevenings.object_chunks(c, wake=True)) if wake else
+             (celgor.figure_chunks, champions.body_chunks, elvenevenings.object_chunks, npcgear.object_chunks))
+    made = {}
+    for step in steps:
+        try:
+            made.update(step({**chunks, **made}))
+        except (ravfigures.FigureError, KeyError, ValueError, IndexError, struct.error):
+            pass  # A copy of the game without the pictures this one starts from: it keeps its own.
+    return made
+
+
 def item_names(stock, resources):
     """The names items are given by number."""
     if stock.game == "wotr":
@@ -233,7 +250,7 @@ class Imports:
         self.area = 0
         self.source = None  # The map whose palette the layout takes.
         self.fixtures = set()  # The other game's objects that stand on the map as part of the place (standing).
-        self.rims = {}  # Wake's cliff rims: {picture: object} (arearecast.rims).
+        self.rims = {}  # Wake's rims: {(area, picture): object} (arearecast.rims).
         self.donors = {}  # Objects drawn for another map's palette (recoloured).
 
     def resolve(self, value):

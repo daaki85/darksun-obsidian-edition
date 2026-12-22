@@ -1047,6 +1047,13 @@ to check the clear approach to the seat.
 - **Test from here and nothing moves the party?** Read the end of `obsidian-edition/play.log`: "Started without the new
   areas" gives the reason the map was left out. [Drawn cliffs](logs/2026-12-22-drawn-cliffs.md)
 
+- **Walls on a new map**: hold each arrow key against every side of a room, the south above all. A picture
+  doesn't show whether a wall stops anyone. On 2026-12-22 the party walked out through a south wall that looked right.
+  A click a square or so from the party's own feet shows the no-entry ring on open floor too.
+  [Walls and scatter](logs/2026-12-22-walls-and-scatter.md)
+- **A black window with the game's numbers still readable**: `ps -o stat -p PID`. `T` means that DOSBox is stopped.
+  `kill -CONT` starts it, but the picture stayed black (once, 2026-12-22, cause not found): start again.
+
 - **The clock in a Test from here game goes forward only**: a clock set back looks like a loaded save, and the test
   sets its own hour again. Use `gameclock.py +10` (`ravclock.py +10` in the sequel), the next 10:00. If the save already
   stands on the map tested, that map's own script doesn't run at the start: leave and come back
@@ -1086,7 +1093,9 @@ to check the clear approach to the seat.
   back. **A level gained in a talk** opens the spell or psionic pick windows over it: pick an icon,
   EXIT (and EXIT on "You have more"), then the talk goes on. **A talk's gift goes to the character who
   talks**: with a full pack it is refused ("You can't carry any more!"); press 1-4 on the map to make
-  another member the leader and talk again. [Night faces](logs/2026-12-21-isles-night-faces.md)
+  another member the leader and talk again. A scenery Use that gives an item (the maze's binder) is refused the same way, and its
+  word stays clear, so make room and use it again. **A level gained in a fight** opens the same pick
+  windows and stops `fightout.sh` until they are closed ([Acts 3 and 4](logs/2026-12-22-isles-acts-3-4-new-maps.md)). [Night faces](logs/2026-12-21-isles-night-faces.md)
 
 - For a nested talk, enter through the outer script and use the last goodbye. A probe
   straight to Tristram's inner menu skipped the caller that handles her return.
