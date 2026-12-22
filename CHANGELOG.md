@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Two fixes from Codex's review** (both games, branch `claude/pointer-and-walk-timer`). **Fixed**: with a damaged game file,
+the pointer in the scenes could vanish or show a wrong colour; the mod's plain arrow is drawn instead (`scenepointer.py`,
+#1346). Someone new, or someone given a new script, who starts to walk where a person had stood still is no longer stopped
+at once: the half minute before a stuck walk is taken back starts again for them (`stuckwalk.py`, #1341).
+
 **A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
 The Options tab shows the engine the next start uses (DOSBox-X looked chosen while Dark Sun Recompiled started), a click on it

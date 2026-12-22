@@ -30,7 +30,7 @@ POSITIONS, POSITION_SIZE = ring.POSITIONS, ring.POSITION_SIZE  # (DS: each map t
 
 class StuckWalkers:
     def __init__(self):
-        self._still: Dict[int, Tuple[Tuple[int, int], int]] = {}  # object: (place, since)
+        self._still: Dict[int, Tuple[tuple, int]] = {}  # object: (whose walk and where, since)
 
     def forget(self) -> None:
         self._still.clear()
@@ -54,10 +54,11 @@ class StuckWalkers:
             if order != WALK or not script or kind != THING_CREATURE:
                 self._still.pop(thing, None)
                 continue
-            place = struct.unpack_from("<HH", places, thing * POSITION_SIZE)
+            # (another creature in the object's place, or another script, has a walk of its own: counted afresh)
+            walk = (who, entry[ADDRESS:FILE + 2], struct.unpack_from("<HH", places, thing * POSITION_SIZE))
             was = self._still.get(thing)
-            if was is None or was[0] != place or now < was[1]:
-                self._still[thing] = (place, now)
+            if was is None or was[0] != walk or now < was[1]:
+                self._still[thing] = (walk, now)
                 continue
             if now - was[1] >= STILL_FOR:
                 gd.guest.write(base + thing * ENTRY + ORDER, struct.pack("<H", 0))
