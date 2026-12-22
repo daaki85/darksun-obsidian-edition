@@ -53,7 +53,7 @@ class CalendarTests(unittest.TestCase):
                     page = b.Board("", False, clock, False)
                     page.page(page.today)
                     labels = [c.args[2] for c in text.call_args_list]
-                    self.assertIn(b.today_name(page.day), labels)
+                    self.assertIn(cal.today_name(page.day), labels)
                     self.assertEqual("Today" in labels, any(d <= page.day < d + n for _, d, n in b.FESTIVAL_LIST))
                     self.assertEqual(page.day, (day - 1) % cal.YEAR_DAYS + 1)
 
@@ -62,7 +62,7 @@ class CalendarTests(unittest.TestCase):
         logs do, the wide list gives all five festivals in the year's order, and their numbers are marked."""
         self.assertEqual([f[0] for f in b.FESTIVAL_LIST],
                          ["Highest Sun", "Dessalia", "Lowest Sun", "Assalia", "Zenalia"])
-        self.assertEqual((b.today_name(1), b.today_name(188), b.today_name(2)), ("Highest Sun", "Lowest Sun", cal.day_name(2)))
+        self.assertEqual((cal.today_name(1), cal.today_name(188), cal.today_name(2)), ("Highest Sun", "Lowest Sun", cal.day_name(2)))
         start = cal.date_of(0)[1]
         for day, name in ((1, "Highest Sun"), (188, "Lowest Sun")):
             clock = ((day - start) % cal.YEAR_DAYS) * cal.DAY
@@ -91,7 +91,7 @@ class CalendarTests(unittest.TestCase):
                         page = b.Board("", False, clock, sequel)
                         year, expected = cal.date_of(clock, sequel)
                         self.assertEqual(page.day, expected)
-                        self.assertIn(b.today_name(expected), [c.args[2] for c in text.call_args_list])
+                        self.assertIn(cal.today_name(expected), [c.args[2] for c in text.call_args_list])
                         self.assertTrue(any(cal.year_name(year) in c.args[2] for c in text.call_args_list))
                         page.page(page.today)
                         if any(d <= expected < d + n for _, d, n in b.FESTIVAL_LIST):
