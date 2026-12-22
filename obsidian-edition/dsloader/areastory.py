@@ -381,6 +381,14 @@ def compile_story(borrowed, region, chunks, taken=None):
     if borrowed.item_ids:
         from . import areaitems
         areaitems.finish(borrowed, chunks)
+    from . import itemtables
+    if borrowed.stock.game == "sl" and itemtables.NAMES_CHUNK in chunks:
+        # The scenery names the game lacks (islesart.NAMES), for the Look box.
+        names = bytearray(chunks[itemtables.NAMES_CHUNK])
+        for index, name in islesart.NAMES.items():
+            names.extend(bytes(max(0, (index + 1) * itemtables.NAME_SIZE - len(names))))
+            names[index * itemtables.NAME_SIZE:(index + 1) * itemtables.NAME_SIZE] = name.ljust(itemtables.NAME_SIZE, b"\0")
+        chunks[itemtables.NAMES_CHUNK] = bytes(names)
     objects = borrowed.objects
     if borrowed.chunks:
         objects = {**objects, **borrowed.chunks}

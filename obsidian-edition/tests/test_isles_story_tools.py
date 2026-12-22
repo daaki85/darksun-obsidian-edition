@@ -86,14 +86,17 @@ class Building(unittest.TestCase):
         return gpl.decode(scripts["GPL ", hook.args[arg][1]], b"")
 
     def test_look_names_scenery_as_the_game_does(self):
-        """Searched and switched Isles scenery showed the donor's name: "Junk" or "Lever"."""
-        table = self.stock.scripts["NAME", 1]
+        """Searched and switched Isles scenery showed the donor's name: "Junk" or "Lever". The tunnel's
+        lamps showed "Lever" and "Brazier": the game has no lamp, so the build adds one (islesart.NAMES)."""
         for art, mode, shown in (("device-stand", "use", "altar"), ("mirror-door", "switch", "Mirrors"),
-                                 ("curse-door", "switch", "Door"), ("lamp-switch-1", "switch", "Brazier"),
+                                 ("curse-door", "switch", "Door"), ("lamp-switch-1", "switch", "Lamp"),
+                                 ("lit-orb", "switch", "Lamp"),
                                  ("skimmer", "switch", "Lever"), ("table", "use", "Junk")):
             row = [320, 320, 0, 0, {"art": "grey-isles/" + art}]
             node = {"actions": [{"message": "Dust."}], **({"flag": "Seen"} if mode == "use" else {})}
-            self.compile([row], [{"at": [320, 320, row[4]], mode: node}], flags={"Seen": {"number": 175, "bit": 0}})
+            _, _, scripts, _ = self.compile([row], [{"at": [320, 320, row[4]], mode: node}],
+                                            flags={"Seen": {"number": 175, "bit": 0}})
+            table = scripts["NAME", 1]
             looks = [rows[0].data for key, data in self.made.items() if key[0] == "RDFF"
                      for rows in [dataitems.records(data)[0]] if rows[0].kind == dataitems.ITEM]
             names = {table[25 * n:25 * n + 25].split(b"\0")[0].decode() for n in
