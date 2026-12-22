@@ -37,7 +37,7 @@ class ItemTests(unittest.TestCase):
         sellers = [a["group"] for a in layout["actors"] if {"item": "fire-ring"} in a.get("shop", ())]
         self.assertEqual(sellers, ["Trader"])
         self.assertEqual(alagorn.AREA_ITEMS["Ring of Fire Resistance"],
-                         areaitems.identity(layout["area"], "fire-ring", False))
+                         areaitems.item_identity(layout, "fire-ring", ring))
 
     def test_named_and_told(self):
         """Each short name fits the game's 15 letters, has a note of its own that fits, and a story of Alagorn's."""

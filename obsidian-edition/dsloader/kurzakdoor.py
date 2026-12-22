@@ -63,11 +63,11 @@ class DoorMend:
 
     @staticmethod
     def _open(gd) -> bool:
-        things = [t for obj in LEAVES for t in gd.things_of(obj)]
-        if len(things) != len(LEAVES):
-            return False
-        for t in things:
-            state = gd.guest.read(gd.ds * 16 + THINGS + t * THING_SIZE + LEAF_STATE, 1)[0]
+        for obj in LEAVES:
+            things = gd.things_of(obj)
+            if len(things) != 1:  # (each leaf on its own: two of one never stand for the other)
+                return False
+            state = gd.guest.read(gd.ds * 16 + THINGS + things[0] * THING_SIZE + LEAF_STATE, 1)[0]
             if not state & LEAF_OPEN:
                 return False
         return True

@@ -907,7 +907,7 @@ class StoryDialog:
                 node.update(edited)
             self.flush = store_use
             return
-        if "loot" in actor and not actor.get("mood"):
+        if not actor.get("mood"):  # (a chest, with loot or none yet)
             return self.loot(actor)
         bar = self.row()
         if len(dataitems.records(record)[0]) >= 2:

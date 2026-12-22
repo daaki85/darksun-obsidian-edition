@@ -109,7 +109,7 @@ RAV_ICONS: Dict[str, int] = {
     "wotr-leather-armor": 810, "wotr-ring-armor": 812, "wotr-brigandine-armor": 811, "wotr-scale-armor": 813,
     "wotr-chain-armor": 814, "wotr-leather-shield": 840, "wotr-wooden-shield": 841, "wotr-helm": 830,
     "wotr-bracers": 825,
-    **{"wotr-" + key.replace(" +2", "-plus2").replace(" ", "-"): ravgear.picture_object(key)
+    **{"wotr-" + key.replace(" +1", "-plus1").replace(" ", "-"): ravgear.picture_object(key)
        for key in ravgear.GREATER_CHITINWARD},
 }
 
