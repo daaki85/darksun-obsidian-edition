@@ -57,6 +57,7 @@ def location(value):
     raise ValueError(f"Expected a saved number or a word and bit (0 to 15), got {value}")
 
 
+OFF_MAP = 255  # 5Eh's area for someone taken off the map
 REVEALS = ("reveal", "reveal-ruler", "reveal-bound")
 # A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>).
 STAGED = areas.LAYOUTS.parent / "grey-isles" / "areas"
@@ -424,11 +425,23 @@ FULL_PACK = "You can't carry any more! You put everything back."
 
 
 TALK_WORDS = ("Talk: next line", "Talk: current line")
+CLOCK = ("var", 0x89, 41)  # the game's clock in seconds, 0 at 08:00 of the first day
 COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
 
 
 def roll(maximum):
     return ("op", gpl.Op(0, 0x52, [number(maximum)]))
+
+
+def absent(objects):
+    """True when none of OBJECTS is on the map: 999 is the distance to someone who isn't."""
+    tests = []
+    for obj in objects:
+        if tests:
+            tests.append("and")
+        distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
+        tests.extend(["(", "(", distance, ")", "==", number(999), ")"])
+    return tests
 
 
 def conditions(node):
@@ -670,6 +683,16 @@ class Story:
             return ["(", pehtuclchest._skill(gpl.SKILLS.index(value), 0), ")"]
         if key == "chance":
             return ["(", roll(99), ")", "<", number(areas.number(value, 0, 100))]
+        if key == "hour":
+            # True from the first hour up to the second, past midnight if it is the smaller: 18 to 6
+            # is the night. The hours since the first one, less whole days, against how many it lasts.
+            first, last = value
+            lasts = (areas.number(last, 0, 23) - areas.number(first, 0, 23)) % 24
+            if not lasts:
+                raise ValueError("Give two different hours")
+            since = ["(", "(", CLOCK, "/", number(3600), ")", "+", number(24 + game.CLOCK_START//3600 - first), ")"]
+            return ["(", *since, "-", "(", "(", *since, "/", number(24), ")", "*", number(24), ")", ")",
+                    "<", number(lasts)]
         if key == "purse":
             # The party's ceramic, as a heal's price test (SL GPL 75), for a bribe or a fee.
             return [kalzith.MONEY, ">=", number(areas.number(value, 1, 32767))]
@@ -691,13 +714,7 @@ class Story:
                 raise ValueError(f"Unknown group {value}")
             members = self.groups[value]
             forms = [obj for (_, owner), obj in self.forms.items() if owner in members]
-            tests = []
-            for obj in [*members, *forms]:
-                if tests:
-                    tests.append("and")
-                distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
-                tests.extend(["(", "(", distance, ")", "==", number(999), ")"])
-            return tests
+            return absent([*members, *forms])
         if key == "member":
             # Anyone in the party, not only the character acting (or the leader, in a trigger).
             # A field of object 1 to 3 is an object's template, not a party member, and 34h (the
@@ -753,6 +770,13 @@ class Story:
         if name not in self.groups:
             raise ValueError(f"Unknown group {name}")
         return self.groups[name]
+
+    def place(self, script, objects, area, x, y):
+        areas.square(x, y)
+        if areas.number(area, 1, 255) not in areas.SLOTS[self.stock.game]:
+            raise ValueError("Unknown destination")
+        for obj in objects:
+            command(script, 0x5e, -obj, area, x, y, 0)
 
     def spawn(self, script, value):
         """Bring a group in on the map the party is on now, a stock one too, at the squares given."""
@@ -896,17 +920,12 @@ class Story:
                 if value not in self.groups:
                     raise ValueError(f"Unknown group {value}")
                 for member in self.groups[value]:
-                    command(script, 0x5e, -member, 255, 99, 99, 0)
+                    command(script, 0x5e, -member, OFF_MAP, 99, 99, 0)
             elif key == "spawn":
                 self.spawn(script, value)
             elif key == "send":
                 keys(value, "group to")
-                area, x, y = value["to"]
-                areas.square(x, y)
-                if areas.number(area, 1, 255) not in areas.SLOTS[self.stock.game]:
-                    raise ValueError("Unknown destination")
-                for obj in self.members_of(value["group"]):
-                    command(script, 0x5e, -obj, area, x, y, 0)
+                self.place(script, self.members_of(value["group"]), *value["to"])
             elif key == "ambush":
                 group = self.groups.get(value, [])
                 if not group or self.ambushes.intersection(group) or "rect" not in node:
@@ -1429,7 +1448,7 @@ class Story:
                        or encounter["repeat_after"] == encounter["group"] or "door" in self.layout):
             raise ValueError("Repeat encounters need a separate guard group and scripted exits")
         group = self.groups.get(encounter["group"])
-        if (not group or (visit == state and not every) or type(self.flags[visit]) is not int
+        if (not group or (visit == state and not every)
                 or any(obj not in self.figures for obj in group)
                 or any(a.get("mood") != "hostile" for a in actors
                        if a.get("group") == encounter["group"] and not every)):

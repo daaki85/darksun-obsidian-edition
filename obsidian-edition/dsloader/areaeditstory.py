@@ -44,6 +44,9 @@ def parse_test(value):
         return {key: parse_item(arg)}
     if key in ("chance", "purse"):
         return {key: int(arg)}
+    if key == "hour":
+        first, last = arg.split()
+        return {key: [int(first), int(last)]}
     if key in ("race", "class", "member", "dead", "gone", "skill"):
         return {key: arg}
     if key == "check":
@@ -82,7 +85,7 @@ def test_text(test):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
         if key in ("flag", "has", "count", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
-                   "skill"):
+                   "skill", "hour"):
             return "flag " + test
         return test
     key, value = next(iter(test.items()))
@@ -91,7 +94,7 @@ def test_text(test):
     if key == "quantity":
         ref, comparison, count = value
         return f"count {item_id(ref)} {comparison} {count}"
-    if key == "count":
+    if key in ("count", "hour"):
         value = " ".join(map(str, value))
     if key == "check":
         ability, limit, bonus = value
@@ -875,7 +878,7 @@ class StoryDialog:
         for line in (hint, "if name   /   unless name   /   set name   /   add Hides 1   /   if count Hides >= 3",
                      "if check STR 15   /   if chance 25   /   if class Ranger   /   if race Elf   /   if dead Raiders"
                      if acting else
-                     "if chance 25   /   if member Ranger   /   if has 1234   /   if purse 50   /   if gone Raiders"):
+                     "if chance 25   /   if member Ranger   /   if has 1234   /   if purse 50   /   if hour 6 18"):
             tk.Label(self.body, text=line, bg=NIGHT, fg=INK).pack()
         bar = self.row()
         text = tk.Text(bar, width=45 if talk else 55, height=12, wrap="word", bg=WELL, fg=GOLD, insertbackground=INK)
