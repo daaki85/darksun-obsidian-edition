@@ -342,7 +342,9 @@ def join(land, before):
                 continue
             old = [row for row in range(start, y) if ground(x, row) and not before.rock[row][x]]
             if old and (ground(x, start) or ground(x, start-1)):
-                old = range(start, y)  # The old ground goes on past the new face, to a shore or cliff of its own.
+                # The old ground goes on past the new face, to a shore or cliff of its own. The squares at its two
+                # ends may be shut for its corner and its rim.
+                old = [*range(start, y), *(row for row in (start-1, y) if ground(x, row) and land.shut[row][x])]
             else:  # Old ground in front of the new face, with its rim.
                 old += [row-1 for row in old if row > start and before.wall[row-1][x]]
             for row in old:

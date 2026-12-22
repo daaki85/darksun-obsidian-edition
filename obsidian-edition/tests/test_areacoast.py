@@ -69,6 +69,14 @@ class Lines(unittest.TestCase):
                 if not land.wall[y-1][x]:
                     self.assertFalse(land.shut[y][x], (x, y))
 
+    def test_ground_joined_to_open_ground_leaves_nothing_shut(self):
+        land = Terrain()
+        for y in range(60):
+            for x in range(COLS):
+                land.put(x, y, LAND)
+        areacoast.lay(land, "ground", oval(60, 30, 30, 16))
+        self.assertEqual({(kind, shut) for y in range(59) for kind, shut in zip(land.kind[y], land.shut[y])}, {(LAND, False)})
+
     def test_too_small(self):
         for shape in (oval(40, 40, 3, 3), [(40, 40)]):
             with self.assertRaisesRegex(ValueError, "Too narrow"):
