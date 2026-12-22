@@ -679,7 +679,8 @@ class Crossing(unittest.TestCase):
 
     def test_isle_stair_leads_back(self):
         layout = json.loads((STAGE / "merchants-isle.json").read_bytes())
-        self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json", "druids-isle.json"])
+        self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json", "druids-isle.json",
+                                              "tribe-village.json"])
         stair = layout["triggers"][0]
         self.assertEqual(stair, {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]})
         # The landing's words come before the move, in the tunnel: a walk trigger

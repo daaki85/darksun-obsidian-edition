@@ -130381,11 +130381,11 @@
   },
   "Shaman called": {
    "number": 172,
-   "bit": 3
+   "bit": 6
   },
   "Village roused": {
    "number": 172,
-   "bit": 4
+   "bit": 7
   }
  },
  "counters": {

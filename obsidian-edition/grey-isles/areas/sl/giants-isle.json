@@ -116836,10 +116836,6 @@
    "number": 175,
    "bit": 7
   },
-  "Knows the device": {
-   "number": 175,
-   "bit": 8
-  },
   "Watcher told": {
    "number": 175,
    "bit": 9
@@ -116884,9 +116880,6 @@
   "druids-isle.json",
   "merchants-isle.json",
   "collapsed-tunnel.json"
- ],
- "external": [
-  "Knows the device"
  ],
  "items": {
   "bloom": {
@@ -117931,11 +117924,6 @@
     },
     {
      "text": "It's at the bottom of their maze, on a stand. They keep it where they can watch it. It scares them!",
-     "actions": [
-      {
-       "set": "Knows the device"
-      }
-     ],
      "answers": [
       {
        "text": "Goodbye."
@@ -118207,8 +118195,8 @@
     {
      "move": [
       37,
-      49,
-      32
+      52,
+      33
      ]
     }
    ]

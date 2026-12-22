@@ -3,7 +3,8 @@
  "requires": [
   "collapsed-tunnel.json",
   "tsalaxa-outpost.json",
-  "druids-isle.json"
+  "druids-isle.json",
+  "tribe-village.json"
  ],
  "game": "sl",
  "source": 9,
@@ -26,6 +27,10 @@
   [
    121,
    57
+  ],
+  [
+   69,
+   82
   ]
  ],
  "fill": 1,
