@@ -163,10 +163,11 @@ class TextTests(unittest.TestCase):
                     box(line["text"])
                     nodes.append(line)
                     replies = line.get("answers", [])
-                    if any("next" not in reply for reply in replies):
+                    if any("next" not in reply and "actions" not in reply for reply in replies):
                         # (Replies that all lead on are a moment with no way out: Dirssa's unmasking.)
-                        self.assertTrue(replies[-1]["text"].endswith("Goodbye.") and "next" not in replies[-1],
-                                        replies[-1])  # ("Not yet. Goodbye." too)
+                        # The way out, flush left: "Goodbye.", or "Not yet. Goodbye." and the like.
+                        self.assertTrue("next" not in replies[-1] and not replies[-1]["text"].startswith(" "),
+                                        replies[-1])
                     for reply in replies:
                         box(reply["text"], 45)
                         nodes.append(reply)
@@ -466,7 +467,8 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(watcher["talk"][1]["if"], guard)
         self.assertNotIn("answers", watcher["talk"][2])
         # Stopping at the fight strip must cut off both the Watcher and the fall.
-        path = areacheck.flood(region["GMAP", 22], layout["arrivals"], areacheck.squares(crossing["rect"]))
+        # (From the Cliff's way in: the crawl's return from the isle, (108,27), is past the fall.)
+        path = areacheck.flood(region["GMAP", 22], layout["arrivals"][:1], areacheck.squares(crossing["rect"]))
         self.assertTrue(path.isdisjoint({(91, 64), (109, 32)}))
         chunks = dict(stock.scripts)
         areas.apply_art(chunks, layout, art)

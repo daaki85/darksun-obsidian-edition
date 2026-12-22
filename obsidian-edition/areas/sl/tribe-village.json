@@ -57,7 +57,7 @@
   ],
   "name": "The Tribe's Village",
   "sky": "open",
-  "arrivals": [[6, 57]],
+  "arrivals": [[6, 57], [23, 57]],
   "fill": 1,
   "tiles": [
     [0,0,{"art":"grey-isles/tribe","tile":134}], [1,0,{"art":"grey-isles/tribe","tile":135}],
@@ -5980,7 +5980,8 @@
         {
           "text": "Our hunters saw you go into the house's warehouse. You came out without our young. Go, before I gut you.",
           "if": "Kept the secret",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [{"text": "Goodbye."}],
+          "unless": "Pens freed"
         },
         {
           "text": "So you are the unscaled who opened the house's cages. Our young are home. I will hear you.",
@@ -5995,7 +5996,7 @@
         },
         {
           "text": "You beat my best hunter. So be it. I will hear you.",
-          "if": {"dead": "Champion"},
+          "if": {"gone": "Champion"},
           "unless": "Heard",
           "actions": [{"set": "Heard"}],
           "answers": [
@@ -6112,7 +6113,7 @@
             },
             {"text": "Goodbye."}
           ],
-          "unless": "Dirssa unmasked"
+          "unless": ["Dirssa unmasked", "Pens freed"]
         },
         {
           "text": "Our young came home over the silt. They say unscaled ones opened the cages. Was it you?",

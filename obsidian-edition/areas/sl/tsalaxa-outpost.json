@@ -2452,7 +2452,10 @@
         },
         {
           "text": "You know how to keep quiet. Nobody in this house will help me. Find the Druid. Find a cure, before I lose my son.",
-          "answers": [{"text": "  We'll find him.", "actions": [{"set": "Plea heard"}]}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  We'll find him.", "actions": [{"set": "Plea heard"}, {"set": "Let in"}]},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Then I am not mad. My husband has not been himself for a year.",
@@ -2959,7 +2962,7 @@
       "actions": [
         {
           "when": {
-            "if": {"dead": "Pens guard"},
+            "if": {"gone": "Pens guard"},
             "unless": "Know the word",
             "actions": [
               {"set": "Know the word"},
