@@ -1,0 +1,87 @@
+"""The outfits' repairs by the pixel (outfitrepairs.py), and the half-elf woman's ears in her skin's colours."""
+import os
+import unittest
+from pathlib import Path
+
+from dsloader import (art, classoutfits as co, figures, gff, halfelf, outfitrepairs as repairs, spritegear as sg, sprites,
+                      spriteskin)
+
+HUMAN = co.CLASSES[1:]
+ROLES = {2095: HUMAN, 2099: HUMAN, 2053: co.DWARF_ROLES.values(), 2055: co.DWARF_ROLES.values(),
+         halfelf.WOMAN: co.HALF_ELF_ROLES.values(),
+         **{model: co.FITTED_ROLES[race].values() for model, race in co.FITTED_RACES.items()}}
+
+
+def frame(rows, **parts):
+    regions = {bit: [] for bit in (co.CHEST, co.ARMS, co.LEGS, co.LEFT_FOOT, co.RIGHT_FOOT, co.FOREARM, co.BOW)}
+    return co.Frame(rows, regions, **parts)
+
+
+class RepairTests(unittest.TestCase):
+    def painted(self, model, role, combat, f, point):
+        left, top = co._origin(model, combat, f)
+        return co.frames(role, combat, model)[f].image[point[1] + top][point[0] + left]
+
+    def test_no_outfit_keeps_a_wrong_spot(self):
+        for (model, combat, f), spots in repairs.SPOTS.items():
+            for point, (wrong, paint) in spots.items():
+                with self.subTest(model=model, combat=combat, frame=f, point=point):
+                    held = [self.painted(model, role, combat, f, point) for role in ROLES[model]]
+                    self.assertNotIn(wrong, held)
+                    self.assertIn(paint, held)
+
+    def test_patches_are_for_the_outfits_named(self):
+        for (model, combat, f), (roles, part, patch) in repairs.PATCHES.items():
+            self.assertLessEqual(set(roles), set(ROLES[model]))
+            for role in roles:
+                costume = co.frames(role, combat, model)[f]
+                folds = {fold[:2] for fold in costume.cloak}
+                for point, paint in patch.items():
+                    with self.subTest(model=model, role=role, combat=combat, frame=f, point=point):
+                        self.assertEqual(self.painted(model, role, combat, f, point), paint)
+                        if part is not None:
+                            self.assertIn(point, costume.regions[part])
+                        if paint == repairs.CLEAR:
+                            self.assertNotIn(point, folds | costume.armor_trim)
+
+    def test_a_kit_over_a_spot_keeps_its_own_paint(self):
+        key = (2070, repairs.WALK, 5)
+        (x, y), (wrong, paint) = next(iter(repairs.SPOTS[key].items()))
+        for held, expected in ((wrong, paint), (18, 18), (repairs.CLEAR, repairs.CLEAR)):
+            rows = [[None] * (x + 5) for _ in range(y + 3)]
+            rows[y + 2][x + 4] = held
+            mended = repairs.mended(frame(rows), key[0], "Fighter", *key[1:], (4, 2))
+            self.assertEqual(mended.image[y + 2][x + 4], expected)
+
+    def test_another_outfit_gets_no_patch(self):
+        rows = [[None] * 30 for _ in range(30)]
+        same = repairs.mended(frame(rows), 2055, "Gladiator", repairs.WALK, 3, (4, 4))
+        self.assertEqual(same.image, [[None] * 30 for _ in range(30)])
+        self.assertEqual(same.regions[co.LEGS], [])
+
+
+class EarTests(unittest.TestCase):
+    @unittest.skipUnless(os.getenv("DSUN_OBJECTS") and os.getenv("DSUN_GPLDATA"),
+                         "needs the player's SEGOBJEX.GFF and GPLDATA.GFF")
+    def test_half_elf_womans_ears_are_skin(self):
+        self.addCleanup(sg.set_palette, list(sg._RGB))
+        palettes = gff.read_gff(Path(os.environ["DSUN_GPLDATA"]).read_bytes())
+        sg.set_palette(art.palette_colours(palettes[("PAL ", art.PORTRAIT_PALETTE)]))
+        pictures = sprites.Pictures(gff.read_gff(Path(os.environ["DSUN_OBJECTS"]).read_bytes()))
+        for combat in (False, True):
+            _, frames, owns = pictures.base(pictures.model(halfelf.WOMAN), halfelf.WOMAN, combat)
+            costumes = co.frames("Fighter", combat, halfelf.WOMAN)
+            for f, (rows, own) in enumerate(zip(frames, owns)):
+                out = costumes[f].canvas(rows, 4)
+                before = [row[:] for row in out]
+                spriteskin.mark(out, rows, 2099, f, combat, own.parts, costumes[f], 4, own)
+                for x, y in own.ears:
+                    if not (0 <= y < len(rows) and 0 <= x < len(rows[y])):
+                        continue
+                    if before[y + 4][x + 4] == rows[y][x]:  # (where no hood or raised arm is over it)
+                        with self.subTest(combat=combat, frame=f, point=(x, y)):
+                            self.assertIn(spriteskin.shattered(out[y + 4][x + 4]), (figures.LIT, figures.RIM))
+
+
+if __name__ == "__main__":
+    unittest.main()
