@@ -771,13 +771,6 @@ class Story:
             raise ValueError(f"Unknown group {name}")
         return self.groups[name]
 
-    def place(self, script, objects, area, x, y):
-        areas.square(x, y)
-        if areas.number(area, 1, 255) not in areas.SLOTS[self.stock.game]:
-            raise ValueError("Unknown destination")
-        for obj in objects:
-            command(script, 0x5e, -obj, area, x, y, 0)
-
     def spawn(self, script, value):
         """Bring a group in on the map the party is on now, a stock one too, at the squares given."""
         keys(value, "group at side")
@@ -925,7 +918,12 @@ class Story:
                 self.spawn(script, value)
             elif key == "send":
                 keys(value, "group to")
-                self.place(script, self.members_of(value["group"]), *value["to"])
+                area, x, y = value["to"]
+                areas.square(x, y)
+                if areas.number(area, 1, 255) not in areas.SLOTS[self.stock.game]:
+                    raise ValueError("Unknown destination")
+                for obj in self.members_of(value["group"]):
+                    command(script, 0x5e, -obj, area, x, y, 0)
             elif key == "ambush":
                 group = self.groups.get(value, [])
                 if not group or self.ambushes.intersection(group) or "rect" not in node:
@@ -1448,7 +1446,7 @@ class Story:
                        or encounter["repeat_after"] == encounter["group"] or "door" in self.layout):
             raise ValueError("Repeat encounters need a separate guard group and scripted exits")
         group = self.groups.get(encounter["group"])
-        if (not group or (visit == state and not every)
+        if (not group or (visit == state and not every) or type(self.flags[visit]) is not int
                 or any(obj not in self.figures for obj in group)
                 or any(a.get("mood") != "hostile" for a in actors
                        if a.get("group") == encounter["group"] and not every)):

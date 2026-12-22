@@ -154,6 +154,22 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`
   moves them. A death handler sits in the layout's own map, so in a stock scene
   test `gone`, never `dead`.
+* `shifts` keep some of the game's own people to hours, in both games
+  (`areahooks.shift`): `{"object":267,"area":4,"hours":[6,18],"flag":"Lazy away"}`.
+  From 06:00 up to 18:00 they stand where they do now. At other hours they
+  are off the map, or with `"away":[[91,28]]` on that square. `area` is the
+  layout's own if left out. `at` gives other daytime squares.
+  * The map's own script sees to it as the party arrives. Nobody moves
+    while the party stands on the map.
+  * Each shift needs a flag of its own. It remembers who we took off, so
+    someone dead or gone in the story is never made again.
+  * Everyone with the object number goes together: number 82 is twelve of
+    Arant's guards. `at` and `away` then need one square each. If the party
+    has killed some of the twelve, those come back with the rest.
+  * They are made again with 25h before the rest of the map's script,
+    which then gives them their orders and talk. 5Eh doesn't bring back someone sent to area
+    255. To a square of the same map it only sets them walking straight at
+    it, and a wall stops them.
 * **The game clears every local when it loads another script, and again when
   it comes back** (DSUN.EXE file offset D0BEh, called from 9BC8h, once any yes/no
   local has been set). A 14h call from inside a stock talk made Laussa forget
@@ -688,6 +704,7 @@ private object number as `give` and `take`.
 | if dead Raiders | `{"dead":"Raiders"}` | GPL 2 at 1708h calls GPL 3 | GPL 8 at 1Eh registers a death handler |
 | if check STR 15 +2 | `{"check":["STR",15,2]}` | GPL 69 at 11D5h, random(19) + 1 against INT minus 10 | GPL 137 at 7A4h, random(19) + 3 against INT |
 | if chance 25 | `{"chance":25}` | GPL 17 at A5Eh, random(99) below 70 | GPL 9 at 197h, below 50 |
+| if hour 6 18 | `{"hour":[6,18]}` | the clock, variable 89h 41 (seconds, 0 at 08:00 of day 1) | the same variable |
 | if class Ranger | `{"class":"Ranger"}` | GPL 69 at 115Fh, field 71 then 17 for class bits | GPL 11 at E6Fh, fields 15 and 40 |
 | if race Elf | `{"race":"Elf"}` | GPL 44 at 2F9h, fields 71 and 20 | GPL 89 at 84Eh, fields 15 and 41 |
 
@@ -719,6 +736,9 @@ The number after STR, DEX, CON, INT, WIS or CHA is the minimum score
 before any modifier. A d20 must then come up at or below the score plus
 the signed modifier (zero if omitted). The character is the speaker in a
 talk and the first party member in a trigger. `chance` takes 0 to 100.
+`hour` is true from the first hour up to the second, 0 to 23: `[6,18]`
+is 06:00 to 17:59 and `[18,6]` the night. It goes wherever `if` and
+`unless` do, a stock scene's hook too.
 
 ### Talks and checks
 

@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The area editor knows the hour** (branch `claude/area-hours`). `if hour 6 18` makes a talk, answer, trigger or
+scene keep hours. A layout's `shifts` take some of the game's own people off their map, or to another square, outside
+the hours given, in both games ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#story-scripts-and-counters)).
+
 **The area editor's Test from here** (branch `claude/area-test-here`).
 **New**: a click on the map starts the game with the party going to that square, at the hour and with the story
 flags you tick, in either game. The map needn't be saved first, and saves made in a test aren't kept.

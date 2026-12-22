@@ -1034,6 +1034,11 @@ to check the clear approach to the seat.
   areatest.py) sets a layout's flags by name and rolls its encounters, which `startat.py` doesn't. On Linux it
   needs a stand-in `DOSBOX/DOSBox.exe` that runs `dosbox "$@"`. [Test from here](logs/2026-12-22-test-from-here.md)
 
+- **The clock in a Test from here game goes forward only**: a clock set back looks like a loaded save, and the test
+  sets its own hour again. Use `gameclock.py +10` (`ravclock.py +10` in the sequel), the next 10:00. If the save already
+  stands on the map tested, that map's own script doesn't run at the start: leave and come back
+  (`startat.py`, `--rav` in the sequel). [Hours and shifts](logs/2026-12-22-hours-and-shifts.md)
+
 - **The last battle without the story** (SL area 10): `gameflags.py 270=1 n49=1` (2 for the commander), then
   `startat.py` to another area and back to 0x0A. `hp.py 1` lowers allies too.
   [Stock scenes](logs/2026-12-22-stock-scenes.md)
