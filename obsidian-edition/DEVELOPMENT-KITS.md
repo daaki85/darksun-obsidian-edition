@@ -357,7 +357,7 @@ emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where 
 - **Thief skills.** Assassin (pick pockets, open locks), Shadowblade, Ghetto Fighter, Wayfinder
   (`KIT_SKILLS`, a signed byte a skill), Military Scout (+10 or −5 by its `KIT_OUTDOORS` bit),
   Swashbuckler (its bad luck: a d26 less 1, 0 to `BAD_LUCK` 25, off each roll, from the game's
-  rand() seed, kept in the header's `BAD_LUCK` and `BAD_LUCK_WHO`, +1862, for the dice log;
+  rand() seed, kept in the header's `BAD_LUCK` (+1862) and `BAD_LUCK_WHO` (+1863) for the dice log;
   `kits.bad_luck` for the Loader's own rolls, pickpocket.py and stealth.py; the skills shown,
   `thief_skills_now`, without it). Where: `PROBE_BELT` (the
   thief skill routine's end, the chance a roll is held against: `KIT_SKILL`, no lower than 0).

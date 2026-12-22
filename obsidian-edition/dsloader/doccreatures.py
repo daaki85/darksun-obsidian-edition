@@ -119,7 +119,8 @@ arena's, and the champions) are on [their own page](PEOPLE.md).
 
 **Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
 one, so the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
-from AD&D's and Dark Sun's monster books. A **?** marks the mod's estimate, for the games' own creatures
+from AD&D's and Dark Sun's monster books. A few differ from their book by the mod's own choice (the Xorn and
+the Psurlon, man-sized there, are large). A **?** marks the mod's estimate, for the games' own creatures
 no book describes. [Creature size](PLAYER-GUIDE.md#size) matters in a fight: a large creature (or
 bigger) takes AD&D's large weapon dice, and Hold Person and Charm Person don't hold or charm it (nor, in
 Shattered Lands, does Charm Person or Mammal cast on a person). Check the Size column before you try
@@ -310,6 +311,10 @@ the Yuan-ti Tunnels uses the Shadow figure and speaks with El's recorded voice.
 Fleeing Humans 231 and 232 use warriors 458 and 459 (figures 2419 and 2462,
 portraits 99 and 97). Fleeing Dwarf 233 uses warrior 460 (figure 2422,
 portrait 86). All three leave without loot or an XP award.
+
+**Feyrs** come out in Tyr's streets at night, one to four together
+([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)). They are the mod's: small (S), with the Great
+Feyr's figure made smaller, so the cahulaks can tangle them.
 
 Every creature [the sequel](RAVAGER.md) defines (its OBJEX.GFF), each with its figure as the mod draws it
 standing and facing you (the pose its animation script stands in, in Tyr's colours): the **Drawn** column

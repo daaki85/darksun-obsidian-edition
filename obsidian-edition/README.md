@@ -2,9 +2,9 @@
 
 Obsidian Edition is a mod for **Dark Sun: Shattered Lands** (the GOG release). You play it in
 DOSBox-X (it comes with the mod on Windows), in GOG's own DOSBox, or on [Dark Sun
-Recompiled](#dark-sun-recompiled), which runs the game as a Windows or Linux program of its own. Start
-the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod with your options. If you
-have **Wake of the Ravager** too, the Loader starts the sequel with most of the mod, and your party
+Recompiled](#dark-sun-recompiled), a separate program, still an alpha, that runs the game with no DOSBox. Start
+the game with the **Dark Sun Obsidian Edition Loader**, the program you double-click: it starts the game
+with the mod and your options, and shows your party and every roll beside it. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of the mod, and your party
 can go on into it ([Wake of the Ravager](RAVAGER.md)).
 
 **Where to start**
@@ -12,10 +12,13 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
 - **To play:** download the latest [Obsidian
   Edition](https://github.com/daaki85/darksun-obsidian-edition/releases/latest) and unzip it, then
   double-click `Start Obsidian Edition.bat` and press **Play Shattered Lands** ([Running
-  it](#running-it-windows)). That is all you need: the Windows download comes with DOSBox-X.
+  it](#running-it-windows)). That is all you need: the Windows download comes with DOSBox-X. Start a
+  **new game** to get all of the mod: an old save loads, but [without some of it](#compatibility-with-older-saves).
 - **For the wide view (optional):** download [Dark Sun
-  Recompiled](https://github.com/daaki85/darksun-recompiled/releases/latest) too. It is a separate
-  download that runs the game as a program of its own, with a 16:9 [wide view](#the-wide-view).
+  Recompiled](https://github.com/daaki85/darksun-recompiled/releases/latest) too, for its
+  16:9 [wide view](#the-wide-view). **It is an alpha:** only the opening areas of each game have been played
+  on it, and past them it may stop with an error. Once it is in place the Loader starts it by default; you
+  can go back to DOSBox at any time ([which engine starts](#which-engine-starts)).
 - **To learn the rules:** [the player's guide](PLAYER-GUIDE.md), without
   spoilers, with a [glossary](PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and
   the rest.
@@ -29,11 +32,11 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
   [online](https://daaki85.github.io/darksun-obsidian-edition/). The bar at the top of every page has
   the pages in four menus, and a search box (or **/**) that finds a word anywhere in the manual, on the disk as online.
 - **Everything in detail:** the contents below, and
-  - the player's guide's other pages, also without spoilers: [characters](CHARACTERS.md) (making a party,
+  - the player's guide's other pages, without spoilers but for a few marked ones: [characters](CHARACTERS.md) (making a party,
     the classes, kits and levels), [magic](MAGIC.md) (spell slots, spells, status effects and resting) and
     [playing with the mod](PLAYING-WITH-THE-MOD.md) (the screens, keys, saves, day and night and game speed);
-  - [features and rules](FEATURES.md): every switch of the Options tab and every change with none,
-    one short entry each;
+  - [features and rules](FEATURES.md): everything the mod changes, with a switch on the Options tab or
+    without, one short entry each;
   - [outfits and portraits](OUTFITS.md): every class outfit the party wears and every inventory
     painting, race by race;
   - [kits](KITS.md): every kit's gains, costs and starting gear;
@@ -41,7 +44,7 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
   - [weapon specs](WEAPON-SPECS.md): weapon specialization, who picks what, and the attacks a round;
   - [items](ITEMS.md) (spoilers): every item and where it is, and [Wake of the Ravager's items](ITEMS-RAVAGER.md)
     (spoilers), the sequel's;
-  - [creatures](CREATURES.md) (spoilers): every one, its size, and whether cahulaks can tangle it;
+  - [creatures](CREATURES.md) (spoilers): every one, its size, and whether cahulaks (two weighted heads on a rope) can tangle it;
   - [people](PEOPLE.md) (spoilers): the mod's new people and scenes in the slave pens, the arena and on the road to the Grey Isles;
   - [the game's bugs, fixed](GAME-BUGS.md) (some spoilers): every bug of the original game the mod mends;
   - [the dice log, line by line](DICE-LOG.md): how to read it, and every kind of line;
@@ -91,15 +94,16 @@ them](LOADER.md#the-options-tab-at-a-glance). Most are always on.
 - **Shows what the game keeps hidden:** [the dice log](LOADER.md#the-dice-log), [the
   journal](LOADER.md#the-journal-tab), a combat log and names on the map, THAC0 and saves on the game's screens.
 - **Brings the rules closer to AD&D:** over twenty [rule changes](FEATURES.md#rule-changes), most always on.
-- **More ways to build a character:** weapon specialization, [kits](KITS.md), STORE and RECALL, fuller
-  starting gear.
-- **Expanded play:** thieves' AD&D skills, the leader's CHA at shops, magical items to buy back.
+- **More ways to build a character:** weapon specialization, [kits](KITS.md) (a
+  class's specialities), STORE and RECALL to keep a roll and bring it back, fuller starting gear.
+- **Expanded play:** thieves' AD&D skills, shop prices by the party leader's CHA, and magical items you
+  sold to buy back.
 - **More of Athas:** new spells, people, a quest, a last arena bout and new items ([with
   spoilers](FEATURES.md#new-content)). In Shattered Lands, a road leads from the elven slavers' camp
   toward the Grey Isles ([Act 1](FEATURES.md#the-grey-isles-act-1)).
 - **Graphics:** [class outfits](OUTFITS.md), gear on figures, shadows, dust, shining magic items, [day
   and night](FEATURES.md#day-and-night) with lights.
-- **A wide view:** both games in 16:9 on [Dark Sun Recompiled](#the-wide-view).
+- **A wide view:** both games in 16:9 on [Dark Sun Recompiled](#the-wide-view), an alpha.
 - **Quality of life:** [controls](FEATURES.md#controls), [quick saves](FEATURES.md#quick-save-quick-load-and-autosave),
   more saves, [game speed](FEATURES.md#game-speed), [reports](#crash-freeze-and-item-reports).
 - **Fixes the game's bugs:** dozens, always on ([the list](GAME-BUGS.md)).
@@ -107,8 +111,8 @@ them](LOADER.md#the-options-tab-at-a-glance). Most are always on.
   ([Wake of the Ravager](RAVAGER.md)).
 
 **What it changes on your computer:** the Loader patches copies of the games' programs and data,
-never the originals. In the games' folders it sets the starting sound volumes in each roster,
-and converts Wake of the Ravager's roster and saves for the mod when you start it from the Loader, a
+never the originals. In the games' folders it sets the starting sound volumes in each roster (`CHARSAVE.GFF`, the game's
+list of your characters), and converts Wake of the Ravager's roster and saves for the mod when you start it from the Loader, a
 copy of each kept ([files, backups and recovery](#files-backups-and-recovery) lists what the mod writes, and where).
 
 ## Requirements
@@ -122,8 +126,8 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
   with no extra packages. The `.bat` files offer to install it
   ([One-time setup](#one-time-setup)).
 - **Linux**: **Play Shattered Lands** works there, dice log included, with [DOSBox-X as the
-  engine](#dosbox-x-or-gogs-dosbox), and needs no root. You need:
-  - the game's files: the folder holding `DSUN.EXE`, as GOG's installer unpacks them (GOG's `DOSBOX`
+  engine](#dosbox-x-or-gogs-dosbox), and needs no root (**On Linux**, below, has the steps). You need:
+  - the game's files: the folder holding `DSUN.EXE`, with the starting files in it (GOG's `DOSBOX`
     folder isn't used);
   - your own **DOSBox-X 2025.01.01 or later** (Ubuntu 24.04's package, 2024.03.01, is too old);
   - Python 3.8+ with tkinter (`python3-tk` on Debian and Ubuntu);
@@ -131,11 +135,11 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
     the game runs);
   - for music, a soundfont (`.sf2`).
 
-  Then start the Loader with `python3 -m dsloader view` in this folder. The `.bat` files and the
-  Python install are Windows only. Without DOSBox-X the window can still show the party of a DOSBox
+  The `.bat` files and the Python install are Windows only. Without DOSBox-X the window can still show the party of a DOSBox
   you start yourself, given root or `kernel.yama.ptrace_scope=0`, but the dice log can't follow it.
   macOS: [not run yet](#what-has-been-tried).
-- **Calendar window**. DOSBox and older Recompiled builds use Tk. On Linux or macOS,
+- **The calendar's window** (the [Merchants' Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), opened
+  from the combat log's date). DOSBox and older Recompiled builds use Tk. On Linux or macOS,
   run `python3 -m tkinter` with the Python you use for the Loader to check that a test
   window opens. On macOS the Python installer from python.org includes Tk. On Linux
   with X11, `xdotool` lets the Loader return the mouse to DOSBox after **Done**.
@@ -149,6 +153,24 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
   Loader looks beside Shattered Lands and in GOG's usual folders; the Options tab's **Wake of the
   Ravager** section says whether it found it, and **Choose its folder...** points it anywhere else.
   The sequel can be played from the Loader too: [Wake of the Ravager](#other-ways-to-start).
+
+**On Linux**, step by step:
+
+1. Install Python with tkinter (`sudo apt install python3-tk` on Debian and Ubuntu). `python3 -m
+   tkinter` must open a small window.
+2. Get DOSBox-X 2025.01.01 or later: your distribution's package if it is new enough, or build it from
+   `dosbox-x-source-....tar.gz`, beside the mod's zip on the [Releases
+   page](https://github.com/daaki85/darksun-obsidian-edition/releases/latest) (its `BUILD.md` has the
+   steps). A Flatpak or Snap is [untried](#what-has-been-tried).
+3. Unzip the mod into a folder you can write to. The game's folder must be writable too, and its path
+   without accented letters (spaces are fine).
+4. If you unpacked GOG's installer with `innoextract`, copy the starting files into the folder that
+   holds `DSUN.EXE`. In that folder: `cp -n __support/save/* .` (Wake of the Ravager's the same).
+5. In the mod's folder, start the Loader: `python3 -m dsloader view`.
+6. **Before the first Play**, open the Options tab's **DOSBox** section, press **Choose the DOSBox-X
+   program...** and pick yours. The line under the engine must name it.
+7. Press **Play Shattered Lands**. The Loader has no usual places to look in on Linux, so the first time
+   it asks for the folder that holds `DSUN.EXE`.
 
 ### Suggested system requirements
 
@@ -179,7 +201,7 @@ slows instead of speeding up: choose the next setting down.
 1. Download the latest release,
    `Dark-Sun-Shattered-Lands-Obsidian-Edition-<version>.zip`, from the [Releases
    page](https://github.com/daaki85/darksun-obsidian-edition/releases), and
-   unzip it anywhere: the files you need are in its
+   unzip it into any folder you can write to (not `C:\Program Files`): the files you need are in its
    `Dark-Sun-Shattered-Lands-Obsidian-Edition-<version>` folder. (Or the project
    as it stands: on its GitHub page click **Code → Download ZIP**; the files are
    then in its `obsidian-edition` folder.)
@@ -192,14 +214,13 @@ slows instead of speeding up: choose the next setting down.
    window doesn't know yet", close it and start the `.bat` file again. (If you'd rather do it yourself, or winget isn't
    there, install the 64-bit Python from <https://www.python.org/downloads/>
    and tick **"Add python.exe to PATH"** on the installer's first screen.)
-3. **Back up your saves.** Before the first game with the mod, copy the save files (`SAVE*`, and
-   `SAVB*`, `SAVC*`, `SAVD*` and `SAVQ*` once you have them) and `CHARSAVE.GFF` somewhere safe. Copy
-   them from the game folder, and from its `cloud_saves` folder too if it has one: DOSBox reads the
-   saves there first, Dark Sun Recompiled reads only the game folder's ([where your saves
-   are](#where-your-saves-are)). If you have Wake of the Ravager, copy its folder's too. The Loader
-   never changes the game's programs or data, but your saves are
-   written by the patched game: one with the new items ticked can hold item types the original game
-   doesn't have, so load such a save with the Loader. To go back to the original game, start it the
+3. **Back up your saves.** Before the first game with the mod, copy the game's whole folder somewhere
+   safe: the one with `DSUN.EXE` in it. Your saves (`SAVE*`) and characters (`CHARSAVE.GFF`) are in it,
+   or in its `cloud_saves` folder. If you have Wake of the Ravager, copy its folder too. Later the mod
+   adds saves of its own (`SAVB*`, `SAVC*`, `SAVD*` and `SAVQ*`); which folder each engine reads is in
+   [where your saves are](#where-your-saves-are). The Loader never changes the game's programs or data,
+   but your saves are written by the patched game: one made with the Options tab's *New items* on (the
+   default) can hold item types the original game doesn't have, so load such a save with the Loader. To go back to the original game, start it the
    GOG way and load a save from before the mod.
 
 **"Open File - Security Warning"** ("The publisher could not be verified") comes up for any `.bat`
@@ -208,20 +229,20 @@ press **Run**. The Loader then takes the download mark off the files in its own 
 normally doesn't ask again. If it couldn't change a file (one in use, or a folder it may not write
 to), Windows can ask again for that file. You can also tick **Unblock** in the zip's Properties
 before unzipping. The `.bat` files and the Python in `dsloader` are plain text, and so are the
-sources of the three small DOS programs in `dos` ([DEVELOPMENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT.md)).
+sources of the four small DOS programs in `dos` ([DEVELOPMENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT.md)).
 
 ### Every time you play
 
 1. Double-click **`Start Obsidian Edition.bat`** in that folder. The Loader
    opens on its own.
 2. On its **Options** tab, pick what you want: the new content, a few rules,
-   the combat log's level, the Look box and so on (see [The Loader's
+   how much the combat log says and so on. The defaults are a good start (see [The Loader's
    window](LOADER.md#the-loaders-window) and [Rule changes](FEATURES.md#rule-changes);
    the rest is always on). They're remembered for next time.
 3. Press **Play Shattered Lands** (top left).
 
 That starts Shattered Lands ([in DOSBox-X, GOG's DOSBox or Dark Sun Recompiled](#which-engine-starts))
-with the dice log helper loaded and your options in force, and the Loader picks it up once the game is up.
+with the dice log helper loaded and your options in force, and the Loader attaches to it once the game is up.
 Your saves are the same ones the game normally uses ([where your saves are](#where-your-saves-are)). The first time, it looks
 for the game in the usual GOG folders; if it can't find it, it asks you where
 the game is installed and remembers the answer.
@@ -237,8 +258,9 @@ When Dark Sun Recompiled is the engine, the list offers its wide view's 16:9 **W
 The Options tab's other choices for the start: [the picture](#the-picture), [the music
 device](#the-music-device) and [Dark Sun Recompiled's switches](#its-switches-on-the-options-tab).
 
-Load your game. The party's stats fill in by themselves, and rolls appear in
-the **Dice log** tab as they happen.
+Start a new game, or load one. Kits, fuller starting gear and much of the new content come [only with a new
+game](#compatibility-with-older-saves). The party's stats fill in by themselves on the **Characters** tab, and
+rolls appear in the **Dice log** tab as they happen.
 
 ### Other ways to start
 
@@ -272,6 +294,11 @@ Shattered Lands' or Wake of the Ravager's. Which folder the game reads depends o
 engine: [where your saves are](#where-your-saves-are). Which file is which page and slot: [saving and
 loading](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
+**From a command prompt** in this folder, `py -3-64 -m dsloader play` starts Shattered Lands with no Loader
+window, and `play --ravager` the sequel. `launch` in place of `play` opens the Loader's window too.
+`--fullscreen`, `--windowed` and `--window-scale` (1 to 4, the **Single** to **Quadruple** sizes) set the game
+window, and are remembered. A folder can follow `--ravager`: the sequel's, when the Loader doesn't find it.
+
 **Without DOSBox:** see [Dark Sun Recompiled](#dark-sun-recompiled).
 
 ## DOSBox-X or GOG's DOSBox
@@ -280,7 +307,7 @@ The game runs in an emulator of an old PC. GOG's release comes with one, DOSBox 
 it in a newer one, [DOSBox-X](https://dosbox-x.com), whenever there is one, and in GOG's DOSBox
 otherwise. Choose in the Options tab's **DOSBox** section,
 from the next start. A third way needs no emulator: [Dark Sun Recompiled](#dark-sun-recompiled),
-started in place of DOSBox when it is found and no engine is chosen there ([which engine
+an alpha, started in place of DOSBox when it is found and no engine is chosen there ([which engine
 starts](#which-engine-starts)). Switching engines changes where Shattered Lands' saves are read:
 [where your saves are](#where-your-saves-are).
 
@@ -292,8 +319,8 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
   **Choose the DOSBox-X program...** in the **DOSBox** section; the tab then says which version it
   found. It needs **DOSBox-X 2025.01.01 or later**: an older one is refused, with the reason, and
   isn't used by default. So is an **OS-free** build (DOSBox-X's downloads with "osfree" in their
-  name, on a release page of their own): it has no DOS of its own, so it can't run the game. On
-  Windows the right download is `dosbox-x-vsbuild-win64-VERSION-portable.zip`, its `bin\x64\Release
+  name, on a release page of their own): it has no DOS of its own, so it can't run the game. For
+  another DOSBox-X on Windows, the right download is `dosbox-x-vsbuild-win64-VERSION-portable.zip`, its `bin\x64\Release
   SDL2\dosbox-x.exe`.
 - A DOSBox-X you choose goes before the one that comes with the mod. To play in GOG's DOSBox, choose
   **DOSBox 0.74, which comes with the game** in the same section. **Restore defaults** takes the choice away again (DOSBox-X whenever there
@@ -312,15 +339,18 @@ starts](#which-engine-starts)). Switching engines changes where Shattered Lands'
 | Start `launch --dosbox` | DOSBox from then on: Dark Sun Recompiled isn't looked for until `--recompiled` names it again. |
 | Press **Restore defaults** | The **DOSBox** section's engine choice is cleared, so the default row applies again. A choice made with `--recompiled` or `--dosbox` is kept. |
 
+With no engine chosen, the **DOSBox** section still shows one as if it were, though Dark Sun Recompiled is
+what starts. A click on the one shown changes nothing: click the other first, then the one you want.
+
 The line at the head of the Options tab's **Dark Sun Recompiled** section says whether the next start
 is on it. The dice log says which engine runs as the game starts.
 
 ### Why DOSBox-X
 
 - **More memory for the mod.** The mod's helper in the game, DSCLOG, lives in the PC's *upper
-  memory*, a few blocks between the screen's memory and the BIOS. GOG's DOSBox has 128 KB of it.
-  DOSBox-X, as the Loader sets it up, has 192 KB (its BIOS made smaller), so the helper has about
-  64 KB more room to grow into.
+  memory*, a few blocks between the screen's memory and the BIOS. As the Loader sets them up, GOG's
+  DOSBox has 152 KB of it and DOSBox-X 192 KB (its BIOS made smaller), so the helper has about
+  40 KB more room to grow into.
 - **Linux without root.** The Loader has to read and write the game's memory while it runs. With
   DOSBox 0.74 it does that through DOSBox's process, which on Linux needs root or a system setting
   (`kernel.yama.ptrace_scope=0`), and GOG's DOSBox is a Windows program there besides. DOSBox-X can
@@ -342,7 +372,7 @@ pictures, and the three game speeds, each set to walk as it does on GOG's DOSBox
 | | GOG's DOSBox 0.74 | DOSBox-X |
 |---|---|---|
 | Comes with | the game | the mod, on Windows; elsewhere your own copy, 2025.01.01 or later |
-| Upper memory (DSCLOG's room) | 128 KB (D000h-EFFFh) | 192 KB (CC00h-FBFFh) |
+| Upper memory (DSCLOG's room) | 152 KB (CA00h-EFFFh; 128 KB before the Loader's `UMBPLUS.COM` widens it) | 192 KB (CC00h-FBFFh) |
 | Full screen while playing | Alt+Enter | F12 and F together (F11 and F on Windows) |
 | **Plain** at Triple and Quadruple, and **Sharp** | Plain is DOSBox's own drawing; Sharp needs OpenGL | both drawn with OpenGL, and they look alike: every pixel a block |
 | **Scanlines** and **TV** at Quadruple | the twice-size picture doubled and smoothed | the twice-size picture doubled, not smoothed |
@@ -419,17 +449,22 @@ switches](#its-switches-on-the-options-tab).
 ![Shattered Lands on Dark Sun Recompiled's 16:9 wide view: a fight in Mikquetzl's temple, the combat log at the bottom right](docs/recompiled-wide-view.png)
 
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) is the game translated into a
-program of its own, with the mod's patched game and helper built in.
+program of its own. It carries none of the game: it builds each one on your computer, from your own copy.
 
-**Installing it.** Unzip its `darksun-recompiled-windows-x64.zip` into this folder (so that
-`recompiled\dsun.exe`, or `dsun.exe` itself, is here) or into its own `darksun-recompiled...` folder
-next to this one. From then on the Loader starts it instead of DOSBox, with the dice log and the
+**It is still an alpha.** Only the opening areas of each game have been played on it ([how
+far](https://github.com/daaki85/darksun-recompiled#status-alpha)); past them it may stop with an error. Keep
+your DOSBox installation and [back up your saves](#files-backups-and-recovery).
+
+**Installing it.** Unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
+folder, the one with `Start Obsidian Edition.bat`: the program is then `darksun-recompiled\dsun.exe` here. A
+`darksun-recompiled...` folder beside this one works too, but only when you start the game from the Loader:
+the program's own window looks for the mod around itself and doesn't know this folder's name. From then on the Loader starts it instead of DOSBox, with the dice log and the
 Loader's window as usual, unless an engine is chosen in the Options tab's **DOSBox** section
 (**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
 starts](#which-engine-starts)). The dice log says
-which one runs as the game starts. The game's own `DSUN.EXE` is never taken for it. A program
-elsewhere is named once, in a command prompt opened in this folder (the second line goes back to
-DOSBox):
+which one runs as the game starts. The game's own `DSUN.EXE` is never taken for it. If you
+keep the program anywhere else, tell the Loader where once, in a command prompt opened in this folder (the
+second line goes back to DOSBox):
 
 ```
 py -3-64 -m dsloader launch --recompiled "C:\path\to\dsun.exe"
@@ -442,8 +477,8 @@ commands are typed the same way.)
 
 **The first start builds the game.** Its release carries none of the game: the first time it starts
 a game (Shattered Lands or Wake of the Ravager, with or without the mod) it asks to build it from
-your own copy, a few minutes in a window of its own, and again, by itself, after you update the mod
-(a new helper). Meanwhile the Loader's status line says how far the build has got (from Dark Sun
+your own copy, a few minutes in a window of its own. It asks again after a mod update that brings
+a new helper. Meanwhile the Loader's status line says how far the build has got (from Dark Sun
 Recompiled 0.2.5). With both games installed it also offers **Build both**: the Loader then builds the
 other game too, and its window comes up with neither game started. Nothing is downloaded or sent
 anywhere; the Loader attaches once the game appears. The program reads the game's data from the GOG
@@ -461,8 +496,8 @@ text: the creation screen's panel on each race, class and kit, from these pages,
 parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
 trait does, and a short word on armour and other things.
 
-**Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it in or
-beside this folder. In its picker, a button marked OBSIDIAN EDITION (one for each game) hands the
+**Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it, when
+its folder is inside this one. In its picker, a button marked OBSIDIAN EDITION (one for each game) hands the
 start to this Loader (`dsloader launch --recompiled`, so that start is on the program whatever engine
 is chosen). The Loader's window opens beside the game with the dice log, and the game runs with your
 saved options, as through **Play** (kits, the rules, the outfits and shadows on the map and the rest,
@@ -542,7 +577,8 @@ places to click:
   does, and a short word on armour and the other things carried.
 - **Under the message bar**, each member's classes in white (a priest's in the colour of the
   sphere) and kits in gold, which the game's own screen has no room for.
-- **On a shop's shelf**, the good under the mouse shows its name, as the game's own screen does.
+- **On a shop's shelf**, the good under the mouse shows its name, as the game's own screen does (from Dark
+  Sun Recompiled 0.2.8, its next release).
 - Windows opened over it (the portrait's menu, a spell's text, INFO's list, a shop's question) open
   at the size of the game's windows where they would on the game's screen.
 
@@ -579,6 +615,10 @@ Conversations have a wide layout of their own, the speaker's words and your repl
 boxes. Every other window (the game menu, saving and loading, USE, the overhead map, resting)
 shows at the size of the game's windows over the darkened map, a level-up's choices larger, and the title, the main menu and the cut scenes on their own background.
 
+With the mod's [Look box](FEATURES.md#what-hurts-a-monster-the-look-box) on, a monster looked at in a fight
+has a wider box: its hit points, AC, THAC0, magic resistance and alignment in a column beside the game's own
+lines. When the Loader has more to tell (its defences and attacks), that is in full below them.
+
 **Wake of the Ravager** has the same wide map, zoom and screens as Shattered Lands. On a PC where its
 wide map runs slowly, **Wake of the Ravager's map edge** draws the outer part of it less often.
 
@@ -600,7 +640,7 @@ any. A variable you set by hand for the program counts too.
   the 4:3 sizes.
 - **Smooth scrolling**: the wide map glides between the game's own scroll steps instead of jumping
   (on by default).
-- **Map zoom at the start**: the wide map's zoom, 2x to 5x, as a game starts; the default is the
+- **Map zoom at the start**: the wide map's zoom as a game starts, 2x, 3x, 4x or 5x; the default is the
   last one used. The mouse wheel still zooms it while playing.
 - **Wake of the Ravager's map edge**: how often the outer part of the sequel's wide map is drawn
   again: every frame (the default), or 20 or 15 times a second, for a PC on which the sequel's wide
@@ -622,8 +662,8 @@ any. A variable you set by hand for the program counts too.
 ## Files, backups and recovery
 
 **Back up before you switch engines, update or uninstall.** Copy the save and roster files from
-Shattered Lands' game folder and, if it has one, its `cloud_saves` folder, and from Wake of the
-Ravager's folder. If you started Wake of the Ravager from the Loader, keep playing it with the Loader,
+Shattered Lands' game folder and, if it has one, its `cloud_saves` folder, and the same two
+from Wake of the Ravager's. If you started Wake of the Ravager from the Loader, keep playing it with the Loader,
 on any engine. To play the sequel without the Loader again, [convert its saves
 back](RAVAGER.md#your-sequel-saves-are-converted) while the Loader is still there. Converting back
 drops the weapon specs.
@@ -632,10 +672,11 @@ drops the weapon specs.
 
 | The game, and how it runs | Where its saves are | What can load them |
 |---|---|---|
-| Shattered Lands in DOSBox-X or GOG's DOSBox (from the Loader, or GOG's way) | The game folder's `cloud_saves` folder, if it has one (GOG's release makes it). A slot that isn't there is read from the game folder. With no `cloud_saves` folder, the game folder. | The mod, on any engine. The original game reads only page 1 (`SAVE*`), and only a save with none of the new items. The other pages (`SAVB*`, `SAVC*`, `SAVD*`, `SAVQ*`) need the mod. |
+| Shattered Lands in DOSBox-X or GOG's DOSBox (from the Loader, or GOG's way) | The game folder's `cloud_saves` folder, if it has one (GOG's release makes it). A slot that isn't there is read from the game folder. With no `cloud_saves` folder, the game folder. | The mod, on any engine. The original game reads only page 1 of the save window (`SAVE*`, its own ten saves), and only a save with none of the new items. The other pages (`SAVB*`, `SAVC*`, `SAVD*`, `SAVQ*`) need the mod. |
 | Shattered Lands on Dark Sun Recompiled | The game folder only. An older copy of the same slot may still be in `cloud_saves`, from a game in DOSBox. | As above. Check which copy is the newer before you move or replace a slot. |
-| Wake of the Ravager from the Loader, on any engine | The sequel's own folder (the Loader uses no `cloud_saves` for it). Each start converts the roster, `DARKRUN.GFF`, `DARKSAVE.GFF` and the saves there, the quick saves too. | Only the Loader, until you convert them back. |
-| Wake of the Ravager without the Loader (GOG's way, or Dark Sun Recompiled without the mod) | The sequel's folder, the files in the game's own form. | The plain sequel. A file the Loader converted must be [converted back](RAVAGER.md#your-sequel-saves-are-converted) first, or put back from a backup. |
+| Wake of the Ravager from the Loader, on any engine | The sequel's own folder (a save in its `cloud_saves` folder doesn't show). Each start converts the roster, `DARKRUN.GFF`, `DARKSAVE.GFF` and the saves there, the quick saves too. | Only the Loader, until you convert them back. |
+| Wake of the Ravager without the Loader, GOG's way | GOG's setup puts the `cloud_saves` folder over the sequel's, as it does Shattered Lands', so look in both. To play such a save from the Loader or on Dark Sun Recompiled, copy it from `cloud_saves` into the sequel's folder (keep a copy of any file it would replace). | As the next row. |
+| Wake of the Ravager on Dark Sun Recompiled without the mod | The sequel's folder only, the files in the game's own form. | The plain sequel. A file the Loader converted must be [converted back](RAVAGER.md#your-sequel-saves-are-converted) first, or put back from a backup. |
 
 `Show Save.bat` shows the party in any of these files ([other ways to start](#other-ways-to-start)).
 The Loader's [named saves](LOADER.md#named-saves) are copies of the manual saves on pages 1 to 4, not
@@ -656,8 +697,8 @@ What the mod writes, and where (in the games' own folders only the two last rows
 | `play.log` | what went wrong, when the game was started with `Play Shattered Lands (no Loader window).bat` or `Play Wake of the Ravager (no Loader window).bat` |
 | `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. One file is yours: `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across ([updating](#updating)) |
 | `layouts`, `.dsloader-search.json` | only from the Memory tools ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)) |
-| the game folder | your saves (page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ`) and characters in `CHARSAVE.GFF`, where the Loader sets the sound effects' starting volume at each start, a notch up for DOSBox-X and back for GOG's DOSBox and Dark Sun Recompiled (a volume you chose in the game stays), and sets a music volume above the game's own 100 back to 100 (an earlier version of the Loader left 159 there, which played as 100 but spoiled the game's music bar) |
-| Wake of the Ravager's folder | its roster (`CHARSAVE.GFF`, where the sound effects' starting volume is set to full, a volume you chose staying), `DARKRUN.GFF`, `DARKSAVE.GFF` and saves, converted for the mod at each start from the Loader, each kept first as `NAME.42H`; `CHARSAVE.GFF.BAK` from the first party transfer ([your sequel saves are converted](RAVAGER.md#your-sequel-saves-are-converted)) |
+| the game folder (and its `cloud_saves`, if it has one) | your saves (page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ`) and characters in `CHARSAVE.GFF`, where the Loader sets the sound effects' starting volume at each start, a notch up for DOSBox-X and back for GOG's DOSBox and Dark Sun Recompiled (a volume you chose in the game stays), and sets a music volume above the game's own 100 back to 100 (an earlier version of the Loader left 159 there, which played as 100 but spoiled the game's music bar) |
+| Wake of the Ravager's folder | its roster (`CHARSAVE.GFF`, where the sound effects' starting volume is set to full, a volume you chose staying; the same in a `CHARSAVE.GFF` in its `cloud_saves`, with no copy kept), `DARKRUN.GFF`, `DARKSAVE.GFF` and saves, converted for the mod at each start from the Loader, each kept first as `NAME.42H`; `CHARSAVE.GFF.BAK` from the first party transfer ([your sequel saves are converted](RAVAGER.md#your-sequel-saves-are-converted)) |
 
 Page 1's saves (`SAVE*`) and `CHARSAVE.GFF` of Shattered Lands load in the original game as long as they
 hold none of the new items ([back up your saves](#one-time-setup)); the extra pages (`SAVB*`, `SAVC*`,
@@ -722,11 +763,13 @@ turn them back.
 3. If you played Wake of the Ravager from the Loader and want to play it without the mod, **convert
    its saves back now**, while the Loader is there to do it ([your sequel saves are
    converted](RAVAGER.md#your-sequel-saves-are-converted)). The weapon specs are dropped. Each file is
-   copied first as `NAME.48H`. Start the plain sequel and check that the party and the save you want
+   copied first as `NAME.48H` (the `NAME.42H` copies are from before it was converted for the mod). Start the plain sequel and check that the party and the save you want
    are there.
 4. Keep your own copy of the saves as well: a later start from the Loader converts them again, and
    its `.42H` copies replace the older ones.
 5. Then delete the Loader's folder.
+6. In the sequel's folder, the `.42H` and `.48H` copies and `CHARSAVE.GFF.BAK` can go once your saves load.
+   So can `cd` (90 MB), which Dark Sun Recompiled unpacked there, if you don't play the sequel on it.
 
 Shattered Lands' saves need no converting: see [what the mod writes](#what-the-mod-writes) for which
 of them the original game reads.
@@ -751,11 +794,21 @@ of them the original game reads.
   saves](LOADER.md#named-saves); quick saves and autosaves have no named copies). For Wake of the
   Ravager, a save the Loader converted shows only from the Loader ([your sequel saves are
   converted](RAVAGER.md#your-sequel-saves-are-converted)).
+- **"DARKSAVE.GFF to DARKRUN.GFF failed"**, or the game quits as soon as it starts. The game couldn't copy
+  its starting file. Check, in this order:
+  - `DARKSAVE.GFF` and `CHARSAVE.GFF` are in the folder with `DSUN.EXE`. A game unpacked with `innoextract`
+    has them only in `__support\save`: copy what is in there into the game's folder (Wake of the Ravager's
+    too), leaving any file that is already there;
+  - you can write to the game's folder: a read-only one gives the same message;
+  - on Linux with DOSBox-X, the folder's path has no accented letter (`Jeux été`): rename or move it.
+- **"[Errno 13] Permission denied"** as you press Play. If it names `settings.json`, the mod's folder is
+  read-only: move it to one you can write to. If it names `DOSBox.exe` or `dosbox-x.exe` on Linux, no Linux
+  DOSBox-X is chosen: step 6 of **On Linux** in [Requirements](#requirements).
 - **The game runs slowly, or the sound stutters:** choose a lower
   [game speed](FEATURES.md#game-speed).
-- **Walking looks jerky with the whole party in view:** steady pace is
-  skipping pictures so no one slows down. **Fastest** game speed on a quick
-  computer skips almost none; untick steady pace to see every picture at the
+- **Walking looks jerky with the whole party in view:** **Steady pace** (a switch on
+  the Options tab, on by default) is skipping pictures so no one slows down. **Fastest** game speed on a quick
+  computer skips almost none; untick Steady pace to see every picture at the
   game's slower walk ([game speed](FEATURES.md#game-speed)).
 - **The mouse is stuck in the game's window.** DOSBox, as GOG sets it up,
   takes the mouse at the first click in its window (that click does nothing
@@ -781,7 +834,7 @@ of them the original game reads.
   the `"game_dir"` entry from `settings.json` in this folder, and the Loader
   looks in GOG's usual folders again and asks if it can't find the game.
 - **"Started without ..."** as the game starts: the Loader couldn't make one of
-  its copies of the game's files (the new items, Celgor, the script repairs, an area from `areas`). It
+  its copies of the game's files (the new items, one of the new people, the script repairs, an area from `areas`). It
   says which and why. The game runs on its own file there, and a save made
   meanwhile may not load once the copy is back: put the cause right (often a
   file of the game's missing or held by another program) and start the game
@@ -833,7 +886,7 @@ it anywhere public.
 
 | Report | When | What else it holds |
 |---|---|---|
-| **Crash** (`crash-2026-10-04-213012.txt`) | the game stops with an error, or DOSBox closes while the game still runs | how DOSBox closed (its exit code), what the game left on the screen and the message it last wrote, with the calls that led to it; how long the game ran and the game speed; DOSBox's own `stdout.txt` and `stderr.txt`, if it wrote them (with Dark Sun Recompiled, the end of its `dsun.log`); any writes into the game the Loader refused as unsafe; the game's memory at the last reading and at its lowest |
+| **Crash** (`crash-2026-10-04-213012.txt`) | the game stops with an error, or DOSBox closes while the game still runs | how DOSBox closed (its exit code), what the game left on the screen and the message it last wrote, with the calls that led to it; how long the game ran and the game speed; DOSBox's own `stdout.txt` and `stderr.txt`, if it wrote them (with DOSBox-X, the end of its `dosbox-x.log`; with Dark Sun Recompiled, of its `dsun.log`); any writes into the game the Loader refused as unsafe; the game's memory at the last reading and at its lowest |
 | **Freeze** (`freeze-2026-10-16-213012.zip`) | you press **Freeze report**; with Dark Sun Recompiled, also by itself when its window stops answering for 8 seconds or the game's code stops for 15 | where the game was running for the last few seconds (the helper notes it about 4 times a second; with Dark Sun Recompiled, the last functions the game entered, whether its window and the game still run, and the end of its `dsun.log`), whether the game's timer and the map still move, the helper's own state, and a copy of the game's memory (about 1 MB: the party, the map and the fight, nothing outside the game); and, to play the freeze again, the game's running files (`DARKRUN.GFF`, `DARKSAVE.GFF`, `CHARSAVE.GFF`), your five newest saves (autosaves and quick saves too), the Loader's `settings.json` and the logs (`dsun.log` and `dsun-previous.log` with Dark Sun Recompiled, DOSBox-X's log, and `play.log` with the no-Loader-window `.bat` files) |
 | **Item** (`item-2026-10-18-213012.txt`) | an item vanishes from the party | the item, who had it and where, what its record in the game's item table says now (freed, or reused for another item), the game's time, the region, whether a fight was on and whose turn, the item's record when last seen and now, and its type's record, and the owner's and the party's items |
 
@@ -855,6 +908,8 @@ as it is, switch to the Loader and press **Freeze report**. The Loader watches
 the game for a second, then saves the zip and says where. With Dark Sun
 Recompiled it also saves one by itself (the table says when; Windows calls such a window "Not
 responding" and may close it), and the dice log says where.
+
+The Loader keeps the newest 20 freeze reports (about 1 MB each) and removes older ones.
 
 The zip is all a freeze needs: send it as it is. The Loader can't save a game
 that has stopped (only the game itself writes a save), so it takes the newest

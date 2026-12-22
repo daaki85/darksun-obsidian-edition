@@ -2,7 +2,7 @@
 
 The controls and screens you meet while playing **Dark Sun: Shattered Lands** with the Obsidian
 Edition, as they come up in play. Like the rest of [the player's guide](PLAYER-GUIDE.md), this page is
-**spoiler-free** and written for the mod's **default options**. **Wake of the Ravager** plays the same
+**spoiler-free**, but for the festivals' prizes and what comes out after dark (both marked), and written for the mod's **default options**. **Wake of the Ravager** plays the same
 way, unless an *In Wake of the Ravager* line says what differs. Each change's switch is in [Features
 and rules](FEATURES.md).
 
@@ -44,7 +44,7 @@ left it.
   14:20`; it starts at 08:00 on 15 Macro, Wake of the Ravager's on 15 Octavus, [as the light does](#day-and-night), and is kept in saves). Between arena fights, the arena's [count of
   fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
   escaped Draj.
-- **Click the date** to open the Merchants' Calendar. Game time stops until you choose **Done** or
+- **Click the date** to open the [Merchants' Calendar](#the-merchants-calendar) on today. Game time stops until you choose **Done** or
   press **Esc**. **Prev** and **Next** (left and right arrows) browse the twelve months of this
   year. **Today** (Home) returns to the current date. The five days of Dessalia, Assalia and
   Zenalia appear on the band below the preceding months. Highest Sun and Lowest Sun have gold
@@ -66,8 +66,8 @@ left it.
   chip counts the new lines: click it to follow again. Clicks on the panel are its own: the party
   doesn't walk there.
 - **Its buttons**, on the top line: **L** hides it; the level (**Least**, **Short**, **Detail**; the
-  Options tab follows); **-** and **+** change its size. Collapsed, it is one line, the newest; then
-  seven lines; expanded, 12 lines with the filters **All**, **Party**, **Damage** (hits, damage and
+  Options tab follows); **-** and **+** change its size: one line, the
+  newest; seven lines; or, expanded, 12 lines with the filters **All**, **Party**, **Damage** (hits, damage and
   deaths) and **Saves** (saving throws and magic resistance). Its size is remembered.
 - **Out of the way.** While a window, a screen, a menu or a talk is up (the save and load windows,
   the inventory, a member's END menu), the panel is put away, so it never covers them. It is back
@@ -82,7 +82,7 @@ left it.
 
 ## Looking at a monster
 
-In a fight, Look at a monster. The game's small box, under its name and level, also shows:
+In a fight, look at a monster: right-click until the pointer is the eye, then click it. The game's small box, under its name and level, also shows:
 
 - its hit points and AC (`HP 15/15 AC 2`);
 - its THAC0 and its alignment in two letters (`THAC0 17 AL TN`);
@@ -95,7 +95,8 @@ Closing the box shows the rest in the game's dialogue window: the weapons it nee
 immune to or takes half of, the spells that don't work on it and what its hits do. The AC is the one
 the game last used against it; until something has attacked it, it is worked out as the game would
 (armour, shield, DEX). The dice log gets the same lines (`Look: ...`). What the defences mean:
-[monsters](PLAYER-GUIDE.md#monsters).
+[monsters](PLAYER-GUIDE.md#monsters). In Dark Sun Recompiled's [wide
+view](README.md#the-other-screens-in-the-wide-view) the box is wider, and holds more of this itself.
 
 ![The Look box on a Zombie in the slave pens: LEVEL: 2, then HP 10/10 AC 8, THAC0 19 AL TN and IMM POISON added](docs/look-box.png)
 
@@ -109,8 +110,8 @@ In fights and out, for the party and the monsters, in the game's lettering:
 - **A charge used** floats over its owner in light blue for three seconds ("Armor: 7 left",
   "Reflected Image: 2 left", "Armor ends").
 - **The arrows left** float over a party archer after its shot ("Arrows: 17 left", "Stones" for a
-  sling, "Out of arrows"). They show only for a missile weapon that shoots ammunition (a bow, a
-  crossbow, a sling's stones), not a thrown chatkcha. An archer whose quiver runs dry in the middle
+  sling, "Out of arrows"). They show only for a missile weapon that shoots ammunition (a bow, or a
+  sling's stones), not a thrown chatkcha. An archer whose quiver runs dry in the middle
   of its shots keeps its turn, to walk, fight hand to hand or end it.
 
 Up to four show at once. Long names are shortened ("Lesser Water Elem."). Near the top of the screen
@@ -124,8 +125,8 @@ a name goes under the figure's feet.
 
 In a fight, on a party member's turn, **Tab** chooses an enemy, the nearest first, then the next
 (**Shift+Tab** goes back). A red ring on the ground marks it (the Options tab can turn the ring
-off), the view scrolls to it if it is out of sight, and the log names it. **Enter** then attacks it,
-as clicking on it does, walking up first when it is out of reach, even where another figure stands
+off), the view scrolls to it if it is out of sight, and the log names it. **Enter** (the keypad's too)
+then attacks it, as clicking on it does, walking up first when it is out of reach, even where another figure stands
 in front of it. You can attack without aiming the mouse at all. What to roll to hit it: [the chance
 shown before the swing](PLAYER-GUIDE.md#the-chance-shown-before-the-swing).
 
@@ -164,7 +165,7 @@ switching windows can't leave them up.
 
 - **Scrolling.** Press the mouse wheel on the map and move the mouse: the map moves with the
   pointer, as if dragged, in fights too. The game still scrolls when the pointer touches the
-  screen's edge, and brings the view back to whoever's turn it is. Turning the wheel does nothing
+  screen's edge, and brings the view back to whoever's turn it is. Turning the wheel over the map does nothing
   (in DOSBox-X too, where it would have walked the party, in both games). The view can't be zoomed
   in DOSBox: the game draws a 320 by 200 screen at one scale, built into its drawing code. Dark Sun
   Recompiled's [wide view](README.md#the-wide-view) draws more of the map around it, and its mouse
@@ -183,7 +184,8 @@ switching windows can't leave them up.
   time, so the view drifted after every figure that walked. Out of fights the view follows the party
   as the game has it.
 - **The whole party in view.** A game starts and loads with the whole party on the map, and stays so
-  after a fight. **6** still gathers the party into the leader, until the next fight or load.
+  after a fight. **6** still gathers the party into the leader (the member **1** to **4** puts in front), until the next
+  fight or load.
   *Without the mod:* the party shows as one figure, the leader, until you press **5**, and is
   gathered back after every fight and in saves made that way.
 - **The pointer in scenes.** In the intro and the other scenes (the logos, the king's decree, the
@@ -210,7 +212,7 @@ switching windows can't leave them up.
 - **S: selling plain gear.** On a shop's screen, **S** offers to sell everything plain in the
   backpack of the party member on show: weapons, armour, shields and clothing with no plus and no
   magic. What the member wears or holds stays, and so do ammunition, anything of metal, magic, keys,
-  scrolls, food, water, gems, quest items (the cooked vulture, say) and what the shop won't buy. The
+  scrolls, food, water, gems, quest items and what the shop won't buy. The
   shop asks with its own sell box, the total on it (`I'll give you 95$`). **TAKE IT** sells the lot,
   each thing at what the shop would pay for it alone (60%: [shops](#shops)), and the screen shows
   SOLD! with the money and the backpack as they are now. **LEAVE IT** keeps everything. The shop
@@ -224,18 +226,20 @@ switching windows can't leave them up.
 
 ## Shops
 
-The party leader's CHA lowers what shops ask, shops pay **60%** of an item's price, and a magical
-item sold can be bought back, and a festival day takes 10% more off: [ability scores](CHARACTERS.md#ability-scores). **S** sells a member's plain gear at
+The party leader's CHA lowers what shops ask ([by how much](CHARACTERS.md#ability-scores)), and a
+[festival](#festivals) day takes 10% more off. Shops pay **60%** of an item's price. A magical item you
+sold can be bought back. **S** sells a member's plain gear at
 once: [keys on the screens](#keys-on-the-screens-t-s-m-u-and-i).
 
 ## What the screens show
 
 **The inventory screen's right-hand panel**, in the game's own lettering:
 
-- above STR, the **THAC0** and the five **saving throws** (`PPD`, `RSW`, `PP`, `BW`, `SP`);
+- above STR, the **THAC0** and the five **saving throws**: `PPD` (paralysis, poison and death), `RSW` (rod,
+  staff and wand), `PP` (petrification and polymorph), `BW` (breath weapon) and `SP` (spell);
 - each weapon's THAC0 at the end of its damage line (`T14`);
-- for a character with thief levels, six **thief skills** (`PICK`, `LOCK`, `TRAP`, `SLNT`, `HIDE`,
-  `CLMB`), and for a ranger its `SLNT` and `HIDE`;
+- for a character with thief levels, six **thief skills** (`PICK` pockets, open `LOCK`s, find
+  `TRAP`s, `SLNT` for moving silently, `HIDE` in shadows, `CLMB` walls), and for a ranger its `SLNT` and `HIDE`;
 - DEX's **reaction adjustment** (`REAC +4`) and **defensive adjustment** (`DEF -5`);
 - the **AGE** ([ages](CHARACTERS.md#ages)).
 
@@ -279,8 +283,8 @@ next time the screen opens).
   at its highest level never is. A character of one class, or a human, shows the line as the game
   has it.
 
-The Loader's Characters tab shows the same THAC0 and saves. Without the Loader the game's own
-numbers come back.
+The Loader's Characters tab shows the same THAC0 and saves. Started without the Loader, the
+game shows its own numbers again.
 
 **The USE screen** shows, at the top of the panel under the spells, how many spells of the level on
 show the selected character can still cast, and the most after resting, for the list on show:
@@ -307,10 +311,10 @@ slots](MAGIC.md#spell-slots)).
 
 **A scroll.** Clicking a scroll's spell icon in its item box gives the result on the line under the
 paper doll: YOU LEARN THE SPELL, YOU ALREADY KNOW THIS SPELL, YOU FAIL TO LEARN THE SPELL, TOO MANY
-SPELLS OF THAT LEVEL, or a Shinobi's YOU CAN NOT READ THE SCROLL and THAT IS NOT A SHINOBI SPELL.
+SPELLS OF THAT LEVEL, or for a Shinobi (a thief's [kit](KITS.md)) YOU CAN NOT READ THE SCROLL and THAT IS NOT A SHINOBI SPELL.
 *Without the mod:* the game wrote these there too, but they never reached the screen. *In Wake of
-the Ravager:* the same messages come up in the game's own message box over the inventory, for a few
-seconds.
+the Ravager:* the same messages flash in the game's own message box over the inventory. The options'
+**MESSAGE DELAY** slider keeps them up longer ([the sequel's messages](RAVAGER.md#the-mod-in-the-sequel)).
 
 **The Effects screen** (Current Spell Effects) shows more in its lower panel and under the pointer:
 
@@ -332,7 +336,7 @@ seconds.
 
 *In Wake of the Ravager:* the effect's own name carries the charges (ARMOR (14 CHARGES)). An item's
 power, which the game gives a stray count, shows none there either. Reflected Image's Mirror Images
-take its name there too (REFLECTED IMAGE (1 CHARGE)), and the Enlarge and armour spells' lines below
+take its name there too (REFLECTED IMAGE (1 CHARGE)), and the Enlarge and armour spells' lines above
 are the same.
 
 ![The Effects screen for Cilla: the pointer on Armor's icon, and IMPROVED AC (10 CHARGES) at the foot; her own lines, READ LANG. 5% and SHADOW-WALKER, below](docs/effects-charges.png)
@@ -358,7 +362,7 @@ are the same.
   a save loaded, it drops any autosave that was waiting.
 - **The QUICK page.** Its first five rows are the quick saves and the last five the autosaves. Each
   kind fills its empty rows and then writes over its oldest, so the last five of each are kept. They
-  are saves like any other, and load in the game started without the Loader's window too.
+  are saves like any other, and load in a game started by the `(no Loader window)` files too.
 - **When nothing is saved.** Never in a fight (the game itself saves none there: F5 tells you in the
   dice log), nor while a window, a talk, a screen or a menu is up; there F5 and F9 stay the game's
   keys. With less than 4 MB free on the disk no quick save or autosave is made, and the dice log
@@ -370,7 +374,7 @@ are the same.
   and take effect at once. With no Loader window (the dice log run on its own, or the game started
   without the window), a change to `autosave` or `quick_save` in `settings.json` is taken within a
   second, with no restart (the dice log on its own prints a line saying so). With quick save off,
-  F5 and F9 are the game's own: F5 draws the view again, and F9 breaks the camp of the game's rest
+  F5 and F9 are the game's own: F5 draws the view again, and F9 breaks the party's camp at a rest
   (where the Loader leaves both to the game anyway).
 - **29 characters.** The roster keeps up to 29 characters made with CREATE CHARACTERS (and those
   dropped back to it), and the ADD window scrolls through them all. They are in the game's own
@@ -398,10 +402,8 @@ The mod dates the game's days on Athas's calendar. Both games, always on.
   (the year Kalak died). Wake of the Ravager begins on 15 Octavus the following year, Wind's Reverence.
 - **Where you see it:** the combat log's header and the quick saves' and autosaves' names (`16 Fortuary,
   14:20`), and the Journal's headings, which add the year (`16 Fortuary, Priest's Defiance`).
-- **See the whole year in game:** click the date in the combat log's header. The game pauses and the
-  calendar opens on today: **Prev** and **Next** (or the arrow keys) go through the months, **Today**
-  (Home) comes back, and the festivals are marked. **Done** or **Esc** goes back to the game
-  ([the combat log](#the-combat-log-on-the-map)).
+- **See the whole year in game:** click the date in the combat log's header ([its
+  buttons](#the-combat-log-on-the-map)).
 - **Birthdays:** each character has one and is a year older on it
   ([ages](CHARACTERS.md#ages)).
 - **Festival days** (the three festivals, Highest Sun and Lowest Sun) make shops cheaper and bring
@@ -420,9 +422,11 @@ boxed set (TSR, 1991).
 
 ### Festivals
 
+*Mild spoilers: the arena's and the village's gifts.*
+
 The Merchants' Calendar keeps five festivals: the three five-day festivals (Dessalia, Assalia and Zenalia),
 Highest Sun (the year's first day) and Lowest Sun (its middle). The first comes 16 days in (about 48
-rests): Dessalia in Shattered Lands, Assalia in Wake of the Ravager. The dice log and the combat log
+rests of 8 hours): Dessalia in Shattered Lands, Assalia in Wake of the Ravager. The dice log and the combat log
 tell each festival day, and the date in the log and the save names shows it. Shops take 10% more off on a
 festival day (with the leader's CHA, 40% off the most: [the table](CHARACTERS.md#ability-scores)), and a few merchants wish the party a happy
 festival: Jark and Kel, merchants of the caravan, and Melkor of Gedron in Shattered Lands; a shop, the Harbinger's
@@ -453,8 +457,8 @@ The prizes:
 | Highest Sun | Great Sword +2, Bracers of Defense AC 5 |
 
 King Tectuktitlay's gifts for the arena's thousandth fight (El's Drinker +2 and the Bone Gythka +3)
-come on its first visit on a festival day from the thousandth on. Both games, always on; the arena,
-Chahl and the prizes are Shattered Lands' alone (the sequel has neither arena nor prizes).
+come on its first visit on a festival day from the thousandth on. The festivals and their shop prices are in both games, always on; the arena,
+Chahl and the prizes are Shattered Lands' alone.
 
 ## Day and night
 
@@ -472,8 +476,8 @@ light counts from there. With **Day and night** on
   outside and the whole view takes the street's tint.
 - **Fires** and other animated colours keep their glow.
 - **Carried lights.** Each party member can carry a light: a torch in hand lights 30 pixels around
-  its carrier, a hooded lantern in its own square below the waist 44, and the Eternal Light Coin at
-  the neck 60, in blue-white. The widest a character wears lights the map, and it moves with them.
+  its carrier, a hooded lantern 44 (it has an inventory square of its own, below the waist), and the
+  Eternal Light Coin at the neck 60, in blue-white. The widest a character wears lights the map, and it moves with them.
   A held torch burns for an hour of game time, and a completed rest refills it; the lantern and the
   coin never run out. Where to find them, their fuel and the lantern square: [carried
   lights](ITEMS.md#carried-lights) (spoilers).
@@ -491,6 +495,9 @@ light counts from there. With **Day and night** on
   sky is worse for an attacker without infravision unless its target stands in a light, a fire priest
   casts a level higher by day under the open sky, and a thief's hiding is halved only by day ([hitting](PLAYER-GUIDE.md#hitting), [how spells
   work](MAGIC.md#how-spells-work), [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
+
+*Mild spoilers from here to the end of this section.*
+
 - **More hunters after dark** (Shattered Lands). Arrive on a wilderness map between 18:00 and 06:00 and
   wandering foes are twice as likely to be there. The rampager hunts only at night: by day you meet
   another of the map's creatures instead, and after dark it turns up more often than it did. The hour you
@@ -546,7 +553,7 @@ to walk as 0.74 does at each choice. The figures are DOSBox's cycles a milliseco
 | Fastest (the default) | 35,000, dynamic core | 42,000, dynamic core |
 
 Dark Sun Recompiled runs the game natively and has no cycles: Game speed doesn't apply there, but
-Steady pace does. Both games.
+Steady pace does (the first start after you change it asks to build the game again). Both games.
 
 ### Steady pace
 
