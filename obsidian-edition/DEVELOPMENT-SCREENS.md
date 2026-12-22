@@ -1593,7 +1593,8 @@ palette). The Loader reads it from the player's game at each start
 (`scenepointer.py`) into `dos\POINTER.BIN`, which DSCLOG reads over its
 `CP_DATA` as it loads: the rows, the colours (6 bits a part), then each row's
 pixels as colour numbers, ending with 0. Without the file DSCLOG keeps a plain
-black and white arrow of its own, so nothing of the game's is in the mod.
+black and white arrow of its own, so nothing of the game's is in the mod. A blank
+arrow, or a palette cut short of its colours (a damaged game file), leaves no file.
 
 - **At each step** (`CINE_STEP`, the step's `or dx,dx / jz`): a button pressed
   since the last step (`INT 33h` function 5, both buttons) makes DX 1, as a key
