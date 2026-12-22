@@ -11,7 +11,7 @@ import copy
 import math
 import random
 import struct
-from collections import Counter
+from collections import ChainMap, Counter
 from typing import NamedTuple
 
 from . import areaart, areapiece, areas, arealook, islesart, regionmap as art
@@ -159,8 +159,11 @@ class Ground:
         grid = region["GMAP", layout["area"]]
         self.open = {(i % COLS, i // COLS) for i, v in enumerate(grid) if open_square(v)}
         marked = {(x, y) for x, y in self.open if grid[square(x, y)] >= BLOCKED}  # open, and more than plain ground
-        files, things = art.Files(chunks=[borrowed.chunks, stock.objects]), []
+        objects = ChainMap(borrowed.chunks, stock.objects)
+        files, things, people = art.Files(chunks=[objects]), [], set()
         for x, y, _, _, obj in OBJECT.iter_unpack(region["ETAB", layout["area"]]):
+            if arealook.living(objects, obj):
+                people.update((x//SQ + i, y//SQ + j) for i in (-1, 0, 1) for j in (-1, 0, 1))
             try:
                 dx, dy, frame = art.object_frame(files, obj)
             except (KeyError, struct.error):
@@ -170,7 +173,7 @@ class Ground:
         self.walls = {(i % COLS, i // COLS) for i, v in enumerate(grid) if not open_square(v)} - {
             (x//SQ + i, y//SQ) for x, y in things for i in (-1, 0, 1)}
         self.standing = [(x, y, 24) for x, y in things]
-        self.clear = self.kept(layout) | marked
+        self.clear = self.kept(layout) | people | marked
         self.free = (set(squares) & self.open) - self.clear
 
     @staticmethod

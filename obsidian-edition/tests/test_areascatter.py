@@ -105,6 +105,17 @@ class Games(unittest.TestCase):
                 self.assertEqual(shut, {(x//SQ, y//SQ) for x, y, *_ in rows}
                                  | {((x+i)//SQ, y//SQ) for x, y, *_ in rows for i in (-4, 4)})
 
+    def test_the_games_own_people_are_not_shut_in(self):
+        for stock, source in zip(self.stocks, (4, 57)):
+            layout = {"game": stock.game, "source": source, "area": min(areas.FREE[stock.game]), "version": 1}
+            people = arealook.stock_map(stock, source).people
+            at = {(x//SQ, y//SQ) for x, y in people}
+            near = [(x+i, y+j) for x, y in at for i in range(-2, 3) for j in range(-2, 3)]
+            picks = [p for p in areascatter.loose(stock, HOME[stock.game]) if p.habit.blocks]
+            old = stock.build(layout)[0]["GMAP", layout["area"]]
+            new = stock.build(areascatter.scatter(stock, layout, near, picks, 60, seed=1).layout)[0]["GMAP", layout["area"]]
+            self.assertFalse([one for one in at if old[square(*one)] < 64 <= new[square(*one)]])
+
     def test_a_way_through_a_marked_square_stays(self):
         stock = self.stocks[0]
         layout = field(stock)
