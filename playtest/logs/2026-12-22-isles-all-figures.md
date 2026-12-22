@@ -1,6 +1,6 @@
 # All the redrawn Isles figures, 2026-12-22
 
-Under test: the new sheets of 25 figures (`art/grey-isles/sl/`). Shattered Lands, DOSBox, save `selling-junk-celgor`,
+Under test: the new sheets of 25 figures (`art/grey-isles/sl/`, and `wr/` for the 15 the sequel has). Shattered Lands, DOSBox, save `selling-junk-celgor`,
 `startat.py 37 65 50`, three games at a time, each with its own copy of the kit and the game. The test layouts put six
 figures at a time on the giants' isle in place of its own people.
 
@@ -15,4 +15,16 @@ figures at a time on the giants' isle in place of its own people.
 - **A test layout that takes people out must also empty `triggers`** (or keep the groups they call) and keep the
   people without a `base`, the pyre and the flower: with both gone the game stopped on entry.
 - The first run's notes are in [the three figures' log](2026-12-22-isles-three-figures.md).
+- The giants' loincloths melted into their skin on the dark ground; repainted and seen again, both giants.
 - Water: none seen near the camp.
+
+## Wake of the Ravager
+
+Save `ravager-roost`, `startat.py --rav 53 76 88`, on a copy of Tyr: `playtest/areas/tyr.json` put in
+`obsidian-edition/areas/wotr/` with the figures added.
+
+- All 15 were seen standing. The matriarch's grey hair vanished into the paving, so it now has the blue greys.
+- Hostile, 40 HP each: the giant, ruler, doppelganger, patriarch, warrior, agent, guard and tribe chief fought a
+  party driven by `ravfight.py tabfight` for 95 s. No crash and no missing frame. The last two foes still stood.
+- **A region holds 48 people and things that act.** Tyr's own fill most of that, so the later ten figures never
+  appeared. Take the stock people out of a test layout with `[index, null]` rows in `objects`.
