@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areas, art, dataitems, game, gpl, kalzith, stealth, wotrart  # noqa: E402
+from dsloader import areas, art, dataitems, game, gff, gpl, kalzith, stealth, wotrart  # noqa: E402
 from dsloader import elvenevenings as ee  # noqa: E402
 from test_nighthunters import Run  # noqa: E402
 
