@@ -38,6 +38,13 @@ lining. The men and both halflings now wear his cape and the women hers, fitted 
 green, whose folds on the men are those of the Psionicist's tunic on the same body. Every picture of every mix of classes was then searched for see-through pixels inside the figure, loose
 pixels, and specks of old cloth or skin showing through the cape; several hundred were repaired.
 
+A fifth pass redrew the caped old man himself on the half-elves', the Mul's and the halflings' bodies, with their own
+heads and hands, and fitted each Druid's cape from that. Moved over as one piece, the cape had left part of an arm bare
+and hung beside some bodies, not round them. The human man's plain picture was bent until it lay on the other body in the
+same pose (a smooth warp, the wristbands matched first), and the same bend carried the cape. It now wraps both arms and
+stands up round the neck, on the two women too when they face the player. Some pixels of the old man's own cape had also
+been missed, down the outside of his right arm in three walking pictures and one swing.
+
 Left alone: the hair round the human woman Thief where she has fallen, which the other women's Thieves have too.
 
 ## The check in the games
@@ -47,7 +54,7 @@ by the new one, with a grab of each. Each grab of a pair differed only on the fi
 clock, the party's own small movements and turning colours.
 
 - **Shattered Lands**: `pens-after-arena`, the party standing in the arena. Fourteen rounds of
-  three figures, then six more for each later pass.
+  three figures, then five or six more for each later pass.
 - **Wake of the Ravager**: `ravager-roost`, then `startat.py --rav 1 40 30`. The same rounds, with the Mul
   Thief in one of his own, and six more for each later pass. The half-giant man's studs were behind the halfling there.
 
@@ -69,6 +76,10 @@ in the game's copy matched the build byte for byte.
   greens (55 and 56) as one colour. Take the folds from an outfit already drawn on that body in that pose.
 - The edge of a cape in shadow is drawn in the same dark browns as boots and belts. Compare the outline with the source's,
   or the far hem goes missing.
+- To put a garment on another body, bend a plain figure that shares the garment's body onto it, not the garment. Its outline
+  has the arms and hands to match, and the dressed figure then follows the same bend. Trying the whole dressed figure on
+  each body first shows a wrong sleeve at once.
+- Look for a source's missed pixels on both sides. The first search looked only at the far side of the cape.
 - The party stands a little differently after each load: grab both builds from one load, or a figure seems to move.
 - A picture too large for the object's room is left out, and the tool says so ("room for").
 - Some of the elf man's side pictures (walking 11 to 14) are two columns wider on each side than their masks.
