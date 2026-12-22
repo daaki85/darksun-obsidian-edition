@@ -690,8 +690,6 @@ emulator tests: `tests/test_far_init.py` (XMS and DOS played by the test). A sec
   click with it runs the talk routine 630F0h (SL's 5ECD0h; its end 6373Fh), patched at 630F8h (pp_hand: an armed
   pick asks the Loader and shows its answer through the overlay frame, as unlook's window). A right click (mode 1)
   disarms (probe_pointer's pp_disarm). The thing under the click: the combatants' kinds at 388h:C33h (2 a creature).
-- **An item type's damage** (2026-12-22, [the log](logs/2026-12-22-terror-blade.md)): shots, sides, dice, in that order:
-  +7, +8, +9 (Shattered Lands' +0Bh, +0Ch, +0Dh). The first counts for missiles only: `02 04 01` is 1d4, not 2d4.
 - **The Loader's side**: `_answer_pick` under itemgate (the NPC's item-list head made writable), SL's
   `pickpocket.attempt` with the sequel's layout: LIFTABLE_TYPES/NAMES and OWN_POCKETS empty, and
   `pocket_sized = ravlog.rav_pocket_sized`, since **the sequel's item types have no weight** (the byte at raw +2, SL's
@@ -856,3 +854,6 @@ and its [creation screen](PLAYTESTING.md#the-creation-screen), 2026-12-07.)
   `_items_writable()` (a slot number alone leaves the item in the worn list, which S never reads).
 - **The sequel's shop prices need the dice log** (logs/2026-12-02-shop-stack-price.md): The sequel's rules words stay 0 until `ravdice.py`
   attaches (`ravshop.py helper`): a shop test without it runs the game's own prices.
+
+**An item type's damage** (2026-12-22, [the log](logs/2026-12-22-terror-blade.md)): shots, sides, dice, in that order:
++7, +8, +9 (Shattered Lands' +0Bh, +0Ch, +0Dh). The first counts for missiles only: `02 04 01` is 1d4, not 2d4.
