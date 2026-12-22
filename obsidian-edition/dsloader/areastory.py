@@ -1686,6 +1686,7 @@ class Story:
             for x, y, _, _, n in entries:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
+        fought = fought_groups(self.layout)
         for actor in actors:
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
                         "sight attacked killed")
@@ -1772,7 +1773,7 @@ class Story:
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
-                              actor.get("group") in fought_groups(self.layout),
+                              actor.get("group") in fought,
                               islesart.LOOKS.get(islesart.scenery(ref))))
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.
