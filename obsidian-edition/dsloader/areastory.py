@@ -792,8 +792,8 @@ class Story:
             return ["(", score, ">=", number(limit), ")", "and", "(",
                     "(", "(", roll(19), ")", "+", number(1), ")", "<=", *target, ")"]
         if key == "gone":
-            # Nobody in the group is left on the map, in either form. The "dead" count can rise on a
-            # hit (65h), so this asks SSI's distance sentinel instead: 999 is absent. It also holds
+            # Nobody in the group is left on the map, in either form. The "dead" count knows only
+            # deaths by a blow, so this asks SSI's distance sentinel instead: 999 is absent. It also holds
             # before an ambush or an encounter brings the group in, so test a flag beside it. Put the
             # reveal in a talk: talks are built before triggers, and so before this looks for forms.
             if value not in self.groups:
@@ -1406,10 +1406,18 @@ class Story:
         self.talk_face = None
         self.register(script, 0x1b, -obj, areas.number(node.get("range", 5), 1, 20))
 
+    def fallen(self, operator=">"):
+        """The test in a 65h script that the one struck is out of the fight, or with "<=" still in it. 65h
+        runs at every blow, a miss too, and the status tells them apart (above 2 is out of the fight: SL
+        GPL 154 at 201, Wake GPL 29 at 1438)."""
+        return ("expr", [("field", 0x8027, [22 if self.stock.game == "wotr" else 73]), operator, number(2)])
+
+    def count_death(self, script, group):
+        """Only the blow that kills, as the game's own counts (SL GPL 154 at 148)."""
+        script.when(self.fallen(), lambda: self.change_count(script, "add", death_counter(group), 1))
+
     def struck(self, script, actor, obj):
-        """What ACTOR does when attacked, and when killed. 65h runs for both: the status of the one
-        struck tells them apart (above 2 is out of the fight: SL GPL 154 at 201, Wake GPL 29 at 1438)."""
-        status = ("field", 0x8027, [22 if self.stock.game == "wotr" else 73])
+        """What ACTOR does when attacked, and when killed: 65h runs for both."""
 
         def react(name):
             node = actor.get(name)
@@ -1423,9 +1431,9 @@ class Story:
         attacked, killed = react("attacked"), react("killed")
         self.talk_face = self.speaker_face(actor, obj)
         if killed:
-            script.when(("expr", [status, ">", number(2)]), killed, attacked)
+            script.when(self.fallen(), killed, attacked)
         else:
-            script.when(("expr", [status, "<=", number(2)]), attacked)
+            script.when(self.fallen("<="), attacked)
         self.talk_face = None
 
     def talk(self, actor, obj):
@@ -1878,14 +1886,14 @@ class Story:
         areahooks.build(self)
         for group in sorted(self.watched):
             script = kalzith._Script()
-            self.change_count(script, "add", death_counter(group), 1)
+            self.count_death(script, group)
             index = self.routine(script)
             for obj in self.groups[group]:
                 if obj in strikes:
                     # Counted first, so its own script's dead test takes it in.
                     own, count = strikes[obj], kalzith._Script()
                     count._n = own._n
-                    self.change_count(count, "add", death_counter(group), 1)
+                    self.count_death(count, group)
                     count.items.extend(own.items)
                     strikes[obj] = count
                 else:

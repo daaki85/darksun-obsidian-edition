@@ -988,15 +988,18 @@ name beside the automatic counter crashed the game on entering the map. Use `add
 with a name and an amount from 0 to 32767. Arithmetic stops at either
 limit. Compare with `==`, `!=`, `>=`, `<=`, `>` or `<`. For `dead` the
 editor reserves the group's death counter on Apply. Each member gets a
-65h handler that increments it. Check Area counts those increments
+65h handler that increments it at the killing blow: 65h runs at every blow, a
+miss too, so the handler reads the status of the one struck, as the game's own
+counts do (SL GPL 154 at 94h). Check Area counts those increments
 wherever a `dead` test names the group, so a `count` test on
 `Deaths: <group>` is reachable. Keep group names and members stable while
 using a save.
 
-**SL limitation.** In the [tunnel playtest](../playtest/logs/2026-12-20-isles-review.md#why-the-crossing-has-its-own-flag)
-the counter advanced on a hit even at full HP. Do not rely on `dead`
-to prove a kill. For a fight that should start once, set a flag on the
-walk trigger before `fight` and guard the trigger with `unless` that flag.
+Until 2026-12-22 the counter rose at every blow (seen in the [tunnel
+playtest](../playtest/logs/2026-12-20-isles-review.md#why-the-crossing-has-its-own-flag)).
+A death that no blow brings may still go uncounted, so end a story fight with
+`gone`. For a fight that should start once, set a flag on the walk trigger
+before `fight` and guard the trigger with `unless` that flag.
 
 A Search once object without a `flag` of its own marks itself with a bit
 of the layout's `Finds 0` word (`Finds 1` past sixteen searches, and so on),
