@@ -4,7 +4,7 @@ Acts 3 and 4 as merged in the staged layouts (`obsidian-edition/grey-isles/areas
 wording pass of PR 1273), copied into `areas/sl/` for the play and put back after. Save
 `selling-junk-celgor` (Gerakis, K'ratchek, Cermak, Cilla), moved with `startat.py`. Memory edits for the
 test (never saved): words 175, 177, 179 and 189 set by `gameflags.py`; the Old Metal Helm and the four
-parts (objects 4610, 4606 to 4609) given to Cilla. Pictures: `pr-assets` f28c6b91, `pr-isles-play-3/`.
+parts (objects 4610, 4606 to 4609) given to Cilla. Pictures: `pr-assets` f28c6b91 and df48f31d, `pr-isles-play-3/`.
 
 ## The maze's second wrong turn
 
@@ -56,7 +56,29 @@ Chest given was set (bit 9).
 "I was here once, with the lady. Where to now?" Asking "What brought the lady here?" got "She never
 told me. But we left with a baby." and only Goodbye after it.
 
+## The prisoner's "caught" branch
+
+Word 177 set to True bones (4), party put in the larder by the prisoner (`startat.py 21 35 93`). His
+menu offered "Then who's the dead man in your robe?" first. Picking it got "Everyone asks that too late.
+I do enjoy it.", the narration "He laughs, and his face runs like wet clay. Then the cell is empty.",
+Caught out set (12) and the prisoner gone.
+
+At the ruler (`startat.py 21 107 80`) the talk opened on the caught line, "You found his bones. One of
+mine wore that face for a year. It was a good one.", and "What are you?" got "I was here before the
+silt. I put one face in the house and one in the tribe. They did the rest themselves." Not fought here
+(both ruler fights were played on 22 December's first play).
+
+With Caught out set, walking south through the mirror room's line (`startat.py 21 119 63`, then
+`route.py 1912 1112`) took the second court away: the house guard at (102,76) and the daughter at
+(112,76) were gone, the first court (two ssurrans, a guard and the house agent) stayed.
+
+## The giants after a fight
+
+Word 175 set to Giants fought (8): the chief opened with "You killed four of us! If it's the flower you
+want, take it. I won't lose any more people. Then go!", and "Nobody warned us." got "We threw a rock at
+you! What did you think it was for?" After a fight his menu has no question about the shapechangers.
+
 ## Not played
 
-The prisoner's "caught" branch and the other reworded talks not named above (the matriarch's "giants"
-and "truth", the shaman's "pact", the giants' "fought" and "bell").
+The other reworded talks not named above (the matriarch's "giants" and "truth", the shaman's "pact",
+the chief's "bell").
