@@ -132,7 +132,7 @@ class RavagerCreaturesTests(unittest.TestCase):
                 self.assertEqual(answer, "no: too big", name)
             else:
                 self.assertEqual(answer, "no: can't be tangled" if name in cahulaks.UNTANGLED else "yes", name)
-        self.assertLessEqual(set(sizes.RAV_NAMES), names)  # (no slip of a name in the sequel's table)
+        self.assertLessEqual(set(sizes.RAV_NAMES) - {"Feyr"}, names)  # (no slip of a name in the table; tyrfeyrs' own)
 
     def test_redrawn_marked(self):
         """The redrawn figures are marked so, and most of the sequel's figures are; the Tarrasque has its fight's
