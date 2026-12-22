@@ -90,6 +90,12 @@ no longer leaves part of the party unrested (#1307), and Hayneedle's script edit
 **Fixed** (Wake of the Ravager): the log names Fermin's Dusk Robe for its +1 on saves (#1312). **Docs**: when Windows
 can ask again about a downloaded file (#1331), and what the arena's body holds (`worldgear.py`, #1316).
 
+**A memory pass** (both games, branch `claude/memory-pass-dec-22`). **New: Wake of the Ravager**: the Loader watches the
+game's memory as it does Shattered Lands', so a crash report gives it and the log says to save and restart when it runs
+low. **Fixed**: Celgor's show could write past the game's table of 192 effects, or undo an effect the game changed at that
+moment; Kurzak's door was looked for in DOS's own memory while the map was away. **Dev**: every map toured again and again
+in both games ([the figures](reports/memory-pass-2026-12-22.md)).
+
 **The mod's figures in the area editor** (both games, branch `claude/redrawn-in-editor`). **Fixed**: the editor showed
 Wake of the Ravager's old figures, and a Shattered Lands map that borrowed one got the old one. Both have the redrawn
 figures now, and the weapons people carry. **New**: Celgor (3150), the thri-kreen's body (2666) and Tyr's small feyrs
