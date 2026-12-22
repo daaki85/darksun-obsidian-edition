@@ -3,7 +3,7 @@
 These figures ship with the area editor and Loader. The
 [original art archive](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-creatures/pictures.zip)
 records the first designs. Use the banks here at run time. The SL
-redraws have their own anchors in `sl/anchors.json`. The figures that
+redraws have their own anchors in `sl/anchors.json`. The 19 figures that
 Wake has too are the same drawings in its own steady colours, with their
 anchors in `anchors.json`.
 
@@ -95,9 +95,8 @@ and proportions of the drawings. No donor pictures are shipped.
 | 312, unarmed | `doppelganger`, `ruler` |
 | 182, Gilal | `heir` (reclined, keep stationary) |
 
-The figures were redrawn on 2026-12-22, all but `wall-walker` and `floater`, which keep their first pictures.
-Nearly all come from a body of the game's own with new light, clothes and head. The number before the slash is
-the body's walking picture, the one after its fights.
+The figures were redrawn on 2026-12-22, nearly all from a body of the game's own with new light, clothes and
+head. The number before the slash is the body's walking picture, the one after its fights.
 
 | Body | Figures |
 | --- | --- |
@@ -118,6 +117,8 @@ the body's walking picture, the one after its fights.
 
 `heir` (in his bed) is drawn from nothing. `survivor` is the head and chest of `survivor-well`, propped on his pack
 with a blanket over his legs. `erdlu` keeps its first shape under new scales and a yellow neck.
+`wall-walker` and `floater` keep their first shapes and poses to the pixel under new light: ringed tail and rows of
+scales on the one, a round ribbed dome and whole arms on the other.
 
 Where a body of the game's own lies under a figure, each pixel takes its light from the same pixel of that body
 and its colour from the figure's own cloth, skin or scale. That brings back the game's near-black folds and

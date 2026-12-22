@@ -51,3 +51,12 @@ and sick crewman. Same camps as above.
   agent's rules record), doppelganger and ruler. No crash and no missing frame.
 - Wake: Druid, doppelganger, ruler, wall-walker and floater seen standing. The Druid's green cape came out brown with the ramp the
   other figures use, so his sheet there has that game's own greens (113 to 117), seen again. The sick crewman is not in Wake.
+
+## The wall-walker and the floater once more
+
+Daaki asked for another try at both, closer to Codex's. The shapes, poses and foot points are now Codex's to the pixel, and only
+the light inside them is new.
+
+- Shattered Lands: both seen standing, then in a ten-round fight until both fell. No crash and no missing frame.
+- Wake: both seen standing. The floater's pinks have their own ramp there (209 to 211), as the common one turned them orange and red.
+- After the machine restarts, a stale `/tmp/.X61-lock` keeps a test display from starting: remove it when no Xvfb has that number.
