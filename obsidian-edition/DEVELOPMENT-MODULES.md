@@ -237,12 +237,15 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `editor.py` | the area editor's window (`python -m dsloader.editor [game folder]`, `Area Editor.bat`); Pillow only to edit | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `editormenu.py` | the editor's menu, its bitmaps, lettering and textures from the open game | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditstory.py` | the editor's script pages and their line-by-line editing format | [AREAS: area scripts](DEVELOPMENT-AREAS.md#area-scripts) |
+| `areaeditstock.py` | the story window's pages on the game's own scripts: Read scripts and Original scenes | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `areas.py` | the layouts: the free areas, reading and checking a layout, building the map and its doorway at start-up | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areastory.py` | compiles a layout's scripts (talks, triggers, loot, flags and counters) to GPL, with no Tk or Pillow at game start | [AREAS: game commands and saves](DEVELOPMENT-AREAS.md#game-commands-and-saves) |
 | `areaanswers.py` | a layout's `questions`: new replies added to a stock Shattered Lands menu without moving the stock addresses | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
+| `areahooks.py` | a layout's `hooks`, and `questions` that read its flags: additions to stock scripts in either game | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `areaweather.py` | a Shattered Lands layout's `sky` (open or roofed) and its `night flag`, read by the clock pass | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `areamap.py` | the overhead map's picture (M) for a layout in a free Shattered Lands slot | [AREAS: the overhead map](DEVELOPMENT-AREAS.md#the-overhead-map) |
 | `areacheck.py` | Check area's advisory checks on a layout | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
+| `areaset.py` | Check all maps: the shipped and staged layouts built and checked together, with flags and moves between them | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `arealimits.py` | the area budgets measured on the compiled region | [AREAS: check area and DOS limits](DEVELOPMENT-AREAS.md#check-area-and-dos-limits) |
 | `areaitems.py` | an area's named items, their build numbers reserved across starts | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areasheet.py` | the editable fields of a placement's own RDFF | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |

@@ -216,6 +216,27 @@ clear The watch
 In play, use the eye on the speaker and press the first button to talk.
 Use the eye on the chest and press its third button to open it.
 
+### Add to the game's own talks and scenes
+
+Your story can reach into the original game: a new question for someone who
+was always there, or friends of yours in one of its battles. Shattered Lands
+takes both. Wake of the Ravager takes scenes.
+
+1. Open **Scripts** and press **Read scripts**. Pick a person or a script on
+   the left. Each step is one row on the right.
+2. For a question, click an answer the player is offered and press **Add a
+   question here**. Yours is listed just above it. Write the question and the
+   reply, then what it needs and does in the box, such as `if The watch` or
+   `set Told`. Tick **Ends the talk** if nothing more is said.
+3. For a scene, click the step yours should come before and press **Add before
+   this step**. `spawn Raiders at 87 20, 88 21` brings in a group from your
+   area on the map the party is on, one square for each creature, to fight on
+   the party's side. Add `as foe` for enemies. `send Raiders to 10 85 22`
+   moves them to column 85, row 22 of area 10. Tick **The original scene stops
+   here** to replace the rest.
+4. **Original scenes** lists what you added. **Remove** gives the game its own
+   words back.
+
 ## Make an item
 
 Open **Area scripts**, then **Items** and **New**. Give the item a short
@@ -384,6 +405,11 @@ that a flag is never set, select it in **Quest flags** and press
 **Suppress never-set warning**. This only marks the flag for the checker.
 Two layouts cannot share a saved number, even if their flags have the
 same name.
+
+**Check all maps**, in the same window, looks at every area of the game
+together. It names areas the game would start without, moves that put the
+party inside a wall or on a map that isn't there, and flags that one area
+waits for and none sets.
 
 ## Save, play and share
 

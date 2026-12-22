@@ -57,6 +57,7 @@ def location(value):
     raise ValueError(f"Expected a saved number or a word and bit (0 to 15), got {value}")
 
 
+REVEALS = ("reveal", "reveal-ruler", "reveal-bound")
 # A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>).
 STAGED = areas.LAYOUTS.parent / "grey-isles" / "areas"
 
@@ -748,6 +749,27 @@ class Story:
             command(script, 0x08, -obj)
         command(script, 0x35)
 
+    def members_of(self, name):
+        if name not in self.groups:
+            raise ValueError(f"Unknown group {name}")
+        return self.groups[name]
+
+    def spawn(self, script, value):
+        """Bring a group in on the map the party is on now, a stock one too, at the squares given."""
+        keys(value, "group at side")
+        group, places = self.members_of(value["group"]), value["at"]
+        if len(places) != len(group) or any(obj not in self.figures for obj in group):
+            raise ValueError("Give each custom figure of the group its own square")
+        side = {"ally": 1, "foe": self.foe}.get(value.get("side", "ally"))
+        if side is None:
+            raise ValueError("Choose ally or foe for the group's side")
+        for obj, (x, y) in zip(group, places):
+            areas.square(x, y)
+            # As the last battle brings its allies (SL GPL 62 at 576h).
+            command(script, 0x25, -obj, 1, x, y, 6, 0)
+            command(script, 0x22, 18, -obj, side, 0)
+        self.ambushes.update(group)
+
     def form(self, kind, obj, make):
         """The picture or true form made for disguise OBJ, once however many reveals name it."""
         if (kind, obj) not in self.forms:
@@ -875,6 +897,16 @@ class Story:
                     raise ValueError(f"Unknown group {value}")
                 for member in self.groups[value]:
                     command(script, 0x5e, -member, 255, 99, 99, 0)
+            elif key == "spawn":
+                self.spawn(script, value)
+            elif key == "send":
+                keys(value, "group to")
+                area, x, y = value["to"]
+                areas.square(x, y)
+                if areas.number(area, 1, 255) not in areas.SLOTS[self.stock.game]:
+                    raise ValueError("Unknown destination")
+                for obj in self.members_of(value["group"]):
+                    command(script, 0x5e, -obj, area, x, y, 0)
             elif key == "ambush":
                 group = self.groups.get(value, [])
                 if not group or self.ambushes.intersection(group) or "rect" not in node:
@@ -889,7 +921,7 @@ class Story:
                     command(script, 0x25, -obj, 1, x, y, 6, 0)
                 self.ambushes.update(group)
                 self.fight(script, group)
-            elif key in ("fight", "reveal", "reveal-ruler", "reveal-bound"):
+            elif key in ("fight", *REVEALS):
                 # A list names several at once: one reveal must change the speaker and
                 # their guards together, since the game keeps one arrival routine (a
                 # second reveal left Dirssa half changed, 2026-12-21).
@@ -962,7 +994,7 @@ class Story:
                             (lambda: self.actions(script, {"actions": otherwise, **walk}, actor, search=search))
                             if otherwise else None)
             elif key == "message":
-                face = self.talk_face if actor and "rect" not in node else None
+                face = self.talk_face if "rect" not in node else None
                 if self.stock.game == "sl" and ("rect" in node or face is not None):
                     # Emblem: narration is nobody's line. In a talk, the speaker's face
                     # comes back for the next line (a hall scene showed the matriarch's
@@ -1658,6 +1690,8 @@ class Story:
             script = kalzith._Script()
             self.guarded(script, trigger, lambda: self.actions(script, trigger))
             self.register(script, 0x6a, x, y, w, h)
+        from . import areahooks
+        areahooks.build(self)
         for group in sorted(self.watched):
             script = kalzith._Script()
             self.change_count(script, "add", death_counter(group), 1)

@@ -554,7 +554,8 @@ def _install(folder, dos, game, other_folder, paths=None):
             flags = layout.get("flags", {})
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             edits = borrowed.chunks
-            if "actors" in layout or "triggers" in layout or "rest" in layout or borrowed.item_ids:
+            if "actors" in layout or "triggers" in layout or "rest" in layout or borrowed.item_ids or \
+                    "hooks" in layout or "questions" in layout:
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
             key = "BMP ", areamap.picture_number(dst)
             if overhead and key not in edits and key not in objects:
