@@ -548,7 +548,7 @@ six of Wake of the Ravager's weapons, torches, a lantern and a glowing coin to [
 way](ITEMS.md#carried-lights), and the [Chitinward](ITEMS.md#the-chitinward), armour only a thri-kreen can
 wear, on the game's people, in its shops and chests. **Switch:**
 *New items*. Rules: [new items](PLAYER-GUIDE.md#new-items) (spoiler-free), [magic weapons by
-class](PLAYER-GUIDE.md#magic-weapons-by-class). Where each is: [Items](ITEMS.md), [the mod's new
+class](ITEMS.md#magic-weapons-by-class). Where each is: [Items](ITEMS.md), [the mod's new
 items](ITEMS.md#the-mods-new-items), [Pehtucl's chest](ITEMS.md#pehtucls-chest) (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items). **Both games.**
 
@@ -591,7 +591,7 @@ The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Wind
 own, 2025.01.01 or later) or in GOG's DOSBox 0.74; DOSBox-X gives the mod more memory, Linux without
 root and music from a soundfont. **Switches** (Engine, from the next start): *DOSBox-X* or *DOSBox 0.74,
 which comes with the game*, and **Choose the DOSBox-X program...**. More: [DOSBox-X or GOG's
-DOSBox](README.md#dosbox-x-or-gogs-dosbox). How it works:
+DOSBox](ENGINES.md). How it works:
 [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x). **Both games.**
 
 ## Game speed
@@ -631,18 +631,18 @@ Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), [ages](CHARACTERS.md#
 How DOSBox draws the picture larger (Plain, Scanlines, TV or Sharp) and where it sends the music.
 **Switches** (the DOSBox section, from the next start): *Plain*, *Scanlines*, *TV* or *Sharp*; *Music
 device*; and, for DOSBox-X, **Choose a soundfont file...** and **No soundfont**. More: [the
-picture](README.md#the-picture), [the music device](README.md#the-music-device). How it works:
+picture](ENGINES.md#the-picture), [the music device](ENGINES.md#the-music-device). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#picture-and-music). **Both games.**
 
 ## Dark Sun Recompiled
 
-The switches only [Dark Sun Recompiled](README.md#dark-sun-recompiled) reads (a separate program, still an
+The switches only [Dark Sun Recompiled](RECOMPILED.md) reads (a separate program, still an
 alpha). **Switches** (Dark Sun
 Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom at the start*, *Wake of
 the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. In its wide view the creation
 board's **SPELLS**, **PSIONICS** and **WEAPONS** buttons open the game's own pick windows
 before DONE ([on the creation screen](CHARACTERS.md#on-the-creation-screen)). More: [its
-switches](README.md#its-switches-on-the-options-tab). **Both games.**
+switches](RECOMPILED.md#its-switches-on-the-options-tab). **Both games.**
 
 ## Wake of the Ravager
 
