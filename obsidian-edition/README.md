@@ -16,13 +16,15 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
   **new game** to get all of the mod: an old save loads, but [without some of it](#compatibility-with-older-saves).
 - **For the wide view (optional):** download [Dark Sun
   Recompiled](https://github.com/daaki85/darksun-recompiled/releases/latest) too, for its
-  16:9 [wide view](#the-wide-view). **It is an alpha:** only the opening areas of each game have been played
+  16:9 [wide view](RECOMPILED.md#the-wide-view). **It is an alpha:** only the opening areas of each game have been played
   on it, and past them it may stop with an error. Once it is in place the Loader starts it by default; you
-  can go back to DOSBox at any time ([which engine starts](#which-engine-starts)).
+  can go back to DOSBox at any time ([which engine starts](ENGINES.md#which-engine-starts)).
 - **To learn the rules:** [the player's guide](PLAYER-GUIDE.md), without
   spoilers, with a [glossary](PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and
   the rest.
 - [Make your own area](AREA-EDITOR.md) and connect it to a map in either game.
+- **What runs the game:** [DOSBox-X or GOG's DOSBox](ENGINES.md) (which starts, how they differ, the picture and the
+  music), and [Dark Sun Recompiled](RECOMPILED.md) (the wide view, its first start and its switches).
 - **The Loader's window:** [its own page](LOADER.md): the tabs, the dice log, named saves, every
   switch of the Options tab, and accessibility.
 - **If something goes wrong:** [When something goes
@@ -65,14 +67,7 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
   - [Every time you play](#every-time-you-play)
   - [Other ways to start](#other-ways-to-start)
 - [DOSBox-X or GOG's DOSBox](#dosbox-x-or-gogs-dosbox)
-  - [Why DOSBox-X](#why-dosbox-x), [what stays and what differs](#what-stays-and-what-differs),
-    [what has been tried](#what-has-been-tried), [the picture](#the-picture), [the music
-    device](#the-music-device)
 - [Dark Sun Recompiled](#dark-sun-recompiled)
-  - [The wide view](#the-wide-view): [the map](#the-map-in-the-wide-view), [zoom](#zoom),
-    [the inventory and shops](#the-inventory-and-shops-in-the-wide-view), [making
-    characters](#making-characters-in-the-wide-view), [the other screens](#the-other-screens-in-the-wide-view)
-  - [Its switches on the Options tab](#its-switches-on-the-options-tab)
 - [Files, backups and recovery](#files-backups-and-recovery)
   - [Where your saves are](#where-your-saves-are), [what the mod writes](#what-the-mod-writes)
 - [Updating](#updating)
@@ -103,7 +98,7 @@ them](LOADER.md#the-options-tab-at-a-glance). Most are always on.
   toward the Grey Isles ([Act 1](FEATURES.md#the-grey-isles-act-1)).
 - **Graphics:** [class outfits](OUTFITS.md), gear on figures, shadows, dust, shining magic items, [day
   and night](FEATURES.md#day-and-night) with lights.
-- **A wide view:** both games in 16:9 on [Dark Sun Recompiled](#the-wide-view), an alpha.
+- **A wide view:** both games in 16:9 on [Dark Sun Recompiled](RECOMPILED.md#the-wide-view), an alpha.
 - **Quality of life:** [controls](FEATURES.md#controls), [quick saves](FEATURES.md#quick-save-quick-load-and-autosave),
   more saves, [game speed](FEATURES.md#game-speed), [reports](#crash-freeze-and-item-reports).
 - **Fixes the game's bugs:** dozens, always on ([the list](GAME-BUGS.md)).
@@ -137,7 +132,7 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
 
   The `.bat` files and the Python install are Windows only. Without DOSBox-X the window can still show the party of a DOSBox
   you start yourself, given root or `kernel.yama.ptrace_scope=0`, but the dice log can't follow it.
-  macOS: [not run yet](#what-has-been-tried).
+  macOS: [not run yet](ENGINES.md#what-has-been-tried).
 - **The calendar's window** (the [Merchants' Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), opened
   from the combat log's date). DOSBox and older Recompiled builds use Tk. On Linux or macOS,
   run `python3 -m tkinter` with the Python you use for the Loader to check that a test
@@ -161,7 +156,7 @@ copy of each kept ([files, backups and recovery](#files-backups-and-recovery) li
 2. Get DOSBox-X 2025.01.01 or later: your distribution's package if it is new enough, or build it from
    `dosbox-x-source-....tar.gz`, beside the mod's zip on the [Releases
    page](https://github.com/daaki85/darksun-obsidian-edition/releases/latest) (its `BUILD.md` has the
-   steps). A Flatpak or Snap is [untried](#what-has-been-tried).
+   steps). A Flatpak or Snap is [untried](ENGINES.md#what-has-been-tried).
 3. Unzip the mod into a folder you can write to. The game's folder must be writable too, and its path
    without accented letters (spaces are fine).
 4. If you unpacked GOG's installer with `innoextract`, copy the starting files into the folder that
@@ -241,7 +236,7 @@ sources of the four small DOS programs in `dos` ([DEVELOPMENT.md](https://github
    the rest is always on). They're remembered for next time.
 3. Press **Play Shattered Lands** (top left).
 
-That starts Shattered Lands ([in DOSBox-X, GOG's DOSBox or Dark Sun Recompiled](#which-engine-starts))
+That starts Shattered Lands ([in DOSBox-X, GOG's DOSBox or Dark Sun Recompiled](ENGINES.md#which-engine-starts))
 with the dice log helper loaded and your options in force, and the Loader attaches to it once the game is up.
 Your saves are the same ones the game normally uses ([where your saves are](#where-your-saves-are)). The first time, it looks
 for the game in the usual GOG folders; if it can't find it, it asks you where
@@ -255,8 +250,8 @@ DOSBox stretch its window with OpenGL; if your graphics driver doesn't take to t
 When Dark Sun Recompiled is the engine, the list offers its wide view's 16:9 **Wide** sizes instead
 ([the sizes](LOADER.md#settings-restore-defaults-leaves-alone)); F11 or Alt+Enter switches to full screen while playing.
 
-The Options tab's other choices for the start: [the picture](#the-picture), [the music
-device](#the-music-device) and [Dark Sun Recompiled's switches](#its-switches-on-the-options-tab).
+The Options tab's other choices for the start: [the picture](ENGINES.md#the-picture), [the music
+device](ENGINES.md#the-music-device) and [Dark Sun Recompiled's switches](RECOMPILED.md#its-switches-on-the-options-tab).
 
 Start a new game, or load one. Kits, fuller starting gear and much of the new content come [only with a new
 game](#compatibility-with-older-saves). The party's stats fill in by themselves on the **Characters** tab, and
@@ -303,361 +298,35 @@ window, and are remembered. A folder can follow `--ravager`: the sequel's, when 
 
 ## DOSBox-X or GOG's DOSBox
 
-The game runs in an emulator of an old PC. GOG's release comes with one, DOSBox 0.74. The mod runs
-it in a newer one, [DOSBox-X](https://dosbox-x.com), whenever there is one, and in GOG's DOSBox
-otherwise. Choose in the Options tab's **DOSBox** section,
-from the next start. A third way needs no emulator: [Dark Sun Recompiled](#dark-sun-recompiled),
-an alpha, started in place of DOSBox when it is found and no engine is chosen there ([which engine
-starts](#which-engine-starts)). Switching engines changes where Shattered Lands' saves are read:
-[where your saves are](#where-your-saves-are).
+The game needs an emulator of an old PC. The mod runs it in [DOSBox-X](https://dosbox-x.com) whenever
+there is one, and in the DOSBox 0.74 of GOG's release otherwise. The Windows download comes with
+DOSBox-X; on Linux and macOS you install it yourself (2025.01.01 or later). Choose between them in the Options tab's
+**DOSBox** section, from the next start.
 
-- **On Windows DOSBox-X comes with the mod.** The release's `dosbox-x` folder holds DOSBox-X's own
-  64-bit Windows program, unchanged, with its licence (it is free software under the GNU GPL,
-  version 2) and `SOURCE.txt`, which says where its source is (a copy of it is beside the mod's
-  download).
-- **On Linux and macOS** install DOSBox-X yourself, and point the Loader to its program with
-  **Choose the DOSBox-X program...** in the **DOSBox** section; the tab then says which version it
-  found. It needs **DOSBox-X 2025.01.01 or later**: an older one is refused, with the reason, and
-  isn't used by default. So is an **OS-free** build (DOSBox-X's downloads with "osfree" in their
-  name, on a release page of their own): it has no DOS of its own, so it can't run the game. For
-  another DOSBox-X on Windows, the right download is `dosbox-x-vsbuild-win64-VERSION-portable.zip`, its `bin\x64\Release
-  SDL2\dosbox-x.exe`.
-- A DOSBox-X you choose goes before the one that comes with the mod. To play in GOG's DOSBox, choose
-  **DOSBox 0.74, which comes with the game** in the same section. **Restore defaults** takes the choice away again (DOSBox-X whenever there
-  is one) and remembers where your DOSBox-X is.
-- **Wake of the Ravager**, started from the Loader, runs in the same engine: in DOSBox-X with its CD
-  and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't needed then), or in
-  its own GOG DOSBox when that is the engine.
-
-### Which engine starts
-
-| What you do | What starts |
-|---|---|
-| Press **OBSIDIAN EDITION** in Dark Sun Recompiled's own window, or start `launch --recompiled PROGRAM` | That program, for this start, whatever the **DOSBox** section says. Its path is remembered. |
-| Choose **DOSBox-X** or **DOSBox 0.74, which comes with the game** in the **DOSBox** section, then press **Play** | That emulator, even when Dark Sun Recompiled is found. |
-| Press **Play** with no engine chosen (the default) | The first of these that the Loader finds: 1. Dark Sun Recompiled, at its remembered path or in or beside this folder (for Wake of the Ravager, only a program that has the sequel or can build it); 2. a DOSBox-X that works; 3. GOG's DOSBox. |
-| Start `launch --dosbox` | DOSBox from then on: Dark Sun Recompiled isn't looked for until `--recompiled` names it again. |
-| Press **Restore defaults** | The **DOSBox** section's engine choice is cleared, so the default row applies again. A choice made with `--recompiled` or `--dosbox` is kept. |
-
-The **DOSBox** section shows the engine the next start uses. When the Loader finds Dark Sun Recompiled, it is
-the first in the list: choose it to go back to it after an emulator.
-
-The line at the head of the Options tab's **Dark Sun Recompiled** section says whether the next start
-is on it. The dice log says which engine runs as the game starts.
-
-### Why DOSBox-X
-
-- **More memory for the mod.** The mod's helper in the game, DSCLOG, lives in the PC's *upper
-  memory*, a few blocks between the screen's memory and the BIOS. As the Loader sets them up, GOG's
-  DOSBox has 152 KB of it and DOSBox-X 192 KB (its BIOS made smaller), so the helper has about
-  40 KB more room to grow into.
-- **Linux without root.** The Loader has to read and write the game's memory while it runs. With
-  DOSBox 0.74 it does that through DOSBox's process, which on Linux needs root or a system setting
-  (`kernel.yama.ptrace_scope=0`), and GOG's DOSBox is a Windows program there besides. DOSBox-X can
-  keep the emulated PC's memory in a file, and the Loader follows the game through that file: no
-  root, no setting, and **Play Shattered Lands** works on Linux with only the game's folder.
-- **Music without a synthesizer set up outside.** DOSBox-X has a synthesizer of its own
-  (FluidSynth). Give it a soundfont, a `.sf2` file of instrument sounds that you have, with **Choose
-  a soundfont file...** in the **DOSBox** section (**No soundfont** forgets it), and it
-  plays the game's music through it. The Loader comes with no soundfont. A **Music device** chosen
-  there goes before the soundfont. With neither, DOSBox-X uses its own default, which on Linux
-  usually means no music.
-
-### What stays and what differs
-
-The same on both: the saves (a game saved on one engine loads on the other), every feature of the
-mod, the Loader's window, the dice log, the game window's four sizes and full screen, the four
-pictures, and the three game speeds, each set to walk as it does on GOG's DOSBox.
-
-| | GOG's DOSBox 0.74 | DOSBox-X |
-|---|---|---|
-| Comes with | the game | the mod, on Windows; elsewhere your own copy, 2025.01.01 or later |
-| Upper memory (DSCLOG's room) | 152 KB (CA00h-EFFFh; 128 KB before the Loader's `UMBPLUS.COM` widens it) | 192 KB (CC00h-FBFFh) |
-| Full screen while playing | Alt+Enter | F12 and F together (F11 and F on Windows) |
-| **Plain** at Triple and Quadruple, and **Sharp** | Plain is DOSBox's own drawing; Sharp needs OpenGL | both drawn with OpenGL, and they look alike: every pixel a block |
-| **Scanlines** and **TV** at Quadruple | the twice-size picture doubled and smoothed | the twice-size picture doubled, not smoothed |
-| Music | Windows' MIDI devices | the same, or its own synthesizer with your soundfont file |
-| Screenshots, DOSBox's own keys | DOSBox 0.74's (Ctrl+F5) | DOSBox-X's (its menu is hidden; F12, F11 on Windows, is its key for its own commands) |
-
-### What has been tried
-
-- **Windows:** both games played under DOSBox-X (Shattered Lands under the one that comes with the mod).
-- **Linux:** played with DOSBox-X 2026.10.01: a fight, quick saves and autosaves, a rest, the walk
-  from the slave pens into the arena and twenty minutes without a stop.
-- **macOS:** not run at all; the Loader's side is written from DOSBox-X's source.
-- A DOSBox-X in a sandbox (a Flatpak, a Snap, the Steam Deck's) may not reach the Loader's memory
-  file; untried.
-
-If DOSBox-X doesn't work for you, choose **DOSBox 0.74, which comes with the game** in the Options tab's **DOSBox**
-section, and [tell us what happened](#reporting-a-problem).
-
-### The picture
-
-The Options tab's **DOSBox** section also has the **Picture** and the **Music** device, both from the next start,
-in either engine; where DOSBox-X draws or plays them differently, the table above says how.
-
-**Picture** is how DOSBox draws the game's 320x200 picture larger, in a [game
-window](#every-time-you-play) of twice the game's size or more, and in full screen. A **Single**
-window is always plain. The window's size and the pointer's speed are the same with every picture.
-
-| Picture | What you see |
-|---|---|
-| **Plain** (the default) | Every pixel of the game as a block of one colour. |
-| **Scanlines** | A black line under each row of the picture, as an old monitor showed it. The picture is darker for it: at Double half of it is black, at Triple and in full screen a third. |
-| **TV** | Each row fades downwards instead of ending in a black line: softer than scanlines, and darker than plain. |
-| **Sharp** | Hard-edged pixels at any size: DOSBox stretches the picture to its window (and to the whole screen in full screen) without smoothing it. Drawn with OpenGL; if your graphics driver doesn't take to that, DOSBox falls back to its plain drawing by itself. |
-
-![The party in its class outfits in the slave pens in a Triple window, the same spot three times: Plain on the left, every pixel a block; Scanlines in the middle, a black line under each row; TV on the right, each row fading downwards, the whole darker](docs/picture-modes.png)
-
-*Plain, Scanlines and TV in a Triple window (a part of it, at its own size). Sharp looks like Plain
-at this size.*
-
-DOSBox has Scanlines and TV at twice and three times the game's size only. So a Quadruple window
-shows the twice-size one doubled and smoothed, and full screen stretches the three-times one to your
-screen (on a screen whose height isn't a multiple of the game's rows the lines can't all be the same
-thickness). Sharp is plainest to see at Quadruple and in full screen, where DOSBox smooths the plain
-picture as it stretches it.
-
-### The music device
-
-**Music device** is where DOSBox sends the game's music. The game writes its music as General MIDI
-notes. GOG's DOSBox has no synthesizer of its own: it hands the notes to Windows, which plays them on
-its default MIDI device (the "Microsoft GS Wavetable Synth", unless you have set another).
-
-- If you have installed another MIDI device (a software synthesizer that plays a soundfont, a driver
-  that imitates a Roland MT-32, a real sound module on a MIDI port), the list names it and you can
-  pick it. The Loader comes with none and doesn't change Windows' settings: it only tells DOSBox
-  which of Windows' devices to use.
-- If the device you chose isn't there the next time (unplugged, or its program not running), the
-  list shows it as missing, and the game would play without music until you choose again: DOSBox doesn't fall
-  back by itself.
-- The game still sends its General MIDI score whatever the device. On an MT-32 that is the wrong
-  set of instruments; the game's own MT-32 score is chosen in its sound setup, which the Loader
-  leaves alone. Sound effects and speech don't go to this device.
-- Where the Loader can't read Windows' list (it runs on Linux, say, with the game's DOSBox under
-  Wine), there is a field for the device's number in place of the list, 0 the first. A Linux DOSBox
-  takes an ALSA port there, such as `128:0`. Empty is the default.
-- The device is for Shattered Lands only: [Wake of the Ravager](RAVAGER.md)'s music is its CD's
-  audio tracks, which DOSBox plays itself. The Loader starts the sequel with the picture and speed
-  chosen here, but leaves its music as it is.
-
-On Dark Sun Recompiled, MT-32 ROMs and GUS patches take the place of the device: [its
-switches](#its-switches-on-the-options-tab).
+[DOSBox-X or GOG's DOSBox](ENGINES.md), a page of its own, has the rest: [which engine
+starts](ENGINES.md#which-engine-starts), [why DOSBox-X](ENGINES.md#why-dosbox-x), [what
+differs](ENGINES.md#what-stays-and-what-differs), [the picture](ENGINES.md#the-picture) (plain,
+scanlines, TV or sharp) and [the music device](ENGINES.md#the-music-device).
 
 ## Dark Sun Recompiled
 
 ![Shattered Lands on Dark Sun Recompiled's 16:9 wide view: a fight in Mikquetzl's temple, the combat log at the bottom right](docs/recompiled-wide-view.png)
 
-[Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) is the game translated into a
-program of its own. It carries none of the game: it builds each one on your computer, from your own copy.
+[Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) runs both games without DOSBox, in
+a 16:9 wide view. It is a download of its own, and **still an alpha**: only the opening areas of each
+game have been played on it, and past them it may stop with an error. Keep your DOSBox installation
+and [back up your saves](#files-backups-and-recovery).
 
-**It is still an alpha.** Only the opening areas of each game have been played on it ([how
-far](https://github.com/daaki85/darksun-recompiled#status-alpha)); past them it may stop with an error. Keep
-your DOSBox installation and [back up your saves](#files-backups-and-recovery).
+To use it, unzip `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
+folder, the one with `Start Obsidian Edition.bat`. From then on **Play** starts it instead of DOSBox,
+unless you choose an engine in the **DOSBox** section. The first start builds the game from your own
+copy, a few minutes. From 0.2.8 its download also brings a copy of the mod, so it can be installed
+[without the mod](RECOMPILED.md#the-program-and-the-mod).
 
-**Installing it.** Unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
-folder, the one with `Start Obsidian Edition.bat`: the program is then `darksun-recompiled\dsun.exe` here. A
-`darksun-recompiled...` folder beside this one works too, but only when you start the game from the Loader:
-the program's own window looks for the mod around itself and doesn't know this folder's name. From then on the Loader starts it instead of DOSBox, with the dice log and the
-Loader's window as usual, unless an engine is chosen in the Options tab's **DOSBox** section
-(**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
-starts](#which-engine-starts)). The dice log says
-which one runs as the game starts. The game's own `DSUN.EXE` is never taken for it. If you
-keep the program anywhere else, tell the Loader where once, in a command prompt opened in this folder (the
-second line goes back to DOSBox):
-
-```
-py -3-64 -m dsloader launch --recompiled "C:\path\to\dsun.exe"
-py -3-64 -m dsloader launch --dosbox
-```
-
-(`py -3-64` runs the 64-bit Python, as the `.bat` files do; a plain `python` can be a 32-bit one
-installed beside it and first on the path, which can't follow the game. These pages' other
-commands are typed the same way.)
-
-**The first start builds the game.** Its release carries none of the game: the first time it starts
-a game (Shattered Lands or Wake of the Ravager, with or without the mod) it asks to build it from
-your own copy, a few minutes in a window of its own. It asks again after a mod update that brings
-a new helper. Meanwhile the Loader's status line says how far the build has got (from Dark Sun
-Recompiled 0.2.5). With both games installed it also offers **Build both**: the Loader then builds the
-other game too, and its window comes up with neither game started. Nothing is downloaded or sent
-anywhere; the Loader attaches once the game appears. The program reads the game's data from the GOG
-folder and the mod's `dos` folder, and keeps what it builds (`build\ds1o` and the like: the memory
-images and the translated code) next to itself.
-
-**Its saves.** Dark Sun Recompiled reads and writes Shattered Lands' saves in the game folder only,
-not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOSBox may be in
-`cloud_saves`, so it doesn't show here until you copy it: [where your saves are](#where-your-saves-are).
-
-**What applies.** DOSBox's settings (the speed, the picture, the music device) don't; the **Game
-window** choice does ([16:9 sizes](LOADER.md#settings-restore-defaults-leaves-alone) in its wide view), and so do [its own
-switches](#its-switches-on-the-options-tab). In the wide view the Loader also gives its screens more
-text: the creation screen's panel on each race, class and kit, from these pages, and on the item
-parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
-trait does, and a short word on armour and other things.
-
-**Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it, when
-its folder is inside this one. In its picker, a button marked OBSIDIAN EDITION (one for each game) hands the
-start to this Loader (`dsloader launch --recompiled`, so that start is on the program whatever engine
-is chosen). The Loader's window opens beside the game with the dice log, and the game runs with your
-saved options, as through **Play** (kits, the rules, the outfits and shadows on the map and the rest,
-as you set them). For that start the Options tab's **DOSBox** section (the engine, the speed, the picture and the
-music) is greyed, under a line saying both games start on Dark Sun Recompiled. Started without the Loader, the program would have only the
-mod's files.
-
-**Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in
-(a `build\ds2o` folder beside `dsun.exe`) or can build it (a release's `builder` folder beside it):
-**Play Wake of the Ravager** then starts it instead of DOSBox, after making the sequel's copies and
-widening the roster's sheets as for DOSBox, and the first time unpacks the CD's files from
-`game.gog` into a `cd` folder in the sequel's folder. An older program without it is passed over and
-the sequel starts in DOSBox.
-
-### The wide view
-
-Dark Sun Recompiled shows both games in 16:9 (the Options tab's **Wide view**, on by default), where
-DOSBox shows the game's own 4:3 picture. The game is the same underneath: it still plays out in its
-own 320 by 200 view, and the wide view draws the map around it and gives its busiest screens a
-layout for the wider screen. The pictures below put the game's own picture (Wide view off) beside
-the wide one.
-
-#### The map in the wide view
-
-![The slave pens in Shattered Lands, the game's own 4:3 picture beside the wide view](docs/wide-map-sl.png)
-
-![Tyr in Wake of the Ravager, the game's own 4:3 picture beside the wide view](docs/wide-map-ravager.png)
-
-- **More of the map.** The map reaches out to the window's sides, at 3x the game's pixels at first
-  ([Zoom](#zoom)), and the [combat log](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map) sits at
-  the bottom right.
-- **Walking off the game's view.** A left click on the wider map walks the party there: it sets off
-  towards that side, and once the view has followed far enough, walks on to the spot. A right click
-  there changes the pointer as on the game's own view.
-- **What stays in the game's view.** The game itself only sees its own 320 by 200 view, in the middle
-  of the window. The hit chance, "Miss" and the like show over figures there, not
-  in the wider rim, and a monster the game brings on "off the screen" can step in from the rim.
-- **Scrolling** is the mod's as in DOSBox (the pointer at the window's edge, or a drag with the
-  wheel held down), but the map glides between the game's scroll steps instead of jumping
-  (**Smooth scrolling**, on by default).
-
-#### Zoom
-
-![The mouse wheel zooming the map in the slave pens out from 3x to 2x, then in to 5x and back to 3x](docs/wide-zoom.gif)
-
-**The mouse wheel zooms the map**, forward to come closer and back to see more, in five steps: 2x,
-2.5x, 3x (the first start's), 4x and 5x the game's pixels on a 1080-line screen. At 5x the window
-shows little more than the game's own view, at the size of the game's own windows. Only the map
-zooms: the game's windows, the pointer and the combat log keep their size. The wheel does nothing with
-a window open over the map, and over the combat log it scrolls the log instead. The zoom you leave
-the game at is the next start's, unless the Options tab's **Map zoom at the start** names one. DOSBox
-can't zoom ([the map and the view](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer)).
-
-#### The inventory and shops in the wide view
-
-![Gerakis in Shattered Lands, the game's own 4:3 beside the wide view: above, the inventory with his attributes, saving throws and weapons; below, his gythka's item box and the wide view's parchment with its rows and its trait](docs/wide-inventory-sl.png)
-
-![Thy'rokh in Wake of the Ravager, the game's own 4:3 beside the wide view: above, the inventory with his attributes; below, his gythka's item box and the wide view's parchment](docs/wide-inventory-ravager.png)
-
-The inventory and the shops are drawn again at 16:9 from the game's own background, with the same
-places to click:
-
-- **The character's page** beside the portrait gives the attributes, the saving throws by name, and
-  each weapon's damage, attacks a round and THAC0 in a table, where the game's own screen abbreviates
-  them down a narrow column.
-- **A thief's skills** get a column of their own, **SKILLS**, beside the saving throws: picking
-  pockets, opening locks, finding traps, moving silently, hiding in shadows and climbing walls, and
-  under them **READ**, the mod's chance to [read languages](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets).
-
-![Cilla in Shattered Lands and Ar'Anda in Wake of the Ravager, the game's own 4:3 beside the wide view: the thief skills squeezed beside the attributes, then the wide view's SKILLS column beside the saving throws](docs/wide-inventory-thief.png)
-
-- **The item box** opens on a parchment where the character sheet is, its lines as labelled rows:
-  the value, the hands it takes (for the member whose inventory it is: Gerakis, a half-giant, swings a
-  gythka in one), its material, its damage against small and large, its bonus to
-  hit, and after **INFO**, who can use it. With the Loader running it also gives each item's full
-  name (where the game cuts it short), a weapon's kind and what its [trait](PLAYER-GUIDE.md#equipment)
-  does, and a short word on armour and the other things carried.
-- **Under the message bar**, each member's classes in white (a priest's in the colour of the
-  sphere) and kits in gold, which the game's own screen has no room for.
-- **On a shop's shelf**, the good under the mouse shows its name, as the game's own screen does (from Dark
-  Sun Recompiled 0.2.8, its next release).
-- Windows opened over it (the portrait's menu, a spell's text, INFO's list, a shop's question) open
-  at the size of the game's windows where they would on the game's screen.
-
-#### Making characters in the wide view
-
-![Making a Battle Mage in Shattered Lands, the game's own board beside the wide board with the kit's panel, and SPELLS beside WEAPONS](docs/wide-creation-sl.png)
-
-![Making a Mind Warrior in Wake of the Ravager, the game's own board beside the wide board with the kit's panel, PSIONICS and WEAPONS](docs/wide-creation-ravager.png)
-
-With the mod, the character creation board is widened to 16:9 with a parchment on its right:
-
-- **The panel** tells about what was picked last: the race while no class is chosen (its score
-  changes and the classes open to it), then the class or kit (how it plays, from
-  [Characters](CHARACTERS.md) and [Kits](KITS.md)), the priest's sphere or the psionicist's
-  discipline. A multiclass pick gives what the combination gives and allows.
-- **SPELLS, PSIONICS and WEAPONS**, under the parchment, open the game's own pick windows before
-  **DONE**: a preserver's first spells, the psionic powers, and the weapon specs. Each button shows
-  once the character has picks of that kind due: SPELLS for a preserver of the levels whose spells
-  are picked at creation, PSIONICS for every character once a class and a psionic discipline are
-  marked (a psionicist's powers once the class is), WEAPONS for a fighter, gladiator or ranger, or
-  a kit with a weapon of choice. A second press starts that kind's picks over. At
-  **DONE** the picks are taken as they are, and the windows the game would open then are answered
-  for you. Picks not made from the board are made at **DONE** as on the game's own board.
-- **STORE and RECALL** sit a little lower than on the game's board, clear of the scores.
-
-![Four of the panel's pages: the thri-kreen, a mul druid/fighter, the sphere of fire, and Wake of the Ravager's half-giant](docs/wide-creation-panels.png)
-
-The game without the mod (on Dark Sun Recompiled with neither the Loader nor the mod's files) shows
-its own board, at the size of the game's windows on a background of its own.
-
-#### The other screens in the wide view
-
-Conversations have a wide layout of their own, the speaker's words and your replies in wider
-boxes. Every other window (the game menu, saving and loading, USE, the overhead map, resting)
-shows at the size of the game's windows over the darkened map, a level-up's choices larger, and the title, the main menu and the cut scenes on their own background.
-
-With the mod's [Look box](FEATURES.md#what-hurts-a-monster-the-look-box) on, a monster looked at in a fight
-has a wider box: its hit points, AC, THAC0, magic resistance and alignment in a column beside the game's own
-lines. When the Loader has more to tell (its defences and attacks), that is in full below them.
-
-**Wake of the Ravager** has the same wide map, zoom and screens as Shattered Lands. On a PC where its
-wide map runs slowly, **Wake of the Ravager's map edge** draws the outer part of it less often.
-
-**To play in 4:3**, switch **Wide view** off: the game shows its own picture throughout, at the
-4:3 **Game window** sizes.
-
-### Its switches on the Options tab
-
-The Options tab's **Dark Sun Recompiled (from the next start)** section holds the switches that only
-Dark Sun Recompiled reads, in both games; DOSBox and DOSBox-X don't read them. The line at its head
-says whether the next start is on Dark Sun Recompiled. A switch left at its default passes the program
-nothing, so the program goes by its own settings: Wide view, Smooth scrolling and the map edge by its
-built-in defaults (on, on, every frame), the zoom by the last one used, and the MT-32 ROMs, the GUS
-patches and the full log by its own `dsun.ini` (`mt32roms=`, `guspatches=`, `log=full`), if that names
-any. A variable you set by hand for the program counts too.
-
-- **Wide view**: the map shown around the game's own view, in a 16:9 window (the default). Off, the
-  game shows its own 4:3 picture throughout, and the [Game window](#every-time-you-play) list offers
-  the 4:3 sizes.
-- **Smooth scrolling**: the wide map glides between the game's own scroll steps instead of jumping
-  (on by default).
-- **Map zoom at the start**: the wide map's zoom as a game starts, 2x, 3x, 4x or 5x; the default is the
-  last one used. The mouse wheel still zooms it while playing.
-- **Wake of the Ravager's map edge**: how often the outer part of the sequel's wide map is drawn
-  again: every frame (the default), or 20 or 15 times a second, for a PC on which the sequel's wide
-  map runs slowly.
-- **MT-32 ROMs**: **Choose a folder...** for the folder holding a Roland MT-32's ROMs of yours; the
-  program then plays the music as on an MT-32. Neither program comes with them. **No ROMs** forgets
-  the folder.
-- **GUS patches**: Shattered Lands can play the music it came with for the Gravis UltraSound card,
-  from patch files (`.pat`) of yours. **Choose a folder...** takes Gravis's own `ULTRASND\MIDI`
-  folder (the game's own instrument map finds them by name); **Choose a .cfg file...** takes a patch
-  set that comes with a TiMidity configuration, such as freepats or eawpats. The Loader comes with no
-  patches. **No patches** takes the Loader's choice away. The line under the buttons says what is chosen.
-
-  Shattered Lands' music on Dark Sun Recompiled comes from the first of these that works: MT-32 ROMs,
-  then GUS patches, then the FM music. Wake of the Ravager's music is its CD's tracks either way.
-- **Full log**: every line in the program's `dsun.log`, none left out, for a bug report (off by
-  default: the log grows large).
+[Dark Sun Recompiled](RECOMPILED.md), a page of its own, has the rest: [keeping the program elsewhere,
+its saves and its first start](RECOMPILED.md#the-program-and-the-mod), [the wide
+view](RECOMPILED.md#the-wide-view) screen by screen, and [its switches on the Options
+tab](RECOMPILED.md#its-switches-on-the-options-tab).
 
 ## Files, backups and recovery
 
@@ -674,6 +343,7 @@ drops the weapon specs.
 |---|---|---|
 | Shattered Lands in DOSBox-X or GOG's DOSBox (from the Loader, or GOG's way) | The game folder's `cloud_saves` folder, if it has one (GOG's release makes it). A slot that isn't there is read from the game folder. With no `cloud_saves` folder, the game folder. | The mod, on any engine. The original game reads only page 1 of the save window (`SAVE*`, its own ten saves), and only a save with none of the new items. The other pages (`SAVB*`, `SAVC*`, `SAVD*`, `SAVQ*`) need the mod. |
 | Shattered Lands on Dark Sun Recompiled | The game folder only. An older copy of the same slot may still be in `cloud_saves`, from a game in DOSBox. | As above. Check which copy is the newer before you move or replace a slot. |
+| Either game with the mod on Dark Sun Recompiled (0.2.8 or later), started by RecompLauncher or with a data folder | That data folder's `saves/shatteredlands-obsidian` or `saves/wakeofravager-obsidian`. A save that only the game folder has is copied there when the mod starts; the game folder isn't changed. | The mod, on any engine, once the save is copied to the folder that engine reads. |
 | Wake of the Ravager from the Loader, on any engine | The sequel's own folder (a save GOG's shortcut keeps in its `cloud_saves` folder is copied here at the start, if its slot here is empty). Each start converts the roster, `DARKRUN.GFF`, `DARKSAVE.GFF` and the saves there, the quick saves too. | Only the Loader, until you convert them back. |
 | Wake of the Ravager without the Loader, GOG's way | GOG's setup puts the `cloud_saves` folder over the sequel's, as it does Shattered Lands', so look in both. The Loader copies such a save into an empty slot by itself. To play one whose slot is taken, or on Dark Sun Recompiled without the mod, copy it from `cloud_saves` into the sequel's folder (keep a copy of any file it would replace). | As the next row. |
 | Wake of the Ravager on Dark Sun Recompiled without the mod | The sequel's folder only, the files in the game's own form. | The plain sequel. A file the Loader converted must be [converted back](RAVAGER.md#your-sequel-saves-are-converted) first, or put back from a backup. |
@@ -866,7 +536,7 @@ doing help (see [Reporting a problem](#reporting-a-problem)):
   and with the mod's first additions only 53 KB were left). The Loader watches
   it, and if it gets low with the map up, the dice log warns you: save and
   restart the game soon, as a fresh start has all of it back.
-- **DOSBox-X is untried on macOS** ([what has been tried](#what-has-been-tried)). If the game won't
+- **DOSBox-X is untried on macOS** ([what has been tried](ENGINES.md#what-has-been-tried)). If the game won't
   start or misbehaves under DOSBox-X, choose **DOSBox 0.74, which comes with the game** in the Options tab's **DOSBox**
   section and tell us what happened.
 

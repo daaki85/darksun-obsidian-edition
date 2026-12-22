@@ -11,7 +11,7 @@ The window beside the game (the dice log, the characters' sheets, the
 window](LOADER.md#the-loaders-window). Starting the game is in [running
 it](README.md#running-it-windows), reports in [reports](README.md#crash-freeze-and-item-reports), and
 the engine, the picture and the music device in [DOSBox-X or GOG's
-DOSBox](README.md#dosbox-x-or-gogs-dosbox).
+DOSBox](ENGINES.md).
 
 ## Contents
 
@@ -96,7 +96,7 @@ immune to or takes half of, the spells that don't work on it and what its hits d
 the game last used against it; until something has attacked it, it is worked out as the game would
 (armour, shield, DEX). The dice log gets the same lines (`Look: ...`). What the defences mean:
 [monsters](PLAYER-GUIDE.md#monsters). In Dark Sun Recompiled's [wide
-view](README.md#the-other-screens-in-the-wide-view) the box is wider, and holds more of this itself.
+view](RECOMPILED.md#the-other-screens-in-the-wide-view) the box is wider, and holds more of this itself.
 
 ![The Look box on a Zombie in the slave pens: LEVEL: 2, then HP 10/10 AC 8, THAC0 19 AL TN and IMM POISON added](docs/look-box.png)
 
@@ -168,8 +168,8 @@ switching windows can't leave them up.
   screen's edge, and brings the view back to whoever's turn it is. Turning the wheel over the map does nothing
   (in DOSBox-X too, where it would have walked the party, in both games). The view can't be zoomed
   in DOSBox: the game draws a 320 by 200 screen at one scale, built into its drawing code. Dark Sun
-  Recompiled's [wide view](README.md#the-wide-view) draws more of the map around it, and its mouse
-  wheel [zooms](README.md#zoom).
+  Recompiled's [wide view](RECOMPILED.md#the-wide-view) draws more of the map around it, and its mouse
+  wheel [zooms](RECOMPILED.md#zoom).
 - **Looking round in the enemies' turns.** While an enemy acts you can drag the map (the wheel
   pressed) or scroll it at the screen's edge, as in your own turns. Once you have moved it, the view
   stays where you put it: the game no longer jumps it to each enemy as its turn starts or follows a

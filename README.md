@@ -12,7 +12,7 @@ have a switch on the Loader's Options tab ([each switch, its default and when it
 effect](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)).
 
 You can play in DOSBox-X (it comes with the mod on Windows), in GOG's own DOSBox, or on [Dark Sun
-Recompiled](obsidian-edition/README.md#dark-sun-recompiled), a separate program, still an alpha, that runs
+Recompiled](obsidian-edition/RECOMPILED.md), a separate program, still an alpha, that runs
 the game with no DOSBox. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of
 the mod, and your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
 
@@ -35,6 +35,8 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 - [The full documentation](obsidian-edition/README.md): installing, running, troubleshooting, and
   [the full list of pages](obsidian-edition/README.md#contents) (features, kits, items, creatures, the
   dice log and more)
+- What runs the game: [DOSBox-X or GOG's DOSBox](obsidian-edition/ENGINES.md), and [Dark Sun
+  Recompiled](obsidian-edition/RECOMPILED.md) with its 16:9 wide view
 - [The Loader](obsidian-edition/LOADER.md): its window and tabs, the dice log, named saves and every
   switch of the Options tab
 - [The player's guide](obsidian-edition/PLAYER-GUIDE.md), without spoilers, with a

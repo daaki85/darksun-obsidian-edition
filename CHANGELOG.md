@@ -86,6 +86,12 @@ has survives the text page; a world gift can be given on a map without new art. 
 half the time; Check area says when a map has no way in, lists scenes behind a visit or a question as ones to miss, and Check all maps
 names any map that can't be built; actions after a talk, which never ran, are refused.
 
+**The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
+Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
+in the README. The magic weapons by class tables are on the items pages, one for each game. Each class's weapons are listed
+in full once, under "What each class may use". **Dev**: `tests/test_classweapons.py` checks that list, and the clerics' by
+sphere, against the game's item types and the Loader's class rules.
+
 **The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
 players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80
 wrong statements put right, and new sections in the player's guide: falling, dying and raising the dead, leaving a fight,
