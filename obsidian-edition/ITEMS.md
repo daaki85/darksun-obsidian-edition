@@ -183,7 +183,7 @@ items](PLAYER-GUIDE.md#new-items) says what they are).
 | ![](docs/items/drake-armor.png) | Leather | Drake Armor | +1, Resist Cold on its wearer while worn | the Wyvern Master |
 | ![](docs/items/inixhide.png) | Leather | ***Inixhide*** | Leather Chest Armor +1: the leather's AC, +1 | worn by **Legcrusher**, the pens' half-giant |
 | ![](docs/items/tanelyvs-chest-armor.png) | Metal | Tanelyv's Armor | no plus (AC 4 better: the chain chest's is 2) | the spirit Tanelyv's gift in the Wyrm Temple (with the arm and leg pieces), once Balkazar is dead |
-| ![](docs/items/chitinward.png) | none (chitin) | ***Chitinward*** | a thri-kreen's alone: chest armour +1, 2 better than none; [the Chitinward](#the-chitinward) | worn by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
+| ![](docs/items/chitinward.png) | none (chitin) | ***Chitinward*** | a thri-kreen's alone: chest armour, no plus, 1 better than none; [the Chitinward](#the-chitinward) | worn by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/silk-armor.png) | none | Silk Armor | +2 | the Outcast's gift in Undermountain, once the party has ended the curse, unless it has killed the dark spiders of Darkhold |
 |  | Metal | ***Grey's Scale*** (the chest) | scale's chest armour, AC 3, +2: 5 better; Resist Fire on its wearer while worn | the **Druid**'s gift on his isle in the Grey Isles, once the party brings him his son |
 
@@ -192,10 +192,10 @@ items](PLAYER-GUIDE.md#new-items) says what they are).
 | Icon | Slot | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|---|
 | ![](docs/items/tanelyvs-arm-armor.png) | Arms | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
-| ![](docs/items/chitinward-arms.png) | Arms | none (chitin) | ***Chitinward Arms*** | a thri-kreen's alone: arm armour +1, 1 better | carried by the **Guardian** of Balkazar's fortress, the thri-kreen in the Wyrm School |
+| ![](docs/items/chitinward-arms.png) | Arms | none (chitin) | ***Chitinward Arms*** | a thri-kreen's alone: arm armour, no plus, 1 better | carried by the **Guardian** of Balkazar's fortress, the thri-kreen in the Wyrm School |
 | ![](docs/items/greys-scale-arms.png) | Arms | Metal | Grey's Scale +2 | scale's arm armour +2 (AC 1, +2: 3 better) | Arant |
 | ![](docs/items/tanelyvs-leg-armor.png) | Legs | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
-| ![](docs/items/chitinward-legs.png) | Legs | none (chitin) | ***Chitinward Legs*** | a thri-kreen's alone: leg armour +1, 1 better | carried by the **thri-kreen** hunting the Gemfields that has Skycutter |
+| ![](docs/items/chitinward-legs.png) | Legs | none (chitin) | ***Chitinward Legs*** | a thri-kreen's alone: leg armour, no plus, 1 better | carried by the **thri-kreen** hunting the Gemfields that has Skycutter |
 | ![](docs/items/greys-scale-legs.png) | Legs | Metal | Grey's Scale +2 | scale's leg armour +2 (AC 1, +2: 3 better) | Arant |
 
 ### Head
@@ -464,8 +464,8 @@ dearest, the Wand of Missiles, is 65,000):
 | Warden's Arms (the sequel's) | 27,000 |
 | Warden's Legs (the sequel's) | 27,000 |
 | Warden's Helm (the sequel's) | 30,000 |
-| Chitinward | 10,000 (the sequel's greater, +2 with Free Action, 30,000) |
-| Chitinward Arms, Chitinward Legs | 6,000 each (the sequel's greater, +2, 20,000) |
+| Chitinward | 1,500, as plain metal chest armour (the sequel's greater, +1 with Free Action, 8,000, as the game's Drake Armor) |
+| Chitinward Arms, Chitinward Legs | 3,000 each, as plain metal arm and leg armour (the sequel's greater, +1, 6,000) |
 | Arrowbane | 30,000 |
 | Sunking Crown | 40,000 |
 | Girdle of Back Defense | 25,000 |
@@ -497,11 +497,11 @@ The **Chitinward** is armour only a thri-kreen can wear: a chest, arm and leg
 piece of shaped chitin, the one armour the game's rule for thri-kreen (held
 items, gloves, amulets and the like, nothing else) lets one put on. Anyone
 else is told they can't use it. A thri-kreen's own shell is already AC 5, so
-the set is light: in Shattered Lands the chest is 2 better and the arms and
-legs 1 each (each piece +1), so the full set takes a thri-kreen from AC 5 to
-AC 1. In [Wake of the Ravager](ITEMS-RAVAGER.md#arm-and-leg-armour-in-the-sequel) there is a
-greater set, +2: the chest 3 better and the arms and legs 2 each, AC 5 to AC −2,
-and its chest gives Free Action while worn. Neither is armour to the class
+the set is light: in Shattered Lands each piece is 1 better, as leather's, with
+no plus, so the full set takes a thri-kreen from AC 5 to AC 2. In [Wake of the Ravager](ITEMS-RAVAGER.md#arm-and-leg-armour-in-the-sequel) there is a
+greater set, +1: each piece 2 better, AC 5 to AC −1, and its chest gives Free
+Action while worn. (Up to 2.21.7 the sets were +1 and +2; a saved game's pieces
+change to these as it plays.) Neither is armour to the class
 rules, as Bracers of Defense aren't, so a thri-kreen druid (Thy'rokh, K'ratchek)
 or psionicist may wear it under the [class restrictions](CHARACTERS.md#what-each-class-may-use);
 a kit that wears no armour may too. Its pieces have no material. The one rule that
@@ -674,8 +674,8 @@ item of the same material and plus in these tables.
 | Chain chest | 0% | 40% (needs 13) |
 | Tanelyv's Armor (metal, no plus) | 0% | 40% (needs 13) |
 | Silk Armor +2 (no material: cloth's) | 0% | 55% (needs 10) |
-| ***Chitinward*** (none, chitin: cloth's, +1) | 0% | 50% (needs 11) |
-| Drake Armor +1, Shimmer Armor +3, the sequel's ***Warden's Chest*** +1 and ***Chitinward*** +2 (each with a power) | 100% | 100% (the game's) |
+| ***Chitinward*** (none, chitin: cloth's) | 0% | 45% (needs 12) |
+| Drake Armor +1, Shimmer Armor +3, the sequel's ***Warden's Chest*** +1 and ***Chitinward*** +1 (each with a power) | 100% | 100% (the game's) |
 | ***Ashen Robe*** (cloth, +1) | 0% | 50% (needs 11) |
 | ***Veiled Robe*** (cloth, +2) | 0% | 55% (needs 10) |
 
@@ -690,8 +690,8 @@ Each piece on its own, as the chest.
 | Chain arm or leg armour | 0% | 40% (needs 13) |
 | The sequel's ***Warden's Arms***, ***Warden's Legs*** (metal, +1) | 0% | 45% (needs 12) |
 | Tanelyv's Armor arms or legs; Grey's Scale (metal, +2) | 0% | 50% (needs 11) |
-| ***Chitinward Arms***, ***Chitinward Legs*** (none, chitin: cloth's, +1) | 0% | 50% (needs 11) |
-| The sequel's ***Chitinward Arms***, ***Chitinward Legs*** (+2) | 0% | 55% (needs 10) |
+| ***Chitinward Arms***, ***Chitinward Legs*** (none, chitin: cloth's) | 0% | 45% (needs 12) |
+| The sequel's ***Chitinward Arms***, ***Chitinward Legs*** (+1) | 0% | 50% (needs 11) |
 | ***Bracers of Defense*** AC 9 (the sequel's plain pair; no material: cloth's, +1) | 0% | 50% (needs 11) |
 | ***Bracers of Defense*** AC 8 (+2) | 0% | 55% (needs 10) |
 | ***Bracers of Defense*** AC 6 (+4) | 0% | 65% (needs 8) |
