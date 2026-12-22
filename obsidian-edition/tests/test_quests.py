@@ -107,6 +107,38 @@ class TableTests(unittest.TestCase):
         self.assertEqual(quests.status(by["isles-toma"], state(numbers={151: 0b1100})), FINISHED)
         self.assertIsNone(quests.status(by["isles-road"], state(numbers={151: 0b11})))
 
+    def test_staged_isles_bits(self):
+        """The later acts' quests read the flags their staged layouts name (grey-isles/areas/sl)."""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        named = {}
+        for path in glob.glob(os.path.join(root, "grey-isles", "areas", "sl", "*.json")):
+            with open(path, encoding="utf-8") as f:
+                for name, at in json.load(f).get("flags", {}).items():
+                    if isinstance(at, dict):
+                        named[at["number"], at["bit"]] = name
+        want = {
+            "isles-raiders": (["Hired"], [], ["Raid fought"]),
+            "isles-pens": (["Heard the raider", "Saw the pens"], [], ["Pens freed"]),
+            "isles-heir": (["Plea heard", "Flower wanted", "Flower cut", "Cure brewed"],
+                           ["Flower wanted", "Flower cut", "Cure brewed"], ["Heir cured"]),
+            "isles-chief": (["Kivssan spoke", "Tribe gathered"], [], ["Dirssa unmasked"]),
+            "isles-patriarch": (["Hall called"], [], ["Patriarch unmasked"]),
+            "isles-faces": (["Signet given", "Relic given"], ["Signet given", "Relic given"], ["Door opened"]),
+            "isles-flower": (["Flower wanted"], [], ["Flower cut"]),
+            "isles-cove": (["Cove asked"], [], ["Chief paid"]),
+            "isles-helm": (["Helm asked", "Earth taken", "Water taken", "Wind taken", "Fire taken"],
+                           ["Earth taken", "Water taken", "Wind taken", "Fire taken"], ["Helm enchanted"]),
+            "isles-toma-cure": ([], [], ["Toma cured"]),
+            "isles-hunter": ([], [], ["Third measure"]),
+            "isles-peace": ([], [], ["Pact"]),
+            "isles-ruler": (["Door opened", "Mirror passed", "Device taken"], ["Mirror passed", "Device taken"], ["Ruler fallen"]),
+        }
+        ours = {q.key: q for q in quests.SL_QUESTS if q.area == quests.ISLES}
+        self.assertEqual(ours.keys(), want.keys())
+        for key, conds in want.items():
+            self.assertEqual(tuple([named[c[1:]] for c in part]
+                                   for part in (ours[key].given, ours[key].steps, ours[key].done)), conds, key)
+
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY
         self.assertEqual((by["shipment"].given, by["shipment"].done), ((F(semyon.TOLD),), (F(semyon.FOUND),)))
