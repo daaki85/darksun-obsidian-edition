@@ -38,6 +38,6 @@ figures left alone before. Shattered Lands on the same giants' isle camp, `start
   stand on their feet with their shadows. The others changed only their shading on the same outlines.
 - Fighting in Shattered Lands: silt runner with spear, silt leader, kank, salt guard, wall-walker, silt spawn, wood golem, giant and
   giants' chief. The giant now lifts his club and strikes in the body he walks in. No crash and no missing frame.
-- Wake: giant, wall-walker, kank, floater and erdlu seen standing; giant, wall-walker and kank hostile.
+- Wake: giant, wall-walker, kank, floater and erdlu seen standing; giant, wall-walker and kank in a fight (`ravfight.py tabfight`).
 - A lone foe three squares or more out of the party's sight does not start a fight: place it within three squares.
 - The recorder's grabs tear now and then (a striped or black frame). The next grab is always whole.
