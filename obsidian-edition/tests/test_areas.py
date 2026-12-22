@@ -523,7 +523,8 @@ class AreaChecks:
                     w, h, pixels = art.decode_frame(bank, i)
                     self.assertTrue(0 <= x < w and 0 <= y < h)
                     colours = {p for row in pixels for p in row if p is not None}
-                    self.assertGreaterEqual(len(colours), 30, (name, part, i))
+                    # The game's own animated bodies go down to 9 colours a frame, its people to 12 (1610).
+                    self.assertGreaterEqual(len(colours), 10, (name, part, i))
                     if name == "survivor":
                         self.assertEqual((w, h, pixels), art.decode_frame(bank, 0))
                     self.assertFalse(any(p in nighttint.CYCLED for row in pixels for p in row))
