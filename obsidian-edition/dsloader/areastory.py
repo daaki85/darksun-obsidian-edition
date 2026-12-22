@@ -389,9 +389,10 @@ def compile_story(borrowed, region, chunks, taken=None):
             names.extend(bytes(max(0, (index + 1) * itemtables.NAME_SIZE - len(names))))
             names[index * itemtables.NAME_SIZE:(index + 1) * itemtables.NAME_SIZE] = name.ljust(itemtables.NAME_SIZE, b"\0")
         chunks[itemtables.NAMES_CHUNK] = bytes(names)
-    objects = borrowed.objects
-    if borrowed.chunks:
-        objects = {**objects, **borrowed.chunks}
+    if borrowed.objects is None:  # (a map with no art of its own to allocate for: world_gift reads them too)
+        borrowed.objects = borrowed.stock.objects
+    # (always a copy: a moved gift is added to it, and must not stay behind when the layout is refused)
+    objects = {**borrowed.objects, **borrowed.chunks}
     return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
 
 
