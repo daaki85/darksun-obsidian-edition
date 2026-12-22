@@ -25,6 +25,10 @@ class Kit(unittest.TestCase):
             self.assertTrue(0 <= first <= last < arearecast.SIDE)
 
 
+# Meant to be shut: the jaguars' cages behind their bone bars (west, north, east and south squares).
+CAGES = {32: [(left, 51, left + 5, 60) for left in (97, 104, 118)]}
+
+
 @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")
 class Game(unittest.TestCase):
     @classmethod
@@ -70,7 +74,10 @@ class Game(unittest.TestCase):
                             seen.add(to)
                             todo.append(to)
                 self.assertTrue(all(areas.square(*at) in seen for at in layout["arrivals"]))
-                self.assertLess(len(free - seen), 40)
+                shut = {i for i in free - seen for left, top, right, bottom in CAGES.get(layout["area"], ())
+                        if left <= i % areas.COLS <= right and top <= i // areas.COLS <= bottom}
+                self.assertEqual(bool(shut), layout["area"] in CAGES)
+                self.assertLess(len(free - seen - shut), 10)
             found[layout["area"]] = path.name
         self.assertEqual(found, {17: "draj-market.json", 23: "draj-villa.json", 32: "draj-pyramid.json"})
 

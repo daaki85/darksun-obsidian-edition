@@ -1600,6 +1600,8 @@ tools, and where each is described:
 - **Furniture carried to a map with another palette** (logs/2026-12-22-draj-maps.md): its shadows use the old map's
   own colors (80-104 in area 11), which can be bright red in the new one. The editor shows it too, but small. List
   every borrowed piece with such colors under the layout's `recolour`, not only the ones that look wrong.
+- **A door or gate borrowed for another map** (logs/2026-12-22-draj-maps.md) can stand open in the game though the editor's
+  picture shows it shut: the arena's bone gate (2059) did. Look at it in play, or bar the way with a plain fence piece.
 - **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md): copy the staged layouts from
   `grey-isles/areas/sl/` (Draj's from `draj/areas/sl/`) into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail

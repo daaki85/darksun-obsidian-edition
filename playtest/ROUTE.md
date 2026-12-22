@@ -279,7 +279,7 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
-- [Draj's new maps](logs/2026-12-22-draj-maps.md), staged 17, 23 and 32. A roofed well in the market (63-66, 53-55)
+- [Draj's new maps](logs/2026-12-22-draj-maps.md), staged 17, 23 and 32. A roofed well in the market (30-36, 60-65)
   and water jars by it, the villa's court pool (38-50, 40-52), and the basin in the pyramid's garden (scenery).
 
 - [Elven evenings](logs/2026-12-22-elven-evenings.md), the Elven Caravan (26) round its fire ring and Tyr's Shadow
