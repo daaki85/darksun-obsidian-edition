@@ -452,8 +452,8 @@ shadow_of:
         mov si, [bx + 0x0F]             ; its picture's place in the cache
         cmp si, 0xFFFF
         je .no
-        cmp si, [CACHE_LAST]
-        ja .no
+        cmp si, [CACHE_LAST]            ; (a count: the slot it names holds no picture yet)
+        jae .no
         ; where its picture is drawn (as the game works it out), on the ground
         mov al, [es:di + 5]
         mov [cs:mirror], al
@@ -23958,7 +23958,7 @@ OBJ_LIST     equ 0x6690         ; DS: far pointer to the things on the map, 8 by
 OBJ_COUNT    equ 0x1F72         ;   height, flags, which thing), and how many
 MAP_THINGS   equ 0x6694         ; DS: each thing on the map, 32 bytes (sprites.py)
 MAP_COUNT    equ 520            ; how many things the game has
-CACHE_LAST   equ 0x1F84         ; DS: the last slot of the picture cache
+CACHE_LAST   equ 0x1F84         ; DS: the count of the picture cache's slots in use
 FLOOR_ON     equ 0x2F44         ; DS: 0 when the floor routines draw nothing
 FIGURE_MOST  equ 128            ; (the widest and tallest a figure's picture may be, for the test of
                                 ;   whether its shadow can be where the floor was drawn)

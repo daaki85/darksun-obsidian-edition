@@ -1132,8 +1132,8 @@ class RavGameData(game.GameData):
         return values if len(values) == 6 and all(3 <= v <= 25 for v in values) else None
 
     def counted_ac(self, creature: int) -> Optional[int]:
-        """SL's, and with RULE_HELMS a worn Helm of the sequel's type 55 counting AC 1 (DSCLOG2's
-        PROBE_HELM_AC: ravager.HELM_TYPE, HELM_NAME; its type reads AC 0, as a hat's), and the mod's Bone
+        """SL's, and with RULE_HELMS a worn helm of the sequel's type 55 counting AC 1 (DSCLOG2's
+        PROBE_HELM_AC: ravager.HELM_TYPE, any but the hat's HAT_NAME; its type reads AC 0), and the mod's Bone
         Helm (ravager.BONE_HELM_TYPE, whatever its name)."""
         ac = super().counted_ac(creature)
         if ac is None or not self.rules & game.RULE_HELMS:
@@ -1143,7 +1143,7 @@ class RavGameData(game.GameData):
                 continue
             kind = struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
             if kind == ravager.BONE_HELM_TYPE or (
-                    kind == ravager.HELM_TYPE and struct.unpack_from("<H", item, ravager.ITEM_NAME)[0] == ravager.HELM_NAME):
+                    kind == ravager.HELM_TYPE and struct.unpack_from("<H", item, ravager.ITEM_NAME)[0] != ravager.HAT_NAME):
                 ac -= 1
         return ac
 
