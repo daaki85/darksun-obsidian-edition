@@ -67,13 +67,28 @@ class Building(unittest.TestCase):
         scripts = dict(self.stock.scripts)
         areas.apply_art(scripts, layout, art)
         areas.doorway(scripts, layout)
-        areastory.compile_story(imports, region, scripts)
+        self.made = areastory.compile_story(imports, region, scripts)
         ops = gpl.decode(scripts["MAS ", 12], b"")
         return layout, imports, scripts, ops
 
     def script(self, scripts, ops, code, arg):
         hook = [op for op in ops if op.code == code][-1]
         return gpl.decode(scripts["GPL ", hook.args[arg][1]], b"")
+
+    def test_look_names_scenery_as_the_game_does(self):
+        """Searched and switched Isles scenery showed the donor's name: "Junk" or "Lever"."""
+        table = self.stock.scripts["NAME", 1]
+        for art, mode, shown in (("device-stand", "use", "altar"), ("mirror-door", "switch", "Mirrors"),
+                                 ("curse-door", "switch", "Door"), ("lamp-switch-1", "switch", "Brazier"),
+                                 ("skimmer", "switch", "Lever"), ("table", "use", "Junk")):
+            row = [320, 320, 0, 0, {"art": "grey-isles/" + art}]
+            node = {"actions": [{"message": "Dust."}], **({"flag": "Seen"} if mode == "use" else {})}
+            self.compile([row], [{"at": [320, 320, row[4]], mode: node}], flags={"Seen": {"number": 175, "bit": 0}})
+            looks = [rows[0].data for key, data in self.made.items() if key[0] == "RDFF"
+                     for rows in [dataitems.records(data)[0]] if rows[0].kind == dataitems.ITEM]
+            names = {table[25 * n:25 * n + 25].split(b"\0")[0].decode() for n in
+                     (int.from_bytes(d[game.ITEM_NAME:game.ITEM_NAME + 2], "little") for d in looks)}
+            self.assertIn(shown, names, art)
 
     def test_a_find_marks_its_own_bit(self):
         chest = 1063
