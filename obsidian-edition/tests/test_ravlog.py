@@ -1718,12 +1718,35 @@ class PowerNameTests(unittest.TestCase):
         gd = ravlog.RavGameData.__new__(ravlog.RavGameData)
         names = dict(game.EFFECT_NAMES)
         names[69] = "Paralyzed"
-        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 305 + ["Mons305", "Mons306"]), \
+        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 305 + ["Mons305", "Mons306", "Mons307"]), \
                 mock.patch.object(game, "EFFECT_NAMES", names), \
                 mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: 69 if s == 305 else 0), \
                 mock.patch.object(ravlog.RavGameData, "_power_dice", lambda self, s: ""):
             self.assertEqual(gd.spell_name(305), "Paralysing attack")
-            self.assertEqual(gd.spell_name(306), "special attack 306")
+            self.assertEqual(gd.spell_name(307), "special attack 307")
+
+    def test_turn_undead_is_the_sequels_spell(self):
+        """Turn Undead is the sequel's spell 306 (the table's "Mons306"); SL's 190 is its Conjure Fire
+        Elemental, which floated "Turn Undead" over its caster and counted as it in the fight's summary."""
+        from unittest import mock
+        names = [""] * 190 + ["Conjure Fire Elemental"] + [""] * 115 + ["Mons306"]
+        log = ravlog.RavDiceLog(FakeGuest(0x10000))  # (the sequel's layout from here)
+        self.addCleanup(ravlog.restore_layout)
+        log.game = ravlog.RavGameData.__new__(ravlog.RavGameData)
+        floated = []
+        with mock.patch.object(ravlog.RavGameData, "spell_names", names), \
+                mock.patch.object(log, "_name", lambda c: "Dag"), \
+                mock.patch.object(log, "_float", lambda who, text, *a: floated.append(text)), \
+                mock.patch.object(log, "_fire_sun", lambda *a: ""), \
+                mock.patch("dsloader.sizes.not_person", lambda *a: None), \
+                mock.patch("dsloader.immunity.reason", lambda *a: None):
+            for spell in (190, 306):
+                record = bytearray(dicelog.Entry.SIZE)
+                struct.pack_into("<H", record, 6, spell)
+                struct.pack_into("<HHH", record, 20, 0, 1, spell)
+                struct.pack_into("<H", record, 184, dicelog.KIND_CAST)
+                log.describe(dicelog.Entry.parse(bytes(record)))
+        self.assertEqual(floated, ["Conjure Fire Elemental", "Turn Undead"])
 
     def test_power_past_255_keeps_its_dice(self):
         """Issue #550: the damage dice come from the sequel's own record (its powers go past 255), so power 278,

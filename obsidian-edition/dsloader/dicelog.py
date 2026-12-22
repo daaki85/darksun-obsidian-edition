@@ -175,11 +175,10 @@ IMAGE_VANISH = 0xBF  # (the game's own sight of an image vanishing: a "spell" a 
 # kind 14 (a summoned one) is then sent away (1000 damage)
 ABJURE_ROLL_RETURN = bytes.fromhex("83c4045a3bd07e03e968")
 ABJURE_KIND = 14
-# Turn Undead (spell 190, the priests' button): the turning routine (7ADB7h; target [BP+6], caster
+# Turn Undead (game.TURN_UNDEAD, the priests' button): the turning routine (7ADB7h; target [BP+6], caster
 # [BP+8], the priest level [BP+0Ch], the number needed [BP-6]) rolls 1d20 at 7AE4Dh and destroys an
 # undead target (1000 damage, 79A01h) on that number or more; the code after the dice call
 TURN_ROLL_RETURN = bytes.fromhex("83c4043b46fa7c156668ffffe803")
-TURN_UNDEAD_SPELL = 0xBE
 # A summoning spell picking which of its creatures comes (the routine at 7B227h, the spell its [BP+6]): the
 # Monster Summonings' three picks of 1d3, two with long jumps under the tests of the roll and one with short
 # ones, and Conjure Elemental's of 1d4 (7B2D4h), through a jump table
@@ -3694,9 +3693,7 @@ class DiceLog:
             return self.flush(now, force=True) + self._rest(e, now)
         if e.kind == KIND_CAST:
             self._cast = (e.arg(6), e.raw)  # (who cast what, for a kit's damage: DSCLOG's CAST_WHO)
-            # (Turn Undead, 190, has no name in the game's spell names: game.spell_name calls it a
-            # "special attack 190")
-            name = "Turn Undead" if e.raw == TURN_UNDEAD_SPELL else self.game.spell_name(e.raw)
+            name = self.game.spell_name(e.raw)
             self._float(e.arg(6), name, labels.SPELL_INK, now)
             self._tally.cast(self._name(e.arg(6)), name)  # (its damage the caster's: Magic Missile's)
             sun = self._fire_sun(e.arg(6), e.raw)
@@ -5516,7 +5513,7 @@ class DiceLog:
         """Turn Undead's d20 when the overlay manager has swapped its return address for an INT 3Fh
         stub (TURN_ROLL_RETURN can't be matched): the routine's frame is still (target, caster,
         &flags, level), the target undead, and [BP-6] the number the game worked out for them."""
-        if not e.parent_code.startswith(OVERLAY_TRAP) or self._cast[1] != TURN_UNDEAD_SPELL:
+        if not e.parent_code.startswith(OVERLAY_TRAP) or self._cast[1] != game.TURN_UNDEAD:
             return False
         level, need = e.parent_arg(0x0C), e.parent_local(-6)
         hd = self._turn_target(e.parent_arg(6))

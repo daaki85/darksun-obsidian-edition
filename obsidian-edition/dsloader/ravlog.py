@@ -59,6 +59,9 @@ EFFECTS: Dict[str, object] = {
     "GRACE_SPELL": ravspells.GRACE, "CLAW_SPELL": ravspells.CLAW, "FOG_SPELL": ravspells.FOG,
     "REFLECT_SPELL": ravspells.REFLECT, "SPOOK_SPELL": ravspells.SPOOK, "FRIENDS_SPELL": ravspells.FRIENDS,
     "RESTORE_YOUTH_SPELL": ravspells.RESTORE_YOUTH, "MAGICAL_STONE_SPELL": 121,
+    # the priests' Turn Undead button's (readied at 97699h; its caster level, 97E2Ah, the best of the priest
+    # classes): SL's 190 is the sequel's Conjure Fire Elemental
+    "TURN_UNDEAD": 306,
     "NEW_SPELLS": dict(ravspells.SPELLS), "NEW_SPELL_LEVELS": dict(ravspells.LEVELS),
     "INITIATIVE_EFFECTS": {10: -2, 42: 2, 91: -2},  # Blind, Hasted, Slowed
     # the attack's speed (628h:5Ch, 85899h: its halves doubled for 4, halved for 1): Paralyzed 69, and 66 and
@@ -1514,6 +1517,8 @@ class RavGameData(game.GameData):
     def spell_name(self, spell: int) -> str:
         if spell in game.POISON_POWERS:  # (the monsters' poison, a Poisoner's: the records' "Mons273" and on)
             return game.POISON_POWERS[spell]
+        if spell == game.TURN_UNDEAD:  # (the table's "Mons306")
+            return "Turn Undead"
         if 0 <= spell < len(self.spell_names) and self.spell_names[spell]:
             name = self.spell_names[spell]
             if re.fullmatch(r"Mons\d+", name):  # (the table's own label for a monster's power: "Mons305", a thri-kreen's
