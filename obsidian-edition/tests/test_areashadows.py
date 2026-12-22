@@ -1,6 +1,7 @@
 """Static and runtime floor shadows meet only once."""
 from pathlib import Path
 from types import SimpleNamespace
+import random
 import sys
 import unittest
 
@@ -59,6 +60,26 @@ class Shadows(unittest.TestCase):
         grid[5*128 + 5] = 192
         self.assertFalse(shade.walls(grid, sources={5*128 + 5: (30, 51)}))
         self.assertTrue(shade.walls(grid, sources={5*128 + 5: (30, 2)}))
+
+    def test_wake_walls_keep_to_the_helper(self):
+        # DSCLOG2 shades a blocked square only with a wall northwest, or both west and north.
+        rng = random.Random(5)
+        grid = bytes(rng.choice((0, 0, 192)) for _ in range(128*98))
+        masks = shade.walls(grid, wake=True)
+        def wall(x, y): return x >= 0 and y >= 0 and grid[y*128 + x] >= 192
+        for i, value in enumerate(grid):
+            y, x = divmod(i, 128)
+            west, north, corner = wall(x-1, y), wall(x, y-1), wall(x-1, y-1)
+            full = corner or west and north
+            expected = shade.FULL if full else 0 if value >= 192 else shade.WEST*west | shade.NORTH*north
+            self.assertEqual(masks.get(i, 0), expected, (x, y))
+
+    def test_merges_never_add_up_past_a_quarter(self):
+        low = [(1 << n) - 1 for n in (1, 65, 129, 129)]
+        ground = [*range(2, 256), 1, 1, 1, 1]
+        masks = dict(zip(range(254, 258), low))
+        for i, mask in shade.fit_masks(ground, masks).items():
+            self.assertLessEqual((mask ^ masks[i]).bit_count(), 64)
 
     def test_full_map_merges_the_nearest_masks(self):
         ground = [1 + i % 85 for i in range(255)] + [1]

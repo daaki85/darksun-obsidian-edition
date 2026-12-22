@@ -130,6 +130,8 @@ def walls(grid, wake=False, sources=None, reach=SQ):
         if not wake and shape == FULL and foot.get(i+COLS) == FULL and i-COLS not in foot:
             continue
         for (east, south), mask in cast(shape, reach):
+            if wake and not east and not south:
+                continue  # The helper never counts a wall's own square.
             j = i + south*COLS + east
             if i % COLS + east < COLS and j < len(grid):
                 result[j] = result.get(j, 0) | mask
@@ -228,22 +230,19 @@ def fit_masks(ground, masks):
     kinds = {}
     for tile, mask in count:
         kinds.setdefault(tile, set()).add(mask)
-    moved = {}
+    drawn = {pair: [pair[1]] for pair in count}  # The masks each one stands for so far.
     while len(count) > 255:
         costs = [((mask ^ other).bit_count()*count[tile, mask], tile, mask, other)
-                 for tile, mask in count if mask for other in kinds[tile]
-                 if other and other != mask and (mask ^ other).bit_count() <= SQ*SQ//4]
+                 for tile, mask in count if mask for other in kinds[tile] if other and other != mask
+                 and all((first ^ other).bit_count() <= SQ*SQ//4 for first in drawn[tile, mask])]
         if not costs:
             break
         _, tile, mask, other = min(costs)
         count[tile, other] += count.pop((tile, mask))
         kinds[tile].remove(mask)
-        moved[tile, mask] = other
-    def last(tile, mask):
-        while (tile, mask) in moved:
-            mask = moved[tile, mask]
-        return mask
-    return {i: last(ground[i], mask) for i, mask in masks.items()}
+        drawn[tile, other] += drawn.pop((tile, mask))
+    moved = {(tile, first): mask for (tile, mask), firsts in drawn.items() for first in firsts}
+    return {i: moved.get((ground[i], mask), mask) for i, mask in masks.items()}
 
 
 def apply(settings, region, src, palette, entries, imports, primary=None, sources=None):
