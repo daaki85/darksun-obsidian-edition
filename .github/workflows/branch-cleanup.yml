@@ -38,6 +38,5 @@ jobs:
           REPO: ${{ github.repository }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
           BASES: obsidian-edition
-          # Held on purpose (the user, 2026-11-30): day/night #497 and the light items #493.
-          KEEP_BRANCHES: claude/map-day-night,codex/light-items
+          KEEP_BRANCHES: ""
         run: python3 .github/scripts/branch_cleanup.py

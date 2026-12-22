@@ -59,6 +59,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
+`codex/light-items` are off its keep list. Their work came in long ago by other pull requests.
+
 **The kank, the giants and the heir's bed redrawn** (Grey Isles, both games, branch `claude/heir-in-bed`). **Changed**:
 the kank is a giant black ant with six long legs, no longer a recoloured beetle. The giants' legs pass each other when they
 walk sideways. Their chief wears the crown and string of teeth of his portrait, and is a little larger than his people. The
