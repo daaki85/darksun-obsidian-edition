@@ -23,6 +23,8 @@ of a figure round the party.
 - **A layout with its actors taken out crashes the Far Sands** on entering, because its scripts still name them. Add the
   test foes and move the area's own out of the way instead.
 - The window's rows: Shattered Lands at 320x240 shows game row r at r + r // 5, Wake at 640x480 at r * 12 // 5.
+- In Shattered Lands a figure goes black for two or three grabs just before it strikes, the party's too: the game's
+  own signal.
 - Once in a few hundred grabs DOSBox shows the title menu for one frame as the view scrolls (the page left in video
   memory).
 - Water: none seen that isn't in ROUTE.md already.
