@@ -972,7 +972,8 @@ moons (*Elves of Athas*, page 5), and Shadow Square is busiest from sunset on (*
   the square has four dancers and the caravan six. A 25h with no row left makes nobody. Character sheets run out
   sooner (Tyr has 4 to spare): creatures whose sheets have the same own word (offset 14, Shattered Lands' 16) share
   one, as all these elves do. Without that, some never appeared.
-- With Day and night off the scripts stay, and only end an evening that a saved game holds.
+- With Day and night off the scripts stay, and only end an evening that a saved game holds. Ended at night, by that or by
+  an attack on the caravan, it has the line of the flight; the morning's is for the morning.
 
 Tests: `tests/test_elvenevenings.py`.
 
