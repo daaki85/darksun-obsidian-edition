@@ -62,8 +62,9 @@ sat behind his hand; the final battle's Psionicist had the same fault), the Trus
 the Tari's axe (some poses had no hand on it), Zeefram's polearm (one frame) and the wild muls' cahulaks (blue-grey heads, now bone; two poses had the
 heads on the chest). The wild mul's black pixels are the game's own shading of his arms. All were then seen on the ground in both games. The wild
 mul's figure was put on the pens' gladiators in the test copy (object 181's picture number set to 290's in
-`dos/SEGOBJEX.GFF`). The cahulaks' heads were then drawn once more, four-bladed with a dark edge, and seen on the arena's own
-sand on the two wild muls. The polearms of Zeefram and Seref were held across the body when standing: now the butt is by the foot
+`dos/SEGOBJEX.GFF`). The cahulaks' heads were then drawn once more, four-bladed with a dark line round them, which looked like
+stamped icons, and at last in the shape of the game's own steel heads: cream on the lit side, tan, and brown in the gaps and on
+the shadow side. Seen on the arena's own sand on the two wild muls, and on Arant. The polearms of Zeefram and Seref were held across the body when standing: now the butt is by the foot
 and the hand round the shaft. The Tari's axe head got a dark edge too: without one it was lost on the warren's pale tiles.
 
 Check a new drawing's colours against `spritegear.REGIONAL` first. Browns 80-127 change with the area; 64, 134 and 168 don't.
