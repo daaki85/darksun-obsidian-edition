@@ -152,10 +152,13 @@ def _evening(place: Place, night: bool) -> list:
     return out
 
 
-def _script(body: Callable) -> bytes:
+def _script(body: Callable, called: bool = False) -> bytes:
+    """BODY as a script. One that another CALLED (14h) goes back to it (19h): 31h ends the caller too, as 15h does."""
     script = kalzith._Script()
     script.op(kalzith.BEGIN)
     body(script)
+    if called:
+        script.op(kalzith.BEGIN)
     return script.bytes()
 
 
@@ -180,7 +183,8 @@ def _arrive(place: Place, night: bool) -> bytes:
         for obj in _objects(place)[1:]:
             _op(s, 0x65, 1, first + FLEE, -obj)
         _op(s, 0x1B, 1, first + NEAR, -DANCERS[0], NEAR_BY)
-    return _script(lambda s: s.when(("expr", _evening(place, night)), lambda: on(s), lambda: _off(s, _objects(place))))
+    return _script(lambda s: s.when(("expr", _evening(place, night)), lambda: on(s), lambda: _off(s, _objects(place))),
+                   called=True)  # (the sequel's master scripts end by lighting the screen again)
 
 
 def _posts(place: Place):

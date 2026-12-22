@@ -958,7 +958,8 @@ moons (*Elves of Athas*, page 5), and Shadow Square is busiest from sunset on (*
   game's other pictures are (`icons.encode`): Shattered Lands can't draw the sequel's kind (PLNR).
 - **Scripts** GPL 226-232 (Shattered Lands, area 26) and 341-348 (the sequel, area 50), called by the area's master script. Its
   `ARRIVE` puts everyone out with 25h, or takes them off by day (5Eh to area 255). A strip across the map runs `CROSS`,
-  so nightfall and dawn during a visit count too. Each dancer's idle hook (6Fh) walks to the next of six squares round
+  so nightfall and dawn during a visit count too. `ARRIVE` goes back to the master script with 19h: 31h would end that
+  one too, before it lights the screen (the sequel's last command, 22h 37 with 1). Each dancer's idle hook (6Fh) walks to the next of six squares round
   the fire, and ends the evening when it finds day.
 - **No saved number**: the fire on the map says the evening is on. An attack takes the elves off and leaves the fire,
   so they stay away until the party comes by day.

@@ -84,6 +84,19 @@ class Evenings(unittest.TestCase):
             for flag in place.hostile:
                 self.assertEqual(Square(place, ee.ARRIVE, 22, flags=(flag,)).there, {})
 
+    def test_a_called_script_goes_back(self):
+        """19h goes back to the script that called (14h). 31h and 15h end that one too: Tyr stayed black by day,
+        its master script never reaching the command that lights the screen."""
+        for place, _ in PLACES:
+            for night in (True, False):
+                made = {n: gpl.decode(code, b"") for n, code in ee.scripts(place, night).items()}
+                called = {op.args[1][1] for ops in made.values() for op in ops if op.code == 0x14} \
+                    | {place.scripts + ee.ARRIVE}  # (the master script's)
+                self.assertEqual(called, {place.scripts + ee.ARRIVE})
+                for number in called:
+                    ends = [op.code for op in made[number][1:] if op.code in (0x15, 0x19, 0x31)]
+                    self.assertEqual(ends[0], 0x19, number)
+
     def test_struck_they_stay_away_for_the_night(self):
         for place, _ in PLACES:
             left = Square(place, ee.FLEE, 22, ee._objects(place))
