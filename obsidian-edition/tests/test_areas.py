@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areamap, areas, gff, gpl, kalzith, ravager
+from dsloader import areamap, areanumbers, areas, gff, gpl, kalzith, ravager
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 
@@ -353,6 +353,31 @@ class AreaChecks:
         with self.assertRaisesRegex(ValueError, "spacing"):
             numbers()
 
+    def test_a_door_keeps_its_pair(self):
+        """A second gate placed first in the list leaves the first gate's two numbers, and the switch that opens it,
+        as a save knows them; a gate moved keeps its own; one taken away leaves its pair to no other kind of door."""
+        from dsloader import areanumbers, areastory
+        rav = self.game == "wotr"
+        first, width = (2485, 29) if rav else (2191, 48)
+        book = areanumbers.Book()
+
+        def gate(x):
+            return [dict(at=[x+i*width, 762, first+i], door={}) for i in (0, 1)]
+
+        def numbers(*gates):
+            mine = book.of(40)
+            got = areastory.door_numbers([a for g in gates for a in g], self.stock.objects, rav, (), mine)
+            mine.keep()
+            return got
+        old = numbers(gate(900))
+        both = numbers(gate(500), gate(900))
+        self.assertEqual({k: both[k] for k in old}, old)
+        self.assertEqual(len(set(both.values())), 4)
+        moved = numbers(gate(500), gate(1200))
+        self.assertEqual([moved[1200+i*width, 762, first+i] for i in (0, 1)], list(old.values()))
+        other = areastory.door_numbers(gate(900), self.stock.objects, rav, (), book.of(41))
+        self.assertFalse(set(other.values()) & set(both.values()))  # (another map's)
+
     def test_doorway_on_a_map_with_the_loaders_own_scenes(self):
         # (Tyr's night feyrs run from past the end of its master script: a map entered from Tyr was left out)
         from dsloader import areahooks
@@ -391,6 +416,37 @@ class AreaChecks:
             ops = gpl.decode(scripts["GPL ", use.args[1][1]], b"")
             targets = [o.args[1][1] for o in ops if o.code == gpl.DO_ACTION]
             self.assertEqual(set(targets), {-primary})
+
+    def test_a_built_door_and_its_switch_keep_their_numbers(self):
+        """As built: a second gate first in the list leaves both leaves of the first, and what its switch opens."""
+        from dsloader import areaart, areanumbers, areastory
+        rav = self.game == "wotr"
+        first, width, lever = (2485, 29, 1337) if rav else (2191, 48, 2243)
+        book = areanumbers.Book()
+
+        def gate(x):
+            return [dict(at=[x+i*width, 762, first+i], door={}) for i in (0, 1)]
+
+        def build(gates):
+            actors = [*gates, dict(at=[700, 762, lever], switch={"actions": [{"open": [900//16, 47]}]})]
+            layout = dict(self.layout, actors=actors,
+                          objects=[[None, [x, y, 0, 0, n]] for x, y, n in (a["at"] for a in actors)])
+            imports = areaart.Imports(self.stock)
+            imports.numbers = book.of(self.dst)
+            region, _ = self.stock.build(layout, borrowed=imports)
+            scripts = dict(self.stock.scripts)
+            areas.doorway(scripts, layout)
+            areastory.compile_story(imports, region, scripts)
+            imports.numbers.keep()
+            leaves = {r[0]: abs(r[4]) for r in areas.OBJECT.iter_unpack(region["ETAB", self.dst])
+                      if r[1] == 762 and 900 <= r[0] <= 900+width}
+            switch = [o.args[1][1] for o in gpl.decode(scripts["MAS ", self.dst], b"")
+                      if o.code == 0x6d and abs(o.args[2][1]) >= 20000]
+            opened = {o.args[1][1] for s in switch for o in gpl.decode(scripts["GPL ", s], b"") if o.code == gpl.DO_ACTION}
+            return leaves, opened
+        old = build(gate(900))
+        self.assertEqual((len(old[0]), old[1]), (2, {-old[0][900]}))
+        self.assertEqual(build(gate(500) + gate(900)), old)
 
     def test_stock_magic(self):
         from dsloader import areasheet, dataitems
@@ -445,7 +501,7 @@ class AreaChecks:
 
         def build():
             imports = areaart.Imports(self.stock)
-            imports.reserved = {"old/record": 0}
+            imports.numbers = areanumbers.Book({"6": {"item": {"record": 0}}, "7": {}}).of(7)
             region, _ = self.stock.build(layout, borrowed=imports)
             chunks = dict(self.stock.scripts)
             areas.doorway(chunks, layout)
@@ -557,8 +613,9 @@ class AreaChecks:
         rav = self.game == "wotr"
         identities = {}
         # (a figure built on a Shattered Lands creature takes a profile only to lose that creature's
-        # defences: the silt spawn on the Dagolar slime)
-        self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) - {"silt-spawn"})
+        # defences: the silt spawn on the Dagolar slime, the silt runners on creatures of the game's)
+        self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) -
+                         {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
             rules = isles.profile(ref)

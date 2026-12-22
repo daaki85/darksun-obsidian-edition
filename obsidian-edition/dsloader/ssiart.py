@@ -70,7 +70,7 @@ def build(imports, ref):
     stock = imports.stock
     local = game == stock.game
     source = stock if local else stock.other
-    obj = imports.allocate(creature=frame is None)
+    obj = imports.allocate(f"art {name}", creature=frame is None)
     img = source.objects["BMP ", bmp]
     if frame is None:
         # Private picture so completing the movement never changes SSI's scripts.

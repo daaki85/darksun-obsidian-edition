@@ -686,22 +686,29 @@ dust, which turns as you watch.
 
 ## The Grey Isles
 
-*Shattered Lands only.* The first part of the Grey Isles is in every Shattered Lands game started from
-the Loader, with no switch. The Grey Isles were an expansion SSI planned and dropped. A cut in the
-ridge on the east side of the Elven Slavers' area opens onto three new areas. They are the Far Sands,
-a cliff over the Silt Sea and an old halfling tunnel towards the isles. Laussa and the sage each have a new answer about the tunnel.
+*Shattered Lands only.* The Grey Isles are in every Shattered Lands game started from the Loader, with no
+switch. They were an expansion SSI planned and dropped, and the mod builds it in four acts. A cut in the
+ridge on the east side of the Elven Slavers' area opens the way. Laussa and the sage each have a new answer
+about the old tunnel there.
 
-- **What is there**: new foes, a camp of salt traders with a story of their own, a ghost and treasure.
-  Deeds earn experience as well as fights. Some foes come back on a later visit, even after a win. One
-  fight there wants magic weapons.
-- **Resting**: there are fires to rest at, and water, on the way.
-- **The Journal** (the [Loader's Journal tab](LOADER.md#the-journal-tab)) keeps the road's two stories
-  under "The Grey Isles road".
-- **Where it ends**: in this release the road stops at a fall of rock inside the tunnel. The way to the
-  isles opens in a later release. The way back is the way you came.
+- **Act 1, the road**: the Far Sands, a cliff over the Silt Sea and an old halfling tunnel towards the isles.
+  Salt traders camp on the sands, and one of them has lost her brother.
+- **Act 2, two sides**: past the tunnel's lamps lies the merchants' isle. House Tsalaxa keeps an outpost
+  there, and a ssurran tribe lives across the silt. Each side blames the other.
+- **Act 3, the truth**: the Druid's isle, the giants' isle and the ruins of an old curse. Something on the
+  isles steals people's faces, and a cure is needed.
+- **Act 4, the maze**: below the ruins, the shapechangers' maze and their ruler. How the house and the tribe
+  part decides who comes to help at the game's last battle.
+- **What is there**: new people, foes, treasure, and a set of armour to finish. Deeds earn experience as
+  well as fights. Some foes come back on a later visit, even after a win. Some fights want magic weapons.
+- **Resting**: there are fires to rest at, and water, on the road.
+- **The Journal** (the [Loader's Journal tab](LOADER.md#the-journal-tab)) keeps the road's two stories under
+  "The Grey Isles road" and the isles' own under "The Grey Isles".
+- **Saving**: save outside the Isles' maps. A later release that changes any Isles map can break a save made
+  on one ([older saves](README.md#compatibility-with-older-saves)).
 
-With the mod's [new items](FEATURES.md#new-items) off, its magic items there give way to a torch, a
-plain staff sling or arrows. Where each item is: [items](ITEMS.md) (spoilers). Wake of the Ravager has no Grey Isles.
+With the mod's [new items](FEATURES.md#new-items) off, its magic items there give way to plainer finds,
+such as a torch, a plain staff sling or arrows. Where each item is: [items](ITEMS.md) (spoilers). Wake of the Ravager has no Grey Isles.
 
 ## No manual check
 
