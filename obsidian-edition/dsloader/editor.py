@@ -2,14 +2,16 @@
 import copy
 import json
 import struct
+import subprocess
 import sys
+import tempfile
 import tkinter as tk
 from pathlib import Path
 from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, arealimits, areas, areaset, areastory, gpl, gff, isles, islesart, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, arealimits, areas, areaset, areastory, areatest, gpl, gff, isles, islesart, launch, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
@@ -50,6 +52,8 @@ class Editor:
         self.tool = tk.StringVar(value=terrain.SINGLE)
         self.status = tk.StringVar(value="Choose a game folder to begin.")
         self.selected = self.pending = self.door_drag = None
+        self.test, self.testing = {"hour": areatest.DEFAULT_HOUR, "on": []}, False  # the last test's choices
+        self.testing_game = None
         self.photos = []
         self.x11 = root.tk.call("tk", "windowingsystem") == "x11"
         self.zoom = 1
@@ -83,7 +87,7 @@ class Editor:
                                ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load),
                                ("Save", self.save), ("Save as", lambda: self.save(True)),
                                ("Undo", self.undo), ("Doorway", self.door), ("Scripts", self.scripts),
-                               ("Check area", self.check_area), ("Shadows", lambda: self.switch("Shadows"))):
+                               ("Check area", self.check_area), ("Test from here", self.test_here), ("Shadows", lambda: self.switch("Shadows"))):
             menu.button(bar, label, command, active=label == "Save").grid(row=0, column=len(bar.winfo_children()))
         buttons = bar.winfo_children()
         def wrap(event):
@@ -501,6 +505,76 @@ class Editor:
         self.menu.show(window)
         return window
 
+    def test_here(self):
+        """Play the map as it stands, from the square clicked next."""
+        if not self.layout or self.neighbour:
+            self.status.set("Open the area you want to test first.")
+            return
+        self.testing = True
+        self.status.set("Click the square where the party should start.")
+
+    def test_page(self, col, row):
+        if not areacheck.walkable(self.region["GMAP", self.layout["area"]], col, row):
+            self.status.set(f"{col}, {row} is blocked. Choose Test from here again and click open ground.")
+            return
+        try:
+            names = areatest.choices(self.layout, self.stock.game)
+        except ERRORS as error:
+            messagebox.showerror("Test from here", str(error))
+            return
+        window, panel = self.menu.dialog(self.root, "Test from here")
+        top = tk.Frame(panel, bg=NIGHT)
+        top.pack(pady=4)
+        self.menu.label(top, f"Start at {col}, {row}    Hour (0 to 23)").pack(side="left", padx=8)
+        hour = self.menu.entry(top, 4)
+        hour.insert(0, str(self.test["hour"]))
+        hour.pack(side="left")
+        ticked = {name: tk.BooleanVar(window, name in self.test["on"]) for name in names}
+        if names:
+            self.menu.label(panel, "Tick what has already happened", GOLD).pack(pady=(8, 2))
+            grid = tk.Frame(panel, bg=NIGHT)
+            grid.pack(padx=8)
+            columns = 1 + (len(names)-1) // 14
+            for i, (name, on) in enumerate(ticked.items()):
+                tk.Checkbutton(grid, text=name, variable=on, bg=NIGHT, fg=INK, selectcolor=WELL, anchor="w",
+                               activebackground=NIGHT, activeforeground=GOLD, highlightthickness=0,
+                               font=("Helvetica", -15)).grid(row=i//columns, column=i%columns, sticky="w", padx=6)
+        for line in ("Load any save and take one step. The step brings you here.",
+                     "Every other flag of this map starts off.",
+                     "Saves you make during a test are not kept."):
+            self.menu.label(panel, line, GOLD).pack(pady=2)
+
+        def start():
+            on = [name for name, value in ticked.items() if value.get()]
+            try:
+                self.test = {"hour": areas.number(int(hour.get()), 0, 23), "on": on}
+                self.start_test((col, row))
+            except ERRORS as error:
+                messagebox.showerror("Test from here", str(error), parent=window)
+                return
+            window.destroy()
+        row_of = tk.Frame(panel, bg=NIGHT)
+        row_of.pack(pady=8)
+        self.menu.button(row_of, "Cancel", window.destroy).pack(side="left", padx=10)
+        self.menu.button(row_of, "Start the game", start, active=True).pack(side="left", padx=10)
+        self.menu.show(window)
+        return window
+
+    def start_test(self, square):
+        """Write the plan and start the game on it (areatest.py), in a Loader of its own."""
+        if self.testing_game and self.testing_game.poll() is None:
+            raise ValueError("Close the game of the last test first")
+        layouts = {name: json.loads(path.read_text(encoding="utf-8"))
+                   for name, path in areaset.files(self.stock.game).items()}
+        file = self.path.name if self.path and self.path.name in layouts else "this-map.json"
+        self.compiled(self.path, *self.built())
+        layouts[file] = self.layout
+        plan = areatest.write(Path(tempfile.gettempdir(), "dsun-area-test"), self.stock.game, layouts, file, square, **self.test)
+        folder = ["--ravager" if self.stock.game == "wotr" else "--game-dir", str(self.stock.folder)]
+        self.testing_game = subprocess.Popen([sys.executable, "-m", "dsloader", "play", *folder, "--area-test", str(plan)],
+                                             cwd=launch.HERE)
+        self.status.set("The game is starting. Load any save and take one step.")
+
     def findings(self, title, issues, visit, usage=()):
         window, panel = self.menu.dialog(self.root, title)
         for row in usage:
@@ -556,15 +630,28 @@ class Editor:
         else:
             self.status.set("Open the area you want to script first.")
 
+    def built(self):
+        borrowed = areaart.Imports(self.stock)
+        region, art_chunks = self.stock.build(self.layout, borrowed=borrowed)
+        chunks = dict(self.stock.scripts)
+        areas.apply_art(chunks, self.layout, art_chunks)
+        areas.doorway(chunks, self.layout)
+        return borrowed, region, chunks
+
+    def compiled(self, path, borrowed, region, chunks):
+        """The map's story built as the Loader will build it, so a fault shows here."""
+        taken = areastory.reservations(self.stock.game, path)
+        areastory.validate_flags(self.stock, self.layout.get("flags", {}), taken, self.layout.get("counters", {}))
+        edits = areastory.compile_story(borrowed, region, chunks, taken)
+        arealimits.require_room(arealimits.measure(borrowed, region, chunks, edits))
+        if "counters" in borrowed.layout:
+            self.layout["counters"] = borrowed.layout["counters"]
+
     def save(self, choose=False):
         if not self.layout:
             return
         try:
-            borrowed = areaart.Imports(self.stock)
-            region, art_chunks = self.stock.build(self.layout, borrowed=borrowed)
-            chunks = dict(self.stock.scripts)
-            areas.apply_art(chunks, self.layout, art_chunks)
-            areas.doorway(chunks, self.layout)
+            made = self.built()
             path = self.path
             if not path or choose:
                 folder = areas.LAYOUTS / self.stock.game
@@ -578,12 +665,7 @@ class Editor:
             if path.suffix.lower() != ".json":
                 raise ValueError("Save a .json layout")
             areas.check_slot(self.stock, self.layout, path)
-            taken = areastory.reservations(self.stock.game, path)
-            areastory.validate_flags(self.stock, self.layout.get("flags", {}), taken, self.layout.get("counters", {}))
-            edits = areastory.compile_story(borrowed, region, chunks, taken)
-            arealimits.require_room(arealimits.measure(borrowed, region, chunks, edits))
-            if "counters" in borrowed.layout:
-                self.layout["counters"] = borrowed.layout["counters"]
+            self.compiled(path, *made)
             gff.write_atomic(str(path), (json.dumps(self.layout, separators=(",", ":")) + "\n").encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
             self.status.set(f"Saved {path}")
@@ -1295,6 +1377,10 @@ class Editor:
             self.map.scan_mark(event.x, event.y)
             return
         col, row = x//SQ, y//SQ
+        if self.testing:
+            self.testing = False
+            self.test_page(col, row)
+            return
         key = self.door_at(x, y)
         if key and not getattr(event, "state", 0) & 1:
             self.before()

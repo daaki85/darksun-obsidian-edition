@@ -1237,6 +1237,8 @@ class DiceLog:
         self.load_picked(settings.get("pickpocketed", []), known=picked_known)
         self.rules = game.rules_from_settings(settings)
 
+    area_test = None  # (the area editor's "Test from here", areatest.Test: cmd_play sets it)
+
     def follow_switches(self, now: Optional[float] = None) -> bool:
         """With no Loader window (the dice log on its own, or the game started without one):
         settings.json looked at once a second, and when it has changed (by hand, say), its quick
@@ -5750,6 +5752,7 @@ DiceLog.PASS = (
     PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
     PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED, says=False),
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
+    PassStep("area_test", lambda log, now, loading: log.area_test and log.area_test.watch(log), LOADED, says=False),  # (the editor's "Test from here")
     PassStep("tracker", lambda log, now, loading: log.tracker.check(now), LOADED),
     PassStep("item_watches", lambda log, now, loading: log._item_watches(), LOADED),
     PassStep("mend_saves", lambda log, now, loading: log._mend_saves(), LOADED),  # (a loaded party's saves: savemend)

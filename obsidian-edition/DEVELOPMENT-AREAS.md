@@ -736,6 +736,17 @@ saved numbers are free. From `obsidian-edition/`:
 python -m dsloader.areaset "C:/Games/Shattered Lands" --other "C:/Games/Wake of the Ravager"
 ```
 
+**Test from here** (`areatest.py`) starts `python -m dsloader play
+--area-test PLAN`. The plan is a folder in the system's temporary folder
+with every layout (the open one as it stands) and `test.json` (area, square,
+hour, flags). `areas.install` reads the layouts from it and adds a script to
+the Loader's copy that writes the map's saved numbers (16h) and moves the
+party (5Eh). Once a save is loaded, the dice log moves the clock on to the
+hour and puts a box trigger that runs the script on the eight squares round
+the leader, once for each load (a clock that goes back). The records'
+addresses are `playtest/startat.py`'s. The saves are read as the game starts
+and put back when it closes.
+
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:
 `"shared":{"Hired":"tsalaxa-outpost.json"}`. The second map reads and sets

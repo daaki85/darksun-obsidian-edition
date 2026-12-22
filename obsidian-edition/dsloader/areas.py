@@ -475,6 +475,9 @@ def install(folder, dos, game, other_folder=None):
             OverflowError, RecursionError, gff.GffError, gpl.ScriptError) as e:
         LEFT_OUT.append(f"the new areas ({e})")
         return f"Could not build {game} areas: {e}"
+    from . import areatest
+    if areatest.CURRENT and areatest.CURRENT.game == game:
+        areatest.CURRENT.install(dos)
     return None
 
 

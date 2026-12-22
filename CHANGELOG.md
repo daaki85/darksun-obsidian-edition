@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The area editor's Test from here** (branch `claude/area-test-here`).
+**New**: a click on the map starts the game with the party going to that square, at the hour and with the story
+flags you tick, in either game. The map needn't be saved first, and saves made in a test aren't kept.
+
+**The area editor adds to the games' own talks and scenes, and checks all maps together** (#1285).
+**New**: a layout can add scenes to an original script in either game (`hooks`), bring its own people into one
+(`spawn`, `send`) and ask questions that read and set flags in a Shattered Lands talk. **Check all maps** finds
+what one map's check can't: missing maps, moves into walls, flags nobody sets, saved numbers running out.
+
 **Grey Isles: the rest of Acts 3 and 4 placed in the staged maps** (branch `claude/isles-acts-3-4-placed`).
 **Dev**: the drafts of slices 3A-3C and 4B-4D (the Druid's isle, the giants' isle, the cure and the peace, the
 ruins, the fear maze) go into the staged layouts with the drafts' `place.py`, on the merged outer maps (#1272)

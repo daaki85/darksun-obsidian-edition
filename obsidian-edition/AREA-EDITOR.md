@@ -411,6 +411,24 @@ together. It names areas the game would start without, moves that put the
 party inside a wall or on a map that isn't there, and flags that one area
 waits for and none sets.
 
+## Try it from any square
+
+Press **Test from here** and click the square where the party should start.
+You don't have to save the map first.
+
+1. Set the hour, and tick the story flags that should already be set. Every
+   other flag of the map starts off, and its foes and visits start fresh.
+2. Press **Start the game**. It opens as the Loader opens it, with every map
+   in place, those still being made too.
+3. Load any save and take one step. The party arrives on your square.
+4. To start over, load the save again and take a step. After you change the
+   map or a flag, close the game and press **Test from here** again.
+
+Saves you make in a test go away when the game closes, and your own come
+back as they were. Quick saves and autosaves are off meanwhile.
+
+![Test from here on the Merchants' Isle: the start square, the hour and the story flags](docs/area-editor/test-from-here.png)
+
 ## Save, play and share
 
 1. Press **Save**. Keep the suggested folder beside the Loader, `areas/sl`

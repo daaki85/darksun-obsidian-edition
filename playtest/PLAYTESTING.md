@@ -1030,6 +1030,10 @@ to check the clear approach to the seat.
   added reply by checking the other lines are still offered after it.
   [Stock scenes](logs/2026-12-22-stock-scenes.md)
 
+- **A map with its flags and hour set**: the area editor's **Test from here** (or `dsloader play --area-test PLAN`,
+  areatest.py) sets a layout's flags by name and rolls its encounters, which `startat.py` doesn't. On Linux it
+  needs a stand-in `DOSBOX/DOSBox.exe` that runs `dosbox "$@"`. [Test from here](logs/2026-12-22-test-from-here.md)
+
 - **The last battle without the story** (SL area 10): `gameflags.py 270=1 n49=1` (2 for the commander), then
   `startat.py` to another area and back to 0x0A. `hp.py 1` lowers allies too.
   [Stock scenes](logs/2026-12-22-stock-scenes.md)
