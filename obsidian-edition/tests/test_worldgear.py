@@ -75,6 +75,14 @@ class WorldGearTests(unittest.TestCase):
                                 "Demothi": ["Bone Short Sword", 6], "Seref": [6, 7], "Rogue Shaman": [6]})
         self.assertEqual((gifts[55,].items, gifts[55,].clone), ((), (121, 2560)))
 
+    def test_drawn_armed(self):
+        """People whose figures hold a weapon but who carried none (Daaki's pick, 2026-12-22) carry it; the two
+        preservers a dagger, all their class may use."""
+        kinds = {g.objects[0]: [struct.unpack_from("<H", r, game.ITEM_TYPE)[0] for r in g.items] for g in worldgear.GIFTS}
+        for obj, kind in ((23, game.BONE_AXE_TYPE), (83, game.BONE_AXE_TYPE), (8, worldgear.CLUB_TYPE), (25, worldgear.CLUB_TYPE),
+                          (17, 3), (72, 3), (19, game.BONE_DAGGER_TYPE), (78, game.BONE_DAGGER_TYPE)):
+            self.assertEqual(kinds[obj], [kind], obj)
+
     def test_ravager_kinds(self):
         """Wake of the Ravager's weapon kinds: each its own type and name (DSCLOG's), sold (the Bowyer the
         thrown ones; no net), and the sequel's own type noted for each."""

@@ -512,6 +512,17 @@ GIFTS: Tuple[Gift, ...] = (
     Gift("Demothi", (weapon(BONE_SHORT_SWORD), LEATHER_CHEST_ITEM), (191,), 0x07),
     Gift("Seref", (LEATHER_CHEST_ITEM, LEATHER_ARM_ITEM), (SEREF,), 0x1A),
     Gift("Rogue Shaman", (LEATHER_CHEST_ITEM,), (77,), 0x0F),
+    # ... and those whose figures hold a weapon, but who carried none (Daaki's pick, 2026-12-22): Karas and the nine
+    # gladiators Arant holds, the warren chief's daughter, Mow, the Druid of the Steaming Waters, Balkazar's image; the
+    # preservers, Jasmine and the Sage, a dagger, all their class may use (Jasmine's figure held a sword: npcloadouts.py)
+    Gift("Karas", (weapon(BONE_AXE),), (23,), 0x04),
+    Gift("Gladiator", (weapon(BONE_AXE),), (83,), 0x04),
+    Gift("Chief Daughter", (weapon(weaponchoice.PLAIN[KIND("club")]),), (8,)),
+    Gift("Mow", (weapon(weaponchoice.PLAIN[KIND("club")]),), (25,), 0x27),
+    Gift("Druid of Waters", (weapon(weaponchoice.PLAIN[KIND("quarterstaff")]),), (17,), 0x21),
+    Gift("Balkazar's Image", (weapon(weaponchoice.PLAIN[KIND("quarterstaff")]),), (72,), 0x0D),
+    Gift("Jasmine", (weapon(BONE_DAGGER),), (19,)),
+    Gift("Sage", (weapon(BONE_DAGGER),), (78,), 0x07),
     Gift("Castle Guard", (), (55,), 0x1C, clone=(121, 2560)),  # (one of six)
     # Wake of the Ravager's weapons on people of the like (the backport's report, its section 3):
     # the arena's gladiators (181, three in the pens' region) a double spear in place of the club,

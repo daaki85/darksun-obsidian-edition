@@ -13,6 +13,7 @@ SL = {
     14: (("sl-724-staff", ()),),
     16: (("sl-258-mace", ()),),
     18: (("sl-980-polearm", (128,)), ("sl-980-quarterstaff", (3,))),
+    19: (("sl-2155-dagger", (139,)),),
     20: (("sl-724-great-sword", (158,)),),
     21: (("sl-394-long-sword", ()),),
     22: (
@@ -20,6 +21,7 @@ SL = {
         ("sl-258-bone-cahulaks", (21,)),
         ("sl-258-long-sword-wood-shield", (45,)),
     ),
+    23: (("sl-239-bone-axe", (119,)),),
     26: (("sl-1563-dagger", ()),),
     27: (("sl-1563-dagger", ()),),
     28: (("sl-980-long-sword-leather-shield", ()),),
@@ -41,6 +43,7 @@ SL = {
     79: (("sl-246-long-sword", ()),),
     81: (("sl-1080-dagger", (17,)),),
     82: (("sl-246-long-sword", ()),),
+    83: (("sl-239-bone-axe", (119,)),),
     87: (("sl-1669-cahulaks", (147,)),),
     88: (("sl-424-short-sword", (118,)),),
     89: (("sl-424-club", (18,)),),

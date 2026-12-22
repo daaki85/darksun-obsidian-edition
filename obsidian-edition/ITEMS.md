@@ -280,7 +280,8 @@ Springs; Deepbiter is its magic one.
 Some of the people the party fights had nothing in hand in the game and struck bare-handed: Seref's
 Drajian Guards and the slave village's, the White Sand Outlaws, the Lower Castle's one unarmed
 Guard, Arant's lazy guard, the final battle's Psionicist, the arena's Tohr-kreen, the high warren's
-Tari guards, Zeefram, Mirlon, the Trustee, Dinos and Demothi. With the new
+Tari guards, Zeefram, Mirlon, the Trustee, Dinos, Demothi, Karas and the captive gladiators,
+the warren chief's daughter, Mow, the Druid of the Steaming Waters, Balkazar's image, Jasmine and the Sage. With the new
 items each carries what the armed of their kind carry, or plain gear to match (in the table below).
 
 | Icon | Type | Material | Sold by | Carried by, or found in | Notes |
@@ -288,8 +289,8 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/bone-long-sword.png) | long sword | bone | Jark, Weapon Merchant | Ranger, Templar, Chaero, Castle Guard, Arant's Guard, Warrior, Dagolar Guard, Caravan Guard, Guard, Lt. Kwerin, Slaver Guard, Messenger, Visitor, Renegade, Silt Runner, the White Sand Outlaws (Slave Hunters) and Arant's lazy guard (the mod's) | — |
 | ![](docs/items/metal-long-sword.png) | long sword | metal | Weapon Merchant | Uskuye, Elven Leader, Elite Guard, Village Hero, a chest in the warrens | — |
 | ![](docs/items/obsidian-long-sword.png) | long sword | obsidian | Jark, Weapon Merchant | Wyvern Master, Arant, Keldar, Kurzak, Guard, Chaya, Uskuye, Arena Guard, Caravan Master, Chahl, Mayor of Gedron, Merzol, Council Member, the arena's champions (the elf) | — |
-| ![](docs/items/club.png) | club | wood | Weapon Merchant | Warren Chief, Churrr, Tari (the high warren's three gate guards' are the mod's), Skull Guardian, Worshipper, Low Warren Thug, the Trustee (the mod's), Guard, a dead body in the arena, a chest in the Wyrm Belly, a weapon rack in the Subterranean Temple; "Striker", a plain club, on the ground in the Lower Castle | — |
-| ![](docs/items/bone-dagger.png) | dagger | bone | Jark, Weapon Merchant | Defiler, Dinos, the arena's champions (the defiler) | **new**: 1d4: the only dagger a water cleric can use; a water cleric's starting dagger |
+| ![](docs/items/club.png) | club | wood | Weapon Merchant | Warren Chief, Churrr, Tari (the high warren's three gate guards' are the mod's), Skull Guardian, Worshipper, Low Warren Thug, the Trustee, the warren chief's daughter and Mow (the mod's), Guard, a dead body in the arena, a chest in the Wyrm Belly, a weapon rack in the Subterranean Temple; "Striker", a plain club, on the ground in the Lower Castle | — |
+| ![](docs/items/bone-dagger.png) | dagger | bone | Jark, Weapon Merchant | Defiler, Dinos, Jasmine, the Sage, the arena's champions (the defiler) | **new**: 1d4: the only dagger a water cleric can use; a water cleric's starting dagger |
 | ![](docs/items/metal-dagger.png) | dagger | metal | — | Tobrian | **new**: the game's dagger, in metal |
 | ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku | — |
 | ![](docs/items/stone-dagger.png) | dagger | stone | Jark, Weapon Merchant | Balkazar, Dagolar, Wyrmias, Tobrian, Villager, Linara, Maris, a chest in Dagolar's tunnels, on the ground in the Wyrm School (the Hermit's is Nightsliver with the mod), the final battle's Psionicist (the mod's) | — |
@@ -299,7 +300,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/bone-mace.png) | mace | bone | Jark, Weapon Merchant | Wyvern Master, Krikor, Templar, a chest in the Wyrm Belly, a chest in Dagolar's tunnels | — |
 | ![](docs/items/metal-mace.png) | mace | metal | — | Templar | **new**: the game's mace, in metal |
 | ![](docs/items/obsidian-mace.png) | mace | obsidian | Jark, Weapon Merchant | Tari | **new**: the game's Mace (1d6+1), in obsidian (its only obsidian mace is Blackmace) |
-| ![](docs/items/bone-axe.png) | axe | bone | Jark, Weapon Merchant | the high warren's Tari guards | **new**: 1d8; weighs 3 lb, so not HEAVY (over 3 lb): it goes in either hand with another weapon, and [backstabs](HOW-THE-GAME-WORKS.md#attacks-from-behind-and-backstabs) |
+| ![](docs/items/bone-axe.png) | axe | bone | Jark, Weapon Merchant | the high warren's Tari guards, Karas and the captive gladiators | **new**: 1d8; weighs 3 lb, so not HEAVY (over 3 lb): it goes in either hand with another weapon, and [backstabs](HOW-THE-GAME-WORKS.md#attacks-from-behind-and-backstabs) |
 | ![](docs/items/metal-axe.png) | axe | metal | — | Slaver Guard, Uzoma, a weapon rack in the Lower Castle, a weapon rack in the Subterranean Temple, a weapon rack in the slave pens | — |
 | ![](docs/items/obsidian-axe.png) | axe | obsidian | Weapon Merchant | Merzol | **new**: 1d8; 3 lb, as the bone axe |
 | ![](docs/items/bone-great-axe.png) | great axe | bone | Jark, Weapon Merchant | Scar's henchmen | **new**: 1d10, two-handed; lighter than metal (and breaks as bone does); a warrior's starting great axe |
@@ -307,7 +308,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/obsidian-great-axe.png) | great axe | obsidian | Jark, Weapon Merchant | — | **new**: 1d10, two-handed; a fire or earth cleric's starting great axe |
 | ![](docs/items/metal-pick.png) | pick | metal | Weapon Merchant | — | **new**: the game's pick, in metal; 1d6+1, the footman's pick (2d4 against a large target with [Creature size](FEATURES.md#creature-size)) |
 | ![](docs/items/stone-pick.png) | pick | stone | — | on the ground in the Hot Springs (two); a starting weapon | 1d6+1, the footman's pick (the game's 1d4+1); 2d4 against a large target with [Creature size](FEATURES.md#creature-size) |
-| ![](docs/items/quarterstaff.png) | quarterstaff | wood | Jark, Weapon Merchant | Mikquetzl, Troop Leader, Dakaren, Dagolar, Wyrmias, Hermit, Father Garyn, Notaku, a weapon rack in the Lower Castle, a skeleton in the Undermountain, a chest, a weapon rack in the slave pens | — |
+| ![](docs/items/quarterstaff.png) | quarterstaff | wood | Jark, Weapon Merchant | Mikquetzl, Troop Leader, Dakaren, Dagolar, Wyrmias, Hermit, Father Garyn, Notaku, the Druid of the Steaming Waters and Balkazar's image (the mod's), a weapon rack in the Lower Castle, a skeleton in the Undermountain, a chest, a weapon rack in the slave pens | — |
 | ![](docs/items/bone-polearm.png) | polearm | bone | Weapon Merchant | a weapon rack in the Lower Castle, a weapon rack in the slave pens, one of the arena's Silt Runners, Legcrusher in the slave pens (the mod's) | reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), held with no other weapon (a shield is fine) |
 | ![](docs/items/metal-polearm.png) | polearm | metal | — | Zeefram, the Subterranean Temple's gate guard | **new**: the game's polearm, in metal; an earth cleric's starting polearm; reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), as the bone one |
 | ![](docs/items/gythka.png) | gythka | bone | Jark, Weapon Merchant | Guardian, the arena's Tohr-kreen (the mod's: its picture holds one) | — |

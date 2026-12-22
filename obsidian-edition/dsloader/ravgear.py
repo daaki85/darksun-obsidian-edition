@@ -323,6 +323,7 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # people the party fights who carried nothing, and who strike no more often with a weapon than with a fist
     369: ("bone dagger",),       # the Pyramid garden's five defilers, with the Woman in White
     246: ("bone short sword",),  # the thief among the guards of the mind flayers' laboratory
+    11: ("bone dagger",),        # Nnamdi, a preserver, whose figure holds one
     160: (ROBE,),                    # Fermin, the defiler at the Crypt's door (the walkthrough's old man, killed)
     3088: ("metal dagger", "armor +3", "gem"),
     3089: ("bone helm", "torch"),
