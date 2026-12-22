@@ -239,6 +239,11 @@ private repository's `guide/wake-of-the-ravager-walkthrough.txt` to `$WORK/guide
 sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private repository, or put at
 `$WORK/dl/rav.exe`), into `$WORK/rav`; it plays in DOSBox by [its recipe](RESEARCH-RAVAGER.md#wake-of-the-ravager).
 
+A second guide to each game, gibberishh's, comes with them: `$WORK/guide/sorcerers-sl.txt` and
+`sorcerers-ravager.txt`. The private repository's `guide/sorcerers/` also has the guides' numbered maps
+and their pages (open `darksun1/index.html` or `darksun2/index.html`): look there for where on a map
+something is. A number in the text ("the door at 1") is a mark on that chapter's map.
+
 ## Loading and saving
 
 - **Loading**: the title (two clicks), then the main menu: START GAME, CREATE CHARACTERS, LOAD
