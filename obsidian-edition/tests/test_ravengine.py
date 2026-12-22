@@ -80,7 +80,7 @@ class SiteTests(unittest.TestCase):
     def site(self, routine, **regs):
         """ROUTINE entered as SITE leaves it (the INT's frame on the stack, the game's BP); its flags as it returns."""
         sp = BP - 0x40
-        self.mu.mem_write(SS * 16 + sp, struct.pack("<HHH", HALT, TSR, 0x2))
+        self.mu.mem_write(SS * 16 + sp, struct.pack("<HHH", HALT, TSR, 0x202))
         for name, value in dict(cs=TSR, ds=SS, es=SS, ss=SS, esp=sp, eflags=0x2, ebp=BP, **regs).items():
             self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
         self.mu.emu_start(TSR * 16 + self.sym[routine], TSR * 16 + HALT, count=2000)
@@ -123,6 +123,7 @@ class SiteTests(unittest.TestCase):
     def turn(self, made):
         """AMMO_TURN with MADE attacks made: whether the game's "jl" (round not spent) is taken."""
         flags = self.site("ammo_turn", eax=made)
+        self.assertTrue(flags & 0x200)  # (interrupts back on: off, the game stops answering)
         return bool(flags & SF) != bool(flags & OF)
 
     def okay(self, attacker, status):
@@ -131,6 +132,7 @@ class SiteTests(unittest.TestCase):
         self.mu.mem_write(SS * 16 + 0x100 + 0x14, bytes((status,)))
         self.frame(-0x0E, attacker)
         flags = self.site("ammo_okay", ebx=0x100)
+        self.assertTrue(flags & 0x200)  # (interrupts back on)
         return bool(flags & (ZF | CF))
 
     def test_a_party_archer_keeps_the_turn(self):
