@@ -247,6 +247,15 @@ class Window(unittest.TestCase):
             self.assertEqual("cleanup" in window.layout["door"], kept)
             self.assertEqual(window.layout["door"]["from"], int(neighbour))
 
+    def test_a_fault_in_a_button_is_told(self):
+        import tkinter as tk
+        from dsloader import editor
+        window = self.open("sl")
+        button = tk.Button(window.root, command=lambda: {}["gone"])
+        with patch.object(editor.messagebox, "showerror") as box, patch("traceback.print_exception"):
+            window.root.tk.call(button, "invoke")
+        self.assertIn("KeyError: 'gone'", box.call_args.args[1])
+
 
 if __name__ == "__main__":
     unittest.main()

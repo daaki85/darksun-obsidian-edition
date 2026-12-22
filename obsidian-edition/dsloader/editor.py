@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import tkinter as tk
+import traceback
 from pathlib import Path
 from tkinter import colorchooser, filedialog, messagebox, ttk
 
@@ -72,7 +73,15 @@ class Editor:
         root.bind("<Control-z>", lambda e: self.under_dialog() or self.undo())
         root.bind("<Control-s>", lambda e: self.under_dialog() or self.save())
         root.bind("<Escape>", lambda e: self.under_dialog() or self.layout and self.escape())
+        root.report_callback_exception = self.failed
         root.protocol("WM_DELETE_WINDOW", lambda: self.under_dialog() or self.discard() and root.destroy())
+
+    def failed(self, kind, error, trace):
+        """A fault of the editor's own. Tk only prints it, in a console behind the window or in none: the button then
+        seems to do nothing."""
+        traceback.print_exception(kind, error, trace)
+        messagebox.showerror("Area editor", f"That didn't work ({kind.__name__}: {error}).\n\n"
+                             "Undo if the map looks wrong, and save under a new name before you go on.")
 
     def under_dialog(self):
         """A dialog is up. It keeps the clicks but not this window's keys or its close button, and an Undo or a
