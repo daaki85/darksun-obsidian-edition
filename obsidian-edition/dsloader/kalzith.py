@@ -604,7 +604,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
                   magic: bool = True, cloak: bool = False, tome: bool = False,
                   pens: bool = True, hay: bool = False, champions: bool = False,
                   lantern_slot: bool = True, commander: Optional[bytes] = None,
-                  night: bool = True, spear: bool = False, elves: bool = False) -> Dict[Tuple[str, int], bytes]:
+                  night: bool = True, spear: bool = False, elves: bool = False,
+                  arena_foes: bool = False) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of GPLDATA: his conversation, and the master script running it (and
     Semyon's, semyon.py; Dinos's and the Trustee's questions, pensasks.py; Alagorn on Kreenfang
     and Shadowseeker, alagorn.py), each part only if switched on (the Options tab's new content)."""
@@ -686,6 +687,9 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     if champions:  # the champions' bout after Scar's death (champions.py; their objects in the objects' copy)
         from . import champions as ch
         out.update(ch.script_chunks(chunks, field_types, out))
+    if arena_foes:  # the Isles' creatures in the arena (arenafoes.py; their objects in the objects' copy)
+        from . import arenafoes
+        out.update(arenafoes.script_chunks(chunks, field_types, out))
     from . import festivals  # the arena on a festival day (festivals.py): always
     out.update(festivals.script_chunks(chunks, field_types, out))
     if kalzith:  # Celgor's win in the arena's opening show told, and his walk out (celgor.py)
@@ -935,11 +939,12 @@ def write_scripts(source: str, dest: str, kalzith: bool = True, semyon: bool = T
                   ring: bool = True, arms: bool = True, magic: bool = True, cloak: bool = False,
                   tome: bool = False, pens: bool = True, hay: bool = False, champions: bool = False,
                   lantern_slot: bool = True, commander: Optional[bytes] = None,
-                  night: bool = True, spear: bool = False, elves: bool = False) -> None:
+                  night: bool = True, spear: bool = False, elves: bool = False,
+                  arena_foes: bool = False) -> None:
     """The game's GPLDATA.GFF (SOURCE, only read) with Kalzith's conversation (and the rest of
     the new content switched on), to DEST."""
     _write(source, dest, lambda data: script_chunks(data, kalzith, semyon, vulture, ring, arms, magic, cloak, tome, pens,
-                                                             hay, champions, lantern_slot, commander, night, spear, elves))
+                                                             hay, champions, lantern_slot, commander, night, spear, elves, arena_foes))
 
 
 def write_region(source: str, dest: str, gifts=()) -> None:

@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
+bare-handed and one with a bone polearm and an obsidian javelin, joins the two muls and two halflings of the arena's second
+trip. The random fights draw on the Isles' beasts too: one pick in five from the sixth trip on, one kind a fight, the
+number of foes as before (`arenafoes.py`). **Fixed**: a change to the Isles' pictures alone now makes the objects' copy again.
+
 **The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
 Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMPILED.md`), with a short section for each left
 in the README. The magic weapons by class tables are on the items pages, one for each game. Each class's weapons are listed

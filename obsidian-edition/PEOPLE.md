@@ -23,6 +23,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
   - [Breaking out with Scar](#breaking-out-with-scar)
 - [What Dinos and the Trustee say about them](#what-dinos-and-the-trustee-say-about-them)
 - [The champions' bout](#the-champions-bout)
+- [The arena's new creatures](#the-arenas-new-creatures)
 - [The cooked vulture](#the-cooked-vulture)
 - [Legcrusher at the fountain](#legcrusher-at-the-fountain)
 - [The Grey Isles road](#the-grey-isles-road)
@@ -202,6 +203,30 @@ from the start too).
 Their bodies hold the gear listed above, including the elf's unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with the Chitinward's chest, which only a thri-kreen can wear. Loot the bodies before leaving the arena: like every body in the game, they are gone once the party leaves the area.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
+
+## The arena's new creatures
+
+The creatures made for the Grey Isles fight in the arena too, as strong as they are there. A pair of silt
+runners, one bare-handed and one with a bone polearm and an obsidian javelin, joins the two muls and two
+halflings on the party's second trip. The rest come in the arena's random fights, up to one kind of them in a
+fight, among the game's own creatures and in place of some of them:
+
+| Creature | Level | HP | AC | THAC0 | Attacks | XP | Random fights |
+|---|---|---|---|---|---|---|---|
+| Silt Runner | 2 | 11 | 7 | 19 | three of 1d3 | 35 | from the sixth trip |
+| Silt Runner with a polearm and javelin | 2 | 11 | 7 | 19 | by weapon | 35 | from the sixth trip |
+| Soldier Kank | 3 | 13 | 5 | 17 | 1d8 | 175 | from the sixth trip |
+| Erdlu | 3 | 13 | 7 | 17 | 1d6 and 1d4 | 65 | from the sixth trip |
+| Silt Spawn | 2 | 9 | 8 | 19 | 1d8 | 65 | from the sixth trip |
+| Floater | 3 | 13 | 8 | 17 | six of 1d4, or Psychic Crush from a distance | 420 | from the sixth trip |
+| Wall-Walker | 6 | 27 | 3 | 14 | two of 2d6 and one of 2d4 | 1,500 | from the sixth trip |
+| Giant | 14 | 63 | 4 | 7 | 2d8+8 | 6,000 | from the seventeenth trip |
+
+A party that stays for a fifth fight in one trip meets the random fights sooner, and one that insults the Announcer
+into "Release the big monsters!" gets the late fights, the giant's, at once. Nothing switches them off, and
+Wake of the Ravager has no such arena.
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena).
 
 ## The cooked vulture
 
