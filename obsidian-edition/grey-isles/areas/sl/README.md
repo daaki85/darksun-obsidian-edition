@@ -59,23 +59,26 @@ stay clear on both maps. Blackwash lies just south of them on 16.
 
 ### Rooms on 24
 
-The house uses source 35 with the salt palette. Walk from the
-hall east along the family gallery and turn south at the covered
-passage to reach the warehouse without crossing either exit.
+The house uses source 11, the desert town, in that town's colours. Its
+walls, floors and most of its furniture are the town's own, by area and
+tile number. The ground outside the walls is plain black, as on the
+game's indoor maps. Walk from the hall east along the family gallery
+and turn south at the covered passage to reach the warehouse without
+crossing either exit.
 
 | Room | What belongs here |
 | --- | --- |
-| Gate and hall | A pair of braziers flanks the inner arch. The central runner leads between the tables to the bell. |
+| Gate and hall | A pair of braziers flanks the inner arch. A long carpet leads between two tables and four pillars to the bell. |
 | Patriarch's study | Desk and shelves west of the bell. |
 | Strongroom | Strongboxes and supplies east of the bell. No treasure is assigned. |
-| Patriarch's and matriarch's apartments | Each has a bed, a chest, a table, a chair and a brazier. |
-| Daughter's room | A smaller bed and a jar between the matriarch's rooms and the sickroom. |
-| Sickroom | A pallet for the heir, chair, jar and bowl. Keep the bedside clear. |
-| Barracks | Twenty pallets. The armory and stores are east of the beds. |
+| Patriarch's and matriarch's apartments | Each has a bed, a rug and a picture on the wall. His has a chest, hers a dressing table. |
+| Daughter's room | A smaller bed and a folding screen between the matriarch's rooms and the sickroom. |
+| Sickroom | The heir's bed, a chair, a table of flasks, jars and bowls. Keep the bedside clear. |
+| Barracks | Twenty beds: eight bone beds along the walls and twelve pallets in loose groups round two braziers. The armory is east of the beds. |
 | Mess, captain's room and kitchen | Two tables in the mess, a private room for the captain, then a hearth and preparation table. |
-| Warehouse | The freight door opens onto a plank floor. The receiving desk is west of the entrance. The east aisle leads to the stairs. |
-| Slave hold | Fifty walkable sleeping mats, a central aisle, a trough and a barred entrance. |
-| Pens | Six treads descend to the glyph door. Twelve straw places lie behind it. |
+| Warehouse | The freight door opens onto trodden sand. The guards' table is west of the entrance. Goods stand along the north wall. The east aisle leads to the stairs. |
+| Slave hold | Loose straw, chains on the wall, a trough and a barred entrance. |
+| Pens | Steps seven squares wide descend to the glyph door. The twelve young stand on loose straw behind it. |
 
 ### Opening the glyph door on 24
 
@@ -145,13 +148,13 @@ three files.
 | 36 | Warehouse | (88,40), entrance (87,41,3,1), return (88,43). |
 | 36 | East shallows | Close (107,55,21,5) in wind. Cross (126,55,1,5), return (121,57). |
 | 24 | Gate and hall | Arrive (63,61), leave (62,65,3,1). Bell (63,42), stand at (63,43). Audience (63,54). |
-| 24 | Barracks | Twenty pallets in four rows of five. Muster (35,53), captain (41,61). West passage (53,54). |
+| 24 | Barracks | Twenty beds. Muster (35,53), captain (41,61). West passage (53,54). |
 | 24 | Family | Patriarch (78,46), matriarch (87,46), daughter (95,46). Patriarch's study desk (58,46), stand at (58,47). Strongroom (69,46). |
-| 24 | Sickroom | Empty bed (102,45), bedside (102,46). Replace the pallet with the lying heir when placing him. |
-| 24 | Service rooms | Kitchen (49,61), receiving desk (77,71), stand at (77,72). |
+| 24 | Sickroom | The heir in bed (102,45), bedside (102,46). |
+| 24 | Service rooms | Kitchen (49,61), guards' table (78,71), stand at (77,72). |
 | 24 | Warehouse | Arrive (88,73), leave (87,76,3,1). Follow the gallery from (71,51) to the east passage (88,54). |
-| 24 | Slave hold | Approach (81,69), door (81,68), inside (81,66), trough (77,66). Mats in columns 76–80 and 82–86 on rows 59, 60, 62, 63 and 65. |
-| 24 | Pens | Steps (94,62,5,3). Glyph door (96,67), approach (96,65). Clear (96,66). Inside (96,70). Twelve places in columns 93, 95, 97 and 99 on rows 68, 71 and 74. |
+| 24 | Slave hold | Approach (81,69), door (81,68), inside (81,66), trough (77,66). |
+| 24 | Pens | Steps (93,62,7,3), alarm (92,61,9,1). Glyph door (96,67), approach (96,65). Clear (96,66). Inside (96,70). The young who talks (95,71), the other eleven around on rows 68 to 74. |
 | 16 | West shallows | Close (0,55,17,5). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57). |
 | 16 | Huts | (35,31), (49,32), (90,55), (74,60), (35,60), (44,61), (56,63), (83,64), (63,66), (60,74). Gathering places (60,52) and (69,55). |
 | 16 | Chief | Seat (64,40), Dirssa (64,41). Horn totems (60,40), (67,40), (63,37), (65,37). |

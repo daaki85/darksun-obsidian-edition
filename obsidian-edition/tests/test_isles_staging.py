@@ -89,7 +89,7 @@ class Staging(unittest.TestCase):
         pic, = struct.unpack_from("<H", self.stock.objects["OJFF", 10158], 12)
         before = art.decode_frame(self.stock.objects["BMP ", pic])[2]
         after = art.decode_frame(imports.chunks["BMP ", pillar])[2]
-        self.assertEqual(after, [[p + 18 if p is not None and 80 <= p < 86 else p for p in row] for row in before])
+        self.assertEqual(after, [[p + 6 if p is not None and 80 <= p < 86 else p for p in row] for row in before])
 
     def test_isles_sets_number_past_a_map(self):
         # Only the map is held to 255 designs. The game's own areas stop there too.
@@ -193,13 +193,12 @@ class Staging(unittest.TestCase):
         isle, outside, fronts = build("merchants-isle")
         house, inside, backs = build("tsalaxa-outpost")
         self.assertCountEqual(fronts["skimmer-intact"], [(49, 80), (70, 80)])
-        # 20 guards' pallets; the heir lies on the 21st bed in the sickroom (the house, slice B).
-        self.assertEqual(len(backs["pallet"]), 20)
+        # Twenty beds for the guards: twelve pallets and eight of the game's own bone beds.
+        # The heir lies on the 21st bed in the sickroom (the house, slice B).
+        bone = [row for _, row in house["objects"] if row and row[-1] in (-9494, -9528)]
+        self.assertEqual((len(backs["pallet"]), len(bone)), (12, 8))
         self.assertEqual([a["at"][:2] for a in house["actors"] if isles.lying(a["at"][2])], [[1632, 720]])
         self.assertEqual(backs["water-trough"], [(77, 66)])
-        mats = {(x, y) for x, y, bank, t in self.stock.tiles(house)
-                if bank == islesart.DONORS["house"] and t in (200, 201)}
-        self.assertEqual(len(mats), 50)
 
         # The outside pictures stand one square north of the thresholds.
         offsets = []
@@ -288,7 +287,9 @@ class Staging(unittest.TestCase):
             story = {"actors", "triggers", "items", "questions"}
             self.assertFalse(set(layout) & {"door", "actors", "questions", "triggers", "items", "rest"} - story)
             region, extra = self.stock.build(layout)
-            self.assertEqual(self.stock.scripts["PAL ", num], extra["PAL ", num])
+            # The outpost's rooms are built from the desert town's houses, area 11, in its colours.
+            colours = 11 if num == 24 else num
+            self.assertEqual(self.stock.scripts["PAL ", colours], extra["PAL ", num])
             self.assertEqual(checked(self.stock, layout, region), [])
             for u in arealimits.preview(self.stock, layout):
                 self.assertLessEqual(u.used, u.limit, u.name)
@@ -304,7 +305,9 @@ class Staging(unittest.TestCase):
                 exits = areacheck.squares([62, 65, 3, 1]) | areacheck.squares([87, 76, 3, 1])
                 hall, warehouse, pens, hold = (63, 61), (88, 73), (96, 70), (81, 66)
                 self.assertEqual(layout["arrivals"], list(map(list, (hall, warehouse, pens, hold))))
-                places = {(x, y) for x in (93, 95, 97, 99) for y in (68, 71, 74)}
+                places = {(a["at"][0] // areas.SQ, a["at"][1] // areas.SQ) for a in layout["actors"]
+                          if a.get("group") == "Young"}
+                self.assertEqual(len(places), 12)
                 closed = areacheck.flood(g, [hall], exits)
                 self.assertIn(warehouse, closed)
                 self.assertTrue({(96, y) for y in range(62, 66)} <= closed)
@@ -526,11 +529,13 @@ class Crossing(unittest.TestCase):
         self.assertEqual(checked(self.stock, house, region), [])
         added = [op for (kind, n), data in scripts.items() if kind == "GPL " and ("GPL ", n) not in self.stock.scripts
                  for op in gpl.decode(data, b"")]
-        young = sorted(-n for x, y, _, _, n in areas.OBJECT.iter_unpack(region["ETAB", 24])
-                       if (x, y) in {(c * 16, r * 16) for c in (93, 95, 97, 99) for r in (68, 71, 74)})
-        # leave Young takes every one of the twelve off the map (5Eh), not only the one talking.
-        gone = sorted(op.args[0][1] for op in added if op.code == 0x5e and op.args[0][1] in young)
-        self.assertEqual(gone, young)
+        # The visit makes each of the twelve on its own square (25h), and leave Young takes every one
+        # off the map again (5Eh), not only the one talking.
+        places = [(a["at"][0] // areas.SQ, a["at"][1] // areas.SQ) for a in actors if a.get("group") == "Young"]
+        young = {op.args[0][1] for op in added
+                 if op.code == 0x25 and (op.args[2][1], op.args[3][1]) in places}
+        self.assertEqual(len(young), 12)
+        self.assertEqual({op.args[0][1] for op in added if op.code == 0x5e} & young, young)
         # The bribe costs 100 ceramic (0Ch with -100), only after a test of the purse.
         self.assertIn([("n", -100)], [op.args for op in added if op.code == 0x0c])
         # The lever donor plays a toggle picture's script on every Use, so each such switch plays
