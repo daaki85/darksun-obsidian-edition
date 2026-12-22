@@ -333,6 +333,8 @@ def ordinary_loss(was: ItemSeen, record: bytes, sold: bool, broke: bool) -> Opti
         return "a spell made it, and the spell is over"
     if broke:
         return "it broke (a Broken Weapon in its place)"
+    if was.type in BROKEN:
+        return "a broken weapon, no loss (Kurzak takes one when he sells another: kurzakweapons.py)"
     if sold:
         return "sold (the party's money went up)"
     return None

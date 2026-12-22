@@ -688,6 +688,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     out.update(ag.retold_chunks(chunks, field_types, out))
     from . import kurzak  # Kurzak noticing Legcrusher is gone (kurzak.py): always
     out.update(kurzak.script_chunks(chunks, field_types, out))
+    from . import kurzakweapons  # Kurzak, bribed, sells another weapon for a broken one (kurzakweapons.py): always
+    out.update(kurzakweapons.script_chunks(chunks, field_types, out))
     if champions:  # the champions' bout after Scar's death (champions.py; their objects in the objects' copy)
         from . import champions as ch
         out.update(ch.script_chunks(chunks, field_types, out))
