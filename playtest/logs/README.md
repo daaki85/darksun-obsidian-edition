@@ -646,6 +646,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-ruins-and-maze.md) | Acts 3 and 4's drafts in the ruins and the maze: the saved numbers ran out (a search now takes a bit), the masks, the black door at starlight, the mirror, the ruler's true form and `gone`, the pilot's two-hour wait |
 | [2026-12-22](2026-12-22-isles-helm-and-talks.md) | Grey Isles: the maze's second wrong turn, the giants' boulder and guards, the helm's enchanting at the Druid's stones, and some of the reworded talks |
 | [2026-12-22](2026-12-22-stock-scenes.md) | A layout's own questions and scenes in the games' stock scripts: Laussa, the last battle, Reyhan; a call to another script clears a talk's locals; the village sinkhole |
+| [2026-12-22](2026-12-22-test-from-here.md) | The area editor's Test from here, started from its button in both games |
 | [2026-12-22](2026-12-22-isles-content-check.md) | The Isles' content beside the stock maps: the market, who moves, a silent award, an attack on a villager |
 | [2026-12-22](2026-12-22-isles-three-figures.md) | The redrawn giant, patriarch and ruler standing and fighting; a test layout needs an `objects` row for each actor |
 | [2026-12-22](2026-12-22-isles-all-figures.md) | All 25 redrawn Isles figures standing and fighting; what a test layout may take out, and which record each figure needs |
