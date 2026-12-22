@@ -488,17 +488,6 @@ def roll(maximum):
     return ("op", gpl.Op(0, 0x52, [number(maximum)]))
 
 
-def absent(objects):
-    """True when none of OBJECTS is on the map: 999 is the distance to someone who isn't."""
-    tests = []
-    for obj in objects:
-        if tests:
-            tests.append("and")
-        distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
-        tests.extend(["(", "(", distance, ")", "==", number(999), ")"])
-    return tests
-
-
 def conditions(node):
     for key in ("if", "unless"):
         if key not in node:
@@ -572,11 +561,10 @@ def reachable(lines):
     return seen
 
 
-
-def absent(objs):
-    """The tests that every private figure in OBJS is dead or not here: SSI's distance is then 999."""
+def absent(objects):
+    """The tests that every private figure in OBJECTS is dead or not here: SSI's distance is then 999."""
     tests = []
-    for obj in objs:
+    for obj in objects:
         if tests:
             tests.append("and")
         distance = ("op", gpl.Op(0, 0x80, [kalzith.ACTOR, number(-obj)]))
