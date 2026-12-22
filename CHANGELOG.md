@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
+party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
+ceramic pieces of his flask, half on a won haggle; he takes the broken one (`kurzakweapons.py`). **Fixed**: a broken
+weapon handed over no longer writes an item report (`itemwatch.py`). **Dev**: `playtest/breakitem.py` breaks an item.
+
 **Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
 bare-handed (claw, claw, bite) and one with a bone polearm and an obsidian javelin, joins the two muls and two halflings of the arena's second
 trip. The random fights draw on the Isles' beasts too: one pick in five from the sixth trip on, one kind a fight, the
