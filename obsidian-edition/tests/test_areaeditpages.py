@@ -46,7 +46,6 @@ class Text(unittest.TestCase):
         self.assertEqual(text.count("\n"), 21)
 
 
-@unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
 class Undo(unittest.TestCase):
     """The undo list keeps one copy of what a step didn't change, and undoing gives each step back whole."""
     def test_steps_share_and_come_back(self):
@@ -67,6 +66,7 @@ class Undo(unittest.TestCase):
         self.assertEqual(window.layout, {"actors": [{"at": [2, 1]}], "ground": [[0] * 9]})
 
 
+@unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
 class Bare(unittest.TestCase):
     def test_a_bare_map_is_told(self):
         stock = areas.Stock(GAMES["sl"], "sl")
