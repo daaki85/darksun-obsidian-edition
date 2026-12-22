@@ -80,7 +80,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `haysneak.py` | sneaking past Merzol to his hay | [CHARACTERS: hiding to backstab](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab) |
 | `locks.py` | a failed lock out of reach until the thief's next level | [CHARACTERS: another try a level later](DEVELOPMENT-CHARACTERS.md#a-lock-or-a-pocket-failed-another-try-a-level-later) |
 | `pickpocket.py` | picking pockets, and giving and moving the party's items | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
-| `tools.py` | the thieving tools older Loaders gave, taken back | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
+| `tools.py` | the Thieves' Tools older Loaders gave: kept, with today's name and picture | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
 | `sounds.py` | the mod's sounds for hiding and picking pockets | [CHARACTERS: sounds](DEVELOPMENT-CHARACTERS.md#sounds-for-hiding-and-picking-pockets) |
 | `savemend.py` | the party's saving throws worked out again when a game is loaded (both games) | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
 | `aoo.py` | the threatened squares: a walk that draws an attack of opportunity, marked among the squares in reach and counted over the member | [RULES: attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity) |
