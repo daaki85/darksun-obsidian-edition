@@ -86,8 +86,10 @@ class MadeTests(unittest.TestCase):
         self.assertEqual(names_, {403: b"Grey's Scale", 405: b"Old Thing"})
 
     def test_no_book(self):
-        with tempfile.TemporaryDirectory() as dos:
-            self.assertEqual(areaitems.sl_made(dos, self.objects, bytes(self.table)), ({}, {}))
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as dos:
+            layouts(root, self.items)  # (no shipped numbers there, and none of the player's)
+            with mock.patch.object(areas, "LAYOUTS", Path(root)):
+                self.assertEqual(areaitems.sl_made(dos, self.objects, bytes(self.table)), ({}, {}))
 
 
 class TypeTests(unittest.TestCase):
