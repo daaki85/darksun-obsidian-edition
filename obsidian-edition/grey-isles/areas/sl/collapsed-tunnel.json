@@ -96365,6 +96365,9 @@
      "set": "Stone stirred"
     },
     {
+     "sound": 67
+    },
+    {
      "fight": "Stone"
     }
    ]
@@ -97442,6 +97445,9 @@
        "set": "Stone stirred"
       },
       {
+       "sound": 67
+      },
+      {
        "fight": "Stone"
       }
      ]
@@ -97598,5 +97604,80 @@
  "shared": {
   "Met the brother": "giants-isle.json",
   "Watcher told": "giants-isle.json"
+ },
+ "shadows": {
+  "walls": true,
+  "paint": [
+   [
+    14,
+    74,
+    "erase"
+   ],
+   [
+    9,
+    77,
+    "erase"
+   ],
+   [
+    9,
+    78,
+    "erase"
+   ],
+   [
+    9,
+    79,
+    "erase"
+   ],
+   [
+    9,
+    80,
+    "erase"
+   ],
+   [
+    9,
+    81,
+    "erase"
+   ],
+   [
+    9,
+    82,
+    "erase"
+   ],
+   [
+    8,
+    83,
+    "erase"
+   ],
+   [
+    13,
+    92,
+    "erase"
+   ],
+   [
+    13,
+    93,
+    "erase"
+   ],
+   [
+    13,
+    94,
+    "erase"
+   ],
+   [
+    13,
+    95,
+    "erase"
+   ],
+   [
+    13,
+    96,
+    "erase"
+   ],
+   [
+    13,
+    97,
+    "erase"
+   ]
+  ]
  }
 }

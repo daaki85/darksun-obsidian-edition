@@ -691,7 +691,8 @@ class Editor:
         self.placed = list(OBJECT.iter_unpack(self.region["ETAB", n]))
         # Keep stock numbers in selection, move, script and save operations.
         if self.borrowed.fountains:
-            originals = {v: k for k, v in self.borrowed.fountains.items()}
+            sign = -1 if self.stock.game == "sl" else 1  # Shattered Lands places scenery by negative numbers.
+            originals = {sign*v: sign*k for k, v in self.borrowed.fountains.items()}
             self.placed = [(*row[:4], originals.get(row[4], row[4])) for row in self.placed]
         shown = self.files
         if "door" not in self.layout:
@@ -1503,8 +1504,9 @@ class Editor:
                     paint[pos] = self.shadow_brush
             settings["paint"] = [[*pos, kind] for pos, kind in paint.items()]
             return
-        value = areas.number(int(self.brush.get()), 0, 255) if brush == terrain.SINGLE else None
         donor = self.art_area()
+        most = 999 if self.mode.get() == "Ground" and donor >= 256 else 255
+        value = areas.number(int(self.brush.get()), 0, most) if brush == terrain.SINGLE else None
         if self.mode.get() == "Blocking":
             wall = (value & 31, donor) if self.wall == value else None
             terrain.paint(self.layout, "grid", cells, [value], wall=wall)

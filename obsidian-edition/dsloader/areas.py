@@ -217,6 +217,22 @@ class Stock:
             return areaart.picture(chunk, regional_colours(self.scripts["PAL ", a], palette))
         return chunk
 
+    def grounds(self, layout):
+        """The repeating 2 by 2 blocks that show through an Isles bank's clear colours.
+
+        "grounds": {"druid": [[33, 166, 167, 175, 176], ...]} lists a block for each of the bank's "clear"
+        colours: the area, then its top left, top right, bottom left and bottom right tiles. The game
+        lays its own plain ground so."""
+        blocks = {}
+        for bank, rows in layout.get("grounds", {}).items():
+            if bank not in islesart.DONORS or self.game != "sl":
+                raise ValueError(f"Unknown Isles tile set {bank}")
+            donor = islesart.DONORS[bank]
+            if len(rows) != len(islesart.tiles(self.game, donor).get("clear", [])) or any(len(r) != 5 for r in rows):
+                raise ValueError(f"Give one area and four tiles for each ground of {bank}")
+            blocks[donor] = [(number(area, 1, 255), [number(t, 1, 255) for t in block]) for area, *block in rows]
+        return blocks
+
     def build(self, layout, base=None, borrowed=None):
         """Return the region and preview art. Pass Imports to collect object overrides separately."""
         if layout["game"] != self.game or layout["version"] != 1:
@@ -257,6 +273,7 @@ class Stock:
         borrowed = borrowed or areaart.Imports(self)
         borrowed.palette = palette
         borrowed.area = dst
+        borrowed.source = src
         if layout.get("items"):
             from . import areaitems
             areaitems.prepare(borrowed, layout)
@@ -264,13 +281,14 @@ class Stock:
             del layout["items"]
         if borrowed.item_ids or areaart.has_art(layout) or areaart.needs_other(layout, "object"):
             layout = borrowed.resolve(layout)
-        if self.game == "wotr":
-            fountains = {row[4] for _, row in layout.get("objects", []) if row and isinstance(row[4], int) and row[4] in areaart.FOUNTAINS}
-            if fountains:
-                def remap(row):
-                    return [*row[:-1], borrowed.fountain(row[-1])] if row and row[-1] in fountains else row
-                layout = dict(layout, objects=[[i, remap(row)] for i, row in layout["objects"]],
-                              actors=[dict(a, at=remap(a["at"])) for a in layout.get("actors", [])])
+        local = areaart.local_art(layout)
+        if local:
+            def remap(row):
+                if not row or row[-1] not in local:
+                    return row
+                return [*row[:-1], borrowed.fountain(row[-1]) if self.game == "wotr" else borrowed.shaded(row[-1], src)]
+            layout = dict(layout, objects=[[i, remap(row)] for i, row in layout["objects"]],
+                          actors=[dict(a, at=remap(a["at"])) for a in layout.get("actors", [])])
         borrowed.layout = layout
         if preview:
             art.update(borrowed.chunks)
@@ -284,18 +302,27 @@ class Stock:
         edits = {square(x, y): (a, t) for x, y, a, t in self.tiles(layout)}
         used = {t for i, t in enumerate(ground) if i not in edits}
         used.update(t for a, t in edits.values() if a == src)
-        imports = {}
+        blocks, imports, keys = self.grounds(layout), {}, {}
         # Ravager has TILE 0, but DSUN.EXE clears squares numbered zero.
         available = [i for i in range(1, 256) if i not in used]
         for i, (a, t) in edits.items():
-            number(t, 0, 255)
+            number(t, 0, 255 if a < 256 else 999)  # An Isles bank may hold more designs than one map can.
             if a != src:
-                if (a, t) not in imports:
+                shown = islesart.clear_colours(self.game, a, t) if a in blocks else []
+                # One design over the four squares of a repeating ground is four pictures.
+                phase = islesart.phase(self.game, a, t, i % COLS, i // COLS) if shown else None
+                key = keys[i] = (a, t, phase) if shown else (a, t)
+                if key not in imports:
                     if not available:
                         raise ValueError("No tile numbers left in this area")
-                    imports[a, t] = available.pop(0)
-                    region["TILE", imports[a, t]] = self.tile(a, t, palette, layout.get("remap tiles"))
-                t = imports[a, t]
+                    imports[key] = available.pop(0)
+                    remap = layout.get("remap tiles")
+                    chunk = self.tile(a, t, palette, remap)
+                    if shown:
+                        chunk = islesart.over(self.game, a, t, chunk, {
+                            n: self.tile(blocks[a][n][0], blocks[a][n][1][phase], palette, remap) for n in shown})
+                    region["TILE", imports[key]] = chunk
+                t = imports[key]
             else:
                 self.tile(a, t, palette)
             ground[i] = t
@@ -304,7 +331,7 @@ class Stock:
         variants = {}
         for i, key in edits.items():
             a, t = key
-            if a < 256 or str(t) not in islesart.tiles(self.game, a).get("alternates", {}):
+            if a < 256 or len(keys.get(i, ())) == 3 or str(t) not in islesart.tiles(self.game, a).get("alternates", {}):
                 continue
             y, x = divmod(i, COLS)
             along = y if edits.get(i - COLS) == key or edits.get(i + COLS) == key else x
@@ -378,9 +405,9 @@ class Stock:
             from . import areashadows
             # When an imported design has alternate pictures, explicit shade
             # takes priority over the extra variation on a crowded map.
-            primary = {ground[i]: imports[key] for i, key in edits.items()
+            primary = {ground[i]: imports[key] for i, key in keys.items()
                        if key in imports and ground[i] != imports[key]}
-            areashadows.apply(layout["shadows"], region, src, palette, objects, borrowed, primary)
+            areashadows.apply(layout["shadows"], region, src, palette, objects, borrowed, primary, edits)
         return {(k, i if k in ("GFFI", "TILE") else dst): v for (k, i), v in region.items()}, art
 
 
@@ -540,7 +567,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             # too; a folder without that copy or RESOURCE.GFF keeps the old empty map)
             overhead = (game == "sl" and "RESOURCE.GFF" in stock.files and object_path.exists()
                         and areamap.needed(stock.resources, dst))
-            if objects is None and (overhead or areaart.fountain_placed(layout) or "rest" in layout or
+            if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or
                                     layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
