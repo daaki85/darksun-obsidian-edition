@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles: night and starlight need their own flags** (branch `claude/isles-separate-clock-flags`).
+**Fixed (the area builder)**: a layout that named one flag as both its night and its starlight flag was built,
+and starlight then cleared night every tick (night lasted only from midnight to 3). The builder now refuses it
+(Codex's review of #1271).
+
 **Grey Isles: the rest of Acts 3 and 4 placed in the staged maps** (branch `claude/isles-acts-3-4-placed`).
 **Dev**: the drafts of slices 3A-3C and 4B-4D (the Druid's isle, the giants' isle, the cure and the peace, the
 ruins, the fear maze) go into the staged layouts with the drafts' `place.py`, on the merged outer maps (#1272)

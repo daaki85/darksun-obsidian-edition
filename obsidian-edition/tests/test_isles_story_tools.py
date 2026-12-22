@@ -40,6 +40,8 @@ class Stars(unittest.TestCase):
                   "flags": {"Night": 181, "Stars": 182}, "external": ["Night", "Stars"]}
         row = areaweather.settings(layout)
         self.assertEqual(row, ["open", 181, [], 182])
+        with self.assertRaisesRegex(ValueError, "separate external flags"):
+            areaweather.settings({**layout, "starlight flag": "Night"})
         memory = bytearray(512)
         guest = SimpleNamespace(read=lambda at, size: memory[at:at+size],
                                 write=lambda at, data: memory.__setitem__(slice(at, at+len(data)), data))
