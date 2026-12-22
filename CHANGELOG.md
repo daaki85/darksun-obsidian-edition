@@ -57,6 +57,10 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.1.0](CHANGELOG-archive.md#pull-request-18-merged-2026-10-06) (#18),
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
+**Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
+`codex/light-items` are off its keep list. Their work came in long ago by other pull requests. A one-time
+list (`DELETE_ONCE`) has it delete eleven old branches the user approved, each only at the commit that was checked.
+
 ## Unreleased (branch `obsidian-edition`)
 
 **The README shortened, weapons in one place** (branch `claude/docs-readme-and-weapons`). **Docs**: the two DOSBoxes and Dark
