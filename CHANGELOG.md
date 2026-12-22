@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Scenes the party can miss** (area editor, both games, branch `claude/missed-story-check`). **New**: Check area
+shuts each trigger drawn across a way and walks the map from every arrival. If the party still gets to the other side,
+it names a square on the way round. `missable` in the trigger's instructions silences it (`areaways.py`). It also
+warns of four or more people, creatures or beds in even rows, which the games' own maps do once each (`arealook.py`).
+
 **Elven evenings** (both games, branch `claude/elven-evenings`). **New**: with Day and night on, from 18:00 to 06:00
 elves dance round a fire at Shattered Lands' Elven Caravan and in Tyr's Shadow Square, and an elf throws dice with the
 party for 5, 20 or 50 ceramic pieces. In the caravan Madame Larissa reads the moons for 50, and tells of something the

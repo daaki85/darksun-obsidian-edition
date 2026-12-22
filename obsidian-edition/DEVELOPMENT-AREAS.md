@@ -72,6 +72,7 @@ python -m dsloader.arealook "C:/Games/Shattered Lands" my-map.json --other "C:/G
 |---|---|---|
 | borders | how deep each side is with only plain ground nobody can walk on. The black outside a building doesn't count | 5 squares at most |
 | mirror | how far the open ground matches its mirror image: 1 is wholly, 0 is chance | 0.60 at most |
+| rows (a warning only) | people, creatures or beds, four or more in a line the same step apart within 4 pixels. Groups an `ambush` calls in are left out | one line in each game |
 | repeats | the share of open ground in 11 by 11 stretches of a shape found three times or more | 0.16 at most |
 | even | how far apart pieces stand, against as many thrown at random | 0.39 to 1.08 (SL), 0.53 to 1.41 (Wake) |
 | over walls | plants, stones and bones whose picture is a tenth over a wall | 4% at most |
@@ -991,6 +992,14 @@ only allows an action once. Mark externally supplied flags with
 `"external":["Orders"]`, and flags this map sets that only other maps read
 (the isle's `Two guards`). This only suppresses a warning. It never
 shares a number or writes anything to another layout.
+
+**Scenes the party can miss** (`areaways.py`): a trigger with a scene (a message, a fight, a reward) that spans a
+way is shut, and the party walks from each arrival. If it still reaches both sides, the finding names the square of
+the shortest way round that lies farthest from the trigger. A long thin trigger's two sides are its long ones. Any
+other spans a way when the ground within two squares of it falls apart without it. Triggers that share the flag that
+stops them (`unless Seen` and `set Seen`) are one scene. Ground that a script opens counts once the party can reach
+that script. A creature's `sight` is tried too, when another script waits for a flag only it sets. `"missable": true`
+on a trigger or a `sight` leaves it out. The engine ignores the key.
 
 It also warns of three script mistakes found in play: two reveals on one
 path (only the last changes), `class` or `race` in a walk trigger (they read

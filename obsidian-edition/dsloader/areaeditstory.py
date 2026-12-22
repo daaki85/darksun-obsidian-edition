@@ -158,6 +158,8 @@ def parse(text, talk):
             if target.lower() != "end":
                 node["next"] = target[1:] if target.startswith("@") else int(target)
             lines[-1].setdefault("answers", []).append(node)
+        elif key == "missable" and not value and not talk and not blocks:
+            node["missable"] = True
         elif key in ("if", "unless"):
             test = parse_test(value)
             if key in node:
@@ -197,6 +199,8 @@ def parse(text, talk):
 
 
 def instructions(node, indent=""):
+    if node.get("missable"):
+        yield indent + "missable"
     for negate, test in areastory.conditions(node):
         yield indent + ("unless " if negate else "if ") + test_text(test)
     yield from steps(node.get("actions", []), indent)
