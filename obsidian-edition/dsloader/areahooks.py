@@ -2,9 +2,10 @@
 
 A question joins a stock menu, and a hook runs before a stock command. Each leaves the script's
 old offsets alone: the command becomes a jump to a copy after the script's end, beside the new part.
-The new part is never a script of its own: the game clears every local (kinds 1, 2 and 14) when it
+The new part is no script of its own: the game clears every local (kinds 1, 2 and 14) when it
 loads another script and again when it comes back (DSUN.EXE 0D0BEh, called from 09BC8h), and with them what
-a talk has said or how a scene stands.
+a talk has said or how a scene stands. Only a scene played instead of the game's, after which nothing of the
+script runs, may be one, and is when the game's script has no room for it (the arena's announcer, GPL 2).
 """
 from . import areas, areastory, gpl, kalzith, pensasks
 
@@ -12,6 +13,7 @@ from . import areas, areastory, gpl, kalzith, pensasks
 PERSONAL = ("class", "race", "check", "skill")
 THIS_AREA = ("var", 0x89, 40)
 LOCALS = (1, 2, 14)  # words of text, numbers and yes or no
+SCENE_ROOM = 80  # bytes a hook's tests, jumps and moved command take beside its scene (Draj's arena: 38)
 
 
 def build(story):
@@ -33,7 +35,7 @@ def nodes(layout):
         yield spec, f"Script {spec.get('script')}"
     for spec in layout.get("shifts", []):
         flag = spec.get("flag")
-        yield {"if": flag, "actions": [{"set": flag}]}, f"Shift of {spec.get('object')}"
+        yield ({"if": flag, "actions": [{"set": flag}]} if flag else spec), f"Shift of {spec.get('object')}"
 
 
 def fields(chunks):
@@ -159,6 +161,35 @@ def place(ops, before, n):
     return found[0]
 
 
+def ending(ops, first):
+    """How the part of a script that OPS[FIRST] is in ends: 31h, or 19h or 15h back to what called it. A scene
+    played instead of it ends the same way (31h in a part the map's own script calls ends the arrival with it)."""
+    open_tests = 0
+    for op in ops[first:]:
+        if op.code == 0x3E:
+            open_tests += 1
+        elif op.code == 0x67:
+            open_tests -= 1
+        elif op.code in (0x15, 0x19, 0x31) and open_tests <= 0 and op.at > ops[first].at:
+            return op.code
+    return 0x31
+
+
+def part(script, start):
+    """What SCRIPT does from its item START on, as a script to lay out by itself."""
+    alone = kalzith._Script()
+    alone.items, alone.subs, alone._n = script.items[start:], dict(script.subs), script._n
+    return alone
+
+
+def apart(story, script, start, name):
+    """What SCRIPT does from its item START on, moved to a script of its own that it calls."""
+    scene = part(script, start)
+    scene.op(0x19)  # (back to the caller: 31h would end the area's arrival with it)
+    script.items[start:], script.subs = [], {}
+    areastory.command(script, 0x14, 1, story.routine(scene, name, end=False))
+
+
 def hook(story, spec):
     areastory.keys(spec, "script before if unless actions instead")
     if "script" not in spec or "before" not in spec:
@@ -178,11 +209,14 @@ def hook(story, spec):
     script = kalzith._Script()
 
     def body():
+        start = len(script.items)
         if spec.get("instead") is True:
             refuse_locals(ops, script, key[1])  # (only the tests come before the scene again)
         story.actions(script, {"actions": spec["actions"]})
         if spec.get("instead") is True:
-            script.op(0x31)
+            if len(data) + len(part(script, start).bytes(end=False)) + SCENE_ROOM > pensasks.LONGEST:
+                apart(story, script, start, f"scene {key[1]} {spec['before']}")
+            script.op(ending(ops, first))
     story.talk_face = speaker(ops, ops[first].at)
     story.guarded(script, tests, body)
     story.talk_face = None
@@ -223,6 +257,48 @@ def insert(chunks, key, ops, first, script):
     store(chunks, key, bytes(out))
 
 
+def own_map(story, spec):
+    """The game's own map SPEC is about, and its script."""
+    area = spec.get("area", story.layout["area"])
+    key = "MAS ", areas.number(area, 1, 255)
+    if area in areas.FREE[story.stock.game] or key not in story.chunks:
+        raise ValueError(f"Area {area} is not one of the game's own maps")
+    return area, key
+
+
+def standing(story, area, obj):
+    rows = [row for row in areas.OBJECT.iter_unpack(story.stock.region(area)["ETAB", area]) if abs(row[4]) == obj]
+    if not rows:
+        raise ValueError(f"No object {obj} stands on area {area}")
+    return rows
+
+
+def dismiss(story, spec):
+    """Take some of the game's own people off their map for good once a test holds: its `if` and `unless`
+    are tried on each arrival, and nobody is made again (Draj's old slave pens, half empty after the war).
+    It comes after the map's own script, for that one can bring more of them. Their rows in the creature table (42)
+    come free only once the party is there, so a full map has room for few new people on that arrival."""
+    areastory.keys(spec, "object area if unless")
+    if not list(areastory.conditions(spec)):
+        raise ValueError("Give the hours or a test for the game's own people")
+    area, key = own_map(story, spec)
+    people = spec["object"] if isinstance(spec["object"], list) else [spec["object"]]
+    script = kalzith._Script()
+
+    def off():
+        for obj in people:
+            areastory.command(script, 0x5E, -areas.number(obj, 1, 32767), areastory.OFF_MAP, 99, 99, 0)
+    for obj in people:
+        standing(story, area, obj)
+    story.guarded(script, {k: spec[k] for k in ("if", "unless") if k in spec}, off)
+    script.op(0x19)
+    call = areas._command(0x14, 1, story.routine(script, f"dismiss {area} {people[0]}", end=False))
+    if key == story.master:
+        story.append(call)
+    else:
+        register(story.chunks, key, call)
+
+
 def shift(story, spec):
     """Keep some of the game's own people on their map, or at their usual place, between two hours only.
     The map's own script sees to it as the party arrives. Off the map, it takes everyone with that object
@@ -230,15 +306,13 @@ def shift(story, spec):
     and to a square of the same map it only sets them walking straight at it: played 2026-12-22).
     The flag remembers that we took them, so people dead or gone in the story stay so. Of several with one number the counter `left` keeps how many went, so that the ones the party has
     killed don't come back with the rest. Without it they do."""
+    if "hours" not in spec:
+        dismiss(story, spec)
+        return
     areastory.keys(spec, "object area hours flag at away left")
-    area = spec.get("area", story.layout["area"])
-    key = "MAS ", areas.number(area, 1, 255)
-    if area in areas.FREE[story.stock.game] or key not in story.chunks:
-        raise ValueError(f"Area {area} is not one of the game's own maps")
+    area, key = own_map(story, spec)
     obj = areas.number(spec["object"], 1, 32767)
-    rows = [row for row in areas.OBJECT.iter_unpack(story.stock.region(area)["ETAB", area]) if abs(row[4]) == obj]
-    if not rows:
-        raise ValueError(f"No object {obj} stands on area {area}")
+    rows = standing(story, area, obj)
     homes = spec.get("at", [[row[0] // areas.SQ, row[1] // areas.SQ] for row in rows])
     away = spec.get("away", [])
     if len(homes) != len(rows) or away and len(away) != len(rows):

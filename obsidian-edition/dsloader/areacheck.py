@@ -335,7 +335,7 @@ def check(stock, layout, region):
     for encounter in areastory.encounters(layout):
         tests = {k: encounter[k] for k in ("if", "unless") if k in encounter}
         if tests:
-            nodes.append((tests, (f"Encounter {encounter['group']}", {})))
+            nodes.append((tests, (f"Encounter {', '.join(areastory.group_names(encounter['group']))}", {})))
     for node, place in nodes:
         for text in mistakes(node):
             warn(text, place)

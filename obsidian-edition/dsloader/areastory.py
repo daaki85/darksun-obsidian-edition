@@ -620,6 +620,11 @@ def absent(objects):
     return tests
 
 
+def group_names(value):
+    """The groups an encounter brings in, one name or a list of them."""
+    return value if isinstance(value, list) else [value]
+
+
 def encounters(layout):
     """The layout's encounters: one object, or a list of them (each with its own visit flag)."""
     found = layout.get("encounter")
@@ -1710,11 +1715,14 @@ class Story:
         if repeat and (encounter["repeat_after"] not in self.groups
                        or encounter["repeat_after"] == encounter["group"] or "door" in self.layout):
             raise ValueError("Repeat encounters need a separate guard group and scripted exits")
-        group = self.groups.get(encounter["group"])
-        if (not group or (visit == state and not every)
+        # (an "every" encounter may bring several groups, which share its flag, test and roll)
+        names = group_names(encounter["group"])
+        group = [obj for name in names for obj in self.groups.get(name, [])]
+        if (not all(self.groups.get(name) for name in names) or (len(names) != 1 and not every)
+                or (visit == state and not every)
                 or any(obj not in (self.squares if every else self.figures) for obj in group)
                 or any(a.get("mood") != "hostile" for a in actors
-                       if a.get("group") == encounter["group"] and not every)):
+                       if a.get("group") in names and not every)):
             raise ValueError("Use a separate visit flag and a hostile group of new figures")
         self.ambushes.update(group)
         script = kalzith._Script()
@@ -1756,7 +1764,13 @@ class Story:
             else:
                 roll()
 
-        self.guarded(script, {"unless": visit if repeat or every else [visit, state]}, attempt)
+        if every and self.layout["area"] not in areas.FREE[self.stock.game]:
+            # The game's own maps have the game's own ways out, which don't clear the flag. A load doesn't
+            # run the map's script, so each run of it is a visit (the old pens, 2026-12-22: a party that had
+            # been there before the war never met the people who come after it).
+            roll()
+        else:
+            self.guarded(script, {"unless": visit if repeat or every else [visit, state]}, attempt)
         script.op(0x19)  # Return to MAS to register sight orders and walk-in triggers.
         self.append(areas._command(0x14, 1, self.routine(script, "arrival", end=False)))
 
@@ -1909,7 +1923,7 @@ class Story:
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
                               fought(self.layout, actor),
-                              islesart.look(ref)))
+                              islesart.look(ref or stock_id)))
             if "sheet" in actor and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:

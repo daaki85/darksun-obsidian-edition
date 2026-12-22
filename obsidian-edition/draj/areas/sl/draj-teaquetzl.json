@@ -8,7 +8,13 @@
   "objects": [
     [null,[912,1376,0,14,-66]]
   ],
-  "shared": {"News": "draj-market.json", "Serf roll": "draj-pyramid.json"},
+  "shared": {
+    "News": "draj-market.json",
+    "Met Ylakez": "draj-market.json",
+    "Serf home": "draj-market.json",
+    "Basin done": "draj-pyramid.json",
+    "Serf roll": "draj-pyramid.json"
+  },
   "actors": [
     {
       "at": [912, 1376, 66],
@@ -16,6 +22,16 @@
       "face": 26,
       "group": "Messenger",
       "talk": [
+        {
+          "text": "Is it true? They say everybody woke up, all in one morning!",
+          "if": "Basin done",
+          "answers": [{"text": "  It's true. They're all awake.", "next": "home"}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "You found Ylakez? Is she all right?",
+          "if": "Met Ylakez",
+          "answers": [{"text": "  She's fine. She's hiding with the weavers.", "next": "fine"}, {"text": "Goodbye."}]
+        },
         {
           "text": "You again! Have you seen Ylakez yet?",
           "if": "News",
@@ -43,7 +59,7 @@
         },
         {
           "id": "news",
-          "text": "The crops by the city wall died in one night! Then my brother wouldn't wake up. Now there are nine like him.",
+          "text": "Whole rows of crops died in one night! Then my brother wouldn't wake up. Now there are nine like him.",
           "actions": [{"set": "News"}],
           "answers": [
             {"text": "  What killed the crops?", "next": "crops"},
@@ -92,11 +108,31 @@
           "text": "A few still do. Most of them marched off with the army. You know how many came back.",
           "answers": [{"text": "  Where is Ylakez?", "next": "where"}, {"text": "We'll go. Goodbye.", "next": "thanks"}]
         },
+        {"id": "fine", "text": "Good! But please hurry. Nobody lives long without eating."},
+        {
+          "id": "home",
+          "text": "My brother! I have to go. He'll be hungry. He's always hungry!",
+          "actions": [{"set": "Serf home"}, {"leave": true}]
+        },
         {"id": "thanks", "text": "Hurry! My brother hasn't eaten since it started."}
       ],
       "sight": {"range": 4, "unless": "News", "actions": [{"talk": true}]}
     }
   ],
-  "encounter": {"visit": "Serf roll", "every": true, "if": {"fact": 138}, "chance": 100, "group": "Messenger"},
-  "requires": ["draj-market.json", "draj-villa.json", "draj-pyramid.json", "draj-sewers.json"]
+  "encounter": {
+    "visit": "Serf roll",
+    "every": true,
+    "if": {"fact": 138},
+    "unless": "Serf home",
+    "chance": 100,
+    "group": "Messenger"
+  },
+  "requires": [
+    "draj-market.json",
+    "draj-villa.json",
+    "draj-pyramid.json",
+    "draj-sewers.json",
+    "draj-pens.json",
+    "draj-fields.json"
+  ]
 }

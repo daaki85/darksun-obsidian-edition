@@ -5,7 +5,7 @@
   "area": 23,
   "name": "House Tsalaxa",
   "sky": "roofed",
-  "arrivals": [[4, 45], [62, 30]],
+  "arrivals": [[4, 45], [62, 30], [61, 88]],
   "fill": 1,
   "tiles": [
     [0,0,11,4], [1,0,11,4], [2,0,11,4], [3,0,11,4], [4,0,11,4], [5,0,11,4], [6,0,11,4], [7,0,11,4],
@@ -2915,6 +2915,18 @@
       ]
     },
     {
+      "rect": [60, 90, 3, 2],
+      "if": "Tunnel",
+      "actions": [
+        {
+          "when": {
+            "ask": "There is a tunnel under the straw. It smells of dry earth. Do you go down?",
+            "actions": [{"move": [38, 87, 67]}]
+          }
+        }
+      ]
+    },
+    {
       "rect": [97, 90, 10, 2],
       "actions": [
         {
@@ -2960,7 +2972,15 @@
       ]
     }
   ],
-  "requires": ["draj-market.json", "draj-pyramid.json", "draj-sewers.json", "draj-teaquetzl.json", "merchants-isle.json"],
+  "requires": [
+    "draj-fields.json",
+    "draj-market.json",
+    "draj-pens.json",
+    "draj-pyramid.json",
+    "draj-sewers.json",
+    "draj-teaquetzl.json",
+    "merchants-isle.json"
+  ],
   "flags": {
     "Cuetzal told": {"number": 195, "bit": 0},
     "Tally": {"number": 195, "bit": 1},
@@ -3102,7 +3122,11 @@
         {
           "text": "The tunnel is yours when you need it. Bring your people here, and keep them quiet.",
           "if": "Tunnel",
-          "answers": [{"text": "  Where does it come out?", "next": "out"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Where is it?", "next": "find"},
+            {"text": "  Where does it come out?", "next": "out"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Have you thought about my price?",
@@ -3211,8 +3235,14 @@
           "actions": [{"clear": "Tally"}, {"set": "Tunnel"}, {"xp": 5000}]
         },
         {
+          "id": "find",
+          "text": "Past the guards' beds, in the last cell. Lift the straw.",
+          "answers": [{"text": "  Where does it come out?", "next": "out"}, {"text": "Goodbye."}]
+        },
+        {
           "id": "out",
-          "text": "In a dry ditch, a long walk from the nearest guard. That's all you need to know today."
+          "text": "In a dry ditch in the fields, a long walk from the nearest guard.",
+          "answers": [{"text": "  Where is it?", "next": "find"}, {"text": "Goodbye."}]
         }
       ],
       "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
@@ -3309,7 +3339,11 @@
         {
           "text": "The tunnel is yours when you need it. Bring your people here, and keep them quiet.",
           "if": "Tunnel",
-          "answers": [{"text": "  Where does it come out?", "next": "out"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Where is it?", "next": "find"},
+            {"text": "  Where does it come out?", "next": "out"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Have you thought about my price?",
@@ -3418,8 +3452,14 @@
           "actions": [{"clear": "Tally"}, {"set": "Tunnel"}, {"xp": 5000}]
         },
         {
+          "id": "find",
+          "text": "Past the guards' beds, in the last cell. Lift the straw.",
+          "answers": [{"text": "  Where does it come out?", "next": "out"}, {"text": "Goodbye."}]
+        },
+        {
           "id": "out",
-          "text": "In a dry ditch, a long walk from the nearest guard. That's all you need to know today."
+          "text": "In a dry ditch in the fields, a long walk from the nearest guard.",
+          "answers": [{"text": "  Where is it?", "next": "find"}, {"text": "Goodbye."}]
         }
       ],
       "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
@@ -3827,7 +3867,7 @@
         "base CON": 18
       },
       "face": 90,
-      "loot": [1023, 1026, 31031],
+      "loot": [1023, 1026, 31030],
       "sight": {"range": 6, "unless": "Watch paid", "actions": [{"talk": true}]},
       "talk": [
         {
@@ -3930,7 +3970,12 @@
       "face": 53,
       "talk": [
         {
-          "text": "Do you want to see something? I can move a cup without touching it!",
+          "text": "You're the ones who got out of the pens! We all know about you. Do you want to see something?",
+          "answers": [{"text": "  What is it?", "next": "cup"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "cup",
+          "text": "I can move a cup without touching it! ...It won't go today. But I can!",
           "answers": [{"text": "  Who taught you that?", "next": "who"}, {"text": "Goodbye."}]
         },
         {
@@ -3974,7 +4019,7 @@
       "sight": {"range": 6, "unless": "Met Tlotipec", "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "I've sent word about you. Now they have to decide. Go quietly.",
+          "text": "The man at the temple gate knows about you now. He comes after dark. Go quietly.",
           "if": "Tlotipec vouches",
           "answers": [{"text": "Goodbye."}]
         },
@@ -4030,7 +4075,7 @@
         },
         {
           "id": "vouch",
-          "text": "Then there are people you should meet. I'll tell them they can trust you. They'll find you.",
+          "text": "Then go to the temple gate after dark. Look for a man who smells of meat. I'll tell him about you.",
           "actions": [{"set": "Tlotipec vouches"}, {"xp": 2000}]
         }
       ],
