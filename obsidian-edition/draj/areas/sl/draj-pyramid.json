@@ -5,7 +5,7 @@
   "area": 32,
   "name": "The Pyramid",
   "sky": "roofed",
-  "arrivals": [[83, 95], [83, 93], [112, 64], [113, 60], [24, 95]],
+  "arrivals": [[83, 95], [83, 93], [112, 64], [113, 60], [25, 95]],
   "fill": 1,
   "tiles": [
     [0,0,28,1], [1,0,28,1], [2,0,28,1], [3,0,28,1], [4,0,28,1], [5,0,28,1], [6,0,28,1], [7,0,28,1],
@@ -2205,7 +2205,7 @@
     [33,46,0], [39,46,0], [40,46,0], [41,46,0], [42,46,0], [43,46,0], [44,46,0], [45,46,0], [46,46,0],
     [47,46,0], [48,46,0], [49,46,0], [50,46,0], [51,46,0], [52,46,0], [53,46,0], [54,46,0], [55,46,0],
     [56,46,0], [57,46,0], [58,46,0], [59,46,0], [60,46,0], [61,46,0], [62,46,0], [63,46,0], [64,46,0],
-    [65,46,0], [66,46,0], [67,46,0], [68,46,0], [69,46,0], [70,46,0], [71,46,0], [72,46,0], [73,46,0],
+    [65,46,64], [66,46,0], [67,46,0], [68,46,0], [69,46,0], [70,46,0], [71,46,0], [72,46,0], [73,46,0],
     [74,46,0], [75,46,0], [76,46,0], [77,46,0], [78,46,0], [79,46,0], [80,46,0], [81,46,0], [82,46,0],
     [83,46,0], [84,46,0], [85,46,0], [86,46,64], [87,46,64], [88,46,75], [90,46,76], [91,46,0], [92,46,0],
     [93,46,0], [94,46,0], [95,46,1], [96,46,4], [97,46,1], [98,46,6], [99,46,4], [100,46,4], [101,46,2],
@@ -2217,7 +2217,7 @@
     [28,47,0], [29,47,0], [30,47,0], [31,47,0], [32,47,0], [33,47,0], [34,47,75], [38,47,76], [39,47,0],
     [40,47,0], [41,47,0], [42,47,0], [43,47,0], [44,47,0], [45,47,0], [46,47,0], [47,47,0], [48,47,0],
     [49,47,0], [50,47,0], [51,47,0], [52,47,0], [53,47,0], [54,47,0], [55,47,0], [56,47,0], [57,47,0],
-    [58,47,0], [59,47,0], [60,47,0], [61,47,0], [62,47,0], [63,47,0], [64,47,0], [65,47,0], [66,47,0],
+    [58,47,0], [59,47,0], [60,47,0], [61,47,0], [62,47,0], [63,47,0], [64,47,0], [65,47,64], [66,47,0],
     [67,47,0], [68,47,0], [69,47,0], [70,47,0], [71,47,0], [72,47,0], [73,47,0], [74,47,0], [75,47,0],
     [76,47,0], [77,47,0], [78,47,0], [79,47,0], [80,47,0], [81,47,0], [82,47,0], [83,47,0], [84,47,0],
     [85,47,5], [86,47,5], [87,47,7], [91,47,0], [92,47,0], [93,47,0], [7,48,0], [8,48,0], [9,48,0], [10,48,0],
@@ -2654,7 +2654,7 @@
     [null,[655,678,0,8,-10188]], [null,[164,679,0,11,-9950]], [null,[1641,687,0,8,-10433]],
     [null,[955,688,0,14,-10213]], [null,[1019,688,0,14,-10214]], [null,[1083,688,0,14,-10215]],
     [null,[957,689,0,14,-10216]], [null,[1086,689,0,14,-10217]], [null,[1117,689,0,14,-10218]],
-    [null,[1181,689,0,14,-10219]], [null,[1020,702,0,12,-10220]], [null,[1974,702,0,8,-10181]],
+    [null,[1181,689,0,14,-10219]], [null,[1020,702,0,14,-10220]], [null,[1974,702,0,8,-10181]],
     [null,[715,706,0,8,-10185]], [null,[1931,706,0,8,-10185]], [null,[133,709,0,8,-1233]],
     [null,[239,709,0,8,-1233]], [null,[431,709,0,8,-1233]], [null,[815,714,0,8,-9939]],
     [null,[1868,716,0,8,-9948]], [null,[1733,719,0,8,-1226]], [null,[1820,719,0,8,-1226]],
@@ -2749,7 +2749,8 @@
     [null,[1040,1040,0,14,-272]], [null,[1024,1008,0,14,-272]], [null,[1056,1008,0,14,-272]],
     [null,[1040,1088,0,14,-272]], [null,[1424,704,0,14,-272]], [null,[1424,672,0,14,-272]],
     [null,[1024,1136,0,14,-272]], [null,[1056,1136,0,14,-272]], [null,[1776,656,0,14,-24]],
-    [null,[1040,784,0,14,-37]], [null,[1056,816,0,14,-37]],
+    [null,[992,784,0,14,-272]], [null,[1088,768,0,14,-272]], [null,[1040,784,0,14,-37]],
+    [null,[1056,816,0,14,-37]], [null,[1048,756,0,8,-1255]], [null,[1048,757,14,12,-1309]],
     [null,[912,688,0,14,{"game":"wotr","object":540}]], [null,[928,720,0,14,{"game":"wotr","object":540}]],
     [null,[176,1136,0,14,-125]], [null,[320,1104,0,14,-127]], [null,[336,1152,0,14,-126]],
     [null,[288,1136,0,14,-126]], [null,[400,1344,0,14,-321]], [null,[320,1376,0,14,-321]],
@@ -2863,7 +2864,9 @@
       10219,
       10220
     ],
-    "11": [9438, 9543, 9544, 9552, 9561]
+    "11": [9438, 9543, 9544, 9552, 9561],
+    "45": [1255],
+    "40": [1309]
   },
   "triggers": [
     {
@@ -2906,9 +2909,10 @@
       "actions": [{"message": "Bars close the king's stair. Behind them something heavy drags itself across a floor."}]
     },
     {
-      "rect": [90, 23, 4, 45],
+      "rect": [100, 37, 3, 10],
       "if": "Queen trusted",
       "actions": [
+        {"when": {"unless": {"gone": "Basin guards"}, "actions": [{"leave": "Basin guards"}]}},
         {"when": {"unless": {"gone": "Stair guards"}, "actions": [{"leave": "Stair guards"}]}},
         {"when": {"unless": {"gone": "Garden guards"}, "actions": [{"leave": "Garden guards"}]}},
         {"when": {"unless": {"gone": "Warned guards"}, "actions": [{"leave": "Warned guards"}]}}
@@ -2921,17 +2925,17 @@
         {
           "when": {
             "ask": "There is a trapdoor under the straw. Do you climb down?",
-            "actions": [{"move": [32, 24, 95]}]
+            "actions": [{"move": [32, 25, 95]}]
           }
         }
       ]
     },
     {
-      "rect": [21, 92, 2, 3],
+      "rect": [21, 91, 3, 6],
       "actions": [
         {
           "when": {
-            "ask": "The steps lead up to the jaguar cages. Do you go up?",
+            "ask": "Rungs in the wall lead up to the jaguar cages. Do you climb up?",
             "actions": [{"move": [32, 113, 60]}]
           }
         }
@@ -3278,7 +3282,7 @@
         "award": 65,
         "prior 1": 0
       },
-      "face": 27,
+      "face": 41,
       "talk": [
         {
           "text": "The cook's back! He says my soup's too thin.",
@@ -3420,7 +3424,7 @@
         "WIS": 14,
         "base WIS": 14
       },
-      "face": 98,
+      "face": 117,
       "talk": [
         {
           "text": "They're waking up! I can hear them shouting from here. That was you, wasn't it?",
@@ -3496,7 +3500,7 @@
         "CHA": 21,
         "base CHA": 21
       },
-      "face": 46,
+      "face": 27,
       "sight": {"range": 7, "unless": "Met Chimali", "actions": [{"talk": true}]},
       "talk": [
         {
@@ -3672,7 +3676,7 @@
         "base CHA": 12,
         "race": 1
       },
-      "face": 117,
+      "face": 116,
       "talk": [
         {"text": "I have nothing to say to you.", "if": "Nauhyotl shamed", "answers": [{"text": "Goodbye."}]},
         {
@@ -3744,7 +3748,7 @@
         "award": 65,
         "prior 1": 0
       },
-      "face": 56,
+      "face": 118,
       "talk": [
         {"text": "What day is it? Is there any soup?", "if": "Basin done", "answers": [{"text": "Goodbye."}]},
         {"text": "I had a spell for this. I can't remember how it starts.", "answers": [{"text": "Goodbye."}]}
@@ -4193,6 +4197,62 @@
       "gear": {}
     },
     {
+      "at": [992, 784, 272],
+      "mood": "peaceful",
+      "group": "Basin guards",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "loot": [1013, 1022, 1023, 1026],
+      "gear": {}
+    },
+    {
+      "at": [1088, 768, 272],
+      "mood": "peaceful",
+      "group": "Basin guards",
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
+      "loot": [1013, 1022, 1023, 1026, 31020],
+      "gear": {}
+    },
+    {
       "at": [1040, 784, 37],
       "mood": "talk",
       "group": "High templar",
@@ -4200,9 +4260,9 @@
         "name": "Maxtlixoco",
         "class 1": 19,
         "level 1": 15,
-        "hp": 45,
-        "max hp": 45,
-        "rolled hp": 45,
+        "hp": 72,
+        "max hp": 72,
+        "rolled hp": 72,
         "thac0": 12,
         "save death": 5,
         "save wand": 9,
@@ -4219,25 +4279,13 @@
       },
       "face": 79,
       "loot": [{"item": "sword"}, 1033, 1034, 1035, 1189],
-      "sight": {"range": 9, "actions": [{"talk": true}]},
+      "sight": {"range": 6, "actions": [{"talk": true}]},
       "talk": [
         {
           "text": "So the queen wants it broken? I've waited years to hear that! Thank you. You can die here.",
           "if": "Queen betrayed",
           "answers": [
-            {"text": "  Turn the bowl on him!", "next": "turn", "if": "Queen trusted"},
-            {
-              "text": "  Turn the bowl on him with the Way!",
-              "next": "turn",
-              "if": {"class": "Psionicist"},
-              "unless": "Queen trusted"
-            },
-            {
-              "text": "  Turn the bowl's magic on him!",
-              "next": "turn",
-              "if": {"class": "Preserver"},
-              "unless": ["Queen trusted", {"class": "Psionicist"}]
-            },
+            {"text": "  Turn the bowl on him!", "next": "turn"},
             {"text": "  Get away from that thing!", "next": "fight"}
           ]
         },
@@ -4252,18 +4300,6 @@
               "unless": ["Queen betrayed", "Queen trusted"]
             },
             {"text": "  Turn the bowl on him!", "next": "turn", "if": "Queen trusted"},
-            {
-              "text": "  Turn the bowl on him with the Way!",
-              "next": "turn",
-              "if": {"class": "Psionicist"},
-              "unless": "Queen trusted"
-            },
-            {
-              "text": "  Turn the bowl's magic on him!",
-              "next": "turn",
-              "if": {"class": "Preserver"},
-              "unless": ["Queen trusted", {"class": "Psionicist"}]
-            },
             {"text": "  Get away from that thing!", "next": "fight"}
           ]
         },
@@ -4277,19 +4313,7 @@
               "if": "Met queen",
               "unless": ["Queen betrayed", "Queen trusted"]
             },
-            {"text": "  Turn the bowl on him!", "next": "turn", "if": "Queen trusted"},
-            {
-              "text": "  Turn the bowl on him with the Way!",
-              "next": "turn",
-              "if": {"class": "Psionicist"},
-              "unless": "Queen trusted"
-            },
-            {
-              "text": "  Turn the bowl's magic on him!",
-              "next": "turn",
-              "if": {"class": "Preserver"},
-              "unless": ["Queen trusted", {"class": "Psionicist"}]
-            },
+            {"text": "  Turn the bowl on him!", "next": "turn"},
             {"text": "  Get away from that thing!", "next": "fight"}
           ]
         },
@@ -4298,32 +4322,39 @@
           "text": "Does she? The king will hear of it tonight. He won't hear of you. Guards! Shut the garden!",
           "actions": [
             {"set": "Queen betrayed"},
-            {"fight": "High templar"},
-            {"when": {"unless": {"gone": "Stair guards"}, "actions": [{"fight": "Stair guards"}]}},
-            {"when": {"unless": {"gone": "Garden guards"}, "actions": [{"fight": "Garden guards"}]}}
+            {"fight": ["High templar", "Basin guards", "Stair guards", "Garden guards"]}
           ]
         },
         {
           "id": "fight",
           "text": "Guards! Kill them, and give them to the basin!",
-          "actions": [
-            {"fight": "High templar"},
-            {"when": {"unless": {"gone": "Stair guards"}, "actions": [{"fight": "Stair guards"}]}},
-            {"when": {"unless": {"gone": "Garden guards"}, "actions": [{"fight": "Garden guards"}]}}
-          ]
+          "actions": [{"fight": ["High templar", "Basin guards", "Stair guards", "Garden guards"]}]
         },
         {
           "id": "turn",
           "text": "What are you doing? Take your hands off it!",
           "actions": [
-            {"message": "The bowl swings round. Light pours out of Maxtlixoco, and out of you, too!"},
-            {"hurt": 12},
-            {"spawn": {"group": "Drained templar", "at": [[66, 50]], "side": "foe"}},
-            {"leave": true},
-            {"set": "Basin done"},
-            {"message": "The bowl cracks from lip to foot. The light goes out."},
-            {"voice": {"face": 32, "text": "My own weapon! You learned something in my arena, after all."}},
-            {"fight": "Drained templar"}
+            {
+              "when": {
+                "unless": ["Queen trusted", {"member": "Psionicist"}, {"member": "Preserver"}],
+                "actions": [
+                  {"message": "You pull at the bowl, but it won't turn. There must be a trick to it!"},
+                  {"fight": ["High templar", "Basin guards", "Stair guards", "Garden guards"]}
+                ],
+                "else": [
+                  {"message": "The bowl swings round. Light pours out of Maxtlixoco, and out of you, too!"},
+                  {"hurt": 12},
+                  {"spawn": {"group": "Drained templar", "at": [[66, 50]], "side": "foe"}},
+                  {"leave": true},
+                  {"set": "Basin done"},
+                  {"message": "The bowl cracks from lip to foot. The light goes out."},
+                  {
+                    "voice": {"face": 32, "text": "My own weapon! You learned something in my arena, after all."}
+                  },
+                  {"fight": ["Drained templar", "Basin guards", "Stair guards", "Garden guards"]}
+                ]
+              }
+            }
           ]
         }
       ],
@@ -4338,8 +4369,8 @@
         "class 1": 19,
         "level 1": 15,
         "hp": 9,
-        "max hp": 45,
-        "rolled hp": 45,
+        "max hp": 9,
+        "rolled hp": 9,
         "thac0": 12,
         "save death": 5,
         "save wand": 9,
@@ -4359,21 +4390,13 @@
       "gear": {}
     },
     {
-      "at": [1020, 702, 10220],
+      "at": [1048, 757, 1309],
       "switch": {
         "actions": [
           {
             "when": {
               "if": "Basin done",
-              "actions": [
-                {
-                  "when": {
-                    "if": "Basin carried",
-                    "actions": [{"message": "Only the foot of the bowl is left."}],
-                    "else": [{"message": "The bowl is dark and dry."}]
-                  }
-                }
-              ],
+              "actions": [{"message": "The bowl is dark and dry."}],
               "else": [
                 {
                   "when": {
@@ -4394,6 +4417,7 @@
                                   {
                                     "message": "The bowl breaks! All over the garden, the crystals ring like bells."
                                   },
+                                  {"remove": [65, 47]},
                                   {
                                     "voice": {
                                       "face": 32,
@@ -4423,6 +4447,7 @@
                                               {
                                                 "message": "You lift the bowl off its foot. Chimali's mul is waiting on the stair with a blanket. He takes it and runs."
                                               },
+                                              {"remove": [65, 47]},
                                               {
                                                 "voice": {
                                                   "face": 32,
@@ -4468,9 +4493,9 @@
         "name": "Obsidian Golem",
         "class 1": 9,
         "level 1": 12,
-        "hp": 54,
-        "max hp": 54,
-        "rolled hp": 54,
+        "hp": 90,
+        "max hp": 90,
+        "rolled hp": 90,
         "thac0": 9,
         "save death": 7,
         "save wand": 9,
@@ -4481,6 +4506,7 @@
         "base STR": 15,
         "INT": 3,
         "base INT": 3,
+        "move": 6,
         "base ac": 4,
         "ac": 4,
         "dice 1": 4,
@@ -4501,9 +4527,9 @@
         "name": "Obsidian Golem",
         "class 1": 9,
         "level 1": 12,
-        "hp": 54,
-        "max hp": 54,
-        "rolled hp": 54,
+        "hp": 90,
+        "max hp": 90,
+        "rolled hp": 90,
         "thac0": 9,
         "save death": 7,
         "save wand": 9,
@@ -4514,6 +4540,7 @@
         "base STR": 15,
         "INT": 3,
         "base INT": 3,
+        "move": 6,
         "base ac": 4,
         "ac": 4,
         "dice 1": 4,
@@ -4660,7 +4687,7 @@
         "award": 65,
         "prior 1": 0
       },
-      "face": 58,
+      "face": 39,
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {

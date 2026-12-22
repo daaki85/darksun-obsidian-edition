@@ -476,7 +476,8 @@ def world_gift(imports, name):
 def fought_groups(node):
     """Every group a fight or an ambush anywhere in NODE turns on the party."""
     if isinstance(node, dict):
-        found = {node[k] for k in ("fight", "ambush") if isinstance(node.get(k), str)}
+        found = {name for k in ("fight", "ambush") if k in node
+                 for name in (node[k] if isinstance(node[k], list) else [node[k]]) if isinstance(name, str)}
         for value in node.values():
             found |= fought_groups(value)
         return found
@@ -862,10 +863,17 @@ class Story:
                     lambda: command(script, 0x16, ("expr", [read, op, number(amount)]), dest),
                     lambda: command(script, 0x16, cap, dest))
 
-    def fight(self, script, group):
-        for obj in group:
+    def fight(self, script, group, called=()):
+        """Everyone of GROUP turns on the party, and whoever of CALLED is still here with them. All of
+        them in one go: 35h starts the fight, and a second one after it calls nobody (played, 2026-12-22)."""
+        def turn(obj):
             command(script, 0x22, 18, -obj, self.foe, 0)
             command(script, 0x08, -obj)
+
+        for obj in group:
+            turn(obj)
+        for obj in called:
+            script.when(("expr", ["(", *absent([obj]), ")", "==", number(0)]), lambda obj=obj: turn(obj))
         command(script, 0x35)
 
     def members_of(self, name):
@@ -1049,20 +1057,24 @@ class Story:
             elif key in ("fight", *REVEALS):
                 # A list names several at once: one reveal must change the speaker and
                 # their guards together, since the game keeps one arrival routine (a
-                # second reveal left Dirssa half changed, 2026-12-21).
-                group = []
-                for name in value if isinstance(value, list) and key != "fight" else [value]:
+                # second reveal left Dirssa half changed, 2026-12-21). A fight's first name fights,
+                # and those after it come if they are still alive and on the map.
+                sides = []
+                for name in value if isinstance(value, list) else [value]:
                     if name == "self" and actor:
-                        group.append(actor)
+                        sides.append([actor])
                     elif name in self.groups:
-                        group.extend(self.groups[name])
+                        sides.append(self.groups[name])
                     else:
                         raise ValueError(f"Unknown group {name}")
+                group = [obj for side in sides for obj in side]
                 if key != "fight":
                     self.reveal(script, group, "doppelganger" if key == "reveal" else "ruler",
                                 many=isinstance(value, list), bound=key == "reveal-bound")
                 else:
-                    self.fight(script, group)
+                    if not group:
+                        raise ValueError("Name who fights")
+                    self.fight(script, sides[0], [obj for side in sides[1:] for obj in side])
             elif key in ("unblock", "block"):
                 # Open or shut a square for walking and sight, as the Sewers' secret door
                 # (SL GPL 137: 11 and 13 open, 10 and 12 shut). The save keeps the change.
@@ -1897,6 +1909,12 @@ class Story:
                 areasheet.costume(self.imports, made, objects, obj, gear)
             if source != stock_id and not fitting:
                 made["OJFF", obj] = objects["OJFF", stock_id]
+            if entry[2] and "switch" in actor:
+                # The games draw everything at its own y and take no notice of its height (played, 2026-12-22),
+                # so a switch's own picture is lifted instead: a bowl on its stone foot.
+                picture = bytearray(made["OJFF", obj])
+                struct.pack_into("<h", picture, 4, struct.unpack_from("<h", picture, 4)[0] + entry[2])
+                made["OJFF", obj], entry = bytes(picture), (*entry[:2], 0, *entry[3:])
             signed = -obj if self.stock.game == "sl" else obj
             # A new editor placement starts with no draw flags.
             draw = (4 if self.stock.game == "wotr" else 12) | (0 if "loot" in actor and "mood" not in actor else 2)
