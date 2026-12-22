@@ -249,7 +249,7 @@ class Imports:
         self.area = 0
         self.source = None  # The map whose palette the layout takes.
         self.fixtures = set()  # The other game's objects that stand on the map as part of the place (standing).
-        self.rims = {}  # Wake's cliff rims: {picture: object} (arearecast.rims).
+        self.rims = {}  # Wake's rims: {(area, picture): object} (arearecast.rims).
         self.donors = {}  # Objects drawn for another map's palette (recoloured).
 
     def resolve(self, value):

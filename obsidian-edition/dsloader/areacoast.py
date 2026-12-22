@@ -259,8 +259,9 @@ def standing(stock, layout, use):
             land.kind[y][x] = LAND
         if stock.game == "sl":
             land.wall[y][x] = held.get(grid[i] & WALL, 0)
-    for x, y, picture in layout.get("rims", []):
-        land.wall[y][x] = picture
+    for x, y, picture, *owner in layout.get("rims", []):
+        if not owner:
+            land.wall[y][x] = picture
     return land
 
 
@@ -384,7 +385,8 @@ def draw(stock, layout, shape, squares, use=None):
     numbers = {}
     if stock.game == "sl":
         numbers = areapiece.wall_numbers(stock, layout, kit["area"], {new.wall[y][x] for x, y in changed} - {0})
-    elif rims := [[x, y, new.wall[y][x]] for y in range(ROWS) for x in range(COLS) if new.wall[y][x]]:
+    elif rims := [[x, y, new.wall[y][x]] for y in range(ROWS) for x in range(COLS) if new.wall[y][x]] + [
+            r for r in layout.get("rims", []) if len(r) > 3]:
         layout["rims"] = rims
     else:
         layout.pop("rims", None)
