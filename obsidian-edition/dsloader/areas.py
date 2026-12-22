@@ -276,9 +276,8 @@ class Stock:
             for w, donor, picture in layout.get("walls", []):
                 key = ("WALL", dst * 100 + number(w, 1, 31) - 1)
                 chunk = self.scripts["WALL", number(donor, 1, 45) * 100 + number(picture, 1, 31) - 1]
-                art[key] = self.recolour(chunk, donor, self.palette(src)) if layout.get("remap tiles") else chunk
-                if donor in recasts:
-                    art[key] = recasts[donor].wall(picture, chunk)
+                art[key] = (recasts[donor].wall(picture, chunk) if donor in recasts else
+                            self.recolour(chunk, donor, self.palette(src)) if layout.get("remap tiles") else chunk)
         else:
             if "name" in layout:
                 name = layout["name"].encode("cp437")
@@ -298,6 +297,7 @@ class Stock:
         borrowed.area = dst
         borrowed.source = src
         borrowed.donors = areaart.recoloured(layout)
+        borrowed.rims = {}
         if layout.get("items"):
             from . import areaitems
             areaitems.prepare(borrowed, layout)
@@ -421,7 +421,9 @@ class Stock:
                 objects.append(record)
             else:
                 objects[number(index, 0, count - 1)] = record
-        if layout.get("objects"):
+        rims = arearecast.rims(self, layout, recasts, borrowed)
+        objects += rims
+        if layout.get("objects") or rims:
             # Stock MAS and GPL scripts address entities by their ETAB index.
             # Keep moves and additions from changing anyone else's number.
             objects = list(filter(None, objects))
@@ -594,7 +596,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             # too; a folder without that copy or RESOURCE.GFF keeps the old empty map)
             overhead = (game == "sl" and "RESOURCE.GFF" in stock.files and object_path.exists()
                         and areamap.needed(stock.resources, dst))
-            if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or
+            if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or layout.get("rims") or
                                     layout.get("items") or layout.get("actors") or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()

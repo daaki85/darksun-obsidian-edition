@@ -652,6 +652,27 @@ a piece of high ground, west to east. It works out the tiles, the rims, the ends
 squares the rock closes. Lay the pieces from north to south, so each covers the
 face behind it, and pass `crag=True` for a rock that stands on the ground.
 
+Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
+kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
+`"rims": [[40, 22, 5], ...]`. The build makes them scenery with the flag 20h, as Wake's own
+rims have, and the editor leaves them out of **Objects**.
+
+`areacoast.py` draws on a layout, and the editor's **Cliffs** (`areaeditcliff.py`) is its window:
+
+```python
+grounds = areacoast.Grounds(land, low, ramp)     # as in "recast", or None for the map's own
+drawn = areacoast.draw(stock, layout, "ground", squares, grounds)   # or "crag", "front", "back"
+drawn.layout, drawn.squares, drawn.left          # a new layout, what changed, tile numbers left
+```
+
+- `squares` are those inside an outline, or along a line.
+- `slabs` turns an outline into slabs. Each has a point in the west and one in the east, where the
+  outline reaches out furthest, then every 6 to 12 rows. The two sides are chosen apart, so they don't mirror.
+- When the outline meets an island closed by cliffs all round, `draw` takes the island up and lays both together.
+  Rocks standing on it go back in place. Without closed cliffs, `join` drops the new face where
+  the old ground goes on.
+- `grounds` reads the map's cliffs, or the commonest open and blocked ground on each of the four squares of a block.
+
 The optional `door` names `from`, `outside`, `enter`, `inside` and `leave` in
 the order shown in the window. The Loader registers the two rectangles in the
 area scripts, adds party moves to an existing GPL script and gives each a
