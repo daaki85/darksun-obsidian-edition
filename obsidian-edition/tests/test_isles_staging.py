@@ -531,7 +531,7 @@ class SkimmerTrip(unittest.TestCase):
         for name in bound:
             self.assertEqual(read.count(f'"if": "{name}"'), 1)
             self.assertIn(f'{{"clear": "{name}"}}, {{"move"', read)
-        for isle, trips in (("merchants-isle", 9), ("druids-isle", 4), ("giants-isle", 4), ("curse-ruins", 7)):
+        for isle, trips in (("merchants-isle", 10), ("druids-isle", 4), ("giants-isle", 4), ("curse-ruins", 7)):
             text = (LIVE / f"{isle}.json").read_text("utf-8")
             self.assertEqual(json.dumps(json.loads(text)).count(json.dumps({"move": [49, *aboard]})), trips, isle)
             for landing in ([25, 61, 79], [37, 60, 85], [12, 64, 86], [16, 23, 57], [36, 69, 82]):

@@ -6176,7 +6176,7 @@
             {
               "text": "  Here's twenty.",
               "if": {"purse": 20},
-              "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
+              "actions": [{"pay": 20}, {"set": "Skimmer to the village"}, {"move": [49, 66, 49]}]
             },
             {"text": "  The ssurrans' isle?", "next": 4},
             {"text": "Goodbye."}
