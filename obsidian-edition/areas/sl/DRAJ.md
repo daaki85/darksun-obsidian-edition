@@ -60,7 +60,7 @@ can be passed only by night, or by day in robes.
   do when struck: guards, patrols and the count's men together, anybody else alone. Those who are only ever met in a fight and
   the jaguars have no such line.
 - **The pen** (gate at 90, 84) holds four captives. By day its guards must be fought. By night the two there wait for a
-  priest: whoever says they come from the temple is let in, as Xicotencatl hints.
+  priest: whoever says they have come for the captives is let in, as Xicotencatl hints.
 - **Hired knives** wait by the villa's alley (108, 61-66) on the first night after Balint has paid the party, and say who
   sent them.
 - **Four magic wares** (Daaki's choice, 2026-12-22): the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak
@@ -100,7 +100,10 @@ What Izel does with the pens is [below](#count-kalkin-and-his-letter).
   obsidian dagger, and leather under his robe (AC 6). His house guards wear leather and have bone swords, his half-giants brigandine and two
   obsidian swords. His price for the
   tunnel out of the city is Balint's tally, or the news of his brother, the patriarch of the Isles, for a party that has
-  unmasked the shapechanger there. The news can also be sold, for 3,000 ceramic, and the tunnel comes with it.
+  unmasked the shapechanger there. The news can also be sold, for 3,000 ceramic, and the tunnel comes with it. Only a party
+  that found the bones in the maze (`True bones`) can say that the brother is dead. With Balint dead the tally is worth
+  nothing to anybody else: Ydris still wants it if the party has it, and otherwise his men have burned it and the tunnel
+  is free. Once he has refused, only the news of his brother changes his mind.
 - **The tally** is in the yellow chest of the overseer's office, and only Cuetzal can say so and look the other way (by
   day, once the party has had a jar with him at night). It goes to one of three people, each once: Ydris (the tunnel),
   Izel at the templars' post (Balint is taken away and she hands out some of the grain) or Balint himself (2,000 ceramic, one
@@ -123,7 +126,8 @@ leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of
   Pehtucl put his men in front, and eleven came back; stopped, nobody met them on the road and Pehtucl calls him a coward.
   The layout asks this with `{"letter": n}` ([the four messengers](../../DEVELOPMENT-CONTENT.md#the-four-messengers)).
 - **Helped:** letters 2 and 3 are his own, and clear his name. For either he gives gems, and the bed next door (95-104, 10-12),
-  the only place in Draj to sleep the night. Letters 1 and 4 only frighten him.
+  the only place in Draj to sleep the night. Letters 1 and 4 only frighten him. The gems are an
+  [`offer`](../../DEVELOPMENT-AREAS.md): with no room for them in the speaker's pack, the party keeps the letter.
 - **Squeezed:** 2,000 ceramic, once, not to tell Pehtucl what he writes.
 - **Robbed:** he carries the unsent letter (30063) and Kalkin's Necklace, which casts Mind Bar on its wearer (75% magic
   resistance to spells on the mind). A failed pick, a demand for the letter or a blow brings his guards.
@@ -256,6 +260,20 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
   messenger, The sleepers of Draj, The golem's heart, Home to Teaquetzl, Balint's grain, The pen by the south gate, The
   last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, and The count's letter.
 
+### Who has been told what
+
+Any talk can be left at any line, and the people of Draj can be met in any order, so a line or a reply that builds on
+something asks whether it was said (`tests/test_draj_told.py` plays the talks in every order). The flags of 214 keep it:
+
+- **Father known, Brother known, Spare asked:** what Ylakez has told of Balint and Cuetzal, and that she asked for Balint's life.
+- **Price known:** what Ydris wants for the tunnel.
+- **Garden known:** Chimali has named the Crystal Garden.
+- **Queen's wish, Bowl known:** Tionaca has said what she wants gone, and how the bowl turns.
+- **Jaguars heard:** the roar in the hall (79-87, 88), so the party can say it feeds them.
+
+A first meeting with Ylakez counts whenever it comes, also after the basin has stopped. A new line that takes something for
+granted gets its test there.
+
 ## Saved numbers
 
 | Number | File | Bits |
@@ -265,11 +283,11 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
 | 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 Tectuktitlay spoke (`King spoke`), 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
 | 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
 | 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
-| 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's) |
+| 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's), 4 Father known, 5 Brother known, 6 Spare asked, 7 Price known, 8 Garden known, 9 Queen's wish, 10 Bowl known, 11 Jaguars heard |
 | 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
 
-Free: 214 bits 4 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json`, so the Loader
-takes all or none.
+Free: 214 bits 12 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
+`fear-maze.json`, so the Loader takes all or none.
 
 ## Where things are (columns, rows)
 
