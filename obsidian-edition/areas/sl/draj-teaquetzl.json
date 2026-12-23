@@ -825,7 +825,7 @@
           "text": "Find out how Tectuktitlay made it. Then I'll burn it to dust, if Cocoton doesn't break it first."
         }
       ],
-      "killed": {"actions": [{"set": "Alliance gone"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance folk"}]},
       "attacked": {"actions": [{"fight": ["self", "Alliance folk"]}]},
       "caught": {
         "actions": [
@@ -876,7 +876,7 @@
         "name": "Cocoton"
       },
       "gear": {},
-      "killed": {"actions": [{"set": "Alliance gone"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance folk"}]},
       "face": "cocoton",
       "talk": [{"text": "I'm building huts. It's easier than carrying people.", "answers": [{"text": "Goodbye."}]}],
       "attacked": {"actions": [{"fight": ["self", "Alliance folk"]}]},

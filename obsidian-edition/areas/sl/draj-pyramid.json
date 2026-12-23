@@ -3608,7 +3608,7 @@
         "sex": 2,
         "alignment": 1
       },
-      "killed": {"actions": [{"set": "Alliance gone"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "face": "chimali",
       "sight": {"range": 7, "unless": "Met Chimali", "actions": [{"talk": true}]},
       "talk": [
@@ -3762,7 +3762,7 @@
         "base ac": 8,
         "ac": 8
       },
-      "killed": {"actions": [{"set": "Alliance gone"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "face": "cocoton",
       "talk": [
         {
@@ -3824,7 +3824,7 @@
         "psp": 0,
         "max psp": 0
       },
-      "killed": {"actions": [{"set": "Alliance gone"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "face": "nauhyotl",
       "talk": [
         {"text": "I have nothing to say to you.", "if": "Nauhyotl shamed", "answers": [{"text": "Goodbye."}]},
@@ -3899,7 +3899,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "killed": {"actions": [{"set": "Alliance gone"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "face": "sick-wizard",
       "talk": [
         {"text": "What day is it? Is there any soup?", "if": "Basin done", "answers": [{"text": "Goodbye."}]},
@@ -3942,7 +3942,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "killed": {"actions": [{"set": "Alliance gone"}]},
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "gear": {},
       "group": "Sick",
       "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},

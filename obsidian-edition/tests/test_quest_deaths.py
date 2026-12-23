@@ -23,9 +23,6 @@ LAYOUTS = Path(__file__).resolve().parents[1] / "areas/sl"
 
 # Being fixed on other branches. Remove an entry when its branch merges, and the checks run on it.
 ELSEWHERE = {
-    # The Draj thread (branch claude/draj-deaths: issues 1489, 1490 and the rest of Draj's people).
-    "draj-market.json": "Draj", "draj-villa.json": "Draj", "draj-pyramid.json": "Draj",
-    "draj-teaquetzl.json": "Draj", "draj-fields.json": "Draj", "draj-sewers.json": "Draj", "draj-pens.json": "Draj",
 }
 # Hadra and Toma: the thread rewriting their talk (branch claude/hadra-talk-shape: issues 1488 and 1491).
 ELSEWHERE_PEOPLE = {("cliff.json", "Toma", None), ("cliff.json", "Hadra", "Sister"), ("far-sands.json", "Hadra", None)}
@@ -38,6 +35,8 @@ NO_DEATH = {
     ("merchants-isle.json", "House Guard", "Gate watch"): "his word only lets a dock mask be caught out",
     ("merchants-isle.json", "House Guard", "Dock masks"): "a shapechanger: killed, the two guards' trick is over",
     ("fear-maze.json", "Prisoner", "Prisoner"): "a shapechanger: dead, the ruler meets the party the usual way",
+    ("draj-market.json", "Hungry Woman", "Folk"): "her death clears what she remembers, and another waits in line",
+    ("draj-villa.json", "Temple Guard", "Store watch"): "his bribe opens the door he guards, and so does his death",
 }
 
 # Groups placed every visit whose dead come back, and why that is right.
@@ -54,6 +53,16 @@ RETURNS = {
     ("cliff.json", "Sister"): "Hadra: the dialogue-trees thread's (branch claude/hadra-talk-shape, issue 1491)",
 }
 
+RETURNS.update({("draj-market.json", group): "Draj's guards: others are sent to the same post" for group in (
+    "Avenue guards", "Gate guards", "Post guards", "Pen guards", "Night watch", "Pen watch")})
+RETURNS.update({
+    ("draj-market.json", "Folk"): "people of the street, nobody by name",
+    ("draj-market.json", "Drinkers"): "people of the tavern, nobody by name",
+    ("draj-villa.json", "Store watch"): "guards of the stores: others are sent to the same post",
+    ("draj-pyramid.json", "Hall priests"): "the pyramid's priests: others stand in the hall",
+    ("draj-pyramid.json", "Hall watch"): "the pyramid's warriors: others stand in the hall",
+})
+
 # Facts that stay true after the person whose talk set them dies, and why.
 LASTING = {
     "Third measure": "the hunter drank the cure: it counts the doses left",
@@ -68,6 +77,12 @@ LASTING = {
     "Caught out": "the party caught the false prisoner",
     "Flower wanted": "the pilot still knows the way to the giants",
     "Heir home": "the boy's sister knows only that he went to the Druid",
+    "Sickness known": "people do fall asleep, whoever told the party",
+    "Brother known": "the party knows who he is",
+    "Izel has tally": "she has had Balint taken away; what is said of her as she is now asks whether she is dead first",
+    "Robes": "the party wears them", "Raam news": "the party knows the name", "Bowl known": "the party knows the trick",
+    "Queen trusted": "her death clears it", "Fed the hungry": "her death clears it",
+    "Tlotipec vouches": "he did speak for the party",
 }
 
 # What the main quest needs: the reveals, the two keys to the black door and the fight beneath it.
@@ -126,8 +141,10 @@ class Unit:
         self.file, self.kind, self.node = file, kind, node
         at = node.get("at", [0, 0, {}])[2] if kind == "actor" else {}
         stats = at.get("stats", {}) if isinstance(at, dict) else {}
-        self.name = stats.get("name") or (at.get("art") if isinstance(at, dict) else str(at))
-        self.key = (file, self.name, node.get("group"))
+        self.name = (stats.get("name") or node.get("sheet", {}).get("name")
+                     or (at.get("art") if isinstance(at, dict) else str(at)))
+        self.groups = as_list(node.get("group"))  # (an encounter may bring in several)
+        self.key = (file, self.name, self.groups[0] if self.groups else None)
         self.talk = node.get("talk") if kind == "actor" else None
         self.deaths = flags_set(node.get("killed", {})) if kind == "actor" else set()
 
@@ -184,19 +201,19 @@ class Deaths(unittest.TestCase):
         """An encounter that places a group every visit places its absent members again, the dead too (played in
         Draj, 2026-12-23): it tests a fact their death sets, unless they are named in RETURNS."""
         for roll in (u for u in UNITS if u.kind == "encounter" and u.node.get("every") and checked(u)):
-            group = roll.node.get("group")
-            members = [u for u in UNITS if u.kind == "actor" and u.file == roll.file and u.node.get("group") == group]
-            if (roll.file, group) in RETURNS or not any(m.talk for m in members):
-                continue
-            deaths = set().union(*(m.deaths for m in members))
-            # (or a fact set once the whole group is gone: a trigger that tests it)
-            deaths |= {f for u in UNITS if u.file == roll.file and u is not roll
-                       and {"gone": group} in as_list(u.node.get("if")) for f in flags_set(u.node)}
-            with self.subTest(roll=roll.node.get("visit")):
-                self.assertTrue(deaths & set(as_list(roll.node.get("unless"))),
-                                f"{roll.file}'s {roll.node.get('visit')} brings back the dead")
-        self.assertEqual([k for k in RETURNS if not any(u.kind == "encounter" and (u.file, u.node.get("group")) == k
-                                                       for u in UNITS)], [])
+            for group in roll.groups:
+                members = [u for u in UNITS if u.kind == "actor" and u.file == roll.file and group in u.groups]
+                if (roll.file, group) in RETURNS or not any(m.talk for m in members):
+                    continue
+                deaths = set().union(*(m.deaths for m in members))
+                # (or a fact set once the whole group is gone: a trigger that tests it)
+                deaths |= {f for u in UNITS if u.file == roll.file and u is not roll
+                           and {"gone": group} in as_list(u.node.get("if")) for f in flags_set(u.node)}
+                with self.subTest(roll=roll.node.get("visit"), group=group):
+                    self.assertTrue(deaths & set(as_list(roll.node.get("unless"))),
+                                    f"{roll.file}'s {roll.node.get('visit')} brings back the dead")
+        self.assertEqual([(file, group) for file, group in RETURNS if not any(
+            u.kind == "encounter" and u.file == file and group in u.groups for u in UNITS)], [])
 
     def test_nobody_speaks_of_the_dead_as_alive(self):
         wrong = []
@@ -229,7 +246,7 @@ class Deaths(unittest.TestCase):
             for name, at in (json.loads(path.read_bytes()).get("flags") or {}).items():
                 if isinstance(at, dict) and "bit" in at:
                     named[at["number"], at["bit"]] = name
-        for quest in (q for q in quests.SL_QUESTS if q.ours and q.area == quests.ISLES and q.given):
+        for quest in (q for q in quests.SL_QUESTS if q.ours and q.area in (quests.ISLES, quests.DRAJ) and q.given):
             done = {named[c[1:]] for c in quest.done}
             endings = done | {named[c[1:]] for c, _ in quest.ends}
             for fact in done:

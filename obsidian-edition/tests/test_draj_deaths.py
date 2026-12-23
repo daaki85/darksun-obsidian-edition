@@ -154,6 +154,12 @@ class Told(unittest.TestCase):
         above = next(line for line in one("Chimali", "Alliance")["talk"] if line.get("id") == "above")
         self.assertNotIn("sleeps", above["text"])
 
+    def test_the_wizards_fight_for_one_another(self):
+        """A sick wizard falls at the first blow, before "attacked" can rouse anybody (played, 2026-12-23)."""
+        for layout, group in ((PYRAMID, "Alliance"), (PYRAMID, "Sick"), (HOME, "Alliance folk")):
+            for actor in (actor for actor in layout["actors"] if actor.get("group") == group):
+                self.assertIn({"fight": "Alliance folk" if layout is HOME else "Alliance"}, actor["killed"]["actions"])
+
     def test_the_wizards_leave_when_one_is_killed(self):
         self.assertTrue(greets(one("Xicotencatl", "Cage keeper"), "Alliance gone", "Passage shown").startswith("I sent you to Chimali"))
         carry = [node["when"] for node in nodes(PYRAMID["actors"]) if "Met Chimali" in listed(node.get("when", {}))

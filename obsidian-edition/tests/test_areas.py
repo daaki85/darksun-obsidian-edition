@@ -1433,6 +1433,34 @@ class AreaChecks:
             self.assertTrue(counts)
             self.assertTrue(all(ops[2].at < at < ops[2].args[0][1] for at in counts))
 
+    def test_a_death_calls_only_those_still_here(self):
+        """A fight begun by a killing leaves out the one killed, and asks whether each of the others is still there."""
+        from dsloader import areastory
+        story = self.story()
+        _, _, guard, other = story["actors"]
+        for creature in (guard, other):
+            creature["group"] = "Kin"
+        guard["killed"] = {"actions": [{"fight": "Kin"}]}
+        region, _ = self.stock.build(story)
+        chunks = dict(self.stock.scripts)
+        areas.doorway(chunks, story)
+        kin = areastory.Story(self.stock, story, chunks)
+        kin.build(region, self.stock.objects)
+        dead, left = kin.groups["Kin"]
+        hook, = [op for op in gpl.decode(chunks["MAS ", self.dst], b"") if op.code == 0x65]
+        ops = gpl.decode(chunks["GPL ", hook.args[1][1]], b"")
+        self.assertEqual([op.args[1] for op in ops if op.code == 0x22], [("n", -left)])
+        turned = next(i for i, op in enumerate(ops) if op.code == 0x22)
+        self.assertIn(repr(("n", -left)), repr([op.args for op in ops[:turned]]))
+        self.assertEqual(sum(op.code == 0x35 for op in ops), 1)
+        story = self.story()
+        story["actors"][2]["killed"] = {"actions": [{"fight": "self"}]}
+        region, _ = self.stock.build(story)
+        chunks = dict(self.stock.scripts)
+        areas.doorway(chunks, story)
+        with self.assertRaisesRegex(ValueError, "Name others to fight"):
+            areastory.Story(self.stock, story, chunks).build(region, self.stock.objects)
+
     def test_check_area(self):
         from dsloader import areacheck
         layout = self.watch()
