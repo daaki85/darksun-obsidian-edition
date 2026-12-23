@@ -1,7 +1,7 @@
 # New talk portraits for the people of Draj (2026-12-23)
 
 Daaki wants you to paint the talk portraits for the City of Draj chapter of Shattered Lands. Today its people borrow the portraits of other people in
-the game, and Daaki's rule is: "We shouldn't reuse portraits from other NPCs." There are **35 portraits in four batches** (33 for Draj, and two for the Grey Isles in batch 3), the most important first.
+the game, and Daaki's rule is: "We shouldn't reuse portraits from other NPCs." There are **43 portraits in five batches** (33 for Draj, and ten for the Grey Isles: two in batch 3, eight in batch 5), the most important first.
 **Portraits only.** Claude does the code, maps, texts, stats and map figures.
 
 The pictures named below are in `img-2026-12-23-draj-portraits/`, next to this note. Both are on the repository's `pr-assets` branch, in `draj-portraits-brief/`.
@@ -10,7 +10,7 @@ The pictures named below are in `img-2026-12-23-draj-portraits/`, next to this n
 
 - Repository `daaki85/darksun-obsidian-edition`. Branch from `origin/obsidian-edition`, which holds the Draj chapter now, and open the pull requests into it.
 - **One draft pull request for each batch**, for example from `codex/draj-portraits-1`. Finish batch 1 and wait for Daaki's word on it before you start
-  batch 2, so that a change of style costs five portraits and not 35.
+  batch 2, so that a change of style costs five portraits and not 43.
 - Put **one sheet** in each pull request: every portrait at true size and at 4 times, next to its person's map figure and two or three of the game's own
   portraits. Follow "Pull request images" in `AGENTS.md`.
 - **Do not merge without Daaki's OK.**
@@ -62,7 +62,7 @@ In `grey-isles-portraits.png`, our `patriarch`, `matriarch`, `daughter`, `druid`
   to somebody else.
 - Draji have coppery skin, a wide face, thin lips, dark eyes and little or no beard, and a citizen wears some headdress (Veiled Alliance, printed p. 40).
   Where a figure has golden or brown hair, follow the figure. **Only warriors may wear more than one feather.** Slaves and captives wear no jewelry.
-- No two of the 35 may look like one face with other hair. Change the angle, age, build and expression.
+- No two of the 43 may look like one face with other hair. Change the angle, age, build and expression.
 - Several people wear the same body on the map, so the portrait is where they become different people.
 - The books are for looking up. Don't copy a book picture, and never put a book page, a game file, or a picture taken out of a game file into the
   repository as an asset. Screenshots and review sheets are fine.
@@ -156,8 +156,31 @@ These have no names, and every man of the kind shows the same portrait. Give the
 
 The three captives end up living in the same village, so **they must be three clearly different men**.
 
+## Batch 5: the Grey Isles people who talk without a face
+
+Daaki asked for all eight on 23 December. Today they talk beside a plain stone emblem. One face serves each kind, as the game's own guards share one. Give a
+kind a face you can meet several times. `isles-batch-5.png` shows their map figures and the portraits they stand beside. **None may look like one of those
+neighbours**, but a ssurran must be clearly the same people as the Shaman and Dirssa.
+
+`guard`, `giant`, `warrior`, `female` and `young` already have folders in `art/grey-isles/sl` with their map figures. Add `talk.png` and `talk.chunk` there and
+change nothing else in them. The other three need new folders.
+
+| File name | Who | Looks | How they speak |
+| --- | --- | --- | --- |
+| `guard` | The House Guards of the Isles' merchant house | Man of 35, copper-brown cap with a pale metal band, blue coat with grey metal at the shoulders, sunburnt, square and clean-shaven, a small scar on the chin. Not the Captain: no moustache, no full helmet. | Bored, then suspicious: "Halt! Nobody goes down there. House orders." |
+| `skimmer-pilot` | The Skimmer Pilot, who sails silt skimmers for the house | Man of 45, the same cap pushed back, a dust cloth pulled down round the neck, eyes narrowed against the glare, deep sun lines, grey silt on the skin | Gruff and quick about money |
+| `salt-hauler` | The Salt Hauler, a prisoner among shapechangers in a dark hall | Man of 30, reddish-brown hair to the ears, grey padded shirt, a tan strap over the shoulder, broad neck, hollow eyes, dark background. Not Toma: heavier face, darker hair, short beard. | Shaken: "One of them had my brother's face." |
+| `giant` | The giants of the camp | Bald, copper-orange skin, heavy brow, huge neck and shoulders filling the picture, seen a little from below. No tooth crown and no tusks: those are the Chief's. | Slow and good-natured: "I nearly stepped on you." |
+| `giant-herder` | The Giant Herder, who has lost four of his erdlus | The same people and older: bald, a short grey beard, a sagging, worried face, an erdlu feather behind one ear | Fretful, fond of his birds |
+| `warrior` | The ssurran warriors, desert lizard people | Green-brown scales, an orange crest from brow to neck, yellow eyes, a pad of pale bone at the shoulder, a closed, hard mouth | Proud and cold: "Stay out of the shallows, unscaled." |
+| `female` | The ssurran women | Green scales, narrower head, a bright blue band across the brow and a blue strap, a small bone ornament, yellow eyes. The book sees "little difference between males and females", so no human lips, lashes or hair. | Wary, tired: "My mate hunts erdlu on the far shore. I do not sleep." |
+| `young` | The young ssurrans | A child: round brown head, green at the jaw, large yellow eyes, short snout, smooth small scales, no ornament | Curious and fierce: "You have no scales. Does the sun hurt you?" |
+
+Ssurrans in the book (Terrors Beyond Tyr, printed p. 103): skin from light green to brown to red, faces close to human ones, forked tongues, bone jewelry.
+
 ## What to leave alone
 
 - Code, tests, map layouts (`areas/sl/draj-*.json`), texts, stats, item icons and map figures. Claude adds the names to the game after Daaki's OK.
 - The portraits that stay: Pehtucl, Kurzak, Ylakez, Cuetzal and the city's steel-helmed guards.
+- The Isles map figures (`base`, `combat` and the like) in the folders of batch 5.
 - Every other `talk.chunk`, and all of Wake of the Ravager.
