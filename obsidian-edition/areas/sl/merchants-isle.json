@@ -6064,6 +6064,7 @@
     {
       "at": [832, 1312, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Skimmer Pilot"}}],
       "mood": "talk",
+      "face": "skimmer-pilot",
       "talk": [
         {
           "if": "Pact",
@@ -6177,7 +6178,7 @@
     {
       "at": [1088, 1296, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Old Pilot"}}],
       "mood": "talk",
-      "face": 34,
+      "face": "old-pilot",
       "talk": [
         {
           "text": "The boy's asleep under the sail. Shall we go to his father?",
@@ -6268,7 +6269,15 @@
       "at": [1616, 864, {"art": "grey-isles/floater", "base": 177, "stats": {"name": "Floater"}}],
       "mood": "hostile",
       "group": "Shore floaters"
-    }
+    },
+    {"at": [552, 776, {"art": "grey-isles/jars"}], "loot": [1388]},
+    {"at": [712, 1048, {"art": "grey-isles/jars"}], "loot": [1384]},
+    {"at": [1288, 904, {"art": "grey-isles/jars"}], "loot": [1190]},
+    {"at": [1320, 680, {"art": "grey-isles/crate"}], "loot": [1053]},
+    {"at": [776, 1368, {"art": "grey-isles/crate"}], "loot": [1050, 1051]},
+    {"at": [888, 1256, {"art": "grey-isles/crate"}], "loot": []},
+    {"at": [1144, 1368, {"art": "grey-isles/crate"}], "loot": [1070]},
+    {"at": [1064, 1288, {"art": "grey-isles/crate"}], "loot": [1233]}
   ],
   "triggers": [
     {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]},

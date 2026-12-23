@@ -939,7 +939,7 @@ chosen type, often one of these.
 | Maca | club +2, edged with obsidian blades |
 | Greenbright | metal short sword +2 |
 | Searing Blade | obsidian short sword +2 whose blade burns what it hits: 2d6 fire damage, a save for half |
-| Shadowseeker | metal short sword +1: its wielder sees the invisible |
+| Shadowseeker | metal short sword +1 (+2 once [Elliam](PEOPLE.md#uses-for-leftover-items) has worked on it): its wielder sees the invisible |
 | Mindshard | obsidian short sword +1 |
 | Stillwater | bone short sword +1 |
 | Galefang | metal dagger +2 |

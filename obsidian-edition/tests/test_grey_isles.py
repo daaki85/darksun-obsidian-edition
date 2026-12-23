@@ -30,7 +30,7 @@ class TextTests(unittest.TestCase):
         for trigger in exits:
             self.assertIn({"clear": "Flock"}, trigger["actions"])
         # Toma never offers the cord again once the party took it (it may be with Hadra by then).
-        toma, = [a for a in cliff["actors"] if a["at"][2].get("stats", {}).get("name") == "Toma"]
+        toma, = [a for a in cliff["actors"] if isinstance(a["at"][2], dict) and a["at"][2].get("stats", {}).get("name") == "Toma"]
         offers = [answer for line in toma["talk"] for answer in line.get("answers", [])
                   if any("give" in action for action in answer.get("actions", []))]
         self.assertEqual(len(offers), 3)
@@ -123,7 +123,7 @@ class TextTests(unittest.TestCase):
 
     def test_hadra_leaves_for_the_cliff_once_she_has_the_cord(self):
         sands = json.loads((STAGED / "far-sands.json").read_bytes())
-        hadra, = [a for a in sands["actors"] if a["at"][2].get("stats", {}).get("name") == "Hadra"]
+        hadra, = [a for a in sands["actors"] if isinstance(a["at"][2], dict) and a["at"][2].get("stats", {}).get("name") == "Hadra"]
         talk = hadra["talk"]
         handover = [line for line in talk if {"set": "Told Hadra"} in line.get("actions", [])]
         self.assertEqual(len(handover), 1)

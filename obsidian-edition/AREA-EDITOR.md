@@ -145,8 +145,11 @@ edge of an island to make it larger: its whole coast is cut afresh, and the
 crags on it stay. Draw past the edge of the map and the ground runs off it.
 **Undo** takes back one drawing at a time.
 
-High ground and rims show only where you draw over the low ground you
-chose. If nothing changes, pick the low ground again at that spot.
+High ground shows only where you draw over the low ground you chose. If
+nothing changes, pick the low ground again at that spot. A crag, a rock face
+or a rim can stand on high ground too. Nobody can cross the rock, and a rim
+closes the row of squares just south of your line, so leave a gap where
+people should get through.
 
 A map has one high ground, one low ground and one rock for all its cliffs. A
 cliff takes about 80 of the 255 tile pictures a map can hold, and the next one
@@ -605,7 +608,8 @@ the Loader's Options tab. While it is off, the party finds a plain item of
 the same kind instead. A few items share a picture, and the game tells
 them apart by it: **if has** then answers for either of them.
 
-Select a chest and **Choose loot**, or select **Attack on sight** for
+Select a chest and **Choose loot** (a crate, jar, cupboard, shelf, heap of
+junk or skeleton can hold things too), or select **Attack on sight** for
 a foe, or **Merchant** for a shop. Add the item from the list. Select a
 row in the shop and choose **Set price** to change that copy's value
 in ceramic. Zero restores the item's usual value. The game applies

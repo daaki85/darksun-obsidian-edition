@@ -173,6 +173,35 @@ class BothGames(unittest.TestCase):
                              len(stock.region(layout["source"])["ETAB", layout["source"]]) // 8, len(piece.things))
             self.assertTrue(put.layout["recolour"][str(sign*area)])
 
+    def test_a_shadow_stays_while_its_decoration_does(self):
+        """Two decorations at one pixel: only the one taken away loses its shadow."""
+        sl, wake = areas.Stock(SL, "sl", WOTR), areas.Stock(WOTR, "wotr", SL)
+        for stock, source, own, ours, at in ((sl, 2, -9000, -9001, [1850, 12]), (wake, 50, 9220, 9221, [1070, 43])):
+            rows = list(areas.OBJECT.iter_unpack(stock.region(source)["ETAB", source]))
+            index = next(i for i, row in enumerate(rows) if [*row[:2], row[4]] == [*at, own])
+            square = at[0]//16, at[1]//16
+            shadows = [[*at, abs(own)], [*at, abs(ours)]]
+            free = min(areas.FREE[stock.game])
+
+            def cleared(objects, scenery):
+                layout = dict(blank(stock.game, source, free), objects=objects, shadows={"scenery": scenery})
+                stock.build(layout, borrowed=areaart.Imports(stock))
+                areapiece.cleared(stock, layout, {square})
+                stock.build(layout, borrowed=areaart.Imports(stock))  # Every shadow left has its decoration.
+                return layout["shadows"]["scenery"]
+            added = [None, [*at, 0, 0, ours]]
+            self.assertEqual(cleared([added], shadows), shadows[:1])
+            # A second one like the map's own goes, and the map's own keeps the shadow the two shared.
+            self.assertEqual(cleared([[None, [*at, 0, 0, own]]], shadows[:1]), shadows[:1])
+            # With the map's own taken away or moved off, nothing is left there to throw it.
+            for moved in (None, [at[0], at[1]+64, 0, 0, own]):
+                self.assertEqual(cleared([[index, moved], [None, [*at, 0, 0, own]]], shadows[:1]), [])
+            # One of the map's own moved here stays, and so does its shadow.
+            other = next(i for i, row in enumerate(rows) if i != index and not areapiece.stays(stock, abs(row[4]), False)
+                         and abs(row[4]) not in (abs(own), abs(ours)))
+            row = [*at, *rows[other][2:]]
+            self.assertEqual(cleared([[other, row], added], [[*at, abs(row[4])], shadows[1]]), [[*at, abs(row[4])]])
+
     def test_wall_pictures_have_no_place_in_wake(self):
         wake = areas.Stock(WOTR, "wotr", SL)
         with self.assertRaisesRegex(ValueError, "wall pictures"):

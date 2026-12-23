@@ -2920,7 +2920,7 @@
       "rect": [12, 42, 2, 7],
       "if": "House hostile",
       "unless": {"gone": "Door guards"},
-      "actions": [{"voice": {"face": 47, "text": "Nobody leaves! Shut that door!"}}, {"fight": "Door guards"}]
+      "actions": [{"voice": {"face": "villa-guard", "text": "Nobody leaves! Shut that door!"}}, {"fight": "Door guards"}]
     },
     {
       "rect": [60, 90, 3, 2],
@@ -3095,7 +3095,7 @@
         "CON": 18,
         "base CON": 18
       },
-      "face": 47,
+      "face": "villa-guard",
       "gear": {},
       "loot": [1012, 1022, 1023, 1026, 1051, 31018],
       "killed": {"actions": [{"set": "House hostile"}]},
@@ -3190,7 +3190,7 @@
         "spell set": 0,
         "psionic set": 0
       },
-      "face": 105,
+      "face": "ydris",
       "gear": {},
       "loot": [1184, 1022, 1023],
       "talk": [
@@ -3472,7 +3472,7 @@
         "spell set": 0,
         "psionic set": 0
       },
-      "face": 105,
+      "face": "ydris",
       "gear": {},
       "loot": [1184, 1022, 1023],
       "talk": [
@@ -3756,7 +3756,7 @@
         "spell set": 0,
         "psionic set": 0
       },
-      "face": 109,
+      "face": "kalkin",
       "gear": {},
       "loot": [{"item": "kalkin-necklace"}, 30063, 1184, 1053, 1051],
       "killed": {"actions": [{"set": "Count hostile"}, {"set": "Count dead"}]},
@@ -4239,7 +4239,7 @@
         "base INT": 14,
         "award": 5000
       },
-      "face": 34,
+      "face": "balint",
       "gear": {},
       "loot": [1013, 1189, 1033, 1034, 1035],
       "talk": [
@@ -4407,7 +4407,7 @@
         "base INT": 14,
         "award": 5000
       },
-      "face": 34,
+      "face": "balint",
       "gear": {},
       "loot": [1013, 1189, 1033, 1034, 1035],
       "talk": [
@@ -4722,7 +4722,7 @@
         "save breath": 17,
         "save spell": 17
       },
-      "face": 3,
+      "face": "draj-cook",
       "talk": [
         {
           "text": "Out of my kitchen! Unless you can peel.",
@@ -4754,7 +4754,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 53,
+      "face": "draj-slave",
       "talk": [
         {
           "text": "Is anybody looking? Good. Do you want to see something?",
@@ -4806,7 +4806,7 @@
         "psp": 145,
         "max psp": 145
       },
-      "face": 43,
+      "face": "tlotipec",
       "sight": {"range": 6, "unless": "Met Tlotipec", "actions": [{"talk": true}]},
       "talk": [
         {
@@ -4983,7 +4983,17 @@
     {"at": [1772, 306, 1564], "loot": [1502, 1510]},
     {"at": [1132, 607, 1564], "loot": [31017]},
     {"at": [1090, 1119, 1564], "loot": [1053, 31029]},
-    {"at": [1087, 1141, 1566], "loot": [1190, 31017]}
+    {"at": [1087, 1141, 1566], "loot": [1190, 31017]},
+    {"at": [281, 1068, 9552], "loot": [1388]},
+    {"at": [230, 601, 9552], "loot": [1384]},
+    {"at": [1948, 101, 1217], "loot": [1053]},
+    {"at": [490, 126, 1218], "loot": [1051, 1050]},
+    {"at": [1663, 133, 1220], "loot": [1053, 1384]},
+    {"at": [630, 1484, 9552], "loot": [1070]},
+    {"at": [1678, 854, 9561], "loot": [1190]},
+    {"at": [926, 1424, 9561], "loot": [1388]},
+    {"at": [1625, 821, 2029], "loot": [1185, 1388]},
+    {"at": [1449, 1477, 2029], "loot": [1384]}
   ],
   "encounter": [
     {
