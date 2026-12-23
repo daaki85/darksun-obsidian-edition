@@ -3042,7 +3042,7 @@
                   "unless": ["Ydris dead", "Grate passed"],
                   "actions": [
                     {"set": "Grate passed"},
-                    {"voice": {"face": 47, "text": "Ydris knew you'd come this way! Get them!"}},
+                    {"voice": {"face": "villa-guard", "text": "Ydris knew you'd come this way! Get them!"}},
                     {"ambush": "Ydris's men"}
                   ],
                   "else": [
@@ -3064,7 +3064,9 @@
                               "side": "ally"
                             }
                           },
-                          {"voice": {"face": 49, "text": "Go on! They'll have to climb over us first!"}},
+                          {
+                            "voice": {"face": "hungry-woman", "text": "Go on! They'll have to climb over us first!"}
+                          },
                           {
                             "when": {
                               "ask": "The grate leads down to the sewers. Do you climb down?",
@@ -3082,7 +3084,10 @@
                               "actions": [
                                 {"set": "Grate passed"},
                                 {
-                                  "voice": {"face": 90, "text": "There they are! Tectuktitlay wants their hearts!"}
+                                  "voice": {
+                                    "face": "jaguar-warrior",
+                                    "text": "There they are! Tectuktitlay wants their hearts!"
+                                  }
                                 },
                                 {"ambush": "Last patrol"}
                               ]
@@ -4009,7 +4014,7 @@
         "save breath": 17,
         "save spell": 17
       },
-      "face": 44,
+      "face": "weaver",
       "talk": [
         {
           "text": "She's in the back. Go on, quick!",
@@ -4059,7 +4064,7 @@
         "save breath": 17,
         "save spell": 17
       },
-      "face": 111,
+      "face": "bartender",
       "talk": [
         {
           "text": "Welcome to the Headless Giant! There's pulque, and there's more pulque.",
@@ -4129,7 +4134,7 @@
         "save breath": 17,
         "save spell": 17
       },
-      "face": 2,
+      "face": "dyer",
       "talk": [
         {
           "text": "Mind the vats! That green never comes off.",
@@ -4247,7 +4252,7 @@
           }
         ]
       },
-      "face": 20,
+      "face": "obsidian-smith",
       "caught": {"actions": [{"say": "That pocket's full of sharp chips, thief! I hope they cut you!"}]}
     },
     {
@@ -4274,7 +4279,7 @@
         "range": 4,
         "actions": [{"say": "Fruit! The last fruit in Draj! Don't ask me the price if you're poor."}]
       },
-      "face": 54,
+      "face": "fruit-seller",
       "caught": {"actions": [{"say": "Keep your hands on the fruit, not on me! Thief!"}]}
     },
     {
@@ -4301,7 +4306,7 @@
         "range": 4,
         "actions": [{"say": "These cloaks came in before the war. When they're gone, they're gone!"}]
       },
-      "face": 52,
+      "face": "cloak-seller",
       "caught": {"actions": [{"say": "The belts are for sale. My purse isn't! Thief!"}]}
     },
     {
@@ -4309,7 +4314,7 @@
       "mood": "talk",
       "group": "Folk",
       "sheet": {"name": "Izel", "sex": 2, "WIS": 15, "base WIS": 15, "CHA": 14, "base CHA": 14},
-      "face": 97,
+      "face": "izel",
       "talk": [
         {
           "text": "Be quiet. I'm writing to Tectuktitlay, and I want every word right.",
@@ -4556,7 +4561,7 @@
         "STR": 8,
         "CON": 7
       },
-      "face": 49,
+      "face": "hungry-woman",
       "talk": [
         {
           "text": "There's bread! Real bread! I didn't even have to kneel!",
@@ -4617,7 +4622,7 @@
         "save breath": 17,
         "save spell": 17
       },
-      "face": 27,
+      "face": "potter",
       "talk": [
         {
           "text": "The man next door woke up! Now he wants his pot back, and I've already sold it.",
@@ -4673,7 +4678,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 53,
+      "face": "draj-slave",
       "talk": [
         {
           "text": "The pen's empty, and the guards are all blaming each other. Ha ha ha!",
@@ -4715,7 +4720,7 @@
         "base CON": 18,
         "ac": 10
       },
-      "face": 66,
+      "face": "deserter",
       "talk": [
         {
           "text": "I ran. Everybody ran! You'd have run, too.",
@@ -5079,7 +5084,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 82,
+      "face": "market-captive",
       "talk": [
         {
           "text": "They're gone! Pull the pegs out. Quick!",
@@ -5410,7 +5415,7 @@
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
       "loot": [31030],
-      "face": 62,
+      "face": "hired-knife",
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
@@ -5474,7 +5479,7 @@
         "psp": 0,
         "max psp": 0
       },
-      "face": 117,
+      "face": "xicotencatl",
       "sight": {
         "range": 6,
         "unless": "Met Xicotencatl",
@@ -6087,7 +6092,25 @@
       },
       "gear": {},
       "caught": {"actions": [{"say": "I slept for days, and I still felt that!"}]}
-    }
+    },
+    {"at": [1036, 301, 9428], "loot": [1053, 1388]},
+    {"at": [1807, 314, 9428], "loot": [1385]},
+    {"at": [522, 453, 9428], "loot": [1050]},
+    {"at": [1919, 717, 9428], "loot": [1510, 1053]},
+    {"at": [303, 813, 9428], "loot": []},
+    {"at": [476, 850, 9428], "loot": [1190, 1399]},
+    {"at": [380, 1170, 9428], "loot": [1051]},
+    {"at": [783, 1183, 9428], "loot": []},
+    {"at": [924, 1196, 9428], "loot": [31018, 1384]},
+    {"at": [1244, 1407, 9428], "loot": [1233]},
+    {"at": [893, 298, 9539], "loot": [1384]},
+    {"at": [1913, 313, 9539], "loot": [1502]},
+    {"at": [681, 697, 9539], "loot": [1388]},
+    {"at": [1925, 911, 9539], "loot": [1384]},
+    {"at": [546, 1269, 9539], "loot": [1190]},
+    {"at": [655, 1269, 9541], "loot": [1380]},
+    {"at": [261, 1420, 9541], "loot": [1382]},
+    {"at": [976, 837, 9552], "loot": [1388]}
   ],
   "encounter": [
     {
@@ -6180,6 +6203,6 @@
     "obelisk-gem": {"base": 1349, "name": "Obelisk Gem", "quest": true}
   },
   "obelisk": {"flag": "Obelisk lit", "reply": "Market of Draj.", "name": "the market of Draj", "at": [13, 85]},
-  "speakers": {"47": "House Guard"},
+  "speakers": {"villa-guard": "House Guard", "jaguar-warrior": "Jaguar Warrior"},
   "shadows": {"paint": [[127, 12, "full"]]}
 }

@@ -304,3 +304,13 @@ arrows again. The two weapon racks keep theirs.
 
 To try them on a save from before the last battle, start the game and set the war as won once the save has loaded:
 `playtest/gameflags.py 138=1`. The way in then works, and so does `playtest/startat.py 46` (or 47, 48). Don't save after it.
+
+## Small finds
+
+What the city's furniture and bones hold, beside what the story puts there ([how much](../../DEVELOPMENT-AREAS.md#small-finds)).
+
+| Map | Piece (column, row): what is in it |
+| --- | --- |
+| Market of Draj | chest (64, 18): cloak, 5 ceramic; chest (112, 19): 25 ceramic; chest (32, 28): belt; chest (119, 44): ring, cloak; chest (18, 50): empty; chest (29, 53): knife, 20 ceramic; chest (23, 73): boots; chest (48, 73): empty; chest (57, 74): grapes, 10 ceramic; chest (77, 87): torch; cabinet (55, 18): 10 ceramic; cabinet (119, 19): gem; cabinet (42, 43): 5 ceramic; cabinet (120, 56): 10 ceramic; cabinet (34, 79): knife; cabinet (40, 79): shovel; cabinet (16, 88): pick; crate (61, 52): 5 ceramic |
+| House Tsalaxa | crate (17, 66): 5 ceramic; crate (14, 37): 10 ceramic; wardrobe (121, 6): cloak; wardrobe (30, 7): boots, belt; wardrobe (103, 8): cloak, 10 ceramic; crate (39, 92): arrows; skeleton (104, 53): knife; skeleton (57, 89): 5 ceramic; locker (101, 51): club, 5 ceramic; locker (90, 92): 10 ceramic |
+| The Pyramid | crate (37, 79): 5 ceramic; crate (29, 85): torch; wardrobe (26, 31): cloak; wardrobe (13, 31): boots; wardrobe (48, 23): belt, 10 ceramic; skeleton (81, 64): helm, 10 ceramic; skeleton (108, 63): 5 ceramic; skeleton (7, 76): knife; locker (119, 92): club, 10 ceramic; crate (123, 89): arrows |
