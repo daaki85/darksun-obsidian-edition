@@ -67,6 +67,11 @@ its own, so **Dark Sun Recompiled needs its lists for this DSCLOG2**.
 **Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
 leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
 
+**No floating swords** (both games, branch `claude/weapons-in-the-fist`). **Fixed**: a thin gray hilt showed between the hand and the
+blade of most races, whose hands are smaller than the one the swords were drawn for, and was lost against the ground, so the sword
+seemed to float beside its owner. Each weapon now sits in the fist of every race, in every pose. A bone blade is one pale line
+where it broke into dots, and a dagger seen from the side is a blade, not a hook. **Dev**: `test_no_weapon_floats`.
+
 **The party's weapons in the hand** (both games, branch `claude/party-weapon-art`). **Changed**: what the party holds is
 drawn from the games' own armed people, who share its poses: 17 kinds of weapon on every race, held while walking too
 (one-handed weapons hung at the belt before), a second weapon, the shield or a torch on the other arm. A magic weapon keeps its

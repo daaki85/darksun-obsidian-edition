@@ -221,13 +221,16 @@ def _hold(out, body, at: Point, cells: Sequence[Cell], paint: Paint, reach: int,
 
 
 def _edged(cells: Sequence[Cell]) -> List[Cell]:
-    """CELLS with the head's lower right side in its dark shade and the rest light: bone is as pale as the desert's
-    sand, where the mixed light shades of a steel blade leave nothing to see."""
-    head = {(x, y) for x, y, _, wood, _ in cells if not wood}
+    """CELLS with the blade or head light but for a dark lower right side: bone is as pale as the desert's sand, where
+    the mixed light shades of a steel blade leave nothing to see. The light ones run unbroken from hand to tip; the
+    handle past them is dark, not a row of light dots."""
+    head = {(x, y): shade for x, y, shade, wood, _ in cells if not wood}
 
-    def edge(x, y):
-        return ((x + 1, y) not in head and (x - 1, y) in head) or ((x, y + 1) not in head and (x, y - 1) in head)
-    return [(x, y, shade if wood else DARK_EDGE if shade < 2 or edge(x, y) else max(shade, 3), wood, front)
+    def light(x, y):
+        beside = [head.get(at, 0) for at in ((x - 1, y), (x, y - 1), (x + 1, y), (x, y + 1))]
+        return head[x, y] > 2 or head[x, y] == 2 and max(beside) > 2 and not (beside[0] and not beside[2] or
+                                                                              beside[1] and not beside[3])
+    return [(x, y, shade if wood else max(shade, 3) if light(x, y) else DARK_EDGE, wood, front)
             for x, y, shade, wood, front in cells]
 
 

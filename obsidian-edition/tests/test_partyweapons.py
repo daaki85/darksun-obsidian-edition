@@ -2,11 +2,13 @@
 import os
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from dsloader import art, game, partyweapons as pw, specialize, spritegear as sg, spritegrips, \
     spriteparts as sp, sprites
 
 SWORD, SHORT, STAFF, CAHULAKS, SHIELD = 63, game.SHORT_SWORD_TYPE, 3, 21, 4
+BLADES = ("dagger", "short sword", "sword", "great sword")
 FIGURES = range(300, 314)
 HELD_FRAMES = [(False, f) for f in range(sp.WALK_FRAMES)] + [(True, f) for f in (*range(9), pw.HIT_FRAME)]
 
@@ -130,6 +132,33 @@ class FigureTests(unittest.TestCase):
                             self.assertLessEqual(sum(not -side <= x < len(rows[0]) + side for x, _ in ink), 1)
                             self.assertGreaterEqual(min(y for _, y in ink), -top) if ink else None
                             self.assertLess(sum(y >= len(rows) for _, y in ink), len(ink) / 3 + 1)
+
+    def test_no_weapon_floats(self):
+        """What shows of a weapon touches whoever holds it, in the finished picture. A blade's handle is a thin dark
+        gray, which goes unseen on the desert's ground: its light part alone has to reach."""
+        club = (next(t for t in sg.WEAPON_SHAPES if pw.kind_of(t) == "club"), 4)
+        for obj in FIGURES:
+            for combat in (False, True):
+                with mock.patch.object(pw, "draw"):
+                    bare = self.frames(obj, combat, {"right": club})
+                one = self.frames(obj, combat, {"right": club})
+                for kind in pw.ONE_HANDED + pw.LONG:
+                    item = (next(t for t in sg.WEAPON_SHAPES if pw.kind_of(t) == kind), 4)
+                    head = pw.paint_of(item).head
+                    unseen = set(head[:3]) - set(head[3:]) if kind in BLADES else set()
+                    held = [(bare, {"right": item})] + [(one, {"right": club, "left": item})] * (kind in pw.ONE_HANDED)
+                    for before, gear in held:
+                        for frame, (rows, was) in enumerate(zip(self.frames(obj, combat, gear), before)):
+                            shown, body = set(), set()
+                            for y, (row, old) in enumerate(zip(rows, was)):
+                                for x, (new, there) in enumerate(zip(row, old)):
+                                    if new is not None and new != there:
+                                        shown.update([(x, y)] if new not in unseen else [])
+                                    elif new is not None:
+                                        body.add((x, y))
+                            with self.subTest(figure=obj, combat=combat, frame=frame, kind=kind, second="left" in gear):
+                                self.assertTrue(not shown or any((x + i, y + j) in body for x, y in shown
+                                                                 for i in (-1, 0, 1) for j in (-1, 0, 1)))
 
     def test_the_hand_the_shield_and_the_torch(self):
         """The arm that holds no weapon has the shield or the torch: never the weapon's own fist."""
