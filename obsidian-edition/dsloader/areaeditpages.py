@@ -335,17 +335,30 @@ def hours_page(dialog, index=0):
     dialog.flush = store
 
 
-def quest_words(tests):
-    """A quest's flags and counters as the page shows them: "Asked, Hides 3"."""
-    return ", ".join(test if isinstance(test, str) else f"{test[0]} {test[1]}" for test in tests)
+def flag_names(data):
+    """The flags a quest may read: the layout's own, and those another map keeps."""
+    return data.get("flags", {}).keys() | data.get("shared", {}).keys()
+
+
+def quest_words(data, tests):
+    """A quest's flags and counters as the page shows them: "Asked, Hides 3". Where a flag is called "Hides 3"
+    too, the counter is "Hides >= 3"."""
+    def words(test):
+        if isinstance(test, str):
+            return test
+        short = f"{test[0]} {test[1]}"
+        return f"{test[0]} >= {test[1]}" if short in flag_names(data) else short
+    return ", ".join(map(words, tests))
 
 
 def quest_tests(data, text):
-    """What `quest_words` wrote, read back. A flag's own name may end in a number."""
-    found = []
+    """What `quest_words` wrote, read back. A flag's own name may end in a number, and comes first."""
+    found, counters = [], data.get("counters", {})
     for words in filter(None, map(str.strip, text.split(","))):
         name, _, least = words.rpartition(" ")
-        counter = name in data.get("counters", {}) and least.isdigit()
+        if name not in counters:
+            name = name.removesuffix(">=").rstrip()
+        counter = words not in flag_names(data) and name in counters and least.isdigit()
         found.append([name, int(least)] if counter else words)
     return found
 
@@ -367,10 +380,12 @@ def quests_page(dialog, index=0):
              ("Once finished, it says", "ended", 60)]
     held = [("Open once any of these is set", "given"), ("Finished once any of these is set", "done"),
             ("Steps to count", "steps")]
+    shown = {key: quest_words(data, node.get(key, [])) for _, key in held}
     fields = form(dialog, [(label, entry(dialog, node.get(key, ""), width)) for label, key, width in plain] +
-                  [(label, entry(dialog, quest_words(node.get(key, [])), 60)) for label, key in held])
+                  [(label, entry(dialog, shown[key], 60)) for label, key in held])
     dialog.menu.label(dialog.body, "Flags from the Quest flags page, with commas between: Asked, Ring found.").pack()
     dialog.menu.label(dialog.body, "A counter takes a number after its name: Hides 3 holds from 3 on.").pack()
+    dialog.menu.label(dialog.body, "Where a flag is called Hides 3 too, write Hides >= 3 for the counter.").pack()
     dialog.menu.label(dialog.body, "With no flags to open it, the quest shows only once finished. No place: the map's name.").pack()
 
     def store():
@@ -378,7 +393,8 @@ def quests_page(dialog, index=0):
         for (_, key, _), text in zip(plain, words):
             put(node, key, text)
         for (_, key), text in zip(held, words[len(plain):]):
-            put(node, key, quest_tests(data, text))
+            if text != shown[key].strip():  # (left alone, it stays as it was, whatever its flags are called)
+                put(node, key, quest_tests(data, text))
         areaquests.compiled({**data, "quests": [node]})
     dialog.flush = store
 

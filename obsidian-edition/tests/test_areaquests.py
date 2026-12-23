@@ -110,7 +110,18 @@ class Words(unittest.TestCase):
     def test_there_and_back(self):
         data = {"flags": {"Night 2": 1}, "counters": {"Hides": 2}}
         for tests in ([], ["Night 2"], ["Night 2", ["Hides", 3]]):
-            self.assertEqual(areaeditpages.quest_tests(data, areaeditpages.quest_words(tests)), tests)
+            self.assertEqual(areaeditpages.quest_tests(data, areaeditpages.quest_words(data, tests)), tests)
+
+    def test_a_flag_called_as_a_counter_reads(self):
+        """Issue 1436: "Hides 3" is a flag here, and the counter Hides at 3 has words of its own."""
+        for kept in ({"flags": {"Hides 3": 194}}, {"shared": {"Hides 3": "other.json"}}):
+            data = {**kept, "counters": {"Hides": 196}}
+            for tests in (["Hides 3"], [["Hides", 3]], ["Hides 3", ["Hides", 3], ["Hides", 4]]):
+                with self.subTest(kept=kept, tests=tests):
+                    self.assertEqual(areaeditpages.quest_tests(data, areaeditpages.quest_words(data, tests)), tests)
+        self.assertEqual(areaeditpages.quest_words(data, ["Hides 3", ["Hides", 3], ["Hides", 4]]),
+                         "Hides 3, Hides >= 3, Hides 4")
+        self.assertEqual(areaeditpages.quest_tests({"counters": {"Hides": 196}}, "Hides >= 3"), [["Hides", 3]])
 
 
 if __name__ == "__main__":

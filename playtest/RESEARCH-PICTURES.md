@@ -712,7 +712,7 @@ No game play is needed for these.
 
 - **The area editor's five pictures** (`docs/area-editor/`): run `python3 -m dsloader.editor` from a scratch copy of
   `obsidian-edition/` (`cp -r` to /tmp), so **New from** and **Save** can't touch the repository's `areas/`.
-  Xvfb 1440x900 on a display of its own. The game folder must have had a Loader start, so the Isles' layouts show under
+  Xvfb 1440x900 on a display of its own (1440x1100 for `modal-sl-free`, whose list has grown past 900 rows). The game folder must have had a Loader start, so the Isles' layouts show under
   **Free areas** (17, 23, 32 and 49 to 98 are left; Draj's three maps hold 46, 47 and 48). With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
   clear with End and BackSpace, not Ctrl+A; in a text box Ctrl+slash selects all. `sl-ground-1x`: New from 2 into
   17, Art from area 3, the doorway of AREA-EDITOR's example (2; 59 57 5 1; 61 60), 1x. `wotr-objects-2x`: New from
@@ -800,6 +800,9 @@ In the final battle start grabbing the window **before** dismissing
   it asks SL's DSCLOG for one (+224) and waits up to 5 s, else leaves the pass off and prints a warning: a table made
   from an empty palette turns the map one colour (Codex, 2026-12-04). If the tools say
   "no BIOS signature found", the BIOS date at FFFF5h has been written over: `live.py` falls back on `hostbase.py`.
+- **An arrival on film** (logs/2026-12-23-draj-pink-flash.md): `arrivalfilm.py OUT AREA [COL ROW]` films the jump into an area
+  and says whether its first picture had the area's own colours; `FOOT='command'` films a walk through a real exit instead.
+  Do it at night (`gameclock.py 22`, `ravclock.py 23`): by day most maps have the night pass off and a wrong table doesn't show.
 - For day-and-night captures with `nightprobe.py`, attach the dice log to the current DOSBox PID before
   using the midnight table. A missing palette gave a nearly solid red map in the slave pens. [Carried lights
   play log](logs/2026-12-02-carried-lights.md)

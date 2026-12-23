@@ -27,7 +27,7 @@ An area layout's `caught` actions, told from a blow by the game's saved number 1
 | Game, save | What was done | What was seen |
 |---|---|---|
 | Shattered Lands, `pens-after-scar`, the Tribe's Village (`startat.py 16 67 57`) | Cilla fails on a villager (roll forced) | 196 reads 1 with the window up, then "Your hand is in my pouch, unscaled! Thieves!", 196 reads 0, and the villagers near all join the fight |
-| the same, Far Sands (`startat.py far-sands 29 33`) | Cilla fails on Garr, who has no `attacked` | "The silt runners are faster than you, thief!" with his face, then the fight with him alone |
+| the same, Far Sands (`startat.py far-sands 29 33`) | Cilla fails on Garr, who has no `attacked` | "The silt runners are faster than you, thief!" with his face, then a fight begins, but without him: round 1 lists only the party (a fault, below) |
 | Wake of the Ravager, `ravager-after-ambush`, Notaku | Ar'Anda fails (`RAV_PICK_ROLL=100`) | 196 reads 1 with the window up, 0 once round 1 begins |
 
 - **The mark stayed on after the fight began** in the first build, for a person whose script doesn't clear it: the clearing sat
@@ -35,3 +35,18 @@ An area layout's `caught` actions, told from a blow by the game's saved number 1
   `initiative_lines` now, which both use.
 - No map of Wake's has a person with `caught` yet: there the mark was played, and the script only built (`test_areas.py`).
 - The Loader's log and a second one on the same game both keep the panel: stop the old one before starting another.
+
+## A person with no friends and no fight of their own (branch `claude/caught-lines-second-read`)
+
+**The fault**, found by reading: Shattered Lands' `CAUGHT_FAR` took 360h, which DSUN.EXE's own code loads at 7556Dh, for the
+things table's segment. It is the overlay manager's number for it (377Eh:19h is 2B8h there, for one); the segment is 3972h
+(`THINGS_SEG`). So the side was written into a stranger's record or none, and the robbed fought only if their script turned
+them. Garr's doesn't. The test wrote its thing at the same wrong place, so it passed. `THINGS_SEG` now, in both.
+
+| Game, save | What was done | What was seen |
+|---|---|---|
+| Shattered Lands, `pens-after-scar`, Garr (`startat.py far-sands 29 33`) | Cilla fails (roll forced) | his words, "Round 1: K'ratchek 30, Cermak 28, Cilla 26, Garr 24, Gerakis 21"; on his turn he walks up and attacks K'ratchek |
+| Wake of the Ravager, `ravager-after-ambush`, Notaku | Ar'Anda fails (`RAV_PICK_ROLL=100`) | his side (creature +15h, `ravcreatures.py` before and after) goes from 6 to 7, a foe's, nobody else's changes, and he is in round 1 |
+
+- `CAUGHT_T`'s addresses in the sequel (18C9h, 3C10h, 0695h) are real segments: each routine's first bytes are there in the file.
+- **Read round 1's list**: a fight that begins proves nothing about who is in it.

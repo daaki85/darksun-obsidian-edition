@@ -51,6 +51,14 @@ can be passed only by night, or by day in robes.
 - **Gear and stats.** The guards are 4th-level warriors (Veiled Alliance, PDF page 44) with the abilities of the pens'
   Arena Guards, their armor class from the leather they wear and drop. They carry what the fields' guards do, and some
   have a fruit. Only they and the hired knives can be looted. The townsfolk are 1st level and unarmed.
+- **What they carry is what is drawn**, on every map of the chapter, and an armor class comes from what is worn. Somebody with
+  empty hands is drawn with empty hands (the prisoners, the dyer): [the figures](../../DEVELOPMENT-CONTENT.md#the-games-peoples-gear). Everybody
+  was checked by role, class and wealth on 2026-12-23
+  ([the list, with pictures](https://github.com/daaki85/darksun-obsidian-edition/pull/1440)). Friends whom nobody fights carry nothing, even where the
+  books give them something: Xicotencatl, Tlotipec, Cocoton and Chimali.
+- **A caught thief** hears from everybody in Draj, on all its maps, in words of their own (`caught`). Then they fight as they
+  do when struck: guards, patrols and the count's men together, anybody else alone. Those who are only ever met in a fight and
+  the jaguars have no such line.
 - **The pen** (gate at 90, 84) holds four captives. By day its guards must be fought. By night the two there wait for a
   priest: whoever says they come from the temple is let in, as Xicotencatl hints.
 - **Hired knives** wait by the villa's alley (108, 61-66) on the first night after Balint has paid the party, and say who
@@ -80,9 +88,17 @@ room on the first visit.
 - Killed first, he leaves the guards nothing to fight for: they let the party take the four and go home. Struck without a word,
   he and his four guards fight together (`attacked`), as every post in the market, the villa and the pyramid does.
 
+**Kurzak** is there only if the party spared him in the escape. His own map script takes him away as the party first comes
+back (GPL 137, 733h), so a hook before it (498h) asks once whether he still stands there (`{"here": 29}`) and keeps the
+answer (`Kurzak asked`, `Kurzak spared`). An older save that was already back once has the first bit clear and nobody
+mentions him. Spared, he sits in chains in the west cell (44, 45), blamed for the grate, and points to Count Kalkin.
+What Izel does with the pens is [below](#count-kalkin-and-his-letter).
+
 ## The villa and Balint's grain
 
-- **Ydris** runs the house (Dune Trader, PDF page 26), by the pool by day and in his study by night. His price for the
+- **Ydris** runs the house (Dune Trader, PDF page 26), by the pool by day and in his study by night: a thief of the 8th level with an
+  obsidian dagger, and leather under his robe (AC 6). His house guards wear leather and have bone swords, his half-giants brigandine and two
+  obsidian swords. His price for the
   tunnel out of the city is Balint's tally, or the news of his brother, the patriarch of the Isles, for a party that has
   unmasked the shapechanger there. The news can also be sold, for 3,000 ceramic, and the tunnel comes with it.
 - **The tally** is in the yellow chest of the overseer's office, and only Cuetzal can say so and look the other way (by
@@ -96,6 +112,27 @@ room on the first visit.
 - **The hidden school** is lit only by night: Tlotipec teaches the Way to slaves and guards (Will and the Way, PDF pages 13-14), and
   sends the party to the man at the temple gate.
 - **The tunnel** goes from the last cell (60-62, 90-91) to a ditch in the fields (83-84, 67-68), and back.
+
+### Count Kalkin and his letter
+
+The man Templar Pehtucl's letters went to (GPL 58; no Dark Sun book has him) is a guest in the east bedroom (116, 17), with two
+guards of his own (10th level, 80 hit points, scale, shield and long sword). He came for a victory feast and dares not
+leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of what happens to him.
+
+- **What he knows depends on the messengers.** With letter 1 delivered he knows the party at sight. With letter 3 delivered
+  Pehtucl put his men in front, and eleven came back; stopped, nobody met them on the road and Pehtucl calls him a coward.
+  The layout asks this with `{"letter": n}` ([the four messengers](../../DEVELOPMENT-CONTENT.md#the-four-messengers)).
+- **Helped:** letters 2 and 3 are his own, and clear his name. For either he gives gems, and the bed next door (95-104, 10-12),
+  the only place in Draj to sleep the night. Letters 1 and 4 only frighten him.
+- **Squeezed:** 2,000 ceramic, once, not to tell Pehtucl what he writes.
+- **Robbed:** he carries the unsent letter (30063) and Kalkin's Necklace, which casts Mind Bar on its wearer (75% magic
+  resistance to spells on the mind). A failed pick, a demand for the letter or a blow brings his guards.
+- **The letter** says that the slaves who led the villages came out of Pehtucl's pens, and that Pehtucl knew.
+  - **Izel** has both men locked up and takes the pens: Pehtucl in the middle cell (50, 45) with Kalkin (52, 46). The key to the captives'
+    chains comes with it. A word to her then puts Kurzak back in charge (50, 35). She talks of them as locked up once the party has left the market.
+  - **Pehtucl** gives the key for it, or 1,000 ceramic if the pens are empty, shouts at Kalkin and takes his ink.
+  - Whoever of the two is dead is left out: a cell with one man in it, or with none.
+- The six warriors on the stair come to the last battle in every case.
 
 ## The pyramid
 
@@ -123,8 +160,9 @@ room on the first visit.
   has [spells of his own](../../DEVELOPMENT-AREAS.md#a-creatures-own-spells): Hold Person, Flame Strike, Insect Plague, Cure
   Critical Wounds, Ironskin, Blade Barrier and Cause Critical Wounds. He wears and drops Moonlight, the Jaguar Helm, the
   Moonscale chest, arms and legs, and a plain shield.
-- **Who stands by him**: one of the game's own Elite Guards (12th level, 90 hit points), two Moon Priests and seven Jaguar
-  Warriors, one of them by the basin, four from the stair and two from the garden's east door. Those the party has already
+- **Who stands by him**: one of the game's own Elite Guards (12th level, 90 hit points, AC 2 in scale, with a steel sword as in the
+  first game), two Moon Priests (AC 6, brigandine and a lotulis) and seven Jaguar Warriors (7th level, 48 hit points, AC 3 in leather, with
+  an obsidian sword), one of them by the basin, four from the stair and two from the garden's east door. Those the party has already
   fought are missing. The queen sends all but the priests away. The priests are 8th level, as the game's own templars are,
   and cast from the game's templar list (spell set 7: Hold Person, Cause Fear, Blindness, Blood Flow).
 - **Tectuktitlay** only speaks (portrait 32). Once the bowl is done and Maxtlixoco and his priests are gone, the party has 10,000
@@ -172,6 +210,10 @@ Played by three parties with the game's Computer Control and weapons alone, thei
 **Maxtlixoco has changed since.** In these plays he had 72 hit points, plainer scores, a sword +2, unenchanted scale armor and
 the priests' spell list, and two Elite Guards and six Jaguar Warriors stood by him. His rows below are for that fight.
 
+**So have the gear and numbers of the Elite Guards, Jaguar Warriors and Moon Priests.** Played again with them by the second party (levels 8 to
+11): Maxtlixoco at full strength 62%, nobody fell; the golem 20%; the last patrol 24%, 30% and 48% in three plays, one member down in two
+([the log](../../../playtest/logs/2026-12-23-draj-kalkin.md#everybody-drawn-with-what-they-carry)).
+
 Lost is the damage taken as a share of the party's hit points.
 
 | Fight | Levels 8 to 10, +1 weapons | Levels 8 to 11 | Levels 9 to 12, the best gear |
@@ -206,13 +248,13 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
   (Balint's grain was opened), or Tectuktitlay's last patrol (neither): an Elite Guard, four Jaguar Warriors, two archers and
   a Moon Priest. Ydris sends three half-giants and three house guards.
 - **The serf in Teaquetzl** hears that everybody woke up and goes home. What became of the city follows, page by page:
-  the bowl, the captives, the grain, the house and the queen, each as the party left it. The party has 10,000 experience
+  the bowl, the captives, the grain, the count's letter, the house and the queen, each as the party left it. The party has 10,000 experience
   points.
 - **Those who got out** live in Teaquetzl from then on: the pen's captives, the old pens', the pyramid's, and Chimali and
   Cocoton if they have the bowl. Behind the pyramid's kitchen the Alliance's rooms are then empty.
-- **The Journal** has nine quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
+- **The Journal** has ten quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
   messenger, The sleepers of Draj, The golem's heart, Home to Teaquetzl, Balint's grain, The pen by the south gate, The
-  last four in the pens, The captives in the pyramid, and A bargain with House Tsalaxa.
+  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, and The count's letter.
 
 ## Saved numbers
 
@@ -223,10 +265,11 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
 | 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 Tectuktitlay spoke (`King spoke`), 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
 | 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
 | 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
-| 215 | villa | 0 Old master scared (the old pens set it) |
+| 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's) |
+| 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
 
-Free: 215 bits 1 to 15, kept for Count Kalkin. The files need each other (`requires`), and the villa the
-Isles' `merchants-isle.json`, so the Loader takes all or none.
+Free: 214 bits 4 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json`, so the Loader
+takes all or none.
 
 ## Where things are (columns, rows)
 
