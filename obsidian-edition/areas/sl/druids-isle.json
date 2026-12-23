@@ -5693,7 +5693,8 @@
           ]
         },
         {"text": "She never told me. But we left with a baby.", "answers": [{"text": "Goodbye."}]}
-      ]
+      ],
+      "caught": {"actions": [{"say": "Thirty years on the silt, and nobody's robbed me before!"}]}
     },
     {
       "at": [
@@ -6034,7 +6035,8 @@
           ],
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "You only had to ask! I would have given it to you!"}]}
     },
     {
       "at": [1184, 368, {"art": "grey-isles/heir-well", "base": 78, "stats": {"name": "Heir"}}],
@@ -6064,7 +6066,8 @@
           "text": "I miss my sister. If you see her, tell her I'm all right.",
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "Father! They're going through my pockets!"}]}
     },
     {
       "at": [1016, 616, {"art": "grey-isles/bone-heap"}],

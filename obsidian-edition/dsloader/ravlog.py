@@ -2594,6 +2594,7 @@ class RavDiceLog(dicelog.DiceLog):
         text = (result.text if result else "").encode("cp437", "replace")[:dicelog.PICK_SIZE - 1]
         self.guest.write(base + text_off, text + b"\0")
         caught = result is not None and result.caught
+        self._mark_caught(caught)
         self.guest.write(hdr + PP_TAKEN, struct.pack("<H", dicelog.PICK_CAUGHT if caught else int(result is not None)))
         lifted = result is not None and result.lifted
         self.guest.write(hdr + dicelog.TSR_PICK_SOUND, struct.pack("<H", sounds.PICK_SOUND if lifted else 0xFFFF))
@@ -2624,6 +2625,13 @@ class RavDiceLog(dicelog.DiceLog):
         self._arrows_objects = ravarrows.objects_ready()
         self._arrows_next = now + self.ARROWS_RECHECK
         return self._arrows_objects
+
+    def _mark_caught(self, caught: bool) -> None:
+        """SL's, with that number writable."""
+        numbers = game.numbers_pointer(self.game)
+        if numbers:
+            with self._writable([(numbers + pickpocket.CAUGHT_NUMBER * 2, 2)]):
+                super()._mark_caught(caught)
 
     def _festival_mark(self, clock: int) -> None:
         """SL's (the festival's number, the added maps' night flags) with those numbers writable (the guest drops
