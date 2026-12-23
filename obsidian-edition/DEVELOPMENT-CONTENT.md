@@ -1256,17 +1256,15 @@ Alagorn's new menu lines are in the Loader's copy of his scripts
   items by another (221), and 213's weapons by a copy of 213 (222). His talk
   (script 211) calls each part by its offset in its script, so only the
   called script's number changes.
-- With every switch on, the weapons copy with its fourteen stories (sixteen
-  now) would still be too long (12,405 bytes, the limit `pensasks.LONGEST` 11,376), so their
-  lines are in a script of their own (224, `alagorn.TOLD_IN`): a 19h, then
-  each story's lines and a 19h. Each story subroutine in 222 calls its part
-  (14h, place and script, as his talk calls 212's and 213's parts; the 19h
-  ending a part returns), then clears its value and runs the "none left" test
-  as before. 222 is now 8,684 bytes, 224 4,698 (with Emberlash's and
-  Ironwhirl's stories; their menu lines, with Skycutter's, keep their flags in
-  `alagorn.FLAGS` on, 784-786, past the script's locals). A kind whose copy is still too
-  long (or not as expected) is left out with its reason in `alagorn.LEFT_OUT`
-  and the log, not silently.
+- Each story's lines stand in the script that shows its menu. The game clears a script's 16 locals when it
+  returns from another script (0D0BEh), and the locals say which items the party carries. Until 2026-12-23 the
+  weapons' lines were in a script of their own, and after one story his menu lost the party's other weapons the
+  game's script lists (seen in play: Kreenfang told, Gutterknot and Deepbiter gone).
+- The arena's weapons and the missiles are whole parts of a script of the Loader's (224, `alagorn.OWN_SCRIPT`,
+  `own_parts`), each with its own test, loop, menu and stories; `with_own` puts their two replies into his menu of
+  weapons and armor (211). With every switch on: 222 is 10,772 bytes, 220 9,995, 221 8,396, 224 2,929, all under the
+  limit (`pensasks.LONGEST`, 11,376). A kind whose copy is too long (or not as expected) is left out with its reason in
+  `alagorn.LEFT_OUT` and the log, not silently.
 - The added "none carried" check replays the game's own tests with their own
   jump targets: skipping one leaves the game's if/else nesting one level
   short.
