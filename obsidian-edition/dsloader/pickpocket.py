@@ -319,7 +319,7 @@ def mend_lists(gd: GameData) -> List[str]:
     out: List[str] = []
     for member in range(game.PARTY_SIZE):
         rec = gd.creature(member)
-        if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME]:
+        if not gd.in_party(member):
             continue
         wrong = []
         for offset in (HOLD_LIST, WEAR_LIST):

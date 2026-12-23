@@ -3329,6 +3329,7 @@ RavDiceLog.PASS = (
     _own("dust", lambda log, now, loading: log._dust_pass(now), says=False, quiet=True),  # (DSCLOG2's DUST)
     _own("ghost", lambda log, now, loading: log._ghost_pass(now), says=False, quiet=True),  # (the see-through)
     _own("dress", lambda log, now, loading: log._dress_pass(now), says=False, quiet=True),  # (class outfits: ravdress)
+    _take("strong_spells"),  # (the enemies' strongest spells: enemyspells.py)
     _take("move_back"),  # (F10 after the last step: moveback.py)
     _take("usable_key"),  # (Alt held: what can be used ringed, usable.py)
     _take("hover", run=lambda log, now, loading: log._hover_pass(now) if log._label_slots() is not None else None,

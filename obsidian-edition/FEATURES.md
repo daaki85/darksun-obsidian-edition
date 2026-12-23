@@ -112,10 +112,10 @@ and the names of the four nearest the pointer. No switch: nothing shows until Al
 ## Rule changes
 
 The game's rules brought closer to AD&D's, in three groups: [characters](#characters), [weapons and
-armour](#weapons-and-armour) and [magic](#magic). **Most are always on**, with no switch; three keep
+armour](#weapons-and-armour) and [magic](#magic). **Most are always on**, with no switch; four have
 one in the Options tab's **Rules and characters** section: [hit dice](#hit-dice-the-better-of-two),
-[half-giants' two-handed weapons](#half-giants-two-handed-weapons) and [helms give AC
-1](#helms-give-ac-1). (The section's other two, kits and fuller starting gear, are under [More character
+[half-giants' two-handed weapons](#half-giants-two-handed-weapons), [helms give AC
+1](#helms-give-ac-1) and [the enemies' strongest spells](#the-enemies-strongest-spells). (The section's other two, kits and fuller starting gear, are under [More character
 customization](#more-character-customization).) Untick one and the game's own rule is back at once. [How the game
 works](HOW-THE-GAME-WORKS.md) has what the game does without them, and the player's guide the rules
 with them.
@@ -421,6 +421,17 @@ they are.
 
 **Always on** (no switch). Rules: [how spells work](MAGIC.md#how-spells-work). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-roll-to-hit). **Both games.**
+
+#### The enemies' strongest spells
+
+The games' own enemies know spells that a fault of each game kept them from ever casting. Now they cast them, and those
+fights are somewhat harder, though none of the new spells hits harder than the Fireball the Lord Warrior always had. In
+Shattered Lands two druids get Flame Strike. In Wake of the Ravager the wizards of level 14 get Chain Lightning, the templars of level 15 Blade Barrier and Firestorm, and the Lord Warrior Chain Lightning,
+Prismatic Spray, Incendiary Cloud and Meteor Swarm. A party member under Computer Control in Wake
+picks from the same spells, if it knows them.
+
+**Switch** (at once; in Shattered Lands a caster that has already had a turn changes in its next fight): *Enemies cast their strongest spells*. Untick it for the fights as the games had them. How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-enemies-strongest-spells). **Both games.**
 
 #### Resting as in AD&D
 

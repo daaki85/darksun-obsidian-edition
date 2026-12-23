@@ -3365,8 +3365,8 @@
           "answers": [{"text": "  Who was on the sledge?", "next": 8}, {"text": "Goodbye."}]
         },
         {
-          "text": "So the traders would know which way to go! And that rut next to it? The last sledge had a broken runner.",
-          "answers": [{"text": "  When did it reach the isle?", "next": 5}, {"text": "Goodbye."}]
+          "text": "So the traders would know which way to go!",
+          "answers": [{"text": "  What made the ruts next to it?", "next": 22}, {"text": "Goodbye."}]
         },
         {
           "text": "I swore I'd keep a lamp lit for my people. Those traders swore they'd be back by dark!",
@@ -3444,6 +3444,10 @@
             {"message": "The party gains 2,000 experience points!"},
             {"xp": 2000}
           ]
+        },
+        {
+          "text": "Sledges! The deep one's from the last sledge. It had a broken runner.",
+          "answers": [{"text": "  When did it reach the isle?", "next": 5}, {"text": "Goodbye."}]
         }
       ]
     },
@@ -3588,7 +3592,7 @@
       "use": {
         "actions": [
           {
-            "message": "You pull stones off the fallen roof. A sledge guard lies crushed underneath. His great sword is still in his hand!"
+            "message": "You pull stones off the fallen roof. A sledge guard lies crushed underneath. The roof broke all his bones, but not his great sword!"
           },
           {"give": {"gift": "Great Sword +2"}}
         ]
@@ -3601,7 +3605,7 @@
       "use": {
         "actions": [
           {
-            "message": "You lift the lid of a little stone box. A lamp keeper hid his ceramic pieces in here! Beside them stands a lantern that shines white, with no flame in it."
+            "message": "You lift the lid of a little stone box. A lamp keeper hid his ceramic pieces in here! There's a lantern in there, too. It shines white, with no flame in it."
           },
           {"money": 300},
           {"give": {"gift": "Lantern of Continual Light"}}
@@ -3742,7 +3746,11 @@
           {
             "when": {
               "unless": "Crawlway open",
-              "actions": [{"message": "Fitted stones fill a low gap beside the fall. One mark is cut into them."}]
+              "actions": [
+                {
+                  "message": "Fitted stones fill a low gap beside the fall. A lamp keeper's mark is cut into them."
+                }
+              ]
             }
           }
         ]

@@ -14,6 +14,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dsloader import game, itemwatch
 from dsloader.game import ItemSeen
 
+NAMES = ("Garyn", "Nira", "Dinos", "Kalzith")
+
 
 def item(index, member, label, slot="chest", typ=7, plus=0, value=0):
     rec = bytearray(game.ITEM_SIZE)
@@ -22,7 +24,7 @@ def item(index, member, label, slot="chest", typ=7, plus=0, value=0):
     rec[game.ITEM_SLOT] = game.EQUIP_SLOTS.index(slot) if slot else 255
     struct.pack_into("b", rec, game.ITEM_PLUS, plus)
     struct.pack_into("<H", rec, itemwatch.ITEM_VALUE, value)
-    return ItemSeen(index, member, ("Garyn", "Nira", "Dinos", "Kalzith")[member], slot, label, typ,
+    return ItemSeen(index, member, NAMES[member], slot, label, typ,
                     bytes(rec), bytes(game.ITEM_TYPE_SIZE))
 
 
@@ -32,6 +34,13 @@ class FakeGame:
     def __init__(self, items):
         self.items = list(items)
         self.records = {}          # item number -> the record there now (default: as last seen)
+        self.names = dict(enumerate(NAMES))  # who is in each slot of the party
+
+    def in_party(self, member):
+        return member in self.names
+
+    def creature_name(self, member):
+        return self.names.get(member, NAMES[member])
 
     def party_items(self):
         return list(self.items)
@@ -336,6 +345,27 @@ class AreaChangeTest(ItemWatchTest):
         self.data.items = self.party(200, drop=("Boots",))
         out, _ = self.run_for(5, start=8)
         self.assertTrue(any("Boots" in line for line in out))
+
+    def test_dropped_from_the_party(self):
+        """A member dropped from the party keeps the record and its items till the next area change, which leaves
+        them behind (2026-12-23: seven reports of them): no news. One lost by a member who stayed still is."""
+        self.data.items = self.party(10)
+        self.run_for(2)
+        del self.data.names[1]                       # (Nira: the Bone Long Sword and the Boots)
+        self.run_for(2, start=3)
+        self.data.items = self.party(200, drop=("Bone Long Sword", "Boots", "Ring"))
+        out, _ = self.run_for(5, start=6)
+        self.assertEqual(len(out), 1, out)
+        self.assertIn("Ring", out[0])
+
+    def test_another_in_the_slot(self):
+        """Another character added in the dropped one's slot: what the first had isn't missed."""
+        self.data.items = self.party(10)
+        self.run_for(2)
+        self.data.names[1] = "Ester"
+        self.data.items = self.party(10, drop=("Bone Long Sword", "Boots"))
+        out, _ = self.run_for(8, start=3)
+        self.assertEqual((out, self.watch.reports), ([], []))
 
     def test_another_game_loaded(self):
         self.data.items = self.party(10)

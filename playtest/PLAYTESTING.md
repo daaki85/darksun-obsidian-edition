@@ -1142,6 +1142,8 @@ to check the clear approach to the seat.
   first (`levelup.sh`, `sheetedit.py`, `itemedit.py`), quick save it, and load that before each run. For a fight: hit points
   full (`healparty.py`), arrows (`setarrows.py`: an archer without any stopped Computer Control), `autoplay.py`, then the
   dice log's "Fight over" line. An item that goes into an empty slot needs 270Fh in its word at +8, or the game reads another item.
+  For a small party drop members at VIEW CHARACTER and pass over their slots (their records stay, `gd.in_party`); a fight with
+  spells is `castfight.py`'s ([its recipe](PLAYTESTING-SPELLS.md#a-whole-fight-with-spells)).
 - **The old slave pens as a real escape leaves them**: a party that got out by the grate has facts 20 and 503 set, and saves made
   in the pens don't. Without them Kurzak still calls the party to the arena. `gameflags.py 20=1 503=1` beside 138 and 264.
   [Draj](logs/2026-12-23-draj-side-by-side.md)
