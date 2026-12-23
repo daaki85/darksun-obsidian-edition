@@ -130,14 +130,14 @@ MAGIC = {
               "Stillwater! Carved from the rib of a beast that drank at the last clear pool in the "
               "Tablelands. Its wielder's thoughts stay calm in a fight."),
              ("Bone Great Sword +1",
-              "A great sword of bone! It takes the thigh of a mekillot to make one. The clerics of water "
-              "ask for them, since they won't fight with metal."),
+              "A great sword of bone! It takes a mekillot's thigh bone to make one. The clerics of water ask for "
+              "them, since they won't fight with metal."),
              ("Great Sword +2",
               "This great sword is steel! A merchant house gives one only to its best guard. It's worth "
               "more than the wagon he rides on."),
              ("Great Sword +3",
-              "This great sword was forged when Athas was still green! There was steel for every soldier "
-              "then. Now warlords kill for a single blade."),),
+              "This great sword was forged when Athas was still green! There was steel for every soldier then. "
+              "These days, people kill for a blade like it."),),
     WEAPONS: (("Gutterknot",
                "Gutterknot! A knot of agafari root with an iron spike through it. Every boss of the "
                "Draj low warrens has beaten his way up with it. Churrr was the last."),
@@ -190,14 +190,14 @@ MAGIC = {
              "These cahulaks came from the arena! A mounted gladiator throws them to drag his rival out "
              "of the saddle. The blades are mekillot bone."),
             ("Cahulaks +2",
-             "There's a cleric's prayer in these cahulaks. Spoken one way, it closes a wound. Whoever made "
-             "these spoke it backward."),
+             "There's a healing prayer in these cahulaks! Whoever made them said it backward, so they open wounds "
+             "instead."),
             ("Lotulis +1",
-             "This lotulis has a notch on its shaft for every win! Some gladiators earn their freedom. "
-             "They take their weapons with them."),
+             "This lotulis has a notch on its shaft for every win! A few gladiators earn their freedom. The one who "
+             "cut these notches took his lotulis with him."),
             ("Lotulis +2",
-             "A lotulis of steel! No arena master would trust a slave with so much metal. A lord had this "
-             "one made for his own guards."),
+             "A lotulis of steel! No arena master would trust a slave with so much metal. A noble had this one made "
+             "for his own guards."),
             ("Obsidian Lotulis +1",
              "An obsidian lotulis! The glass came out of the pits near Urik. It should chip on the first "
              "bone it hits, but a wizard hardened it."),
@@ -211,8 +211,8 @@ MAGIC = {
              "A trikal! Slavers like them for catching runaways. The teeth under the blades hook a man's "
              "leg and bring him down."),
             ("Trikal +2",
-             "The magic in this trikal isn't in the blades. It's in the heavy end of the shaft! Once it "
-             "starts to swing, it doesn't want to stop."),),
+             "The magic in this trikal is in the heavy end of the shaft! Once it starts to swing, it doesn't want "
+             "to stop."),),
     MISSILES: (("Javelin +1",
                 "This javelin was made by ssurrans! Their hunters lie still in the hot sand until the "
                 "prey walks up to them. They only need one throw."),
@@ -220,8 +220,8 @@ MAGIC = {
                 "Magic darts! Wizards carry them for the day their spells run out. Whoever owned these put a "
                 "spell on the darts, too."),
                ("Chill Arrows",
-                "Chill Arrows! An archer who knows magic can put a spell into an arrow. This one carries "
-                "the cold of the grave."),
+                "Chill Arrows! An archer who knows magic can put a spell into an arrow. The cold in these makes a strong "
+                "man weak."),
                ("Shocking Arrows",
                 "Shocking Arrows! A wizard has to touch you to cast this spell. An archer can do it from "
                 "across the arena."),
@@ -287,8 +287,8 @@ MAGIC = {
                "A Girdle of Back Defense! A templar had it made after someone tried to stab him from "
                "behind. The next assassin had to face him."),
               ("Golden Girdle of Urnst",
-               "The Golden Girdle of Urnst! No one remembers who Urnst was. He must have had enemies with "
-               "swords, because that's all it guards against."),),
+               "The Golden Girdle of Urnst! No one remembers who Urnst was. He must have had enemies with swords, "
+               "because swords are all it guards against."),),
     NECKLACES: (("Amulet of Magic Resistance",
                  "An Amulet of Magic Resistance! Defilers wear them when they fight each other. Some spells "
                  "just fade before they reach you."),
@@ -309,8 +309,8 @@ ISLES = {
                "A Cloak of Displacement! It bends the light, so you never stand quite where you seem "
                "to. An enemy's first blow cuts empty air, and the rest often go wide."),),
     ARMOUR: (("Grey Scale Chest",
-              "That's the chest piece of the Grey Scale! The druid wore it himself. He must have given it to "
-              "you with his own hands. Fire hardly touches it."),
+              "That's the chest piece of the Grey Scale! The druid wore it himself, and fire hardly touched him. He "
+              "must think highly of you."),
              ("Grey Scale Helm",
               "The helm is old, but the magic in it is new! I can feel earth, water, wind and fire in it. "
               "Only the Druid of the Grey Isles could have done that."),),

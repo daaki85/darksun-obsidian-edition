@@ -21,3 +21,6 @@ sequel `ravsetitem.py ITEM OBJ::SLOT` puts any item in a pack cell (14 to 25). T
 as "Charges" (Belt of Might "Charges 24"): its data keeps the number where a wand keeps its charges.
 
 **Water.** None looked for.
+
+**After the play** the 93 texts went through the style guide's checklist once more: nine stories and eight box texts were reworded
+(the log's pictures show none of these). No new line is over the length that fit the box, and they were not heard or looked at again.
