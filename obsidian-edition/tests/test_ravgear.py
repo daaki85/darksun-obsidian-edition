@@ -241,8 +241,41 @@ class TableTests(unittest.TestCase):
 
     def test_plain_pictures_are_the_transfer_numbers(self):
         for key, g in ravgear.GEAR.items():
-            if g.picture.make is None:
+            if g.picture.make is None and key not in ravgear.ART:
                 self.assertEqual(ravgear.picture_object(key), ravitems.own_object(g.picture.sl), key)
+
+    def test_drawn_gear_has_its_own_objects(self):
+        """The gear drawn for the sequel (ART): object numbers saved in players' games, nobody else's, each with its
+        picture, one the item box draws small when it is taller or wider than 16."""
+        from dsloader import icons, itemart, ravager
+        self.assertEqual({k: n for k, (n, _) in ravgear.ART.items()}, {
+            "cahulaks +2": 19950, "polearm +1": 19951, "polearm +2": 19952, "pick +2": 19953, "staff sling +1": 19954,
+            "staff sling +2": 19955, "robe +3": 19956, "ring of protection +3": 19957})
+        for key, (number, name) in ravgear.ART.items():
+            self.assertIsNone(ravgear.GEAR[key].picture.make, key)
+            rows = icons.decode(itemart.chunk(name, "wr"))
+            self.assertEqual(max(len(rows), len(rows[0])) > icons.BOX_PICTURE, number in ravager.BOX_TALL, key)
+
+    def test_saved_drawn_gear_gets_its_own_object(self):
+        """A saved polearm +1 and the like leaves the object it shared with an item from Shattered Lands; that item,
+        of the same type and plus but its own name, stays; a Fine Bow gets its own."""
+        from dsloader import ravager
+        for key, (number, _) in ravgear.ART.items():
+            gear = ravgear.GEAR[key]
+            record = bytearray(item(ravitems.own_object(gear.picture.sl)))
+            struct.pack_into("<H", record, ravitems.ITEM_TYPE, gear.type)
+            struct.pack_into("<H", record, ravitems.ITEM_NAME, 20)
+            struct.pack_into("<H", record, ravgear.ITEM_VALUE, 777)
+            record[ravgear.ITEM_PLUS] = gear.plus
+            self.assertEqual(ravgear.mended(bytes(record)), (number, gear.plus, 777), key)
+            if key not in (ravgear.ROBE, ravgear.RING_OF_PROTECTION):
+                struct.pack_into("<H", record, ravitems.ITEM_NAME, ravager.NAMES_GAME + 5)
+                self.assertIsNone(ravgear.mended(bytes(record)), key)
+            struct.pack_into("<h", record, 0, -number)
+            self.assertIsNone(ravgear.mended(bytes(record)), key)
+        bow = bytearray(item(1017))
+        struct.pack_into("<H", bow, ravitems.ITEM_NAME, ravager.FINE_BOW_NAME)
+        self.assertEqual(ravgear.mended(bytes(bow))[0], ravgear.FINE_BOW)
 
     def test_magic_values(self):
         for key, g in ravgear.GEAR.items():
@@ -526,7 +559,7 @@ class MendTests(unittest.TestCase):
                 mock.patch.object(itemgate, "release"), \
                 mock.patch("builtins.open", mock.mock_open(read_data=b"")), \
                 mock.patch.object(gff, "read_gff", return_value=objects):
-            log._mend_chitinward()
+            log._mend_items()
         number = lambda i: struct.unpack_from("<h", memory, i * size)[0]
         cache = lambda i: struct.unpack_from("<H", memory, i * size + icons.PICTURE_CACHE)[0]
         plus = lambda i: memory[i * size + ravgear.ITEM_PLUS]
