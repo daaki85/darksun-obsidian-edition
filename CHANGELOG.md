@@ -63,6 +63,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Flesh to Stone turns to stone** (Wake of the Ravager, #1433, branch `claude/flesh-to-stone`). **Fixed: the game**: the 6th-level wizard
+spell gave Petrified for no time at all, so a failed save did nothing, and the last layer of Prismatic Wall and Prismatic
+Sphere the same. It lasts until cured or the fight's end now (`flesh_to_stone_lasts`), and Stone to Flesh frees a member of stone.
+Only that layer turns to stone: since Petrified holds, the others had as well (`prismatic_wall_layers`, `prismatic_sphere_layers`).
+Their poison layer slew a creature that saved as well as one that didn't; a save leaves it alive now (`prismatic_wall_poison`,
+`prismatic_wall_saved`). Prismatic Sphere's 10d8 a round gave the same stone to
+anyone in it, the caster too: damage alone now. Its description and MAGIC.md say how both strike
+([played](playtest/logs/2026-12-23-flesh-to-stone.md)). Bytes of the game's records and program only: DSCLOG2 is unchanged.
+
+**A caught thief gets an answer of their own** (both games, #1428, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
+`caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the
+game's saved number 196, so DSCLOG and DSCLOG2 are unchanged. Everyone who talks on the Grey Isles has words for a thief, and the
+ssurran village and the giants' camp still come to help ([played](playtest/logs/2026-12-23-caught-thief.md)).
+
 **Prismatic Spray with its seven rays** (Wake of the Ravager, #1426, branch `claude/prismatic-spray`). **Fixed: the game**: the 7th-level
 wizard spell did 1d4 damage and no more. Each creature in the cone is now struck by one of the Player's Handbook's seven rays,
 1d8 (an 8: two), and one under 8 Hit Dice is blinded as well (`prismatic.py`, DSCLOG2's PRISMATIC SPRAY). The dice log names each
@@ -88,6 +102,11 @@ Flame Strike in Shattered Lands, looked up by a signed byte, and Chain Lightning
 Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. Now they do, and those fights are
 somewhat harder ([played](playtest/logs/2026-12-23-enemy-strong-spells.md)). **Dev**: `ravstage.py`, `ravplay.py`, `RAV_FIRST` and `RAV_STRONG` of `ravdice.py`.
 A box on the Options tab puts the old way back at once, in Dark Sun Recompiled too.
+
+**A jaguar of its own for Draj** (both games, #1427, branch `claude/draj-jaguar`). **New**: the jaguar loose under the great pyramid was
+Wake's small brown Aurumvorax. Now it is a spotted cat, drawn from nothing in 26 poses, with the Monstrous Manual's scores,
+and the area editor has it for any map of either game. **Dev**: `art/grey-isles/sl/jaguar`, `islesrules.JAGUAR`; `figfilm.py` checks
+Shattered Lands' figures in Wake ([played](playtest/logs/2026-12-23-draj-jaguar.md)).
 
 **No yellow paint from bone, ring and studded armor** (both games, #1417, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin

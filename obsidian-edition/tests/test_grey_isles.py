@@ -515,8 +515,9 @@ class CampaignTests(unittest.TestCase):
         areas.doorway(chunks, layout)
         made = areastory.compile_story(imports, region, chunks)
         master = gpl.decode(chunks["MAS ", 22], b"")
-        # 65h fired even on a resisted hit in DOSBox.
-        self.assertNotIn(0x65, {o.code for o in master})
+        # 65h fired even on a resisted hit in DOSBox: the elemental has none, and the Watcher's is for a thief alone.
+        self.assertIn("caught", watcher)
+        self.assertEqual(sum(o.code == 0x65 for o in master), 1)
         hook, = [o for o in master if o.code == 0x6a and [a[1] for a in o.args[:4]] == crossing["rect"]]
         off, script = (a[1] for a in hook.args[4:6])
         ops = gpl.decode(chunks["GPL ", script][off:], b"")

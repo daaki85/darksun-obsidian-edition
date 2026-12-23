@@ -1117,6 +1117,7 @@ class DiceLog:
         self._write_xp(result)
         if 0 < cast <= 130:  # (the USE screen's button: the map's main loop, SOUND_REQ's, waits for it to close)
             self.guest.write(self.tsr_hdr + TSR_PICK_SOUND, struct.pack("<H", cast))
+        self._mark_caught(result is not None and result.caught)
         self.guest.write(self.tsr_hdr + TSR_USE_TAKEN,
                          struct.pack("<H", PICK_CAUGHT if result is not None and result.caught else int(taken)))
         self.guest.write(self.tsr_hdr + TSR_USE_REPLY, seq)
@@ -1965,6 +1966,13 @@ class DiceLog:
         if self._initiative and now - self._initiative_at >= INITIATIVE_WAIT:
             return self.initiative_lines()
         return []
+
+    def _mark_caught(self, caught: bool) -> None:
+        """pickpocket.CAUGHT_NUMBER, for the area layouts' scripts (RavDiceLog: through its read-only guest)."""
+        try:
+            pickpocket.mark_caught(self.game, caught)
+        except (struct.error, IndexError, ValueError):
+            pass  # (no place for it now: the person attacks with the words for a blow)
 
     def _creation_due(self, now: float) -> List[str]:
         """The creation screen's lines: a roll's once the die is still, else a RECALL's (_creation_recall)."""
@@ -3614,6 +3622,7 @@ class DiceLog:
         pairs, self._initiative = self._initiative, []
         if not pairs:
             return []
+        self._mark_caught(False)  # (the fight has begun: whoever caught the thief has spoken)
         unhurt = self.unhurt(0.0, force=True)  # a new round: hits not seen in HP by now never will be
         g = self.game
         combatants = g.combatants()
