@@ -60,6 +60,26 @@ class ShoulderTableTests(unittest.TestCase):
                             self.assertLess(max(lefts), min(rights))
 
 
+class PlateTableTests(unittest.TestCase):
+    def test_every_pose_of_a_body_is_listed(self):
+        """party-plates.txt names every walking and fighting picture of each body it lists once, and its plates lie
+        near the shoulders party-shoulders.txt has."""
+        table, shoulders = pa._plate_table(), pa._shoulder_table()
+        with open(pa.PLATES, encoding="utf-8") as lines:
+            self.assertEqual(sum(not line.startswith("#") for line in lines), len(table))
+        for body in {body for body, _, _ in table}:
+            for combat, frames in ((False, sp.WALK_FRAMES), (True, 14)):
+                for frame in range(frames):
+                    with self.subTest(body=body, combat=combat, frame=frame):
+                        plates = table[body, combat, frame]
+                        self.assertTrue(plates or combat)
+                        self.assertEqual(len({plate.side for plate in plates}), len(plates))
+                        for plate in plates:
+                            self.assertTrue(1 <= plate.wide <= 2.5 and 1 <= plate.long <= 5, plate)
+                            self.assertTrue(any(abs(x - plate.neck[0]) + abs(y - plate.neck[1]) < 9
+                                                for x, y, _ in shoulders[body, combat, frame]), plate)
+
+
 @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the player's SEGOBJEX.GFF")
 class FigureTests(unittest.TestCase):
     @classmethod
@@ -135,6 +155,18 @@ class FigureTests(unittest.TestCase):
                             lone = {(x, y) for x, y in ink - own
                                     if not any((x + i, y + j) in ink for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j)}
                             self.assertFalse(lone)
+
+    def test_a_plate_is_the_figures_own_shoulder(self):
+        """On a body with plates of its own, metal changes the figure's colours and never its outline."""
+        def outline(rows):
+            return [[p is None for p in row] for row in rows]
+        for figure in (301, 302):
+            for combat in (False, True):
+                for role in ("Cleric", "Fighter", "Gladiator", "Thief"):
+                    bare, worn = (self.frames(figure, combat, armour, role) for armour in ((), SETS["plate"][:1]))
+                    for frame, (before, after) in enumerate(zip(bare, worn)):
+                        with self.subTest(figure=figure, combat=combat, role=role, frame=frame):
+                            self.assertEqual(outline(before), outline(after))
 
     def test_a_cap_keeps_to_the_shoulder(self):
         """A cap stands at most a pixel above the body, and never out past its arm."""
