@@ -4093,7 +4093,7 @@
         "unless": "Count hostile",
         "actions": [
           {"set": "Count hostile"},
-          {"say": "That's my good cloak! You'll tear it! Guards, kill them!"},
+          {"say": "That is my good cloak! You will tear it! Guards, kill them!"},
           {"fight": "Count"}
         ]
       }

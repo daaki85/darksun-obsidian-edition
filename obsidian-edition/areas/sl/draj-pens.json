@@ -1060,7 +1060,7 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "Guards! I'm being robbed! Why won't anybody come?"}]}
+      "caught": {"actions": [{"say": "Guards! I am being robbed! Why does no one come?"}]}
     },
     {
       "at": [704, 720, 29],
