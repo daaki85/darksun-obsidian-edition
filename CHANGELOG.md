@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**No yellow paint from bone, ring and studded armor** (both games, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
+shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
+turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
+gold in leather. **Dev**: `BONE_SHADES`, `LEATHER_SHADES` (`spritegear.py`), `test_no_gold_in_bone_or_leather`.
+
 **Spells of its own for a creature of the area editor's** (both games, branch `claude/creature-spells`). **New**: **Sheet →
 Magic → Spells of its own** picks a creature's spells one by one, the mod's among them (`areacasts.py`, `areaeditspells.py`):
 up to 7 in Shattered Lands and 15 in Wake. DSCLOG and DSCLOG2 keep a table of them and the computer weighs, aims and casts
