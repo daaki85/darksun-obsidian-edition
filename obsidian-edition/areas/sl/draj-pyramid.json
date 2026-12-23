@@ -3138,7 +3138,8 @@
         {"id": "fight", "text": "You'll bleed for that, slave!", "actions": [{"fight": "Hall priests"}]},
         {"id": "izel", "text": "Her again! One day she'll ask me first. Go on, then. Stay off the big stair."}
       ],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Hall priests"]}]}
     },
     {
       "at": [1584, 1296, 321],
@@ -3163,7 +3164,8 @@
         "award": 1400
       },
       "loot": [1020, 1030, 1031, 31020],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Hall priests"]}]}
     },
     {
       "at": [928, 1280, 126],
@@ -3275,7 +3277,8 @@
         },
         {"id": "fight", "text": "Thieves! Kill them!", "actions": [{"fight": "Hall watch"}]}
       ],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Hall watch"]}]}
     },
     {
       "at": [1408, 1264, 272],
@@ -3303,7 +3306,8 @@
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Hall watch"]}]}
     },
     {
       "at": [640, 1296, 190],
@@ -3897,7 +3901,8 @@
         },
         {"id": "fight", "text": "Kill them!", "actions": [{"fight": "Stair guards"}]}
       ],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]}
     },
     {
       "at": [1024, 1008, 272],
@@ -3925,7 +3930,8 @@
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]}
     },
     {
       "at": [1056, 1008, 272],
@@ -3953,7 +3959,8 @@
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]}
     },
     {
       "at": [1040, 1088, 272],
@@ -3981,7 +3988,8 @@
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]}
     },
     {
       "at": [1424, 704, 272],
@@ -4044,7 +4052,8 @@
         },
         {"id": "fight", "text": "Kill them!", "actions": [{"fight": "Garden guards"}]}
       ],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Garden guards"]}]}
     },
     {
       "at": [1424, 672, 272],
@@ -4072,7 +4081,8 @@
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026, 31030],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Garden guards"]}]}
     },
     {
       "at": [1024, 1136, 272],
@@ -4265,7 +4275,14 @@
       "group": "Basin guards",
       "sheet": {"name": "Elite Guard", "award": 2000},
       "loot": [1013, 1022, 1023, 1026, 31030],
-      "gear": {}
+      "gear": {},
+      "attacked": {
+        "actions": [
+          {
+            "fight": ["self", "Basin guards", "Basin priests", "High templar", "Stair guards", "Garden guards"]
+          }
+        ]
+      }
     },
     {
       "at": [1088, 768, 272],
@@ -4293,7 +4310,14 @@
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026, 31020],
-      "gear": {}
+      "gear": {},
+      "attacked": {
+        "actions": [
+          {
+            "fight": ["self", "Basin guards", "Basin priests", "High templar", "Stair guards", "Garden guards"]
+          }
+        ]
+      }
     },
     {
       "at": [960, 816, 321],
@@ -4318,7 +4342,14 @@
         "award": 1400
       },
       "loot": [1020, 1030, 1031],
-      "gear": {}
+      "gear": {},
+      "attacked": {
+        "actions": [
+          {
+            "fight": ["self", "Basin priests", "Basin guards", "High templar", "Stair guards", "Garden guards"]
+          }
+        ]
+      }
     },
     {
       "at": [1120, 816, 321],
@@ -4343,7 +4374,14 @@
         "award": 1400
       },
       "loot": [1020, 1030, 1031],
-      "gear": {}
+      "gear": {},
+      "attacked": {
+        "actions": [
+          {
+            "fight": ["self", "Basin priests", "Basin guards", "High templar", "Stair guards", "Garden guards"]
+          }
+        ]
+      }
     },
     {
       "at": [1040, 784, 37],
@@ -4469,7 +4507,14 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "attacked": {
+        "actions": [
+          {
+            "fight": ["self", "High templar", "Basin priests", "Basin guards", "Stair guards", "Garden guards"]
+          }
+        ]
+      }
     },
     {
       "at": [1056, 816, 37],
@@ -5109,7 +5154,8 @@
         },
         {"id": "fight", "text": "You can join them!", "actions": [{"fight": "Moon priests"}]}
       ],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Moon priests"]}]}
     },
     {
       "at": [320, 1376, 321],
@@ -5134,7 +5180,8 @@
         "award": 1400
       },
       "loot": [1020, 1030, 1031],
-      "gear": {}
+      "gear": {},
+      "attacked": {"actions": [{"fight": ["self", "Moon priests"]}]}
     }
   ],
   "speakers": {"32": "Tectuktitlay"}

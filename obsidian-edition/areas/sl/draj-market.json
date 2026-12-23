@@ -3307,7 +3307,8 @@
         {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]}
     },
     {
       "at": [1232, 672, 213],
@@ -3342,7 +3343,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]}
     },
     {
       "at": [1280, 208, 213],
@@ -3392,7 +3394,8 @@
         {"id": "in", "text": "Tectuktitlay. Do you want to meet him? The last ones didn't come out again."}
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]}
     },
     {
       "at": [1376, 208, 213],
@@ -3427,7 +3430,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]}
     },
     {
       "at": [1632, 608, 213],
@@ -3482,7 +3486,8 @@
         {"id": "mood", "text": "Her bread, same as me! We get half of what we got last month."}
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]}
     },
     {
       "at": [1712, 608, 213],
@@ -3517,7 +3522,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]}
     },
     {
       "at": [1344, 960, 213],
@@ -3624,7 +3630,8 @@
         {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]}
     },
     {
       "at": [1312, 992, 213],
@@ -3659,7 +3666,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]}
     },
     {
       "at": [992, 400, 208],
@@ -4580,7 +4588,8 @@
         }
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1408, 1392, 213],
@@ -4615,7 +4624,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1488, 1264, 213],
@@ -4650,7 +4660,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1488, 1456, 213],
@@ -4685,7 +4696,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1408, 1344, 213],
@@ -4754,7 +4766,8 @@
         }
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]}
     },
     {
       "at": [1408, 1376, 213],
@@ -4789,7 +4802,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]}
     },
     {
       "at": [1472, 1360, 126],
@@ -5119,7 +5133,8 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [1184]
+      "loot": [1184],
+      "attacked": {"actions": [{"fight": ["self", "Knives"]}]}
     },
     {
       "at": [1760, 1024, 206],
@@ -5152,7 +5167,8 @@
           "text": "Balint wants his 2,000 ceramic back! We get to keep the rest!",
           "actions": [{"fight": "Knives"}]
         }
-      ]
+      ],
+      "attacked": {"actions": [{"fight": ["self", "Knives"]}]}
     },
     {
       "at": [1728, 1056, 206],
@@ -5177,7 +5193,8 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [1184]
+      "loot": [1184],
+      "attacked": {"actions": [{"fight": ["self", "Knives"]}]}
     },
     {
       "at": [1216, 224, 232],

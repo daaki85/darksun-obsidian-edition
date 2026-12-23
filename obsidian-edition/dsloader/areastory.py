@@ -1813,7 +1813,7 @@ class Story:
             def say():
                 command(part, 0x16, 0, ("var", 2, 3))
                 if node.get("text") or actor["mood"] != "merchant":  # (a merchant's line may only open the shop)
-                    part.say(words(node["text"]))
+                    part.say(words(node.get("text", "")))
                 if node.get("text") and not node.get("answers"):
                     # Last words wait for a click before anything is done: a fight, someone going,
                     # narration and an award's level-up each wipe the box (played, 2026-12-22).

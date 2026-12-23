@@ -387,7 +387,7 @@
           "id": "home",
           "text": "You killed him? ...Take them. Take whoever you want. I'm going home.",
           "actions": [{"leave": "Pens guards"}],
-          "if": ["Old master dead"]
+          "if": "Old master dead"
         },
         {
           "text": "Still here? The templar's in the guard room.",
@@ -418,7 +418,8 @@
           "text": "I've been waiting all month for somebody to say that!",
           "actions": [{"fight": "Pens guards"}]
         }
-      ]
+      ],
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
     },
     {
       "at": [992, 832, 90],
@@ -443,7 +444,8 @@
         "base DEX": 18,
         "CON": 18,
         "base CON": 18
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
     },
     {
       "at": [736, 608, 90],
@@ -468,7 +470,8 @@
         "base DEX": 18,
         "CON": 18,
         "base CON": 18
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
     },
     {
       "at": [864, 608, 90],
@@ -493,7 +496,8 @@
         "base DEX": 18,
         "CON": 18,
         "base CON": 18
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
     },
     {
       "at": [800, 560, 37],
@@ -552,7 +556,7 @@
             {
               "text": "  We want the people in that cell.",
               "next": "dear",
-              "if": [{"fact": 218}],
+              "if": {"fact": 218},
               "unless": "Basin done"
             },
             {
@@ -582,7 +586,7 @@
             {
               "text": "  We want the people in that cell.",
               "next": "dear",
-              "if": [{"fact": 218}],
+              "if": {"fact": 218},
               "unless": "Basin done"
             },
             {
@@ -648,7 +652,7 @@
             {
               "text": "  We want the people in that cell.",
               "next": "dear",
-              "if": [{"fact": 218}],
+              "if": {"fact": 218},
               "unless": "Basin done"
             },
             {

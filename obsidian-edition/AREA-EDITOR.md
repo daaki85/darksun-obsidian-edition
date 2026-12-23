@@ -575,7 +575,7 @@ Use **Apply** and save the map.
   Keep the layout installed when returning to a save that uses its items.
 * An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection or
   a sword like Moonlight, which grows stronger at night. That is one word in the map's file, `type`, and it has no box
-  in this window. Add it last, because **Keep item** drops it. The
+  in this window: write it in the file, and **Keep item** leaves it as it is. The
   [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-loaders-own-item-types)
   lists the kinds.
 

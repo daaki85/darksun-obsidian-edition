@@ -124,7 +124,7 @@ def parse(text, talk):
             node = {"text": value}
             if value.startswith("@"):
                 name, _, words = value.partition(" ")
-                node = {"id": name[1:], "text": words.strip()}
+                node = {"id": name[1:]} | ({"text": words.strip()} if words.strip() else {})  # (none: only opens a shop)
             lines.append(node)
         elif node is None:
             raise ValueError("Start with Line followed by the speaker's words.")
@@ -710,8 +710,9 @@ class StoryDialog:
             values = {k: c.get().strip() for k, c in controls.items()}
             key = values["key"]
             spec = dict(name=values["name"], base=int(values["base"]))
-            if definitions.get(key, {}).get("shared"):
-                spec["shared"] = True
+            for field in ("shared", "type"):  # (kept: the boxes don't show them)
+                if field in definitions.get(key, {}):
+                    spec[field] = definitions[key][field]
             for field in (*areaitems.INSTANCE, *areaitems.RULES):
                 if values[field]:
                     spec[field] = int(values[field])

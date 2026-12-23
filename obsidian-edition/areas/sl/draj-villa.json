@@ -2960,7 +2960,7 @@
         {
           "when": {
             "if": [{"hour": [18, 6]}, "Watch paid"],
-            "unless": ["Grain opened"],
+            "unless": "Grain opened",
             "actions": [
               {
                 "when": {
@@ -3088,7 +3088,8 @@
           "id": "who",
           "text": "Ydris. This is his house, so wipe your feet. He's by the pool, or in his study after dark."
         }
-      ]
+      ],
+      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]}
     },
     {
       "at": [160, 752, 100],
@@ -3114,7 +3115,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "killed": {"actions": [{"set": "House hostile"}]}
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]}
     },
     {
       "at": [480, 688, 78],
@@ -3329,7 +3331,8 @@
         }
       ],
       "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
-      "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]}
+      "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]},
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
     },
     {
       "at": [432, 640, 110],
@@ -3356,7 +3359,8 @@
         "base INT": 7,
         "race": 12
       },
-      "killed": {"actions": [{"set": "House hostile"}]}
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
     },
     {
       "at": [528, 720, 110],
@@ -3383,7 +3387,8 @@
         "base INT": 7,
         "race": 12
       },
-      "killed": {"actions": [{"set": "House hostile"}]}
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
     },
     {
       "at": [1264, 144, 78],
@@ -3598,7 +3603,8 @@
         }
       ],
       "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
-      "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]}
+      "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]},
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
     },
     {
       "at": [1184, 192, 110],
@@ -3625,7 +3631,8 @@
         "base INT": 7,
         "race": 12
       },
-      "killed": {"actions": [{"set": "House hostile"}]}
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
     },
     {
       "at": [1328, 240, 110],
@@ -3652,7 +3659,8 @@
         "base INT": 7,
         "race": 12
       },
-      "killed": {"actions": [{"set": "House hostile"}]}
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
     },
     {
       "at": [1200, 656, 34],
@@ -3756,7 +3764,8 @@
           }
         ]
       },
-      "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]}
+      "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]},
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
     },
     {
       "at": [1152, 704, 213],
@@ -3782,7 +3791,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "loot": [1023, 1026]
+      "loot": [1023, 1026],
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
     },
     {
       "at": [1264, 688, 213],
@@ -3808,7 +3818,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "loot": [1023, 1026, 31020]
+      "loot": [1023, 1026, 31020],
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
     },
     {
       "at": [1248, 1152, 34],
@@ -3912,7 +3923,8 @@
           }
         ]
       },
-      "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]}
+      "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]},
+      "attacked": {"actions": [{"fight": ["self", "Night office"]}]}
     },
     {
       "at": [1168, 1168, 213],
@@ -3938,7 +3950,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "loot": [1023, 1026]
+      "loot": [1023, 1026],
+      "attacked": {"actions": [{"fight": ["self", "Night office"]}]}
     },
     {
       "at": [1232, 1152, 321],
@@ -4081,7 +4094,8 @@
           "actions": [{"pay": 100}, {"set": "Watch paid"}]
         },
         {"id": "fight", "text": "Wrong answer! Get them!", "actions": [{"fight": "Store watch"}]}
-      ]
+      ],
+      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]}
     },
     {
       "at": [1616, 1376, 213],
@@ -4107,7 +4121,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "loot": [1023, 1026]
+      "loot": [1023, 1026],
+      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]}
     },
     {
       "at": [208, 928, 190],

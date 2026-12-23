@@ -751,11 +751,11 @@ class CampaignTests(unittest.TestCase):
                 rewards = [-op.args[1][1] for (k, n), data in scripts.items() if k == "GPL " and (k, n) not in stock.scripts
                            for op in gpl.decode(data, fields) if op.code == 0x39 and op.args[1][0] == "n"
                            and -op.args[1][1] in (key, 2514, 2274, 1233, 2752, 2754, 1018, 2498, 1016)]
-                # With new items off the sword and the lotulis searches give Arrows +2 too, and the lamp keeper's
+                # With new items off the sword, the lotulis and Draj's great sword give Arrows +2 too, and the lamp keeper's
                 # box what the other lights' places give.
                 self.assertCountEqual(rewards, [key, 2514 if enabled else 2274, 1233, 2752 if enabled else 1233,
                                                  2754 if enabled else 1233,
-                                                 2498 if enabled else 1016] + ([] if enabled else [2274, 2274, 1233]))
+                                                 2498 if enabled else 1016] + ([] if enabled else [2274, 2274, 2274, 1233]))
             with patch.object(areas, "LAYOUTS", dos / "removed"):
                 restored = build(True)
                 self.assertIn(sling, dataitems.items_of(restored["RDFF", 283]))

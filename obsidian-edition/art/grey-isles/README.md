@@ -117,11 +117,12 @@ head. The number before the slash is the body's walking picture, the one after i
 | 48 / 49, Blind One | `ruler` |
 | Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
 | 563 / 564, bald man with an axe | `salt-guard` |
-| 1131 / 1132, boulder walker | `wood-golem` |
+| 1131 / 1132, boulder walker | `wood-golem`, `obsidian-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
 | 162, sick patient in his bed | `heir` |
 
-`kank` is drawn from nothing, as the Campaign Setting (Revised) describes it: a giant black ant with a head, a waist
+`obsidian-golem` (Draj's) is the wood golem in black glass: each shade of its bark and moss is one of the greys of
+the game's own obsidian weapons (208 to 217), with their blade blue (162) for the glints. `kank` is drawn from nothing, as the Campaign Setting (Revised) describes it: a giant black ant with a head, a waist
 and a hanging abdomen, six long legs and pincers. Its shell has the greys of the game's spider and scorpion (1312, 2159),
 and its legs are the spider's: black, with a thin light along the top. `heir` and `survivor` toss and turn with the sick
 patient's own frames and waits (`isles.RESTLESS`; the patient's script is SCMD 17). In the giants' side walk (frames 11 to 14) the two

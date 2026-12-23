@@ -1496,8 +1496,7 @@ kind for specialization, its look on the figure, and its type in Wake of the Rav
 - The running Loader sets the plus and the dice of every `moonlight` item in the game, whatever its name. Give it
   `"bonus": 2`: another number lasts only until the Loader's next pass. A second sword of this type is a second
   Moonlight.
-- The editor's **Items** page has no box for `type`, and **Keep item** leaves it out of what it writes. Put it in the
-  layout's file last.
+- The editor's **Items** page has no box for `type`: write it in the layout's file. **Keep item** keeps it.
 
 ## Check area and DOS limits
 
