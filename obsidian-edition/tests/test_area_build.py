@@ -79,6 +79,24 @@ class ShatteredLands(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<HH", imports.chunks[kind], 12), (1484, 2))
         self.assertEqual(imports.chunks[kind][:12], armed[:12])
 
+    def test_who_has_nothing_to_fight_with_is_not_drawn_with_it(self):
+        """Kurzak sat in a cell of his own pens with both his swords (Daaki, 2026-12-23)."""
+        drawn, empty_hands = {}, areastory.Story.empty_hands
+
+        def watch(story, made, objects, source, obj):
+            empty_hands(story, made, objects, source, obj)
+            drawn[source, bool(dataitems.items_of(made["RDFF", obj]))] = struct.unpack_from("<HH", made["OJFF", obj], 12)
+        layout = json.loads((areas.LAYOUTS / "sl" / "draj-pens.json").read_text(encoding="utf-8"))
+        with patch.object(areastory.Story, "empty_hands", watch):
+            arealimits.preview(self.stock, layout)
+        in_chains = [drawn[body, False] for body in (37, 29, 26)]  # (Pehtucl, Kurzak and Count Kalkin)
+        self.assertEqual(len(set(in_chains)), 3)
+        for body, (picture, script) in zip((37, 29, 26), in_chains):
+            self.assertEqual(picture, script)  # (a copy of its own)
+            self.assertNotEqual(picture, struct.unpack_from("<H", self.stock.objects["OJFF", body], 12)[0])
+        # Free again and in charge, he carries his guard's sword and is drawn with it.
+        self.assertEqual(drawn[90, True], struct.unpack_from("<HH", self.stock.objects["OJFF", 90], 12))
+
     def test_who_gives_up_an_item_is_drawn_with_what_is_left(self):
         """Arant without Greenbright holds his long sword and shield. Dagger without his boots keeps the lotulis."""
         from dsloader import gff, npcgear, worldgear

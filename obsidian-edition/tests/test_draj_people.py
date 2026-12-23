@@ -4,7 +4,7 @@ import os
 import struct
 import unittest
 
-from dsloader import areasheet, areastory, dataitems, game, gff, itemtables, pickpocket
+from dsloader import areas, areasheet, areastory, dataitems, game, gff, itemtables, pickpocket
 from tests.test_draj_way_in import MAPS
 
 VILLA, PYRAMID, PENS = (MAPS[f"draj-{name}.json"] for name in ("villa", "pyramid", "pens"))
@@ -160,6 +160,44 @@ class People(unittest.TestCase):
                 there |= {actor.get("group") for actor in layout.get("actors", [])} - timed  # (an ambush, at any hour)
                 sheets = {sheet(actor) for actor in layout.get("actors", []) if actor.get("group") in there and "mood" in actor}
                 self.assertLessEqual(len(sheets), 12, (name, hour, sheets))
+
+    def test_they_are_who_the_books_say(self):
+        """Veiled Alliance, pp. 41-47, and The Will and the Way, p. 13. Cocoton, a mul, was built as a human fighter and
+        Chimali as a man."""
+        book = {"Chimali": (None, 2, 1, [(11, 4)]), "Cocoton": (7, None, 1, [(9, 7), (12, 7)]),
+                "Nauhyotl": (1, 1, 2, [(11, 12)]), "Xicotencatl": (None, None, 1, [(14, 3)]),
+                "Tionaca": (None, None, 3, [(18, 8), (12, 8)]), "Tlotipec": (None, None, 1, [(12, 10)]),
+                "Maxtlixoco": (None, None, 3, [(19, 15)])}
+        for name, (race, sex, alignment, levels) in book.items():
+            self.assertTrue(people(name), name)
+            for sheet in (actor["sheet"] for actor in people(name)):
+                self.assertEqual((sheet.get("race"), sheet.get("sex"), sheet["alignment"]), (race, sex, alignment), name)
+                self.assertEqual([(sheet[f"class {i}"], sheet[f"level {i}"]) for i in (1, 2, 3) if f"class {i}" in sheet],
+                                 levels, name)
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs DSUN_SL (the game's folder)")
+    def test_the_game_knows_each_class_by_its_mark(self):
+        """A sheet's classes are also kept as marks, by which the game and the Loader ask what a person is. A new class
+        on a borrowed sheet left the old one's."""
+        marks = {9: 0x20, 11: 0x80, 12: 0x100, 13: 0x200, 14: 0x200, 17: 0x400, 18: 0x800, 19: 0x1000}
+        stock = areas.Stock(os.environ["DSUN_SL"], "sl")
+        for actor in people():
+            body, sheet = actor["at"][2], actor.get("sheet", {})
+            if "mood" not in actor or not isinstance(body, int) or not any(key.startswith("class") for key in sheet):
+                continue
+            records, _ = dataitems.records(stock.objects["RDFF", body])
+            areasheet.apply(records, False, sheet, stock)
+            made = areasheet.read(records, False)
+            self.assertEqual(made["class flags"], sum(marks[c] for c in areasheet.classes(made) if c), sheet["name"])
+
+    def test_who_fights_keeps_the_weapon_in_the_picture(self):
+        """The Moon Priests are drawn with a lotulis and carried a shield (2026-12-23)."""
+        for actor in people("Moon Priest") + people("Hired Knife"):
+            self.assertNotIn("gear", actor)  # (the body's own pack, and the figure drawn for it)
+        for name in ("Pehtucl", "Kurzak", "Kalkin"):
+            for prisoner in people(name):
+                if prisoner in PENS["actors"] and "loot" not in prisoner:
+                    self.assertEqual(prisoner["gear"], {}, name)
 
     def test_a_death_counts_once(self):
         """The game can kill one body twice over (a blow, then the venom): Pehtucl's purse paid twice (played, 2026-12-23)."""

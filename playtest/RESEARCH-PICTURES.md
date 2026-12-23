@@ -800,6 +800,9 @@ In the final battle start grabbing the window **before** dismissing
   it asks SL's DSCLOG for one (+224) and waits up to 5 s, else leaves the pass off and prints a warning: a table made
   from an empty palette turns the map one colour (Codex, 2026-12-04). If the tools say
   "no BIOS signature found", the BIOS date at FFFF5h has been written over: `live.py` falls back on `hostbase.py`.
+- **An arrival on film** (logs/2026-12-23-draj-pink-flash.md): `arrivalfilm.py OUT AREA [COL ROW]` films the jump into an area
+  and says whether its first picture had the area's own colours; `FOOT='command'` films a walk through a real exit instead.
+  Do it at night (`gameclock.py 22`, `ravclock.py 23`): by day most maps have the night pass off and a wrong table doesn't show.
 - For day-and-night captures with `nightprobe.py`, attach the dice log to the current DOSBox PID before
   using the midnight table. A missing palette gave a nearly solid red map in the slave pens. [Carried lights
   play log](logs/2026-12-02-carried-lights.md)

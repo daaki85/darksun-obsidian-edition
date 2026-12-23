@@ -71,7 +71,9 @@ anyone in it, the caster too: damage alone now. Its description and MAGIC.md say
 **A caught thief gets an answer of their own** (both games, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
 `caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the
 game's saved number 196, so DSCLOG and DSCLOG2 are unchanged. Everyone who talks on the Grey Isles has words for a thief, and the
-ssurran village and the giants' camp still come to help ([played](playtest/logs/2026-12-23-caught-thief.md)).
+ssurran village and the giants' camp still come to help. A second read (branch `claude/caught-lines-second-read`) gave each their own
+line, by the writing guide's checks 18 to 21. **Fixed**: in Shattered Lands someone robbed with no friends near and no
+`attacked` of their own spoke, then stood by: `CAUGHT_FAR` changed the side at a wrong address ([played](playtest/logs/2026-12-23-caught-thief.md)).
 
 **Prismatic Spray with its seven rays** (Wake of the Ravager, branch `claude/prismatic-spray`). **Fixed: the game**: the 7th-level
 wizard spell did 1d4 damage and no more. Each creature in the cone is now struck by one of the Player's Handbook's seven rays,
@@ -103,6 +105,13 @@ A box on the Options tab puts the old way back at once, in Dark Sun Recompiled t
 Wake's small brown Aurumvorax. Now it is a spotted cat, drawn from nothing in 26 poses, with the Monstrous Manual's scores,
 and the area editor has it for any map of either game. **Dev**: `art/grey-isles/sl/jaguar`, `islesrules.JAGUAR`; `figfilm.py` checks
 Shattered Lands' figures in Wake ([played](playtest/logs/2026-12-23-draj-jaguar.md)).
+
+**No pink flash on arriving in Draj** (both games, branch `claude/draj-pink-flash`). **Fixed**: each new map came up for half a
+second or more in the last map's light. In Draj the market's sand was bright pink, by night other maps came up pale or
+off color, and the combat log's frame had pink specks. In Wake of the Ravager the mosaic museum had pink at night. The
+Loader now reads a map's own palette from its file while the map loads (`areapalette.py`), so its light is ready before it is
+drawn. DSCLOG and DSCLOG2 are unchanged. **Dev**: `playtest/arrivalfilm.py` films an arrival
+([played](playtest/logs/2026-12-23-draj-pink-flash.md)).
 
 **No yellow paint from bone, ring and studded armor** (both games, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin

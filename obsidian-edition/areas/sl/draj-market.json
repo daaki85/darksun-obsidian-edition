@@ -4552,8 +4552,7 @@
         "save breath": 17,
         "save spell": 17,
         "STR": 8,
-        "CON": 7,
-        "sex": 2
+        "CON": 7
       },
       "face": 49,
       "talk": [
@@ -5627,6 +5626,7 @@
         "INT": 7,
         "base INT": 7,
         "race": 12,
+        "class flags": 32,
         "name": "House Giant"
       }
     },
@@ -5653,6 +5653,7 @@
         "INT": 7,
         "base INT": 7,
         "race": 12,
+        "class flags": 32,
         "name": "House Giant"
       }
     },
@@ -5679,6 +5680,7 @@
         "INT": 7,
         "base INT": 7,
         "race": 12,
+        "class flags": 32,
         "name": "House Giant"
       }
     },
@@ -6022,7 +6024,6 @@
         "save spell": 17,
         "STR": 8,
         "CON": 7,
-        "sex": 2,
         "name": "Hungry Woman"
       },
       "gear": {},

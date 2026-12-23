@@ -3403,7 +3403,8 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12
+        "race": 12,
+        "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
       "attacked": {"actions": [{"fight": ["self", "Court"]}]},
@@ -3432,7 +3433,8 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12
+        "race": 12,
+        "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
       "attacked": {"actions": [{"fight": ["self", "Court"]}]},
@@ -3683,7 +3685,8 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12
+        "race": 12,
+        "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
       "attacked": {"actions": [{"fight": ["self", "Study"]}]},
@@ -3712,7 +3715,8 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12
+        "race": 12,
+        "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
       "attacked": {"actions": [{"fight": ["self", "Study"]}]},
