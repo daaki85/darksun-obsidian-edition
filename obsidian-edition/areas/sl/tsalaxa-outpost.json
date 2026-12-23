@@ -2342,25 +2342,6 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "The pens are empty, and they will stay empty. One thing is still yours.",
-          "if": "Pact",
-          "unless": "Ironbulwark given",
-          "answers": [{"text": "  What is it?", "next": 32}, {"text": "Goodbye."}]
-        },
-        {
-          "text": "The pens are empty, and they will stay empty. You are welcome in this house.",
-          "if": "Pact",
-          "answers": [{"text": "Goodbye."}]
-        },
-        {
-          "text": "You came back. Is it finished?",
-          "if": "Ruler fallen",
-          "answers": [
-            {"text": "  It's dead. We found your husband, too.", "if": "True bones", "next": 27},
-            {"text": "  It's dead.", "unless": "True bones", "next": 27}
-          ]
-        },
-        {
           "text": "You found him! Is that the cure?",
           "if": {"has": {"item": "cure"}},
           "unless": "Heir cured",
@@ -2395,6 +2376,25 @@
             {"text": "  Free your slaves.", "if": "Pens freed", "next": 24},
             {"text": "  Two thousand ceramic.", "next": 25},
             {"text": "  Nothing. Keep it.", "next": 26}
+          ]
+        },
+        {
+          "text": "The pens are empty, and they will stay empty. One thing is still yours.",
+          "if": "Pact",
+          "unless": "Ironbulwark given",
+          "answers": [{"text": "  What is it?", "next": 32}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "The pens are empty, and they will stay empty. You are welcome in this house.",
+          "if": "Pact",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "You came back. Is it finished?",
+          "if": "Ruler fallen",
+          "answers": [
+            {"text": "  It's dead. We found your husband, too.", "if": "True bones", "next": 27},
+            {"text": "  It's dead.", "unless": "True bones", "next": 27}
           ]
         },
         {
@@ -3034,7 +3034,7 @@
         {
           "when": {
             "if": {"gone": "Pens guard"},
-            "unless": "Know the word",
+            "unless": "Lock open",
             "actions": [
               {"set": "Know the word"},
               {"set": "Lock open"},

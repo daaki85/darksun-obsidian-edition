@@ -5,9 +5,9 @@ are, where they are and what happens with them. [Features and rules](FEATURES.md
 each one's switch, without the story.*
 
 The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what
-Dinos and the Trustee say of them, the champions' bout, the cooked vulture and Legcrusher at the
-fountain. On the road to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma
-and the Old Watcher. All but Legcrusher's scene and the Grey Isles road have a switch in the Options
+Dinos and the Trustee say of them, the champions' bout, the cooked vulture, Legcrusher at the
+fountain and the weapons Kurzak sells. On the road to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma
+and the Old Watcher. All but Legcrusher's scene, Kurzak's weapons and the Grey Isles road have a switch in the Options
 tab's **New content** section, on by default. People and the bout count from the next start, in
 places not yet visited; a saved game keeps what it already has.
 
@@ -26,6 +26,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
 - [The arena's new creatures](#the-arenas-new-creatures)
 - [The cooked vulture](#the-cooked-vulture)
 - [Legcrusher at the fountain](#legcrusher-at-the-fountain)
+- [Kurzak sells weapons](#kurzak-sells-weapons)
 - [The Grey Isles road](#the-grey-isles-road)
 - [On the Grey Isles](#on-the-grey-isles)
   - [Hadra, Garr and Toma](#hadra-garr-and-toma)
@@ -184,7 +185,7 @@ The first wave is seven **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
 |---|---|---|
-| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1's chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
+| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward**'s chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
 | Half-giant | a metal great sword (Wake of the Ravager's two-handed sword) | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
@@ -269,6 +270,37 @@ game has him say. With the new items on he fights with a **Cahulaks +1** in plac
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
 ("Kurzak and Legcrusher", "Legcrusher at the fountain").
+
+## Kurzak sells weapons
+
+Always on, with no switch. Weapons of bone, stone and obsidian can break in a fight, and the slave
+pens have no merchant. Once **Kurzak**, the leader of the guards, has taken a bribe, a party
+carrying a Broken Weapon can tell him about it:
+
+> **My weapon broke. I need a new one.**
+>
+> You can't give us a good show with your bare hands! I could sell you a weapon. What do you want?
+
+He sells a plain one of any kind that can break, and asks bone, stone or obsidian where there is a
+choice. The game keeps nothing of what a broken weapon was, so the party names what it wants. He
+wants twice what a merchant asks, and never under the 40 ceramic pieces of his empty flask:
+
+| Weapon | Price, in ceramic pieces |
+|---|---|
+| Long sword | bone 90, obsidian 150 |
+| Great sword | bone 200, obsidian 300 |
+| Great axe | bone 40, obsidian 50 |
+| Lotulis | stone 40, obsidian 60 |
+| Short sword, dagger, axe, mace, pick, polearm, gythka, cahulaks | 40 |
+
+He can be talked down to half as for the flask: a d20 under the speaker's CHA. If it fails, he is done
+selling until the party talks to him again. He takes the broken weapon away with the deal, unless
+the party also has a stone pick, which his script can't tell from a broken weapon.
+
+![Kurzak asks what the party wants, over a list of weapons, then names his price: "That'll cost you 90 ceramic pieces."](docs/kurzak-weapons.png)
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
+("Kurzak's weapons").
 
 ## The Grey Isles road
 

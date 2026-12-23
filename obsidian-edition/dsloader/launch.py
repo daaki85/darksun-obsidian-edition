@@ -998,10 +998,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # copy has him too (the pens naming an object that isn't there would stop the game)
     # (Semyon, the vulture and the pens' questions are in the scripts' copy too: with Kalzith off,
     # or no objects copy with him, it is written without him, and the pens' region is the game's)
-    try:
-        area_items = areas.item_numbers(DOS_DIR, "sl")  # (Alagorn knows the new areas' items by them)
-    except (OSError, ValueError):  # (no story for them; areas.install says what is wrong)
-        area_items = {}
+    area_items = areas.item_numbers("sl")  # (Alagorn knows the new areas' items by them)
     files = [(kalzith.SCRIPTS_FILE, lambda source, dest: kalzith.write_scripts(
         source, dest, with_kalzith, on["semyon"], on["vulture"], on["arena_ring"],
         on["magic_arms"] and objects_ok, on["world_magic"] and objects_ok,

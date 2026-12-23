@@ -71,11 +71,32 @@ area's `gift` knows both lanterns; `playtest/giveobj.py` gives loose items such 
 **The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
 the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
 then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.
-Its icon is a hooded cloak in pale cloth with blue glints, the wide item box names it whole with a note of its own, and
+Its icon is the game's cloak shape in pale sand cloth with blue glints, the wide item box names it whole with a note of its own, and
 Alagorn tells its story.
 **Changed**: strike the giants' chief and all seven other giants join him; killed, he
 drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them yet; three of the others carry a fruit. **Dev**: an area script's `fight` may name several groups at once (a
 second `fight` in one script brings nobody).
+
+**Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
+day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
+**Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the
+fight began, on two of the Grey Isles too), a shop shows its own seller's face, and a crowded map no longer leaves someone
+out. **New: the area editor**: someone who talks first and fights later can carry loot.
+
+**Kurzak's door repair checks each leaf** (Shattered Lands, #1365, branch `claude/kurzak-door-leaves`). **Fixed**: the
+repair of the pens' barred doorway (`kurzakdoor.py`) counted the door's leaves together, so two open records of one leaf
+passed for both. Each leaf must now be there exactly once. No save is known to have hit it.
+
+**Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
+party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
+ceramic pieces of his flask, half on a won haggle; he takes the broken one (`kurzakweapons.py`). **Fixed**: a broken
+weapon handed over no longer writes an item report (`itemwatch.py`). **Dev**: `playtest/breakitem.py` breaks an item.
+
+**Three bugs the docs review found** (branch `claude/loot-celgor-area-order`). **Fixed**: Celgor wears his own grey
+mantle in the arena's opening show again (Shattered Lands; his dagger had given him the stock Defiler's figure,
+`celgor.py`). In the area editor, "Choose loot" works on a chest that has none yet (`areaeditstory.py`). A map of a
+player's own that uses the number of one of the mod's maps is the one left out, with a line saying why; before, it
+could push out the mod's maps (`areas.py`; `areas/sl-numbers.json` names each shipped map's file). Both games.
 
 **Four magic items move to the Grey Isles** (Shattered Lands, branch `claude/isles-item-moves`). **Changed**: Greenbright
 goes from Arant to an old grave in the burial court of the ruins of the curse, the Boots of Speed from Dagger to the
@@ -86,6 +107,16 @@ giants' cove. **Fixed**: a find in the new maps said "You can't carry any
 more!" when the party already had the same item, and could be taken again and again; the area builder's `quantity` condition
 counted no higher than one for the same reason. The game's plain scenery can be searched (the eye never found it).
 **Dev**: a trapped find with `skill_xp` may hold items; an actor with `unmasked` gives its `loot` to the true form; someone who loses a moved item is drawn with the weapons they have left.
+
+**The Grey Isles' items cross to Wake of the Ravager** (Wake of the Ravager, branch `claude/isles-items-to-wake`).
+**Fixed**: the party transfer didn't know the item types and names that the Isles layouts make, so Grey's Scale's chest
+and helm and the silt runners' Javelin and Short Sword came across as nameless keepsakes that couldn't be worn or
+wielded, and the Isles' quest items (the Skimmer Key, the Halfling Cure and the rest) lost their names. Now each item
+keeps its name, and a changed type takes a sequel type that fits it (material, slot, damage, AC; a weapon of the kind
+its name says): Grey's Scale's chest becomes the metal chest armour of AC 3 (plate's) and its helm the sequel's metal
+helm, both still +2. The Javelin and the Short Sword are the mod's own obsidian javelin and bone short sword (below), so they cross as those.
+Items from an earlier transfer are made again. **Dev**: `areaitems.sl_made` reads them back from the layouts, the
+slots the Loader keeps and its copy of `GPLDATA.GFF`; `tests/test_ravitems_isles.py`.
 
 **The Grey Isles' foes carry their gear** (Shattered Lands, branch `claude/isles-people-gear`). **Changed**: nobody new in
 the Isles carried anything. Now the silt runners fight as *Terrors of the Desert*'s (claws 1d3, 1d3, bite 1d6, move 48). Their
@@ -98,12 +129,27 @@ the book's 2d8+8 with no giant STR on top. Some runners, guards and raiders carr
 templar does. **Docs**: trying an example layout moves all eleven Isles layouts out together. **Dev**: a layout's creature
 `stats` may set `abilities` (six, 3 to 25), and a profile marked `armed` strikes once by weapon. A peaceful or talking
 creature can carry loot once a fight or an ambush names its group or its own talk turns on the party
-(`areastory.fought`); the editor shows its loot list then. The Isles' item pictures gain `javelin`.
+(`areastory.fought`); the editor shows its loot list then. The Isles' item pictures gain `javelin`. A layout item may
+take one of the Loader's own weapon types (`"type": "javelin"`, `"bone short sword"`): the javelin and short sword are
+those, so weapon specialization counts them and they hit as the mod's (1d6). **Fixed** (the docs review): the matriarch
+takes the cure before her pact and ruler greetings (the cure was lost if the ruler died first); killing the pens' guard
+gives the key even after the shaman told the word; the soldier kanks, giants' herder and chief, wood golem and runner
+leaders take their right sizes; the wood golem, the giants' chief and the captain have profiles (fighters' saves, no
+donor resistance).
 
 **Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
 bare-handed (claw, claw, bite) and one with a bone polearm and an obsidian javelin, joins the two muls and two halflings of the arena's second
 trip. The random fights draw on the Isles' beasts too: one pick in five from the sixth trip on, one kind a fight, the
 number of foes as before (`arenafoes.py`). **Fixed**: a change to the Isles' pictures alone now makes the objects' copy again.
+
+**The Chitinward's plus lowered** (both games, branch `claude/chitinward-lower-plus`, Daaki's ask). **Changed**: the
+thri-kreen's own armour has no plus in Shattered Lands (it was +1) and is +1 in Wake of the Ravager (it was +2, its
+chest still of Free Action). Every piece's own AC is 1 now, as leather's (the arms and legs had none, so without a plus
+they would have done nothing): the full set takes a thri-kreen from AC 5 to 2 in Shattered Lands (was 1) and to −1 in the
+sequel (was −2). A saved game's pieces change as it plays (`worldgear.mend_items`, `ravgear.mended_shell`), an older
+save's on its way to the sequel too. The champions' Tohr-kreen, who wears the chest, is AC −2 (was −3). The prices are
+plain metal armour's in Shattered Lands (chest 1,500, arms and legs 3,000 each; were 10,000 and 6,000), and 8,000 and
+6,000 in the sequel (were 30,000 and 20,000).
 
 **The Grey Isles, Acts 2 to 4, ship** (Shattered Lands, branch `claude/grey-isles-ship-acts-2-4`). **New**: the
 seven later maps (merchants' isle 36, Tsalaxa outpost 24, the tribe's village 16, the Druid's isle 25, the giants'
@@ -132,7 +178,9 @@ low swing, and the elf, half-elf and half-giant Fighters' white shoulder guard n
 Thief's hair stays inside her hood. White dots and grey beads on the halflings, bracer metal on the half-giants' bare
 wrists, small holes, loose scraps of cloak and sleeve, the piece of hood before the Mul Thief's face, and the half-elf
 woman's dark ear tips (since #1226) are gone (`outfitrepairs.py`).
-**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game.
+**Dev**: `playtest/outfitpose.py` holds party members in one picture of an outfit in either running game. The pages on
+outfits tell of the cape, and what it hides from behind. The manual's search index has a line for each section, so two
+branches that change different pages no longer conflict in it (branch `claude/druid-cape-docs`).
 
 **A detailed code audit** (both games, branch `claude/deep-code-audit`; [the report](reports/audit-2026-12-22.md)).
 **Fixed: starting the games**: Wake of the Ravager starts again when Play is pressed a second time in the same Loader window.
@@ -155,6 +203,12 @@ has survives the text page; a world gift can be given on a map without new art. 
 half the time; Check area says when a map has no way in, lists scenes behind a visit or a question as ones to miss, and Check all maps
 names any map that can't be built; actions after a talk, which never ran, are refused.
 
+**Saves made on the new maps stay right** (both games, branch `claude/steady-map-numbers`, from
+[the audit](reports/audit-2026-12-22.md)). **Fixed**: a save names each talk, way out, person, door, search and item of a new map by a
+number, and the Loader gave those out in order at every start. One more map, trigger or Loader script moved the rest, so a save
+made on the Cliff could find both ways out dead. Each part now keeps its number (`areanumbers.py`, `areas/sl-numbers.json`).
+**Dev**: after a change to a shipped map, run `python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER`.
+
 **Sick Toma redrawn, and no more floating** (Grey Isles, both games, branch `claude/toma-sickbed`). **Changed**: the bitten
 crewman lies on a hide on the ground, his head on his pack and one knee up under a blanket, and tosses and turns with the waits of
 the game's own sick patient (`isles.RESTLESS`). **Fixed**: he and the heir threw a standing figure's shadow, which left a gap
@@ -171,6 +225,13 @@ Sun Recompiled with its wide view have pages of their own (`ENGINES.md`, `RECOMP
 in the README. The magic weapons by class tables are on the items pages, one for each game. Each class's weapons are listed
 in full once, under "What each class may use". **Dev**: `tests/test_classweapons.py` checks that list, and the clerics' by
 sphere, against the game's item types and the Loader's class rules.
+
+**The slig is large** (Shattered Lands, branch `claude/book-sizes`, Daaki's choice from
+[the audit](reports/audit-2026-12-22.md)). **Changed**: the Slig is large, 7 feet as *Terrors Beyond Tyr* has it (p. 98),
+man-sized before: weapons roll their dice against the large (a long sword 1d12, not 1d8), and the cahulaks and the trikal
+can't tangle one. Wake of the Ravager has no slig. Both mastyrials stay large though the book has them smaller, as the
+game draws them taller than a half-giant. **Docs**: the audit's report said the Terror Blade does 2d4 in Shattered Lands.
+It does 1d4 in both games.
 
 **The docs tested** (both games, branch `claude/docs-tested-2026-12-22`). **Changed**: the manual's search finds the words
 players type (quicksave, hotkeys, revive), whole questions, and each word of the glossary (`manualsearch.js`). **Docs**: about 80

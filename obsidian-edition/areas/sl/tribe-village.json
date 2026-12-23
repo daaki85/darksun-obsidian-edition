@@ -6624,8 +6624,8 @@
   "items": {
     "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true},
     "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"},
-    "javelin": {"base": 1010, "name": "Javelin", "icon": "javelin", "sides": 6, "dice": 1, "damage": 0, "value": 50},
-    "short-sword": {"base": 1012, "name": "Short Sword", "sides": 6, "dice": 1, "damage": 0, "value": 10}
+    "javelin": {"base": 1010, "name": "Javelin", "icon": "javelin", "type": "javelin", "value": 50},
+    "short-sword": {"base": 1012, "name": "Short Sword", "type": "bone short sword", "value": 10}
   },
   "hooks": [
     {

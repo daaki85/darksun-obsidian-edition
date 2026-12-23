@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areaart, areacheck, arealimits, areahooks, areas, areaset, areastory, dataitems, gpl, kalzith
+from dsloader import areaart, areacheck, areahooks, arealimits, areanumbers, areas, areaset, areastory, dataitems, gpl, kalzith
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 
@@ -35,7 +35,7 @@ class ShatteredLands(unittest.TestCase):
         owner, ring = areastory.gift_owner("Ring of Protection +1")
         chunks = {**self.stock.objects, ("RDFF", owner): dataitems.with_items(self.stock.objects["RDFF", owner], [ring])}
         chunks.update(npcgear.object_chunks(chunks, only=None))
-        imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={})
+        imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={}, numbers=areanumbers.Numbers())
         number = areastory.world_gift(imports, "Ring of Protection +1")
         self.assertEqual(owner, npcitems.PEHTUCL)
         self.assertNotIn(("OJFF", owner), imports.chunks)
@@ -47,7 +47,7 @@ class ShatteredLands(unittest.TestCase):
         for gift, light in (("Hooded Lantern", worldgear.LANTERN_ITEM), ("Eternal Light Coin", worldgear.LIGHT_COIN_ITEM)):
             with self.subTest(gift):
                 made = worldgear.data_chunks(self.stock.objects, {})
-                imports = SimpleNamespace(stock=self.stock, objects={**self.stock.objects, **made}, chunks={})
+                imports = SimpleNamespace(stock=self.stock, objects={**self.stock.objects, **made}, chunks={}, numbers=areanumbers.Numbers())
                 number = areastory.world_gift(imports, gift)
                 self.assertEqual(worldgear.game_object_item(imports.objects, number), dataitems.placed(light))
                 self.assertEqual(imports.chunks, {})
@@ -74,7 +74,7 @@ class ShatteredLands(unittest.TestCase):
         armed = stock["OJFF", 168][:12] + struct.pack("<HH", 7510, 7510)
         pack = dataitems.with_items(stock["RDFF", 168], [areastory.gift_owner("Lotulis +1")[1]])
         chunks = {**stock, kind: armed, ("RDFF", 2624): pack}
-        imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={})
+        imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={}, numbers=areanumbers.Numbers())
         areastory.world_gift(imports, "Lotulis +1")
         self.assertEqual(struct.unpack_from("<HH", imports.chunks[kind], 12), (1484, 2))
         self.assertEqual(imports.chunks[kind][:12], armed[:12])
@@ -89,7 +89,7 @@ class ShatteredLands(unittest.TestCase):
                 carried = [record] + ([worldgear.weapon(*worldgear.OBSIDIAN_LOTULIS_1)] if owner == 202 else [])
                 chunks = {**objects, ("RDFF", owner): dataitems.with_items(objects["RDFF", owner], carried)}
                 chunks.update(npcgear.object_chunks(chunks, only=owner))
-                imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={})
+                imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={}, numbers=areanumbers.Numbers())
                 areastory.world_gift(imports, gift)
                 with zipfile.ZipFile(npcgear.DATA) as archive:
                     picture = json.loads(archive.read("index.json"))["sl"]["variants"][tag]["picture"]

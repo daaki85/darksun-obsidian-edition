@@ -12,12 +12,14 @@ Loader's instead, made from the player's own files (nothing from either game is 
   nearest of the sequel's stable ones (RESOURCE.GFF's PAL 1000 entries no region palette changes;
   playtest/logs/2026-11-22-ravager-item-names.md);
 - its RDFF records: the item (as the sequel's objects have it, 17h bytes) and its type (15 bytes);
-- its type: the mod's (SL 115 on: ravager.mod_type, the types the Loader adds); else the sequel type
+- its type: a Grey Isles layout's (areaitems: SL 170 on) the sequel's that fits it (area_type); the mod's (SL 115
+  on: ravager.mod_type, the types the Loader adds); else the sequel type
   most of SL's objects of that type are paired with (ITEMS.BIN: SL's bags with the sequel's bag);
   else KEEPSAKE_TYPE, a plain carried thing (SL's quest items: keepsakes, which the sequel's story
   doesn't know; a scroll of a spell the sequel lacks too);
-- its name: the mod's own (ravager.mod_name); else the sequel's name of the same letters; else one
-  of KEEPSAKE names, after the mod's in DSCLOG2's ITEM_NAMES.
+- its name: the mod's own (ravager.mod_name); else the sequel's name of the same letters (a Grey Isles
+  layout's item's name as the layout gives it, areaitems.sl_made); else one of KEEPSAKE names, after the
+  mod's in DSCLOG2's ITEM_NAMES.
 
 The objects are kept in the mod's dos folder (ADDED_FILE, each transfer's added to the last's), and
 the Loader's copy of OBJEX.GFF takes them in (ravager.objects_fixed).
@@ -151,12 +153,64 @@ def weapon_type(sl_type: int, types: Dict[int, int], sl_table: bytes, wotr_table
 SL_WORN_TYPES = {79: 32, 82: 32, 34: 91, 76: 45, 86: 70, 105: 44}
 
 
-def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr_table: bytes = b"") -> int:
-    """The sequel's type for an item of Shattered Lands' type SL_TYPE the Loader makes: five plain Ravager
-    weapons the sequel's own, the mod's types its (mod_type), SL's weapons one of their kind and material
-    (weapon_type, with SL_TABLE and WOTR_TABLE), Grey's Scale's arms its own (ravager.GREY_ARMS_OWN), the rest
-    TYPES' (ITEMS.BIN's), else the worn things' SL_WORN_TYPES, else a keepsake."""
+def fits(sl_record: bytes, wotr_type: int, wotr_table: bytes) -> bool:
+    """Whether the sequel's WOTR_TYPE (in WOTR_TABLE) is Shattered Lands' type record SL_RECORD (20 bytes) where
+    an item's use shows: melee or missile, material, where it is worn, its damage dice, its AC and armour's bit."""
+    from . import ravager, restrict
+    row = wotr_table[wotr_type * ravager.TYPE_SIZE:(wotr_type + 1) * ravager.TYPE_SIZE]
+    hands = restrict.MELEE | restrict.MISSILE
+    return len(row) == ravager.TYPE_SIZE and len(sl_record) == SL_TYPE_SIZE \
+        and sl_record[0] & hands == row[0] & hands \
+        and wotr_material(wotr_table, wotr_type) == restrict.material(sl_record) \
+        and sl_record[9] == row[5] and sl_record[12:15] == row[8:11] and sl_record[18] == row[14] \
+        and sl_record[15] & 0x80 == row[11] & 0x80
+
+
+def area_type(sl_record: bytes, base: Optional[int], types: Dict[int, int], sl_table: bytes, wotr_table: bytes,
+              name: bytes = b"") -> int:
+    """The sequel's type for an item type a Grey Isles layout made in Shattered Lands (areaitems: SL_RECORD, its
+    base's type BASE changed, as the silt runners' Javelin and Short Sword's damage or Grey's Scale's chest and
+    helm's metal and AC), one that fits it (fits): of the weapon kind its NAME says (the Javelin the mod's javelin,
+    the Short Sword its bone short sword: a chatkcha's and a bone long sword's types changed), else the type BASE
+    takes (sequel_type), else the first of BASE's kind (none, for armour: Grey's Scale's chest the mod's metal chest
+    armour of AC 3, plate's; its helm the sequel's metal helm). Else BASE's type (a weapon one of its kind and
+    material: wielded, as in Shattered Lands), else a keepsake. Before 2026-12-22 they were all keepsakes."""
+    from . import ravager, specialize
+    own = sequel_type(base, types, sl_table, wotr_table) if base is not None else None
+    kinds = ravager.rav_kinds()
+    fitting = [w for w in range(len(wotr_table) // ravager.TYPE_SIZE)
+               if w != KEEPSAKE_TYPE and fits(sl_record, w, wotr_table)]
+    said = [k for k, kind in enumerate(specialize.KINDS) if kind in name.decode("latin1").lower()]
+    for w in fitting:
+        if kinds.get(w) in said:
+            return w
+    if own in fitting:
+        return own
+    for w in fitting:
+        if own is not None and kinds.get(w) == kinds.get(own):
+            return w
+    return KEEPSAKE_TYPE if own is None else own
+
+
+def area_types(made: Dict[int, Tuple[Optional[int], bytes]], types: Dict[int, int], sl_table: bytes,
+               wotr_table: bytes, names: Optional[Dict[int, bytes]] = None) -> Dict[int, int]:
+    """Each item type the Grey Isles layouts made (areaitems.sl_made's MADE), the sequel's (area_type, by the name
+    NAMES gives its item)."""
+    from . import areaitems
+    return {t: area_type(rec, base, types, sl_table, wotr_table,
+                         (names or {}).get(t - areaitems.TYPE_FIRST + areaitems.SL_NAME_FIRST, b""))
+            for t, (base, rec) in made.items()}
+
+
+def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr_table: bytes = b"",
+                area: Optional[Dict[int, int]] = None) -> int:
+    """The sequel's type for an item of Shattered Lands' type SL_TYPE the Loader makes: a type a Grey Isles layout
+    made AREA's (area_types), five plain Ravager weapons the sequel's own, the mod's types its (mod_type), SL's
+    weapons one of their kind and material (weapon_type, with SL_TABLE and WOTR_TABLE), Grey's Scale's arms its own
+    (ravager.GREY_ARMS_OWN), the rest TYPES' (ITEMS.BIN's), else the worn things' SL_WORN_TYPES, else a keepsake."""
     from . import game, greyscale, ravager, ravtransfer
+    if area and sl_type in area:
+        return area[sl_type]
     if sl_type in (ravtransfer.SL_WIZARD_SCROLL, ravtransfer.SL_PRIEST_SCROLL):
         return KEEPSAKE_TYPE  # (the scrolls made here are of spells the sequel lacks: ravtransfer.item)
     weapon = ravager.sequel_weapon_type(sl_type)  # (five plain Ravager weapons: the sequel's own)
@@ -173,15 +227,20 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
     return types.get(sl_type, SL_WORN_TYPES.get(sl_type, KEEPSAKE_TYPE))
 
 
-def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", wotr_table: bytes = b"") -> bool:
+def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", wotr_table: bytes = b"",
+          area: Optional[Dict[int, int]] = None, area_names: Iterable[int] = ()) -> bool:
     """Whether an earlier transfer's object OWN (in KEPT) has a type this Loader would no longer give the
-    save's SL_RECORD, so it is made anew: before 2026-11-27 the metal, obsidian and bone Ravager weapons (SL
+    save's SL_RECORD, so it is made anew (an item of a type or name a Grey Isles layout made, AREA's types and
+    AREA_NAMES' entries, always: before 2026-12-22 they crossed as nameless keepsakes, and a slot's item can
+    change between starts): before 2026-11-27 the metal, obsidian and bone Ravager weapons (SL
     154-158) went across as the sequel's own type of their kind, and SL's own weapons as ITEMS.BIN's pairs'
     type, their material lost (a bone long sword an obsidian one). The mod's types are checked, and with
     SL_TABLE and WOTR_TABLE (the two games' type tables) SL's weapons' kind and material; a save already in
     the sequel keeps its own item records."""
     from . import game, greyscale, ravager
     sl_type, = struct.unpack_from("<H", sl_record, SL_ITEM_TYPE)
+    if sl_type in (area or {}) or struct.unpack_from("<H", sl_record, SL_ITEM_NAME)[0] in area_names:
+        return True
     rec = _first_record(kept, own)
     if rec is None:
         return False
@@ -208,14 +267,20 @@ def sequel_names(text: bytes) -> Dict[bytes, int]:
 
 
 class Names:
-    """Names for the added items: the mod's, the sequel's own, or keepsakes' (KEPT, added in turn)."""
+    """Names for the added items: the mod's, the sequel's own, or keepsakes' (KEPT, added in turn). AREA holds the
+    names the Grey Isles layouts gave their items (areaitems.sl_made: the Skimmer Key, Grey's Scale), which
+    Shattered Lands' table SL_NAMES lacks."""
 
-    def __init__(self, sl_names: bytes, sequel_text: bytes, kept: Sequence[bytes] = ()):
+    def __init__(self, sl_names: bytes, sequel_text: bytes, kept: Sequence[bytes] = (),
+                 area: Optional[Dict[int, bytes]] = None):
         self.sl_names, self.sequel = sl_names, sequel_names(sequel_text)
         self.kept: List[bytes] = list(kept)
+        self.area = dict(area or {})
 
     def sl_name(self, entry: int) -> bytes:
         from . import game, names
+        if entry in self.area:
+            return self.area[entry]
         if entry >= names.OWN:
             return names.NAMES.get(entry, b"")
         return self.sl_names[entry * game.ITEM_NAME_SIZE:(entry + 1) * game.ITEM_NAME_SIZE].split(b"\0")[0]
@@ -227,6 +292,10 @@ class Names:
         text = self.sl_name(entry)
         if text.upper() in self.sequel:
             return self.sequel[text.upper()]
+        if entry in self.area:  # (a Grey Isles item named as one of the mod's, the Inixhide: the mod's name)
+            mod = [e for e, n in sorted(names.NAMES.items()) if n.upper() == text.upper()]
+            if mod:
+                return ravager.mod_name(mod[0])
         if text not in self.kept:
             self.kept.append(text)
         number = ravager.KEEPSAKE_NAMES_FIRST + self.kept.index(text)
@@ -300,10 +369,12 @@ def item_records(obj: int, number: int, type_record: bytes, wotr_type: int, name
 
 def make(sl_items: Dict[int, bytes], sl_objects: gff.Chunks, sequel_objects: gff.Chunks, types: Dict[int, int],
          names: Names, sl_palette, stable, type_table: bytes, number: int = ITEM_NUMBER_FIRST,
-         sl_table: bytes = b"") -> Tuple[Dict[int, int], gff.Chunks, List[Tuple[int, str]]]:
+         sl_table: bytes = b"", area: Optional[Dict[int, int]] = None
+         ) -> Tuple[Dict[int, int], gff.Chunks, List[Tuple[int, str]]]:
     """For each SL object in SL_ITEMS (a save's item record of it), the Loader's object: the pairs
     (SL object -> its own), their chunks, and those that couldn't be made, with why. SL_TABLE (SL's type
-    table) gives SL's weapons a sequel type of their kind and material (sequel_type)."""
+    table) gives SL's weapons a sequel type of their kind and material (sequel_type); AREA the types the
+    Grey Isles layouts made theirs (area_types)."""
     from . import ravager, ravtransfer
     pairs: Dict[int, int] = {}
     chunks: gff.Chunks = {}
@@ -319,7 +390,7 @@ def make(sl_items: Dict[int, bytes], sl_objects: gff.Chunks, sequel_objects: gff
         if pic is None:
             failed.append((sl, "no picture"))
             continue
-        wotr_type = sequel_type(struct.unpack_from("<H", rec, SL_ITEM_TYPE)[0], types, sl_table, type_table)
+        wotr_type = sequel_type(struct.unpack_from("<H", rec, SL_ITEM_TYPE)[0], types, sl_table, type_table, area)
         tome = ravtransfer.is_tome(rec)
         if tome:  # (the Tome of Understanding: a scroll of the sequel's, read through DSCLOG2's TOME)
             wotr_type = ravtransfer.WIZARD_SCROLL

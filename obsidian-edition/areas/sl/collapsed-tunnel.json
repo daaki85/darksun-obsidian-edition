@@ -3601,7 +3601,9 @@
       "at": [200, 600, {"art": "grey-isles/chest"}],
       "use": {
         "actions": [
-          {"message": "You lift the lid of a little stone box. A lamp keeper hid his ceramic pieces in here! Beside them stands a lantern that shines white, with no flame in it."},
+          {
+            "message": "You lift the lid of a little stone box. A lamp keeper hid his ceramic pieces in here! Beside them stands a lantern that shines white, with no flame in it."
+          },
           {"money": 300},
           {"give": {"gift": "Lantern of Continual Light"}}
         ],

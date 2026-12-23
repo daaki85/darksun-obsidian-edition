@@ -593,8 +593,8 @@ bare, as drawn for the mod.
 
 **Class outfits.** Each party member is dressed for their class before any gear goes on. Humans
 wear the outfit of their class (the mage in a plum mantle, the thief hooded, the psionicist in
-teal). Dwarves, elves, half-elves, half-giants, halflings and the mul wear an outfit for their
-whole class combination. Each half-elf has 48 outfits, among them the Cleric/Preserver's cream and
+teal, the druid in a long green cape). Dwarves, elves, half-elves, half-giants, halflings and the mul
+wear an outfit for their whole class combination. Each half-elf has 48 outfits, among them the Cleric/Preserver's cream and
 plum robe. The thri-kreen, and combinations outside the outfit roster (such as an elf with Druid
 among her classes), keep the game's own figure. The creation screen's small figure wears the outfit
 of the class (or classes) picked, and changes as the class, race or sex does. The outfits were drawn
@@ -628,8 +628,9 @@ walking and fighting, changing as soon as the gear does:
 | **Magic** | the spells' weapons whole in the game's animated colours (Flame Blade, Shillelagh, Spiritual Hammer); any other magic weapon or shield glints along its edge, and magic armour, cloaks, helms, boots and belts have a scatter of sparks, in its icon's colour |
 | **Age** | the hair greys with [age](CHARACTERS.md#ages) |
 
-A thri-kreen shows only weapons and shields. Two party members of the same race and sex each show
-their own. Gear can be changed as often as you like in one area, and the outfits and the gear keep
+A thri-kreen shows only weapons and shields. A Druid's long cape hides body armour,
+bracers and a belt from behind, and all of the leg armour above its hem. Two party members of the same
+race and sex each show their own. Gear can be changed as often as you like in one area, and the outfits and the gear keep
 their colours in every area.
 
 ![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Gerakis, the half-giant, from behind in his outfit's dark leather, his bone gythka upright; Cermak in the preserver's plum mantle; Cilla in her own plum mantle over a teal tunic, with boots; K'ratchek the thri-kreen in the game's own figure](docs/gear.png)
