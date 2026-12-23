@@ -579,6 +579,12 @@ def conditions(node):
             yield key == "unless", test
 
 
+def stops_party(node):
+    """Whether NODE's actions ask the player something or rest, at any depth."""
+    nodes = [node, *branches(node)]
+    return any("ask" in n or any("rest" in a for a in n.get("actions", []) if isinstance(a, dict)) for n in nodes)
+
+
 def branches(node):
     """The when actions nested in NODE's actions, each as a node (its else as one more)."""
     for action in node.get("actions", []) if isinstance(node, dict) else []:
@@ -1343,6 +1349,20 @@ class Story:
         else:
             script.when(condition, body, failure)
 
+    def walk(self, script, trigger):
+        """A walk trigger's script. The game runs one at a step in a fight too, so one that stops the party
+        (a question, a rest) does nothing till the fight is over, as the games' own do (Wake GPL 4 at 109h)."""
+        def run():
+            self.guarded(script, trigger, lambda: self.actions(script, trigger))
+        if stops_party(trigger):
+            self.out_of_fight(script, run)
+        else:
+            run()
+
+    def out_of_fight(self, script, body):
+        """BODY, unless a fight is on."""
+        script.when(("expr", [("var", 0x89, IN_FIGHT), "==", number(0)]), body)
+
     def rest(self, script, safe=False, hours=8):
         if not safe and not self.rest_allowed:
             self.notice(script, "You cannot rest here.")
@@ -1623,8 +1643,7 @@ class Story:
         script = kalzith._Script()
         command(script, 0x1d, ("var", 0x89, 38))
         self.talk_face = self.speaker_face(actor, obj)
-        script.when(("expr", [("var", 0x89, IN_FIGHT), "==", number(0)]),
-                    lambda: self.guarded(script, node, lambda: self.actions(script, node, obj)))
+        self.out_of_fight(script, lambda: self.guarded(script, node, lambda: self.actions(script, node, obj)))
         self.talk_face = None
         self.register(script, 0x1b, -obj, areas.number(node.get("range", 5), 1, 20))
 
@@ -2137,7 +2156,7 @@ class Story:
             areas.number(w, 1, areas.COLS-x)
             areas.number(h, 1, areas.ROWS-y)
             script = kalzith._Script()
-            self.guarded(script, trigger, lambda: self.actions(script, trigger))
+            self.walk(script, trigger)
             self.register(script, 0x6a, x, y, w, h)
         for actor, obj in events:
             if "sight" in actor:

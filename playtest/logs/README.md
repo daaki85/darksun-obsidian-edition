@@ -906,6 +906,7 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-effect-names-room.md) | The new spells' effect names in Wake, which the game wrote over with the monsters' powers left to use: the EFFECTS screen before and after |
 | [2026-12-23](2026-12-23-items-in-the-editor.md) | The mod's items and people on a map of the area editor's: given, asked for, taken, in a chest and a shop, both games |
 | [2026-12-23](2026-12-23-faces-sounds-festivals.md) | The area editor's faces, sounds, search boxes and `if festival`, both games |
+| [2026-12-23](2026-12-23-map-numbers-to-98.md) | Talk, shops, chests, fights, rest and saves on map numbers past the games' own, both games, DOSBox and Recompiled; a save's time with up to 47 maps visited |
 | [2026-12-23](2026-12-23-map-lights-music-sky.md) | Torches, the maps' music, and Wake's sky, night flags and added question, from the area editor, in both games |
 | [2026-12-23](2026-12-23-map-town-houses.md) | Houses, doorways, floors and a street drawn in the area editor, walked in both games |
 | [2026-12-23](2026-12-23-map-journal-quests.md) | A map's own quest on the Journal tab: open, counted and finished, both games |
@@ -915,4 +916,5 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-alagorn-stories.md) | Alagorn's new stories and the named items' box texts |
 | [2026-12-23](2026-12-23-item-icons.md) | Codex's item icons in both games' packs, and Alagorn's 67 stories as reworded |
 | [2026-12-23](2026-12-23-weapons-in-hand.md) | The party's weapons in the hand while walking and fighting, before and after in both games; the walk no slower |
+| [2026-12-23](2026-12-23-fight-freezes.md) | A computer-run archer with no arrows, the view scrolled in a foe's turn, and questions in the middle of a fight, both games |
 | [2026-12-23](2026-12-23-more-map-numbers.md) | Map numbers up to 98 in both games, tried with a throwaway build: doors, saves, a save with all 98 maps, maps taken away, two maps on one number |

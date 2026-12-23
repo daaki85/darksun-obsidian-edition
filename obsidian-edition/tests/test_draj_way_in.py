@@ -76,7 +76,7 @@ class Game(unittest.TestCase):
         _, scripts = build("sl", triggers=[{"rect": [5, 5, 2, 2], "if": WAR_WON, "actions": [
             {"when": {"ask": "Do you go up?", "actions": [{"move": [12, 9, 9]}]}}]}])
         code = ops(scripts, max(n for kind, n in scripts if kind == "GPL "))
-        self.assertIn(("var", 0x8D, 138), code[1].args[0][1])
+        self.assertIn(("var", 0x8D, 138), code[3].args[0][1])  # (code[1]: no fight on)
         asked = next(i for i, op in enumerate(code) if op.args and op.args[-1][0] == "str"
                      and op.args[-1][1].strip() == "Do you go up?")
         self.assertEqual([op.code for op in code[asked:asked + 4]], [0x4F, 0x16, 0x4F, 0x18])

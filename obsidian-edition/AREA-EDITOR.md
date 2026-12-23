@@ -25,21 +25,29 @@ layout file, and the Loader makes a playable copy when you start the game.
    game's scripts, or could not check the files. Pick another number.
 4. Close the list. Choose **File → New map**, click a map in the list to see
    its picture, and press **Choose**. Click a free number and press **Create**.
-   Grey numbers are taken. **Open a game map** instead keeps the original
+   A line such as **46 to 98** gives its last number, and you can type any other
+   on it. Grey numbers are taken. **Open a game map** instead keeps the original
    number, so your changes appear in the existing area when you play.
 
 ![New map: the list of Shattered Lands' maps by name, and a picture of Gedron](docs/area-editor/new-map.png)
 
 The Grey Isles come with the Loader and have eleven layouts. In Shattered
 Lands ten of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36 and 37, and
-the last changes the game's own area 20. That leaves you **17, 23 and 32**.
+the last changes the game's own area 20. That leaves you **17, 23, 32 and 46 to
+98**.
 
-![Map numbers in Shattered Lands: ten used by the Grey Isles' maps, each with Open, and 17, 23 and 32 free](docs/area-editor/modal-sl-free.png)
+![Map numbers in Shattered Lands: ten used by the Grey Isles' maps, each with Open, and 17, 23, 32 and 46 to 98 free](docs/area-editor/modal-sl-free.png)
 
 And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
-another map at 64.
+22 more maps at **64, 70 to 73 and 75 to 91**.
 
-![Wake of the Ravager with 64 still free](docs/area-editor/modal-wotr-free.png)
+![Wake of the Ravager with 64, 70 to 73 and 75 to 91 still free](docs/area-editor/modal-wotr-free.png)
+
+Number your maps from the top down: 98, 97 and so on in Shattered Lands, 91 and
+down in Wake of the Ravager. A later version of the mod may bring maps of its own
+from 46 up (70 in Wake), and where two maps want one number, the mod's is played
+and yours is left out. Don't renumber a map you have already played: a save keeps
+what happened on a map under its number.
 
 ## Find your way round
 
@@ -423,6 +431,8 @@ clear The watch
 4. Press **Apply**. Drag the orange rectangle if you want it elsewhere. The
    message appears only if you took the watch. Clearing the flag
    keeps the message from repeating on your next step through.
+   A trigger works in a fight too, when somebody walks into it. One that
+   asks a question or rests waits until the fight is over.
 
 ![A new trigger in Wake of the Ravager: its place on the street (column, row, width and height) and its three lines](docs/area-editor/trigger.png)
 

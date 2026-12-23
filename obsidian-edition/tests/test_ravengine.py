@@ -161,6 +161,26 @@ class SiteTests(unittest.TestCase):
         self.assertFalse(self.okay(1, 2))  # (a fallen target: the game's answer, fallen)
         self.assertTrue(self.okay(1, 0))  # (New counts as Okay)
 
+    def computer(self, member, on):
+        """MEMBER under Computer Control or not (its creature's record, at 9000:0)."""
+        self.mu.mem_write(SS * 16 + 0x19C9, struct.pack("<HH", 0, 0x9000))
+        self.mu.mem_write(0x90000 + member * 0x31 + 0x18, bytes((0x20 if on else 0xDF,)))
+
+    def test_a_computers_empty_bow_ends_its_turn(self):
+        """The computer shot an empty bow for ever, its turn kept (Draj's balance plays, 2026-12-22)."""
+        for member in (0, 3):
+            self.computer(member, True)
+            self.shot(member, 2, 0)
+            self.assertFalse(self.turn(0))  # (spent)
+            self.assertEqual(self.word("ammo_out"), -1)
+            self.assertTrue(self.okay(member, 1))  # (the target stands: the command ends the turn)
+            self.shot(member, 2, 1)
+            self.assertTrue(self.turn(1))  # (an arrow shot: the turn goes on, to close in or shoot again)
+            self.computer(member, False)
+            self.shot(member, 2, 0)
+            self.assertTrue(self.turn(0))  # (a person's: the turn stays, to ready arrows or draw a sword)
+            self.assertEqual(self.word("ammo_out"), member)
+
     def speed(self, halves, *effects, who=2):
         """SPEED_HALVES for thing WHO with EFFECTS on it (and Bless on another): its halves."""
         base = (SS - (0x47E0 - 0x3E71)) * 16 + 0x24D

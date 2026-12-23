@@ -112,7 +112,8 @@ In fights and out, for the party and the monsters, in the game's lettering:
 - **The arrows left** float over a party archer after its shot ("Arrows: 17 left", "Stones" for a
   sling, "Out of arrows"). They show only for a missile weapon that shoots ammunition (a bow, or a
   sling's stones), not a thrown chatkcha. An archer whose quiver runs dry in the middle
-  of its shots keeps its turn, to walk, fight hand to hand or end it.
+  of its shots keeps its turn, to walk, fight hand to hand or end it. Under Computer Control it
+  walks up to fight if it can reach anyone, and otherwise ends its turn.
 
 Up to four show at once. Long names are shortened ("Lesser Water Elem."). Near the top of the screen
 a name goes under the figure's feet.
