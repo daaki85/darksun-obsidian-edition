@@ -14,9 +14,12 @@ fit() finds the body under the clothes (the hands, forearms, upper arms, shoulde
 paint() draws the pieces on it. Shoulder guards go on over a cape or hood, so armour shows from behind too."""
 
 from bisect import bisect_left
+from functools import lru_cache
+from math import dist
+import os
 from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
 
-from . import classoutfits as co, spriteparts as sp
+from . import classoutfits as co, partyweapons, spriteparts as sp
 from .spriteskin import Skin
 
 Cells = Set[sp.Point]
@@ -27,7 +30,7 @@ HALF_GIANTS = (2072, 2074)
 HALFLINGS = (2068, 2070)
 NARROW = (2055, 2059, 2061, 2099) + HALFLINGS  # the shoulders of the women, the elves and the halflings
 WHITE = 46
-CROUCH = 2  # (the fighting picture of a low blow to the front)
+SHOULDERS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "party-shoulders.txt")
 ROUND = ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1))
 
 
@@ -46,11 +49,8 @@ def _studs(x, y, left, top, light) -> Tone:
 
 
 def _rings(x, y, left, top, light) -> Tone:
-    # Iron rings on dark leather. They catch the light here and there, never in an even pattern.
-    grain = GRAIN[y % 5][x % 7]
-    if light < .3 or grain < 1:
-        return .85 * light, None
-    return 0, (210, 211, 211, 212, 213, 214)[min(5, int(light * 5 + grain * .5))]
+    # Iron rings on dark leather: iron where the light falls, leather in the shade, never in an even pattern.
+    return .82 * light + GRAIN[y % 5][x % 7] * .09, None
 
 
 def _scales(x, y, left, top, light) -> Tone:
@@ -95,8 +95,8 @@ class Shade(int):
 
 # Old bone, yellower than the sand and than a Cleric's robe. The sequel's nearest colours to these are its skin.
 BONE = ((Shade(207, 231),), (Shade(205, 229), Shade(204, 230)), (Shade(194, 228), Shade(205, 229)),
-        (Shade(206, 228), Shade(168, 227)), (Shade(168, 227), Shade(60, 228)), (Shade(169, 226),),
-        (Shade(170, 225), Shade(199, 226)), (Shade(171, 224),))
+        (Shade(206, 228), Shade(205, 228)), (Shade(168, 227), Shade(206, 228)), (Shade(168, 226), Shade(61, 227)),
+        (Shade(169, 226), Shade(199, 226)), (Shade(171, 225), Shade(199, 225)), (Shade(172, 224),))
 
 
 class Kind(NamedTuple):
@@ -114,17 +114,20 @@ SMALL_GUARD = ((1, 3), (0, 4), (0, 3))
 SCALE_GUARD = ((2, 4), (1, 5), (0, 5), (0, 3))
 # The shades are those of the kinds' own pictures in the pack (objects 1022-1038). Where a step names two or three,
 # they are mixed at random, as the games' artists mixed them.
-LEATHER = Kind((129, (129, 134), (134, 128), (135, 134), (136, 135), (136, 137), 138, 139), _plain, SMALL_GUARD)
+LEATHER = Kind(((129, 204), (204, Shade(128, 222)), (Shade(128, 222), Shade(203, 221)), (Shade(128, 221), Shade(205, 220)),
+                (Shade(179, 219), Shade(205, 220)), (Shade(157, 218), Shade(179, 219)), (Shade(180, 217), Shade(157, 218)),
+                (Shade(168, 215), Shade(138, 216))), _plain, SMALL_GUARD)
 STUDDED = Kind((254, (254, 129), (129, 254), (207, 129), (129, 74), (74, 207), (205, 74)), _studs, SMALL_GUARD)
-RING = Kind((208, (207, 208), 207, (205, 207), (194, 205), (205, 194), 206), _rings, SMALL_GUARD, mail=True)
+RING = Kind((254, (254, 207), Shade(207, 229), (Shade(207, 229), 205), (205, Shade(194, 228)), Shade(194, 228),
+             (Shade(206, 227), Shade(211, 247)), Shade(212, 246), Shade(213, 245)), _rings, SMALL_GUARD, mail=True)
 SCALE = Kind(BONE, _scales, SCALE_GUARD, off=True)
 # (Mail and plate as well in the shades of the mail the games' own people wear, picture 1484: never gray alone.)
-CHAIN = Kind(((208, 48), (48, 69, 209), (69, 209, 48), (49, 210, 129), (210, 49, 24), (211, 24, 212), (212, 25), (213, 27),
+CHAIN = Kind(((254, 48), (48, 69, 209), (69, 209, 48), (49, 210, 129), (210, 49, 24), (211, 24, 212), (212, 25), (213, 27),
               (214, 28), (215, 31)), _chain,
              ((1, 3), (0, 4), (0, 4), (0, 3)), mail=True)
-PLATE = Kind(((208, 48), (48, 209), (49, 210), (210, 24), (24, 211), (25, 212), (27, 213), (28, 214), (31, 215)), _plate, ((2, 4), (1, 5), (0, 5), (0, 5), (0, 3)), off=True)
+PLATE = Kind(((254, 48), (48, 209), (49, 210), (210, 24), (24, 211), (25, 212), (27, 213), (28, 214), (31, 215)), _plate, ((2, 4), (1, 5), (0, 5), (0, 5), (0, 3)), off=True)
 GREY_SCALE = SCALE._replace(shades=(17, 20, 22, 25, 28, 31, 52))
-DRAKE = SCALE._replace(shades=(208, 188, 53, 54, 55, 56, 57))
+DRAKE = SCALE._replace(shades=(254, 188, 53, 54, 55, 56, 57))
 SHIMMER = PLATE._replace(shades=(17, 20, 23, 26, 28, 31, 52, WHITE), tone=_plain)
 
 
@@ -199,8 +202,9 @@ def fit(pose, out, parts) -> Body:
     bare = {(x, y) for x, y in figure - head - torso - shoulders - hips - feet - bow - regions[co.FOREARM]
             if 0 <= y - pad < len(pose.rows) and 0 <= x - pad < len(pose.rows[0])
             and isinstance(pose.rows[y - pad][x - pad], int)}
+    hands = _fists(pose, parts)
     fists = {(x, y) for x, y in figure - head - torso - shoulders - hips - feet - bow
-             if any(abs(x - hx - pad) + abs(y - hy - pad) <= 2 for hx, hy in parts.hands.values())}
+             if any(abs(x - hx - pad) + abs(y - hy - pad) <= 2 for hx, hy in hands)}
     bare -= fists
     thighs = {(x, y) for x, y in bare if y > waist + pad}
     shins: Cells = set()
@@ -213,12 +217,37 @@ def fit(pose, out, parts) -> Body:
     skin = {(x, y) for x, y in arm if isinstance(out[y][x], Skin)}
     # A dark stroke or a wristband on the bare arm belongs to it.
     arm = skin | {p for p in arm - shoulders - cape if len(_near((p,), ROUND) & skin) > 1}
-    hands, forearms = _hands_and_forearms(pose.model, arm, torso, hips | head, parts, pad)
+    arm = _within_reach(pose, arm, hands)
+    hands, forearms = _hands_and_forearms(pose.model, arm, torso, hips | head, hands, pad)
     return Body(torso, shoulders, hands, forearms, arm - hands - forearms - torso, shoulders - skin, thighs, shins,
                 head - cape, head, cape, bow)
 
 
-def _hands_and_forearms(model, arm, torso, trunk, parts, pad) -> Tuple[Cells, Cells]:
+def _fists(pose, parts) -> List[sp.Point]:
+    """Both fists of this POSE, as measured for the weapons; with the bow or lying down, as found."""
+    if partyweapons.pose_of(pose.frame, pose.combat) is None:
+        return list(parts.hands.values())
+    return [partyweapons.fist(pose.model, pose.frame, pose.combat, pose.own, second) for second in (False, True)]
+
+
+def _within_reach(pose, arm: Cells, fists: List[sp.Point]) -> Cells:
+    """ARM without the bare chest or belly it touches: what lies between a fist and its shoulder, or by either."""
+    shoulders = [(x, y) for x, y, _ in _shoulder_points(pose)]
+    if not shoulders:
+        return arm
+    by, bend, longest = (6.5, 4, 21) if pose.model in HALF_GIANTS else (5, 2.5, 15)
+    # (whatever is as high as the shoulders is a raised arm)
+    high = min(y for _, y in shoulders) + 1
+    kept = {p for p in arm if p[1] <= high or any(dist(p, shoulder) <= by for shoulder in shoulders)}
+    for x, y in fists:
+        fist = x + pose.pad, y + pose.pad
+        shoulder = min(shoulders, key=lambda s: dist(s, fist))
+        length = dist(shoulder, fist)
+        kept |= {p for p in arm if (dist(p, fist) + dist(p, shoulder) <= length + bend if length <= longest else dist(p, fist) <= by)}
+    return kept
+
+
+def _hands_and_forearms(model, arm, torso, trunk, fists: List[sp.Point], pad) -> Tuple[Cells, Cells]:
     """Measure up each arm from the tip of its fist: the hand first, then the forearm to the elbow."""
     giant = model in HALF_GIANTS
     if not torso:
@@ -229,7 +258,7 @@ def _hands_and_forearms(model, arm, torso, trunk, parts, pad) -> Tuple[Cells, Ce
 
     def away(p):
         return (p[0] - neck[0]) ** 2 + (p[1] - neck[1]) ** 2
-    for hx, hy in parts.hands.values():
+    for hx, hy in fists:
         fist = [(x, y) for x, y in sorted(arm) if abs(x - hx - pad) + abs(y - hy - pad) <= (5 if giant else 3)]
         if fist:
             for p, n in _steps(max(fist, key=away), arm).items():
@@ -314,50 +343,24 @@ def _lay(out, cells: Cells, kind: Kind, light: Callable[[Cells], Dict[sp.Point, 
             out[y][x] = shade[MIX[y % 7][x % 5] % len(shade)] if isinstance(shade, tuple) else shade
 
 
-def _shoulder_points(pose, body: Body, parts) -> List[Tuple[int, int, int, int]]:
-    """(column, row, side, how much farther out it may be) of the outer edge of each shoulder that shows: side -1
-    left, 1 right, 0 seen from the side."""
-    shoulders, torso = body.shoulders - body.hands - body.forearms - body.face, body.torso - body.face
-    if pose.combat and pose.frame == CROUCH and parts.head:
-        # Bent forward with one arm flung back: the near shoulder is beside the head, over the sword arm.
-        top, _, right, bottom = parts.head
-        beside = {(x, y) for x, y in shoulders | body.upper_arms | torso if x > right + pose.pad - 1
-                  and top + pose.pad <= y <= bottom + pose.pad + 2}
-        if beside:
-            high = min(y for _, y in beside)
-            return [(max(x for x, y in beside if y <= high + 3), high, 1, 0)]
-        return []
-    if parts.facing in (sp.FRONT, sp.BACK) and parts.shoulders:
-        row, left, right = parts.shoulders
-        middle = (left + right) / 2 + pose.pad
-        points = []
-        for side in (-1, 1):
-            def here(cells):
-                return {(x, y) for x, y in cells if (x <= middle) == (side < 0)
-                        and left - 2 <= x - pose.pad <= right + 2 and y >= row + pose.pad - 1}
-            arm = here(shoulders | body.upper_arms - body.face)
-            if len(arm) < 3 and torso:
-                neck = min(y for _, y in torso)
-                arm = here((x, y) for x, y in torso if y <= neck + 2)
-            if arm:
-                top = min(y for _, y in arm)
-                edge = (min if side < 0 else max)(x for x, y in arm if y <= top + 3)
-                # A slim figure's clothes stop short of the shoulder's own edge.
-                beyond = side * ((left if side < 0 else right) + pose.pad - edge)
-                points.append((edge, top, side, max(0, min(2, beyond))))
-        return points
-    near = [piece for piece in _pieces(shoulders) if len(piece) >= 3]
-    if near:
-        shoulder = max(near, key=len)
-    else:  # the outfit has no sleeve of its own here: the top of the back
-        trunk = torso - body.forearms - body.hands
-        neck = min((y for _, y in trunk), default=0)
-        shoulder = {(x, y) for x, y in trunk if y <= neck + 3}
-    if not shoulder:
-        return []
-    top = min(y for _, y in shoulder)
-    across = [x for x, y in shoulder if y <= top + 2]
-    return [((min(across) + max(across)) // 2, top, 0, 0)]
+@lru_cache(None)
+def _shoulder_table() -> Dict[Tuple[int, bool, int], Tuple[Tuple[int, int, int], ...]]:
+    """party-shoulders.txt: (the body whose clothes it wears, fighting, the picture) -> its shoulders, by hand."""
+    table = {}
+    with open(SHOULDERS, encoding="utf-8") as lines:
+        for line in lines:
+            if line.strip() and not line.startswith("#"):
+                body, stance, frame, *points = line.split()
+                table[int(body), stance == "fight", int(frame)] = tuple(
+                    (*map(int, point[1:].split(",")), "LSR".index(point[0]) - 1) for point in points)
+    return table
+
+
+def _shoulder_points(pose) -> List[Tuple[int, int, int]]:
+    """(column, row, side) of the outer edge of each shoulder that shows: side -1 left, 1 right, 0 from the side."""
+    from .spritegear import outfit_layer
+    shoulders = _shoulder_table().get((outfit_layer(pose.model, pose.own), bool(pose.combat), pose.frame), ())
+    return [(x + pose.pad, y + pose.pad, side) for x, y, side in shoulders]
 
 
 def _guard(kind: Kind, model: int) -> List[Row]:
@@ -376,7 +379,8 @@ def _guards(pose, out, body: Body, parts, kind: Kind) -> List[Cells]:
     rows, off = _guard(kind, pose.model), int(kind.off)
     width = max(end for _, end in rows)
     kept_clear = body.face | body.hands | body.bow
-    middle = sum(parts.shoulders[1:]) / 2 + pose.pad if parts.shoulders else 0
+    points = _shoulder_points(pose)
+    middle = sum(x for x, _, _ in points) / 2 if len(points) == 2 else None
 
     def drawn(x, y):
         return 0 <= y < len(out) and 0 <= x < len(out[0]) and out[y][x] is not None
@@ -389,16 +393,14 @@ def _guards(pose, out, body: Body, parts, kind: Kind) -> List[Cells]:
             guard |= {(edge - off + x if side < 0 else edge + off - x if side else edge - width // 2 + x, top - off + y)
                       for x in range(start, end)}
         guard = {(x, y) for x, y in guard - kept_clear
-                 if (not side or side * (x - middle) >= 1.5) and 0 <= x < len(out[0]) and 0 <= y < len(out)
+                 if (middle is None or side * (x - middle) >= 1.5) and 0 <= x < len(out[0]) and 0 <= y < len(out)
                  and (drawn(x, y) or drawn(x + 1, y) or drawn(x - 1, y) or drawn(x, y + 1))}
         if parts.facing != sp.FRONT:  # A cape hangs over the guard: no more than its rim shows, past the cloth's edge.
             guard = {(x, y) for x, y in guard if (x, y) not in body.cape or not (drawn(x - 1, y) and drawn(x + 1, y))}
         # (a lock of hair or a bow's tip is no shoulder)
         return guard if len(guard) > 2 and sum(drawn(x, y) for x, y in guard) > len(guard) / 2 else set()
 
-    guards = (next(filter(None, (guard_at(edge + side * out_by, top, side) for out_by in range(beyond, -1, -1))), None)
-              for edge, top, side, beyond in _shoulder_points(pose, body, parts))
-    return [guard for guard in guards if guard]
+    return [guard for guard in (guard_at(*point) for point in points) if guard]
 
 
 def _yoke(pose, body: Body, parts) -> Cells:
@@ -409,6 +411,20 @@ def _yoke(pose, body: Body, parts) -> Cells:
     _, left, right = parts.shoulders
     half = (right - left) * (.36 if pose.model in HALFLINGS else .28)
     return {(x, y) for x, y in body.sleeves | body.upper_arms if abs(x - pose.pad - (left + right) / 2) < half}
+
+
+def _cast_shadows(out, source, body: Body, guards: Cells, worn: Dict[str, Kind], sleeves: Cells) -> None:
+    """The shadow each shoulder guard throws on the arm below it, in the arm's own darkest shade."""
+    from .spritegear import _LIGHT
+    arm = (body.upper_arms | body.forearms | body.sleeves) - guards - body.cape
+    below = {(x, y + 1) for x, y in guards} & arm
+    for limb in _pieces(arm):
+        skin = sorted((source[y][x] for x, y in limb if isinstance(source[y][x], Skin)), key=lambda p: _LIGHT.get(p.shade, 0))
+        for x, y in limb & below:
+            if (x, y) in sleeves:
+                out[y][x] = 209 if worn[ARMS].tone is _plate else 254 if worn[ARMS].tone is _chain else 129
+            elif skin and isinstance(source[y][x], Skin):
+                out[y][x] = skin[len(skin) // 8]
 
 
 def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: Cells) -> Dict[str, Cells]:
@@ -459,6 +475,7 @@ def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: 
                     out[y][x] = 209
         drawn[ARMS] = _whole(cells - shoulders - covered)
         _lay(out, drawn[ARMS], kind, mail_light if kind.mail else light)
+    _cast_shadows(out, source, body, shoulders, worn, drawn.get(ARMS, set()))
     for guard in guards:
         dome = across(_folded(_dome(guard), source, .3))
         _lay(out, guard, worn[CHEST], lambda piece: {p: dome[p] for p in piece})

@@ -34,6 +34,24 @@ class DrawingTests(unittest.TestCase):
         self.assertGreater(level[6, 1], level[6, 3])
 
 
+class ShoulderTableTests(unittest.TestCase):
+    def test_every_pose_of_every_body_is_listed(self):
+        """party-shoulders.txt names a shoulder for every walking and fighting picture of each body and half-elf."""
+        table = pa._shoulder_table()
+        layers = {layer for layer, _, _ in table}
+        self.assertEqual(len(layers), 13)
+        for layer in layers:
+            for combat, frames in ((False, sp.WALK_FRAMES), (True, 14)):
+                for frame in range(frames):
+                    shoulders = table.get((layer, combat, frame), ())
+                    with self.subTest(layer=layer, combat=combat, frame=frame):
+                        self.assertTrue(shoulders)
+                        lefts = [x for x, _, side in shoulders if side < 0]
+                        rights = [x for x, _, side in shoulders if side > 0]
+                        if lefts and rights:
+                            self.assertLess(max(lefts), min(rights))
+
+
 @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the player's SEGOBJEX.GFF")
 class FigureTests(unittest.TestCase):
     @classmethod
@@ -59,7 +77,7 @@ class FigureTests(unittest.TestCase):
                         looks.add(repr(rows))
                         self.assertEqual(len(rows), len(bare))
                         changed = sum(a != b for r, q in zip(bare, rows) for a, b in zip(r, q))
-                        self.assertGreater(changed, 12)
+                        self.assertGreater(changed, min(12, ink * .05))  # (a halfling is small)
                         self.assertLess(changed, ink * .55)
                 self.assertEqual(len(looks), len(SETS))
 

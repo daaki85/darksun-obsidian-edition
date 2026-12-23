@@ -1,0 +1,380 @@
+# Where each shoulder shows in every picture of the party's bodies, for its guard (partyarmor.py).
+# The body whose clothes it wears, walk or fight, the picture's number, then L, R or S (seen from the side) with
+# the column and row of the shoulder's outer edge (S: its middle).
+306 walk 0 L1,7 R14,7
+306 walk 1 L2,7 R16,7
+306 walk 2 S3,8
+306 walk 3 L0,7 R13,7
+306 walk 4 L0,7 R14,7
+306 walk 5 L1,7 R14,7
+306 walk 6 L1,7 R13,7
+306 walk 7 L0,7 R12,7
+306 walk 8 L0,7 R10,7
+306 walk 9 L0,7 R12,7
+306 walk 10 L2,7 R13,7
+306 walk 11 S3,8
+306 walk 12 S7,8
+306 walk 13 S5,8
+306 walk 14 S6,8
+306 fight 0 L4,16 R12,15
+306 fight 1 L8,7 R17,8
+306 fight 2 R19,9
+306 fight 3 L2,10 R11,10
+306 fight 4 L4,16 R11,15
+306 fight 5 L13,8 R19,8
+306 fight 6 R20,13
+306 fight 7 S8,8
+306 fight 8 S7,7
+306 fight 9 L4,7 R11,8
+306 fight 10 L3,11 R11,10
+306 fight 11 L5,9 R12,9
+306 fight 12 L1,6 R14,7
+306 fight 13 S12,16
+307 walk 0 L2,7 R14,7
+307 walk 1 L3,8 R14,8
+307 walk 2 S6,8
+307 walk 3 L1,7 R14,7
+307 walk 4 L2,7 R15,7
+307 walk 5 L2,7 R14,7
+307 walk 6 L2,7 R12,7
+307 walk 7 L2,7 R13,7
+307 walk 8 L3,7 R14,7
+307 walk 9 L4,7 R16,7
+307 walk 10 L4,7 R15,7
+307 walk 11 S9,8
+307 walk 12 S11,8
+307 walk 13 S13,8
+307 walk 14 S10,8
+307 fight 0 L5,16 R12,16
+307 fight 1 L8,9 R15,10
+307 fight 2 R18,8
+307 fight 3 L2,10 R10,10
+307 fight 4 L3,16 R11,15
+307 fight 5 L12,8 R20,9
+307 fight 6 R19,13
+307 fight 7 S15,9
+307 fight 8 S14,9
+307 fight 9 L5,8 R11,8
+307 fight 10 L3,10 R10,9
+307 fight 11 L4,9 R12,9
+307 fight 12 L2,8
+307 fight 13 S8,8
+2053 walk 0 L3,5 R18,4
+2053 walk 1 L3,6 R16,5
+2053 walk 2 S4,6
+2053 walk 3 L3,5 R17,4
+2053 walk 4 L2,6 R17,3
+2053 walk 5 L3,5 R17,4
+2053 walk 6 L2,3 R18,5
+2053 walk 7 L1,5 R13,5
+2053 walk 8 L1,4 R13,7
+2053 walk 9 L1,5 R13,5
+2053 walk 10 L1,5 R13,6
+2053 walk 11 S4,6
+2053 walk 12 S8,6
+2053 walk 13 S4,6
+2053 walk 14 S6,5
+2053 fight 0 L4,5 R16,5
+2053 fight 1 L7,5 R17,4
+2053 fight 2 R14,6
+2053 fight 3 L2,4 R9,5
+2053 fight 4 L4,5 R10,6
+2053 fight 5 L4,5 R10,5
+2053 fight 6 R11,5
+2053 fight 7 S8,3
+2053 fight 8 S7,3
+2053 fight 9 L3,4 R9,6
+2053 fight 10 L3,7 R9,8
+2053 fight 11 L5,7 R11,7
+2053 fight 12 R11,4
+2053 fight 13 S9,9
+2055 walk 0 L3,5 R18,4
+2055 walk 1 L3,6 R16,5
+2055 walk 2 S4,6
+2055 walk 3 L3,5 R17,4
+2055 walk 4 L2,6 R17,3
+2055 walk 5 L3,5 R17,4
+2055 walk 6 L2,3 R18,5
+2055 walk 7 L1,5 R13,5
+2055 walk 8 L1,4 R13,7
+2055 walk 9 L1,5 R13,5
+2055 walk 10 L1,5 R13,6
+2055 walk 11 S4,6
+2055 walk 12 S8,6
+2055 walk 13 S4,6
+2055 walk 14 S6,5
+2055 fight 0 L2,7 R10,8
+2055 fight 1 L7,5 R17,4
+2055 fight 2 R14,6
+2055 fight 3 L2,4 R9,5
+2055 fight 4 L4,5 R10,6
+2055 fight 5 L4,5 R10,5
+2055 fight 6 R11,5
+2055 fight 7 S8,3
+2055 fight 8 S7,3
+2055 fight 9 L3,4 R9,6
+2055 fight 10 L3,7 R9,8
+2055 fight 11 L5,7 R11,7
+2055 fight 12 R11,4
+2055 fight 13 S9,9
+2059 walk 0 L1,8 R14,8
+2059 walk 1 L3,7 R15,8
+2059 walk 2 S4,8
+2059 walk 3 L1,9 R13,9
+2059 walk 4 L2,7 R14,7
+2059 walk 5 L2,7 R13,7
+2059 walk 6 L0,8 R12,8
+2059 walk 7 L0,7 R12,7
+2059 walk 8 L0,7 R9,7
+2059 walk 9 L0,7 R11,8
+2059 walk 10 L2,7 R12,7
+2059 walk 11 S4,8
+2059 walk 12 S8,8
+2059 walk 13 S5,8
+2059 walk 14 S6,8
+2059 fight 0 L3,16 R10,15
+2059 fight 1 L8,9 R15,9
+2059 fight 2 R18,9
+2059 fight 3 R14,10
+2059 fight 4 R10,17
+2059 fight 5 L12,8 R18,10
+2059 fight 6 R14,13
+2059 fight 7 S10,8
+2059 fight 8 S6,9
+2059 fight 9 L4,8 R10,8
+2059 fight 10 R10,10
+2059 fight 11 L5,9 R11,9
+2059 fight 12 L1,10
+2059 fight 13 S4,8
+2061 walk 0 L1,7 R14,7
+2061 walk 1 L3,7 R15,7
+2061 walk 2 S3,8
+2061 walk 3 L0,7 R13,7
+2061 walk 4 L0,7 R13,7
+2061 walk 5 L1,7 R14,7
+2061 walk 6 L1,7 R12,7
+2061 walk 7 L0,7 R11,7
+2061 walk 8 L0,7 R9,7
+2061 walk 9 L0,7 R11,7
+2061 walk 10 L2,7 R12,7
+2061 walk 11 S3,8
+2061 walk 12 S7,8
+2061 walk 13 S5,8
+2061 walk 14 S4,8
+2061 fight 0 L4,16 R11,15
+2061 fight 1 L8,7 R16,8
+2061 fight 2 R18,9
+2061 fight 3 L2,10 R10,10
+2061 fight 4 L4,16 R10,15
+2061 fight 5 L13,8 R18,7
+2061 fight 6 R19,13
+2061 fight 7 S8,8
+2061 fight 8 S7,7
+2061 fight 9 L4,7 R10,8
+2061 fight 10 L3,11 R10,10
+2061 fight 11 L5,9 R11,9
+2061 fight 12 L1,6 R13,8
+2061 fight 13 S13,16
+2068 walk 0 L2,6 R17,6
+2068 walk 1 L4,6 R17,7
+2068 walk 2 S4,7
+2068 walk 3 L2,6 R16,6
+2068 walk 4 L1,6 R15,5
+2068 walk 5 L0,5 R16,6
+2068 walk 6 L1,5 R16,6
+2068 walk 7 L1,6 R13,6
+2068 walk 8 L0,6 R13,7
+2068 walk 9 L0,6 R13,6
+2068 walk 10 L1,6 R13,6
+2068 walk 11 S4,7
+2068 walk 12 S8,7
+2068 walk 13 S4,7
+2068 walk 14 S6,7
+2068 fight 0 L3,7 R10,8
+2068 fight 1 L7,6 R16,8
+2068 fight 2 R13,7
+2068 fight 3 L2,6 R9,7
+2068 fight 4 L3,7 R10,8
+2068 fight 5 L4,6 R11,8
+2068 fight 6 R12,6
+2068 fight 7 S9,6
+2068 fight 8 S8,6
+2068 fight 9 L3,6 R9,7
+2068 fight 10 L2,10 R9,10
+2068 fight 11 L5,9 R11,9
+2068 fight 12 R11,5
+2068 fight 13 S6,6
+2070 walk 0 L2,7 R16,7
+2070 walk 1 L4,7 R17,7
+2070 walk 2 S5,8
+2070 walk 3 L2,7 R16,7
+2070 walk 4 L1,7 R16,7
+2070 walk 5 L1,7 R16,7
+2070 walk 6 L1,7 R16,7
+2070 walk 7 L1,7 R13,7
+2070 walk 8 L1,7 R12,7
+2070 walk 9 L0,7 R13,7
+2070 walk 10 L1,7 R13,7
+2070 walk 11 S6,7
+2070 walk 12 S8,7
+2070 walk 13 S5,7
+2070 walk 14 S7,7
+2070 fight 0 L5,9 R12,8
+2070 fight 1 L7,10 R17,9
+2070 fight 2 R14,9
+2070 fight 3 L5,9 R12,8
+2070 fight 4 L4,7 R12,10
+2070 fight 5 L4,7 R13,8
+2070 fight 6 R15,6
+2070 fight 7 S9,7
+2070 fight 8 S8,7
+2070 fight 9 L6,9 R12,8
+2070 fight 10 L3,11 R10,11
+2070 fight 11 L5,10 R11,9
+2070 fight 12 R11,6
+2070 fight 13 S2,6
+2072 walk 0 L4,10 R25,9
+2072 walk 1 L7,9 R24,9
+2072 walk 2 S7,10
+2072 walk 3 L4,10 R24,9
+2072 walk 4 L3,10 R23,10
+2072 walk 5 L3,10 R24,9
+2072 walk 6 L3,10 R24,10
+2072 walk 7 L1,10 R19,9
+2072 walk 8 L1,10 R19,9
+2072 walk 9 L2,11 R20,9
+2072 walk 10 L3,11 R21,9
+2072 walk 11 S10,10
+2072 walk 12 S13,10
+2072 walk 13 S7,10
+2072 walk 14 S14,10
+2072 fight 0 L5,11 R16,10
+2072 fight 1 L9,8 R25,10
+2072 fight 2 R20,8
+2072 fight 3 L4,11 R14,11
+2072 fight 4 L4,10 R15,9
+2072 fight 5 L8,10 R17,10
+2072 fight 6 L9,9 R24,8
+2072 fight 7 S18,10
+2072 fight 8 S20,11
+2072 fight 9 L5,9 R16,9
+2072 fight 10 L6,14 R14,14
+2072 fight 11 L8,11 R20,11
+2072 fight 12 R17,6
+2072 fight 13 S4,15
+2074 walk 0 L4,11 R24,11
+2074 walk 1 L8,11 R24,10
+2074 walk 2 S8,11
+2074 walk 3 L3,11 R23,10
+2074 walk 4 L3,11 R24,11
+2074 walk 5 L3,11 R23,10
+2074 walk 6 L3,11 R24,11
+2074 walk 7 L1,10 R18,10
+2074 walk 8 L1,10 R20,10
+2074 walk 9 L2,11 R20,10
+2074 walk 10 L4,11 R21,10
+2074 walk 11 S10,11
+2074 walk 12 S12,11
+2074 walk 13 S7,11
+2074 walk 14 S14,11
+2074 fight 0 L4,12 R15,12
+2074 fight 1 L10,11 R25,12
+2074 fight 2 R22,13
+2074 fight 3 L4,13 R14,11
+2074 fight 4 R15,10
+2074 fight 5 L8,11 R18,11
+2074 fight 6 L9,9 R24,9
+2074 fight 7 S18,10
+2074 fight 8 S20,11
+2074 fight 9 L5,11 R16,11
+2074 fight 10 R13,14
+2074 fight 11 L8,11 R20,11
+2074 fight 12 R17,7
+2074 fight 13 S5,16
+2093 walk 0 L4,6 R18,5
+2093 walk 1 L7,6 R17,6
+2093 walk 2 S4,7
+2093 walk 3 L3,6 R17,5
+2093 walk 4 L2,6 R16,5
+2093 walk 5 L2,6 R16,5
+2093 walk 6 L3,6 R17,6
+2093 walk 7 L0,6 R12,6
+2093 walk 8 L0,5 R12,6
+2093 walk 9 L1,6 R14,6
+2093 walk 10 L1,6 R14,6
+2093 walk 11 S5,6
+2093 walk 12 S8,6
+2093 walk 13 S5,6
+2093 walk 14 S7,6
+2093 fight 0 L4,8 R11,8
+2093 fight 1 L7,6 R19,6
+2093 fight 2 R13,6
+2093 fight 3 L2,6 R9,7
+2093 fight 4 L3,8 R10,8
+2093 fight 5 L5,6 R12,6
+2093 fight 6 R15,6
+2093 fight 7 S10,7
+2093 fight 8 S8,7
+2093 fight 9 L4,5 R11,6
+2093 fight 10 L5,9 R12,9
+2093 fight 11 L4,8 R12,9
+2093 fight 12 R12,4
+2093 fight 13 S8,9
+2095 walk 0 L2,5 R17,5
+2095 walk 1 L5,6 R17,6
+2095 walk 2 S4,7
+2095 walk 3 L1,5 R16,5
+2095 walk 4 L2,5 R16,5
+2095 walk 5 L1,5 R16,5
+2095 walk 6 L2,5 R17,6
+2095 walk 7 L0,6 R13,6
+2095 walk 8 L1,6 R14,6
+2095 walk 9 L1,6 R14,6
+2095 walk 10 L1,6 R15,6
+2095 walk 11 S5,7
+2095 walk 12 S8,7
+2095 walk 13 S5,7
+2095 walk 14 S7,7
+2095 fight 0 L3,15 R12,15
+2095 fight 1 L7,6 R18,7
+2095 fight 2 R21,8
+2095 fight 3 L3,10 R10,11
+2095 fight 4 L4,13 R11,13
+2095 fight 5 L13,6 R19,6
+2095 fight 6 R21,12
+2095 fight 7 S9,7
+2095 fight 8 S9,6
+2095 fight 9 L4,7 R11,7
+2095 fight 10 L5,10 R13,9
+2095 fight 11 L5,9 R13,8
+2095 fight 12 R13,4
+2095 fight 13 S13,10
+2099 walk 0 L2,7 R14,7
+2099 walk 1 L4,7 R15,7
+2099 walk 2 S6,7
+2099 walk 3 L1,7 R15,7
+2099 walk 4 L3,7 R17,7
+2099 walk 5 L2,7 R15,7
+2099 walk 6 L2,7 R12,7
+2099 walk 7 L2,7 R13,7
+2099 walk 8 L3,7 R15,7
+2099 walk 9 L4,7 R17,7
+2099 walk 10 L4,7 R16,7
+2099 walk 11 S9,8
+2099 walk 12 S11,8
+2099 walk 13 S13,8
+2099 walk 14 S10,8
+2099 fight 0 L4,17 R13,15
+2099 fight 1 L8,9 R16,10
+2099 fight 2 R20,8
+2099 fight 3 L3,12 R11,12
+2099 fight 4 R12,16
+2099 fight 5 L12,7 R21,9
+2099 fight 6 R19,12
+2099 fight 7 S16,9
+2099 fight 8 S16,9
+2099 fight 9 L4,8 R12,8
+2099 fight 10 R10,10
+2099 fight 11 L4,9 R12,9
+2099 fight 12 L3,10
+2099 fight 13 S4,9
