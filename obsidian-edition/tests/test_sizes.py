@@ -82,7 +82,7 @@ class LoaderTests(unittest.TestCase):
         table = sizes.large_table(gd)
         self.assertEqual(len(table), sizes.LARGE_BYTES)
         bits = {n for n in range(sizes.MAP_COUNT) if table[n // 8] >> (n % 8) & 1}
-        self.assertEqual(bits, {1, 2, 4, 5})  # (the monster Guard, not the human one; the half-giant)
+        self.assertEqual(bits, {1, 2, 4, 5, 6})  # (the monster Guard, not the human one; the half-giant; the Slig)
 
     def test_spared(self):
         """Hold Person and Charm Person on a large one (or an Enlarged); Charm Person or Mammal only

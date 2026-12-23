@@ -63,7 +63,7 @@ class ItemTests(unittest.TestCase):
         key = widesheet._blurb_key(object(), 65, name, bytes(typ), None)
         self.assertEqual(key, "displacement cloak")
         self.assertLess(len(widesheet.BLURBS[key]), 128)
-        identity = areaitems.identity(layout["area"], "displacement-cloak", False)
+        identity = f"{layout['area']}/displacement-cloak"
         self.assertEqual(alagorn.AREA_ITEMS["Cloak of Displacement"], identity)
 
         def clothes(numbers):
@@ -74,16 +74,13 @@ class ItemTests(unittest.TestCase):
         self.assertEqual(alagorn._carried("Cloak of Displacement", kind.pictures)[1].args[3][0][2], ("n", -4620))
         self.assertNotIn("Cloak of Displacement", [i for i, _ in clothes(None).items])
 
-    def test_numbers_reserved_as_built(self):
-        """The numbers given out before the areas are built are kept, and are those of the layouts' order."""
-        import tempfile
-        layouts = [{"area": 7, "items": {"a": {}, "key": {"shared": True}}}, {"area": 8, "items": {"a": {}}},
-                   {"area": 9}, {"area": 10, "items": {"key": {"shared": True}, "b": {}}}]
-        want = {"7/a": 4600, "shared/key": 4601, "8/a": 4602, "10/b": 4603}
-        with tempfile.TemporaryDirectory() as folder:
-            self.assertEqual(areaitems.reserve(folder, "sl", layouts), want)
-            self.assertEqual(areaitems.reserve(folder, "sl", layouts[::-1]), want)
-            self.assertEqual(areaitems.read(folder, "sl")["reserved"], {k: n - 4600 for k, n in want.items()})
+    def test_its_number_ships(self):
+        """Every item Alagorn knows by its area has a number in the shipped book, the ones he is given."""
+        from dsloader import alagorn, areas
+        numbers = areas.item_numbers("sl")
+        for name, identity in alagorn.AREA_ITEMS.items():
+            self.assertIn(identity, numbers, name)
+            self.assertTrue(areaitems.OBJECT_FIRST <= numbers[identity] < areaitems.OBJECT_FIRST + 300)
 
     def test_the_two_games_numbers(self):
         self.assertEqual((game.GameData.DISPLACEMENT_POWER, game.EFFECT_DISPLACEMENT), (POWER, DISPLACED))
