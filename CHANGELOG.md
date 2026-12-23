@@ -59,9 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**A test that crashed the one after it** (branch `claude/viewer-test-crash`). **Dev**: `test_viewer_options.py` before
-`test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
-and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
+**Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
+leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
 
 **Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
@@ -816,6 +815,10 @@ and the well apart.
 **Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
 `codex/light-items` are off its keep list. It can also delete branches the user approved from a one-time list
 (`DELETE_ONCE`), each only at the commit that was checked. Eleven old ones went that way, and the list is empty again.
+
+**A test that crashed the one after it** (branch `claude/viewer-test-crash`). **Dev**: `test_viewer_options.py` before
+`test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
+and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 

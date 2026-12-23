@@ -67,16 +67,11 @@ class DrawTrigger(Placing):
         self.editor.ask("Trigger. Drag a box over the ground that sets it off. Escape when done.")
 
     def lay(self, rect, errors):
-        """A new trigger goes in, and its page opens to say what happens."""
-        editor = self.editor
+        """The new trigger's page opens to say what happens. Apply there puts it on the map."""
         if not self.open_ground(rect):
             return self.refuse("Nobody can walk there. Drag the box over open ground.")
         self.stop()
-        editor.before()
-        rows = editor.layout.setdefault("triggers", [])
-        rows.append({"rect": rect, "actions": [{"message": "Welcome."}]})
-        if editor.commit():
-            editor.scripts("Triggers", len(rows) - 1)
+        self.editor.scripts("Triggers", rect)
 
 
 class DrawDoor(Placing):
