@@ -2669,7 +2669,7 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "That's a real hand! Get it out of my pocket!"}]}
+      "caught": {"actions": [{"say": "Get your hand out! There's nothing but salt in my pockets!"}]}
     },
     {
       "at": [752, 864, {"art": "grey-isles/salt-trader", "base": 118, "stats": {"name": "Hadra"}}],
