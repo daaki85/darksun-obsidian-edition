@@ -3671,7 +3671,7 @@
           "text": "They're waking up! All down the street, all at once! What did you DO?",
           "if": "Basin done",
           "answers": [
-            {"text": "  A basin was drinking their lives. It's gone.", "next": "basin"},
+            {"text": "  A basin drank their lives. It's gone now.", "next": "basin"},
             {
               "text": "  Have you heard about your father?",
               "next": "f-izel",
