@@ -595,7 +595,7 @@ class StoryDialog:
         self.menu.label(self.body, f"Quest flags available: {len(free)}", GOLD).pack()
         rows = []
         names = []
-        for word in areastory.pool(self.stock):
+        for word in areastory.places(self.stock):
             if word in self.taken:
                 rows.append(f"{word}    Other layout    {self.taken[word]}")
                 names.append(None)
@@ -632,7 +632,8 @@ class StoryDialog:
                 listing.delete(i)
                 listing.insert(i, rows[i] + "  (external)")
                 listing.itemconfig(i, fg=AMBER)
-        self.menu.label(self.body, "Counters", GOLD).pack()
+        left = len(areastory.free_counters(self.stock, self.taken, claims))
+        self.menu.label(self.body, f"Counters: room for {left} more", GOLD).pack()
         self.listing(self.row(), [f"{word}    {name}" for name, word in counters.items()], 56, 4)
         bar = self.row()
         field = self.menu.entry(bar, 25)

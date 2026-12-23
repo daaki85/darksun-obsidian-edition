@@ -7,7 +7,7 @@ from functools import lru_cache
 from typing import NamedTuple
 
 from . import (arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal,
-               kalzith, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+               kalzith, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -21,6 +21,12 @@ LOADER_WORDS = {
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
+# The scripts' long numbers past the game's own and the Loader's, which are for flags alone (`place`)
+LOADER_LONGS = {"sl": set(), "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR}}
+LONGS = {game: set(range(first, quests.LONG_COUNT)) - LOADER_LONGS[game] for game, first in (("sl", 7), ("wotr", 16))}
+
+
+NUMBER, LONG = 0x07, 0x0A  # the scripts' variables that a save keeps: 200 numbers of 16 bits and 20 long ones of 32
 
 
 def variables(tree):
@@ -36,17 +42,38 @@ def variables(tree):
 
 
 @lru_cache(maxsize=2)
-def _pool(path, modified, size, game):
+def _pools(path, modified, size, game):
     scripts, fields = gpl.load_scripts(path.read_bytes())
-    used = {n for script in scripts.values() for kind, n in variables(gpl.decode(script, fields))
-            if kind == 7}
-    return sorted(POOLS[game] - used)
+    used = {found for script in scripts.values() for found in variables(gpl.decode(script, fields))}
+    return (sorted(n for n in POOLS[game] if (NUMBER, n) not in used),
+            [quests.NUMBER_COUNT + 2 * n + half for n in sorted(LONGS[game]) if (LONG, n) not in used for half in (0, 1)])
+
+
+def _free(stock):
+    path = stock.files["GPLDATA.GFF"]
+    info = path.stat()
+    return _pools(path, info.st_mtime_ns, info.st_size, stock.game)
 
 
 def pool(stock):
-    path = stock.files["GPLDATA.GFF"]
-    info = path.stat()
-    return _pool(path, info.st_mtime_ns, info.st_size, stock.game)
+    """The whole numbers no script of the game uses, for counters and flags."""
+    return _free(stock)[0]
+
+
+def places(stock):
+    """The numbers whose 16 bits can each be a flag: first the halves of the free long numbers, which hold nothing
+    else, then the whole ones."""
+    whole, halves = _free(stock)
+    return halves + whole
+
+
+def place(word, bit):
+    """Where the scripts find a flag's BIT of WORD: the variable's kind, its number and the bit there. From
+    quests.NUMBER_COUNT up a WORD is half of a long number, the low half first."""
+    if word < quests.NUMBER_COUNT:
+        return NUMBER, word, bit
+    n, half = divmod(word - quests.NUMBER_COUNT, 2)
+    return LONG, n, bit + 16 * half
 
 
 def location(value):
@@ -111,6 +138,11 @@ def reservations(game, exclude=None, *, staged=True):
     return result
 
 
+def finds(name):
+    """Whether a counter is one of the words whose bits remember what was searched."""
+    return name.startswith("Finds ")
+
+
 def validate_flags(stock, flags, taken, counters=None):
     """Other layouts own entire words. Only flags of this layout can share."""
     counters = {} if counters is None else counters
@@ -119,11 +151,11 @@ def validate_flags(stock, flags, taken, counters=None):
     if flags.keys() & counters.keys():
         raise ValueError("Use different names for flags and counters")
     claims = {}
-    available = pool(stock) if flags or counters else ()
+    whole, bits = (pool(stock), places(stock)) if flags or counters else ((), ())
     for name, value in {**flags, **counters}.items():
         word, bit = location(value)
-        if (not isinstance(name, str) or not name.strip() or word not in available
-                or (name in counters and bit is not None)):
+        if (not isinstance(name, str) or not name.strip() or (name in counters and bit is not None)
+                or word not in (whole if bit is None and not (name in counters and finds(name)) else bits)):
             raise ValueError(f"Invalid quest number {word} for {name}")
         for slot in slots(value):
             conflict = claims.get(slot) or taken.get(word)
@@ -136,7 +168,7 @@ def validate_flags(stock, flags, taken, counters=None):
 def free_flags(stock, used):
     """Fill partial words of this layout before claiming another number."""
     partial = {key[0] for key in used if isinstance(key, tuple)}
-    available = sorted(pool(stock), key=lambda n: n not in partial)
+    available = sorted(places(stock), key=lambda n: n not in partial)
     return [(word, bit) for word in available for bit in range(16)
             if (word, bit) not in used and word not in used]
 
@@ -159,7 +191,7 @@ class Memory(NamedTuple):
 
 def memory(stock, layout, taken):
     """How full the story memory is, with TAKEN the other layouts' numbers (reservations)."""
-    words, mine, used = set(pool(stock)), set(), set()
+    words, mine, used = set(places(stock)), set(), set()
     for table in ("flags", "counters"):
         for value in layout.get(table, {}).values():
             word, bit = location(value)
@@ -169,9 +201,22 @@ def memory(stock, layout, taken):
     return Memory(len(mine), len(words & set(taken)), len(words), 16*len(mine) - len(used))
 
 
-def flag_mask(bit):
-    # Use signed word literals even for bit 15. Its complement is +32767.
-    return -32768 if bit == 15 else 1 << bit
+def _mask(kind, bit, on):
+    """The number that sets BIT with | (ON) or clears it with &."""
+    top = 1 << (31 if kind == LONG else 15)
+    mask = ((1 << bit if on else ~(1 << bit)) + top) % (2 * top) - top
+    return gpl.dword(mask) if kind == LONG else number(mask)
+
+
+def bit_is(word, bit, on=True):
+    """The terms that test a flag's bit."""
+    kind, n, bit = place(word, bit)
+    return ["(", ("var", kind | 0x80, n), "&", _mask(kind, bit, True), ")", "!=" if on else "==", number(0)]
+
+
+def set_bit(script, word, bit, on):
+    kind, n, bit = place(word, bit)
+    command(script, 0x16, ("expr", [("var", kind | 0x80, n), "|" if on else "&", _mask(kind, bit, on)]), ("var", kind, n))
 
 
 def item(objects, n):
@@ -616,11 +661,14 @@ def retire_entries(numbers, chunks):
     chunks[kalzith.ENTRIES] += b"".join(kalzith.ENTRY.pack(n, kalzith.START, index) for n in gone)
 
 
-def free_counter(stock, taken, claims):
+def free_counters(stock, taken, claims):
     occupied = set(taken) | {word for word, bit in claims}
-    for word in pool(stock):
-        if word not in occupied:
-            return word
+    return [word for word in pool(stock) if word not in occupied]
+
+
+def free_counter(stock, taken, claims):
+    for word in free_counters(stock, taken, claims):
+        return word
     raise ValueError("No whole number left for a counter")
 
 
@@ -732,7 +780,7 @@ class Story:
             # declared words of later files as well as earlier installations.
             used = {**reservations(self.stock.game, staged=self.editing), **self.taken}
             claims = validate_flags(self.stock, self.flags, {}, self.counters)
-            word = self.numbers.take(areanumbers.WORD, name, pool(self.stock),
+            word = self.numbers.take(areanumbers.WORD, name, (places if finds(name) else pool)(self.stock),
                                      lambda n: n not in used and n not in {word for word, bit in claims})
             if word is None:
                 raise ValueError("No whole number left for a counter")
@@ -816,12 +864,10 @@ class Story:
         for negate, test in conditions(node):
             if isinstance(test, str):
                 word, bit = self.flag(test)
-                read = ("var", 0x87, word)
                 if bit is None:
-                    parts = [read, "==", number(int(not negate))]
+                    parts = [("var", 0x87, word), "==", number(int(not negate))]
                 else:
-                    parts = ["(", read, "&", number(flag_mask(bit)), ")",
-                             "==" if negate else "!=", number(0)]
+                    parts = bit_is(word, bit, not negate)
             else:
                 parts = self.predicate(test, trigger)
                 if negate:
@@ -1072,13 +1118,10 @@ class Story:
             key, value = next(iter(action.items()))
             if key in ("set", "clear"):
                 word, bit = self.flag(value)
-                setting = key == "set"
-                result = int(setting)
-                if bit is not None:
-                    mask = flag_mask(bit)
-                    result = ("expr", [("var", 0x87, word), "|" if setting else "&",
-                                       number(mask if setting else ~mask)])
-                command(script, 0x16, result, ("var", 7, word))
+                if bit is None:
+                    command(script, 0x16, int(key == "set"), ("var", 7, word))
+                else:
+                    set_bit(script, word, bit, key == "set")
             elif key in ("add", "sub", "setcount"):
                 name, amount = value
                 if name.startswith(("Deaths: ", "Finds ")) or name in TALK_WORDS:
@@ -1489,15 +1532,10 @@ class Story:
                 # SL has 47 free words, and a word for each find ran out (2026-12-22).
                 find = self.numbers.take(areanumbers.FIND, mark, range(32767))
                 word, bit = self.automatic(f"Finds {find // 16}"), find % 16
-                read = ("var", 0x87, word)
-                mask = number(flag_mask(bit))
-                used = ("expr", ["(", read, "&", mask, ")", "!=", number(0)])
-                unused = ("expr", ["(", read, "&", mask, ")", "==", number(0)])
+                used, unused = ("expr", bit_is(word, bit)), ("expr", bit_is(word, bit, False))
 
                 def record(on):
-                    command(script, 0x16, ("expr", [read, "|" if on else "&",
-                                                    number(flag_mask(bit) if on else ~flag_mask(bit))]),
-                            ("var", 7, word))
+                    set_bit(script, word, bit, on)
         else:
             used, unused = self.condition({"if": mark}, script=script), self.condition({"unless": mark}, script=script)
 

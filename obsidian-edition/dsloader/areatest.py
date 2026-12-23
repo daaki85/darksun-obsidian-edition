@@ -60,8 +60,14 @@ def words(layout, game_name, on):
 def script(area, square, values):
     """Set the saved numbers, then move the party (5Eh) and exit."""
     x, y = square
-    code = b"".join(gpl.encode_op((0x16, [("n", value - 0x10000 if value > 0x7FFF else value), ("var", 7, word)]))
-                    for word, value in sorted(values.items()))
+    code = b""
+    for word, value in sorted(values.items()):
+        kind, n, shift = areastory.place(word, 0)
+        if kind == areastory.LONG:  # (its other half may be another map's)
+            new = ("expr", ["(", ("var", kind | 0x80, n), "&", gpl.dword(~(0xFFFF << shift)), ")", "|", gpl.dword(value << shift)])
+        else:
+            new = ("n", value - 0x10000 if value > 0x7FFF else value)
+        code += gpl.encode_op((0x16, [new, ("var", kind, n)]))
     return b"\x19" + code + areas._command(0x5E, gpl.PARTY, area, x, y, 0) + b"\x31"
 
 

@@ -979,10 +979,9 @@ class AreaChecks:
 
     def test_flag_capacity_and_clashes(self):
         from dsloader import areastory
-        words = areastory.pool(self.stock)
-        first, second = words[:2]
+        first = areastory.pool(self.stock)[0]
         free = areastory.free_flags(self.stock, {})
-        self.assertEqual(len(free), 752 if self.game == "sl" else 640)
+        self.assertEqual(len(free), 752 + 416 if self.game == "sl" else 640 + 64)
         packed = {"number": first, "bit": 15}
         for a, b in ((first, first), (packed, first), (first, packed), (packed, packed)):
             with self.assertRaisesRegex(ValueError, "old"):
@@ -991,10 +990,10 @@ class AreaChecks:
             with self.assertRaisesRegex(ValueError, "other.json"):
                 areastory.validate_flags(self.stock, {"new": b}, used)
         old = areastory.validate_flags(self.stock, {"legacy": first}, {})
-        self.assertEqual(areastory.free_flags(self.stock, old), free[16:])
+        self.assertEqual(areastory.free_flags(self.stock, old), [flag for flag in free if flag[0] != first])
         with self.assertRaisesRegex(ValueError, "other.json"):
             areastory.validate_flags(self.stock, {"new": dict(packed, bit=1)}, used)
-        self.assertEqual(free[16], (second, 0))
+        self.assertEqual(free[16], (areastory.places(self.stock)[1], 0))
         full = {str(i): {"number": word, "bit": bit} for i, (word, bit) in enumerate(free)}
         used = areastory.validate_flags(self.stock, full, {})
         self.assertFalse(areastory.free_flags(self.stock, used))
@@ -1006,6 +1005,49 @@ class AreaChecks:
         for word in areastory.LOADER_WORDS[self.game] | {False, 0, 200, "147"}:
             with self.assertRaises(ValueError):
                 areastory.validate_flags(self.stock, {"bad": dict(packed, word=word)}, {})
+
+    def test_long_numbers_hold_flags_alone(self):
+        """The scripts' long numbers that no script uses: each half 16 flags, never a counter or a whole number."""
+        from dsloader import areastory
+        free = {"sl": range(7, 20), "wotr": range(16, 18)}[self.game]
+        halves = [n for n in areastory.places(self.stock) if n >= 200]
+        self.assertEqual(halves, [200 + 2*n + half for n in free for half in (0, 1)])
+        flag = {"number": halves[1], "bit": 15}
+        areastory.validate_flags(self.stock, {"Seen": flag}, {halves[0]: "other.json"}, {"Finds 0": halves[2]})
+        for flags, counters in (({"Seen": halves[0]}, {}), ({}, {"Sheep": halves[0]}), ({"Seen": dict(flag, number=halves[0]-1)}, {})):
+            with self.assertRaisesRegex(ValueError, "Invalid quest number"):
+                areastory.validate_flags(self.stock, flags, {}, counters)
+        with self.assertRaisesRegex(ValueError, "other.json"):
+            areastory.validate_flags(self.stock, {"Seen": flag}, {halves[1]: "other.json"})
+        self.assertGreater(areastory.free_counter(self.stock, {}, {}), 0)
+        self.assertLess(areastory.free_counter(self.stock, {}, {}), 200)
+
+    def test_a_flag_in_a_long_number_touches_no_other(self):
+        """Each bit set, cleared and tested, as the game does its sums: in 32 bits, a word's sign carried up."""
+        from dsloader import areastory
+        def value(term, held):
+            if isinstance(term, tuple) and term[0] == "var":
+                return held
+            return term[1]
+        long = {"sl": 7, "wotr": 16}[self.game]
+        for word, kind, wide in ((areastory.pool(self.stock)[0], 7, 16), (200 + 2*long, 10, 32), (201 + 2*long, 10, 32)):
+            for bit in range(16):
+                at = bit + (16 if word == 201 + 2*long else 0)
+                for on in (True, False):
+                    with self.subTest(word=word, bit=bit, on=on):
+                        script = kalzith._Script()
+                        areastory.set_bit(script, word, bit, on)
+                        op, = gpl.decode(script.bytes(end=False), b"")
+                        (what, terms), dest = op.args
+                        self.assertEqual((op.code, what, dest), (0x16, "expr", ("var", kind, long if kind == 10 else word)))
+                        held = 0 if on else -1
+                        mask = value(terms[2], held)
+                        made = held | mask if terms[1] == "|" else held & mask
+                        everything = (1 << wide) - 1
+                        self.assertEqual(made & everything, 1 << at if on else everything ^ (1 << at))
+                        test = areastory.bit_is(word, bit, on)
+                        self.assertEqual((test[1], test[5]), (("var", 0x80 | kind, dest[2]), "!=" if on else "=="))
+                        self.assertEqual(test[3][1] & everything, 1 << at)
 
     def test_flag_operations(self):
         from dsloader import areastory
@@ -1581,7 +1623,7 @@ class AreaChecks:
             ops = gpl.decode(scripts["MAS ", self.dst], b"")
             hooks = {o.args[2][1]: o.args[1][1] for o in ops if o.code == 0x6d}
             written = {obj: [op.args[0] for op in gpl.decode(scripts["GPL ", routine], b"")
-                             if op.code == 0x16 and op.args[1][0] == "var" and op.args[1][1] == 7]
+                             if op.code == 0x16 and op.args[1][0] == "var" and op.args[1][1] in (7, 10)]
                        for obj, routine in hooks.items()}
             return written, imports.layout.get("counters", {})
 
@@ -1595,7 +1637,8 @@ class AreaChecks:
         first, second = ({n for arg in w for n in map(str, arg[1]) if "('n'," in n} for w in written.values())
         self.assertTrue(first and second)
         self.assertNotEqual(first, second)  # bit 0 and bit 1 of the one word
-        self.assertTrue(all(op_word_ok for op_word_ok in [str(("var", 0x87, word)) in str(w) for w in written.values()]))
+        kind, n, _ = areastory.place(word, 0)
+        self.assertTrue(all(str(("var", kind | 0x80, n)) in str(w) for w in written.values()))
         # A layout that names a find's word keeps it (the old saves' word).
         written, counters = marks([[None, [200, 300, 0, 0, chest]]],
                                   [dict(at=[200, 300, chest], use=search("A chest."))],

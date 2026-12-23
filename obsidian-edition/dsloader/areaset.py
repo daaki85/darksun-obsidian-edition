@@ -195,7 +195,7 @@ def words(stock, layouts):
                     taken.add(areastory.location(value)[0])
                 except ValueError:
                     pass  # (check() tells of it)
-    pool = areastory.pool(stock)
+    pool = areastory.places(stock)
     return len(taken & set(pool)), len(pool)
 
 
