@@ -1140,9 +1140,9 @@ class AreaChecks:
         with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
             folder = Path(tmp, self.game)
             folder.mkdir()
-            first, second = areastory.pool(self.stock)[:2]
+            first = areastory.pool(self.stock)[0]
             self.layout["flags"] = {"old": first}
-            third = areastory.pool(self.stock)[2]
+            second, third = areastory.places(self.stock)[:2]
             other = folder / "other.json"
             reserved = {"number": second, "bit": 1}
             other.write_text(json.dumps(dict(self.layout, area=max(areas.FREE[self.game]),
