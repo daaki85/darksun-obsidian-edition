@@ -20,12 +20,14 @@ B=${DSUN_BUILD:-$(cd "$(dirname "$DSUN")/.." && pwd)/ds2o}   # (the program's bu
 # (the Loader's copies of the sequel in the mod's dos folder, DSUNLOG2.EXE and the rest: ravstart.sh makes them
 #  with RAV_LOADER=1, and a checkout that never ran it has none. The program then runs the plain game under the
 #  mod's build and misses a function at once ("not the mod's build" below, 2026-12-13). Made here when missing,
-#  as ravstart.sh makes them; copies that are there are left as they are: a control's, say.)
-[ -f "$REPO/obsidian-edition/dos/DSUNLOG2.EXE" ] || (cd "$REPO/obsidian-edition" && python3 -c "
-import os, sys; from dsloader import ravager
+#  as ravstart.sh makes them; copies that are there are left as they are: a control's, say. But for a map of the area
+#  editor's saved after them, which they can't hold: the jump to it ended the game at the DOS prompt, 2026-12-23.)
+MADE="$REPO/obsidian-edition/dos"   # (the scripts' copy tells the time: every run writes it, the program's only when it changes)
+{ [ -f "$MADE/DSUNLOG2.EXE" ] && [ -z "$(find "$REPO/obsidian-edition/areas/wotr" -name '*.json' -newer "$MADE/GPLDAT2.GFF" 2>/dev/null)" ]; } || (cd "$REPO/obsidian-edition" && python3 -c "
+import os, sys; from dsloader import areas, ravager
 sl = sys.argv[3] if os.path.isfile(os.path.join(sys.argv[3], 'SEGOBJEX.GFF')) else None
 problem = ravager.prepare(sys.argv[1], sys.argv[2], {}, sl)
-print('the Loader\'s copies made:', problem or 'ok'); sys.exit(1 if problem else 0)" "$WORK/rav" "$REPO/obsidian-edition/dos" "$GAME") || exit 1
+print('the Loader\'s copies made:', problem or 'ok', *('\nleft out: ' + what for what in areas.LEFT_OUT)); sys.exit(1 if problem else 0)" "$WORK/rav" "$MADE" "$GAME") || exit 1
 python3 "$PT/startat.py" --prepare --rav   # (startat.py's jump scripts in the copy, as ravstart.sh)
 [ -f "$WORK/dsun.pid" ] && kill -9 "$(cat "$WORK/dsun.pid")" 2>/dev/null; sleep 1
 if [ ! -d "$F" ]; then     # (the big files linked, the rest copied: the game writes its saves and roster)

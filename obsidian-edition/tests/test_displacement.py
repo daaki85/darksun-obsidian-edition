@@ -76,11 +76,11 @@ class ItemTests(unittest.TestCase):
 
     def test_its_number_ships(self):
         """Every item Alagorn knows by its area has a number in the shipped book, the ones he is given: but
-        Draj's market's (area 17), whose shops are still to come in (vendors' magic, 2026-12-22)."""
+        Draj's market's (area 46), whose shops are still to come in (vendors' magic, 2026-12-22)."""
         from dsloader import alagorn, areas
         numbers = areas.item_numbers("sl")
         for name, identity in alagorn.AREA_ITEMS.items():
-            if identity.startswith("17/") and not any(n.startswith("17/") for n in numbers):
+            if identity.startswith("46/") and not any(n.startswith("46/") for n in numbers):
                 continue
             self.assertIn(identity, numbers, name)
             self.assertTrue(areaitems.OBJECT_FIRST <= numbers[identity] < areaitems.OBJECT_FIRST + 300)

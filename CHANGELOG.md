@@ -64,6 +64,11 @@ strongest spells* on the Options tab, off at first (`enemyspells.py`). The games
 Flame Strike in Shattered Lands, looked up by a signed byte, and Chain Lightning, Prismatic Spray, Incendiary Cloud, Meteor
 Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. It works at once, in Dark Sun Recompiled too.
 
+**No yellow paint from bone, ring and studded armor** (both games, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
+shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
+turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
+gold in leather. **Dev**: `BONE_SHADES`, `LEATHER_SHADES` (`spritegear.py`), `test_no_gold_in_bone_or_leather`.
+
 **Spells of its own for a creature of the area editor's** (both games, branch `claude/creature-spells`). **New**: **Sheet →
 Magic → Spells of its own** picks a creature's spells one by one, the mod's among them (`areacasts.py`, `areaeditspells.py`):
 up to 7 in Shattered Lands and 15 in Wake. DSCLOG and DSCLOG2 keep a table of them and the computer weighs, aims and casts
@@ -261,6 +266,9 @@ layouts**: `"like"` in a sheet lets people of different figures share one of the
 golem brings two Elite Guards and can't be poisoned or held, and more of the king's and Ydris's men wait at the grate.
 **New**: the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak Seller two magic cloaks. **Fixed**: a dozen lines and
 awards out of order, and guards who stood idle after an alarm.
+
+**Draj's three maps are 46, 47 and 48** (branch `claude/draj-map-numbers`; kept out of players' games). **Changed**: they were
+17, 23 and 32, and a player's own map on one of those would have been left out once Draj opens.
 
 **Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40

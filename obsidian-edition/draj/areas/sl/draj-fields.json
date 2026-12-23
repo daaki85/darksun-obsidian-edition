@@ -14,7 +14,7 @@
         {
           "when": {
             "ask": "Dry weeds hide a hole in the side of the ditch. The tunnel leads back to the villa. Do you go down?",
-            "actions": [{"move": [23, 61, 88]}]
+            "actions": [{"move": [47, 61, 88]}]
           }
         }
       ]

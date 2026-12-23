@@ -31,8 +31,8 @@ class Kit(unittest.TestCase):
 
 
 # Meant to be shut: the jaguars' cages behind their bone bars (west, north, east and south squares).
-CAGES = {17: [(91, 83, 95, 87)],  # the market's bone pen, until its pegs are drawn
-         32: [(39, 7, 105, 21), *((left, 51, left + 5, 60) for left in (97, 104, 118))]}  # past the king's bars
+CAGES = {46: [(91, 83, 95, 87)],  # the market's bone pen, until its pegs are drawn
+         48: [(39, 7, 105, 21), *((left, 51, left + 5, 60) for left in (97, 104, 118))]}  # past the king's bars
 
 
 HOUSE = ["house", PAVED, 10, 10, 24, 24]
@@ -177,7 +177,7 @@ class Game(unittest.TestCase):
                 self.assertEqual(bool(shut), layout["area"] in CAGES)
                 self.assertLess(len(free - seen - shut), 10)
             found[layout["area"]] = path.name
-        self.assertEqual(found, {17: "draj-market.json", 23: "draj-villa.json", 32: "draj-pyramid.json"})
+        self.assertEqual(found, {46: "draj-market.json", 47: "draj-villa.json", 48: "draj-pyramid.json"})
 
     def test_draj_is_staged_and_no_player_gets_it(self):
         self.assertIn(DRAJ.parent, areastory.STAGED)
