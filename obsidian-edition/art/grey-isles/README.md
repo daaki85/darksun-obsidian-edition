@@ -111,7 +111,7 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1563 / 1564, robed man | `patriarch`, `tlotipec` |
 | 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
-| 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
+| 1669 / 1670, man in a tunic | `guard`, `cell-guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
 | 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin`, `kalkin-unarmed` |
 | 154 / 155, robed woman | `watcher`, `tionaca` |
 | 2329 / 2330, bare man | `doppelganger`, `cocoton` |

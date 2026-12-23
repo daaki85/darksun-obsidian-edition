@@ -303,6 +303,10 @@ script says: "left out: the area in tyr.json" and why. A foe goes for the neares
 the foes go to 1 HP, or take a longer one. A black shape for an instant as a foe's turn begins is Shattered Lands' own
 signal (Wake paints the member whose turn it is yellow). [The jaguar's films](logs/2026-12-23-draj-jaguar.md)
 
+**People with two-handed weapons**, for a look at their pictures (jump with `startat.py`): Merzol's three gladiators, 0x29 122 43; Zeefram
+and his polearm, 0x2D; in Wake a Draxan with a great sword and a gladiator with a lotulis, `--rav 0x34 30 23`. Those two are neutral until
+the creature's side byte (+15h) is 7. [How they were filmed](logs/2026-12-23-two-handed-arms.md)
+
 ### An archer's shots
 
 - **A Computer Control archer in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
