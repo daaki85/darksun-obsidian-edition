@@ -25,6 +25,7 @@ OUTER_FIGURES = {"wood-golem": (35, 540), "silt-spawn": (157, 523)}
 MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-giant": (308, 370),
                 "obsidian-golem": (35, 540),  # (Draj's: the wood golem's shape in black glass)
                 "kalkin": (26, 131),  # (Draj's Count Kalkin; the game's own 26 wears a cloak too)
+                "kalkin-unarmed": (26, 131),  # (in his cell: the same without the dagger in his strikes)
                 # Draj's people, each on the record of the one whose figure they wore before.
                 "maxtlixoco": (37, 131), "jaguar-warrior": (272, 131), "tionaca": (24, 131), "tlotipec": (257, 131),
                 "cocoton": (181, 131), "chimali": (118, 131),
@@ -42,7 +43,9 @@ RESTLESS = {"heir": TOSSING, "survivor": TOSSING}
 FIGURES = (*BASES, *ART_BASES)
 MORE_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
-FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan") + MORE_FACES
+DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay")  # (some have no figure of our own)
+FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan") + MORE_FACES + DRAJ_FACES
+FIRST_FACE = 180  # the number the first of FACES has in both games, past all of their own: add new faces at the end
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
           "attacks": (1, 12), "dice": (1, 20), "sides": (1, 100), "bonus": (-99, 99),
           "xp": (0, 2147483647), "side": (0, 7)}
@@ -333,11 +336,18 @@ def build(imports, ref, change=False):
     return obj
 
 
+def face_number(name):
+    """The portrait number a figure or face of ours speaks under, the same on every map; 0 without one."""
+    name = "son" if name == "heir" else name
+    return FIRST_FACE + FACES.index(name) if name in FACES else 0
+
+
 def portrait(stock, chunks, name):
-    if name == "heir":
-        name = "son"
-    if name not in FACES:
+    """Put NAME's face in CHUNKS under its number, and return that; 0 without one."""
+    number = face_number(name)
+    if not number:
         return 0
+    name = FACES[number - FIRST_FACE]
     face = chunk(f"sl/{name}/talk.chunk", False)
     if stock.game == "wotr":
         template = next(v for (k, n), v in chunks.items() if k == "PORT")
@@ -350,11 +360,8 @@ def portrait(stock, chunks, name):
             for x in range(inside[0]):
                 border[7+y][8+x] = mapped[y*32//inside[1]][x*32//inside[0]]
         face = art.plnr_frames([border])
-    for i in range(180, 256):
-        if chunks.get(("PORT", i), face) == face:
-            chunks["PORT", i] = face
-            return i
-    raise ValueError("No free talk portraits")
+    chunks["PORT", number] = face
+    return number
 
 
 def mapped_face(face):

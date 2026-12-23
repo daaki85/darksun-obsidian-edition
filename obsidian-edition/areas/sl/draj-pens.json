@@ -8,7 +8,9 @@
   "objects": [
     [null,[928,736,0,14,-125]], [null,[960,720,0,14,-126]], [null,[960,752,0,14,-190]],
     [null,[928,704,0,14,-127]], [null,[928,848,0,14,-90]], [null,[992,832,0,14,-90]],
-    [null,[736,608,0,14,-90]], [null,[864,608,0,14,-90]], [null,[800,560,0,14,-37]]
+    [null,[736,608,0,14,-90]], [null,[864,608,0,14,-90]], [null,[800,560,0,14,-37]],
+    [null,[800,720,0,14,-37]], [null,[832,736,0,14,{"art":"grey-isles/kalkin-unarmed","base":26}]],
+    [null,[704,720,0,14,-29]], [null,[800,560,0,14,-90]]
   ],
   "shared": {
     "Pens roll": "draj-market.json",
@@ -20,7 +22,20 @@
     "Pens seen": "draj-market.json",
     "Basin done": "draj-pyramid.json",
     "Guards roll": "draj-villa.json",
-    "Old master scared": "draj-villa.json"
+    "Old master scared": "draj-villa.json",
+    "Izel has letter": "draj-villa.json",
+    "Pehtucl has letter": "draj-villa.json",
+    "Count dead": "draj-villa.json",
+    "Count helped": "draj-villa.json",
+    "Kurzak asked": "draj-villa.json",
+    "Kurzak spared": "draj-villa.json",
+    "Kurzak has keys": "draj-villa.json",
+    "Met Kurzak": "draj-villa.json",
+    "Met Kalkin": "draj-villa.json",
+    "Kurzak roll": "draj-villa.json",
+    "Keys roll": "draj-villa.json",
+    "Cell roll": "draj-villa.json",
+    "Count cell roll": "draj-villa.json"
   },
   "shifts": [
     {
@@ -29,6 +44,18 @@
     }
   ],
   "hooks": [
+    {
+      "script": 137,
+      "before": 1176,
+      "actions": [
+        {
+          "when": {
+            "unless": "Kurzak asked",
+            "actions": [{"when": {"if": {"here": 29}, "actions": [{"set": "Kurzak spared"}]}}, {"set": "Kurzak asked"}]
+          }
+        }
+      ]
+    },
     {
       "script": 137,
       "before": 1930,
@@ -79,9 +106,10 @@
           ]
         },
         {
-          "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
+          "text": "It's you! You got out! We thought you'd be dead by now. We're chained up, see?",
           "answers": [
-            {"text": "  Who has the key?", "next": "key"},
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -97,18 +125,35 @@
           ]
         },
         {
+          "id": "new-key",
+          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "others",
           "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
-          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "since",
           "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
-          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "free",
-          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
+          "text": "Down the grate? All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -120,7 +165,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I shared my water with you! I should've let you go thirsty!"}]}
     },
     {
       "at": [960, 720, 126],
@@ -155,9 +201,10 @@
           ]
         },
         {
-          "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
+          "text": "It's you! You got out! We thought you'd be dead by now. We're chained up, see?",
           "answers": [
-            {"text": "  Who has the key?", "next": "key"},
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -173,18 +220,35 @@
           ]
         },
         {
+          "id": "new-key",
+          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "others",
           "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
-          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "since",
           "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
-          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "free",
-          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
+          "text": "Down the grate? All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -196,7 +260,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "We thought you were dead! Now you come back, and you rob us?!"}]}
     },
     {
       "at": [960, 752, 190],
@@ -231,9 +296,10 @@
           ]
         },
         {
-          "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
+          "text": "It's you! You got out! We thought you'd be dead by now. We're chained up, see?",
           "answers": [
-            {"text": "  Who has the key?", "next": "key"},
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -249,18 +315,35 @@
           ]
         },
         {
+          "id": "new-key",
+          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "others",
           "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
-          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "since",
           "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
-          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "free",
-          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
+          "text": "Down the grate? All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -272,7 +355,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I've been in chains since you left! What could I have?"}]}
     },
     {
       "at": [928, 704, 127],
@@ -307,9 +391,10 @@
           ]
         },
         {
-          "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
+          "text": "It's you! You got out! We thought you'd be dead by now. We're chained up, see?",
           "answers": [
-            {"text": "  Who has the key?", "next": "key"},
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -325,18 +410,35 @@
           ]
         },
         {
+          "id": "new-key",
+          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "others",
           "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
-          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "since",
           "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
-          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "free",
-          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
+          "text": "Down the grate? All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -348,7 +450,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'm chained by the foot, thief. My hands are fine!"}]}
     },
     {
       "at": [928, 848, 90],
@@ -380,35 +483,41 @@
       "talk": [
         {
           "id": "again-empty",
-          "text": "You killed him AGAIN? ...I'm not dying for an empty cell. I'm going home.",
+          "text": "You killed the templar again? I'm not dying for an empty cell. I'm going home.",
           "actions": [{"leave": "Pens guards"}],
           "if": ["Old master dead", "Old pens freed", {"fact": 218}]
         },
         {
           "id": "empty",
-          "text": "You killed him? ...I'm not dying for an empty cell. I'm going home.",
+          "text": "You killed the templar? I'm not dying for an empty cell. I'm going home.",
           "actions": [{"leave": "Pens guards"}],
           "if": ["Old master dead", "Old pens freed"]
         },
         {
           "id": "again",
-          "text": "You killed him AGAIN? ...Take them. Take whoever you want. I'm going home.",
+          "text": "You killed the templar again? Take the four in the cell. Take whoever you want. I'm going home.",
           "actions": [{"leave": "Pens guards"}],
           "if": ["Old master dead", {"fact": 218}]
         },
         {
           "id": "home",
-          "text": "You killed him? ...Take them. Take whoever you want. I'm going home.",
+          "text": "You killed the templar? Take the four in the cell. Take whoever you want. I'm going home.",
           "actions": [{"leave": "Pens guards"}],
           "if": "Old master dead"
         },
         {
-          "text": "Those four are gone, and he won't let me look for them. What did you SAY to him?",
+          "text": "The new templar told us to let you through. She never yells. That's worse.",
+          "if": "Izel has letter",
+          "actions": [{"set": "Pens passed"}],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "The cell's empty, and the templar won't let me look for them. What did you say to him?",
           "if": ["Old master scared", "Old pens freed"],
           "answers": [{"text": "We talked about old times. Goodbye."}]
         },
         {
-          "text": "He yelled at me to let you through. What did you SAY to him?",
+          "text": "The templar yelled at me to let you through. What did you say to him?",
           "if": "Old master scared",
           "answers": [{"text": "We talked about old times. Goodbye."}]
         },
@@ -442,7 +551,13 @@
           "actions": [{"fight": "Pens guards"}]
         }
       ],
-      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]},
+      "caught": {
+        "actions": [
+          {"say": "I've lost slaves and I've lost keys, but I'm keeping my purse! Get them!"},
+          {"fight": ["self", "Pens guards"]}
+        ]
+      }
     },
     {
       "at": [992, 832, 90],
@@ -468,7 +583,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]},
+      "caught": {"actions": [{"say": "I only shut my eyes for a moment! Thieves!"}, {"fight": ["self", "Pens guards"]}]}
     },
     {
       "at": [736, 608, 90],
@@ -494,7 +610,10 @@
         "CON": 18,
         "base CON": 18
       },
-      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]},
+      "caught": {
+        "actions": [{"say": "I won that money last night! It's mine! Get them!"}, {"fight": ["self", "Pens guards"]}]
+      }
     },
     {
       "at": [864, 608, 90],
@@ -520,7 +639,10 @@
         "CON": 18,
         "base CON": 18
       },
-      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]},
+      "caught": {
+        "actions": [{"say": "Over here! I've caught a thief! Help me hold on!"}, {"fight": ["self", "Pens guards"]}]
+      }
     },
     {
       "at": [800, 560, 37],
@@ -579,20 +701,37 @@
       },
       "talk": [
         {
-          "text": "If anybody asks about those four, you stole my key while I slept. All right?",
-          "if": ["Old master scared", "Old pens freed"],
-          "answers": [{"text": "All right. Goodbye."}]
+          "text": "I burned that letter, and I stirred the ashes.",
+          "if": ["Pehtucl has letter", "Old pens freed"],
+          "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "What are you waiting for? Take them and GO!",
-          "if": "Old master scared",
+          "text": "I burned that letter, and I stirred the ashes. Now take those four slaves and go!",
+          "if": "Pehtucl has letter",
           "answers": [{"text": "We're going. Goodbye."}]
+        },
+        {
+          "text": "If anybody asks about those four slaves, you stole my key while I slept. All right?",
+          "if": ["Old master scared", "Old pens freed"],
+          "answers": [
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
+            {"text": "All right. Goodbye."}
+          ]
+        },
+        {
+          "text": "What are you waiting for? Take those four and go!",
+          "if": "Old master scared",
+          "answers": [
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
+            {"text": "We're going. Goodbye."}
+          ]
         },
         {
           "text": "You! You killed me, and I remember every moment of it. What do you want now?",
           "if": {"fact": 218},
           "answers": [
             {"text": "  How can you be alive?", "next": "alive"},
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
             {
               "text": "  We want the people in that cell.",
               "next": "dear",
@@ -610,19 +749,120 @@
           ]
         },
         {
-          "text": "You got out of here, and you came BACK?! What do you want?",
+          "text": "You got out of here, and you came back?! What do you want?",
           "answers": [
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
             {"text": "  We want the people in that cell.", "next": "want", "unless": "Basin done"},
             {"text": "  We want the people in that cell.", "next": "left", "if": "Basin done"},
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak-cell",
+              "if": "Kurzak spared",
+              "unless": "Met Kurzak"
+            },
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak-dead",
+              "if": "Kurzak asked",
+              "unless": "Kurzak spared"
+            },
             {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We came to kill you.", "next": "fight"},
             {"text": "Nothing. Goodbye."}
           ]
         },
         {
+          "id": "letter",
+          "text": "Kalkin wrote this? I knew he'd sell me to save himself!",
+          "actions": [
+            {"take": 30063},
+            {"set": "Pehtucl has letter"},
+            {
+              "when": {
+                "if": "Pens key",
+                "actions": [{"money": 1000}, {"say": "Here's 1,000 ceramic. There was nothing on that scroll."}],
+                "else": [
+                  {"set": "Pens key"},
+                  {
+                    "say": "Here's the key to the chains. Take the slaves, and forget that you ever read this."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "kurzak-cell",
+          "text": "In a cell. Somebody had to be blamed for you, and it wasn't going to be me.",
+          "answers": [
+            {
+              "text": "  We want the slaves you have chained up.",
+              "next": "want",
+              "unless": ["Basin done", {"fact": 218}]
+            },
+            {
+              "text": "  We want the slaves you have chained up.",
+              "next": "left",
+              "if": "Basin done",
+              "unless": {"fact": 218}
+            },
+            {
+              "text": "  We want the slaves you have chained up.",
+              "next": "dear",
+              "if": {"fact": 218},
+              "unless": "Basin done"
+            },
+            {
+              "text": "  We want the slaves you have chained up.",
+              "next": "dear-left",
+              "if": [{"fact": 218}, "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "kurzak-dead",
+          "text": "You killed him. Now I can't find anybody who wants the job.",
+          "answers": [
+            {"text": "  We want the people in that cell.", "next": "want", "unless": "Basin done"},
+            {"text": "  We want the people in that cell.", "next": "left", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "kurzak-again",
+          "text": "For a guard? Don't make me laugh. It hurts, since you killed me.",
+          "answers": [
+            {
+              "text": "  We want the people in that cell.",
+              "next": "dear",
+              "if": {"fact": 218},
+              "unless": "Basin done"
+            },
+            {
+              "text": "  We want the people in that cell.",
+              "next": "dear-left",
+              "if": [{"fact": 218}, "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "alive",
           "text": "Tectuktitlay raised me himself. He told me I could die when he was done with me.",
           "answers": [
+            {
+              "text": "  Did he raise Kurzak, too?",
+              "next": "kurzak-again",
+              "if": "Kurzak asked",
+              "unless": "Kurzak spared"
+            },
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak-cell",
+              "if": "Kurzak spared",
+              "unless": "Met Kurzak"
+            },
             {
               "text": "  We want the people in that cell.",
               "next": "dear",
@@ -640,7 +880,7 @@
         },
         {
           "id": "want",
-          "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. The key is 1,000 ceramic, and you never saw me.",
+          "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. The key is 1,000 ceramic, and you didn't get it from me.",
           "answers": [
             {"text": "  Here's 1,000 ceramic.", "next": "deal", "if": {"purse": 1000}},
             {"text": "  Give us the key, or die.", "next": "fight"},
@@ -649,7 +889,7 @@
         },
         {
           "id": "left",
-          "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. The key is 1,000 ceramic, and you never saw me.",
+          "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. The key is 1,000 ceramic, and you didn't get it from me.",
           "answers": [
             {"text": "  Here's 1,000 ceramic.", "next": "deal", "if": {"purse": 1000}},
             {"text": "  Give us the key, or die.", "next": "fight"},
@@ -707,12 +947,12 @@
         },
         {
           "id": "deal",
-          "text": "Here's the key. It's always a pleasure. ...GUARDS! They're stealing Tectuktitlay's slaves!",
+          "text": "Here's the key. It's always a pleasure. Guards! They're stealing Tectuktitlay's slaves!",
           "actions": [{"pay": 1000}, {"set": "Pens key"}, {"fight": ["Old master", "Pens guards"]}]
         },
         {
           "id": "even",
-          "text": "Here's the key. Now we're even. ...No, we're not. GUARDS!",
+          "text": "Here's the key. Now we're even. No, wait. We're not. Guards!",
           "actions": [{"pay": 2000}, {"set": "Pens key"}, {"fight": ["Old master", "Pens guards"]}]
         },
         {
@@ -747,7 +987,214 @@
           "text": "Not this time! Guards!",
           "actions": [{"fight": ["Old master", "Pens guards"]}]
         }
-      ]
+      ],
+      "caught": {
+        "actions": [
+          {"say": "You cost me my slaves, and now you want my purse?! Guards!"},
+          {"fight": ["Old master", "Pens guards"]}
+        ]
+      }
+    },
+    {
+      "at": [800, 720, 37],
+      "mood": "talk",
+      "group": "Cell",
+      "sheet": {
+        "name": "Pehtucl",
+        "class 1": 19,
+        "level 1": 8,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 16,
+        "save death": 7,
+        "save wand": 11,
+        "save petrify": 10,
+        "save breath": 13,
+        "save spell": 12,
+        "WIS": 15,
+        "base WIS": 15,
+        "INT": 14,
+        "base INT": 14
+      },
+      "face": 7,
+      "gear": {},
+      "killed": {"actions": [{"set": "Old master dead"}]},
+      "talk": [
+        {
+          "text": "Izel came down here just to ask me how I slept.",
+          "if": "Count dead",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {"text": "I've been dead. It was quieter.", "if": {"fact": 218}, "answers": [{"text": "Goodbye."}]},
+        {
+          "text": "Take the count out of here! He hasn't stopped talking since they locked the door!",
+          "answers": [{"text": "Goodbye."}]
+        }
+      ],
+      "caught": {"actions": [{"say": "They took everything when they locked me up. You're too late!"}]}
+    },
+    {
+      "at": [832, 736, {"art": "grey-isles/kalkin-unarmed", "base": 26}],
+      "mood": "talk",
+      "group": "Count's cell",
+      "sheet": {
+        "name": "Kalkin",
+        "class 1": 12,
+        "level 1": 5,
+        "hp": 24,
+        "max hp": 24,
+        "rolled hp": 24,
+        "thac0": 18,
+        "save death": 12,
+        "save wand": 13,
+        "save petrify": 9,
+        "save breath": 15,
+        "save spell": 14,
+        "INT": 15,
+        "base INT": 15,
+        "WIS": 14,
+        "base WIS": 14,
+        "DEX": 13,
+        "base DEX": 13,
+        "CON": 11,
+        "base CON": 11,
+        "CHA": 16,
+        "base CHA": 16,
+        "spell set": 0,
+        "psionic set": 0
+      },
+      "face": 109,
+      "gear": {},
+      "killed": {"actions": [{"set": "Count dead"}]},
+      "talk": [
+        {
+          "text": "I paid you in gems, and you gave me to Izel!",
+          "if": "Count helped",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Kurzak spits in my water. I have seen him do it!",
+          "if": "Kurzak has keys",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Izel read my letter out loud to every guard in the place. She did my voice!",
+          "answers": [{"text": "Goodbye."}]
+        }
+      ],
+      "caught": {"actions": [{"say": "Guards! I am being robbed! Why does no one come?"}]}
+    },
+    {
+      "at": [704, 720, 29],
+      "mood": "talk",
+      "group": "Kurzak in chains",
+      "sheet": {
+        "name": "Kurzak",
+        "like": 29,
+        "STR": 12,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 12,
+        "WIS": 12,
+        "CHA": 12,
+        "hp": 35,
+        "thac0": 14
+      },
+      "gear": {},
+      "talk": [
+        {
+          "text": "You got out, and I got the chains! You're looking well, worms.",
+          "actions": [{"set": "Met Kurzak"}],
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Pehtucl's in the next cell.",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "money",
+          "text": "Pehtucl said I took money to open the grate. I took money for everything BUT the grate!",
+          "answers": [
+            {"text": "  Did he tell Tectuktitlay about us?", "next": "tell"},
+            {"text": "  Do you want to get out of here?", "next": "job", "if": "Pens key"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "tell",
+          "text": "Not 'til the war was lost. Then it was all my fault! He never said that he'd known about you from the start.",
+          "answers": [{"text": "  Who else knew?", "next": "count"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "count",
+          "text": "Some count called Kalkin. I handed Pehtucl's letters to the messenger myself.",
+          "answers": [
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "where",
+          "text": "The guards say he's at House Tsalaxa, and he won't come out of his room.",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "id": "job",
+          "text": "And live in a sewer? No! I want my job back!",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {"id": "next", "text": "I know! He asked me for my blanket. Me!", "answers": [{"text": "Goodbye."}]}
+      ],
+      "face": 5,
+      "caught": {"actions": [{"say": "Come closer. My teeth aren't in chains!"}]}
+    },
+    {
+      "at": [800, 560, 90],
+      "mood": "talk",
+      "group": "Kurzak",
+      "sheet": {
+        "name": "Kurzak",
+        "like": 29,
+        "STR": 12,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 12,
+        "WIS": 12,
+        "CHA": 12,
+        "hp": 35,
+        "thac0": 14
+      },
+      "gear": {},
+      "loot": [1013, 1022, 1023, 30032],
+      "attacked": {"actions": [{"fight": ["Kurzak", "Pens guards"]}]},
+      "talk": [
+        {
+          "text": "I'm in charge of the pens again! I bring Pehtucl his bowl, and he has to say thank you.",
+          "unless": "Old master dead",
+          "answers": [{"text": "  What about the count?", "next": "wine", "unless": "Count dead"}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "I'm in charge of the pens again! With Pehtucl gone, I can finally hear myself think.",
+          "answers": [{"text": "  What about the count?", "next": "wine", "unless": "Count dead"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "wine",
+          "text": "He asked me for wine. I sold him a cup of water. Forty ceramic!",
+          "answers": [{"text": "Goodbye."}]
+        }
+      ],
+      "face": 5,
+      "caught": {"actions": [{"say": "After my keys, are you? Come here!"}, {"fight": ["Kurzak", "Pens guards"]}]}
     }
   ],
   "encounter": [
@@ -757,7 +1204,38 @@
       "if": {"fact": 138},
       "chance": 100,
       "group": "Old master",
+      "unless": ["Old master dead", "Izel has letter"]
+    },
+    {
+      "visit": "Cell roll",
+      "every": true,
+      "if": [{"fact": 138}, "Izel has letter"],
+      "chance": 100,
+      "group": "Cell",
       "unless": "Old master dead"
+    },
+    {
+      "visit": "Count cell roll",
+      "every": true,
+      "if": [{"fact": 138}, "Izel has letter"],
+      "chance": 100,
+      "group": "Count's cell",
+      "unless": "Count dead"
+    },
+    {
+      "visit": "Kurzak roll",
+      "every": true,
+      "if": [{"fact": 138}, "Kurzak spared"],
+      "chance": 100,
+      "group": "Kurzak in chains",
+      "unless": "Kurzak has keys"
+    },
+    {
+      "visit": "Keys roll",
+      "every": true,
+      "if": [{"fact": 138}, "Kurzak has keys"],
+      "chance": 100,
+      "group": "Kurzak"
     },
     {
       "visit": "Pens roll",
