@@ -225,6 +225,8 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 - **Hidden members** (logs/2026-11-05-fight-test.md): Cilla, thief level raised to 12 in memory,
   hides at 95. Hidden, Tab + Return walks the thief up and backstabs; it is drawn solid from the
   blow on. The see-through drawing: [see-through figures](RESEARCH-PICTURES.md#see-through-figures).
+- **A Cloak of Fear in memory needs its one charge** (`addeffect.py N 18 110 1`, `ravkeys.py effect N 36 168 1`): with 0 it never
+  wears out, and two wearers frighten each other for ever, which looks like a freeze ([log](logs/2026-12-23-three-original-faults.md)).
 - Foes and effects written in memory (`foeset.py`, `addeffect.py`, `effects.py`, `kinds.py`, a
   foe's saves, level and class, Psionic Blast without a blaster, held targets on any roll):
   [fights and foes in memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
