@@ -71,7 +71,9 @@ anyone in it, the caster too: damage alone now. Its description and MAGIC.md say
 **A caught thief gets an answer of their own** (both games, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
 `caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the
 game's saved number 196, so DSCLOG and DSCLOG2 are unchanged. Everyone who talks on the Grey Isles has words for a thief, and the
-ssurran village and the giants' camp still come to help ([played](playtest/logs/2026-12-23-caught-thief.md)).
+ssurran village and the giants' camp still come to help. A second read (branch `claude/caught-lines-second-read`) gave each their own
+line, by the writing guide's checks 18 to 21. **Fixed**: in Shattered Lands someone robbed with no friends near and no
+`attacked` of their own spoke, then stood by: `CAUGHT_FAR` changed the side at a wrong address ([played](playtest/logs/2026-12-23-caught-thief.md)).
 
 **Prismatic Spray with its seven rays** (Wake of the Ravager, branch `claude/prismatic-spray`). **Fixed: the game**: the 7th-level
 wizard spell did 1d4 damage and no more. Each creature in the cone is now struck by one of the Player's Handbook's seven rays,
