@@ -366,10 +366,12 @@ class StoryDialog:
             bar.pack(pady=2)
         self.gauge = tk.Canvas(panel, bg=NIGHT, highlightthickness=0, width=self.GAUGE, height=40)
         self.gauge.pack(pady=(4, 0))
-        self.body = tk.Frame(panel, bg=NIGHT)
-        self.body.pack(fill="both", pady=8)
+        bottom = tk.Frame(panel, bg=NIGHT)
+        bottom.pack(side="bottom")  # (before the page, so that a small screen cuts the page and never these)
+        self.scrolling(panel)
         self.flush = None
         self.taken = areastory.reservations(self.stock.game, editor.path)
+        self.tabs = {}
         for bar, pages in zip(tabs, ((
                 ("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
                 ("Triggers", self.triggers), ("Rest", self.rest)), (
@@ -377,9 +379,7 @@ class StoryDialog:
                 ("Hours", lambda: areaeditpages.hours_page(self)),
                 ("Original scenes", lambda: areaeditstock.page(self)), ("Read scripts", self.read)))):
             for label, page in pages:
-                self.button(bar, label, lambda p=page: self.open_tab(p))
-        bottom = tk.Frame(panel, bg=NIGHT)
-        bottom.pack()
+                self.tabs[page] = self.button(bar, label, lambda p=page: self.open_tab(p))
         self.button(bottom, "Check area", lambda: editor.check_area(self))
         self.button(bottom, "Undo", self.undo)
         self.button(bottom, "Redo", self.redo)
@@ -389,12 +389,51 @@ class StoryDialog:
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         keys(self.window, self.undo, self.redo)
         self.settled, self.steps = copy.deepcopy(self.data), Steps()
-        self.shown = None  # the page on the screen and the placement selected then
+        self.shown = None  # the page on the screen, the placement selected then and the button it is under
+        self.tab = None
         self.put_by = {}  # {(a placement, what it did): its actor}, for changing back
         self.open_tab(self.placement)
 
     def button(self, bar, label, command):
-        self.menu.button(bar, label, command).pack(side="left", padx=3)
+        button = self.menu.button(bar, label, command)
+        button.pack(side="left", padx=3)
+        return button
+
+    def scrolling(self, panel):
+        """The page's frame. It scrolls when the screen is too low for all of it."""
+        self.frame = tk.Frame(panel, bg=NIGHT)
+        self.frame.pack(fill="both", expand=True, pady=8)
+        self.canvas = canvas = tk.Canvas(self.frame, bg=NIGHT, highlightthickness=0, yscrollincrement=2)
+        self.scrollbar = ttk.Scrollbar(self.frame, command=canvas.yview)
+        canvas.configure(yscrollcommand=self.scrollbar.set)
+        canvas.pack(side="left", fill="both", expand=True)
+        self.body = tk.Frame(canvas, bg=NIGHT)
+        inside = canvas.create_window(0, 0, anchor="nw", window=self.body)
+        self.body.bind("<Configure>", lambda e: self.measured())
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(inside, width=e.width))
+        self.window.bind("<MouseWheel>", lambda e: self.wheel(e, -24 if e.delta > 0 else 24))
+        if self.editor.x11:
+            self.window.bind("<Button-4>", lambda e: self.wheel(e, -24))
+            self.window.bind("<Button-5>", lambda e: self.wheel(e, 24))
+
+    def measured(self):
+        width, height = self.body.winfo_reqwidth(), self.body.winfo_reqheight()
+        self.canvas.configure(width=width, height=height, scrollregion=(0, 0, width, height))
+
+    def wheel(self, event, step):
+        # (a list or a text under the pointer turns by itself)
+        if self.scrollbar.winfo_manager() and event.widget.winfo_class() not in ("Listbox", "Text", "TCombobox"):
+            self.canvas.yview_scroll(step, "units")
+
+    def fit(self):
+        """Give the page a scrollbar where the window with all of it is higher than the screen."""
+        self.scrollbar.pack_forget()
+        self.window.update_idletasks()
+        self.measured()
+        self.window.update_idletasks()
+        if self.window.winfo_reqheight() > self.menu.available_height(self.window):
+            self.scrollbar.pack(side="right", fill="y", before=self.canvas)
+        self.canvas.yview_moveto(0)
 
     def row(self):
         bar = tk.Frame(self.body, bg=NIGHT)
@@ -402,10 +441,9 @@ class StoryDialog:
         return bar
 
     def open_tab(self, page):
-        self.tab = page
-        self.switch(page)
+        self.switch(page, page)
 
-    def switch(self, page):
+    def switch(self, page, tab=None):
         try:
             if self.flush:
                 self.flush()
@@ -413,18 +451,24 @@ class StoryDialog:
                 self.apply()
                 return
             self.changed()
-            self.show(page)
+            self.show(page, tab or self.tab)
         except self.errors as error:
             messagebox.showerror("Check the script", str(error), parent=self.window)
 
-    def show(self, page):
+    def show(self, page, tab):
+        if tab != self.tab:
+            for each, button in self.tabs.items():
+                if each in (tab, self.tab):
+                    self.menu.mark(button, each == tab)
+            self.tab = tab
         self.flush = None
         for widget in self.body.winfo_children():
             widget.destroy()
         page()
         self.settle()
-        self.shown = page, self.editor.selected
+        self.shown = page, self.editor.selected, tab
         self.measure()
+        self.fit()
         self.menu.show(self.window)
 
     def undo(self):
@@ -444,14 +488,14 @@ class StoryDialog:
         found = way(self.data, self.shown)
         if not found:
             return self.window.bell()
-        self.data, (page, selected) = found
+        self.data, (page, selected, tab) = found
         self.settled = copy.deepcopy(self.data)
         if selected != self.editor.selected:
             self.editor.select(selected)
         try:
-            self.show(page)
+            self.show(page, tab)
         except (LookupError, tk.TclError):  # (a page of something that isn't there at this step)
-            self.show(self.tab)
+            self.show(tab, tab)
 
     def note(self):
         """Something changed without a new page: a step of its own."""

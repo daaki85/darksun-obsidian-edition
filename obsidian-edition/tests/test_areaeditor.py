@@ -475,6 +475,74 @@ class Window(unittest.TestCase):
                 free.assert_called_once()
                 self.assertEqual(list(Path(tmp).glob("area-recovery-*")), [])
 
+    def test_the_scripts_window_keeps_its_buttons_on_a_low_screen(self):
+        import tkinter as tk
+        window = self.open("sl")
+        self.person(window)
+        with patch.object(type(window.menu), "available_height", staticmethod(lambda w: 520)):
+            dialog = self.scripts(window)
+            self.press(dialog.body, "Talk")
+            window.root.update()
+            apply = next(w for w in self.widgets(dialog.window) if isinstance(w, tk.Button) and w["text"] == "Apply")
+            self.assertLessEqual(apply.winfo_rooty() + apply.winfo_height(),
+                                 dialog.window.winfo_rooty() + dialog.window.winfo_height())
+            self.assertTrue(dialog.scrollbar.winfo_ismapped())
+            dialog.canvas.yview_moveto(1)
+            window.root.update()
+            give = next(w for w in self.widgets(dialog.body) if isinstance(w, tk.Button) and w["text"] == "Give item")
+            self.assertLessEqual(give.winfo_rooty() + give.winfo_height(), apply.winfo_rooty())
+        dialog.open_tab(dialog.placement)
+        window.root.update()
+        self.assertFalse(dialog.scrollbar.winfo_ismapped())
+
+    def test_the_scripts_window_marks_the_page_that_is_open(self):
+        from dsloader.editormenu import AMBER
+        window = self.open("sl")
+        dialog = self.scripts(window)
+        def marked():
+            return [b["text"] for b in dialog.tabs.values() if b["highlightbackground"] == AMBER]
+        self.assertEqual(marked(), ["Placement"])
+        self.press(dialog.window, "Quest flags")
+        self.assertEqual(marked(), ["Quest flags"])
+        dialog.data["flags"] = {"The watch": {"number": 157, "bit": 0}}
+        dialog.note()
+        self.press(dialog.window, "Triggers")
+        dialog.undo()
+        self.assertEqual(marked(), ["Quest flags"])
+
+    def test_the_font_has_an_at_sign_of_its_own(self):
+        for game in GAMES:
+            font = self.open(game).menu.font
+            self.assertNotEqual(font.glyph("@"), font.glyph("%"))
+            for sign in "@|":
+                width, data = font.glyph(sign)
+                self.assertEqual(len(data), width * font.height)
+
+    def test_a_doorway_box_says_which_numbers_it_needs(self):
+        from dsloader.editor import Editor
+        self.assertEqual(Editor.door_numbers("Door there (x y width height)", "59 57 5 1"), [59, 57, 5, 1])
+        for label, text, says in (("Door there (x y width height)", "", "Door there needs four numbers"),
+                                  ("Arrival here (x y)", "4 b", "Arrival here needs two numbers"),
+                                  ("Neighbour area", "2 3", "Neighbour area needs one number")):
+            with self.assertRaisesRegex(ValueError, says):
+                Editor.door_numbers(label, text)
+
+    def test_a_talk_names_the_flag_or_counter_that_is_missing(self):
+        from dsloader import areaeditstory
+        window = self.open("sl")
+        self.person(window)
+        for line, says in (("set The watch", 'no flag called "The watch"'), ("if The watch", 'no flag called "The watch"'),
+                           ("add Blades 1", 'no counter called "Blades"'),
+                           ("if count Blades >= 3", 'no counter called "Blades"')):
+            dialog = self.scripts(window)
+            self.press(dialog.body, "Talk")
+            actor = next(a for a in dialog.data["actors"] if "talk" in a)
+            actor["talk"] = areaeditstory.parse(f"Line Hello.\nAnswer end Yes.\n{line}\nAnswer end No.", True)
+            dialog.flush = None
+            with self.assertRaisesRegex(ValueError, says):
+                dialog.apply()
+            dialog.window.destroy()
+
 
 if __name__ == "__main__":
     unittest.main()

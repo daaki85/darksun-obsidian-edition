@@ -98,6 +98,30 @@ class ShatteredLands(unittest.TestCase):
                 self.assertIn(("BMP ", picture), shown)
 
 
+    def test_what_the_owners_are_left_with(self):
+        """Arant, his Cahulaks +1 in both hands, has no shield; the Announcer has the dagger his figure holds."""
+        from dsloader import game, gff, npcgear, worldgear
+        objects = gff.read_gff((Path(SL) / "SEGOBJEX.GFF").read_bytes())
+        numbers = worldgear.header_numbers(objects)
+        cahulaks = worldgear.weapon(worldgear.weaponchoice.PLAIN[worldgear.KIND("cahulaks")], 1)
+        for gift, more, has, hasnt, tag in (
+                ("Greenbright", [cahulaks], game.CAHULAKS_TYPE, worldgear.WOODEN_SHIELD_TYPE, "sl-258-bone-cahulaks"),
+                ("Headsman", [], game.BONE_DAGGER_TYPE, game.METAL_GREAT_AXE_TYPE, None)):
+            with self.subTest(gift):
+                owner, record = areastory.gift_owner(gift)
+                chunks = {**objects, ("RDFF", owner): dataitems.with_items(objects["RDFF", owner], [record] + more, numbers)}
+                chunks.update(npcgear.object_chunks(chunks, only=owner))
+                imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={}, numbers=areanumbers.Numbers())
+                areastory.world_gift(imports, gift)
+                kinds = [struct.unpack_from("<H", r, game.ITEM_TYPE)[0] for r in dataitems.items_of(imports.chunks["RDFF", owner])]
+                self.assertIn(has, kinds)
+                self.assertNotIn(hasnt, kinds)
+                picture, = struct.unpack_from("<H", {**chunks, **imports.chunks}["OJFF", owner], 12)
+                with zipfile.ZipFile(npcgear.DATA) as archive:
+                    variants = json.loads(archive.read("index.json"))["sl"]["variants"]
+                self.assertEqual(picture, variants[tag]["picture"] if tag else 2219)
+
+
 @unittest.skipUnless(SL and WOTR, "needs both games")
 class BothGames(unittest.TestCase):
     @classmethod
