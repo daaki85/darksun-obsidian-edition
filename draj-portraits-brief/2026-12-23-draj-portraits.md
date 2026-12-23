@@ -1,7 +1,7 @@
 # New talk portraits for the people of Draj (2026-12-23)
 
 Daaki wants you to paint the talk portraits for the City of Draj chapter of Shattered Lands. Today its people borrow the portraits of other people in
-the game, and Daaki's rule is: "We shouldn't reuse portraits from other NPCs." There are **33 portraits in four batches**, the most important first.
+the game, and Daaki's rule is: "We shouldn't reuse portraits from other NPCs." There are **35 portraits in four batches** (33 for Draj, and two for the Grey Isles in batch 3), the most important first.
 **Portraits only.** Claude does the code, maps, texts, stats and map figures.
 
 The pictures named below are in `img-2026-12-23-draj-portraits/`, next to this note. Both are on the repository's `pr-assets` branch, in `draj-portraits-brief/`.
@@ -10,7 +10,7 @@ The pictures named below are in `img-2026-12-23-draj-portraits/`, next to this n
 
 - Repository `daaki85/darksun-obsidian-edition`. Branch from `origin/obsidian-edition`, which holds the Draj chapter now, and open the pull requests into it.
 - **One draft pull request for each batch**, for example from `codex/draj-portraits-1`. Finish batch 1 and wait for Daaki's word on it before you start
-  batch 2, so that a change of style costs five portraits and not 33.
+  batch 2, so that a change of style costs five portraits and not 35.
 - Put **one sheet** in each pull request: every portrait at true size and at 4 times, next to its person's map figure and two or three of the game's own
   portraits. Follow "Pull request images" in `AGENTS.md`.
 - **Do not merge without Daaki's OK.**
@@ -62,7 +62,7 @@ In `grey-isles-portraits.png`, our `patriarch`, `matriarch`, `daughter`, `druid`
   to somebody else.
 - Draji have coppery skin, a wide face, thin lips, dark eyes and little or no beard, and a citizen wears some headdress (Veiled Alliance, printed p. 40).
   Where a figure has golden or brown hair, follow the figure. **Only warriors may wear more than one feather.** Slaves and captives wear no jewelry.
-- No two of the 33 may look like one face with other hair. Change the angle, age, build and expression.
+- No two of the 35 may look like one face with other hair. Change the angle, age, build and expression.
 - Several people wear the same body on the map, so the portrait is where they become different people.
 - The books are for looking up. Don't copy a book picture, and never put a book page, a game file, or a picture taken out of a game file into the
   repository as an asset. Screenshots and review sheets are fine.
@@ -128,6 +128,16 @@ Daaki has approved the new figures of Tlotipec and Cocoton, in `five-new-figures
 | `sick-wizard` | The Sick Wizard | 50, long brown hair, bare shoulders, grey under the eyes, half asleep | Lost: "What day is it?" |
 | `kitchen-slave` | The Kitchen Slave | Boy of about 15, brown headcloth, thin | Eager, scared of the cook |
 | `draj-cook` | The villa's Cook | Man of 50, thick neck, brown headcloth, sweat, scowl | Bossy |
+
+### Batch 3 also has two people of the Grey Isles
+
+Daaki asked for these on 23 December. Each shares a portrait with another of our characters today. `isles-two-more.png` shows their map figures and the
+portraits they borrow. Same size, colors, files and folder as the rest.
+
+| File name | Who | Looks | How they speak |
+| --- | --- | --- | --- |
+| `gardener` | The Old Gardener on the giants' isle, a halfling dead for ages who still tends his flowers (a raaig) | **He is the Old Watcher's twin, and the talk says so: "Stop staring. He's my twin, you big fools!" So keep the same face**: blue-grey ghostly skin, wild pale blue hair, the brow, nose and glowing eyes. What differs: his head turns the other way, green leaves and a small white flower are caught in his hair, a smear of earth is on one cheek, soft green garden light falls on him in place of the lamp's glow, and he has a livelier, cross old man's look. Beside `watcher` the player must see two brothers, and not one picture used twice. | Cranky, fond of the flowers |
+| `maze-trader` | The Salt Trader, a prisoner among shapechangers in a dark hall | A man of about 55, nothing like Hadra. Pale head cloth worn loose, white stubble, a long bony face, cracked lips, salt dust in the wrinkles, a blue-grey robe. He has held still for days: eyes wide and turned to the side. Dark background. | A whisper: "Shh! Don't move." |
 
 ## Batch 4: one face for each kind
 
