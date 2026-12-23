@@ -174,11 +174,11 @@ def render(files, walls=False, grid=False, tint_alpha=90, *, wake_shadows=False)
                 put(tiles[t], c * SQ, r * SQ)
 
     if wake_shadows and mkey[0] == "MAP ":
-        # Match DSCLOG2's floor pass before objects cover it. The game's own areas have a table, and
-        # a map made in the editor gets a square of shade beside each blocked square.
+        # Match DSCLOG2's floor pass before objects cover it. The game's own areas have a table. A map
+        # made in the editor, or with its walls changed there, gets a square of shade beside each blocked square.
         from . import areashadows, wallshade
         dark = areashadows.darker("wotr", bytes(pal))
-        if num in wallshade.areas():
+        if wallshade.own_walls(num, gmap):
             wallshade.draw(canvas, num, dark)
         else:
             shade = Image.new("1", (W, H))

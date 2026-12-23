@@ -65,6 +65,7 @@ on top of the shade most of the sequel's areas have painted in. It is now drawn 
 forest ruins, the ruined keep), as Shattered Lands' artists drew theirs: from the ground a wall stands on, as long as the wall
 is tall, with slanted ends and a shade chosen for each colour of the ground. Where the floor has a thin line of shade painted
 along a wall, ours goes on from it in the same tones. The other sixteen areas look as the game was sold.
+A map whose walls you change in the area editor gets its shade from the new walls.
 The table is `dos/wall_shade.inc`, made by `playtest/wallshade.py`, and the area editor shows the same picture
 ([played](playtest/logs/2026-12-23-ravager-wall-shade.md)). **Dev**: `viewmatch.py` lays a picture of the game over the editor's.
 

@@ -1030,7 +1030,9 @@ rw_off     dw rw_now            ; +2142 offset of RW_NOW in the tail, RW_LAST af
                                 ;      RavDiceLog's "Reverse Winds" -5 on a missile's swing, RW_SWING's)
 casts_off  dw own_casts         ; +2144 offset of OWN_CASTS in the tail: the Loader's: the spells of the area
                                 ;      editor's casters (OWN SPELLS; areacasts.py; DSCLOG's +1904)
-hdr_end:                        ; +2146 (HDR_LEN: the header's end; new words go above this line)
+walls_off  dw wall_areas        ; +2146 offset of WALL_AREAS in the tail: the Loader's: it takes out an area whose
+                                ;      walls were changed in the area editor (WALL SHADOWS; wallshade.py)
+hdr_end:                        ; +2148 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -25447,8 +25449,9 @@ align 2
 ; pieces that never overlap, each a band of rows whose ends stand still or move a pixel right on every row
 ; (WS_PIECES_T). They come from the ground each wall stands on, swept 45 degrees down and right as far as the wall
 ; is high (Shattered Lands' rule), not from GMAP, whose wall marks run past the walls' pictures in places and
-; stop short of them in others. An area that isn't in the table is one made in the area editor, which marks its
-; walls exactly, and gets its shade from the marks: GMAP's cells (DS:0538h, far, 98 rows of 128 bytes; a wall
+; stop short of them in others. An area made in the area editor isn't in the table, and the Loader takes out one of
+; the game's whose walls were changed there (WALLS_OFF). It marks its walls exactly, and gets its shade from the
+; marks: GMAP's cells (DS:0538h, far, 98 rows of 128 bytes; a wall
 ; C0h, the cells beside walls and furniture 40h, which no one walks on). Each wall cell's square is swept a full
 ; cell along the light, from (0, 0) to (+16, +16): in an open cell, the north-west wall's square covers all of
 ; it, the west wall's the pixels with x <= y, the north's those with x > y: full bands right of and below walls,

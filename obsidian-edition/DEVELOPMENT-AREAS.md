@@ -205,6 +205,11 @@ An area's walls are lists of object numbers in `AREAS`: faces (seen from the fro
 change one, edit it there, run the script and assemble DSCLOG2. `test_wallshade.py` runs DSCLOG2's pass and compares
 it with the editor's picture.
 
+A game map edited in place keeps its number, and its walls may no longer be the table's. Each row of the table has the
+mark of the walls it was made for (`wallshade.marks`, from the walk map's C0h squares). `wallshade.own_walls` compares
+them: with other walls the editor's picture shades by the walk map, and the Loader takes the area out of DSCLOG2's table
+when the game starts (`wallshade.Table`, header word +2146).
+
 ## The Grey Isles
 
 All four acts of the Grey Isles play in every Shattered Lands game. Their eleven

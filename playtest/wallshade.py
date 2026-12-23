@@ -279,12 +279,18 @@ def area(game, number):
     return pieces(shade, drawn, painted), tones(game.get("PAL ", number), used, AREAS[number].tones)
 
 
+def made(folder):
+    """The table's text for the game in FOLDER."""
+    marks = {n: wallshade.marks(files(folder, n).get("GMAP", n)) for n in (*AREAS, *wallshade.OWN)}
+    return wallshade.table({n: area(files(folder, n), n) for n in AREAS}, marks)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("folder")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    text = wallshade.table({n: area(files(args.folder, n), n) for n in AREAS})
+    text = made(args.folder)
     if args.check:
         same = wallshade.TABLE.read_text() == text
         print("the table is what the files give" if same else "the table DIFFERS from what the files give")

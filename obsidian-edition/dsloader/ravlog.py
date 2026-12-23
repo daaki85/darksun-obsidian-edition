@@ -29,7 +29,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, areacasts, areapalette, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
-    gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
+    gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -1772,6 +1772,7 @@ class RavDiceLog(dicelog.DiceLog):
         self._ef_stats_written = None  # (a new helper at the same header: EF_STATS written anew)
         self._rav_stats_written = None  # (and STATS)
         self._untangled = None  # (and UNTANGLED)
+        self._walls = wallshade.Table()  # (and WALL_AREAS)
         # (and its rings: RINGS_ON, RED and RING_TAB as last written were the old helper's, and kept, RINGS_ON was
         # never set in the new one: no ring for Tab or Alt after a restart. SL's attach makes its Rings anew)
         self._rings_on = self._red_at = self._gold = self._ring_tab = None
@@ -1930,6 +1931,7 @@ class RavDiceLog(dicelog.DiceLog):
         self._untangled.update(self.game, self.tsr_hdr)
 
     _untangled: Optional[cahulaks.Untangled] = None
+    _walls = wallshade.Table()
 
     def _panel_ranges(self) -> bool:
         """DSCLOG2's combat log panel's picture (its far block, header +328:+140) and the header's
@@ -3371,6 +3373,8 @@ RavDiceLog.PASS = (
          if log._large_bits() is not None else None, says=False),  # (the creature size rule: DSCLOG2's IS_LARGE)
     _own("casts", lambda log, now, loading: log._casts.update(log.game, log.tsr_hdr)
          if log.header_holds(areacasts.HEADER["wotr"] + 2) else None, says=False),  # (the area editor's casters: OWN SPELLS)
+    _own("walls", lambda log, now, loading: log._walls.update(log.game, log.tsr_hdr)
+         if log.header_holds(wallshade.HEADER + 2) else None, says=False),  # (areas with other walls: WALL SHADOWS)
     _own("untangled", lambda log, now, loading: log._untangled_pass(), says=False),  # (the cahulaks: UNTANGLED)
     _take("learn_lines", phase=dicelog.EACH),  # (a wizard's try at a scroll: DSCLOG2's INT_LEARN)
     _take("take_text", run=lambda log, now, loading: log._take_text(now) if log.text is not None else None),

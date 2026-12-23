@@ -1,26 +1,27 @@
 ; WALL SHADOWS' table (made by playtest/wallshade.py from the game's files: do not edit).
 ; An area's number, where its pieces of shade are and how many, where its tones are and how many.
+; (walls: wallshade.marks of the game's own walk map)
 wall_areas:
-        dw 0x01, ws_pieces_01, 77, ws_tones_01, 34
-        dw 0x32, ws_pieces_32, 308, ws_tones_32, 26
-        dw 0x33, 0, 0, 0, 0
-        dw 0x34, 0, 0, 0, 0
-        dw 0x36, 0, 0, 0, 0
-        dw 0x37, ws_pieces_37, 145, ws_tones_37, 43
-        dw 0x38, 0, 0, 0, 0
-        dw 0x39, 0, 0, 0, 0
-        dw 0x3A, 0, 0, 0, 0
-        dw 0x3B, 0, 0, 0, 0
-        dw 0x3C, 0, 0, 0, 0
-        dw 0x3D, 0, 0, 0, 0
-        dw 0x3E, 0, 0, 0, 0
-        dw 0x3F, 0, 0, 0, 0
-        dw 0x41, 0, 0, 0, 0
-        dw 0x42, 0, 0, 0, 0
-        dw 0x43, 0, 0, 0, 0
-        dw 0x44, 0, 0, 0, 0
-        dw 0x45, 0, 0, 0, 0
-        dw 0xFF, 0, 0, 0, 0
+        dw 0x01, ws_pieces_01, 77, ws_tones_01, 34    ; walls e5397ab1
+        dw 0x32, ws_pieces_32, 308, ws_tones_32, 26    ; walls b24ef48d
+        dw 0x33, 0, 0, 0, 0    ; walls 410af139
+        dw 0x34, 0, 0, 0, 0    ; walls eea0efa0
+        dw 0x36, 0, 0, 0, 0    ; walls 16ec4697
+        dw 0x37, ws_pieces_37, 145, ws_tones_37, 43    ; walls 97811a2f
+        dw 0x38, 0, 0, 0, 0    ; walls 8959d527
+        dw 0x39, 0, 0, 0, 0    ; walls ca8f9dc3
+        dw 0x3A, 0, 0, 0, 0    ; walls c3fbfe78
+        dw 0x3B, 0, 0, 0, 0    ; walls 36bcb727
+        dw 0x3C, 0, 0, 0, 0    ; walls c47cb8a6
+        dw 0x3D, 0, 0, 0, 0    ; walls d7bb684a
+        dw 0x3E, 0, 0, 0, 0    ; walls 117531e7
+        dw 0x3F, 0, 0, 0, 0    ; walls a7ab3957
+        dw 0x41, 0, 0, 0, 0    ; walls c7938a9f
+        dw 0x42, 0, 0, 0, 0    ; walls 1e4a8733
+        dw 0x43, 0, 0, 0, 0    ; walls 92c52ff2
+        dw 0x44, 0, 0, 0, 0    ; walls 0bb89a66
+        dw 0x45, 0, 0, 0, 0    ; walls 8e045126
+        dw 0xFF, 0, 0, 0, 0    ; walls 367d2478
         dw 0
 ; A piece's top y, how many rows, its first and last x there (+8000h: a pixel further right on every row).
 ws_pieces_01:

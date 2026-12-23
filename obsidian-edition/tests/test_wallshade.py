@@ -5,13 +5,16 @@ import os
 from pathlib import Path
 import struct
 import sys
+import tempfile
+from types import SimpleNamespace
 import unittest
+import unittest.mock
 
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "obsidian-edition"), str(ROOT / "playtest"), str(Path(__file__).parent)]
-from dsloader import wallshade  # noqa: E402
+from dsloader import gff, icons, regionmap, wallshade  # noqa: E402
 from dsloader.areas import COLS, ROWS, SQ  # noqa: E402
 
 try:
@@ -57,7 +60,46 @@ class TableTests(unittest.TestCase):
 
     def test_the_text_and_back(self):
         shaded = {n: wallshade.areas()[n] for n in SHADED}
-        self.assertEqual(wallshade.table(shaded), wallshade.TABLE.read_text())
+        self.assertEqual(wallshade.walls().keys(), wallshade.areas().keys())
+        self.assertEqual(wallshade.table(shaded, wallshade.walls()), wallshade.TABLE.read_text())
+
+
+def region(number, gmap):
+    """An area of one floor tile with GMAP's walls, as the area editor makes one."""
+    return {("MAP ", number): bytes([1])*(COLS*ROWS), ("GMAP", number): gmap, ("ETAB", number): b"",
+            ("PAL ", number): bytes(v for n in range(256) for v in (n//4, n//4, n//4)),
+            ("TILE", 1): icons.encode([[200]*SQ for _ in range(SQ)])}
+
+
+class EditedTests(unittest.TestCase):
+    """A game map changed in place in the area editor keeps its number, but not the shade of walls it no longer has."""
+    BARE = bytes(COLS*ROWS)
+    WALLED = BARE[:12*COLS+30] + b"\xc0" + BARE[12*COLS+31:]
+
+    def shaded(self, number, gmap):
+        files = regionmap.Files(chunks=[region(number, gmap)])
+        with_shade, without = (regionmap.render(files, wake_shadows=on) for on in (True, False))
+        return {(i % SIZE[0]//SQ, i//SIZE[0]//SQ) for i, (a, b) in
+                enumerate(zip(with_shade.convert("L").tobytes(), without.convert("L").tobytes())) if a != b}
+
+    def test_the_editors_picture(self):
+        for number in (0x32, 0x34, 53):     # (one with pieces, one with none, and a free number)
+            with self.subTest(area=number):
+                self.assertEqual(self.shaded(number, self.BARE), set())
+                self.assertEqual(self.shaded(number, self.WALLED), {(31, 12), (30, 13), (31, 13)})
+
+    def test_the_games_own_walls_keep_the_table(self):
+        walls = {**wallshade.walls(), 0x32: wallshade.marks(self.WALLED)}
+        with unittest.mock.patch.object(wallshade, "walls", lambda: walls):
+            self.assertGreater(len(self.shaded(0x32, self.WALLED)), 100)
+
+    def test_the_installed_maps(self):
+        walls = {**wallshade.walls(), 0x37: wallshade.marks(self.WALLED)}
+        with tempfile.TemporaryDirectory() as folder, unittest.mock.patch.object(wallshade, "walls", lambda: walls), \
+                unittest.mock.patch.object(gff, "read_gff", lambda data: region(data[0], self.WALLED)):
+            for number in (0x32, 0x37):
+                (Path(folder)/f"RGN{number:03X}2.GFF").write_bytes(bytes([number]))
+            self.assertEqual(wallshade.edited(folder, [0x32, 0x37, 53]), {0x32})    # (only the one with other walls)
 
 
 @unittest.skipIf(Uc is None, "unicorn not installed")
@@ -127,8 +169,24 @@ class HelperTests(unittest.TestCase):
         self.scene.mu.mem_write(0x98000 + 12*COLS + 30, b"\xc0")
         screen, plain = self.draw(0x60, (320, 160)), self.ground.crop((320, 160, 640, 360)).tobytes()
         changed = {(i % 320//SQ+20, i//320//SQ+10) for i, (a, b) in enumerate(zip(screen, plain)) if a != b}
-        self.assertTrue(changed)
-        self.assertLessEqual(changed, {(31, 12), (30, 13), (31, 13)})
+        self.assertEqual(changed, {(31, 12), (30, 13), (31, 13)})
+
+    def test_a_map_edited_in_place_by_its_walk_map(self):
+        """The Loader takes its row out of the table: no shade where the game's own walls were."""
+        s, tail = self.scene, self.scene.sym["wall_areas"]
+        guest = SimpleNamespace(read=lambda at, n: bytes(s.mu.mem_read(at, n)), allow=lambda spans: None,
+                                write=lambda at, data: s.mu.mem_write(at, data))
+        s.word("hdr", TSR + s.sym["TAIL_PARAS"], wallshade.TAIL_SEG)
+        table = wallshade.Table()
+        table.update(SimpleNamespace(edited_walls=set(), guest=guest), TSR*16 + s.sym["hdr"])
+        self.assertEqual(s.get("wall_areas", 2, 10), b"\x32\0")
+        for _ in range(2):
+            table.update(SimpleNamespace(edited_walls={0x32}, guest=guest), TSR*16 + s.sym["hdr"])
+        self.assertEqual(s.get("wall_areas", 2, 10), b"\x32\x80")
+        self.assertEqual(s.get("wall_areas", 2, 0), b"\x01\0")
+        y, _, a, *_ = wallshade.areas()[0x32][0][40]
+        camera = (a-160, y-100)
+        self.assertEqual(self.draw(0x32, camera), self.ground.crop((*camera, camera[0]+320, camera[1]+200)).tobytes())
 
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR not set")
@@ -145,9 +203,7 @@ class GameFilesTests(unittest.TestCase):
         spec.loader.exec_module(cls.maker)
 
     def test_the_table_is_what_the_files_give(self):
-        maker = self.maker
-        self.assertEqual(wallshade.table({n: maker.area(maker.files(WOTR, n), n) for n in maker.AREAS}),
-                         wallshade.TABLE.read_text())
+        self.assertEqual(self.maker.made(WOTR), wallshade.TABLE.read_text())
 
     def test_painted_shade_is_not_darkened_again(self):
         """Two darknesses side by side showed as seams in Tyr's houses."""
