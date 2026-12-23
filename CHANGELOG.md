@@ -59,6 +59,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The mod's items and people in the area editor** (both games, branch `claude/editor-mod-items`). **New**: the item lists show
+every item with its picture: the games' own, all the mod makes (Headsman, the bracers, the Hooded Lantern; read from the
+finished objects file, so later ones come by themselves) and those the other maps define. A map can give, take, ask for, sell
+and hold them (`areamade.py`, `areaeditpicker.py`). Alhena, the arena's champions, Danya and El's spirit can be placed.
+
+**Undo and Redo in the area editor** (both games, #1376). **New**: Ctrl+Z and Ctrl+Y for the map, the Scripts window and its
+boxes, and a copy of unsaved work, offered at the next start if the editor was cut off.
+**The Grey Isles, area editor and pictures checked** (branch `claude/docs-isles-and-editor`). **Docs**: the last part of the
+documentation review: the Isles' and the area editor's pages checked against the layouts, the code and the editor itself, about 35
+wrong statements put right; new are a way through the Isles (PEOPLE.md, spoilers), every script instruction (AREA-EDITOR.md)
+and every JSON key (DEVELOPMENT-AREAS.md). All 143 pictures opened, 31 retaken, two new. A save made on the Isles' maps carries on
+after an update (#1351), so the warning against it is gone. The next releases are named 2.22.0 and 0.3.0.
+
 **The new spells' effects keep their names** (Wake of the Ravager, branch `claude/effect-names-room`, seen in play). **Fixed: the
 game**: after some minutes of play Cat's Grace lost its icon on the EFFECTS screen and read "C" under the portrait, and Erdlu Claw
 lost its name; Fogbolt, Friends, Iron Body, Undead Ward and In Pain would have followed. Their records were right after the game's own

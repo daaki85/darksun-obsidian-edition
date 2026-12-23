@@ -1389,6 +1389,10 @@ to check the clear approach to the seat.
   close at once, code 65), and the dice log says "The game restarted; attaching again." the moment it happens (it
   checks the copyright there). A Loader patch's change can be left out of a test start with a scratch filter on
   `gamepatch.PATCHES` (by name) to find which one does it: halving the light patches took four starts.
+- **Testing a gift** (a script's "give"): use a save with room in the packs. `selling-junk-celgor`'s are full, so the
+  talk ends in "You can't carry any more!" and nobody has it. `pens-after-arena` has room.
+- **A chest that can be lifted**: in its Look box the middle sign takes the chest onto the pointer, the right one opens
+  it. [Items in the editor](logs/2026-12-23-items-in-the-editor.md)
 - **An item's box on the inventory screen**: a right-click on the item opens it (lower for a lower
   backpack cell), a left-click on the box closes it. Escape closes the whole inventory, and
   right-clicks after that cycle the map's pointer (`pointer.py walk` puts the arrow back). Click

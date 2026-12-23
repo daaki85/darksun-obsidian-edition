@@ -855,7 +855,7 @@ class Story:
                 return [*owned, op, number(areas.number(limit, 0, 32767))] if key == "quantity" else owned
             item(self.objects, value)
             items, all_items, field = (16, 18, 0) if rav else (77, 80, 72)
-            tests = [(field, 4, number(-value)), *([(field, 3, None)] if key == "quantity" else [])]  # (as carried())
+            tests = [(field, 4, number(self.known_by(value))), *([(field, 3, None)] if key == "quantity" else [])]  # (as carried())
             query = [number(gpl.PARTY), items, all_items, tests]
             result = ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
             if key == "quantity":
@@ -1099,7 +1099,7 @@ class Story:
                         script.when(("expr", self.carried(value) + ["==", number(0)]),
                                     lambda: self.notice(script, "You can't carry any more!"))
                 else:
-                    command(script, 0x5c, 1, -value, gpl.PARTY, 9999)
+                    command(script, 0x5c, 1, self.known_by(value), gpl.PARTY, 9999)
             elif key == "heal" and actor:
                 price = areas.number(value, 1, 32767)
 
@@ -1348,13 +1348,17 @@ class Story:
                                   "unless": {"dead": self.rest_group}},
                          lambda: self.fight(script, self.groups[self.rest_group]), sleep)
 
+    def known_by(self, value):
+        """What the games' queries know object VALUE's item by. One of the mod's own goes by its picture's object."""
+        return (self.imports.shown if self.imports else {}).get(value, -value)
+
     def carried(self, value):
         """How many of object VALUE's items the party carries: the query the "has" test uses (33h).
         It matches the item's picture, which a moved gift keeps from its stock weapon object."""
         items, all_items, field = (16, 18, 0) if self.stock.game == "wotr" else (77, 80, 72)
         from . import worldgear
         record = None if self.stock.game == "wotr" else worldgear.game_object_item(self.objects, value)
-        picture = struct.unpack_from("<h", record)[0] if record else -value
+        picture = struct.unpack_from("<h", record)[0] if record else self.known_by(value)
         # The second test makes it a count, as the vase buyer's (SL GPL 71): the first alone answers
         # only 1 or 0, so a second copy looked as if it never came (played, 2026-12-22).
         query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture)), (field, 3, None)]]

@@ -214,6 +214,8 @@ def check(stock, layout, region):
                 return
             if isinstance(ref, dict) and "item" in ref and ref["item"] in layout.get("items", {}):
                 return
+            if item and isinstance(ref, dict) and set(ref) == {"made"} and ref["made"] in stock.made[0]:
+                return
             source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
             if item:
                 areastory.item(source.objects, n)

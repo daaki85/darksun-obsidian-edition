@@ -1261,6 +1261,16 @@ the active names and fitted layers. Keep this sidecar with a playthrough.
 A different installation needs the same allocation order or the same
 reservations to read saves made with new items.
 
+`{"made":"Headsman +2, metal"}` (`mod/Headsman +2, metal` in the script view) is an item of the
+mod's (`areamade.py`). The names come from the objects file the Loader makes with everything on,
+read against the game's own, so a new item of the mod's is in the lists with nothing to add. The
+editor's copy of that file is in `dos/editor`, made again when the game's files or the mod change.
+In the build the item gets an object of its own, from 29999 down, whose record still names its
+picture's object: that is the number the games know an item by, so `has`, `quantity` and `take` ask
+for it (`Imports.shown`). With the item's switch off, `stand_in` gives a stock item like it. The
+lists are `areaeditpicker.py`. An item another layout defines is copied into this one as it is
+picked (`areaitems.elsewhere`, `adopt`).
+
 Slots start at object and icon 4600. Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
 the transferred keepsakes. A modified type uses 170 plus its slot, below

@@ -37,9 +37,11 @@ RAVITEMS.GFF
 RAVITEMS.GFF.tmp
 Journal/
 dosbox-x/
+dos/editor/
 PREPCACHE.JSON
 PREPCACHE.JSON.*.tmp
 dos/*-areas.json
+dos/*-area-numbers.json
 dos/*-area-items.json
 dos/*-area-numbers.json
 area-recovery-*.json
