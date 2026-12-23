@@ -7429,7 +7429,7 @@ ww_setup:
         push cs
         pop ds
         mov si, ww_refs
-        mov cx, (ww_refs_end - ww_refs) / 4
+        mov cx, (fx_refs - ww_refs) / 4
 .ref:   lodsw
         add ax, [bp + 4]
         mov es, ax
@@ -7440,11 +7440,57 @@ ww_setup:
         stosw
         loop .ref
         mov word [es:di], (WW_AREA + 1) * 18 ; size of selector 3D0h
+        call fx_setup
         pop es
         pop ds
         popad
         pop bp
         iret
+; FX_SETUP: (WW_SETUP's, BP its frame) the game's table of effects (selector 318h: 113 records of 31 bytes, a name and
+; its icon) has no room past its end: the bytes there are selector 320h's, the monsters' special powers left to use
+; (28 entries of 33 bytes, one filled in as a monster first needs its own), and the game wrote over the names of the
+; mod's own effects 113-119 (ravspells.EFFECTS), which the Loader puts after the table in the program's file. All of
+; them copied here before the game runs, its two readers' segments (FX_REFS) pointed at the copy, and the game's own
+; bytes given back as zeros, as its file has them. DS, ES and the registers but BP lost (WW_SETUP puts them back).
+FX_SEG    equ 0x3C87                    ; (the program's: selector 318h's segment)
+FX_RECORD equ 31
+FX_GAME   equ 113                       ; (the game's own records: 0-112)
+FX_COUNT  equ 120                       ; (with the mod's: a creature's effect bits are 15 bytes)
+section tailz
+align 16
+fx_table times (FX_COUNT * FX_RECORD + 1) & ~1 db 0
+FX_TABLE_PARA equ ((tail_mid - tail_start) + (fx_table - tailz_start)) / 16 ; (its paragraph in the tail)
+section tail
+fx_setup:
+        mov ax, [bp + 4]
+        add ax, FX_SEG
+        mov ds, ax
+        mov dx, cs
+        add dx, FX_TABLE_PARA
+        mov es, dx
+        xor si, si
+        xor di, di
+        mov cx, FX_COUNT * FX_RECORD / 2
+        rep movsw
+        mov es, ax
+        mov di, FX_GAME * FX_RECORD
+        mov cx, (FX_COUNT - FX_GAME) * FX_RECORD
+        xor al, al
+        rep stosb
+        push cs
+        pop ds
+        mov si, fx_refs
+        mov cx, (ww_refs_end - fx_refs) / 4
+.ref:   lodsw
+        add ax, [bp + 4]
+        mov es, ax
+        lodsw
+        mov di, ax
+        mov ax, dx
+        stosw
+        loop .ref
+        mov word [es:di], FX_COUNT * FX_RECORD ; size of selector 318h
+        ret
 ; HS_AREAS: the 8th- and 9th-level wizard spells' areas (ravhigh.AREAS): the game's area table gives each area the
 ; spell it acts for (+0: a lasting area's damage, an instant one's targets are that spell's), so a new spell needs
 ; an area of its own. Each its template's (the offset in the copy), the place it takes (one the game's records
@@ -7469,10 +7515,15 @@ hs_areas:
                                                           ;   touched nobody), its own swirl kept (RW_PICTURE)
         dw 0x0A * 18, 0x60 * 18, DS_SPELL, 0              ; Disruption: Dispel Magic's (its own, 60h: OUT OF RANGE)
 hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
-; DOS relocation words for 41F1h. The last word is the overlay selector.
+; DOS relocation words for 41F1h. The last word is the overlay selector. Dark Sun Recompiled reads each word from
+; WW_REFS to WW_REFS_END at run time (its helper_symbols.CODE_REFS): any other of the game's keeps the segment it
+; had as the program was built, so a word rewritten at start-up must be listed between the two labels.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF
         dw 0x21E0,0x8AB, 0x271D,0x671, 0x271D,0x65A, 0x271D,0x615
         dw 0x45E8,0x3D0
+; ... and FX_SETUP's, for 3C87h, the last the overlay selector too.
+fx_refs dw 0x1C5F,0x5A4
+        dw 0x45E8,0x318
 ww_refs_end:
 
 ; Lasting areas can touch one target during both movement and its turn.
@@ -20354,6 +20405,8 @@ stink_swing:
         add word [bp + 0x0A], SP_TO_HIT
 .winds: cmp word [bp + 0x16], 1         ; (Reverse Winds: a missile from or at a creature in the winds, RW_IN_T)
         jle .pained
+        call pp_fighting                ; (not on the shot that starts a fight: it comes before the first round,
+        jz .pained                      ;   with the last fight's marks still up)
         push word rw_in_t
         call tail_call
         je .gusty

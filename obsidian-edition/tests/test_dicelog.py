@@ -929,12 +929,16 @@ class SaveTests(unittest.TestCase):
 
     def test_dispel_and_abjure(self):
         log = make_game()
-        # Dispel Magic at level 7 on the stalker's Blessed (no such effect listed: nothing to weigh)
-        e = entry(raw_for(60, 100), dicelog.DICE_SITE, words(0, 0, 1, 100),
-                  words(0, 0, 0x29, 0, 0, 0, 0, 0, 0, 7), parent_locals=locals_at(0x28, m2=7),
-                  parent_code=dicelog.DISPEL_ROLL_RETURN)
-        self.assertEqual(log.describe(e), ["    Dispel Magic on Mountain Stalker's Blessed: d100 = 60, needs 85 or "
-                                           "less (50 + 5 x 7) -> dispelled"])
+        # Dispel Magic at level 7 on the stalker's Blessed (an effect of no level: nothing to weigh)
+        def dispel(chance):  # (the chance the game worked out, under the d100's arguments)
+            return log.describe(entry(raw_for(60, 100), dicelog.DICE_SITE, words(0, 0, 1, 100, chance),
+                                      words(0, 0, 0x29, 0, 0, 0, 0, 0, 0, 7), parent_locals=locals_at(0x28, m2=7),
+                                      parent_code=dicelog.DISPEL_ROLL_RETURN))
+        self.assertEqual(dispel(85), ["    Dispel Magic on Mountain Stalker's Blessed: d100 = 60, needs 85 or "
+                                      "less (50 + 5 x 7) -> dispelled"])
+        # ... cast at the 7th level: weighed as the game weighed it, a spell's or Turn Undead's fear alike
+        self.assertEqual(dispel(50), ["    Dispel Magic on Mountain Stalker's Blessed: d100 = 60, needs 50 or "
+                                      "less (50 + 5 x 7 - 5 x 7 (its caster's level)) -> stays"])
         # Abjure at level 5 against the stalker (level 0 on its sheet): needs 6
         e = entry(raw_for(4, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), words(0, 0, 0x29, 0, 0, 0, 0, 0, 0, 5),
                   parent_code=dicelog.ABJURE_ROLL_RETURN)

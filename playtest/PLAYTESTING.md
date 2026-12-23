@@ -726,6 +726,9 @@ references. These are manual picture checks. On 16 follow the houses
 from (40,60) through (59,65) to (75,66). Look north from (64,45)
 to check the clear approach to the seat.
 
+- **Testing a save under a changed layout** (2026-12-23, [log](logs/2026-12-23-audit-fixes-played.md)): save on the map, put new pieces
+  first in the layout, remake `areas/sl-numbers.json` (`python -m dsloader.areanumbers`), start again, load. A person needs a piece
+  in `objects` too. A save made on a map the Loader leaves out stops the game as it loads.
 - **[Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
   [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)
   and a save from outside area 20. Start west of the ridge at (95,40).
