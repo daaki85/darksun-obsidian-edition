@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import struct
 import sys
 import tempfile
 import unittest
@@ -9,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areaart, areas, areastory, areaeditstory, launch  # noqa: E402
+from dsloader import areaart, areas, areastory, areaeditstory, dataitems, gff, islesart, launch  # noqa: E402
 from tests.test_areahooks import GAMES, build, ops  # noqa: E402
 
 DRAJ = Path(__file__).resolve().parents[1] / "draj" / "areas" / "sl"
@@ -117,6 +118,16 @@ class Game(unittest.TestCase):
             self.assertEqual(areas.LEFT_OUT, [])
             for layout in MAPS.values():
                 self.assertTrue((dos / f"RGN{layout['area']:02X}.GFF").exists(), layout["name"])
+            # The archive's shelf and the king's bowl, redrawn in the arena's colors, keep names of their own in the Look box.
+            objects = gff.read_gff((dos / "SEGOBJEX.GFF").read_bytes())
+            entities = gff.read_gff((dos / "RGN20.GFF").read_bytes())["ETAB", 32]
+            placed = {struct.unpack_from("<HH", entities, at): -struct.unpack_from("<h", entities, at+6)[0]
+                      for at in range(0, len(entities) - 7, 8)}
+            for actor in MAPS["draj-pyramid.json"]["actors"]:
+                x, y, scenery = actor["at"]
+                if "switch" in actor and scenery in (9565, 1309):
+                    names = [r.number for r in dataitems.records(objects["RDFF", placed[x, y]])[0] if r.kind == dataitems.NAME]
+                    self.assertEqual(names, [islesart.LOOKS[scenery]])
 
 
 if __name__ == "__main__":

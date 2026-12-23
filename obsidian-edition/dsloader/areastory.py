@@ -1987,9 +1987,10 @@ class Story:
                     node["trap"] = actor["trap"]
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
+            # (a piece redrawn for this map's colours is known by the game's own object it is a copy of)
+            look = islesart.LOOKS.get(islesart.scenery(ref) or (ref if isinstance(ref, int) else source))
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
-                              fought(self.layout, actor),
-                              islesart.LOOKS.get(islesart.scenery(ref) or source)))
+                              fought(self.layout, actor), look))
             if "sheet" in actor and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:

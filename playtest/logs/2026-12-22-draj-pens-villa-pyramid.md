@@ -64,3 +64,8 @@ for a party of the last battle's levels wasn't judged. That waits for a play fro
 - **The gate of the pen was called "Lever"**, and a shelf and a basin couldn't be clicked.
 
 Not played: saving and loading inside the three maps, the kitchen and the archive by day, and the alarm's guards at the pen.
+
+**After the whole-set check (2026-12-23).** The archive's shelf, moved from a room behind the king's bars where nobody could
+read it, is called "Shelf" and says its line. The archive's chest (111, 27) holds the two scrolls and the coffin in the hall of serpents (55,
+79) the necklace and ring its layout names, and none of the game's own armor. On the giants' isle the chief struck still
+brings all seven others, now that a fight's later groups come only if they are alive and on the map.
