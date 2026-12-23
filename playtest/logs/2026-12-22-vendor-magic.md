@@ -31,3 +31,11 @@ sequel where there is one (`ravitems.drawn`). Remove an old `RAVITEMS.GFF` from 
 of an earlier transfer keeps its old picture.
 
 No new area, no water noted.
+
+**Alagorn's menus after the move** (2026-12-23, Shattered Lands, DOSBox 0.74, `pens-after-scar`, items given in memory, nothing
+saved): Magic melee weapons lists Headsman, Linebreaker and Hayneedle and tells Headsman's story; Missile weapons lists Windlash and
+Dunesong, tells both, and goes back to the kinds after the last. Skycutter, Smoking Mirror and Maca weren't in the pack.
+
+**Learned.** The game reads 25 replies of a menu at most; one more and the script reader fails with "unknown term FEh". Alagorn
+walks a round of area 7, and `startat.py` starts it again: read `whereis.py Sage` and put the party on that place with
+`teleport.py` at once, then `walkto.py` one step, and he talks.

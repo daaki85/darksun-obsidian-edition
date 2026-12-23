@@ -107,16 +107,27 @@ class TableTests(unittest.TestCase):
         self.assertEqual(quests.status(by["isles-toma"], state(numbers={151: 0b1100})), FINISHED)
         self.assertIsNone(quests.status(by["isles-road"], state(numbers={151: 0b11})))
 
-    def test_staged_isles_bits(self):
-        """The later acts' quests read the flags their layouts name (areas/sl)."""
+    def named_bits(self, *folder):
+        """{(number, bit): the name FOLDER's layouts give it}."""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         named = {}
-        for path in glob.glob(os.path.join(root, "areas", "sl", "*.json")):
+        for path in glob.glob(os.path.join(root, *folder, "areas", "sl", "*.json")):
             with open(path, encoding="utf-8") as f:
                 for name, at in json.load(f).get("flags", {}).items():
                     if isinstance(at, dict):
                         named[at["number"], at["bit"]] = name
-        want = {
+        return named
+
+    def check_bits(self, area, named, want):
+        ours = {q.key: q for q in quests.SL_QUESTS if q.area == area}
+        self.assertEqual(ours.keys(), want.keys())
+        for key, conds in want.items():
+            self.assertEqual(tuple([named[c[1:]] for c in part]
+                                   for part in (ours[key].given, ours[key].steps, ours[key].done)), conds, key)
+
+    def test_staged_isles_bits(self):
+        """The later acts' quests read the flags their layouts name (areas/sl)."""
+        self.check_bits(quests.ISLES, self.named_bits(), {
             "isles-raiders": (["Hired"], [], ["Raid fought"]),
             "isles-pens": (["Heard the raider", "Saw the pens"], [], ["Pens freed"]),
             "isles-heir": (["Plea heard", "Flower wanted", "Flower cut", "Cure brewed"],
@@ -132,12 +143,20 @@ class TableTests(unittest.TestCase):
             "isles-hunter": ([], [], ["Third measure"]),
             "isles-peace": ([], [], ["Pact"]),
             "isles-ruler": (["Door opened", "Mirror passed", "Device taken"], ["Mirror passed", "Device taken"], ["Ruler fallen"]),
-        }
-        ours = {q.key: q for q in quests.SL_QUESTS if q.area == quests.ISLES}
-        self.assertEqual(ours.keys(), want.keys())
-        for key, conds in want.items():
-            self.assertEqual(tuple([named[c[1:]] for c in part]
-                                   for part in (ours[key].given, ours[key].steps, ours[key].done)), conds, key)
+        })
+
+    def test_staged_draj_bits(self):
+        """Draj's quests read the flags its layouts name (draj/areas/sl, till players can go there)."""
+        self.check_bits(quests.DRAJ, self.named_bits("draj"), {
+            "draj-ylakez": (["News"], [], ["Met Ylakez"]),
+            "draj-basin": (["Sickness known", "Passage shown", "Met Chimali"], ["Passage shown", "Met Chimali"], ["Basin done"]),
+            "draj-home": (["Basin done"], [], ["Serf home"]),
+            "draj-grain": (["Grain asked", "Cuetzal told", "Tally"], ["Tally"], ["Grain opened", "Balint paid"]),
+            "draj-pen": (["Met Xicotencatl"], [], ["Pen freed"]),
+            "draj-old-pens": (["Pens passed", "Pens key"], ["Pens key"], ["Old pens freed"]),
+            "draj-captives": ([], [], ["Captives freed"]),
+            "draj-tsalaxa": (["Met Ydris"], [], ["Tunnel", "House hostile", "Ydris dead"]),
+        })
 
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY
@@ -592,7 +611,7 @@ class TabTests(unittest.TestCase):
     def game(self, reading):
         """A game attached, its flags read as READING."""
         self.viewer.dice = SimpleNamespace(attached=True, quest_state=reading, journal=None,
-                                           speaker=lambda portrait: f"Portrait {portrait}",
+                                           speaker=lambda portrait, area=None: f"Portrait {portrait}",
                                            detach=lambda: None, close=lambda: None)
 
     def test_the_show_box_offers_them(self):

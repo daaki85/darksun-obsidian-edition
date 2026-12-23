@@ -309,6 +309,15 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
     which then gives them their orders and talk. 5Eh doesn't bring back someone sent to area
     255. To a square of the same map it only sets them walking straight at
     it, and a wall stops them.
+* `obelisk` (SL) gives Llod's Rod a stop on the layout's map (`areahooks.obelisk`):
+  `{"flag":"Obelisk lit","reply":"Market of Draj.","name":"the market of Draj","at":[13,85]}`. Script 82 is
+  the Rod's. Once the flag is set its menu has the reply beside the game's six, the lit ones it senses are
+  one more, and the party can be sent to `at`. `name` goes in "You are already in ...". The stone and the gem
+  that lights it are a `use` node of the layout's own (Draj's market).
+* `speakers` names who speaks under one of the game's faces from nowhere (`voice`):
+  `{"32":"The king"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
+  name without it (`speakers.new_maps`), as long as the party is on that map. Name both people for a face the
+  game's own people on the map use too: `{"82":"Captive / Bowyer"}`.
 * **The game clears every local when it loads another script, and again when
   it comes back** (DSUN.EXE file offset D0BEh, called from 9BC8h, once any yes/no
   local has been set). A 14h call from inside a stock talk made Laussa forget
@@ -518,6 +527,7 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   map. The status line alone won't do: the square under the pointer takes its place at the first move.
 - **A door being drawn** (`areaeditplace.DrawDoor`) keeps its marks in `found` and changes the layout once, after the
   fourth. Meanwhile `abroad()` names the other map, which `Editor.draw()` shows without a door in the layout.
+- **A trigger just drawn** goes to its Scripts page (`StoryDialog`'s `drawn`), whose Apply puts it on the map.
 - **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`).
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
@@ -1078,7 +1088,10 @@ and an award's level-up each wipe the box. With answers it can't wait, so put `x
 
 The game keeps one character sheet for each own word (sheet offset 16, Wake 14), and only so many: past them a creature
 is not made at all (a slave of Draj's market went missing). `share_sheet` gives placements of one creature with the same
-sheet changes one word, as the game's own guards have, so give a group one set of changes.
+sheet changes one word, as the game's own guards have, so give a group one set of changes. There is room for 16 at once, the
+party's four among them, so a map can have 12 kinds of people on it at any hour. `"like": 190` in `sheet` takes the
+character sheet of the game's creature 190 before the other changes, whatever the figure, so a whole street can share
+one. `hp`, the abilities without "base" and the other current values are the creature's own and don't split it.
 
 Sight is command 1Bh, as the caravan's guards use it (SL MAS 26). Both
 blows come from 65h, one script a creature, so the builder joins them and
@@ -1275,7 +1288,9 @@ hour, flags). `areas.install` reads the layouts from it and adds a script to
 the Loader's copy that writes the map's saved numbers (16h) and moves the
 party (5Eh). Once a save is loaded, the dice log moves the clock on to the
 hour and puts a box trigger that runs the script on the eight squares round
-the leader, once for each load (a clock that goes back). The records'
+the leader, once for each load (a clock that goes back). Only the leader's
+own step sets off such a box (its byte +0Ah is 0), and any member can lead,
+so they stand round `leader_square()` and follow it. The records'
 addresses are `playtest/startat.py`'s. The saves are read as the game starts
 and put back when it closes.
 

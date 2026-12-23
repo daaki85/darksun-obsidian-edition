@@ -50,7 +50,9 @@ class Maps(unittest.TestCase):
     def test_nothing_opens_before_the_war_is_won(self):
         # The maps themselves can only be reached by the pipe. What stands on the game's own maps asks first.
         self.assertTrue(all(t["if"] == WAR_WON for t in MAPS["draj-sewers.json"]["triggers"]))
-        self.assertEqual(MAPS["draj-teaquetzl.json"]["encounter"]["if"], WAR_WON)
+        serf, *freed = MAPS["draj-teaquetzl.json"]["encounter"]
+        self.assertEqual(serf["if"], WAR_WON)
+        self.assertTrue(all("Serf home" in place["if"] for place in freed))  # (told that his brother is awake)
         self.assertTrue(all(h["if"] == WAR_WON for name in ("draj-market.json", "draj-pens.json")
                             for h in MAPS[name]["hooks"]))
         self.assertTrue(all(WAR_WON in (e["if"] if isinstance(e["if"], list) else [e["if"]])

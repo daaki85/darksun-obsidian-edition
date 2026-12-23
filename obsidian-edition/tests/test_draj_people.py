@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from dsloader import areastory
+from dsloader import areasheet, areastory
 from tests.test_draj_way_in import MAPS
 
 VILLA, PYRAMID, PENS = (MAPS[f"draj-{name}.json"] for name in ("villa", "pyramid", "pens"))
@@ -93,6 +93,39 @@ class People(unittest.TestCase):
         # Those who guard them now are placed anew, under numbers of their own, by encounters that wait for it too.
         groups = {name for place in PENS["encounter"] for name in areastory.group_names(place["group"])}
         self.assertEqual({actor["group"] for actor in PENS["actors"]}, groups)
+
+    def test_there_are_character_sheets_for_everybody(self):
+        """The game keeps 16 at once, four of them the party's: past them it makes nobody. The market wanted 13, so
+        Ydris's men never came to the grate and a captive was missing from the pen (played, 2026-12-23)."""
+        def sheet(actor):
+            changes = actor.get("sheet", {})
+            return (json.dumps(changes.get("like", actor["at"][2])),
+                    frozenset((k, v) for k, v in changes.items() if k in areasheet.FIELDS and areasheet.FIELDS[k].sheet))
+        for name, layout in MAPS.items():
+            for hour in (12, 0):
+                there = {None}
+                timed = set()
+                for place in nodes(layout.get("encounter", [])):
+                    if "group" in place:
+                        groups = set(areastory.group_names(place["group"]))
+                        timed |= groups
+                        spans = [test["hour"] for test in listed(place) if isinstance(test, dict) and "hour" in test]
+                        if all((a <= hour < b) if a < b else (hour >= a or hour < b) for a, b in spans):
+                            there |= groups
+                there |= {actor.get("group") for actor in layout.get("actors", [])} - timed  # (an ambush, at any hour)
+                sheets = {sheet(actor) for actor in layout.get("actors", []) if actor.get("group") in there and "mood" in actor}
+                self.assertLessEqual(len(sheets), 12, (name, hour, sheets))
+
+    def test_every_award_is_told(self):
+        """Its message is what plays the fanfare, and the Journal keeps it."""
+        for name, layout in MAPS.items():
+            for node in nodes(layout):
+                for actions in node.values():
+                    if isinstance(actions, list):
+                        for i, action in enumerate(actions):
+                            if isinstance(action, dict) and "xp" in action:
+                                self.assertEqual(actions[i-1], {"message": f"The party gains {action['xp']:,} experience points!"},
+                                                 name)
 
 
 if __name__ == "__main__":

@@ -177,7 +177,9 @@ stop `ravdice.py` first and the window (by pid) before running it again (the gam
 use the sequel's layout made from SL's. No moment out of a fight at the start: the opening talk ends in
 the ambush, so the inventory screen (to check the gear's slot names) waits for a later save.
 
-**Its first fight** (logs/2026-11-19-ravager-fight.md): the opening talk (3, Return) ends in the
+**Its first fight** (logs/2026-11-19-ravager-fight.md): for a new game start `ravdice.py` at the title menu
+(`RAV_MENU=1 sh ravstart.sh`, then `S`), as the Loader does: attached in the middle of this fight it can leave a figure
+without its weapon till the next frame (logs/2026-12-23-weapons-in-hand.md). The opening talk (3, Return) ends in the
 Draxans' ambush, a fight at once; in a fight USE opens for the one whose turn it is (DS:426Dh, SL's
 4979h). Right clicks on bare floor cycle the pointer: arrow, sword, look (the mode at DS:1440h: 1 the arrow; a talk's end sets it back to the arrow, and the arrow keys walk only with the arrow); a figure under it turns
 red; a look opens a box (name, level, weapons) that a click on it closes. Creature records: 31h
