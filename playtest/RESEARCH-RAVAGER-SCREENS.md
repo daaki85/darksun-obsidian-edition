@@ -246,7 +246,9 @@ weapon held in a hand); the sequel's own belts are types 0, 12, 15, boots 17 and
 147h), cloaks 28 (the Stalkercloak 28 too).
 
 **An item's picture seen in the game, and its shimmer counted** (2026-11-30, logs/2026-11-30-ravager-darts-plus1.md):
-`ravsetitem.py ITEM OBJ` makes a held item any object of the Loader's copy (never saved), so its picture shows where
+(What a party brings from Shattered Lands is in the copy only after a transfer: `ravtransfer.with_added` with `lacking` giving the
+items' records makes `RAVITEMS.GFF` for a test, before the start, logs/2026-12-23-item-icons.md. After an edit with the inventory
+open, close it and open it again.) `ravsetitem.py ITEM OBJ` makes a held item any object of the Loader's copy (never saved), so its picture shows where
 the item sits: in `ravager-after-ambush` Ar'Anda's items are 0 to 3 (`ravitems.py 0`: the chest piece, the dagger in
 slot 10, the Longsword +1 in slot 3, the sling in slot 2, the bow's place), and `ravsetitem.py 3 732` puts the
 Darts +1 in the bow's place. I, her portrait (25,25): the bow's place is at game 65,51 (a right click opens its box,

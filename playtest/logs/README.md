@@ -906,3 +906,5 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-faces-sounds-festivals.md) | The area editor's faces, sounds, search boxes and `if festival`, both games |
 | [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |
 | [2026-12-23](2026-12-23-drawn-doors.md) | A door and a trigger drawn in the area editor, walked in both games |
+| [2026-12-23](2026-12-23-alagorn-stories.md) | Alagorn's new stories and the named items' box texts |
+| [2026-12-23](2026-12-23-item-icons.md) | Codex's item icons in both games' packs, and Alagorn's 67 stories as reworded |
