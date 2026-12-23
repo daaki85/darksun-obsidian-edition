@@ -348,6 +348,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   red. In a crowd a click can take the wrong figure (`ravfight.py attack` aims at a figure's place + 10,
   22). `ravfight.py fight` attacks on every party turn; the ambush was lost that way (Gerakis never
   struck).
+- **A fight at will** (2026-12-23, [log](logs/2026-12-23-audit-fixes-played.md)): `startat.py --rav 0x32 99 62` stands the
+  party by a miner; with the sword pointer a click on him shoots the leader's missile weapon, before round 1, and starts it.
 - **Shooting and throwing** (2026-11-30, [log](logs/2026-11-30-halfling-sling.md)): with a missile weapon
   in the bow's place (item slot 2; the quiver is slot 1) the **sword pointer** (pointer mode 4, DS:1440h:
   one right click on bare floor from the arrow) on a foe more than a square off shoots it, even with a
