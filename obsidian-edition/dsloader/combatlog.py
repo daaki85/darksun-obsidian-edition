@@ -27,7 +27,7 @@ import struct
 from collections import deque
 from typing import Deque, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import journal, ledger, palette, smallfont
+from . import journal, ledger, palette, prismatic, smallfont
 
 TSR_HDR_OFF = 20  # DSCLOG's header: where it is in DSCLOG's segment
 TSR_DAC = 238  # ... the offset of DAC in its far block, the palette as DSCLOG last read it (768 values, 0-63)
@@ -156,6 +156,9 @@ def shorten(line: str, level: str) -> Optional[str]:
         return text
     if line.startswith("    ") or text.startswith("Initiative"):
         return None
+    spray = prismatic.short(text)
+    if spray:
+        return spray
     m = ROUND_PASSED.match(text)
     if m:
         return m.group("rounds").upper() + " SKIPPED"

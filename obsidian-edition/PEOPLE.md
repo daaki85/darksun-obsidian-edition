@@ -330,7 +330,7 @@ at it. Hear him out and say "We'll tell Hadra you're alive." for **1,000 XP** (o
 cord**. With a full pack he can't hand it over, and offers it again the next time; he gives one cord,
 never a second.
 
-Bring the cord to Hadra ("We found Toma. He sent this.") for her salt money, **300 ceramic**, and **1,500
+Bring the cord to Hadra ("He's at the cliff. He says to stay away.") for her salt money, **300 ceramic**, and **1,500
 XP**. She leaves at once for the Cliff, whatever Toma said, and Garr keeps the camp. On the Cliff she waits
 by Toma and asks the party to find a cure for his bite from the tunnel's lamp keeper. The Journal's "Hadra's
 brother" ends on her plea. The Druid's cure, brought back to Toma, ends in the Journal's "Toma's arm" (3,000

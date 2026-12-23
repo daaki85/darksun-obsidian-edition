@@ -145,7 +145,7 @@ walk is over.
   square round it.
   An enemy has **blows a round**: a warrior (a ranger too) or a monster 3, anyone else 1, and 1 more
   for each 5 levels (a monster's hit dice), by its best class. It strikes a creature once at most
-  until its own next turn, and not while helpless, Paralyzed or Afraid. A character's blow is one
+  until its own next turn, and not while helpless, Paralyzed, Petrified or Afraid. A character's blow is one
   swing, a monster's its whole set of attacks, and it costs the striker nothing of its own turn. A
   walker or shooter felled by a blow stops there. R's crosses are red where a walk draws blows, and
   with the walk arrow on one, "2 attacks of opportunity" floats over the member (the
@@ -155,7 +155,8 @@ walk is over.
 - **GUARD** (the END MOVE menu, or **G**) works as in the game, beside attacks of opportunity: the
   member ends its turn on guard and strikes the first enemy that steps beside it, with its whole set
   of attacks, until its next turn. The foes do the same when they end a turn without attacking. It
-  spends one of the member's blows a round, and it can't strike while helpless, Paralyzed or Afraid.
+  spends one of the member's blows a round, and it can't strike while helpless, Paralyzed, Petrified or
+  Afraid.
   An enemy that is already beside the member when its own move begins is struck too, before its first
   step, as in the game. The dice log: `Seneca, on Guard, strikes Templar as it steps into reach`.
 - **F10 takes a move back** (the game's own key): the character stands where

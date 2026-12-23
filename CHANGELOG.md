@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Prismatic Spray with its seven rays** (Wake of the Ravager, branch `claude/prismatic-spray`). **Fixed: the game**: the 7th-level
+wizard spell did 1d4 damage and no more. Each creature in the cone is now struck by one of the Player's Handbook's seven rays,
+1d8 (an 8: two), and one under 8 Hit Dice is blinded as well (`prismatic.py`, DSCLOG2's PRISMATIC SPRAY). The dice log names each
+ray. The Lord Warrior casts it too ([played](playtest/logs/2026-12-23-prismatic-spray.md)). **Petrified** holds a creature as
+Paralyzed does (`petrified_acts`, `petrified_turn`, `petrified_speed`), and it strikes no one who walks past (`AOO_BARRED`): the
+game gave the effect and nothing asked for it.
+
 **Three faults in the games' own code** (both games, branch `claude/use-button-and-queues`; found by ElWardoLoco's Preserver Decomp).
 **Fixed: the game**: with 100 timed effects running, a new spell's effect never ended (`timed_events_full`: the one with the least time left
 now ends early to make room). Seven answering spells at once, as from a Fireball on seven wearers of Cloak of Fear, froze the fight
@@ -135,6 +142,12 @@ Ravager the party stood about ten pixels right of its squares and nine below. **
 23 lines of talk and narration, six item texts and Alagorn's story of the Grey Scale chest: "it", "he" and "they" with nobody
 named, phrases that came up in line after line (a dead man "still holding" something), flat endings. The halflings' cure no longer
 claims to be one dose when the Druid's pot holds three. The Old Watcher tells of the broken sledge only when asked about the ruts.
+
+**A second, independent read of the Isles' lines** (Shattered Lands, branch `claude/isles-second-read`). **Fixed**: people who spoke as if
+nothing had happened: the matriarch asked for the cure after her son had drunk it, her daughter treated the party she had begged for
+help as strangers, Kivssan's spirit still asked for Dirssa to be unmasked, the guard over the empty cages attacked friends of the
+house, and the giants' chief welcomed a party that had just killed his people. The party no longer names a year nobody told it of, and the
+giants' chief says how much he pays. **Changed**: about 35 more lines, replies and Journal texts, for answers that didn't answer and two people with one line.
 
 **Three ways a fight could stop** (both games, branch `claude/fight-freeze`). **Fixed**: an archer under Computer Control with no
 arrow left and nobody in reach ends its turn: since the turn is kept for a dry quiver (2026-11-14) it shot an empty bow for ever. Scrolling the view in a
