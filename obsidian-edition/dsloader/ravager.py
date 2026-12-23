@@ -1631,6 +1631,14 @@ PATCHES: Tuple[Patch, ...] = (
     # the line of fire)
     Patch("ai_wall", 0x5EE6B, bytes.fromhex("8b46fcc1e004050800508b46fec1e004050800508b46fcc1e00405080050"
                                             "8b46fec1e00405080050"), _site(243, 0x28)),
+    # ... and a creature casts only from the program's thirteen lists: one of the area editor's maps can have a list of
+    # its own (areacasts.py, DSCLOG2's OWN SPELLS, SL's own_spells_*: site 188): the list's far pointer wherever it is read,
+    # the two tests of a list's number let past, a spell's weight (the choice and the aim), and the aim of one for itself
+    *(Patch(f"own_spells_{at:x}", at, bytes.fromhex(code), bytes((0xCD, VEC_SITE, 188, place, 0x90)))
+      for place, code, sites in ((0, "26c49f1400", (0x622A4, 0x622EF, 0x624C2, 0x624E1, 0x62E94, 0x62ED8, 0x62F80, 0x62FC4)),
+                                 (1, "268a840000", (0x5EF46, 0x5EF73)), (2, "c746ec0000", (0x5EF8A,))) for at in sites),
+    Patch("own_spells_fill", 0x6225F, bytes.fromhex("3d0d00"), bytes.fromhex("3d7f00")),
+    Patch("own_spells_find", 0x624A7, bytes.fromhex("807e060d"), bytes.fromhex("807e067f")),
     # ... and a thri-kreen's claws and bite were crushing, as the game makes every unarmed attack, so a creature
     # crushing weapons can't hurt was safe from them: the melee attack's "cmp word [bp-0Ch],0" (5C86Dh, SL's
     # ns_fist at 58226h) made DSCLOG2's KREEN_CLAWS (site 244: a party thri-kreen's natural attacks edged)

@@ -579,7 +579,7 @@ def install(folder, dos, game, other_folder=None):
 
 
 def _install(folder, dos, game, other_folder, paths=None):
-    from . import arealights, arealimits, areastory, areaweather, icons, prepcache, ravager, worldgear
+    from . import areacasts, arealights, arealimits, areastory, areaweather, icons, prepcache, ravager, worldgear
     if paths is None:
         # (the maps that ship first: a player's own with one's area would leave out all that need it)
         ours = areanumbers.shipped_layouts(game)
@@ -618,6 +618,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     objects = object_data = None
     objects_changed = False
     taken, built, weather, music = {}, {}, {}, {}
+    casters = 0
     # The game's files as they are now: a slot that was free at Save can have been filled since (a region
     # added, or a script moving the party there; PR #1062), so it is checked again here.
     reasons = stock_slot_reasons(stock)
@@ -685,7 +686,9 @@ def _install(folder, dos, game, other_folder, paths=None):
             if timed:
                 sky, night, *more = climate or [None, None]
                 climate = [sky, night, timed, *more[1:]]
-            climate = arealights.marked(climate, borrowed.lights)
+            climate = areacasts.marked(arealights.marked(climate, borrowed.lights), borrowed.casts)
+            if casters + len(borrowed.casts) > areacasts.ROWS:
+                raise ValueError(f"the maps have more than {areacasts.ROWS} creatures with spells of their own")
             made = gff.write_gff(data, region)
         except ERRORS as e:
             LEFT_OUT.append(f"the area in {path.name} ({e})")
@@ -695,6 +698,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             objects.update(edits)
             objects_changed = True
         borrowed.numbers.keep()
+        casters += len(borrowed.casts)
         inventory = borrowed.inventory
         dependencies[path.name] = set(required)
         weather[dst] = climate

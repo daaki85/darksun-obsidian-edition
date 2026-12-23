@@ -304,6 +304,7 @@ FL_WAIT_SITE = NS_IMAGE + 152  # (a foe's turn's wait for an event: the map drag
 FL_THING_SITE = NS_IMAGE + 153  # (the view centred on a thing: held while the player looks round, DSCLOG's FL_HOLD)
 FL_STEP_SITE = NS_IMAGE + 154  # (the view stepped toward a spot: the same)
 FL_VIEW_SITE = NS_IMAGE + 155  # (the game's test of a thing in the view: "in it" while held)
+CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
 # table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
 # and on) never take one: they were 199-210 until PSI_DEF_SITE took 199, and the inventory's opening
@@ -1085,6 +1086,13 @@ PATCHES = (
     # walls were a single point: the four pushes (DSCLOG's NS_WALL: a wall across the line of fire)
     Patch("ai_wall", 0x5A38C, bytes.fromhex("8b46fcc1e004050800508b46fec1e004050800508b46fcc1e00405080050"
                                             "8b46fec1e00405080050"), _site(NS_WALL, 0x28)),
+    # ... and a creature casts only from ten lists of the program's, by a weight a spell: one of the area editor's maps
+    # can have a list of its own, the mod's spells among them (areacasts.py, DSCLOG's OWN SPELLS): the list read as its
+    # spells are counted out, a spell's place in it, its weight (the choice and the aim) and the aim of one for itself
+    *(Patch(name, at, bytes.fromhex(code), bytes((0xCD, VEC_CR_SPELLS, CAST_LIST_SITE, place)) + b"\x90" * (len(code) // 2 - 4))
+      for name, at, code, place in (("own_spells_list", 0x5DB0B, "268b971001", 0), ("own_spells_find", 0x5DCBE, "807e060a7c05", 1),
+                                    ("own_spells_weight", 0x5A45E, "268a840000", 2), ("own_spells_harm", 0x5A48B, "268a840000", 2),
+                                    ("own_spells_aim", 0x5A4A2, "c746ea0000", 3))),
     # ... and a shop's magic items didn't shine: the map's main loop turns the palette's colour
     # cycles; a shop (opened from a conversation) runs a loop of its own and waits in the game's
     # wait for an event. The wait's test, "or di,di / jz 084Fh", and the shop's loop's, "cmp word

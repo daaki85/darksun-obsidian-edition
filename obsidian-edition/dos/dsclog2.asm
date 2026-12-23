@@ -1028,7 +1028,9 @@ festival_day dw 0               ; +2140 the Loader's: 1 on a festival day of the
                                 ;      CHA_PRICE's FESTIVAL_STEPS more off, 40% the most
 rw_off     dw rw_now            ; +2142 offset of RW_NOW in the tail, RW_LAST after it (Reverse Winds' creatures:
                                 ;      RavDiceLog's "Reverse Winds" -5 on a missile's swing, RW_SWING's)
-hdr_end:                        ; +2144 (HDR_LEN: the header's end; new words go above this line)
+casts_off  dw own_casts         ; +2144 offset of OWN_CASTS in the tail: the Loader's: the spells of the area
+                                ;      editor's casters (OWN SPELLS; areacasts.py; DSCLOG's +1904)
+hdr_end:                        ; +2146 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -6852,7 +6854,7 @@ site_table:
         dw pp_info                          ; 185 SITE_PP_INFO (97716h: ... a right click: no spell's description for the purse)
         dw pp_hand                          ; 186 SITE_PP_HAND (630F8h: a click on the map with the talk pointer: the pick)
         dw fl_view                          ; 187 SITE_FL_VIEW (1DE9Dh: a creature in the middle of the view: "in it" while FL_HOLD)
-        dw site_none                        ; 188 (none here)
+        dw own_spells                       ; 188 SITE_OWN_SPELLS (eleven places of the computer's casting: OWN SPELLS)
         dw site_none                        ; 189 (none here)
         dw shinobi_mage                     ; 190 SITE_SHINOBI_MAGE (627D6h: the slot routine's "casts wizard spells": a Shinobi's thief class)
         dw psp_use                          ; 191 SITE_PSP_USE (6178Eh: a power's cost used: the kits', KIT_PSP)
@@ -8193,7 +8195,12 @@ ns_list:
         pushad
         push es
         xor cx, cx                  ; (CX the new spells put)
-        test byte [cs:rules], RULE_NEW_SPELLS
+        cmp word [bp + 6], 4
+        jl .member
+        push word own_list
+        call tail_call
+        jmp .done
+.member:test byte [cs:rules], RULE_NEW_SPELLS
         jz .done
         test byte [bp + 0x0C], 1
         jz .priests
@@ -8203,8 +8210,6 @@ ns_list:
         cmp dx, 9
         jg .done
         mov si, [bp + 6]
-        cmp si, 4
-        jae .done
         xor bx, bx
 .each:  cmp [cs:bx + ns_levels], dl
         jne .next
@@ -32388,6 +32393,212 @@ ai_wall:
         pop ax
         pop bp
         iret
+; ---- OWN SPELLS (site 188; DSCLOG's): a creature of the area editor's maps with spells of its own ----
+; The game's creatures cast from thirteen lists (far pointers, selector 478h:14h), each picked by the sheet's
+; spell set (+38h), and choose by a weight a spell (selector 310h), which the mod's own spells don't have. A
+; caster of an added map with spells of its own has a spell set of CT_FIRST or more, the number of its row in
+; OWN_CASTS (the Loader's): the number, CT_MOST spells as words and an end (FFFFh), a weight each and a kind each:
+; 0 cast at the party, CT_HEAL on itself at half its hit points or less, any other number on itself while that
+; effect isn't on it. A row that isn't there is an empty list. The site's second byte tells its places:
+; CT_LIST_AT  622A4h, 622EFh, 624C2h, 624E1h, 62E94h, 62ED8h, 62F80h, 62FC4h "les bx,es:[bx+14h]", list BX / 4
+;             (the two tests of a set's number, 6225Fh and 624A7h, let up to 126 by);
+; CT_WEIGHT_AT 5EF46h, 5EF73h "mov al,es:[si]", spell SI's weight (the thing: [BP+6] of the caller's frame);
+; CT_AIM_AT   5EF8Ah "mov word [bp-14h],0", where to cast spell [BP+8] of thing [BP+6]: a spell for itself at
+;             its own square, on to the routine's end with "yes"; any other as the game aims it.
+; OWN_LIST (NS_LIST's): the mod's spells among them, which the game's own loop over its 235 doesn't reach.
+CT_FIRST     equ 13
+CT_ROWS      equ 32
+CT_MOST      equ 15
+CT_WEIGHTS   equ 2 * (CT_MOST + 2)      ; (in a row: past its number, its spells and their end)
+CT_ROW       equ CT_WEIGHTS + 2 * CT_MOST
+CT_HEAL      equ 0xFF
+CT_LIST_AT   equ 0
+CT_WEIGHT_AT equ 1
+CT_AIM_OUT   equ 0x5F3B9 - 0x5EF8E      ; (from the way back, past the INT's two bytes: the routine's end, AL the answer)
+CT_THINGS_GAP equ 0x47E0 - 0x3F49       ; (DS less the things table's segment)
+CT_CREATURES equ 0xC34                  ; (... each thing's creature there, 3 bytes a thing)
+section image
+own_spells:
+        push word own_spells_t
+        jmp tail_site
+section tailz
+own_casts times CT_ROWS * CT_ROW db 0
+section tail
+own_none   dw 0xFFFF
+own_spells_t:
+        pushad                          ; (the frame from SS:DI: DS and ES, PUSHAD's registers, the INT's IP and CS)
+        push es
+        push ds
+        mov di, sp
+        lds bx, [ss:di + 36]
+        mov dl, [bx]                    ; (which place)
+        inc word [ss:di + 36]
+        mov ds, [ss:di]
+        cmp dl, CT_WEIGHT_AT
+        jb .list
+        je .weight
+; CT_AIM_AT
+        mov ax, [bp + 6]
+        mov si, [bp + 8]
+        call ct_spell
+        jc .aim_game
+        or cl, cl
+        jz .aim_game
+        imul bx, [bp + 6], WALL_THING
+        mov ax, [bx + WALL_POS]
+        shr ax, 4
+        mov dx, [bx + WALL_POS + 2]
+        shr dx, 4
+        mov bx, [bp + 0x0A]
+        mov [bx], ax
+        mov bx, [bp + 0x0C]
+        mov [bx], dx
+        mov word [ss:di + 32], 1        ; (the game's AX)
+        add word [ss:di + 36], CT_AIM_OUT
+        jmp .out
+.aim_game:
+        mov word [bp - 0x14], 0
+        jmp .out
+.list:  mov bx, [ss:di + 20]            ; (the game's BX: the set x 4)
+        mov ax, bx
+        shr ax, 2
+        cmp ax, CT_FIRST
+        jae .own
+        les bx, [es:bx + 0x14]
+        jmp .list_put
+.own:   call ct_find
+        push cs
+        pop es
+        lea bx, [bx + 2]
+        jnc .list_put
+        mov bx, own_none
+.list_put:
+        mov [ss:di + 20], bx
+        mov [ss:di + 2], es
+        jmp .out
+.weight:mov al, [es:si]
+        mov bx, [bp]                    ; (the caller's frame)
+        push ax
+        mov ax, [ss:bx + 6]
+        call ct_spell
+        pop bx
+        jnc .weight_put
+        mov al, bl
+.weight_put:
+        mov [ss:di + 32], al
+.out:   pop ds
+        pop es
+        popad
+        iret
+
+; OWN_LIST (NS_LIST's, TAIL_CALL; the list routine's frame at BP: thing [BP+6], far list [BP+8], level [BP+0Eh]):
+; the mod's spells of thing [BP+6]'s own list put in the list, CX how many. Every level asked for at once (-1), as
+; the computer's turn does. DS the game's; AX, BX, DX, SI, DI, ES changed.
+own_list:
+        xor cx, cx
+        cmp word [bp + 0x0E], -1
+        jne .ret
+        cmp dword [bp + 8], 0
+        je .ret
+        mov ax, [bp + 6]
+        call ct_row_of
+        jc .ret
+        les di, [bp + 8]
+        cld
+.each:  add bx, 2
+        mov ax, [cs:bx]
+        cmp ax, 0xFFFF
+        je .ret
+        cmp ax, 320                     ; (NS_FIRST)
+        jb .each
+        cmp cx, [bp - 4]                ; (NS_LIST_MOST)
+        jge .ret
+        stosw
+        inc cx
+        jmp .each
+.ret:   ret
+
+; CT_FIND: CS:BX the row of spell set AL, CF clear; CF set if there is none. Others kept.
+ct_find:
+        mov bx, own_casts
+.each:  cmp [cs:bx], al
+        je .out                         ; (CF clear)
+        add bx, CT_ROW
+        cmp bx, own_casts + CT_ROWS * CT_ROW
+        jb .each
+        stc
+.out:   ret
+
+; CT_ROW_OF: CS:BX the row of thing AX's own list, CF clear; CF set if it has none. CH 1 when it has more than
+; half its hit points left. DS the game's; AX changed, others kept.
+ct_row_of:
+        push es
+        mov bx, ds
+        sub bx, CT_THINGS_GAP
+        mov es, bx
+        imul bx, ax, 3
+        mov ax, [es:bx + CT_CREATURES]
+        les bx, [CREATURES_PTR]
+        imul ax, ax, 0x31
+        add bx, ax
+        push word [es:bx]               ; (its hit points)
+        mov ax, [es:bx + 4]
+        les bx, [SHEETS_PTR]
+        imul ax, ax, 0x42
+        add bx, ax
+        pop ax
+        shl ax, 1
+        cmp ax, [es:bx + 8]             ; (its most)
+        setg ch
+        mov al, [es:bx + 0x38]
+        pop es
+        cmp al, CT_FIRST
+        jae ct_find
+        ret                             ; (CF set)
+
+; CT_SPELL: for thing AX and spell SI: AL the weight that spell has now in the thing's own list, CL its kind,
+; CF clear; CF set if it has no list of its own, or not that spell. The weight is 0 for one cast on itself
+; that it doesn't need. DS the game's; AX, CX changed, others kept.
+ct_spell:
+        push dx
+        push bx
+        mov dx, ax                      ; (the thing)
+        call ct_row_of
+        jc .out
+        mov ax, bx
+        mov cl, CT_MOST
+.each:  add bx, 2
+        cmp [cs:bx], si
+        je .found
+        dec cl
+        jnz .each
+        stc
+        jmp .out
+.found: sub bx, ax                      ; (2 x its place, from 1)
+        shr bx, 1
+        add bx, ax
+        mov al, [cs:bx + CT_WEIGHTS - 1]
+        mov cl, [cs:bx + CT_WEIGHTS - 1 + CT_MOST]
+        or cl, cl
+        jz .out                         ; (CF clear)
+        cmp cl, CT_HEAL
+        jne .effect
+        or ch, ch
+        jz .have
+        jmp .spare
+.effect:
+        xchg ax, dx
+        push word has_effect
+        call seg_call
+        xchg ax, dx
+        jne .have
+.spare: xor al, al
+.have:  clc
+.out:   pop bx
+        pop dx
+        ret
+section image
+
 ; the wall spells (their records' +0Ch 2, a wall's target: RESOURCE.GFF's, ravlog.spell_table; the tail's, KIT_WORD_IN's)
 section tail
 wall_spells dw 11, 54, 55, 66, 67, 70, 75, 100, 114, 154, 161, 206, 207, 208, 214, 222, -1

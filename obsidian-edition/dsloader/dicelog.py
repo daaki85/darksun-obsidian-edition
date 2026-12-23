@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, areacasts, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -634,6 +634,7 @@ class DiceLog:
     # DSCLOG's FIRE_SUNS, the header's byte for a fire priest in the sun (daynight.fire_bits); DSCLOG2 works it
     # out itself (ravlog.RavDiceLog: None)
     fire_suns_at: Optional[int] = TSR_FIRE_SUNS
+    CASTS = "sl"  # (whose table of the area editor's casters: areacasts.Table)
 
     def __init__(self, guest: GuestMemory, record_everything: bool = False):
         self.guest = guest
@@ -707,6 +708,7 @@ class DiceLog:
         self._move_back = moveback.MoveBack()
         self._big = cahulaks.Big()
         self._large = sizes.Large()
+        self._casts = areacasts.Table(self.CASTS)
         self.hit_chance = True  # what the d20 must show to hit the chosen enemy (hitchance.py)
         self.ac_gap: Dict[int, int] = {}  # creature index -> the game's AC for it less attack_ac's, when last attacked
         self.pierced: Dict[int, int] = {}  # combatant -> its wounds from the gythka's piercing hits this fight (MANUAL_PIERCE)
@@ -908,6 +910,7 @@ class DiceLog:
         self._labels.attached()
         self._big = cahulaks.Big()
         self._large = sizes.Large()
+        self._casts = areacasts.Table(self.CASTS)
         self._targeting.forget()
         # (a game restarted in the same DOSBox has a new DSCLOG at the same header: its lock table
         # written anew, and its T and S counts taken afresh as the start, audit 2026-11-11)
@@ -2262,7 +2265,7 @@ class DiceLog:
             return []
         # the game rules' tables first, each on its own: DSCLOG's cahulaks tangle (who is too big)
         # and size rule (who is large) never left stale by a cosmetic step failing before them
-        for table in (self._big, self._large):
+        for table in (self._big, self._large, self._casts):
             try:
                 table.update(self.game, self.tsr_hdr)
             except (struct.error, IndexError, ValueError):

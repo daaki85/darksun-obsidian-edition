@@ -794,6 +794,8 @@ fire_suns  db 0                 ; +1903 the Loader's (daynight.fire_bits): bit N
                                 ;      a fire priest with the sun on it, its priest spells a level
                                 ;      higher (SKY_LEVEL; DAY AND NIGHT); bit 7 (FESTIVAL_DAY) on a
                                 ;      festival day of the Merchants' Calendar (festivals.py: CHA_PRICE)
+casts_off  dw own_casts         ; +1904 offset of OWN_CASTS in the tail: the Loader's: the spells of the area
+                                ;      editor's casters, behind CASTS_MARK (OWN SPELLS; areacasts.py)
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -17000,6 +17002,10 @@ FL_WAIT_SITE equ NS_IMAGE + 152  ; 1A935h: a foe's turn's wait for an event (FRE
 FL_THING_SITE equ NS_IMAGE + 153 ; 1E7F2h: the view centred on a thing (FL_HOLD)
 FL_STEP_SITE equ NS_IMAGE + 154  ; 278FBh: the view stepped toward a spot (FL_HOLD)
 FL_VIEW_SITE equ NS_IMAGE + 155  ; 1AC7Dh: the game's test of a thing in the view (FL_HOLD)
+CAST_LIST_SITE equ NS_IMAGE + 156 ; five places of the computer's casting, told apart by a byte after the site's (OWN SPELLS)
+CT_ROWS      equ 32             ; (... OWN_CASTS' rows, each its number, CT_MOST spells, their weights and kinds)
+CT_MOST      equ 7
+CT_ROW       equ 1 + 3 * CT_MOST
 LINE_SITE    equ NS_IMAGE + 149   ; 0DEBAh: the line test's clear line (UNSEEN)
 unseen:
         call if_frame           ; (it calls the game: interrupts as the caller had them)
@@ -21082,7 +21088,13 @@ site_tab:
         site FL_THING_SITE, fl_thing
         site FL_STEP_SITE, fl_step
         site FL_VIEW_SITE, fl_view
+        site CAST_LIST_SITE, own_spells
 SITE_COUNT equ ($ - site_tab) / 2
+
+own_spells:                     ; (OWN SPELLS, the tail's)
+        call tail_go
+        dw own_spells_far
+        iret
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
 ns_cmp:
@@ -28860,6 +28872,8 @@ sb_done    dw 0                         ; +6 the Loader's: the SELL_SEQ it has s
 sb_text    times 24 db 0                ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
            db 'LIGHT'
+casts_mark db 'CASTS'                   ; (the Loader writes OWN_CASTS only behind this mark, as NIGHT_ON's)
+own_casts  times CT_ROWS * CT_ROW db 0  ; (the Loader's, +1904: OWN SPELLS)
 night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_TAB only behind this mark: a
                                         ;   helper of before this pass has no +1901 of its own)
 night_on   db 0                         ; (the Loader's, +1901: 1 while the map is drawn in the hour's
@@ -31722,6 +31736,206 @@ is_preserver_t:
         ret
 .yes:   stc
         ret
+; ---- OWN SPELLS: a creature of the area editor's maps with a list of spells of its own (areacasts.py) ----
+; The game's creatures cast from ten lists of seven spells (selector 408h:110h), each picked by the sheet's
+; spell set (+3Eh), and choose by a weight a spell (selector 2E8h), which the mod's own spells don't have. A
+; caster of an added map with spells of its own has a spell set of CT_FIRST or more: the number of its row in
+; OWN_CASTS (the Loader's): the number, CT_MOST spells (0 none), a weight each and a kind each: 0 cast at the
+; party, CT_HEAL on itself at half its hit points or less, any other number on itself while that effect isn't
+; on it. A row that isn't there is an empty list. The site's (CAST_LIST_SITE) second byte tells its places:
+; CT_ROW_AT   5DB0Bh "mov dx,es:[bx+110h]", spell CL of thing SI's list (BX: the set x 14 + 2 x CL), as its
+;             spells for the day are counted out;
+; CT_FIND_AT  5DCBEh "cmp byte [bp+6],0Ah / jl 5DCC9h", the place of spell [BP+8] in list [BP+6] (-1 if none),
+;             which the game looks up as a signed byte, so none of 128 or more was ever found;
+; CT_WEIGHT_AT 5A45Eh, 5A48Bh "mov al,es:[si]", spell SI's weight (the thing: [BP+6] of the caller's frame);
+; CT_AIM_AT   5A4A2h "mov word [bp-16h],0", where to cast spell [BP+8] of thing [BP+6]: a spell for itself at
+;             its own square, on to the routine's end with "yes"; any other as the game aims it.
+CT_FIRST     equ 10
+CT_HEAL      equ 0xFF
+CT_ROW_AT    equ 0
+CT_FIND_AT   equ 1
+CT_WEIGHT_AT equ 2
+CT_AIM_AT    equ 3
+CT_FIND_ON   equ 0x5DCC9 - 0x5DCC2      ; (from the way back, past the INT's two bytes: the game's own search ...
+CT_FIND_OUT  equ 0x5DCF4 - 0x5DCC2      ;   ... and the routine's end, the place in AX)
+CT_AIM_OUT   equ 0x5A729 - 0x5A4A6
+CT_PLACES    equ 0x669D                 ; (DS: each thing's place, 20h bytes a thing, sixteenths of a square)
+CT_DS equ 0                             ; (the frame from SS:DI: DS and ES, PUSHAD's registers, TAIL_GO's words,
+CT_AX equ 32                            ;   the INT's IP)
+CT_DX equ 24
+CT_BX equ 20
+CT_SI equ 8
+CT_IP equ 46
+own_spells_far:
+        pushad
+        push es
+        push ds
+        cld
+        mov di, sp
+        lds bx, [ss:di + CT_IP]
+        mov dl, [bx]                    ; (which place)
+        inc word [ss:di + CT_IP]
+        mov ds, [ss:di + CT_DS]
+        cmp dl, CT_FIND_AT
+        jb .row
+        je .find
+        cmp dl, CT_AIM_AT
+        jb .weight
+; CT_AIM_AT
+        mov ax, [bp + 6]
+        mov si, [bp + 8]
+        call ct_spell
+        jc .aim_game
+        or cl, cl
+        jz .aim_game
+        mov bx, [bp + 6]
+        shl bx, 5
+        mov ax, [bx + CT_PLACES]
+        shr ax, 4
+        mov dx, [bx + CT_PLACES + 2]
+        shr dx, 4
+        mov bx, [bp + 0x0A]
+        mov [bx], ax
+        mov bx, [bp + 0x0C]
+        mov [bx], dx
+        mov word [ss:di + CT_AX], 1
+        add word [ss:di + CT_IP], CT_AIM_OUT
+        jmp .out
+.aim_game:
+        mov word [bp - 0x16], 0
+        jmp .out
+.row:   mov ax, [ss:di + CT_BX]
+        or ax, ax
+        js .row_game
+        xor dx, dx
+        mov cx, 14
+        div cx                          ; AL the set, DL twice the place
+        cmp ax, CT_FIRST
+        jb .row_game
+        call ct_find
+        mov ax, 0xFFFF
+        jc .row_put
+        shr dx, 1
+        add bx, dx
+        movzx ax, byte [cs:bx + 1]
+        or ax, ax
+        jnz .row_put
+        dec ax
+        jmp .row_put
+.row_game:
+        mov bx, [ss:di + CT_BX]
+        mov ax, [es:bx + 0x110]
+.row_put:
+        mov [ss:di + CT_DX], ax
+        jmp .out
+.find:  movzx ax, byte [bp + 6]
+        cmp al, CT_FIRST                ; (signed, as the game's)
+        jl .find_game
+        call ct_find
+        mov cx, 0xFFFF
+        jc .find_put
+        mov al, [bp + 8]
+        inc cx
+.each:  cmp [cs:bx + 1], al
+        je .find_put
+        inc bx
+        inc cx
+        cmp cx, CT_MOST
+        jb .each
+        mov cx, 0xFFFF
+.find_put:
+        mov [ss:di + CT_AX], cx
+        add word [ss:di + CT_IP], CT_FIND_OUT
+        jmp .out
+.find_game:
+        add word [ss:di + CT_IP], CT_FIND_ON
+        jmp .out
+.weight:mov al, [es:si]
+        mov bx, [bp]                    ; (the caller's frame)
+        push ax
+        mov ax, [ss:bx + 6]
+        call ct_spell
+        pop bx
+        jnc .weight_put
+        mov al, bl
+.weight_put:
+        mov [ss:di + CT_AX], al
+.out:   pop ds
+        pop es
+        popad
+        retf
+
+; CT_FIND: CS:BX the row of spell set AL, CF clear; CF set if there is none. Others kept.
+ct_find:
+        mov bx, own_casts
+.each:  cmp [cs:bx], al
+        je .out                         ; (CF clear)
+        add bx, CT_ROW
+        cmp bx, own_casts + CT_ROWS * CT_ROW
+        jb .each
+        stc
+.out:   ret
+
+; CT_SPELL: for thing AX and spell SI: AL the weight that spell has now in the thing's own list, CL its kind,
+; CF clear; CF set if it has no list of its own, or not that spell. The weight is 0 for one cast on itself
+; that it doesn't need. DS the game's; others kept.
+ct_spell:
+        push dx
+        push bx
+        push es
+        mov dx, ax                      ; (the thing)
+        mov bx, ds
+        add bx, THINGS_SEG
+        mov es, bx
+        imul bx, ax, 3
+        mov ax, [es:bx + THINGS + 1]
+        les bx, [CREATURES]
+        imul ax, ax, 0x3A
+        add bx, ax
+        push word [es:bx]               ; (its hit points)
+        mov ax, [es:bx + 4]
+        les bx, [LV_SHEETS]
+        imul ax, ax, 0x47
+        add bx, ax
+        pop ax
+        shl ax, 1
+        cmp ax, [es:bx + 8]             ; (its most)
+        setle ch                        ; (CH 1: half or fewer left)
+        mov al, [es:bx + 0x3E]
+        cmp al, CT_FIRST
+        jl .none
+        call ct_find
+        jc .none
+        mov ax, si
+        mov cl, CT_MOST
+.each:  inc bx
+        cmp [cs:bx], al
+        je .found
+        dec cl
+        jnz .each
+.none:  stc
+        jmp .out
+.found: mov al, [cs:bx + CT_MOST]
+        mov cl, [cs:bx + 2 * CT_MOST]
+        or cl, cl
+        jz .out                         ; (CF clear)
+        cmp cl, CT_HEAL
+        jne .effect
+        or ch, ch
+        jnz .have
+        jmp .spare
+.effect:
+        xchg ax, dx
+        call ns_find_t                  ; (ES:BX changed)
+        xchg ax, dx
+        jne .have
+.spare: xor al, al
+.have:  clc
+.out:   pop es
+        pop bx
+        pop dx
+        ret
+
         align 16, db 0          ; (KEPT_PARAS counts whole paragraphs)
 tail_end:
 TAIL_BYTES equ tail_end - tail_start
