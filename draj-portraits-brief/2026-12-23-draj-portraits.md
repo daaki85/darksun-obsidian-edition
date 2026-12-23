@@ -94,11 +94,8 @@ in a wide copper band. A **cream wool poncho with red and turquoise woven stripe
 yellow fringe is too low for the portrait. No feather and no other jewelry.
 She is calm and warm, and sounds sure even when she isn't. Veiled Alliance, printed p. 43. Figure: `chimali-figure.png`, not the golden-haired one in `1-people.png`.
 
-**5. `tectuktitlay`, Tectuktitlay, the sorcerer-king.** He has no figure. Only his voice is heard, with this portrait. He is broad and jowly, with thick lips, a flat nose,
-narrow eyes and sharp cheekbones; the Black Guards share his features (Veiled Alliance, printed p. 41). He calls himself Father of Life and Master of the Two Moons, so give
-him the richest headdress of all: gold, many feathers (he is the great warrior), and two moons if they read at this size. He is turning into a dragon and hides it with
-an illusion (Dragon Kings, printed p. 10), so **he looks human, with one thing wrong**, such as eyes that are too bright or a hint of scale at the
-temple. He plays the kind host: "Visitors! Come in, come in." He smiles, and nothing about it is safe.
+**5. `tectuktitlay`, Tectuktitlay, the sorcerer-king.** He has no figure. Only his voice is heard, with this portrait. **Daaki wants him hidden: a shadow on a
+curtain, lit from behind, with a feathered headdress and two moons.** The whole description is in `2026-12-23-draj-portraits-tectuktitlay.md`.
 
 ## Batch 2: the other named people
 
