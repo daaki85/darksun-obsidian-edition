@@ -132,6 +132,11 @@ down throw no shadow, like the patient (`isles.no_shadow`): a standing figure's 
 `wall-walker` and `floater` keep their first shapes and poses to the pixel under new light: ringed tail and rows of
 scales on the one, a round ribbed dome and whole arms on the other.
 
+`jaguar` is Draj's, drawn from nothing: a body in rounded parts, posed for each frame, lit from above and slightly left and
+brought down to the coat's own eight shades (170 to 208). The rosettes sit at fixed points of the body, whole pixels, dimmer in
+the shade, and the heads are drawn by hand. In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
+Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36; `islesrules.JAGUAR`).
+
 Where a body of the game's own lies under a figure, each pixel takes its light from the same pixel of that body
 and its colour from the figure's own cloth, skin or scale. That brings back the game's near-black folds and
 hatched scales. The giants swing on Gilad's own redrawn body in every frame, because his original attack

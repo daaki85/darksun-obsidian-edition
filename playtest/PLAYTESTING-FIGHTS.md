@@ -292,6 +292,11 @@ in a test layout, each with its own name: two or three some squares off (the wal
 straight below (the attacks to the front and the back). [What a map thing's record holds, and why no foe is ever drawn
 hurt or fallen](logs/2026-12-22-figures-on-film.md)
 
+One copy does too, moved between films: a thing's place is two words of map pixels at +9 of its record in Shattered Lands
+(DS:6694h + 20h a thing, as `placefoe.py` writes it) and at +10 in Wake (DS:67BBh + 25h a thing), square x 16 + 8. A foe
+goes for the nearest member, so move the others eight squares off. Stop `record` before a third of its time, when the
+foes go to 1 HP, or take a longer one. [The jaguar's films](logs/2026-12-23-draj-jaguar.md)
+
 ### An archer's shots
 
 - **A Computer Control archer in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
