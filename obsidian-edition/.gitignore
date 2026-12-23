@@ -42,3 +42,5 @@ PREPCACHE.JSON.*.tmp
 dos/*-areas.json
 dos/*-area-items.json
 dos/*-area-numbers.json
+area-recovery-*.json
+area-recovery-*.json.*.tmp
