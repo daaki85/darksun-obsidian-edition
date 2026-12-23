@@ -473,15 +473,30 @@ In **Scripts**:
 
 Choose **Story → Placement** with a person selected and pick **Torch** or
 **Lantern** beside **Carries a light**. The light goes where they go. It
-shines from 18:00 to 06:00, and by day too where there is a roof. In
-Shattered Lands set the map's sky to **open** on **This map**, or it counts
-as roofed. Every new Wake map counts as roofed, so the light there shows
-at any hour.
+shines from 18:00 to 06:00, and by day too where there is a roof. Set the
+map's sky to **open** on **This map**, or it counts as roofed.
 
 A friend keeps the light. A foe who dies in a fight leaves a real torch or
 lantern to pick up. [**Day and night**](PLAYING-WITH-THE-MOD.md#day-and-night)
 has to be on in the Loader. **Check area** warns you about a creature with
 no hands for a light.
+
+### Choose the music
+
+Choose **Story → This map**. The list names the game's own maps that play
+each song.
+
+- **Shattered Lands** has one **Song** for a map. Most songs grow wilder in
+  the map's fights. Your map starts with the song the
+  game keeps for its number. The copied map's song is next in the list.
+- **Wake of the Ravager** plays tracks from its CD. **On the map** plays
+  once each time the party arrives, as on the game's own maps. **In fights**
+  plays over and over while a fight lasts. **Hear it** opens the track in
+  your computer's own player. Some tracks are on none of the game's maps.
+
+Leave **The game's choice** to keep what the game does by itself. The three
+mines (areas 56 to 58) share one entry in the game's list, so change the
+music on area 56. The other two follow it.
 
 ### Put a quest in the Journal
 

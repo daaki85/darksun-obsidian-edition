@@ -107,6 +107,8 @@ def map_page(dialog):
     dialog.menu.label(dialog.body, "Arrival squares are where other maps send the party: 14 94, 63 32.").pack()
     dialog.menu.label(dialog.body, "Needs these maps: their file names. All of them go in the game, or none.").pack()
 
+    from . import areaeditmedia
+    store_music = areaeditmedia.music(dialog)
     dialog.menu.label(dialog.body, "Flags kept by another map", GOLD).pack(pady=(10, 0))
     shared = data.get("shared", {})
     box = dialog.listing(dialog.row(), [f"{name}    {owner}" for name, owner in shared.items()], 56, 6)
@@ -127,6 +129,7 @@ def map_page(dialog):
         if missing:
             raise ValueError(f"No map file {', '.join(sorted(missing))}")
         put(data, "shared", shared)
+        store_music()
     dialog.flush = store
     bar = dialog.row()
     owner = choice(bar, sorted(name for name, flags in maps.items() if flags), "Choose a map")

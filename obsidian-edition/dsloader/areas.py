@@ -284,6 +284,8 @@ class Stock:
             raise ValueError("Wrong game or layout version")
         from . import areaweather
         areaweather.settings(layout)
+        from . import areamusic
+        areamusic.settings(self, layout)
         src = number(layout["source"], 1, 255)
         dst = number(layout["area"], 1, 255)
         if dst not in SLOTS[self.game] or (dst != src and dst not in FREE[self.game]):
@@ -583,7 +585,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         ours = areanumbers.shipped_layouts(game)
         paths = sorted((LAYOUTS / game).glob("*.json"), key=lambda p: (p.name not in ours, p.name))
     marker = dos / (game + "-areas.json")
-    from . import areaitems, ravitems
+    from . import areaitems, areamusic, ravitems
     item_path = dos / (game + "-area-items.json")
     book = areaitems.read(dos, game)
     before_numbers = {"reserved": book["reserved"]} if "reserved" in book else {}  # (an older Loader's: areanumbers)
@@ -593,6 +595,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         raise ValueError("The game folder must be separate from the Loader's dos folder")
     if book.get("active"):
         gff.write_atomic(str(item_path), json.dumps(before_numbers).encode())
+    areamusic.clear(dos, game)
     if not paths and not marker.exists():
         return
     stock = Stock(folder, game, other_folder)
@@ -614,7 +617,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     object_path = dos / (ravager.OBJECTS_COPY if game == "wotr" else icons.OBJECTS_FILE)
     objects = object_data = None
     objects_changed = False
-    taken, built, weather = {}, {}, {}
+    taken, built, weather, music = {}, {}, {}, {}
     # The game's files as they are now: a slot that was free at Save can have been filled since (a region
     # added, or a script moving the party there; PR #1062), so it is checked again here.
     reasons = stock_slot_reasons(stock)
@@ -693,6 +696,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         inventory = borrowed.inventory
         dependencies[path.name] = set(required)
         weather[dst] = climate
+        music[dst] = areamusic.settings(stock, layout)
         built[dst] = made
         chunks = trial
     # A route into an absent map can strand the party. Drop incomplete
@@ -722,6 +726,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         writes.append((item_path, json.dumps({**before_numbers, "active": inventory}).encode()))
     writes.append((marker, json.dumps(weather if any(weather.values()) else list(built)).encode()))
     writes += [(dos / stock.filename(n, True), data) for n, data in built.items()]
+    writes += areamusic.files(stock, dos, music)
     writes.append((scripts, packed))
     areanumbers.save(numbers, dos, game)
     before = [(f, f.read_bytes() if f.exists() else None) for f, _ in writes]
