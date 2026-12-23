@@ -34,6 +34,22 @@ A great sword, a long sword and a short sword had a loose pixel or two past the 
 forked tip on Tyr's dark stones and not on the arena's sand, so they were taken out: **judge a weapon on both games'
 floors**.
 
+## Whole blows on film
+
+After a review of the pictures the half-giants' and the thri-kreen's swords became solid blades, bone got its dark
+edge, and the cahulaks hang low while walking. Blows filmed again with those, from the stance before to the one after:
+
+| Game | Blows | Seen |
+|---|---|---|
+| Shattered Lands, the arena | Long sword, bone short sword, great axe; Gerakis's great sword toward, away and to the side; the thri-kreen's gythka toward and away | The weapon stays in the fist in each picture, the great sword one solid blade |
+| Wake of the Ravager, the opening ambush | Short sword, long sword, great axe; Gerakis's two swords and the gythka, toward and away | The same; the bone blade can be told from the stones and from the sand |
+
+To film a chosen blow: hold the foes (`foeset.py N hp=900 eff=34`; in the sequel their hit points and squares written
+again every quarter second), put each member beside a foe on the side the blow is to face, give the turn to Computer
+Control, and note the frame number of each member's thing (SL DS:6694h + 32 a thing, +11h; the sequel DS:67BBh + 37,
++12h) with the time, so the film can be cut at the blow. Frames 0-2 strike toward the viewer, 3-5 away, 6-8 to the
+side.
+
 ## Learned
 
 - **Attach the dice log at the sequel's title menu for a new game** (`RAV_LOADER=1 RAV_MENU=1 sh ravstart.sh`, then

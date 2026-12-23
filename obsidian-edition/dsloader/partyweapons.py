@@ -4,7 +4,8 @@ The game's own armed people stand and strike in the party's poses, nearly to the
 weapons are theirs: the sword of picture 246, the axe of 239, the club of 1742, the staff of 1179 and the
 gythka of the thri-kreen 2331, each lifted from the frame of the same pose. The kinds no one of the game's
 carries (the mace, the pick, the polearm, the sequel's) have their heads on those hafts. Half-giants have
-them larger, along the same lines, and the thri-kreen in their own claws.
+them larger, along the same lines, their swords solid blades with a light and a gray edge, and the thri-kreen
+in their own claws.
 
 DATA holds the drawings, one for each kind and pose: a line "kind: pose fist" (the fist's column and row in
 the drawing), then its rows. 0-4 are the blade's or head's shades, dark to light, and a-e the wood's, both in
@@ -81,7 +82,8 @@ WOOD = (129, 136, 139, 141, 182)
 # Each material's shades (game.MATERIALS), of a blade and of a heavier head
 BLADES = {1: (207, 206, 62, 63, 156), 2: (210, 210, 212, 213, 215), 3: (17, 17, 20, 24, 28), 4: (20, 212, 214, 216, 46)}
 HEADS = {0: WOOD, 1: (207, 206, 62, 63, 156), 2: (210, 211, 212, 213, 215), 3: (17, 18, 20, 24, 28), 4: (20, 22, 27, 214, 217)}
-METAL = 4
+BONE, METAL = 1, 4
+DARK_EDGE = 1
 
 Point = Tuple[int, int]
 Cell = Tuple[int, int, int, bool, bool]  # (across and down from the fist, the shade, wood, in front of the body)
@@ -218,6 +220,17 @@ def _hold(out, body, at: Point, cells: Sequence[Cell], paint: Paint, reach: int,
         out[y][x] = paint.shine[(x + 2 * y) % len(paint.shine)] if (dx, dy) in shining else (paint.wood if wood else paint.head)[shade]
 
 
+def _edged(cells: Sequence[Cell]) -> List[Cell]:
+    """CELLS with the head's lower right side in its dark shade and the rest light: bone is as pale as the desert's
+    sand, where the mixed light shades of a steel blade leave nothing to see."""
+    head = {(x, y) for x, y, _, wood, _ in cells if not wood}
+
+    def edge(x, y):
+        return ((x + 1, y) not in head and (x - 1, y) in head) or ((x, y + 1) not in head and (x, y - 1) in head)
+    return [(x, y, shade if wood else DARK_EDGE if shade < 2 or edge(x, y) else max(shade, 3), wood, front)
+            for x, y, shade, wood, front in cells]
+
+
 def _moved(cells: Sequence[Cell], held: Held) -> List[Cell]:
     return [(-x if held.mirrored else x, y, shade, wood, held.front) for x, y, shade, wood, _ in cells]
 
@@ -236,6 +249,9 @@ def draw(out, model: int, frame: int, combat: bool, items: Sequence[Tuple], pad:
         if pose == HIT and model == ELF_MAN:
             held = ELF_STRUCK_SECOND if n else ELF_STRUCK
         cells = shapes[kind_of(items[n][0]), held.pose if held else pose]
+        cells = _moved(cells, held) if held else cells
+        if items[n][1] == BONE:
+            cells = _edged(cells)
         x, y = fist(model, frame, combat, own, second=n > 0)
-        _hold(out, before, (x + pad, y + pad), _moved(cells, held) if held else cells, paint_of(items[n]),
+        _hold(out, before, (x + pad, y + pad), cells, paint_of(items[n]),
               5 if kind_of_body == HALF_GIANTS else 2, kind_of_body == THRI_KREEN)
