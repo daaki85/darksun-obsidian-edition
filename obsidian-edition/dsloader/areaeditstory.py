@@ -4,6 +4,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 
 from . import areaeditpages, areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from .areaeditsteps import Steps, keys, writes
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
 
 
@@ -371,17 +372,21 @@ class StoryDialog:
                 ("Hours", lambda: areaeditpages.hours_page(self)),
                 ("Original scenes", lambda: areaeditstock.page(self)), ("Read scripts", self.read)))):
             for label, page in pages:
-                self.button(bar, label, lambda p=page: self.switch(p))
+                self.button(bar, label, lambda p=page: self.open_tab(p))
         bottom = tk.Frame(panel, bg=NIGHT)
         bottom.pack()
         self.button(bottom, "Check area", lambda: editor.check_area(self))
+        self.button(bottom, "Undo", self.undo)
+        self.button(bottom, "Redo", self.redo)
         self.button(bottom, "Apply", lambda: self.switch(self.apply))
         self.button(bottom, "Cancel", self.close)
         self.window.bind("<Escape>", lambda e: self.close())
         self.window.protocol("WM_DELETE_WINDOW", self.close)
-        self.settled, self.touched = copy.deepcopy(self.data), False
+        keys(self.window, self.undo, self.redo)
+        self.settled, self.steps = copy.deepcopy(self.data), Steps()
+        self.shown = None  # the page on the screen and the placement selected then
         self.put_by = {}  # {(a placement, what it did): its actor}, for changing back
-        self.switch(self.placement)
+        self.open_tab(self.placement)
 
     def button(self, bar, label, command):
         self.menu.button(bar, label, command).pack(side="left", padx=3)
@@ -391,6 +396,10 @@ class StoryDialog:
         bar.pack(pady=4)
         return bar
 
+    def open_tab(self, page):
+        self.tab = page
+        self.switch(page)
+
     def switch(self, page):
         try:
             if self.flush:
@@ -398,16 +407,55 @@ class StoryDialog:
             if page == self.apply:
                 self.apply()
                 return
-            self.flush = None
-            for widget in self.body.winfo_children():
-                widget.destroy()
             self.changed()
-            page()
-            self.settle()
-            self.measure()
-            self.menu.show(self.window)
+            self.show(page)
         except self.errors as error:
             messagebox.showerror("Check the script", str(error), parent=self.window)
+
+    def show(self, page):
+        self.flush = None
+        for widget in self.body.winfo_children():
+            widget.destroy()
+        page()
+        self.settle()
+        self.shown = page, self.editor.selected
+        self.measure()
+        self.menu.show(self.window)
+
+    def undo(self):
+        self.travel(self.steps.back)
+
+    def redo(self):
+        self.travel(self.steps.on)
+
+    def travel(self, way):
+        """Undo or Redo here. What was done on the open page since it opened is a step too."""
+        try:
+            if self.flush:
+                self.flush()
+        except self.errors as error:
+            return messagebox.showerror("Check the script", str(error), parent=self.window)
+        self.changed()
+        found = way(self.data, self.shown)
+        if not found:
+            return self.window.bell()
+        self.data, (page, selected) = found
+        self.settled = copy.deepcopy(self.data)
+        if selected != self.editor.selected:
+            self.editor.select(selected)
+        try:
+            self.show(page)
+        except (LookupError, tk.TclError):  # (a page of something that isn't there at this step)
+            self.show(self.tab)
+
+    def note(self):
+        """Something changed without a new page: a step of its own."""
+        try:
+            if self.flush:
+                self.flush()
+        except self.errors:
+            pass  # (what it can't read back it says when the page is left)
+        self.changed()
 
     def settle(self):
         """Take the page as it opens for unchanged. Reading one back can write the same thing another way."""
@@ -419,9 +467,11 @@ class StoryDialog:
         self.settled = copy.deepcopy(self.data)
 
     def changed(self):
-        """Something here differs from what it opened with."""
-        self.touched = self.touched or self.data != self.settled
-        return self.touched
+        """Something here differs from what it opened with. What is new since the last look becomes a step for Undo."""
+        if self.data != self.settled:
+            self.steps.mark(self.settled, self.shown)
+            self.settled = copy.deepcopy(self.data)
+        return bool(self.steps.past)
 
     def close(self):
         try:
@@ -760,12 +810,14 @@ class StoryDialog:
                 loot.append(ids[i])
                 prices.append(None)
                 contents.insert("end", self.item(ids[i]))
+            self.note()
 
         def remove():
             for i in contents.curselection():
                 loot.pop(i)
                 prices.pop(i)
                 contents.delete(i)
+            self.note()
         bar = self.row()
         self.button(bar, "Add item", add)
         self.button(bar, "Remove item", remove)
@@ -784,6 +836,7 @@ class StoryDialog:
                     contents.delete(i)
                     contents.insert(i, label(i))
                     contents.selection_set(i)
+                self.note()
             self.button(bar, "Set price", set_price)
         source.bind("<Double-Button-1>", lambda e: add())
 
@@ -918,7 +971,7 @@ class StoryDialog:
         group.insert(0, actor.get("group", ""))
         for event, label in REACTIONS.items():
             if event != "sight" or actor["mood"] != "hostile":
-                self.button(bar, label, lambda e=event: self.switch(lambda: self.reaction(actor, e)))
+                self.button(bar, label, lambda e=event: self.switch(lambda: self.reaction(at, e)))
         # (a guard who talks, or a peaceful guardian, carries what he fights with once a fight or an
         # ambush names his group or his own talk turns on the party)
         if actor["mood"] in ("hostile", "merchant") or areastory.fought(self.data, actor):
@@ -952,8 +1005,11 @@ class StoryDialog:
                 actor["talk"] = parse(text.get("1.0", "end"), True)
         self.flush = store
 
-    def reaction(self, actor, event):
-        """What a creature does on seeing the party, when attacked or when killed."""
+    def reaction(self, at, event):
+        """What the creature placed AT does on seeing the party, when attacked or when killed."""
+        actor = next((a for a in self.data.get("actors", []) if a["at"] == at), None)
+        if actor is None:
+            raise LookupError(at)
         node = actor.get(event, {})
         bar = self.row()
         self.menu.label(bar, REACTIONS[event], GOLD).pack(side="left", padx=8)
@@ -1042,24 +1098,28 @@ class StoryDialog:
             self.button(bar, "Give item", lambda: insert("give"))
             self.button(bar, "Take item", lambda: insert("take"))
             self.button(bar, "If held", lambda: insert("if has"))
+        writes(text, self.undo, self.redo, refresh if talk else lambda: None)
         return text
 
     def triggers(self, index=0):
         rows = self.data.setdefault("triggers", [])
 
         def add():
+            if self.flush:
+                self.flush()
             x = min(areas.COLS-2, max(0, self.editor.map.canvasx(40)//(16*self.editor.zoom)))
             y = min(areas.ROWS-2, max(0, self.editor.map.canvasy(60)//(16*self.editor.zoom)))
             rows.append({"rect": [int(x), int(y), 2, 2], "actions": [{"message": "Welcome."}]})
             self.flush = None
-            self.switch(lambda: self.triggers(len(rows)-1))
+            last = len(rows) - 1
+            self.switch(lambda: self.triggers(last))
 
         def remove():
             rows.pop(index)
             self.flush = None
             self.switch(self.triggers)
         bar = self.row()
-        self.button(bar, "New trigger", lambda: self.switch(add))
+        self.button(bar, "New trigger", lambda: self.attempt(add))
         if not rows:
             return
         choice = ttk.Combobox(bar, values=[f"Trigger {i+1}" for i in range(len(rows))], state="readonly")

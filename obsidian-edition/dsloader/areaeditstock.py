@@ -62,7 +62,8 @@ def read(dialog, at=None):
         # (the words say more than the offset to whoever reads the layout later)
         hooks.append({"script": n, "before": said if len(lines) == 1 else op.at,
                       "actions": [{"message": "Something new happens."}]})
-        dialog.switch(lambda: page(dialog, len(dialog.data.get("questions", [])) + len(hooks) - 1))
+        last = len(dialog.data.get("questions", [])) + len(hooks) - 1
+        dialog.switch(lambda: page(dialog, last))
 
     def add_question():
         _, n, op, line = picked()
@@ -74,7 +75,8 @@ def read(dialog, at=None):
         questions = dialog.data.setdefault("questions", [])
         questions.append({"menu": n, "beside": words[1].strip(), "question": "New question?",
                           "answer": "New reply."})
-        dialog.switch(lambda: page(dialog, len(questions)-1))
+        last = len(questions) - 1
+        dialog.switch(lambda: page(dialog, last))
 
     bar = dialog.row()
     dialog.menu.label(bar, "Click a step, then").pack(side="left")
