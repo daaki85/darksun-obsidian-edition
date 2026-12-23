@@ -7,6 +7,7 @@ from tests.test_draj_way_in import MAPS
 
 VILLA, PYRAMID, PENS = (MAPS[f"draj-{name}.json"] for name in ("villa", "pyramid", "pens"))
 NIGHT, GUAVA = {"hour": [18, 6]}, 31031
+QUEST_THINGS = {*range(1347, 1353), 1107}  # (the six gems of Llod's obelisks, and Dinos's necklace)
 
 
 def people(name=None, group=None):
@@ -41,6 +42,11 @@ class People(unittest.TestCase):
         """The guava poisons whoever eats it (spell 98 in its item record): a mistake found by the vendors' question."""
         for actor in people():
             self.assertNotIn(GUAVA, [*actor.get("loot", []), *actor.get("shop", [])])
+
+    def test_no_chest_holds_a_thing_the_game_asks_for(self):
+        """A second gem would open an obelisk far from here: two vaults held all six, one of each."""
+        for actor in people():
+            self.assertFalse(QUEST_THINGS.intersection(n for n in actor.get("loot", []) if isinstance(n, int)), actor["at"])
 
     def test_a_level_up_never_hides_an_answer(self):
         """Its windows wipe the talk box, so experience comes with an answer or with last words, not beside a menu."""
