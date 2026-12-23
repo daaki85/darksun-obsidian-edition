@@ -5988,7 +5988,8 @@
         }
       ],
       "face": 111,
-      "sight": {"range": 4, "unless": "Agent called", "actions": [{"set": "Agent called"}, {"talk": true}]}
+      "sight": {"range": 4, "unless": "Agent called", "actions": [{"set": "Agent called"}, {"talk": true}]},
+      "caught": {"actions": [{"say": "You dare rob House Tsalaxa?!"}, {"fight": "self"}]}
     },
     {
       "at": [880, 1328, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
@@ -6065,7 +6066,8 @@
         "range": 7,
         "unless": ["Plea heard", "Daughter called"],
         "actions": [{"set": "Daughter called"}, {"talk": true}]
-      }
+      },
+      "caught": {"actions": [{"say": "You're robbing ME? Mother will hear about this!"}]}
     },
     {
       "at": [832, 1312, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "Skimmer Pilot"}}],
@@ -6111,7 +6113,8 @@
             {"text": "Goodbye."}
           ]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "I knew it! I knew you were thieves!"}]}
     },
     {
       "at": [
@@ -6139,7 +6142,8 @@
           "text": "Try the market at first light. Nobody goes in after dark.",
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "Hey! Get your hand out of there, scum!"}]}
     },
     {
       "at": [992, 1264, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
@@ -6165,7 +6169,8 @@
           "text": "You said... you said... Bah! Enough!",
           "actions": [{"set": "Two guards"}, {"set": "Saw a false face"}, {"reveal": "Dock masks"}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "There's nothing in that pocket. Nothing at all."}]}
     },
     {
       "at": [960, 1296, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
@@ -6220,7 +6225,8 @@
           "text": "I've sailed for the lady since she was a girl in Draj. I work for her, not her husband.",
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "Thirty years on the silt, and nobody's robbed me before!"}]}
     },
     {
       "at": [976, 656, {"art": "grey-isles/relic-trader", "base": 284, "stats": {"name": "Relic Trader"}}],
@@ -6248,7 +6254,8 @@
           {"say": "Old things, travellers! I dig them up myself, right under this isle."}
         ]
       },
-      "killed": {"actions": [{"set": "Trader dead"}]}
+      "killed": {"actions": [{"set": "Trader dead"}]},
+      "caught": {"actions": [{"say": "You can pay for it like everyone else, thief!"}]}
     },
     {
       "at": [1664, 832, {"art": "grey-isles/floater", "base": 177, "stats": {"name": "Floater"}}],

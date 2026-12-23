@@ -3449,7 +3449,8 @@
           "text": "Sledges! The deep one's from the last sledge. It had a broken runner.",
           "answers": [{"text": "  When did it reach the isle?", "next": 5}, {"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "You call that sneaking? I heard your boots, big folk!"}]}
     },
     {
       "at": [752, 1264, {"art": "grey-isles/crate"}],

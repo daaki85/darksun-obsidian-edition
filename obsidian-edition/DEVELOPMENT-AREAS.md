@@ -1093,13 +1093,13 @@ The Loader refuses a key it doesn't know in most of these places.
 | An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `shop` ([a merchant's own](#merchants)), `when`. Up to 64 actions in a list. |
 | A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `here`, `purse`, `fact`, `letter`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
-| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `killed`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
+| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
 | An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for [one of the Loader's own Shattered Lands types](#the-loaders-own-item-types): `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword`, `bone helm`, `cloak of protection` or `moonlight`. |
 
-### Creatures that see, are attacked or are killed
+### Creatures that see, are attacked, catch a thief or are killed
 
 A creature can act without a click. **Placement** has a page for each of
 these, and in JSON each is a key beside `mood` with its own `if`, `unless`
@@ -1109,6 +1109,7 @@ and `actions`.
 | --- | --- | --- |
 | **First sight** | `"sight":{"range":7,"unless":"Hailed","actions":[...]}` | Once a visit, when the party comes within `range` squares (1 to 20, 5 if omitted). Not during a fight. A creature that attacks on sight cannot have it. |
 | **When attacked** | `"attacked":{...}` | At each blow aimed at the creature, a miss too, that leaves it standing (played, 2026-12-22). |
+| **Catching a thief** | `"caught":{...}` | When a pick of its pockets fails, in place of `attacked`. The fight starts by itself. Without this key, `attacked` runs. |
 | **When killed** | `"killed":{...}` | When a blow takes it out of the fight. |
 
 `{"unless":"Hailed","actions":[{"set":"Hailed"},{"say":"You there!"},{"talk":true}]}`
@@ -1117,6 +1118,7 @@ on `sight` makes a guard call the party over once and for all.
 on `attacked` brings the neighbours into the fight: set a flag so that the cry
 comes once. An ambush group isn't on the map until its trigger runs: `spawn` it as
 `foe` first to bring it into such a fight, as the giants' chief does.
+Give the same creature a `caught` with the same flag and `fight`, and its own words for a thief.
 
 A line with no answers waits for a click before its instructions run: a fight's start, someone leaving, narration
 and an award's level-up each wipe the box. With answers it can't wait, so put `xp` on the answers.
@@ -1206,8 +1208,8 @@ Loader's numbers: the four haysneak words 190–193, say, and the messengers' lo
 
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
-| Shattered Lands | 147–189 and 194–197 (`SAVE` 30), 752 flags | 7–18 (`SAVE` 31), 384 | 1,136 |
-| Wake of the Ravager | 151–159 and 166–196 (`SAVE` 31), 640 flags | 16 and 17 (`SAVE` 32), 64 | 704 |
+| Shattered Lands | 147–189, 194, 195 and 197 (`SAVE` 30), 736 flags | 7–18 (`SAVE` 31), 384 | 1,120 |
+| Wake of the Ravager | 151–159 and 166–195 (`SAVE` 31), 624 flags | 16 and 17 (`SAVE` 32), 64 | 688 |
 
 **A long number in a layout.** From 200 up, a number is half of a long one: 200 + 2n is the low 16 bits of long
 number n and 201 + 2n the high 16. So `{"number": 214, "bit": 15}` is bit 15 of Shattered Lands' long number 7,

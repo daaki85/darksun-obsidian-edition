@@ -430,6 +430,17 @@ def give(gd: GameData, it: ring.Items, member: int, item: int, cell: int) -> boo
 COINS = (2, 5)  # ceramic pieces in a purse with nothing else worth taking, for each of the thief's levels
 
 
+# The game's saved number that says a fight begins with a caught thief: 1 from the failed pick to the fight's first
+# round, for a layout's `caught` actions (areastory.struck), which clear it too. No script of either game's uses it.
+CAUGHT_NUMBER = 196
+
+
+def mark_caught(gd: GameData, caught: bool) -> None:
+    """CAUGHT_NUMBER put at whether a thief was just CAUGHT, if it isn't (nothing while the numbers have no place)."""
+    if gd.number(CAUGHT_NUMBER) not in (None, int(caught)):
+        gd.guest.write(game.numbers_pointer(gd) + CAUGHT_NUMBER * 2, struct.pack("<H", caught))
+
+
 def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.randint(1, 100),
             coin_roll: Callable[[], int] = lambda: random.randint(*COINS),
             who: Optional[int] = None, thief: Optional[int] = None,

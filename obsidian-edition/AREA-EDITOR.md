@@ -444,7 +444,10 @@ clear The watch
    more than five squares between the guards and the entrance so you have
    time to speak to the quest giver. Choose **Peaceful** for bystanders.
    A creature's page also has **When attacked** and **When killed**, so a
-   bystander can call the neighbours to arms. **First sight** lets a guard
+   bystander can call the neighbours to arms. **Catching a thief** is for a
+   failed pick of its pockets: the fight starts by itself, so it only needs
+   the words, and a `fight` for the neighbours. Left empty, **When attacked**
+   runs. **First sight** lets a guard
    call out as the party comes near. Its **Squares away** is 5 unless you
    change it, up to 20. A creature that attacks on sight doesn't have it.
 
@@ -799,7 +802,7 @@ work the same way.
 | `leave`, `leave Raiders` | Takes the speaker or a group off the map. |
 | `walk 53 50` | Sends the speaker to a square. |
 | `move 2 61 60` | Takes the party to area 2, column 61, row 60. |
-| `say Who goes there?` | The creature speaks without a talk. Only on **First sight**, **When attacked** and **When killed**. |
+| `say Who goes there?` | The creature speaks without a talk. Only on **First sight**, **When attacked**, **Catching a thief** and **When killed**. |
 | `talk` | Opens the creature's talk, as the last row of **First sight**. |
 | `shop` | Opens the merchant's shop. Only in the talk of a **Merchant**, which is written in the map's file. |
 | `sound 72` | Plays one of the game's sounds, 1 to 255. |
@@ -868,7 +871,7 @@ The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. One number holds 16 flags, or one counter. The bar's line turns
 amber when less than a tenth is left. With no other maps installed there is
-room for 1,168 flags in Shattered Lands and 704 in Wake of the Ravager.
+room for 1,120 flags in Shattered Lands and 688 in Wake of the Ravager.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
