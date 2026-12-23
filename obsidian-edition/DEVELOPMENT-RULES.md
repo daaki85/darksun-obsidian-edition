@@ -1377,6 +1377,7 @@ spells](DEVELOPMENT-AREAS.md#a-creatures-own-spells) has the choice). Two faults
 - **Wake of the Ravager** gives its wizard spells 66 to 114 and its priest spells 205 to 234, all but Wall of Fire, the weight 0 (3C78h:0000h, a
   byte a spell). The log gives six of them `areacasts.WEIGHTS`' numbers, unless the box is unticked. Harm stays at 0: a stock caster steps back before it
   casts, so a touch hardly ever lands.
+  Prismatic Spray does little when cast, by anyone: 1d4 hit points, and Petrified for no time (its record's +04h is 0d1 + 0).
 
 `enemyspells.Switch` writes the words or bytes in the running game when the box changes, and only over the other value it knows. The
 casts are counted at a creature's first turn in a fight, so in Shattered Lands one that has had its turn takes the change in
