@@ -518,6 +518,16 @@ GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Lantern of Continu
 UNSEEN = ("Ring of Protection +1", "Boots of Speed", "Amulet of Magic Resistance")
 
 
+def reworded(node, old, new):
+    """NODE with OLD said as NEW in every line and message in it."""
+    if isinstance(node, list):
+        return [reworded(part, old, new) for part in node]
+    if isinstance(node, dict):
+        return {key: part.replace(old, new) if key in ("text", "say", "message") and isinstance(part, str)
+                else part if key == "without gifts" else reworded(part, old, new) for key, part in node.items()}
+    return node
+
+
 def gift_owner(name):
     """(object, item record) of a moved world gift: the merchant, foe or body that loses it."""
     from . import npcitems, worldgear
@@ -2079,6 +2089,21 @@ class Story:
                 self.objects[kind, n] = self.imports.chunks[kind, n]
         return n
 
+    def found_words(self):
+        """The layout, its words telling of the plain item where a world gift is off ("without gifts": {gift: {words: words}})."""
+        layout = self.layout
+        for name, changes in layout.get("without gifts", {}).items():
+            if name not in GIFTS:
+                raise ValueError(f"Unknown world gift {name}")
+            plain = self.stock.game != "sl" or self.gift_object({"gift": name}) == GIFTS[name]
+            for old, new in changes.items():
+                changed = reworded(layout, old, new)
+                if changed == layout:
+                    raise ValueError(f"No line says {old!r} for {name}")
+                if plain:
+                    layout = changed
+        return layout
+
     def kind_of(self, n):
         """What stands somewhere, in words that stay the same from start to start: its art, or its stock number."""
         ref = self.imports.refs.get(n) if self.imports else None
@@ -2090,6 +2115,7 @@ class Story:
         if objects is None:
             objects = self.stock.objects
         self.objects = objects
+        self.layout = self.found_words()
         placements = ("ETAB", self.layout["area"])
         entries = list(areas.OBJECT.iter_unpack(region[placements]))
         made, routines, uses, events = {}, [], [], []

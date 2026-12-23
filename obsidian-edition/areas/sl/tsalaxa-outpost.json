@@ -2185,6 +2185,7 @@
     },
     {"visit": "Daughter roll", "every": true, "unless": "Daughter dead", "chance": 100, "group": "Daughter"}
   ],
+  "without gifts": {"Ironbulwark": {"this iron shield": "this shield"}},
   "actors": [
     {
       "at": [1016, 680, {"art": "grey-isles/keepers-bell"}],
@@ -2258,11 +2259,11 @@
           "unless": "Raid fought"
         },
         {
-          "text": "Have you thought about my offer?",
+          "text": "Have you come about the work?",
           "if": "Met the patriarch",
           "answers": [
             {"text": "  We've seen your pens.", "if": "Saw the pens", "unless": "Kept the secret", "next": 14},
-            {"text": "  What was the work again?", "next": 9},
+            {"text": "  What is the work?", "next": 9},
             {"text": "Goodbye."}
           ]
         },
@@ -2324,7 +2325,10 @@
             {"text": "Goodbye."}
           ]
         },
-        {"text": "Good. The house remembers who serves it.", "answers": [{"text": "Goodbye."}]},
+        {
+          "text": "Here is your thousand. The house remembers who serves it.",
+          "answers": [{"text": "Goodbye."}]
+        },
         {
           "text": "I... It was... Enough of this!",
           "actions": [{"set": "Patriarch unmasked"}, {"reveal": ["self", "Hall masks"]}]
@@ -2414,7 +2418,7 @@
           ]
         },
         {
-          "text": "My husband is gone. Find what took his face.",
+          "text": "Something wore my husband's face for a year. Find out where it came from.",
           "if": "Signet given",
           "answers": [{"text": "Goodbye."}]
         },
@@ -2653,7 +2657,7 @@
           ]
         },
         {
-          "text": "Mother let him go. She never lets anyone go.",
+          "text": "Mother let my brother go. She never lets anyone go.",
           "if": "Heir cured",
           "answers": [{"text": "Goodbye."}]
         },
@@ -2697,7 +2701,7 @@
       "talk": [
         {
           "text": "So hot.... Don't look at my arm. Please don't look....",
-          "answers": [{"text": "Leave him be."}]
+          "answers": [{"text": "We'll let you rest."}]
         }
       ],
       "group": "Heir",
@@ -2766,7 +2770,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "You let them go?! Guards! Guards!",
+          "text": "You emptied the pens?! Guards! Guards!",
           "if": "Pens freed",
           "actions": [{"sound": 26}, {"fight": "self"}]
         },
@@ -3075,7 +3079,7 @@
       "group": "Envoy",
       "talk": [
         {
-          "text": "I came to hear what this house offers. Speak to her, unscaled ones. I will listen.",
+          "text": "I came to hear what this house offers. Speak to its lady, unscaled ones. I will listen.",
           "answers": [{"text": "Goodbye."}]
         }
       ],

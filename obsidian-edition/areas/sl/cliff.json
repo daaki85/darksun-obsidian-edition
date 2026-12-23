@@ -2440,6 +2440,10 @@
     [null,[784,880,0,0,{"art":"grey-isles/survivor","base":78,"stats":{"name":"Toma"}}]],
     [null,[752,864,0,0,{"art":"grey-isles/salt-trader","base":118,"stats":{"name":"Hadra"}}]]
   ],
+  "without gifts": {
+    "Arrowbane": {"There's a silver circlet under it": "There's a bundle of arrows under it"},
+    "Lotulis +1": {"There's a lotulis under him!": "There are arrows under him!"}
+  },
   "actors": [
     {"at": [1064, 792, {"art": "grey-isles/floater", "base": 177}], "mood": "peaceful", "group": "Drifters"},
     {"at": [1128, 824, {"art": "grey-isles/floater", "base": 177}], "mood": "peaceful", "group": "Drifters"},
@@ -2477,7 +2481,7 @@
       "use": {
         "actions": [
           {
-            "message": "You pull a coil of rope out of the locker. There's a bundle wrapped in sailcloth underneath!"
+            "message": "You pull a coil of rope out of the locker. There's a silver circlet under it, wrapped in sailcloth!"
           },
           {"give": {"gift": "Arrowbane"}}
         ],
@@ -2632,7 +2636,7 @@
         },
         {
           "text": "Toma. I haul salt with my sister Hadra. When the tunnel fell, I took this skimmer across the silt.",
-          "answers": [{"text": "  Did you reach the isle?", "next": 10}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What happened out there?", "next": 10}, {"text": "Goodbye."}]
         },
         {
           "text": "The house's guards met me at the dock. They're old friends, and they didn't even know my name!",
@@ -2646,14 +2650,14 @@
           "text": "It burns at night, and it won't heal. I've tried everything I know.",
           "answers": [
             {
-              "text": "  We'll tell Hadra you're alive.",
+              "text": "  We'll tell your people you're alive.",
               "next": 13,
               "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
               "actions": [{"give": {"item": "toma-tally"}}],
               "if": "Found Toma"
             },
             {
-              "text": "  We'll tell Hadra you're alive.",
+              "text": "  We'll tell your people you're alive.",
               "next": 13,
               "unless": "Found Toma",
               "actions": [
@@ -2674,7 +2678,7 @@
           ]
         },
         {
-          "text": "Take her my tally cord. She'll know it's mine. Tell her to keep away from me!",
+          "text": "Take this tally cord to my sister Hadra. She'll know it's mine. Tell her to keep away from me!",
           "if": {"has": {"item": "toma-tally"}},
           "actions": [{"set": "Cord given"}],
           "answers": [{"text": "We'll take it to her."}, {"text": "Goodbye."}]
@@ -2702,7 +2706,7 @@
       "group": "Sister",
       "talk": [
         {
-          "text": "You did it! Here, take this. It was our father's, and I can hardly lift it.",
+          "text": "You did it! Here, take our father's polearm. I can hardly lift it.",
           "if": "Toma cured",
           "unless": "Linebreaker given",
           "answers": [
@@ -2722,12 +2726,12 @@
           ]
         },
         {
-          "text": "He's complaining about the food. That's my brother, all right!",
+          "text": "Toma's complaining about the food. That's my brother, all right!",
           "if": "Toma cured",
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "He's got a fever, and he won't let me near the bite. Find a cure, traveller, before it kills him!",
+          "text": "Toma's got a fever, and he won't let me near the bite. Find a cure, traveller, before it kills him!",
           "answers": [{"text": "  Where would we look?", "next": 4}, {"text": "Goodbye."}]
         },
         {
@@ -2823,7 +2827,7 @@
           "use": {
             "actions": [
               {
-                "message": "You pull a coil of rope out of the locker. There's a bundle wrapped in sailcloth underneath!"
+                "message": "You pull a coil of rope out of the locker. There's a silver circlet under it, wrapped in sailcloth!"
               },
               {"give": {"gift": "Arrowbane"}}
             ],
@@ -2921,7 +2925,7 @@
             },
             {
               "text": "Toma. I haul salt with my sister Hadra. When the tunnel fell, I took this skimmer across the silt.",
-              "answers": [{"text": "  Did you reach the isle?", "next": 6}, {"text": "Goodbye."}]
+              "answers": [{"text": "  What happened out there?", "next": 6}, {"text": "Goodbye."}]
             },
             {
               "text": "The house's guards met me at the dock. They're old friends, and they didn't even know my name!",
@@ -2935,14 +2939,14 @@
               "text": "It burns at night, and it won't heal. I've tried everything I know.",
               "answers": [
                 {
-                  "text": "  We'll tell Hadra you're alive.",
+                  "text": "  We'll tell your people you're alive.",
                   "next": 9,
                   "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
                   "actions": [{"give": {"item": "toma-tally"}}],
                   "if": "Found Toma"
                 },
                 {
-                  "text": "  We'll tell Hadra you're alive.",
+                  "text": "  We'll tell your people you're alive.",
                   "next": 9,
                   "unless": "Found Toma",
                   "actions": [
@@ -2963,7 +2967,7 @@
               ]
             },
             {
-              "text": "Take her my tally cord. She'll know it's mine. Tell her to keep away from me!",
+              "text": "Take this tally cord to my sister Hadra. She'll know it's mine. Tell her to keep away from me!",
               "if": {"has": {"item": "toma-tally"}},
               "actions": [{"set": "Cord given"}],
               "answers": [{"text": "We'll take it to her."}, {"text": "Goodbye."}]
@@ -2980,7 +2984,7 @@
           "group": "Sister",
           "talk": [
             {
-              "text": "He's got a fever, and he won't let me near the bite. Find a cure, traveller, before it kills him!",
+              "text": "Toma's got a fever, and he won't let me near the bite. Find a cure, traveller, before it kills him!",
               "answers": [{"text": "  Where would we look?", "next": 2}, {"text": "Goodbye."}]
             },
             {

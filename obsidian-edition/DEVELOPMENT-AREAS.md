@@ -533,6 +533,11 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   Act 1 uses the first two at the camp, the circlet in the locker, the
   sword in the rubble at the fall and the lotulis under the jars by the
   wreck. Removing the campaign restores every owner in a fresh build.
+* Words that describe a world gift need a plain version for new items off.
+  The layout's `"without gifts": {"Arrowbane": {"There's a silver circlet":
+  "There's a bundle of arrows"}}` puts the second words in place of the first in
+  every line and message when the gift gives its stock piece. The build
+  refuses words that no line says.
 * A search's `give` goes to the one searching, and the game drops it
   without a word when that backpack is full. So a search counts the
   party's copies of each item it gives (up to 4, in script locals 4-7)

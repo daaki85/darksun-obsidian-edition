@@ -6076,7 +6076,7 @@
       "talk": [
         {
           "if": "Pact",
-          "text": "The lady says you're friends of the house. It's still twenty ceramic.",
+          "text": "The lady says you're friends of the house. It's still twenty ceramic to the ssurrans' isle.",
           "answers": [
             {
               "text": "  Here's twenty.",
@@ -6140,7 +6140,7 @@
         },
         {"text": "Then you know the rules. Nobody goes in after dark.", "answers": [{"text": "Goodbye."}]},
         {
-          "text": "Try the market at first light. Nobody goes in after dark.",
+          "text": "Then sleep in the sand. The market opens at first light.",
           "answers": [{"text": "Goodbye."}]
         }
       ],
@@ -6315,7 +6315,9 @@
               "actions": [
                 {"set": "Plea heard"},
                 {"set": "Let in"},
-                {"message": "He spits in the sand. 'Come by day, and the gate will open for you.' He stalks off toward the gate."},
+                {
+                  "message": "He spits in the sand. 'Come by day, and the gate will open for you.' He stalks off toward the gate."
+                },
                 {"leave": true}
               ]
             },
@@ -6345,7 +6347,19 @@
                   "if": "Let in",
                   "unless": "Night",
                   "actions": [{"move": [24, 63, 61]}],
-                  "else": [{"message": "The gate is barred. A guard on the wall shouts, 'No thieves in this house!'"}]
+                  "else": [
+                    {
+                      "when": {
+                        "if": "Let in",
+                        "actions": [{"message": "The gate is barred for the night."}],
+                        "else": [
+                          {
+                            "message": "The gate is barred. A guard on the wall shouts, 'No thieves in this house!'"
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             ],

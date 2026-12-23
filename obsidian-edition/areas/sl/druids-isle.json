@@ -5779,7 +5779,7 @@
           ]
         },
         {
-          "text": "There's giant blood on your clothes. They were my friends.... Give me the flower. My son comes first.",
+          "text": "You fought the giants. I heard it from here. They're my friends.... Give me the flower. My son comes first.",
           "if": ["Flower wanted", {"has": {"item": "bloom"}}, "Giants fought"],
           "answers": [{"text": "  Can you brew the cure now?", "next": 25}]
         },
@@ -5799,11 +5799,7 @@
         {
           "text": "You're back. What was it you wanted?",
           "if": "Met the Druid",
-          "answers": [
-            {"text": "  The matriarch sent us.", "next": 15},
-            {"text": "  Tell us about the shapechangers.", "next": 17},
-            {"text": "Goodbye."}
-          ]
+          "answers": [{"text": "  The matriarch sent us.", "next": 15}, {"text": "Goodbye."}]
         },
         {
           "text": "You walked through my maze. Most people turn back at the thorns.",
@@ -5916,7 +5912,7 @@
           ]
         },
         {
-          "text": "There's enough here for three. One drink will stop it. But his blood takes a year to clear, and he has to spend it here.",
+          "text": "There's enough here for three. One drink will stop it. But my son has to stay here for a year, until his blood clears.",
           "answers": [
             {"text": "  We'll bring him to you.", "next": 27},
             {"text": "  Who else should have it?", "next": 28}
@@ -6044,7 +6040,7 @@
           ]
         },
         {
-          "text": "Is that him? He's shorter than I thought.",
+          "text": "Is that my father? He's shorter than I thought.",
           "answers": [{"text": "  Go and say hello.", "next": 3}, {"text": "Goodbye."}]
         },
         {"text": "I will. Just give me a moment.", "answers": [{"text": "Goodbye."}]},
@@ -6065,7 +6061,9 @@
       "use": {
         "flag": "First body",
         "actions": [
-          {"message": "An old body hangs in the thorns. There's a dagger in his belt, and a purse!"},
+          {
+            "message": "An old body hangs in the thorns. There's a dagger in his belt, and 60 ceramic pieces in his purse!"
+          },
           {"give": 1184},
           {"money": 60}
         ]

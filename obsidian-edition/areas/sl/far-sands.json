@@ -2612,6 +2612,7 @@
     [null,[1408,680,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
     [null,[1488,688,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]]
   ],
+  "without gifts": {"Hooded Lantern": {"a hooded lantern and a key": "a torch and a key"}},
   "actors": [
     {
       "at": [368, 688, {"art": "grey-isles/standing-stones"}],
@@ -2723,7 +2724,7 @@
           "if": "Asked about Toma",
           "answers": [
             {
-              "text": "  He's at the cliff. He says to stay away.",
+              "text": "  Toma's at the cliff. He says to stay away.",
               "next": 8,
               "if": {"has": {"item": "toma-tally"}},
               "unless": "Toma cured"
@@ -2745,7 +2746,7 @@
             {"text": "  Who buys your salt?", "next": 5},
             {"text": "  What lives out here?", "next": 6},
             {
-              "text": "  He's at the cliff. He says to stay away.",
+              "text": "  Toma's at the cliff. He says to stay away.",
               "next": 8,
               "if": {"has": {"item": "toma-tally"}},
               "unless": "Toma cured"
@@ -2782,7 +2783,7 @@
           ]
         },
         {
-          "text": "His tally cord! He's alive.... Take our salt money. It's all we have. I'm going to him, whatever he says!",
+          "text": "His tally cord! He's alive.... Take our salt money. It's three hundred ceramic, all we've got. I'm going to him, whatever he says!",
           "actions": [
             {"take": {"item": "toma-tally"}},
             {"set": "Told Hadra"},
@@ -2798,7 +2799,7 @@
           "answers": [{"text": "  Who are you?", "next": 4}, {"text": "Goodbye."}]
         },
         {
-          "text": "His tally cord! He's alive.... Take our salt money. It's all we have. I'm going to bring him home!",
+          "text": "His tally cord! He's alive.... Take our salt money. It's three hundred ceramic, all we've got. I'm going to bring him home!",
           "actions": [
             {"take": {"item": "toma-tally"}},
             {"set": "Told Hadra"},
