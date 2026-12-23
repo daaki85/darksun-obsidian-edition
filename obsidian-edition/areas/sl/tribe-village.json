@@ -6603,7 +6603,14 @@
       ],
       "mood": "peaceful",
       "group": "War band"
-    }
+    },
+    {"at": [616, 504, {"art": "grey-isles/jars"}], "loot": [1388]},
+    {"at": [472, 872, {"art": "grey-isles/jars"}], "loot": [1384]},
+    {"at": [1496, 888, {"art": "grey-isles/jars"}], "loot": [1190]},
+    {"at": [680, 936, {"art": "grey-isles/jars"}], "loot": []},
+    {"at": [1240, 968, {"art": "grey-isles/jars"}], "loot": [1399]},
+    {"at": [1032, 1192, {"art": "grey-isles/jars"}], "loot": [1502]},
+    {"at": [328, 1304, 2294], "loot": [1186, 1384]}
   ],
   "triggers": [
     {"rect": [1, 55, 1, 5], "actions": [{"move": [36, 121, 57]}]},

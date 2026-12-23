@@ -1717,6 +1717,11 @@ tools, and where each is described:
   set `clockset.py` to 22:00 after the defiler's Talk opens and before Space (the dice log sets the layout's Night
   word within seconds); set before the Talk, Celgor's night place breaks the jump. **Walking on an Isles map**:
   `walkto.py` stalls (the view doesn't follow): drag it with `scroll.py`, then click the map point less the camera.
+- **Trying many containers** (2026-12-23, logs/2026-12-23-new-area-finds.md): `startat.py AREA COL ROW` to a square beside
+  each, `pointer.py look 60 150`, then a held click (0.15 s) on the piece's drawn pixels, not its box. Never `teleport.py` across the map
+  between two: the next window stops the game with "Failed to open window". A click on a party member opens USE instead, so
+  stand below or beside the piece. One click takes a thing. **Escape** closes the contents, and must not be pressed with
+  nothing open. An eye that stays red from every side means the square under the piece's top left corner is wall.
 - **Never rewrite the whole GPLDATA.GFF while the game runs** (2026-12-21): a file opened for writing is emptied
   first, and the game reads scripts from it at any time: "BAD GPL EXIT" or "Memory is running low: 0 KB" and a
   crash follow, even with an unchanged script. Write a script's bytes in place (`startat.py`'s `write_jump`).

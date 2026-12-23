@@ -605,7 +605,8 @@ the Loader's Options tab. While it is off, the party finds a plain item of
 the same kind instead. A few items share a picture, and the game tells
 them apart by it: **if has** then answers for either of them.
 
-Select a chest and **Choose loot**, or select **Attack on sight** for
+Select a chest and **Choose loot** (a crate, jar, cupboard, shelf, heap of
+junk or skeleton can hold things too), or select **Attack on sight** for
 a foe, or **Merchant** for a shop. Add the item from the list. Select a
 row in the shop and choose **Set price** to change that copy's value
 in ceramic. Zero restores the item's usual value. The game applies

@@ -64,6 +64,12 @@ flag called `Hides 3` and a counter `Hides`, a visit to **Story → Quests** tur
 flag now, `Hides >= 3` the counter, and a line left alone keeps what it held. A `shifts` entry with no people in its list says
 what is missing instead of "list index out of range".
 
+**Small finds in the new areas** (Shattered Lands, branch `claude/new-area-finds`, the user's ask). **New**: 97 chests, crates,
+cupboards, jars, bags, heaps of junk and skeletons on the Grey Isles' ten maps and Draj's three can be searched, for a few ceramic pieces,
+plain gear or now and then a gem or a ring; some are empty, as the game's own are. **New, area editor** (both games): **Choose loot**
+works on crates, jars, cupboards, shelves, junk and bones too, not only on the games' chests. **Dev**: `islesart.holds` lists them;
+[how much to put where](obsidian-edition/DEVELOPMENT-AREAS.md#small-finds), counted on the games' own maps.
+
 **Flesh to Stone turns to stone** (Wake of the Ravager, branch `claude/flesh-to-stone`). **Fixed: the game**: the 6th-level wizard
 spell gave Petrified for no time at all, so a failed save did nothing, and the last layer of Prismatic Wall and Prismatic
 Sphere the same. It lasts until cured or the fight's end now (`flesh_to_stone_lasts`), and Stone to Flesh frees a member of stone.

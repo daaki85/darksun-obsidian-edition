@@ -39,7 +39,7 @@ class Market(unittest.TestCase):
             actor for actor in MARKET["actors"] if actor.get("group") in AT_THE_GRATE]
         for actor in MARKET["actors"]:
             self.assertEqual(areastory.fought(MARKET, actor) or actor.get("mood") == "hostile", actor in armed)
-            self.assertFalse("loot" in actor and actor not in armed)
+            self.assertFalse("loot" in actor and "mood" in actor and actor not in armed)  # (a chest has loot and no mood)
         self.assertTrue(all("loot" in guard for guard in named("Drajian Guard")))
 
     def test_a_guard_killed_or_provoked_raises_the_alarm_and_ends_the_pass(self):
