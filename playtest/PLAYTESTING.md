@@ -1167,6 +1167,15 @@ to check the clear approach to the seat.
   corner at about (5, 58) in the wide view. Its start scripts want `DSUN` exported. [Draj](logs/2026-12-23-draj-opens.md)
 - **Who is he in the talk log?** Pehtucl is "Templar" at (136, 1416) in the stock pens, and fact 218 (he is dead) is set only
   as the party leaves by the grate. [Draj](logs/2026-12-23-draj-opens.md)
+- **A save made on a chapter's own map keeps the people of the build that made it.** `whereis.py` prints object numbers: one name twice,
+  one of them with a number that `areas/sl-numbers.json` doesn't have, is a leftover, and its old sight trigger prints "BAD GPL EXIT" at
+  every step nearby. Take it off the map by script (5Eh, `startat.py --run`), leave and come back.
+  [The count](logs/2026-12-23-draj-kalkin.md)
+- **A pick that must succeed or fail**: the roll forced in the log (`pickpocket.attempt`'s ROLL: 1 or 100). For a fight after it, look for
+  the other side's names in the log's "Round 1" line, not only for the line itself.
+  [The count](logs/2026-12-23-draj-kalkin.md)
+- **Is the narration box up on the first visit to a map?** Click it away before looking for anybody: the people are made after it.
+  [The count](logs/2026-12-23-draj-kalkin.md)
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
   click on the lips lands under the Look box and only shuts it. [Toma's bed](logs/2026-12-22-toma-bed.md)
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not

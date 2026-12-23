@@ -17,12 +17,26 @@ party's flags and purse. [DRAJ.md](../../obsidian-edition/areas/sl/DRAJ.md#count
 | Letters 3 and 2 given back to Kalkin | Two gems, then one. The bed next door asks, and the party rests 8 hours: hit points back |
 | Pehtucl's guards fought | Won, 8 hit points lost |
 | The chapter's ending in Teaquetzl | It tells what became of Pehtucl and the count |
+| A failed pick on Kalkin (roll forced to 100) | "That is my good cloak! You will tear it! Guards, kill them!", then round 1 with him and both his guards |
+| A failed pick on Izel, and on the dyer | Their own line, then a fight that ends at once: see below |
+
+Two fresh readers then went through the talk (the writing guide's 21 checks), and these of their changes were played:
+
+| What was done | What was seen |
+| --- | --- |
+| Izel spoken to again as soon as she has the letter | "Be quiet. I'm writing to Tectuktitlay, and I want every word right." |
+| Out by the alley to the villa, and back to her | She talks of the men in the cells (`Izel settled` is set on the way out) |
+| Kalkin with letter 1 stopped, scrolls 1 and 3 in the pack | A stranger's greeting, with nothing to say about letters. Once he has given his name both letters come up |
+| Letter 3 given, then his part in the war asked about again | "We stopped your messenger." and "What are you writing?" are gone |
 
 ## Faults found
 
 - **Things of the borrowed body.** A layout's person without `gear` keeps what the body in the game's files carries, beside the
   layout's `loot`: Kalkin had Dagolar's dagger and Living Cloak, and the last patrol wore scale under leather. They have
   `gear` now, and `test_nobody_wears_two_of_a_piece` counts every map of the chapter.
+- **A caught thief's victim who has no friends to call doesn't fight.** DSCLOG's `CAUGHT_FAR` looked for the victim in the wrong segment
+  (360h, the overlay manager's number for it, where the things table is at 3972h), so their side stayed as it was: read every 5 ms, it
+  never became the foes'. Kalkin's own script turns him and his guards itself. The fix is the caught-thief work's.
 - **On the first visit to the pens after the war three of the four captives stand there**, not four: the map's own people leave the
   table of 42 creatures too little room. It was so before the count, and the fourth stands there from the next visit.
 - **"BAD GPL EXIT" at every step near Teaquetzl's serf** was the test save's fault. It was made inside Teaquetzl with an older build, whose
@@ -37,4 +51,5 @@ party's flags and purse. [DRAJ.md](../../obsidian-edition/areas/sl/DRAJ.md#count
 - **`startat.py --run`** runs a script where the party stands and prints NOT MOVED, as it should. It holds two objects at a time: more is
   "longer than the script". Go to the square with a second call.
 - **`pocket.sh`'s portrait** of the fourth member is at (120, 118) on the USE screen.
+- **A fight that ends as it starts** leaves the Loader thinking one is on: the purse is missing on the USE screen until the save is loaded again.
 - **Izel stands in her post by day only**: set the clock (`gameclock.py 10`) before arriving, not after.

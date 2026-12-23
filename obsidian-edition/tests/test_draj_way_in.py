@@ -89,8 +89,8 @@ class Game(unittest.TestCase):
                 build("sl", triggers=[{"rect": [5, 5, 2, 2], "actions": [{"when": branch}]}])
 
     def test_the_stock_arena_and_its_way_out_wait_for_the_war(self):
-        hooks = MAPS["draj-market.json"]["hooks"]
-        stock, scripts = build("sl", hooks=hooks, flags=MAPS["draj-market.json"]["flags"])
+        market, villa = (MAPS[f"draj-{name}.json"] for name in ("market", "villa"))
+        stock, scripts = build("sl", hooks=market["hooks"], flags={**villa["flags"], **market["flags"]})  # (it shares the villa's)
         for script in (2, 3):
             self.assertGreater(len(scripts["GPL ", script]), len(stock.scripts["GPL ", script]))
             self.assertIn(("var", 0x8D, 138), [v for op in ops(scripts, script) if op.code == 0x18
