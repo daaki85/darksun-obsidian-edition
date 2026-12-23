@@ -384,7 +384,8 @@ Preserver Decomp, read again in both games' code here. Byte patches in the progr
   kind, owner, handle; far pointer DS:2FBEh, count DS:2FC6h, most 100), and an effect's end is one of kind 7. A full list dropped
   the new event. Now the first event of kind 7 ends at once by the game's own routine for ending one early (27A7Ch; 2C3D2h), and the
   new one takes its room. An event with the new one's own time is passed over, or Bless on a party would knock itself off the
-  members it had just reached. With none of kind 7 to end, the new event is dropped as before. The list can't grow: it is a fixed block with the next
+  members it had just reached. With no event of kind 7 due at another time (none at all, or all 100
+  tied with the new one), the new event is still dropped, as before. The list can't grow: it is a fixed block with the next
   segment right behind it, and other code (77422h) reads it directly.
 - **`spell_queue_full`** (790D2h; 65591h). Spells set off by a hit wait in a list of six (the last one's number DS:1E74h, FFh with none; the
   sequel's DS:0915h) until 78FFAh casts them. A seventh called the routine again with a stand-in spell, which found the list full too,

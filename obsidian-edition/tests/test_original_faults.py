@@ -248,6 +248,15 @@ class Emulated(unittest.TestCase):
                 none = [(1000 + i, 3, 1, 1) for i in range(100)]
                 self.assertEqual(self.add_event(game, True, none, new), (none, []))
 
+    def test_a_list_all_ending_with_the_new_one_drops_it(self):
+        """The one case left as the game has it: ending one of those could end the same spell on the member before."""
+        for game in GAMES:
+            with self.subTest(game.name):
+                tied, new = [(1000, 7, i % 4, i) for i in range(100)], (1000, 7, 3, 250)
+                self.assertEqual(self.add_event(game, True, tied, new), (tied, []))
+                one = tied[:99] + [(2000, 7, 3, 99)]
+                self.assertEqual(self.add_event(game, True, one, new), (tied[:99] + [new], one[99:]))
+
 
 if __name__ == "__main__":
     unittest.main()
