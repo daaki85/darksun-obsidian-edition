@@ -2742,17 +2742,25 @@
     [null,[927,1515,0,8,-10186]], [null,[1660,1516,0,8,-1213]], [null,[1568,1519,0,8,-1392]],
     [null,[1555,1524,0,8,-1392]], [null,[1692,1525,0,8,-1564]], [null,[1049,1529,0,8,-9651]],
     [null,[1536,1264,0,14,-321]], [null,[1584,1296,0,14,-321]], [null,[928,1280,0,14,-126]],
-    [null,[1248,1264,0,14,-272]], [null,[1408,1264,0,14,-272]], [null,[640,1296,0,14,-190]],
+    [null,[1248,1264,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1408,1264,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]], [null,[640,1296,0,14,-190]],
     [null,[632,1372,0,8,-9565]], [null,[1824,1008,0,14,{"art":"grey-isles/jaguar","base":166}]],
-    [null,[1888,1232,0,14,-232]], [null,[528,1472,0,14,-118]], [null,[576,1504,0,14,-181]],
-    [null,[816,1504,0,14,-257]], [null,[416,1472,0,14,-127]], [null,[448,1520,0,14,-125]],
-    [null,[1040,1040,0,14,-272]], [null,[1024,1008,0,14,-272]], [null,[1056,1008,0,14,-272]],
-    [null,[1040,1088,0,14,-272]], [null,[1424,704,0,14,-272]], [null,[1424,672,0,14,-272]],
-    [null,[1024,1136,0,14,-272]], [null,[1056,1136,0,14,-272]], [null,[1776,656,0,14,-24]],
-    [null,[992,784,0,14,-272]], [null,[1088,768,0,14,-272]], [null,[960,816,0,14,-321]],
-    [null,[1120,816,0,14,-321]], [null,[1040,784,0,14,-37]], [null,[1056,816,0,14,-37]],
-    [null,[1048,756,0,8,-1255]], [null,[1048,768,25,12,-1309]],
-    [null,[912,688,0,14,{"art":"grey-isles/obsidian-golem"}]],
+    [null,[1888,1232,0,14,-232]], [null,[528,1472,0,14,{"art":"grey-isles/chimali","base":118}]],
+    [null,[576,1504,0,14,{"art":"grey-isles/cocoton","base":181}]], [null,[816,1504,0,14,-257]],
+    [null,[416,1472,0,14,-127]], [null,[448,1520,0,14,-125]],
+    [null,[1040,1040,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1024,1008,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1056,1008,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1040,1088,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1424,704,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1424,672,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1024,1136,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1056,1136,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1776,656,0,14,{"art":"grey-isles/tionaca","base":24}]], [null,[992,784,0,14,-272]],
+    [null,[1088,768,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]], [null,[960,816,0,14,-321]],
+    [null,[1120,816,0,14,-321]], [null,[1040,784,0,14,{"art":"grey-isles/maxtlixoco","base":37}]],
+    [null,[1056,816,0,14,{"art":"grey-isles/maxtlixoco","base":37}]], [null,[1048,756,0,8,-1255]],
+    [null,[1048,768,25,12,-1309]], [null,[912,688,0,14,{"art":"grey-isles/obsidian-golem"}]],
     [null,[928,720,0,14,{"art":"grey-isles/obsidian-golem"}]], [null,[880,720,0,14,-272]],
     [null,[944,736,0,14,-272]], [null,[896,752,0,14,-272]], [null,[960,688,0,14,-272]],
     [null,[176,1136,0,14,-125]], [null,[320,1104,0,14,-127]], [null,[336,1152,0,14,-126]],
@@ -3230,7 +3238,7 @@
       "caught": {"actions": [{"say": "I'll hit you with this broom! I will!"}]}
     },
     {
-      "at": [1248, 1264, 272],
+      "at": [1248, 1264, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "talk",
       "group": "Hall watch",
       "sheet": {
@@ -3290,7 +3298,7 @@
       "caught": {"actions": [{"say": "Thieves in the temple! Cut them down!"}, {"fight": ["self", "Hall watch"]}]}
     },
     {
-      "at": [1408, 1264, 272],
+      "at": [1408, 1264, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Hall watch",
       "sheet": {
@@ -3504,7 +3512,7 @@
       "caught": {"actions": [{"say": "The jaguars have better manners than you!"}]}
     },
     {
-      "at": [528, 1472, 118],
+      "at": [528, 1472, {"art": "grey-isles/chimali", "base": 118}],
       "mood": "talk",
       "sheet": {
         "name": "Chimali",
@@ -3634,7 +3642,7 @@
       "caught": {"actions": [{"say": "I could burn that hand to ash, and I think I will!"}]}
     },
     {
-      "at": [576, 1504, 181],
+      "at": [576, 1504, {"art": "grey-isles/cocoton", "base": 181}],
       "mood": "talk",
       "sheet": {
         "name": "Cocoton",
@@ -3850,7 +3858,7 @@
       "caught": {"actions": [{"say": "Cocoton! They're robbing the sick!"}]}
     },
     {
-      "at": [1040, 1040, 272],
+      "at": [1040, 1040, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "talk",
       "group": "Stair guards",
       "sheet": {
@@ -3923,7 +3931,7 @@
       }
     },
     {
-      "at": [1024, 1008, 272],
+      "at": [1024, 1008, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
       "sheet": {
@@ -3958,7 +3966,7 @@
       }
     },
     {
-      "at": [1056, 1008, 272],
+      "at": [1056, 1008, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
       "sheet": {
@@ -3993,7 +4001,7 @@
       }
     },
     {
-      "at": [1040, 1088, 272],
+      "at": [1040, 1088, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
       "sheet": {
@@ -4028,7 +4036,7 @@
       }
     },
     {
-      "at": [1424, 704, 272],
+      "at": [1424, 704, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "talk",
       "group": "Garden guards",
       "sheet": {
@@ -4096,7 +4104,7 @@
       "caught": {"actions": [{"say": "I felt that, thief! Warriors, to me!"}, {"fight": ["self", "Garden guards"]}]}
     },
     {
-      "at": [1424, 672, 272],
+      "at": [1424, 672, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Garden guards",
       "sheet": {
@@ -4129,7 +4137,7 @@
       "caught": {"actions": [{"say": "Get your hand off my sword! Kill them!"}, {"fight": ["self", "Garden guards"]}]}
     },
     {
-      "at": [1024, 1136, 272],
+      "at": [1024, 1136, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Warned guards",
       "sheet": {
@@ -4160,7 +4168,7 @@
       "gear": {}
     },
     {
-      "at": [1056, 1136, 272],
+      "at": [1056, 1136, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Warned guards",
       "sheet": {
@@ -4191,7 +4199,7 @@
       "gear": {}
     },
     {
-      "at": [1776, 656, 24],
+      "at": [1776, 656, {"art": "grey-isles/tionaca", "base": 24}],
       "mood": "talk",
       "sheet": {
         "name": "Tionaca",
@@ -4352,7 +4360,7 @@
       }
     },
     {
-      "at": [1088, 768, 272],
+      "at": [1088, 768, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Basin guards",
       "sheet": {
@@ -4474,7 +4482,7 @@
       }
     },
     {
-      "at": [1040, 784, 37],
+      "at": [1040, 784, {"art": "grey-isles/maxtlixoco", "base": 37}],
       "mood": "talk",
       "group": "High templar",
       "sheet": {
@@ -4616,7 +4624,7 @@
       }
     },
     {
-      "at": [1056, 816, 37],
+      "at": [1056, 816, {"art": "grey-isles/maxtlixoco", "base": 37}],
       "mood": "peaceful",
       "group": "Drained templar",
       "sheet": {

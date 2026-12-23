@@ -8,8 +8,9 @@
   "objects": [
     [null,[912,1376,0,14,-66]], [null,[736,1344,0,14,-126]], [null,[704,1312,0,14,-127]],
     [null,[768,1312,0,14,-190]], [null,[1072,1376,0,14,-125]], [null,[1104,1344,0,14,-126]],
-    [null,[1056,1248,0,14,-126]], [null,[1088,1216,0,14,-127]], [null,[704,1200,0,14,-118]],
-    [null,[752,1184,0,14,-181]]
+    [null,[1056,1248,0,14,-126]], [null,[1088,1216,0,14,-127]],
+    [null,[704,1200,0,14,{"art":"grey-isles/chimali","base":118}]],
+    [null,[752,1184,0,14,{"art":"grey-isles/cocoton","base":181}]]
   ],
   "shared": {
     "News": "draj-market.json",
@@ -707,7 +708,7 @@
       "caught": {"actions": [{"say": "I've owned that purse for one day! Let go!"}]}
     },
     {
-      "at": [704, 1200, 118],
+      "at": [704, 1200, {"art": "grey-isles/chimali", "base": 118}],
       "mood": "talk",
       "group": "Alliance folk",
       "sheet": {
@@ -753,7 +754,7 @@
       "caught": {"actions": [{"say": "The Alliance hasn't got any gold, thief. It's got fire!"}]}
     },
     {
-      "at": [752, 1184, 181],
+      "at": [752, 1184, {"art": "grey-isles/cocoton", "base": 181}],
       "mood": "talk",
       "group": "Alliance folk",
       "sheet": {

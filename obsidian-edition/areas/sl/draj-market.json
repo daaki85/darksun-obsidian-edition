@@ -2938,8 +2938,10 @@
     [null,[1216,224,0,14,-232]], [null,[1624,498,0,8,-1326]], [null,[368,912,0,14,-110]],
     [null,[416,928,0,14,-110]], [null,[400,960,0,14,-110]], [null,[336,928,0,14,-100]],
     [null,[448,912,0,14,-100]], [null,[352,960,0,14,-100]], [null,[336,960,0,14,-213]],
-    [null,[432,960,0,14,-213]], [null,[320,928,0,14,-272]], [null,[352,912,0,14,-272]],
-    [null,[416,912,0,14,-272]], [null,[448,928,0,14,-272]], [null,[384,928,0,14,-272]],
+    [null,[432,960,0,14,-213]], [null,[320,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[352,912,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[416,912,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[448,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]], [null,[384,928,0,14,-272]],
     [null,[384,976,0,14,-321]], [null,[336,896,0,14,-190]], [null,[368,912,0,14,-111]],
     [null,[400,912,0,14,-102]], [null,[432,896,0,14,-205]], [null,[464,912,0,14,-190]]
   ],
@@ -5820,7 +5822,7 @@
       "loot": [1023, 1026]
     },
     {
-      "at": [320, 928, 272],
+      "at": [320, 928, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {
@@ -5851,7 +5853,7 @@
       "loot": [1013, 1022, 1023, 1026]
     },
     {
-      "at": [352, 912, 272],
+      "at": [352, 912, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {
@@ -5882,7 +5884,7 @@
       "loot": [1013, 1022, 1023, 1026]
     },
     {
-      "at": [416, 912, 272],
+      "at": [416, 912, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {
@@ -5913,7 +5915,7 @@
       "loot": [1013, 1022, 1023, 1026]
     },
     {
-      "at": [448, 928, 272],
+      "at": [448, 928, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {

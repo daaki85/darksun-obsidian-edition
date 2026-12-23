@@ -111,7 +111,7 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
 | 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
-| 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin` |
+| 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin`, `kalkin-unarmed` |
 | 154 / 155, robed woman | `watcher`, `tionaca` |
 | 2329 / 2330, bare man | `doppelganger`, `cocoton` |
 | 48 / 49, Blind One | `ruler` |
@@ -122,8 +122,9 @@ head. The number before the slash is the body's walking picture, the one after i
 | 162, sick patient in his bed | `heir` |
 
 `kalkin` is Draj's: Count Kalkin, a frightened noble in a turquoise cloak, a gold headcloth with the one feather a Draji who is no
-warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His long sword shows only in
-a fight, where the game's own swordsman of this body (980 / 981) holds his. His head with its headcloth is 7 pixels wide and 7
+warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His dagger shows only in
+a fight, where the game's own swordsman of this body (980 / 981) holds his blade, cut to a dagger's length: a psionicist can't use
+a sword. `kalkin-unarmed` is the same man in his cell, with nothing in his hand. His head with its headcloth is 7 pixels wide and 7
 high, as the captain's is, and centred over the neck: a bigger one looks set on the wrong body.
 Wake has fewer steady teals, so his two light tones have Wake's own (`wr/kalkin`): the nearest color would be a gray.
 

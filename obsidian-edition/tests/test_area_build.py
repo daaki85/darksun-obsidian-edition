@@ -89,9 +89,11 @@ class ShatteredLands(unittest.TestCase):
         layout = json.loads((areas.LAYOUTS / "sl" / "draj-pens.json").read_text(encoding="utf-8"))
         with patch.object(areastory.Story, "empty_hands", watch):
             arealimits.preview(self.stock, layout)
-        in_chains = [drawn[body, False] for body in (37, 29, 26)]  # (Pehtucl, Kurzak and Count Kalkin)
-        self.assertEqual(len(set(in_chains)), 3)
-        for body, (picture, script) in zip((37, 29, 26), in_chains):
+        in_chains = [drawn[body, False] for body in (37, 29)]  # (Pehtucl and Kurzak; Count Kalkin's own figure has its own)
+        self.assertEqual(len(set(in_chains)), 2)
+        self.assertEqual([actor["at"][2]["art"] for actor in layout["actors"] if actor.get("group") == "Count's cell"],
+                         ["grey-isles/kalkin-unarmed"])
+        for body, (picture, script) in zip((37, 29), in_chains):
             self.assertEqual(picture, script)  # (a copy of its own)
             self.assertNotEqual(picture, struct.unpack_from("<H", self.stock.objects["OJFF", body], 12)[0])
         # Free again and in charge, he carries his guard's sword and is drawn with it.

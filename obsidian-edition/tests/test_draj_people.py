@@ -199,6 +199,24 @@ class People(unittest.TestCase):
                 if prisoner in PENS["actors"] and "loot" not in prisoner:
                     self.assertEqual(prisoner["gear"], {}, name)
 
+    def test_an_armor_class_comes_from_what_is_worn(self):
+        """The body the warriors borrow, the game's own Elite Guard's, has an armor class of 6 that nothing on it explains,
+        and the queen's and the deserter's had the like. Cocoton's 8 is his padded cloth (Veiled Alliance, p. 44)."""
+        for actor in people():
+            name, body = actor.get("sheet", {}).get("name"), actor["at"][2]
+            body = body["base"] if isinstance(body, dict) and "base" in body else body
+            if name and "mood" in actor and body in (272, 24, 87):
+                self.assertEqual(actor["sheet"].get("ac"), 10, name)
+        self.assertEqual({actor["sheet"]["ac"] for actor in people("Cocoton")}, {8})
+        steel, scale = 1014, {1033, 1034, 1035}
+        for guard in people("Elite Guard"):  # (the game's own fight with a steel sword, in scale)
+            self.assertTrue({steel, *scale} <= set(guard["loot"]))
+        for name in ("Jaguar Warrior", "House Guard"):
+            for guard in people(name):
+                self.assertTrue({1022, 1023, 1026} <= set(guard["loot"]), name)
+        for guard in people("House Guard"):
+            self.assertEqual(guard["gear"], {})  # (the body is Dagolar's guard's, who wears the necklace that tames his hounds)
+
     def test_a_death_counts_once(self):
         """The game can kill one body twice over (a blow, then the venom): Pehtucl's purse paid twice (played, 2026-12-23)."""
         for actor in people():
