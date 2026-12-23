@@ -6093,7 +6093,7 @@
           "answers": [{"text": "  Do the shapechangers ever come here?", "next": 8}, {"text": "Goodbye."}]
         },
         {
-          "text": "You waited! Nobody waits. Come and sit by the fire! Not there, that's a vent.",
+          "text": "There you are! Most people just walk in, and we have to throw rocks at them. Come and sit by the fire! Not there, that's a vent.",
           "answers": [
             {"text": "  We need the healers' flower.", "next": 9},
             {"text": "  Who are you?", "next": 7},
