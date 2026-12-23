@@ -69,3 +69,12 @@ this round)`, and the blow.
 
 The USE screen's box holds the new description whole, on seven lines. A second right-click, on the open box, says UNKNOWN for any spell
 (Bigby's Clenched Fist the same): the game's own, a left-click closes the box.
+
+## On Dark Sun Recompiled
+
+A build with this helper, its entry lists clean in round 1. The last battle, the Lord Warrior casting only the Spray: every ray but the
+green on the party in four casts, with its own saves. The blue one turned Thy'rokh to stone, with no more turns.
+
+The battle played out there too (`ravplay.py`, as above): won in 22 rounds with Gerakis alone standing, Incendiary Cloud and Meteor Swarm the
+worst of it; the Spray once on the party, a violet ray at Thy'rokh and an orange one at Gerakis. Six attacks of opportunity
+were struck. No missing function in the program's log.
