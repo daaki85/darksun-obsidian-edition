@@ -75,6 +75,7 @@ dagger +3 whose hit can frighten), a maca (a club +2), a Cloak of Arachnida (Fre
 paralysis, poison and death magic) and a Cloak of Protection +2. All keep their powers in Wake of the Ravager.
 **Fixed** (Shattered Lands): anyone can read the Tome of Understanding, not only a wizard; its message fits its line.
 **Icons**: the new cloaks, the ring, the manual, the Smoking Mirror and the two continual lanterns have Codex's drawings.
+A party brought to Wake of the Ravager gets our icons as drawn for that game, not recoloured ones.
 **Dev**: a layout's item may be a `cloak of protection` by `type`; a layout's shop may sell the mod's tome or manual, with new
 items off too.
 

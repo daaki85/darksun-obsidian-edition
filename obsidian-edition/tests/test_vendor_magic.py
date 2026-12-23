@@ -66,6 +66,14 @@ class ItemTests(unittest.TestCase):
             self.assertIn(("BMP ", icon), made)
         self.assertEqual(areaart.books({**chunks, **made}), {})
 
+    def test_the_sequels_own_drawings(self):
+        """An icon of ours drawn for the sequel too is that drawing there, not a recolouring (2026-12-23: the manual's
+        green cover came out gray)."""
+        from dsloader import icons, ravitems
+        for name in ("quickness-manual", "protection-cloak-2", "arachnida-cloak"):
+            sl, wr = ((isles.ROOT / "items" / g / (name + ".chunk")).read_bytes() for g in ("sl", "wr"))
+            self.assertEqual(ravitems.picture(icons.encode(icons.decode(sl)), None, None), wr)
+
     def test_a_layouts_cloak_of_protection(self):
         """The Cloak Seller's +2 is of the mod's Cloak of Protection type, so its plus counts, and keeps its own
         picture; the mod's +1 keeps its own. Alagorn knows both."""

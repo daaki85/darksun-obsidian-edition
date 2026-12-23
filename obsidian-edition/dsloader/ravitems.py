@@ -26,6 +26,7 @@ the Loader's copy of OBJEX.GFF takes them in (ravager.objects_fixed).
 """
 
 import collections
+import functools
 import struct
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
@@ -337,11 +338,25 @@ def stable_colours(resources: gff.Chunks, region_palettes: Iterable[bytes]) -> L
     return [(c, colours[c]) for c in range(SCREEN_OWN.stop, 256) if all(p[c * 3:c * 3 + 3] == base[c * 3:c * 3 + 3] for p in palettes)]
 
 
+@functools.lru_cache(maxsize=None)
+def drawn():
+    """{our own Shattered Lands icon, as rows: the same item's drawn for the sequel}: art/'s sl and wr folders."""
+    from . import icons, isles
+    rows = lambda p: tuple(map(tuple, icons.decode(p.read_bytes())))  # noqa: E731
+    pairs = ((sl, sl.parents[1] / "wr" / sl.name) for folder in (isles.ROOT / "items/sl", isles.ROOT.parent / "item-icons/sl")
+             for sl in sorted(folder.glob("*.chunk")))
+    return {rows(sl): wr.read_bytes() for sl, wr in pairs if wr.exists()}
+
+
 def picture(sl_picture: bytes, sl_palette, stable) -> bytes:
     """A Shattered Lands picture, each colour the nearest of the sequel's STABLE ones (0 kept), but those
     Shattered Lands cycles: the sequel's cycled ones of the same colour (ravshine.sequel_colour), so a magic
-    item shines in the sequel as in Shattered Lands (they lay still here before 2026-11-29)."""
+    item shines in the sequel as in Shattered Lands (they lay still here before 2026-11-29). An icon of ours with a
+    drawing for the sequel is that drawing."""
     from . import icons, ravshine
+    own = drawn().get(tuple(map(tuple, icons.decode(sl_picture))))
+    if own is not None:
+        return own
     cache: Dict[int, int] = {}
 
     def nearest(p):

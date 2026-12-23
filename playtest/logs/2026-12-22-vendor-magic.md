@@ -25,4 +25,9 @@ Under test: branch `claude/vendor-magic` (pull request 1372), both games in DOSB
   "Ar'Anda's DEX is now 22." ([img](img/2026-12-22-vendor-magic/wake-manual.png)). With no log attached (`ravdice.py`), the book
   has no name and its icon does nothing.
 
+**The final icons** (2026-12-23, Codex's but the maca; [img](img/2026-12-22-vendor-magic/final-icons.png)). The first look in Wake
+showed the manual's green cover gray: the transfer recoloured the Shattered Lands icon. It now takes our drawing for the
+sequel where there is one (`ravitems.drawn`). Remove an old `RAVITEMS.GFF` from the transfer's DOS folder first, or an item
+of an earlier transfer keeps its old picture.
+
 No new area, no water noted.
