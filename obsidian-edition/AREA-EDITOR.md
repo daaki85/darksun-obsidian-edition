@@ -443,7 +443,8 @@ Use the eye on the chest and press its third button to open it.
 ### Add to the game's own talks and scenes
 
 Your story can reach into the original game: a new question for someone who
-was always there, or friends of yours in one of its battles.
+was always there, or friends of yours in one of its battles. In Wake of the
+Ravager a question can be 48 characters long at most.
 
 1. Open **Scripts** and press **Read scripts**. Pick a person or a script on
    the left. Each step is one row on the right.

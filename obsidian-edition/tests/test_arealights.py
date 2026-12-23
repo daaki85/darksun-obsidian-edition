@@ -110,6 +110,7 @@ class Running(unittest.TestCase):
             gd = Mock(area_lights=lights, area_sky={})
             gd.region.return_value = 17
             gd.game_time.return_value = 4 * 3600  # noon
+            gd.combatant_creature.return_value = None
             night = nighttint.NightTint()
             night.world_capable = night._extended = True
             with patch.object(night, "_night_on", return_value=1), \

@@ -739,6 +739,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   the label slots among them). To compare a label between two builds, crop to its box: the braziers,
   fires and banners animate, so whole grabs differ by a hundred pixels or so
   (logs/2026-11-28-helper-room-play.md).
+- **The CD's music**: `RAV_CD_MUSIC=1 RAV_SOUND=1 sh ravload.sh SAVE`. The track playing is the word at 0C3Bh in the segment
+  96Fh below DS (the CD's number, one more than `DJ.DAT`'s; FFFFh is none, also when the CD isn't mounted). With the party at
+  a quarter of its health (`ravager-roost`) the game plays its own track 4 on every map: heal it before a music check
+  (logs/2026-12-23-map-lights-music-sky.md).
 - **Message boxes**: the sequel's grey box flashes as briefly as Shattered Lands' (DSCLOG2 waits 52 ms plus the
   options' MESSAGE DELAY past its lowest, where the Loader starts it: 2026-11-29), and a click anywhere or a
   key closes it at once and is used up by it (2026-11-27, [the sequel's scenes, pointer and message
