@@ -113,8 +113,9 @@ class Shifts(unittest.TestCase):
                 self.assertEqual([op.code for op in code], [0x19, 0x18, 0x3E, 0x5E, 0x67, 0x19])
                 self.assertEqual([arg[1] for arg in code[3].args], [-obj, 255, 99, 99, 0])
         for change, message in (({"if": None}, "hours or a test"), ({"object": [240, 999]}, "No object 999"),
+                                ({"object": []}, "object numbers of the people"),
                                 ({"area": 12}, "not one of the game's own maps")):
-            spec = {k: v for k, v in {"object": 240, "area": 34, "if": "Pact", **change}.items() if v}
+            spec = {k: v for k, v in {"object": 240, "area": 34, "if": "Pact", **change}.items() if v is not None}
             with self.subTest(change), self.assertRaisesRegex(ValueError, message):
                 build("sl", shifts=[spec])
 

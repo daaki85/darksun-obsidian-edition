@@ -183,6 +183,17 @@ class Pages(unittest.TestCase):
         self.press(page, "New")
         self.assertEqual([row["object"] for row in page.data["shifts"]], [267, 0])
 
+    def test_a_quest_only_looked_at_stays_as_it_was(self):
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test",
+                          "flags": {"Hides 3": 194, "Ring, gold": 197}, "counters": {"Hides": 196}})
+        for done in (["Hides 3"], [["Hides", 3]], ["Hides 3", ["Hides", 3]], ["Ring, gold"]):
+            with self.subTest(done):
+                quest = {"name": "Hunt", "ended": "Done.", "done": done}
+                page.data["quests"] = [copy.deepcopy(quest)]
+                page.switch(lambda: areaeditpages.quests_page(page))
+                page.switch(page.rest)
+                self.assertEqual(page.data["quests"], [quest])
+
     def test_the_map(self):
         page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": {"Dark": 197}})
         page.switch(lambda: areaeditpages.map_page(page))

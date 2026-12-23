@@ -331,6 +331,8 @@ def dismiss(story, spec):
         raise ValueError("Give the hours or a test for the game's own people")
     area, key = own_map(story, spec)
     people = spec["object"] if isinstance(spec["object"], list) else [spec["object"]]
+    if not people:
+        raise ValueError("Give the object numbers of the people who leave the map")
     script = kalzith._Script()
 
     def off():
