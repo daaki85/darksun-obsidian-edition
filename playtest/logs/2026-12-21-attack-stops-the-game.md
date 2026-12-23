@@ -1,6 +1,6 @@
 # 2026-12-21: Wake of the Ravager stopped answering after an attack
 
-**What**: a bug hunt before 2.21.8 saw the sequel stop hearing the mouse, the keys and the timer after a click with the
+**What**: a bug hunt before 2.22.0 saw the sequel stop hearing the mouse, the keys and the timer after a click with the
 sword pointer. Played on Dark Sun Recompiled with the mod, save `ravager-after-ambush` (Tyr, after the opening ambush),
 window 1290x753. No memory was edited and nothing was saved.
 
