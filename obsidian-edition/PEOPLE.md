@@ -267,7 +267,7 @@ him, and he attacks alone, in three windows (his face, the narration, his face a
 
 No alarm goes up and no guards come. Killed, he is missed: Kurzak's later lines say his monster
 trainer has gone, and Dinos says Kurzak will come down himself. Elsewhere Legcrusher says what the
-game has him say. With the new items on he fights with a **Cahulaks +1** in place of his two clubs.
+game has him say. With the new items on he fights with a bone polearm in place of his two clubs.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
 ("Kurzak and Legcrusher", "Legcrusher at the fountain").
@@ -398,7 +398,8 @@ speaks to it again.
    dark for the raid. He pays **500 ceramic** by day. The nearest fire to wait for night by is the tunnel's.
 3. **The cages.** They are under the warehouse. Its own doors are barred, so go through the house: east
    along the family's gallery, then south. By day a guard sells the word and the open lock for 100 ceramic;
-   dead, he leaves the key. The shaman also knows the word, but then a thief must pick the lock.
+   dead, he leaves the key. The shaman also knows the word. Then a thief can pick the lock, or the party can
+   kill the guard for the key.
 4. **Free the young or keep quiet.** The matriarch asks for help either way.
    - *Free them* (**1,000 XP** when the shaman thanks the party): the guards attack on the steps, the
      patriarch won't pay any more and the gate is shut. Go back to the halfling stair on the isle, where the
@@ -412,7 +413,8 @@ speaks to it again.
 6. **The giants.** Light the pyre on the shoal and wait to be called *before* going up. Clear the chief's
    cove (**4,000 XP**, **800 ceramic**), then ask the Old Gardener for the flower (**2,000 XP**). Go up
    uninvited a second time and four giants attack. The party can still have the flower then, but not the
-   chief's work.
+   chief's work. Strike the chief and all seven other giants join him. He drops the 800 ceramic if he hasn't
+   paid it yet.
 7. **The cure.** The Druid brews three drinks in a night. One is for the heir.
    The other two are for Toma and for the tribe's bitten hunter (ask the shaman, once the young are home or
    Dirssa is dead: **2,000 XP**). The heir's cure gives **6,000 XP** and a choice of reward: the slaves'
@@ -433,6 +435,7 @@ speaks to it again.
 12. **The maze.** In the four rooms alike, take the way by the carved eye: west, north, east, north. In the
     cells, look at the dead man in the rich robe, then ask the prisoner about him: two fewer foes stand by
     the ruler. Take the Face-Binder from its stand and show it to the ruler, or he is far harder to hit (AC
-    -6, not 2). His death gives **15,000 XP**.
+    -6, not 2). His death gives **15,000 XP**, and he wears the Cloak of Displacement. The Boots of Speed are
+    in a trapped chest in the same maze.
 13. **The peace.** See the matriarch again. The shaman is with her. Settle it for **10,000 XP** and
     Ironbulwark.

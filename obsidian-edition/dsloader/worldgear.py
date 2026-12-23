@@ -30,7 +30,7 @@
   is made the Searing Blade as the game runs (mend_items).
 - The magic axes: Drakejaw, a bone axe +1, on one of the Magera guarding the wagon's prisoners;
   Glasshewer, an obsidian axe +2, on the elven slavers' Templar; Headsman, a metal great axe +2,
-  in the arena Announcer's stash. And the Elven Leader's Gythka +1 made +2.
+  in the arena Announcer's stash (with the Grey Isles, on the outpost's captain: areastory.GIFTS). And the Elven Leader's Gythka +1 made +2.
 - The magic cahulaks (of the Loader's materials: the game's are bone): Emberlash, an obsidian
   cahulaks +1, on Uzoma, the leader of the Drajian patrol at the Hot Springs; Ironwhirl, a metal
   cahulaks +2, on the Subterranean Temple's weapon rack. And the plain ones in the shops: metal at
@@ -54,7 +54,7 @@
 All of them are in the game's data (dataitems.py): the Loader writes them into their people's
 and chests' objects in its copy of SEGOBJEX.GFF, by the Options tab's switches, so a new game
 has them where the game makes those people and chests. People of a kind who share an object
-(the Tari, Renegades, Wild Muls) each carry the item; one Castle Guard, one Undermountain miner
+(the Tari, Renegades, Wild Muls) each carry the item; one Undermountain miner
 and one Magera have an object of their own for theirs (a copy of their kind's, and their region's entity
 pointing to it, in the Loader's copy of that region's file).
 """
@@ -431,7 +431,7 @@ class Gift(NamedTuple):
     objects' people share theirs with others of their kind (one object each kind), and the items
     are for one of them: the person of entity ENTITY of the region's table (ETAB), who gets an
     object of their own, NEW, a copy of their kind's. INSTEAD: (item type, plus) of an item of
-    theirs the (one) item takes the place of, the first of the kind; None, the items are added.
+    theirs the first item takes the place of, the first of the kind (the rest are added); None, all are added.
     DROP: the item types of theirs taken away (a shield, where the weapon given takes both hands)."""
     name: str
     items: Tuple[bytes, ...]
@@ -452,7 +452,7 @@ SHIELD_TYPE = 4  # (the game's shield, wooden or leather)
 # (the objects: the people of each name in the region, as SEGOBJEX and the region's ETAB have them)
 GIFTS: Tuple[Gift, ...] = (
     # (the great axes in every material, a warrior's starting one being bone, and bone breaks:
-    # bone ones on every Wild Mul too; the cahulaks of the Loader's materials, metal at the Weapon
+    # bone ones at both weapon sellers; the cahulaks of the Loader's materials, metal at the Weapon
     # Merchant's, obsidian at Jark's. The game's shop shows a seller's first 34 items: Kalzith,
     # given 42, showed 34 and none of the 8 oldest; these sellers have 30, 32 and 20)
     Gift("Weapon Merchant", tuple(weapon(w) for w in PLAIN + (METAL_SHORT_SWORD, BONE_GREAT_AXE, OBSIDIAN_GREAT_AXE,
@@ -475,8 +475,14 @@ GIFTS: Tuple[Gift, ...] = (
     Gift("Merzol", (weapon(OBSIDIAN_AXE),), (180,), 0x29),  # the slave pens' gladiator
     Gift("Chaero", (weapon(OBSIDIAN_SHORT_SWORD),), (41,), 0x1D),
     Gift("Tari", (weapon(OBSIDIAN_MACE),), (60, 243), 0x28),  # the warrens' Tari, every one
+    # ... and the high warren's three gate guards, who carried nothing (Daaki's pick, 2026-12-22): a bone axe, till
+    # then the Wild Muls' (who fought with their own two clubs, and never used it), the club every Tari's figure has, and the
+    # other Tari's leather chest
+    Gift("Tari", (weapon(BONE_AXE), weapon(weaponchoice.PLAIN[KIND("club")]), LEATHER_CHEST_ITEM), (65,), 0x28),
     Gift("Renegade", (weapon(BONE_SHORT_SWORD),), (289,)),  # (every one)
-    Gift("Wild Mul", (weapon(BONE_AXE), weapon(BONE_GREAT_AXE)), (290,)),
+    # the wild muls, gladiators by the look of them: the game's bone cahulaks in place of their two wooden clubs (Daaki's
+    # ask, 2026-12-22), still two swings a round, and held as the champions' mul holds his
+    Gift("Wild Mul", (weapon(weaponchoice.PLAIN[KIND("cahulaks")]),), (290,), instead=(CLUB_TYPE, 0), drop=(CLUB_TYPE,)),
     # (every one; they carried nothing: a bone great axe (the user's choice, 2026-11-10; a bone axe
     # before), and leather chest and arm armour, as Merzol wears)
     Gift("Scar's henchman", (weapon(BONE_GREAT_AXE), LEATHER_CHEST_ITEM, LEATHER_ARM_ITEM), (HENCHMAN,)),
@@ -493,7 +499,31 @@ GIFTS: Tuple[Gift, ...] = (
     # the metal ones, on people who fight with the like
     Gift("Tobrian", (weapon(METAL_DAGGER),), (104,), 0x1A),  # (a stone dagger)
     Gift("Templar", (weapon(METAL_MACE),), (131,), 0x14),  # the slavers' camp's (a bone mace)
-    Gift("Castle Guard", (weapon(METAL_POLEARM),), (55,), 0x1C, clone=(121, 2560)),  # (one of six)
+    # Zeefram, the Subterranean Temple's gate guard, who carried nothing (Daaki's pick, 2026-12-22): the metal polearm
+    # one Castle Guard had and never used (he fights with his long sword). The guard's own object is kept, with no
+    # gift, so that a save whose Upper Castle names it still finds it
+    Gift("Zeefram", (weapon(METAL_POLEARM),), (223,), 0x2D),
+    # ... and more who had no weapon or no armour (Daaki's picks, 2026-12-22): in the slave pens Mirlon, Dinos (the cook:
+    # a kitchen knife) and the old Trustee, who fight if attacked; Demothi, whose figure holds a blade; Seref, on the
+    # road with his Drajian Guards (his Polearm +1: MAGIC); the Rogue Shaman (his Galefang: MAGIC)
+    Gift("Mirlon", (weapon(BONE_SHORT_SWORD), LEATHER_CHEST_ITEM), (88,), PENS),
+    Gift("Trustee", (weapon(weaponchoice.PLAIN[KIND("club")]),), (89,), PENS),
+    Gift("Dinos", (weapon(BONE_DAGGER),), (183,), PENS),
+    Gift("Demothi", (weapon(BONE_SHORT_SWORD), LEATHER_CHEST_ITEM), (191,), 0x07),
+    Gift("Seref", (LEATHER_CHEST_ITEM, LEATHER_ARM_ITEM), (SEREF,), 0x1A),
+    Gift("Rogue Shaman", (LEATHER_CHEST_ITEM,), (77,), 0x0F),
+    # ... and those whose figures hold a weapon, but who carried none (Daaki's pick, 2026-12-22): Karas and the nine
+    # gladiators Arant holds, the warren chief's daughter, Mow, the Druid of the Steaming Waters, Balkazar's image; the
+    # preservers, Jasmine and the Sage, a dagger, all their class may use (Jasmine's figure held a sword: npcloadouts.py)
+    Gift("Karas", (weapon(BONE_AXE),), (23,), 0x04),
+    Gift("Gladiator", (weapon(BONE_AXE),), (83,), 0x04),
+    Gift("Chief Daughter", (weapon(weaponchoice.PLAIN[KIND("club")]),), (8,)),
+    Gift("Mow", (weapon(weaponchoice.PLAIN[KIND("club")]),), (25,), 0x27),
+    Gift("Druid of Waters", (weapon(weaponchoice.PLAIN[KIND("quarterstaff")]),), (17,), 0x21),
+    Gift("Balkazar's Image", (weapon(weaponchoice.PLAIN[KIND("quarterstaff")]),), (72,), 0x0D),
+    Gift("Jasmine", (weapon(BONE_DAGGER),), (19,)),
+    Gift("Sage", (weapon(BONE_DAGGER),), (78,), 0x07),
+    Gift("Castle Guard", (), (55,), 0x1C, clone=(121, 2560)),  # (one of six)
     # Wake of the Ravager's weapons on people of the like (the backport's report, its section 3):
     # the arena's gladiators (181, three in the pens' region) a double spear in place of the club,
     # one of them (its own object) a trikal; Scar's three henchmen in the champions' bout the bone
@@ -506,8 +536,9 @@ GIFTS: Tuple[Gift, ...] = (
     # obsidian long sword (321) a lotulis in place of it. Each of those weapons takes both hands, so
     # the gladiators and the Templar lose the shield they carried with the one-handed one (Daaki's
     # report, 2026-12-05: Merzol's gladiators held a double spear and a shield)
-    Gift("Gladiator", (weapon(DOUBLE_SPEAR),), (ARENA_GLADIATOR,), instead=(CLUB_TYPE, 0), drop=(SHIELD_TYPE,)),
-    Gift("Gladiator", (weapon(TRIKAL),), (ARENA_GLADIATOR,), PENS, clone=(ARENA_GLADIATOR_TRIKAL, 2610),
+    # (... and Merzol's leather chest, beside their bone arm armour: 2026-12-22)
+    Gift("Gladiator", (weapon(DOUBLE_SPEAR), LEATHER_CHEST_ITEM), (ARENA_GLADIATOR,), instead=(CLUB_TYPE, 0), drop=(SHIELD_TYPE,)),
+    Gift("Gladiator", (weapon(TRIKAL), LEATHER_CHEST_ITEM), (ARENA_GLADIATOR,), PENS, clone=(ARENA_GLADIATOR_TRIKAL, 2610),
          instead=(CLUB_TYPE, 0), drop=(SHIELD_TYPE,)),
     # (the object only: no region, so the pens' entity stays the henchmen's own object. As a clone it
     # was left behind by the game's scripts, which move, turn and count "object 229": Scar's bout had
@@ -530,6 +561,7 @@ WEAPON_RACK, PENS_RACK = 1647, 131  # (the slave pens' rack, its entity in PENS)
 # the map (renumbering it in the save doesn't bring it back: something else there keeps 2563).
 NOT_AN_OBJECT = 2563
 PENS_RACK_OBJECT = 2599
+ARANT = 22  # (the gladiators' captor)
 ARANT_SPEARMAN = 2628  # (Arant's guard with the Double Spear +2)
 RACK_TYPE = 0x6C  # (the weapon racks' item type)
 DAGOLAR, BALKAZAR = 26, 14  # (Dagolar: the one with Dag's Dagger, object 26; his double is 27)
@@ -567,17 +599,17 @@ MAGIC: Tuple[Gift, ...] = (
     Gift("Bowyer", (weapon(*STAFF_SLING_1), weapon(*BOW_1)), (283,), 0x0B),
     Gift("Undermt Folk", (weapon(*PICK_1),), (51,), 0x1E, clone=(169, 2561)),  # (one of the four miners)
     Gift("Churrr", (weapon(*CLUB_1),), (9,), 0x28),  # (the warrens' fighter, with his club)
-    Gift("Arant", (weapon(*SHORT_SWORD_2),), (22,), 0x04),  # (the gladiators' captor, Silt Sea Summoning)
+    Gift("Arant", (weapon(*SHORT_SWORD_2),), (22,), 0x04),  # (the gladiators' captor; the Isles move it: areastory.GIFTS)
     # bracers of defense on the wizards (AC 6, Mikquetzl's till 2026-11-18, the champions' defiler's:
     # champions.py)
-    Gift("Wyrmias", (bracers(5), URNST_GIRDLE_ITEM), (WYRMIAS,), 0x03),
+    Gift("Wyrmias", (bracers(4), URNST_GIRDLE_ITEM), (WYRMIAS,), 0x03),
     Gift("Balkazar", (bracers(4),), (BALKAZAR,), 0x0D),
-    Gift("Dagolar", (bracers(2),), (DAGOLAR,)),
+    Gift("Dagolar", (bracers(5),), (DAGOLAR,)),
     # the circlet sold by Kel (the game's magic items' merchant), the crown worn by Keldar
     # (with the Veiled Robe, robes.py: the Ashen Robe is Kalzith's, kalzith.py)
     Gift("Kel", (ARROWBANE_ITEM, VEILED_ROBE, MR_AMULET_ITEM), (107,), 0x1A),
     Gift("Seref", (weapon(*GAME_POLEARM_1),), (SEREF,), 0x1A),
-    Gift("Dagger", (SPEED_BOOTS,), (DAGGER,)),
+    Gift("Dagger", (SPEED_BOOTS,), (DAGGER,)),  # (the Isles move them: areastory.GIFTS)
     Gift("Keldar", (CROWN_ITEM,), (28,), 0x27),
     # the Boots of Elvenkind in the caravan's buried chest (made by the dig's script); the cloak
     # is the Elven Leader's gift (his script: elvenleader.py)
@@ -674,8 +706,8 @@ BASE_TYPES = {game.TORCH_TYPE: 42, game.LANTERN_TYPE: 42, game.SHORT_SWORD_TYPE:
               game.KREEN_CHEST_TYPE: 6, game.KREEN_ARMS_TYPE: 7, game.KREEN_LEGS_TYPE: 8}
 
 
-# The cahulaks (with the new magic weapons): Legcrusher's two clubs a Cahulaks +1 (a copy of the
-# game's, its shining icon with it, without its Cause Light Wounds: a plain +1); the elven caravan's buried Cahulaks
+# The cahulaks (with the new magic weapons): a Cahulaks +1 on Arant, who holds the captured gladiators (Daaki's pick, 2026-12-22: a copy of
+# the game's, its shining icon with it, without its Cause Light Wounds: a plain +1). Legcrusher had it until then; his two clubs are a plain bone polearm, to keep the beasts he trains at a distance; the elven caravan's buried Cahulaks
 # +1 made +2, with an object and a glow of its own (icons.ICONS' "Cahulaks +2"); the arena's dead body, which kept a plain bone gythka once Kreenfang went to the
 # champions, plain bone cahulaks.
 CAHULAKS_PLUS_OBJECT = 30003  # (the game's Cahulaks +1: its object, its icon's)
@@ -685,6 +717,10 @@ CAHULAKS_PLUS2_VALUE = 11600 + PLUS_VALUE
 
 def _is_object(obj: int):
     return lambda rec: -struct.unpack_from("<h", rec, 0)[0] == obj
+
+
+def _is_type(kind: int):
+    return lambda rec: struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] == kind
 
 
 def cahulaks_chunks(chunks, out: Dict[Tuple[str, int], bytes], champions_on: bool) -> Dict[Tuple[str, int], bytes]:
@@ -707,12 +743,14 @@ def cahulaks_chunks(chunks, out: Dict[Tuple[str, int], bytes], champions_on: boo
     key = ("RDFF", npcitems.LEGCRUSHER)
     if key in chunks:
         rdff = out.get(key, chunks[key])
-        rdff = dataitems.with_items_removed(
-            rdff, lambda rec: struct.unpack_from("<H", rec, game.ITEM_TYPE)[0] == LEGCRUSHER_CLUB)
+        rdff = dataitems.with_items_removed(rdff, _is_type(LEGCRUSHER_CLUB))
+        new[key] = dataitems.with_items(rdff, [weapon(weaponchoice.PLAIN[KIND("polearm")])], numbers)
+    key = ("RDFF", ARANT)
+    if key in chunks:
         plain1 = bytearray(plus1)
         plain1[ITEM_SPELL] = 0  # (no Cause Light Wounds: a plain +1)
         struct.pack_into("<H", plain1, ITEM_SPELL_SHOWN, 0)
-        new[key] = dataitems.with_items(rdff, [bytes(plain1)], numbers)
+        new[key] = dataitems.with_items(out.get(key, chunks[key]), [bytes(plain1)], numbers)
     body = ("RDFF", arms.BODY)
     plain = champions.game_item(chunks, game.CAHULAKS_TYPE)
     if champions_on and body in chunks and plain is not None:
@@ -743,9 +781,9 @@ def object_chunks(chunks, gifts: Sequence[Gift], extra: Sequence[Tuple[int, Sequ
         kind, plus = gift.instead
         swapped = dataitems.with_item_replaced(base, lambda r: struct.unpack_from("<H", r, game.ITEM_TYPE)[0] == kind
                                                and r[game.ITEM_PLUS] == plus, gift.items[0], numbers)
-        if not gift.drop:
-            return swapped
-        return dataitems.with_items_removed(swapped, lambda r: struct.unpack_from("<H", r, game.ITEM_TYPE)[0] in gift.drop)
+        if gift.drop:
+            swapped = dataitems.with_items_removed(swapped, lambda r: struct.unpack_from("<H", r, game.ITEM_TYPE)[0] in gift.drop)
+        return dataitems.with_items(swapped, gift.items[1:], numbers) if gift.items[1:] else swapped
     for gift in gifts:
         for obj in gift.objects:
             if gift.clone:
@@ -852,6 +890,10 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
         gythka = game_object_item(chunks, GYTHKA_3_OBJECT)
         if gythka is not None:
             extra.append((HOTOTO, [gythka]))
+        # (each chief fights with his magic weapon, which never breaks: no spare long sword behind it, Daaki's 2026-12-22)
+        chiefs = (DAGGER, HOTOTO) if gythka is not None else (DAGGER,)
+        extra = [(obj, [r for r in items if not _is_type(LONG_SWORD_BONE)(r)]) if obj in chiefs else (obj, items)
+                 for obj, items in extra]
     magic_arms = on.get("magic_arms", True) is not False
     if on.get("pens_gear", True) is not False:
         extra.append((bonescale.CHEST_OBJECT, bonescale.PIECES))

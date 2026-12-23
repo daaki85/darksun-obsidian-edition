@@ -202,16 +202,16 @@ layout let Check area inspect each locked room.
 | 12 | Tomb | Fork (45,41), doorway (36,39,2,2). Tomb (37,35), approach (37,36). |
 | 12 | Ember cleft | Vent (93,33), approach (93,34). |
 | 12 | Hall of columns | (90,52,16,16), through the east yard. |
-| 12 | Burial court | Beside the tomb, (15,30,14,15). |
+| 12 | Burial court | Beside the tomb, (15,30,14,15). The skeleton at (21,39) holds Greenbright. |
 | 12 | Black door | Steps (60,21,9,3), up from row 24 only. Switch (64,20), clear (63,20,3,1). Return from below at (64,24). |
 | 21 | Stair | Arrive (118,12). Up (117,5,4,1). Words on the wall (116,16,5,1), down (116,19,5,1). Crack beside the stair (123,5,2,1), to and from the crack over the stand (119,38,1,1). |
 | 21 | Four rooms alike | Corners (3,6), (43,6), (3,45) and (43,45). From a corner: arrive (11,16), ways out west (0,17,3,1), north (12,-1,3,1) and east (23,1,3,1). The eye is west, north, east, then north. |
 | 21 | Cells | Arrive (3,84). The dead man (17,77), the prisoner (37,92). Into the hall (46,82,1,5), on foot. |
 | 21 | Hall of pillars | (50,74,31,20), eight figures on rows 80 and 87, strip (68,74,1,20). Out by (82,82,2,5) into the maze, on foot. |
-| 21 | Maze | Columns 83 to 110 north of row 66. Finds at (93,54) and (107,7), and at the far end of the way behind the four rooms (4,35). It ends at the west side of the chamber (112,45). |
+| 21 | Maze | Columns 83 to 110 north of row 66. Finds at (93,54), with the Boots of Speed, and (107,7), and at the far end of the way behind the four rooms (4,35). It ends at the west side of the chamber (112,45). |
 | 21 | Chamber | Stand (119,45), arrive (119,50). |
 | 21 | Glass | Words (114,60,11,1), strip (117,61,5,1), door (119,64), clear (118,64,3,1). |
-| 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Six of the court at (102,76), (112,76), (101,78), (105,79), (109,78), (114,78). Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
+| 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Six of the court at (102,76), (112,76), (101,78), (105,79), (109,78), (114,78). The ruler carries the Cloak of Displacement in his true shape. Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
 
 All pairs below are zero-based (column, row). Rectangles give the
 northwest square, width and height. An object on a wall can stand over a
@@ -246,14 +246,14 @@ the actual placements in pixels.
 | 24 | Pens | Steps (93,62,7,3), alarm (92,61,9,1). Glyph door (96,67), approach (96,65). Clear (96,66). Inside (96,70). The young who talks (95,71), the other eleven around on rows 68 to 74. |
 | 16 | West shallows | Winding pale silt that a party can walk: rows 55 to 59, with bays up to row 52 and down to row 62. Close (0,52,17,11). Arrive (6,57), return across (1,55,1,5). Blackwash (7,61,7,4), stand at (12,59). Landing (23,57), the runners at (22,56), (20,54), (25,54), (19,58) and (26,58). |
 | 16 | Huts | (35,31), (49,32), (90,55), (74,60), (35,60), (44,61), (56,63), (83,64), (63,66), (60,74). Gathering places (60,52) and (69,55). |
-| 16 | Chief | Seat (64,40), Dirssa (64,41). Horn totems (60,40), (67,40), (63,37), (65,37). |
+| 16 | Chief | Seat (64,40), Dirssa (64,41), who carries Pehtucl's Ring of Protection +1 in his true shape. Horn totems (60,40), (67,40), (63,37), (65,37). |
 | 16 | Shaman | Hut (83,43), shaman (83,45), fire (82,47), approach (82,48). |
 | 16 | Burial ground | Kivssan's marker (43,24), approach (43,25). |
 | 37 | Outer shoal | Arrive (57,85), travel (57,86), mooring (56,92). Pyre (68,81), light it from (68,82). |
 | 37 | Causeway | Cross (62,66,4,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
-| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). |
+| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). Killed, the chief drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them. Struck, he calls the camp's three giants and the four from the causeway, who come in at (56,53), (61,50), (66,51) and (71,52) unless they have been fought. The herder and two of the four carry a fruit. |
 | 37 | Pen | A ring of boulders. Gap (41,48,1,4), trough (32,48). Herd at (31,51), (36,50), (38,52), (33,54), (35,52), (37,54). |
-| 37 | East cove | A bay of silt cut into the shore. Approach (100,38), strip (103,36,1,8), the whole way out. Eight silt spawn at (105,37), (110,37), (107,39), (112,39), (109,40), (105,41), (107,42), (111,42). |
+| 37 | East cove | A bay of silt cut into the shore. Approach (100,38), strip (103,36,1,8), the whole way out. Eight silt spawn at (105,37), (110,37), (107,39), (112,39), (109,40), (105,41), (107,42), (111,42). The skeleton at (112,43) holds an Eternal Light Coin. |
 | 37 | Terrace | Steps (48,27,4,6), strips (48,29,4,1) and (38,25,20,1). Stones (45,23) and (55,23), bloom (50,22). Approach (50,23). |
 | 37 | Wind ledge | Steps (78,14,4,6). Stone (74,6), stand at (75,6). |
 | 37 | Great crater | (94,65). Reach it from the north-west, between the crag and the cliff. |

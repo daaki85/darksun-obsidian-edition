@@ -59,6 +59,25 @@ Unclear or too long, and a change to how the pages are organised. Daaki chose 1 
 6. Tests to stop the drift: class weapon lists against the item data, dice log lines against the code, item facts against
    the games.
 
+## The last part: the Grey Isles, the area editor and the pictures
+
+Done the same way, once the Isles' four acts had merged, and brought level with every change merged up to #1363.
+
+- **The Grey Isles**: about 95 statements checked against the layouts and the code (7 wrong), 32 items, and the squares
+  of 300 people and things. New: "The way through the Isles" in PEOPLE.md (spoilers), the level to go at, day and night,
+  resting and saving.
+- **The area editor**: 38 of its 44 steps carried out in the editor, 193 labels compared (10 wrong). New: a table of every
+  script instruction, one of every JSON key, and how to delete an area or keep one through an update.
+- **Developer pages**: 7,887 names, 451 layout keys and 258 modules looked up (18 wrong).
+- **Pictures**: all 143 opened, 28 out of date. 23 were retaken and two of the Isles are new.
+- **Bugs found and fixed by their own threads**: Celgor's figure in the opening show, loot for an empty chest, a player's
+  map pushing out the mod's (#1364); the heir's cure lost once the ruler was dead, the pens' key, the Isles' items in
+  Wake of the Ravager (#1359).
+
+Not checked: a play of the Isles' story from end to end, and six editor steps. Dinos has carried a dagger since #1363; the two
+pictures of his talk show him without it, a few pixels wide, and were left. Recompiled's install pictures 3, 6, 9, 11 and 12
+wait for its 0.3.0 release.
+
 Likely code bugs, given to the code audit: Recompiled's picker and the mod's folder name; the Options tab showing DOSBox-X
 as chosen when Recompiled will start; the sequel's saves from GOG's shortcut, which the Loader doesn't see; the Great Axe +3
 and earth clerics (GAME-BUGS and the player's guide are right only once it is fixed); a bare error on Linux with no

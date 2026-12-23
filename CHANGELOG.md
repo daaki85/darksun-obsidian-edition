@@ -59,6 +59,36 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Grey Isles, area editor and pictures checked** (branch `claude/docs-isles-and-editor`). **Docs**: the last part of the
+documentation review: the Isles' and the area editor's pages checked against the layouts, the code and the editor itself, about 35
+wrong statements put right; new are a way through the Isles (PEOPLE.md, spoilers), every script instruction (AREA-EDITOR.md)
+and every JSON key (DEVELOPMENT-AREAS.md). All 143 pictures opened, 23 retaken, two new. A save made on the Isles' maps carries on
+after an update (#1351), so the warning against it is gone. The next releases are named 2.22.0 and 0.3.0.
+
+**Gear for people who had none** (both games, branch `claude/bare-npc-gear`). **New** in Shattered Lands: the high
+warren's three gate guards carry a bone axe, a club and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
+Demothi a bone short sword and leather, the Trustee a club, Dinos a bone dagger; Seref, the Rogue Shaman and Merzol's three gladiators wear leather. In
+Wake of the Ravager the Pyramid garden's defilers have bone daggers and the laboratory's thief guard a bone short sword.
+People drawn with a weapon they never had now carry it: Karas and the nine captive gladiators a bone axe, the warren chief's daughter and Mow a
+club, the Druid of the Steaming Waters and Balkazar's image a quarterstaff, Jasmine, the Sage, the arena's Announcer (his Headsman is in the Isles now) and, in Wake of the Ravager, Nnamdi a bone dagger. Arant, his
+Cahulaks +1 in both hands, has no shield. The Isles' house captain is drawn with Headsman, not a spear.
+New figures show the axe and club, the polearms, the short swords, the club, the bone daggers and the bone cahulaks in hand
+(`npcgear.zip`), the axe, club and polearms taken from the game's own axe, club and staff. **Fixed**: three figures that did not show what their people
+fight with once a gift of theirs is in the Grey Isles, or at all: the Troop Leader his quarterstaff (it drew a sword), Balkazar's Guardian his gythka,
+and in Wake of the Ravager Sureshot his long sword; the final battle's Psionicist holds his dagger by the hilt in every pose, and Seref stands with his polearm upright. **Changed**: the wild muls
+fight with bone cahulaks, not two clubs; Legcrusher, the monster trainer, has a plain bone polearm, and the Cahulaks +1 he carried
+are Arant's; the wild muls, Hototo, Dagger, Draxans, a Templar and a Gladiator no longer carry spare weapons they never
+used. People already met in a saved game keep what they had.
+
+**The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
+the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
+then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.
+Its icon is the game's cloak shape in pale sand cloth with blue glints, the wide item box names it whole with a note of its own, and
+Alagorn tells its story.
+**Changed**: strike the giants' chief and all seven other giants join him; killed, he
+drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them yet; three of the others carry a fruit. **Dev**: an area script's `fight` may name several groups at once (a
+second `fight` in one script brings nobody).
+
 **Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
 day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
 **Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the
@@ -79,6 +109,16 @@ mantle in the arena's opening show again (Shattered Lands; his dagger had given 
 `celgor.py`). In the area editor, "Choose loot" works on a chest that has none yet (`areaeditstory.py`). A map of a
 player's own that uses the number of one of the mod's maps is the one left out, with a line saying why; before, it
 could push out the mod's maps (`areas.py`; `areas/sl-numbers.json` names each shipped map's file). Both games.
+
+**Four magic items move to the Grey Isles** (Shattered Lands, branch `claude/isles-item-moves`). **Changed**: Greenbright
+goes from Arant to an old grave in the burial court of the ruins of the curse, the Boots of Speed from Dagger to the
+trapped chest in the fear maze, Headsman from the arena Announcer to the captain of House Tsalaxa's guards, who had no
+weapon, and Pehtucl's Ring of Protection +1 to Dirssa, the tribe's false chief, who wears it in his true shape. Without the Isles they stay with their old owners. The wizards' Bracers of Defense change: Dagolar's AC 2 pair is now AC 5, and Wyrmias's AC 5
+pair AC 4, the same as Balkazar's, as Dagolar is met much earlier. **New**: a second Eternal Light Coin, on a skeleton in the
+giants' cove. **Fixed**: a find in the new maps said "You can't carry any
+more!" when the party already had the same item, and could be taken again and again; the area builder's `quantity` condition
+counted no higher than one for the same reason. The game's plain scenery can be searched (the eye never found it).
+**Dev**: a trapped find with `skill_xp` may hold items; an actor with `unmasked` gives its `loot` to the true form; someone who loses a moved item is drawn with the weapons they have left.
 
 **The Grey Isles' items cross to Wake of the Ravager** (Wake of the Ravager, branch `claude/isles-items-to-wake`).
 **Fixed**: the party transfer didn't know the item types and names that the Isles layouts make, so Grey's Scale's chest

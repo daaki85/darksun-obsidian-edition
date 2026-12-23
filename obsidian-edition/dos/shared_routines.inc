@@ -499,7 +499,13 @@ held_hit:
         push bx
         mov bx, sp                  ; ([BX+8] the INT's flags)
         and word [ss:bx + 8], ~0x40
-        cmp word [bp - 6], 20
+        mov ax, [TARGET]            ; (a Cloak of Displacement's first attack: a 1, which misses)
+        call displaced_first
+        jnc .roll
+        bts [cs:displaced_used], ax
+        mov word [bp - 6], 1
+        jmp short .out
+.roll:  cmp word [bp - 6], 20
         je .hit
         call held_now
         jnc .out
@@ -2514,4 +2520,38 @@ fl_space:
         ret
 .no:    clc
         ret
+%endmacro
+
+; DISPLACED_FIRST: CF set if the first attack on combatant AX this fight is still to come and misses: it
+; wears a Cloak of Displacement (CLOAK_DISPLACES). DISPLACED_USED: a bit for each combatant whose first
+; attack has come, cleared at a fight's first round (ACID_ROUND). DS the game's; all registers kept.
+%macro SHARED_displaced_first 0
+displaced_first:
+        cmp ax, MAP_COUNT
+        jae .no
+        call cloak_displaces
+        jnc .ret
+        bt [cs:displaced_used], ax
+        cmc
+        ret
+.no:    clc
+.ret:   ret
+displaced_clear:                    ; (a fight's first round; all registers kept)
+        push ax
+        push cx
+        push di
+        push es
+        push cs
+        pop es
+        mov di, displaced_used
+        mov cx, DISPLACED_BYTES
+        xor al, al
+        cld
+        rep stosb
+        pop es
+        pop di
+        pop cx
+        pop ax
+        ret
+displaced_used times DISPLACED_BYTES db 0
 %endmacro

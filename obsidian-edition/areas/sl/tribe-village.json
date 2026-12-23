@@ -6036,7 +6036,8 @@
           "actions": [{"set": "Dirssa unmasked"}, {"reveal": ["self", "Chief's guard"]}]
         }
       ],
-      "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000}
+      "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
+      "loot": [{"gift": "Ring of Protection +1"}]
     },
     {
       "at": [
@@ -6621,7 +6622,7 @@
     {"visit": "Raiders roll", "every": true, "unless": "Night", "chance": 35, "group": "Lane runners"}
   ],
   "items": {
-    "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true},
+    "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true, "icon": "relic"},
     "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"},
     "javelin": {"base": 1010, "name": "Javelin", "icon": "javelin", "type": "javelin", "value": 50},
     "short-sword": {"base": 1012, "name": "Short Sword", "type": "bone short sword", "value": 10}

@@ -64,7 +64,10 @@ another map at 64.
   object to move it. Select it for **Mirror**, **Edit** or **Delete**.
   **Edit** takes an exact place in pixels and a height. Hold Shift to click
   something that lies under a door marker.
-- Use **Undo** or Ctrl+Z if you make a mistake. It goes back 40 steps.
+- Use **Undo** or Ctrl+Z if you make a mistake, and **Redo**, Ctrl+Y or
+  Ctrl+Shift+Z to put it back. Each stroke, click or window is one step, and
+  the editor remembers the last 500. The bottom bar counts them. A new
+  change clears what you could redo.
 - In Wake of the Ravager, **Rename** sets the area's name, up to 15
   characters. **Palette** changes one of the map's colours.
 
@@ -354,6 +357,10 @@ The first answer sets the flag and leads to the second **Line**. The other
 answer ends the conversation. To give the speaker an item to hand over,
 select the line or answer that gives it, find the item on the right and
 press **Give item**. **Take item** does the reverse.
+
+This window has an **Undo** and a **Redo** of its own, on the same keys. While
+you type in a box, the keys take back your typing first. Once you press
+**Apply**, the map's **Undo** takes back the whole visit.
 
 ![Writing the druid's conversation in Shattered Lands, under Placement and Talk](docs/area-editor/talk.png)
 
@@ -739,3 +746,8 @@ back as they were. Quick saves and autosaves are off meanwhile.
    the number after `"area"` to a free one, and rename the file to match. Do
    this before you play: two layouts on one number can stop the Grey Isles
    from loading.
+
+If the editor or the computer crashes, open the editor again on the same
+game. It offers to bring back the changes you hadn't saved. Press **Yes**, then
+**Save**. Changes in an open Scripts window are kept only once you press
+**Apply** there.

@@ -7016,7 +7016,8 @@
     "Starlight": 182,
     "Street roll": {"number": 176, "bit": 9},
     "Night roll": {"number": 176, "bit": 10},
-    "Mask called": {"number": 176, "bit": 11}
+    "Mask called": {"number": 176, "bit": 11},
+    "Old grave": {"number": 176, "bit": 12}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
@@ -7032,8 +7033,8 @@
   "items": {
     "plain-helm": {"base": 2244, "name": "Old Metal Helm", "quest": true, "shared": true, "icon": "grey-scale-helm"},
     "fire": {"base": 2244, "name": "Living Coal", "quest": true, "shared": true, "icon": "reagent-fire"},
-    "signet": {"base": 2244, "name": "Signet Ring", "quest": true, "shared": true},
-    "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true}
+    "signet": {"base": 2244, "name": "Signet Ring", "quest": true, "shared": true, "icon": "signet"},
+    "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true, "icon": "relic"}
   },
   "actors": [
     {
@@ -7105,6 +7106,19 @@
               ]
             }
           }
+        ]
+      }
+    },
+    {
+      "at": [336, 624, 9902],
+      "use": {
+        "flag": "Old grave",
+        "closed": "There's nothing here now but old bones.",
+        "actions": [
+          {
+            "message": "The wind has dug up an old grave. A sword lies across the bones. It's metal, and there isn't a spot of rust on it!"
+          },
+          {"give": {"gift": "Greenbright"}}
         ]
       }
     },

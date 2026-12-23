@@ -219,6 +219,8 @@ BLURBS = {
     "gloves": "Gloves of thick leather, sewn tight to the hand for a firm grip on a weapon.",
     "cloak": "A loose, sleeveless cloak, often hooded and pinned at the throat against wind and sand; armor fits "
              "beneath it.",
+    "displacement cloak": "A plain-looking cloak that bends the light around it. Whoever wears it stands a step "
+                          "away from where you see them.",
     "finger ring": "A ring for the finger. Most magic rings look alike: only wearing one shows what it does.",
     "necklace": "A chain of metal worn at the neck, often set with stones; on Athas any metal makes it precious.",
     "amulet": "A charm hung on a chain at the neck, or pinned to a shirt or cloak; the magic is in the charm, not "
@@ -337,6 +339,21 @@ BLURBS = {
     "horn": "A horn to blow, its call carrying far over the sands.",
     "seedpod": "A plant's seed pod.",
     "coins": "A handful of coins.",
+    # the Grey Isles' things (areas/sl) and the arena vulture's feather
+    "skimmer key": "A key off a silt skimmer, with the ship stamped on it. There's gray silt in its teeth.",
+    "tally cord": "A salt hauler's cord, with a knot tied for every load. This one is Toma's.",
+    "halfling cure": "An old brew of the halfling healers. It takes a whole flower to make one dose.",
+    "halfling bloom": "The halfling healers' own flower. Only one grows at a time. The stem is wrapped in wet moss.",
+    "old metal helm": "A plain metal helm from the black ruins. A dead man was still holding it.",
+    "living coal": "A coal from a fire that never goes out. It glows brighter with the lid on the jar.",
+    "black earth": "A jar of black earth from the Druid's grove, cool and damp even at noon.",
+    "spring water": "A jar of water from the Druid's spring. It keeps moving, even with the lid on.",
+    "jar of wind": "A jar of wind from the giants' highest ledge. Hold it to your ear, and it sings.",
+    "signet ring": "The seal ring of House Tsalaxa, worn by the head of the house.",
+    "black relic": "A black stone the size of a fist, carved before the silt came. It's from the black ruins.",
+    "face-binder": "An old halfling device, a violet stone set in a ring. They made it to hunt things that steal faces.",
+    "worn mysk": "A clear, limp disk as wide as a face. The halflings made it, long before the silt came.",
+    "feather": "A long gray feather from a carrion bird.",
     "stick": "A stick of wood, rare enough on Athas to be worth picking up.",
     "hoe": "A farmer's hoe, for the dry fields.",
     "silk": "Layers of silk, bound tight: light to wear, yet they turn a blow.",
@@ -364,7 +381,8 @@ BLURBS = {
 }
 NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
-         ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"))
+         ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"),
+         ("Cloak/Displacmt", "displacement cloak"), ("Tome/Understand", "tome"))
 ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
                 ("Chain", "chain"), ("Promere", "chain"), ("Silk", "silk"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
                 ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
@@ -390,7 +408,11 @@ PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": 
               "Book of Focuses": "book", "Book of Guidance": "book", "Personal Diary": "diary", "a diary": "diary",
               "Elder's Bowl": "bowl", "Jar": "jar", "Empty Water Pot": "water pot", "Pot of Water": "pot of water",
               "broken pot": "broken pot", "Grain": "grain", "A pot of grain": "grain", "Heavy bones": "heavy bones",
-              "Hero's Body": "remains", "Holy Relics": "relics", "Orb of Knowledge": "orb", "Horn": "horn", "Seedpod": "seedpod"}  # (story things by name, from the walkthrough)
+              "Hero's Body": "remains", "Holy Relics": "relics", "Orb of Knowledge": "orb", "Horn": "horn", "Seedpod": "seedpod",
+              "Skimmer Key": "skimmer key", "Toma's Tally Cord": "tally cord", "Feather": "feather",
+              **{name: name.lower() for name in ("Halfling Cure", "Halfling Bloom", "Old Metal Helm", "Living Coal",
+                                                 "Black Earth", "Spring Water", "Jar of Wind", "Signet Ring",
+                                                 "Black Relic", "Face-Binder", "Worn Mysk")}}  # (story things by name, from the walkthrough)
 RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire drake hide", "Feyr Teeth": "feyr teeth",
                   "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Key": "rav key", "Egg": "egg",
                   "Berries": "berries", "Groza root": "groza root", "Conch": "conch", "Cork": "cork",
@@ -421,7 +443,7 @@ ITEM_ROW = "<32s24s4s24s224s224s128s40s"  # name, kind, the hands for each membe
 # sentence, INFO, blurb, the full name (FULL_NAMES; empty when the game's is whole)
 FULL_NAMES = {  # (the names the games cut short to fit their small item box, whole on the wide parchment)
     "Ring/Protection": "Ring of Protection", "Cloak/Protectn": "Cloak of Protection",
-    "Boots/Elvenkind": "Boots of Elvenkind", "Cloak/Elvenkind": "Cloak of Elvenkind",
+    "Boots/Elvenkind": "Boots of Elvenkind", "Cloak/Elvenkind": "Cloak of Elvenkind", "Cloak/Displacmt": "Cloak of Displacement",
     "Bracers/Defns": "Bracers of Defense", "Helm/Contempltn": "Helm of Contemplation",
     "Amulet/MagicRes": "Amulet of Magic Resistance", "Girdle/Back Def": "Girdle of Back Defense",
     "Girdle of Urnst": "Golden Girdle of Urnst", "Tome/Understand": "Tome of Understanding",
