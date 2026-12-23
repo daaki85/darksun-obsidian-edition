@@ -957,7 +957,8 @@ on `sight` makes a guard call the party over once and for all.
 on `attacked` brings the neighbours into the fight: set a flag so that the cry
 comes once.
 
-A line that starts a fight and has no answers waits for a click first: the fight's start wipes the box. A merchant's
+A line with no answers waits for a click before its instructions run: a fight's start, someone leaving, narration
+and an award's level-up each wipe the box. With answers it can't wait, so put `xp` on the answers. A merchant's
 `face` is shown in the shop too; without one the shop shows whoever spoke last.
 
 The game keeps one character sheet for each own word (sheet offset 16, Wake 14), and only so many: past them a creature

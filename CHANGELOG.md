@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Last words wait for a click** (new areas, both games, branch `claude/last-words-wait`). **Fixed**: when someone's last
+line gives experience, starts narration or sends them away, a level-up or the next box wiped what they said before it
+could be read. Every line without answers now waits for a click first, as those before a fight already did.
+
 **Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
 day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
 **Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the
