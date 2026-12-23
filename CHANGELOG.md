@@ -68,6 +68,11 @@ Their poison layer slew a creature that saved as well as one that didn't; a save
 anyone in it, the caster too: damage alone now. Its description and MAGIC.md say how both strike
 ([played](playtest/logs/2026-12-23-flesh-to-stone.md)). Bytes of the game's records and program only: DSCLOG2 is unchanged.
 
+**Ground that stands still** (Shattered Lands' new maps and the area editor; branch `claude/still-ground`). **Fixed: the Grey Isles**:
+the silt round the tribe's village, the trodden ground at Merchants' Isle's market and dark ground on the Far Sands brightened and
+dimmed all at once. The game moves colors 224 to 239 by itself for the ripple in grass and silt, and the Loader gave still ground
+borrowed from another area one of them (`areaart.colours`). Rippling silt on the Far Sands ripples again.
+
 **A caught thief gets an answer of their own** (both games, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
 `caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the
 game's saved number 196, so DSCLOG and DSCLOG2 are unchanged. Everyone who talks on the Grey Isles has words for a thief, and the

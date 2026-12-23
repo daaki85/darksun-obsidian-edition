@@ -54,6 +54,13 @@ put.squares, put.tiles, put.left, put.notes                    # changed squares
 - **`"recolour": {"33": [9013]}`** names the objects drawn for another area's palette. The build gives each a private
   copy in the map's colours (`Imports.shaded`). A negative area is the other game's. Doors are left out: the engine
   knows them by number (`areastory.DOOR_NUMBERS`).
+- **Colours that move** (Shattered Lands). Besides 1 to 15 and 240 to 248 the game cycles 224 to 231 and 232 to 239,
+  each area's own: the ripple in grass and silt, or lava. An area's RDAT record in RESOURCE.GFF opens with each run's
+  first number, length and pace. The game's ground shares a run out over a square, so light seems to travel. A still
+  colour mapped to one of these numbers makes the whole patch brighten and dim at once, so `areaart.colours`, the
+  Isles tiles and the shade never pick one (`ravshine.SL_CYCLED`). A ripple keeps its numbers where the two areas'
+  runs look alike (`areaart.ALIKE`: mauve and grey silt do, silt and water don't) and stands still elsewhere.
+  `test_areacolours.py` looks for such patches on every map of ours; the game's own areas have none.
 - `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h.
 
 ### The mod's own figures

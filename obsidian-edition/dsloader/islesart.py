@@ -160,7 +160,7 @@ def tile(game, donor, number, palette, alternate=False):
     if not 1 <= number <= len(drawn["tiles"]) or not drawn["tiles"][number-1]:
         raise ValueError("Unknown Isles tile")
     indices = bytes.fromhex(drawn["alternates"][str(number)] if alternate else drawn["tiles"][number-1])
-    skip = ravshine.CYCLED if game == "wotr" else {p for run, _ in ravshine.SL_RUNS for p in run}
+    skip = ravshine.CYCLED if game == "wotr" else ravshine.SL_CYCLED
     choices = [(i, rgb) for i, rgb in enumerate(art.palette_colours(palette)) if i and i not in skip]
     mapping = {}
     for i in set(indices):

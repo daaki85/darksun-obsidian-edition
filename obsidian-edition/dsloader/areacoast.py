@@ -78,7 +78,7 @@ def rock_ramp(stock, layout):
 def ramps(stock, layout, least=8):
     """Runs of the map's palette that go steadily from dark to light, for the rock: the nearest to the kit's first."""
     palette = arearecast.palette_of(stock, layout)
-    cycling = ravshine.CYCLED if stock.game == "wotr" else {c for run, _ in ravshine.SL_RUNS for c in run}
+    cycling = ravshine.CYCLED if stock.game == "wotr" else ravshine.SL_CYCLED
     light = [sum(palette[3*c:3*c+3]) for c in range(256)]
     found, start = [], 24
     for c in range(25, 241):
