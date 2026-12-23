@@ -192,6 +192,10 @@ Cahulaks hang low from the fists while walking. Rules a change here must keep:
   races' hands are smaller than the human man's (picture 246's body), so a fist placed at the fingertips leaves the
   bright blade in the air. What shows of a weapon has to touch the body in the finished picture, on every figure:
   `test_no_weapon_floats`. Judge a change on tan ground, not on white or black.
+- **The arm on a shaft stays whole**, shoulder to fingers. The shaft goes behind the arm and through the closed hand, and
+  shows above and below it; drawn over the elbow or the wrist, it leaves the hand loose in the air. The text file's
+  "arms" lines trace that arm on every body in every pose: `draw` moves a long shaft into the hand and keeps it off the arm
+  (`test_the_arm_on_a_shaft_is_whole`). [The people met](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) follow the same rule.
 - **Each frame's room is fixed** (the text file's last section), whatever is held: the games put a figure on
   its square by the frame's size (Shattered Lands the middle of its bottom edge, Wake of the Ravager the
   script's bytes 5 and 6, which `ravdress.standing` sets), so a frame that grew with its weapon would shift

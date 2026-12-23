@@ -160,6 +160,29 @@ class FigureTests(unittest.TestCase):
                                 self.assertTrue(not shown or any((x + i, y + j) in body for x, y in shown
                                                                  for i in (-1, 0, 1) for j in (-1, 0, 1)))
 
+    def test_the_arm_on_a_shaft_is_whole(self):
+        """A two-handed weapon goes through the hand and behind the arm that holds it: a shaft over the elbow or the
+        wrist cut the arm in two."""
+        for model in sp.MODELS:
+            for combat, frame in HELD_FRAMES:
+                rows = self.pics.own(model + combat)[frame]
+                lines = pw.arms(model, frame, combat)
+                on = pw._on(lines, model)
+                hand = lines[0][-1]
+                for kind in pw.LONG:
+                    item = next(t for t in sg.WEAPON_SHAPES if pw.kind_of(t) == kind)
+                    out = [[None] * 160 for _ in range(160)]
+                    for y, row in enumerate(rows):
+                        out[y + 60][60:60 + len(row)] = row
+                    pw.draw(out, model, frame, combat, [(item, 4)], 60)
+                    with self.subTest(model=model, combat=combat, frame=frame, kind=kind):
+                        self.assertEqual([], [(x, y) for y, row in enumerate(rows) for x, c in enumerate(row)
+                                              if c is not None and on(x, y) and out[y + 60][x + 60] != c])
+                        bare = [[None] * 160 for _ in range(160)]
+                        pw.draw(bare, model, frame, combat, [(item, 4)], 60)
+                        self.assertTrue(any(bare[hand[1] + 60 + j][hand[0] + 60 + i] is not None
+                                            for i in (-1, 0, 1) for j in (-1, 0, 1)))
+
     def test_the_hand_the_shield_and_the_torch(self):
         """The arm that holds no weapon has the shield or the torch: never the weapon's own fist."""
         for model in sp.MODELS:

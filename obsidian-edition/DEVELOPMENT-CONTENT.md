@@ -1800,6 +1800,10 @@ the garden defilers' dagger and the thief guard's short sword (`wake-2425-dagger
 The Troop Leader's staff (`sl-980-quarterstaff`) is one width along its length, since the game's own thick-ended staff reads as a club, and so are
 the druid's, Balkazar's image's and Maris' (`sl-1448-quarterstaff`, `sl-724-quarterstaff`, `sl-559-quarterstaff`);
 the captive gladiators' axe is the game's in bone (`sl-239-bone-axe`), and Jasmine's sword is cut to a dagger (`sl-2155-dagger`), a preserver's.
+A two-handed weapon is held the way the games' own staff carriers (picture 1179) hold theirs: in one hand, upright while
+standing, behind the whole arm from shoulder to fingers, the other arm as the figure has it. Take no arm away to draw a grip of two hands:
+at this size the figure seems to lose it. In the low swing what lies behind the hand goes behind the legs
+(`test_two_handed_weapons_leave_the_arms`).
 A swing leaves the fist the arm throws: in the front swing's second and third frames that is the arm on the
 screen's right, as the Tari's own club shows. `npcgear.zip` holds the changed
 pixels in frame order. Its index identifies each source by picture, script

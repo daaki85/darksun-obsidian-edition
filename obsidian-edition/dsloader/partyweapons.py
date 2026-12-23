@@ -9,13 +9,16 @@ in their own claws.
 
 DATA holds the drawings, one for each kind and pose: a line "kind: pose fist" (the fist's column and row in
 the drawing), then its rows. 0-4 are the blade's or head's shades, dark to light, and a-e the wood's, both in
-front of the body; 5-9 and A-E are the same behind it. Its last two sections say where each figure's fists
-are in each pose, the hand the game's people use first, and how much wider and taller than the game's own
-frame each picture must be for the longest weapon (room)."""
+front of the body; 5-9 and A-E are the same behind it. Its last sections are for each figure. "fists": where
+its fists are in each pose, the hand the game's people use first. "arms": the line of the arm that holds the
+weapon in each pose, from the shoulder to the hand, and past a "/" any other arm on the shaft. "room": how much
+wider and taller than the game's own frame each picture must be for the longest weapon. A shaft lies in the
+hand and goes behind that arm, never over it: drawn over the elbow or the wrist, it leaves the hand loose in the
+air."""
 
 import os
 from functools import lru_cache
-from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import game, spriteparts as sp
 
@@ -29,6 +32,7 @@ LEFT_HANDED = frozenset((0, 3, 4, 5, 6, 12, 16, 20))
 KREEN_LEFT_HANDED = frozenset((2, 11, 12, 13, 14, 17, 20))
 
 ONE_HANDED = ("sword", "short sword", "dagger", "great sword", "axe", "mace", "club", "pick", "cahulaks")
+TWO_HANDED = ("great sword",)  # (of those above: the rest are LONG)
 LONG = ("staff", "great axe", "polearm", "gythka", "trikal", "lotulis", "spear", "javelin")
 # Item types with a drawing of their own, where spritegear.WEAPON_SHAPES has the nearest of the game's kinds
 KINDS = {
@@ -45,6 +49,7 @@ KINDS = {
 SMALL, SMALL_TOP, STANDING = 0, 2, sp.WALK_FRAMES
 
 PEOPLE, HALF_GIANTS, THRI_KREEN = "people", "half-giants", "thri-kreen"
+ARM_WIDTH = {PEOPLE: 2.6, HALF_GIANTS: 5.1, THRI_KREEN: 2.6}  # (half an arm's width, squared)
 BODIES = {2072: HALF_GIANTS, 2074: HALF_GIANTS, sp.KREEN: THRI_KREEN}
 
 
@@ -122,6 +127,18 @@ def drawings(body: str) -> Dict[Tuple[str, int], Tuple[Cell, ...]]:
 
 
 @lru_cache(maxsize=1)
+def _arms() -> Dict[int, List[List[List[Point]]]]:
+    """{model: in each pose, the line of the arm that holds the weapon, then any other arm on the shaft}."""
+    arms = {}
+    for line in _data()["arms"].split("\n"):
+        if line:
+            model, *poses = line.split(" ")
+            arms[int(model)] = [[[tuple(map(int, p.split(","))) for p in arm.split("-")] for arm in pose.split("/")]
+                                for pose in poses]
+    return arms
+
+
+@lru_cache(maxsize=1)
 def _figures() -> Tuple[Dict[Tuple[int, str], List[Point]], Dict[int, List[Point]]]:
     """({(model, "main" or "second"): the fist in each pose}, {figure: the room round each frame})."""
     def points(text):
@@ -172,6 +189,40 @@ def fist(model: int, frame: int, combat: bool, own=None, second: bool = False) -
     return (x if own is None else own.at(x, y)), y
 
 
+def _apart(at: Point, a: Point, b: Point) -> float:
+    """How far AT is from the line A to B, squared."""
+    (x, y), (ax, ay), (bx, by) = at, a, b
+    dx, dy = bx - ax, by - ay
+    along = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / ((dx * dx + dy * dy) or 1)))
+    return (ax + along * dx - x) ** 2 + (ay + along * dy - y) ** 2
+
+
+def arms(model: int, frame: int, combat: bool, own=None) -> List[List[Point]]:
+    """The line of the arm that holds the weapon in MODEL's FRAME, from its shoulder to its fingers, then those of
+    any other arm on the shaft."""
+    lines = _arms()[model][pose_of(frame, combat)]
+    return lines if own is None else [[(own.at(x, y), y) for x, y in line] for line in lines]
+
+
+def _in_hand(cells: Sequence[Cell], hand: Point) -> List[Cell]:
+    """CELLS moved until the shaft lies in the HAND (counted from the fist), which is wrapped round it: sideways or
+    up and down, whichever is less."""
+    x, y = hand
+
+    def off(past: Sequence[int]) -> int:
+        return max(0, min(past)) + min(0, max(past)) if past else 99
+    dx = off([cx - x for cx, cy, _, wood, _ in cells if wood and cy == y])
+    dy = off([cy - y for cx, cy, _, wood, _ in cells if wood and cx == x])
+    dx, dy = (dx, 0) if abs(dx) <= abs(dy) else (0, dy)
+    return cells if 99 in (dx, dy) else [(cx - dx, cy - dy, *rest) for cx, cy, *rest in cells]
+
+
+def _on(lines: Sequence[Sequence[Point]], model: int) -> Callable[[int, int], bool]:
+    """Whether a pixel is on one of the arms drawn round LINES."""
+    width = ARM_WIDTH[BODIES.get(model, PEOPLE)]
+    return lambda x, y: any(_apart((x, y), a, b) <= width for line in lines for a, b in zip(line, line[1:]))
+
+
 def kind_of(item_type: int) -> Optional[str]:
     """Which drawing an item type held in the hand has, or None (a shield, a bow, a sling)."""
     from .spritegear import WEAPON_SHAPES
@@ -207,15 +258,18 @@ def _shining(cells: Sequence[Cell]) -> set:
     return {(x, y) for _, x, y in lit[2::4]}
 
 
-def _hold(out, body, at: Point, cells: Sequence[Cell], paint: Paint, reach: int, kreen: bool) -> None:
-    """CELLS drawn on OUT round the fist AT; BODY: the figure before its weapons. The fingers stay in front."""
+def _hold(out, body, at: Point, cells: Sequence[Cell], paint: Paint, reach: int, kreen: bool,
+          arm: Callable[[int, int], bool] = lambda x, y: False) -> None:
+    """CELLS drawn on OUT round the fist AT; BODY: the figure before its weapons. The fingers stay in front, and
+    all of the ARM."""
     shining = _shining(cells) if paint.shine else ()
     for dx, dy, shade, wood, front in cells:
         x, y = at[0] + dx, at[1] + dy
         if not (0 <= y < len(out) and 0 <= x < len(out[y])):
             continue
         under = body[y][x]
-        if under is not None and (not front or dx * dx + dy * dy <= reach and (kreen or 128 <= under <= 154)):
+        if under is not None and (not front or dx * dx + dy * dy <= reach and (kreen or 128 <= under <= 154)
+                                  or arm(x, y)):
             continue
         out[y][x] = paint.shine[(x + 2 * y) % len(paint.shine)] if (dx, dy) in shining else (paint.wood if wood else paint.head)[shade]
 
@@ -256,5 +310,11 @@ def draw(out, model: int, frame: int, combat: bool, items: Sequence[Tuple], pad:
         if items[n][1] == BONE:
             cells = _edged(cells)
         x, y = fist(model, frame, combat, own, second=n > 0)
+        kind = kind_of(items[n][0])
+        lines = arms(model, frame, combat, own) if kind in LONG + TWO_HANDED and not n else []
+        if lines and kind in LONG:
+            hand = lines[0][-1]
+            cells = _in_hand(cells, (hand[0] - x, hand[1] - y))
         _hold(out, before, (x + pad, y + pad), cells, paint_of(items[n]),
-              5 if kind_of_body == HALF_GIANTS else 2, kind_of_body == THRI_KREEN)
+              5 if kind_of_body == HALF_GIANTS else 2, kind_of_body == THRI_KREEN,
+              _on([[(ax + pad, ay + pad) for ax, ay in line] for line in lines], model))
