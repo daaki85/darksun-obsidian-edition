@@ -351,7 +351,7 @@ STONE = "#6d6590"  # the other maps' part of the story memory's bar
 class StoryDialog:
     GAUGE = 760  # How wide the story memory's bar is.
 
-    def __init__(self, editor, errors):
+    def __init__(self, editor, errors, page="Placement"):
         self.editor, self.errors = editor, errors
         self.menu, self.stock = editor.menu, editor.stock
         self.data = copy.deepcopy(editor.layout)
@@ -366,15 +366,16 @@ class StoryDialog:
         self.scrolling(panel)
         self.flush = None
         self.taken = areastory.reservations(self.stock.game, editor.path)
-        self.tabs = {}
+        self.tabs, named = {}, {}
         for bar, pages in zip(tabs, ((
                 ("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
                 ("Triggers", self.triggers), ("Rest", self.rest)), (
                 ("This map", lambda: areaeditpages.map_page(self)), ("Visits", lambda: areaeditpages.visits_page(self)),
                 ("Hours", lambda: areaeditpages.hours_page(self)),
                 ("Original scenes", lambda: areaeditstock.page(self)), ("Read scripts", self.read)))):
-            for label, page in pages:
-                self.tabs[page] = self.button(bar, label, lambda p=page: self.open_tab(p))
+            for label, tab in pages:
+                named[label] = tab
+                self.tabs[tab] = self.button(bar, label, lambda p=tab: self.open_tab(p))
         self.button(bottom, "Check area", lambda: editor.check_area(self))
         self.button(bottom, "Undo", self.undo)
         self.button(bottom, "Redo", self.redo)
@@ -387,7 +388,7 @@ class StoryDialog:
         self.shown = None  # the page on the screen, the placement selected then and the button it is under
         self.tab = None
         self.put_by = {}  # {(a placement, what it did): its actor}, for changing back
-        self.open_tab(self.placement)
+        self.open_tab(named[page])
 
     def button(self, bar, label, command):
         button = self.menu.button(bar, label, command)

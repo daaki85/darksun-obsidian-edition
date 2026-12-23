@@ -16,6 +16,7 @@ from . import areaart, areacheck, areaeditrecovery, arealimits, areapiece, areas
 from .areaeditstory import StoryDialog, anchor
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
+from .areaeditmenus import Bar
 from .areaeditscatter import Scatter
 from .areaeditsteps import Steps, keys
 from .areaeditwalls import Walls
@@ -73,11 +74,9 @@ class Editor:
         ttk.Label(self.surface, text="Choose your Shattered Lands or Wake of the Ravager folder.").pack(pady=8)
         ttk.Button(self.surface, text="Choose game folder...", command=self.folder).pack(pady=10)
         keys(root, lambda: self.under_dialog() or self.undo(), lambda: self.under_dialog() or self.redo())
-        for letter in "sS":  # (a capital with Caps Lock on)
-            root.bind(f"<Control-{letter}>", lambda e: self.under_dialog() or self.save())
         root.bind("<Escape>", lambda e: self.under_dialog() or self.layout and self.escape())
         root.report_callback_exception = self.failed
-        root.protocol("WM_DELETE_WINDOW", lambda: self.under_dialog() or self.discard() and root.destroy())
+        root.protocol("WM_DELETE_WINDOW", self.quit)
 
     def failed(self, kind, error, trace):
         """A fault of the editor's own. Tk only prints it, in a console behind the window or in none: the button then
@@ -94,6 +93,14 @@ class Editor:
         self.root.bell()
         return True
 
+    def quit(self):
+        if not self.under_dialog() and self.discard():
+            self.root.destroy()
+
+    def editable(self):
+        """The open map is the one being made, not the one at the other end of its door."""
+        return bool(self.layout) and not self.neighbour
+
     def workspace(self, menu):
         self.surface.destroy()
         self.menu = menu
@@ -108,29 +115,8 @@ class Editor:
         menu.label(title, game, AMBER).pack(side="left")
         self.heading = menu.label(title, "Area", GOLD)
         self.heading.pack(side="right", padx=(4, 52))
-        bar = tk.Frame(self.surface, bg=NIGHT, pady=3)
-        bar.pack(fill="x")
-        for label, command in (("Game folder", self.folder), ("Open area", self.open_area),
-                               ("New from", self.new), ("Free areas", self.free_areas), ("Open JSON", self.load), ("Copy a piece", self.copy_piece),
-                               ("Cliffs", lambda: self.draw_with(self.cliffs)),
-                               ("Walls", lambda: self.draw_with(self.walls)),
-                               ("Scatter", lambda: self.draw_with(self.scattering)),
-                               ("Save", self.save), ("Save as", lambda: self.save(True)),
-                               ("Undo", self.undo), ("Redo", self.redo), ("Doorway", self.door), ("Scripts", self.scripts),
-                               ("Check area", self.check_area), ("Test from here", self.test_here), ("Shadows", lambda: self.switch("Shadows"))):
-            menu.button(bar, label, command, active=label == "Save").grid(row=0, column=len(bar.winfo_children()))
-        buttons = bar.winfo_children()
-        def wrap(event):
-            widths = [b.winfo_reqwidth() for b in buttons]
-            columns = next((n for n in (len(buttons), 9, 6) if
-                            event.width >= sum(max(widths[i::n]) for i in range(n))), 5)
-            if getattr(bar, "columns", None) == columns:
-                return
-            bar.columns = columns
-            for i, button in enumerate(buttons):
-                button.grid(row=i//columns, column=i%columns)
-                bar.columnconfigure(i, weight=int(i < columns))
-        bar.bind("<Configure>", wrap)
+        self.bar = Bar(self.surface, self)
+        self.bar.pack(fill="x")
         foot = tk.Frame(self.surface, bg=NIGHT, height=36)
         foot.pack(side="bottom", fill="x")
         foot.pack_propagate(False)
@@ -162,6 +148,7 @@ class Editor:
         self.map.bind("<B2-Motion>", lambda e: self.map.scan_dragto(e.x, e.y, gain=1))
         self.map.bind("<Enter>", lambda e: self.map.focus_set())
         self.map.bind("<Leave>", lambda e: self.hint())
+        self.map.bind("<Delete>", lambda e: self.editable() and self.mode.get() == "Objects" and self.delete())
         self.map.bind("<KeyPress-space>", lambda e: self.space_key(True))
         self.map.bind("<KeyRelease-space>", lambda e: self.space_key(False))
         self.map.bind("<FocusOut>", lambda e: self.space_key(False))
@@ -250,7 +237,7 @@ class Editor:
         self.viewbar.state = state
         for child in self.viewbar.winfo_children():
             child.destroy()
-        for label, var in (("Grid", self.grid), ("Blocking", self.blocks)):
+        for label, var in (("Grid", self.grid), ("Show blocking", self.blocks)):
             self.menu.button(self.viewbar, label, lambda v=var: self.toggle(v),
                              active=var.get()).pack(side="left", padx=1)
         for z in (3, 2, 1):
@@ -261,7 +248,6 @@ class Editor:
             self.menu.button(self.viewbar, f"Back {other}" if self.neighbour else f"View {other}",
                              self.flip, active=self.neighbour).pack(side="left", padx=(6, 1))
             self.menu.button(self.viewbar, "Locate", self.locate).pack(side="left")
-        self.menu.button(self.viewbar, "Compare", lambda: self.compare.show(ERRORS)).pack(side="left", padx=(6, 1))
         self.view.controls(self.viewbar)
 
     def toggle(self, var):
@@ -670,9 +656,9 @@ class Editor:
             elif issue.line:
                 page.jump(issue.line)
 
-    def scripts(self):
-        if self.layout and not self.neighbour:
-            StoryDialog(self, ERRORS)
+    def scripts(self, page="Placement"):
+        if self.editable():
+            StoryDialog(self, ERRORS, page)
         else:
             self.status.set("Open the area you want to script first.")
 
