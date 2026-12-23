@@ -357,13 +357,20 @@ def role(actor):
 STONE = "#6d6590"  # the other maps' part of the story memory's bar
 
 
+def new_trigger(rect):
+    return {"rect": rect, "actions": [{"message": "Welcome."}]}
+
+
 class StoryDialog:
     GAUGE = 760  # How wide the story memory's bar is.
 
-    def __init__(self, editor, errors, page="Placement", at=None):
-        self.editor, self.errors = editor, errors
+    def __init__(self, editor, errors, page="Placement", drawn=None):
+        """DRAWN: the box of a trigger just drawn. Its page opens, and Apply puts it on the map."""
+        self.editor, self.errors, self.drawn = editor, errors, drawn
         self.menu, self.stock = editor.menu, editor.stock
         self.data = copy.deepcopy(editor.layout)
+        if drawn:
+            self.data.setdefault("triggers", []).append(new_trigger(drawn))
         self.window, panel = self.menu.dialog(editor.root, "Area scripts")
         tabs = [tk.Frame(panel, bg=NIGHT) for _ in range(2)]
         for bar in tabs:
@@ -398,8 +405,8 @@ class StoryDialog:
         self.tab = None
         self.put_by = {}  # {(a placement, what it did): its actor}, for changing back
         self.open_tab(named[page])
-        if at is not None:
-            self.switch(lambda: self.triggers(at))
+        if drawn:
+            self.switch(lambda: self.triggers(len(self.data["triggers"]) - 1))
 
     def button(self, bar, label, command):
         button = self.menu.button(bar, label, command)
@@ -561,7 +568,7 @@ class StoryDialog:
         areastory.compile_story(borrowed, region, chunks, self.taken)
         if "counters" in borrowed.layout:
             self.data["counters"] = borrowed.layout["counters"]
-        if self.changed():
+        if self.changed() or self.drawn:
             self.editor.before()
             self.editor.layout = self.data
             self.editor.commit()
@@ -1135,7 +1142,7 @@ class StoryDialog:
                 self.flush()
             x = min(areas.COLS-2, max(0, self.editor.map.canvasx(40)//(16*self.editor.zoom)))
             y = min(areas.ROWS-2, max(0, self.editor.map.canvasy(60)//(16*self.editor.zoom)))
-            rows.append({"rect": [int(x), int(y), 2, 2], "actions": [{"message": "Welcome."}]})
+            rows.append(new_trigger([int(x), int(y), 2, 2]))
             self.flush = None
             last = len(rows) - 1
             self.switch(lambda: self.triggers(last))

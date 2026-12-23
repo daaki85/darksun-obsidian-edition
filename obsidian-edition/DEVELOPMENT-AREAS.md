@@ -470,6 +470,7 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   map. The status line alone won't do: the square under the pointer takes its place at the first move.
 - **A door being drawn** (`areaeditplace.DrawDoor`) keeps its marks in `found` and changes the layout once, after the
   fourth. Meanwhile `abroad()` names the other map, which `Editor.draw()` shows without a door in the layout.
+- **A trigger just drawn** goes to its Scripts page (`StoryDialog`'s `drawn`), whose Apply puts it on the map.
 - **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`).
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
@@ -1213,7 +1214,9 @@ hour, flags). `areas.install` reads the layouts from it and adds a script to
 the Loader's copy that writes the map's saved numbers (16h) and moves the
 party (5Eh). Once a save is loaded, the dice log moves the clock on to the
 hour and puts a box trigger that runs the script on the eight squares round
-the leader, once for each load (a clock that goes back). The records'
+the leader, once for each load (a clock that goes back). Only the leader's
+own step sets off such a box (its byte +0Ah is 0), and any member can lead,
+so they stand round `leader_square()` and follow it. The records'
 addresses are `playtest/startat.py`'s. The saves are read as the game starts
 and put back when it closes.
 

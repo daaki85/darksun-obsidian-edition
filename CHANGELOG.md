@@ -59,6 +59,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
+leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
+
 **Menus, maps by name, and doors drawn on the map** (area editor, both games, #1383 and #1384). **New**: menus and seven buttons in
 place of the row of eighteen, tips and keys for the common commands, and maps picked by name and picture. A doorway or a trigger is a
 box dragged on the map, and a doorway asks for its arrival squares on both maps. What to do next stands in yellow above the map.

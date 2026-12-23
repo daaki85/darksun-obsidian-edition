@@ -905,3 +905,4 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-faces-sounds-festivals.md) | The area editor's faces, sounds, search boxes and `if festival`, both games |
 | [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |
 | [2026-12-23](2026-12-23-drawn-doors.md) | A door and a trigger drawn in the area editor, walked in both games |
+| [2026-12-23](2026-12-23-test-from-here-first-step.md) | Test from here starts on the first step whichever member leads, both games |
