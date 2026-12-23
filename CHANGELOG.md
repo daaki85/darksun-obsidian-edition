@@ -59,14 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Two faults Codex's reviews of #1395 and #1399 found** (both games, branch `claude/bundle-review-fixes`). **Fixed**: a face that is
-no number in one layout's `speakers` stopped the name of everyone who talks, on every map; now it is left out alone. In the area
-editor, an inside wall drawn too near another could be moved off the map or on to that wall and be lost; now it moves clear, or the
-editor says it is too close.
+**Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
+leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
 
 **Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
 and in its colours (`areahouses.py`).
+
+**Two faults Codex's reviews of #1395 and #1399 found** (both games, branch `claude/bundle-review-fixes`). **Fixed**: a face that is
+no number in one layout's `speakers` stopped the name of everyone who talks, on every map; now it is left out alone. In the area
+editor, an inside wall drawn too near another could be moved off the map or on to that wall and be lost; now it moves clear, or the
+editor says it is too close.
 
 **Journal quests for the area editor's maps** (both games, branch `claude/map-journal-quests`). **New**: **Story → Quests**
 gives a map its own quests on the Loader's Journal tab, opened, counted and finished by the map's flags (`areaquests.py`).
