@@ -17,6 +17,10 @@ sys.path.insert(0, os.getcwd())
 from dsloader import art, gff, ravdress, spritegear, sprites, spriteskin
 sl, wotr, wake, figure, role, pose = sys.argv[1:]
 combat, frame = pose[0] == 'F', int(pose[1:])
+if pose == 'W0':  # (standing toward the viewer has a frame of its own at the end; an earlier checkout's is the first)
+    from importlib import util
+    if util.find_spec('dsloader.partyweapons'):
+        from dsloader.partyweapons import STANDING as frame
 if int(wake):
     src = ravdress.Sources.from_files(sl, wotr); pics, colours = src.pics, src.colours
 else:

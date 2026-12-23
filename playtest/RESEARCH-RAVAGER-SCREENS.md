@@ -177,7 +177,9 @@ stop `ravdice.py` first and the window (by pid) before running it again (the gam
 use the sequel's layout made from SL's. No moment out of a fight at the start: the opening talk ends in
 the ambush, so the inventory screen (to check the gear's slot names) waits for a later save.
 
-**Its first fight** (logs/2026-11-19-ravager-fight.md): the opening talk (3, Return) ends in the
+**Its first fight** (logs/2026-11-19-ravager-fight.md): for a new game start `ravdice.py` at the title menu
+(`RAV_MENU=1 sh ravstart.sh`, then `S`), as the Loader does: attached in the middle of this fight it can leave a figure
+without its weapon till the next frame (logs/2026-12-23-weapons-in-hand.md). The opening talk (3, Return) ends in the
 Draxans' ambush, a fight at once; in a fight USE opens for the one whose turn it is (DS:426Dh, SL's
 4979h). Right clicks on bare floor cycle the pointer: arrow, sword, look (the mode at DS:1440h: 1 the arrow; a talk's end sets it back to the arrow, and the arrow keys walk only with the arrow); a figure under it turns
 red; a look opens a box (name, level, weapons) that a click on it closes. Creature records: 31h
@@ -246,7 +248,9 @@ weapon held in a hand); the sequel's own belts are types 0, 12, 15, boots 17 and
 147h), cloaks 28 (the Stalkercloak 28 too).
 
 **An item's picture seen in the game, and its shimmer counted** (2026-11-30, logs/2026-11-30-ravager-darts-plus1.md):
-`ravsetitem.py ITEM OBJ` makes a held item any object of the Loader's copy (never saved), so its picture shows where
+(What a party brings from Shattered Lands is in the copy only after a transfer: `ravtransfer.with_added` with `lacking` giving the
+items' records makes `RAVITEMS.GFF` for a test, before the start, logs/2026-12-23-item-icons.md. After an edit with the inventory
+open, close it and open it again.) `ravsetitem.py ITEM OBJ` makes a held item any object of the Loader's copy (never saved), so its picture shows where
 the item sits: in `ravager-after-ambush` Ar'Anda's items are 0 to 3 (`ravitems.py 0`: the chest piece, the dagger in
 slot 10, the Longsword +1 in slot 3, the sling in slot 2, the bow's place), and `ravsetitem.py 3 732` puts the
 Darts +1 in the bow's place. I, her portrait (25,25): the bow's place is at game 65,51 (a right click opens its box,

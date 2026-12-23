@@ -78,22 +78,36 @@ class Plan(unittest.TestCase):
         guest.write(ds * 16 + game.GAME_TIME_PTR, struct.pack("<HH", 0, 0x8000))
         clock = [3600]
         gd = SimpleNamespace(guest=guest, ds=ds, load_seg=load, game_time=lambda: clock[0], region=lambda: 10,
-                             party_position=lambda: (5 * 16, 0xFFFF), in_combat=lambda: False)
+                             leader_square=lambda: (5, 0xFFF), in_combat=lambda: False)
         log = SimpleNamespace(game=gd)
         test.watch(log)
         self.assertFalse(test.moved)  # (not placed on the map yet)
-        gd.party_position = lambda: (5 * 16 + 3, 6 * 16)
+        gd.leader_square = lambda: (5, 6)
         test.watch(log)
-        self.assertEqual(test._boxes(gd, records, heads), 8)
+        self.assertEqual(len(test._boxes(gd, records, heads)), 8)
         self.assertEqual(struct.unpack("<hhhhBB", guest.read(records, 10)), (1, 300, 6, 6, 1, 1))
         self.assertEqual(struct.unpack("<i", guest.read(0x80000, 4))[0], 12 * 3600 * 2)  # (20:00, from 08:00)
-        guest.write(heads + areatest.BOXES, struct.pack("<H", 0xFFFF))  # the party is on the new map
         clock[0] = 12 * 3600 + 60
+        ring = lambda: {struct.unpack("<hh", guest.read(at + areatest.PLACE, 4)) for at in test._boxes(gd, records, heads)}
+        gd.leader_square = lambda: (4, 5)  # the party spreads out, its leader off the middle
         test.watch(log)
-        self.assertEqual(test._boxes(gd, records, heads), 0)
+        self.assertNotIn((3, 4), ring())  # (a step perhaps: left alone)
+        test.watch(log)
+        self.assertEqual(ring(), {(4 + dx, 5 + dy) for dx, dy in areatest.ROUND})
+        gd.leader_square = lambda: (1, 97)  # by the map's edge
+        test.watch(log)
+        test.watch(log)
+        self.assertEqual(ring(), {(1 + dx, 97 + dy) for dx, dy in areatest.ROUND if dy <= 0})
+        gd.leader_square = lambda: (5, 6)
+        test.watch(log)
+        test.watch(log)
+        self.assertEqual(len(ring()), 8)
+        guest.write(heads + areatest.BOXES, struct.pack("<H", 0xFFFF))  # the party is on the new map
+        test.watch(log)
+        self.assertEqual(test._boxes(gd, records, heads), [])
         clock[0] = 3600  # a save loaded again
         test.watch(log)
-        self.assertEqual(test._boxes(gd, records, heads), 8)
+        self.assertEqual(len(test._boxes(gd, records, heads)), 8)
 
     def test_saves_put_back(self):
         test = areatest.Test(self.plan())

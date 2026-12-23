@@ -619,7 +619,7 @@ walking and fighting, changing as soon as the gear does:
 
 | Worn | Shown |
 |---|---|
-| **Weapons and shields** | each weapon type its shape (dagger, sword, club, mace, axe, polearm, gythka, staff, a round shield; Wake of the Ravager's kinds as the nearest: a two-handed sword a sword, a lotulis a gythka, a double spear a staff, a trikal a polearm, a javelin or darts a chatkcha) in its material's colours (wood, ivory bone, stone, obsidian, metal; a wooden or leather shield a subdued brown); worn at the belt or carried upright while walking, in the hands and swung in a fight, the shield on the arm |
+| **Weapons and shields** | in the hand, walking and fighting, drawn as the game draws its own armed people's: each weapon type its shape (dagger, short, long and two-handed sword, club, mace, pick, axe, great axe, polearm, gythka, staff, cahulaks; Wake of the Ravager's trikal, lotulis and double spear) in its material's colours (wood, ivory bone, stone, obsidian, metal); a second weapon or the shield on the other arm (a wooden or leather shield a subdued brown) |
 | **Bows and slings** | the bow and quiver on the back, a sling or chatkcha at the hip; shooting, the game draws a bow; on a class outfit, a thrown weapon or sling (a javelin, darts, a chatkcha, a sling, a staff sling) is in the hand instead |
 | **Armour** | on a class outfit, the outfit's own chest, arm and leg regions painted in the armour's material (plate fitted to the body); outside the outfits, the character's own clothing recoloured toward its material, shade for shade: the chest piece above the waist, arm pieces at the wrists, leg pieces below the waist; on figures drawn mostly bare (the mul, the dwarf man) only straps and loincloth, so little shows |
 | **Helms** | a circlet at the brow: a feather on leather, a dark stone on iron, low spikes on bone |
@@ -633,9 +633,9 @@ bracers and a belt from behind, and all of the leg armour above its hem. Two par
 race and sex each show their own. Gear can be changed as often as you like in one area, and the outfits and the gear keep
 their colours in every area.
 
-![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Gerakis, the half-giant, from behind in his outfit's dark leather, his bone gythka upright; Cermak in the preserver's plum mantle; Cilla in her own plum mantle over a teal tunic, with boots; K'ratchek the thri-kreen in the game's own figure](docs/gear.png)
+![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Gerakis, the half-giant, from behind in his outfit's dark leather, his bone gythka upright in one hand and his bone long sword in the other; Cermak in the preserver's plum mantle with his quarterstaff; Cilla in her own plum mantle over a teal tunic, her bone long sword in her hand; K'ratchek the thri-kreen in the game's own figure](docs/gear.png)
 
-![Gerakis in the slave pens in magic gear, +2 leather pieces and the Searing Blade at his hip: sparks shimmer over the leather, and the blade's edge glints](docs/magic-glint.gif)
+![The same party with magic weapons, walking to the right in the slave pens: fire shimmers along Gerakis's Searing Blade, blue along Cilla's +2 long sword, and a few blue glints along Cermak's +2 quarterstaff](docs/magic-glint.gif)
 
 **Shadows.** Every living figure on the map (the party, the people, the monsters; not the dead, nor
 items) casts a soft see-through shadow on the floor, its outline laid long toward the lower right,

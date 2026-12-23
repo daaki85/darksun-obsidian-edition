@@ -26,7 +26,9 @@ a second ramp, "floor", colours it. areadungeon.py lays it.
 
 Area 11's cut-away houses are the kit "houses". Its grounds are part of the set too, but walls and grounds share
 colours, so "stone" tells them apart: the first and last column of each tile that show wall. The rest of the tile,
-and every tile without an entry, is ground and takes "floor".
+and every tile without an entry, is ground and takes "floor". With a "land" of its own the layout's ground shows
+through the kit's stencils instead, and only paving and trodden earth take "floor" (areahouses.py lays it). A map made
+from area 11 itself leaves "ramp" and "floor" out, and the brick keeps its colours.
 """
 import json
 import struct
@@ -64,13 +66,16 @@ class Recast:
             raise ValueError(f"The {rule['kit']} kit isn't area {area}'s")
         self.owner = stock.other if area < 0 else stock
         self.colours = dict(default)
-        self.ramp(self.colours, self.kit["rock"], rule["ramp"])
+        own = area == layout["source"]
+        if not own or "ramp" in rule:
+            self.ramp(self.colours, self.kit["rock"], rule["ramp"])
         self.stone = self.kit.get("stone")
         self.bare = dict(default) if self.stone else self.colours
-        if "floor" in self.kit:
+        if "floor" in self.kit and (not own or "floor" in rule):
             self.ramp(self.bare, self.kit["floor"], rule.get("floor", []))
         self.grounds, self.plain = [], True
-        for name in () if "floor" in self.kit else ("land", "low"):
+        self.stencils = "land" in rule or "floor" not in self.kit
+        for name in ("land", "low") if self.stencils else ():
             if name == "low" and name not in rule and self.kit["shade"]:
                 from . import areashadows
                 dark = areashadows.table(stock, layout.get("shadows", {}), layout["source"], palette)
@@ -108,14 +113,14 @@ class Recast:
         return 1 if shaded or colour in self.low else 0 if on_land else None
 
     def phase(self, tile, x, y):
-        if self.plain:  # one tile over and over: the same picture on every square
+        if self.plain or not self.stencils:  # one tile over and over: the same picture on every square
             return 0
         land, shade = self.kit["land"].get(tile), self.kit["shade"].get(tile)
         shown = sum(self.ground(c, land and land[r][k], shade and shade[r][k]) is not None
                     for r, row in enumerate(self.rows(tile)) for k, c in enumerate(row))
         return x % 2 + y % 2 * 2 if shown >= self.open else 0
 
-    def paint(self, rows, land, phase, shade=None):
+    def paint(self, rows, land, phase, shade=None, stone=(0, SIDE)):
         out = []
         for y, row in enumerate(rows, -len(rows) % SIDE):  # a rim stands on the foot of its square
             line = []
@@ -124,17 +129,19 @@ class Recast:
                 show = None if colour is None else self.ground(colour, land and land[r][x], shade and shade[r][x])
                 # A rim stands taller than a square: its ground runs on over the squares it covers.
                 at = phase ^ (y // SIDE % 2 * 2)
-                line.append(None if colour is None else self.colours[colour] if show is None
+                line.append(None if colour is None else self.surface(x, stone)[colour] if show is None
                             else self.grounds[show][at][y % SIDE][x])
             out.append(line)
         return icons.encode(out)
 
+    def surface(self, x, stone):
+        """The colours for a column of a tile: the wall's, or the floor's beside it."""
+        return self.colours if stone[0] <= x <= stone[1] else self.bare
+
     def tile(self, tile, phase):
-        if self.stone:
-            first, last = self.stone.get(str(tile), (SIDE, SIDE))
-            return icons.encode([[(self.colours if first <= x <= last else self.bare)[c] for x, c in enumerate(row)]
-                                 for row in self.rows(tile)])
-        return self.paint(self.rows(tile), self.kit["land"].get(tile), phase, self.kit["shade"].get(tile))
+        stone = self.stone.get(str(tile), (SIDE, SIDE)) if self.stone else (0, SIDE)
+        land, shade = (self.kit["land"].get(tile), self.kit["shade"].get(tile)) if self.stencils else (None, None)
+        return self.paint(self.rows(tile), land, phase, shade, stone)
 
     def wall(self, picture, chunk):
         return self.paint(art.decode_frame(chunk)[2], self.kit["walls"].get(picture), 0)

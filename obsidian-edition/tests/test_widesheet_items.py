@@ -231,5 +231,4 @@ class FullNames(unittest.TestCase):
                     name = spec["name"]
                     self.assertIn(widesheet._blurb_key(object(), 60, name, bytes(game.ITEM_TYPE_SIZE), None),
                                   widesheet.BLURBS, name)
-                    if key != "skimmer-key":  # (a key, so the game's own key's picture)
-                        self.assertIn("icon", spec, f"{path.name}: {name}")
+                    self.assertIn("icon", spec, f"{path.name}: {name}")

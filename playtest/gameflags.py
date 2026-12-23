@@ -11,7 +11,7 @@ for a in args:
     if v and k.startswith('n') and not numbers:
         print(f"{k}: the numbers have no place in memory here, not set")
     elif v and k.startswith('n'):
-        g.write(numbers + int(k[1:]) * 2, struct.pack('<h', int(v)))
+        g.write(numbers + int(k[1:]) * 2, struct.pack('<H', int(v) & 0xffff))
     elif v:
         gd.set_flag(int(k), v == '1')
 print(' '.join(f"{k.split('=')[0]}={gd.number(int(k[1:].split('=')[0])) if k.startswith('n') else int(gd.flag(int(k.split('=')[0])))}"

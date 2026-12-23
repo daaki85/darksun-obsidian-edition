@@ -721,6 +721,9 @@ class OptionsTests(unittest.TestCase):
             self.assertEqual(int(top.grid_info()["row"]), 1 if wrapped else 0, (width, row.winfo_width(), need))
             self.assertLessEqual(top.winfo_reqwidth(), row.winfo_width(), width)
         # (so narrow that it must wrap, wherever it runs: below the Loader's least width)
+        # (wide again at the end: a main window destroyed after it shrank away from under the mouse leaves Tk a pointer to
+        # it, and the next Tk() of the same process crashed in update(), test_theme's. The Loader has one main window.)
+        self.addCleanup(lambda: (self.root.geometry("2400x700"), self.root.update()))
         self.root.minsize(1, 1)
         self.root.geometry(f"{need // 2}x700")
         self.root.update()

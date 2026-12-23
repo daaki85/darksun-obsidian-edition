@@ -246,8 +246,8 @@ which bugs of its own are mended. First, what differs at more length.
   before), Zydeko's scrolls and Xarax's potions 8 to 36 hours; and Romila waits 15 minutes for the party where she waited 6. Aravinda's and the Cup of Life's times
   were on the game clock already and are as they were.
 - **The mod's items** work as they did, by the sequel's own rules where those differ: Focus Heat burns for
-  2d6+6. The Tome of Understanding works the other way round from Shattered Lands: it is read **only
-  in a fight**, on its reader's turn (right-click it in the pack, then click its icon). Outside a fight its icon
+  2d6+6. The Tome of Understanding and the Manual of Quickness in Action work the other way round from Shattered Lands: they are read **only
+  in a fight**, on their reader's turn (right-click the book in the pack, then click its icon). Outside a fight the icon
   does nothing.
 
 **Screens, keys and the mouse**

@@ -149,10 +149,11 @@ art** in Ground or Objects and choose its folder.
 
 ![An island and a coast being drawn round it](docs/area-editor/cliffs-drawing.png)
 
-### Draw rooms and ruined walls
+### Draw rooms, houses and streets
 
-**Walls** lays two more of the games' sets over your ground: the stone
-rooms of its dungeons and the broken brick of its ruins.
+**Walls** lays three more of the games' sets over your ground: the stone
+rooms of its dungeons, the broken brick of its ruins, and the houses of a
+desert town, the ones the City of Draj is built from.
 
 1. Choose **Draw → Walls** and choose a shape. For a dungeon:
    - **Room**: drag a box for the floor. The walls go up round it.
@@ -164,17 +165,30 @@ rooms of its dungeons and the broken brick of its ruins.
    - **Wall**: draw a line, straight or with one corner.
    - **Four walls**: drag a box.
    - **Breach**: drag a box over part of a brick wall to break it down.
-2. Choose the colours of the stone and the floor. For brick, choose the
-   ground the walls stand on, and whether new walls are **Whole**, **Worn**
-   or **Ruined**.
+
+   For a town:
+   - **House**: drag a box for the whole house. It has no roof, as in the
+     game, so the party sees inside.
+   - **Inside wall**: draw a straight line. It runs on to the walls it
+     nearly meets.
+   - **Doorway**: drag a box over part of a wall to open it.
+   - **Floor**: drag a box for a floor or a paved court.
+   - **Street**: draw the way it takes. It is three squares of trodden
+     earth wide.
+2. Choose the colours of the stone and the floor. For brick and for a town,
+   choose the ground the walls stand on. New brick walls are **Whole**,
+   **Worn** or **Ruined**, and a house's floor is **Paving** or **The map's
+   ground**.
 3. Press **Draw** and drag on the map. Press Escape when you have enough.
 
 Walls block the way, and their shade falls as it does in the games. Leave
 three squares between two rooms, or draw one into the other. A map has
-one set of colours for its dungeon and one for its brick. In Wake of the
-Ravager both sets come from Shattered Lands, so that map needs both games.
+one set of colours for each of the three. In Wake of the
+Ravager they all come from Shattered Lands, so that map needs both games.
 
-![Walls: the shapes for a dungeon and for brick, with their colours](docs/area-editor/walls.png)
+![Walls: the shapes for a dungeon, for brick and for a town, with their colours](docs/area-editor/walls.png)
+
+![Two houses with inside walls and doorways, a street and a paved court](docs/area-editor/town-drawn.png)
 
 ![Four brick walls with a breach and a wall across, beside three passages and rooms](docs/area-editor/walls-drawn.png)
 
@@ -397,8 +411,8 @@ you type in a box, the keys take back your typing first. Once you press
 ![Writing the druid's conversation in Shattered Lands, under Placement and Talk](docs/area-editor/talk.png)
 
 3. Press **Apply**. Choose **Story → New trigger** and drag a box over a
-   walkable stretch of the path. Its page opens. Replace the greeting with
-   these three instructions.
+   walkable stretch of the path. Its page opens. **Cancel** there leaves the
+   trigger off the map. Replace the greeting with these three instructions.
 
 ```
 if The watch
@@ -469,6 +483,26 @@ In **Scripts**:
   and which flags follow the night: **Set at night** and **Set on moonless
   nights**.
   **Use its flag** lets your scripts read and change a flag another map keeps.
+
+### Put a quest in the Journal
+
+The Loader's **Journal** tab lists quests as the party finds and finishes
+them. Choose **Story → Quests** to add your own.
+
+1. Make the flags first on **Quest flags**, such as `Asked`, `Ring found`
+   and `Ring back`. Set them in your scripts with `set Asked`.
+2. On **Quests**, choose **New** and give the quest a **Name**. **Place** is
+   shown beside it. Leave it empty for the map's own name.
+3. **While open, the Journal says** tells what the party was asked, and no
+   more than they know. **Once finished, it says** tells how it ended.
+4. **Open once any of these is set** takes `Asked`. **Finished once any of
+   these is set** takes `Ring back`. Put commas between several.
+5. **Steps to count** is for progress. With `Ring found, Hides 3` the
+   Journal says "Done so far: 1 of 2" once one of them holds. `Hides 3`
+   means the counter Hides is at 3 or more.
+
+A quest with nothing to open it stays hidden until it is finished. The
+Journal also heads what was said on your map with the map's name.
 
 ## Make an item
 

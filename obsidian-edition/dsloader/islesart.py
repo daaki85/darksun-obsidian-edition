@@ -68,7 +68,7 @@ LOOKS = {
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
     "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
     "bone-heap": 282,  # Animal Bones
-    9565: 297, 1309: BOWL,  # (the game's own scenery, by object: Shelf; its bowl is the "Elder's Bowl")
+    9565: 297, 1343: 217, 1309: BOWL,  # (the game's own scenery, by object: Shelf, Obelisk; its bowl is the "Elder's Bowl")
     10485: GATE,  # (a length of the bone fence)
     9902: 188,  # (the game's own bones on the ground, which it never lets anyone search: Skeleton)
 }
