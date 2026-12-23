@@ -359,6 +359,12 @@ class Hadra(unittest.TestCase):
             self.assertIn("What did you do to Toma?!", sister["talk"][told.greeting(sister["talk"])]["text"])
         self.assertEqual(person(cliff, "Toma")["killed"], {"actions": [{"set": "Toma dead"}]})
 
+    def test_his_name_is_asked_once(self):
+        toma, world = person(layout("cliff.json"), "Toma")["talk"], World()
+        node = world.answer(toma, world.greeting(toma), "Who are you?")
+        self.assertIsNone(world.answer(toma, node, "Goodbye."))
+        self.assertEqual(world.replies(toma, world.greeting(toma)), ["Who weren't real?", "Goodbye."])
+
     def test_her_money_taken_or_not(self):
         garr = person(self.sands, "Garr")["talk"]
         for reply, wages in (("We'll take it.", "gave my wages to you"), ("Keep it. You need it more than we do.", "I got my wages")):

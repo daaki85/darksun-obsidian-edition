@@ -37,5 +37,7 @@ same lines, two script numbers changed since. Story bits set with `gameflags.py`
 
 ## Not played
 
+- Toma's "Who are you?" gone from his menu once he has said his name: changed after the play, when `test_route_and_budgets`
+  found that Met Toma was never used on his own map. A test of its own in `test_isles_quest_order.py`.
 - Toma cured by the Druid before Hadra has the cord ("At the cliff, and he's well."), a stranger handing over the cord ("Are you
   Hadra?") and the cord dropped on the ground: `test_isles_quest_order.py` and `test_grey_isles.py` walk them.

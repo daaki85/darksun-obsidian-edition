@@ -2631,7 +2631,7 @@
         {
           "text": "Stay back! Show me your hands.... You're real. Good. The last ones weren't.",
           "answers": [
-            {"text": "  Who are you?", "next": 9},
+            {"text": "  Who are you?", "next": 9, "unless": "Met Toma"},
             {"text": "  Who weren't real?", "next": 10},
             {"text": "Goodbye."}
           ]

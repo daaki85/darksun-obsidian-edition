@@ -438,7 +438,8 @@ trial for the other talks. **Changed**: Hadra's questions stay open, as at the g
 what the job pays, refuse politely or rudely and come back to it, tell her about Toma without proof, and take her last 300 ceramic
 or leave it with her; Garr remembers which. **Fixed**: with Toma killed (#1488) she still paid for a brother alive, and stood
 by an empty bed; now she hears that he is dead, or won't believe it without his cord. With the cord dropped on the ground (#1491)
-Toma and the Cliff took it for delivered; they go by what Hadra was told now. **Dev**: a line of a talk can hold 20
+Toma and the Cliff took it for delivered; they go by what Hadra was told now. Toma, once
+he has said his name, isn't asked for it again. **Dev**: a line of a talk can hold 20
 answers, eight showing at once (`areastory.most_shown`); a quest's `turns` says how else it ended (`quests.py`).
 
 **The Isles' quests close in any order** (Shattered Lands, branch `claude/isles-quest-order`, issues #1453, #1454, #1456, #1458 and
