@@ -127,7 +127,7 @@ room on the first visit.
   Warriors, one of them by the basin, four from the stair and two from the garden's east door. Those the party has already
   fought are missing. The queen sends all but the priests away. The priests are 8th level, as the game's own templars are,
   and cast from the game's templar list (spell set 7: Hold Person, Cause Fear, Blindness, Blood Flow).
-- **Tectuktitlay** only speaks (portrait 32). Once the bowl is done and Maxtlixoco and his priests are gone, the party has 10,000
+- **Tectuktitlay** only speaks, and his portrait is a shadow on a curtain (Daaki, 2026-12-23). Once the bowl is done and Maxtlixoco and his priests are gone, the party has 10,000
   experience points and an obsidian golem comes down his stair with two Elite Guards. If the captives are already free the
   party may run instead. The golem has the book's numbers (Terrors of the Desert, Golems, Obsidian: 12 Hit Dice, 96 hit
   points, AC 4, one blow of 4d10) and, by `monster kind` 23, what the books give all golems: only +1 weapons hurt it, and

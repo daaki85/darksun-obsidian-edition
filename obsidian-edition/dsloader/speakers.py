@@ -15,7 +15,7 @@ Two tables a game:
     learned from a talk started on its speaker (DiceLog._follow_talk) wins; else this name, a role or "A / B"
     for the two it can be.
 On a map of ours the people speak under the games' faces too, so there the map's own names stand over both
-tables (new_maps), and nothing is learned from them: Draj's Chimali has Old One-Eye's face.
+tables (new_maps), and nothing is learned from them: Draj's Captives have a villager's face.
 A name the player gives a face (settings.json's "speakers") wins over both. Shattered Lands' tables are keyed
 by its portrait numbers, the sequel's by its own numbers. The Loader keeps a sequel face as RAV_PORTRAITS + the
 game's number (ravlog.SequelText), and named, shared and number take that number: so the two games' names never
@@ -105,7 +105,7 @@ def number(portrait: int) -> int:
 
 
 class NewMap(NamedTuple):
-    """A map of ours: its name, and who speaks there under which of the game's faces."""
+    """A map of ours: its name, and who speaks there under which face, by its number in the game."""
     name: str
     speakers: Dict[int, str]
 
@@ -113,9 +113,10 @@ class NewMap(NamedTuple):
 @lru_cache(maxsize=2)
 def new_maps(sequel: bool) -> Dict[int, NewMap]:
     """{area: its NewMap} of the maps added to a game, read once from their layouts (areas/): a talker's face and
-    name, "A / B" for a face two of them have, and the layout's own "speakers" ({"32": "The king"}) for a
-    face that speaks from nowhere."""
-    from . import areas
+    name, "A / B" for one of the game's faces two of them have, and the layout's own "speakers"
+    ({"tectuktitlay": "Tectuktitlay"}) for a face that speaks from nowhere. A face of ours that two people share
+    has no name here: the talk log learns who it is from the one the party talks to."""
+    from . import areas, isles
     out = {}
     for _, layout in areas.saved_layouts("wotr" if sequel else "sl", staged=False):
         names: Dict[int, Dict[str, None]] = {}
@@ -123,13 +124,18 @@ def new_maps(sequel: bool) -> Dict[int, NewMap]:
             kind = actor["at"][2] if len(actor.get("at", [])) > 2 else None
             stats = kind.get("stats", {}) if isinstance(kind, dict) else {}
             name = actor.get("sheet", {}).get("name") or stats.get("name")
-            if name and type(actor.get("face")) is int:
-                names.setdefault(actor["face"], {})[name] = None
-        speakers = {face: " / ".join(who) for face, who in names.items()}
+            face = actor.get("face")
+            if face is None and isinstance(kind, dict):  # (one of our figures speaks under its own)
+                face = str(kind.get("art", "")).split("/")[-1]
+            if isinstance(face, str):
+                face = isles.face_number(face)
+            if name and type(face) is int and face:
+                names.setdefault(face, {})[name] = None
+        speakers = {face: " / ".join(who) for face, who in names.items() if face < isles.FIRST_FACE or len(who) == 1}
         given = layout.get("speakers")
-        if isinstance(given, dict):  # a face that is no number is left out: every map's names come through here
-            speakers.update((int(face), name) for face, name in given.items()
-                            if face.isdecimal() and isinstance(name, str))
+        if isinstance(given, dict):  # an unknown face is left out: every map's names come through here
+            numbers = ((int(face) if face.isdecimal() else isles.face_number(face), name) for face, name in given.items())
+            speakers.update((face, name) for face, name in numbers if face and isinstance(name, str))
         out[layout["area"]] = NewMap(layout.get("name", ""), speakers)
     return out
 

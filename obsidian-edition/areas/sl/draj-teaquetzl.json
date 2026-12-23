@@ -678,7 +678,7 @@
         "base CHA": 21,
         "name": "Chimali"
       },
-      "face": 27,
+      "face": "chimali",
       "gear": {},
       "talk": [
         {

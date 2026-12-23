@@ -75,7 +75,9 @@ comes from, first to last:
 
 1. the player's own (`settings.json`'s `speakers`);
 2. on a map of ours, the layout's (`speakers.on_new_map`, by the map the line was said on): its people
-   speak under the games' faces too, and Draj's Chimali has Old One-Eye's. A talk there teaches no name;
+   speak under the games' faces too, and Draj's Captives have a villager's. A talk there teaches no name.
+   A face of ours has one number everywhere (`isles.face_number`: 180 and up, in the order of `isles.FACES`, so
+   add new ones at the end). Two people who share one aren't named here, and a talk teaches who it is;
 3. `SL_NAMED` / `RAV_NAMED`: a face only one person speaks with (Kurzak's 5,
    the Announcer's 119, Matthias Morthen's 8 in the sequel). Nothing is
    learned over it, so the Announcer calling out mid-fight, or Kurzak's call

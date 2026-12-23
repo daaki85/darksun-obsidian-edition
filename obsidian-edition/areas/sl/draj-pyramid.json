@@ -2954,7 +2954,7 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {"face": "tectuktitlay", "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
         }
       ]
     },
@@ -2964,7 +2964,7 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {"face": "tectuktitlay", "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
         }
       ]
     },
@@ -2974,7 +2974,7 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {"face": "tectuktitlay", "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
         }
       ]
     },
@@ -3512,7 +3512,7 @@
         "CHA": 21,
         "base CHA": 21
       },
-      "face": 27,
+      "face": "chimali",
       "sight": {"range": 7, "unless": "Met Chimali", "actions": [{"talk": true}]},
       "talk": [
         {
@@ -4128,7 +4128,7 @@
         "spell set": 0,
         "psionic set": 0
       },
-      "face": 64,
+      "face": "tionaca",
       "sight": {"range": 8, "unless": "Met queen", "actions": [{"talk": true}]},
       "talk": [
         {
@@ -4377,7 +4377,7 @@
         "base CHA": 16,
         "award": 9000
       },
-      "face": 79,
+      "face": "maxtlixoco",
       "loot": [
         {"item": "moonlight"},
         {"item": "jaguar-helm"},
@@ -4459,7 +4459,7 @@
                   {"set": "Basin done"},
                   {"message": "The bowl cracks from lip to foot. The light goes out."},
                   {
-                    "voice": {"face": 32, "text": "My own weapon! You learned something in my arena, after all."}
+                    "voice": {"face": "tectuktitlay", "text": "My own weapon! You learned something in my arena, after all."}
                   },
                   {
                     "fight": ["Drained templar", "Basin priests", "Basin guards", "Stair guards", "Garden guards"]
@@ -4510,7 +4510,7 @@
         "base CHA": 16,
         "award": 9000
       },
-      "face": 79,
+      "face": "maxtlixoco",
       "loot": [
         {"item": "moonlight"},
         {"item": "jaguar-helm"},
@@ -4553,7 +4553,7 @@
                                   {"remove": [65, 48]},
                                   {
                                     "voice": {
-                                      "face": 32,
+                                      "face": "tectuktitlay",
                                       "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                     }
                                   }
@@ -4587,7 +4587,7 @@
                                               {"remove": [65, 48]},
                                               {
                                                 "voice": {
-                                                  "face": 32,
+                                                  "face": "tectuktitlay",
                                                   "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                                 }
                                               }
@@ -4649,7 +4649,7 @@
                                   {"remove": [65, 48]},
                                   {
                                     "voice": {
-                                      "face": 32,
+                                      "face": "tectuktitlay",
                                       "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                     }
                                   }
@@ -4683,7 +4683,7 @@
                                               {"remove": [65, 48]},
                                               {
                                                 "voice": {
-                                                  "face": 32,
+                                                  "face": "tectuktitlay",
                                                   "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                                 }
                                               }
@@ -5147,5 +5147,5 @@
       "attacked": {"actions": [{"fight": ["self", "Moon priests"]}]}
     }
   ],
-  "speakers": {"32": "Tectuktitlay"}
+  "speakers": {"tectuktitlay": "Tectuktitlay"}
 }
