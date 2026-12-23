@@ -909,7 +909,7 @@ a way out when all answers are conditional.
 | `set The watch`, `clear The watch` | Turn just this flag on or off. |
 | `give 1011`, `take 1011` | Give one item to the character talking, or take one from the party. Use a local number or a reference such as `give sl/1011` in Ravager. |
 | `money 10`, `xp 50` | Give ceramic pieces or party experience. |
-| `fight self`, `fight Raiders` | Fight the speaker or everyone in the named group. A trigger needs a group. `fight Raiders, Lookouts` (a list in JSON) brings the later groups' living into the same fight; a second `fight` after the first brings nobody. |
+| `fight self`, `fight Raiders`, `fight Camp, Guards` | Fight the speaker or everyone in the named group. Name all the groups in one `fight` (`{"fight":["self","Camp","Guards"]}`): the later groups' living, those on the map, join the same fight, and a second `fight` in the same script brings nobody. A trigger needs a group. |
 | `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
 | `remove 39 85` | Take away the usable scenery at that square for good. Its picture goes, but not its shut squares: `unblock` those too. |
 | `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
@@ -971,7 +971,8 @@ and `actions`.
 on `sight` makes a guard call the party over once and for all.
 `{"unless":"Roused","actions":[{"set":"Roused"},{"say":"To arms!"},{"fight":"Villagers"}]}`
 on `attacked` brings the neighbours into the fight: set a flag so that the cry
-comes once.
+comes once. An ambush group isn't on the map until its trigger runs: `spawn` it as
+`foe` first to bring it into such a fight, as the giants' chief does.
 
 A line with no answers waits for a click before its instructions run: a fight's start, someone leaving, narration
 and an award's level-up each wipe the box. With answers it can't wait, so put `xp` on the answers. A merchant's
@@ -1256,6 +1257,10 @@ A cache uses 6Dh like the SL safe and cell
 doors, a saved word for successful use and the existing GPL give command.
 Wake's 2201 is a chest picture on a type 50 object. For loot the build
 uses the contents list representation of Wake crate 5164 (type 58).
+An item's `power` is the number of a spell plus one, put on its wearer while
+it is worn, as the game's Serpent Boots do (153, Displacement). The game casts
+it when the party puts the item on. For one of the game's people the Loader
+puts the item on and `wornpower.py` puts the effect on with it.
 Keep hostile loot in a pack. Appearance-only gear on a friendly placement
 must never add an item record. Fitted NPC art currently uses the human
 warrior layer and needs pose review for other body shapes.

@@ -32,7 +32,7 @@ class DocIconsTests(unittest.TestCase):
                 names |= set(re.findall(r"docs/items/([a-z0-9-]+)\.png", f.read()))
         self.assertTrue(names)
         for name in names:
-            self.assertTrue(name in docicons.ICONS or name in docicons.RAV_ICONS, name)
+            self.assertTrue(name in docicons.ICONS or name in docicons.RAV_ICONS or name in docicons.AREA_ICONS, name)
             self.assertTrue(os.path.exists(os.path.join(ROOT, "docs", "items", name + ".png")), name)
 
     def test_no_unused_icons(self):
@@ -42,7 +42,7 @@ class DocIconsTests(unittest.TestCase):
                     "PLAYING-WITH-THE-MOD.md"):
             with open(os.path.join(ROOT, doc), encoding="utf-8") as f:
                 shown |= set(re.findall(r"docs/items/([a-z0-9-]+)\.png", f.read()))
-        self.assertEqual(set(docicons.ICONS) | set(docicons.RAV_ICONS), shown)
+        self.assertEqual(set(docicons.ICONS) | set(docicons.RAV_ICONS) | set(docicons.AREA_ICONS), shown)
         for png in os.listdir(os.path.join(ROOT, "docs", "items")):
             self.assertIn(png[:-4], shown, png)
 
