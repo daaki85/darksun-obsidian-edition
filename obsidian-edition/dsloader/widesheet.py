@@ -384,31 +384,36 @@ BLURBS = {
 # staff sling's) there is room for one line here, with three (a polearm's) for two, with five (cahulaks') for none.
 # The numbered ones (Lotulis +1) keep their kind's. The same lore as Alagorn's stories (alagorn.py).
 OWN_BLURBS = {
-    "Hayneedle": "A thin dagger cut from a mekillot's shin. A slave carved it at night, a little at a time.",
+    "Hayneedle": "A thin dagger cut from a mekillot's shin. The slave who carved it cut a notch in it for "
+                 "every night it took.",
     "Stillwater": "A bone blade cut from one great rib. It's as smooth as still water, and cool to hold at noon.",
     "Drakejaw": "An axe with a piece of a drake's jaw for a head. The drake's own teeth are the edge.",
-    "Thornwall": "A long shaft with a great bone hook. Thri-kreen pull riders off kanks with it.",
+    "Thornwall": "A long shaft with a great bone hook. A scrap of some rider's cloak is caught on the point.",
     "Kreenfang": "A gythka blessed by a thri-kreen elder.",
-    "Galefang": "A metal dagger made by the clerics of the air. They gave it to the guard of their mountain "
-                "shrine.",
+    "Galefang": "A metal dagger from a mountain shrine. The clerics of the air hung it in the wind for a "
+                "year.",
     "Greenbright": "An iron blade from the Green Age. It has been sharpened so often that it's half as long as it "
                    "was.",
-    "Shadowseeker": "The head guard of the Draj slave pens carried this sword. He could find a slave hidden by a "
-                    "spell.",
+    "Shadowseeker": "The head guard of the Draj slave pens carried this sword. Slaves bought spells to hide "
+                    "from him. He found them anyway.",
     "Headsman": "A great axe of iron. The executioners of the arena used it until a champion took it from them.",
-    "Linebreaker": "An iron blade on an agafari haft. Guards held a city gate with it long ago.",
-    "Ironwhirl": "Two hooked iron blades on a chain. They were found in a temple under the sand.",
-    "Nightsliver": "A sliver of black glass from the lava rifts. An assassin carried it up his sleeve.",
+    "Linebreaker": "An iron blade on an agafari haft. One man held a city gate with it.",
+    "Ironwhirl": "Two hooked iron blades on a chain. A dead guard in a buried temple wouldn't let go of it.",
+    "Nightsliver": "A sliver of black glass from the lava rifts. It cut the assassin who hid it up his "
+                   "sleeve.",
     "Searing Blade": "A blade of volcanic glass. The clerics of fire sang over it, and it has been hot ever since.",
     "Mindshard": "A psionicist shaped this obsidian blade with her mind alone. There isn't a tool mark on it.",
-    "Glasshewer": "An axe with a head chipped from one block of obsidian. A templar of Draj gave it to a slaver.",
+    "Glasshewer": "An axe with a head chipped from one block of obsidian. A slaver earned it by bringing "
+                  "back forty runaways.",
     "Emberlash": "Two blades of volcanic glass on a cord of giant's hair. They glow when they're swung.",
     "Deepbiter": "A stone pick made by a dwarf of the Undermountain. Rock crumbles under it like dry earth.",
     "Gutterknot": "A knot of agafari root with an iron spike through it. Every gang boss of the Draj warrens has carried it.",
     "Windlash": "A sling braided with an elf's own hair.",
-    "Skycutter": "A chatkcha of obsidian and crystal, blessed by the clerics of the air.",
+    "Skycutter": "A chatkcha of obsidian and crystal, blessed by the clerics of the air. It whistles on its "
+                 "way back to your hand.",
     "Dunesong": "An elven bow of bone and sinew. The string sings when an arrow leaves it.",
-    "Fine Bow": "A bow that took an old bowyer a whole year to make. His mark is burned into the grip.",
+    "Fine Bow": "A bow that took an old bowyer a whole year to make. He sold it once, and he bought it back "
+                "the next day.",
     "Chill Arrows": "Arrows with frost on the shafts. The tips are cold enough to burn your fingers.",
     "Shocking Arrows": "Sparks jump between the tips of these arrows. Pick one up, and it stings your hand.",
     "Vampiric Arrows": "Arrows with a violet gleam at the tips. They're warm, as if they were alive.",
@@ -419,48 +424,58 @@ OWN_BLURBS = {
     "Chitinward Arms": "Arm plates cut from a cilops' shell. There are thri-kreen tooth marks in them.",
     "Chitinward Legs": "Leg plates cut from a cilops' shell. An elf stole them once, and thri-kreen hunters took "
                        "them back.",
-    "Grey's Scale": "Metal scales enchanted by the Druid of the Grey Isles. He made the armor for his newborn son.",
+    "Grey's Scale": "Metal scales the Druid of the Grey Isles enchanted for his newborn son. The boy was "
+                    "stolen away and never wore them.",
     "Gutterward": "A shield of agafari planks sealed with sewer pitch. It still smells of the Draj warrens.",
     "Ironbulwark": "An iron shield from the Green Age. A noble once sold a whole village to buy it.",
     "Arrowbane": "A silver circlet made for a caravan master. Raiders shot at him for years and never hit him.",
-    "Sunking Crown": "The gold crown of a king who ruled before Draj was a city. It was taken from his tomb.",
+    "Sunking Crown": "The gold crown of a king who ruled before Draj was a city. A few of his gray hairs are "
+                     "caught in it.",
     "Bracers/Defns": "Wrist cuffs with a spell in them. There are old knife marks across both.",
     "Ashen Robe": "A preserver's robe, once white. A defiler stole it, and his ash has turned it gray.",
     "Veiled Robe": "A robe of the Veiled Alliance. The wizard who wore it hid spells in the seams.",
-    "Girdle/Back Def": "A belt made for a templar who was nearly stabbed in the back. The next time, it saved "
-                       "him.",
+    "Girdle/Back Def": "A belt made for a templar who was afraid of his own guards. The point of a knife is "
+                       "stuck in the back of it.",
     "Girdle of Urnst": "A golden belt. Urnst wore it in the old tales, and swords never cut him.",
-    "Boots/Elvenkind": "Soft boots sewn by the desert elves. Their scouts wear them to sneak up on a camp.",
+    "Boots/Elvenkind": "Soft boots sewn by the desert elves. An elf in these walked through a sleeping camp "
+                       "and left with all its water.",
     "Boots of Speed": "Boots made for a messenger between the cities. In them he could outrun a crodlu.",
-    "Cloak/Protectn": "A cloak with a spell in its weave. The cloth is hard to cut, even with a good knife.",
-    "Cloak/Elvenkind": "A gray cloak of spider silk, woven by the desert elves. An elf lying in the dunes in it "
-                       "is hard to find.",
+    "Cloak/Protectn": "A cloak with a spell in its weave. The tailor broke three knives cutting the cloth.",
+    "Cloak/Elvenkind": "A gray cloak of spider silk, woven by the desert elves. A caravan once camped beside "
+                       "an elf in one and never knew.",
     "Amulet/MagicRes": "An amulet that defilers wear when they fight each other. The stone is cloudy from old "
                        "magic.",
     "Ring/Protection": "A ring from the old schools of magic, made before the sorcerer-kings closed them.",
-    "Tome/Understand": "An old cleric of water wrote this book. He put everything he knew into it and died that "
-                       "night.",
+    "Tome/Understand": "A thick book by an old cleric of water. The writing gets shakier and shakier, and "
+                       "the last page is half empty.",
     "Warden's Helm": "The helm of Haldren, the last Warden. He wore it when he held a mountain pass alone.",
     "Warden's Chest": "The breastplate of Haldren, the last Warden. He once walked out of a burning fort in it.",
-    "Warden's Arms": "The arm plates of Haldren, the last Warden. Bandits stole them from a caravan.",
+    "Warden's Arms": "The arm plates of Haldren, the last Warden. The caravan that was taking them to his "
+                     "tomb never got there.",
     "Warden's Legs": "The leg plates of Haldren, the last Warden. His squire died trying to save them.",
     # (the sequel's)
-    "Agafari Sage": "A sword carved from agafari wood. Lines from a very old book are cut into the blade.",
-    "Sandstrider": "A light stone dagger with an elf's mark on it. Elves give them to their fastest runners.",
+    "Agafari Sage": "A sword carved from agafari wood. The words cut into the blade could get a slave killed "
+                    "for reading them.",
+    "Sandstrider": "A light stone dagger with an elf's mark on it. A runner won it in a race that lasted "
+                   "three days.",
     "Drakeclaw Glove": "A glove set with a drake's claws. A thief climbed the walls of Tyr with it.",
     "Ranger Boots": "Old boots. A ranger crossed the wastes in them for thirty years. The soles are still good.",
-    "Cloud Helm": "A helm from a nest of air drakes, high in the clouds. It weighs almost nothing.",
-    "Dusk Robe": "A dark robe. A defiler wore it for forty years, and there's still ash in the folds.",
+    "Cloud Helm": "A helm from a nest of air drakes, high in the clouds. What was left of its owner was in "
+                  "the nest too.",
+    "Dusk Robe": "A dark robe that a defiler wore for forty years. Leaves curl up and die when it brushes "
+                 "past them.",
     "Scarab/Protectn": "A dark stone beetle on a gold chain. It was found on a dead man that nothing had dared to "
                        "touch.",
     "Ring/Strength": "A ring that feels far too heavy for its size. A stonecutter wore it and worked like two "
                      "men.",
     "Steadfast Ring": "A plain ring that belonged to a caravan guard. He lived to be ninety.",
     "Ring of Insight": "A ring that an old druid wore. People walked for days to ask for his advice.",
-    "Wind Ring": "A ring with a wind of its own. It blows arrows out of the air.",
+    "Wind Ring": "A ring with a wind of its own. It blows arrows out of the air, and sand into your friends' "
+                 "eyes.",
     "El's Ring": "The ring of the wizard El, who had a clubfoot. He was quick on his feet when he wore it.",
     "Belt of Might": "A broad belt with a heavy buckle. The man who wore it once lifted a kank over his head.",
-    "Helm of Might": "An old leather helm from the arena. The gladiator who wore it never lost a wrestling match.",
+    "Helm of Might": "An old leather helm from the arena. When its last owner died, it took four guards to "
+                     "carry him out.",
     "Helm/Contempltn": "A bright metal helm, polished like a mirror. Something in the wastes looked into it and "
                        "turned to stone.",
 }

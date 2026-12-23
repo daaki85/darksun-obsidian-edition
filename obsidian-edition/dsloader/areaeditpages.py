@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from . import areas
+from .areaeditsteps import writes
 from .editormenu import GOLD, INK, NIGHT, WELL
 
 CLOCKS = {"night flag": "Set at night", "starlight flag": "Set on moonless nights"}
@@ -82,6 +83,7 @@ def tests_box(dialog, node):
     text = tk.Text(dialog.body, width=55, height=4, bg=WELL, fg=GOLD, insertbackground=INK)
     text.pack()
     text.insert("1.0", "\n".join(story.instructions({k: node[k] for k in ("if", "unless") if k in node})))
+    writes(text, dialog.undo, dialog.redo)
 
     def read():
         found = story.parse(text.get("1.0", "end"), False)
@@ -171,7 +173,8 @@ def record_page(dialog, title, rows, index, page, caption, new):
             dialog.flush()
         record = new()  # (either refuses first, with the page still there)
         rows().append(record)
-        reload(dialog, lambda: page(dialog, len(rows())-1))
+        last = len(rows()) - 1
+        reload(dialog, lambda: page(dialog, last))
     dialog.button(bar, "New", lambda: dialog.attempt(add))
     if not rows():
         return None

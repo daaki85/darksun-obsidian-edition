@@ -667,7 +667,7 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # an earth or fire cleric-warrior's start (weaponchoice.py): the blades in the obsidian axe's blacks
     ("Obsidian Cahulaks", 0xFB5C, 2674, 2675, lambda r: recolour(r, AXE_OBSIDIAN)),
     # the caravan's Cahulaks +2 (worldgear.cahulaks_chunks): its own picture, every pixel of its blades
-    # in the water's colours, where Legcrusher's Cahulaks +1 (the game's object) shines every other in
+    # in the water's colours, where Arant's Cahulaks +1 (the game's object) shines every other in
     # the fire's
     ("Cahulaks +2", 0xFB5C, 2672, 2673, lambda r: glow(r, lambda p, x, y: 210 <= p <= 213, WATER)),
     # the magic cahulaks (worldgear.py), drawn: Emberlash, black glass with embers inside; Ironwhirl, iron

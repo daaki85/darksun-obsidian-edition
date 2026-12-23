@@ -1135,6 +1135,7 @@ is kept for a saved game's, which `mend_kin` makes 229.
 A clone whose number the game's SEGOBJEX already holds (an `OJFF` or `RDFF` of that number, in a
 changed copy of the game) is left out with a warning, and the object there is kept
 (`worldgear.object_chunks`; Codex's #859, `tests/test_worldgear.py`).
+The Castle Guard's object holds no gift since the metal polearm went to Zeefram: it is kept for saved games.
 (People of a kind share an object, so every Tari, Renegade and Wild Mul carries
 theirs; the caravan's buried chest is an object the dig's script makes, and has
 the Boots of Elvenkind in it.) The Elven Leader's script (46, in the scripts'
@@ -1701,7 +1702,15 @@ picture already stored on a saved map. Party equipment still uses the game's
 own drawing routine.
 
 The [studies](https://github.com/daaki85/darksun-obsidian-edition/pull/1117)
-supply 78 Shattered Lands and 95 Wake variants. `npcgear.zip` holds the changed
+supply 78 Shattered Lands and 95 Wake variants. More were drawn later: the Tari guards' bone axe and club
+(`sl-1712-axe-club`, the axe in the hand the game's own club is in), Zeefram's polearm (`sl-1118-polearm`: standing and walking
+he holds it upright, as Seref's `sl-150-polearm` now does; the two figures share their poses), Mirlon's short sword and the Trustee's club (`sl-424-short-sword`, `sl-424-club`), Dinos'
+bone dagger (`sl-1669-bone-dagger`), the wild muls' bone cahulaks (`sl-2329-bone-cahulaks`, 2329's in bone), Arant's (`sl-258-bone-cahulaks`), Legcrusher's polearm (`sl-1781-polearm`), and in Wake
+the garden defilers' dagger and the thief guard's short sword (`wake-2425-dagger`, `wake-3967-short-sword`).
+The Troop Leader's staff (`sl-980-quarterstaff`) is one width along its length, since the game's own thick-ended staff reads as a club;
+the captive gladiators' axe is the game's in bone (`sl-239-bone-axe`), and Jasmine's sword is cut to a dagger (`sl-2155-dagger`), a preserver's.
+A swing leaves the fist the arm throws: in the front swing's second and third frames that is the arm on the
+screen's right, as the Tari's own club shows. `npcgear.zip` holds the changed
 pixels in frame order. Its index identifies each source by picture, script
 and SHA-256 digests. A different source or an occupied destination leaves
 that figure alone. Numbers start at 7400 in each game. Shattered Lands uses

@@ -316,6 +316,7 @@ def dialog(editor, actor, chunk):
         else:
             actor.pop("gear", None)
         actor["sheet"] = changes
+        editor.note()
         window.destroy()
 
     menu.button(body, "Keep changes", save).pack(pady=5)

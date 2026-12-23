@@ -29,7 +29,7 @@ class Equipment(unittest.TestCase):
         with zipfile.ZipFile(npcgear.DATA) as archive:
             self.assertIsNone(archive.testzip())
             index = json.loads(archive.read("index.json"))
-            for game, count in (("sl", 109), ("wake", 105)):
+            for game, count in (("sl", 117), ("wake", 108)):
                 entries = index[game]
                 actors = npcloadouts.WAKE if game == "wake" else npcloadouts.SL
                 self.assertEqual(len(actors), count)
