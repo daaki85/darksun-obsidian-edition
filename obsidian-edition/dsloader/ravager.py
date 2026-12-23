@@ -2356,7 +2356,8 @@ LANTERN_TYPE = TORCH_TYPE + 1
 # takes the sequel's metal leg armour (63), AC 1 as SL's mended 24 is.
 SL_GREY_ARMS_RECORD = bytes.fromhex("000000003200fa000403000000000080" "6f120100")
 GREY_ARMS_OWN = LANTERN_TYPE + 1
-RAV_TYPE_COUNT = GREY_ARMS_OWN + 1  # (ALL 4's rows in the Loader's copy)
+MOONLIGHT_OWN = GREY_ARMS_OWN + 1  # (moonlight.py's sword, SL's record: DSCLOG2's MOON_SWORD)
+RAV_TYPE_COUNT = MOONLIGHT_OWN + 1  # (ALL 4's rows in the Loader's copy)
 
 
 def wotr_type(sl: bytes) -> bytes:
@@ -2396,6 +2397,7 @@ def rav_kinds() -> Dict[int, int]:
                     if game.GAME_TYPES <= t < game.GAME_TYPES + MOD_TYPES})
         out.update({EXTRA_FIRST + i: specialize.KINDS.index(kind) for i, t in enumerate(SL_EXTRA_TYPES)
                     if t in types})
+        out.update({mod_type(t): specialize.KINDS.index(kind) for t in types if t == game.MOONLIGHT_TYPE})
     return out
 
 
@@ -2441,6 +2443,8 @@ def sequel_weapon_type(sl_type: int) -> Optional[int]:
 
 def mod_type(sl_type: int) -> int:
     """The sequel's number for the mod's Shattered Lands item type SL_TYPE (115 on; the Chitinward's KREEN_OWN on)."""
+    if sl_type == game.MOONLIGHT_TYPE:
+        return MOONLIGHT_OWN
     if sl_type == game.LANTERN_TYPE:
         return LANTERN_TYPE
     if sl_type == game.TORCH_TYPE:
@@ -2778,7 +2782,7 @@ def mod_types_table(types: bytes) -> bytes:
             out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,)
                                              + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE))
-                                             + (SL_GREY_ARMS_RECORD,))
+                                             + (SL_GREY_ARMS_RECORD, npcitems.TYPES[game.MOONLIGHT_TYPE - game.GAME_TYPES]))
 
 
 # The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a

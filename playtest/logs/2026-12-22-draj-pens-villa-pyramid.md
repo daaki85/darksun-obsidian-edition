@@ -1,6 +1,7 @@
 # Draj: the old slave pens, the villa and the pyramid
 
-2026-12-22 and 23, Shattered Lands in DOSBox from `pens-after-arena`, `obsidian-edition/draj/areas/sl/` copied into
+2026-12-22 and 23, Shattered Lands in DOSBox from `pens-after-arena`, Draj's layouts
+([now in `areas/sl/`](../../obsidian-edition/areas/sl/DRAJ.md), then in a folder of their own) copied into
 `areas/sl/` for the play and taken out after it. The win was faked in memory (`gameflags.py 138=1 264=0`, autosave off,
 nothing saved), and most places reached by `startat.py`. Fights were helped (the party healed, foes cut short), so how hard they are
 for a party of the last battle's levels wasn't judged. That waits for a play from the way in to the end.

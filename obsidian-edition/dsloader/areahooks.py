@@ -255,6 +255,11 @@ def hook(story, spec):
         start = len(script.items)
         if spec.get("instead") is True:
             refuse_locals(ops, script, key[1])  # (only the tests come before the scene again)
+            if story.talk_face is None and any("message" in a for node in [spec, *areastory.branches(spec)]
+                                               for a in node.get("actions", ()) if isinstance(a, dict)):
+                # Narration is nobody's line: "The pens are quiet" came under the face of the last person spoken
+                # to on another map (played, 2026-12-23).
+                areastory.command(script, 0x54, 0)
         story.actions(script, {"actions": spec["actions"]})
         if spec.get("instead") is True:
             if len(data) + len(part(script, start).bytes(end=False)) + SCENE_ROOM > pensasks.LONGEST:

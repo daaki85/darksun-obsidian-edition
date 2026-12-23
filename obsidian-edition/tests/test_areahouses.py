@@ -7,10 +7,10 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areahouses, areapiece, arearecast, areas, areastory, areawalls, art
+from dsloader import areahouses, areapiece, arearecast, areas, areawalls, art
 from dsloader.areahouses import EARTH, LAND, PAVED, Town
 
-DRAJ = Path(__file__).resolve().parents[1] / "draj" / "areas" / "sl"
+DRAJ = Path(__file__).resolve().parents[1] / "areas" / "sl"
 WALL, BARE, SIDE_WALL = 7, 45, 14  # tiles of area 11: a wall's face, trodden earth, sand with a wall down its east half
 RULE = {"kit": "houses", "ramp": list(range(130, 142)), "floor": list(range(100, 112))}
 
@@ -153,7 +153,7 @@ class Game(unittest.TestCase):
 
     def test_draj_builds_and_every_floor_can_be_walked_to(self):
         found = {}
-        for path in sorted(DRAJ.glob("*.json")):
+        for path in sorted(DRAJ.glob("draj-*.json")):
             layout = json.loads(path.read_bytes())
             if "tiles" not in layout:
                 continue  # (people or a way out added to one of the game's own maps: test_draj_way_in)
@@ -179,12 +179,9 @@ class Game(unittest.TestCase):
             found[layout["area"]] = path.name
         self.assertEqual(found, {46: "draj-market.json", 47: "draj-villa.json", 48: "draj-pyramid.json"})
 
-    def test_draj_is_staged_and_no_player_gets_it(self):
-        self.assertIn(DRAJ.parent, areastory.STAGED)
-        staged = {path.name for path, _ in areas.saved_layouts("sl")}
+    def test_every_player_gets_draj(self):
         live = {path.name for path, _ in areas.saved_layouts("sl", staged=False)}
-        self.assertLess({"draj-market.json", "draj-villa.json", "draj-pyramid.json"}, staged)
-        self.assertFalse([name for name in live if name.startswith("draj")])
+        self.assertLess({"draj-market.json", "draj-villa.json", "draj-pyramid.json"}, live)
 
 
 if __name__ == "__main__":

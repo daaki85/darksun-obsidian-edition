@@ -927,3 +927,4 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-draj-jaguar.md) | Draj's new jaguar on film in both games: 24 of its 26 pictures pixel for pixel, its fight and what it gives |
 | [2026-12-23](2026-12-23-armor-yellow-flecks.md) | Yellow on bone, ring and studded armor, before and after in both games; a member's figure, race and class set by hand |
 | [2026-12-23](2026-12-23-caught-thief.md) | A thief caught picking a pocket is attacked, and hides in shadows first at night, both games; the Trustee's own pick, a Grey Isles village |
+| [2026-12-23](2026-12-23-draj-opens.md) | Draj before it opens to players: Pehtucl met again, paid, refused and frightened; the walk in by the sewers and out again; the golem, the high templar's Blur, a guard struck; the same on Dark Sun Recompiled |

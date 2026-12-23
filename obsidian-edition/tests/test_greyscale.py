@@ -68,18 +68,18 @@ class GreyScaleTests(unittest.TestCase):
         self.assertEqual(len(pieces), 2)  # (Arant's)
 
     def test_sequel_arms(self):
-        """A party's arm piece in Wake of the Ravager takes the Loader's type GREY_ARMS_OWN, the last row of its
+        """A party's arm piece in Wake of the Ravager takes the Loader's type GREY_ARMS_OWN, a row of its own
         table: Shattered Lands' type 54 as mended (metal, AC 1), so it is AC 3 there too (the sequel's metal arm
         armour, chain's, is AC 2); the legs take ITEMS.BIN's metal leg armour (63, AC 1)."""
         from dsloader import ravager, ravitems
         self.assertEqual(ravitems.sequel_type(greyscale.ARMS_TYPE, {greyscale.ARMS_TYPE: 2}), ravager.GREY_ARMS_OWN)
         self.assertEqual(ravitems.sequel_type(greyscale.LEGS_TYPE, {greyscale.LEGS_TYPE: 63}), 63)
-        self.assertEqual(ravager.RAV_TYPE_COUNT, ravager.GREY_ARMS_OWN + 1)
         row = ravager.wotr_type(ravager.SL_GREY_ARMS_RECORD)
         self.assertEqual((row[4] & 0x4F, row[5], row[14]), (4, 3, greyscale.AC))  # (metal, the arms, AC 1)
         table = ravager.mod_types_table(bytes(ravager.GAME_TYPES * ravager.TYPE_SIZE))
         self.assertEqual(len(table), ravager.RAV_TYPE_COUNT * ravager.TYPE_SIZE)
-        self.assertEqual(table[ravager.GREY_ARMS_OWN * ravager.TYPE_SIZE:], row)
+        at = ravager.GREY_ARMS_OWN * ravager.TYPE_SIZE
+        self.assertEqual(table[at:at + ravager.TYPE_SIZE], row)
         folder = os.environ.get("DSUN_SL")
         path = folder and os.path.join(folder, "GPLDATA.GFF")
         if path and os.path.exists(path):  # (the record is the game's own type 54, mended)

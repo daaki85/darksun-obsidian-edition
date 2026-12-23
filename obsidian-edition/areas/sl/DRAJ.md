@@ -1,0 +1,263 @@
+# The City of Draj for Shattered Lands
+
+A last chapter after the last battle: the sorcerer-king Tectuktitlay is awake in his pyramid, the crops around Draj die in
+one night, and people in the city fall asleep and don't wake. Seven layouts make it, three new maps and four of the
+game's own with something added. The Loader builds them in Shattered Lands beside [the Grey Isles](README.md), and the
+release zip ships the seven JSON files (this page stays out). Players have it from release 2.22.0.
+
+**Shattered Lands is enough.** The pyramid's jaguar and golem are figures of our own (`art/grey-isles/sl/jaguar` and
+`obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The seven layouts name each other
+(`requires`): if one can't be built, all seven are left out, and the Loader names them under **Started without**. The villa
+needs the Isles' `merchants-isle.json` too.
+
+The three new maps were made as 17, 23 and 32 and moved past the game's own numbers on 2026-12-23, so a player's own map on
+one of those still loads. Logs from before that day use the old numbers.
+
+| Slot | Layout | Built from | Sky |
+| --- | --- | --- | --- |
+| 46 | `draj-market.json` | Area 11's houses in the arena's colors, under the arena's own front | Open |
+| 47 | `draj-villa.json` | Area 11's houses again, as the house's front court in the market; the pool is area 41's | Indoors |
+| 48 | `draj-pyramid.json` | Area 28's walls in the arena's red | Indoors |
+| 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
+| 41 | `draj-pens.json` | The game's own slave pens, half empty after the war | As the game has it |
+| 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel | As the game has it |
+| 11 | `draj-teaquetzl.json` | The game's own Teaquetzl, with the serf and those who got out of Draj added | As the game has it |
+
+## The way in
+
+Everything waits for the game's own yes/no number 138, set when the last battle is won (GPL 62, 1685h).
+
+- **The news.** A serf waits in Teaquetzl (57, 86) and speaks to the party when he sees them. He walked from Draj to
+  ask for help: whole rows of crops died in one night, and his brother won't wake. Ylakez sent him. He names the drain and
+  the green pipe. The party needn't have met him to climb in.
+- **In.** The green pool in the sewers (122-125, 36-37) asks, then leads up the pens' old grate into the market (25, 55).
+- **Out.** The grate leads back down. The market's north gate leads to the pyramid, the alley on its east side to the
+  villa, and each leads back. The Golden Moon gate only turns the party around.
+- **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honor and GPL 3 lets the party out by the pens' corridor
+  (hooks in `draj-market.json`).
+
+## The market's people
+
+By day (06:00 to 18:00): the avenue, temple gate and post guards in pairs, the Obsidian Smith, the Fruit Seller, the Cloak
+Seller, Izel, the hungry woman, the potter, a slave, and four guards at the pen by the south gate. By night: a watch of two
+on the avenue, two at the pen, a deserter, a drinker and Balint's son Cuetzal in the pulque house, and the man who feeds
+the jaguars, Xicotencatl, by the temple gate. Ylakez, the weaver, the bartender and the dyer are always there. The temple gate
+can be passed only by night, or by day in robes.
+
+- **The guards** ask once who the party belongs to. A good lie, 20 ceramic or going away lets them by. "We don't have
+  a master." starts a fight.
+- **The alarm.** That answer, or a dead guard, sets it, and every guard then attacks on sight. It dies down once night
+  falls or morning comes, seen to on the way up the pipe.
+- **Gear and stats.** The guards are 4th-level warriors (Veiled Alliance, PDF page 44) with the abilities of the pens'
+  Arena Guards, their armor class from the leather they wear and drop. They carry what the fields' guards do, and some
+  have a fruit. Only they and the hired knives can be looted. The townsfolk are 1st level and unarmed.
+- **The pen** (gate at 90, 84) holds four captives. By day its guards must be fought. By night the two there wait for a
+  priest: whoever says they come from the temple is let in, as Xicotencatl hints.
+- **Hired knives** wait by the villa's alley (108, 61-66) on the first night after Balint has paid the party, and say who
+  sent them.
+- **Four magic wares** (Daaki's choice, 2026-12-22): the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak
+  Seller the Cloak of Arachnida and the Cloak of Protection +2. [The new things](#the-new-things) has their numbers.
+- **The smith's own talk.** He is a merchant with a talk of his own. With the Golem's Heart in somebody's pack he calls out
+  to the party and opens the talk, not the shop ("Show me your goods." opens it from there). He makes Stoneheart from the
+  heart, for nothing, and the heart is gone from the pack.
+
+## The old slave pens (area 41)
+
+The arena's corridor leads down to them once the war is won. The game's own prisoners and guards are gone (`shifts`) and
+GPL 137 no longer sends eighteen guards. Four captives sit chained in one cell, and four Arena Guards (4th level) stand
+outside it. The captives leave by the grate. Any of the four can be told where to go: on a full map one of them may find no
+room on the first visit.
+
+**Pehtucl is always there** (8th level, 40 hit points), whatever the party did to him, and he has the key.
+
+- **From a party that never killed him** he wants 1,000 ceramic for the key.
+- **He remembers those who did** (fact 218). Tectuktitlay raised him himself, and he can die when his master is done with him.
+  They pay 2,000. If he sent them to the Headless Giant in the first game (fact 551), they can bring it up.
+- Either way he takes the money, gives the key and calls the guards at once. The money is in his purse when he dies.
+- **"Don't make us kill you again."** (Daaki, 2026-12-23), only at the price of 2,000. One throw of a d20 against the speaker's
+  CHA (`{"check": ["CHA", 0, 0]}`). Under it he gives the key for nothing, and the guards let the party by (`Old master
+  scared`). Over it he calls them: Tectuktitlay would only raise him again.
+- Killed first, he leaves the guards nothing to fight for: they let the party take the four and go home. Struck without a word,
+  he and his four guards fight together (`attacked`), as every post in the market, the villa and the pyramid does.
+
+## The villa and Balint's grain
+
+- **Ydris** runs the house (Dune Trader, PDF page 26), by the pool by day and in his study by night. His price for the
+  tunnel out of the city is Balint's tally, or the news of his brother, the patriarch of the Isles, for a party that has
+  unmasked the shapechanger there. The news can also be sold, for 3,000 ceramic, and the tunnel comes with it.
+- **The tally** is in the yellow chest of the overseer's office, and only Cuetzal can say so and look the other way (by
+  day, once the party has had a jar with him at night). It goes to one of three people, each once: Ydris (the tunnel),
+  Izel at the templars' post (Balint is taken away and she hands out some of the grain) or Balint himself (2,000 ceramic, one
+  store open for one day, and the hired knives).
+- **The stores** can also be opened by killing Balint (5,000 experience points, as Izel and the back door give; his own bargain gives 3,000), or at night by
+  the back door (97-106, 90-91) past two guards, who take 100 ceramic. That turns the house on the party.
+- **The counting room's chest** (54, 8) holds the Great Sword +3, trapped. Taking it turns the house on the party too. The
+  sword leaves Balkazar's chest when this layout is installed (`areastory.GIFTS`).
+- **The hidden school** is lit only by night: Tlotipec teaches the Way to slaves and guards (Will and the Way, PDF pages 13-14), and
+  sends the party to the man at the temple gate.
+- **The tunnel** goes from the last cell (60-62, 90-91) to a ditch in the fields (83-84, 67-68), and back.
+
+## The pyramid
+
+- **In** by the gate at night, or with Xicotencatl to the jaguar cages. A trapdoor there (112-115, 54-57) and a shelf in the
+  kitchen (39, 85) lead to the Veiled Alliance's rooms. Chimali (Veiled Alliance, PDF pages 40-48) says what is above them.
+- **The garden's basin** drinks the life of the city for Tectuktitlay (page 48). It must be dealt with for anybody to wake.
+- **Queen Tionaca** (48; Dragon Kings, PDF page 91) waits in a room off the east passage (111, 41) and speaks first. The basin
+  makes her husband strong, and she likes him better weak.
+  - **Trusted** ("We'll do it. Send the guards away."): she sends the warriors of the stair, the garden's east door and the
+    basin to look for thieves in the archive. They are gone once the party walks back into the passage. She says that
+    the bowl turns on its foot and drinks from whoever stands under the lip. The two priests washing the captives also
+    let them go in her name.
+  - **Sold** to the stair guards or to Maxtlixoco himself: she is shamed. The stair guards then let the party up to him, and
+    everybody fights beside him.
+  - **Neither**: she keeps quiet, and the warriors stay.
+  - Chimali knows two people in Raam who say she is their daughter Niobe. She doesn't know that name, and forbids it.
+  - She gives nothing but her help. The Journal has no quest of hers: her part is in "The sleepers of Draj".
+- **Nauhyotl**, a wizard of the Alliance, hides a templar's gold. Shamed for it, he warns the templars, and two more Jaguar
+  Warriors wait at the foot of the stair.
+- **Maxtlixoco**, the high templar, can be fought as he is, or drained by the bowl first if the queen was trusted or the party has
+  a Psionicist or a Preserver. Turning it costs each member up to 12 hit points, leaves him 24 of his 100, and cracks the
+  bowl. If he was fought as he is, the bowl can then be broken (STR) or, once the party has met Chimali, carried down to
+  the Alliance (STR, harder). Whoever uses it is tested, so the strongest should.
+- **His numbers.** A templar of the 15th level: 100 hit points, THAC0 12, STR 19, DEX 20, CON 18, INT 16, WIS 20, CHA 16. He
+  has [spells of his own](../../DEVELOPMENT-AREAS.md#a-creatures-own-spells): Hold Person, Flame Strike, Insect Plague, Cure
+  Critical Wounds, Ironskin, Blade Barrier and Cause Critical Wounds. He wears and drops Moonlight, the Jaguar Helm, the
+  Moonscale chest, arms and legs, and a plain shield.
+- **Who stands by him**: one of the game's own Elite Guards (12th level, 90 hit points), two Moon Priests and seven Jaguar
+  Warriors, one of them by the basin, four from the stair and two from the garden's east door. Those the party has already
+  fought are missing. The queen sends all but the priests away. The priests are 8th level, as the game's own templars are,
+  and cast from the game's templar list (spell set 7: Hold Person, Cause Fear, Blindness, Blood Flow).
+- **Tectuktitlay** only speaks (portrait 32). Once the bowl is done and Maxtlixoco and his priests are gone, the party has 10,000
+  experience points and an obsidian golem comes down his stair with two Elite Guards. If the captives are already free the
+  party may run instead. The golem has the book's numbers (Terrors of the Desert, Golems, Obsidian: 12 Hit Dice, 96 hit
+  points, AC 4, one blow of 4d10) and, by `monster kind` 23, what the books give all golems: only +1 weapons hurt it, and
+  neither poison nor a charm or hold does. It leaves the Golem's Heart, for the smith in the market.
+- By day two Moon Priests stand in the hall, by night two Jaguar Warriors. Both let the party by for the word "jaguars".
+
+## The robes and the obelisk
+
+- **Cuetzal lends robes** once the party knows of the sickness. The avenue's guards and the night watch let them by, and
+  the temple gate opens by day too. The hall's priests ask who sent them, and nobody who knows the templars is fooled:
+  Izel, Pehtucl and the warriors on the stair take no notice of them.
+- **The obelisk** by the west wall (11, 83) has lost its gem. The potter says who dug it out. It lies in a chest at the
+  templars' post (101, 31), which Izel watches by day. With the gem in, the obelisk hums and Llod's Rod has a seventh stop
+  (`"obelisk"`, `areahooks.obelisk`). The gem is an item of this layout's own, so it fits none of the game's six.
+
+## The new things
+
+All but the Great Sword are named items in the layouts (`items`), and cross into Wake of the Ravager with a party that goes on
+there ([how](../../DEVELOPMENT-AREAS.md#named-items-and-placement-sheets)).
+
+| Thing | From | What it is |
+| --- | --- | --- |
+| Moonlight | Maxtlixoco | Obsidian long sword, an item type of its own (`dsloader/moonlight.py`). By day +2 and 1d8 (1d12 against the large). At night, 18:00 to 06:00, +4 and 2d8 (2d12). Whoever wields it has the Eternal Light Coin's light, which also halves a thief's chance to hide at night. Worth 62,400. |
+| Moonscale chest, arms, legs | Maxtlixoco | Scale armor +1. Worth 8,000, 4,000 and 4,000. |
+| Jaguar Helm | Maxtlixoco | Bone helm +2, with Blur while it is worn. Worth 20,000. |
+| Golem's Heart | The golem | Does nothing itself, and no shop takes it. The Obsidian Smith makes Stoneheart from it. |
+| Stoneheart | The Obsidian Smith | Obsidian mace +4. Worth 65,000. |
+| Smoking Mirror | The Obsidian Smith sells it | Obsidian dagger +3 with Cause Fear on whoever it hits. Worth 63,600. |
+| Maca | The Obsidian Smith sells it | Club +2. Worth 41,600. |
+| Cloak of Arachnida | The Cloak Seller sells it | Free Action while it is worn, and 4 better on saves against paralysis, poison and death. Worth 25,000. |
+| Cloak of Protection +2 | The Cloak Seller sells it | AC and saves 2 better, by the rules for such a cloak. Worth 30,000. |
+| Great Sword +3 | The villa's counting room | The game's own from Balkazar's chest, moved. |
+
+The shops ask 85% of those prices: 54,060 for the Smoking Mirror, 35,360 for the Maca, 21,250 for the Cloak of Arachnida
+and 25,500 for the Cloak of Protection, as played on 2026-12-23.
+
+## How hard it is
+
+Played by three parties with the game's Computer Control and weapons alone, their hit points full before nearly every fight
+([the log](../../../playtest/logs/2026-12-23-draj-side-by-side.md)).
+
+**Maxtlixoco has changed since.** In these plays he had 72 hit points, plainer scores, a sword +2, unenchanted scale armor and
+the priests' spell list, and two Elite Guards and six Jaguar Warriors stood by him. His rows below are for that fight.
+
+Lost is the damage taken as a share of the party's hit points.
+
+| Fight | Levels 8 to 10, +1 weapons | Levels 8 to 11 | Levels 9 to 12, the best gear |
+| --- | --- | --- | --- |
+| Maxtlixoco, two Elite Guards, two Moon Priests, six Jaguar Warriors | 53% | 65%, one fell | 50%, one fell |
+| Maxtlixoco weakened by the bowl, two Moon Priests (the queen's way) | 0% | 3% | |
+| The golem and two Elite Guards | 30% | 28% | 23% |
+| The last patrol | 9% | 10% | 14% |
+| Ydris's men | 16% | | |
+
+The guards of the city and the villa are 4th to 7th level, as the books have them, and cost such a party next to nothing.
+The end is the test: Maxtlixoco, then the golem.
+
+Played again by a party that casts, and by small ones with weapons alone:
+
+| Fight | Levels 8 to 11, casting | Three people | Two people |
+| --- | --- | --- | --- |
+| Maxtlixoco at full strength | 45% with Stoneskin and Haste, else lost | Lost | Lost |
+| Maxtlixoco weakened by the bowl | 15%, turned by the party's own preserver | 0%, by the queen's help | 9 to 11%, by the queen's help |
+| The golem and two Elite Guards | 21% | 40% | Lost once, 76% once |
+| The last patrol | 34% | 52%, one fell | Lost |
+| Ydris's men | 10% | | |
+
+No fight changes with the size of the party. Two people can still see the chapter through without the three hard fights: the
+queen's help (or a preserver or psionicist at the bowl), the captives freed before the bowl breaks, so that they may run from the
+golem, and Balint's grain opened, so that the market's people stand in the patrol's way.
+
+## The endings
+
+- **The grate** (25, 55) is the way home. Once the basin is dealt with, the first step onto it brings one of three things:
+  Ydris's men (the house was robbed or fought, and Ydris lives), the people of the market, who stand in the guards' way
+  (Balint's grain was opened), or Tectuktitlay's last patrol (neither): an Elite Guard, four Jaguar Warriors, two archers and
+  a Moon Priest. Ydris sends three half-giants and three house guards.
+- **The serf in Teaquetzl** hears that everybody woke up and goes home. What became of the city follows, page by page:
+  the bowl, the captives, the grain, the house and the queen, each as the party left it. The party has 10,000 experience
+  points.
+- **Those who got out** live in Teaquetzl from then on: the pen's captives, the old pens', the pyramid's, and Chimali and
+  Cocoton if they have the bowl. Behind the pyramid's kitchen the Alliance's rooms are then empty.
+- **The Journal** has nine quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
+  messenger, The sleepers of Draj, The golem's heart, Home to Teaquetzl, Balint's grain, The pen by the south gate, The
+  last four in the pens, The captives in the pyramid, and A bargain with House Tsalaxa.
+
+## Saved numbers
+
+| Number | File | Bits |
+| --- | --- | --- |
+| 168 | market | 0 News, 1 In the city, 2 Arena quiet, 3 Alarm, 4 Raised by day, 5 Guard passed, 6 Met Ylakez, 7 Sickness known, 8 Grain asked, 9 Fed the hungry, 10 Weaver told, 11 Pen freed, 12 Met Xicotencatl, 13 Keeper inside, 14 Serf home, 15 Obelisk lit |
+| 170 | market | 0 to 5 who is out this visit, 6 Heart forged, 7 Pens key, 8 Old pens freed, 9 Old master dead, 10 Pens passed, 11 the cages' visit, 12 Pens seen, 13 Robes, 14 Grate passed, 15 the hideout's visit |
+| 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 Tectuktitlay spoke (`King spoke`), 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
+| 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
+| 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
+| 215 | villa | 0 Old master scared (the old pens set it) |
+
+Free: 215 bits 1 to 15, kept for Count Kalkin. The files need each other (`requires`), and the villa the
+Isles' `merchants-isle.json`, so the Loader takes all or none.
+
+## Where things are (columns, rows)
+
+**Market.** The Golden Moon gate is in the south wall (79-87, 94) and the way to the temple precinct in the north
+(82-83, 9-11), with a broad avenue between them and a blue stone seal in its middle (80-86, 49-55), where captives are
+shown. West side: the pulque house (8-34, 15-33), the weavers (42-66, 14-30), a potter (7-20, 40-52), the dyers (28-50,
+39-54), a big household (6-25, 58-74), the obsidian smith (32-50, 68-84), the
+featherworker (56-73, 71-84). The roofed well is in the yard before the smith's door (30-36, 60-65). Its two stones (31, 65 and 34, 65) and the fountain
+in the villa's pool (44, 46) give a drink when they are used (`areaart.at_home`). The bazaar is two rows of stalls face to face (53-72, 37-67). East side: the
+templars' post (98-121, 15-34), House Tsalaxa's front court (106-125, 40-58), the slaves' quarters (97-125, 66-87)
+with a bone pen before its door. The grate over the sewers (object
+1234, the pens' own) is in the alley west of the dyers at 24, 51. The stone piece in the empty south-west corner (11, 83)
+is one of Llod's obelisks (object 1343, as in Teaquetzl).
+
+**Villa.** The family's rooms and the court are paved, the servants' side and the stores have a trodden floor. The street passage comes in at the west (0-17, 42-48) to the court and its pool with its fountain (24-57, 30-58). North:
+dining hall, counting room, the patriarch's study, two bedrooms on a gallery. South-west: kitchen, servants, guards
+and armory. The hidden school of the mind is at 46-61, 65-77 with two cells below. East, the grain stores: two cart
+lanes (88-92 and 110-113) with nine bins off them, one broken into (96-106, 47-54), the weighing hall (70-84, 36-49),
+seed and oil (72-84, 55-62), the overseer's room (67-84, 68-76) and the largest store (68-84, 82-93).
+
+**Pyramid.** The way in is in the south (79-87, 83-97), off the middle of the hall of serpents (52-106, 70-83). The
+stair to the Crystal Garden (38-88, 25-58) is at 62-68, 58-76, and Tectuktitlay's stair goes on from it (62-68, 19-28) to
+his high chamber (54-88, 4-20), with a bedchamber to the west and a room over the arena to the east. West: the shrine
+of the Two Moons (8-32, 4-30), the regalia, the vestry, three priests' cells, the captives (4-28, 62-80) and the room
+where they are made ready. East, off one long passage (90-94, 20-66): the royal guard, the archive and vault, his
+workroom, four jaguar cages (97-123, 51-60) with one burst, their keeper, and the bones of the garden's dead. The
+Veiled Alliance hides behind the kitchen (20-60, 86-95), by a gap at 38-40, 83-88 behind a shelf.
+
+Tectuktitlay's three rooms past the bars can't be entered, so Check area finds no path to their chests. Every other chest, and
+both coffins, in the villa and the pyramid has its own `loot`: a copy left as it is would hold the game's own armor and
+arrows again. The two weapon racks keep theirs.
+
+To try them on a save from before the last battle, start the game and set the war as won once the save has loaded:
+`playtest/gameflags.py 138=1`. The way in then works, and so does `playtest/startat.py 46` (or 47, 48). Don't save after it.

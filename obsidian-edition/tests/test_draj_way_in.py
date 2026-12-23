@@ -1,4 +1,4 @@
-"""The way into Draj once the war is won: the game's own yes/no numbers, questions, and the staged maps that use them."""
+"""The way into Draj once the war is won: the game's own yes/no numbers, questions, and the maps that use them."""
 import json
 import os
 import shutil
@@ -13,8 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areaart, areas, areastory, areaeditstory, dataitems, gff, islesart, launch  # noqa: E402
 from tests.test_areahooks import GAMES, build, ops  # noqa: E402
 
-DRAJ = Path(__file__).resolve().parents[1] / "draj" / "areas" / "sl"
-MAPS = {path.name: json.loads(path.read_text(encoding="utf-8")) for path in DRAJ.glob("*.json")}
+DRAJ = Path(__file__).resolve().parents[1] / "areas" / "sl"
+MAPS = {path.name: json.loads(path.read_text(encoding="utf-8")) for path in DRAJ.glob("draj-*.json")}
 WAR_WON = {"fact": 138}  # (SL GPL 62 at 1685h, after the last battle)
 
 
@@ -112,7 +112,7 @@ class Game(unittest.TestCase):
             layouts, dos = Path(tmp, "areas"), Path(tmp, "dos")
             shutil.copytree(areas.LAYOUTS, layouts)
             dos.mkdir()
-            for path in DRAJ.glob("*.json"):
+            for path in DRAJ.glob("draj-*.json"):
                 shutil.copy(path, layouts / "sl")
             self.addCleanup(areas.LEFT_OUT.clear)
             with mock.patch.object(areas, "LAYOUTS", layouts), mock.patch.object(launch, "DOS_DIR", str(dos)):
