@@ -293,8 +293,8 @@ MAGIC = {
                  "An Amulet of Magic Resistance! Defilers wear them when they fight each other. Some spells "
                  "just fade before they reach you."),
                 ("Eternal Light Coin",
-                 "An Eternal Light Coin! A cleric prayed over it, and it will never go out. People have "
-                 "found them in old tombs, still shining."),),
+                 "An Eternal Light Coin! Grave robbers dig them out of old tombs. After all that time in the "
+                 "dark, the coin's still shining!"),),
     OTHER: (("Tome of Understanding",
              "The Tome of Understanding! The water clerics kept such books from before the "
              "sorcerer-kings. Whoever reads it sees more clearly, for good. Then its pages fall "
