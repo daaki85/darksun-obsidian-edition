@@ -3018,7 +3018,13 @@
         "trap": true,
         "skill_xp": 250,
         "closed": "The chest is empty.",
-        "actions": [{"message": "Someone lost in here hid his money and meant to come back for it."}, {"money": 450}]
+        "actions": [
+          {
+            "message": "Someone lost in here hid his money and his good boots. He must have gone on barefoot, to keep quiet."
+          },
+          {"give": {"gift": "Boots of Speed"}},
+          {"money": 450}
+        ]
       }
     },
     {
