@@ -55,3 +55,7 @@ elementals gone first, the two fighters by hand, 14 potions.
 |---|---|---|
 | 1 | **won**, 16 rounds, all four standing | dead in round 9; Incendiary Cloud and Meteor Swarm, no Spray |
 | 2 | lost, 62 rounds, the Tarrasque and skeleton warriors left | dead in round 2, none of the strongest spells |
+| 3 | **won**, 18 rounds, all four standing | dead in round 14; the Spray twice: 20 points on Thy'rokh, 60 on Gerakis, Ar'Anda saved against stone; Incendiary Cloud, Meteor Swarm |
+| 4 | **won**, 35 rounds, Ar'Anda down | dead in round 23; the Spray twice: Gerakis saved against insanity, then took 40; Chain Lightning, Incendiary Cloud, Meteor Swarm |
+
+The Spray cost the party no one in four battles. The one defeat had none of his strongest spells in it.
