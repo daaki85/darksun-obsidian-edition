@@ -45,7 +45,7 @@
     {
       "at": [912, 1376, 66],
       "mood": "talk",
-      "face": 26,
+      "face": "draj-serf",
       "group": "Messenger",
       "talk": [
         {
@@ -457,7 +457,7 @@
         "base CHA": 10,
         "name": "Captive"
       },
-      "face": 82,
+      "face": "market-captive",
       "gear": {},
       "talk": [
         {
@@ -580,7 +580,7 @@
         "base CHA": 10,
         "name": "Captive"
       },
-      "face": 98,
+      "face": "pens-captive",
       "gear": {},
       "talk": [
         {
@@ -659,7 +659,7 @@
         "base CHA": 10,
         "name": "Captive"
       },
-      "face": 39,
+      "face": "garden-captive",
       "gear": {},
       "talk": [
         {
@@ -795,7 +795,7 @@
         "name": "Cocoton"
       },
       "gear": {},
-      "face": 37,
+      "face": "cocoton",
       "talk": [{"text": "I'm building huts. It's easier than carrying people.", "answers": [{"text": "Goodbye."}]}],
       "caught": {"actions": [{"say": "You helped us, so I'll only break one finger."}]}
     }
@@ -840,5 +840,5 @@
     "draj-pens.json",
     "draj-fields.json"
   ],
-  "speakers": {"39": "Captive / Warrior", "82": "Captive / Bowyer"}
+  "speakers": {"39": "Warrior", "82": "Bowyer", "draj-serf": "Serf"}
 }

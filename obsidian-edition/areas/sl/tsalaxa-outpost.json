@@ -3069,7 +3069,20 @@
         }
       ],
       "caught": {"actions": [{"say": "You steal from a guest in this hall, unscaled?!"}]}
-    }
+    },
+    {"at": [1103, 684, 9428], "loot": [1510, 1053]},
+    {"at": [1080, 685, {"art": "grey-isles/strongbox"}], "loot": [1386]},
+    {"at": [1126, 690, {"art": "grey-isles/strongbox"}], "loot": [1501]},
+    {"at": [479, 722, 9428], "loot": [1185, 1050]},
+    {"at": [597, 724, 9428], "loot": []},
+    {"at": [1295, 748, 9428], "loot": [1053, 1399]},
+    {"at": [613, 1010, 9428], "loot": [1051]},
+    {"at": [908, 693, 9539], "loot": [1384]},
+    {"at": [693, 961, 9539], "loot": [1233]},
+    {"at": [1326, 936, {"art": "grey-isles/crate"}], "loot": []},
+    {"at": [1504, 939, {"art": "grey-isles/crate"}], "loot": [1070, 1070]},
+    {"at": [1333, 1165, {"art": "grey-isles/crate"}], "loot": [1022]},
+    {"at": [1266, 1199, {"art": "grey-isles/crate"}], "loot": [1388]}
   ],
   "triggers": [
     {"rect": [62, 65, 3, 1], "actions": [{"clear": "Glyph shown"}, {"move": [36, 63, 32]}]},

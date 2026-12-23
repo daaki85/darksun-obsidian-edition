@@ -945,7 +945,7 @@ class StoryDialog:
         if (self.stock.names.get(number, "").lower() in ("door", "gate")
                 or islesart.scenery(at[-1]) in islesart.DOORS):
             choices.append(("Door", "door"))
-        if kind == 1 or isinstance(at[-1], dict) and at[-1].get("art") == "grey-isles/chest":
+        if kind == 1 or islesart.holds(at[-1], self.stock.game):
             choices.append(("Choose loot", "loot"))
         elif kind == 2:
             choices = [("Peaceful", "peaceful"), ("Talk", "talk"), ("Attack on sight", "hostile"),

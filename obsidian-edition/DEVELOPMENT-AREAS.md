@@ -1064,7 +1064,15 @@ The view reads the installed game and cannot change it.
   part of `at`. Give it conversation or orders just like a local creature.
   Only the rules described under **Borrow pictures from the other game** apply.
   **Restore stock** removes this placement's
-  changes. The game must already treat the object as a container.
+  changes.
+- **Furniture and bones that are only pictures can hold things too** (`islesart.holds`): crates, jars, cupboards,
+  shelves, junk, bone heaps and the like, in both games. The build gives the piece a container's record (1330 in
+  Shattered Lands, 2201 in Wake) and keeps its picture and its Look name. That record is *fixed*: a click with the eye opens
+  the contents at once, and nobody can carry the cupboard off. The games' loose chests and bags (1063, 1060) are
+  *liftable*: they show their Look box first, whose third button opens them, and go into a pack like any item. Any other
+  picture says "Choose an openable chest or a hostile creature". An empty `loot`, `[]`, is an empty one, as about
+  half the games' own are in the places people live.
+- **How much to put there**: the games leave [one to four plain things](#small-finds) in a piece.
 - A creature who starts peaceful or talking may carry `loot` once a `fight` or an `ambush` names its group, or its own
   talk or reactions fight. The items are added to those it already has, so don't list what the game's own creature
   carries (`playtest/npcgear.py` lists it). An empty `gear`, `{}`, takes that away: a townsman with empty hands. With
@@ -1086,6 +1094,27 @@ The view reads the installed game and cannot change it.
   was typed on a page. In a text box the keys take back the typing first.
 - **Apply** checks the scripts and returns to the map, where the whole visit is one step for **Undo**. **Save** writes
   the layout. If the Loader leaves a file out, check **Started without** for the filename and reason.
+
+### Small finds
+
+What the games' own maps hold for a party that looks around, counted over both games (2026-12-23), and what the Isles and
+Draj follow:
+
+- **Lived-in places** have many containers and leave about half of them empty: SL's area 14 has 27 (16 empty), the slave
+  pens (41) 12, the cave of area 39 about 22; Wake's 69 about 48, its 51 22. **Caves** have 5 to 12. **Open desert** has none or one;
+  SL's area 5 is the exception, with six skeletons.
+- **In them**: one to four plain things. A knife, a club, a belt, boots, a cloak, arrows, a torch, food, 5 to 25 ceramic pieces.
+  A ring, a gem or a scroll is rare, and lies in the harder spots.
+- **Whose they are**: people at home don't mind an ordinary chest being opened. Only some of the story's things have an owner
+  who speaks up (SL's scripts 122, 124 and 203; Wake's 63 and 185).
+- **Never put there**: the gems of Llod's obelisks (1347 to 1352), Dinos's necklace (1107), the poisoned guava (31031),
+  the quest's grain, rope and water (1213, 1254, 30106, 1095) and the story's items from 30000 up.
+- **Where the party can see it**: the eye finds a piece only where nothing drawn after it covers it, so not behind a
+  tree or on a cliff's edge, and within a square of open floor. The square under the piece's top left corner counts: if that
+  one blocks sight (80h in the grid), as at a wall's side, the eye stays red wherever the party stands.
+
+`tests/test_areafinds.py` holds both games to it. The Isles' finds are listed in [their page](areas/sl/README.md#small-finds), Draj's in
+[its own](areas/sl/DRAJ.md#small-finds).
 
 ### Writing lines, replies and actions
 
