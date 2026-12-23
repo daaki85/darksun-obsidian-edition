@@ -63,18 +63,33 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
-**Uses for four leftover items** (Shattered Lands, branch `claude/leftover-items`). **New**: items the game sells or leaves lying
-about with no use have one each (Daaki's, 2026-12-23). Kel's Dreaming Eye shows the Old Watcher the last sledge, so he tells the
-order of the five lamps, or his brother once the crawlway is open (1,500 XP). Elliam, the smith in Korbnor's palace, works the
-Sword Blank into Shadowseeker, +2 from then on, and so in Wake of the Ravager. The Guardian of the Tari's Skull Temple takes a
-skull (500 XP). Degula's Tear cleans the well in Cedrilte (1,000 XP), and the villagers thank the party (`leftovers.py`).
+**Nine finds of Codex's in the 2.22.0 release** (both games, #1481, branch `claude/release-review-fixes`, issues #1469 to #1477).
+**Fixed: the Loader**: a **Test from here** cut short (the Loader stopped, a power cut) lost the player's own saves; they are on the
+disk meanwhile and the next start puts them back (#1469), and after any test they keep their dates, so F9 still loads the newest (#1471).
+The party's transfer to Wake of the Ravager makes the new items it needs when Shattered Lands was never started from this Loader, no
+money bags for them (#1470), and Minor Malison and Lower Resistance come along, Monster Summoning I and III no longer in their place
+(#1472). The Wildwynd Wand keeps the wizard's Confusion there, not the priest's. Wake of the Ravager's folder is no longer taken for Shattered Lands' (#1474). A `play.log` that can't be
+written stops nothing (#1475). A saves folder that can't be listed is left alone, not written over with older saves (#1476). A
+player's changed map goes when its file does, with the Loader's list of them lost or cut short, too (#1477). **Fixed: DSCLOG2**: Spiritual
+Hammer's bonus goes by a dual-classed human's present class in Wake of the Ravager, as in Shattered Lands (#1473).
 
-**Two finds of Codex's in the area editor** (both games, branch `claude/paste-shadow-kept`, issues #1448 and #1461). **Fixed**: setting
+**Uses for four leftover items** (Shattered Lands, #1462, branch `claude/leftover-items`). **New**: items the game sells or leaves lying
+about with no use have one each (Daaki's, 2026-12-23). In Kel's Dreaming Eye the Old Watcher sees the last sledge and tells the
+order of the five lamps; once the crawlway is open, he sees his brother instead (1,500 XP). Elliam, the smith in Korbnor's palace, works the
+Sword Blank into Shadowseeker, +2 from then on, and so in Wake of the Ravager. The Guardian of the Tari's Skull Temple takes a
+skull (500 XP). Degula's Tear cleans the well in Cedrilte (1,000 XP), and the villagers stop warning about the water (`leftovers.py`).
+
+**Two finds of Codex's in the area editor** (both games, #1463, branch `claude/paste-shadow-kept`, issues #1448 and #1461). **Fixed**: setting
 down a piece over two decorations at one pixel took away the shadow of the one that stays, too (`areapiece.cleared`). A shadow goes
 with its own decoration now. **Docs**: the guide said that a rim shows only over the low ground. The **Rim**, the **Crag** and the
 **Rock face** work on high ground as well, and a rim closes the row of squares just south of the line.
 
-**The walls' shade redrawn** (Wake of the Ravager, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
+**Quest checks on several bits read right** (both games, branch `claude/quest-bits-and-deleted-saves`). **Fixed**: the area
+editor's What's here gave a script's test for every one of several bits the same words as its test for any one of them (#1468). It now
+says "every bit of 3 in saved number 56 is set", or "any bit of 3". **Dev**: `ownsaves.bring` reads
+Dark Sun Recompiled's note of a deleted save (its issue #343) and doesn't bring that save back; no button in either game deletes one.
+
+**The walls' shade redrawn** (Wake of the Ravager, #1444, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
 helper lays beside walls came from the walk map's squares: too short for these walls, stepped at its ends, over the bushes, and
 on top of the shade most of the sequel's areas have painted in. It is now drawn only in the three areas that need it (Tyr, the
 forest ruins, the ruined keep), as Shattered Lands' artists drew theirs: from the ground a wall stands on, as long as the wall
@@ -84,13 +99,13 @@ A map whose walls you change in the area editor gets its shade from the new wall
 The table is `dos/wall_shade.inc`, made by `playtest/wallshade.py`, and the area editor shows the same picture
 ([played](playtest/logs/2026-12-23-ravager-wall-shade.md)). **Dev**: `viewmatch.py` lays a picture of the game over the editor's.
 
-**The Loader starts without Pillow again** (both games, branch `claude/tiles-without-pillow`). **Fixed**: since #1430 the
+**The Loader starts without Pillow again** (both games, #1449, branch `claude/tiles-without-pillow`). **Fixed**: since #1430 the
 Loader needed Pillow, the area editor's picture library, to build the Grey Isles' and Draj's maps (`areatiles.py` imported it
 at the top), so on a Python without it the game didn't start. Dark Sun Recompiled's Windows check found it. Without Pillow the
 same sums are made in plain Python (`_plain_differences`), and every map folds its pictures exactly as with Pillow. **Dev**:
 `WithoutPillow` in `test_areatiles.py`.
 
-**Grey Isles people lose their borrowed bodies' classes** (Shattered Lands, branch `claude/isles-people-check`).
+**Grey Isles people lose their borrowed bodies' classes** (Shattered Lands, #1445, branch `claude/isles-people-check`).
 **Fixed**: Hadra, the maze's salt trader, Toma, the heir (sick and well) and the salt hauler kept the class and spell list
 of the game's body they are drawn on (a preserver's, the hauler a halfling cleric's), so attacked they could cast; the
 skimmer pilots and Garr were elves. All are now fighters, human, and the pilots and Garr the mul their figure shows;
@@ -99,7 +114,7 @@ their levels, hit points and XP are as before.
 like the four old pilots. The house guard locked in a cell of the fear maze held a polearm; his figure has empty hands
 now (`cell-guard`).
 
-**Both arms on, with a two-handed weapon** (both games, branch `claude/two-handed-arms`, the user's find). **Fixed**: with a staff, great
+**Both arms on, with a two-handed weapon** (both games, #1438, branch `claude/two-handed-arms`, the user's find). **Fixed**: with a staff, great
 axe, polearm, gythka, trikal, lotulis or great sword, the arm that held it looked cut off from the shoulder: the shaft was drawn over
 the elbow or the wrist, and on the people met one arm had been taken away to make a grip of two hands. The weapon is now held as the
 games' own staff carriers hold theirs: upright in one closed hand, behind the whole arm. The party, 31 people of Shattered Lands, 29 of Wake
@@ -118,7 +133,7 @@ flag called `Hides 3` and a counter `Hides`, a visit to **Story → Quests** tur
 flag now, `Hides >= 3` the counter, and a line left alone keeps what it held. A `shifts` entry with no people in its list says
 what is missing instead of "list index out of range".
 
-**Small finds in the new areas** (Shattered Lands, branch `claude/new-area-finds`, the user's ask). **New**: 97 chests, crates,
+**Small finds in the new areas** (Shattered Lands, #1460, branch `claude/new-area-finds`, the user's ask). **New**: 97 chests, crates,
 cupboards, jars, bags, heaps of junk and skeletons on the Grey Isles' ten maps and Draj's three can be searched, for a few ceramic pieces,
 plain gear or now and then a gem or a ring; some are empty, as the game's own are. **New, area editor** (both games): **Choose loot**
 works on crates, jars, cupboards, shelves, junk and bones too, not only on the games' chests. **Dev**: `islesart.holds` lists them;
@@ -132,6 +147,13 @@ Their poison layer slew a creature that saved as well as one that didn't; a save
 `prismatic_wall_saved`). Prismatic Sphere's 10d8 a round gave the same stone to
 anyone in it, the caster too: damage alone now. Its description and MAGIC.md say how both strike
 ([played](playtest/logs/2026-12-23-flesh-to-stone.md)). Bytes of the game's records and program only: DSCLOG2 is unchanged.
+
+**The silt skimmer sails** (Shattered Lands, #1480, branch `claude/skimmer-trips`, the user's ask). **New**: every skimmer's trip between the
+Grey Isles is seen: the party stands on deck for about nine seconds while the silt runs past, the wheels turn, the sail fills
+and the pilot walks to the bow and back (`skimmer-crossing.json`, area 49). **Changed**: the craft is drawn anew from the
+books, with solid wheels sunk to the hub, a closed cabin and one tall sail, and the same craft waits at the four shores with its sail
+rolled up. The autosave waits for the far shore ([played](playtest/logs/2026-12-23-skimmer-trips.md)). **Dev**: `islesart.SILT`,
+`SkimmerRide` and `SkimmerTrip` in `test_isles_staging.py`.
 
 **Ground that stands still** (Shattered Lands; #1447, branch `claude/still-ground`). The game moves colors 224 to 239 by itself for the
 ripple in grass and silt, so still ground given one of them brightens and dims all at once. **Fixed: the mod's own**: the light of the
@@ -408,6 +430,30 @@ with the attack pointer over a distant enemy, a bow whose arrow stack holds none
 says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games take an emptied stack away, so only an edited or
 damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
 (#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
+
+**The writing review of Draj and the Isles** (Shattered Lands, #1478, branch `claude/draj-isles-lines`, issues #1464 and #1465, Daaki's yes
+of 2026-12-23). **Changed**: 124 lines of talk, replies, narration and item notes, after a second review against the style guide's 21
+checks. Six are said only while they fit now (a captive doesn't name a dead slave master, the queen isn't asked about a basin
+whose priest is dead, the house gate is barred at night to friends too). **New**: Hadra says what a skimmer is, and the Skimmer
+Pilot how one crosses the silt. **Fixed**: only one captive in Draj's old pens answered questions, and on a full map he wasn't
+there; all four do. With new items off, nine lines no longer name an item that isn't given. **New: the layouts**: `without gifts`,
+the words for a gift that is off ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)). **Dev**: `test_lines_fit.py`.
+
+**The Isles' quests close in any order** (Shattered Lands, branch `claude/isles-quest-order`, issues #1453, #1454, #1456, #1458 and
+#1459). **Fixed**: the matriarch's daughter, killed at the outpost, came back as the messenger; a house guard brings the plea then.
+The sister heard her brother's message from a party that had never spoken to him. With the bloom taken first, the Old Gardener could
+not be given the Watcher's message. The raid on the docks counted as won when it began. Toma, cured before the party could carry
+his tally cord, never gave it, and Hadra's quest stayed open. **Dev**: `test_isles_quest_order.py`, a test for each.
+
+**Draj holds in whatever order it is played** (Shattered Lands, branch `claude/draj-story-order`, issues #1451, #1452, #1455 and #1457).
+**Fixed**: Count Kalkin took a letter though the speaker's pack had no room for his gems; now nothing changes hands until they fit. Ylakez
+met for the first time after the basin had stopped was never counted as met, and her messenger's quest stayed open. She remembered
+asking for her father's life though the party had left before she did, and Cuetzal's replies knew of a family and of grain nobody had
+spoken of. About twenty more places took for granted what the party may never have heard or done: the serf in Teaquetzl, Balint,
+Ydris, Tlotipec, Xicotencatl, Chimali, the queen, her warriors, the high templar and the hall's priests. Ydris has an answer once Balint
+is dead, and his quest ends when he turns the party away. **New: the layouts**: `offer`, a talk's trade that gives everything or
+nothing ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)), in the editor too. **Dev**: `test_draj_told.py` plays the
+talks in every order.
 
 **Count Kalkin, Kurzak and an unsent letter in Draj** (Shattered Lands, branch `claude/draj-kalkin`). **New**: Kalkin, who wrote to
 Pehtucl in the messengers' scrolls, is a guest in House Tsalaxa's villa with two guards of his own. What he says goes by which of

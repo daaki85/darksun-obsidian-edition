@@ -31,14 +31,15 @@ class TextTests(unittest.TestCase):
             self.assertIn({"clear": "Flock"}, trigger["actions"])
         # Toma never offers the cord again once the party took it (it may be with Hadra by then).
         toma, = [a for a in cliff["actors"] if isinstance(a["at"][2], dict) and a["at"][2].get("stats", {}).get("name") == "Toma"]
-        offers = [answer for line in toma["talk"] for answer in line.get("answers", [])
+        offers = [(line, answer) for line in toma["talk"] for answer in line.get("answers", [])
                   if any("give" in action for action in answer.get("actions", []))]
-        self.assertEqual(len(offers), 3)
-        for answer in offers:
-            unless = answer["unless"] if isinstance(answer["unless"], list) else [answer["unless"]]
+        self.assertEqual(len(offers), 4)  # Three while he is bitten, one from a cured Toma (#1459).
+        for line, answer in offers:
+            guards = [part.get("unless", []) for part in (line, answer)]
+            unless = [guard for part in guards for guard in (part if isinstance(part, list) else [part])]
             first = {"set": "Found Toma"} in answer["actions"]
             self.assertIn("Found Toma" if first else "Cord given", unless)
-        self.assertEqual(sum({"set": "Found Toma"} in a["actions"] for a in offers), 1)
+        self.assertEqual(sum({"set": "Found Toma"} in a["actions"] for _, a in offers), 1)
 
     def test_no_route_gets_a_second_tally_cord(self):
         """Walk every talk with Toma and Hadra, with the pack full or not: the party gets one cord (#1230)."""
@@ -126,13 +127,15 @@ class TextTests(unittest.TestCase):
         hadra, = [a for a in sands["actors"] if isinstance(a["at"][2], dict) and a["at"][2].get("stats", {}).get("name") == "Hadra"]
         talk = hadra["talk"]
         handover = [line for line in talk if {"set": "Told Hadra"} in line.get("actions", [])]
-        self.assertEqual(len(handover), 1)
-        self.assertEqual(handover[0]["actions"][-1], {"leave": True})
+        self.assertEqual(len(handover), 2)  # (Toma bitten, or already cured: issue 1459)
+        for line in handover:
+            self.assertEqual(line["actions"][-1], {"leave": True})
+            self.assertIn({"take": {"item": "toma-tally"}}, line["actions"])
         self.assertIn({"leave": True}, talk[0]["actions"])  # Her greeting once told, if she is still there.
-        for line in talk:  # Both offers of the cord lead to the handover.
+        for line in talk:  # Each offer of the cord leads to the handover for the brother it speaks of.
             for answer in line.get("answers", []):
-                if "He's at the cliff" in answer["text"]:
-                    self.assertIs(talk[answer["next"] - 1], handover[0])
+                if "at the cliff" in answer["text"]:
+                    self.assertIs(talk[answer["next"] - 1], handover["he's well" in answer["text"]])
         cliff = json.loads((STAGED / "cliff.json").read_bytes())
         sister, = cliff["encounter"]
         self.assertEqual((sister["group"], sister["if"], sister["chance"]), ("Sister", "Cord given", 100))
@@ -504,7 +507,7 @@ class CampaignTests(unittest.TestCase):
         watcher, = [a for a in layout["actors"] if "talk" in a]
         # (Act 3's line for the Watcher's brother goes first, behind the same guard.)
         self.assertIn(guard, watcher["talk"][0]["if"])
-        self.assertEqual(watcher["talk"][1]["if"], guard)
+        self.assertEqual(watcher["talk"][1]["if"], [guard, {"gone": "Stone"}])  # (he thanks only for a dead one)
         self.assertNotIn("answers", watcher["talk"][2])
         # Stopping at the fight strip must cut off both the Watcher and the fall.
         # (From the Cliff's way in: the crawl's return from the isle, (108,27), is past the fall.)

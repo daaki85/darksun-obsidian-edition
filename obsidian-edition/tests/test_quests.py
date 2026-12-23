@@ -157,7 +157,7 @@ class TableTests(unittest.TestCase):
             "draj-pen": (["Met Xicotencatl"], [], ["Pen freed"]),
             "draj-old-pens": (["Pens passed", "Pens key"], ["Pens key"], ["Old pens freed"]),
             "draj-captives": ([], [], ["Captives freed"]),
-            "draj-tsalaxa": (["Met Ydris"], [], ["Tunnel", "House hostile", "Ydris dead"]),
+            "draj-tsalaxa": (["Met Ydris"], [], ["Tunnel", "House hostile", "Ydris dead", "Ydris refused"]),
             "draj-count": (["Met Kalkin"], [], ["Izel has letter", "Pehtucl has letter", "Count dead"]),
         })
 

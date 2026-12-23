@@ -330,6 +330,18 @@ class PolicyTests(unittest.TestCase):
         self.tick(30)
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (once for the area)
 
+    def test_no_autosave_on_the_way(self):
+        """The skimmer's crossing is a map the party only passes through: the save waits for the isle."""
+        self.tick()
+        self.gd.area = 49
+        self.tick()
+        self.tick(q.AREA_WAIT + 3)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+        self.gd.area = 0x2A
+        self.tick()
+        self.tick(q.AREA_WAIT)
+        self.assertEqual(self.asked(), (q.REQ_SAVE, "SAVQ06.SAV", "Auto - 26 Fifthover, 14:20 - The arena"))
+
     def test_area_autosave_waits_for_quick_save_key(self):
         self.tick()
         self.gd.area = 0x2A

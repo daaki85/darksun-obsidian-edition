@@ -103,11 +103,11 @@ def counts(changes):
 
 
 def paths(actions):
-    """The actions of every way through ACTIONS, one list for each choice of its when branches."""
+    """The actions of every way through ACTIONS, one list for each choice of its whens and offers."""
     ways = [[]]
     for action in actions:
-        branch = action.get("when") if isinstance(action, dict) else None
-        if isinstance(branch, dict):
+        branch = areastory.branched(action)
+        if branch is not None:
             inner = [*paths(branch.get("actions", [])), *paths(branch.get("else", []))]
         else:
             inner = [[action]]
@@ -355,6 +355,9 @@ def check(stock, layout, region):
     nodes.extend((branch, place) for node, place in list(nodes) for branch in areastory.branches(node))
     changes, tested, written, possible = {}, {}, {}, {}
     for node, place in nodes:
+        for thing in node.get("give", []):  # (an offer's)
+            missing(thing, place)
+            note(thing, placed)
         for action in node.get("actions", []):
             for op, arg in action.items():
                 if op in ("give", "take"):

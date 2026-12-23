@@ -2802,7 +2802,7 @@
           "if": "Dark hall",
           "answers": [
             {
-              "text": "  Go up the stair. The way is clear.",
+              "text": "  Up the stair! Quick!",
               "actions": [
                 {"message": "Three people run for the stair. None of them looks back."},
                 {"message": "The party gains 1,000 experience points!"},
@@ -2828,7 +2828,7 @@
           "if": "Dark hall",
           "answers": [
             {
-              "text": "  Go up the stair. The way is clear.",
+              "text": "  Up the stair! Quick!",
               "actions": [
                 {"message": "Three people run for the stair. None of them looks back."},
                 {"message": "The party gains 1,000 experience points!"},
@@ -2865,7 +2865,7 @@
           "if": "Dark hall",
           "answers": [
             {
-              "text": "  Go up the stair. The way is clear.",
+              "text": "  Up the stair! Quick!",
               "actions": [
                 {"message": "Three people run for the stair. None of them looks back."},
                 {"message": "The party gains 1,000 experience points!"},
@@ -2927,7 +2927,7 @@
       "bound": {"ac": 2},
       "talk": [
         {
-          "text": "You found his bones. One of mine wore his face for a year. It was a good face.",
+          "text": "You found the patriarch's bones. One of mine wore his face for a year. It was a good face.",
           "if": "Caught out",
           "answers": [
             {"text": "  Look at this.", "if": {"has": {"item": "face-binder"}}, "next": 5},
@@ -2959,7 +2959,7 @@
           ]
         },
         {
-          "text": "Put that down. PUT THAT DOWN!",
+          "text": "Put that down. I said put it DOWN!",
           "actions": [
             {"message": "The violet stone flares. His stolen face tears open and will not close."},
             {"set": "Ruler fight"},
@@ -3042,7 +3042,7 @@
         "closed": "The chest is empty.",
         "actions": [
           {
-            "message": "Someone lost in here hid his money and his good boots. He must have gone on barefoot, to keep quiet."
+            "message": "Someone lost in here hid 450 ceramic pieces and his good boots. He must have gone on barefoot, to keep quiet."
           },
           {"give": {"gift": "Boots of Speed"}},
           {"money": 450}
@@ -3081,7 +3081,7 @@
       "unless": "Scratches",
       "actions": [
         {"set": "Scratches"},
-        {"message": "Someone has scratched words into the wall: THEY WATCH THE WAY OUT."}
+        {"message": "Someone has scratched words into the wall. 'They watch the way out.'"}
       ]
     },
     {"rect": [116, 19, 5, 1], "actions": [{"move": [21, 14, 22]}]},
@@ -3277,7 +3277,7 @@
             "if": "Ruler fallen",
             "actions": [{"clear": "Mirror shown"}, {"move": [12, 64, 24]}],
             "else": [
-              {"message": "'Leaving?' he says behind you. 'You came all this way to see me.'"},
+              {"message": "'Leaving?' a voice says behind you. 'You came all this way to see me.'"},
               {"move": [21, 107, 81]}
             ]
           }

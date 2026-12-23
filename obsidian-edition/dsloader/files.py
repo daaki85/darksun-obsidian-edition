@@ -2,7 +2,7 @@
 copy on Linux, or one moved by hand, may not be. One helper for every module that looks a file up."""
 
 import os
-from typing import Optional
+from typing import Optional, Set
 
 
 def find_file(folder: str, name: str) -> Optional[str]:
@@ -14,3 +14,9 @@ def find_file(folder: str, name: str) -> Optional[str]:
     except OSError:
         pass
     return None
+
+
+def names_in(folder: str) -> Set[str]:
+    """The names in FOLDER in lower case, to see that a file isn't there before one is written in its place:
+    unlike find_file, an OSError when FOLDER can't be read."""
+    return {entry.lower() for entry in os.listdir(folder)}

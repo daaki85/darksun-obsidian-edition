@@ -360,7 +360,7 @@ BLURBS = {
     "golem heart": "A lump of obsidian out of Tectuktitlay's golem. It hums, and it gets louder when somebody shouts.",
     "tally cord": "A salt hauler's cord, with a knot tied for every load. The last knot is only half tied.",
     "halfling cure": "An old brew of the halfling healers. It takes a whole flower to brew one small pot.",
-    "halfling bloom": "The halfling healers' own flower. Only one grows at a time. The stem is wrapped in wet moss.",
+    "halfling bloom": "The halfling healers' own flower. Only one grows at a time, and this one is wrapped in wet moss.",
     "old metal helm": "A plain metal helm from the black ruins. Whoever had it last hid in a tomb with it, and died there.",
     "living coal": "A coal from a fire that never goes out. It glows brighter with the lid on the jar.",
     "black earth": "Black earth from the Druid's grove. Even at noon it's cool and damp.",
@@ -441,7 +441,7 @@ OWN_BLURBS = {
     "Chitinward Arms": "Arm plates cut from a cilops' shell. There are thri-kreen tooth marks in them.",
     "Chitinward Legs": "Leg plates cut from a cilops' shell. An elf stole them once, and thri-kreen hunters took "
                        "them back.",
-    "Grey's Scale": "Metal scales the Druid of the Grey Isles enchanted for his newborn son. The boy was "
+    "Grey's Scale": "Metal scales the Druid of the Grey Isles made for his newborn son. The boy was "
                     "stolen away and never wore them.",
     "Gutterward": "A shield of agafari planks sealed with sewer pitch. It still smells of the Draj warrens.",
     "Ironbulwark": "An iron shield from the Green Age. A noble once sold a whole village to buy it.",
