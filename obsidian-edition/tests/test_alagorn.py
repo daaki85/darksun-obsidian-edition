@@ -153,9 +153,10 @@ class AlagornTests(unittest.TestCase):
         # Emberlash's, Ironwhirl's and the Gythka's in flags: past the locals)
         lines = " ".join(gpl.strings(added))
         # (the menu has each name once with two spaces before it: these are the stories')
-        for name in ("Greenbright is", "the Searing Blade", "Mindshard!", "Stillwater is", "Gutterknot!", "Deepbiter!",
-                     "had Windlash", "made Drakejaw", "Glasshewer is", "Headsman!", "Galefang there", "carried Linebreaker",
-                     "Thornwall!", "Hayneedle!", "Nightsliver is", "Dunesong!", "have Skycutter", "Emberlash!", "dug Ironwhirl"):
+        for name in ("Greenbright was", "the Searing Blade", "made Mindshard", "Stillwater is", "Gutterknot!", "Deepbiter!",
+                     "braided Windlash", "made Drakejaw", "Glasshewer is", "used Headsman", "gave Galefang", "with Linebreaker",
+                     "made Thornwall", "carved Hayneedle", "Nightsliver is", "made Dunesong", "have Skycutter", "Emberlash!",
+                     "dug Ironwhirl"):
             self.assertIn(name, lines)
         self.assertIn(alagorn._zero(list(range(15)) + [-alagorn.FLAGS - i for i in range(4)]),
                       [op.args[0] for op in added if op.code == TEST])
@@ -207,7 +208,7 @@ class AlagornTests(unittest.TestCase):
         flags = [op.args for op in added if op.code == SET and op.args[0] == ("n", 1)]
         self.assertTrue(flags and all(f == [("n", 1), ("var", 14, 6)] for f in flags))
         lines = " ".join(gpl.strings(added))
-        for name in ("rings like this", "Inixhide!", "out of a burning fort", "Gutterward!", "Ironbulwark!", "A Cloak of Protection!",
+        for name in ("rings like this", "Inixhide was", "out of a burning fort", "Gutterward is", "Ironbulwark!", "a cloak like this",
                      "weave these cloaks", "these bracers", "had Arrowbane", "The Sunking Crown!", "the Tome of Understanding."):
             self.assertIn(name, lines)
 
