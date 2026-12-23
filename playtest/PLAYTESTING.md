@@ -1232,7 +1232,10 @@ to check the clear approach to the seat.
   is a narration box with a Continue line (click it, 30,157). From `pens-after-scar`
   (logs/2026-11-07-release-check.md): walkto (1816,408), (1704,408), (1592,440), `viewto.py 1592
   470`, and Kurzak stands just south of the party (thing 47 at 1592,504; his figure at 190,118).
-  A failure the thief slips away from can be tried again at once. `pocket.sh X Y NAME`: one pocket
+  Every failure starts a fight (since 2026-12-23): press 1 for the window's Continue, then click once more if a layout's
+  `attacked` line shows. The Trustee's own pick is in his talk; his line waits for a click, then the fight begins.
+  A person out of the line of sight can't be picked. **A script's 35h behind an open talk menu never starts its fight**:
+  show the last words and wait for a click first (`_Script.page`). `pocket.sh X Y NAME`: one pocket
   try by the thief at USE-screen portrait X,Y on NAME; its result window wants the key 1. Press the
   person's body, not the legs (a red ring: nothing there), and not at y about 157: the release then
   lands on the result window's Continue and answers it unseen. The pick pointer stops the map, so a

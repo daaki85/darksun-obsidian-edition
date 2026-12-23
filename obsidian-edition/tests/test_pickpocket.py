@@ -13,6 +13,12 @@ from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, SHEE
 from test_now import ThiefTests
 from test_ring import free_objects
 
+try:
+    from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_16
+    from unicorn import x86_const as r
+except ImportError:
+    Uc = None
+
 THINGS = (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
 GUARD, GUARD_COMBATANT = 5, 43
 CLUB, SWORD, KEY, BOOTS = 80, 81, 82, 83
@@ -82,7 +88,7 @@ class PickTests(unittest.TestCase):
         self.assertTrue(result.lifted)  # (the purse's sound)
         money = self.log.game.money()
         again = self.attempt(1)  # (Dag a 4th level thief: 3 for each level, as rolled here)
-        self.assertEqual(again.text, "Dag lifts 12 ceramic pieces from Guard's purse, all there was to take.")
+        self.assertEqual(again.text, "Dag lifts 12 ceramic pieces, all there was in Guard's purse.")
         self.assertIn("  coins: 4d4+4 (2 to 5 for each of 4 thief levels) = 12", again.log)
         self.assertEqual(self.log.game.money(), money + 12)
         self.assertIsNotNone(again.key)
@@ -184,11 +190,40 @@ class PickTests(unittest.TestCase):
         self.assertEqual((result.xp_to, result.xp), (0, pickpocket.SWORD_XP))
 
     def test_drowsy_at_night(self):
-        """At night (Day and night on) the owner is drowsy: +10 to the pick and to slipping away."""
+        """At night (Day and night on) the owner is drowsy: +10 to the pick."""
         from test_dicelog import set_clock
         set_clock(self.log, 16 * 3600)  # (00:00: the clock's 0 is 08:00)
-        result = self.attempt(41, 34)  # pick pockets 40 + 10, move silently 33 + 10
-        self.assertIn("d100 = 41, needs 50 or less (+10, drowsy at night) -> success", result.log[0])
+        result = self.attempt(100, 41)  # (seen hiding, then pick pockets 40 + 10)
+        self.assertIn("-> seen", result.log[0])
+        self.assertIn("d100 = 41, needs 50 or less (+10, drowsy at night) -> success", result.log[1])
+        self.assertEqual(result.text, "Dag lifts Bag from Guard unnoticed.")
+
+    def test_hides_in_shadows_at_night(self):
+        """At night with no light on him he hides in shadows first: hidden, HIDDEN more to the pick, and the
+        text says so; caught all the same if the pick fails."""
+        from test_dicelog import set_clock
+        set_clock(self.log, 16 * 3600)  # (00:00: the clock's 0 is 08:00)
+        result = self.attempt(1, 70)  # (40 + 10 drowsy + 20 hidden)
+        self.assertIn("Dag hides in shadows: d100 = 1, needs ", result.log[0])
+        self.assertIn("-> hidden", result.log[0])
+        self.assertIn("needs 70 or less (+10, drowsy at night) (+20, hidden in shadows) -> success", result.log[1])
+        self.assertEqual(result.text, "From the shadows, Dag lifts Bag from Guard unnoticed.")
+        self.assertEqual(self.attempt(1, 1).text, "From the shadows, Dag lifts 12 ceramic pieces, all there was in Guard's purse.")
+        result = self.attempt(1, 71)
+        self.assertEqual(result.text, "Dag reaches out from the shadows, but Guard grabs the hand!")
+        self.assertTrue(result.caught)
+
+    def test_no_hiding_in_a_light(self):
+        """By day, in a light or carrying one, there is no hiding: one roll, the pick's."""
+        from unittest import mock
+        from test_dicelog import set_clock
+        self.assertEqual(len(self.attempt(100).log), 3)  # (12:00 or so: the pick, caught, attacks)
+        set_clock(self.log, 16 * 3600)
+        rolls = [41]
+        result = pickpocket.attempt(self.log.game, set(), lambda: rolls.pop(0), lambda: 3, bright={0})
+        self.assertIn("needs 50 or less (+10, drowsy at night) -> success", result.log[0])
+        with mock.patch("dsloader.stealth.carried_light", lambda gd, member: "torch"):
+            self.assertIn("picks Guard's pocket", self.attempt(100).log[0])
 
     def test_lights_by_day_only(self):
         """A torch, and a hooded lantern though it weighs 20, are lifted by day only: at night they are
@@ -204,7 +239,7 @@ class PickTests(unittest.TestCase):
                 struct.pack_into("<h", m, ITEMS + CLUB * game.ITEM_SIZE, -picture)  # (the bag drawn as the light)
                 set_clock(self.log, 16 * 3600)  # (00:00, night: the clock's 0 is 08:00)
                 self.assertEqual(pickpocket._carried(self.log.game, ring.Items(self.log.game), GUARD), [])
-                result = self.attempt(11)  # (no coins for it: the try isn't the last, the light waits for the day)
+                result = self.attempt(100, 11)  # (seen hiding; no coins for it: the try isn't the last, the light waits for the day)
                 self.assertTrue(result.text.startswith("Guard's ") and
                                 result.text.endswith(" is lit, and Dag is unable to take it unseen."), result.text)
                 self.assertFalse(result.lifted)
@@ -217,42 +252,17 @@ class PickTests(unittest.TestCase):
     def test_caught(self):
         """Caught: the game's rules (the rules' bits clear) gate another try by the thief's level all
         the same (Thieves as in AD&D, always on)."""
-        result = self.attempt(41, 34)  # pick pockets 40, move silently 33
+        result = self.attempt(41)  # pick pockets 40
         self.assertFalse(result.lifted)
+        self.assertTrue(result.caught)  # (every failed pick: the user's rule, 2026-12-23)
         self.assertEqual(result.text, "Guard catches Dag's hand!")
         self.assertEqual(self.guard_items(), [CLUB, SWORD, KEY, BOOTS])
-        self.assertIn("moves silently to get away: d100 = 34, needs 33 or less -> failed", result.log[1])
-        self.tried.add(result.key)  # (as the dice log does)
-        self.assertEqual(self.attempt(1).text, "Guard remembers Dag, and keeps a close hand on their purse.")
-
-    def test_slips_away(self):
-        """Unnoticed: he may try again."""
-        result = self.attempt(50, 16)
-        self.assertEqual(result.text, "Dag fumbles Guard's pockets, but slips away unnoticed.")
-        self.assertIsNone(result.key)
-        self.assertFalse(result.lifted)  # (no sound)
-        self.assertEqual(self.attempt(5).text, "Dag lifts Bag from Guard unnoticed.")
-
-    def test_slips_away_with_thieves_as_in_add(self):
-        """Thieves as in AD&D: unnoticed, he may still try again at once (the user's rule)."""
-        self.log.game.rules |= game.RULE_THIEF_TABLE
-        result = self.attempt(50, 16)
-        self.assertEqual(result.text, "Dag fumbles Guard's pockets, but slips away unnoticed.")
-        self.assertIsNone(result.key)
-        self.assertEqual(self.attempt(5).text, "Dag lifts Bag from Guard unnoticed.")
-
-    def test_caught_with_thieves_as_in_add(self):
-        """Thieves as in AD&D: caught (both rolls failed), he may try that person's pockets again only
-        once he has gained a thief level (Player's Option: Skills & Powers); the game's words say
-        nothing of levels, the dice log does."""
-        from test_dicelog import SHEETS
-        self.log.game.rules |= game.RULE_THIEF_TABLE
-        result = self.attempt(99, 99)  # (both failed, whatever the table gives)
-        self.assertEqual(result.text, "Guard catches Dag's hand!")
+        self.assertIn("Guard attacks the party", result.log[-1])
         self.assertTrue(result.key.endswith("|caught|Dag|L4"))
         self.assertIn("(Dag may try Guard again once a thief level is gained)", result.log[-1])
         self.tried.add(result.key)  # (as the dice log does)
         barred = self.attempt(5)
+        self.assertFalse(barred.caught)
         self.assertEqual(barred.text, "Guard remembers Dag, and keeps a close hand on their purse.")
         self.assertNotIn("level", barred.text)
         self.assertIn("another try once a level is gained", barred.log[0])
@@ -280,6 +290,52 @@ class PickTests(unittest.TestCase):
         struct.pack_into("<h", self.m, (LOAD_SEG + game.TALK_SEG) * 16 + game.TALK_TARGET, -1)
         result = pickpocket.attempt(self.log.game, set(), lambda: 11, lambda: 3, who=GUARD, thief=0)
         self.assertEqual(result.text, "Dag lifts Bag from Guard unnoticed.")
+
+
+@unittest.skipIf(Uc is None, "unicorn not installed")
+class CaughtTests(unittest.TestCase):
+    """DSCLOG's CAUGHT_FAR in an emulated CPU: a caught thief's victim on the foes' side, a fight to start and the
+    game's routine for someone attacked called with the thief and the victim, as a hostile spell does."""
+    TSR, SS, GAME_DS, THING, CREATURE = 0x2000, 0x1000, 0x7356, 43, 5
+
+    @classmethod
+    def setUpClass(cls):
+        from test_dsclog_drawing import build
+        cls.exe, cls.sym = build(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                              "dos", "dsclog.asm"))
+
+    def run_far(self, taken):
+        load = self.GAME_DS - 0x4356
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        image = bytearray(self.exe[struct.unpack_from("<H", self.exe, 8)[0] * 16:])
+        struct.pack_into("<H", image, self.sym["use_taken"], taken)
+        struct.pack_into("<H", image, self.sym["use_who"], self.THING)
+        image[self.sym["pp_who"]] = 2
+        mu.mem_write(self.TSR * 16, bytes(image))
+        paras, = struct.unpack_from("<H", image, self.sym["tail_paras"])
+        tail = self.TSR + paras
+        mu.mem_write((load + 0x360) * 16 + 0xC37 + 3 * self.THING, struct.pack("<h", self.CREATURE))
+        mu.mem_write(self.GAME_DS * 16 + 0x1665, struct.pack("<HH", 4, 0x9000))
+        mu.mem_write((load + 0x39D) * 16 + 0x2CD, b"\xcb")
+        calls = []
+        mu.hook_add(UC_HOOK_CODE, lambda uc, at, size, _: calls.append(struct.unpack(
+            "<HH", uc.mem_read(self.SS * 16 + uc.reg_read(r.UC_X86_REG_SP) + 4, 4))),
+            begin=(load + 0x39D) * 16 + 0x2CD, end=(load + 0x39D) * 16 + 0x2CD)
+        mu.mem_write(self.SS * 16 + 0x7F0, struct.pack("<HH", 0xFFF0, 0xF000))
+        for name, value in dict(cs=tail, ds=self.GAME_DS, ss=self.SS, gs=self.TSR, sp=0x7F0).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        mu.emu_start(self.TSR * 16 + self.sym["caught_far"], 0xFFFF0, count=500)
+        self.assertEqual(mu.reg_read(r.UC_X86_REG_SP), 0x7F4)
+        side = mu.mem_read(0x9000 * 16 + 4 + self.CREATURE * 0x3A + 0x1D, 1)[0]
+        return calls, side, struct.unpack("<H", mu.mem_read((load + 0x377E) * 16 + 0x19, 2))[0]
+
+    def test_caught(self):
+        from dsloader import dicelog
+        self.assertEqual(self.run_far(dicelog.PICK_CAUGHT), ([(2, self.THING)], 2, 1))
+
+    def test_not_caught(self):
+        self.assertEqual(self.run_far(1), ([], 0, 0))
 
 
 class BadLuckTests(unittest.TestCase):

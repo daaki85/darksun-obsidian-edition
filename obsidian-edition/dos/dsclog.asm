@@ -289,7 +289,7 @@ use_reply  dw 0                 ; +182 ... and set to it by the Loader once it h
 use_who    dw 0                 ; +184 the object it was used on
 use_taken  dw 0                 ; +186 the Loader sets 1 when it was its to answer (a pocket picked, the
                                 ;      cooked vulture): the game then does nothing more, and PICK_TEXT is
-                                ;      shown; 2 when it is used up as well (the cooked vulture, eaten)
+                                ;      shown; PICK_CAUGHT when the thief was caught as well (CAUGHT_FAR)
 use_item   dw 0                 ; +188 the item used (FFFFh: none; PICKED_BY and a party member: the
                                 ;      Pick Pockets button's pick, PP_HAND)
 swap_on    dw 0                 ; +190 the Loader sets 1 to have the next dialogue text that
@@ -2035,10 +2035,8 @@ USE_DONE  equ 0x7371D - 0x73617 ; the routine's end
 USE_HELD_SEG equ 0x73A15 - 0x73617 ; the routine's "mov dx,<segment>" for the pointer's items,
                                 ;   whose operand the game fixes up when it loads the code
 HELD      equ 0x17A0            ; DS: the pointer's item (in that segment at HELD * 10 + 44h)
-HELD_LIST equ 0x179E            ; DS: the object whose item list is the pointer's
 DGROUP_SEG equ 0x4356           ; the game's DS, less its load segment
-DROP_SEG  equ 0x1A0A            ; and the resident routine (21134h in DSUN.EXE) that empties an
-DROP_OFF  equ 0x1C94            ;   object's item list, putting the items back on the free list
+DROP_SEG  equ 0x1A0A            ; a resident segment of the game's (DSUN.EXE)
 SOUND_OFF equ 0x0663            ; the resident routine there that plays a sound (GPL's 5Dh)
 QUEST_SOUND equ 53              ; the sound of a quest done (the game's scripts, with their XP)
 USE_ASK   equ 1                 ; PICK_ON's bits: items used asked about; the Pick Pockets button
@@ -2092,23 +2090,6 @@ probe_use_item:
         jmp .go
 .ready: cmp word [cs:use_taken], 0
         je .go
-        cmp word [cs:use_taken], 2
-        jne .kept
-        ; 2: the item is used up (the cooked vulture, eaten): let go of the pointer's items the
-        ; way the game does once it has counted coins picked up, and hold nothing
-        push bx
-        push word [HELD_LIST]
-        game_far DROP_SEG - DGROUP_SEG, DROP_OFF
-        add sp, 2
-        mov word [HELD], -1
-        mov ax, ds              ; (the drop routine's AX is its own)
-        sub ax, DGROUP_SEG - DROP_SEG
-        mov [cs:sound_call + 2], ax  ; and the sound the game plays when a quest is done (with
-        push word QUEST_SOUND   ;   "... receives N experience points!": its 5Dh command)
-        call far [cs:sound_call]
-        add sp, 2
-        pop bx
-.kept:
         mov dx, [cs:use_done]
         add [ss:bx + 34], dx
         cmp byte [cs:pick_text], 0
@@ -2120,6 +2101,8 @@ probe_use_item:
         call give_xp
         mov word [cs:show_text], pick_text
         call show_window
+        mov ax, caught_far      ; (a thief caught: the fight)
+        call tail_call
         jmp ovr_back            ; (the way back as the overlay manager left it)
 .go:    add [ss:bx + 34], dx
 .out:   pop es
@@ -29645,6 +29628,40 @@ build_dark_far:                     ; (BUILD_DARK, through TAIL_GO)
         pop ds
         clc
         retf
+; CAUGHT_FAR: once what came of a pick is read (PROBE_USE_ITEM, through TAIL_CALL, DS the game's): a thief
+; caught (USE_TAKEN = PICK_CAUGHT) is attacked. As a hostile spell does outside a fight (DSUN.EXE 75570h-755A7h):
+; the one robbed (USE_WHO) is put on the foes' side, the fight's state is set for the map's main loop to start it,
+; and the game runs what their script does when they are attacked (39Dh:02CDh, the thief the attacker). AX, BX, DX and
+; ES lost.
+PICK_CAUGHT equ 3
+FOES_SIDE   equ 2               ; (a creature's +1Dh)
+ATTACKED_SEG equ 0x39D          ; (DSUN.EXE)
+ATTACKED_OFF equ 0x2CD
+CAUGHT_THINGS equ 0x360         ; the things table's segment (DSUN.EXE), each thing's creature at COMBATANT_CREATURE
+caught_far:
+        cmp word [gs:use_taken], PICK_CAUGHT
+        jne .ret
+        mov ax, ds
+        sub ax, DGROUP_SEG - CAUGHT_THINGS
+        mov es, ax
+        imul bx, [gs:use_who], 3
+        imul ax, [es:bx + COMBATANT_CREATURE], 0x3A
+        les bx, [CREATURES]
+        add bx, ax
+        mov byte [es:bx + 0x1D], FOES_SIDE
+        mov ax, ds
+        sub ax, FIGHT_FROM_DS
+        mov es, ax
+        mov word [es:0x19], 1
+        add ax, ATTACKED_SEG + FIGHT_FROM_DS - DGROUP_SEG
+        mov [cs:attacked + 2], ax
+        push word [gs:use_who]
+        movzx ax, byte [gs:pp_who]
+        push ax
+        call far [cs:attacked]
+        add sp, 4
+.ret:   retf
+attacked dw ATTACKED_OFF, 0
 ; EDGE_TEST_FAR: EDGE_HOLD's reading (SHARED_edge_test), through TAIL_GO.
         SHARED_edge_test edge_test_far, gs, retf
 missile_rate_far:                     ; (MISSILE_RATE, through TAIL_GO)
