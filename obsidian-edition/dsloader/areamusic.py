@@ -101,7 +101,7 @@ def lower(words):
 def usual(stock, layout, key):
     """What plays with nothing chosen, in words."""
     if stock.game == "sl":
-        song = own_song(stock, layout["area"])
+        song = own_song(stock, layout["area"]) or own_song(stock, layout["source"])
         return "The game's choice" + (f" ({lower(label(stock, song))})" if song else "")
     if key == "music":
         own = [row[-1] for row in rows(stock) if row[0] == layout["area"] and row[3] == WALK]
@@ -119,14 +119,18 @@ def choices(stock, layout, key):
     return [(None, usual(stock, layout, key)), *((n, label(stock, n) + (copied if n == first else "")) for n in order)]
 
 
-def record(stock, area, song):
+def record(stock, area, song=None, source=None):
     """An area's RDAT chunk with another song. A game's own map that plays it lends what its foes do to it, as a
-    song has its own number of steps and the game leaves it calm at one it lacks."""
-    old = stock.resources.get(("RDAT", area), b"")
+    song has its own number of steps and the game leaves it calm at one it lacks. An area past the game's own has
+    no chunk: it takes the one of the map it was copied from, SOURCE."""
+    home = area if ("RDAT", area) in stock.resources else source
+    old = stock.resources.get(("RDAT", home), b"")
     if len(old) <= SONG:
         raise ValueError(f"This copy of the game has no record of area {area}'s song")
+    if song is None:
+        return old
     lenders = homes(stock, song)
-    if area in lenders:
+    if home in lenders:
         return old
     if not lenders:
         return old[:SONG] + bytes([song]) + old[SONG + 1:]
@@ -146,17 +150,27 @@ def fights(listed, own, times):
     return out
 
 
-def track_list(stock, wanted):
-    """DJ.DAT with the maps' own tracks: {area: (track, the fights' track)}."""
-    listed = rows(stock)
-    walks = {area: walk for area, (walk, _) in sorted(wanted.items()) if walk is not None}
-    own = {area: fight for area, (_, fight) in sorted(wanted.items()) if fight is not None}
+def fitted(listed, walks, own):
+    """The rows with the maps' WALKS and their OWN fights, or None if the game has no room for them all."""
     others = [row for row in listed if row[3] != FIGHT and (row[3] != WALK or row[0] not in walks)]
     others += [(area, ALWAYS, 1, WALK, track) for area, track in walks.items()]
     for times in range(TIMES, 0, -1):
         out = (fights(listed, own, times) if own else [row for row in listed if row[3] == FIGHT]) + others
         if len(out) <= MOST_ROWS and all(sum(row[2:4] == (hurt, FIGHT) for row in out) <= MOST_OF_ONE for hurt in HURT):
-            break
+            return out
+    return None
+
+
+def track_list(stock, wanted):
+    """DJ.DAT with the maps' own tracks: {area: (track, the fights' track)}. Where the game has no room for them
+    all, the maps with the highest numbers do without: their fights' tracks first, three rows each."""
+    listed = rows(stock)
+    walks = {area: walk for area, (walk, _) in sorted(wanted.items()) if walk is not None}
+    own = {area: fight for area, (_, fight) in sorted(wanted.items()) if fight is not None}
+    while (out := fitted(listed, walks, own)) is None:
+        tracks, what = (own, "fight music") if own else (walks, "music")
+        area, _ = tracks.popitem()
+        areas.LEFT_OUT.append(f"area {area}'s {what} (the game's list of tracks is full)")
     head = stock.files[LIST].read_bytes()[1:3]
     return bytes([len(out)]) + head + b"".join(ROW.pack(*row) for row in out)
 
@@ -168,21 +182,21 @@ def clear(dos, game):
 
 
 def files(stock, dos, wanted):
-    """[(file, data)] to write in the Loader's folder for {area: settings}."""
-    wanted = {area: tune for area, tune in wanted.items() if any(n is not None for n in tune)}
+    """[(file, data)] to write in the Loader's folder for {area: (*settings, the area it was copied from)}."""
+    missing = {area for area, (*_, source) in wanted.items() if stock.game == "sl" and area in areas.PAST["sl"]
+               and own_song(stock, area) is None is not own_song(stock, source)}
+    wanted = {area: tune for area, tune in wanted.items() if area in missing or any(n is not None for n in tune[:2])}
     if not wanted:
         return []
     if stock.game == "wotr":
-        return [(Path(dos) / LIST, track_list(stock, wanted))]
+        return [(Path(dos) / LIST, track_list(stock, {area: tune[:2] for area, tune in wanted.items()}))]
     copy = Path(dos) / "RESOURCE.GFF"
     if not copy.exists():  # (the start has said so: the game's own file is read, and its songs play)
-        areas.LEFT_OUT.append("the new areas' music (no copy of RESOURCE.GFF to put it in)")
+        if any(song is not None for song, *_ in wanted.values()):
+            areas.LEFT_OUT.append("the new areas' music (no copy of RESOURCE.GFF to put it in)")
         return []
-    data = bytearray(copy.read_bytes())
-    places = gff.index_places(data, "RDAT")
-    for area, (song, _) in wanted.items():
-        made = record(stock, area, song)
-        _, at, length = places[area]
-        data[at:at + length] = made
+    data = copy.read_bytes()
+    chunks = gff.read_gff(data)
+    chunks.update({("RDAT", area): record(stock, area, song, source) for area, (song, _, source) in wanted.items()})
     prepcache.forget(str(copy))  # (made again at the next start, with or without these maps)
-    return [(copy, bytes(data))]
+    return [(copy, gff.write_gff(data, chunks))]

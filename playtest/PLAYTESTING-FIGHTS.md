@@ -257,8 +257,8 @@ run side by side (logs/2026-12-21-isles-act-1-balance.md, where the numbers show
   with everyone down.
 - **Computer Control never casts** in these fights, and it goes on swinging weapons that can't hurt the foe, walking
   through attacks of opportunity. A person does better: read a defeat as "melee alone fails here".
-- **It can stall**: a member with a bow and no arrows spun 69 rolls and left END MOVE up. After 14 seconds with no
-  change, press E for the turn.
+- **It stalled with a bow and no arrows** until 2026-12-23, our own fault ([log](logs/2026-12-23-fight-freezes.md)). If a turn still
+  stands for 14 seconds with no change, note it as a bug, then press E for the turn.
 - **To leave a fight half won** (some foes dead, some alive): end turns (Q, then E) until the leader's own turn, then
   `startat.py AREA`. The fight stays on in the new area. [Hours and shifts](logs/2026-12-22-hours-and-shifts.md)
 - **`startat.py` skips a layout's exits**, so the "this visit" flags stay set and an encounter comes only once. Set the

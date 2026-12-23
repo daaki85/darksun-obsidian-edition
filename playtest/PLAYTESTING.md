@@ -1402,6 +1402,8 @@ to check the clear approach to the seat.
   close at once, code 65), and the dice log says "The game restarted; attaching again." the moment it happens (it
   checks the copyright there). A Loader patch's change can be left out of a test start with a scratch filter on
   `gamepatch.PATCHES` (by name) to find which one does it: halving the light patches took four starts.
+- **An item held on the pointer** stays there through a save and a load, and the Look box's Talk does nothing with one held:
+  I, a pack cell, Escape first. [Map numbers to 98](logs/2026-12-23-map-numbers-to-98.md)
 - **Testing a gift** (a script's "give"): use a save with room in the packs. `selling-junk-celgor`'s are full, so the
   talk ends in "You can't carry any more!" and nobody has it. `pens-after-arena` has room.
 - **A chest that can be lifted**: in its Look box the middle sign takes the chest onto the pointer, the right one opens

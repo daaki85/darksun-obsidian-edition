@@ -54,7 +54,7 @@ class Made(unittest.TestCase):
     def test_nothing_chosen_changes_nothing(self):
         for stock in (self.wake(), self.lands()):
             self.assertEqual(areamusic.settings(stock, {"game": stock.game, "area": 17}), (None, None))
-            self.assertEqual(areamusic.files(stock, self.root, {17: (None, None)}), [])
+            self.assertEqual(areamusic.files(stock, self.root, {17: (None, None, 2)}), [])
 
     def test_wrong_choices_are_said(self):
         wake, lands = self.wake(), self.lands()
@@ -82,7 +82,7 @@ class Made(unittest.TestCase):
         copy = self.root / icons.RESOURCE_FILE
         copy.write_bytes(build_gff(before))
         prepcache.note(str(copy), "key", 1)
-        (path, data), = areamusic.files(stock, self.root, {17: (1, None)})
+        (path, data), = areamusic.files(stock, self.root, {17: (1, None, 2)})
         self.assertEqual(path, copy)
         after = gff.read_gff(data)
         self.assertEqual(after.pop(("RDAT", 17))[47], 1)
@@ -90,19 +90,32 @@ class Made(unittest.TestCase):
         self.assertEqual(after, before)
         self.assertFalse(prepcache.kept(str(copy), "key")[0])  # (the next start makes it anew)
         copy.unlink()
-        self.assertEqual(areamusic.files(stock, self.root, {17: (1, None)}), [])
+        self.assertEqual(areamusic.files(stock, self.root, {17: (1, None, 2)}), [])
         self.assertIn("music", areas.LEFT_OUT[0])
+
+    def test_an_area_past_the_games_own_takes_the_copied_maps_record(self):
+        stock = self.lands()
+        copy = self.root / icons.RESOURCE_FILE
+        copy.write_bytes(build_gff({("RDAT", 2): stock.resources["RDAT", 2]}))
+        (_, data), = areamusic.files(stock, self.root, {46: (None, None, 2), 47: (1, None, 2), 17: (None, None, 2)})
+        made = gff.read_gff(data)
+        self.assertEqual(set(made), {("RDAT", 2), ("RDAT", 46), ("RDAT", 47)})
+        self.assertEqual(made["RDAT", 46], stock.resources["RDAT", 2])
+        self.assertEqual(made["RDAT", 47][47], 1)
+        self.assertEqual(areamusic.files(stock, self.root, {46: (None, None, 99)}), [])  # (nor has the map it came from)
+        self.assertEqual(areamusic.usual(stock, {"source": 2, "area": 46}, "music"),
+                         areamusic.usual(stock, {"source": 2, "area": 2}, "music"))
 
     def test_track_list(self):
         stock = self.wake()
         self.assertEqual(areamusic.songs(stock), [1, 2, 4, 5, 7, 9, 11, 18, 20, 29, 36])
-        (path, data), = areamusic.files(stock, self.root / "dos", {53: (None, 4), 1: (36, None), 64: (None, None)})
+        (path, data), = areamusic.files(stock, self.root / "dos", {53: (None, 4, 50), 1: (36, None, 1), 64: (None, None, 50)})
         self.assertEqual(path.name, "DJ.DAT")
         fights = [row for n, row in enumerate(FIGHTS) if n % 2 == 0]
         self.assertEqual(data, track_list([
             row for pair in zip(fights, ((53, 10, hurt, 3, 4) for hurt in (1, 2, 3))) for row in pair] +
             [row for row in ROWS[6:] if row[0] != 1] + [(1, 10, 1, 1, 36)]))
-        (_, only), = areamusic.files(stock, self.root, {53: (11, None)})
+        (_, only), = areamusic.files(stock, self.root, {53: (11, None, 50)})
         self.assertEqual(only, track_list([*ROWS, (53, 10, 1, 1, 11)]))
         for maps in (2, 19):
             made = areamusic.track_list(stock, {50 + n: (11, 4) for n in range(maps)})
@@ -114,6 +127,25 @@ class Made(unittest.TestCase):
                 self.assertLessEqual(len(these), 38)
                 self.assertEqual(these[0], FIGHTS[2 * hurt - 2])
                 self.assertEqual(len({row[0] for row in these}), maps + 1)
+
+    def test_a_full_track_list(self):
+        """Codex's review of PR 1407: 24 maps with both tracks made 131 rows, past the 127 the game has room for."""
+        stock = self.wake()
+        maps = sorted({50, 51} | areas.FREE["wotr"])
+        full = {area: (30, 21) for area in maps}
+        for count in (len(maps), 60):
+            areas.LEFT_OUT.clear()
+            made = areamusic.track_list(stock, full if count == len(maps) else {n: (30, 21) for n in range(1, count + 1)})
+            found = list(areamusic.ROW.iter_unpack(made[3:]))
+            self.assertEqual(made[0], len(found))
+            self.assertLessEqual(made[0], 127)
+            for hurt in (1, 2, 3):
+                self.assertLessEqual(sum(row[2:4] == (hurt, 3) for row in found), 38)
+        quiet = [int(row.split()[1][:-2]) for row in areas.LEFT_OUT]
+        self.assertEqual(quiet, sorted(quiet, reverse=True))  # (the highest numbers do without)
+        self.assertEqual(areas.LEFT_OUT[0], "area 60's fight music (the game's list of tracks is full)")
+        self.assertEqual({row[0] for row in found if row[3] == 1} & set(range(1, 61)), set(range(1, 61)))  # (all keep their own to walk to)
+        areas.LEFT_OUT.clear()
 
     def test_in_words(self):
         wake, lands = self.wake(), self.lands()
