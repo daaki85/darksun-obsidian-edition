@@ -851,6 +851,12 @@ schedules and diffs a log made or used.
 | [2026-12-20-helper-room-setspec.py](files/2026-12-20-helper-room-setspec.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's members' weapon specs written in the packed form (memory only) |
 | [2026-12-20-helper-room-ravrules.py](files/2026-12-20-helper-room-ravrules.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's DSCLOG2 rules word read, or bits set (memory only) |
 | [2026-12-21](2026-12-21-isles-act-1-balance.md) | Act 1's fights at levels 5 to 10: the outdoor fights and wall-walkers fall in 1 to 3 rounds; the earth elemental beats a party with no +2 weapon |
+| [2026-12-21](2026-12-21-attack-stops-the-game.md) | Wake of the Ravager stops answering after a click with the sword pointer, on Dark Sun Recompiled |
+| [2026-12-21](2026-12-21-curse-ruins.md) | The curse ruins (area 12) walked at night |
+| [2026-12-21](2026-12-21-druids-isle.md) | The Druid's Isle (area 25) walked |
+| [2026-12-21](2026-12-21-fear-maze.md) | The fear maze (area 21) walked |
+| [2026-12-21](2026-12-21-giants-isle.md) | The giants' isle (area 37) walked |
+| [2026-12-21](2026-12-21-outer-pictures.md) | The outer isles' new pictures in a test room on area 25 |
 | [2026-12-22](2026-12-22-hunters-after-dark.md) | Hunters after dark: 32 arrivals on two wilderness maps, foes on 11 of 16 at night and 5 of 16 by day, rampagers at night only |
 | [2026-12-22](2026-12-22-arant-night-guards.md) | Arant's camp by night: two on watch, twelve back by day, a night raid with four foes, nobody back after it |
 | [2026-12-22](2026-12-22-druids-isle-layout.md) | The Druid's isle's new layout: seen by day and at 23:00, the maze walked both sides of the clearing |
@@ -879,8 +885,16 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-cloak-of-displacement.md) | The Cloak of Displacement on the party, the fear maze's ruler and in the sequel: the first attack misses, a natural 20 too; the giants' chief struck, and all seven others join him |
 | [2026-12-22](2026-12-22-kurzak-weapons.md) | Kurzak, bribed, sells another weapon for a broken one; a talk menu shows ten replies at most |
 | [2026-12-22](2026-12-22-celgor-dagger-figure.md) | Celgor's own figure in the opening show, drawn with a dagger |
+| [2026-12-22](2026-12-22-act-2-map-relief.md) | Act 2's maps (16, 24, 36) and the tunnel (22) with shade and fuller ground |
+| [2026-12-22](2026-12-22-draj-maps.md) | Draj: the old maps with the war won, and the three staged ones |
+| [2026-12-22](2026-12-22-figures-on-film.md) | The 35 redrawn Isles figures filmed in both games |
+| [2026-12-22](2026-12-22-isles-acts-3-4-new-maps.md) | Acts 3 and 4 of the Grey Isles on the maps of 25, 37, 12 and 21 |
+| [2026-12-22](2026-12-22-isles-ship-acts-2-4.md) | Acts 2 to 4 on the Loader's own build, before they shipped |
+| [2026-12-22](2026-12-22-docs-pictures-last.md) | The docs review's last part: 143 pictures opened, 14 retaken in the game or the Loader, two new ones of the Grey Isles; Celgor in the wrong figure in the opening show |
+| [2026-12-22](2026-12-22-wide-pictures-last.md) | The last eight pictures: the wide inventories and creation panels, Recompiled's arena and Tyr, Armor's charges and the backstab |
 | [2026-12-22](2026-12-22-kurzak-door-leaves.md) | Kurzak's door: the repair needs each leaf once, not two of one |
 | [2026-12-22](2026-12-22-terror-blade.md) | The Terror Blade does 1d4 in both games: how an item type's shots, sides and dice are read |
 | [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
 | [2026-12-22](2026-12-22-continual-lanterns.md) | The Lanterns of Continual Light and Darkness in both games: the false patriarch's dark, Solurnis's, the keeper's box; stripes from the VGA's 256-colour bit |
 | [2026-12-22](2026-12-22-chitinward-lower-plus.md) | The Chitinward without a plus in Shattered Lands and +1 in Wake of the Ravager, old saves too |
+| [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |

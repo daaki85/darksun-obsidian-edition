@@ -406,7 +406,7 @@ def mend_items(gd) -> int:
     on the ground: each pass, as kalzith.mend), in one walk of its lists: the Flame Blade (an obsidian
     long sword +1, up to 2.18.0) made the Searing Blade, its type the obsidian short sword, +2, at its
     price now (its name, picture and Focus Heat are already the Searing Blade's); a piece of
-    Grey's Scale with no plus (up to 2.21.8) made +2 (greyscale.py: its type is scale's AC 1 now); and
+    Grey's Scale with no plus (before 2.22.0) made +2 (greyscale.py: its type is scale's AC 1 now); and
     a piece of the Chitinward with one (+1 up to 2.21.7) made plain, at its price now. How many
     were."""
     from . import greyscale, ring

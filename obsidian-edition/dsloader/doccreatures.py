@@ -115,7 +115,8 @@ each game's in its own tables, with its figure as the game draws it standing, it
 [cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it (a hit that does damage tangles a man-sized or smaller
 creature that fails a save against petrification, and it loses its next turn). The people the party meets
 in towns are here too: any of them can be fought. The mod's own people (Shattered Lands' slave pens' and
-arena's, and the champions) are on [their own page](PEOPLE.md).
+arena's, and the champions) are on [their own page](PEOPLE.md). The Grey Isles' foes are in the
+[Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md).
 
 **Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
 one, so the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,

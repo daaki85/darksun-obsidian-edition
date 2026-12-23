@@ -235,7 +235,8 @@ that changes a human's class, for a preserver (86DB5h), takes away its wizard sp
 Grease (8) and Magic Missile (7) known: `PROBE_DUAL_SPELLS` (`INT 9Ch`, new: those two `push /
 push si / call 500:43h / add sp,4`, 22 bytes from 86DE4h) calls CHOOSE A SPELL (620:5Ch, 85560h:
 the level up's) twice in their place, through its stub (`PICK_STUB`: DS less 4Ch, as `WP_STUB`),
-with the spell levels on offer up to 1st (`PICK_CAP`, which `PROBE_PICK_LEVEL` heeds). The dual
+with the spell levels on offer up to 1st (`PICK_CAP`, which `PROBE_PICK_LEVEL` heeds). The patch jumps past the
+game's two calls and leaves their bytes: the overlay manager fixes up a word in each. The dual
 routine is in CHOOSE A SPELL's own overlay (85560h to 87250h), so the call can't unload the code
 it returns to. The same call from another overlay needs its way back where the overlay manager can
 patch it: see the next one (at creation).

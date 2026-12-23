@@ -6,7 +6,7 @@ pieces with no plus cross +2 (`ravtransfer.item`). Control: `origin/obsidian-edi
 `git worktree`.
 
 **The saves**: `pens-after-arena`'s SAVE01.SAV with Gerakis's worn arm and leg items (25, 24) made SEGOBJEX's 2518
-and 2531 (the list links and slot kept), plus 0 (an old save, "old") and plus 2 (a save opened since 2.21.8, "new").
+and 2531 (the list links and slot kept), plus 0 (an old save, "old") and plus 2 (a save opened since 2.22.0, "new").
 
 ## Shattered Lands (DOSBox 0.74, `loadsave.sh` of the old save)
 
