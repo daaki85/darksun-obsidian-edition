@@ -160,7 +160,8 @@ class Dungeon:
                     self.tile[y][x] = SHADED if len(half) == 2 else next(iter(half), LIT)
 
     def is_height(self, x, y):
-        """A face above its foot and the far end of a wall are its height, which casts nothing."""
+        """A face above its foot and the far end of a wall are its height, which casts nothing. Rock below a wall
+        running down is no far end: the wall goes on there."""
         if self.is_rock(x, y):
-            return any(y >= k and not self.is_rock(x, y - k) for k in (1, 2))
+            return any(y >= k and not self.is_rock(x, y - k) and not self.grid[y-k][x] for k in (1, 2))
         return 0 < self.below(x, y) < HEIGHT

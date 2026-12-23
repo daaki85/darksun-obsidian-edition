@@ -188,6 +188,20 @@ foe's turn could stop Shattered Lands for good (`FREE_LOOK` and an attack of opp
 manager looks for its way back; the sequel's attack of opportunity too). On an added map, a walk trigger that asks a question or rests
 now waits until the fight is over.
 
+**Shadows as the game draws them** (Shattered Lands' new maps, the Isles' and Draj's, and the area editor; branch `claude/map-shadow-fixes`; the user's ask of a shadow
+study drawn from scratch). **Fixed: the Grey Isles**: loose five-finger shadows with no cactus and cacti with none (Merchants' Isle, the
+tribe's village), pale and colored patches under rocks and huts (the Druid's isle, the cliff, the Far Sands), near-black shade under the
+stones, pillars and fallen columns of the Curse Ruins, the Giants' Isle and the Fear Maze, standing pillars without the foot of their
+shadow, over 200 mirrored cacti and rocks whose shadows fell the wrong way, and wall shade that was a square too short in the Fear Maze
+and too long in the tunnel. **Fixed: Draj**: wall shade that ended in steps or stopped short in the market, House Tsalaxa and the pyramid, and
+the pyramid's cut-off pillars and half-shadowed crystals made whole. **New: the area editor**: **Check area** names a shadow without its thing, a thing without its shadow and a
+piece the game never mirrors, all three learned from the game's own maps; **Scatter** sets a cactus down with its shadow. **Changed**:
+**Auto walls** follows the wall's height and where its picture ends: 72 to 95% of the shade painted on ten of the game's own maps, up
+from 41 to 93% (`areashadows.py`). A layout can say what the shade drawn into a piece becomes (`"drawn shade"`).
+**Fixed: grey-blue bars on the ground** of the tribe's village, Merchants' Isle, the Giants' Isle and the Collapsed Tunnel, seen
+late in a visit: the game has room for 240 ground pictures and these maps showed up to 255. The Loader now puts the likest
+pictures of any such map together (`areatiles.py`).
+
 **Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
 and in its colours (`areahouses.py`).

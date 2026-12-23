@@ -991,6 +991,13 @@ to check the clear approach to the seat.
   pastes the captures at their cameras: one map unit a pixel, so a point's pixel is its map
   position. Keep a region picture worth having in `playtest/maps/` (pictures of the game are fine
   here, like screenshots; the game's own files never are).
+- **A whole map from the running game**: `python3 mapfast.py OUT.png` (or `OUT.png X Y W H` for a part), under a minute
+  for a whole region, people, fires and light with it: it moves the camera and has the helper draw the view again, with
+  no walking. Close every talk and the combat log panel first (`l`), or they are in the picture. For a before and after,
+  run two games side by side, each from its own checkout with its own `PT_DISPLAY` and `PLAYTEST_WORK`, and start them
+  one after the other: two started at once can fight over one display. [The map shadows](logs/2026-12-23-map-shadows.md)
+- **Bars in the ground of a map of ours** (grey-blue or black, the lower half of a square): more than 240 ground
+  pictures. `tilesheet.py` lists the page; which squares show them changes with the way walked. (Same log.)
 - **Region maps with no game running**: `python3 regionmap.py [--rav] [--grid] [--walls] REGION OUT.png`
   draws a whole region from the game's files in seconds (`all OUTDIR` for every region: 32 in
   Shattered Lands, 20 in the sequel): the ground, the walls and every object the region file places,
@@ -1092,6 +1099,9 @@ to check the clear approach to the seat.
   stands on the map tested, that map's own script doesn't run at the start: leave and come back
   (`startat.py`, `--rav` in the sequel). [Hours and shifts](logs/2026-12-22-hours-and-shifts.md)
 
+- **Draj's maps need Wake linked**: without a `rav` folder beside `inst` the Loader leaves them out, and a jump there
+  stops the game with an error (`ln -s /tmp/playtest/rav $PLAYTEST_WORK/rav` in a game folder of its own). On arrival in
+  House Tsalaxa a guard speaks at once: choose "Goodbye." before the next step. [The map shadows](logs/2026-12-23-map-shadows.md)
 - **The last battle without the story** (SL area 10): `gameflags.py 270=1 n49=1` (2 for the commander), then
   `startat.py` to another area and back to 0x0A. `hp.py 1` lowers allies too.
   [Stock scenes](logs/2026-12-22-stock-scenes.md)

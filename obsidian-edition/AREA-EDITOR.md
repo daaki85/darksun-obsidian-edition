@@ -210,15 +210,17 @@ Ravager they all come from Shattered Lands, so that map needs both games.
 
 The pieces land in clumps, more of them by walls than out in the open, as
 in the games. They stay off walls, doorways and arrival squares. Each is an
-object of its own afterwards, to move or delete. **Undo** takes back a
-whole drawing, and drawing again gives another arrangement.
+object of its own afterwards, to move or delete. A tall cactus comes with its
+shadow, a second object, so move the two together. **Undo** takes back a whole
+drawing, and drawing again gives another arrangement.
 
 ![Scatter: the loose pieces of area 2, two of them chosen](docs/area-editor/scatter.png)
 
 ### Add shade to the floor
 
 Choose **Draw → Shadows**. In Shattered Lands, **Auto walls** casts shade from the
-squares you blocked with 192. Wake of the Ravager shades its own walls in
+squares you blocked with 192, one square long, or two under the tall walls of
+areas 28, 29, 42 and 43. Wake of the Ravager shades its own walls in
 play. In both games you can add more:
 
 - **Scenery**: click a fixed object to cast its shadow, and again to remove it.
@@ -843,6 +845,8 @@ A warning about a reward won't stop you saving. To silence the warning
 that a flag is never set, select it in **Quest flags** and press
 **Suppress never-set warning**. This only marks the flag for the checker.
 The list also shows how full the map is, such as its tile numbers out of 255.
+The game can show 240 of them during one visit. On a map with more, the Loader
+puts the ones that look most alike together.
 
 A map you filled from scratch is also held against the maps the game came
 with. **Check area** warns when yours does what they hardly ever do:
@@ -854,6 +858,11 @@ with. **Check area** warns when yours does what they hardly ever do:
 - The scenery is spread evenly. In the games it stands in clumps, by walls
   and cliffs.
 - A plant or a stone hides part of a wall.
+- A shadow lies alone, or a cactus or pillar stands without its own. The games
+  often draw the two as separate objects. The warning names the one that is
+  missing and where it goes.
+- A piece is mirrored that the game never mirrors. Its light and shadow then
+  fall on the wrong side.
 - Four or more people, creatures or beds stand in even rows.
 
 It also looks for scenes the party can miss. A trigger drawn across a

@@ -932,4 +932,5 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-draj-people-figures.md) | The figures of Draj's six other people in both games, pixel by pixel; an old DOSBox window over the new one; few steady teals, plums and blues in Wake |
 | [2026-12-23](2026-12-23-draj-opens.md) | Draj before it opens to players: Pehtucl met again, paid, refused and frightened; the walk in by the sewers and out again; the golem, the high templar's Blur, a guard struck; the same on Dark Sun Recompiled |
 | [2026-12-23](2026-12-23-draj-kalkin.md) | Count Kalkin, Kurzak and the unsent letter in Draj: each way the letter can go, thefts and failed thefts, the two men in one cell, the scrolls given back, the spare bed |
+| [2026-12-23](2026-12-23-map-shadows.md) | The shadows on ten Grey Isles maps and Draj's three, before and after, whole maps from the running game; the 240 ground pictures a map may have |
 | [2026-12-23](2026-12-23-draj-pink-flash.md) | The pink flash on arriving in Draj, filmed before and after in both games and Recompiled, on foot and by jumps to 16 arrivals; the museum's portal kept moving |

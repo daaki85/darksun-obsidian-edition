@@ -30,6 +30,7 @@ EVEN = {"sl": 1.15, "wotr": 1.45}
 HIDING = .04
 SHOWN = 5  # pieces over walls told one by one
 ROW, SLACK, STRIDE = 4, 4, 7*SQ  # figures in an even row, and pixels: off their places, and from one to the next
+NEAR, SLIP = 12, 3  # pixels: how far a piece's other half stands at most, and off its usual place
 
 
 class Look(NamedTuple):
@@ -39,6 +40,13 @@ class Look(NamedTuple):
     even: float  # how far apart pieces stand, over what the same number thrown at random would. None: too few
     covering: list  # squares of loose pieces whose pictures hide a wall
     loose: int  # loose pieces there are
+
+
+class Customs(NamedTuple):
+    """How the game's own maps set their scenery down."""
+    off_walls: set  # objects they keep off walls: plants, stones, bones. A torch or a shelf is not one
+    halves: dict  # {an object they never set down alone: {each one it can stand with: (how far right, down)}}
+    unturned: set  # objects they use often and never mirror
 
 
 class Map(NamedTuple):
@@ -88,8 +96,11 @@ def stock_map(stock, area):
 def layout_map(stock, layout):
     imports = areaart.Imports(stock)
     region, extra = stock.build(layout, borrowed=imports)
-    return read(art.Files(chunks=[region, extra, imports.chunks, stock.objects]), layout["area"], stock.ground,
-                {**stock.objects, **imports.chunks})
+    place = read(art.Files(chunks=[region, extra, imports.chunks, stock.objects]), layout["area"], stock.ground,
+                 {**stock.objects, **imports.chunks})
+    # A piece in this map's own colours is the game's piece still.
+    own = {n: abs(ref) for n, ref in imports.refs.items() if isinstance(ref, int)}
+    return place._replace(things=[(*thing, own.get(obj, obj)) for *thing, obj in place.things])
 
 
 def open_ground(place):
@@ -228,18 +239,67 @@ def covering(place, ground):
     return found
 
 
-def habits(stock):
-    """The objects the game's own maps set down in the open and keep off walls: plants, stones, bones.
-    A torch or a shelf is not one. Seen once a game."""
-    if not hasattr(stock, "off_walls"):
-        seen, over = Counter(), Counter()
-        for n in own_maps(stock):
-            place = stock_map(stock, n)
-            for obj, _, covers in covering(place, open_ground(place)):
-                seen[obj] += 1
-                over[obj] += covers
-        stock.off_walls = {obj for obj, n in seen.items() if n >= 4 and over[obj] * 10 < n}
-    return stock.off_walls
+def kept_off(places):
+    seen, over = Counter(), Counter()
+    for place in places:
+        for obj, _, covers in covering(place, open_ground(place)):
+            seen[obj] += 1
+            over[obj] += covers
+    return {obj for obj, n in seen.items() if n >= 4 and over[obj] * 10 < n}
+
+
+def neighbours(things):
+    """[(thing, [(another object, how far right of it, how far down)] for those within NEAR)]."""
+    cells = {}
+    for thing in things:
+        cells.setdefault((thing[0] // SQ, thing[1] // SQ), []).append(thing)
+    found = []
+    for thing in things:
+        x, y, *_, obj = thing
+        around = (other for i in (-1, 0, 1) for j in (-1, 0, 1) for other in cells.get((x//SQ + i, y//SQ + j), ()))
+        found.append((thing, [(other[-1], other[0] - x, other[1] - y) for other in around
+                              if other[-1] != obj and abs(other[0] - x) <= NEAR and abs(other[1] - y) <= NEAR]))
+    return found
+
+
+def met(others, halves):
+    """Whether one of a piece's other halves stands in its place."""
+    return any(obj in halves and math.dist((x, y), halves[obj]) <= SLIP * 1.5 for obj, x, y in others)
+
+
+def halves(places):
+    """The pieces the game draws in two pictures: a cactus and its shadow, a pillar and its foot. See Customs."""
+    seen, spots, beside = Counter(), {}, []
+    for place in places:
+        for thing, others in neighbours(place.things):
+            seen[thing[-1]] += 1
+            spots.setdefault(thing[-1], Counter()).update(set(others))
+            beside.append((thing[-1], others))
+    found = {}
+    for obj, counts in spots.items():
+        for other in sorted({other for other, _, _ in counts}) if seen[obj] >= 4 else ():
+            at = {(x, y): n for (o, x, y), n in counts.items() if o == other}
+            count, (x, y) = max((sum(n for (u, v), n in at.items() if abs(u-x) <= SLIP and abs(v-y) <= SLIP), (x, y))
+                                for x, y in at)
+            # A cactus of two grounds has a shadow for each, so one shadow can go with less than half of them.
+            if count * 5 >= seen[obj] * 2:
+                found.setdefault(obj, {})[other] = x, y
+                found.setdefault(other, {})[obj] = -x, -y
+    whole = Counter(obj for obj, others in beside if obj in found and met(others, found[obj]))
+    return {obj: others for obj, others in found.items() if seen[obj] >= 4 and whole[obj] * 10 >= seen[obj] * 9}
+
+
+def unturned(places):
+    seen = Counter((thing[-1], thing[5]) for place in places for thing in place.things)
+    return {obj for obj, turned in seen if not turned and seen[obj, False] >= 8 and not seen[obj, True]}
+
+
+def customs(stock):
+    """Learnt from the game's own maps, once a game."""
+    if not hasattr(stock, "customs"):
+        places = [stock_map(stock, n) for n in own_maps(stock)]
+        stock.customs = Customs(kept_off(places), halves(places), unturned(places))
+    return stock.customs
 
 
 def own_maps(stock):
@@ -283,10 +343,29 @@ def called(layout):
     return {tuple(a["at"][:2]) for a in layout.get("actors", []) if a.get("group") in names}
 
 
+def unlike(place, ways):
+    """[(object, square, its missing other half, None if it is mirrored)] of pieces the game sets down otherwise."""
+    found = []
+    for (x, y, _, _, _, flipped, obj), others in neighbours(place.things):
+        if obj in ways.halves and not met(others, ways.halves[obj]):
+            found.append((obj, (x//SQ, y//SQ), ways.halves[obj]))
+        elif flipped and obj in ways.unturned:
+            found.append((obj, (x//SQ, y//SQ), None))
+    return found
+
+
+def told(squares, one, more, shown=SHOWN):
+    """The first few of a kind one by one, and the rest as a number."""
+    for x, y in squares[:shown]:
+        yield f"The piece at {x}, {y} {one}", (x, y)
+    if len(squares) > shown:
+        yield f"{len(squares) - shown} more pieces {more}", squares[shown]
+
+
 def warnings(stock, layout):
     """(words, square or None) for each way a map is unlike the ones the game shipped."""
-    place = layout_map(stock, layout)
-    found = look(place, habits(stock))
+    place, ways = layout_map(stock, layout), customs(stock)
+    found = look(place, ways.off_walls)
     wide = {side: n for side, n in found.borders.items() if n > BORDER}
     if wide:
         sides = ", ".join(f"{n} squares on the {side}" for side, n in wide.items())
@@ -301,10 +380,21 @@ def warnings(stock, layout):
         yield ("Scenery is spread evenly. Stand it in clumps by walls and cliffs, and leave ground clear between "
                f"(spacing {found.even:.2f}, where 1 is chance)"), None
     if len(found.covering) > HIDING * found.loose:
-        for x, y in found.covering[:SHOWN]:
-            yield f"The piece at {x}, {y} hides a wall. Plants, stones and bones stand clear of walls", (x, y)
-        if len(found.covering) > SHOWN:
-            yield f"{len(found.covering) - SHOWN} more pieces hide a wall", found.covering[SHOWN]
+        yield from told(found.covering, "hides a wall. Plants, stones and bones stand clear of walls", "hide a wall")
+    odd = unlike(place, ways)
+    alone = {}
+    for obj, at, wanted in odd:
+        if wanted:
+            alone.setdefault(obj, []).append(at)
+    for obj, squares in alone.items():
+        other, (right, down) = next(iter(ways.halves[obj].items()))
+        side = (f"{abs(right)} pixels to its {'right' if right > 0 else 'left'}, "
+                f"{abs(down)} {'below' if down > 0 else 'above'}")
+        yield from told(squares, f"(object {obj}) is half of a pair, often a thing and its shadow. The game always sets "
+                                 f"object {other} with it, {side}", f"like it (object {obj}) stand alone", 1)
+    yield from told([at for _, at, wanted in odd if not wanted],
+                    "is mirrored. The game never mirrors that one, so its light and shadow fall on the wrong side",
+                    "are mirrored that the game never mirrors")
     beds = [tuple(row[:2]) for _, row in layout.get("objects", []) if row and (
         islesart.scenery(row[4]) in ("bed", "pallet") or type(row[4]) is int and stock.names.get(abs(row[4])) == "Bed")]
     for points, what in ((set(place.people) - called(layout), "people or creatures"), (beds, "beds")):
@@ -328,7 +418,7 @@ def main(argv=None):
         places = [(n, stock_map(stock, n)) for n in own_maps(stock)]
     print(f"{'map':>18}  borders N S W E  mirror  repeats  even  over walls")
     for name, place in places:
-        found = look(place, habits(stock))
+        found = look(place, customs(stock).off_walls)
         even = "" if found.even is None else f"{found.even:.2f}"
         print(f"{name:>18}  {' '.join(f'{n:3}' for n in found.borders.values())}  {found.mirror[0]:6.2f}  "
               f"{found.repeats[0]:7.2f}  {even:>4}  {len(found.covering)} of {found.loose}")
