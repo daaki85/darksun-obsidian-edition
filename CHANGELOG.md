@@ -69,6 +69,12 @@ now ends early to make room). Seven answering spells at once, as from a Fireball
 (`spell_queue_full`). The spell sign on an item's box went by another item's plus (`use_sign_own_plus`; no item of the games' own shows it).
 **Dev**: `test_original_faults.py`, `playtest/fillevents.py`, `ravkeys.py effect` takes a spell and charges. Byte patches only: DSCLOG and DSCLOG2 are unchanged.
 
+**A caught thief is attacked, and at night hides first** (both games, #1424, branch `claude/caught-thief-fights`, the user's
+rules). **Changed: DSCLOG, DSCLOG2, the Loader**: every failed pick starts a fight, as a hostile spell outside a fight does, so
+friends, flags and an area layout's `attacked` actions follow; the move silently roll to slip away is gone. At night a
+thief no light falls on rolls hide in shadows first: hidden, +20 to the pick. The Trustee's own pick (`pensasks.pick_caught`)
+ends in a fight too. `USE_TAKEN`'s dead vulture code went ([played](playtest/logs/2026-12-23-caught-thief.md)).
+
 **The enemies cast their strongest spells** (both games, #1415, branch `claude/enemy-strong-spells`). **Fixed: the game**
 (`enemyspells.py`): its own enemies carry spells that they never cast:
 Flame Strike in Shattered Lands, looked up by a signed byte, and Chain Lightning, Prismatic Spray, Incendiary Cloud, Meteor
@@ -80,6 +86,10 @@ A box on the Options tab puts the old way back at once, in Dark Sun Recompiled t
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
 turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
 gold in leather. **Dev**: `BONE_SHADES`, `LEATHER_SHADES` (`spritegear.py`), `test_no_gold_in_bone_or_leather`.
+
+**Lamps shine at night again in Shattered Lands** (#1422, branch `claude/night-lights-mark`). **Fixed: DSCLOG**: the table of creatures' own
+spells (#1409) had been put between the two marks the Loader looks for, so no torch, lantern or Eternal Light Coin lit the
+night, on the maps or in the party's hands. Never released. **Dev**: `test_the_marks_where_the_loader_looks` reads the marks in both helpers.
 
 **Spells of its own for a creature of the area editor's** (both games, #1409, branch `claude/creature-spells`). **New**: **Sheet →
 Magic → Spells of its own** picks a creature's spells one by one, the mod's among them (`areacasts.py`, `areaeditspells.py`):

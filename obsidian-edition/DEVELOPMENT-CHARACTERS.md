@@ -760,12 +760,10 @@ the thing, the member and its thief level; undone by loading an earlier save, as
 each pass writes the table: the locks each member failed at the thief level it has now
 (`locks.barred`). A level gained, the pair is gone. The dice log names a barred try ("failed this lock
 at this thief level"). Verified: [log](../playtest/logs/2026-11-11-lock-retry.md); tests:
-tests/test_locks.py. **Pockets:** a thief caught (the pick and the move silently both
-failed) is remembered as `pickpocket.caught_key` (the person's key, the thief and its thief level),
+tests/test_locks.py. **Pockets:** a thief caught (a failed pick) is remembered as `pickpocket.caught_key` (the person's key, the thief and its thief level),
 and that thief is refused until its thief level is higher (the game's message in the story: "Kurzak
 remembers Daaki, and keeps a close hand on their purse.", which doesn't name the level; the reason
-in the dice log alone). One who fumbled but slipped away unnoticed may try again at once. Tests: tests/test_pickpocket.py's `test_caught_with_thieves_as_in_add`,
-`test_slips_away_with_thieves_as_in_add`.
+in the dice log alone). Tests: tests/test_pickpocket.py's `test_caught`.
 
 ## Hiding in shadows to backstab
 
@@ -1096,6 +1094,22 @@ of its own loaded (100h:4A4h) and let go of as the screen closes (`PP_CLOSE`,
 manager can fix up. The handler tells the two by its button ([BP+8]); another
 character on show takes the slot's handler off, and the game's redraw clears
 it. Verified in play (no log kept).
+
+**Caught, and attacked** (the user's rule, 2026-12-23, both games). Every failed pick is a thief caught: the Loader
+answers with `PICK_CAUGHT` (3) in `USE_TAKEN` (the sequel's `PICK_TAKEN`), and once the words are read the helper does
+what the game does for a hostile spell outside a fight. Shattered Lands' `CAUGHT_FAR` (the tail's, as 75570h-755A7h):
+the person's side (+1Dh) made the foes' (2), the fight's state (377Eh:19h) set to 1, so the map's main loop starts the
+fight, and 39Dh:02CDh(attacker, attacked) called. The sequel's `CAUGHT_T` (as 7E7E6h-7E838h): 18C9h:2E0Eh(thing, the
+thief's side), which picks the side to turn to by faction, 3C10h:19h, and 0695h:02ADh. The last routine of each runs the
+script the person's 65h command registered for being attacked: friends called in, flags set, an area layout's `attacked`
+action. A person with none fights alone. In the same frame as the message window, as a script may load overlays.
+
+**Hiding first** (the user's rule, 2026-12-23): at night (`stealth.night`), a thief with no light on them rolls hide in
+shadows (`stealth.hide_chance`, as in a fight) before the pick: hidden, `pickpocket.HIDDEN` (20: the +4 at someone's
+back, on d100) more, at most `THIEF_MOST`. The light is `NightTint.lit`, the things standing in a light that the night's
+to hit goes by, or one the thief carries (`carried_light`); nobody hides in a continual darkness lantern's dark
+(`NightTint.dark`: none can in total darkness, the Player's Handbook, p. 56). Infravision changes nothing (the same page).
+Played: [log](../playtest/logs/2026-12-23-caught-thief.md).
 
 Who has caught a thief, or given up their coins, the Loader keeps in `settings.json`, for this
 party, with the time on the game's clock of the try: a game loaded from before it has the clock

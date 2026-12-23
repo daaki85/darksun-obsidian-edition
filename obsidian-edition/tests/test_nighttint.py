@@ -433,6 +433,20 @@ def game(seconds, outdoors=True):
     return gd
 
 
+class HelperMarkTests(unittest.TestCase):
+    def test_the_marks_where_the_loader_looks(self):
+        """Both helpers as they ship have every mark the Loader asks for before it writes a light: the lanterns'
+        and torches' right before the night's (2026-12-23: a table put between the two left every lamp of
+        Shattered Lands dark), the world's lights' and the darkness lantern's behind them."""
+        for name in ("DSCLOG.EXE", "DSCLOG2.EXE"):
+            with self.subTest(helper=name), open(os.path.join(drawing.DOS, name), "rb") as f:
+                data = f.read()
+                at = data.find(b"LIGHTNIGHT") + 10
+                self.assertGreaterEqual(at, 10, "no LIGHTNIGHT")
+                self.assertEqual(data[at + nighttint.LIGHT_BYTES:][:4], b"WLD1")
+                self.assertEqual(data[at + nighttint.DARK_AT:][:4], b"DARK")
+
+
 class LoaderTests(unittest.TestCase):
     def test_dead_carrier_extinguishes_the_native_pool_with_lantern_still_worn(self):
         from dsloader import game as layout, lightart, rings

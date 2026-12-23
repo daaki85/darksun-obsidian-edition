@@ -433,6 +433,26 @@ def _trustee_like() -> bytes:
     return s.bytes(end=False)
 
 
+class PickCaughtTests(unittest.TestCase):
+    """A failed pick of the Trustee's own pocket ends his talk in a fight with him."""
+
+    def test_the_line_goes_on_to_the_fight(self):
+        script = b"".join(gpl.encode_op(o) for o in (
+            (0x4F, [("n", 98), ("str", "You find a key! ")]), (0x4F, [("n", 98), ("str", pensasks.FAILED)]),
+            (0x67, []), (0x15, [])))
+        ops = gpl.decode(script, b"")
+        out = pensasks.pick_caught(script, b"")
+        self.assertEqual(out[:ops[1].at], script[:ops[1].at])
+        self.assertEqual(out[ops[2].at:len(script)], script[ops[2].at:])
+        jump = next(o for o in gpl.decode(out, b"") if o.at == ops[1].at)
+        self.assertEqual((jump.code, jump.args), (0x64, [("n", len(script))]))
+        added = [(o.code, o.args) for o in gpl.decode(out[len(script):], b"")]
+        self.assertEqual([c for c, _ in added], [0x4F] * 4 + [0x22, 0x08, 0x35, 0x31])
+        self.assertEqual(added[4][1], [("n", 18), ("n", -89), ("n", 2), ("n", 0)])
+        self.assertEqual(pensasks.pick_caught(out, b"", script), out)  # (once)
+        self.assertEqual(pensasks.pick_caught(script[:ops[1].at], b""), script[:ops[1].at])
+
+
 class KeyKeptTests(unittest.TestCase):
     """A key picked and then the way to Dinos asked in the same talk: given before he sets off;
     a game already caught (the key stolen, still in his pocket) gets its pick back."""
