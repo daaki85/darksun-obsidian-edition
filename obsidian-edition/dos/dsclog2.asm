@@ -7432,11 +7432,61 @@ ww_setup:
         stosw
         loop .ref
         mov word [es:di], (WW_AREA + 1) * 18 ; size of selector 3D0h
+        call fx_setup
         pop es
         pop ds
         popad
         pop bp
         iret
+; FX_SETUP: (WW_SETUP's, BP its frame) the game's table of effects (selector 318h: 113 records of 31 bytes, a name and
+; its icon) has no room past its end: the bytes there are selector 320h's, the monsters' special powers left to use
+; (28 entries of 33 bytes, one filled in as a monster first needs its own), and the game wrote over the names of the
+; mod's own effects 113-119 (ravspells.EFFECTS), which the Loader puts after the table in the program's file. All of
+; them copied here before the game runs, its two readers' segments (FX_REFS) pointed at the copy, and the game's own
+; bytes given back as zeros, as its file has them. DS, ES and the registers but BP lost (WW_SETUP puts them back).
+FX_SEG    equ 0x3C87                    ; (the program's: selector 318h's segment)
+FX_RECORD equ 31
+FX_GAME   equ 113                       ; (the game's own records: 0-112)
+FX_COUNT  equ 120                       ; (with the mod's: a creature's effect bits are 15 bytes)
+section tailz
+align 16
+fx_table times (FX_COUNT * FX_RECORD + 1) & ~1 db 0
+FX_TABLE_PARA equ ((tail_mid - tail_start) + (fx_table - tailz_start)) / 16 ; (its paragraph in the tail)
+section tail
+fx_setup:
+        mov ax, [bp + 4]
+        add ax, FX_SEG
+        mov ds, ax
+        mov dx, cs
+        add dx, FX_TABLE_PARA
+        mov es, dx
+        xor si, si
+        xor di, di
+        mov cx, FX_COUNT * FX_RECORD / 2
+        rep movsw
+        mov es, ax
+        mov di, FX_GAME * FX_RECORD
+        mov cx, (FX_COUNT - FX_GAME) * FX_RECORD
+        xor al, al
+        rep stosb
+        push cs
+        pop ds
+        mov si, fx_refs
+        mov cx, (fx_refs_end - fx_refs) / 4
+.ref:   lodsw
+        add ax, [bp + 4]
+        mov es, ax
+        lodsw
+        mov di, ax
+        mov ax, dx
+        stosw
+        loop .ref
+        mov word [es:di], FX_COUNT * FX_RECORD ; size of selector 318h
+        ret
+; DOS relocation words for 3C87h. The last word is the overlay selector.
+fx_refs dw 0x1C5F,0x5A4
+        dw 0x45E8,0x318
+fx_refs_end:
 ; HS_AREAS: the 8th- and 9th-level wizard spells' areas (ravhigh.AREAS): the game's area table gives each area the
 ; spell it acts for (+0: a lasting area's damage, an instant one's targets are that spell's), so a new spell needs
 ; an area of its own. Each its template's (the offset in the copy), the place it takes (one the game's records
