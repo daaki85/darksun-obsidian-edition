@@ -107,7 +107,7 @@ can be told where to go: on a full map one of them may find no room on the first
 Played by three parties with the game's Computer Control and weapons alone, their hit points full before nearly every fight
 ([the log](../../../../playtest/logs/2026-12-23-draj-side-by-side.md)).
 
-Lost is the damage taken as a share of the party's hit points. A party that casts does better.
+Lost is the damage taken as a share of the party's hit points.
 
 | Fight | Levels 8 to 10, +1 weapons | Levels 8 to 11 | Levels 9 to 12, the best gear |
 | --- | --- | --- | --- |
@@ -119,6 +119,20 @@ Lost is the damage taken as a share of the party's hit points. A party that cast
 
 The guards of the city and the villa are 4th to 7th level, as the books have them, and cost such a party next to nothing.
 The end is the test.
+
+Played again by a party that casts, and by small ones with weapons alone:
+
+| Fight | Levels 8 to 11, casting | Three people | Two people |
+| --- | --- | --- | --- |
+| Maxtlixoco at full strength | 45% with Stoneskin and Haste, else lost | Lost | Lost |
+| Maxtlixoco weakened by the bowl | 15%, turned by the party's own preserver | | 9%, by the queen's help |
+| The golem and two Elite Guards | 21% | 40% | Lost once, 76% once |
+| The last patrol | 34% | 52%, one fell | Lost |
+| Ydris's men | 10% | | |
+
+No fight changes with the size of the party. Two people can still see the chapter through without the three hard fights: the
+queen's help (or a preserver or psionicist at the bowl), the captives freed before the bowl breaks, so that they may run from the
+golem, and Balint's grain opened, so that the market's people stand in the patrol's way.
 
 ## The endings
 
