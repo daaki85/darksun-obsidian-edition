@@ -145,6 +145,11 @@ def check_slot(stock, layout, path):
             raise ValueError(f"Area {dst}. {slot.state}")
 
 
+def region_file(game, n, copy=False):
+    """Region N's file in the game's folder, or (COPY) the Loader's own of it in the dos folder."""
+    return f"RGN{n:02X}.GFF" if game == "sl" else f"RGN{n:03X}{'2' if copy else ''}.GFF"
+
+
 class Stock:
     def __init__(self, folder, game, other_folder=None):
         self.other_folder = other_folder
@@ -156,9 +161,7 @@ class Stock:
         self.regions = {}
 
     def filename(self, n, copy=False):
-        if self.game == "sl":
-            return f"RGN{n:02X}.GFF"
-        return f"RGN{n:03X}{'2' if copy else ''}.GFF"
+        return region_file(self.game, n, copy)
 
     def region(self, n):
         if n not in self.regions:
@@ -612,21 +615,18 @@ def _install(folder, dos, game, other_folder, paths=None):
     if book.get("active"):
         gff.write_atomic(str(item_path), json.dumps(before_numbers).encode())
     areamusic.clear(dos, game)
-    if not paths and not marker.exists():
-        return
-    stock = Stock(folder, game, other_folder)
-    # Normal overrides have already been refreshed or removed by the Loader.
+    # Normal overrides have already been refreshed or removed by the Loader. Any other region's copy is an
+    # earlier start's layout, listed in the marker or not (a marker lost or cut short left the map in, #1477).
     normal = (set(ravager.region_copies()) if game == "wotr" else
               {kalzith.REGION_FILE, *(worldgear.region_file(n) for n in worldgear.regions(
                   worldgear.GIFTS + worldgear.MAGIC))})
-    if marker.exists():
-        for key in json.loads(marker.read_text()):
-            n = int(key)
-            if n in SLOTS[game] and stock.filename(n) not in normal:
-                (dos / stock.filename(n, True)).unlink(missing_ok=True)
-        marker.unlink()
+    for n in SLOTS[game]:
+        if region_file(game, n) not in normal:
+            (dos / region_file(game, n, True)).unlink(missing_ok=True)
+    marker.unlink(missing_ok=True)
     if not paths:
         return
+    stock = Stock(folder, game, other_folder)
     scripts = dos / (ravager.SCRIPT_COPY if game == "wotr" else kalzith.SCRIPTS_FILE)
     raw = scripts.read_bytes()
     chunks = gff.read_gff(raw)

@@ -383,6 +383,22 @@ class LaunchTests(unittest.TestCase):
             finally:
                 launch.SETTINGS = saved
 
+    def test_the_sequels_folder_is_not_shattered_lands(self):
+        """Wake of the Ravager's folder, picked or remembered as Shattered Lands' (#1474)."""
+        from dsloader import ravager
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "SETTINGS", os.path.join(d, "s.json")), \
+                mock.patch.object(launch, "candidate_dirs", lambda: iter(())), \
+                mock.patch.dict(launch._SEARCHED, clear=True):
+            wake = make_game(d, cloud_saves=False)
+            self.assertTrue(launch.is_sl_dir(wake))
+            with open(os.path.join(wake, "DSUN.EXE"), "wb") as f:
+                f.truncate(ravager.WOTR_SIZE)
+            self.assertFalse(launch.is_sl_dir(wake))
+            self.assertIn("holds Wake of the Ravager", launch.why_not_sl(wake))
+            launch.save_settings({"game_dir": wake})
+            self.assertIsNone(launch.find_game_dir())
+            self.assertEqual(launch.find_game_dir(wake), wake)  # (the running game's own, as given)
+
     def test_drives_searched_once_and_only_when_needed(self):
         """The saved folder is tried before any drive; the drives' search (each drive only as far
         as needed: candidate_dirs is a generator) is made once a run, its answer kept."""

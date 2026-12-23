@@ -2082,6 +2082,17 @@ class AreaChecks:
         self.assertEqual(set(ref), {"game", "area", "tile"})
         self.assertEqual(self.stock.build(json.loads(json.dumps(window.layout)))[0], window.region)
 
+    def test_a_removed_layouts_map_goes_without_its_index(self):
+        """An earlier start's copy of a region, no layout left, and the index of them lost or cut short (#1477)."""
+        for index in (None, "[2"):
+            with self.subTest(index), tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+                copy = Path(tmp, areas.region_file(self.game, 2 if self.game == "sl" else 50, True))
+                copy.write_bytes(b"an earlier start's")
+                if index:
+                    Path(tmp, self.game + "-areas.json").write_text(index)
+                self.assertIsNone(areas.install(self.stock.folder, tmp, self.game))
+                self.assertEqual((areas.LEFT_OUT, list(Path(tmp).iterdir())), ([], []))
+
     def test_install_and_remove(self):
         stock, src, dst = self.stock, self.src, self.dst
         with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
