@@ -42,7 +42,7 @@ def _plain(x, y, left, top, light) -> Tone:
 
 def _studs(x, y, left, top, light) -> Tone:
     stud = (y - top) % 2 == 1 and (x - left + (y - top) // 2 * 2) % 4 == 1
-    return .1 + .8 * light, (214 if light > .6 else 212 if light > .3 else 211) if stud else None
+    return .1 + .8 * light, (214 if light > .6 else 213 if light > .3 else 211) if stud else None
 
 
 def _rings(x, y, left, top, light) -> Tone:
@@ -115,12 +115,14 @@ SCALE_GUARD = ((2, 4), (1, 5), (0, 5), (0, 3))
 # The shades are those of the kinds' own pictures in the pack (objects 1022-1038). Where a step names two or three,
 # they are mixed at random, as the games' artists mixed them.
 LEATHER = Kind((129, (129, 134), (134, 128), (135, 134), (136, 135), (136, 137), 138, 139), _plain, SMALL_GUARD)
-STUDDED = Kind((254, 129, (207, 129), (129, 74), (205, 74), (74, 205), 130), _studs, SMALL_GUARD)
+STUDDED = Kind((254, (254, 129), (129, 254), (207, 129), (129, 74), (74, 207), (205, 74)), _studs, SMALL_GUARD)
 RING = Kind((208, (207, 208), 207, (205, 207), (194, 205), (205, 194), 206), _rings, SMALL_GUARD, mail=True)
 SCALE = Kind(BONE, _scales, SCALE_GUARD, off=True)
-CHAIN = Kind((208, 209, 209, 210, (211, 210), 212, 213, (213, 214), (214, 51), 215), _chain,
+# (Mail and plate as well in the shades of the mail the games' own people wear, picture 1484: never gray alone.)
+CHAIN = Kind(((208, 48), (48, 69, 209), (69, 209, 48), (49, 210, 129), (210, 49, 24), (211, 24, 212), (212, 25), (213, 27),
+              (214, 28), (215, 31)), _chain,
              ((1, 3), (0, 4), (0, 4), (0, 3)), mail=True)
-PLATE = Kind((209, 210, 211, (211, 49), 212, 213, (214, 51), 215), _plate, ((2, 4), (1, 5), (0, 5), (0, 5), (0, 3)), off=True)
+PLATE = Kind(((208, 48), (48, 209), (49, 210), (210, 24), (24, 211), (25, 212), (27, 213), (28, 214), (31, 215)), _plate, ((2, 4), (1, 5), (0, 5), (0, 5), (0, 3)), off=True)
 GREY_SCALE = SCALE._replace(shades=(17, 20, 22, 25, 28, 31, 52))
 DRAKE = SCALE._replace(shades=(208, 188, 53, 54, 55, 56, 57))
 SHIMMER = PLATE._replace(shades=(17, 20, 23, 26, 28, 31, 52, WHITE), tone=_plain)
@@ -205,6 +207,7 @@ def fit(pose, out, parts) -> Body:
     for bit in (co.LEFT_FOOT, co.RIGHT_FOOT):
         sole = max((y for _, y in regions[bit]), default=0)
         shins |= {(x, y) for x, y in regions[bit] if y < sole - 1}
+    shins -= placed(costume.regions[co.LEGS])  # (a robe hangs over the greaves)
     cape = placed((x, y) for x, y, _ in costume.cloak) if costume.native_cloak else set()
     arm = (regions[co.FOREARM] | bare | fists | shoulders) - thighs - hips - feet - head - bow
     skin = {(x, y) for x, y in arm if isinstance(out[y][x], Skin)}
@@ -415,17 +418,30 @@ def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: 
     if pose.model in HALF_GIANTS:
         worn = {piece: kind._replace(tone=_big_scales) if kind.tone is _scales else kind for piece, kind in worn.items()}
 
+    ink = [(x, y) for y, row in enumerate(source) for x, p in enumerate(row) if p is not None and (x, y) not in body.bow]
+    left, right = min(x for x, _ in ink), max(x for x, _ in ink)
+    top, bottom = min(y for _, y in ink), max(y for _, y in ink)
+
+    def across(lit):
+        # The games' light falls from the upper left, over the whole figure.
+        return {(x, y): max(0, min(1, light + .13 - .16 * (x - left) / (right - left + 1) - .12 * (y - top) / (bottom - top + 1)))
+                for (x, y), light in lit.items()}
+
     def light(piece):
-        return _light(piece, source)
+        return across(_light(piece, source))
+
+    def mail_light(piece):
+        return across(_folded(_round(piece), source, .25))
 
     guards = _guards(pose, source, body, parts, worn[CHEST]) if CHEST in worn else []
     shoulders = set().union(*guards)
+    whole = sum(end - start for start, end in _guard(worn[CHEST], pose.model)) if guards else 0
     if LEGS in worn:
         cells = set(body.shins)
         if worn[LEGS].mail:
             cells |= {(x, y) for x, y in body.thighs if isinstance(source[y][x], Skin)}
         drawn[LEGS] = _whole(cells - body.cape - covered)
-        _lay(out, drawn[LEGS], worn[LEGS], _round if worn[LEGS].mail else light)
+        _lay(out, drawn[LEGS], worn[LEGS], mail_light if worn[LEGS].mail else light)
     if ARMS in worn:
         kind, cells = worn[ARMS], body.forearms - body.cape
         if kind.mail:
@@ -442,12 +458,16 @@ def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: 
                 for x, y in elbow - covered:
                     out[y][x] = 209
         drawn[ARMS] = _whole(cells - shoulders - covered)
-        _lay(out, drawn[ARMS], kind, _round if kind.mail else light)
+        _lay(out, drawn[ARMS], kind, mail_light if kind.mail else light)
     for guard in guards:
-        _lay(out, guard, worn[CHEST], lambda piece: _folded(_dome(piece), source, .3))
-        if worn[CHEST].tone is _plate and len(guard) > 9:  # (its one glint)
+        dome = across(_folded(_dome(guard), source, .3))
+        _lay(out, guard, worn[CHEST], lambda piece: {p: dome[p] for p in piece})
+        if worn[CHEST].tone is _plate and len(guard) > max(9, .6 * whole):
+            # Its glint: one bright pixel, and a paler one beside it.
             x, y = min(guard, key=lambda p: (-_dome(guard)[p], p))
-            out[y][x] = WHITE if pose.model not in NARROW else 217
+            out[y][x] = 52
+            if (x + 1, y) in guard:
+                out[y][x + 1] = 31
     if CHEST in worn:
         drawn[CHEST] = shoulders
     return drawn

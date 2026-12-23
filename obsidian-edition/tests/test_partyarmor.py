@@ -10,13 +10,19 @@ SETS = {"leather": (6, 7, 8), "ring": (9, 10, 11), "studded": (12, 13, 14), "bon
 FIGURES = range(300, 313)  # (a thri-kreen wears its own)
 
 
+def outfit(figure, role):
+    """ROLE's name in FIGURE's own outfits."""
+    return {"Cleric": "Priest", "Fighter": "Warrior"}.get(role, role) if figure in (300, 301) else role
+
+
 class DrawingTests(unittest.TestCase):
     def test_colours(self):
         """Every shade is one that no region of Shattered Lands changes, and the bone's are its own in the sequel."""
         kinds = {kind for _, kind in sg.PARTY_ARMOUR.values()}
+        fixed = {*sg.STEADY, 254}  # (254 is the games' black, outside the ranges a region changes)
         for kind in kinds:
             for step in kind.shades:
-                self.assertTrue(set(step if isinstance(step, tuple) else (step,)) <= set(sg.STEADY), kind)
+                self.assertLessEqual({int(c) for c in (step if isinstance(step, tuple) else (step,))}, fixed)
         for step in pa.BONE:
             for shade in step:
                 self.assertIn(shade.wake, range(224, 232))
@@ -36,14 +42,14 @@ class FigureTests(unittest.TestCase):
         cls.pics = sprites.Dresser.for_game(None, str(Path(os.environ["DSUN_OBJECTS"]).parent)).pics
 
     def frames(self, figure, combat, armour, role):
-        picture = self.pics.build(figure, combat, {}, armour, role=role)
+        picture = self.pics.build(figure, combat, {}, armour, role=outfit(figure, role))
         return [art.decode_frame(picture, f)[2] for f in range(picture[4])]
 
     def test_every_kind_shows_and_the_class_stays(self):
         """On every race and class each kind shows from the front, unlike any other, and most of the figure is still
         the class's own clothes."""
         for figure in FIGURES:
-            for role in ("Cleric", "Fighter", "Gladiator", "Thief"):
+            for role in ("Cleric", "Fighter", "Gladiator", "Psionicist" if figure in (308, 309) else "Thief"):
                 bare = self.frames(figure, False, (), role)[3]
                 ink = sum(p is not None for row in bare for p in row)
                 looks = set()
