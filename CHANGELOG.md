@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A caught thief gets an answer of their own** (both games, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
+`caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the
+game's saved number 196, so DSCLOG and DSCLOG2 are unchanged. Everyone who talks on the Grey Isles has words for a thief, and the
+ssurran village and the giants' camp still come to help ([played](playtest/logs/2026-12-23-caught-thief.md)).
+
 **Prismatic Spray with its seven rays** (Wake of the Ravager, branch `claude/prismatic-spray`). **Fixed: the game**: the 7th-level
 wizard spell did 1d4 damage and no more. Each creature in the cone is now struck by one of the Player's Handbook's seven rays,
 1d8 (an 8: two), and one under 8 Hit Dice is blinded as well (`prismatic.py`, DSCLOG2's PRISMATIC SPRAY). The dice log names each
