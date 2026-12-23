@@ -1596,7 +1596,8 @@ REGIONS_SHORT = {0x01: "Forest", 0x32: "Tyr", 0x33: "Alliance", 0x34: "Pyramid",
 def region_short(region: Optional[int]) -> str:
     if region is None:
         return ""
-    return REGIONS_SHORT.get(region) or f"Area {region:02X}h"
+    from . import areaquests, quests  # (areaquests: an area made with the editor, by the name its map gives it)
+    return REGIONS_SHORT.get(region) or areaquests.place(region, quests.WOTR) or f"Area {region:02X}h"
 
 
 # Quick save, quick load and autosave (quicksave.py) on DSCLOG2's QUICK SAVES: its header's fields past
