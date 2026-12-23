@@ -426,9 +426,9 @@ they are.
 #### The enemies' strongest spells
 
 The games' own enemies know spells that a fault of each game kept them from ever casting. Now they cast them, and those
-fights are somewhat harder, though none of the new spells hits harder than the Fireball the Lord Warrior always had. In
-Shattered Lands two druids get Flame Strike. In Wake of the Ravager the wizards of level 14 get Chain Lightning, the templars of level 15 Blade Barrier and Firestorm, and the Lord Warrior Chain Lightning,
-Prismatic Spray, Incendiary Cloud and Meteor Swarm. A party member under Computer Control in Wake
+fights are somewhat harder. In Shattered Lands two druids get Flame Strike. In Wake of the Ravager the wizards of level 14 get Chain Lightning, the templars of level 15 Blade Barrier and Firestorm, and the Lord Warrior Chain Lightning,
+Prismatic Spray, Incendiary Cloud and Meteor Swarm. [His Prismatic Spray](MAGIC.md#spell-lists) can take a member
+out of the fight with one failed save. A party member under Computer Control in Wake
 picks from the same spells, if it knows them.
 
 **Switch** (at once; in Shattered Lands a caster that has already had a turn changes in its next fight): *Enemies cast their strongest spells*. Untick it for the fights as the games had them. How it works:

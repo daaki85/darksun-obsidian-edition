@@ -658,12 +658,18 @@ monsters' alone: no character learns it.
 *Without the mod:* Magical Plague and Disruption could not be cast anywhere ("out of range"), Wall of Ash
 drew no wall, Reverse Winds and Rift did nothing.
 
-**The sequel's 8th and 9th-level wizard spells the mod puts right** (the others work as the game has them):
+**The sequel's 7th to 9th-level wizard spells the mod puts right** (the others work as the game has them):
 
 - **Bigby's Clenched Fist** summons Bigby's Fist, a fist of force with its own figure, that fights for the
   caster at its whole level (the game summoned a Magma Golem).
 - **Monster Summoning VI and VII** each roll on their own list of monsters (the game always sent a Magma
   Golem); IV's and V's rolls that named no monster now name one.
+- **Prismatic Spray** (7th) strikes each creature in its cone with one of seven rays at random, as in the
+  Player's Handbook: red, orange or yellow for 20, 40 or 80 damage (half on a save); green, a poison that
+  kills (20 damage on a save); blue, turned to stone; indigo, insane; violet, sent to another plane for
+  good (a save stops each). One creature in eight is struck by two rays, and one of fewer than 8 Hit Dice is
+  blinded for 2 to 8 rounds as well, with no save. Stone and insanity end with the fight for your party. In
+  the game the spell did 1d4 damage and no more. The Lord Warrior knows it too.
 - **Mordenkainen's Sword** (7th) and **Laeral's Invisible Blade** strike: the game's sword had no attacks.
 - **Incendiary Cloud**: 1d2 fire a round for every 2 caster levels (5d2 at most), half on a save (the game's
   was 1d4).

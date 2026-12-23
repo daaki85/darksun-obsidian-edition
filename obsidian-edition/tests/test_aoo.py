@@ -90,6 +90,8 @@ class ThreatTests(unittest.TestCase):
         self.assertEqual(aoo.threats(gd, HDR, MOVER, [FOE]), {})
         gd.effect_list = [game.Effect(FOE, 0, game.PARALYZED_EFFECT)]
         self.assertEqual(aoo.threats(gd, HDR, MOVER, [FOE]), {})
+        gd.effect_list = [game.Effect(FOE, 0, game.PETRIFIED_EFFECT)]
+        self.assertEqual(aoo.threats(gd, HDR, MOVER, [FOE]), {})
         gd.effect_list, gd.status[FOE] = [], game.OUT_COLD
         self.assertEqual(aoo.threats(gd, HDR, MOVER, [FOE]), {})
 
