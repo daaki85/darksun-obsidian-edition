@@ -7,8 +7,8 @@ from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
 
-from . import (arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal,
-               kalzith, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+from . import (areacasts, arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
+               journal, kalzith, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -383,7 +383,7 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
         from . import areasheet
         if not creature or len(records) < 2:
             raise ValueError("Select a creature with a sheet")
-        areasheet.apply(records, rav, actor["sheet"], stock)
+        areasheet.apply(records, rav, areacasts.changed(actor), stock)
         if areasheet.has_own(actor["sheet"]):
             sheet = bytearray(records[1].data)
             struct.pack_into("<h", sheet, 14 if rav else 16, -number)
@@ -773,6 +773,7 @@ class Story:
         self.editing = not getattr(imports, "installing", False)
         self.figures = {}
         self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
+        self.lists = {}  # {spells of a creature's own: their spell set} (areacasts)
         self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
@@ -787,6 +788,7 @@ class Story:
         # A disguise's true form when revealed: stats for the doppelganger made in its place
         # (the greater doppelgangers who play the patriarch and Dirssa).
         self.unmasked = {}
+        self.casters = {}  # ... and that form's own spells
         self.spoils = {}  # (what a disguise's true form carries)
         self.bound = {}  # ... and the stats laid over those when the face-binder holds it (reveal-bound)
         self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
@@ -1094,6 +1096,8 @@ class Story:
     def true_form(self, obj, ref):
         """The foe disguise OBJ turns into, carrying what the actor's loot names."""
         foe = isles.build(self.imports, ref)
+        if obj in self.casters:
+            self.own_spells(self.imports.chunks, foe, *self.casters[obj])
         if self.spoils.get(obj):
             add = ravgear.with_pack_items if self.stock.game == "wotr" else dataitems.with_items
             self.imports.chunks["RDFF", foe] = add(self.imports.chunks["RDFF", foe],
@@ -1387,12 +1391,28 @@ class Story:
         command(script, 0x4f, 98, kalzith.CLEAR)
         script.shown = 0
 
+    def own_spells(self, made, obj, spells, part, parts):
+        """Give a creature SPELLS of its own: a spell set only the helpers know (areacasts), the same for all of
+        the map's with the same spells."""
+        from . import areasheet
+        variant = self.stock.game
+        if tuple(spells) not in self.lists:
+            rows = areacasts.rows(self.stock, spells)
+            n = self.lists[tuple(spells)] = areacasts.number(variant, self.numbers, part, parts)
+            self.imports.casts[n] = rows
+        records, end = dataitems.records(made["RDFF", obj])
+        sheet = bytearray(records[1].data)
+        sheet[areasheet.FIELDS["spell set"].address(variant == "wotr")] = self.lists[tuple(spells)]
+        struct.pack_into("<h", sheet, 14 if variant == "wotr" else 16, -obj)  # (a character sheet of its own)
+        records[1] = records[1]._replace(data=bytes(sheet))
+        made["RDFF", obj] = dataitems.chunk(records, end)
+
     def share_sheet(self, made, actor, source, obj):
         """Give people whose finished sheets are the same one character sheet, as the game's own guards
         have, though their pictures differ (its slaves 125 to 127 do): the engine keeps one for each own
         word, and once they run out makes nobody."""
         from . import areasheet
-        if not areasheet.has_own(actor["sheet"]):
+        if not actor.get("spells") and not areasheet.has_own(actor["sheet"]):
             return  # (the creature's own sheet, unchanged: shared already)
         records, end = dataitems.records(made["RDFF", obj])
         sheet, word = bytearray(records[1].data), 14 if self.stock.game == "wotr" else 16
@@ -2023,11 +2043,14 @@ class Story:
             for x, y, _, _, n in entries:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
-        parts = self.numbers.moved(areanumbers.OBJECT, [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors])
+        places = [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors]
+        parts = self.numbers.moved(areanumbers.OBJECT, places)
+        self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked killed light")
+                        "sight attacked killed light spells")
             light = arealights.check(actor)
+            spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
                 raise ValueError("Only a creature sees the party or is attacked")
             if "sight" in actor and actor["mood"] == "hostile":
@@ -2122,7 +2145,11 @@ class Story:
             look = islesart.LOOKS.get(islesart.scenery(ref) or (ref if isinstance(ref, int) else source))
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
                               fought(self.layout, actor), look))
-            if "sheet" in actor and "mood" in actor:
+            if spells and self.imports:
+                self.own_spells(made, obj, spells, part, parts)
+                if "unmasked" in actor:
+                    self.casters[obj] = spells, part, parts
+            if (spells or "sheet" in actor) and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.

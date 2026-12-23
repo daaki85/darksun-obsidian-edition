@@ -2,7 +2,7 @@
 
 A save made on a new map holds numbers the Loader gave out: each talk and trigger by its row in the game's
 table of script entries (GPLI), each person and thing by its object, what was searched by its bit of a saved
-word, each item by its slot. The Loader builds the maps anew at every start. Were the numbers given in building order, one
+word, each item by its slot, a creature's own list of spells by its spell set. The Loader builds the maps anew at every start. Were the numbers given in building order, one
 more map, person or trigger would move all that come after it, and a save would find another's talk or
 goods in its place. So a number once given stays with its part, and is never given to another.
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import gff
 
-ENTRY, OBJECT, WORD, ITEM, FIND = KINDS = "entry", "object", "word", "item", "find"
+ENTRY, OBJECT, WORD, ITEM, FIND, LIST = KINDS = "entry", "object", "word", "item", "find", "list"
 # Rows of the table of script entries. The game looks a row up by its number, so they need not follow on from its
 # own, or from those of the Loader's other scripts, whose count moves with the Options tab.
 SHIPPED_ENTRIES, OWN_ENTRIES = range(20000, 26000), range(26000, 32000)

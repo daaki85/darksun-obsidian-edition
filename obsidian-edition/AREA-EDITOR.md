@@ -699,6 +699,25 @@ Choose classes first. The spell menu offers the sets found on stock
 creatures with the same classes in this game. Clear a previous set
 with zero if you change classes. Kit, Kit 2 and Kit 3 select choices
 within the corresponding classes. Leave unused choices at zero.
+
+**Spells of its own**, on the same page, gives a creature spells you pick
+one by one: up to 7 in Shattered Lands and 15 in Wake. The list holds the
+game's own spells and the mod's, such as Spook, Whirlwind, Blade Barrier and
+Harm. The line under it says how the creature uses the one you select.
+
+* The creature needs INT 10 and a wizard or priest class. The window says
+  the highest level it can cast. **Check area** warns about a spell it
+  can't.
+* Its casts run out. In Shattered Lands it has as many of each level as its
+  class and level allow. In Wake it casts each spell twice at most, so give
+  it several. A creature wounded before the fight has fewer.
+* It picks a spell at random and prefers the strong ones. It won't throw a
+  fireball at a crowd of its own friends.
+* It heals itself at half its hit points or less. It uses a touch spell on
+  a foe standing next to it.
+* A spell from the other book is cast at the creature's own level: a wizard
+  can have Heal.
+
 Gear uses a matching party outfit as a guide. Inspect weapons and
 armour in play, especially on creatures with unusual proportions.
 Wake needs the linked SL installation for stock outfit layers.

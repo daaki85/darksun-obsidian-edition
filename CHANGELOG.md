@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Spells of its own for a creature of the area editor's** (both games, branch `claude/creature-spells`). **New**: **Sheet →
+Magic → Spells of its own** picks a creature's spells one by one, the mod's among them (`areacasts.py`, `areaeditspells.py`):
+up to 7 in Shattered Lands and 15 in Wake. DSCLOG and DSCLOG2 keep a table of them and the computer weighs, aims and casts
+them as the game's: touch spells at a foe beside it, healing on itself at half its hit points. **Fixed: the game**: Harm in
+Shattered Lands left its target 1d4 hit points only in the box's words. It did 3d8+3, the party's too. **Fixed**: an autosave on an
+added map in Wake carries the map's own name, not "Area 47h". **Dark Sun Recompiled needs its lists for both helpers.**
+
 **Lights and music for the area editor, and the rest of Wake's story tools** (branch `claude/map-lights-music-sky`). **New**, both
 games: **Placement** gives a person a torch or a lantern (`arealights.py`), and **This map** picks the map's music (`areamusic.py`),
 in Wake one track for the map and one for its fights. Wake's added maps get what Shattered Lands' had: an open or roofed sky, the
