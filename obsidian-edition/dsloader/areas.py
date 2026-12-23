@@ -590,7 +590,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         ours = areanumbers.shipped_layouts(game)
         paths = sorted((LAYOUTS / game).glob("*.json"), key=lambda p: (p.name not in ours, p.name))
     marker = dos / (game + "-areas.json")
-    from . import areaitems, areamusic, ravitems
+    from . import areaitems, areamusic, messengers, ravitems
     item_path = dos / (game + "-area-items.json")
     book = areaitems.read(dos, game)
     before_numbers = {"reserved": book["reserved"]} if "reserved" in book else {}  # (an older Loader's: areanumbers)
@@ -681,6 +681,8 @@ def _install(folder, dos, game, other_folder, paths=None):
                 # (a layout's own art numbered there keeps it: the map stays empty, as before)
                 edits[key] = areamap.overview(region, dst, art["PAL ", dst])
             claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
+            if game == "sl":
+                messengers.readable(trial, ("MAS ", dst))
             arealimits.require_room(arealimits.measure(borrowed, region, trial, edits))
             areastory.retire_entries(borrowed.numbers, trial)
             required = layout.get("requires", [])

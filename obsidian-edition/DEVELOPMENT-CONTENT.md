@@ -32,6 +32,7 @@
   - [The cooked vulture](#the-cooked-vulture)
   - [Defilers' scrolls](#defilers-scrolls)
   - [Festivals](#festivals)
+  - [The four messengers](#the-four-messengers)
 
 ## Mirror Image
 
@@ -2003,3 +2004,48 @@ body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
   SEGOBJEX for one that had none, and the Leather Helm +1 object 2756 with the game's leather helm's
   object and picture, 1021).
 - Tests: `test_festivals.py`.
+
+## The four messengers
+
+`messengers.py`, Shattered Lands (2026-12-23). The game has one messenger (object 194, area 9) and one scroll (30058), and
+GPL 58 at 3CBh picks the scroll's words at every reading by number 35, how the war stands (GPL 86: villages settled, 0 to
+2, and 3 once flag 138, the battle won, is set). The copy holds that switch to the first text, and gives the other three a
+messenger and a scroll each, with the game's own words and pictures.
+
+| Letter | From, to | Messenger, scroll | Where | While |
+| --- | --- | --- | --- | --- |
+| 1 | Pehtucl to Kalkin | 194, 30058 | area 9, the game's place and way | number 35 is 0 |
+| 2 | Kalkin to Pehtucl | 7016, 30060 | area 9, (86,45) east to (124,70) | 1 |
+| 3 | Kalkin to Pehtucl | 7017, 30061 | area 10, (44,15) south to (32,94) | 2, and flag 278 (the council's word on the army) is 0 |
+| 4 | Pehtucl to Kalkin | 7018, 30062 | area 38, (103,69) by the drain; else area 40, (122,39) by the pool | 3 |
+
+- **Scripts** 233 to 260, seven a place (`PARTS`), entries from 19000. Each area's master script calls `ARRIVE`, which puts
+  the messenger there in his time and takes a living one away after it.
+- **What the save keeps**: long number 19 (words 238 and 239 in a layout's terms). Word 238 has four bits a messenger
+  (gone, sphere thrown, wounded, letter read) and bit 12, the fourth's scroll left lying. Word 239 bits 0 to 3 are letters 1
+  to 4 intercepted: the messenger killed, the scroll in the pack, or the letter read. Draj's Count Kalkin asks them.
+  A clear bit there means that the letter arrived.
+- **The fourth can't be missed.** Draj is reached only by the pool in the sewers (area 40). All three holes of the fields
+  run GPL 60 at 9BBh: before its question the copy calls `STOP`, which brings him to that hole if his scroll was never had. A
+  box trigger across the pool's room does the same for a party already below. His scroll goes into the pack as the meeting
+  starts, killed or not. With full packs it falls at the party's feet, and a party that leaves it there reads it before going down.
+- **Fights**: one blue slaad comes with the first sphere and three with the wound (letter 2), two and three later. Seven in
+  all beat a party raised to the last battle's level with weapons alone.
+- **The Use button** of an item's box is only for objects 30029 to 30999 and 31017 to 31040 (8B039h, 8B06Fh), so the scrolls
+  have such numbers.
+- **MAS 99** runs only as a new game starts, and the save keeps what it registered: a use added there never reaches an
+  older save. The four letters' uses are registered by every area's own master script (`readable`, new maps' too), so an
+  older save has them from its next change of map.
+- **Older saves**: a scroll already taken is letter 1, intercepted if it is in the pack or was read (flag 247). Whether 2 and
+  3 were met can't be known, so they count as delivered if their time is past.
+- **The sequel**: `ITEMS.BIN` has no entry for the scrolls, so a transferred one becomes money, as other papers do.
+
+**Other papers, left as they are.** Shattered Lands: the heavy book in area 13 (30040) and the old diary in area 45 (30047)
+are read only on their own maps, and Llod's scroll on the psurlons (2045, area 43) too, with a number that gets no Use
+button. Wake of the Ravager: the letter to Tantris (30048, area 55), the book on the assassins (30052, area 59) and the ore
+cars' directions (30028, area 57) are read only on their own maps. Of all the papers in both
+games one more changes in the pack: the journal of names of area 39 (30046, GPL 52 at 1149h) shows the party's own names
+crossed out, and "Keld....", only while flag 241 is set (Keld's part only while 227 is 0). It reads as meant. The old
+diary's sections can be lost for good, as the game means.
+
+Tests: `tests/test_messengers.py`. Played: [log](../playtest/logs/2026-12-23-messengers.md).

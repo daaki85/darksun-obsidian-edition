@@ -589,7 +589,8 @@ ENTRIES = ("GPLI", 1)
 LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "Alagorn: rings and others",
                   222: "Alagorn: weapons", 223: "Pehtucl's chest", 224: "Alagorn: arena weapons and missiles",
                   225: "Festivals: the arena's words",
-                  **{n: "Elven evenings: the caravan by night" for n in range(226, 233)}}  # (elvenevenings.SL)
+                  **{n: "Elven evenings: the caravan by night" for n in range(226, 233)},  # (elvenevenings.SL)
+                  **{n: "The four messengers and their letters" for n in range(233, 261)}}  # (messengers.SCRIPTS)
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)
 
 
@@ -612,7 +613,7 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
                   pens: bool = True, hay: bool = False, champions: bool = False,
                   lantern_slot: bool = True, commander: Optional[bytes] = None,
                   night: bool = True, spear: bool = False, elves: bool = False,
-                  arena_foes: bool = False,
+                  arena_foes: bool = False, messengers: bool = False,
                   area_items: Optional[Dict[str, int]] = None) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of GPLDATA: his conversation, and the master script running it (and
     Semyon's, semyon.py; Dinos's and the Trustee's questions, pensasks.py; Alagorn on Kreenfang
@@ -689,6 +690,9 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
         # After scriptfixes, which mends Madame Larissa's menu by its place in the script
         from . import elvenevenings
         out.update(elvenevenings.script_chunks(chunks, out, night=night))
+    if messengers:  # four messengers with a letter each (messengers.py; their objects in the objects' copy)
+        from . import messengers as ms
+        out.update(ms.script_chunks(chunks, out))
     from . import alagorn as ag  # what Alagorn says of the Quicksilver Glove and the Helm of Contemplation: always
     out.update(ag.retold_chunks(chunks, field_types, out))
     from . import kurzak  # Kurzak noticing Legcrusher is gone (kurzak.py): always
@@ -951,12 +955,13 @@ def write_scripts(source: str, dest: str, kalzith: bool = True, semyon: bool = T
                   tome: bool = False, pens: bool = True, hay: bool = False, champions: bool = False,
                   lantern_slot: bool = True, commander: Optional[bytes] = None,
                   night: bool = True, spear: bool = False, elves: bool = False,
-                  arena_foes: bool = False, area_items: Optional[Dict[str, int]] = None) -> None:
+                  arena_foes: bool = False, messengers: bool = False,
+                  area_items: Optional[Dict[str, int]] = None) -> None:
     """The game's GPLDATA.GFF (SOURCE, only read) with Kalzith's conversation (and the rest of
     the new content switched on), to DEST."""
     _write(source, dest, lambda data: script_chunks(data, kalzith, semyon, vulture, ring, arms, magic, cloak, tome, pens,
                                                              hay, champions, lantern_slot, commander, night, spear, elves, arena_foes,
-                                                             area_items))
+                                                             messengers, area_items))
 
 
 def write_region(source: str, dest: str, gifts=()) -> None:

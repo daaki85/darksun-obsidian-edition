@@ -20,7 +20,7 @@ from types import SimpleNamespace
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 
-from dsloader import champions, dicelog, game, gff, gpl, journal, questdraft, quests, ring, semyon, tyrcalendar, vulture
+from dsloader import champions, dicelog, game, gff, gpl, journal, questdraft, messengers, quests, ring, semyon, tyrcalendar, vulture
 from dsloader.quests import FINISHED, HIGH, MEDIUM, OPEN, F, N, State
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
@@ -82,7 +82,8 @@ class TableTests(unittest.TestCase):
                     self.assertTrue(0 <= cond[1] < game.FLAG_COUNT)
                     self.assertEqual(cond[1] >= FIRST_OURS, q.ours, f"{q.key}: flag {cond[1]}")
                 elif cond[0] == "bit":  # (an area layout's packed flag: test_layout_bits)
-                    self.assertTrue(q.ours and 0 <= cond[2] < 16)
+                    # (or the messengers', whose letters end one of the game's errands: test_messengers)
+                    self.assertTrue((q.ours or cond[1] == messengers.WORD) and 0 <= cond[2] < 16)
                 else:
                     self.assertTrue(0 <= cond[1] < journal.NUMBERS[0], "one of the game's own numbers")
                     self.assertFalse(q.ours)
@@ -451,6 +452,8 @@ class ScriptTests(unittest.TestCase):
     def test_done_is_set_by_the_reward(self):
         for q in self.game_quests:
             for cond in q.done:
+                if cond[0] == "bit":  # (set by the Loader's own scripts: test_messengers.test_a_letter_read_ends_the_errand)
+                    continue
                 with self.subTest(q.key, cond=cond):
                     if q.confidence == HIGH:
                         self.assertTrue(self.near(q, cond), "not beside a reward of its script")
