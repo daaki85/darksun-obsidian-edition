@@ -799,6 +799,10 @@ key `"11"`:
 the columns of each tile that show wall, and all else takes `floor`. Without `recast` the brick turns bright red on
 the arena's palette, for its darkest colors are other things there. Draj's market is built this way.
 
+The editor's town (`areahouses.py`) gives the kit a `land` as well: the four tiles of the map's own ground. The kit's
+`land` and `shade` stencils then show that ground beside the walls, lit and shaded, and `floor` colors only the paving
+and the trodden earth. A map made from area 11 leaves `ramp` and `floor` out and keeps its colors.
+
 Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
 kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
 `"rims": [[40, 22, 5], ...]`. The build makes them scenery with the flag 20h, as Wake's own
@@ -835,6 +839,9 @@ drawn = areawalls.draw(stock, layout, "room", points, use, worn)   # or passage,
 - Brick is kept as a list, `"ruins": [["across", 10, 5, 29, 1], ...]`: the direction, the row or column, the two
   ends and how worn it is. Each drawing lays the list again and writes the squares whose piece changed,
   so one painted by hand stays until its own piece does.
+- A town is kept as its strokes, `"town": [["house", 1, 10, 10, 24, 22], ["door", 1, 15, 22, 17, 24], ...]`: what was
+  drawn, the floor (0 the map's ground, 1 paving, 2 trodden earth) and the box, or a street's squares. `Town(strokes)`
+  replays them, so a doorway opens only the walls drawn before it.
 - In Wake a rim takes a fourth number, its kit's area: `[40, 22, 5, 31]`. Those hide who stands behind them
   and have no flag. Walls take 64 there, as Wake shades the ground beside a 192 by itself.
 

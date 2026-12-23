@@ -972,6 +972,8 @@ to check the clear approach to the seat.
   walls over a screenshot); the view stays put while the party walks, so bring it back
   (`viewto.py`) when the party nears an edge. `route.py` says NO ROUTE when a closed door cuts the
   way: the region file's grid didn't show that.
+- **route.py** says NO ROUTE too from a wall's top row, where the party stands behind the wall: click open ground first
+  (logs/2026-12-23-map-town-houses.md).
 - **route.py** skips squares a figure stands on (96: a party member there takes the click and
   nobody walks), drops a square whose click moved nobody, and brings the view to the way ahead
   when nothing nearer the goal is on screen (the view on the leader can hide the way, as the hall

@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
+with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
+and in its colours (`areahouses.py`).
+
 **Journal quests for the area editor's maps** (both games, branch `claude/map-journal-quests`). **New**: **Story → Quests**
 gives a map its own quests on the Loader's Journal tab, opened, counted and finished by the map's flags (`areaquests.py`).
 The Journal heads what was said on an added map with the map's name, not "Area 11h".
