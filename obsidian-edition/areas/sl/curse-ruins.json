@@ -7504,17 +7504,17 @@
         {
           "text": "There you are! Mother sent me to find you. Come over here, all of you.",
           "answers": [
-            {"text": "  We left you at home with your mother.", "next": 3},
+            {"text": "  You can't be here.", "next": 3},
             {"text": "  Who are your friends?", "next": 2},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Just some people we met. They came to help. Come closer, and they'll tell you.",
-          "answers": [{"text": "  We left you at home with your mother.", "next": 3}, {"text": "Goodbye."}]
+          "answers": [{"text": "  You can't be here.", "next": 3}, {"text": "Goodbye."}]
         },
         {
-          "text": "Did you? Well.... We can be Mother too, if you like.",
+          "text": "Can't we? Well.... We can be Mother too, if you like.",
           "actions": [{"set": "Obelisk fight"}, {"reveal": ["self", "Masks"]}]
         }
       ],
