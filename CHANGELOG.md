@@ -89,6 +89,12 @@ Alagorn tells its story.
 drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them yet; three of the others carry a fruit. **Dev**: an area script's `fight` may name several groups at once (a
 second `fight` in one script brings nobody).
 
+**The chance to hit from a stack of no arrows** (Shattered Lands, #1368, branch `claude/empty-quiver-preview`). **Fixed**:
+with the attack pointer over a distant enemy, a bow whose arrow stack holds none no longer shows the bow's chance, as the game
+says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games take an emptied stack away, so only an edited or
+damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
+(#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
+
 **Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
 day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
 **Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the

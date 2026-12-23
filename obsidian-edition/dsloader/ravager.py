@@ -2115,8 +2115,8 @@ def spell_fixed(data: bytes, skip=frozenset()) -> Tuple[bytes, List[str]]:
 # game's half of 4d8), so Shattered Lands' words put right (spelltexts.TEXTS[137]) are the sequel's too
 RAV_SLAY_LIVING = 204
 SLAY_TEXT = "slay_text"  # (resources_fixed's name for it, a SKIP's to leave it out)
-# CHOOSE A SPELL's window (WIND 17500) is Shattered Lands' to the byte: its 16th to 18th spells (the 4th level's
-# 16, the 1st's 18 with the new spells) in a seventh column right of the grid, as there; spellgrid's fix
+# CHOOSE A SPELL's window (WIND 17500) is Shattered Lands' to the byte: its 16th and 17th spells (the 4th level's
+# 16, the 1st's 17 with the new spells) in a seventh column right of the grid, as there; spellgrid's fix
 SPELL_GRID = "spell_grid"
 SLAY_TEXT_OLD = b"SLAY LIVING:  Kills one target. If the target makes its save it suffers 3 to 17 pts of damage.\r\n"
 
