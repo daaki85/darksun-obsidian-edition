@@ -59,9 +59,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
+leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
+
+**The party's weapons in the hand** (both games, branch `claude/party-weapon-art`). **Changed**: what the party holds is
+drawn from the games' own armed people, who share its poses: 17 kinds of weapon on every race, held while walking too
+(one-handed weapons hung at the belt before), a second weapon, the shield or a torch on the other arm. A magic weapon keeps its
+shape and shimmers on its blade or head. **Fixed**: weapons in the wrong fist in two swings; a hole at the waist of whoever
+throws; the javelin in the hand not drawn; the thri-kreen throwing from its bow and carrying one across its jaws; in Wake of the
+Ravager the party stood about ten pixels right of its squares and nine below. **Dev**: `partyweapons.py` and its drawings,
+`party-weapons.txt`, replace `spritemelee.py`; each picture frame has its own fixed room; `tests/test_partyweapons.py`.
+
 **Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
 and in its colours (`areahouses.py`).
+
+**Two faults Codex's reviews of #1395 and #1399 found** (both games, branch `claude/bundle-review-fixes`). **Fixed**: a face that is
+no number in one layout's `speakers` stopped the name of everyone who talks, on every map; now it is left out alone. In the area
+editor, an inside wall drawn too near another could be moved off the map or on to that wall and be lost; now it moves clear, or the
+editor says it is too close.
 
 **Journal quests for the area editor's maps** (both games, branch `claude/map-journal-quests`). **New**: **Story → Quests**
 gives a map its own quests on the Loader's Journal tab, opened, counted and finished by the map's flags (`areaquests.py`).
@@ -818,6 +834,10 @@ and the well apart.
 **Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
 `codex/light-items` are off its keep list. It can also delete branches the user approved from a one-time list
 (`DELETE_ONCE`), each only at the commit that was checked. Eleven old ones went that way, and the list is empty again.
+
+**A test that crashed the one after it** (branch `claude/viewer-test-crash`). **Dev**: `test_viewer_options.py` before
+`test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
+and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 

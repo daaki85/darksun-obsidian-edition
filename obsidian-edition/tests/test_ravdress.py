@@ -36,6 +36,21 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual(ravdress.wr_script(sl, _script([0], [[1, 0, 0, 0, 0, 0, 0, 0]]))[72:], sl[72:])
 
 
+    def test_each_step_stands_on_its_square(self):
+        """The sequel puts a party figure by its script's own foot point, which Shattered Lands' scripts leave at
+        another figure's: each step's is the middle of the bottom of the frame it shows, walking or fighting."""
+        from dsloader import sprites
+        walk = sprites.encode_frames([[[1] * 20] * 30, [[1] * 41] * 33])
+        fight = sprites.encode_frames([[[1] * 50] * 36])
+        script = _script([0], [[0, 0, 0x40, 0, 0, 9, 9, 7], [1, 0, 0x40, 0, 0, 9, 9, 7],
+                               [0, 0, 0x60, 0, 0, 9, 9, 7], [5, 0, 0x40, 0, 0, 9, 9, 7]])
+        got = ravdress.standing(script, walk, fight)
+        steps = [got[72 + 8 * k:80 + 8 * k] for k in range(4)]
+        self.assertEqual([tuple(s[5:7]) for s in steps], [(10, 30), (20, 33), (25, 36), (9, 9)])  # (5: no such frame)
+        for k, step in enumerate(steps):
+            self.assertEqual(step[:5] + step[7:], script[72 + 8 * k:][:5] + script[72 + 8 * k:][7:8])
+
+
 class SmallTests(unittest.TestCase):
     def test_first_frame(self):
         from dsloader import art, sprites
@@ -110,6 +125,9 @@ class _Game:
 
     def combatants(self):
         return {n: n for n in range(len(self.figures))}
+
+    def in_combat(self):
+        return True  # (nobody's standing looked at: _Sources' pictures have no frames)
 
 
 class _Sources:
@@ -222,6 +240,25 @@ class DresserTests(unittest.TestCase):
         g.write(third + ravdress.THING_PICTURE, struct.pack("<H", 25))  # (the game made the thing anew)
         self.assertEqual(dresser.update(), [])
         self.assertEqual(struct.unpack("<H", g.read(third + ravdress.THING_PICTURE, 2))[0], spare)
+
+    def test_a_save_with_the_games_pictures_stands_right(self):
+        """A figure standing on a frame of another size (a save made without the mod's pictures) is put where its
+        next step would put it, outside a fight only."""
+        from dsloader import sprites
+        frames = [[[1] * (20 + f)] * (30 + f) for f in range(16)]
+        pictures = sprites.encode_frames(frames), sprites.encode_frames([[[1] * 50] * 36])
+        for fighting in (False, True):
+            gd = self._game([0])
+            gd.in_combat = lambda: fighting
+            sources = _Sources()
+            sources.pictures = lambda *a, **k: pictures
+            at = gd.ds * 16 + ravdress.THINGS + ravdress.THING_ANCHOR
+            gd.guest.write(at, bytes((9, 26)))
+            gd.guest.write(at + sprites.ANCHOR_FRAME, bytes((4, 18, 26)))
+            dresser = ravdress.RavDresser(gd, sources, self.path)
+            dresser.copy.write = lambda chunks: True  # (the test's copy has no room for real pictures)
+            dresser.update()
+            self.assertEqual(tuple(gd.guest.read(at, 2)), (9, 26) if fighting else (12, 34))
 
     def test_no_copy(self):
         dresser = ravdress.RavDresser(self._game([0]), _Sources(), self.path + ".none")

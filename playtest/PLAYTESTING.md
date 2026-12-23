@@ -1061,9 +1061,11 @@ to check the clear approach to the seat.
   talks on arrival and night visits (Kivssan: Night and Met the Druid) roll as the party comes in. The look box's first
   icon shows the stats line first: Continue (20,157), then the talk. [Award lines](logs/2026-12-23-isles-award-lines.md)
 - **Test from here in Wake on Linux**: the stand-in `DOSBox.exe` must also swap `game.ins` for a one-track `data.cue`
-  (as `ravstart.sh` writes it) in the configs it is given. Shift skips the intro. From `ravager-fayina` the first steps
-  off the start square did nothing: walk back over the squares round it.
+  (as `ravstart.sh` writes it) in the configs it is given. Shift skips the intro.
   [Drawn doors](logs/2026-12-23-drawn-doors.md)
+- **Only the leader sets off a walk trigger** whose byte +0Ah is 0, and the leader can be any member: the word at the load
+  segment + 3781h (the sequel's 3C13h), +369h. Member 0's place is not the leader's in `ravager-fayina` (member 2 leads).
+  Keys 1 to 4 choose one. [First step](logs/2026-12-23-test-from-here-first-step.md)
 - **Test from here and nothing moves the party?** Read the end of `obsidian-edition/play.log`: "Started without the new
   areas" gives the reason the map was left out. [Drawn cliffs](logs/2026-12-22-drawn-cliffs.md)
 

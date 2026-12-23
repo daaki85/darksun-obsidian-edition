@@ -232,8 +232,12 @@ def fitted(strokes, name, kind, edges):
     moves = sorted(((w, n) for w in range(-2, 3) for n in range(-2, 3)), key=lambda at: (abs(at[0]) + abs(at[1]), at))
     for w, n in moves:
         moved = west + w, north + n, east + w, south + n
+        if not (within(*moved[:2]) and within(*moved[2:])):
+            continue  # squares off the map are dropped, so nothing would be wrong with a wall that isn't there
         if name == "wall":
             moved = joined(town.walls, moved)
+            if (w or n) and len(set(squares(moved)) - town.walls) < 3:
+                continue  # moved on to the wall it was too near
         after = [*strokes, [name, kind, *moved]]
         if Town(after).faults() <= known:
             return after

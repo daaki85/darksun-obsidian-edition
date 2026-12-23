@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, game, gff, icons, sprites, spriteparts as sp, spritegear as sg
+from dsloader import art, game, gff, icons, partyweapons, sprites, spriteparts as sp, spritegear as sg
 from test_spriteparts import rows
 
 SWORD, METAL = 63, 4
@@ -84,16 +84,15 @@ class WornTests(unittest.TestCase):
         self.assertEqual(sg.glow_for([[242, 243, 244, 18]]), sg.FIRE_GLOW)
 
     def test_magic_glint(self):
-        """A magic weapon's lightest cells are drawn in the fire colours the game cycles; a plain
-        one's in its material's."""
-        def drawn(glint, shape=sg.SWORD):
-            rows = [[None] * 30 for _ in range(30)]
-            sg.draw_weapon(rows, [r[:] for r in rows], (5, 15), 0.0, shape, sg.MATERIAL_COLOURS[4], False,
-                           glint=glint)
+        """Some of a magic weapon's light pixels are drawn in the fire colours the game cycles; a plain
+        one's all in its material's."""
+        def drawn(*item):
+            rows = [[None] * 60 for _ in range(60)]
+            partyweapons.draw(rows, 2095, 0, False, [item], 20)
             return {p for r in rows for p in r if p is not None}
-        self.assertFalse(drawn(False) & set(sg.GLINT))
-        self.assertTrue(drawn(True) & set(sg.GLINT))
-        self.assertTrue(drawn(True, sg.STAFF) & set(sg.GLINT))  # (a staff has no light cells: every third)
+        self.assertFalse(drawn(SWORD, METAL) & set(sg.GLINT))
+        self.assertTrue(drawn(SWORD, METAL, sg.MAGIC) & set(sg.GLINT))
+        self.assertTrue(drawn(3, 0, sg.MAGIC) & set(sg.GLINT))  # (a staff, all of wood: small glints along it)
 
     def test_sparkle(self):
         """Magic worn gear glints only on the pixels it changed; a small piece at least twice."""
@@ -126,20 +125,59 @@ class SpriteTests(unittest.TestCase):
         self.assertEqual(art.decode_frame(chunk, 1)[2], rows())
 
     def test_new_chunks(self):
-        """Object 300 pointing at its own pair of pictures, each as long as it needs be: walking,
-        the room gear needs there (sprites.room); in a fight, all of PAD."""
+        """Object 300 pointing at its own pair of pictures, each as long as it needs be: every
+        frame with the room weapons need there (partyweapons.room)."""
         new = sprites.new_chunks(game_chunks())
         walk, fight = sprites.picture_ids(300)
         self.assertEqual((walk, fight), (2450, 2451))
         self.assertEqual(struct.unpack_from("<H", new[("OJFF", 300)], sprites.OJFF_PICTURE)[0], walk)
         chunk = new[("BMP ", walk)]
         self.assertEqual(struct.unpack_from("<I", chunk, 0)[0], len(chunk))
-        self.assertEqual(struct.unpack_from("<H", chunk, 4)[0], 15)
-        self.assertEqual(art.decode_frame(chunk, 0)[2], sprites.trimmed(sg.padded(rows(), sprites.PAD), False))
-        frame = art.decode_frame(chunk, 0)[2]
-        self.assertEqual((len(frame[0]), len(frame)), (len(rows()[0]) + 2 * sprites.WALK_SIDE, len(rows()) + sprites.WALK_TOP))
-        self.assertEqual(len(art.decode_frame(new[("BMP ", fight)], 0)[2][0]),
-                         len(art.decode_frame(game_chunks()[("BMP ", 2096)], 0)[2][0]) + 2 * sprites.PAD)
+        self.assertEqual(struct.unpack_from("<H", chunk, 4)[0], 16)  # (the game's 15, and standing)
+        for picture, combat, frames in ((walk, False, 16), (fight, True, 14)):
+            for f in range(frames):
+                side, top = partyweapons.room(2095, combat, f)
+                frame = art.decode_frame(new[("BMP ", picture)], f)[2]
+                self.assertEqual((len(frame[0]), len(frame)), (len(rows()[0]) + 2 * side, len(rows()) + top))
+                self.assertEqual([r[side:len(r) - side] for r in frame[top:]], rows())
+
+    def test_the_small_figure_and_the_standing_one(self):
+        """The inventory's party column draws a walking picture's frame 0 in a box 32 rows high, its feet cut
+        off if it is taller: frame 0 stays low whatever is held, and the figure standing toward the viewer has a
+        frame of its own at the end, which the party's script shows in its place."""
+        pics = sprites.Pictures(game_chunks())
+        staff = pics.build(300, False, {"right": (3, 0)}, ())
+        small, standing = (art.decode_frame(staff, f)[2] for f in (partyweapons.SMALL, partyweapons.STANDING))
+        self.assertEqual(len(small), len(rows()) + partyweapons.SMALL_TOP)
+        self.assertGreater(len(standing), len(small))
+        side, wide = ((len(r[0]) - len(rows()[0])) // 2 for r in (small, standing))
+        self.assertEqual([r[wide - side:len(r) - wide + side] for r in standing[-len(small):]], small)
+        steps = [[0, 0, 0, 0, 0, 0, 0, 0], [3, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0x20, 0, 0, 0, 0, 0]]
+        head = bytes(sprites.SCRIPT_SLOTS * 2)
+        script = sprites.standing_script(head + b"".join(map(bytes, steps)))
+        self.assertEqual(script[len(head)::sprites.SCRIPT_STEP], bytes([partyweapons.STANDING, 3, 0]))  # (a fight's: its own)
+
+    def test_stood_right(self):
+        """A figure standing on a frame of another size (a save made with the game's pictures, or an earlier
+        Loader's) is stood where the next step of its own will put it; one on a frame of ours is left."""
+        pics = sprites.Pictures(game_chunks())
+        ours = [pics.build(300, combat, {}, ()) for combat in (False, True)]
+        sizes = sprites.frame_sizes(ours[0])
+        guest = FakeGuest()
+
+        def stand(frame, size):
+            guest.write(0x100, bytes((1, 1)))
+            guest.write(0x100 + sprites.ANCHOR_FRAME, bytes((frame, *size)))
+            moved = sprites.stood_right(guest, 0x100, ours)
+            return moved, tuple(guest.read(0x100, 2)), tuple(guest.read(0x100 + sprites.ANCHOR_FRAME, 3))
+        old = len(rows()[0]), len(rows())
+        w, h = sizes[4]
+        self.assertEqual(stand(4, old), (True, (w // 2, h), (4, w, h)))
+        w, h = sizes[partyweapons.STANDING]
+        self.assertEqual(stand(0, old), (True, (w // 2, h), (partyweapons.STANDING, w, h)))
+        self.assertEqual(stand(4, sizes[4]), (False, (1, 1), (4, *sizes[4])))
+        fighting = sprites.frame_sizes(ours[1])[2]
+        self.assertEqual(stand(2, fighting), (False, (1, 1), (2, *fighting)))  # (in its fighting picture)
 
     def test_numbers_taken_left_alone(self):
         """A changed SEGOBJEX that uses a party object's picture numbers for its own people (the walking one, the
@@ -237,7 +275,7 @@ class SpriteTests(unittest.TestCase):
         gd.entry(1, shared[0], 3)
         dresser = sprites.Dresser.__new__(sprites.Dresser)
         dresser.gd = gd
-        dresser.pics = sprites.Pictures(game_chunks())
+        dresser.pics, dresser._built = sprites.Pictures(game_chunks()), {}
         dresser.request_redraw = None
         self.assertTrue(dresser._point(1, 300, 315))
         self.assertEqual(gd.entry_fields(1), (spare[0], sprites.NO_SLOT))
@@ -255,9 +293,12 @@ class SpriteTests(unittest.TestCase):
         gd.entry(0, 2095, 5)  # (the game's own picture, from an old save)
         at = gd.ds * 16 + sprites.MAP_ENTRIES + sprites.MAP_ANCHOR
         gd.guest.write(at, bytes([9, 26]))
+        pictures = [dresser.pics.build(300, combat, {}, ()) for combat in (False, True)]
+        dresser._built = {300: (None, dict(zip(shared, pictures)))}
         self.assertTrue(dresser._point(0, 300, 300))
         self.assertEqual(gd.entry_fields(0), (shared[0], sprites.NO_SLOT))
-        self.assertEqual(gd.guest.read(at, 2), bytes([9 + sprites.WALK_SIDE, 26 + sprites.WALK_TOP]))  # (where ours has room)
+        width, height = sprites.frame_sizes(pictures[0])[partyweapons.STANDING]
+        self.assertEqual(gd.guest.read(at, 2), bytes([width // 2, height]))  # (where ours stands: test_stood_right)
 
     def test_in_a_fight_the_view_redrawn(self):
         """Written anew in a fight: the view drawn again (DSCLOG), the figure not marked changed
@@ -265,7 +306,7 @@ class SpriteTests(unittest.TestCase):
         gd = FakeGame(figures=[0])
         gd.entry(0, sprites.picture_ids(300)[0], 3)
         dresser = sprites.Dresser.__new__(sprites.Dresser)
-        dresser.gd, dresser.pics = gd, sprites.Pictures(game_chunks())
+        dresser.gd, dresser.pics, dresser._built = gd, sprites.Pictures(game_chunks()), {}
         asked = []
         dresser.request_redraw = lambda: asked.append(True)
         self.assertTrue(dresser._point(0, 300, 300, reload=True))
@@ -783,6 +824,9 @@ class FakeGame:
 
     def combatants(self):
         return {c: c for c in range(len(self.figures))}
+
+    def in_combat(self):
+        return False
 
     def entry(self, combatant, picture, slot):
         at = self.ds * 16 + sprites.MAP_ENTRIES + combatant * sprites.MAP_ENTRY_SIZE

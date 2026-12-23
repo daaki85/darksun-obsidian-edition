@@ -20,7 +20,7 @@ DEFAULT_HOUR = 12
 RECORDS = {"sl": 0x42CC, "wotr": 0x40C0}  # DS: the far pointer to the triggers' records
 HEADS = {"sl": 0x377E, "wotr": 0x3C10}  # their lists' segment, from the load segment
 BOXES, FREE = 0x09, 0x30 + 0x32D  # the box list's head and the free list's, in that segment
-SIZE, NEXT, NONE = 13, 0x0B, 0xFFFF
+SIZE, PLACE, NEXT, NONE = 13, 4, 0x0B, 0xFFFF  # (a record; its column and row; the next one)
 ROUND = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
 # (a save's own files, in the game's folder and GOG's cloud_saves)
 CHARACTERS = "charsave.gff"
@@ -83,6 +83,13 @@ def write(folder, game_name, layouts, file, square, hour=DEFAULT_HOUR, on=()):
     return path
 
 
+def ring(col, row):
+    """The squares round (COL, ROW), always as many: by the map's edge the spare ones share a square."""
+    squares = [(col + dx, row + dy) for dx, dy in ROUND
+               if 0 <= col + dx < areas.COLS and 0 <= row + dy < areas.ROWS]
+    return squares + squares[:1] * (len(ROUND) - len(squares))
+
+
 class Test:
     """The test this Loader was started for: its script put in the game's copy, then its step waited for."""
     def __init__(self, path):
@@ -96,6 +103,7 @@ class Test:
         self.number = None  # the script's
         self.clock = None  # the game's, as last seen: it goes back when a save is loaded
         self.moved = False
+        self.last = None  # the leader's square at the last pass
         self.saves = None
 
     def install(self, dos):
@@ -135,23 +143,26 @@ class Test:
 
     def watch(self, log):
         """A pass of the dice log, with a game loaded: the eight squares round the leader made to run the
-        script, once for each save loaded."""
+        script, once for each save loaded. They follow the leader, once still, to another square:
+        a party spreads out after a load, or walks off before they are put."""
         gd = log.game
         if gd is None or self.number is None:
             return
         clock = gd.game_time()
-        x, y = gd.party_position()
-        if clock is None or not gd.region() or not (0 < x < 0xFFF0 and 0 < y < 0xFFF0) or gd.in_combat():
+        col, row = gd.leader_square()  # (the member walking in front, whose step alone sets such a box off)
+        if clock is None or not gd.region() or not (0 < col < areas.COLS and 0 < row < areas.ROWS) or gd.in_combat():
             return
         if self.clock is not None and clock < self.clock:
             self.moved = False
         self.clock = clock
-        if self.moved:
-            return
+        still, self.last = self.last == (col, row), (col, row)
         records, heads = self._places(gd)
-        if self._boxes(gd, records, heads):
-            return  # (put, not stepped on yet)
-        if self._put(log, gd, records, heads, x // 16, y // 16):
+        boxes = self._boxes(gd, records, heads)
+        if boxes and still:  # (put, not stepped on yet; never moved from under a step)
+            self._follow(log, gd, boxes, col, row)
+        if self.moved or boxes:
+            return
+        if self._put(log, gd, records, heads, col, row):
             self.clock = self._set_hour(log, gd, clock)
             self.moved = True
 
@@ -163,21 +174,28 @@ class Test:
         return struct.unpack("<H", gd.guest.read(at, 2))[0]
 
     def _boxes(self, gd, records, heads):
-        """How many of the test's boxes are on the map."""
-        n, found = self._word(gd, heads + BOXES), 0
+        """Where the records of the test's boxes on the map are."""
+        n, found = self._word(gd, heads + BOXES), []
         for _ in range(512):
             if n == NONE:
                 break
             row = gd.guest.read(records + n * SIZE, SIZE)
-            found += struct.unpack_from("<H", row, 2)[0] == self.number
+            if struct.unpack_from("<H", row, 2)[0] == self.number:
+                found.append(records + n * SIZE)
             n = struct.unpack_from("<H", row, NEXT)[0]
         return found
 
+    def _follow(self, log, gd, boxes, col, row):
+        """The boxes moved to the squares round (COL, ROW), if they are round another."""
+        squares = ring(col, row)
+        if {struct.unpack("<hh", gd.guest.read(at + PLACE, 4)) for at in boxes} == set(squares):
+            return
+        with _writable(log, [(at + PLACE, 4) for at in boxes]):
+            for at, square in zip(boxes, squares):
+                gd.guest.write(at + PLACE, struct.pack("<hh", *square))
+
     def _put(self, log, gd, records, heads, col, row):
-        for dx, dy in ROUND:
-            x, y = col + dx, row + dy
-            if not (0 <= x < areas.COLS and 0 <= y < areas.ROWS):
-                continue
+        for x, y in ring(col, row):
             n = self._word(gd, heads + FREE)
             if n == NONE:
                 return False
