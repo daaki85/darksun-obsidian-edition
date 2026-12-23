@@ -1,4 +1,5 @@
 """The mod's own items in a layout: the list, the pictures, and an item put in a pack, a chest and a talk."""
+import contextlib
 import json
 import struct
 import sys
@@ -10,6 +11,15 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areaart, areacheck, areaeditstory, areaitems, areamade, areas, dataitems, gff, gpl, icons, launch, ravager  # noqa: E402
 from tests.test_areahooks import GAMES  # noqa: E402
+
+
+@contextlib.contextmanager
+def closed(root):
+    try:
+        yield
+    finally:
+        root.destroy()
+
 
 ITEM = {"sl": "Headsman +2, metal", "wotr": "Cloud Helm +3"}
 
@@ -135,8 +145,8 @@ class Items(unittest.TestCase):
                     root = tk.Tk()
                 except tk.TclError as error:
                     self.skipTest(f"No Tk display: {error}")
-                self.addCleanup(root.destroy)
-                with patch.object(editor.messagebox, "showerror", side_effect=AssertionError):
+                with patch.object(editor.messagebox, "showerror", side_effect=AssertionError), \
+                        closed(root):
                     window = editor.Editor(root)
                     window.start(stock, self.layout(game))
                     window.switch("Objects")

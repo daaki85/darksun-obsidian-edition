@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The mod's items and people in the area editor** (both games, branch `claude/editor-mod-items`). **New**: the item lists show
+every item with its picture: the games' own, all the mod makes (Headsman, the bracers, the Hooded Lantern; read from the
+finished objects file, so later ones come by themselves) and those the other maps define. A map can give, take, ask for, sell
+and hold them (`areamade.py`, `areaeditpicker.py`). Alhena, the arena's champions, Danya and El's spirit can be placed.
+
+**Undo and Redo in the area editor** (both games, #1376). **New**: Ctrl+Z and Ctrl+Y for the map, the Scripts window and its
+boxes, and a copy of unsaved work, offered at the next start if the editor was cut off.
+
 **The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
 the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
 then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.
