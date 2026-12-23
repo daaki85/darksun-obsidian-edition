@@ -48,14 +48,15 @@ PARTY = range(300, 314)
 PICTURE = 0x0C  # OJFF: the walking picture's number (both games)
 SL_SCRIPT = 0x0E  # OJFF: Shattered Lands' SCMD number (the sequel's script is SCMD <picture>)
 SLOTS, STEP = 36, 8  # SCMD: 36 words (the step each animation starts at), then 8-byte steps
-WR_PARTY_FLAG = 0x40
+FRAME, FLAGS, FOOT = 0, 2, 5  # (a step's bytes: the frame, the flags, and where on it the figure stands, x and y)
+WR_FIGHTING, WR_PARTY_FLAG = 0x20, 0x40  # (the frame is the fighting picture's; FOOT is used, not half the width and all the height)
 WR_NONE = 0xFFFF
 ROOM = 1.25  # (room after a picture: the largest outfit's size, as sprites' capacity, and the colours' runs)
 
 CREATURE_FIGURE = 0x10  # (the sequel's creature: 300 + this is its object; SL's +18h)
 CACHE_SEG, CACHE_OFF, CACHE_COUNT, CACHE_MOST, CACHE_ENTRY = 0x42A2, 0x0CA8, 0x265D, 300, 16
 STALE = 0xFFFE
-THINGS, THING_SIZE, THING_SLOT, THING_PICTURE = 0x67BB, 0x25, 0x10, 0x19
+THINGS, THING_SIZE, THING_ANCHOR, THING_SLOT, THING_PICTURE = 0x67BB, 0x25, 0x08, 0x10, 0x19
 PARTY_SIZE = 4
 # The small figures (6F7EAh, "mov ax,[es:bx+10h] / add ax,23h", the figure's preloaded picture, SL's 6797Ah: the
 # inventory's party column and the creation screen's): DSCLOG2's SMALL_FIG (site 254) asks for BMP SMALL_BASE +
@@ -73,6 +74,20 @@ BUILT_KEPT = 32  # (looks built and kept, for a member changing gear back and fo
 RGB = Tuple[int, int, int]
 
 
+def standing(script: bytes, walk: bytes, fight: bytes) -> bytes:
+    """The sequel's SCMD SCRIPT with each step's FOOT under the middle of the frame it shows (of the WALK or FIGHT
+    picture), as the sequel's own party has it. Shattered Lands always puts a figure so and doesn't read those bytes,
+    so its scripts have other numbers there: a figure drawn by them stood right of its square and below it."""
+    out = bytearray(script)
+    for at in range(SLOTS * 2, len(out) - STEP + 1, STEP):
+        picture = fight if out[at + FLAGS] & WR_FIGHTING else walk
+        if out[at + FRAME] < struct.unpack_from("<H", picture, 4)[0]:
+            offset, = struct.unpack_from("<I", picture, 6 + 4 * out[at + FRAME])
+            width, height = struct.unpack_from("<HH", picture, offset)
+            out[at + FOOT:at + FOOT + 2] = bytes((width // 2, height))
+    return bytes(out)
+
+
 def wr_script(script: bytes, wr_like: bytes) -> bytes:
     """Shattered Lands' SCMD SCRIPT in the sequel's form: its empty slots FFFFh (slot 0's own 0 kept), and
     the flag 40h on every step when the sequel's own script for the figure (WR_LIKE) has it on all of its."""
@@ -83,7 +98,7 @@ def wr_script(script: bytes, wr_like: bytes) -> bytes:
     flag = WR_PARTY_FLAG if theirs and all(s[2] & WR_PARTY_FLAG for s in theirs) else 0
     for k in range((len(script) - SLOTS * 2) // STEP):
         step = bytearray(script[SLOTS * 2 + STEP * k:SLOTS * 2 + STEP * (k + 1)])
-        step[2] |= flag
+        step[FLAGS] |= flag
         out += step
     return bytes(out)
 
@@ -228,23 +243,16 @@ class Sources:
         in Shattered Lands' types: worn), the hair greyed for age category STAGE (greyhair.py), in the sequel's
         colours."""
         model = self.model(obj)
-        from . import areaitems, art, sprites
-        native = {k: v for k, v in (gear or {}).items() if not k.startswith("area-")}
+        worn = gear or {}
         # The ordinary obsidian javelin uses the melee sequence in Tyr.
         # Leave real hand weapons alone, and never carry the missile during travel.
         from . import game
-        close = (native.get("missile", (None,))[0] == game.JAVELIN_TYPE
-                 and not any(slot in gear for slot in ("right", "left", "area-3", "area-10")))
+        close = (worn.get("missile", (None,))[0] == game.JAVELIN_TYPE
+                 and not any(slot in worn for slot in ("right", "left", "area-3", "area-10")))
         out = []
         for combat in (False, True):
-            held = dict(native, right=native["missile"]) if combat and close else native
-            bank = self.pics.build(obj, combat, held, armour, model, obj, stage, role, colours=self.colours)
-            if gear and len(native) < len(gear):
-                frames = [art.decode_frame(bank, i)[2] for i in range(bank[4])]
-                for i, rows in enumerate(frames):
-                    areaitems.overlay(rows, gear, obj, role, combat, i, "wr")
-                bank = sprites.encode_frames(frames)
-            out.append(bank)
+            held = dict(worn, right=worn["missile"]) if combat and close else worn
+            out.append(self.pics.build(obj, combat, held, armour, model, obj, stage, role, colours=self.colours, areas="wr"))
         return tuple(out)
 
     def room(self, obj: int, combat: bool) -> int:
@@ -256,6 +264,7 @@ def copy_chunks(objects: gff.Chunks, sources: Sources) -> Tuple[gff.Chunks, Dict
     object, plain, and the room to keep after each (the bytes free for a dressed one); the spares (SPARES: the
     first figure's plain pictures and script, with room for any figure's dressed); and the small figures
     (small_chunks)."""
+    from . import sprites
     out: gff.Chunks = {}
     room: Dict[Tuple[str, int], int] = {}
     made = []
@@ -268,7 +277,8 @@ def copy_chunks(objects: gff.Chunks, sources: Sources) -> Tuple[gff.Chunks, Dict
             continue
         walk, fight = sources.pictures(obj)
         out[("BMP ", picture)], out[("CBMP", picture)] = walk, fight
-        out[("SCMD", picture)] = wr_script(script, objects.get(("SCMD", picture), b""))
+        out[("SCMD", picture)] = standing(
+            wr_script(sprites.standing_script(script), objects.get(("SCMD", picture), b"")), walk, fight)
         room[("BMP ", picture)] = max(0, sources.room(obj, False) - len(walk))
         room[("CBMP", picture)] = max(0, sources.room(obj, True) - len(fight))
         made.append((obj, picture))
@@ -480,6 +490,7 @@ class RavDresser:
         where it names another of the party's (the figure's own, which the game puts back as it makes the thing,
         or a spare): that picture named at +19h and the slot emptied, so that the game loads it and draws from it
         at once. The members re-pointed."""
+        from . import sprites
         g, gd = self.gd.guest, self.gd
         party = set(self.objects.values()) | set(SPARES)
         moved = []
@@ -495,6 +506,9 @@ class RavDresser:
                 g.write(at + THING_PICTURE, struct.pack("<H", want))
                 g.write(at + THING_SLOT, struct.pack("<H", WR_NONE))
                 moved.append(member)
+            built = self._built.get(self.shown.get(want))
+            if picture in party and built is not None and not gd.in_combat():
+                sprites.stood_right(g, at + THING_ANCHOR, built)
         return moved
 
     def writable(self) -> List[Tuple[int, int]]:

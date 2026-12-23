@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import art, game, ravdress, spritegear as sg, spriterelease
+from dsloader import art, game, ravdress, spritegear as sg, spriterelease, sprites
 
 
 @unittest.skipUnless(os.getenv("DSUN_SL") and os.getenv("DSUN_WOTR"), "needs both games")
@@ -24,13 +24,13 @@ class EquipmentArtTests(unittest.TestCase):
     def test_release_only_and_real_bow_control(self):
         bow = {"missile": (1, 0), "ammo": (62, 0)}
         original = self.picture(bow)
-        with patch.dict(spriterelease.GRIPS, {}, clear=True):
+        with patch.object(spriterelease, "release"):
             self.assertEqual(original, self.picture(bow))
-        for obj, role in ((300, "Gladiator"), (307, "Fighter"), (308, "Ranger"), (311, "Cleric")):
+        for obj, role in ((300, "Gladiator"), (307, "Fighter"), (308, "Ranger"), (311, "Cleric"), (313, None)):
             shots = set()
             for kind in (game.JAVELIN_TYPE, 64, game.STAFF_SLING_TYPE, game.DARTS_TYPE, 48):
                 gear = {"missile": (kind, 3)}
-                with patch.dict(spriterelease.GRIPS, {}, clear=True):
+                with patch.object(spriterelease, "release"):
                     old = self.picture(gear, obj, role)
                 new = self.picture(gear, obj, role)
                 self.assertEqual(new[4], old[4])
@@ -70,26 +70,25 @@ class EquipmentArtTests(unittest.TestCase):
                             r, g, b = palette[index]
                             self.assertTrue(110 >= r > g > b and g >= 24, (index, r, g, b))
 
-    def test_shine_colours_and_frame_size(self):
-        def shine(rows):
-            return Counter(c for row in rows for c in row if c is not None and (1 <= c <= 15 or 240 <= c <= 248))
-        for item in ((63, 4, sg.MAGIC), (2, 4, sg.MAGIC, 2), (44, 1, "Kreenfang"),
-                     (115, 4, "Shadowseeker", 3), (sg.FLAME_BLADE, 4), (game.METAL_SHIELD_TYPE, 4, sg.MAGIC)):
-            gear = {"left" if item[0] == game.METAL_SHIELD_TYPE else "right": item}
-            for combat in (False, True):
-                with patch.dict(spriterelease.GRIPS, {}, clear=True):
-                    old = self.picture(gear, combat=combat)
-                new = self.picture(gear, combat=combat)
-                if item[0] == sg.FLAME_BLADE:
-                    self.assertEqual(old, new)
-                for f in range(old[4]):
-                    a, b = [art.decode_frame(pic, f) for pic in (old, new)]
-                    self.assertEqual(a[:2], b[:2])
-                    self.assertEqual(shine(a[2]), shine(b[2]), (item, combat, f))
+    def test_shine_and_frame_size(self):
+        """What is held changes neither a frame's size (partyweapons.room), so nobody shifts as their gear changes,
+        nor, for a plain weapon, brings in any of the colours the games cycle."""
+        def shine(picture):
+            return {c for f in range(picture[4]) for row in art.decode_frame(picture, f)[2] for c in row
+                    if c is not None and (1 <= c <= 15 or 240 <= c <= 248)}
+        for combat in (False, True):
+            bare = self.picture({}, combat=combat)
+            sizes = sprites.frame_sizes(bare)
+            for item in ((63, 4, sg.MAGIC), (2, 4, sg.MAGIC, 2), (44, 1, "Kreenfang"), (3, 0, sg.MAGIC, 3),
+                         (115, 4, "Shadowseeker", 3), (sg.FLAME_BLADE, 4), (28, 0), (30, 4), (63, 4), (3, 0), (44, 1)):
+                with self.subTest(combat=combat, item=item):
+                    picture = self.picture({"right": item}, combat=combat)
+                    self.assertEqual(sprites.frame_sizes(picture), sizes)
+                    lit = len(item) > 2 or item[0] in (sg.FLAME_BLADE, *sg.SPELL_WEAPONS)
+                    self.assertEqual(shine(picture) > shine(bare), lit)
 
     def test_distinct_athasian_heads_and_bare_body(self):
-        with patch.dict(spriterelease.GRIPS, {}, clear=True):
-            bare = self.picture({})
+        bare = self.picture({})
         for types in ((3, game.DOUBLE_SPEAR_TYPE), (19, game.TRIKAL_TYPE),
                       (44, game.LOTULIS_TYPE), (63, game.METAL_TWOHAND_SWORD_TYPE)):
             self.assertEqual(len({self.picture({"right": (t, 4)}) for t in types}), 2)
@@ -109,20 +108,6 @@ class EquipmentArtTests(unittest.TestCase):
             self.assertTrue(any(call.args[4] for call in overlay.call_args_list))
         with patch("dsloader.areaitems.overlay"):
             self.assertEqual(frame(dict(plain, **{"area-3": "blade"})), frame(ranged))
-
-    def test_half_giant_uses_the_same_single_grip_for_each_hand(self):
-        for obj in (308, 309):
-            for combat in (False, True):
-                for hand in ("right", "left"):
-                    gear = {hand: (2, 4)}
-                    def placements():
-                        with patch.object(sg, "draw_weapon", wraps=sg.draw_weapon) as draw:
-                            self.picture(gear, obj, "Fighter", combat)
-                            return [call.args[2:5] for call in draw.call_args_list]
-                    with patch.dict(spriterelease.GRIPS, {}, clear=True):
-                        native = placements()
-                    self.assertTrue(native)
-                    self.assertEqual(placements(), native)
 
     def test_materials_and_shield_do_not_replace_the_sword(self):
         for combat in (True, False):

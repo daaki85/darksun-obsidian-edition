@@ -10,6 +10,10 @@ see a prototype's pictures in the game: [the playtest guide's research
 recipes](../playtest/RESEARCH-PICTURES.md#the-figure-prototypes-in-the-game-outfitgamepy).
 The review pages they made are in [`obsidian-edition/docs/class-outfits/`](../obsidian-edition/docs/class-outfits/).
 
+`wornreview.py` and `weaponmotionreview.py` follow the Loader. The other review scripts that cut its pictures to one
+margin for every frame (`sprites.room`) were written before the weapons in the hand gave each frame its own
+(`Pictures.margins`): run them on a checkout of `95343213` or older.
+
 Each script's first docstring sentence:
 
 | Script | What it does |
