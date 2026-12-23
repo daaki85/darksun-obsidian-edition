@@ -44,6 +44,29 @@ here. Do you light it?", a strip to the west says "A second raider shouts." and 
 
 The games' own maps are as they were: the rule is in the scripts the builder writes, and nothing of the games' own is touched.
 
+## The same on Dark Sun Recompiled
+
+Before: `obsidian-edition`'s helpers (lists `ds1o-93ae7226`, `ds2o-546a2a37`). After: the helpers with this fix, the creature spells
+and the map numbers (lists `ds1o-49faeb11`, `ds2o-0d8823cc`), each game with the Loader's patched copies.
+
+| | Before | After |
+|---|---|---|
+| Archer, Shattered Lands | "Out of ammo", then 4,091 changes of Ester's turn in 80 s, never passed | the last arrow, "Out of ammo", the turn passed; the same the round after |
+| Archer, Wake | the arrow shot, then Gerakis's turn from 45 s to the end at 100 s | the turn passed, three rounds running |
+| Question, both games | in the member's turn | none in the fight; asked on the same strip once it was won |
+
+**Found on the way, not this fix's**: the creature spells' sites carry a second byte after the INT, which Recompiled's
+`build_image.py` ran as code. In Wake any fight ended in "Stack overflow!" at the first foe's turn, with nothing wrong at the
+title, the creation screen or in Tyr, so `converge_mod.sh` was clean. Fixed there (`claude/own-spells-sites`).
+
+- **A site with bytes of its own after the number** needs its count in Recompiled's `mod_sites`. Play a fight on the program
+  before trusting clean lists.
+- **`loadsave.sh` on a busy machine** clicks before the title is up, and the intro plays instead. Four Escapes three seconds
+  apart after `start_recomp.sh` get past it.
+- **CHOOSE A SPELL and EXIT take a slow press** on the program (`mousedown`, 0.3 s, `mouseup`), with the window focused.
+- **The layouts a trial adds** must be in `areas/` before the Loader's copies are made. `ravload_recomp.sh` keeps a `DSUNLOG2.EXE`
+  that is there already: delete it first, or the jump lands on a black screen.
+
 ## Learned
 
 - **A layout the Loader leaves out crashes `startat.py`** ("The game stopped with an error"), because the map isn't there. Ask why:
