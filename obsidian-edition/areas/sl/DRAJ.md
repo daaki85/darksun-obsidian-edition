@@ -51,6 +51,11 @@ can be passed only by night, or by day in robes.
 - **Gear and stats.** The guards are 4th-level warriors (Veiled Alliance, PDF page 44) with the abilities of the pens'
   Arena Guards, their armor class from the leather they wear and drop. They carry what the fields' guards do, and some
   have a fruit. Only they and the hired knives can be looted. The townsfolk are 1st level and unarmed.
+- **What they carry is what is drawn**, on every map of the chapter, and an armor class comes from what is worn. Somebody with
+  empty hands is drawn with empty hands (the prisoners, the dyer): [the figures](../../DEVELOPMENT-CONTENT.md#the-games-peoples-gear). Everybody
+  was checked by role, class and wealth on 2026-12-23
+  ([the list, with pictures](https://github.com/daaki85/darksun-obsidian-edition/pull/1440)). Friends whom nobody fights carry nothing, even where the
+  books give them something: Xicotencatl, Tlotipec, Cocoton and Chimali.
 - **A caught thief** hears from everybody in Draj, on all its maps, in words of their own (`caught`). Then they fight as they
   do when struck: guards, patrols and the count's men together, anybody else alone. Those who are only ever met in a fight and
   the jaguars have no such line.
@@ -91,7 +96,9 @@ What Izel does with the pens is [below](#count-kalkin-and-his-letter).
 
 ## The villa and Balint's grain
 
-- **Ydris** runs the house (Dune Trader, PDF page 26), by the pool by day and in his study by night. His price for the
+- **Ydris** runs the house (Dune Trader, PDF page 26), by the pool by day and in his study by night: a thief of the 8th level with an
+  obsidian dagger, and leather under his robe (AC 6). His house guards wear leather and have bone swords, his half-giants brigandine and two
+  obsidian swords. His price for the
   tunnel out of the city is Balint's tally, or the news of his brother, the patriarch of the Isles, for a party that has
   unmasked the shapechanger there. The news can also be sold, for 3,000 ceramic, and the tunnel comes with it.
 - **The tally** is in the yellow chest of the overseer's office, and only Cuetzal can say so and look the other way (by
@@ -153,8 +160,9 @@ leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of
   has [spells of his own](../../DEVELOPMENT-AREAS.md#a-creatures-own-spells): Hold Person, Flame Strike, Insect Plague, Cure
   Critical Wounds, Ironskin, Blade Barrier and Cause Critical Wounds. He wears and drops Moonlight, the Jaguar Helm, the
   Moonscale chest, arms and legs, and a plain shield.
-- **Who stands by him**: one of the game's own Elite Guards (12th level, 90 hit points), two Moon Priests and seven Jaguar
-  Warriors, one of them by the basin, four from the stair and two from the garden's east door. Those the party has already
+- **Who stands by him**: one of the game's own Elite Guards (12th level, 90 hit points, AC 2 in scale, with a steel sword as in the
+  first game), two Moon Priests (AC 6, brigandine and a lotulis) and seven Jaguar Warriors (7th level, 48 hit points, AC 3 in leather, with
+  an obsidian sword), one of them by the basin, four from the stair and two from the garden's east door. Those the party has already
   fought are missing. The queen sends all but the priests away. The priests are 8th level, as the game's own templars are,
   and cast from the game's templar list (spell set 7: Hold Person, Cause Fear, Blindness, Blood Flow).
 - **Tectuktitlay** only speaks (portrait 32). Once the bowl is done and Maxtlixoco and his priests are gone, the party has 10,000
@@ -201,6 +209,10 @@ Played by three parties with the game's Computer Control and weapons alone, thei
 
 **Maxtlixoco has changed since.** In these plays he had 72 hit points, plainer scores, a sword +2, unenchanted scale armor and
 the priests' spell list, and two Elite Guards and six Jaguar Warriors stood by him. His rows below are for that fight.
+
+**So have the gear and numbers of the Elite Guards, Jaguar Warriors and Moon Priests.** Played again with them by the second party (levels 8 to
+11): Maxtlixoco at full strength 62%, nobody fell; the golem 20%; the last patrol 24%, 30% and 48% in three plays, one member down in two
+([the log](../../../playtest/logs/2026-12-23-draj-kalkin.md#everybody-drawn-with-what-they-carry)).
 
 Lost is the damage taken as a share of the party's hit points.
 

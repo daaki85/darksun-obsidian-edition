@@ -1811,6 +1811,11 @@ colours (`SL_STEADY`, `WAKE_STEADY`). A private SCMD keeps the original steps an
 change to allow for a weapon reaching outside the old frame. See the
 [DOSBox checks](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-12-19-npc-gear.md).
 
+**Empty hands.** `npcunarmed.zip`, in the same form, takes the blade out of three Shattered Lands bodies: 980 (the templar, Pehtucl's),
+1484 (the guard, Kurzak's) and 1563 (the robed man). `areastory.py` gives the copy to a new area's person with `"gear": {}` and nothing to fight with in
+the `loot`, so a prisoner or a dyer isn't drawn with a sword he doesn't have. Any other armed body stays as it is drawn, so look
+at the figure before giving somebody an empty `gear`. A figure of our own needs a second folder (`art/grey-isles/sl/kalkin-unarmed`).
+
 `People.watch` (from the dice log's item watches, each pass) puts each person's gear on as it comes
 on the map, once each (by creature, name and object; forgotten with a new area or a game loaded),
 the champions left to `champions.Gear`, the party to the player: `plan` sorts the backpack by its

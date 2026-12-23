@@ -1184,6 +1184,13 @@ to check the clear approach to the seat.
 - **A pick that must succeed or fail**: the roll forced in the log (`pickpocket.attempt`'s ROLL: 1 or 100). For a fight after it, look for
   the other side's names in the log's "Round 1" line, not only for the line itself.
   [The count](logs/2026-12-23-draj-kalkin.md)
+- **Does somebody carry what he is drawn with?** Read the figure, the pack, the sheet and the talk side by side from the built files
+  (`arealimits.preview` gives the made objects), not from the layout: a person without `gear` keeps the borrowed body's own pack, class mark,
+  spells and armor class. In a fight the game works the armor class out again from what is worn, so a number written on the body shows only in
+  the Look box. [The count](logs/2026-12-23-draj-kalkin.md)
+- **Is a fight harder than before?** One play says little: the same fight cost the same party 30% once and 48% the next time. Copy one quick save
+  into two games, one with the old layouts and one with the new, and play it three times in each.
+  [The count](logs/2026-12-23-draj-kalkin.md)
 - **Is the narration box up on the first visit to a map?** Click it away before looking for anybody: the people are made after it.
   [The count](logs/2026-12-23-draj-kalkin.md)
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a

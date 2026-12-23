@@ -495,7 +495,8 @@ He is a 15th-level templar with 100 hit points, worth **9,000 XP**. He wields Mo
 night, and wears Moonscale and the Jaguar Helm, whose Blur makes him hard to hit. His spells are Hold Person,
 Flame Strike, Insect Plague, Ironskin, Harm, and Cure and Cause Critical Wounds. An Elite Guard, a Jaguar
 Warrior and two Moon Priests, who cast too, stand by the basin with him, and the Jaguar Warriors still alive on
-the stair and at the garden's east door join in. It is the chapter's hardest fight. In test plays of an earlier
+the stair and at the garden's east door join in. The Elite Guard has a steel sword and scale armor, the warriors
+obsidian and leather. It is the chapter's hardest fight. In test plays of an earlier
 form of it, parties of four at levels 8 to 12, with their weapons alone, lost half to two thirds of their hit
 points, and parties of two or three lost it.
 

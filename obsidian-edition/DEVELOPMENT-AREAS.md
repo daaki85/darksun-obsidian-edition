@@ -1025,7 +1025,9 @@ The view reads the installed game and cannot change it.
   changes. The game must already treat the object as a container.
 - A creature who starts peaceful or talking may carry `loot` once a `fight` or an `ambush` names its group, or its own
   talk or reactions fight. The items are added to those it already has, so don't list what the game's own creature
-  carries (`playtest/npcgear.py` lists it). An empty `gear`, `{}`, takes that away: a townsman with empty hands.
+  carries (`playtest/npcgear.py` lists it). An empty `gear`, `{}`, takes that away: a townsman with empty hands. With
+  no weapon in the `loot` either, somebody on one of the game's armed bodies is drawn with empty hands too, where there is such a picture
+  ([the bodies](DEVELOPMENT-CONTENT.md#the-games-peoples-gear)).
 - `"light":"torch"` or `"light":"lantern"` on a creature with a `mood` puts that light in its hand, in both games
   (`arealights.py`). The build keeps the person's own object number with the light in the fifth place of the area's row
   in `dos/<game>-areas.json`, and the running Loader lights whoever has the number (`npclights.live_rules`), on

@@ -30,6 +30,22 @@ Two fresh readers then went through the talk (the writing guide's 21 checks), an
 | Kalkin with letter 1 stopped, scrolls 1 and 3 in the pack | A stranger's greeting, with nothing to say about letters. Once he has given his name both letters come up |
 | Letter 3 given, then his part in the war asked about again | "We stopped your messenger." and "What are you writing?" are gone |
 
+## Everybody drawn with what they carry
+
+Kurzak sat in his cell with both his swords, so everybody on Draj's maps was compared: the figure, the pack, the sheet and the talk
+(the list is in [the pull request](https://github.com/daaki85/darksun-obsidian-edition/pull/1440)). Then these were looked at in the game:
+
+| What was done | What was seen |
+| --- | --- |
+| The cells, once Izel has the letter | Kurzak, Pehtucl and Count Kalkin, all with empty hands |
+| "Kurzak didn't let anybody out." to Izel, and the pens again | Kurzak in Pehtucl's room with one sword, the one he carries |
+| The count's room | Kalkin in his own figure, his two guards with sword and shield |
+| The villa's door | House Guards in leather with one sword |
+| The pyramid's hall at night | Two Jaguar Warriors in their own figure, one sword each |
+| Maxtlixoco at full strength, by a party of levels 8 to 11 | Won in 5 rounds. 192 of 312 hit points lost (62%), nobody fell |
+| The golem and two Elite Guards | Won, 76 of 380 lost (20%) |
+| The last patrol from one quick save, 380 hit points: three plays with the new gear, two with the old | New: 91, 113 and 184 lost (24%, 30%, 48%), one member down twice. Old: 51 and 109 (13%, 29%) |
+
 ## Faults found
 
 - **Things of the borrowed body.** A layout's person without `gear` keeps what the body in the game's files carries, beside the
