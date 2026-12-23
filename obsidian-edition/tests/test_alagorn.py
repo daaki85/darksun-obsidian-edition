@@ -183,7 +183,7 @@ class AlagornTests(unittest.TestCase):
 
     def test_rings_armour_clothes_and_other(self):
         """Script 212's kinds: the rings of protection, the Warden's Plate, the cloaks, boots,
-        bracers, circlet and crown, and the tome; their locals past the loop's own (6 there), and
+        bracers, circlet and crown, and the tome and lanterns; their locals past the loop's own (6 there), and
         its test for none carried in two."""
         kinds = alagorn.kinds(script=alagorn.OTHER_SCRIPT)
         script = alagorns(last="Nothing", kinds=kinds, done=6, split=True)
@@ -199,10 +199,11 @@ class AlagornTests(unittest.TestCase):
                                   "  Boots of Elvenkind", "  Bracers of Defense", "  Arrowbane", "  Sunking Crown",
                                   "  Ashen Robe", "  Veiled Robe", "  Boots of Speed", "  Girdle of Back Defense",
                                   "  Golden Girdle of Urnst", "  Nothing"],
-                                 ["  Orb of Knowledge", "  Tome of Understanding", "  Nothing"]])
+                                 ["  Orb of Knowledge", "  Tome of Understanding", "  Lantern of Continual Light",
+                                  "  Lantern of Continual Darkness", "  Nothing"]])
         locals_ = [op.args[1][2] for op in added if op.code == SET and op.args[1][:2] == ("var", 14)
                    and op.args[0][0] in ("op", "expr")]
-        self.assertEqual(locals_, [2, 2, 3, 4, 5, 7, 8, 9, 10, 2, 3, 2, 3, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 2])
+        self.assertEqual(locals_, [2, 2, 3, 4, 5, 7, 8, 9, 10, 2, 3, 2, 3, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 2, 3, 4])
         sets = [alagorn._sets(op) for op in added if op.code == SET and op.args[0][0] == "op"]
         self.assertIn((2, -tome.TOME_OBJECT), sets)  # (the tome by its own object's picture)
         flags = [op.args for op in added if op.code == SET and op.args[0] == ("n", 1)]
@@ -284,7 +285,8 @@ class AlagornTests(unittest.TestCase):
                                 "Double Spear +2", "Trikal +1", "Trikal +2", "Javelin +1", "Darts +1", "Chill Arrows",
                                 "Shocking Arrows", "Vampiric Arrows", "Chitinward", "Chitinward Arms", "Chitinward Legs",
                                 "Boots of Speed", "Girdle of Back Defense", "Golden Girdle of Urnst",
-                                "Amulet of Magic Resistance", "Eternal Light Coin necklace"})
+                                "Amulet of Magic Resistance", "Eternal Light Coin necklace",
+                                "Lantern of Continual Light", "Lantern of Continual Darkness"})
         for name in told - set(alagorn.OBJECTS_OF):
             self.assertIn(name, icons.PICTURES)
 

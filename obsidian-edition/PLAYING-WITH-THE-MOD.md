@@ -477,8 +477,10 @@ light counts from there. With **Day and night** on
 - **Fires** and other animated colours keep their glow.
 - **Carried lights.** Each party member can carry a light: a torch in hand lights 30 pixels around
   its carrier, a hooded lantern 44 (it has an inventory square of its own, below the waist), and the
-  Eternal Light Coin at the neck 60, in blue-white. The widest a character wears lights the map, and it moves with them.
-  A held torch burns for an hour of game time, and a completed rest refills it; the lantern and the
+  Eternal Light Coin at the neck 60, in blue-white. A Lantern of Continual Light shines as far as the coin, and a
+  Lantern of Continual Darkness darkens as much, by day too ([what it does in a fight](PLAYER-GUIDE.md#magical-darkness)).
+  The widest a character wears lights the map, and it moves with them.
+  A held torch burns for an hour of game time, and a completed rest refills it; the lanterns and the
   coin never run out. Where to find them, their fuel and the lantern square: [carried
   lights](ITEMS.md#carried-lights) (spoilers).
 - **Lights in the world.** Burning wall torches, candles, braziers, glowing coals and fire

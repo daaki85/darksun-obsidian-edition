@@ -291,11 +291,15 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [The continual lanterns](logs/2026-12-22-continual-lanterns.md), El's temple (Wake's 37h) round (44,44) and the Crypt's
+  north end: no water, jug or waterskin noticed.
+
 - [The code audit's look](logs/2026-12-22-code-audit-colours.md), Wake's area 36h: two basins and a jug by (85,21),
   not tried.
 
 - [Draj's new maps](logs/2026-12-22-draj-maps.md), staged 17, 23 and 32. A roofed well in the market (30-36, 60-65)
   and water jars by it, the villa's court pool (38-50, 40-52), and the basin in the pyramid's garden (scenery).
+  [Played with their people](logs/2026-12-22-draj-pens-villa-pyramid.md): no drinking water to use in any of them, nor in the pens (41).
 
 - [Elven evenings](logs/2026-12-22-elven-evenings.md), the Elven Caravan (26) round its fire ring and Tyr's Shadow
   Square. No water, jug or waterskin noticed.

@@ -241,6 +241,10 @@ BLURBS = {
     "torch": "A stick wrapped in pitch-soaked rag, carried in the off hand; it burns about an hour, lighting all "
              "around.",
     "lantern": "An oil flame in thick glass under a metal cap, carried by a handle on top; it lights all around.",
+    "light lantern": "Behind the glass there is no flame, only a Continual Light spell. It needs no oil and shines "
+                     "as white as day.",
+    "dark lantern": "Darkness pours from its black glass, day or night. No torch shines in it, and nobody sees in "
+                    "or out.",
     "light coin": "A coin on a cord, worn at the neck like a necklace. A Continual Light spell on it shines like "
                   "day and never burns out.",
     # pack things by their names (PACK_NAMES); the vulture's by the cooked vulture switch
@@ -542,6 +546,7 @@ FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange"
 ITEM_ROW = "<32s24s4s24s224s224s128s40s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading,
 # sentence, INFO, blurb, the full name (FULL_NAMES; empty when the game's is whole)
 FULL_NAMES = {  # (the names the games cut short to fit their small item box, whole on the wide parchment)
+    "Lantern/Light": "Lantern of Continual Light", "Lantern/Dark": "Lantern of Continual Darkness",
     "Ring/Protection": "Ring of Protection", "Cloak/Protectn": "Cloak of Protection",
     "Boots/Elvenkind": "Boots of Elvenkind", "Cloak/Elvenkind": "Cloak of Elvenkind", "Cloak/Displacmt": "Cloak of Displacement",
     "Bracers/Defns": "Bracers of Defense", "Helm/Contempltn": "Helm of Contemplation",
@@ -568,6 +573,8 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
     low = name.lower()  # (the lights, whatever their type says: the sequel's names are capitals)
     if low == "torch":
         return "torch"
+    if low.startswith("lantern/"):
+        return "dark lantern" if low == "lantern/dark" else "light lantern"
     if "lantern" in low:
         return "lantern"
     if low.startswith("eternal light"):

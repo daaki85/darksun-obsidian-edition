@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-from . import areas
+from . import areas, areastory
 from .areaeditsteps import writes
 from .editormenu import GOLD, INK, NIGHT, WELL
 
@@ -216,7 +216,7 @@ def visits_page(dialog, index=0):
             raise ValueError("Add a visit flag on the Quest flags page first. Each visit needs its own.")
         return {"visit": free, "every": True, "chance": 100, "group": groups[0]}
     node = record_page(dialog, "People who may be there when the party arrives", rows, index, visits_page,
-                       lambda row: f"{row['group']}, {row['chance']}%", new)
+                       lambda row: f"{', '.join(areastory.group_names(row['group']))}, {row['chance']}%", new)
     if not data["encounter"]:
         del data["encounter"]
     if node is None:
@@ -227,7 +227,7 @@ def visits_page(dialog, index=0):
                           f"{node['repeat_after']} and them.").pack()
     once = "appeared" in node
     fields = form(dialog, [
-        ("Group", lambda p: choice(p, groups, node["group"])),
+        ("Group", lambda p: choice(p, groups, ", ".join(areastory.group_names(node["group"])))),
         ("Chance %", entry(dialog, node["chance"], 5)),
         ("Visit flag", lambda p: choice(p, whole, node["visit"])),
         *([] if "repeat_after" in node else [
@@ -238,7 +238,8 @@ def visits_page(dialog, index=0):
 
     def store():
         group, chance, visit, *more = (field.get() for field in fields)
-        node.update(group=group, chance=areas.number(int(chance), 0, 100), visit=visit)
+        group = [name.strip() for name in group.split(",")]  # (several come together: a list)
+        node.update(group=group[0] if len(group) == 1 else group, chance=areas.number(int(chance), 0, 100), visit=visit)
         if single and len(rows()) == 1:
             data["encounter"] = node
         if not more:
@@ -257,6 +258,33 @@ def visits_page(dialog, index=0):
     dialog.flush = store
 
 
+def shift_name(dialog, people):
+    if isinstance(people, list):
+        return f"{len(people)} kinds of people"
+    return dialog.item(people) if people else "Nobody yet"
+
+
+def dismissed(dialog, node):
+    """Some of the game's own people who leave their map for good once a test holds: a shift with no hours."""
+    people = node["object"] if isinstance(node["object"], list) else [node["object"]]
+    fields = form(dialog, [
+        ("Object numbers", entry(dialog, " ".join(map(str, people)), 40)),
+        ("On area", entry(dialog, node.get("area", dialog.data["area"]), 5))])
+    read_tests = tests_box(dialog, node)
+    dialog.menu.label(dialog.body, "They leave the map for good once the tests hold.").pack()
+
+    def store():
+        numbers, area = (field.get() for field in fields)
+        numbers = [areas.number(int(n), 1, 32767) for n in numbers.split()]
+        tests = read_tests()
+        if not numbers or not tests:
+            raise ValueError("Write the people's object numbers, and a test for when they go")
+        for key in ("if", "unless"):
+            node.pop(key, None)
+        node.update(object=numbers, area=int(area), **tests)
+    dialog.flush = store
+
+
 def hours_page(dialog, index=0):
     """The game's own people kept to hours: the layout's `shifts`."""
     data = dialog.data
@@ -271,12 +299,15 @@ def hours_page(dialog, index=0):
             raise ValueError("Add a flag on the Quest flags page first. Each needs its own.")
         return {"object": 0, "hours": [6, 18], "flag": flag}
     node = record_page(dialog, "The game's own people by the hour", rows, index, hours_page,
-                       lambda row: f"{dialog.item(row['object']) if row['object'] else 'Nobody yet'}, area "
+                       lambda row: f"{shift_name(dialog, row['object'])}, area "
                                    f"{row.get('area', data['area'])}", new)
     if not data["shifts"]:
         del data["shifts"]
     if node is None:
         dialog.menu.label(dialog.body, "None yet. Outside their hours they leave the map or stand elsewhere on it.").pack(pady=20)
+        return
+    if "hours" not in node:
+        dismissed(dialog, node)
         return
     fields = form(dialog, [
         ("Object number", entry(dialog, node["object"] or "", 8)),
@@ -316,4 +347,32 @@ def reveal_fields(dialog, actor):
     def store():
         for key, field in fields.items():
             put(actor, key, stats(field.get()))
+    return store
+
+
+def search_fields(dialog, node):
+    """What a search pays, and what it says when it gives nothing."""
+    menu = dialog.menu
+    bar = dialog.row()
+    trapped = tk.BooleanVar(bar, value=node.get("trap", False))
+    tk.Checkbutton(bar, text="Trapped", variable=trapped, bg=NIGHT, fg=GOLD, selectcolor=WELL).pack(side="left")
+    fields = {}
+    for key, label, width in (("skill_xp", "XP for the thief", 7), ("key_xp", "XP for using the key", 7)):
+        menu.label(bar, label).pack(side="left", padx=6)
+        fields[key] = menu.entry(bar, width)
+        fields[key].pack(side="left")
+    for key, label in (("pick", "While locked, say"), ("closed", "With nothing to find, say")):
+        row = dialog.row()
+        menu.label(row, label).pack(side="left", padx=6)
+        fields[key] = menu.entry(row, 50)
+        fields[key].pack(side="left")
+    for key, field in fields.items():
+        field.insert(0, str(node.get(key, "")))
+    menu.label(dialog.body, "Give the locked line for a lock that a key or a thief can open, and test for the key above.").pack()
+
+    def store():
+        for key, field in fields.items():
+            words = field.get().strip()
+            put(node, key, int(words) if words and key.endswith("_xp") else words)
+        put(node, "trap", trapped.get() or None)
     return store
