@@ -5755,7 +5755,7 @@
           ]
         },
         {
-          "text": "He's asleep. I still can't believe it. What can I do for you?",
+          "text": "The boy's asleep. I still can't believe he's here. What can I do for you?",
           "if": "Heir home",
           "answers": [
             {"text": "  We'll take the armor now.", "unless": "Chest given", "next": 31},
@@ -5792,7 +5792,7 @@
           ]
         },
         {
-          "text": "No flower yet? Light the pyre on the shoal, and wait until they call you.",
+          "text": "No flower yet? Light the pyre on the shoal, and wait until the giants call you.",
           "if": "Flower wanted",
           "answers": [{"text": "  Tell us about the shapechangers.", "next": 16}, {"text": "Goodbye."}]
         },
@@ -5817,7 +5817,7 @@
           ]
         },
         {
-          "text": "I am. I keep what's left green out here. There isn't much. What brings you over the silt?",
+          "text": "I am. This is the last green place out here, and I look after it. What brings you over the silt?",
           "answers": [{"text": "  The matriarch sent us.", "next": 14}, {"text": "Goodbye."}]
         },
         {
@@ -5936,7 +5936,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "It's stopped. It'll take a year to clear his blood, so he stays with me. If he wants to.",
+          "text": "The gray's stopped spreading. It'll take a year to clear his blood, so he stays with me. If he wants to.",
           "answers": [
             {
               "text": "  He came here to stay.",
@@ -5946,7 +5946,7 @@
           ]
         },
         {
-          "text": "I made this the day he was born, for when he was grown. You brought him home, so it should be yours.",
+          "text": "I made this armor the day he was born, for when he grew up. You brought him home, so it should be yours.",
           "answers": [
             {
               "text": "  We'll wear it with honor.",

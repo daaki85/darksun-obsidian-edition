@@ -2910,7 +2910,7 @@
       "bound": {"ac": 2},
       "talk": [
         {
-          "text": "You found his bones. One of mine wore that face for a year. It was a good one.",
+          "text": "You found his bones. One of mine wore his face for a year. It was a good face.",
           "if": "Caught out",
           "answers": [
             {"text": "  Look at this.", "if": {"has": {"item": "face-binder"}}, "next": 5},
