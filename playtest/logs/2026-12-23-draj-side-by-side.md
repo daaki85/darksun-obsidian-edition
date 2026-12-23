@@ -13,7 +13,8 @@ broken on the way. The changes it brought were then played by the same three par
 | C | 9 to 12, two classes each, at the XP cap | The best the game gives (Dragonsbane, Ironbulwark, Tanelyv's armor) | 415 |
 
 All fights were fought by the game's Computer Control, so with weapons alone: no spell, scroll or psionic power. The party's hit
-points were full before each, but for party B's with Maxtlixoco (312 of 376). A person who casts does better.
+points were full before each, but for party B's with Maxtlixoco (312 of 376). What spells change is
+[below](#a-party-that-casts-and-small-parties).
 
 ## The fights, before and after
 
@@ -79,7 +80,41 @@ left alone).
   move: up from the sewers into the market, to the villa and back, to the pyramid and back. The market had its night people,
   then after gameclock.py's 11 o'clock and an arrival its day people, and the smith the same two magic wares at the same prices.
 
-Not played: the chapter with a party that casts, a party of fewer than four, and the scene on the stair guards' "There's blood
-all over you!" line.
+## A party that casts, and small parties
+
+Played after the chapter was changed as above. The end is where a party can lose, so that is what was played with each, and the
+way there again for the party of two.
+
+- **Casting**: party B (377 hit points) with its two wizards out of their armor. `castfight.py` cast one spell a turn by a plan
+  file, and Computer Control fought on for the rest.
+- **Three**: Cromwell, Balthbeorn and Finster of party A (272). **Two**: Cromwell and Balthbeorn (186). Weapons alone.
+
+| Fight | Four, weapons | Four, casting | Three, weapons | Two, weapons |
+| --- | --- | --- | --- | --- |
+| Maxtlixoco, not weakened | 50 to 65% | Lost without protection. With Stoneskin and Haste first: 7 rounds, 45% | Lost twice | Lost |
+| Maxtlixoco, weakened by the bowl | 0 to 3% | Turned by their own preserver, his guards all there: 4 rounds, 15% | With the queen's help: 3 rounds, 0% | With the queen's help: 11%, and again 9% |
+| The golem | 20 to 30% | 3 rounds, 21% | 4 rounds, 40% | Lost. Again: 6 rounds, 76%, one fell |
+| Last patrol at the grate | 9 to 14% | 8 rounds, 64%, a good third of it from their own Lightning Bolts. Without that spell: 4 rounds, 34% | 7 rounds, 52%, one fell | Lost |
+| Ydris's men at the grate | 16% | 5 rounds, 10% | | |
+
+- **Spells don't make the end easy.** The archers and the priests' own spells reach the casters, and a caster hit before its turn
+  casts nothing that turn. What wins is Hold Person and Hold Monster on the Elite Guards, and protection cast before the talk.
+- **A small party can't fight its way out, and doesn't have to.** Two people did it with 16 points lost to blows, and three with none (the
+  bowl itself takes a few more from each): the queen sent the guards away,
+  the bowl was turned on Maxtlixoco, they ran from the golem (the captives were already free), and at the grate the market's people
+  stood in the guards' way (Balint's grain was open). The queen's trust, the freed captives and the opened grain were set with
+  `gameflags.py` for these runs, not played for again. No fight in the chapter changes with the size of the party, as in the rest
+  of the game.
+- The captives' two priests: 2 rounds, 1 point lost. The four stair guards: 4 rounds, 44 points, with Cromwell out from the first round.
+
+**Found: a member dropped from the party was still there for the Loader.** VIEW CHARACTER's DROP leaves the creature record in its
+slot, with a name, and only takes the figure off the map (in Wake of the Ravager too). After the next area change the record's
+item lists are numbers of somebody else's items. So the Loader put a Jaguar Warrior's armor right as Cenna's, and two changes later
+took Balthbeorn's cahulaks and sling out of his hands and hung them on her: gone for good. It also reported seven of Finster's
+things as lost, and had him dance at the start of a fight. Now such a slot counts as empty (`GameData.in_party`). Played again
+over three area changes: every item where it was.
+
+Not played: the scene on the stair guards' "There's blood all over you!" line. It needs the high templar dead and the stair guards
+alive, and his fight calls them.
 
 No water, jug or waterskin but the market's roofed well.

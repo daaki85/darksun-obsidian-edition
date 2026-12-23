@@ -230,8 +230,7 @@ def give_ring(gd: GameData) -> Optional[str]:
     leader = gd.whose_turn()
     order = ([leader] if leader is not None and 0 <= leader < game.PARTY_SIZE else []) + list(range(game.PARTY_SIZE))
     for member in order:
-        rec = gd.creature(member)
-        if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME]:
+        if not gd.in_party(member):
             continue
         cell = pickpocket.free_cell(gd, it, member)
         item = it.word(FREE_ITEMS)

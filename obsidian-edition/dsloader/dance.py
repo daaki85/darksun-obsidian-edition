@@ -43,8 +43,7 @@ class Dances:
             self.stop(gd, tsr_hdr)
             for member in range(game.PARTY_SIZE):
                 rec = gd.creature(member)
-                if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME] \
-                        or rec[game.CREATURE_STATUS] not in game.STATUS_ABLE \
+                if not gd.in_party(member) or rec[game.CREATURE_STATUS] not in game.STATUS_ABLE \
                         or kits.BATTLE_DANCER not in gd.kit_ids(member):
                     continue
                 dex, d20 = rec[game.CREATURE_ABILITIES + 1], roll(1, 20)
