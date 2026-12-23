@@ -89,6 +89,15 @@ class WeaponTests(unittest.TestCase):
         for x, y in new:  # (black only inside the outline)
             self.assertTrue(all(old[y + dy][x + dx] is not None for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))))
 
+    def test_no_gold_in_bone_or_leather(self):
+        """A material's shades go by brightness, so a gold among them paints a light fold of cloth or skin yellow."""
+        self.assertFalse({64, 65, 66, 67, 168, 169, 170, 171} & set(sg.BONE_SHADES))
+        self.assertFalse({64, 65, 66, 67} & set(sg.LEATHER_SHADES))
+        for shades in (sg.BONE_SHADES, sg.LEATHER_SHADES):
+            self.assertEqual(len(shades), len(sg.GARMENT_TONE_BREAKS) + 1)
+            light = [sg._LIGHT[c] for c in shades if c in sg._LIGHT]
+            self.assertTrue(all(b >= a - 0.01 for a, b in zip(light, light[1:])), light)
+
     def test_each_piece_its_part(self):
         """Leg armour: the clothing below the waist only; arm armour: by the hands only."""
         before = rows()

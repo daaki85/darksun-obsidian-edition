@@ -130,6 +130,8 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
     beside the foe instead.
   - A new map's creatures come back at full hit points on each load. Its casters won't hit a crowd of their friends, so
     stand the party apart from them.
+  - On Dark Sun Recompiled read the casts from the dice log ("Fire Seeds damage", "Caster 207's turn"): `ravdice.py` takes the
+    program with `cp $WORK/dsun.pid $WORK/rav.pid`. If the fight doesn't start by itself, walk two squares nearer.
 - **The tools count AC with the Options' rules** (`live.py` reads `settings.json`: *Helms give AC 1* and the
   like, on by default; logs/2026-12-08-chitinward-spread.md).
 - **One foe's AC or attacks out of several** (logs/2026-11-18-champions-gear.md): name the foes

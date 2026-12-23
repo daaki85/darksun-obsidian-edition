@@ -2,7 +2,7 @@
   "version": 1,
   "game": "sl",
   "source": 42,
-  "area": 32,
+  "area": 48,
   "name": "The Pyramid",
   "sky": "roofed",
   "arrivals": [[83, 95], [83, 93], [112, 64], [113, 60], [25, 95], [115, 80]],
@@ -2877,7 +2877,7 @@
         {
           "when": {
             "ask": "The gate leads out to the market. Do you leave the pyramid?",
-            "actions": [{"move": [17, 83, 14]}]
+            "actions": [{"move": [46, 83, 14]}]
           }
         }
       ]
@@ -2927,7 +2927,7 @@
         {
           "when": {
             "ask": "There is a trapdoor under the straw. Do you climb down?",
-            "actions": [{"move": [32, 25, 95]}]
+            "actions": [{"move": [48, 25, 95]}]
           }
         }
       ]
@@ -2938,7 +2938,7 @@
         {
           "when": {
             "ask": "Rungs in the wall lead up to the jaguar cages. Do you climb up?",
-            "actions": [{"move": [32, 113, 60]}]
+            "actions": [{"move": [48, 113, 60]}]
           }
         }
       ]
@@ -2993,7 +2993,7 @@
                   "actions": [
                     {"set": "Golem up"},
                     {"message": "You run! Behind you, the stair breaks under its feet."},
-                    {"move": [17, 83, 14]}
+                    {"move": [46, 83, 14]}
                   ],
                   "else": [{"when": {"unless": "Golem up", "actions": [{"set": "Golem up"}, {"ambush": "Golem"}]}}]
                 }

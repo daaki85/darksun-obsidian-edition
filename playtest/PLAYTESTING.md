@@ -1772,6 +1772,9 @@ the Loader's window in the container, video for a trailer) is in
   game's pointer stays put, `pointer (160, 100)`). One real click on DOSBox's window (`xdotool mousemove X Y click 1`
   inside it) takes the mouse back. The window started without a wrapper ([`dicelog-readable.png`'s](RESEARCH-PICTURES.md#the-docs-pictures-one-by-one)) writes no `dice.txt`: loop
   `msgbox.sh && boxclick.sh` and look at the window instead of waiting for "Step forward".
+- **Another figure for a member** needs the sheet's race and class set with it (Shattered Lands +18h and +21h, Wake +12h and
+  +1Bh), or no class outfit shows; two builds of the drawing code are compared on one running game
+  ([log](logs/2026-12-23-armor-yellow-flecks.md)).
 - **The party wears its class outfits only with the dice log attached** (2026-11-27,
   logs/2026-11-27-outfit-screenshots.md): the Loader dresses the figures live, so a game started
   without it shows the copy's older looks. Every picture of the party

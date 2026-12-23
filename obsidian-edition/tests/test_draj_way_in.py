@@ -122,7 +122,7 @@ class Game(unittest.TestCase):
                 self.assertTrue((dos / f"RGN{layout['area']:02X}.GFF").exists(), layout["name"])
             # The archive's shelf and the king's bowl, redrawn in the arena's colors, keep names of their own in the Look box.
             objects = gff.read_gff((dos / "SEGOBJEX.GFF").read_bytes())
-            entities = gff.read_gff((dos / "RGN20.GFF").read_bytes())["ETAB", 32]
+            entities = gff.read_gff((dos / "RGN30.GFF").read_bytes())["ETAB", 48]
             placed = {struct.unpack_from("<HH", entities, at): -struct.unpack_from("<h", entities, at+6)[0]
                       for at in range(0, len(entities) - 7, 8)}
             for actor in MAPS["draj-pyramid.json"]["actors"]:

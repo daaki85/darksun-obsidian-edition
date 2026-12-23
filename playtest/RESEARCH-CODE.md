@@ -516,7 +516,9 @@ its first events, a print of them showed): `xdotool keyup Return` before startin
   its own earlier program; stop it with `kill $(cat $WORK/dsun.pid)` (`session.py stop` leaves it: it has
   no owner record). It needs the Loader's copies of the sequel in the mod's `dos` folder (`DSUNLOG2.EXE`
   and the rest: `ravstart.sh` makes them with `RAV_LOADER=1`) and makes them itself when a checkout has
-  none (2026-12-13: a fresh worktree ran the plain game under the mod's build, "not the mod's build").
+  none (2026-12-13: a fresh worktree ran the plain game under the mod's build, "not the mod's build"), or when a map in
+  `areas/wotr/` is newer than they are (2026-12-23). A map taken away stays in them: delete `dos/DSUNLOG2.EXE`. "left out:"
+  names a map that can't be built, and a jump to it ends the game at the DOS prompt.
   The tools that read `$WORK/rav.pid` (ravdice.py, ravfight.py, ravlevel.py,
   ravgo.py with no PID) need that file pointed at the program's pid for the run, then back; `ravclick.py`,
   `ravgo.py` take a PID. The dice log: `RAV=$WORK/ravr ravdice.py` with rav.pid the program's.
