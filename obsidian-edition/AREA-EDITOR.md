@@ -572,6 +572,11 @@ Use **Apply** and save the map.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working folder.
   Keep the layout installed when returning to a save that uses its items.
+* An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection or
+  a sword like Moonlight, which grows stronger at night. That is one word in the map's file, `type`, and it has no box
+  in this window. Add it last, because **Keep item** drops it. The
+  [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-loaders-own-item-types)
+  lists the kinds.
 
 ### Use an item the mod or another map has
 
@@ -597,7 +602,11 @@ Select a chest and **Choose loot**, or select **Attack on sight** for
 a foe, or **Merchant** for a shop. Add the item from the list. Select a
 row in the shop and choose **Set price** to change that copy's value
 in ceramic. Zero restores the item's usual value. The game applies
-its normal trading rules to this amount. A friendly
+its normal trading rules to this amount. The shop opens as soon as the
+party speaks to the merchant. A merchant can also talk first and open the
+shop from an answer, but that talk has to be written in the map's file:
+the [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#merchants)
+shows how. A friendly
 character's **Gear** page is for appearance only. A foe drops its gear
 after a fight. A peaceful or talking character can carry loot as well,
 once a fight or an ambush names its group or its own talk says
@@ -791,6 +800,7 @@ work the same way.
 | `move 2 61 60` | Takes the party to area 2, column 61, row 60. |
 | `say Who goes there?` | The creature speaks without a talk. Only on **First sight**, **When attacked** and **When killed**. |
 | `talk` | Opens the creature's talk, as the last row of **First sight**. |
+| `shop` | Opens the merchant's shop. Only in the talk of a **Merchant**, which is written in the map's file. |
 | `sound 72` | Plays one of the game's sounds, 1 to 255. |
 | `add Blades 1`, `sub Blades 1`, `setcount Blades 0` | Changes a counter. |
 | `block 96 66`, `unblock 96 66` | Shuts or opens a square. |
