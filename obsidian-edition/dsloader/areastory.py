@@ -410,7 +410,7 @@ def compile_story(borrowed, region, chunks, taken=None):
 GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
          "Linebreaker": 1186, "Ironbulwark": 1189, "Boots of Speed": 1051, "Greenbright": 1014,
-         "Headsman": 1183, "Ring of Protection +1": 2274,
+         "Headsman": 1183, "Ring of Protection +1": 2274, "Inixhide": 1022,
          # The market trader's (the merchants' isle): sold at Kel's, Melkor's and Jark's without the isles.
          "Veiled Robe": 1500, "Metal Great Sword": 1014, "Metal Lotulis": 1013,
          "Double Spear": 1186, "Trikal": 1012}
@@ -452,6 +452,8 @@ def world_gift(imports, name):
         if worldgear.game_object_item(objects, lamp) == dataitems.placed(light):
             return lamp
         return GIFTS[name]
+    if name == "Inixhide":  # (the captain's, one more as well: Legcrusher keeps his)
+        return second_inixhide(imports)
     # Promote the owner's exact inline item, preserving unrelated stock.
     owner_object, record = gift_owner(name)
     reward = dataitems.placed(record)
@@ -487,10 +489,30 @@ def world_gift(imports, name):
     return obj
 
 
+def second_inixhide(imports):
+    """An object holding one more Inixhide, with its own picture, by which Alagorn knows it; the game's plain
+    leather where the Loader's copy of the objects has no such picture (the pens' gear switched off)."""
+    from . import icons, npcitems, worldgear
+    objects, chunks = imports.objects, imports.chunks
+    picture = 0x10000 - icons.PICTURES["Inixhide"]
+    if ("OJFF", picture) not in objects:
+        return GIFTS["Inixhide"]
+    obj = next((n for n in range(29999, 20000, -1)
+                if not any((kind, n) in place for kind in ("OJFF", "RDFF") for place in (objects, chunks))), None)
+    if obj is None:
+        raise ValueError("No object number left for Inixhide")
+    item = struct.pack("<h", -picture) + dataitems.placed(npcitems.CHEST_ARMOR)[2:]
+    kind = struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
+    chunks["OJFF", obj] = objects["OJFF", picture]
+    chunks["RDFF", obj] = dataitems.item_object(item, worldgear.header_numbers(objects)[kind])
+    return obj
+
+
 def fought_groups(node):
     """Every group a fight or an ambush anywhere in NODE turns on the party."""
     if isinstance(node, dict):
-        found = {node[k] for k in ("fight", "ambush") if isinstance(node.get(k), str)}
+        found = {name for k in ("fight", "ambush") for name in
+                 (node[k] if isinstance(node.get(k), list) else [node.get(k)]) if isinstance(name, str)}
         for value in node.values():
             found |= fought_groups(value)
         return found
@@ -1100,9 +1122,10 @@ class Story:
             elif key in ("fight", *REVEALS):
                 # A list names several at once: one reveal must change the speaker and
                 # their guards together, since the game keeps one arrival routine (a
-                # second reveal left Dirssa half changed, 2026-12-21).
+                # second reveal left Dirssa half changed, 2026-12-21). A fight's groups too: a
+                # second fight in one script brings nobody (the giants' chief fought alone, 2026-12-22).
                 group = []
-                for name in value if isinstance(value, list) and key != "fight" else [value]:
+                for name in value if isinstance(value, list) else [value]:
                     if name == "self" and actor:
                         group.append(actor)
                     elif name in self.groups:

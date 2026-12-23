@@ -1120,7 +1120,7 @@ stub:
         retf
 
 ; RECORD: DSCLOG's, an entry added to the ring (ENTRY LAYOUT there), but +188 (the target's
-; helplessness: none of the sequel's records known yet) left 0.
+; helplessness, which the Loader asks the game) left 0, or 8003h (a Cloak of Displacement's first attack).
 ;   SS:SI+6 = the return address of the call being logged; BP = the caller's frame;
 ;   AX = the value at +6; [kind] = the entry's kind. Keeps every register but the flags.
 record:
@@ -1139,7 +1139,15 @@ record:
         mov [es:di+186], cx
         mov word [cs:extra], 0
         mov word [es:di+188], 0
-        mov cx, [ss:si+6]
+        cmp word [cs:kind], 0           ; (a roll: DSCLOG's 3, the first attack on a Cloak of
+        jne .still                      ;   Displacement's wearer, which misses)
+        push ax
+        mov ax, [TARGET]
+        call displaced_first
+        pop ax
+        jnc .still
+        mov word [es:di+188], 0x8003
+.still: mov cx, [ss:si+6]
         mov [es:di+2], cx
         mov cx, [ss:si+8]
         mov [es:di+4], cx
@@ -1826,6 +1834,7 @@ acid_round:
         je .on
         call tangle_clear               ; (the cahulaks' tangles: none at a fight's start)
         call tu_clear                   ; (and no failed turnings)
+        call displaced_clear            ; (nor a first attack on a Cloak of Displacement's wearer)
         mov word [cs:poison_used], 0    ; (and each Poisoner's weapon poisons again: POISON_HIT)
         push word rw_round              ; (nobody in the last fight's Reverse Winds: this and .on's
         call tail_call                  ;   together empty both rounds' marks)
@@ -4950,6 +4959,35 @@ CREATURE_STATUS equ 0x14
 FIGHTERS_SEG  equ 0x3F49 - 0x47E0   ; (the combatants' segment less DS's)
 FIGHTERS_OFF  equ 0x0C33
         SHARED_held_hit
+; CLOAK OF DISPLACEMENT (the Grey Isles', the maze ruler's; the user's item, 2026-12-22, by the DMG): worn on the
+; back, an item whose power is Displacement. The game's effect of it (29) makes AC 2 better; here the rest,
+; while that effect is on:
+; - the first attack on its wearer in a fight misses whatever the d20 (HELD_HIT: the d20 made a 1, before a
+;   natural 20 or a helpless target counts);
+; - +2 on every save (PROT_SAVE).
+DISPLACED_FX    equ 29
+DISPLACED_POWER equ 250             ; (an item's +10h: the sequel's power, 249, + 1)
+DISPLACED_SAVE  equ 2
+DISPLACED_BYTES equ (MAP_COUNT + 15) / 16 * 2
+        SHARED_displaced_first
+; CLOAK_DISPLACES: CF set if combatant AX wears it, its effect on (PROT_SCAN's P_DISPLACES). DS the game's;
+; all registers kept.
+cloak_displaces:
+        push cx
+        mov cl, DISPLACED_FX
+        call has_effect
+        pop cx
+        jne .no
+        push si
+        mov si, ax
+        call prot_here
+        pop si
+        jc .no
+        cmp byte [cs:p_displaces], 1
+        cmc                             ; (CF set: worn)
+        ret
+.no:    clc
+        ret
 ; RANGER_LEVEL: SL's PROBE_RANGER_LEVEL (RULE_HI_RANGER, the Loader's rangers' casting level, always on):
 ; INT VEC_RANGER_LEVEL replaces "mov al,es:[bx+1Eh] / mov ah,0" (629F0h; 6 bytes: INT + 4 NOPs) where
 ; the routine giving the level a spell is cast at for its duration and damage (628AFh, SL's 5E25Ch)
@@ -18904,7 +18942,11 @@ prot_save:
         cmp word [bp + 0x14], PROT_SPELL_LAST
         ja .done
 .one:   inc di
-.done:  pop ax
+.done:  mov ax, si                      ; (a Cloak of Displacement's 2)
+        call cloak_displaces
+        jnc .plain
+        add di, DISPLACED_SAVE
+.plain: pop ax
         inc word [cs:prot_saves]
 .out:   call kit_save                   ; (the kits': KITS)
         call ns_spook_save              ; (the new spells' Spook)
@@ -18959,6 +19001,7 @@ prot_scan_t:                           ; (PROT_SCAN, the tail's: TAIL_CALL, GS t
         mov [gs:p_boots], al
         mov [gs:p_girdle], ax           ; (and P_AMULET)
         mov [gs:p_gear], al
+        mov [gs:p_displaces], al
         imul bx, dx, CREATURE_SIZE
         mov [gs:p_creature], bx
         mov cx, 8
@@ -18994,6 +19037,10 @@ prot_scan_t:                           ; (PROT_SCAN, the tail's: TAIL_CALL, GS t
         cmp al, CLOAK_SLOT
         jne .g_feet
         or byte [gs:p_gear], G_CLOAK
+        cmp word [es:bx + ITEM_SPELL], DISPLACED_POWER
+        jne .g_elf_cloak
+        mov byte [gs:p_displaces], 1
+.g_elf_cloak:
         cmp di, ELVEN_CLOAK_TYPE
         jne .g_done
         or byte [gs:p_gear], G_ELVEN_CLOAK
@@ -19126,6 +19173,7 @@ p_boots    db 0
 p_girdle   db 0                 ; (1 the Girdle of Back Defense, 2 the Golden Girdle of Urnst, at the waist)
 p_amulet   db 0                 ; (1 the Amulet of Magic Resistance at the neck)
 p_gear     db 0                 ; (THIEF GEAR's G_ bits)
+p_displaces db 0                ; (1 a Cloak of Displacement on the back)
 boots_count dw 0                ; (the boots' AC and movement given, for a look in play)
 p_creature dw 0
 prot_count dw 0                 ; (AC counts changed so, and saves weighed, for a look in play)

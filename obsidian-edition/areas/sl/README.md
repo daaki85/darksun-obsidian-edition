@@ -208,7 +208,7 @@ layout let Check area inspect each locked room.
 | 21 | Maze | Columns 83 to 110 north of row 66. Finds at (93,54), with the Boots of Speed, and (107,7), and at the far end of the way behind the four rooms (4,35). It ends at the west side of the chamber (112,45). |
 | 21 | Chamber | Stand (119,45), arrive (119,50). |
 | 21 | Glass | Words (114,60,11,1), strip (117,61,5,1), door (119,64), clear (118,64,3,1). |
-| 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Six of the court at (102,76), (112,76), (101,78), (105,79), (109,78), (114,78). Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
+| 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Six of the court at (102,76), (112,76), (101,78), (105,79), (109,78), (114,78). The ruler carries the Cloak of Displacement in his true shape. Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
 
 All pairs below are zero-based (column, row). Rectangles give the
 northwest square, width and height. An object on a wall can stand over a
@@ -248,7 +248,7 @@ the actual placements in pixels.
 | 16 | Burial ground | Kivssan's marker (43,24), approach (43,25). |
 | 37 | Outer shoal | Arrive (57,85), travel (57,86), mooring (56,92). Pyre (68,81), light it from (68,82). |
 | 37 | Causeway | Cross (62,66,4,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
-| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). |
+| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). Killed, the chief drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them. Struck, he calls the camp's three giants and the four from the causeway, who come in at (56,53), (61,50), (66,51) and (71,52) unless they have been fought. The herder and two of the four carry a fruit. |
 | 37 | Pen | A ring of boulders. Gap (41,48,1,4), trough (32,48). Herd at (31,51), (36,50), (38,52), (33,54), (35,52), (37,54). |
 | 37 | East cove | A bay of silt cut into the shore. Approach (100,38), strip (103,36,1,8), the whole way out. Eight silt spawn at (105,37), (110,37), (107,39), (112,39), (109,40), (105,41), (107,42), (111,42). The skeleton at (112,43) holds an Eternal Light Coin. |
 | 37 | Terrace | Steps (48,27,4,6), strips (48,29,4,1) and (38,25,20,1). Stones (45,23) and (55,23), bloom (50,22). Approach (50,23). |
