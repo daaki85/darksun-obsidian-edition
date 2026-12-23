@@ -10,7 +10,7 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MOD))
-from dsloader import islesrules, areaart, areacheck, arealimits, areas, areastory, art, isles, islesart
+from dsloader import islesrules, areaart, areacheck, arealimits, areas, areastory, art, isles, islesart, dataitems, game
 
 SL = os.environ.get("DSUN_SL")
 LIVE = MOD / "areas/sl"
@@ -215,6 +215,18 @@ class Staging(unittest.TestCase):
         self.stock.build(house, borrowed=areaart.Imports(self.stock))
         barracks = next(a for a in house["actors"] if a.get("group") == "Barracks")
         self.assertFalse(areastory.fought(house, barracks))
+
+    def test_people_on_borrowed_bodies_drop_the_bodys_class(self):
+        # The traders, Toma, the heir, the hauler, the pilots and Garr are drawn on game bodies (the Sage, Linara, a
+        # halfling cleric, an elf). Built, each is a human fighter (the pilots and Garr the mul the figure shows) with
+        # no spell list of the donor's (2026-12-23, the gear check).
+        for art, race in (("salt-trader", 1), ("survivor", 1), ("heir", 1), ("heir-well", 1), ("survivor-well", 1),
+                          ("cell-guard", 1), ("salt-guard", 7)):
+            with self.subTest(art):
+                ref = {"art": "grey-isles/" + art, "base": isles.base_object(self.stock, art)}
+                data = isles.creature(self.stock, self.stock.objects, ref, 30000)
+                sheet = dataitems.records(data)[0][1].data
+                self.assertEqual((sheet[game.SHEET_RACE], sheet[game.SHEET_CLASSES], sheet[0x3e]), (race, 9, 0))
 
     def test_crawlway_approaches(self):
         # Travel is staged. Test the approach to each proposed crossing

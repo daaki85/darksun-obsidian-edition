@@ -201,7 +201,7 @@ def parse(text, talk):
                 value = int(value)  # the hours, when not the usual eight, or the most points
             elif key == "voice":
                 face, _, said = value.partition(" ")
-                value = {"face": int(face), "text": said}
+                value = {"face": face if face in isles.FACES else int(face), "text": said}
             elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave"):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})

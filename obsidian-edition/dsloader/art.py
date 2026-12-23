@@ -324,6 +324,9 @@ class GameArt:
             self.portraits.setdefault(kalzith.PORTRAIT, face)
         from . import celgor  # (and Celgor's)
         self.portraits.setdefault(celgor.FACE, celgor.face_chunk())
+        from . import isles  # (and those of the people on our own maps)
+        for name in isles.FACES:
+            self.portraits.setdefault(isles.face_number(name), isles.chunk(f"sl/{name}/talk.chunk", False))
         palette = chunks.get(("PAL ", PORTRAIT_PALETTE))
         if palette and len(palette) >= 768:
             self.colours = palette_colours(palette)

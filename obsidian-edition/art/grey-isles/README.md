@@ -22,8 +22,9 @@ anchors in `anchors.json`.
   the thickets, 6 for the giants' huts and the maze's marks. The rest looks the same with either. Each is the nearest
   color that no Wake map changes, except the greens. Those are set by hand, as the nearest ones are teal.
   `tests/test_isles_wake.py` works the table out again from the two games.
-* The original six 32 by 32 talk faces in `sl` serve both games. `wr/talk-map.json`
-  maps the colour numbers used by those portraits to Ravager colour numbers.
+* The original six 32 by 32 talk faces in `sl` and the people of Draj's (`isles.DRAJ_FACES`, by Codex) serve both
+  games. `wr/talk-map.json` maps the colour numbers of those portraits to Ravager colour numbers. It has every number a
+  new portrait may use (16-18, 20, 22-28, 30-79 and 128-222, the same on every Shattered Lands map).
   The Loader adds the frame from the player's own installation.
 
 Layouts refer to a figure by name. The Loader chooses picture numbers and
@@ -110,7 +111,7 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1563 / 1564, robed man | `patriarch`, `tlotipec` |
 | 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
-| 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
+| 1669 / 1670, man in a tunic | `guard`, `cell-guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
 | 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin`, `kalkin-unarmed` |
 | 154 / 155, robed woman | `watcher`, `tionaca` |
 | 2329 / 2330, bare man | `doppelganger`, `cocoton` |

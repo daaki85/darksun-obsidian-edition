@@ -5853,7 +5853,7 @@
     [null,[1024,1296,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
     [null,[1088,1296,0,0,{"art":"grey-isles/salt-guard","base":105,"stats":{"name":"Old Pilot"}}]],
     [null,[1749,1297,0,8,-9362]], [null,[1771,1308,0,8,-9362]],
-    [null,[832,1312,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"Skimmer Pilot"}}]],
+    [null,[832,1312,0,0,{"art":"grey-isles/salt-guard","base":105,"stats":{"name":"Skimmer Pilot"}}]],
     [null,[1834,1313,0,8,-9361]], [null,[1728,1314,0,8,-9362]], [null,[1943,1316,0,8,-9361]],
     [null,[1424,1317,0,8,{"art":"grey-isles/driftweed"}]],
     [null,[792,1320,0,8,{"art":"grey-isles/lit-brazier"}]],
@@ -6062,7 +6062,7 @@
       "caught": {"actions": [{"say": "You're robbing me? Mother will hear about this!"}]}
     },
     {
-      "at": [832, 1312, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "Skimmer Pilot"}}],
+      "at": [832, 1312, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Skimmer Pilot"}}],
       "mood": "talk",
       "talk": [
         {

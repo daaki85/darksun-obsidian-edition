@@ -739,7 +739,7 @@
         "alignment": 1,
         "name": "Chimali"
       },
-      "face": 27,
+      "face": "chimali",
       "gear": {},
       "talk": [
         {
