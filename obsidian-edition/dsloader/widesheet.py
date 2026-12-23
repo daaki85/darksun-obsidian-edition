@@ -490,6 +490,9 @@ OWN_BLURBS = {
     "Wind Ring": "A ring with a wind of its own. It blows arrows out of the air, and sand into your friends' "
                  "eyes.",
     "El's Ring": "The ring of the wizard El, who had a clubfoot. He was quick on his feet when he wore it.",
+    "Kalkin's Necklace": "A silver chain that shuts other minds out. Templars hate to see one on a man they're "
+                         "questioning.",
+    "Unsent Letter": "A letter to Tectuktitlay in a careful hand. It stops in the middle of a sentence.",
     "Belt of Might": "A broad belt with a heavy buckle. The man who wore it once lifted a kank over his head.",
     "Helm of Might": "An old leather helm from the arena. When its last owner died, it took four guards to "
                      "carry him out.",
@@ -512,12 +515,14 @@ NECK_WORDS = (("Amulet", "amulet"), ("Scarab", "amulet"), ("Talisman", "amulet")
               ("Ruby", "gem"))
 SL_SCROLL, SL_PSIONIC, SL_WANDS = 96, 99, range(70, 74)  # (Shattered Lands' spell and psionic scrolls, named
 # by their spell or power; its wands: itemwatch)
+LETTERS = "Messenger's Scroll", "Unsent Letter"  # (messengers.py: a scroll with no spell)
 PACK_WORDS = (("Wand", "wand"), ("Llod's Rod", "rod"), ("Rod", "rod"), ("One-use Scroll", "scroll"),
               ("Bracelet", "psionic"), ("Powerstone", "psionic"), ("Lyre", "lyre"), ("Deck of", "deck"), ("Orb of", "orb"))
 PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": "junk", "Slavepen key": "key",
               "Genie Bottle": "genie bottle", "Bone Crank": "bone crank", "Statue Piece": "statue piece",
               "Wind Potion": "wind potion", "skull": "skull", "Tristram-heart": "crystal heart",
-              "Degula's Tear": "gem", "Dreaming Eye": "gem", "Thieves' Tools": "thieves' tools", "Scroll": "rolled scroll", "Messenger's Scroll": "rolled scroll",
+              "Degula's Tear": "gem", "Dreaming Eye": "gem", "Thieves' Tools": "thieves' tools", "Scroll": "rolled scroll",
+              **dict.fromkeys(LETTERS, "rolled scroll"),
               "Potion": "potion", "Amulet": "amulet",
               **{name: "creature part" for name in ("Beetle Wing", "Butterfly Wing", "Fire Eel Tongue",
                                                     "Sand Howler Eye", "Mastyrial Sting")},
@@ -609,7 +614,7 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
         return "metal shield" if restrict.material(typ) == restrict.METAL else "shield"
     if not restrict.is_armour(typ):
         sequel = type(gd).__name__ == "RavGameData"
-        if not sequel and item_type == SL_SCROLL and name != "Messenger's Scroll":
+        if not sequel and item_type == SL_SCROLL and name not in LETTERS:
             return "scroll"
         if not sequel and item_type == SL_PSIONIC:
             return "psionic"

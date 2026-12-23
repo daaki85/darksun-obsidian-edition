@@ -172,6 +172,31 @@ class Equipment(unittest.TestCase):
         source["BMP ", 563] += b"x"
         self.assertNotIn(("OJFF", 271), npcgear.object_chunks(source))
 
+    @unittest.skipUnless(SL, "needs Shattered Lands")
+    def test_empty_hands(self):
+        """The blade comes out of every pose and nothing else moves. A figure someone else redrew is left as it is."""
+        source = gff.read_gff(Path(SL, "SEGOBJEX.GFF").read_bytes())
+        with zipfile.ZipFile(npcgear.UNARMED) as archive:
+            self.assertIsNone(archive.testzip())
+            pictures = {int(number): spec for number, spec in json.loads(archive.read("index.json")).items()}
+        self.assertEqual(set(pictures), {980, 1484, 1563})  # (Pehtucl's, Kurzak's and the robed man's)
+        for picture, spec in pictures.items():
+            made, number = npcgear.unarmed(source, picture, lambda: 5000)
+            self.assertEqual(number, 5000)
+            changed = 0
+            for kind, new in made:
+                if kind == "SCMD":
+                    continue
+                before, after = source[kind, picture + new - number], made[kind, new]
+                for i in range(struct.unpack_from("<H", before, 4)[0]):
+                    old, bare = art.decode_frame(before, i), art.decode_frame(after, i)
+                    self.assertEqual(old[:2], bare[:2])
+                    changed += sum(a != b for x, y in zip(old[2], bare[2]) for a, b in zip(x, y))
+            self.assertGreater(changed, 100, picture)
+            other = {**source, ("SCMD", spec["script"]): b"another figure's"}
+            self.assertIsNone(npcgear.unarmed(other, picture, lambda: 5000))
+        self.assertIsNone(npcgear.unarmed(source, 354, lambda: self.fail("no copy is needed")))
+
     @unittest.skipUnless(SL and WAKE, "needs both games")
     def test_wake(self):
         _, source = doccreatures.rav_mod_chunks(WAKE)

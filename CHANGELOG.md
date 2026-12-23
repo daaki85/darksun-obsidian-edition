@@ -73,6 +73,11 @@ dots their own old weapons left. Their round shields show the rim and the boss f
 (the face showed there too), and stand out before the chest from the side, as Wake's skeleton warriors hold theirs. **Dev**: "slide" and "small" in
 `party-weapons.txt`; `test_a_long_weapon_keeps_its_height`, `test_a_weapon_shows_in_every_step`, `test_shields_have_a_face_and_an_inside`.
 
+**Two faults in the area editor** (both games, branch `claude/quest-flags-empty-dismissal`, issues #1436 and #1439). **Fixed**: with a
+flag called `Hides 3` and a counter `Hides`, a visit to **Story → Quests** turned the flag into the counter at 3. The words mean the
+flag now, `Hides >= 3` the counter, and a line left alone keeps what it held. A `shifts` entry with no people in its list says
+what is missing instead of "list index out of range".
+
 **Flesh to Stone turns to stone** (Wake of the Ravager, branch `claude/flesh-to-stone`). **Fixed: the game**: the 6th-level wizard
 spell gave Petrified for no time at all, so a failed save did nothing, and the last layer of Prismatic Wall and Prismatic
 Sphere the same. It lasts until cured or the fight's end now (`flesh_to_stone_lasts`), and Stone to Flesh frees a member of stone.
@@ -337,6 +342,20 @@ with the attack pointer over a distant enemy, a bow whose arrow stack holds none
 says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games take an emptied stack away, so only an edited or
 damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
 (#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
+
+**Count Kalkin, Kurzak and an unsent letter in Draj** (Shattered Lands, branch `claude/draj-kalkin`). **New**: Kalkin, who wrote to
+Pehtucl in the messengers' scrolls, is a guest in House Tsalaxa's villa with two guards of his own. What he says goes by which of
+the four letters the party stopped. His letter to Tectuktitlay (`messengers.UNSENT`, object 30063, read with **Use** from the pack)
+can be stolen, fought for or left alone, and given to Izel or to Pehtucl. Izel then has the slave pens, and Pehtucl and Kalkin share
+a cell. Kurzak, if the party spared him in the escape, sits in chains there and can have his keys back. His own scrolls buy the
+party a bed next door. Kalkin's Necklace has Mind Bar while worn, in Wake of the Ravager too. A tenth Journal quest. **New: the
+layouts**: `{"here": 29}` (a stock person still on the map) and `{"letter": 1}` (a messenger's letter stopped). **Changed**: 37 of
+Draj's lines after a second reading, and "The grain", the captives and the cells know the letter's outcome. Everybody in Draj answers a caught
+thief in words of their own (`caught`). **Fixed**: people on a
+borrowed body kept its own weapons and armor beside those given to them (`test_nobody_wears_two_of_a_piece`); an item made of a stock
+power came to Wake without it for Mind Bar, Cell Adjustment and Energy Containment, whose names differ there (`SPELL_ALIASES`).
+**Dev**: `test_draj_kalkin.py`; a number given to two maps in `areas/*-numbers.json` fails a test (`test_no_number_is_given_twice`).
+[Played](playtest/logs/2026-12-23-draj-kalkin.md).
 
 **The City of Draj opens to players** (Shattered Lands, branch `claude/draj-opens`). **New**: the seven layouts move from
 `draj/areas/sl/` into `areas/sl/`, so every Shattered Lands game has the chapter once its last battle is won: the market (46),

@@ -5,11 +5,13 @@ Ravager folder, the playtest kit's saves go through the real ITEMS.BIN and OBJEX
 saves the module's chunks were found equal to CHARTRAN's byte for byte (2026-11-22,
 playtest/logs/2026-11-22-ravager-transfer-format.md)."""
 
+import json
 import os
 import struct
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -746,6 +748,13 @@ class ItemSpellTests(unittest.TestCase):
         # Cloak of Bravery, Protection from Normal Missiles, Protection from Evil; the arrows' touches
         self.assertEqual([spells.get(s) for s in (116, 72, 13, 87, 109, 36, 76, 3, 10, 39)],
                          [174, 118, 13, 138, 167, 35, 122, 3, 10, 38])
+        # Kalkin's Necklace in Draj: Mind Bar, which the sequel spells another way
+        layout = Path(__file__).resolve().parents[1] / "areas/sl/draj-villa.json"
+        necklace, = json.loads(layout.read_text(encoding="utf-8"))["items"].values()
+        rec = bytearray(21)
+        rec[rt.SL_ITEM_SPELL] = necklace["power"]
+        self.assertEqual((sl["SPIN", necklace["power"]].split(b":")[0], names[rt.item_spell(bytes(rec), spells) - 1]),
+                         (b"MIND BAR", "Psionic Mind Bar"))
 
 
 @unittest.skipUnless(WOTR and os.environ.get("DSUN_SL"), "needs DSUN_WOTR and DSUN_SL (the games' folders)")
