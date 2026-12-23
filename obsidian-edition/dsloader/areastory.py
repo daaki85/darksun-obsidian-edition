@@ -1647,9 +1647,10 @@ class Story:
             def say():
                 command(part, 0x16, 0, ("var", 2, 3))
                 part.say(words(node["text"]))
-                last_words = not node.get("answers") and bool(fought_groups(node.get("actions", [])))
-                if last_words:
-                    part.page()  # (the fight's start wipes the box, so the words wait for a click first)
+                if not node.get("answers"):
+                    # Last words wait for a click before anything is done: a fight, someone going,
+                    # narration and an award's level-up each wipe the box (played, 2026-12-22).
+                    part.page()
                 self.actions(part, node, obj)
                 replies = [(words(a["text"], 52), reply(a), self.condition(a))
                            for a in node.get("answers", [])]
@@ -1657,8 +1658,6 @@ class Story:
                     if not any(test == kalzith.ALWAYS for _, _, test in replies):
                         replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))
                     part.menu(replies)
-                elif not last_words:
-                    part.page()
 
             test = [dispatch, "==", number(i)]
             if i in starts:
