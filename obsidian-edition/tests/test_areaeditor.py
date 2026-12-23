@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areacoast, areas
@@ -296,6 +296,184 @@ class Window(unittest.TestCase):
             self.assertEqual(json.loads(window.path.read_text()), window.layout)
             window.map.event_generate("<Key>", keysym="Z", state=4 | 2)
             self.assertNotIn("tiles", window.layout)
+
+    def paint(self, window, col, row, tile=5):
+        window.switch("Ground")
+        window.brush.set(str(tile))
+        self.click(window, col, row)
+
+    def test_undo_and_redo_take_one_stroke_at_a_time(self):
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game)
+                seen = [copy.deepcopy(window.layout)]
+                for col in 10, 12, 14:
+                    self.paint(window, col, 10)
+                    seen.append(copy.deepcopy(window.layout))
+                self.paint(window, 14, 10)  # (the same again changes nothing)
+                window.map.focus_force()
+                for layout in reversed(seen[:-1]):
+                    window.map.event_generate("<Control-z>")
+                    self.assertEqual(window.layout, layout)
+                window.undo()
+                self.assertEqual((window.layout, window.status.get()), (seen[0], "Nothing to undo."))
+                for layout, key in zip(seen[1:], ("<Control-y>", "<Control-Shift-Z>", "<Control-Y>")):
+                    window.map.event_generate(key)
+                    self.assertEqual(window.layout, layout)
+                window.undo()
+                self.paint(window, 13, 10)  # (already the same: the redo stays)
+                self.paint(window, 20, 10)
+                window.redo()
+                self.assertIn("Nothing to redo", window.status.get())
+                self.assertIn([20, 10, COPY[game][0], 5], window.layout["tiles"])
+
+    def test_undo_lets_go_of_a_stroke_still_held(self):
+        window = self.open("sl")
+        self.paint(window, 10, 10)
+        self.paint(window, 12, 10)
+        window.undo()
+        layout = copy.deepcopy(window.layout)
+        window.brush.set("5")
+        window.press(SimpleNamespace(x=200, y=200, state=0))
+        window.undo()
+        window.release(SimpleNamespace(x=240, y=200, state=0))
+        self.assertEqual(window.layout, layout)
+        window.redo()
+        self.assertNotEqual(window.layout, layout)
+
+    def test_a_change_that_cannot_stand_is_not_there_to_redo(self):
+        from dsloader import editor
+        window = self.open("sl")
+        window.before()
+        window.layout["tiles"] = [[1, 1, 2, 9999]]
+        with patch.object(editor.messagebox, "showerror") as error:
+            self.assertFalse(window.commit())
+        error.assert_called_once()
+        window.redo()
+        self.assertNotIn("tiles", window.layout)
+
+    def test_the_scripts_window_goes_back_and_on(self):
+        import tkinter as tk
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game)
+                self.person(window)
+                page = self.scripts(window)
+                self.press(page.window, "Talk")
+                page.text.delete("1.0", "end")
+                page.text.insert("1.0", "Line Hours of work.")
+                self.press(page.window, "Triggers")
+                self.press(page.window, "New trigger")
+                self.press(page.window, "New trigger")
+                self.assertEqual(len(page.data["triggers"]), 2)
+                self.press(page.window, "Undo")
+                self.press(page.window, "Undo")
+                self.assertFalse(page.data["triggers"])
+                self.press(page.window, "Undo")
+                self.assertNotEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
+                self.press(page.window, "Undo")
+                self.assertFalse(page.data["actors"])
+                for _ in range(4):
+                    self.press(page.window, "Redo")
+                self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
+                self.assertEqual(len(page.data["triggers"]), 2)
+                rect = next(w for w in self.widgets(page.body) if type(w) is tk.Entry)
+                self.press(page.window, "Undo")
+                rect = next(w for w in self.widgets(page.body) if type(w) is tk.Entry)
+                rect.delete(0, "end")
+                rect.insert(0, "3 3 4 4")
+                self.press(page.window, "Apply")
+                self.assertEqual([t["rect"] for t in window.layout["triggers"]], [[3, 3, 4, 4]])
+                window.undo()  # (the whole visit)
+                self.assertNotIn("triggers", window.layout)
+                window.redo()
+                self.assertIn("triggers", window.layout)
+
+    def test_a_visit_undone_whole_leaves_nothing_to_ask_about(self):
+        from dsloader import areaeditstory
+        window = self.open("sl")
+        self.person(window)
+        page = self.scripts(window)
+        self.press(page.window, "Attack on sight")
+        self.press(page.window, "When killed")
+        page.window.focus_force()
+        page.window.event_generate("<Control-z>")
+        self.assertFalse(page.data["actors"])
+        self.press(page.window, "Redo")
+        self.press(page.window, "Undo")
+        with patch.object(areaeditstory.messagebox, "askyesno") as ask:
+            self.press(page.window, "Cancel")
+        ask.assert_not_called()
+
+    def test_the_keys_take_back_typing_first(self):
+        window = self.open("sl")
+        self.person(window)
+        page = self.scripts(window)
+        self.press(page.window, "Talk")
+        written = page.text.get("1.0", "end")
+        page.text.focus_force()
+        window.root.update()
+        page.text.insert("1.0", "Line Go away.\n")
+        page.text.event_generate("<Control-z>")
+        self.assertEqual(page.text.get("1.0", "end"), written)
+        page.text.event_generate("<Control-y>")
+        self.assertEqual(page.text.get("1.0", "1.end"), "Line Go away.")
+        page.text.event_generate("<Control-z>")
+        self.assertTrue(page.data["actors"])
+        page.text.event_generate("<Control-z>")
+        self.assertFalse(page.data["actors"])
+
+    def test_a_copy_that_cannot_be_renamed_stays_until_there_is_a_new_one(self):
+        from dsloader import areaeditrecovery
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areaeditrecovery, "FOLDER", Path(tmp)):
+            old = Path(tmp, "area-recovery-999999999-1.json")
+            layout = {"game": "sl", "area": 12}
+            old.write_text(json.dumps({"path": None, "layout": layout, "saved": None}))
+            keeper = areaeditrecovery.Recovery(MagicMock())
+            with patch.object(areaeditrecovery.os, "replace", side_effect=OSError):
+                keeper.adopt(old)
+                keeper.keep(None, layout, None)  # (this write fails too)
+            self.assertEqual(list(Path(tmp).glob("*.json")), [old])
+            keeper.keep(None, {**layout, "name": "New"}, None)
+            self.assertEqual(list(Path(tmp).glob("*.json")), [keeper.file])
+            self.assertEqual(areaeditrecovery.left("sl"), [])  # (not offered to another editor)
+            keeper.forget()
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_an_editor_cut_off_leaves_its_map(self):
+        from dsloader import areaeditrecovery, editor
+        for game, folder in GAMES.items():
+            with self.subTest(game), tempfile.TemporaryDirectory() as tmp, \
+                    patch.object(areaeditrecovery, "FOLDER", Path(tmp)):
+                path = Path(tmp, "mine.json")
+                window = self.open(game, path)
+                self.paint(window, 10, 10)
+                made = copy.deepcopy(window.layout)
+                window.recovery.stop()
+                window.recovery.keep(window.path, window.layout, window.saved)
+                file, = Path(tmp).glob("area-recovery-*")
+                self.assertEqual(areaeditrecovery.left(game), [])  # (that editor still runs)
+                kept = file.read_bytes()
+                self.close()
+                self.assertFalse(file.exists())
+                gone = Path(tmp, "area-recovery-999999999-1.json")
+                gone.write_bytes(kept)
+                window = self.open(game)
+                with patch.object(editor.messagebox, "askyesno", return_value=True) as ask, \
+                        patch.object(areaeditrecovery.gff, "write_atomic", side_effect=OSError):  # (a full disk)
+                    window.folder(folder)
+                    self.assertIn("mine.json", ask.call_args.args[1])
+                    self.assertEqual((window.layout, window.path), (made, path))
+                    self.assertFalse(gone.exists())
+                    self.assertEqual([f.read_bytes() for f in Path(tmp).glob("area-recovery-*")], [kept])
+                    self.assertNotEqual(window.layout, window.saved)
+                gone.write_bytes(kept)
+                window.saved = window.layout
+                with patch.object(editor.messagebox, "askyesno", return_value=False), \
+                        patch.object(window, "free_areas") as free:
+                    window.folder(folder)
+                free.assert_called_once()
+                self.assertEqual(list(Path(tmp).glob("area-recovery-*")), [])
 
 
 if __name__ == "__main__":
