@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import (areacasts, arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
-               journal, kalzith, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+               journal, kalzith, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -16,9 +16,9 @@ from . import (areacasts, arealights, areanumbers, areas, game, celgor, dataitem
 LOADER_WORDS = {
     "sl": {scriptfixes.MIRLON_SENT, celgor.RESULT, celgor.WAITED, festivals.NUMBER[False],
            *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
-           haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, *journal.NUMBERS},
+           haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
     "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
-             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], tyrfeyrs.NUMBER, *journal.NUMBERS},
+             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
@@ -628,7 +628,7 @@ FULL_PACK = "You can't carry any more! You put everything back."
 TALK_WORDS = ("Talk: next line", "Talk: current line")
 STOCK_FACTS = range(1, 756)  # the game's own yes/no numbers, which a layout may read (the Loader's follow them)
 CLOCK = ("var", 0x89, 41)  # the game's clock in seconds, 0 at 08:00 of the first day
-EVENTS = ("sight", "attacked", "killed")
+EVENTS = ("sight", "attacked", "caught", "killed")
 IN_FIGHT = 32  # (the engine's own number: not 0 while a fight runs)
 COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
 
@@ -1744,7 +1744,8 @@ class Story:
         script.when(self.fallen(), lambda: self.change_count(script, "add", death_counter(group), 1))
 
     def struck(self, script, actor, obj):
-        """What ACTOR does when attacked, and when killed: 65h runs for both."""
+        """What ACTOR does when attacked, on catching a thief, and when killed: 65h runs for all three. The Loader's
+        CAUGHT_NUMBER tells a caught thief from a blow; without `caught`, a thief is answered as a blow is."""
 
         def react(name):
             node = actor.get(name)
@@ -1755,11 +1756,19 @@ class Story:
                 raise ValueError(f"Give {name} an action")
             return lambda: self.guarded(script, node, lambda: self.actions(script, node, obj))
 
-        attacked, killed = react("attacked"), react("killed")
+        attacked, caught, killed = react("attacked"), react("caught"), react("killed")
+        if caught:
+            struck = attacked
+
+            def attacked():
+                def thief():
+                    command(script, 0x16, 0, ("var", NUMBER, pickpocket.CAUGHT_NUMBER))
+                    caught()
+                script.when(("expr", [("var", 0x80 | NUMBER, pickpocket.CAUGHT_NUMBER), "==", number(1)]), thief, struck)
         self.talk_face = self.speaker_face(actor, obj)
         if killed:
             script.when(self.fallen(), killed, attacked)
-        else:
+        elif attacked:
             script.when(self.fallen("<="), attacked)
         self.talk_face = None
 
@@ -2049,7 +2058,7 @@ class Story:
         self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked killed light spells")
+                        "sight attacked caught killed light spells")
             light = arealights.check(actor)
             spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
@@ -2258,7 +2267,7 @@ class Story:
         # script for being struck counts its death there too.
         strikes = {}
         for actor, obj in events:
-            if actor.keys() & {"attacked", "killed"}:
+            if actor.keys() & {"attacked", "caught", "killed"}:
                 strikes[obj] = script = kalzith._Script()
                 self.struck(script, actor, obj)
         from . import areahooks

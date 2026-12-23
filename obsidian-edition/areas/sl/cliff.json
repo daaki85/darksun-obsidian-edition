@@ -2668,7 +2668,8 @@
           "text": "Ugh! What's in that? It... it doesn't burn! That's the first time since the docks!",
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "That's a real hand! Get it out of my pocket!"}]}
     },
     {
       "at": [752, 864, {"art": "grey-isles/salt-trader", "base": 118, "stats": {"name": "Hadra"}}],
@@ -2708,7 +2709,8 @@
           "text": "Ask the lamp keeper in the tunnel. His people built it, long ago. If anyone knows a cure, he will.",
           "answers": [{"text": "We'll look for a cure."}, {"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "Hands off! I cut salt all day for that ceramic!"}]}
     }
   ],
   "triggers": [

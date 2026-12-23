@@ -19,3 +19,19 @@ Under test: branch `claude/caught-thief-fights`, both games in DOSBox. Nothing s
 - The pick needs a clear line of sight to the person. The innkeeper Reyhan in Wake has no character sheet near the party and
   can't be robbed.
 - **Not tried in play**: a thief lit by a lamp on the map (the tests cover it), and an autosave straight after a caught pick.
+
+## Their own answer to a thief (branch `claude/thief-caught-reactions`, later the same day)
+
+An area layout's `caught` actions, told from a blow by the game's saved number 196 (`pickpocket.CAUGHT_NUMBER`).
+
+| Game, save | What was done | What was seen |
+|---|---|---|
+| Shattered Lands, `pens-after-scar`, the Tribe's Village (`startat.py 16 67 57`) | Cilla fails on a villager (roll forced) | 196 reads 1 with the window up, then "Your hand is in my pouch, unscaled! Thieves!", 196 reads 0, and the villagers near all join the fight |
+| the same, Far Sands (`startat.py far-sands 29 33`) | Cilla fails on Garr, who has no `attacked` | "The silt runners are faster than you, thief!" with his face, then the fight with him alone |
+| Wake of the Ravager, `ravager-after-ambush`, Notaku | Ar'Anda fails (`RAV_PICK_ROLL=100`) | 196 reads 1 with the window up, 0 once round 1 begins |
+
+- **The mark stayed on after the fight began** in the first build, for a person whose script doesn't clear it: the clearing sat
+  in `_initiative_due`, and a roll that comes right after the initiative prints the round from `describe` instead. It is in
+  `initiative_lines` now, which both use.
+- No map of Wake's has a person with `caught` yet: there the mark was played, and the script only built (`test_areas.py`).
+- The Loader's log and a second one on the same game both keep the panel: stop the old one before starting another.

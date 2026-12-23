@@ -3188,6 +3188,17 @@ class RoundAndTurnTests(unittest.TestCase):
         self.assertEqual(self.round(660), "Round 2: Dag 25")
         self.assertEqual(self.round(5000), "Round 1: Dag 25")  # a new fight
 
+    def test_a_caught_thiefs_mark_ends_with_the_first_round(self):
+        """pickpocket.CAUGHT_NUMBER: 1 from the catch to the fight, so a later blow isn't answered as a theft."""
+        from dsloader import pickpocket
+        with mock.patch.object(game, "numbers_pointer", return_value=0x9F000):
+            self.log._mark_caught(True)
+            self.assertEqual(self.log.game.number(pickpocket.CAUGHT_NUMBER), 1)
+            self.assertEqual(self.log.initiative_lines(), [])  # (no roll yet: the person hasn't spoken)
+            self.assertEqual(self.log.game.number(pickpocket.CAUGHT_NUMBER), 1)
+            self.round(600)
+            self.assertEqual(self.log.game.number(pickpocket.CAUGHT_NUMBER), 0)
+
     def initiative(self, combatant, tie, fight, number):
         self.log.describe(entry(raw_for(6, 10), dicelog.INITIATIVE_ROLL), now=1.0)
         self.log.describe(entry(raw_for(tie + 1, 200), dicelog.INITIATIVE_TIE,

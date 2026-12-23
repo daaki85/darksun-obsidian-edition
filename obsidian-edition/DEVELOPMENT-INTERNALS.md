@@ -1420,12 +1420,14 @@ show's end's waiting count (`celgor.WAITED`) ([Celgor](DEVELOPMENT-CONTENT.md#ce
 after it, 0 on an everyday day), **141-145** are 1 once a festival's arena prizes are given (`festivals.GIVEN`) and
 **146** once King Tectuktitlay's festival gifts are (`festivals.GIVEN_KING`). **190-193** hold Merzol's hay's needs and rolls
 (`haysneak.HIDE_NEED` to `QUIET_ROLL`: [Merzol's hay, unseen](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab)).
-147-189 and 194-197 are free: the area editor's quest words take them ([sharing saved
+**196** is 1 while a caught thief's fight begins
+(`pickpocket.CAUGHT_NUMBER`, both games: [caught, and attacked](DEVELOPMENT-CHARACTERS.md#picking-pockets)).
+147-189, 194, 195 and 197 are free: the area editor's quest words take them ([sharing saved
 numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which leaves out every number above). In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
 (the day's festival, `festivals.NUMBER`), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
-journal's place). 151-159 and 166-196 are the area editor's. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
+journal's place). 151-159 and 166-195 are the area editor's, and 196 the caught thief's, as in Shattered Lands. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
 sequel's 32) have free ones for it too: 7-19, and the sequel's 16 and 17 (18 and 19 are the volcano's and the temple's
 clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
 
