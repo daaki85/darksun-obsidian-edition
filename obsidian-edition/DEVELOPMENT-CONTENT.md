@@ -1169,7 +1169,8 @@ and holds the two together.
 **Petrified held no one.** The game gives the effect, names it on the portrait and takes it off as a fight ends, but no code
 asked for it, so a creature turned to stone went on fighting. `petrified_acts`, `petrified_turn` and `petrified_speed` (84EAFh,
 85211h, 858AEh) make three of the game's tests of Paralyzed (`test byte [bp-N],20h`) take Petrified as well (60h): a creature of
-stone does nothing and its turn is passed over. Its saves and the blows on it are as before.
+stone does nothing and its turn is passed over. The helper keeps it from [attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity)
+(`AOO_BARRED`, `aoo.threats`). Its saves and the blows on it are as before.
 
 ## New items
 

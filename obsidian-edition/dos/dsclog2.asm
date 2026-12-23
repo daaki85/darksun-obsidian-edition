@@ -4979,6 +4979,7 @@ RULE_HI_HELD equ 32768          ; (RULES_HI) a held or Out Cold target hit autom
 ; +14h 3, SL's +1Ch). The combatants: 3 bytes each at (load + 3F49h):C33h, kind 2 a creature, its
 ; number the word after (the AC function's own reads, 5D544h). Both sides alike.
 HELD_EFFECT   equ 69
+STONE_EFFECT  equ 70                ; (Petrified: AOO_BARRED. The game's own tests of it are ravager.PATCHES' petrified_*)
 HELD_OUT_COLD equ 3
 CREATURE_STATUS equ 0x14
 FIGHTERS_SEG  equ 0x3F49 - 0x47E0   ; (the combatants' segment less DS's)
@@ -33657,7 +33658,7 @@ ammo_out  dw -1                         ; (AMMO_TURN's: the party member whose s
 ;   byte the creature's blows until its next turn (AOO_ALLOW: warriors and creatures with no class 3, the
 ;   rest 1, + 1 per 5 levels or hit dice, the best class), the pairs struck by it forgotten;
 ; - AOO_TEST (site 211, the distance's test, "push si / push di / ... / cmp ax,1", 1E797h, 13 bytes; its
-;   "jng" to the blow kept): the blow when DI holds neither Paralyzed nor Afraid, the mover's last square
+;   "jng" to the blow kept): the blow when DI isn't Paralyzed, Petrified or Afraid (AOO_BARRED), the mover's last square
 ;   (its square less the step just made: the walk's +11h, [BP-1Ch] far) was beside DI and its square now
 ;   isn't, and DI hasn't struck it since its own turn (AOO_PAIRS); a blow spent and recorded (MN_AOO), the
 ;   striker's turn's flags (3C4Fh:1D8h + 2 x the creature), attacks made (+184h), attack used (+1AEh) and
@@ -33697,14 +33698,7 @@ aoo_test:
         mov bx, [bp - 0x0C]             ; (the striker's creature)
         cmp bx, AOO_CREATURES
         jae .back
-        mov ax, di
-        mov cl, HELD_EFFECT
-        push word has_effect
-        call seg_call
-        je .back
-        mov cl, TU_AFRAID               ; (the sequel's Afraid)
-        push word has_effect
-        call seg_call
+        call aoo_barred
         je .back
         mov ax, di
         call aoo_square
@@ -34038,8 +34032,28 @@ aoo_near:
         pop es
         popad
         ret
+; AOO_BARRED: ZF set if combatant DI is held from striking: Paralyzed, Petrified or Afraid. DS the game's; all
+; registers kept.
+aoo_barred:
+        push ax
+        push cx
+        mov ax, di
+        mov cl, HELD_EFFECT
+        call .has
+        je .out
+        mov cl, STONE_EFFECT
+        call .has
+        je .out
+        mov cl, TU_AFRAID               ; (the sequel's Afraid)
+        call .has
+.out:   pop cx                          ; (the flags kept)
+        pop ax
+        ret
+.has:   push word has_effect
+        call seg_call
+        ret
 ; AOO_MAY: CF clear if combatant DI (its creature BX) may strike combatant SI (its creature DL) now: DI has
-; blows left, the two on other sides (SF_SIDE), DI neither Paralyzed nor Afraid, nor has it struck SI since its
+; blows left, the two on other sides (SF_SIDE), DI not barred (AOO_BARRED), nor has it struck SI since its
 ; own turn (AOO_PAIRS, which then takes the pair; with all 16 taken the blow is still struck, the pair not
 ; kept); its blow spent and recorded (MN_AOO, CX what drew it). CF
 ; set: none. DS the game's, GS the segment; all registers kept.
@@ -34065,14 +34079,7 @@ aoo_may:
         jc .no
         cmp ax, bx
         je .no
-        mov ax, di
-        mov cl, HELD_EFFECT
-        push word has_effect
-        call seg_call
-        je .no
-        mov cl, TU_AFRAID
-        push word has_effect
-        call seg_call
+        call aoo_barred
         je .no
         mov bp, sp                      ; ([BP] ES, +2 DI, +4 SI, +10 BX, +12 DX, +14 CX: PUSHA's)
         mov al, [bp + 10]               ; AL the striker, AH the target (creatures)

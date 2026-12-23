@@ -506,6 +506,7 @@ ENLARGE_EFFECT = 16
 # Paralyzed (Hold Person, Hold Monster...): with Out Cold, what the game calls helpless (GameData.helpless):
 # no saving throw, and a weapon's blow does double damage (the attack routine's damage x2, 58B0Dh)
 PARALYZED_EFFECT, HELPLESS_TIMES = 34, 2
+PETRIFIED_EFFECT = -1  # (the sequel's alone: ravlog.EFFECTS)
 IMAGE_CHANCE, REFLECT_CHANCE = 75, 50  # (an image taking a blow or a foe's spell: DSCLOG's)
 FRIENDS_MOST, SPOOK_MOST = 25, 6
 FLAMING_SPHERE = 14  # (once Cat's Grace's place)

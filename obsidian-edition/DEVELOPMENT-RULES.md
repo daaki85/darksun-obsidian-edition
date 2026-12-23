@@ -955,7 +955,7 @@ The mod's rule:
   pairs it struck (`AOO_PAIRS`: striker's creature, mover's) forgotten.
 - **A step** (`AOO_TEST`, at the free attack's distance test): the blow when the mover's last square (its
   square less the step just made, the walk's +11h) was beside the slot and its square now isn't, and the slot
-  may strike (`AOO_MAY`: a blow left, other sides, not helpless or Afraid, the pair not struck yet; with all 16 of `AOO_PAIRS`' places taken the blow is still struck, the pair not kept). The
+  may strike (`AOO_MAY`: a blow left, other sides, not helpless, Afraid or, in the sequel, Petrified (`AOO_BARRED`), the pair not struck yet; with all 16 of `AOO_PAIRS`' places taken the blow is still struck, the pair not kept). The
   striker's turn flags, attacks made and used and facing are kept (`AOO_KEEP`) and put back after
   (`AOO_POST`), so the blow is free; `AOO_ONE` makes a character's blow one swing (SL `AOO_SWING` at the swing
   loop's test, the sequel the loop's `SF_SITE`).

@@ -90,8 +90,8 @@ def threats(gd, tsr_hdr: int, mover: int, enemies: Sequence[int]) -> Dict[int, S
         return {}
     guest = gd.guest
     react = guest.read((gd.load_seg + REACT_SEG) * 16 + REACT_OFF, CREATURES)
-    effects = gd.effects()  # (Afraid or Paralyzed: game.helpless's test, the effects read once)
-    held = {e.owner for e in effects if e.id in (game.AFRAID_EFFECT, game.PARALYZED_EFFECT)}  # (ravlog.EFFECTS)
+    effects = gd.effects()  # (Afraid, Paralyzed or Petrified: game.helpless's test, the effects read once)
+    held = {e.owner for e in effects if e.id in (game.AFRAID_EFFECT, game.PARALYZED_EFFECT, game.PETRIFIED_EFFECT)}
     out = {}
     for foe in enemies:
         creature = gd.combatant_creature(foe)

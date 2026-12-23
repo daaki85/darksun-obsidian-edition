@@ -63,7 +63,8 @@ Releases, newest first (2.20.0 and older in the archive):
 wizard spell did 1d4 damage and no more. Each creature in the cone is now struck by one of the Player's Handbook's seven rays,
 1d8 (an 8: two), and one under 8 Hit Dice is blinded as well (`prismatic.py`, DSCLOG2's PRISMATIC SPRAY). The dice log names each
 ray. The Lord Warrior casts it too ([played](playtest/logs/2026-12-23-prismatic-spray.md)). **Petrified** holds a creature as
-Paralyzed does (`petrified_acts`, `petrified_turn`, `petrified_speed`): the game gave the effect and nothing asked for it.
+Paralyzed does (`petrified_acts`, `petrified_turn`, `petrified_speed`), and it strikes no one who walks past (`AOO_BARRED`): the
+game gave the effect and nothing asked for it.
 
 **Three faults in the games' own code** (both games, branch `claude/use-button-and-queues`; found by ElWardoLoco's Preserver Decomp).
 **Fixed: the game**: with 100 timed effects running, a new spell's effect never ended (`timed_events_full`: the one with the least time left
