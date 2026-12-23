@@ -1,11 +1,14 @@
-"""The area editor's choosers for a talk's face and a script's sound: each shown, and heard, before it is picked."""
+"""The area editor's choosers for a talk's face, a script's sound and a map's music."""
+import os
 import struct
+import subprocess
+import sys
 import tkinter as tk
 from tkinter import messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areasounds, art, gff, isles, speakers, ssiart, wotrart
+from . import areamusic, areasounds, art, gff, isles, speakers, ssiart, wotrart
 from .editormenu import GOLD, INK, NIGHT, WELL
 
 COLUMNS = 6
@@ -133,3 +136,52 @@ def sounds(page, choose):
     window.bind("<Destroy>", lambda e: e.widget is window and player.close(), add=True)
     find()
     page.menu.show(window)
+
+
+def hear(path):
+    """Open a track in this computer's own player. Python has none for its kind of file."""
+    if sys.platform == "win32":
+        os.startfile(path)  # type: ignore[attr-defined]
+    else:
+        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(path)],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def music(page):
+    """The songs a map can play, on the page for the whole map. Returns what stores the choice."""
+    data, stock, fields = page.data, page.stock, {}
+    recordings = areamusic.recordings(stock)
+    page.menu.label(page.body, "Music", GOLD).pack(pady=(10, 0))
+    for key, title in zip(areamusic.KEYS, ("On the map", "In fights") if stock.game == "wotr" else ("Song",)):
+        try:
+            rows = areamusic.choices(stock, data, key)
+        except ERRORS as error:
+            page.menu.label(page.body, str(error)).pack()
+            return lambda: None
+        if data.get(key) not in [n for n, _ in rows]:  # (a track this computer's copy lacks: shown, and told of)
+            rows.append((data[key], str(data[key])))
+        bar = page.row()
+        page.menu.label(bar, title).pack(side="left", padx=6)
+        box = ttk.Combobox(bar, values=[words for _, words in rows], state="readonly", width=62)
+        chosen = [n for n, _ in rows]
+        box.current(chosen.index(data.get(key)))
+        box.pack(side="left")
+        fields[key] = box, chosen
+
+        def play(box=box, chosen=chosen):
+            track = chosen[box.current()]
+            if track not in recordings:
+                raise ValueError("Choose a track to hear it" if track is None else f"No sound file for track {track}")
+            hear(recordings[track])
+        if recordings:
+            page.button(bar, "Hear it", lambda play=play: page.attempt(play))
+
+    def store():
+        wanted = {key: chosen[box.current()] for key, (box, chosen) in fields.items()}
+        areamusic.settings(stock, {**data, **wanted})
+        for key, n in wanted.items():
+            if n is None:
+                data.pop(key, None)
+            else:
+                data[key] = n
+    return store

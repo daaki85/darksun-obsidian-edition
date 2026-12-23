@@ -470,6 +470,23 @@ In **Scripts**:
   nights**.
   **Use its flag** lets your scripts read and change a flag another map keeps.
 
+### Choose the music
+
+Choose **Story → This map**. The list names the game's own maps that play
+each song.
+
+- **Shattered Lands** has one **Song** for a map. Most songs grow wilder in
+  the map's fights. Your map starts with the song the
+  game keeps for its number. The copied map's song is next in the list.
+- **Wake of the Ravager** plays tracks from its CD. **On the map** plays
+  once each time the party arrives, as on the game's own maps. **In fights**
+  plays over and over while a fight lasts. **Hear it** opens the track in
+  your computer's own player. Some tracks are on none of the game's maps.
+
+Leave **The game's choice** to keep what the game does by itself. The three
+mines (areas 56 to 58) share one entry in the game's list, so change the
+music on area 56. The other two follow it.
+
 ### Put a quest in the Journal
 
 The Loader's **Journal** tab lists quests as the party finds and finishes
