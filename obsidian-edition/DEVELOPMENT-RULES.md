@@ -27,6 +27,7 @@
 - [Creature size](#creature-size)
   - [Wake of the Ravager's weapons](#wake-of-the-ravagers-weapons)
 - [Held targets](#held-targets)
+- [The Cloak of Displacement](#the-cloak-of-displacement)
 - [Attacks of opportunity](#attacks-of-opportunity)
 - [Staff sling stinkpots](#staff-sling-stinkpots)
 - [Polearm reach](#polearm-reach)
@@ -902,6 +903,23 @@ target's state at the roll at +188 (8000h, plus 1 Paralyzed or 2 Out Cold), read
 line is written still reads right (an older DSCLOG's entries fall back to `GameData.helpless`).
 The attack's line says HIT, with `Paralyzed: hit
 automatically, for normal damage (AD&D's held target)` under it, and the damage line has no x2.
+
+## The Cloak of Displacement
+
+([Among the items](ITEMS.md#the-mods-new-items).) The *Dungeon Master's Guide*'s cloak: the first attack
+on its wearer in a fight misses, then AC 2 better, and +2 on saves. The AC is the game's own effect of
+Displacement (58, the sequel's 29), which the cloak puts on as the Serpent Boots do; those get the AC alone.
+Both helpers do the rest, always on:
+- `CLOAK_DISPLACES`: a creature wears it when its cloak slot's item has the power (153 at the item's +2,
+  the sequel's 250 at +10h) and the effect is on.
+- `HELD_HIT` first asks `DISPLACED_FIRST` (`shared_routines.inc`). For the first attack of the fight on the
+  wearer it sets the wearer's bit in `displaced_used` and makes the d20 a 1, so the game's own compare misses,
+  a natural 20 too. A fight's first round clears the bits.
+- The ring entry keeps state 3 at +188 for that attack (8003h in the sequel), read by `Entry.displaced`,
+  and the log writes "Cloak of Displacement: the first attack on its wearer in a fight misses".
+- `CLOAK_SAVE` adds 2 to a saving throw's modifiers.
+
+Tests: `tests/test_displacement.py`. Verified: [log](../playtest/logs/2026-12-22-cloak-of-displacement.md).
 
 ## Attacks of opportunity
 

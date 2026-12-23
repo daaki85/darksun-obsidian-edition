@@ -394,6 +394,9 @@
    "talk 20111": 20131
   },
   "file": "fear-maze.json",
+  "item": {
+   "displacement-cloak": 20
+  },
   "object": {
    "figure agent base": 5090,
    "figure agent base #2": 5094,

@@ -28,7 +28,7 @@ class Editing(unittest.TestCase):
             self.skipTest("needs Tk")
         node = {"if": [{"gone": "Hall masks"}, {"member": "Druid"}],
                 "actions": [{"rest": True}, {"rest": 2}, {"reveal-bound": ["self", "Court"]},
-                            {"give": {"gift": "Linebreaker"}}]}
+                            {"fight": ["self", "Camp"]}, {"fight": "Camp"}, {"give": {"gift": "Linebreaker"}}]}
         text = "\n".join(areaeditstory.instructions(node))
         self.assertEqual(areaeditstory.parse(text, False), node)
         # A number of a stock item, the other game's or a moved gift came back as a counter of that name,
@@ -225,6 +225,21 @@ class Building(unittest.TestCase):
         layout = json.loads((MOD / "areas/sl/tribe-village.json").read_bytes())
         dirssa = next(a for a in layout["actors"] if "loot" in a and "unmasked" in a)
         self.assertEqual(dirssa["loot"], [{"gift": "Ring of Protection +1"}])
+
+    def test_the_giants_chief_brings_everyone(self):
+        """A script's second fight brings nobody, so one names every group: played, the chief struck fought alone."""
+        layout = json.loads((MOD / "areas/sl/giants-isle.json").read_bytes())
+        chief = next(a for a in layout["actors"] if a["at"][2:] and isinstance(a["at"][2], dict)
+                     and a["at"][2].get("art") == "grey-isles/chief-giant")
+        self.assertEqual([a["fight"] for a in chief["attacked"]["actions"] if "fight" in a], [["self", "Camp", "Guards"]])
+        self.assertTrue(areastory.fought(layout, chief))
+        self.assertEqual(areastory.fought_groups(chief["attacked"]), {"self", "Camp", "Guards"})
+        spawned = chief["attacked"]["actions"][2]["when"]["else"][1]["spawn"]
+        self.assertEqual((spawned["group"], spawned["side"], len(spawned["at"])),
+                         ("Guards", "foe", sum(a.get("group") == "Guards" for a in layout["actors"])))
+        # The 800 ceramic pieces he pays for the spawn, once: killed after that he has none left.
+        purse = chief["killed"]["actions"][1]["when"]
+        self.assertEqual((purse["unless"], purse["actions"][-1]), ("Chief paid", {"money": 800}))
 
     def test_anyone_in_the_party(self):
         triggers = [{"rect": [30, 30, 2, 1], "if": {"member": "Druid"}, "actions": [{"message": "Leaves stir."}]}]
