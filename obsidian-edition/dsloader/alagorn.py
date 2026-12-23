@@ -332,7 +332,7 @@ ISLES = {
                "teeth in the first fight. This one hasn't lost any."),),
     ARMOUR: (("Grey Scale Chest",
               "That's the chest piece of the Grey Scale! The Druid of the Grey Isles made it for his son. "
-              "The boy was stolen from him, so he wore it himself."),
+              "Then the boy's mother ran off with him, and all the Druid had left was the armor."),
              ("Grey Scale Helm",
               "That's an old helm, but the Druid of the Grey Isles has worked on it! He put all four "
               "elements into it, and they hate each other."),),

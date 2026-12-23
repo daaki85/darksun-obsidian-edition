@@ -62,7 +62,14 @@ Releases, newest first (2.20.0 and older in the archive):
 **Prismatic Spray with its seven rays** (Wake of the Ravager, branch `claude/prismatic-spray`). **Fixed: the game**: the 7th-level
 wizard spell did 1d4 damage and no more. Each creature in the cone is now struck by one of the Player's Handbook's seven rays,
 1d8 (an 8: two), and one under 8 Hit Dice is blinded as well (`prismatic.py`, DSCLOG2's PRISMATIC SPRAY). The dice log names each
-ray. The Lord Warrior casts it too ([played](playtest/logs/2026-12-23-prismatic-spray.md)).
+ray. The Lord Warrior casts it too ([played](playtest/logs/2026-12-23-prismatic-spray.md)). **Petrified** holds a creature as
+Paralyzed does (`petrified_acts`, `petrified_turn`, `petrified_speed`): the game gave the effect and nothing asked for it.
+
+**Three faults in the games' own code** (both games, branch `claude/use-button-and-queues`; found by ElWardoLoco's Preserver Decomp).
+**Fixed: the game**: with 100 timed effects running, a new spell's effect never ended (`timed_events_full`: the one with the least time left
+now ends early to make room). Seven answering spells at once, as from a Fireball on seven wearers of Cloak of Fear, froze the fight
+(`spell_queue_full`). The spell sign on an item's box went by another item's plus (`use_sign_own_plus`; no item of the games' own shows it).
+**Dev**: `test_original_faults.py`, `playtest/fillevents.py`, `ravkeys.py effect` takes a spell and charges. Byte patches only: DSCLOG and DSCLOG2 are unchanged.
 
 **The enemies cast their strongest spells** (both games, branch `claude/enemy-strong-spells`). **Fixed: the game**
 (`enemyspells.py`): its own enemies carry spells that they never cast:
@@ -75,6 +82,10 @@ A box on the Options tab puts the old way back at once, in Dark Sun Recompiled t
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
 turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
 gold in leather. **Dev**: `BONE_SHADES`, `LEATHER_SHADES` (`spritegear.py`), `test_no_gold_in_bone_or_leather`.
+
+**Lamps shine at night again in Shattered Lands** (branch `claude/night-lights-mark`). **Fixed: DSCLOG**: the table of creatures' own
+spells (#1409) had been put between the two marks the Loader looks for, so no torch, lantern or Eternal Light Coin lit the
+night, on the maps or in the party's hands. Never released. **Dev**: `test_the_marks_where_the_loader_looks` reads the marks in both helpers.
 
 **Spells of its own for a creature of the area editor's** (both games, branch `claude/creature-spells`). **New**: **Sheet →
 Magic → Spells of its own** picks a creature's spells one by one, the mod's among them (`areacasts.py`, `areaeditspells.py`):
@@ -108,6 +119,11 @@ shape and shimmers on its blade or head. **Fixed**: weapons in the wrong fist in
 throws; the javelin in the hand not drawn; the thri-kreen throwing from its bow and carrying one across its jaws; in Wake of the
 Ravager the party stood about ten pixels right of its squares and nine below. **Dev**: `partyweapons.py` and its drawings,
 `party-weapons.txt`, replace `spritemelee.py`; each picture frame has its own fixed room; `tests/test_partyweapons.py`.
+
+**The Isles' lines read against the whole writing guide** (Shattered Lands, branch `claude/draj-isles-writing-review`). **Changed**:
+23 lines of talk and narration, six item texts and Alagorn's story of the Grey Scale chest: "it", "he" and "they" with nobody
+named, phrases that came up in line after line (a dead man "still holding" something), flat endings. The halflings' cure no longer
+claims to be one dose when the Druid's pot holds three. The Old Watcher tells of the broken sledge only when asked about the ruts.
 
 **Three ways a fight could stop** (both games, branch `claude/fight-freeze`). **Fixed**: an archer under Computer Control with no
 arrow left and nobody in reach ends its turn: since the turn is kept for a dry quiver (2026-11-14) it shot an empty bow for ever. Scrolling the view in a

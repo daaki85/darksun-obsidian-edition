@@ -6299,7 +6299,7 @@
       "actions": [
         {"set": "Heard the raider"},
         {
-          "message": "One raider still breathes. 'Our hatchlings....' it hisses. 'The house keeps them under the floor....'"
+          "message": "One raider still breathes. 'Our hatchlings....' he hisses. 'The house keeps them under the floor....'"
         }
       ]
     },
