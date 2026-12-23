@@ -65,6 +65,13 @@ now ends early to make room). Seven answering spells at once, as from a Fireball
 (`spell_queue_full`). The spell sign on an item's box went by another item's plus (`use_sign_own_plus`; no item of the games' own shows it).
 **Dev**: `test_original_faults.py`, `playtest/fillevents.py`, `ravkeys.py effect` takes a spell and charges. Byte patches only: DSCLOG and DSCLOG2 are unchanged.
 
+**The enemies cast their strongest spells** (both games, branch `claude/enemy-strong-spells`). **Fixed: the game**
+(`enemyspells.py`): its own enemies carry spells that they never cast:
+Flame Strike in Shattered Lands, looked up by a signed byte, and Chain Lightning, Prismatic Spray, Incendiary Cloud, Meteor
+Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. Now they do, and those fights are
+somewhat harder ([played](playtest/logs/2026-12-23-enemy-strong-spells.md)). **Dev**: `ravstage.py`, `ravplay.py`, `RAV_FIRST` and `RAV_STRONG` of `ravdice.py`.
+A box on the Options tab puts the old way back at once, in Dark Sun Recompiled too.
+
 **No yellow paint from bone, ring and studded armor** (both games, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
 turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one

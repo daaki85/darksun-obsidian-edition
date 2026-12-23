@@ -41,6 +41,7 @@
 - [Fire, cold and electricity: DEX instead of a doubled d20](#fire-cold-and-electricity-dex-instead-of-a-doubled-d20)
 - [Enlarge multiplies the weapon's dice only](#enlarge-multiplies-the-weapons-dice-only)
 - [Spells roll to hit](#spells-roll-to-hit)
+- [The enemies' strongest spells](#the-enemies-strongest-spells)
 - [Resting as in AD&D](#resting-as-in-add)
 - [Spells and psionics as the manual describes them](#spells-and-psionics-as-the-manual-describes-them)
   - [The spell records, Stinking Cloud, Chaos and Free Action](#the-spell-records-stinking-cloud-chaos-and-free-action)
@@ -1362,6 +1363,27 @@ Unicorn, the game's routines as stand-ins), test_gamepatch's
 `test_spell_to_hit` (the switch off leaves DSUN.EXE's bytes), test_dicelog's
 `test_spell_to_hit`.
 Verified: [log](../playtest/logs/2026-11-08-spell-to-hit.md).
+
+## The enemies' strongest spells
+
+([In the features page](FEATURES.md#the-enemies-strongest-spells).) `enemyspells.py`, the setting `strong_spells`, on
+unless unticked (the owner's choice, 2026-12-23). Both games pick a creature's spell by a weight from a list in the program ([a creature's own
+spells](DEVELOPMENT-AREAS.md#a-creatures-own-spells) has the choice). Two faults kept the strongest out:
+
+- **Shattered Lands** looks up a spell's place in its list by a signed byte (`cbw` at 5DCDFh), so 131 (Flame Strike) and 136
+  (Slay Living) were never found. `strong_spell_find` makes it a `nop`, always in: the high byte is 0 there already.
+  With the box unticked the log takes the two off lists 4 and 2 in memory (3FB9h:0110h, seven words a list), so the enemies
+  cast what they did. No creature with list 2 has a cast of 136's level, so it changes nothing yet.
+- **Wake of the Ravager** gives its wizard spells 66 to 114 and its priest spells 205 to 234, all but Wall of Fire, the weight 0 (3C78h:0000h, a
+  byte a spell). The log gives six of them `areacasts.WEIGHTS`' numbers, unless the box is unticked. Harm stays at 0: a stock caster steps back before it
+  casts, so a touch hardly ever lands.
+  Prismatic Spray does little when cast, by anyone: 1d4 hit points, and Petrified for no time (its record's +04h is 0d1 + 0).
+
+`enemyspells.Switch` writes the words or bytes in the running game when the box changes, and only over the other value it knows. The
+casts are counted at a creature's first turn in a fight, so in Shattered Lands one that has had its turn takes the change in
+its next fight. Dark Sun Recompiled reads both tables from memory and needs no build for the switch.
+
+Tests: `tests/test_enemyspells.py`. [Played in both games](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-12-23-enemy-strong-spells.md).
 
 ## Resting as in AD&D
 
