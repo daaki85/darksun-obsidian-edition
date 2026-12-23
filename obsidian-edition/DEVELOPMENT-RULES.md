@@ -930,7 +930,7 @@ better on the first kind of save alone, Paralyzation, Poison or Death Magic (Daa
 the game's; the save is both helpers': `cloak_save` in DSCLOG, `p_spider` in DSCLOG2's `PROT_SAVE`, and in the
 sequel's race and poison save too (`RACE_POISON`). `GameData.arachnida` gives the log and the sheets the same 4.
 
-A Grey Isles item's power is a spell on its wearer, and on a weapon a spell on whoever it hits: `wornpower.wear`
+A Grey Isles item's power is a spell on its wearer, and on a weapon a spell on whoever it hits: `wornpower.worn`
 leaves a weapon's out, or a shopkeeper with a Smoking Mirror in stock stands Afraid of it.
 
 Tests: `tests/test_vendor_magic.py`. Verified: [log](../playtest/logs/2026-12-22-vendor-magic.md).

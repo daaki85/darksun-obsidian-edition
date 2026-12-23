@@ -25,7 +25,7 @@ layout file, and the Loader makes a playable copy when you start the game.
    game's scripts, or could not check the files. Pick another number.
 4. Close the list. Choose **File → New map**, click a map in the list to see
    its picture, and press **Choose**. Click a free number and press **Create**.
-   A line such as **46 to 98** gives its last number, and you can type any other
+   A line such as **49 to 98** gives its last number, and you can type any other
    on it. Grey numbers are taken. **Open a game map** instead keeps the original
    number, so your changes appear in the existing area when you play.
 
@@ -33,10 +33,11 @@ layout file, and the Loader makes a playable copy when you start the game.
 
 The Grey Isles come with the Loader and have eleven layouts. In Shattered
 Lands ten of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36 and 37, and
-the last changes the game's own area 20. That leaves you **17, 23, 32 and 46 to
-98**.
+the last changes the game's own area 20. The City of Draj has seven more. Three
+of them use areas 46, 47 and 48, and four change the game's own areas 11, 38, 40
+and 41. That leaves you **17, 23, 32 and 49 to 98**.
 
-![Map numbers in Shattered Lands: ten used by the Grey Isles' maps, each with Open, and 17, 23, 32 and 46 to 98 free](docs/area-editor/modal-sl-free.png)
+![Map numbers in Shattered Lands: ten used by the Grey Isles' maps and three by the City of Draj's, each with Open, and 17, 23, 32 and 49 to 98 free](docs/area-editor/modal-sl-free.png)
 
 And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
 22 more maps at **64, 70 to 73 and 75 to 91**.
@@ -443,7 +444,10 @@ clear The watch
    more than five squares between the guards and the entrance so you have
    time to speak to the quest giver. Choose **Peaceful** for bystanders.
    A creature's page also has **When attacked** and **When killed**, so a
-   bystander can call the neighbours to arms. **First sight** lets a guard
+   bystander can call the neighbours to arms. **Catching a thief** is for a
+   failed pick of its pockets: the fight starts by itself, so it only needs
+   the words, and a `fight` for the neighbours. Left empty, **When attacked**
+   runs. **First sight** lets a guard
    call out as the party comes near. Its **Squares away** is 5 unless you
    change it, up to 20. A creature that attacks on sight doesn't have it.
 
@@ -572,6 +576,11 @@ Use **Apply** and save the map.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working folder.
   Keep the layout installed when returning to a save that uses its items.
+* An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection or
+  a sword like Moonlight, which grows stronger at night. That is one word in the map's file, `type`, and it has no box
+  in this window: write it in the file, and **Keep item** leaves it as it is. The
+  [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-loaders-own-item-types)
+  lists the kinds.
 
 ### Use an item the mod or another map has
 
@@ -597,7 +606,11 @@ Select a chest and **Choose loot**, or select **Attack on sight** for
 a foe, or **Merchant** for a shop. Add the item from the list. Select a
 row in the shop and choose **Set price** to change that copy's value
 in ceramic. Zero restores the item's usual value. The game applies
-its normal trading rules to this amount. A friendly
+its normal trading rules to this amount. The shop opens as soon as the
+party speaks to the merchant. A merchant can also talk first and open the
+shop from an answer, but that talk has to be written in the map's file:
+the [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#merchants)
+shows how. A friendly
 character's **Gear** page is for appearance only. A foe drops its gear
 after a fight. A peaceful or talking character can carry loot as well,
 once a fight or an ambush names its group or its own talk says
@@ -789,8 +802,9 @@ work the same way.
 | `leave`, `leave Raiders` | Takes the speaker or a group off the map. |
 | `walk 53 50` | Sends the speaker to a square. |
 | `move 2 61 60` | Takes the party to area 2, column 61, row 60. |
-| `say Who goes there?` | The creature speaks without a talk. Only on **First sight**, **When attacked** and **When killed**. |
+| `say Who goes there?` | The creature speaks without a talk. Only on **First sight**, **When attacked**, **Catching a thief** and **When killed**. |
 | `talk` | Opens the creature's talk, as the last row of **First sight**. |
+| `shop` | Opens the merchant's shop. Only in the talk of a **Merchant**, which is written in the map's file. |
 | `sound 72` | Plays one of the game's sounds, 1 to 255. |
 | `add Blades 1`, `sub Blades 1`, `setcount Blades 0` | Changes a counter. |
 | `block 96 66`, `unblock 96 66` | Shuts or opens a square. |
@@ -855,7 +869,7 @@ The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. One number holds 16 flags, or one counter. The bar's line turns
 amber when less than a tenth is left. With no other maps installed there is
-room for 1,168 flags in Shattered Lands and 704 in Wake of the Ravager.
+room for 1,120 flags in Shattered Lands and 688 in Wake of the Ravager.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the

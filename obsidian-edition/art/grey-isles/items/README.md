@@ -23,6 +23,9 @@ have walk and combat banks for these pieces, all but the javelin.
   lining and blue glints, near-black silk with thin threads and a red spider, and royal blue with a gold edge.
 * `smoking-mirror` is a black glass dagger with violet in the blade, `maca` a club with obsidian teeth, `fire-ring` a ring
   with a flame for its stone, and `quickness-manual` a closed green book. `tally-cord` is knotted hemp, `skimmer-key` a key.
+* Draj's own: `moonlight` is a sword of black glass with one bright edge and a crescent guard, `stoneheart` the
+  `golem-heart` (black stone, lit red inside) on a bone haft, `jaguar-helm` a white jaguar's head with green eyes, and
+  `moonscale-chest`, `-arms` and `-legs` rows of white bone scale with dark rows between.
 * Codex drew these but the maca; `../../item-icons` holds its drawings of older items.
 
 The thri-kreen has no class outfit. Its two weapon banks live under

@@ -1101,8 +1101,10 @@ what the game does for a hostile spell outside a fight. Shattered Lands' `CAUGHT
 the person's side (+1Dh) made the foes' (2), the fight's state (377Eh:19h) set to 1, so the map's main loop starts the
 fight, and 39Dh:02CDh(attacker, attacked) called. The sequel's `CAUGHT_T` (as 7E7E6h-7E838h): 18C9h:2E0Eh(thing, the
 thief's side), which picks the side to turn to by faction, 3C10h:19h, and 0695h:02ADh. The last routine of each runs the
-script the person's 65h command registered for being attacked: friends called in, flags set, an area layout's `attacked`
-action. A person with none fights alone. In the same frame as the message window, as a script may load overlays.
+script the person's 65h command registered for being attacked: friends called in, flags set, an area layout's `caught`
+action, or else its `attacked`. A layout tells the two apart by the game's saved number 196 (`pickpocket.CAUGHT_NUMBER`,
+both games): the Loader writes 1 there as it answers a failed pick, and 0 at any other pick and once the fight's first
+initiative is rolled; the `caught` script clears it too. A person with neither fights alone. In the same frame as the message window, as a script may load overlays.
 
 **Hiding first** (the user's rule, 2026-12-23): at night (`stealth.night`), a thief with no light on them rolls hide in
 shadows (`stealth.hide_chance`, as in a fight) before the pick: hidden, `pickpocket.HIDDEN` (20: the +4 at someone's

@@ -68,6 +68,11 @@ Their poison layer slew a creature that saved as well as one that didn't; a save
 anyone in it, the caster too: damage alone now. Its description and MAGIC.md say how both strike
 ([played](playtest/logs/2026-12-23-flesh-to-stone.md)). Bytes of the game's records and program only: DSCLOG2 is unchanged.
 
+**A caught thief gets an answer of their own** (both games, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
+`caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the
+game's saved number 196, so DSCLOG and DSCLOG2 are unchanged. Everyone who talks on the Grey Isles has words for a thief, and the
+ssurran village and the giants' camp still come to help ([played](playtest/logs/2026-12-23-caught-thief.md)).
+
 **Prismatic Spray with its seven rays** (Wake of the Ravager, branch `claude/prismatic-spray`). **Fixed: the game**: the 7th-level
 wizard spell did 1d4 damage and no more. Each creature in the cone is now struck by one of the Player's Handbook's seven rays,
 1d8 (an 8: two), and one under 8 Hit Dice is blinded as well (`prismatic.py`, DSCLOG2's PRISMATIC SPRAY). The dice log names each
@@ -280,6 +285,23 @@ with the attack pointer over a distant enemy, a bow whose arrow stack holds none
 says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games take an emptied stack away, so only an edited or
 damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
 (#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
+
+**The City of Draj opens to players** (Shattered Lands, branch `claude/draj-opens`). **New**: the seven layouts move from
+`draj/areas/sl/` into `areas/sl/`, so every Shattered Lands game has the chapter once its last battle is won: the market (46),
+House Tsalaxa's villa (47) and the great pyramid (48), and additions to the slave pens, sewers, fields and Teaquetzl. **New items**:
+Maxtlixoco, the high templar, drops Moonlight, the Jaguar Helm (+2, Blur) and Moonscale (three pieces, +1), and his golem's heart
+becomes Stoneheart, a mace +4, at the Obsidian Smith's. Moonlight is an obsidian long sword +2 by day, +4 with a second damage die
+at night, and in its owner's hand it shines as the Eternal Light Coin does (`moonlight.py`). All cross to Wake of the Ravager, and
+Codex drew the icons. **Changed**: Pehtucl is alive in Draj whatever the party did, and remembers it (Tectuktitlay raised him), so a
+party that killed him can threaten to do it again (a d20 against the speaker's CHA);
+Maxtlixoco has a 15th-level templar's scores, seven spells and one Elite Guard fewer at his side; twenty lines after the writing
+review; the people say "sorcerer-king" or "Tectuktitlay", never "king". Whoever is struck, or catches a hand in his pocket, fights
+with his whole post. The golem is a figure of ours in black glass, so Draj needs no file of Wake's. **New: the layouts**: a merchant
+may talk first and open the shop from an answer (`shop`), and items may be a `bone helm` or `moonlight` by `type`, which the
+editor's **Keep item** keeps. **Fixed**: a scene in place of a stock one shows its narration under the emblem, not under the last
+speaker's face; a worn item's spell stays with the one of the game's people who wears it (the Jaguar Helm's Blur went to a Jaguar
+Warrior, and on a second visit to nobody). **Docs**: the features, playing, people, items,
+patch notes and manual pages cover the chapter.
 
 **Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
 day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.

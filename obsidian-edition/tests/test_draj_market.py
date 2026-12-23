@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areastory, dataitems, game  # noqa: E402
+from dsloader import areahooks, areastory, dataitems, game, gpl, kalzith  # noqa: E402
 from tests.test_areahooks import GAMES, build, ops  # noqa: E402
 from tests.test_draj_way_in import MAPS  # noqa: E402
 
@@ -134,6 +134,41 @@ class Builder(unittest.TestCase):
         code = ops(scripts, max(n for kind, n in scripts if kind == "GPL "))
         opens = next(i for i, op in enumerate(code) if op.code == 0x24)
         self.assertEqual((code[opens - 1].code, code[opens - 1].args[0][-1]), (0x54, 54))
+
+    def seller(self, talk, mood="merchant", **more):
+        """The scripts of a map with one seller whose talk is TALK, and that talk's code."""
+        scripts = self.scripts(self.actor(10, 107, mood=mood, talk=talk, face=54, **more))
+        return scripts, ops(scripts, max(n for kind, n in scripts if kind == "GPL "))
+
+    def test_a_merchant_who_talks_opens_the_shop_from_an_answer(self):
+        talk = [{"text": "What do you need?", "answers": [
+            {"text": "Show me your goods.", "actions": [{"shop": True}]}, {"text": "Goodbye."}]}]
+        scripts, code = self.seller(talk, shop=[31031])
+        opens, = [op for op in code if op.code == 0x24]
+        self.assertEqual(opens.args, [kalzith.SPEAKER])
+        # (only in the reply: the menu is asked first, and speaking to them runs the talk alone)
+        self.assertLess(next(i for i, op in enumerate(code) if op.code == 0x48), code.index(opens))
+        master = gpl.decode(scripts["MAS ", 12], areahooks.fields(scripts))
+        self.assertEqual(len([op for op in master if op.code == 0x6E]), 1)
+
+    def test_a_merchants_line_may_only_open_the_shop(self):
+        """Its text can be left out, and nothing is said then. (The Obsidian Smith's "goods".)"""
+        talk = [{"text": "What do you need?", "answers": [{"text": "  Show me.", "next": "goods"}, {"text": "Goodbye."}]},
+                {"id": "goods", "actions": [{"shop": True}]}]
+        code = self.seller(talk, shop=[31031])[1]
+        opens = next(i for i, op in enumerate(code) if op.code == 0x24)
+        self.assertNotIn(0x4F, [op.code for op in code[opens - 3:opens]])
+        with self.assertRaises(ValueError):  # (anyone else's line needs its words)
+            self.seller([talk[0], {"id": "goods", "actions": [{"set": "Told"}]}], mood="talk")
+
+    def test_only_a_merchant_opens_a_shop(self):
+        talk = [{"text": "I have nothing to sell.", "actions": [{"shop": True}]}]
+        with self.assertRaisesRegex(ValueError, "shop"):
+            self.seller(talk, mood="talk")
+        with self.assertRaisesRegex(ValueError, "shop"):
+            build("sl", triggers=[{"rect": [5, 5, 2, 2], "actions": [{"shop": True}]}])
+        with self.assertRaisesRegex(ValueError, "merchants"):
+            self.seller(talk)
 
 
 if __name__ == "__main__":

@@ -6037,7 +6037,8 @@
         }
       ],
       "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
-      "loot": [{"gift": "Ring of Protection +1"}]
+      "loot": [{"gift": "Ring of Protection +1"}],
+      "caught": {"actions": [{"say": "I will feed you that hand, unscaled!"}]}
     },
     {
       "at": [
@@ -6281,7 +6282,8 @@
         },
         {"text": "The tribe will remember this. So will his hatchlings.", "answers": [{"text": "Goodbye."}]}
       ],
-      "sight": {"range": 4, "unless": "Shaman called", "actions": [{"set": "Shaman called"}, {"talk": true}]}
+      "sight": {"range": 4, "unless": "Shaman called", "actions": [{"set": "Shaman called"}, {"talk": true}]},
+      "caught": {"actions": [{"say": "The totem sees your hand, unscaled one!"}]}
     },
     {
       "at": [1104, 880, {"art": "grey-isles/female", "base": 84, "stats": {"name": "Ssurran"}}],
@@ -6306,7 +6308,15 @@
         "unless": "Village roused",
         "actions": [{"set": "Village roused"}, {"say": "Hunters! The unscaled are killing us!"}, {"fight": "Villagers"}]
       },
-      "group": "Villagers"
+      "group": "Villagers",
+      "caught": {
+        "unless": "Village roused",
+        "actions": [
+          {"set": "Village roused"},
+          {"say": "Your hand is in my pouch, unscaled! Thieves!"},
+          {"fight": "Villagers"}
+        ]
+      }
     },
     {
       "at": [960, 832, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran"}}],
@@ -6336,7 +6346,15 @@
           "answers": [{"text": "  How do you fight the floaters?", "next": 5}, {"text": "Goodbye."}]
         },
         {"text": "We do not. We stay by the fire until dawn.", "answers": [{"text": "Goodbye."}]}
-      ]
+      ],
+      "caught": {
+        "unless": "Village roused",
+        "actions": [
+          {"set": "Village roused"},
+          {"say": "You hunt in MY pouch, unscaled?! Thief! Kill it!"},
+          {"fight": "Villagers"}
+        ]
+      }
     },
     {
       "at": [1136, 912, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran"}}],
@@ -6345,6 +6363,14 @@
       "attacked": {
         "unless": "Village roused",
         "actions": [{"set": "Village roused"}, {"say": "Hunters! The unscaled are killing us!"}, {"fight": "Villagers"}]
+      },
+      "caught": {
+        "unless": "Village roused",
+        "actions": [
+          {"set": "Village roused"},
+          {"say": "You hunt in MY pouch, unscaled?! Thief! Kill it!"},
+          {"fight": "Villagers"}
+        ]
       }
     },
     {
@@ -6374,7 +6400,15 @@
           "text": "My mate hunts erdlu on the far shore. He has been gone six days. I do not sleep.",
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {
+        "unless": "Village roused",
+        "actions": [
+          {"set": "Village roused"},
+          {"say": "Your hand is in my pouch, unscaled! Thieves!"},
+          {"fight": "Villagers"}
+        ]
+      }
     },
     {
       "at": [992, 880, {"art": "grey-isles/young", "base": 84, "stats": {"name": "Ssurran"}}],
@@ -6404,7 +6438,11 @@
           "answers": [{"text": "  Where are the other young?", "next": 5}, {"text": "Goodbye."}]
         },
         {"text": "The house took them. Now I must stay by the huts.", "answers": [{"text": "Goodbye."}]}
-      ]
+      ],
+      "caught": {
+        "unless": "Village roused",
+        "actions": [{"set": "Village roused"}, {"say": "The unscaled one tried to rob me!"}, {"fight": "Villagers"}]
+      }
     },
     {
       "at": [696, 392, {"art": "grey-isles/kivssan-stone"}],
@@ -6435,7 +6473,8 @@
           "actions": [{"set": "Saw the lane watch"}],
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "I watch this lane all night, unscaled. I see your hand!"}]}
     },
     {
       "at": [1328, 768, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran"}}],
@@ -6447,7 +6486,8 @@
           "actions": [{"set": "Saw the fire hunter"}],
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "You should not have touched me."}]}
     },
     {
       "at": [704, 400, {"art": "grey-isles/kivssan", "base": 84, "stats": {"name": "Kivssan"}}],
@@ -6491,7 +6531,8 @@
             {"xp": 3000}
           ]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "I am dead, unscaled ones! What is left to steal?!"}]}
     },
     {
       "at": [976, 672, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran"}}],

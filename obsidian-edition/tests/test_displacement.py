@@ -218,27 +218,55 @@ class WornTests(unittest.TestCase):
             record = struct.pack("<hH", -obj, power) + bytes(17)
             self.assertEqual(wornpower.of_item(record), want)
 
-    def test_wear(self):
+    def test_worn(self):
+        """What a person has on puts its spell on them: not the pack's, nor a weapon's (for whoever it hits)."""
         gd = mock.Mock(sequel=False)
-        gd.combatants.return_value = {4: 30, 6: 31}
-        gd.power_effect.return_value = DISPLACED
+        gd.creature.return_value = bytes(game.CREATURE_SIZE)
         cloak = struct.pack("<hH", -4620, POWER) + bytes(17)
         dagger = struct.pack("<hH", -4622, POWER) + bytes(6) + struct.pack("<H", 1) + bytes(9)
-        records = {5: cloak, 6: bytes(21), 7: dagger}
         flags = {1: wornpower.restrict.MELEE}
         gd.item_type_record.side_effect = lambda data: bytes(wornpower.restrict.TYPE_FLAGS) + bytes(
             [flags.get(struct.unpack_from("<H", data, game.ITEM_TYPE)[0], 0)]) + bytes(8)
-        with mock.patch.object(wornpower, "put_on") as put_on, mock.patch.object(wornpower.ring, "Items") as items:
-            items.return_value.item.side_effect = records.get
-            wornpower.wear(gd, 31, [5, 6])
-            put_on.assert_called_once_with(gd, 6, DISPLACED, 152)
-            put_on.reset_mock()
-            wornpower.wear(gd, 31, [6])
-            wornpower.wear(gd, 31, [7])  # (a weapon's spell is for whoever it hits)
-            wornpower.wear(gd, 99, [5])  # (not on the map)
+        with mock.patch.object(wornpower.ring, "Items") as items:
+            chain = items.return_value.chain
+            for lists, want in (([[(5, cloak)], []], [152]), ([[], [(6, bytes(21)), (5, cloak)]], [152]),
+                                ([[(7, dagger)], []], [])):
+                chain.side_effect = lists
+                self.assertEqual(wornpower.worn(gd, 31), want)
+                self.assertEqual(chain.call_count, 2)  # (hands and body, not the pack)
+                chain.reset_mock()
             gd.sequel = True
-            wornpower.wear(gd, 31, [5])
-            put_on.assert_not_called()
+            self.assertEqual(wornpower.worn(gd, 31), [])
+
+    def test_a_spell_stays_with_its_wearer(self):
+        """A map numbers its things afresh as its people arrive: the helm of Draj's high templar put its Blur on a
+        Jaguar Warrior (played, 2026-12-23)."""
+        entry = lambda owner, spell, effect, handle: struct.pack("<hhhBBBb", owner, owner, spell, effect, handle, 0, 0)
+        others = [entry(3, 13, 15, 2), entry(9, 152, DISPLACED, 7), entry(9, 11, 40, wornpower.FIRST_HANDLE)]
+        class Guest:  # the effects' table, and its count apart
+            def __init__(self): self.data, self.count = b"".join(others), len(others)
+            def read(self, at, size): return self.data[:size]
+            def write(self, at, data):
+                if len(data) == 2: self.count, = struct.unpack("<H", data)
+                else: self.data = data
+        gd = mock.Mock(sequel=False, load_seg=0, ds=0, guest=Guest())
+        gd._word.side_effect = lambda at: gd.guest.count
+        gd.power_effect.return_value = DISPLACED
+        def ours():
+            rows = [struct.unpack("<hhhBBBb", gd.guest.data[i * 10:i * 10 + 10]) for i in range(gd.guest.count)]
+            self.assertEqual([row for row in rows if row[2:5] != (152, DISPLACED, wornpower.FIRST_HANDLE)],
+                             [struct.unpack("<hhhBBBb", entry) for entry in others])
+            return [row[0] for row in rows if row[2:5] == (152, DISPLACED, wornpower.FIRST_HANDLE)]
+        with mock.patch.object(wornpower, "worn", return_value=[152]), mock.patch.object(wornpower.itemgate, "hold"):
+            wearers = {31: wornpower.NEW}
+            for clock, number, on in ((1, 45, []), (2, 296, []), (4, 296, []), (5, 296, [296]), (6, 21, []), (8, 21, []),
+                                      (9, 21, [21]), (10, 21, [21])):
+                gd.combatants.return_value = {4: 30, number: 31}
+                with mock.patch.object(wornpower.time, "monotonic", return_value=clock):
+                    wearers = wornpower.keep(gd, wearers)
+                self.assertEqual((wearers[31][0], ours()), (number, on))
+            gd.combatants.return_value = {4: 30}
+            self.assertEqual(wornpower.keep(gd, wearers), {})  # (gone from the map)
 
 
 if __name__ == "__main__":

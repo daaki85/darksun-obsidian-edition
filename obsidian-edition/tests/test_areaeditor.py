@@ -330,6 +330,20 @@ class Window(unittest.TestCase):
                 self.press(page.window, "Apply")
                 self.assertEqual(window.layout["items"], {"grey": {"name": "Grey scale", "base": int(base)}})
 
+    def test_keep_item_keeps_what_its_boxes_do_not_show(self):
+        import tkinter as tk
+        window = self.open("sl")
+        moonlight = {"name": "Moonlight", "base": 1013, "icon": "moonlight", "type": "moonlight", "bonus": 2}
+        window.layout["items"] = {"sword": dict(moonlight)}
+        page = self.scripts(window)
+        self.press(page.window, "Items")
+        listed, = (w for w in self.widgets(page.body) if type(w) is tk.Listbox)
+        listed.selection_set(0)
+        listed.event_generate("<<ListboxSelect>>")
+        self.press(page.window, "Keep item")
+        self.press(page.window, "Apply")
+        self.assertEqual(window.layout["items"], {"sword": moonlight})
+
     def test_the_keys_work_with_caps_lock_on(self):
         window = self.open("sl")
         with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):

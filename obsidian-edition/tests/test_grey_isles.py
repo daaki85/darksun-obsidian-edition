@@ -140,7 +140,7 @@ class TextTests(unittest.TestCase):
         here = [a for a in cliff["actors"] if a.get("group") == "Sister"]
         self.assertEqual([a["mood"] for a in here], ["talk"])
 
-    def test_act_one_text_fits_the_original_boxes(self):
+    def test_the_text_fits_the_original_boxes(self):
         import re
 
         def box(text, limit=170):
@@ -151,6 +151,11 @@ class TextTests(unittest.TestCase):
             for sentence in re.split(r"[.!?]", text):
                 self.assertLessEqual(len(sentence.split()), 15, text)
 
+        def last_word(actor, reply):
+            """The line REPLY leads to, by its id or its number, ends the talk."""
+            line, = (line for i, line in enumerate(actor["talk"], 1) if reply["next"] in (line.get("id"), i))
+            return "answers" not in line
+
         for path in STAGED.glob("*.json"):
             layout = json.loads(path.read_bytes())
             for hook in layout.get("questions", []):
@@ -160,7 +165,8 @@ class TextTests(unittest.TestCase):
             for actor in layout.get("actors", []):
                 nodes.extend(actor[key] for key in ("use", "switch") if key in actor)
                 for line in actor.get("talk", []):
-                    box(line["text"])
+                    if "text" in line:  # (a line can be its actions alone)
+                        box(line["text"])
                     nodes.append(line)
                     replies = line.get("answers", [])
                     if any("next" not in reply and "actions" not in reply for reply in replies):
@@ -171,7 +177,8 @@ class TextTests(unittest.TestCase):
                     for reply in replies:
                         box(reply["text"], 45)
                         nodes.append(reply)
-                        if "next" in reply:  # A reply that leads on is indented; the way out is not.
+                        # A reply that leads on is indented; the way out is not, though a last word may answer it.
+                        if "next" in reply and not (reply["text"].endswith("Goodbye.") and last_word(actor, reply)):
                             self.assertTrue(reply["text"].startswith("  "), (path.name, reply["text"]))
             for node in nodes:
                 if "pick" in node:
@@ -179,6 +186,8 @@ class TextTests(unittest.TestCase):
                 for action in node.get("actions", []):
                     if "message" in action:
                         box(action["message"])
+                    if "voice" in action:
+                        box(action["voice"]["text"])
 
 
 class ClockTests(unittest.TestCase):
@@ -506,8 +515,9 @@ class CampaignTests(unittest.TestCase):
         areas.doorway(chunks, layout)
         made = areastory.compile_story(imports, region, chunks)
         master = gpl.decode(chunks["MAS ", 22], b"")
-        # 65h fired even on a resisted hit in DOSBox.
-        self.assertNotIn(0x65, {o.code for o in master})
+        # 65h fired even on a resisted hit in DOSBox: the elemental has none, and the Watcher's is for a thief alone.
+        self.assertIn("caught", watcher)
+        self.assertEqual(sum(o.code == 0x65 for o in master), 1)
         hook, = [o for o in master if o.code == 0x6a and [a[1] for a in o.args[:4]] == crossing["rect"]]
         off, script = (a[1] for a in hook.args[4:6])
         ops = gpl.decode(chunks["GPL ", script][off:], b"")
@@ -742,11 +752,11 @@ class CampaignTests(unittest.TestCase):
                 rewards = [-op.args[1][1] for (k, n), data in scripts.items() if k == "GPL " and (k, n) not in stock.scripts
                            for op in gpl.decode(data, fields) if op.code == 0x39 and op.args[1][0] == "n"
                            and -op.args[1][1] in (key, 2514, 2274, 1233, 2752, 2754, 1018, 2498, 1016)]
-                # With new items off the sword and the lotulis searches give Arrows +2 too, and the lamp keeper's
+                # With new items off the sword, the lotulis and Draj's great sword give Arrows +2 too, and the lamp keeper's
                 # box what the other lights' places give.
                 self.assertCountEqual(rewards, [key, 2514 if enabled else 2274, 1233, 2752 if enabled else 1233,
                                                  2754 if enabled else 1233,
-                                                 2498 if enabled else 1016] + ([] if enabled else [2274, 2274, 1233]))
+                                                 2498 if enabled else 1016] + ([] if enabled else [2274, 2274, 2274, 1233]))
             with patch.object(areas, "LAYOUTS", dos / "removed"):
                 restored = build(True)
                 self.assertIn(sling, dataitems.items_of(restored["RDFF", 283]))

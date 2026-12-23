@@ -2328,7 +2328,8 @@
         }
       ],
       "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
-      "loot": [{"gift": "Lantern of Continual Darkness"}]
+      "loot": [{"gift": "Lantern of Continual Darkness"}],
+      "caught": {"actions": [{"say": "You would rob me in my own hall?!"}]}
     },
     {
       "at": [1392, 736, {"art": "grey-isles/matriarch", "base": 118, "stats": {"name": "Matriarch"}}],
@@ -2631,7 +2632,8 @@
           ],
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "I count every ceramic in this house, thief!"}]}
     },
     {
       "at": [1520, 736, {"art": "grey-isles/daughter", "base": 118, "stats": {"name": "Daughter"}}],
@@ -2674,7 +2676,8 @@
       },
       "killed": {
         "actions": [{"set": "Daughter dead"}, {"sound": 45}, {"message": "In the next room, the matriarch screams."}]
-      }
+      },
+      "caught": {"actions": [{"say": "Mother! Mother, they're robbing me!"}]}
     },
     {
       "at": [1632, 720, {"art": "grey-isles/heir", "base": 78, "stats": {"name": "Heir"}}],
@@ -2685,7 +2688,8 @@
           "answers": [{"text": "Leave him be."}]
         }
       ],
-      "group": "Heir"
+      "group": "Heir",
+      "caught": {"actions": [{"say": "Why... why are you going through my clothes?"}]}
     },
     {
       "at": [
@@ -2728,7 +2732,8 @@
         }
       ],
       "group": "Barracks",
-      "sight": {"range": 5, "unless": "Captain called", "actions": [{"set": "Captain called"}, {"talk": true}]}
+      "sight": {"range": 5, "unless": "Captain called", "actions": [{"set": "Captain called"}, {"talk": true}]},
+      "caught": {"actions": [{"say": "You picked the wrong pocket, hireling!"}]}
     },
     {
       "at": [
@@ -2798,7 +2803,8 @@
         "unless": ["Pens freed", "Guard bribed", "Guard called"],
         "actions": [{"set": "Guard called"}, {"talk": true}]
       },
-      "loot": [1186, 1022, 1023, 1026, 31031, 31031]
+      "loot": [1186, 1022, 1023, 1026, 31031, 31031],
+      "caught": {"actions": [{"say": "Thief! The captain will have your head!"}]}
     },
     {
       "at": [1520, 1136, {"art": "grey-isles/young", "base": 84, "stats": {"name": "Ssurran Young"}}],
@@ -2831,7 +2837,8 @@
             {"text": "Not yet. Goodbye."}
           ]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "We have nothing left, unscaled ones! Let go!"}]}
     },
     {
       "at": [1488, 1104, {"art": "grey-isles/young", "base": 84, "stats": {"name": "Ssurran Young"}}],
@@ -3059,7 +3066,8 @@
           "text": "I came to hear what this house offers. Speak to her, unscaled ones. I will listen.",
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "You steal from a guest in this hall, unscaled?!"}]}
     }
   ],
   "triggers": [

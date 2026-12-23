@@ -1,8 +1,9 @@
 # Draj: the endings, the robes and the obelisk
 
-2026-12-23, Shattered Lands in DOSBox from `pens-after-arena`, `obsidian-edition/draj/areas/sl/` copied into `areas/sl/`
+2026-12-23, Shattered Lands in DOSBox from `pens-after-arena`, Draj's layouts
+([now in `areas/sl/`](../../obsidian-edition/areas/sl/DRAJ.md), then in a folder of their own) copied into `areas/sl/`
 for the play. The win and the state of the city were faked in memory (`gameflags.py 138=1 264=0` and the numbers of
-[the layouts' table](../../obsidian-edition/draj/areas/sl/README.md#saved-numbers), autosave off, nothing saved), and the places
+[the layouts' table](../../obsidian-edition/areas/sl/DRAJ.md#saved-numbers), autosave off, nothing saved), and the places
 reached by `startat.py`. The fights at the grate were started, not fought out.
 
 | What | Seen |

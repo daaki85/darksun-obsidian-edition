@@ -217,7 +217,8 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
     weapon = ravager.sequel_weapon_type(sl_type)  # (five plain Ravager weapons: the sequel's own)
     if weapon is not None:
         return weapon
-    if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE):
+    if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (
+            *game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE, game.MOONLIGHT_TYPE):
         return ravager.mod_type(sl_type)
     if sl_type == greyscale.ARMS_TYPE:  # (scale's AC under its +2, as in Shattered Lands)
         return ravager.GREY_ARMS_OWN
@@ -246,8 +247,8 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
     if rec is None:
         return False
     kept_type, = struct.unpack_from("<H", rec, ITEM_TYPE)
-    if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in game.KREEN_TYPES \
-            or sl_type == greyscale.ARMS_TYPE:
+    if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (
+            *game.KREEN_TYPES, game.MOONLIGHT_TYPE, greyscale.ARMS_TYPE):
         return kept_type != sequel_type(sl_type, {})
     if sl_table and wotr_table and weapon_type(sl_type, {}, sl_table, wotr_table) is not None:
         return not same_weapon(sl_type, sl_table, kept_type, wotr_table)
