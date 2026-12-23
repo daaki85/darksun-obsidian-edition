@@ -105,7 +105,8 @@ in Draj's villa has 26 poses on the game's man in a cape, and the area editor ha
 
 **Figures of their own for Draj's people** (both games, branch `claude/count-kalkin-figure`). **New**: Maxtlixoco, the Jaguar
 Warriors, Tionaca, Tlotipec, Cocoton and Chimali each have 26 poses of their own, and the area editor has them for any map of either
-game. **Dev**: `art/grey-isles/sl/`, `isles.MORE_FIGURES`; how the game draws a face, in the art's README. The layouts still show the
+game. **Dev**: `art/grey-isles/sl/`, `isles.MORE_FIGURES`; how the game draws a face and how a belt or a hem
+moves with the body, in the art's README. The layouts still show the
 borrowed figures.
 
 **A jaguar of its own for Draj** (both games, branch `claude/draj-jaguar`). **New**: the jaguar loose under the great pyramid was

@@ -122,8 +122,8 @@ head. The number before the slash is the body's walking picture, the one after i
 | 162, sick patient in his bed | `heir` |
 
 `kalkin` is Draj's: Count Kalkin, a frightened noble in a turquoise cloak, a gold headcloth with the one feather a Draji who is no
-warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His long sword hangs at his hip; in a fight it is
-in his hand, where the game's own swordsman of this body (980 / 981) holds his. His head with its headcloth is 7 pixels wide and 7
+warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His long sword shows only in
+a fight, where the game's own swordsman of this body (980 / 981) holds his. His head with its headcloth is 7 pixels wide and 7
 high, as the captain's is, and centred over the neck: a bigger one looks set on the wrong body.
 Wake has fewer steady teals, so his two light tones have Wake's own (`wr/kalkin`): the nearest color would be a gray.
 
@@ -135,10 +135,18 @@ where the game's artists put them; five even tones in stripes look painted on. W
 Six more of Draj's people have figures of their own. `maxtlixoco`, the high templar, wears the bone Jaguar Helm and a shirt of
 bone scales over a long blue robe, with a round shield and Moonlight. `jaguar-warrior` looks out from under a jaguar's head and
 pelt, over brown leather. `tionaca`, the queen, has red hair, a green gown and a gold headdress. `tlotipec`, the merchant, wears a
-cream turban and a plum robe. `cocoton` is a bald mul with blue tattoos, in padded cloth. `chimali`, the old wizard, has a gray
-topknot in a copper band and a striped poncho over a red smock. All but `chimali` have pictures of their
-own in `wr`, as `kalkin` has: Wake's nearest colors would turn plum to pink, dark blue to purple, tan fur to peach and red hair to
-scarlet. The colors to change are few (one to five a figure).
+cream turban and a plum robe. `cocoton` is a bald mul with blue tattoos, in a quilted vest. `chimali`, the old wizard, has a gray
+topknot in a copper band and a striped poncho over a red smock. All have pictures of their
+own in `wr`, as `kalkin` has: Wake's nearest colors would turn plum to pink, dark blue to purple, tan fur to peach, red hair to
+scarlet, gold to olive and cream cloth to the color of skin.
+
+**What moves.** A belt, a hem, long hair, a poncho or a shield laid over one of the game's bodies has to move with that body, or it reads as a
+strip pasted on. The waist's line is a different one in every frame: it is read off the game's bare man (2329 / 2330, the edge of
+his loincloth) and slim woman (384 / 385), who walk and strike on the same skeletons. Along that line the belt tilts with the hips,
+bends round the waist, takes the light of the body under it, passes behind the hand and the hair, and its loose end swings with the
+step. A hem follows the robed man's (1563), and a poncho's edge ripples over the folds below it. A garment covers the same part of
+the body in every frame, so nothing flickers from cloth to skin. The game's swordsman trails a gray streak beside his blade: only
+the blade is copied, or its tip looks forked. Look at all 26 frames beside the body they are drawn on, in both games' colors.
 
 **Faces.** The game draws no eyes on its people, only the shade of the brow. From the front that is one row right under the hair or
 hat: a shadow two pixels wide on each side, joined by red-brown over the nose (128 129 131 129 128 on 424, 130 134 131 129 134 on 924),
