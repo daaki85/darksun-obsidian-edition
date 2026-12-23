@@ -495,6 +495,13 @@ class Entry:
     SIZE = 192
     HELD_MARK = 0x8000
     HELD_STATES = {1: "Paralyzed", 2: "Out Cold"}
+    DISPLACED = HELD_MARK | 3
+
+    @property
+    def displaced(self) -> bool:
+        """Whether this roll is the first attack of the fight on a Cloak of Displacement's wearer: it misses
+        whatever the d20 (DSCLOG's DISPLACED_FIRST)."""
+        return self.kind == 0 and self.target_state == self.DISPLACED
 
     def helpless(self) -> Optional[str]:
         """Why the attack's target was helpless as the dice were rolled (Paralyzed, Out Cold), or
@@ -4048,7 +4055,7 @@ class DiceLog:
         hit = d20 == 20 or (d20 != 1 and d20 >= need)
         # AD&D's held target (RULE_HELD, DSCLOG's HELD_HIT): a Paralyzed or Out Cold one is hit whatever the d20
         held = self._helpless(e)
-        hit = hit or bool(held)
+        hit = (hit or bool(held)) and not e.displaced
         note = " (natural 20)" if d20 == 20 else " (natural 1)" if d20 == 1 else ""
 
         self._last_attacker = g.creature_name(attacker)
@@ -4092,7 +4099,9 @@ class DiceLog:
                                           (specialize.SKILL_NAMES.get(skill, ""), specialize.to_hit(skill)),
                                           kit_parts)
         out = [head, "    " + breakdown]
-        if held:
+        if e.displaced:
+            out.append("    Cloak of Displacement: the first attack on its wearer in a fight misses")
+        elif held:
             out.append(f"    {held}: hit automatically, for normal damage (AD&D's held target)")
         return out
 

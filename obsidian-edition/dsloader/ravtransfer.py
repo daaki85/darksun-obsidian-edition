@@ -331,7 +331,7 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
             new = sequel.scrolls.get(spell, sequel.scrolls.get((spell[0], 0), MONEY_BAG))
     else:
         new = sequel.counterparts.get(sl_object(rec), MONEY_BAG)
-    if sequel.loader and greyscale.is_plain(rec):  # (a save from before 2.21.8, not opened in the game since
+    if sequel.loader and greyscale.is_plain(rec):  # (a save from before 2.22.0, not opened in the game since
         rec = greyscale.plus2(rec)  # (worldgear.mend_items): its Grey's Scale +2 as Shattered Lands has it now, #1254)
     elif sequel.loader and worldgear.is_old_chitinward(rec):  # (... and its Chitinward plain)
         rec = worldgear.plain_chitinward(rec)

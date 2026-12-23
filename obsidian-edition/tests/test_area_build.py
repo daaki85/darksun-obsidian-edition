@@ -54,6 +54,20 @@ class ShatteredLands(unittest.TestCase):
                 imports.objects = self.stock.objects  # (new items off)
                 self.assertEqual(areastory.world_gift(imports, gift), areastory.GIFTS[gift])
 
+    def test_a_second_inixhide_has_its_own_picture(self):
+        """The captain's Inixhide is the mod's, by its picture, by which Alagorn knows it; Legcrusher keeps his."""
+        from dsloader import icons, npcitems, worldgear
+        picture = 0x10000 - icons.PICTURES["Inixhide"]
+        chunks = {**self.stock.objects, ("OJFF", picture): self.stock.objects["OJFF", 1022]}
+        imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={})
+        number = areastory.world_gift(imports, "Inixhide")
+        self.assertEqual({key for key in imports.chunks}, {("OJFF", number), ("RDFF", number)})
+        item = worldgear.game_object_item(imports.chunks, number)
+        self.assertEqual(struct.unpack_from("<h", item)[0], -picture)
+        self.assertEqual(item[2:], dataitems.placed(npcitems.CHEST_ARMOR)[2:])
+        imports = SimpleNamespace(stock=self.stock, objects=self.stock.objects, chunks={})
+        self.assertEqual(areastory.world_gift(imports, "Inixhide"), 1022)  # (new items off: the plain leather)
+
     def test_who_gives_up_a_weapon_is_not_drawn_with_it(self):
         """The Hot Springs guard kept the figure drawn with the lotulis that a new area had given to someone else."""
         kind, stock = ("OJFF", 2624), self.stock.objects  # (the guard's own copy, as worldgear makes it from 168)
@@ -82,6 +96,30 @@ class ShatteredLands(unittest.TestCase):
                 shown = {**chunks, **imports.chunks}
                 self.assertEqual(struct.unpack_from("<H", shown["OJFF", owner], 12)[0], picture)
                 self.assertIn(("BMP ", picture), shown)
+
+
+    def test_what_the_owners_are_left_with(self):
+        """Arant, his Cahulaks +1 in both hands, has no shield; the Announcer has the dagger his figure holds."""
+        from dsloader import game, gff, npcgear, worldgear
+        objects = gff.read_gff((Path(SL) / "SEGOBJEX.GFF").read_bytes())
+        numbers = worldgear.header_numbers(objects)
+        cahulaks = worldgear.weapon(worldgear.weaponchoice.PLAIN[worldgear.KIND("cahulaks")], 1)
+        for gift, more, has, hasnt, tag in (
+                ("Greenbright", [cahulaks], game.CAHULAKS_TYPE, worldgear.WOODEN_SHIELD_TYPE, "sl-258-bone-cahulaks"),
+                ("Headsman", [], game.BONE_DAGGER_TYPE, game.METAL_GREAT_AXE_TYPE, None)):
+            with self.subTest(gift):
+                owner, record = areastory.gift_owner(gift)
+                chunks = {**objects, ("RDFF", owner): dataitems.with_items(objects["RDFF", owner], [record] + more, numbers)}
+                chunks.update(npcgear.object_chunks(chunks, only=owner))
+                imports = SimpleNamespace(stock=self.stock, objects=chunks, chunks={}, numbers=areanumbers.Numbers())
+                areastory.world_gift(imports, gift)
+                kinds = [struct.unpack_from("<H", r, game.ITEM_TYPE)[0] for r in dataitems.items_of(imports.chunks["RDFF", owner])]
+                self.assertIn(has, kinds)
+                self.assertNotIn(hasnt, kinds)
+                picture, = struct.unpack_from("<H", {**chunks, **imports.chunks}["OJFF", owner], 12)
+                with zipfile.ZipFile(npcgear.DATA) as archive:
+                    variants = json.loads(archive.read("index.json"))["sl"]["variants"]
+                self.assertEqual(picture, variants[tag]["picture"] if tag else 2219)
 
 
 @unittest.skipUnless(SL and WOTR, "needs both games")

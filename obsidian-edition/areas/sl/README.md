@@ -63,11 +63,12 @@ From the mod directory, check a disposable build with
   leave, each return has a 35% chance of a pair of wall-walkers
   on the east fork. Surviving hunters stay and prevent another
   pair from appearing. Take the western path to avoid them.
-  A keeper's box at (12,37), near the entrance, is trapped. A thief who
+  A keeper's box at (12,37), in the north-west, is trapped. A thief who
   opens it rolls their own skill and earns 250 XP alone; anyone else
   leaves the trap to the party's best, for no XP. It holds 300 ceramic pieces.
   Past column 60 a line warns of the stirring stones before the bend.
   A crushed sledge guard lies under fresh rubble at (61,61).
+  A crate at (47,79) holds a torch.
   Drink at the jars at (99,60) and rest at the fire pit at (96,66).
   Look at the Old Watcher at (91,64) and choose the lips.
   His tale of the islanders gives 2,000 XP once.
@@ -75,8 +76,10 @@ From the mod directory, check a disposable build with
   The boat carving at (25,65) opens a question about the sledge rut.
   Take the northeast passage to the sign at (109,32). Pull stones off the
   rubble at (113,28) to find a sledge guard's Great Sword +2. The road
-  beyond the fall is shut. Reaching it gives 3,000 XP. Light the five lamps in order to open
-  the crawlway past the fall to the merchants' isle (Act 2), or go back to the south
+  beyond the fall is shut. Reaching it gives 3,000 XP. Promise the Old Watcher
+  to take word to his brother. Then light the five lamps in order, (52,16), (57,20),
+  (59,52), (89,68) and (95,59), to open the crawlway past the fall to the merchants'
+  isle (Act 2). A lamp out of turn puts them all out. Or go back to the south
   threshold at (14,96), then west across both outdoor maps.
 
 The night messages at the stones and lamps and the sign at the fall
@@ -208,7 +211,7 @@ layout let Check area inspect each locked room.
 | 21 | Maze | Columns 83 to 110 north of row 66. Finds at (93,54), with the Boots of Speed, and (107,7), and at the far end of the way behind the four rooms (4,35). It ends at the west side of the chamber (112,45). |
 | 21 | Chamber | Stand (119,45), arrive (119,50). |
 | 21 | Glass | Words (114,60,11,1), strip (117,61,5,1), door (119,64), clear (118,64,3,1). |
-| 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Six of the court at (102,76), (112,76), (101,78), (105,79), (109,78), (114,78). Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
+| 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Six of the court at (102,76), (112,76), (101,78), (105,79), (109,78), (114,78). The ruler carries the Cloak of Displacement in his true shape. Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
 
 All pairs below are zero-based (column, row). Rectangles give the
 northwest square, width and height. An object on a wall can stand over a
@@ -226,7 +229,7 @@ the actual placements in pixels.
 | 22 | Five lamps | Keep the Act 1 switches at (52,16) and (59,52). The other three have new switches at (57,20), (89,68) and (95,59). |
 | 22 | Crawlway | Seal at (108,23), approach (108,24), return to (108,27). Change the picture and enable the step at (108,24) together. |
 | 36 | Halfling stair | (30,35), carvings (27,36) and (33,36). Arrive (30,39), leave across (29,35,3,1). |
-| 36 | Market | Spice (42,41), (71,39), (54,53). Silk (49,36), (46,49), (70,49). Relics (59,38), trader (59,39), house agent (72,44). |
+| 36 | Market | Spice (42,41), (71,39), (54,53). Silk (49,36), (46,49), (70,49). Relics (59,38), trader by day (61,41), house agent by day (72,44). |
 | 36 | Camp | Fire (41,65), stand at (41,66). |
 | 36 | Dock | Pier (58,68,6,20), decks (54,76,10,6) and (58,78,10,4), arms (47,82,11,5) and (64,81,10,6). Strip (58,74,6,1), and across the whole shore (48,71,26,1). |
 | 36 | Skimmers | Moorings (49,80) and (70,80). Board from (51,83) and (69,83). |
@@ -235,7 +238,7 @@ the actual placements in pixels.
 | 36 | East shallows | Close (107,55,21,5) in wind. Cross (126,55,1,5), return (121,57). |
 | 24 | Gate and hall | Arrive (63,61), leave (62,65,3,1). Bell (63,42), stand at (63,43). Audience (63,54). |
 | 24 | Barracks | Twenty beds. Muster (35,53), captain (41,61). West passage (53,54). |
-| 24 | Family | Patriarch (78,46), matriarch (87,46), daughter (95,46). Patriarch's study desk (58,46), stand at (58,47). Strongroom (69,46). |
+| 24 | Family | Patriarch's room (78,46) (he stands at the audience by day), matriarch (87,46), daughter (95,46). Patriarch's study desk (58,46), stand at (58,47). Strongroom (69,46). |
 | 24 | Sickroom | The heir in bed (102,45), bedside (102,46). |
 | 24 | Service rooms | Kitchen (49,61), guards' table (78,71), stand at (77,72). |
 | 24 | Warehouse | Arrive (88,73), leave (87,76,3,1). Follow the gallery from (71,51) to the east passage (88,54). |
@@ -248,21 +251,32 @@ the actual placements in pixels.
 | 16 | Burial ground | Kivssan's marker (43,24), approach (43,25). |
 | 37 | Outer shoal | Arrive (57,85), travel (57,86), mooring (56,92). Pyre (68,81), light it from (68,82). |
 | 37 | Causeway | Cross (62,66,4,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
-| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). |
+| 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). Killed, the chief drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them. Struck, he calls the camp's three giants and the four from the causeway, who come in at (56,53), (61,50), (66,51) and (71,52) unless they have been fought. The herder and two of the four carry a fruit. |
 | 37 | Pen | A ring of boulders. Gap (41,48,1,4), trough (32,48). Herd at (31,51), (36,50), (38,52), (33,54), (35,52), (37,54). |
 | 37 | East cove | A bay of silt cut into the shore. Approach (100,38), strip (103,36,1,8), the whole way out. Eight silt spawn at (105,37), (110,37), (107,39), (112,39), (109,40), (105,41), (107,42), (111,42). The skeleton at (112,43) holds an Eternal Light Coin. |
 | 37 | Terrace | Steps (48,27,4,6), strips (48,29,4,1) and (38,25,20,1). Stones (45,23) and (55,23), bloom (50,22). Approach (50,23). |
-| 37 | Wind ledge | Steps (78,14,4,6). Stand at (73,6). |
+| 37 | Wind ledge | Steps (78,14,4,6). Stone (74,6), stand at (75,6). |
 | 37 | Great crater | (94,65). Reach it from the north-west, between the crag and the cliff. |
 | 37 | Ruined arch | (108,26), on the point north of the cove. |
+
+Each of these has a 35% chance on every visit:
+
+| Area | When | Foes |
+| --- | --- | --- |
+| 12 | By day | Four silt spawn in the street: (58,60), (66,60), (60,64), (65,64). |
+| 12 | By night, once the street's own floaters have been met | Three floaters: (59,58), (67,58), (61,62). |
+| 16 | By day | The silt runners at the landing. |
+| 25 | By night | Four floaters on the south shore: (46,73), (49,71), (78,73), (81,74). |
+| 36 | By night | Four floaters on the east shore: (104,52), (107,56), (104,58), (101,54). |
+| 37 | Any time | Four silt spawn on the shoal: (75,83), (77,82), (75,80), (73,81). |
 
 For the lamp hooks use the existing two actor anchors and the new
 `lamp-switch-1`, `lamp-switch-2` and `lamp-switch-3` at pixel positions
 (912,334), (1424,1093) and (1520,949). The numbers distinguish fittings.
-They do not prescribe a puzzle order. Keep the JSON additions at the end.
+The order is the one in [Act 1's path](#the-grey-isles-for-shattered-lands). Keep the JSON additions at the end.
 The game scans the built drawing table in increasing y order.
 
-The building references are *Dune Trader*, pp. 17 and 26–27, for
+The building references are *Dune Trader*, pp. 17 and 25–27, for
 the living quarters and the house's black banner with yellow eyes.
 The wheeled skimmers follow *Dark Sun Campaign Setting*, revised,
 Silt Sea, PDF p. 34. Olom and driftweed follow *Valley of Dust and Fire*, p. 9. The sinkhole

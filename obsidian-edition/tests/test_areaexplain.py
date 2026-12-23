@@ -159,7 +159,7 @@ class Maps:
             shown.append(window.view.text.get("1.0", "end"))
         self.buttons(window)["On arrival"].invoke()
         self.assertEqual((window.layout, window.saved), (layout, saved))
-        self.assertFalse(window.history)
+        self.assertFalse(window.steps.past)
         self.assertTrue(window.discard())
         self.buttons(window)["What's here"].invoke()
         window.root.update()

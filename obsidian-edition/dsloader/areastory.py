@@ -410,7 +410,7 @@ def compile_story(borrowed, region, chunks, taken=None):
 GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
          "Linebreaker": 1186, "Ironbulwark": 1189, "Boots of Speed": 1051, "Greenbright": 1014,
-         "Headsman": 1183, "Ring of Protection +1": 2274,
+         "Headsman": 1183, "Ring of Protection +1": 2274, "Inixhide": 1022,
          # The market trader's (the merchants' isle): sold at Kel's, Melkor's and Jark's without the isles.
          "Veiled Robe": 1500, "Metal Great Sword": 1014, "Metal Lotulis": 1013,
          "Double Spear": 1186, "Trikal": 1012}
@@ -440,6 +440,14 @@ def gift_owner(name):
             }[name]
 
 
+def _item_kind(record):
+    return struct.unpack_from("<H", record, game.ITEM_TYPE)[0]
+
+
+def _carries(rdff, kind):
+    return any(_item_kind(r) == kind for r in dataitems.items_of(rdff))
+
+
 def world_gift(imports, name):
     from . import npcgear, worldgear
     if imports.stock.game != "sl" or name not in GIFTS:
@@ -452,6 +460,8 @@ def world_gift(imports, name):
         if worldgear.game_object_item(objects, lamp) == dataitems.placed(light):
             return lamp
         return GIFTS[name]
+    if name == "Inixhide":  # (the captain's, one more as well: Legcrusher keeps his)
+        return second_inixhide(imports)
     # Promote the owner's exact inline item, preserving unrelated stock.
     owner_object, record = gift_owner(name)
     reward = dataitems.placed(record)
@@ -473,7 +483,14 @@ def world_gift(imports, name):
         if obj is None or ("OJFF", picture) not in objects:
             raise ValueError(f"No object number left for {name}")
         imports.chunks["OJFF", obj] = objects["OJFF", picture]
-    imports.chunks[owner] = dataitems.with_items_removed(base, lambda r: r == reward)
+    left = dataitems.with_items_removed(base, lambda r: r == reward)
+    if name == "Greenbright" and _carries(left, game.CAHULAKS_TYPE):
+        # Arant fights with his Cahulaks +1 now, a head in each hand: no shield (Daaki's, 2026-12-22).
+        left = dataitems.with_items_removed(left, lambda r: _item_kind(r) == worldgear.WOODEN_SHIELD_TYPE)
+    elif name == "Headsman":
+        # The Announcer's own figure holds a small blade: a dagger, so that he has what he is drawn with (Daaki's, the same day).
+        left = dataitems.with_items(left, [worldgear.weapon(worldgear.BONE_DAGGER)], worldgear.header_numbers(objects))
+    imports.chunks[owner] = left
     figure = ("OJFF", owner_object)  # (drawn with it in hand: the game's own figure again)
     record = imports.chunks.get(figure, objects.get(figure))
     if record is not None and name not in UNSEEN:
@@ -487,10 +504,30 @@ def world_gift(imports, name):
     return obj
 
 
+def second_inixhide(imports):
+    """An object holding one more Inixhide, with its own picture, by which Alagorn knows it; the game's plain
+    leather where the Loader's copy of the objects has no such picture (the pens' gear switched off)."""
+    from . import icons, npcitems, worldgear
+    objects, chunks = imports.objects, imports.chunks
+    picture = 0x10000 - icons.PICTURES["Inixhide"]
+    if ("OJFF", picture) not in objects:
+        return GIFTS["Inixhide"]
+    obj = next((n for n in range(29999, 20000, -1)
+                if not any((kind, n) in place for kind in ("OJFF", "RDFF") for place in (objects, chunks))), None)
+    if obj is None:
+        raise ValueError("No object number left for Inixhide")
+    item = struct.pack("<h", -picture) + dataitems.placed(npcitems.CHEST_ARMOR)[2:]
+    kind = struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
+    chunks["OJFF", obj] = objects["OJFF", picture]
+    chunks["RDFF", obj] = dataitems.item_object(item, worldgear.header_numbers(objects)[kind])
+    return obj
+
+
 def fought_groups(node):
     """Every group a fight or an ambush anywhere in NODE turns on the party."""
     if isinstance(node, dict):
-        found = {node[k] for k in ("fight", "ambush") if isinstance(node.get(k), str)}
+        found = {name for k in ("fight", "ambush") for name in
+                 (node[k] if isinstance(node.get(k), list) else [node.get(k)]) if isinstance(name, str)}
         for value in node.values():
             found |= fought_groups(value)
         return found
@@ -751,11 +788,23 @@ class Story:
         command(script, 0x64, ("label", top))
         script.label(end)
 
+    def flag(self, name):
+        """The saved number and the bit of the flag called NAME."""
+        if name not in self.flags:
+            raise ValueError(f'There is no flag called "{name}". Add it on the Quest flags page, or check the spelling')
+        return location(self.flags[name])
+
+    def counter(self, name):
+        """The saved number of the counter called NAME."""
+        if name not in self.counters:
+            raise ValueError(f'There is no counter called "{name}". Add it on the Quest flags page, or check the spelling')
+        return self.counters[name]
+
     def tests(self, node, trigger=False):
         tests = []
         for negate, test in conditions(node):
             if isinstance(test, str):
-                word, bit = location(self.flags[test])
+                word, bit = self.flag(test)
                 read = ("var", 0x87, word)
                 if bit is None:
                     parts = [read, "==", number(int(not negate))]
@@ -812,7 +861,7 @@ class Story:
                 name, op, target = value
             if op not in COMPARISONS:
                 raise ValueError(f"Unknown comparison {op}")
-            return [("var", 0x87, self.counters[name]), op, number(areas.number(target, 0, 32767))]
+            return [("var", 0x87, self.counter(name)), op, number(areas.number(target, 0, 32767))]
         if key == "skill":
             if trigger:
                 raise ValueError("Skill checks need a character using or talking to a thing")
@@ -891,7 +940,7 @@ class Story:
 
     def change_count(self, script, key, name, amount):
         areas.number(amount, 0, 32767)
-        word = self.counters[name]
+        word = self.counter(name)
         dest = ("var", 7, word)
         if key == "setcount":
             command(script, 0x16, amount, dest)
@@ -994,7 +1043,7 @@ class Story:
                 raise ValueError("Each action needs one command")
             key, value = next(iter(action.items()))
             if key in ("set", "clear"):
-                word, bit = location(self.flags[value])
+                word, bit = self.flag(value)
                 setting = key == "set"
                 result = int(setting)
                 if bit is not None:
@@ -1100,9 +1149,10 @@ class Story:
             elif key in ("fight", *REVEALS):
                 # A list names several at once: one reveal must change the speaker and
                 # their guards together, since the game keeps one arrival routine (a
-                # second reveal left Dirssa half changed, 2026-12-21).
+                # second reveal left Dirssa half changed, 2026-12-21). A fight's groups too: a
+                # second fight in one script brings nobody (the giants' chief fought alone, 2026-12-22).
                 group = []
-                for name in value if isinstance(value, list) and key != "fight" else [value]:
+                for name in value if isinstance(value, list) else [value]:
                     if name == "self" and actor:
                         group.append(actor)
                     elif name in self.groups:

@@ -2,8 +2,8 @@
 
 Each game has its own one-frame inventory pictures in the Loader's BMP
 chunk format. The largest dimension is 16 pixels. Use the native sizes
-and centre the smaller pictures. The signet, relic, device and cure
-are quest pictures. Nothing in this folder assigns an item or a type.
+and centre the smaller pictures. The signet, relic, device, cure and
+tally cord are quest pictures; the mysk is the relic trader's. Nothing in this folder assigns an item or a type.
 
 Each `worn.zip` contains transparent equipment layers. For example,
 `300/Warrior/grey-scale-walk.chunk` uses the same frame order and padded
@@ -12,13 +12,15 @@ Composite the nontransparent pixels of frame *n* over the matching
 outfit frame *n*, before other equipment. Keep the original foot point.
 Use `combat` for the fighting bank. Slashes inside a class name become
 hyphens. [All 291 combinations](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-assets/roster.md)
-have walk and combat banks for these four pieces.
+have walk and combat banks for these pieces, all but the javelin.
 
-* `grey-scale` uses the metal ramp of Grey's Scale with alternating bright scales.
+* `grey-scale` uses the metal ramp of Grey's Scale with alternating bright scales. `grey-scale-helm` is its helm.
 * `floater-hide` uses warm leather and teal stitching.
 * `harpoon` uses the right-hand bone polearm grip.
 * `staff` uses the two-handed staff poses and weathered bone.
 * `javelin` is the harpoon's shaft with a knapped obsidian point. Wake's copy is the same picture in its colours.
+* `displacement-cloak` is the game's own cloak shape in pale sand cloth with a brown lining, with sparks in the
+  water blues each game cycles.
 
 The thri-kreen has no class outfit. Its two weapon banks live under
 `313/Thri-kreen`. An empty layer in a particular pose leaves the figure

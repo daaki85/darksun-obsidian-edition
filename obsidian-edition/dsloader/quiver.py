@@ -35,12 +35,15 @@ def shooter(gd: game.GameData, member: int) -> bool:
 
 def loaded(gd: game.GameData, member: int) -> bool:
     """Whether the member's missile slot can shoot now: a weapon that needs no ammunition (a chatkcha,
-    darts, a sling in the sequel) always can, one that shoots it (a bow) with a stack in the quiver."""
+    darts, a sling in the sequel) always can, one that shoots it (a bow) with a stack in the quiver.
+    A stack of none (the games take an emptied one away, so only an edited or damaged save has it) is "Out of
+    ammo" in Shattered Lands (58D0Fh); Wake of the Ravager shoots from it all the same (seen in play, 2026-12-23)."""
     for _, item, _ in gd._worn(member):
         if item[game.ITEM_SLOT] == weaponchoice.MISSILE_SLOT \
                 and not gd.item_type_record(item)[TYPE_FLAGS] & SHOOTS_AMMO:
             return True
-    return quiver(gd, member) is not None
+    found = quiver(gd, member)
+    return found is not None and (gd.sequel or count(found[1]) > 0)
 
 
 def word(gd: game.GameData, stack: bytes) -> str:
