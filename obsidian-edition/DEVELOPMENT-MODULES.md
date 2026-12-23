@@ -267,6 +267,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areacliffs.py`, `arearecast.py` | the rules the game lays cliffs by, and its rocks in a layout's own colours and grounds | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areacoast.py`, `areaeditcliff.py` | cliffs drawn on a layout as an outline or a line, and the editor's Cliffs window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areawalls.py`, `areadungeon.py`, `arearuins.py` | walls drawn on a layout with the games' own kits: dungeon rooms and passages (area 28's rules), ruined brick walls (area 31's) | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
+| `areaeditsteps.py`, `areaeditrecovery.py` | the editor's Undo and Redo, and its copy of an unsaved map for after a crash | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditwalls.py` | the editor's Walls window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areascatter.py`, `areaeditscatter.py` | plants, stones and bones thrown down in clumps, as the games' own maps have them, and the editor's Scatter window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areaeditcompare.py` | the editor's Compare window: the open map beside one of the games' own, with figures for each | [AREAS: does it look like the game?](DEVELOPMENT-AREAS.md#does-it-look-like-the-game) |
