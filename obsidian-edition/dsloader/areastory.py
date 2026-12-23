@@ -1836,6 +1836,24 @@ class Story:
         self.talk_face = None
         self.register(script, 0x1b, -obj, areas.number(node.get("range", 5), 1, 20))
 
+    def arrive(self, node, obj):
+        """A creature walks from square to square once the party is here, then does the rest. Each part waits until it
+        has nothing to do: a walk that is shut off ends at once, so the next part always comes."""
+        keys(node, "walk actions")
+        if not node.get("walk"):
+            raise ValueError("Give the creature at least one square to walk to")
+        script = kalzith._Script()
+        command(script, 0x6f, 0, 0, -obj)
+        self.actions(script, {"actions": node["actions"]}, obj)
+        # Built from the last part to the first, each naming the one after it.
+        for step in range(len(node["walk"]), 0, -1):
+            index = self.routine(script, f"arrive {obj} part {step + 1}")
+            script = kalzith._Script()
+            self.actions(script, {"actions": [{"walk": node["walk"][step - 1]}]}, obj)
+            command(script, 0x6f, 1, index, -obj)
+        # The first walk waits too: an order given while the map loads is lost.
+        self.append(areas._command(0x6f, 1, self.routine(script, f"arrive {obj}"), -obj))
+
     def fallen(self, operator=">"):
         """The test in a 65h script that the one struck is out of the fight, or with "<=" still in it. 65h
         runs at every blow, a miss too, and the status tells them apart (above 2 is out of the fight: SL
@@ -2145,7 +2163,7 @@ class Story:
         self.layout = self.found_words()
         placements = ("ETAB", self.layout["area"])
         entries = list(areas.OBJECT.iter_unpack(region[placements]))
-        made, routines, uses, events = {}, [], [], []
+        made, routines, uses, events, arrivals = {}, [], [], [], []
         self.scenery = {}
         policy = self.layout.get("rest", {})
         keys(policy, "allowed chance group")
@@ -2178,11 +2196,13 @@ class Story:
         self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked caught killed light spells")
+                        "sight attacked caught killed light spells arrive")
             light = arealights.check(actor)
             spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
                 raise ValueError("Only a creature sees the party or is attacked")
+            if "arrive" in actor and (rav or actor.get("mood") in (None, "hostile")):
+                raise ValueError("Only a peaceful creature in Shattered Lands walks as the party arrives")
             if "sight" in actor and actor["mood"] == "hostile":
                 raise ValueError("A creature that attacks on sight cannot speak first")
             x, y, stock_id = actor["at"]
@@ -2340,6 +2360,8 @@ class Story:
                 routines.append((actor, obj))
             if actor.keys() & set(EVENTS):
                 events.append((actor, obj))
+            if "arrive" in actor:
+                arrivals.append((actor, obj))
         if self.rest_chance and self.rest_group not in self.groups:
             raise ValueError("Choose a placed group for wandering foes")
         for index, safe in camps:
@@ -2386,6 +2408,8 @@ class Story:
         for actor, obj in events:
             if "sight" in actor:
                 self.sight(actor, obj)
+        for actor, obj in arrivals:
+            self.arrive(actor["arrive"], obj)
         # One 65h script a creature: a later one would replace it, so one with its own
         # script for being struck counts its death there too.
         strikes = {}

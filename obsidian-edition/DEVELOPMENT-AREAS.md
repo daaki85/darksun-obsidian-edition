@@ -249,7 +249,7 @@ when the game starts (`wallshade.Table`, header word +2146).
 
 ## The Grey Isles
 
-All four acts of the Grey Isles play in every Shattered Lands game. Their eleven
+All four acts of the Grey Isles play in every Shattered Lands game. Their twelve
 layouts are in `obsidian-edition/areas/sl/`, the folder the Loader reads for the selected
 game (`areas/wotr/` for Wake of the Ravager). They ship in the release zip. Their route
 notes (`areas/sl/README.md`) and `trial.py` stay out of the zip, and so does the staging
@@ -294,10 +294,45 @@ point to the same records. The east doorway and both stock questions
 live in `far-sands.json`. The arch in `cliff.json` leads north into
 `collapsed-tunnel.json`. The south entrance is also the way out.
 
+### The skimmer's crossing
+
+`skimmer-crossing.json` (area 49) is the ride every skimmer's trip between the isles goes by, both ways. The craft stands
+still and the silt runs past it. The pilot walks to the bow and back
+([`arrive`](#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)) and the last actions move the party on, so
+nothing waits for the player. It takes about 9 seconds and a second map load. The leader stands at (66,49) and the open
+squares are chosen so that each of the four gets one of their own whichever way the leader faced at the shore.
+
+- **Where it is bound**: a trip sets one of the merchants' isle's four `Skimmer to ...` flags (number 166, bits 8 to 11) and
+  moves the party to (66,49) on area 49. The ride clears the flag and lands there. With none set it lands at the
+  merchants' isle. A new trip needs a flag, a branch in the pilot's `arrive` and this map in its `requires`.
+- **The look** follows the books: a wagon with one tall sail on solid wheels up to the deck, which sink about to the hub,
+  and a closed cabin for the helmsman (*Dragon Kings* p. 33-34, *City by the Silt Sea* p. 21-22, *Dragon Magazine* 237
+  p. 23-28). It is slow: six to eight miles a day. The deck's middle is 16 tiles of the market's set (262 to 277), its
+  planks narrower to the far rail, because the game draws a figure's shadow on ground only.
+- **The silt** is long pictures (`islesart.SILT`) that repeat every 96 pixels and slide that far over and over. All
+  stretches have the same number of steps, so they keep together. A last step with flag 1 is never shown: it goes on at
+  the step its first byte names. All stretches of one file share one picture, as the game has 60,000 bytes for them.
+- **Signed bytes**: a step's anchor and a picture's height are read as signed bytes, so neither goes past 127. A
+  stretch hung 176 pixels to the west was drawn 80 to the east, over the deck.
+- **Reach**: the game moves only things whose anchor is within 65 pixels of its view (64 above and below), and Dark Sun
+  Recompiled's wide view shows 160 more on each side. What is anchored further out is drawn there but stands still. So
+  each row starts with `silt-edge`, the same crests in three frames that slide 32 each: a picture that slides 96 can't
+  reach that far west from an anchor the game keeps. `SkimmerRide` in the tests measures the cover.
+- **The first drawing** comes before a script's first step, from the object's own anchor, so both are the same.
+- **Saves**: a save made on the way goes on with the ride when loaded. The autosave waits for the isle
+  (`quicksave.Layout.passing`).
+- **Rolling off from the dock** was tried first. The party can't be taken off the map for it: with all four off, the
+  game says the party is defeated.
+
+The same craft stands at the shores at full size with its sail rolled up: the `skimmer-parked-` pieces of
+`islesart.PARKED`, cut so that none reaches more than 64 pixels from its anchor. The game leaves out what is anchored
+further than that from its view, and Dark Sun Recompiled joins its wide view from several such views: a deck in one piece
+160 wide lost a strip where two of them met. They block no squares of their own.
+
 ### Linked maps and the clock
 
 * A layout's optional `requires` lists sibling JSON filenames. Names must
-  match exactly. The Grey Isles' eleven files are all tied together this way. One missing or
+  match exactly. The Grey Isles' twelve files are all tied together this way. One missing or
   rejected file leaves all of them out of the working copy, with
   their doorways and questions. Check **Started without** after a start.
 * `fill` starts the map with one source tile and blocked ground. Tile,
@@ -658,10 +693,10 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 
 The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37 and 46 to 98 in
 Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numbers past the games'
-own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take ten of the
-Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36 and 37) and edit area 20 in place
+own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take eleven of the
+Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49) and edit area 20 in place
 (`elven-pass.json`). The City of Draj takes three (46, 47 and 48) and edits areas 11, 38, 40 and 41 in place. That
-leaves 17, 23, 32 and 49 to 98.
+leaves 17, 23, 32 and 50 to 98.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
 numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
@@ -711,7 +746,7 @@ zip). Each is a copy of a stock map with a patch of different ground by the retu
 for one game into its active folder. **In Shattered Lands, `desert.json` (and its `flags/`, `imports/`,
 `isles/` and `stories/` versions) use area 1, which the Grey Isles' `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
-all eleven Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
+all twelve Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
 need Act 1's four), and put them back together once the example is gone. Draj's seven are then left out too: its
 villa needs the merchants' isle.
 
@@ -1251,6 +1286,11 @@ party's four among them, so a map can have 12 kinds of people on it at any hour.
 character sheet of the game's creature 190 before the other changes, whatever the figure, so a whole street can share
 one. `hp`, the abilities without "base" and the other current values are the creature's own and don't split it.
 
+`"arrive":{"walk":[[68,50],[61,50]],"actions":[...]}` sends a peaceful creature from square to square as soon as the
+party is here, then runs its actions (Shattered Lands only, JSON only). Each part waits until the creature has nothing
+to do (6Fh), so a square it can't reach ends that walk and the next part still comes. The first walk waits too: an
+order given while the map loads is lost.
+
 Sight is command 1Bh, as the caravan's guards use it (SL MAS 26). Both
 blows come from 65h, one script a creature, so the builder joins them and
 the group's death counter in one. The creature's status tells them apart
@@ -1495,7 +1535,9 @@ the leader, once for each load (a clock that goes back). Only the leader's
 own step sets off such a box (its byte +0Ah is 0), and any member can lead,
 so they stand round `leader_square()` and follow it. The records'
 addresses are `playtest/startat.py`'s. The saves are read as the game starts
-and put back when it closes.
+and put back, with their dates, when it closes. A copy is on the disk
+meanwhile (`area-test-saves`), for a Loader that ends before its test:
+`areatest.recover` puts it back at the Loader's next start.
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:

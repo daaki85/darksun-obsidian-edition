@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Nine finds of Codex's in the 2.22.0 release** (both games, branch `claude/release-review-fixes`, issues #1469 to #1477).
+**Fixed: the Loader**: a **Test from here** cut short (the Loader stopped, a power cut) lost the player's own saves; they are on the
+disk meanwhile and the next start puts them back (#1469), and after any test they keep their dates, so F9 still loads the newest (#1471).
+The party's transfer to Wake of the Ravager makes the new items it needs when Shattered Lands was never started from this Loader, no
+money bags for them (#1470), and Minor Malison and Lower Resistance come along, Monster Summoning I and III no longer in their place
+(#1472). The Wildwynd Wand keeps the wizard's Confusion there, not the priest's. Wake of the Ravager's folder is no longer taken for Shattered Lands' (#1474). A `play.log` that can't be
+written stops nothing (#1475). A saves folder that can't be listed is left alone, not written over with older saves (#1476). A
+player's changed map goes when its file does, with the Loader's list of them lost or cut short, too (#1477). **Fixed: DSCLOG2**: Spiritual
+Hammer's bonus goes by a dual-classed human's present class in Wake of the Ravager, as in Shattered Lands (#1473).
+
 **Uses for four leftover items** (Shattered Lands, branch `claude/leftover-items`). **New**: items the game sells or leaves lying
 about with no use have one each (Daaki's, 2026-12-23). In Kel's Dreaming Eye the Old Watcher sees the last sledge and tells the
 order of the five lamps; once the crawlway is open, he sees his brother instead (1,500 XP). Elliam, the smith in Korbnor's palace, works the
@@ -133,6 +143,13 @@ Their poison layer slew a creature that saved as well as one that didn't; a save
 `prismatic_wall_saved`). Prismatic Sphere's 10d8 a round gave the same stone to
 anyone in it, the caster too: damage alone now. Its description and MAGIC.md say how both strike
 ([played](playtest/logs/2026-12-23-flesh-to-stone.md)). Bytes of the game's records and program only: DSCLOG2 is unchanged.
+
+**The silt skimmer sails** (Shattered Lands, branch `claude/skimmer-trips`, the user's ask). **New**: every skimmer's trip between the
+Grey Isles is seen: the party stands on deck for about nine seconds while the silt runs past, the wheels turn, the sail fills
+and the pilot walks to the bow and back (`skimmer-crossing.json`, area 49). **Changed**: the craft is drawn anew from the
+books, with solid wheels sunk to the hub, a closed cabin and one tall sail, and the same craft waits at the four shores with its sail
+rolled up. The autosave waits for the far shore ([played](playtest/logs/2026-12-23-skimmer-trips.md)). **Dev**: `islesart.SILT`,
+`SkimmerRide` and `SkimmerTrip` in `test_isles_staging.py`.
 
 **Ground that stands still** (Shattered Lands; branch `claude/still-ground`). The game moves colors 224 to 239 by itself for the
 ripple in grass and silt, so still ground given one of them brightens and dims all at once. **Fixed: the mod's own**: the light of the

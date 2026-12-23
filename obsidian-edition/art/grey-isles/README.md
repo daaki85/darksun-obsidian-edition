@@ -230,6 +230,15 @@ fixed second picture. Opening a passage also needs a grid change.
 The spring uses the single picture `spring-fountain`. The figure names
 are `wood-golem` and `silt-spawn`. In Wake a picture doesn't change in play: place the frame you want.
 
+## The skimmer
+
+Shattered Lands only. Under way, for [the crossing](../../DEVELOPMENT-AREAS.md#the-skimmers-crossing), it is
+`skimmer-stern`, `-bow`, `-rail`, `-aft`, `-fore`, `-sail`, `-wheel` and `-dust` round a deck of market tiles 262 to 277.
+The silt is `silt`, `silt-edge` and `silt-plain`, placed by the names in `islesart.SILT` (`-far` at the end stands
+north of the craft).
+
+At rest it is the `skimmer-parked-` pieces, in colours every map has, with `skimmer-plank` for a board to the shore.
+
 ## Landscape additions
 
 The earlier numbers 1–20 keep their original pictures. In the druid,
