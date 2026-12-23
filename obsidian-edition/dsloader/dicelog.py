@@ -4691,7 +4691,7 @@ class DiceLog:
         g = self.game
         spell, level = e.parent_arg(6), (e.parent_arg(8) or 0) & 0xFF
         name = g.spell_name(spell) if spell is not None else "Spell"
-        if spell == game.HARM_SPELL:  # (DSCLOG's HARM_SITE puts its own in the roll's place)
+        if spell == game.HARM_SPELL:  # (DSCLOG's AREA_DMG puts its own in the roll's place)
             self._last_damage = None
             return f"{name}: all the target's hit points but 1d4 (the {count}d{sides} the game rolls goes unused)"
         text = f"{name} damage: {count}d{sides} = [" + " + ".join(map(str, faces)) + "]"

@@ -15,10 +15,13 @@ PLACE = 5  # where in an area's row of the marker the casters are, after the lig
 FIRST, LAST = {"sl": 10, "wotr": 13}, {"sl": 127, "wotr": 126}  # the sheet's numbers past the program's own lists
 MOST = {"sl": 7, "wotr": 15}  # the spells of a list
 ROWS = 32  # the helpers' CT_ROWS: the lists of all the installed maps together
-ATTACK, HEAL = 0, 0xFF  # a spell's kind: cast at the party, on itself when hurt, or on itself for the effect of that number
+# A spell's kind: cast at the party, at one of them it can touch, on itself when hurt, or on itself for the effect of that number.
+ATTACK, TOUCH, HEAL = 0, 0xFE, 0xFF
 LEAST_INT = 10  # a creature with less never thinks of a spell (SL 57AA2h, Wake 5BDF0h)
 
-TARGET, EFFECT, DAMAGE = 0x0C, 0x19, 0x1A  # a spell's record: whom it takes, the effect it puts on, its damage's kinds
+# A spell's record: its range, whom it takes, the effect it puts on, its damage's kinds.
+RANGE, TARGET, EFFECT, DAMAGE = 1, 0x0C, 0x19, 0x1A
+AT_ARMS_LENGTH = b"\xfe\xff"
 WALL, FRIEND, SELF = 2, 3, 7
 HELPFUL, HARMFUL = 5, (4, 6, 8, 0x0E, 0x10, 0x12)  # the record's first byte
 
@@ -26,12 +29,12 @@ HELPFUL, HARMFUL = 5, (4, 6, 8, 0x0E, 0x10, 0x12)  # the record's first byte
 HEALS = {"sl": {71: 30, 112: 45, 127: 60}, "wotr": {117: 30, 170: 45, 194: 60, 210: 80}}
 # Spells that do nothing for a creature in a fight (Detect Invisibility, Hold Undead, Dispel Magic, Dismissal...), or that would
 # hide it from the player.
-LEFT_OUT = {"sl": {13, 17, 26, 31, 46, 60, 74, 84, 98}, "wotr": {13, 17, 26, 31, 44, 60, 120, 125, 133, 150}}
+LEFT_OUT = {"sl": {13, 17, 26, 31, 46, 60, 74, 84, 98, 110}, "wotr": {13, 17, 26, 31, 44, 60, 120, 125, 133, 150, 168}}
 # The mod's spells: (the weight, the kind). Weights are on the game's scale (Magic Missile 40, Fireball 63).
 # Friends and Restore Youth do nothing for a creature, Heartseeker needs a bow in hand, Water of Life heals
 # another, and Laeral's Invisible Blade is a summons.
 OWN = {"sl": {game.GRACE_SPELL: (20, game.GRACE_EFFECT), game.CLAW_SPELL: (15, game.CLAW_EFFECT), game.FOG_SPELL: (30, ATTACK),
-              game.REFLECT_SPELL: (30, game.MIRROR_EFFECT), game.SPOOK_SPELL: (25, ATTACK), game.HARM_SPELL: (60, ATTACK),
+              game.REFLECT_SPELL: (30, game.MIRROR_EFFECT), game.SPOOK_SPELL: (25, ATTACK), game.HARM_SPELL: (60, TOUCH),
               game.HEAL_SPELL: (80, HEAL),
               game.BLADE_SPELL: (50, ATTACK), game.THORNS_SPELL: (45, ATTACK), game.SUNSTROKE_SPELL: (50, ATTACK),
               game.SEEDS_SPELL: (55, ATTACK), game.WHIRLWIND_SPELL: (45, ATTACK)},
@@ -98,6 +101,8 @@ def choices(stock):
                 continue
         elif record[0] not in HARMFUL and not (record[TARGET] == WALL and any(record[DAMAGE:DAMAGE + 2])):
             continue  # (a summons, a cloud that only hides: the computer aims by the harm done)
+        if kind == ATTACK and record[RANGE:RANGE + 2] == AT_ARMS_LENGTH:
+            kind = TOUCH
         if weight > 0 and n not in LEFT_OUT[stock.game]:
             out[n] = Spell(areapowers.spell_name(stock, n), book, level, weight, kind)
     for n, (weight, kind) in OWN[stock.game].items():

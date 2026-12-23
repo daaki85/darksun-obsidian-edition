@@ -31,10 +31,11 @@ CREATURES, SHEETS, WEIGHTS = 0x4000, 0x4200, 0x4400
 
 class Machine:
     """The helper of GAME in an emulated CPU, with one creature (thing 5) whose sheet has SET."""
-    SL = dict(things=0x3972 - 0x4356, creature=0xC37, creatures=0x1665, size=0x3A, sheets=0x1661, sheet=0x47, set=0x3E,
-              effects=(0x3BF6 - 0x4356, 0x106, 0x1E24, 10), places=(0x669D, 0x20))
-    WOTR = dict(things=0x3F49 - 0x47E0, creature=0xC34, creatures=0x19C9, size=0x31, sheets=0x19C5, sheet=0x42, set=0x38,
-                effects=(0x3E71 - 0x47E0, 0x24D, 0x2100, 10), places=(0x67C5, 0x25))
+    SL = dict(things=0x3972 - 0x4356, creature=0xC37, state=0x1C, sides=(2, 1), creatures=0x1665, size=0x3A, sheets=0x1661, sheet=0x47, set=0x3E,
+              effects=(0x3BF6 - 0x4356, 0x106, 0x1E24, 10), places=(0x669D, 0x20), after=(0x3931 - 0x4356, 0x1DD))
+    WOTR = dict(things=0x3F49 - 0x47E0, creature=0xC34, state=0x14, sides=(7, 0),
+                creatures=0x19C9, size=0x31, sheets=0x19C5, sheet=0x42, set=0x38,
+                effects=(0x3E71 - 0x47E0, 0x24D, 0x2100, 10), places=(0x67C5, 0x25), after=(0x3E71 - 0x47E0, 0xAC6))
 
     def __init__(self, variant, casts, chosen, hp=(20, 20), effect=None):
         from test_dsclog import HDR_SIG, install_at, load_image, real_mode_interrupt
@@ -79,6 +80,7 @@ class Machine:
             row[6] = effect
             mu.mem_write((DS + seg) * 16 + off, bytes(row))
             mu.mem_write(DS * 16 + count, struct.pack("<H", 1))
+        self.stands(5, 7, at["sides"][0])
         self.places = {}
         for patch in (ravager.PATCHES if self.wake else gamepatch.PATCHES):
             if patch.name.startswith("own_spells"):
@@ -107,12 +109,29 @@ class Machine:
         on = got["ip"] - 1 - 0x4000 + at
         return on, got, kept
 
+    def stands(self, thing, creature, side, state=0):
+        """THING is CREATURE, on SIDE and in STATE (3 and more: out of the fight)."""
+        at, mu = self.at, self.mu
+        mu.mem_write((DS + at["things"]) * 16 + at["creature"] - 1 + thing * 3, struct.pack("<BH", 2, creature))
+        mu.mem_write(CREATURES * 16 + creature * at["size"] + at["state"], bytes((state, side)))
+
+    def square(self, thing, at):
+        base, size = self.at["places"]
+        self.mu.mem_write(DS * 16 + base + thing * size, struct.pack("<HH", *(16 * n + 8 for n in at)))
+
+    def fight(self, own, foe):
+        """The creature stands on square OWN, and is after thing 9, on FOE (None: after nobody)."""
+        seg, off = self.at["after"]
+        self.mu.mem_write((DS + seg) * 16 + off + 7 * 2, struct.pack("<h", 9 if foe else -1))
+        self.square(5, own)
+        self.square(9, foe or own)
+
     def word(self, segment, at):
         return struct.unpack("<H", self.mu.mem_read(segment * 16 + at, 2))[0]
 
 
-CASTS = {"sl": {12: [(8, 40, 0), (200, 25, 0), (136, 50, 0), (1, 20, 0x21), (71, 30, 0xFF)], 10: [(9, 1, 0)]},
-         "wotr": {14: [(8, 40, 0), (322, 30, 0), (208, 50, 0), (1, 20, 0x21), (117, 30, 0xFF)], 13: [(9, 1, 0)]}}
+CASTS = {"sl": {12: [(8, 40, 0), (200, 25, 0), (136, 50, 0), (1, 20, 0x21), (71, 30, 0xFF), (203, 60, 0xFE)], 10: [(9, 1, 0)]},
+         "wotr": {14: [(8, 40, 0), (322, 30, 0), (208, 50, 0), (1, 20, 0x21), (117, 30, 0xFF), (211, 60, 0xFE)], 13: [(9, 1, 0)]}}
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
@@ -125,7 +144,7 @@ class HelperTests(unittest.TestCase):
         m = self.machine("sl")
         at = 0x5DB0B
         m.mu.mem_write(CREATURES * 16 + 0x110 + 3 * 14 + 2, struct.pack("<H", 27))
-        for chosen, place, spell in ((12, 0, 8), (12, 2, 136), (12, 4, 71), (12, 5, 0xFFFF), (3, 1, 27), (99, 0, 0xFFFF)):
+        for chosen, place, spell in ((12, 0, 8), (12, 2, 136), (12, 4, 71), (12, 6, 0xFFFF), (3, 1, 27), (99, 0, 0xFFFF)):
             on, got, kept = m.run(at, ebx=chosen * 14 + place * 2, es=CREATURES)
             self.assertEqual((on, got["edx"]), (at + 5, spell), (chosen, place))
             self.assertEqual([got[k] for k in ("eax", "ebx", "ecx", "esi", "edi", "es")],
@@ -147,7 +166,7 @@ class HelperTests(unittest.TestCase):
         for at in (0x622A4, 0x622EF, 0x624C2, 0x624E1, 0x62E94, 0x62ED8, 0x62F80, 0x62FC4):
             on, got, kept = m.run(at, ebx=14 * 4, es=CREATURES)
             self.assertEqual(on, at + 5)
-            self.assertEqual([m.word(got["es"], got["ebx"] + 2 * i) for i in range(6)], [8, 322, 208, 1, 117, 0xFFFF])
+            self.assertEqual([m.word(got["es"], got["ebx"] + 2 * i) for i in range(7)], [8, 322, 208, 1, 117, 211, 0xFFFF])
             self.assertEqual([got[k] for k in ("eax", "ecx", "edx", "esi", "edi")],
                              [kept[k] for k in ("eax", "ecx", "edx", "esi", "edi")])
             _, got, _ = m.run(at, ebx=3 * 4, es=CREATURES)
@@ -174,6 +193,44 @@ class HelperTests(unittest.TestCase):
                 m = self.machine(variant, chosen=3)
                 m.mu.mem_write(WEIGHTS * 16, bytes(range(256)))
                 self.assertEqual([self.weight(m, n) for n in (8, 1)], [8, 1])
+
+    def test_a_touch_needs_a_foe_beside_it(self):
+        """A touch has its weight only with the one the creature is after on a square next to its own; its aim is the
+        game's. And a caster steps back from a foe nearer than five squares, unless it has a touch spell."""
+        for variant, touch, aim, own, near, cast, back in (("sl", 203, 0x5A4A2, 0x5A729, 0x57AD5, 0x57B4F, 0x57ADB),
+                                                           ("wotr", 211, 0x5EF8A, 0x5F3B9, 0x5BE32, 0x5BEAC, 0x5BE38)):
+            with self.subTest(variant):
+                m = self.machine(variant)
+                for foe, weight in (((11, 21), 60), ((9, 20), 60), ((10, 20), 60), ((12, 20), 0), ((10, 18), 0), (None, 0)):
+                    m.fight((10, 20), foe)
+                    self.assertEqual(self.weight(m, touch), weight, foe)
+                on, got, kept = m.run(aim, (own,), {6: 5, 8: touch, 0x0A: 0x900, 0x0C: 0x902})
+                self.assertEqual((on, got["eax"]), (aim + 5, kept["eax"]))
+                plain = 10 if variant == "sl" else 13
+                for chosen, far, goes in ((None, 3, cast), (None, 5, cast), (plain, 4, back), (plain, 5, cast), (3, 4, back), (3, 9, cast)):
+                    m = self.machine(variant, chosen)
+                    on, got, kept = m.run(near, (cast,), {-0x0A: far}, esi=5)
+                    self.assertEqual(on, goes, (chosen, far))
+                    self.assertEqual([got[k] for k in ("eax", "ebx", "ecx", "edx", "edi")],
+                                     [kept[k] for k in ("eax", "ebx", "ecx", "edx", "edi")])
+
+    def test_a_touch_turns_to_the_foe_beside_it(self):
+        """One with a touch spell of its own goes after a foe standing next to it, not one of its friends nor one out of
+        the fight, when the one the game picked for it stands further off; anyone else keeps the game's."""
+        for variant, near, cast in (("sl", 0x57AD5, 0x57B4F), ("wotr", 0x5BE32, 0x5BEAC)):
+            hostile, party = (Machine.WOTR if variant == "wotr" else Machine.SL)["sides"]
+            for chosen, beside, state, after in ((None, 11, 0, 11), (None, 11, 3, 9), (None, 9, 0, 9), (3, 11, 0, 9)):
+                with self.subTest(variant, chosen=chosen, beside=beside, state=state):
+                    m = self.machine(variant, chosen)
+                    m.fight((10, 20), (11, 20) if beside == 9 else (17, 20))
+                    for thing, side, its in ((8, hostile, 0), (9, party, 0), (11, party, state)):
+                        m.stands(thing, thing, side, its)
+                    m.square(8, (10, 21))
+                    m.square(11, (9, 19))
+                    on, _, _ = m.run(near, (cast,), {-0x0A: 7, -4: 9}, esi=5)
+                    seg, off = m.at["after"]
+                    self.assertEqual((on, m.word(SS, 0x600 - 4), m.word(DS + seg, off + 7 * 2)), (cast, after, after))
+                    self.assertEqual(m.word(SS, 0x600 - 0x0A), 1 if after == 11 else 7)
 
     def test_aim(self):
         """A spell for itself goes to its own square; any other is aimed by the game."""
@@ -298,7 +355,7 @@ class FileTests(unittest.TestCase):
     def test_the_choices(self):
         """Every spell offered has a name, a level, a weight the computer picks by and a kind its list can hold; the
         mod's are there; a summons or a detection isn't."""
-        for name, count in (("sl", 94), ("wotr", 107)):
+        for name, count in (("sl", 93), ("wotr", 106)):
             known = areacasts.choices(self.stocks[name])
             self.assertEqual(len(known), count)
             for n, spell in known.items():
@@ -307,6 +364,8 @@ class FileTests(unittest.TestCase):
             self.assertLessEqual(set(areacasts.OWN[name]), set(known))
             self.assertFalse(set(areacasts.LEFT_OUT[name]) & set(known))
         self.assertEqual(areacasts.choices(self.stocks["sl"])[8][:4], ("Magic Missile", "wizard", 1, 40))
+        self.assertEqual({areacasts.choices(self.stocks[name])[n].kind for name, n in (("sl", 203), ("wotr", 211), ("sl", 72))},
+                         {areacasts.TOUCH})
         self.assertEqual(areacasts.choices(self.stocks["sl"])[200][:3], ("Spook", "wizard", 1))
         self.assertEqual(areacasts.choices(self.stocks["wotr"])[69][:4], ("Chain Lightning", "wizard", 6, 60))
 

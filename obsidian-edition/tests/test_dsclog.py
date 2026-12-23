@@ -4702,13 +4702,13 @@ class NewSpellTests(RuleTests):
         self.assertEqual((e.kind, e.raw), (6, 0))
 
     def test_harm_damage(self):
-        """HARM_SITE (761A9h, "mov [bp-6],ax" after a one-target spell's damage roll; SI the target
-        thing, DI the spell): Harm's damage the target's hit points less 1d4 (none below 0), with
-        the new spells on, and the most it could roll ([BP-8], a helpless target's) the same; any
+        """AREA_DMG (754ECh, "mov [bp-12h],ax" after a spell's damage roll; [BP-18h] the one it reaches,
+        SI its caster, DI the spell): Harm's damage the target's hit points less 1d4 (none below 0), with
+        the new spells on, and the most it could roll ([BP-14h], a helpless target's) the same; any
         other spell, or the rule off, the roll kept."""
         from dsloader import gamepatch, game
-        patch = next(p for p in gamepatch.PATCHES if p.name == "harm_damage")
-        self.assertEqual((patch.offset, patch.replacement[2]), (0x761A9, gamepatch.HARM_SITE))
+        patch = next(p for p in gamepatch.PATCHES if p.name == "area_damage")
+        self.assertEqual((patch.offset, patch.replacement[2]), (0x754EC, gamepatch.AREA_DMG))
         mu = self.mu
         things = (GAME_DS + 0x3972 - 0x4356) * 16 + 0xC36
         mu.mem_write(things + 40 * 3, struct.pack("<BH", 2, 7))
@@ -4722,14 +4722,14 @@ class NewSpellTests(RuleTests):
             start = CALLER * 16 + self.at
             mu.mem_write(start, patch.replacement)
             for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x800, ebp=BP, eflags=IF | 2, eax=roll,
-                                    ebx=0x2222, esi=40, edi=spell, es=0x4444).items():
+                                    ebx=0x2222, esi=9, edi=spell, es=0x4444).items():
                 mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
-            mu.mem_write(SS * 16 + BP - 8, struct.pack("<h", 27))
+            mu.mem_write(SS * 16 + BP - 0x18, struct.pack("<hh", 40, 0) + struct.pack("<h", 27))
             mu.emu_start(start, start + 3)
             self.assertEqual([mu.reg_read(x) for x in (r.UC_X86_REG_SP, r.UC_X86_REG_BX, r.UC_X86_REG_SI,
                                                        r.UC_X86_REG_DI, r.UC_X86_REG_ES)],
-                             [0x800, 0x2222, 40, spell, 0x4444])
-            dealt, most = struct.unpack("<hh", mu.mem_read(SS * 16 + BP - 6, 2) + mu.mem_read(SS * 16 + BP - 8, 2))
+                             [0x800, 0x2222, 9, spell, 0x4444])
+            dealt, most = struct.unpack("<hh", mu.mem_read(SS * 16 + BP - 0x12, 2) + mu.mem_read(SS * 16 + BP - 0x14, 2))
             return dealt, most
         for _ in range(8):
             dealt, most = damage(game.HARM_SPELL, 96)
@@ -4959,13 +4959,13 @@ class NewSpellTests(RuleTests):
         self.assertEqual(save(0, 1, 57, 1, 1, 17), (0, ppd, 17))
 
     def test_wall_damage(self):
-        """HARM_SITE for Wall of Thorns' damage (761A9h; DI the spell, keyed in its own ground
+        """WALL_DMG for Wall of Thorns' damage (761A9h; DI the spell, keyed in its own ground
         picture's entry; each creature on its own, SI): 8 + the creature's AC (its sheet's, at
         least 1; the most, [BP-8], the same); recorded (kind 9: the damage | the spell << 8, the
         creature the extra, with the AC + 80h in its high byte). Blade Barrier's, the fire walls',
         any other spell's, or with the rule off: the roll kept."""
         from dsloader import gamepatch, game
-        patch = next(p for p in gamepatch.PATCHES if p.name == "harm_damage")
+        patch = next(p for p in gamepatch.PATCHES if p.name == "wall_damage")
         mu = self.mu
         image = load_image()
         hdr_off, ring = struct.unpack_from("<H", image, 20)[0], struct.unpack_from("<H", image, 16)[0]
@@ -6987,7 +6987,7 @@ class KitTests(unittest.TestCase):
         (kits.AVENGER_NO_HEAL): PROBE_EL_KNOW's AV_KNOW, as a character is made, and AV_GRANT
         (5E499h, "test es:[bx+19Dh],edx" where a priest is given its spheres' spells, [BP+6] the
         character, SI the spell), ZF set for them; its other spells, another kit's, or the kits off,
-        the game's test. HARM_SITE's and AREA_DMG's AV_CAUSE: its Cause Light, Serious and Critical
+        the game's test. WALL_DMG's and AREA_DMG's AV_CAUSE: its Cause Light, Serious and Critical
         Wounds 1 more a die (kits.harm_bonus), on the damage and on a helpless target's, when it cast
         them (CAST_WHO, CAST_SITE's)."""
         from dsloader import gamepatch, kits
@@ -7037,7 +7037,7 @@ class KitTests(unittest.TestCase):
                         with self.subTest(rules=rules, kit=kit, spell=spell, who=who, probe="cause"):
                             self.mu.mem_write(cast, struct.pack("<HH", who, spell))
                             self.mu.mem_write(SS * 16 + BP - 8, struct.pack("<h", 24))
-                            site(gamepatch.HARM_SITE, 3, eax=5, edi=spell, esi=40)
+                            site(gamepatch.WALL_DMG, 3, eax=5, edi=spell, esi=40)
                             dealt, most = struct.unpack("<hh", self.mu.mem_read(SS * 16 + BP - 8, 4))[::-1]
                             bonus = kits.harm_bonus(kits.AVENGER, spell) if avenger and who == 7 else 0
                             self.assertEqual((dealt, most), (5 + bonus, 24 + bonus))
@@ -7051,7 +7051,7 @@ class KitTests(unittest.TestCase):
                                                                             r.UC_X86_REG_SI, r.UC_X86_REG_DI)],
                                              [5 + bonus, 0x2222, 40, spell])
                 self.mu.mem_write(cast, struct.pack("<HH", 7, 113))  # (another spell cast last: the game's)
-                site(gamepatch.HARM_SITE, 3, eax=5, edi=72, esi=40)
+                site(gamepatch.WALL_DMG, 3, eax=5, edi=72, esi=40)
                 self.assertEqual(struct.unpack("<h", self.mu.mem_read(SS * 16 + BP - 6, 2))[0], 5)
         # a Healer (a water cleric) and a Lifebinder (a druid) never know the harming spells
         # (kits.NO_HARM: AV_HARM), the kits on; a Grove Warden and a Crusader do

@@ -14,7 +14,8 @@ def row(spell):
 
 def about(spell):
     """What the computer does with SPELL, for the line under the lists."""
-    use = {areacasts.ATTACK: "Cast at the party", areacasts.HEAL: "Cast on itself when hurt"}
+    use = {areacasts.ATTACK: "Cast at the party", areacasts.TOUCH: "Cast at someone beside it",
+           areacasts.HEAL: "Cast on itself when hurt"}
     often = "rarely" if spell.weight < 30 else "often" if spell.weight >= 60 else "sometimes"
     return f"{use.get(spell.kind, 'Cast on itself')}, picked {often}"
 

@@ -1235,7 +1235,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("max_psp", 0x95172, bytes.fromhex("c45ef8"), _site(198, 3)),
     Patch("hit_round", 0x5CD76, bytes.fromhex("26c684b20001"), _site(199, 6)),
     # ... and the kits' casting levels, cures and spells known (SL's PROBE_SPELL_LEVEL, PROBE_CURE, AREA_DMG and
-    # HARM_SITE's AV_CAUSE; the spells known are EL_SPHERE's, sites 90-92, and Cell Adjustment's CELL_HEAL's,
+    # WALL_DMG's AV_CAUSE; the spells known are EL_SPHERE's, sites 90-92, and Cell Adjustment's CELL_HEAL's,
     # site 11): DSCLOG2's KIT_CAST_LEVEL (site 205) at the loop's "inc byte [bp-1]" in 628AFh (the level a spell
     # is cast at for its duration and damage: an Arcanist's wizard spells 1 higher, a Spirit Caller's and
     # Wasteland Seer's priest spells 2 higher under the open sky, 1 lower under a roof), KIT_CURE (site 206) at
@@ -1633,10 +1633,11 @@ PATCHES: Tuple[Patch, ...] = (
                                             "8b46fec1e00405080050"), _site(243, 0x28)),
     # ... and a creature casts only from the program's thirteen lists: one of the area editor's maps can have a list of
     # its own (areacasts.py, DSCLOG2's OWN SPELLS, SL's own_spells_*: site 188): the list's far pointer wherever it is read,
-    # the two tests of a list's number let past, a spell's weight (the choice and the aim), and the aim of one for itself
-    *(Patch(f"own_spells_{at:x}", at, bytes.fromhex(code), bytes((0xCD, VEC_SITE, 188, place, 0x90)))
+    # the two tests of a list's number let past, a spell's weight (the choice and the aim), the aim of one for itself, and
+    # the caster's step back from a foe close by, which one with a touch spell doesn't take
+    *(Patch(f"own_spells_{at:x}", at, bytes.fromhex(code), bytes((0xCD, VEC_SITE, 188, place)) + b"\x90" * (len(code) // 2 - 4))
       for place, code, sites in ((0, "26c49f1400", (0x622A4, 0x622EF, 0x624C2, 0x624E1, 0x62E94, 0x62ED8, 0x62F80, 0x62FC4)),
-                                 (1, "268a840000", (0x5EF46, 0x5EF73)), (2, "c746ec0000", (0x5EF8A,))) for at in sites),
+                                 (1, "268a840000", (0x5EF46, 0x5EF73)), (2, "c746ec0000", (0x5EF8A,)), (3, "837ef6057d74", (0x5BE32,))) for at in sites),
     Patch("own_spells_fill", 0x6225F, bytes.fromhex("3d0d00"), bytes.fromhex("3d7f00")),
     Patch("own_spells_find", 0x624A7, bytes.fromhex("807e060d"), bytes.fromhex("807e067f")),
     # ... and a thri-kreen's claws and bite were crushing, as the game makes every unarmed attack, so a creature

@@ -12742,21 +12742,32 @@ drop_effect:
 ; NOPs) in the game's rest (8066Dh: its REST and a script's request 1, past its "NO RESTING DURING
 ; COMBAT"), each member's turn as their slots are refilled. Recorded as a REQUEST of REQ_REST (the
 ; dicelog's: the spell arrows fade), then the two instructions done.
-; HARM_SITE: "mov [bp-6],ax" (761A9h; 3 bytes) where a spell on one creature (76175h: SI the
-; target, DI the spell) has rolled its damage (AX): Harm's (NEW SPELLS) all the target's hit points
-; but 1d4, and the most it could roll ([BP-8]: what a helpless target takes) the same; Wall of
-; Thorns' (THORNS_DAMAGE). Then the move done.
-harm_site:
+; WALL_DMG: "mov [bp-6],ax" (761A9h; 3 bytes) where a lasting area's spell (a wall's, a cloud's; 76175h:
+; SI the one in it, DI the spell) has rolled its damage (AX): Wall of Thorns' (THORNS_DAMAGE). Then the
+; move done.
+wall_dmg:
         cmp di, THORNS_SPELL
         je thorns_damage
+        push bx
+        call av_cause
+        add [bp - 8], bx
+        pop bx
+        mov [bp - 6], ax
+        iret
+
+; AREA_DMG: "mov [bp-12h],ax" (754ECh; 3 bytes) where the routine dealing a spell's damage to the
+; creatures it reaches (7511Bh: DI the spell; a touch spell's on one too) has rolled it (AX), the
+; most it could roll at [BP-14h] (what a helpless target takes): AV_CAUSE's bonus on both, and Harm's
+; (NEW SPELLS) all the hit points of the one it reaches ([BP-18h]) but 1d4. Then the move done.
+area_dmg:
         cmp di, HARM_SPELL
-        jne .store
+        jne .bonus
         test byte [cs:rules], RULE_NEW_SPELLS
-        jz .store
+        jz .bonus
         push bx
         push es
         call es_things
-        imul bx, si, 3
+        imul bx, [bp - 0x18], 3
         mov ax, [es:bx + COMBATANT_CREATURE]
         les bx, [CREATURES]
         imul ax, ax, 0x3A
@@ -12768,29 +12779,18 @@ harm_site:
         jg .left
         xor bx, bx
 .left:  mov ax, bx
-        mov [bp - 8], ax
+        mov [bp - 0x14], ax
         pop es
         pop bx
-.store: push bx
-        call av_cause
-        add [bp - 8], bx
-        pop bx
-        mov [bp - 6], ax
-        iret
-
-; AREA_DMG: "mov [bp-12h],ax" (754ECh; 3 bytes) where the routine dealing a spell's damage to the
-; creatures it reaches (7511Bh: DI the spell; a touch spell's on one too) has rolled it (AX), the
-; most it could roll at [BP-14h] (what a helpless target takes): AV_CAUSE's bonus on both. Then
-; the move done.
-area_dmg:
-        push bx
+        jmp .store
+.bonus: push bx
         call av_cause
         add [bp - 0x14], bx
         pop bx
-        mov [bp - 0x12], ax
+.store: mov [bp - 0x12], ax
         iret
 
-; AV_CAUSE: (HARM_SITE, AREA_DMG) AX the damage spell DI has rolled: a Wilderness Avenger's Cause
+; AV_CAUSE: (WALL_DMG, AREA_DMG) AX the damage spell DI has rolled: a Wilderness Avenger's Cause
 ; Light, Serious and Critical Wounds 1 more a die (+1, +2, +3; kits.harm_bonus) added to AX, and
 ; BX that bonus (for what a helpless target takes), when its caster (CAST_WHO, CAST_SITE's) cast
 ; that spell; BX 0 otherwise. Others kept.
@@ -12830,7 +12830,7 @@ av_cause:
         pop si
 .ret:   ret
 
-; THORNS_DAMAGE: HARM_SITE's for Wall of Thorns' damage on creature SI (each creature in the wall
+; THORNS_DAMAGE: WALL_DMG's for Wall of Thorns' damage on creature SI (each creature in the wall
 ; on its own, as it stands in it, its own ground picture's entry keyed to the spell: AREA_SPACE):
 ; with NEW SPELLS 8 + the creature's AC (THORNS_AC; at least 1) instead of its record's dice, and
 ; the most it could roll ([BP-8]: a helpless creature's) the same; recorded (KIND_WALL: the damage
@@ -17002,7 +17002,7 @@ FL_WAIT_SITE equ NS_IMAGE + 152  ; 1A935h: a foe's turn's wait for an event (FRE
 FL_THING_SITE equ NS_IMAGE + 153 ; 1E7F2h: the view centred on a thing (FL_HOLD)
 FL_STEP_SITE equ NS_IMAGE + 154  ; 278FBh: the view stepped toward a spot (FL_HOLD)
 FL_VIEW_SITE equ NS_IMAGE + 155  ; 1AC7Dh: the game's test of a thing in the view (FL_HOLD)
-CAST_LIST_SITE equ NS_IMAGE + 156 ; five places of the computer's casting, told apart by a byte after the site's (OWN SPELLS)
+CAST_LIST_SITE equ NS_IMAGE + 156 ; six places of the computer's casting, told apart by a byte after the site's (OWN SPELLS)
 CT_ROWS      equ 32             ; (... OWN_CASTS' rows, each its number, CT_MOST spells, their weights and kinds)
 CT_MOST      equ 7
 CT_ROW       equ 1 + 3 * CT_MOST
@@ -20834,7 +20834,7 @@ ARROW_HIT_SITE equ NS_IMAGE + 28 ; 58B63h: a weapon's hit asks for its spell (AR
 ARROW_SPELL_SITE equ NS_IMAGE + 29 ; 58B78h: ... and takes it
 CAST_SITE equ NS_IMAGE + 30     ; 772AAh: a spell cast, its caster read
 REST_SITE equ NS_IMAGE + 31     ; 806C3h: the party rests, a member's turn
-HARM_SITE equ NS_IMAGE + 32     ; 761A9h: a one-target spell's damage, rolled
+WALL_DMG  equ NS_IMAGE + 32     ; 761A9h: a lasting area's damage, rolled
 AREA_SITE equ NS_IMAGE + 33     ; 23D32h and 5 more: the pictures' table read (SEG_MOVE)
 ACID_SITE equ NS_IMAGE + 34     ; 76525h: an effect added, its time looked at (ACID_ROUNDS)
 BURN_SITE equ NS_IMAGE + 35     ; 78982h: an Acid's burn starting (ACID_BURN)
@@ -20964,7 +20964,7 @@ site_tab:
         site ARROW_SPELL_SITE, arrow_spell
         site CAST_SITE, cast_site
         site REST_SITE, rest_site
-        site HARM_SITE, harm_site
+        site WALL_DMG, wall_dmg
         site AREA_SITE, area_site
         site ACID_SITE, acid_rounds
         site BURN_SITE, acid_burn
@@ -28972,7 +28972,7 @@ ns_patches:
         ; + the levels a step, the sides; 7 levels a step, so one step, the caster's level held at 10):
         NS_PATCH HEAL_SPELL, 0x19, 1, 0xF3      ; Heal: disease taken away (Cure Disease's -13), as it heals
         NS_PATCH HARM_SPELL, 0x19, 1, 13        ; Harm: diseased (Cause Disease's 13, until cured), its
-        NS_PATCH HARM_SPELL, 4, 1, 0x11         ;   damage all but 1d4 (HARM_SITE)
+        NS_PATCH HARM_SPELL, 4, 1, 0x11         ;   damage all but 1d4 (AREA_DMG)
         NS_PATCH HARM_SPELL, 5, 2, 0
         NS_PATCH HARM_SPELL, 7, 2, PERMANENT_TIME
         NS_PATCH BLADE_SPELL, 0x1A, 2, 0x210    ; Blade Barrier: 8d8 edged, a save vs spell (A1h)
@@ -31741,24 +31741,31 @@ is_preserver_t:
 ; spell set (+3Eh), and choose by a weight a spell (selector 2E8h), which the mod's own spells don't have. A
 ; caster of an added map with spells of its own has a spell set of CT_FIRST or more: the number of its row in
 ; OWN_CASTS (the Loader's): the number, CT_MOST spells (0 none), a weight each and a kind each: 0 cast at the
-; party, CT_HEAL on itself at half its hit points or less, any other number on itself while that effect isn't
-; on it. A row that isn't there is an empty list. The site's (CAST_LIST_SITE) second byte tells its places:
+; party, CT_TOUCH the same with a touch, only at a foe next to it, CT_HEAL on itself at half its hit points or
+; less, any other number on itself while that effect isn't on it. A row that isn't there is an empty list. The site's (CAST_LIST_SITE) second byte tells its places:
 ; CT_ROW_AT   5DB0Bh "mov dx,es:[bx+110h]", spell CL of thing SI's list (BX: the set x 14 + 2 x CL), as its
 ;             spells for the day are counted out;
 ; CT_FIND_AT  5DCBEh "cmp byte [bp+6],0Ah / jl 5DCC9h", the place of spell [BP+8] in list [BP+6] (-1 if none),
 ;             which the game looks up as a signed byte, so none of 128 or more was ever found;
 ; CT_WEIGHT_AT 5A45Eh, 5A48Bh "mov al,es:[si]", spell SI's weight (the thing: [BP+6] of the caller's frame);
 ; CT_AIM_AT   5A4A2h "mov word [bp-16h],0", where to cast spell [BP+8] of thing [BP+6]: a spell for itself at
-;             its own square, on to the routine's end with "yes"; any other as the game aims it.
+;             its own square, on to the routine's end with "yes"; any other as the game aims it;
+; CT_NEAR_AT  57AD5h "cmp word [bp-0Ah],5 / jge 57B4Fh": thing SI's caster steps back from a foe nearer than that
+;             before it picks a spell, so a touch never reached anyone: one with a touch spell stays.
 CT_FIRST     equ 10
 CT_HEAL      equ 0xFF
+CT_TOUCH     equ 0xFE
 CT_ROW_AT    equ 0
 CT_FIND_AT   equ 1
 CT_WEIGHT_AT equ 2
 CT_AIM_AT    equ 3
+CT_NEAR_AT   equ 4
 CT_FIND_ON   equ 0x5DCC9 - 0x5DCC2      ; (from the way back, past the INT's two bytes: the game's own search ...
 CT_FIND_OUT  equ 0x5DCF4 - 0x5DCC2      ;   ... and the routine's end, the place in AX)
 CT_AIM_OUT   equ 0x5A729 - 0x5A4A6
+CT_NEAR_CAST equ 0x57B4F - 0x57AD9
+CT_TARGETS_SEG equ 0x3931 - 0x4356      ; (from DS: the thing each creature is after, a word a creature)
+CT_TARGETS   equ 0x1DD
 CT_PLACES    equ 0x669D                 ; (DS: each thing's place, 20h bytes a thing, sixteenths of a square)
 CT_DS equ 0                             ; (the frame from SS:DI: DS and ES, PUSHAD's registers, TAIL_GO's words,
 CT_AX equ 32                            ;   the INT's IP)
@@ -31781,7 +31788,21 @@ own_spells_far:
         je .find
         cmp dl, CT_AIM_AT
         jb .weight
-; CT_AIM_AT
+        je .aim
+; CT_NEAR_AT
+        mov dx, [ss:di + CT_SI]
+        mov ax, dx
+        call ct_has_touch
+        jc .near_game
+        call ct_turn_to
+        jmp .near_cast
+.near_game:
+        cmp word [bp - 0x0A], 5
+        jl .out                         ; (the two bytes left of the place's six are NOPs)
+.near_cast:
+        add word [ss:di + CT_IP], CT_NEAR_CAST
+        jmp .out
+.aim:
         mov ax, [bp + 6]
         mov si, [bp + 8]
         call ct_spell
@@ -31876,14 +31897,10 @@ ct_find:
         stc
 .out:   ret
 
-; CT_SPELL: for thing AX and spell SI: AL the weight that spell has now in the thing's own list, CL its kind,
-; CF clear; CF set if it has no list of its own, or not that spell. The weight is 0 for one cast on itself
-; that it doesn't need. DS the game's; others kept.
-ct_spell:
-        push dx
-        push bx
+; CT_ROW_OF: CS:BX the row of thing AX's own list, CF clear; CF set if it has none. CH 1 when it has half its
+; hit points left or fewer. DS the game's; AX changed, others kept.
+ct_row_of:
         push es
-        mov dx, ax                      ; (the thing)
         mov bx, ds
         add bx, THINGS_SEG
         mov es, bx
@@ -31900,12 +31917,137 @@ ct_spell:
         pop ax
         shl ax, 1
         cmp ax, [es:bx + 8]             ; (its most)
-        setle ch                        ; (CH 1: half or fewer left)
+        setle ch
         mov al, [es:bx + 0x3E]
+        pop es
         cmp al, CT_FIRST
-        jl .none
-        call ct_find
-        jc .none
+        jge ct_find
+        stc
+        ret
+
+; CT_HAS_TOUCH: CF clear if thing AX has a touch spell in a list of its own. DS the game's; AX, BX, CX changed.
+ct_has_touch:
+        call ct_row_of
+        jc .out
+        mov cx, CT_MOST
+.each:  inc bx
+        cmp byte [cs:bx + 2 * CT_MOST], CT_TOUCH
+        je .out                         ; (CF clear)
+        loop .each
+        stc
+.out:   ret
+
+; CT_TARGET: ES:BX + CT_TARGETS the word that says which thing DX is after. DS the game's; others kept.
+ct_target:
+        push ax
+        mov ax, ds
+        add ax, THINGS_SEG
+        mov es, ax
+        imul bx, dx, 3
+        mov bx, [es:bx + THINGS + 1]
+        shl bx, 1
+        add ax, CT_TARGETS_SEG - THINGS_SEG
+        mov es, ax
+        pop ax
+        ret
+
+; CT_BESIDE: ZF set if the one thing DX is after stands next to it. DS the game's; all kept.
+ct_beside:
+        push bx
+        push es
+        call ct_target
+        mov bx, [es:bx + CT_TARGETS]
+        test bx, bx
+        js .out                         ; (nobody: ZF clear)
+        call ct_next
+.out:   pop es
+        pop bx
+        ret
+
+; CT_NEXT: ZF set if things BX and DX stand a square apart at most. DS the game's; all kept.
+ct_next:
+        pusha
+        shl bx, 5
+        mov si, dx
+        shl si, 5
+        mov cx, 2                       ; (x, then y)
+.each:  mov ax, [bx + CT_PLACES]
+        shr ax, 4
+        mov dx, [si + CT_PLACES]
+        shr dx, 4
+        sub ax, dx
+        inc ax
+        cmp ax, 2
+        ja .out                         ; (ZF clear)
+        add bx, 2
+        add si, 2
+        loop .each
+        cmp al, al
+.out:   popa
+        ret
+
+; CT_TURN_TO: (CT_NEAR_AT, BP the game's) thing DX, with a touch spell of its own, turns to a foe standing next to
+; it when the one it is after doesn't: the game picks that one at random from all in sight, and a touch at it would
+; have to wait. AX, BX, CL, ES changed.
+CT_WHO     equ 0x1C                     ; (a creature's state, 2 and less in the fight, then its side, 1 the party's
+CT_SIDES   equ 3                        ;   or 2)
+CT_FIGHT   equ 0x30                     ; (the things in a fight)
+ct_turn_to:
+        call ct_beside
+        je .out
+        mov bx, dx
+        call .who
+        mov cl, CT_SIDES
+        sub cl, ah
+        xor bx, bx
+.each:  call .who
+        jc .next
+        cmp al, 2
+        jg .next
+        test ah, cl
+        jz .next
+        call ct_next
+        je .found
+.next:  inc bx
+        cmp bx, CT_FIGHT
+        jb .each
+.out:   ret
+.found: mov [bp - 4], bx
+        mov word [bp - 0x0A], 1         ; (how far it is)
+        push bx
+        call ct_target
+        pop word [es:bx + CT_TARGETS]
+        ret
+; (AL thing BX's state, AH its side, CF clear; CF set if it is no creature)
+.who:   push es
+        push bx
+        mov ax, ds
+        add ax, THINGS_SEG
+        mov es, ax
+        imul bx, bx, 3
+        cmp byte [es:bx + THINGS], 2
+        stc
+        jne .who_out
+        imul ax, [es:bx + THINGS + 1], 0x3A
+        les bx, [CREATURES]
+        add bx, ax
+        mov ax, [es:bx + CT_WHO]
+        clc
+.who_out:
+        pop bx
+        pop es
+        ret
+
+; CT_SPELL: for thing AX and spell SI: AL the weight that spell has now in the thing's own list, CL its kind (0
+; for a touch too), CF clear; CF set if it has no list of its own, or not that spell. The weight is 0 for one cast
+; on itself that it doesn't need, and for a touch with nobody next to it. DS the game's; others kept.
+ct_spell:
+        push dx
+        push bx
+        push es
+        mov dx, ax                      ; (the thing)
+        call ct_row_of
+        jc .out
         mov ax, si
         mov cl, CT_MOST
 .each:  inc bx
@@ -31913,13 +32055,19 @@ ct_spell:
         je .found
         dec cl
         jnz .each
-.none:  stc
+        stc
         jmp .out
 .found: mov al, [cs:bx + CT_MOST]
         mov cl, [cs:bx + 2 * CT_MOST]
         or cl, cl
         jz .out                         ; (CF clear)
-        cmp cl, CT_HEAL
+        cmp cl, CT_TOUCH
+        jne .self
+        mov cl, 0
+        call ct_beside
+        je .have
+        jmp .spare
+.self:  cmp cl, CT_HEAL
         jne .effect
         or ch, ch
         jnz .have

@@ -154,7 +154,7 @@ AMULET_SITE = NS_IMAGE + 27  # (a creature's magic resistance: the Amulet of Mag
 ARROW_HIT_SITE, ARROW_SPELL_SITE = NS_IMAGE + 28, NS_IMAGE + 29  # (a hit's spell: a spell arrow's, spellarrows.py)
 CAST_SITE = NS_IMAGE + 30  # (a spell cast: recorded, its name floated over the caster, labels.py)
 REST_SITE = NS_IMAGE + 31  # (the game's rest: recorded, the spell arrows fade, spellarrows.py)
-HARM_SITE = NS_IMAGE + 32  # (a one-target spell's damage: Harm's all but 1d4)
+WALL_DMG = NS_IMAGE + 32  # (a lasting area's damage: Wall of Thorns')
 AREA_SITE = NS_IMAGE + 33  # (the game's own code reading the ground pictures' table: DSCLOG's copy)
 ACID_SITE = NS_IMAGE + 34  # (an effect added: Acid's time made rounds as charges, DSCLOG's ACID_ROUNDS)
 BURN_SITE, ONCE_SITE = NS_IMAGE + 35, NS_IMAGE + 36
@@ -1088,11 +1088,12 @@ PATCHES = (
                                             "8b46fec1e00405080050"), _site(NS_WALL, 0x28)),
     # ... and a creature casts only from ten lists of the program's, by a weight a spell: one of the area editor's maps
     # can have a list of its own, the mod's spells among them (areacasts.py, DSCLOG's OWN SPELLS): the list read as its
-    # spells are counted out, a spell's place in it, its weight (the choice and the aim) and the aim of one for itself
+    # spells are counted out, a spell's place in it, its weight (the choice and the aim), the aim of one for itself, and
+    # the caster's step back from a foe close by, which one with a touch spell doesn't take
     *(Patch(name, at, bytes.fromhex(code), bytes((0xCD, VEC_CR_SPELLS, CAST_LIST_SITE, place)) + b"\x90" * (len(code) // 2 - 4))
       for name, at, code, place in (("own_spells_list", 0x5DB0B, "268b971001", 0), ("own_spells_find", 0x5DCBE, "807e060a7c05", 1),
                                     ("own_spells_weight", 0x5A45E, "268a840000", 2), ("own_spells_harm", 0x5A48B, "268a840000", 2),
-                                    ("own_spells_aim", 0x5A4A2, "c746ea0000", 3))),
+                                    ("own_spells_aim", 0x5A4A2, "c746ea0000", 3), ("own_spells_near", 0x57AD5, "837ef6057d74", 4))),
     # ... and a shop's magic items didn't shine: the map's main loop turns the palette's colour
     # cycles; a shop (opened from a conversation) runs a loop of its own and waits in the game's
     # wait for an event. The wait's test, "or di,di / jz 084Fh", and the shop's loop's, "cmp word
@@ -1143,15 +1144,15 @@ PATCHES = (
     # the game's rest (its REST and a script's request 1, past "NO RESTING DURING COMBAT"), each
     # member's turn as their slots refill: recorded as request 0 (DSCLOG's REST_SITE)
     Patch("game_rest", 0x806C3, bytes.fromhex("8bc66bc03a"), _site(REST_SITE, 5)),
-    # a one-target spell's rolled damage stored (76175h: SI the target, DI the spell): Harm's all the
-    # target's hit points but 1d4; Wall of Thorns' 8 + AC (DSCLOG's HARM_SITE)
-    Patch("harm_damage", 0x761A9, bytes.fromhex("8946fa"), _site(HARM_SITE, 3)),
+    # a lasting area's rolled damage stored (76175h: SI the one in it, DI the spell): Wall of Thorns'
+    # 8 + AC (DSCLOG's WALL_DMG)
+    Patch("wall_damage", 0x761A9, bytes.fromhex("8946fa"), _site(WALL_DMG, 3)),
     # the start of the one-target spell damage, which lasting areas deal at each creature's turn:
     # mov si,[bp+6] (DSCLOG's WW_GATE: Whirlwind's only once a round, at its start, and as cast)
     Patch("ww_gate", 0x7617D, bytes.fromhex("8b7606"), _site(WW_SITE, 3)),
     # ... and where the routine dealing a spell's damage to the creatures it reaches (7511Bh: DI the
     # spell; a touch spell's too) has rolled it: a Wilderness Avenger's Cause Wounds 1 more a die
-    # (DSCLOG's AREA_DMG and HARM_SITE's AV_CAUSE)
+    # (DSCLOG's AREA_DMG and WALL_DMG's AV_CAUSE)
     Patch("area_damage", 0x754EC, bytes.fromhex("8946ee"), _site(AREA_DMG, 3)),
     # the game's own code reading a ground picture's entry from its table, "mov ax,3C81h / mov es,ax
     # / mov al,es:[bx+2]": "cmp ax,3C81h" (the segment's word kept, as DOS fixes it up) and the
