@@ -85,7 +85,8 @@ From the mod directory, check a disposable build of the Isles with
   beyond the fall is shut. Reaching it gives 3,000 XP. Promise the Old Watcher
   to take word to his brother. Then light the five lamps in order, (52,16), (57,20),
   (59,52), (89,68) and (95,59), to open the crawlway past the fall to the merchants'
-  isle (Act 2). A lamp out of turn puts them all out. Or go back to the south
+  isle (Act 2). After the promise, give him Kel's Dreaming Eye (1,500 XP): he sees the last sledge
+  and tells the order, or, once the crawlway is open, sees his brother instead. A lamp out of turn puts them all out. Or go back to the south
   threshold at (14,96), then west across both outdoor maps.
 
 The night messages at the stones and lamps and the sign at the fall
