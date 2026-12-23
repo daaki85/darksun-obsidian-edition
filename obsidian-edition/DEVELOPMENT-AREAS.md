@@ -1320,7 +1320,11 @@ uses the contents list representation of Wake crate 5164 (type 58).
 An item's `power` is the number of a spell plus one, put on its wearer while
 it is worn, as the game's Serpent Boots do (153, Displacement). The game casts
 it when the party puts the item on. For one of the game's people the Loader
-puts the item on and `wornpower.py` puts the effect on with it.
+puts the item on and `wornpower.py` puts the effect on with it. On
+a weapon the power is a spell on whoever it hits, so its holder gets none.
+An item's `type` names one of the Loader's own item types
+(`areaitems.LOADER_TYPES`): `cloak of protection` gives a cloak whose `bonus`
+counts for AC and saves by the rules for a Cloak of Protection.
 Keep hostile loot in a pack. Appearance-only gear on a friendly placement
 must never add an item record. Fitted NPC art currently uses the human
 warrior layer and needs pose review for other body shapes.

@@ -647,6 +647,8 @@ def _install(folder, dos, game, other_folder, paths=None):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)
                 # An addition of the mod's that is switched off (Tyr's feyrs) can still stand on a map.
+                if game == "sl":
+                    objects.update(areaart.books(objects))  # (their pictures have numbers of their own)
                 absent = {n for kind, n in stock.objects if kind == "OJFF" and ("OJFF", n) not in objects}
                 objects.update((key, chunk) for key, chunk in stock.objects.items() if key[1] in absent)
             borrowed = areaart.Imports(stock, objects)

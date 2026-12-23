@@ -98,7 +98,7 @@ def starting_gear(gd: GameData, member: int, sheet: bytes, read) -> List[str]:
     Bow already. Its bow (the weapon rules' bow, or a plain one given) is made the Fine Bow; plain
     arrows it has go, for STARTING of each touch spell's it knows; knowing neither, it has STARTING
     plain ones. Lines for the log."""
-    from . import ring, specialize, startgear
+    from . import icons, ring, specialize, startgear
     owned = list(gd._worn(member))
     if any(struct.unpack_from("<H", item, game.ITEM_NAME)[0] == game.FINE_BOW_NAME for _, item, _ in owned):
         return []
@@ -113,6 +113,7 @@ def starting_gear(gd: GameData, member: int, sheet: bytes, read) -> List[str]:
         rec = bytearray(bow[1])
         struct.pack_into("<H", rec, game.ITEM_NAME, game.FINE_BOW_NAME)
         gd.guest.write(items + bow[0] * game.ITEM_SIZE, bytes(rec))
+        icons.fit(gd, bow[0])
     else:
         plain = startgear._weapon(gd, sheet, bow_kind, read)
         if plain is None:

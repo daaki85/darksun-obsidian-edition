@@ -28,6 +28,7 @@
   - [Wake of the Ravager's weapons](#wake-of-the-ravagers-weapons)
 - [Held targets](#held-targets)
 - [The Cloak of Displacement](#the-cloak-of-displacement)
+- [The Cloak of Arachnida](#the-cloak-of-arachnida)
 - [Attacks of opportunity](#attacks-of-opportunity)
 - [Staff sling stinkpots](#staff-sling-stinkpots)
 - [Polearm reach](#polearm-reach)
@@ -921,6 +922,18 @@ Both helpers do the rest, always on:
 
 Tests: `tests/test_displacement.py`. Verified: [log](../playtest/logs/2026-12-22-cloak-of-displacement.md).
 
+## The Cloak of Arachnida
+
+Spider silk, for the Cloak Seller of Draj: worn, the game's own Free Action (power 118, the sequel's 176), and 4
+better on the first kind of save alone, Paralyzation, Poison or Death Magic (Daaki, 2026-12-22). The effect is
+the game's; the save is both helpers': `cloak_save` in DSCLOG, `p_spider` in DSCLOG2's `PROT_SAVE`, and in the
+sequel's race and poison save too (`RACE_POISON`). `GameData.arachnida` gives the log and the sheets the same 4.
+
+A Grey Isles item's power is a spell on its wearer, and on a weapon a spell on whoever it hits: `wornpower.wear`
+leaves a weapon's out, or a shopkeeper with a Smoking Mirror in stock stands Afraid of it.
+
+Tests: `tests/test_vendor_magic.py`. Verified: [log](../playtest/logs/2026-12-22-vendor-magic.md).
+
 ## Attacks of opportunity
 
 ([In the features page](FEATURES.md#attacks-of-opportunity).) Player's Option: Combat & Tactics' threatened
@@ -1204,6 +1217,9 @@ allows: as the inventory opens the box, the game tests the type's class mask
 scroll type (60h) allows wizards only, so a Shinobi, a thief to the game, could
 never click it. `SCROLL_USE` (`INT 98h` and its site number, in place of `test
 [es:bx+10h],ax`) makes the test and passes the scroll type for a Shinobi too.
+The Tome of Understanding and the Manual of Quickness in Action are scrolls to the
+game, so it passes those two (their spell byte, in the item's record) for anyone:
+before 2026-12-22 no one but a wizard could read the tome.
 
 What the box's handler says (4D0:2Ah, 8B810h: YOU LEARN THE SPELL, a Shinobi's
 answers, the tome's) is written, on the inventory screen, to its line under

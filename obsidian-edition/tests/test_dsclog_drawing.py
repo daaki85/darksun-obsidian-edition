@@ -29,9 +29,9 @@ except ImportError:  # optional dependency
 
 DOS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos")
 ASM, EXE = os.path.join(DOS, "dsclog.asm"), os.path.join(DOS, "DSCLOG.EXE")
-TSR, GAME_DS, SS, CALLER = 0x0E00, 0x3000, 0x4000, 0x5000  # (TSR: DSCLOG and its tail end below the fight word, 24299h)
+TSR, GAME_DS, SS, CALLER = 0x0C00, 0x3000, 0x4000, 0x5000
 FAR = 0xC000                    # (the far block, as the other tests put it)
-LIST_SEG, PIC_SEG = 0x2800, 0x7000  # (LIST_SEG past the helpers' images and tails, 0x0E00:0 on)
+LIST_SEG, PIC_SEG = 0x2800, 0x7000  # (LIST_SEG past the helpers' images and tails, 0x0C00:0 on: DSCLOG2 to 25580h)
 CAM = (1000, 500)
 HDR_SHADOWS_ON, HDR_DUST_ON, HDR_RINGS_ON, HDR_FAR_SEG, HDR_GHOST_SEG, HDR_GHOST_ON = 220, 234, 244, 142, 1826, 1828
 HDR_RING_TAB, HDR_RED, HDR_LIGHT = 246, 248, 236  # (their offsets in the far block)

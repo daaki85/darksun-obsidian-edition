@@ -950,10 +950,11 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
             HAYNEEDLE_ITEM, header_numbers(chunks).get(game.BONE_DAGGER_TYPE, 0))
         out.update(gythka_chunks(chunks, out))
         from . import tome  # (the Tome of Understanding, Father Garyn's gift: garyn.py)
-        try:
-            out.update(tome.object_chunks(chunks, header_numbers(chunks).get(tome.SCROLL_TYPE, 0)))
-        except KeyError:
-            pass  # (a number of its taken in this copy of the game: no tome)
+        for book in tome.BOOKS:  # (and the Relic Trader's manual)
+            try:
+                out.update(tome.object_chunks(chunks, header_numbers(chunks).get(tome.SCROLL_TYPE, 0), book))
+            except KeyError:
+                pass  # (a number of its taken in this copy of the game: no such book)
     return out
 
 

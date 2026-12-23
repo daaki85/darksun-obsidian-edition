@@ -63,7 +63,8 @@ def declared():
                                         for w in kurzakweapons.weapons(kind)},
         "champions.object_chunks": _object(*champions.OBJECTS, champions.BODY) | _pictures(champions.BODY),
         "pehtuclchest.object_chunks": _object(pehtuclchest.TRAP_OBJECT),
-        "tome.object_chunks": _object(tome.TOME_OBJECT) | _pictures(tome.MOVED, tome.ICON),
+        "tome.object_chunks": _object(tome.TOME_OBJECT, tome.MANUAL_OBJECT)
+        | _pictures(tome.MOVED, tome.ICON, tome.MANUAL.moved, tome.MANUAL.icon),
         "festivals.object_chunks": {("RDFF", n) for n in festivals._prize_items({})}
         | {("OJFF", festivals.HELM_OBJECT)} | _pictures(festivals.HELM_OBJECT),
     }

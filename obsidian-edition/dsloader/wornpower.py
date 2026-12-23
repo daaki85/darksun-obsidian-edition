@@ -10,7 +10,7 @@ goes on here.
 import struct
 from typing import List, Optional
 
-from . import game, itemgate, ring
+from . import game, itemgate, restrict, ring
 
 FIRST_HANDLE = 200  # (an effect's handle of ours: no timer, it lasts the fight)
 AREA_ITEMS = range(4600, 4900)  # (areaitems.prepare's objects)
@@ -65,7 +65,10 @@ def wear(gd, creature: int, items: List[int]) -> None:
     if gd.sequel:
         return
     records_of = ring.Items(gd)
-    spells = [spell for spell in (of_item(records_of.item(i)) for i in items) if spell is not None]
+    # (a weapon's spell is cast on whoever it hits, not on its holder: a shopkeeper with the Smoking
+    # Mirror in stock stood Afraid of it, played 2026-12-22)
+    worn = [data for data in map(records_of.item, items) if not restrict.is_weapon(gd.item_type_record(data))]
+    spells = [spell for spell in map(of_item, worn) if spell is not None]
     combatant = next((c for c, i in gd.combatants().items() if i == creature), None) if spells else None
     if combatant is None:
         return

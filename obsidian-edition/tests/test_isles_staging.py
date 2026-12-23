@@ -652,7 +652,8 @@ class Crossing(unittest.TestCase):
                                  "giants-isle": 1, "curse-ruins": 1, "fear-maze": 1})
         isle = layouts["merchants-isle"]
         trader = next(a for a in isle["actors"] if a.get("group") == "Trader")
-        self.assertEqual([i["gift"] for i in trader["shop"][:5]],
+        self.assertEqual(trader["shop"][:2], [{"item": "fire-ring"}, 1447])  # (his ring and manual)
+        self.assertEqual([i["gift"] for i in trader["shop"][2:7]],
                          ["Veiled Robe", "Metal Great Sword", "Metal Lotulis", "Double Spear", "Trikal"])
         # One the party kills stays dead: the group's roll reads his death.
         roll = next(e for e in isle["encounter"] if e["group"] == "Trader")
