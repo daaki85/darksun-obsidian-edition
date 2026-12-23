@@ -2754,7 +2754,7 @@
         }
       ],
       "sight": {"range": 4, "unless": "Prisoner called", "actions": [{"set": "Prisoner called"}, {"talk": true}]},
-      "caught": {"actions": [{"say": "They took my face, and now you want my purse?!"}]}
+      "caught": {"actions": [{"say": "My face is gone, and now you want my purse?!"}]}
     },
     {
       "at": [928, 1280, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
@@ -2787,7 +2787,7 @@
       "group": "Real",
       "talk": [
         {
-          "text": "Are they dead? We thought you were more of them.",
+          "text": "Those things in the hall, are they dead? We thought you were more of them.",
           "if": "Dark hall",
           "answers": [
             {
@@ -2804,7 +2804,7 @@
         },
         {"text": "Shh! Don't move. They watch for people who move.", "answers": [{"text": "Goodbye."}]}
       ],
-      "caught": {"actions": [{"say": "You're no better than those things!"}]}
+      "caught": {"actions": [{"say": "You're no better than the things that caught us!"}]}
     },
     {
       "at": [928, 1392, {"art": "grey-isles/survivor-well", "base": 114, "stats": {"name": "Salt Hauler"}}],
@@ -2812,7 +2812,7 @@
       "group": "Real",
       "talk": [
         {
-          "text": "Are they dead? We thought you were more of them.",
+          "text": "Are the shapechangers dead? One of them had my brother's face.",
           "if": "Dark hall",
           "answers": [
             {
@@ -2832,7 +2832,7 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "My purse? You're worse than they are!"}]}
+      "caught": {"actions": [{"say": "My purse? After all this, you want my purse?"}]}
     },
     {
       "at": [
@@ -2848,7 +2848,7 @@
       "group": "Real",
       "talk": [
         {
-          "text": "Are they dead? We thought you were more of them.",
+          "text": "Is it over? I can walk. I can run, if you want me to!",
           "if": "Dark hall",
           "answers": [
             {

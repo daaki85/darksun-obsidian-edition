@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, areacasts, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, areacasts, areapalette, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
@@ -1971,7 +1971,8 @@ class RavDiceLog(dicelog.DiceLog):
         if self._rav_night is None:
             self._rav_night = nighttint.NightTint(RAV_CYCLED, RAV_NIGHT_OFF, frozenset(), FK_VIEW_REDRAW,
                                                   self._rav_region_map, RAV_NIGHT_OUTDOORS, RAV_NIGHT_INDOOR,
-                                                  buildings=TYR_BUILDINGS, picture_offset=20000)
+                                                  buildings=TYR_BUILDINGS, picture_offset=20000,
+                                                  area_palette=self._area_palette)
         at = self._rav_night.address(self.guest, self.tsr_hdr)
         if at < 0:
             return
@@ -1995,6 +1996,14 @@ class RavDiceLog(dicelog.DiceLog):
         from .files import find_file
         path = find_file(folder, "RGN%03X.GFF" % region) if folder else None  # (either case, as the game's files)
         return nighttint.region_map(path, "MAP ", region) if path else None
+
+    def _region_palette(self, region: int) -> Optional[bytes]:
+        """A region's palette from its RGNxxx.GFF: the Loader's copy, which the game reads where there is one (an area
+        layout's), else the game folder's."""
+        from . import launch
+        folder = self.game_dir if ravager.is_wotr_dir(self.game_dir) else ravager.find_dir(self.game_dir)
+        from .files import find_file
+        return areapalette.read([find_file(f, "RGN%03X.GFF" % region) for f in (launch.DOS_DIR, folder) if f], region)
 
     def _panel_pass(self, now: float) -> None:
         """The Loader's stamp (DSCLOG2 takes the panel off when it is old), the palette's changes
