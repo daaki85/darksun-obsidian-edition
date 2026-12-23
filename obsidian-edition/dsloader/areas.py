@@ -428,7 +428,7 @@ class Stock:
                 row = y // SQ - int(name == "glyph-door")
                 for col in range(x // SQ - 1, x // SQ + 2):
                     grid[square(col, row)] = 64
-            elif name and name != "cleared":
+            elif name and name != "cleared" and name not in islesart.CROSSING and name not in islesart.PARKED:
                 half, = struct.unpack_from("<h", borrowed.chunks["OJFF", abs(obj)], 2)
                 for col, row in islesart.footprint(x, y, half):
                     if 0 <= col < COLS:

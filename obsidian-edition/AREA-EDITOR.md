@@ -25,19 +25,19 @@ layout file, and the Loader makes a playable copy when you start the game.
    game's scripts, or could not check the files. Pick another number.
 4. Close the list. Choose **File → New map**, click a map in the list to see
    its picture, and press **Choose**. Click a free number and press **Create**.
-   A line such as **49 to 98** gives its last number, and you can type any other
+   A line such as **50 to 98** gives its last number, and you can type any other
    on it. Grey numbers are taken. **Open a game map** instead keeps the original
    number, so your changes appear in the existing area when you play.
 
 ![New map: the list of Shattered Lands' maps by name, and a picture of Gedron](docs/area-editor/new-map.png)
 
-The Grey Isles come with the Loader and have eleven layouts. In Shattered
-Lands ten of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36 and 37, and
+The Grey Isles come with the Loader and have twelve layouts. In Shattered
+Lands eleven of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49, and
 the last changes the game's own area 20. The City of Draj has seven more. Three
 of them use areas 46, 47 and 48, and four change the game's own areas 11, 38, 40
-and 41. That leaves you **17, 23, 32 and 49 to 98**.
+and 41. That leaves you **17, 23, 32 and 50 to 98**.
 
-![Map numbers in Shattered Lands: ten used by the Grey Isles' maps and three by the City of Draj's, each with Open, and 17, 23, 32 and 49 to 98 free](docs/area-editor/modal-sl-free.png)
+![Map numbers in Shattered Lands: eleven used by the Grey Isles' maps and three by the City of Draj's, each with Open, and 17, 23, 32 and 50 to 98 free](docs/area-editor/modal-sl-free.png)
 
 And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
 22 more maps at **64, 70 to 73 and 75 to 91**.

@@ -11,8 +11,8 @@ CAMPAIGN = Path(__file__).resolve().parent
 sys.path.insert(0, str(CAMPAIGN.parents[1]))
 from dsloader import areas, gff, launch
 
-# The pass (20), Act 1's three maps (19, 1, 22) and the later acts' seven (36, 24, 16, 25, 37, 12, 21).
-AREAS = (20, 19, 1, 22, 36, 24, 16, 25, 37, 12, 21)
+# The pass (20), Act 1's three maps (19, 1, 22) and the later acts' seven (36, 24, 16, 25, 37, 12, 21) and the crossing between them (49).
+AREAS = (20, 19, 1, 22, 36, 24, 16, 25, 37, 12, 21, 49)
 
 
 def trial(source):
@@ -49,7 +49,7 @@ def trial(source):
             shutil.copytree(CAMPAIGN, active, ignore=shutil.ignore_patterns("draj-*.json"))  # (Draj needs the sequel too)
             campaign = build()
             if set(json.loads(marker.read_bytes())) != {str(n) for n in AREAS}:
-                raise RuntimeError("Expected the pass and all ten Grey Isles areas")
+                raise RuntimeError("Expected the pass and all eleven Grey Isles areas")
             if ridge_copy() == original or not ridge.exists():
                 raise RuntimeError("Missing pass in area 20")
             regions = [dos / f"RGN{n:02X}.GFF" for n in AREAS[1:]]
