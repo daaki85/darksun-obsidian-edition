@@ -21,3 +21,15 @@ caster had a list picked in the editor's **Spells of its own**; the computer pla
 - **Wake's casters used none of their list at first**: the Loader's widened character sheets are 48h bytes, not 42h.
 - **Spells of the other book went off at level 0** in both games, 1 die or none. Now at the creature's own level.
 - **Wake's Immunity to Undeath** warded the party standing by the caster as well. Taken off the list.
+
+## The same on Dark Sun Recompiled
+
+The program built from `darksun-recompiled` with the lists for these helpers (its #329), the mod's `build/ds1o` and `build/ds2o`, the
+same saves and test layouts. No "no function" and no stack overflow in either log.
+
+- **Shattered Lands** (`PT_TARGET=recomp loadsave.sh`): a caster each of Fire Seeds (31 to 40 points, save for half), Fogbolt and
+  Spook, all three from their first turn on. Afraid on K'ratchek and Cilla. Once out of casts they came with daggers.
+- **Wake** (`ravload_recomp.sh`): Lightning Storm (the four together, 23 to 55 points) and Sunstrike (36 and 40), every few turns.
+- **The first jump to a changed layout ended the game** at the DOS prompt with the map's file name on it. The kit had not made the
+  copies again, and the layout had been left out for a creature number that was not a creature. `ravload_recomp.sh` now makes them
+  when a layout is newer, and it and `ravstart.sh` tell what was left out.
