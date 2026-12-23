@@ -19,7 +19,8 @@
     "Pens passed": "draj-market.json",
     "Pens seen": "draj-market.json",
     "Basin done": "draj-pyramid.json",
-    "Guards roll": "draj-villa.json"
+    "Guards roll": "draj-villa.json",
+    "Old master scared": "draj-villa.json"
   },
   "shifts": [
     {
@@ -390,6 +391,11 @@
           "if": "Old master dead"
         },
         {
+          "text": "He just yelled at me to let you through. What did you SAY to him?",
+          "if": "Old master scared",
+          "answers": [{"text": "We talked about old times. Goodbye."}]
+        },
+        {
           "text": "Still here? The templar's in the guard room.",
           "if": "Pens passed",
           "answers": [{"text": "Goodbye."}]
@@ -536,9 +542,16 @@
               "actions": [
                 {
                   "when": {
-                    "if": {"fact": 218},
-                    "actions": [{"money": 2000}, {"message": "Your 2,000 ceramic is still in his purse."}],
-                    "else": [{"money": 1000}, {"message": "Your 1,000 ceramic is still in his purse."}]
+                    "unless": "Old master scared",
+                    "actions": [
+                      {
+                        "when": {
+                          "if": {"fact": 218},
+                          "actions": [{"money": 2000}, {"message": "Your 2,000 ceramic is still in his purse."}],
+                          "else": [{"money": 1000}, {"message": "Your 1,000 ceramic is still in his purse."}]
+                        }
+                      }
+                    ]
                   }
                 }
               ],
@@ -548,6 +561,16 @@
         ]
       },
       "talk": [
+        {
+          "text": "If Tectuktitlay asks where those four went, you killed me again. All right?",
+          "if": ["Old master scared", "Old pens freed"],
+          "answers": [{"text": "All right. Goodbye."}]
+        },
+        {
+          "text": "What are you waiting for? Take them and GO!",
+          "if": "Old master scared",
+          "answers": [{"text": "We're going. Goodbye."}]
+        },
         {
           "text": "You! You killed me, and I remember every moment of it. What do you want now?",
           "if": {"fact": 218},
@@ -621,7 +644,7 @@
           "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. ...2,000 ceramic for the key. For anybody else it would be 1,000.",
           "answers": [
             {"text": "  Here's 2,000 ceramic.", "next": "even", "if": {"purse": 2000}},
-            {"text": "  Give us the key, or die.", "next": "fight"},
+            {"text": "  Don't make us kill you again.", "next": "threat"},
             {"text": "We'll think about it. Goodbye."}
           ]
         },
@@ -630,7 +653,7 @@
           "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. ...2,000 ceramic for the key. For anybody else it would be 1,000.",
           "answers": [
             {"text": "  Here's 2,000 ceramic.", "next": "even", "if": {"purse": 2000}},
-            {"text": "  Give us the key, or die.", "next": "fight"},
+            {"text": "  Don't make us kill you again.", "next": "threat"},
             {"text": "We'll think about it. Goodbye."}
           ]
         },
@@ -674,6 +697,28 @@
           "id": "even",
           "text": "Here's the key. Now we're even. ...No, we're not. GUARDS!",
           "actions": [{"pay": 2000}, {"set": "Pens key"}, {"fight": ["Old master", "Pens guards"]}]
+        },
+        {
+          "id": "threat",
+          "text": "You'd do it, too....",
+          "actions": [
+            {
+              "when": {
+                "if": {"check": ["CHA", 0, 0]},
+                "actions": [
+                  {"set": "Old master scared"},
+                  {"set": "Pens key"},
+                  {
+                    "say": "Not again! You don't know what it's like, waking up after that. The key's on my belt. Take it!"
+                  }
+                ],
+                "else": [
+                  {"say": "But Tectuktitlay would only raise me again. So go ahead! Guards!"},
+                  {"fight": ["Old master", "Pens guards"]}
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "fight",

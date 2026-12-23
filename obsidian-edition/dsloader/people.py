@@ -109,7 +109,7 @@ class People:
     def __init__(self):
         self.done: Set[Tuple[int, bytes, int]] = set()  # (creature, name, object) seen to, this area
         self.tries: Dict[Tuple[int, bytes, int], int] = {}  # (passes a person was left part-dressed)
-        self.wearers: Dict[int, Optional[int]] = {}  # (who has an item with a spell on: wornpower.keep)
+        self.wearers: Dict[int, Tuple[int, float]] = {}  # (who has an item with a spell on: wornpower.keep)
         self._region: Optional[int] = None
 
     def reset(self) -> None:
@@ -149,7 +149,7 @@ class People:
                     if tries < TRIES:  # (no list to be had, the game's things all in use: the rest
                         continue       # a later pass; not every pass for good, each one pausing DOSBox)
             if wornpower.worn(gd, index):
-                self.wearers[index] = None
+                self.wearers[index] = wornpower.NEW
             self.done.add(key)
         alive = {i: n for i, n in self.wearers.items() if i in on_map
                  and struct.unpack_from("<h", table, i * size)[0] > 0

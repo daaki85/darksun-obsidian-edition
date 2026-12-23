@@ -258,11 +258,13 @@ class WornTests(unittest.TestCase):
                              [struct.unpack("<hhhBBBb", entry) for entry in others])
             return [row[0] for row in rows if row[2:5] == (152, DISPLACED, wornpower.FIRST_HANDLE)]
         with mock.patch.object(wornpower, "worn", return_value=[152]), mock.patch.object(wornpower.itemgate, "hold"):
-            wearers = {31: None}
-            for number, on in ((296, []), (296, [296]), (21, []), (21, [21]), (21, [21])):
+            wearers = {31: wornpower.NEW}
+            for clock, number, on in ((1, 45, []), (2, 296, []), (4, 296, []), (5, 296, [296]), (6, 21, []), (8, 21, []),
+                                      (9, 21, [21]), (10, 21, [21])):
                 gd.combatants.return_value = {4: 30, number: 31}
-                wearers = wornpower.keep(gd, wearers)
-                self.assertEqual((wearers, ours()), ({31: number}, on))
+                with mock.patch.object(wornpower.time, "monotonic", return_value=clock):
+                    wearers = wornpower.keep(gd, wearers)
+                self.assertEqual((wearers[31][0], ours()), (number, on))
             gd.combatants.return_value = {4: 30}
             self.assertEqual(wornpower.keep(gd, wearers), {})  # (gone from the map)
 

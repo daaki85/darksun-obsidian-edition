@@ -3020,6 +3020,7 @@
     "Ydris refused": {"number": 197, "bit": 14},
     "Guards roll": {"number": 197, "bit": 15},
     "Golem broken": {"number": 195, "bit": 15},
+    "Old master scared": {"number": 215, "bit": 0},
     "Pen folk": {"number": 197, "bit": 10},
     "Cell folk": {"number": 197, "bit": 11},
     "Garden folk": {"number": 197, "bit": 12},

@@ -8,12 +8,15 @@ goes on here (`keep`, each pass).
 """
 
 import struct
-from typing import Dict, List, Optional
+import time
+from typing import Dict, List, Optional, Tuple
 
 from . import game, itemgate, restrict, ring
 
 FIRST_HANDLE = 200  # (an effect's handle of ours: no timer, it lasts the fight)
 AREA_ITEMS = range(4600, 4900)  # (areaitems.prepare's objects)
+NEW = -1, 0.0  # (what `keep` takes for someone just seen)
+SETTLED = 3  # (seconds a person keeps their number before their spell goes on)
 ITEM_POWER = 2  # (the item record's word: the spell's number plus one, 0 for none)
 
 
@@ -73,23 +76,26 @@ def worn(gd, creature: int) -> List[int]:
             if spell is not None and not restrict.is_weapon(gd.item_type_record(data))]
 
 
-def keep(gd, wearers: Dict[int, Optional[int]]) -> Dict[int, Optional[int]]:
-    """The spells of what the WEARERS have on, put on each of them (creature: its combatant number a pass
-    ago), and off whoever has a wearer's old number. Returns their numbers now, for the next pass.
+def keep(gd, wearers: Dict[int, Tuple[int, float]]) -> Dict[int, Tuple[int, float]]:
+    """The spells of what the WEARERS have on, put on each of them (creature: its combatant number, and
+    when it was first seen under it), and off whoever has a wearer's old number. Returns the same for
+    the next pass.
 
     A map numbers its things afresh while its people arrive, and the game moves an effect with its owner
     only part of the time: Maxtlixoco's helm had put its Blur on a Jaguar Warrior (played, 2026-12-23). So a
-    spell waits for a number that stood a pass, and is looked at again each pass. The game keeps no effect
+    spell waits for a number that has stood SETTLED seconds, and is looked at again each pass. The game keeps no effect
     of a map left behind, but the people there keep their gear on: a second visit needs it as well."""
     numbers = {i: c for c, i in gd.combatants().items()}
-    now = {creature: numbers[creature] for creature in wearers if creature in numbers}
+    clock = time.monotonic()
+    now = {creature: (numbers[creature], since if was == numbers[creature] else clock)
+           for creature, (was, since) in wearers.items() if creature in numbers}
     wanted, spells = {}, set()
-    for creature, number in now.items():
+    for creature, (number, since) in now.items():
         for spell in worn(gd, creature):
             effect = gd.power_effect(spell)
             if effect:
                 spells.add((spell, effect))
-                if wearers[creature] == number:
+                if clock - since >= SETTLED:
                     wanted[number, effect] = spell
     base = (gd.load_seg + game.EFFECTS_SEG) * 16 + game.EFFECTS_OFF
     def stray(entry):
