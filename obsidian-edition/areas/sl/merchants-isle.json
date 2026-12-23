@@ -6318,7 +6318,7 @@
           "answers": [{"text": "  What does she want?", "next": 2}, {"text": "Goodbye."}]
         },
         {
-          "text": "She wants you to find the Druid of the isles, and a cure for her boy. Nobody in the house can help him.",
+          "text": "She begs you to find the Druid of the isles and cure her boy. Nobody in the house can help him.",
           "answers": [{"text": "  Why send us?", "next": 3}, {"text": "Goodbye."}]
         },
         {

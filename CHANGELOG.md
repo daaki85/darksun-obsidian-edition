@@ -416,6 +416,12 @@ Pilot how one crosses the silt. **Fixed**: only one captive in Draj's old pens a
 there; all four do. With new items off, nine lines no longer name an item that isn't given. **New: the layouts**: `without gifts`,
 the words for a gift that is off ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)). **Dev**: `test_lines_fit.py`.
 
+**The Isles' quests close in any order** (Shattered Lands, branch `claude/isles-quest-order`, issues #1453, #1454, #1456, #1458 and
+#1459). **Fixed**: the matriarch's daughter, killed at the outpost, came back as the messenger; a house guard brings the plea then.
+The sister heard her brother's message from a party that had never spoken to him. With the bloom taken first, the Old Gardener could
+not be given the Watcher's message. The raid on the docks counted as won when it began. Toma, cured before the party could carry
+his tally cord, never gave it, and Hadra's quest stayed open. **Dev**: `test_isles_quest_order.py`, a test for each.
+
 **Draj holds in whatever order it is played** (Shattered Lands, branch `claude/draj-story-order`, issues #1451, #1452, #1455 and #1457).
 **Fixed**: Count Kalkin took a letter though the speaker's pack had no room for his gems; now nothing changes hands until they fit. Ylakez
 met for the first time after the basin had stopped was never counted as met, and her messenger's quest stayed open. She remembered
