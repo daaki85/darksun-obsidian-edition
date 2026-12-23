@@ -131,7 +131,7 @@ class TextTests(unittest.TestCase):
         self.assertIn({"leave": True}, talk[0]["actions"])  # Her greeting once told, if she is still there.
         for line in talk:  # Both offers of the cord lead to the handover.
             for answer in line.get("answers", []):
-                if "We found Toma" in answer["text"]:
+                if "He's at the cliff" in answer["text"]:
                     self.assertIs(talk[answer["next"] - 1], handover[0])
         cliff = json.loads((STAGED / "cliff.json").read_bytes())
         sister, = cliff["encounter"]

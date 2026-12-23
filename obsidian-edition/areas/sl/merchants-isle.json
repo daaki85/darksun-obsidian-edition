@@ -5961,20 +5961,30 @@
       "attacked": {"actions": [{"fight": "self"}]},
       "talk": [
         {
+          "if": "Patriarch unmasked",
+          "text": "No work today. The lady runs the house now, and she's counting every ceramic.",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "if": "Pens freed",
+          "text": "You robbed the house, and you want work? Keep walking!",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "Looking for work? House Tsalaxa pays in good ceramic. Ask for the patriarch in the hall!",
           "answers": [
-            {"text": "  Where's the hall?", "next": 2},
-            {"text": "  What's House Tsalaxa?", "next": 3},
+            {"text": "  Where's the hall?", "next": 4},
+            {"text": "  What's House Tsalaxa?", "next": 5},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Up the road, through the big gate. Go by day. The gate's barred after dark.",
-          "answers": [{"text": "  What's House Tsalaxa?", "next": 3}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What's House Tsalaxa?", "next": 5}, {"text": "Goodbye."}]
         },
         {
           "text": "A Draj house. Salt, silk, spice -- whatever crosses the silt, we carry it.",
-          "answers": [{"text": "  Where's the hall?", "next": 2}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where's the hall?", "next": 4}, {"text": "Goodbye."}]
         }
       ],
       "face": 111,
@@ -6043,7 +6053,7 @@
                 {"set": "Plea heard"},
                 {"set": "Let in"},
                 {
-                  "message": "She nods. 'The gate guards will let you in now. Mother saw to it.' She runs off toward the house."
+                  "message": "She nods. 'Come by day, and the gate guards will let you in. Mother saw to it.' She runs off toward the house."
                 },
                 {"leave": true}
               ]
@@ -6064,6 +6074,18 @@
       "mood": "talk",
       "talk": [
         {
+          "if": "Pact",
+          "text": "The lady says you're friends of the house. It's still twenty ceramic.",
+          "answers": [
+            {
+              "text": "  Here's twenty.",
+              "if": {"purse": 20},
+              "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "Thieves! Get off my dock before I call the guards!",
           "if": "Pens freed",
           "answers": [{"text": "Goodbye."}]
@@ -6076,7 +6098,7 @@
               "if": {"purse": 20},
               "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
             },
-            {"text": "  The ssurrans' isle?", "next": 3},
+            {"text": "  The ssurrans' isle?", "next": 4},
             {"text": "Goodbye."}
           ]
         },
@@ -6348,7 +6370,7 @@
     "Trader called": {"number": 166, "bit": 4},
     "Trader dead": {"number": 166, "bit": 5}
   },
-  "external": ["Night", "Saw a false face", "Signet given", "Relic given"],
+  "external": ["Night", "Saw a false face", "Signet given", "Relic given", "Patriarch unmasked"],
   "night flag": "Night",
   "encounter": [
     {"visit": "Agent roll", "every": true, "unless": "Night", "chance": 100, "group": "Agent"},
@@ -6384,7 +6406,8 @@
     "Plea heard": "tsalaxa-outpost.json",
     "Flower wanted": "druids-isle.json",
     "Heir cured": "druids-isle.json",
-    "Heir home": "druids-isle.json"
+    "Heir home": "druids-isle.json",
+    "Pact": "druids-isle.json"
   },
   "counters": {"Deaths: Raiders": 167},
   "shadows": {

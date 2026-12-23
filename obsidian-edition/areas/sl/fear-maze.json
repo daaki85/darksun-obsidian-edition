@@ -2744,7 +2744,7 @@
           "actions": [{"message": "He hurries ahead into the dark, much too fast for a starving man."}, {"leave": true}]
         },
         {
-          "text": "Everyone asks that too late. I do enjoy it.",
+          "text": "You stopped to look at the bones? Hardly anyone does.",
           "actions": [
             {"set": "Caught out"},
             {"sound": 75},
@@ -3229,7 +3229,7 @@
       "actions": [
         {"set": "Ruler fallen"},
         {"sound": 100},
-        {"message": "The thing on the floor changes face after face. The last one has no face at all."},
+        {"message": "The thing on the floor changes face after face. Then it has no face at all."},
         {"message": "The party gains 15,000 experience points!"},
         {"xp": 15000}
       ]
@@ -3241,7 +3241,7 @@
       "actions": [
         {"set": "Ruler fallen"},
         {"sound": 100},
-        {"message": "The thing on the floor changes face after face. The last one has no face at all."},
+        {"message": "The thing on the floor changes face after face. Then it has no face at all."},
         {"message": "The party gains 15,000 experience points!"},
         {"xp": 15000}
       ]

@@ -2299,7 +2299,7 @@
         },
         {"text": "Plunder, and meat. Ssurrans are no better than animals.", "answers": [{"text": "Goodbye."}]},
         {
-          "text": "So you have been down to the cellar. The house trades in what sells. Say nothing, and this is yours.",
+          "text": "So you have been down to the cellar. The house trades in what sells. Say nothing, and a thousand ceramic is yours.",
           "answers": [
             {
               "text": "  We'll keep quiet.",
@@ -2336,6 +2336,13 @@
       "mood": "talk",
       "talk": [
         {
+          "if": ["Daughter dead", "Heir cured"],
+          "unless": "Grief",
+          "text": "You killed my daughter. You saved my son, so you will leave here alive. Get out of my sight.",
+          "actions": [{"set": "Grief"}],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "if": "Daughter dead",
           "unless": "Grief",
           "text": "You killed my daughter. I would have you flayed, but no one else will help my son. Get out of my sight.",
@@ -2350,20 +2357,20 @@
             {
               "text": "  Give this to your son.",
               "if": [{"has": {"item": "cure"}}, "Toma cured", "Third measure"],
-              "next": 19,
+              "next": 23,
               "actions": [{"take": {"item": "cure"}}]
             },
             {
               "text": "  Give this to your son.",
               "if": {"has": {"item": "cure"}},
               "unless": "Toma cured",
-              "next": 19
+              "next": 23
             },
             {
               "text": "  Give this to your son.",
               "if": [{"has": {"item": "cure"}}, "Toma cured"],
               "unless": "Third measure",
-              "next": 19
+              "next": 23
             },
             {"text": "Not yet. Goodbye."}
           ]
@@ -2373,17 +2380,22 @@
           "if": "Heir cured",
           "unless": "Debt named",
           "answers": [
-            {"text": "  Free your slaves.", "unless": "Pens freed", "next": 23},
-            {"text": "  Free your slaves.", "if": "Pens freed", "next": 24},
-            {"text": "  Two thousand ceramic.", "next": 25},
-            {"text": "  Nothing. Keep it.", "next": 26}
+            {"text": "  Free your slaves.", "unless": "Pens freed", "next": 27},
+            {"text": "  Free your slaves.", "if": "Pens freed", "next": 28},
+            {"text": "  Two thousand ceramic.", "next": 29},
+            {"text": "  Nothing. Keep it.", "next": 30}
           ]
         },
         {
           "text": "The pens are empty, and they will stay empty. One thing is still yours.",
           "if": "Pact",
           "unless": "Ironbulwark given",
-          "answers": [{"text": "  What is it?", "next": 32}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What is it?", "next": 36}, {"text": "Goodbye."}]
+        },
+        {
+          "if": ["Pact", "Daughter dead"],
+          "text": "The pens are empty, and they will stay empty. I keep my word. Now go.",
+          "answers": [{"text": "Goodbye."}]
         },
         {
           "text": "The pens are empty, and they will stay empty. You are welcome in this house.",
@@ -2394,8 +2406,8 @@
           "text": "You came back. Is it finished?",
           "if": "Ruler fallen",
           "answers": [
-            {"text": "  It's dead. We found your husband, too.", "if": "True bones", "next": 27},
-            {"text": "  It's dead.", "unless": "True bones", "next": 27}
+            {"text": "  It's dead. We found your husband, too.", "if": "True bones", "next": 31},
+            {"text": "  It's dead. We never found your husband.", "unless": "True bones", "next": 31}
           ]
         },
         {
@@ -2421,6 +2433,19 @@
           ]
         },
         {
+          "if": "Hall called",
+          "text": "Go down to the hall. I will follow you.",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "if": "Heir cured",
+          "text": "The house is quiet without my son. What is it?",
+          "answers": [
+            {"text": "  Someone here is wearing stolen faces.", "if": "Saw a false face", "next": 20},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "Go quietly. Find the Druid, and a cure for my son.",
           "if": "Plea heard",
           "answers": [
@@ -2428,7 +2453,7 @@
               "text": "  Someone here is wearing stolen faces.",
               "if": "Saw a false face",
               "unless": "Hall called",
-              "next": 16
+              "next": 20
             },
             {"text": "Goodbye."}
           ]
@@ -2436,20 +2461,20 @@
         {
           "text": "Come in, and close the door. My husband must not hear this.",
           "if": "Kept the secret",
-          "answers": [{"text": "  What is it?", "next": 13}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What is it?", "next": 17}, {"text": "Goodbye."}]
         },
         {
           "text": "You are my husband's new hirelings? Then do his work, and stay out of these rooms.",
-          "answers": [{"text": "  Who are you?", "next": 12}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who are you?", "next": 16}, {"text": "Goodbye."}]
         },
         {"text": "His wife. That is all you need to know.", "answers": [{"text": "Goodbye."}]},
         {
           "text": "My son is sick. Gray scales grow on his arm, more every night. And the fever will not break.",
-          "answers": [{"text": "  What's wrong with him?", "next": 14}]
+          "answers": [{"text": "  What's making him sick?", "next": 18}]
         },
         {
           "text": "I do not know. His real father might. He is the Druid of these isles.",
-          "answers": [{"text": "  Your husband isn't his father?", "next": 18}]
+          "answers": [{"text": "  Your husband isn't his father?", "next": 22}]
         },
         {
           "text": "You know how to keep quiet. Nobody in this house will help me. Find the Druid. Find a cure, before I lose my son.",
@@ -2460,7 +2485,7 @@
         },
         {
           "text": "Then I am not mad. My husband has not been himself for a year.",
-          "answers": [{"text": "  What do we do?", "next": 17}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What do we do?", "next": 21}, {"text": "Goodbye."}]
         },
         {
           "text": "I will ask him one thing, in the hall, in front of his guards. Meet me there.",
@@ -2469,22 +2494,22 @@
         },
         {
           "text": "No. I took the boy from the Druid when he was a baby.",
-          "answers": [{"text": "  Why tell us?", "next": 15}]
+          "answers": [{"text": "  Why tell us?", "next": 19}]
         },
         {
           "text": "It smells like wet leaves. Will it hurt him?",
-          "answers": [{"text": "  No. But then he has to live with the Druid.", "next": 20}]
+          "answers": [{"text": "  No. But then he has to live with the Druid.", "next": 24}]
         },
         {
           "text": "For how long?",
-          "answers": [{"text": "  A year. Does he know who his father is?", "next": 21}]
+          "answers": [{"text": "  A year. Does he know who his father is?", "next": 25}]
         },
         {
           "text": "He thinks it is my husband. Now I have to tell him the truth.",
           "answers": [
             {
               "text": "  Give him the cure first.",
-              "next": 22,
+              "next": 26,
               "actions": [
                 {"set": "Heir cured"},
                 {"sound": 96},
@@ -2502,10 +2527,10 @@
         {
           "text": "Take him, before I change my mind. And name your reward. This house pays its debts.",
           "answers": [
-            {"text": "  Free your slaves.", "unless": "Pens freed", "next": 23},
-            {"text": "  Free your slaves.", "if": "Pens freed", "next": 24},
-            {"text": "  Two thousand ceramic.", "next": 25},
-            {"text": "  Nothing. Keep it.", "next": 26}
+            {"text": "  Free your slaves.", "unless": "Pens freed", "next": 27},
+            {"text": "  Free your slaves.", "if": "Pens freed", "next": 28},
+            {"text": "  Two thousand ceramic.", "next": 29},
+            {"text": "  Nothing. Keep it.", "next": 30}
           ]
         },
         {
@@ -2538,25 +2563,25 @@
         },
         {
           "text": "Then my husband is dead. I think I have known it for a year.",
-          "answers": [{"text": "  The tribe's shaman is here.", "next": 28}]
+          "answers": [{"text": "  The tribe's shaman is here.", "next": 32}]
         },
         {
           "text": "I sent for her. My house has taken her people's young. What can I offer her for that?",
           "answers": [
-            {"text": "  Swear you'll take no more of them.", "next": 30},
-            {"text": "  Hire her hunters, and pay them.", "next": 29}
+            {"text": "  Swear you'll take no more of them.", "next": 34},
+            {"text": "  Hire her hunters, and pay them.", "next": 33}
           ]
         },
         {
           "text": "As guides? They know the silt better than my pilots do. But she will want more than wages.",
-          "answers": [{"text": "  Swear you'll take no more of them.", "next": 30}]
+          "answers": [{"text": "  Swear you'll take no more of them.", "next": 34}]
         },
         {
           "text": "No more young in cages. Not here. I swear it on my house.",
           "answers": [
             {
               "text": "  Shaman, will the tribe take that?",
-              "next": 31,
+              "next": 35,
               "actions": [
                 {
                   "when": {
@@ -2580,7 +2605,7 @@
                   }
                 },
                 {
-                  "message": "'Then the tribe will walk the silt for you,' the shaman says. 'We will not carry your goods. We will be paid.'"
+                  "message": "'Then pay our hunters to guide your skimmers,' the shaman says. 'They know the silt. They will not carry your goods.'"
                 },
                 {"set": "Pact"},
                 {"message": "The party gains 10,000 experience points!"},
@@ -2591,7 +2616,7 @@
         },
         {
           "text": "Paid like anyone else. Draj will call me a fool, but Draj is a long way off.",
-          "answers": [{"text": "  Then it's settled.", "next": 32}]
+          "answers": [{"text": "  Then it's settled.", "next": 36}]
         },
         {
           "text": "My husband kept this iron shield over his bed. Take it. I would rather you had it than the wall.",
@@ -2617,7 +2642,7 @@
         {
           "text": "Did you see him? Is he eating?",
           "if": "Heir home",
-          "answers": [{"text": "  He misses you. He's all right.", "next": 5}, {"text": "Goodbye."}]
+          "answers": [{"text": "  He misses you. He's all right.", "next": 6}, {"text": "Goodbye."}]
         },
         {
           "text": "Mother let him go. She never lets anyone go.",
@@ -2625,8 +2650,16 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
+          "if": ["Daughter called", "Plea heard"],
+          "text": "My brother was awake all night again. Do you have a cure yet?",
+          "answers": [
+            {"text": "We have it here. Goodbye.", "if": {"has": {"item": "cure"}}},
+            {"text": "Not yet. Goodbye.", "unless": {"has": {"item": "cure"}}}
+          ]
+        },
+        {
           "text": "Mother says I can't talk to hirelings. Go away before she sees you!",
-          "answers": [{"text": "  Who's in the other room?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who's in the other room?", "next": 5}, {"text": "Goodbye."}]
         },
         {
           "text": "My brother. He's been sick a long time. Mother won't let anyone near him.",
@@ -2716,6 +2749,11 @@
       "group": "Pens guard",
       "talk": [
         {
+          "if": "Pact",
+          "text": "Nothing down there but salt jars now. Go and look, if you like.",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "You let them go?! Guards! Guards!",
           "if": "Pens freed",
           "actions": [{"sound": 26}, {"fight": "self"}]
@@ -2728,17 +2766,17 @@
         {
           "text": "Halt! Nobody goes down there. House orders.",
           "answers": [
-            {"text": "  What's down there?", "next": 4},
-            {"text": "  We'll pay you for the way in.", "next": 5},
-            {"text": "  Tell us the way in, or else.", "next": 7},
+            {"text": "  What's down there?", "next": 5},
+            {"text": "  We'll pay you for the way in.", "next": 6},
+            {"text": "  Tell us the way in, or else.", "next": 8},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Salt jars. What's it to you?",
           "answers": [
-            {"text": "  We'll pay you for the way in.", "next": 5},
-            {"text": "  Tell us the way in, or else.", "next": 7},
+            {"text": "  We'll pay you for the way in.", "next": 6},
+            {"text": "  Tell us the way in, or else.", "next": 8},
             {"text": "Goodbye."}
           ]
         },
@@ -2748,7 +2786,7 @@
             {
               "text": "  Here's your hundred.",
               "if": {"purse": 100},
-              "next": 6,
+              "next": 7,
               "actions": [{"pay": 100}, {"set": "Know the word"}, {"set": "Lock open"}, {"set": "Guard bribed"}]
             },
             {"text": "That's too much. Goodbye."}
@@ -3087,7 +3125,8 @@
     "Ironbulwark given": "druids-isle.json",
     "Ruler fallen": "fear-maze.json",
     "True bones": "fear-maze.json",
-    "Let in": "merchants-isle.json"
+    "Let in": "merchants-isle.json",
+    "Daughter called": "merchants-isle.json"
   },
   "counters": {"Deaths: Pens guard": 174},
   "items": {

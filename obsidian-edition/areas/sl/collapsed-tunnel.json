@@ -3361,7 +3361,7 @@
           "answers": [{"text": "  What are the lamps for?", "next": 13}, {"text": "Goodbye."}]
         },
         {
-          "text": "Just as the roof fell in! The last sledge had reached the merchants' isle. There hasn't been a sound since.",
+          "text": "Just as the roof fell in! The bell rang for the last sledge, and there hasn't been a sound since.",
           "answers": [{"text": "  Who was on the sledge?", "next": 8}, {"text": "Goodbye."}]
         },
         {
