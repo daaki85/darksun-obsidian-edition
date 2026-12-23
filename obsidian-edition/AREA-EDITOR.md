@@ -267,20 +267,12 @@ only. A merchant still needs a script to stop trading.
    **Apply**. Use **Scripts** to give him something to say. His face appears
    when the party speaks to him.
 
-<<<<<<< HEAD
 Under **Talk**, choose **Faces** to override the usual face. It shows
 every face with the name of who speaks with it, the faces drawn for the
 Grey Isles first. Type part of a name to find one, and click the face you
 want. **Never used** marks the ones the game holds but never shows. A
 number in the box belongs to the game you are editing, even for a
 borrowed speaker.
-=======
-Under **Talk**, choose **Face** to override the usual face. The Isles' own
-17 faces, from the captain to the relic trader, are available in either game. Shattered
-Lands also offers portraits 34, 89, 90 and 111. In Wake of the Ravager
-you can choose 9, 13, 38, 53, 78, 85, 114, 148, 171, 172 and 174.
-The numbers belong to the game you are editing, even for a borrowed speaker.
->>>>>>> claude/editor-mod-items
 
 To spring a trap, try this conversation in the script writer. Replace
 `reveal self` with `reveal-ruler self` for the crowned ruler. Both use
