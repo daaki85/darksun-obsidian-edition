@@ -2046,8 +2046,8 @@
     [null,[558,840,0,8,{"art":"grey-isles/pallet"}]],
     [null,[960,848,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
     [null,[1056,848,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard"}}]],
-    [null,[903,852,0,8,-10158]], [null,[1127,852,0,8,-10158]],
-    [null,[499,859,0,8,{"art":"grey-isles/pallet"}]],
+    [null,[903,852,0,8,-10158]], [null,[894,853,0,8,-10159]], [null,[1127,852,0,8,-10158]],
+    [null,[1118,853,0,8,-10159]], [null,[499,859,0,8,{"art":"grey-isles/pallet"}]],
     [null,[1008,864,0,0,{"art":"grey-isles/patriarch","base":78,"stats":{"name":"Patriarch"}}]],
     [null,[668,865,0,8,-9564]], [null,[547,877,0,8,{"art":"grey-isles/pallet"}]],
     [null,[635,879,0,8,{"art":"grey-isles/pallet"}]], [null,[690,883,0,8,{"art":"grey-isles/pallet"}]],
@@ -2075,7 +2075,8 @@
     [null,[1280,963,0,8,{"art":"grey-isles/jars"}]], [null,[1606,963,0,8,{"art":"grey-isles/crate"}]],
     [null,[850,964,0,8,-10425]], [null,[1291,964,0,8,-10016]], [null,[700,965,0,8,-9468]],
     [null,[757,971,0,8,-9119]], [null,[688,974,0,8,-9450]], [null,[464,975,0,8,-9458]],
-    [null,[903,975,0,8,-10158]], [null,[1127,975,0,8,-10158]],
+    [null,[903,975,0,8,-10158]], [null,[894,976,0,8,-10159]], [null,[1127,975,0,8,-10158]],
+    [null,[1118,976,0,8,-10159]],
     [null,[656,976,0,0,{"art":"grey-isles/captain","base":55,"stats":{"name":"Captain","level":7,"hp":45,"thac0":14,"xp":650,"ac":10,"abilities":[17,18,18,12,16,12]}}]],
     [null,[1584,976,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard","ac":10,"abilities":[17,18,18,12,16,12]}}]],
     [null,[530,977,0,8,-9532]], [null,[619,979,0,8,-9462]], [null,[1244,980,0,8,-9952]],
@@ -3133,5 +3134,6 @@
     "signet": {"base": 2244, "name": "Signet Ring", "quest": true, "shared": true, "icon": "signet"},
     "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"}
   },
-  "shadows": {"paint": []}
+  "shadows": {"paint": []},
+  "drawn shade": []
 }

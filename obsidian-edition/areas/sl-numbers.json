@@ -61,7 +61,13 @@
    "scenery jars": 12012,
    "scenery obelisk": 12004,
    "scenery skimmer": 12008,
-   "scenery standing-stones": 12002
+   "scenery standing-stones": 12002,
+   "shaded 9000": 16030,
+   "shaded 9008": 16032,
+   "shaded 9038": 16034,
+   "shaded 9056": 16036,
+   "shaded 9084": 16028,
+   "shaded 9086": 16026
   },
   "word": {
    "Finds 0": 157
@@ -188,11 +194,30 @@
    "scenery curse-door": 12050,
    "scenery ember-vent": 12056,
    "scenery fallen-column": 12048,
+   "scenery fallen-column-earth": 12262,
    "scenery fallen-drum": 12060,
+   "scenery fallen-drum-earth": 12266,
    "scenery fallen-shaft": 12054,
+   "scenery fallen-shaft-earth": 12264,
    "scenery moored-skimmer": 12064,
    "scenery obelisk": 12062,
-   "scenery tomb": 12058
+   "scenery tomb": 12058,
+   "shaded 10130": 16070,
+   "shaded 10158": 16052,
+   "shaded 10159": 16054,
+   "shaded 10160": 16048,
+   "shaded 10162": 16050,
+   "shaded 10165": 16056,
+   "shaded 9099": 16066,
+   "shaded 9100": 16062,
+   "shaded 9202": 16060,
+   "shaded 9203": 16058,
+   "shaded 9238": 16064,
+   "shaded 9364": 16074,
+   "shaded 9365": 16076,
+   "shaded 9368": 16072,
+   "shaded 9370": 16068,
+   "shaded 9373": 16078
   }
  },
  "16": {
@@ -295,11 +320,19 @@
    "scenery standing-stones": 12204,
    "scenery tent": 12226,
    "scenery totem": 12206,
+   "shaded 9004": 16136,
+   "shaded 9007": 16140,
+   "shaded 9009": 16138,
+   "shaded 9010": 16142,
    "shaded 9013": 16020,
    "shaded 9014": 16016,
    "shaded 9021": 16022,
    "shaded 9039": 16014,
-   "shaded 9100": 16018
+   "shaded 9054": 16146,
+   "shaded 9093": 16144,
+   "shaded 9099": 16148,
+   "shaded 9100": 16018,
+   "shaded 9238": 16150
   }
  },
  "19": {
@@ -377,7 +410,16 @@
    "scenery salt-sledge": 12044,
    "scenery salt-stack": 12046,
    "scenery standing-stones": 12028,
-   "scenery tent": 12034
+   "scenery tent": 12034,
+   "shaded 9009": 16108,
+   "shaded 9010": 16112,
+   "shaded 9014": 16114,
+   "shaded 9021": 16106,
+   "shaded 9093": 16104,
+   "shaded 9099": 16100,
+   "shaded 9100": 16110,
+   "shaded 9203": 16098,
+   "shaded 9238": 16102
   },
   "word": {
    "Finds 0": 159
@@ -518,7 +560,11 @@
    "scenery mirror-door": 12134,
    "scenery pallet": 12128,
    "scenery pen-bars": 12138,
-   "scenery wall-crack": 12118
+   "scenery wall-crack": 12118,
+   "shaded 10130": 16122,
+   "shaded 10158": 16116,
+   "shaded 10159": 16118,
+   "shaded 10165": 16120
   }
  },
  "22": {
@@ -596,7 +642,12 @@
    "shaded 10159": 16006,
    "shaded 10160": 16000,
    "shaded 10162": 16002,
-   "shaded 10165": 16004
+   "shaded 10165": 16004,
+   "shaded 9099": 16038,
+   "shaded 9100": 16046,
+   "shaded 9202": 16042,
+   "shaded 9203": 16040,
+   "shaded 9238": 16044
   },
   "word": {
    "Finds 0": 158
@@ -705,7 +756,8 @@
    "scenery table": 12258,
    "scenery tsalaxa": 12234,
    "scenery water-trough": 12250,
-   "shaded 10158": 16024
+   "shaded 10158": 16024,
+   "shaded 10159": 16152
   }
  },
  "25": {
@@ -788,7 +840,16 @@
    "scenery wide-thicket-1": 12092,
    "scenery wide-thicket-2": 12100,
    "scenery wide-thicket-3": 12096,
-   "scenery wide-thicket-4": 12094
+   "scenery wide-thicket-4": 12094,
+   "shaded 10175": 16080,
+   "shaded 10196": 16096,
+   "shaded 10197": 16082,
+   "shaded 10198": 16092,
+   "shaded 10199": 16084,
+   "shaded 9099": 16090,
+   "shaded 9100": 16088,
+   "shaded 9238": 16086,
+   "shaded 9778": 16094
   },
   "word": {
    "Talk: current line": 186,
@@ -979,7 +1040,13 @@
    "scenery moored-skimmer": 12162,
    "scenery signal-pyre": 12160,
    "scenery squat-hut": 12154,
-   "scenery water-trough": 12158
+   "scenery water-trough": 12158,
+   "shaded 10160": 16130,
+   "shaded 10162": 16128,
+   "shaded 9100": 16126,
+   "shaded 9238": 16134,
+   "shaded 9370": 16132,
+   "shaded 9373": 16124
   }
  },
  "38": {

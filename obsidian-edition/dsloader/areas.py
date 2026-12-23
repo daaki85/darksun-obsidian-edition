@@ -330,6 +330,7 @@ class Stock:
         borrowed.area = dst
         borrowed.source = src
         borrowed.donors = areaart.recoloured(layout)
+        borrowed.shades = areaart.shades(layout)
         borrowed.rims = {}
         if layout.get("items"):
             from . import areaitems

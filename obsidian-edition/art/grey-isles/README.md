@@ -219,7 +219,9 @@ colours of the lava maps (source areas 6 and 27). On another Shattered Lands pal
 
 `fallen-column`, `fallen-shaft` and `fallen-drum` lie beside Shattered Lands' own standing
 columns (scenery 10158 and 10165) and take their greys. They block the squares under them.
-On a map from area 6 they match. `broken-column` is the older, blue one.
+On a map from area 6 they match: their shade is drawn for its dark paving, and `fallen-column-earth`,
+`fallen-shaft-earth` and `fallen-drum-earth` are the same three with shade for its red earth.
+`broken-column` is the older, blue one.
 
 The walls of the curse ruins are the game's own, from area 31, recast in black stone, and those of
 the fear maze are area 28's in slate: see [`recast`](../../DEVELOPMENT-AREAS.md#what-the-layout-records).

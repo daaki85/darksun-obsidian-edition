@@ -57,13 +57,17 @@ def darker(game, palette, tint=None):
     return bytes(table)
 
 
-# A Shattered Lands wall's foot is where its picture meets the ground, which isn't always the edge of
-# its square. The tunnel's rock stands on a rim of dirt that fills part of the squares round it: tiles
-# 63 to 76 count the corners it covers (1 top left, 2 top right, 4 bottom left, 8 bottom right).
+# How Shattered Lands' own walls throw their shade, by the source map of their tiles. It falls 45 degrees
+# southeast from the ground the wall stands on, 16 pixels far under a front two squares tall and 32 under one
+# three squares tall.
+TALL = 28, 29, 42, 43
+WHOLE = 41, *TALL  # Their walls fill the squares at both ends. The others end in the middle of one.
+LEAN = {30: SQ//2}  # The tunnels' rock leans this far past its foot on the east side.
+# Our own tunnel rock stands on a rim of dirt that fills part of the squares round it: tiles 63 to 76 count
+# the corners it covers (1 top left, 2 top right, 4 bottom left, 8 bottom right).
 RIM = islesart.DONORS["tunnel"], 62
 # Floor of these sets blocked for something standing on it. No wall, so no wall's shade.
 FLOOR = {30: {51, 52}, RIM[0]: {*range(21, 49), *range(77, 125)}}
-REACH = {30: 24}  # The game's tunnels shade 24 pixels east. Everywhere else a wall shades 16.
 
 
 def bits(inside):
@@ -90,15 +94,16 @@ def rim(corners):
 
 
 @lru_cache(maxsize=None)
-def cast(foot, reach):
-    """Where one square's foot throws its shade, by squares east and south of it."""
+def cast(foot, reach, lean=0):
+    """Where one square's foot throws its shade, by squares east and south of it: LEAN pixels east, then REACH
+    more east and south."""
     result = {}
     for i in range(SQ*SQ):
         if not foot >> i & 1:
             continue
         y, x = divmod(i, SQ)
-        for step in range(1, reach+1):
-            down = max(0, step-reach+SQ)
+        for step in range(1, lean+reach+1):
+            down = max(0, step-lean)
             for south in (max(0, down-1), down):
                 where = (x+step)//SQ, (y+south)//SQ
                 bit = 1 << ((y+south)%SQ*SQ + (x+step)%SQ)
@@ -106,41 +111,87 @@ def cast(foot, reach):
     return tuple(result.items())
 
 
-def feet(grid, sources):
-    """The ground each square's wall stands on, as a mask."""
-    result = {}
+LEFT = bits(lambda x, y: x < SQ//2)
+RIGHT = FULL ^ LEFT
+
+
+def feet(grid, sources, source=None):
+    """The ground each wall stands on: ({square: mask}, {square: the source map of its wall}, {square: rim})."""
+    solid, rims = {}, {}
     for i, value in enumerate(grid):
-        art, tile = sources.get(i, (None, None))
+        art, tile = sources.get(i, (source, None))
         if art == RIM[0] and RIM[1] < tile < RIM[1]+15:
-            result[i] = rim(tile-RIM[1])
+            rims[i] = rim(tile-RIM[1])
         elif value >= 192 and tile not in FLOOR.get(art, ()):
-            result[i] = FULL
-    return result
+            solid[i] = art
+
+    def wall(i, east, south):
+        """Off the map the wall runs on."""
+        x, y = i % COLS + east, i // COLS + south
+        return i if not 0 <= x < COLS or not 0 <= y < ROWS else y*COLS + x if y*COLS + x in solid else None
+
+    def shut(i, east):
+        """A wall's picture that reaches into the open square beside it."""
+        j = i + east
+        return wall(i, east, 0) is None and (grid[j] & 31 or j in rims)
+
+    foot = {}
+    for i, art in solid.items():
+        # The far rows of a wall are its height, not its foot.
+        height = 2 if art in TALL else 1
+        if wall(i, 0, 1) is not None and any(all(wall(i, side, -up) is None for side in (-1, 0, 1))
+                                             for up in range(1, height+1)):
+            continue
+        foot[i] = foot.get(i, 0) | FULL
+        if source is None or art in WHOLE or art is not None and art > 255:
+            continue
+        ends = {side: wall(i, side, 0) is None for side in (-1, 1)}
+        pictured = {side: ends[side] and shut(i, side) for side in (-1, 1)}
+        thin = all(ends.values()) and not any(pictured.values())
+        for side, near, far in ((-1, LEFT, RIGHT), (1, RIGHT, LEFT)):
+            if i + side in rims:
+                continue
+            if thin or pictured[side]:
+                foot[i+side] = foot.get(i+side, 0) | far
+            elif ends[side]:
+                foot[i] &= ~near
+    return foot, solid, rims
 
 
-def walls(grid, wake=False, sources=None, reach=SQ):
+def walls(grid, wake=False, sources=None, source=None):
     """Sweep southeast from the walls' feet. Match WALL_PASS on Wake's padded walls.
 
     The far end of a Shattered Lands wall is its height, not its foot, so
     that square casts nothing when the wall carries on below it.
     """
-    foot = feet(grid, sources or {})
-    result, slope = {}, {}
-    for i, shape in foot.items():
-        if not wake and shape == FULL and foot.get(i+COLS) == FULL and i-COLS not in foot:
-            continue
-        for (east, south), mask in cast(shape, reach):
-            if wake and not east and not south:
-                continue  # The helper never counts a wall's own square.
+    if wake:
+        result = {}
+        for i, value in enumerate(grid):
+            for (east, south), mask in cast(FULL, SQ) if value >= 192 else ():
+                j = i + south*COLS + east  # The helper never counts a wall's own square.
+                if (east or south) and i % COLS + east < COLS and j < len(grid):
+                    result[j] = result.get(j, 0) | mask
+        return {i: mask for i, mask in result.items() if grid[i] < 192 or mask == FULL}
+    foot, solid, rims = feet(grid, sources or {}, source)
+    result, slope, lined = {}, {}, {}
+
+    def throw(i, shape, reach, lean, onto):
+        for (east, south), mask in cast(shape, reach, lean):
             j = i + south*COLS + east
             if i % COLS + east < COLS and j < len(grid):
-                result[j] = result.get(j, 0) | mask
-                if shape == FULL:
-                    slope[j] = slope.get(j, 0) | mask
-    if wake:
-        return {i: mask for i, mask in result.items() if grid[i] < 192 or mask == FULL}
-    # Rock shades its own rim as well as the ground past it.
-    result = {i: mask & ~foot.get(i, 0) | slope.get(i, 0) for i, mask in result.items() if foot.get(i) != FULL}
+                onto[j] = onto.get(j, 0) | mask
+
+    for i, shape in foot.items():
+        art = solid.get(i, solid.get(i-1, solid.get(i+1)))
+        # Rock lined by a rim shades that rim, and the rim the ground: its edge runs straight where rock goes in steps.
+        behind = any(i + step in rims for step in (1-COLS, 1, COLS-1, COLS, COLS+1))
+        throw(i, shape, 2*SQ if art in TALL else SQ, LEAN.get(art, 0), lined if behind else slope)
+        if i not in solid:
+            slope[i] = slope.get(i, 0) | shape
+    for i, shape in rims.items():
+        throw(i, shape, SQ//2, SQ//2, result)
+    result = {i: result.get(i, 0) & ~rims.get(i, 0) | lined.get(i, 0) & rims.get(i, 0) | slope.get(i, 0)
+              for i in result.keys() | slope.keys() | lined.keys() if i not in solid}
     # Leave out slivers and close pinholes. Each pattern needs a tile number.
     return {i: FULL if mask.bit_count() > 247 else mask for i, mask in result.items() if mask.bit_count() > 19}
 
@@ -178,13 +229,13 @@ def project(masks, entry, files):
                 masks[i] = masks.get(i, 0) | (1 << (v%SQ*SQ + u%SQ))
 
 
-def coverage(settings, grid, entries, imports, sources=None, reach=SQ):
+def coverage(settings, grid, entries, imports, sources=None, source=None):
     if not isinstance(settings, dict) or settings.keys() - {"walls", "scenery", "paint", "tint"}:
         raise ValueError("Expected walls, scenery or paint in shadows")
     wake = imports.stock.game == "wotr"
     if type(settings.get("walls", False)) is not bool:
         raise ValueError("The walls setting must be true or false")
-    masks = walls(grid, sources=sources, reach=reach) if settings.get("walls") and not wake else {}
+    masks = walls(grid, sources=sources, source=source) if settings.get("walls") and not wake else {}
     if settings.get("scenery"):
         files = ChainMap(imports.chunks, imports.objects or imports.stock.objects)
         placed = {(x, y, abs(n)): (x, y, h, f, n) for x, y, h, f, n in entries}
@@ -254,7 +305,7 @@ def table(stock, settings, src, palette):
 
 
 def apply(settings, region, src, palette, entries, imports, primary=None, sources=None):
-    masks = coverage(settings, region["GMAP", src], entries, imports, sources, REACH.get(src, SQ))
+    masks = coverage(settings, region["GMAP", src], entries, imports, sources, src)
     stock = imports.stock
     key = stock.ground, src
     original = fit_variations(region[key], masks, primary)

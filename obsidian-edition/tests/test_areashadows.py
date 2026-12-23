@@ -40,9 +40,9 @@ class Shadows(unittest.TestCase):
         for y in range(4, 9):
             grid[square(5, y)] = 192
             sources[square(6, y)] = tunnel, base + 1 + 4  # the rim on a rock's east side
-        masks = shade.walls(grid, sources=sources, reach=24)
-        # The rock shades its eight pixels of rim, and the rim 24 past it, to the pixel.
-        self.assertEqual([lit(masks, x, 7*16) for x in (96, 96+7, 96+8, 96+31, 96+32)], [False]*4 + [True])
+        masks = shade.walls(grid, sources=sources, source=30)
+        # The rock shades its eight pixels of rim and 16 past it, as the game's tunnels do from the rock's edge.
+        self.assertEqual([lit(masks, x, 7*16) for x in (96, 96+7, 96+8, 96+23, 96+24)], [False]*4 + [True])
         # A diagonal edge gives one straight strip: every row's shade is a pixel further west.
         grid = bytearray(128*98)
         sources = {}
@@ -51,9 +51,35 @@ class Shadows(unittest.TestCase):
                 grid[square(x, 4+n)] = 192
             sources[square(10-n, 4+n)] = tunnel, base + 1 + 2 + 4
             sources[square(11-n, 4+n)] = tunnel, base + 1
-        masks = shade.walls(grid, sources=sources, reach=24)
+        masks = shade.walls(grid, sources=sources, source=30)
         ends = [max(x for x in range(1, 400) if not lit(masks, x, y)) for y in range(112, 144)]
         self.assertEqual(ends, list(range(ends[0], ends[0]-32, -1)))
+
+    def test_a_tall_wall_casts_twice_as_far(self):
+        """The game's area 28 has fronts three squares tall and 32 pixels of shade, area 11 two squares and 16."""
+        def shaded(source, tile):
+            grid = bytearray(128*98)
+            for x in range(10, 20):
+                for y in range(10, 14):
+                    grid[y*128 + x] = 192
+            sources = {y*128 + x: (source, tile) for x in range(10, 20) for y in range(10, 14)}
+            masks = shade.walls(grid, sources=sources, source=source)
+            return [sum(masks.get(y*128 + 15, 0) >> (row*16) & 1 for row in range(16)) for y in (14, 15, 16)]
+        self.assertEqual(shaded(28, 5), [16, 16, 0])
+        self.assertEqual(shaded(11, 5), [16, 0, 0])
+
+    def test_a_wall_ends_where_its_picture_does(self):
+        """Area 11's walls stop in the middle of a square, unless the open square beside them holds their picture."""
+        grid = bytearray(128*98)
+        for x in range(10, 20):
+            grid[20*128 + x] = 192
+        def under(source):
+            foot, _, _ = shade.feet(grid, {}, source)
+            return foot[20*128 + 10], foot[20*128 + 15], foot[20*128 + 19]
+        self.assertEqual(under(28), (shade.FULL,)*3)
+        self.assertEqual(under(11), (shade.RIGHT, shade.FULL, shade.LEFT))
+        grid[20*128 + 20] = 5  # a wall's picture on ground to walk on
+        self.assertEqual(shade.feet(grid, {}, 11)[0][20*128 + 20], shade.LEFT)
 
     def test_a_blocked_floor_is_no_wall(self):
         grid = bytearray(128*98)
