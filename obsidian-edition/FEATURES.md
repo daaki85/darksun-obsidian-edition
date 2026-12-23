@@ -430,7 +430,7 @@ Shattered Lands two druids get Flame Strike. In Wake of the Ravager the wizards 
 Prismatic Spray, Incendiary Cloud and Meteor Swarm. A party member under Computer Control in Wake
 picks from the same spells, if it knows them.
 
-**Switch** (at once): *Enemies cast their strongest spells*. Untick it for the fights as the games had them. How it works:
+**Switch** (at once; in Shattered Lands a caster that has already had a turn changes in its next fight): *Enemies cast their strongest spells*. Untick it for the fights as the games had them. How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-enemies-strongest-spells). **Both games.**
 
 #### Resting as in AD&D
