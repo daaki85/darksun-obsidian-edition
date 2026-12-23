@@ -48,14 +48,15 @@ EXIT = bytes([0x31])  # (as a door's script ends: a return, 15h, with no call un
 class Game:
     """Where one game keeps what the tool reads and writes: its script copy, the data segment less the load segment,
     the triggers' far pointer (DS), the trigger lists' heads (a segment from the load segment; the free list's head
-    3 paragraphs on, at +32Dh), the region word (DS) and the leader's x, y (DS, 16 a square)."""
-    def __init__(self, name, copy, dgroup, triggers, heads, region, leader):
+    3 paragraphs on, at +32Dh), the region word (DS) and member 0's x, y (DS, 16 a square; the
+    next member's STRIDE on)."""
+    def __init__(self, name, copy, dgroup, triggers, heads, region, leader, stride):
         self.name, self.copy, self.dgroup, self.triggers = name, copy, dgroup, triggers
-        self.heads, self.region, self.leader = heads, region, leader
+        self.heads, self.region, self.leader, self.stride = heads, region, leader, stride
 
 
-SL = Game('Shattered Lands', 'GPLDATA.GFF', 0x4356, 0x42CC, 0x377E, 0x117C, 0x669D)
-RAV = Game('Wake of the Ravager', 'GPLDAT2.GFF', 0x47E0, 0x40C0, 0x3C10, 0x140C, 0x67C5)
+SL = Game('Shattered Lands', 'GPLDATA.GFF', 0x4356, 0x42CC, 0x377E, 0x117C, 0x669D, 32)
+RAV = Game('Wake of the Ravager', 'GPLDAT2.GFF', 0x47E0, 0x40C0, 0x3C10, 0x140C, 0x67C5, 0x25)
 CAMERA, MAP_PTR = 0x1178, 0x556  # (SL's view's top-left, x and y words; the live walk grid's far pointer, as live.py's)
 START, BEGIN = 1, 0x19  # (where a script's run starts: past its first byte, 19h)
 SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))  # (the squares round the leader: the
@@ -269,6 +270,9 @@ def main():
     print(f'{gm.name}: GPL {script} moves the party to {what}, square ({col_to}, {row_to})')
     g, pid, ds, load = attach(gm)
     quiet_saves()
+    # (only the leader's own step sets a box off, and the leader can be any member: the word at the free list's
+    #  segment, +369h, logs/2026-12-23-test-from-here-first-step.md)
+    gm.leader += gm.stride * min(word(g, (load + gm.heads + 3) * 16 + 0x369), 3)
     x, y = struct.unpack('<HH', g.read(ds + gm.leader, 4))
     before = word(g, ds + gm.region)
     col, row = x // 16, y // 16
