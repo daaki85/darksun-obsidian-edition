@@ -69,6 +69,11 @@ its own, so **Dark Sun Recompiled needs its lists for this DSCLOG2**.
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
 and in its colours (`areahouses.py`).
 
+**Room for more maps** (both games, branch `claude/map-numbers-to-98`). **New**: the Loader builds maps on numbers past the games' own, 46
+to 98 in Shattered Lands (53 more) and 70 to 73 and 75 to 91 in Wake of the Ravager (21 more). The area editor lists a run of free
+numbers on one line and proposes the highest. A map on a new number gets its source map's music and colour cycles. Both helpers'
+lists of region files are longer, so **Dark Sun Recompiled needs its lists for this DSCLOG and DSCLOG2**.
+
 **Journal quests for the area editor's maps** (both games, branch `claude/map-journal-quests`). **New**: **Story → Quests**
 gives a map its own quests on the Loader's Journal tab, opened, counted and finished by the map's flags (`areaquests.py`).
 The Journal heads what was said on an added map with the map's name, not "Area 11h".

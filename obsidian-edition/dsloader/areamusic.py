@@ -173,8 +173,8 @@ def clear(dos, game):
 
 def files(stock, dos, wanted):
     """[(file, data)] to write in the Loader's folder for {area: (*settings, the area it was copied from)}."""
-    missing = {area for area, (*_, source) in wanted.items()
-               if stock.game == "sl" and own_song(stock, area) is None is not own_song(stock, source)}
+    missing = {area for area, (*_, source) in wanted.items() if stock.game == "sl" and area in areas.PAST["sl"]
+               and own_song(stock, area) is None is not own_song(stock, source)}
     wanted = {area: tune for area, tune in wanted.items() if area in missing or any(n is not None for n in tune[:2])}
     if not wanted:
         return []
