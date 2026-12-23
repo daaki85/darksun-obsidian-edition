@@ -2081,7 +2081,7 @@ class Story:
         self.objects = objects
         placements = ("ETAB", self.layout["area"])
         entries = list(areas.OBJECT.iter_unpack(region[placements]))
-        made, routines, uses, events = {}, [], [], []
+        made, routines, uses, events, arrivals = {}, [], [], [], []
         self.scenery = {}
         policy = self.layout.get("rest", {})
         keys(policy, "allowed chance group")
@@ -2119,7 +2119,7 @@ class Story:
             spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
                 raise ValueError("Only a creature sees the party or is attacked")
-            if "arrive" in actor and (rav or actor.get("mood") not in ("talk", "merchant")):
+            if "arrive" in actor and (rav or actor.get("mood") in (None, "hostile")):
                 raise ValueError("Only a peaceful creature in Shattered Lands walks as the party arrives")
             if "sight" in actor and actor["mood"] == "hostile":
                 raise ValueError("A creature that attacks on sight cannot speak first")
@@ -2279,6 +2279,8 @@ class Story:
                 routines.append((actor, obj))
             if actor.keys() & set(EVENTS):
                 events.append((actor, obj))
+            if "arrive" in actor:
+                arrivals.append((actor, obj))
         if self.rest_chance and self.rest_group not in self.groups:
             raise ValueError("Choose a placed group for wandering foes")
         for index, safe in camps:
@@ -2325,9 +2327,8 @@ class Story:
         for actor, obj in events:
             if "sight" in actor:
                 self.sight(actor, obj)
-        for actor, obj in routines:
-            if "arrive" in actor:
-                self.arrive(actor["arrive"], obj)
+        for actor, obj in arrivals:
+            self.arrive(actor["arrive"], obj)
         # One 65h script a creature: a later one would replace it, so one with its own
         # script for being struck counts its death there too.
         strikes = {}

@@ -90,10 +90,11 @@ class Layout(NamedTuple):
     name_most: int = NAME_MOST  # an autosave's name at most this long (the sequel's rows are narrower)
     name_join: str = " - "  # between an autosave name's parts
     after_fight: str = "after a fight"  # an autosave's after a fight, in its name
+    passing: Tuple[int, ...] = ()  # areas the party only passes through: no autosave there, but in the next one
     page_back: bool = True  # the Loader puts the page back (_page_back); False: the helper does it itself
 
 
-SL_LAYOUT = Layout()
+SL_LAYOUT = Layout(passing=(49,))  # (the skimmer under way: areas/sl/skimmer-crossing.json)
 
 
 def slot_file(slot: int) -> str:
@@ -310,6 +311,9 @@ class QuickSave:
         if loading or self._region is None:  # (a game loaded, or the first look: where it is, no save)
             self._region, self._arrival = region, None
             self._fought, self._fight_over_at = fighting, None
+            return None
+        if region in self.layout.passing:
+            self._arrival = None
             return None
         if self._arrival is not None and self._arrival[0] != region:
             self._arrival = None

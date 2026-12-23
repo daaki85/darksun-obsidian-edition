@@ -32,7 +32,13 @@
     [11, 5, 11],
     [12, 5, 12]
   ],
-  "requires": ["collapsed-tunnel.json", "tsalaxa-outpost.json", "druids-isle.json", "tribe-village.json"],
+  "requires": [
+    "collapsed-tunnel.json",
+    "tsalaxa-outpost.json",
+    "druids-isle.json",
+    "tribe-village.json",
+    "skimmer-crossing.json"
+  ],
   "name": "Merchants' Isle",
   "sky": "open",
   "arrivals": [[30, 39], [63, 32], [88, 43], [121, 57], [69, 82]],
@@ -6184,7 +6190,7 @@
           "if": "Heir cured",
           "unless": "Heir home",
           "answers": [
-            {"text": "  The Druid's isle.", "actions": [{"move": [25, 61, 79]}]},
+            {"text": "  The Druid's isle.", "actions": [{"move": [49, 64, 48]}]},
             {"text": "  The giants' isle.", "if": "Flower wanted", "actions": [{"move": [37, 57, 85]}]},
             {
               "text": "  The black ruins.",
@@ -6198,7 +6204,7 @@
           "text": "The lady told me to take you anywhere you ask. Where to?",
           "if": "Plea heard",
           "answers": [
-            {"text": "  The Druid's isle.", "actions": [{"move": [25, 61, 79]}]},
+            {"text": "  The Druid's isle.", "actions": [{"move": [49, 64, 48]}]},
             {"text": "  The giants' isle.", "if": "Flower wanted", "actions": [{"move": [37, 57, 85]}]},
             {
               "text": "  The black ruins.",

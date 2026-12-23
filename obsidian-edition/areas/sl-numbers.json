@@ -1818,5 +1818,35 @@
    "{\"game\": \"wotr\", \"object\": 540} @912,688": 20340,
    "{\"game\": \"wotr\", \"object\": 540} @928,720": 20341
   }
+ },
+ "49": {
+  "entry": {
+   "arrive 20438": 20636,
+   "arrive 20438 part 2": 20635,
+   "arrive 20438 part 3": 20634
+  },
+  "file": "skimmer-crossing.json",
+  "object": {
+   "figure salt-guard base": 5306,
+   "grey-isles/salt-guard Old Pilot @944,808": 20438,
+   "scenery crate": 12304,
+   "scenery jars": 12306,
+   "scenery silt-1-a": 12286,
+   "scenery silt-1-a-far": 12276,
+   "scenery silt-1-b": 12288,
+   "scenery silt-1-b-far": 12272,
+   "scenery silt-1-c": 12284,
+   "scenery silt-1-c-far": 12274,
+   "scenery silt-2-a": 12294,
+   "scenery silt-2-a-far": 12278,
+   "scenery silt-2-b": 12290,
+   "scenery silt-2-b-far": 12280,
+   "scenery silt-2-c": 12292,
+   "scenery silt-2-c-far": 12282,
+   "scenery skimmer-deck": 12296,
+   "scenery skimmer-dust": 12302,
+   "scenery skimmer-sail": 12298,
+   "scenery skimmer-wheel": 12300
+  }
  }
 }

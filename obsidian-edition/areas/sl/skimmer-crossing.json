@@ -7965,9 +7965,7 @@
   "actors": [
     {
       "at": [944, 808, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Old Pilot"}}],
-      "mood": "talk",
-      "face": 34,
-      "talk": [{"text": "The Druid.", "answers": [{"text": "Goodbye."}]}],
+      "mood": "peaceful",
       "arrive": {"walk": [[68, 50], [61, 50]], "actions": [{"move": [25, 61, 79]}]}
     }
   ]
