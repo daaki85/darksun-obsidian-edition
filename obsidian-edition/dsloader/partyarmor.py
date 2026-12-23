@@ -31,56 +31,11 @@ HALFLINGS = (2068, 2070)
 NARROW = (2055, 2059, 2061, 2099) + HALFLINGS  # the shoulders of the women, the elves and the halflings
 CALF = {2055: 3, 2053: 3, 2068: 3, 2070: 3, 2072: 0, 2074: 0}  # rows of a greave above the ankle, where not five
 WHITE = 46
-SHOULDERS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "party-shoulders.txt")
+SHOULDERS, CAPS = (os.path.join(os.path.dirname(os.path.abspath(__file__)), name) for name in ("party-shoulders.txt", "party-caps.txt"))
 ROUND = ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1))
 
 
-# How each kind catches the light: (x, y, the piece's first column and row, the light there from 0 to 1) ->
-# (the place in its shades from 0 to 1, or a colour of its own).
-Tone = Tuple[float, Optional[int]]
-
-
-def _plain(x, y, left, top, light) -> Tone:
-    return light * .95, None
-
-
-def _studs(x, y, left, top, light) -> Tone:
-    stud = (y - top) % 2 == 1 and (x - left + (y - top) // 2 * 2) % 4 == 1
-    return .1 + .8 * light, (214 if light > .6 else 213 if light > .3 else 211) if stud else None
-
-
-def _rings(x, y, left, top, light) -> Tone:
-    # Iron rings on dark leather: iron where the light falls, leather in the shade, never in an even pattern.
-    return 1.05 * light - .06 + GRAIN[y % 5][x % 7] * .05, None
-
-
-def _scales(x, y, left, top, light) -> Tone:
-    # Bands of scales, too small to tell one from the next: two rows of bone, then the shadow under them.
-    return .12 + .76 * light - (.4 if (y - top) % 3 == 2 else 0), None
-
-
-def _big_scales(x, y, left, top, light) -> Tone:
-    # At a half-giant's size: scales four pixels wide, a dark line under each.
-    row, line = divmod(y - top, 3)
-    across = (x - left + 2 * (row % 2)) % 4
-    return .18 + .72 * light - (.4 if line == 2 and across else .2 if line < 2 and not across else 0), None
-
-
-def _chain(x, y, left, top, light) -> Tone:
-    # The links catch the light where it falls and go dark on the far side, as the mail of the pens' Kurzak does.
-    grain = GRAIN[y % 5][x % 7]
-    link = 0 if light < .3 or grain == 1 else .2 if (x + y) % 2 == 0 else -.16
-    return .06 + .72 * light + link + grain * .05, None
-
-
-def _plate(x, y, left, top, light) -> Tone:
-    # Beaten metal: dents and a dark far side.
-    return (.8 * light + GRAIN[y % 5][x % 7] * .03 if light > .3 else .4 * light + .04), None
-
-
 MIX = ((0, 1, 0, 0, 1), (1, 0, 0, 1, 1), (0, 0, 1, 1, 0), (0, 1, 1, 0, 0), (1, 1, 0, 1, 0), (0, 0, 1, 0, 1), (1, 0, 1, 0, 0))
-# The unevenness of the games' own mail (picture 1484), brighter and darker than the light alone would have it.
-GRAIN = ((0, 1, -1, 0, 2, -2, 0), (-1, 0, 2, -1, 0, 0, 1), (1, -2, 0, 1, -1, 2, 0), (0, 1, -1, 0, 1, -1, -2), (2, 0, 1, -2, 0, 0, -1))
 
 
 class Shade(int):
@@ -100,37 +55,30 @@ BONE = ((Shade(207, 231),), (Shade(205, 229), Shade(204, 230)), (Shade(194, 228)
 
 
 class Kind(NamedTuple):
-    """One kind of armour: its SHADES, dark to light, its TONE, its shoulder GUARD's rows, whether it is MAIL (sleeves
-    and leggings) and whether it stands OFF the shoulder by a pixel."""
+    """One kind of armour: the ART of its shoulder caps in party-caps.txt, its SHADES, dark to light, the shades of
+    its rings or studs (BITS), and whether a cap stands OFF the shoulder by a pixel."""
+    art: str
     shades: tuple  # (of colours, or of tuples of them to be mixed)
-    tone: Callable[..., Tone]
-    guard: Tuple[Row, ...]
-    mail: bool = False
+    bits: tuple = ()
     off: bool = False
 
 
-# A shoulder guard's rows, counted from its outer edge: it hangs over the shoulder, lower on the outside.
-SMALL_GUARD = ((1, 3), (0, 4), (0, 3))
-SCALE_GUARD = ((2, 4), (1, 5), (0, 5), (0, 3))
 # The shades are those of the kinds' own pictures in the pack (objects 1022-1038). Where a step names two or three,
 # they are mixed at random, as the games' artists mixed them.
-LEATHER = Kind(((129, 204), (204, Shade(128, 222)), (Shade(128, 222), Shade(203, 221)), (Shade(128, 221), Shade(205, 220)),
-                (Shade(179, 219), Shade(205, 220)), (Shade(157, 218), Shade(179, 219)), (Shade(180, 217), Shade(157, 218)),
-                (Shade(168, 215), Shade(138, 216))), _plain, SMALL_GUARD)
-STUDDED = Kind(((254, 129), (129, 74, 129), (74, 129), (207, 74), (74, 205), (205, 74), (205, 207)), _studs, SMALL_GUARD)
-# (In the sequel this leather's olive is the floors' and its browns are skin: there it is dark gray and brown.)
-RING = Kind((254, (254, Shade(207, 222)), (Shade(207, 222), Shade(207, 253)), (Shade(207, 253), Shade(205, 221)),
-             (Shade(205, 252), Shade(194, 220)), (Shade(194, 251), Shade(194, 219)), (Shade(206, 250), Shade(211, 219)),
-             (Shade(212, 249), Shade(212, 250)), Shade(213, 246)), _rings, SMALL_GUARD, mail=True)
-SCALE = Kind(BONE, _scales, SCALE_GUARD, off=True)
+LEATHER = Kind("leather", ((129, 204), (204, Shade(128, 222)), (Shade(128, 222), Shade(203, 221)), (Shade(128, 221), Shade(205, 220)),
+                           (Shade(179, 219), Shade(205, 220)), (Shade(157, 218), Shade(179, 219)), (Shade(180, 217), Shade(157, 218)),
+                           (Shade(168, 215), Shade(138, 216))))
+STUDDED = Kind("studded", (254, (254, 129), 129, (129, 208), (208, 129), (207, 208)), (209, 210, 212, 214, 215))
+RING = Kind("ring", (254, (254, Shade(207, 222)), (Shade(207, 222), Shade(207, 253)), (Shade(207, 253), Shade(205, 221)),
+                     (Shade(205, 252), Shade(194, 220)), (Shade(194, 251), Shade(194, 219))), (209, 210, 211, 212, 213))
+SCALE = Kind("scale", BONE, off=True)
 # (Mail and plate as well in the shades of the mail the games' own people wear, picture 1484: never gray alone.)
-CHAIN = Kind(((254, 48), (48, 69, 209), (69, 209, 48), (49, 210, 129), (210, 49, 24), (211, 24, 212), (212, 25), (213, 27),
-              (214, 28), (215, 31)), _chain,
-             ((1, 3), (0, 4), (0, 4), (0, 3)), mail=True)
-PLATE = Kind(((254, 48), (48, 209), (49, 210), (210, 24), (24, 211), (25, 212), (27, 213), (28, 214), (31, 215)), _plate, ((2, 4), (1, 5), (0, 5), (0, 5), (0, 3)), off=True)
+CHAIN = Kind("chain", ((254, 48), (48, 69, 209), (69, 209, 48), (49, 210, 129), (210, 49, 24), (211, 24, 212), (212, 25), (213, 27),
+                       (214, 28), (215, 31)))
+PLATE = Kind("plate", (48, 209, 49, 210, 24, 211, 27, 213, 31, 52), off=True)
 GREY_SCALE = SCALE._replace(shades=(17, 20, 22, 25, 28, 31, 52))
 DRAKE = SCALE._replace(shades=(254, 188, 53, 54, 55, 56, 57))
-SHIMMER = PLATE._replace(shades=(17, 20, 23, 26, 28, 31, 52, WHITE), tone=_plain)
+SHIMMER = PLATE._replace(shades=(17, 20, 23, 26, 28, 31, 52, WHITE))
 
 
 class Body(NamedTuple):
@@ -322,41 +270,9 @@ def _round(piece: Cells) -> Dict[sp.Point, float]:
     return light
 
 
-def _light(piece: Cells, source) -> Dict[sp.Point, float]:
-    """_round's light with some of the drawing's own light and shade in it."""
-    return {p: min(.88, light) for p, light in _folded(_round(piece), source, .5).items()}
-
-
-def _folded(lit: Dict[sp.Point, float], source, much: float) -> Dict[sp.Point, float]:
-    """LIT with MUCH of the folds of the SOURCE under it, so no two pieces are alike."""
-    from .spritegear import _LIGHT
-    own = {(x, y): _LIGHT.get(int(source[y][x]), 0) if source[y][x] is not None else 0 for x, y in lit}
-    order = sorted(own.values())
-    return {p: max(0, min(1, light + much * (bisect_left(order, own[p]) / max(1, len(order) - 1) - .5)))
-            for p, light in lit.items()}
-
-
-def _dome(guard: Cells) -> Dict[sp.Point, float]:
-    """The light on a rounded shoulder GUARD, brightest at its upper left."""
-    left, top = min(x for x, _ in guard), min(y for _, y in guard)
-    width, height = max(x for x, _ in guard) - left + 1, max(y for _, y in guard) - top + 1
-    return {(x, y): max(0, 1 - 1.3 * (((x - left - .4 * (width - 1)) / width) ** 2
-                                      + ((y - top - .34 * (height - 1)) / height) ** 2) ** .5) for x, y in guard}
-
-
 def _whole(cells: Cells) -> Cells:
     """CELLS without the odd pixels at an ear's tip or past a robe's hem."""
     return set().union(*(piece for piece in _pieces(cells) if len(piece) > 2))
-
-
-def _lay(out, cells: Cells, kind: Kind, light: Callable[[Cells], Dict[sp.Point, float]]) -> None:
-    last = len(kind.shades) - 1
-    for piece in _pieces(cells):
-        left, top = min(x for x, _ in piece), min(y for _, y in piece)
-        for (x, y), value in light(piece).items():
-            place, own = kind.tone(x, y, left, top, value)
-            shade = own if own is not None else kind.shades[max(0, min(last, round(place * last)))]
-            out[y][x] = shade[MIX[y % 7][x % 5] % len(shade)] if isinstance(shade, tuple) else shade
 
 
 @lru_cache(None)
@@ -379,130 +295,127 @@ def _shoulder_points(pose) -> List[Tuple[int, int, int]]:
     return [(x + pose.pad, y + pose.pad, side) for x, y, side in shoulders]
 
 
-def _guard(kind: Kind, model: int) -> List[Row]:
-    """KIND's shoulder guard at MODEL's size."""
-    widest = max(end for _, end in kind.guard)
-    if model in HALF_GIANTS:
-        rows = [row for i, row in enumerate(kind.guard) for _ in range(2 if i == 1 else 1)]
-        return [(start, end + 2) for start, end in rows]
-    if model in NARROW and widest > 4:
-        rows, less = (3, 2) if model in HALFLINGS else (4, 1)
-        return [(start, end - less) for start, end in kind.guard[:rows]]
-    return list(kind.guard)
+@lru_cache(None)
+def _cap_art() -> Dict[Tuple[str, str], Tuple[Tuple[str, ...], ...]]:
+    """party-caps.txt: (a kind's art, the body's size) -> the rows of its left, right and side cap."""
+    table: Dict[Tuple[str, str], List[List[str]]] = {}
+    with open(CAPS, encoding="utf-8") as lines:
+        for line in lines:
+            if not line.strip() or line.startswith("#"):
+                continue
+            words = line.split()
+            if len(words) == 2:
+                rows = table.setdefault((words[0], words[1]), [])
+            else:
+                rows.append(words)
+    return {key: tuple(zip(*rows)) for key, rows in table.items()}
 
 
-def _guards(pose, out, body: Body, parts, kind: Kind) -> List[Cells]:
-    rows, off = _guard(kind, pose.model), int(kind.off)
-    width = max(end for _, end in rows)
-    kept_clear = body.face | body.hands | body.bow
+def _size(model: int) -> str:
+    return ("giant" if model in HALF_GIANTS else "small" if model in HALFLINGS else "slim" if model in NARROW else "man")
+
+
+def _caps(pose, out, body: Body, parts, kind: Kind) -> List[Dict[sp.Point, str]]:
+    """The signs of each shoulder cap that shows in this pose, where they go."""
+    # A cap goes over the hair that falls on a shoulder, but never over the face.
+    face = body.face
+    if parts.facing == sp.FRONT and parts.head:
+        top, left, right, _ = parts.head
+        face = {(x, y) for x, y in face if left + pose.pad <= x <= right + pose.pad}
+    kept_clear = face | body.hands | body.bow
     points = _shoulder_points(pose)
     middle = sum(x for x, _, _ in points) / 2 if len(points) == 2 else None
 
     def drawn(x, y):
         return 0 <= y < len(out) and 0 <= x < len(out[0]) and out[y][x] is not None
 
-    def guard_at(edge, top, side) -> Cells:
-        guard = set()
-        for y, (start, end) in enumerate(rows):
-            if not side:  # (seen from the side it lies level)
-                start, end = (width - end + start) // 2, (width + end - start) // 2
-            guard |= {(edge - off + x if side < 0 else edge + off - x if side else edge - width // 2 + x, top - off + y)
-                      for x in range(start, end)}
-        guard = {(x, y) for x, y in guard - kept_clear
-                 if (middle is None or side * (x - middle) >= 1.5) and 0 <= x < len(out[0]) and 0 <= y < len(out)
-                 and (drawn(x, y) or drawn(x + 1, y) or drawn(x - 1, y) or drawn(x, y + 1))}
-        if parts.facing != sp.FRONT:  # A cape hangs over the guard: no more than its rim shows, past the cloth's edge.
-            guard = {(x, y) for x, y in guard if (x, y) not in body.cape or not (drawn(x - 1, y) and drawn(x + 1, y))}
-        if not side and guard:  # From the side it lies on the arm, in one piece, never on the hair behind it.
-            guard = max(_pieces({(x, y) for x, y in guard if drawn(x, y)}), key=len, default=set())
+    caps = []
+    for edge, top, side in points:
+        rows = _cap_art()[kind.art, _size(pose.model)][0 if side < 0 else 1 if side else 2]
+        wide, off = len(rows[0]), int(kind.off)
+        out_by = off + (1 if pose.model in HALF_GIANTS else 0)
+        first = edge - out_by if side < 0 else edge + out_by - wide + 1 if side else edge - wide // 2
+        cap = {(first + i, top - off + j): sign for j, row in enumerate(rows) for i, sign in enumerate(row) if sign != "."}
+        cap = {(x, y): sign for (x, y), sign in cap.items() if (x, y) not in kept_clear
+               and (middle is None or side * (x - middle) >= 1.5) and 0 <= x < len(out[0]) and 0 <= y < len(out)
+               and (drawn(x, y) or drawn(x + 1, y) or drawn(x - 1, y) or drawn(x, y + 1))}
+        if not side and cap:  # From the side it lies on the arm, in one piece, never on the hair behind it.
+            whole = max(_pieces({p for p in cap if drawn(*p)}), key=len, default=set())
+            cap = {p: cap[p] for p in whole}
         # (a lock of hair or a bow's tip is no shoulder)
-        return guard if len(guard) > 2 and sum(drawn(x, y) for x, y in guard) > len(guard) / 2 else set()
-
-    return [guard for guard in (guard_at(*point) for point in points) if guard]
-
-
-def _yoke(pose, body: Body, parts) -> Cells:
-    """The middle of a tunic's shoulders: the class's collar and lacing stay over the mail, and the bare back between
-    locks of hair stays bare."""
-    if parts.facing not in (sp.FRONT, sp.BACK) or not parts.shoulders:
-        return set()
-    _, left, right = parts.shoulders
-    half = (right - left) * (.36 if pose.model in HALFLINGS else .28)
-    return {(x, y) for x, y in body.sleeves | body.upper_arms if abs(x - pose.pad - (left + right) / 2) < half}
+        if len(cap) > 2 and sum(drawn(*p) for p in cap) * 3 >= len(cap):
+            caps.append(cap)
+    return caps
 
 
-def _cast_shadows(out, source, body: Body, guards: Cells, worn: Dict[str, Kind], sleeves: Cells) -> None:
-    """The shadow each shoulder guard throws on the arm below it, in the arm's own darkest shade."""
+def _colour(kind: Kind, sign: str, x: int, y: int) -> int:
+    if sign.isdigit():
+        shade = kind.shades[round(int(sign) * (len(kind.shades) - 1) / 9)]
+    else:
+        shade = kind.bits["abcde".index(sign)]
+    return shade[MIX[y % 7][x % 5] % len(shade)] if isinstance(shade, tuple) else shade
+
+
+def _plates(cells: Cells, kind: Kind, out) -> None:
+    """Small plates on CELLS: lit from the upper left, dark along the foot."""
+    for piece in _pieces(cells):
+        lit, bottom = _round(piece), max(y for _, y in piece)
+        top = min(y for _, y in piece)
+        for (x, y), light in lit.items():
+            sign = str(max(1, min(7, round((.18 + .6 * light - (.4 if y == bottom else 0)) * 9))))
+            if kind.bits and (x + y) % 2 and y != bottom:
+                sign = "d" if light > .5 else "c"
+            if kind.art == "chain":
+                sign = str(max(0, min(9, int(sign) + (1 if (x + y) % 2 else -2))))
+            out[y][x] = _colour(kind, sign, x, y)
+
+
+def _lames(body: Body, caps: List[Cells], model: int) -> Cells:
+    """The arm piece: a second plate on the upper arm, just under each cap."""
+    arm = (body.upper_arms | body.forearms | body.sleeves) - body.torso
+    found: Cells = set()
+    for cap in caps:
+        low = max(y for _, y in cap)
+        left, right = min(x for x, _ in cap), max(x for x, _ in cap)
+        found |= {(x, y) for x, y in arm - cap if low < y <= low + (3 if model in HALF_GIANTS else 2) and left - 1 <= x <= right + 1}
+    return found
+
+
+def _cast_shadows(out, source, body: Body, caps: Cells) -> None:
+    """The shadow each shoulder cap throws on what lies under it: the skin's or the cloth's own darker shade."""
     from .spritegear import _LIGHT
-    arm = (body.upper_arms | body.forearms | body.sleeves) - guards - body.cape
-    below = {(x, y + 1) for x, y in guards} & arm
-    for limb in _pieces(arm):
-        skin = sorted((source[y][x] for x, y in limb if isinstance(source[y][x], Skin)), key=lambda p: _LIGHT.get(p.shade, 0))
-        for x, y in limb & below:
-            if (x, y) in sleeves:
-                out[y][x] = 209 if worn[ARMS].tone is _plate else 254 if worn[ARMS].tone is _chain else 129
-            elif skin and isinstance(source[y][x], Skin):
-                out[y][x] = skin[len(skin) // 4]
+
+    def light(p):
+        return _LIGHT.get(getattr(p, "shade", p), 0)
+    for x, y in {(x, y + 1) for x, y in caps} - caps - body.face - body.hands - body.bow:
+        if not (0 <= y < len(source)) or source[y][x] is None:
+            continue
+        skin = isinstance(source[y][x], Skin)
+        near = [source[v][u] for v in range(y - 1, y + 3) for u in range(x - 2, x + 3)
+                if 0 <= v < len(source) and 0 <= u < len(source[0]) and source[v][u] is not None
+                and isinstance(source[v][u], Skin) == skin and (u, v) not in body.head]
+        darker = sorted((p for p in near if light(p) <= light(source[y][x])), key=light)
+        if darker:
+            out[y][x] = darker[len(darker) // 4]
 
 
 def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: Cells) -> Dict[str, Cells]:
-    """Draw the pieces WORN ({CHEST, ARMS or LEGS: Kind}) on OUT, by the light of SOURCE, the clothed drawing
-    before anything was worn. COVERED: what a cloak or bracers hide. Returns the pixels of each piece."""
+    """Draw the pieces WORN ({CHEST, ARMS or LEGS: Kind}) on OUT. SOURCE: the clothed drawing before anything was
+    worn. COVERED: what a cloak or bracers hide. Returns the pixels of each piece."""
     drawn: Dict[str, Cells] = {}
-    if pose.model in HALF_GIANTS:
-        worn = {piece: kind._replace(tone=_big_scales) if kind.tone is _scales else kind for piece, kind in worn.items()}
-
-    ink = [(x, y) for y, row in enumerate(source) for x, p in enumerate(row) if p is not None and (x, y) not in body.bow]
-    left, right = min(x for x, _ in ink), max(x for x, _ in ink)
-    top, bottom = min(y for _, y in ink), max(y for _, y in ink)
-
-    def across(lit):
-        # The games' light falls from the upper left, over the whole figure.
-        return {(x, y): max(0, min(1, light + .13 - .16 * (x - left) / (right - left + 1) - .12 * (y - top) / (bottom - top + 1)))
-                for (x, y), light in lit.items()}
-
-    def light(piece):
-        return across(_light(piece, source))
-
-    def mail_light(piece):
-        return across(_folded(_round(piece), source, .25))
-
-    guards = _guards(pose, source, body, parts, worn[CHEST]) if CHEST in worn else []
-    shoulders = set().union(*guards)
-    whole = sum(end - start for start, end in _guard(worn[CHEST], pose.model)) if guards else 0
-    if LEGS in worn:
-        cells = set(body.shins)
-        if worn[LEGS].mail:
-            cells |= {(x, y) for x, y in body.thighs if isinstance(source[y][x], Skin)}
-        drawn[LEGS] = _whole(cells - body.cape - covered)
-        _lay(out, drawn[LEGS], worn[LEGS], mail_light if worn[LEGS].mail else light)
+    caps = _caps(pose, source, body, parts, worn[CHEST]) if CHEST in worn else []
+    shoulders = set().union(*caps)
+    seats = caps or (_caps(pose, source, body, parts, worn[ARMS]) if ARMS in worn else [])
     if ARMS in worn:
-        kind, cells = worn[ARMS], body.forearms - body.cape
-        if kind.mail:
-            cells |= (body.upper_arms | body.sleeves) - _yoke(pose, body, parts) - body.cape - body.head
-        else:
-            # The elbow stays free between the shoulder and the forearm's guard: bare, or plate's dark joint.
-            above = shoulders or body.sleeves
-            if kind.tone is _plate:
-                cells |= body.upper_arms - _yoke(pose, body, parts) - body.cape - body.head
-            elbow = (cells & _near(above, ROUND)) - above
-            if len(cells - elbow - above) >= (12 if pose.model in HALF_GIANTS else 4):
-                cells -= elbow
-            if kind.tone is _plate:
-                for x, y in elbow - covered:
-                    out[y][x] = 209
-        drawn[ARMS] = _whole(cells - shoulders - covered)
-        _lay(out, drawn[ARMS], kind, mail_light if kind.mail else light)
-    _cast_shadows(out, source, body, shoulders, worn, drawn.get(ARMS, set()))
-    for guard in guards:
-        dome = across(_folded(_dome(guard), source, .3))
-        _lay(out, guard, worn[CHEST], lambda piece: {p: dome[p] for p in piece})
-        if worn[CHEST].tone is _plate and len(guard) > max(9, .6 * whole):
-            # Its glint: one bright pixel, and a paler one beside it.
-            x, y = min(guard, key=lambda p: (-_dome(guard)[p], p))
-            out[y][x] = 52
-            if (x + 1, y) in guard:
-                out[y][x + 1] = 31
+        cells = _lames(body, [set(cap) for cap in seats], pose.model)
+        drawn[ARMS] = _whole(cells - shoulders - body.cape - body.head - covered)
+        _plates(drawn[ARMS], worn[ARMS], out)
+    if LEGS in worn:  # (a leg piece shows nothing: a gray shin reads as a sock, not as armour)
+        drawn[LEGS] = set()
+    _cast_shadows(out, source, body, shoulders)
+    for cap in caps:
+        for (x, y), sign in cap.items():
+            out[y][x] = _colour(worn[CHEST], sign, x, y)
     if CHEST in worn:
         drawn[CHEST] = shoulders
     return drawn
