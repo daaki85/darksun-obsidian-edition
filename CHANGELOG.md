@@ -821,6 +821,10 @@ and the well apart.
 `codex/light-items` are off its keep list. It can also delete branches the user approved from a one-time list
 (`DELETE_ONCE`), each only at the commit that was checked. Eleven old ones went that way, and the list is empty again.
 
+**A test that crashed the one after it** (branch `claude/viewer-test-crash`). **Dev**: `test_viewer_options.py` before
+`test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
+and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
+
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 
 Obsidian Edition 2.21.7 ([release notes](release-notes/v2.21.7.md)).
