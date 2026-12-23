@@ -54,7 +54,7 @@ def _scales(x, y, left, top, light) -> Tone:
 
 
 def _chain(x, y, left, top, light) -> Tone:
-    return (.6 if (x + y) % 2 == 0 else .3) + (light - .5) * .5, None
+    return (.54 + .4 * light if (x + y) % 2 == 0 else .08 + .4 * light), None  # (bright links on dark: gray cloth shows it too)
 
 
 def _plate(x, y, left, top, light) -> Tone:
