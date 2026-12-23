@@ -548,6 +548,14 @@ def doorway(chunks, layout, numbers=None):
 LEFT_OUT = []
 
 
+def item_numbers(game):
+    """The object number of each item the shipped layouts make, by "AREA/KEY" (areanumbers' book keeps them)."""
+    from . import areaitems, areanumbers
+    return {f"{area}/{key}": areaitems.OBJECT_FIRST + slot
+            for area, kinds in areanumbers.read(areanumbers.shipped_file(game)).items()
+            for key, slot in kinds[areanumbers.ITEM].items()}
+
+
 def install(folder, dos, game, other_folder=None):
     """Apply layouts after the normal copies. A layout that can't be built is left out (LEFT_OUT) and
     the others still go in; returns None, or why none could (the game then starts without them)."""

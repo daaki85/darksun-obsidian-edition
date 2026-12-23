@@ -5798,23 +5798,23 @@
     [null,[600,840,0,8,-9227]], [null,[1614,848,0,8,-9228]],
     [null,[456,856,0,8,{"art":"grey-isles/drying-rack"}]], [null,[1636,856,0,8,-9227]],
     [null,[928,864,0,0,{"art":"grey-isles/female","base":84,"stats":{"name":"Ssurran"}}]],
-    [null,[320,864,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":2,"dice":1,"sides":6,"xp":35}}]],
-    [null,[400,864,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":6,"dice":1,"sides":3,"xp":35}}]],
+    [null,[320,864,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
+    [null,[400,864,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
     [null,[1592,867,0,8,-9226]], [null,[376,872,0,8,{"art":"grey-isles/horn-totem"}]],
     [null,[472,872,0,8,{"art":"grey-isles/jars"}]], [null,[1663,872,0,8,-9007]], [null,[491,875,0,8,-9003]],
     [null,[1104,880,0,0,{"art":"grey-isles/female","base":84,"stats":{"name":"Ssurran"}}]],
     [null,[992,880,0,0,{"art":"grey-isles/young","base":84,"stats":{"name":"Ssurran"}}]],
     [null,[824,888,0,8,{"art":"grey-isles/horn-totem"}]], [null,[1448,888,0,8,{"art":"grey-isles/reed-hut"}]],
     [null,[1496,888,0,8,{"art":"grey-isles/jars"}]], [null,[1400,891,0,8,-9607]], [null,[1666,894,0,8,-9226]],
-    [null,[352,896,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Leader","level":4,"hp":26,"ac":5,"thac0":17,"attacks":2,"dice":1,"sides":8,"xp":120}}]],
+    [null,[352,896,0,0,{"art":"grey-isles/silt-leader","base":84,"stats":{"name":"Runner Leader","hp":26}}]],
     [null,[1878,897,0,8,{"art":"grey-isles/olom"}]], [null,[872,904,0,8,{"art":"grey-isles/horn-totem"}]],
     [null,[1667,905,0,8,-9226]], [null,[1901,906,0,8,{"art":"grey-isles/driftweed"}]],
     [null,[1136,912,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran"}}]],
     [null,[224,912,0,0,{"art":"grey-isles/warrior","base":84,"stats":{"name":"Ssurran"}}]],
     [null,[1352,920,0,8,{"art":"grey-isles/fire-pit"}]], [null,[1320,923,0,8,-9607]],
     [null,[1384,923,0,8,-10004]], [null,[1859,928,0,8,{"art":"grey-isles/driftweed"}]],
-    [null,[304,928,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":2,"dice":1,"sides":6,"xp":35}}]],
-    [null,[416,928,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","level":2,"hp":11,"ac":7,"thac0":19,"attacks":6,"dice":1,"sides":3,"xp":35}}]],
+    [null,[304,928,0,0,{"art":"grey-isles/silt-spearman","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
+    [null,[416,928,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
     [null,[680,936,0,8,{"art":"grey-isles/jars"}]], [null,[1560,936,0,8,-9009]], [null,[728,939,0,8,-9607]],
     [null,[632,952,0,8,{"art":"grey-isles/totem"}]], [null,[648,952,0,8,{"art":"grey-isles/fire-pit"}]],
     [null,[792,952,0,8,{"art":"grey-isles/tent"}]], [null,[1766,952,0,8,-9014]], [null,[1125,960,0,8,-9000]],
@@ -6036,7 +6036,8 @@
           "actions": [{"set": "Dirssa unmasked"}, {"reveal": ["self", "Chief's guard"]}]
         }
       ],
-      "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000}
+      "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
+      "loot": [{"gift": "Ring of Protection +1"}]
     },
     {
       "at": [
@@ -6496,119 +6497,33 @@
       "group": "Chief's guard"
     },
     {
-      "at": [
-        352,
-        896,
-        {
-          "art": "grey-isles/silt-leader",
-          "base": 84,
-          "stats": {
-            "name": "Runner Leader",
-            "level": 4,
-            "hp": 26,
-            "ac": 5,
-            "thac0": 17,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 8,
-            "xp": 120
-          }
-        }
-      ],
+      "at": [352, 896, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Leader", "hp": 26}}],
+      "mood": "hostile",
+      "group": "Lane runners",
+      "loot": [{"item": "short-sword"}, 1189]
+    },
+    {
+      "at": [320, 864, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
+      "mood": "hostile",
+      "group": "Lane runners",
+      "loot": [1186, {"item": "javelin"}]
+    },
+    {
+      "at": [304, 928, {"art": "grey-isles/silt-spearman", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
+      "mood": "hostile",
+      "group": "Lane runners",
+      "loot": [1186, {"item": "javelin"}]
+    },
+    {
+      "at": [400, 864, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
       "mood": "hostile",
       "group": "Lane runners"
     },
     {
-      "at": [
-        320,
-        864,
-        {
-          "art": "grey-isles/silt-spearman",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 6,
-            "xp": 35
-          }
-        }
-      ],
+      "at": [416, 928, {"art": "grey-isles/silt-runner", "base": 114, "stats": {"name": "Silt Runner", "hp": 11}}],
       "mood": "hostile",
-      "group": "Lane runners"
-    },
-    {
-      "at": [
-        304,
-        928,
-        {
-          "art": "grey-isles/silt-spearman",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 2,
-            "dice": 1,
-            "sides": 6,
-            "xp": 35
-          }
-        }
-      ],
-      "mood": "hostile",
-      "group": "Lane runners"
-    },
-    {
-      "at": [
-        400,
-        864,
-        {
-          "art": "grey-isles/silt-runner",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 6,
-            "dice": 1,
-            "sides": 3,
-            "xp": 35
-          }
-        }
-      ],
-      "mood": "hostile",
-      "group": "Lane runners"
-    },
-    {
-      "at": [
-        416,
-        928,
-        {
-          "art": "grey-isles/silt-runner",
-          "base": 114,
-          "stats": {
-            "name": "Silt Runner",
-            "level": 2,
-            "hp": 11,
-            "ac": 7,
-            "thac0": 19,
-            "attacks": 6,
-            "dice": 1,
-            "sides": 3,
-            "xp": 35
-          }
-        }
-      ],
-      "mood": "hostile",
-      "group": "Lane runners"
+      "group": "Lane runners",
+      "loot": [31031]
     },
     {
       "at": [
@@ -6708,7 +6623,9 @@
   ],
   "items": {
     "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true},
-    "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"}
+    "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"},
+    "javelin": {"base": 1010, "name": "Javelin", "icon": "javelin", "type": "javelin", "value": 50},
+    "short-sword": {"base": 1012, "name": "Short Sword", "type": "bone short sword", "value": 10}
   },
   "hooks": [
     {

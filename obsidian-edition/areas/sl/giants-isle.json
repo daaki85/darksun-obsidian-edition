@@ -4333,7 +4333,7 @@
     [null,[683,516,0,8,-2025]], [null,[1547,516,0,8,-2028]],
     [null,[1048,520,0,8,{"art":"grey-isles/giant-seat"}]], [null,[621,522,0,8,-2025]],
     [null,[1536,528,0,8,-10160]],
-    [null,[1040,528,0,0,{"art":"grey-isles/chief-giant","base":308,"stats":{"name":"Giant Chief","level":14,"hp":63,"ac":4,"thac0":7,"attacks":2,"dice":2,"sides":8,"bonus":8,"xp":6000}}]],
+    [null,[1040,528,0,0,{"art":"grey-isles/chief-giant","base":308,"stats":{"name":"Giant Chief","level":14,"hp":63,"ac":4,"thac0":7,"attacks":2,"dice":2,"sides":8,"bonus":8,"xp":6000,"abilities":[12,12,12,12,12,12]}}]],
     [null,[888,530,0,8,-9239]], [null,[1959,538,0,8,-10162]], [null,[1963,549,0,8,-10160]],
     [null,[1577,564,0,8,-2027]], [null,[202,571,0,8,-10162]], [null,[16,572,0,8,-10162]],
     [null,[178,575,0,8,-10162]], [null,[662,577,0,8,-9239]], [null,[680,579,0,8,-9239]],
@@ -4362,14 +4362,15 @@
     [null,[212,676,0,8,-10089]], [null,[629,678,0,8,-10116]], [null,[578,681,0,8,-10042]],
     [null,[184,683,0,8,-10042]], [null,[487,690,0,8,-10116]], [null,[202,691,0,8,-10116]],
     [null,[583,692,0,8,-10116]], [null,[161,694,0,8,-10160]], [null,[610,695,0,8,-10089]],
-    [null,[1887,696,0,8,-10162]], [null,[223,699,0,8,-10089]], [null,[530,710,0,8,-9899]],
-    [null,[554,710,0,8,-2024]], [null,[585,711,0,8,-2025]], [null,[168,712,0,8,-1624]],
-    [null,[169,716,20,8,-1635]], [null,[1886,716,0,8,-2006]], [null,[606,717,0,8,-2027]],
-    [null,[597,721,0,8,-2006]], [null,[564,722,0,8,-10042]], [null,[508,725,0,8,-2024]],
-    [null,[177,726,0,8,-2027]], [null,[631,729,0,8,-2027]], [null,[1896,730,0,8,-2006]],
-    [null,[483,734,0,8,-2024]], [null,[459,737,0,8,-2006]], [null,[785,740,0,8,-9239]],
-    [null,[495,744,0,8,-2006]], [null,[425,745,0,8,-2006]], [null,[224,745,0,8,-9899]],
-    [null,[652,746,0,8,-2025]], [null,[1191,752,0,8,-2006]], [null,[753,752,0,8,-9239]],
+    [null,[1792,696,0,8,-9902]], [null,[1887,696,0,8,-10162]], [null,[223,699,0,8,-10089]],
+    [null,[530,710,0,8,-9899]], [null,[554,710,0,8,-2024]], [null,[585,711,0,8,-2025]],
+    [null,[168,712,0,8,-1624]], [null,[169,716,20,8,-1635]], [null,[1886,716,0,8,-2006]],
+    [null,[606,717,0,8,-2027]], [null,[597,721,0,8,-2006]], [null,[564,722,0,8,-10042]],
+    [null,[508,725,0,8,-2024]], [null,[177,726,0,8,-2027]], [null,[631,729,0,8,-2027]],
+    [null,[1896,730,0,8,-2006]], [null,[483,734,0,8,-2024]], [null,[459,737,0,8,-2006]],
+    [null,[785,740,0,8,-9239]], [null,[495,744,0,8,-2006]], [null,[425,745,0,8,-2006]],
+    [null,[224,745,0,8,-9899]], [null,[652,746,0,8,-2025]], [null,[1191,752,0,8,-2006]],
+    [null,[753,752,0,8,-9239]],
     [null,[704,752,0,0,{"art":"grey-isles/giant","base":308,"stats":{"name":"Giant Herder"}}]],
     [null,[474,753,0,8,-2024]], [null,[298,755,0,8,-2025]], [null,[1235,755,0,8,-9899]],
     [null,[770,756,0,8,-9239]], [null,[266,757,0,8,-10089]], [null,[1509,759,0,8,-10042]],
@@ -5970,9 +5971,11 @@
     "Steps barred": {"number": 175, "bit": 11},
     "Wind taken": {"number": 175, "bit": 12},
     "Saw the brother": {"number": 175, "bit": 13},
+    "Cove bones": {"number": 175, "bit": 14},
     "Shoal roll": {"number": 187, "bit": 0},
     "Chief called": {"number": 187, "bit": 1},
-    "Camp roused": {"number": 187, "bit": 2}
+    "Camp roused": {"number": 187, "bit": 2},
+    "Chief struck": {"number": 187, "bit": 3}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
@@ -6055,7 +6058,8 @@
             "dice": 2,
             "sides": 8,
             "bonus": 8,
-            "xp": 6000
+            "xp": 6000,
+            "abilities": [12, 12, 12, 12, 12, 12]
           }
         }
       ],
@@ -6143,7 +6147,41 @@
         "unless": ["Giants fought", "Chief called"],
         "actions": [{"set": "Chief called"}, {"talk": true}]
       },
-      "killed": {"actions": [{"set": "Giants fought"}]}
+      "attacked": {
+        "unless": "Chief struck",
+        "actions": [
+          {"set": "Chief struck"},
+          {"set": "Camp roused"},
+          {
+            "when": {
+              "if": "Giants fought",
+              "actions": [{"say": "Four wasn't enough for you?! Everybody! Step on them!"}],
+              "else": [
+                {"say": "I let you sit by my fire! Everybody! Step on them!"},
+                {"spawn": {"group": "Guards", "at": [[56, 53], [61, 50], [66, 51], [71, 52]], "side": "foe"}}
+              ]
+            }
+          },
+          {"set": "Giants fought"},
+          {"fight": ["self", "Camp", "Guards"]}
+        ]
+      },
+      "killed": {
+        "actions": [
+          {"set": "Giants fought"},
+          {
+            "when": {
+              "unless": "Chief paid",
+              "actions": [
+                {
+                  "message": "The ground shakes as the chief falls. His pouch splits, and 800 ceramic pieces roll out!"
+                },
+                {"money": 800}
+              ]
+            }
+          }
+        ]
+      }
     },
     {
       "at": [960, 672, {"art": "grey-isles/giant", "base": 308, "stats": {"name": "Giant"}}],
@@ -6190,6 +6228,7 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
+      "loot": [31031],
       "group": "Camp",
       "attacked": {
         "unless": "Camp roused",
@@ -6203,6 +6242,7 @@
     {
       "at": [896, 848, {"art": "grey-isles/giant", "base": 308, "stats": {"name": "Giant"}}],
       "mood": "peaceful",
+      "loot": [31018],
       "group": "Guards"
     },
     {
@@ -6218,6 +6258,7 @@
     {
       "at": [1136, 832, {"art": "grey-isles/giant", "base": 308, "stats": {"name": "Giant"}}],
       "mood": "peaceful",
+      "loot": [31031],
       "group": "Guards"
     },
     {
@@ -6563,6 +6604,19 @@
         "actions": [
           {"message": "You hold a jar up in the wind until it sings. Then you push in the stopper."},
           {"give": {"item": "air"}}
+        ]
+      }
+    },
+    {
+      "at": [1792, 696, 9902],
+      "use": {
+        "flag": "Cove bones",
+        "closed": "There's nothing left here but bones.",
+        "actions": [
+          {
+            "message": "Someone's bones lie half sunk in the silt. A light shines up between the ribs! You dig out a coin on a cord. It's as bright as a lamp!"
+          },
+          {"give": {"gift": "Eternal Light Coin"}}
         ]
       }
     },

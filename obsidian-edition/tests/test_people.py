@@ -134,7 +134,7 @@ class WatchTests(unittest.TestCase):
         gd, placed, plans = WatchFake(), [], [[(5, 9)], [(6, 9)]]
         with mock.patch.object(people.People, "moves", side_effect=lambda g, i: plans.pop(0)), \
                 mock.patch.object(people.pickpocket, "place", side_effect=lambda g, i, it, sl: placed.append(it) or True), \
-                mock.patch.object(people.itemgate, "hold"):
+                mock.patch.object(people.itemgate, "hold"), mock.patch.object(people.wornpower, "wear") as wear:
             watcher = people.People()
             watcher.watch(gd)
             watcher.watch(gd)  # (seen to: nothing again)
@@ -143,6 +143,7 @@ class WatchTests(unittest.TestCase):
             gd.map = {42: 7}
             watcher.watch(gd)
         self.assertEqual(placed, [5, 6])
+        self.assertEqual([c.args for c in wear.call_args_list], [(gd, 7, [5]), (gd, 7, [6])])  # (its items' spells on)
 
 
 if __name__ == "__main__":

@@ -30,7 +30,7 @@
   is made the Searing Blade as the game runs (mend_items).
 - The magic axes: Drakejaw, a bone axe +1, on one of the Magera guarding the wagon's prisoners;
   Glasshewer, an obsidian axe +2, on the elven slavers' Templar; Headsman, a metal great axe +2,
-  in the arena Announcer's stash. And the Elven Leader's Gythka +1 made +2.
+  in the arena Announcer's stash (with the Grey Isles, on the outpost's captain: areastory.GIFTS). And the Elven Leader's Gythka +1 made +2.
 - The magic cahulaks (of the Loader's materials: the game's are bone): Emberlash, an obsidian
   cahulaks +1, on Uzoma, the leader of the Drajian patrol at the Hot Springs; Ironwhirl, a metal
   cahulaks +2, on the Subterranean Temple's weapon rack. And the plain ones in the shops: metal at
@@ -567,17 +567,17 @@ MAGIC: Tuple[Gift, ...] = (
     Gift("Bowyer", (weapon(*STAFF_SLING_1), weapon(*BOW_1)), (283,), 0x0B),
     Gift("Undermt Folk", (weapon(*PICK_1),), (51,), 0x1E, clone=(169, 2561)),  # (one of the four miners)
     Gift("Churrr", (weapon(*CLUB_1),), (9,), 0x28),  # (the warrens' fighter, with his club)
-    Gift("Arant", (weapon(*SHORT_SWORD_2),), (22,), 0x04),  # (the gladiators' captor, Silt Sea Summoning)
+    Gift("Arant", (weapon(*SHORT_SWORD_2),), (22,), 0x04),  # (the gladiators' captor; the Isles move it: areastory.GIFTS)
     # bracers of defense on the wizards (AC 6, Mikquetzl's till 2026-11-18, the champions' defiler's:
     # champions.py)
-    Gift("Wyrmias", (bracers(5), URNST_GIRDLE_ITEM), (WYRMIAS,), 0x03),
+    Gift("Wyrmias", (bracers(4), URNST_GIRDLE_ITEM), (WYRMIAS,), 0x03),
     Gift("Balkazar", (bracers(4),), (BALKAZAR,), 0x0D),
-    Gift("Dagolar", (bracers(2),), (DAGOLAR,)),
+    Gift("Dagolar", (bracers(5),), (DAGOLAR,)),
     # the circlet sold by Kel (the game's magic items' merchant), the crown worn by Keldar
     # (with the Veiled Robe, robes.py: the Ashen Robe is Kalzith's, kalzith.py)
     Gift("Kel", (ARROWBANE_ITEM, VEILED_ROBE, MR_AMULET_ITEM), (107,), 0x1A),
     Gift("Seref", (weapon(*GAME_POLEARM_1),), (SEREF,), 0x1A),
-    Gift("Dagger", (SPEED_BOOTS,), (DAGGER,)),
+    Gift("Dagger", (SPEED_BOOTS,), (DAGGER,)),  # (the Isles move them: areastory.GIFTS)
     Gift("Keldar", (CROWN_ITEM,), (28,), 0x27),
     # the Boots of Elvenkind in the caravan's buried chest (made by the dig's script); the cloak
     # is the Elven Leader's gift (his script: elvenleader.py)
