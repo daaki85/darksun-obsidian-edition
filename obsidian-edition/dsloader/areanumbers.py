@@ -54,6 +54,16 @@ def shipped_layouts(game):
         return set()
 
 
+def shipped_words(game):
+    """{saved number: "FILE (part)"} of what the maps that ship took for themselves: their layouts don't name it."""
+    try:
+        data = json.loads(shipped_file(game).read_text(encoding="utf-8"))
+        return {n: (kinds["file"], part) for kinds in data.values() if "file" in kinds
+                for part, n in kinds.get(WORD, {}).items()}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {}
+
+
 def text(maps, files=None):
     out = {area: {kind: parts for kind, parts in maps[area].items() if parts} for area in sorted(maps, key=int)}
     for area, name in (files or {}).items():
@@ -109,6 +119,10 @@ class Numbers:
             if number is not None:
                 self.parts[kind][name] = number
         return number
+
+    def held(self, kind, *but):
+        """The numbers that other maps have, and this one's other parts than BUT."""
+        return self.others[kind] | {n for part, n in self.parts[kind].items() if part not in but}
 
     def item(self, name, shared=False):
         """The slot of a map's new item, 0 to 299. A SHARED one has one slot for every map: the shipped maps' is

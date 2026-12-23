@@ -76,6 +76,11 @@ games: **Placement** gives a person a torch or a lantern (`arealights.py`), and 
 in Wake one track for the map and one for its fights. Wake's added maps get what Shattered Lands' had: an open or roofed sky, the
 two flags that follow the night, and new questions in the game's own talks. DSCLOG2 reads a copy of `DJ.DAT` when a map has music of
 its own, so **Dark Sun Recompiled needs its lists for this DSCLOG2**.
+**More story memory for added maps** (both games, branch `claude/more-story-facts`). **New**: an added map's flags and counters can
+use the free long numbers of the games' scripts too: 416 more yes/no facts in Shattered Lands (752 to 1,168) and 64 more in Wake of
+the Ravager (640 to 704). The editor fills them first, so the single numbers stay for counters, and it now counts the numbers the
+mod's own maps took for themselves. Layouts and saves made before need no change. **Dev**: `areastory.places`, `wholes` and `place`;
+numbers from 200 up in a layout; `gameflags.py n214`. No helper file changes.
 **Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
 leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
 
