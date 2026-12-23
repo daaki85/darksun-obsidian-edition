@@ -269,7 +269,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaeditpiece.py` | the editor's Copy a piece window, and the piece on the pointer | [AREAS: pieces of the games' own maps](DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps) |
 | `areacliffs.py`, `arearecast.py` | the rules the game lays cliffs by, and its rocks in a layout's own colours and grounds | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areacoast.py`, `areaeditcliff.py` | cliffs drawn on a layout as an outline or a line, and the editor's Cliffs window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
-| `areawalls.py`, `areadungeon.py`, `arearuins.py` | walls drawn on a layout with the games' own kits: dungeon rooms and passages (area 28's rules), ruined brick walls (area 31's) | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
+| `areawalls.py`, `areadungeon.py`, `arearuins.py`, `areahouses.py` | walls drawn on a layout with the games' own kits: dungeon rooms and passages (area 28's rules), ruined brick walls (area 31's), a town's cut-away houses, floors and streets (area 11's) | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areaeditsteps.py`, `areaeditrecovery.py` | the editor's Undo and Redo, and its copy of an unsaved map for after a crash | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditwalls.py` | the editor's Walls window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areascatter.py`, `areaeditscatter.py` | plants, stones and bones thrown down in clumps, as the games' own maps have them, and the editor's Scatter window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
@@ -283,6 +283,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaitems.py` | an area's named items, their build numbers reserved across starts | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areamade.py`, `areaeditpicker.py` | the mod's own items for a layout, read from the finished objects file, and the editor's item list with pictures | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areaeditmedia.py`, `areasounds.py` | the editor's choosers for a talk's face and a script's sound: where the game's scripts and spells play each sound, and playing one | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
+| `areaquests.py` | a map's own Journal quests, from its layout to `quests.py`'s table, and the maps' names for the Journal's headings | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areasheet.py` | the editable fields of a placement's own RDFF | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areapowers.py` | the NPC casting lists, read from the installed program | [AREAS: NPC spell selection](DEVELOPMENT-AREAS.md#npc-spell-selection) |
 | `areaart.py` | art references resolved against the two installations | [AREAS: borrow pictures from the other game](DEVELOPMENT-AREAS.md#borrow-pictures-from-the-other-game) |

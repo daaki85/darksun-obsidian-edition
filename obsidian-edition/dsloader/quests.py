@@ -389,10 +389,12 @@ GAME = SL
 
 def table(game: Optional[str] = None) -> Tuple[Quest, ...]:
     """GAME's quests (SL or WOTR); None: the table of the game the Loader has the layout of (QUESTS)."""
+    from . import areaquests  # (here: it imports this module)
+    added = areaquests.table(game or GAME)  # (the area editor's maps')
     if game == WOTR:
         from . import ravquests
-        return ravquests.QUESTS
-    return SL_QUESTS if game == SL else QUESTS
+        return ravquests.QUESTS + added
+    return (SL_QUESTS if game == SL else QUESTS) + added
 
 
 class State:

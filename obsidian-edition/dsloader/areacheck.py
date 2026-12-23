@@ -4,7 +4,7 @@ import re
 import struct
 from dataclasses import dataclass
 
-from . import areahooks, areas, areastory, dataitems, game, isles, islesart, ravager, usable
+from . import areahooks, areaquests, areas, areastory, dataitems, game, isles, islesart, ravager, usable
 
 COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
            ">=": operator.ge, "<=": operator.le}
@@ -382,6 +382,13 @@ def check(stock, layout, region):
         changes.setdefault(name, set()).add(("add", 1))
         written.setdefault(name, place)
         tested.setdefault(name, place)
+    try:
+        areaquests.compiled(layout)
+    except ValueError as error:
+        warn(str(error), ("Journal quests", {}))
+    for node in layout.get("quests", []):
+        for name in areaquests.names(node):
+            tested.setdefault(name, (f"Journal quest {node['name']}", {}))
     totals = {name: counts(actions) for name, actions in changes.items()}
     # (set somewhere else: by the Loader, or in the layout that owns a shared flag)
     elsewhere = set(layout.get("external", [])) | set(layout.get("shared", {}))

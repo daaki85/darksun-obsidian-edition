@@ -57,8 +57,8 @@ def region_name(region: Optional[int], game: Optional[str] = None) -> str:
         table = ravlog.REGIONS
     else:
         table = REGIONS
-    ours = speakers.new_maps((game or quests.GAME) == quests.WOTR).get(region)
-    return table.get(region) or (ours.name if ours else "") or f"Area {region:02X}h"
+    from . import areaquests  # (here: it imports quests)
+    return table.get(region) or areaquests.place(region, game or quests.GAME) or f"Area {region:02X}h"
 
 
 def day_of(clock: Optional[int]) -> Optional[int]:

@@ -1,5 +1,5 @@
-"""Walls drawn on a layout with the games' own kits: rooms and passages in a dungeon (areadungeon), and ruined brick
-walls (arearuins). Each stroke goes in as ordinary edits, so the map stays the game's own tiles and wall pictures.
+"""Walls drawn on a layout with the games' own kits: rooms and passages in a dungeon (areadungeon), ruined brick walls
+(arearuins), and a town's cut-away houses (areahouses). Each stroke goes in as ordinary edits, so the map stays the game's own tiles and wall pictures.
 
   room      a box of floor, with the wall round it
   passage   a line of floor, three squares wide
@@ -7,17 +7,22 @@ walls (arearuins). Each stroke goes in as ordinary edits, so the map stays the g
   wall      a line of brick wall, straight or with one corner
   house     four brick walls round a box
   breach    a box where the brick walls fall away
+  home      a town house: four walls round a box, with its floor
+  inner     a line of house wall, straight
+  door      a box where a house wall opens
+  paving    a box of paving, or of the map's own ground again
+  path      a street of trodden earth, three squares wide
 
 draw(stock, layout, shape, points, use) gives a Drawn. POINTS are the squares the pointer went over. A dungeon is read
 back from its tiles. Brick walls overlap too much for that, so the layout lists them: "ruins": [[...], ...]. The
-builder takes no notice of that list.
+builder takes no notice of that list. A town's strokes are listed the same way, under "town".
 """
 import copy
 import math
 from collections import Counter
 from typing import NamedTuple
 
-from . import areacoast, areapiece, arearecast, arearuins
+from . import areacoast, areahouses, areapiece, arearecast, arearuins
 from .areacoast import WALL, Drawn, key
 from .areacheck import open_square
 from .areadungeon import BLOCKED, FACES, HEIGHT, RIMS, SOLID, TOPS, Dungeon
@@ -25,7 +30,8 @@ from .areas import COLS, ROWS, square
 
 ROOMS = "room", "passage", "rock"
 BRICK = "wall", "house", "breach"
-KITS = {**dict.fromkeys(ROOMS, "dungeon"), **dict.fromkeys(BRICK, "ruins")}
+TOWN = {"home": "house", "inner": "wall", "door": "door", "paving": "ground", "path": "path"}  # a stroke's name in Town
+KITS = {**dict.fromkeys(ROOMS, "dungeon"), **dict.fromkeys(BRICK, "ruins"), **dict.fromkeys(TOWN, "houses")}
 BLACK = 1  # area 28's tile for what lies behind the walls
 WIDE = 1  # a passage's squares each side of its middle
 PATCH = 200  # The most squares of another floor laid inside a room, such as a carpet.
@@ -33,9 +39,11 @@ NEAR = 2, 1, 0, -1, -2
 
 
 class Colours(NamedTuple):
-    """The rock or brick, dark to light, then the dungeon's floor or the four tiles the brick stands on."""
+    """The rock or brick, dark to light, then the dungeon's floor or the four tiles the brick stands on. A town has a
+    floor as well: its paving and trodden earth."""
     ramp: list
     ground: list
+    floor: list = None
 
 
 def own(layout, name):
@@ -74,8 +82,10 @@ def colours(stock, layout, name):
     if name == "dungeon":
         return (Colours(rule["ramp"], rule["floor"]) if rule else
                 Colours(nearest_ramp(stock, layout, name), nearest_ramp(stock, layout, name, "floor")))
-    if rule:
-        return Colours(rule["ramp"], rule["land"])
+    near = [rule[part] if rule and part in rule else nearest_ramp(stock, layout, name, colour)
+            for part, colour in (("ramp", "rock"), ("floor", "floor"))[:1 + (name == "houses")]]
+    if rule and "land" in rule:
+        return Colours(near[0], rule["land"], *near[1:])
     grid, found = stock.build(layout)[0]["GMAP", layout["area"]], [Counter() for _ in range(4)]
     names = {}
     for i, ref in enumerate(areacoast.shown(stock, layout)):
@@ -84,7 +94,7 @@ def colours(stock, layout, name):
             found[i % COLS % 2 + i // COLS % 2 * 2][key(ref)] += 1
     if not all(found):
         raise ValueError("The map has no open ground yet. Paint the ground first")
-    return Colours(nearest_ramp(stock, layout, name), [names[c.most_common(1)[0][0]] for c in found])
+    return Colours(near[0], [names[c.most_common(1)[0][0]] for c in found], *near[1:])
 
 
 # ---- strokes ----
@@ -270,6 +280,44 @@ def brick(layout, shape, points, worn, land):
     return changes, [list(w) for w in after]
 
 
+# ---- town ----
+def town(stock, layout, shape, points, kind):
+    """The squares a stroke changes in a town, and its strokes then. KIND: the floor (areahouses.LAND and on)."""
+    strokes, name = layout.get("town", []), TOWN[shape]
+    if shape == "path":
+        after = [*strokes, [name, areahouses.EARTH, *map(list, dict.fromkeys(between(points)))]]
+    elif shape in ("home", "inner"):
+        edges = box(points)
+        if shape == "inner":
+            across = abs(points[-1][0] - points[0][0]) >= abs(points[-1][1] - points[0][1])
+            edges = ((edges[0], points[0][1], edges[2], points[0][1]) if across else
+                     (points[0][0], edges[1], points[0][0], edges[3]))
+        after = areahouses.fitted(strokes, name, kind, edges)
+    else:
+        after = [*strokes, [name, kind, *box(points)]]
+    old, new = areahouses.Town(strokes), areahouses.Town(after)
+    if shape == "door" and old.walls == new.walls:
+        raise ValueError("No house wall there. Draw a box over part of one")
+    was, now, land = old.lay(), new.lay(), colours(stock, layout, "houses").ground
+    changes = {}
+    for x, y in sorted(was.keys() | now.keys()):
+        if was.get((x, y)) != now.get((x, y)):
+            tile, picture, value = now.get((x, y), (None, 0, 0))
+            if tile is None and was.get((x, y), (None,))[0]:
+                tile = land[x % 2 + y % 2 * 2]
+            changes[x, y] = tile, picture, value
+    close(stock.build(layout)[0]["GMAP", layout["area"]], changes)
+    return changes, after
+
+
+def between(points):
+    """Every square along the pointer's way."""
+    yield points[0]
+    for (x, y), (u, v) in zip(points, points[1:]):
+        steps = max(abs(u - x), abs(v - y))
+        yield from ((round(x + (u - x) * k / steps), round(y + (v - y) * k / steps)) for k in range(1, steps + 1))
+
+
 # ---- onto the map ----
 def reference(layout, area, tile):
     """A kit's tile as a layout names it."""
@@ -290,7 +338,7 @@ def put(stock, layout, name, rule, changes):
     """Lay CHANGES on a layout: {square: (tile, wall picture, grid value)}. A tile is a number of the kit's area or a
     layout's own reference, and None for a tile or a grid value leaves it alone."""
     area = arearecast.kit(name)["area"]
-    if not own(layout, name):
+    if name == "houses" or not own(layout, name):
         layout.setdefault("recast", {})[str(arearecast.key(stock.game, name))] = rule
     grid = stock.build(layout)[0]["GMAP", layout["area"]]
     numbers = {}
@@ -316,8 +364,9 @@ def put(stock, layout, name, rule, changes):
     layout["tiles"], layout["grid"] = list(tiles.values()), list(edits.values())
 
 
-def draw(stock, layout, shape, points, use=None, worn=1):
+def draw(stock, layout, shape, points, use=None, worn=1, floor=areahouses.PAVED):
     """A copy of LAYOUT with the stroke on it. USE: Colours. WORN: 0 to 2, how much of a brick wall has fallen.
+    FLOOR: what a house or the paving brush lays (areahouses.LAND or PAVED).
     Raises ValueError where it doesn't fit."""
     points = [(x, y) for x, y in points if 0 <= x < COLS and 0 <= y < ROWS]
     if not points:
@@ -328,6 +377,12 @@ def draw(stock, layout, shape, points, use=None, worn=1):
     if name == "dungeon":
         rule = {"kit": name, "ramp": list(use.ramp), "floor": list(use.ground)}
         changes = rooms(stock, layout, shape, points)
+    elif name == "houses":
+        rule = {"kit": name, "land": use.ground}
+        if not own(layout, name):
+            rule.update(ramp=list(use.ramp), floor=list(use.floor))
+        layout.setdefault("recast", {})[str(arearecast.key(stock.game, name))] = rule
+        changes, layout["town"] = town(stock, layout, shape, points, floor)
     else:
         rule = {"kit": name, "ramp": list(use.ramp), "land": use.ground}
         changes, layout["ruins"] = brick(layout, shape, points, worn, use.ground)

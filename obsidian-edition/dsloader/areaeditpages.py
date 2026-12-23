@@ -1,8 +1,8 @@
-"""The story window's pages for a whole map: its sky and neighbours, its visits, and people's hours."""
+"""The story window's pages for a whole map: its sky and neighbours, its visits, people's hours and its quests."""
 import tkinter as tk
 from tkinter import ttk
 
-from . import areas, areastory
+from . import areaquests, areas, areastory
 from .areaeditsteps import writes
 from .editormenu import GOLD, INK, NIGHT, WELL
 
@@ -330,6 +330,54 @@ def hours_page(dialog, index=0):
         put(node, "left", left)
         put(node, "away", squares(away))
         put(node, "at", squares(at))
+    dialog.flush = store
+
+
+def quest_words(tests):
+    """A quest's flags and counters as the page shows them: "Asked, Hides 3"."""
+    return ", ".join(test if isinstance(test, str) else f"{test[0]} {test[1]}" for test in tests)
+
+
+def quest_tests(data, text):
+    """What `quest_words` wrote, read back. A flag's own name may end in a number."""
+    found = []
+    for words in filter(None, map(str.strip, text.split(","))):
+        name, _, least = words.rpartition(" ")
+        counter = name in data.get("counters", {}) and least.isdigit()
+        found.append([name, int(least)] if counter else words)
+    return found
+
+
+def quests_page(dialog, index=0):
+    """The map's quests in the Loader's Journal: the layout's `quests`."""
+    data = dialog.data
+
+    def rows():
+        return data.setdefault("quests", [])
+    node = record_page(dialog, "Quests in the Journal", rows, index, quests_page,
+                       lambda row: row.get("name") or "New quest", lambda: {"name": ""})
+    if not data["quests"]:
+        del data["quests"]
+    if node is None:
+        dialog.menu.label(dialog.body, "None yet. A quest shows on the Loader's Journal tab as its flags are set.").pack(pady=20)
+        return
+    plain = [("Name", "name", 34), ("Place", "place", 34), ("While open, the Journal says", "told", 60),
+             ("Once finished, it says", "ended", 60)]
+    held = [("Open once any of these is set", "given"), ("Finished once any of these is set", "done"),
+            ("Steps to count", "steps")]
+    fields = form(dialog, [(label, entry(dialog, node.get(key, ""), width)) for label, key, width in plain] +
+                  [(label, entry(dialog, quest_words(node.get(key, [])), 60)) for label, key in held])
+    dialog.menu.label(dialog.body, "Flags from the Quest flags page, with commas between: Asked, Ring found.").pack()
+    dialog.menu.label(dialog.body, "A counter takes a number after its name: Hides 3 holds from 3 on.").pack()
+    dialog.menu.label(dialog.body, "With no flags to open it, the quest shows only once finished. No place: the map's name.").pack()
+
+    def store():
+        words = [field.get().strip() for field in fields]
+        for (_, key, _), text in zip(plain, words):
+            put(node, key, text)
+        for (_, key), text in zip(held, words[len(plain):]):
+            put(node, key, quest_tests(data, text))
+        areaquests.compiled({**data, "quests": [node]})
     dialog.flush = store
 
 
