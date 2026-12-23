@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, areacasts, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
@@ -1596,7 +1596,8 @@ REGIONS_SHORT = {0x01: "Forest", 0x32: "Tyr", 0x33: "Alliance", 0x34: "Pyramid",
 def region_short(region: Optional[int]) -> str:
     if region is None:
         return ""
-    return REGIONS_SHORT.get(region) or f"Area {region:02X}h"
+    from . import areaquests, quests  # (areaquests: an area made with the editor, by the name its map gives it)
+    return REGIONS_SHORT.get(region) or areaquests.place(region, quests.WOTR) or f"Area {region:02X}h"
 
 
 # Quick save, quick load and autosave (quicksave.py) on DSCLOG2's QUICK SAVES: its header's fields past
@@ -1702,6 +1703,7 @@ class RavDiceLog(dicelog.DiceLog):
     HEAT_RETURN = bytes.fromhex("83c4048946fc6a006a01")
     # The thri-kreen's dodge (8654Eh): dicelog's DODGE_RETURN, the sequel's code after its d20 (86599h)
     DODGE_RETURN = bytes.fromhex("83c4043d08007e04b001eb02b0005e")
+    CASTS = "wotr"
     fire_suns_at = None  # (DSCLOG2's FIRE_SUN reads the sheet itself: no header byte for it)
 
     def charm_friend(self, spell: int, caster, target) -> bool:
@@ -3333,6 +3335,8 @@ RavDiceLog.PASS = (
           quiet=False),  # (the chance to hit over the enemy under the pointer)
     _own("large", lambda log, now, loading: log._large.update(log.game, log.tsr_hdr)
          if log._large_bits() is not None else None, says=False),  # (the creature size rule: DSCLOG2's IS_LARGE)
+    _own("casts", lambda log, now, loading: log._casts.update(log.game, log.tsr_hdr)
+         if log.header_holds(areacasts.HEADER["wotr"] + 2) else None, says=False),  # (the area editor's casters: OWN SPELLS)
     _own("untangled", lambda log, now, loading: log._untangled_pass(), says=False),  # (the cahulaks: UNTANGLED)
     _take("learn_lines", phase=dicelog.EACH),  # (a wizard's try at a scroll: DSCLOG2's INT_LEARN)
     _take("take_text", run=lambda log, now, loading: log._take_text(now) if log.text is not None else None),

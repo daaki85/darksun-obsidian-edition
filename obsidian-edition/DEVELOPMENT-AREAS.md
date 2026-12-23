@@ -975,6 +975,8 @@ The view reads the installed game and cannot change it.
   ([GRAPHICS](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights)): drawn at night, and by day where the sky is roofed;
   out when they die; a foe's is a real item on the body. A new map with no `sky` counts as roofed. A
   disguise's light goes out at its `reveal`. A layout with no `light` leaves the marker as it was.
+- `"spells":[8, 200]` on a creature with a `mood` gives it [spells of its own](#a-creatures-own-spells) by number, up
+  to 7 in Shattered Lands and 15 in Wake.
 - **Triggers** adds entries to `triggers`. Each has a `rect` array giving
   column, row, width and height in squares and an `actions` list. Drag the
   orange marker in the area to move it. Shift-click to work underneath.
@@ -1633,6 +1635,41 @@ For stock gear, compare the same party outfit with and without the
 items. Fit the changed pixels inside each private NPC frame. For
 Isles layers use the corresponding race and class, with party combat
 frame 13 for death in eleven-frame banks.
+
+### A creature's own spells
+
+The programs' lists hold the games' own spells only, and the computer gives the mod's no weight. So an actor's `spells`
+(`areacasts.py`; the editor's window is `areaeditspells.py`) get a list of their own:
+
+- The creature's sheet gets a spell set past the program's: 10 to 127 in Shattered Lands, 13 to 126 in Wake. The number
+  is kept from start to start (`areanumbers.py`), because a save holds the sheet. Actors with the same spells share it.
+- The lists travel in the sixth place of the area's row in `dos/<game>-areas.json`. `areacasts.Table` writes them to the
+  helper's table, `OWN_CASTS`: 32 lists, all the installed maps' together. With the mod's new spells switched off, their
+  places stay empty.
+- Each spell has a weight (`rand x weight / 8000h`, the best above 0 is cast) and a kind: at the party, by touch, on
+  itself when hurt, or on itself while the effect isn't on it. The game's own weights and records give both.
+  `OWN`, `HEALS` and `WEIGHTS` hold the rest.
+- `choices` leaves out what does nothing for a creature in a fight, and Wake's Immunity to Undeath, which wards the foes
+  beside the caster too.
+
+What the helpers do at the games' places (OWN SPELLS in `dsclog.asm` and `dsclog2.asm`):
+
+| | Shattered Lands | Wake |
+|---|---|---|
+| the list read as the day's casts are counted, and as a spell is looked up | 5DB0Bh, 5DCBEh | 622A4h, 622EFh, 624C2h, 624E1h, 62E94h, 62ED8h, 62F80h, 62FC4h |
+| a spell's weight | 5A45Eh, 5A48Bh | 5EF46h, 5EF73h |
+| where to cast it | 5A4A2h | 5EF8Ah |
+| the caster's step back from a foe nearer than five squares | 57AD5h | 5BE32h |
+
+- **A touch.** The game draws a creature's target at random from all in sight, and its casters step back before they
+  cast. So one with a touch spell of its own stays, and turns to a foe next to it if the one drawn stands further off.
+- **A level.** The game casts a spell none of the caster's classes has at level 0. For a list of ours it is the best of
+  the creature's class levels.
+- **The casts** are counted at the creature's first turn in a fight, from its classes and levels, times its hit points
+  over its most. A priest hurt at 25 of 90 may have no 6th-level cast at all. Shattered Lands deals a level's casts out
+  over the list's spells of that level. Wake sets each spell's count to 1 before it adds 1 (62336h and 6235Dh), so
+  every spell with a cast left at its level gets two, whatever the level's number.
+- **The game's own aim** adds the foes' hit points in the area and takes off the friends'. Below 1 it doesn't cast.
 
 ### Keep the room for worn equipment
 
