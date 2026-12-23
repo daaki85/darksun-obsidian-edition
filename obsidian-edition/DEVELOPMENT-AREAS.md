@@ -1056,6 +1056,7 @@ private object number as `give` and `take`.
 | if check STR 15 +2 | `{"check":["STR",15,2]}` | GPL 69 at 11D5h, random(19) + 1 against INT minus 10 | GPL 137 at 7A4h, random(19) + 3 against INT |
 | if chance 25 | `{"chance":25}` | GPL 17 at A5Eh, random(99) below 70 | GPL 9 at 197h, below 50 |
 | if hour 6 18 | `{"hour":[6,18]}` | the clock, variable 89h 41 (seconds, 0 at 08:00 of day 1) | the same variable |
+| if festival Dessalia | `{"festival":"Dessalia"}`, or `"any"` | word 140, which the Loader sets each day (`festivals.NUMBER`): the festival's `KINDS` value, `LATER` more after the first year | word 165 |
 | if class Ranger | `{"class":"Ranger"}` | GPL 69 at 115Fh, field 71 then 17 for class bits | GPL 11 at E6Fh, fields 15 and 40 |
 | if race Elf | `{"race":"Elf"}` | GPL 44 at 2F9h, fields 71 and 20 | GPL 89 at 84Eh, fields 15 and 41 |
 

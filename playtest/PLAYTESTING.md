@@ -1565,6 +1565,9 @@ tools, and where each is described:
 - `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
   (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
   then a minute after: the dice log gives the festival line.
+- `festivalday.py sl|rav KIND` goes on to the next day of one festival (2 is Dessalia). Scripts see it only while a dice
+  log runs: in the sequel start `ravdice.py SECONDS` first
+  ([log](logs/2026-12-23-faces-sounds-festivals.md)).
 - In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
   few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
 - **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
@@ -1662,8 +1665,8 @@ tools, and where each is described:
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
   the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
   holds it (mode 3) and a slot in the inventory takes it.
-- **The sequel's script numbers** (the festival's 165) are set only by a writable dice log: `ravdice.py` is read
-  only. For greetings or anything scripts test, attach `python3 -m dsloader dicelog --pid RAVPID` (from
+- **The sequel's script numbers** (the festival's 165) are set only while a dice log runs. `ravdice.py` sets the
+  festival's (2026-12-23). For greetings or anything else scripts test, attach `python3 -m dsloader dicelog --pid RAVPID` (from
   `obsidian-edition/`); `RAV_LOADER=1` on `ravload.sh`, or the game is the stock one.
 
 ## Pictures for the docs

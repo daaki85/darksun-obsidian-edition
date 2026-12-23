@@ -240,11 +240,12 @@ only. A merchant still needs a script to stop trading.
    **Apply**. Use **Scripts** to give him something to say. His face appears
    when the party speaks to him.
 
-Under **Talk**, choose **Face** to override the usual face. The captain,
-son, giant chief, elder and ruler are available in either game. Shattered
-Lands also offers portraits 34, 89, 90 and 111. In Wake of the Ravager
-you can choose 9, 13, 38, 53, 78, 85, 114, 148, 171, 172 and 174.
-The numbers belong to the game you are editing, even for a borrowed speaker.
+Under **Talk**, choose **Faces** to override the usual face. It shows
+every face with the name of who speaks with it, the faces drawn for the
+Grey Isles first. Type part of a name to find one, and click the face you
+want. **Never used** marks the ones the game holds but never shows. A
+number in the box belongs to the game you are editing, even for a
+borrowed speaker.
 
 To spring a trap, try this conversation in the script writer. Replace
 `reveal self` with `reveal-ruler self` for the crowned ruler. Both use
@@ -481,6 +482,16 @@ message Under the false bottom you find a small vial.
 give @cure
 ```
 
+The boxes under the script are for a search that can fail. **While
+locked, say** is for a lock that a key or a thief opens. Put the key
+above it, as `if has @key`. **XP for the thief** goes to the one who picks the
+lock, and to a thief who disarms the trap if you tick **Trapped**. **XP
+for using the key** goes to each of the party. **With nothing to find,
+say** is shown when the tests above fail, and after the find.
+
+**Sounds**, under the script, lists every sound with where the game plays
+it. Choose one and **Play** to hear it, or **Add to the script**.
+
 ### Locks, switches and services
 
 * To check a quantity in the party's packs use **if count @device >= 1**, or
@@ -595,6 +606,11 @@ name `Raiders`. The editor adds a counter for their deaths.
 
 For opening hours, put `if hour 6 18` above a line, an answer or a
 message: it is true from 06:00 until 18:00. `if hour 18 6` is the night.
+
+`if festival any` is true on every festival day of the Merchants'
+Calendar, and `if festival Dessalia` on the days of that one. The others
+are Highest Sun, Lowest Sun, Assalia and Zenalia. The Loader keeps the
+day while its combat log runs, as it does for the festivals in the games' own towns.
 
 A line can have a name: `Line @thanks You did it!`. An answer can then lead
 to `@thanks` instead of a number, and still finds it when you add lines

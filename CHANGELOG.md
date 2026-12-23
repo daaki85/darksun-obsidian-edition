@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Faces, sounds, festivals and the thief's XP in the area editor** (both games, branch `claude/editor-small-gaps`). **New**:
+**Faces** shows every talk face with who has it; **Sounds** lists every sound with where the game plays it, and plays it;
+a search has boxes for its trap, its XP and what it says while locked or empty; `if festival Dessalia` tests the day.
+**Fixed** in Wake of the Ravager: a message on a new map no longer shows the last speaker's face.
+
 **The mod's items and people in the area editor** (both games, branch `claude/editor-mod-items`). **New**: the item lists show
 every item with its picture: the games' own, all the mod makes (Headsman, the bracers, the Hooded Lantern; read from the
 finished objects file, so later ones come by themselves) and those the other maps define. A map can give, take, ask for, sell
