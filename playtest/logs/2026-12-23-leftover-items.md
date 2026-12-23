@@ -12,9 +12,13 @@
 | That party transferred to Wake of the Ravager (`dsloader.ravtransfer`, RAV_LOADER, CREATE CHARACTERS, ADD) | "Metal +2 Shadowseeker", its icon, power and price ([picture](img/2026-12-23-leftover-items/ravager.png)) |
 | Dreaming Eye, the Old Watcher (`n152=264`: elemental fought, promised) | the last sledge, then the lamps in order; the Eye gone, 1,500 XP ([pictures](img/2026-12-23-leftover-items/watcher.png)) |
 | The same with the crawlway open (`n152=776`) | he sees his brother instead |
+| No to Elliam | "Suit yourself. I've got erdlu to feed."; the blank and the sword +1 still there, and he can be asked again |
+| Elliam with no Shadowseeker (the sword made another item, `setitem.py 216 1`) | "Bring me one worth the trouble, and I'll work it in."; the blank stays |
+| A save after his work (`qsave.py 5`), the game closed, `loadquick.sh 5` | the sword +2, 42,800 ceramic (the save deleted after) |
+| No at the well | the game's handholds and "Do you climb down?"; the Tear kept, the well's bit not set |
 
-Not played: Elliam without Shadowseeker, a No to either question, the Watcher once he has his brother's answer, a second
-villager's "The well's running clean." The tests read those from the scripts.
+Not played: the Watcher once he has his brother's answer, a second villager's "The well's running clean." The tests read those
+from the scripts.
 
 **Mended on the way**
 
