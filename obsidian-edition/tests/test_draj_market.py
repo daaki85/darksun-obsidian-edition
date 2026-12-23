@@ -89,16 +89,15 @@ class Builder(unittest.TestCase):
         self.assertEqual(len(bare), 2)
         self.assertFalse(any(struct.unpack_from("<H", bare[0].data, offset)[0] for offset in game.CREATURE_ITEM_LISTS))
 
-    def test_last_words_wait_for_a_click_before_the_fight(self):
-        def order(answers):
-            talk = [{"text": "Take them!", "actions": [{"fight": "self"}], **answers}]
-            scripts = self.scripts(self.actor(10, mood="talk", talk=talk))
-            return [op.code for op in ops(scripts, max(n for kind, n in scripts if kind == "GPL "))]
-        with_fight = order({})
-        self.assertLess(with_fight.index(0x4F), len(with_fight) - 1 - with_fight[::-1].index(0x08))
-        page = [i for i, code in enumerate(with_fight) if code == 0x4F]
-        fight = next(i for i, code in enumerate(with_fight) if code == 0x08)
-        self.assertGreaterEqual(sum(i < fight for i in page), 3)  # (the words, the wait and the clearing)
+    def test_last_words_wait_for_a_click_before_what_they_do(self):
+        """A fight's start and an award's level-up wipe the box."""
+        for action, does in (({"fight": "self"}, 0x08), ({"xp": 1000}, 0x21), ({"leave": True}, 0x5E)):
+            with self.subTest(action):
+                talk = [{"text": "Take them!", "actions": [action]}]
+                scripts = self.scripts(self.actor(10, mood="talk", talk=talk))
+                code = [op.code for op in ops(scripts, max(n for kind, n in scripts if kind == "GPL "))]
+                # (the words, the wait and the clearing)
+                self.assertGreaterEqual(code[:code.index(does)].count(0x4F), 3)
 
     def test_a_crowd_comes_and_goes_by_one_flag(self):
         """An encounter may bring several groups. On the game's own maps, whose ways out clear no visit flag,

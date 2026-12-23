@@ -89,6 +89,10 @@ day and by night the market has its own crowd, with guards who ask questions and
 fight began, on two of the Grey Isles too), a shop shows its own seller's face, and a crowded map no longer leaves someone
 out. **New: the area editor**: someone who talks first and fights later can carry loot.
 
+**Last words wait for a click** (new areas, both games, branch `claude/last-words-wait`). **Fixed**: when someone's last
+line gives experience, starts narration or sends them away, a level-up or the next box wiped what they said before it
+could be read. Every line without answers now waits for a click first, as those before a fight already did.
+
 **Kurzak's door repair checks each leaf** (Shattered Lands, #1365, branch `claude/kurzak-door-leaves`). **Fixed**: the
 repair of the pens' barred doorway (`kurzakdoor.py`) counted the door's leaves together, so two open records of one leaf
 passed for both. Each leaf must now be there exactly once. No save is known to have hit it.
