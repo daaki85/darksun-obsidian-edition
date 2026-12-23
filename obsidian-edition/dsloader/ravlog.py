@@ -28,7 +28,7 @@ from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, areacasts, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
-    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
+    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
@@ -42,7 +42,7 @@ HDR_SIG = b"DSCLOGR1"
 # penalty aren't in the sequel: numbers it never uses (NO_EFFECT and on), so they never match.
 NO_EFFECT = 240
 EFFECTS: Dict[str, object] = {
-    "PARALYZED_EFFECT": 69, "MIRROR_EFFECT": 46, "AFRAID_EFFECT": 35, "ENLARGE_EFFECT": 32,
+    "PARALYZED_EFFECT": 69, "PETRIFIED_EFFECT": 70, "MIRROR_EFFECT": 46, "AFRAID_EFFECT": 35, "ENLARGE_EFFECT": 32,
     "HASTED_EFFECT": 42, "SLOWED_EFFECT": 91, "FIRE_SHIELD_EFFECT": 38, "BLUR_EFFECT": 13,
     "BIOFEEDBACK_EFFECT": 8, "LOW_RESISTANCE_EFFECT": 61, "MIND_BAR_EFFECT": 64, "AFFINITY_EFFECT": 3, "BODY_WEAPONRY_EFFECT": 14,
     "EFFECT_BLESSED": 9, "EFFECT_BLIND": 10, "EFFECT_DETECT_INVIS": 25, "EFFECT_INVISIBLE": 53,
@@ -1278,8 +1278,9 @@ class RavGameData(game.GameData):
         255, Psionic Blast 266)."""
         if not 0 <= spell < SPELLS_END:
             return b""
-        return self.guest.read((self.load_seg + game.SPELLS_SEG) * 16 + game.SPELLS_OFF - 0x10 + spell * game.SPELL_SIZE,
-                               game.SPELL_SIZE)
+        rec = self.guest.read((self.load_seg + game.SPELLS_SEG) * 16 + game.SPELLS_OFF - 0x10 + spell * game.SPELL_SIZE,
+                              game.SPELL_SIZE)
+        return prismatic.record(rec, self.ray) if spell == prismatic.SPELL else rec
 
     def spell_rules(self, spell: int) -> Optional[game.SpellRules]:
         """SL's (the save modifier in the record's +1Fh bits 1-4: the saving throw's 66E99h), for all the
@@ -1938,6 +1939,12 @@ class RavDiceLog(dicelog.DiceLog):
                 (self.tsr_hdr + combatlog.TSR_PANEL_ON, combatlog.TSR_KEYS + 2 - combatlog.TSR_PANEL_ON)]
         self.guest.allow(want)
         return True
+
+    def _moonlight_pass(self) -> None:
+        from . import moonlight
+        hours = moonlight.Hours(sequel=True)
+        with self._writable(hours.ranges(self.game)):
+            hours.update(self.game)
 
     def _relight_torches(self) -> List[str]:
         from . import lightart, ravitems, torchfuel
@@ -3361,6 +3368,7 @@ RavDiceLog.PASS = (
     _own("memory", lambda log, now, loading: log._memory_pass(), dicelog.EFFECTS, quiet=True),  # (heapcheck)
     _take("loading"),
     _take("torch_fuel"),
+    _take("moonlight"),  # (the sword's plus and dice by the hour)
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
     _own("saved_items", lambda log, now, loading: log._mend_items(), dicelog.LOADED, says=False),

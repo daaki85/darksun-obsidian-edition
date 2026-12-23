@@ -713,7 +713,7 @@ No game play is needed for these.
 - **The area editor's five pictures** (`docs/area-editor/`): run `python3 -m dsloader.editor` from a scratch copy of
   `obsidian-edition/` (`cp -r` to /tmp), so **New from** and **Save** can't touch the repository's `areas/`.
   Xvfb 1440x900 on a display of its own. The game folder must have had a Loader start, so the Isles' layouts show under
-  **Free areas** (17, 23, 32 and 46 to 98 are left; delete the copy's `draj/`, which holds 46, 47 and 48). With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
+  **Free areas** (17, 23, 32 and 49 to 98 are left; Draj's three maps hold 46, 47 and 48). With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
   clear with End and BackSpace, not Ctrl+A; in a text box Ctrl+slash selects all. `sl-ground-1x`: New from 2 into
   17, Art from area 3, the doorway of AREA-EDITOR's example (2; 59 57 5 1; 61 60), 1x. `wotr-objects-2x`: New from
   50 into 53, Find 12, select the Preserver, 2x. `talk`: the Druid (43) on area 17, a quest flag The watch,

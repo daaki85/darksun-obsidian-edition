@@ -1785,7 +1785,7 @@ class SpecializeTests(unittest.TestCase):
                 with self.subTest(item_type=typ):
                     want = 15 - game.elf_weapon(elf, typ)
                     self.assertEqual(self.attack(2, typ, rules=0, race=game.ELF_RACE, missile=missile)[1], want)
-            self.assertEqual(sum(game.elf_weapon(elf, t) for t in specialize.KIND_OF_TYPE), 15)
+            self.assertEqual(sum(game.elf_weapon(elf, t) for t in specialize.KIND_OF_TYPE), 16)
             for race in range(1, 9):
                 with self.subTest(race=race):
                     want = 14 if race == game.ELF_RACE else 15

@@ -147,6 +147,7 @@ OBSIDIAN_LOTULIS_TYPE, BONE_GREAT_SWORD_TYPE = GAME_TYPES + 42, GAME_TYPES + 43
 # rules (a druid kreen wears it); AC 1, 0 and 0 with the plus on top
 KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE = GAME_TYPES + 44, GAME_TYPES + 45, GAME_TYPES + 46
 TORCH_TYPE, LANTERN_TYPE = GAME_TYPES + 47, GAME_TYPES + 48
+MOONLIGHT_TYPE = GAME_TYPES + 49  # (moonlight.py's obsidian long sword; the helpers' MOON_SWORD)
 KREEN_TYPES = (KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE)
 # ... and the sequel's type each is for a party carried across: five plain ones the sequel's own (its OBJEX's),
 # the darts (wood; the sequel's are of stone or of none) and the metal, obsidian and bone ones the mod's own
@@ -506,6 +507,7 @@ ENLARGE_EFFECT = 16
 # Paralyzed (Hold Person, Hold Monster...): with Out Cold, what the game calls helpless (GameData.helpless):
 # no saving throw, and a weapon's blow does double damage (the attack routine's damage x2, 58B0Dh)
 PARALYZED_EFFECT, HELPLESS_TIMES = 34, 2
+PETRIFIED_EFFECT = -1  # (the sequel's alone: ravlog.EFFECTS)
 IMAGE_CHANCE, REFLECT_CHANCE = 75, 50  # (an image taking a blow or a foe's spell: DSCLOG's)
 FRIENDS_MOST, SPOOK_MOST = 25, 6
 FLAMING_SPHERE = 14  # (once Cat's Grace's place)
@@ -1442,6 +1444,7 @@ class GameData:
     psionic_first = PSIONIC_FIRST  # (the first psionic power's spell number: the sequel's view has its own)
     keeps_year_count = True  # (aging's year count in the game's flags 798-806: the sequel's view has none)
     sequel = False  # (tyrcalendar's start year: Wake of the Ravager's view opens a year later)
+    ray: Optional[int] = None  # (the ray Prismatic Spray, the sequel's, is striking with: prismatic.RAYS)
 
     def __init__(self, guest: GuestMemory, ds: int, rules: Optional[int] = None):
         self.game_dir = None

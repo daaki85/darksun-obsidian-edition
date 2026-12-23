@@ -1543,6 +1543,10 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
         added["RDFF", kraxis.OBJECT] = commander
     from . import npcgear
     added.update(npcgear.object_chunks({**chunks, **added}))
+    from . import messengers  # (the messengers past the first, and their scrolls: the first's figure, sword and all)
+    riders = messengers.object_chunks({**chunks, **added})
+    items.update(riders)
+    added.update(riders)
     out = with_chunks(data, added, room)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return True, tuple(sorted(n for (k, n) in items if k == "RDFF" and ("RDFF", n) not in chunks)), \
@@ -1634,6 +1638,8 @@ def which(rec: bytes) -> Optional[str]:
     from . import areaitems, arms, game, npcitems, ring
     if len(rec) < game.ITEM_SIZE:
         return None
+    if areaitems.OBJECT_FIRST <= -struct.unpack_from("<h", rec, 0)[0] < areaitems.OBJECT_FIRST + 300:
+        return None  # (a layout's own item keeps its own picture: Draj's Cloak of Protection +2, its Jaguar Helm)
     kind, = struct.unpack_from("<H", rec, game.ITEM_TYPE)
     if kind == game.BONE_HELM_TYPE:
         return "Bone Helm"
@@ -1730,9 +1736,8 @@ def which(rec: bytes) -> Optional[str]:
         return MAGIC_KINDS[kind]
     if kind == game.GYTHKA_TYPE and plus == 1 and struct.unpack_from("<H", rec, game.ITEM_NAME)[0] == arms.GYTHKA_NAME:
         return "Kreenfang"  # (by its name too: the Elven Leader's Gythka +1, +2 only with world magic, isn't)
-    if kind == game.CLOAK_TYPE:  # (a layout's, Draj's +2, has its own picture: areaitems)
-        obj = -struct.unpack_from("<h", rec, 0)[0]
-        return None if areaitems.OBJECT_FIRST <= obj < areaitems.OBJECT_FIRST + 300 else "Cloak of Protection +1"
+    if kind == game.CLOAK_TYPE:
+        return "Cloak of Protection +1"
     if ring.is_ring(rec) and plus == 1:
         name, = struct.unpack_from("<H", rec, game.ITEM_NAME)
         if name == ring.NAME_ENTRY:

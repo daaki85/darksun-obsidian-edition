@@ -1264,6 +1264,20 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("kit_cure", 0x66545, bytes.fromhex("50e9c8f2"), _site(206, 4)),
     Patch("avenger_cause_area", 0x7E7A6, bytes.fromhex("8946ec"), _site(207, 3)),
     Patch("avenger_cause_one", 0x7F727, bytes.fromhex("8946fa"), _site(208, 3)),
+    # Prismatic Spray's seven rays, the Player's Handbook's (Daaki's choice, 2026-12-23): DSCLOG2's PRISMATIC SPRAY.
+    # AVENGER_AREA's site above picks each creature's ray and puts it in the spell's record in memory
+    # (prismatic.RAYS); PR_DONE (site 130) back from the routine that did it to the creature (7E7D6h: "mov ah,0 /
+    # or [bp-22h],ax") puts the record back, and comes to the same creature again while it has a ray left; PR_LOAD
+    # (site 131) where the record is read from the file (21834h: "mov [0F4Bh],si") puts the ray in it again
+    Patch("prismatic_spray_next", 0x7E7D6, bytes.fromhex("b4000946de"), _site(130, 5)),
+    Patch("prismatic_spray_record", 0x21834, bytes.fromhex("89364b0f"), _site(131, 4)),
+    # Petrified holds a creature as Paralyzed does. The game gives the effect (70), names it on the portrait and takes it off
+    # as a fight ends, but nothing ever asked for it: a creature of stone fought on. Its tests of Paralyzed (69, bit 5 of the
+    # effects' byte 8) take 70 (bit 6) too, "test byte [bp-N],20h" made 60h: whether a creature can do a thing (84EAFh),
+    # its turn passed over (85211h), its attacks a round (858AEh)
+    Patch("petrified_acts", 0x84EAF, bytes.fromhex("f646f820"), bytes.fromhex("f646f860")),
+    Patch("petrified_turn", 0x85211, bytes.fromhex("f646f220"), bytes.fromhex("f646f260")),
+    Patch("petrified_speed", 0x858AE, bytes.fromhex("f646f820"), bytes.fromhex("f646f860")),
     # A kit's own hit die and PSP at creation (DSCLOG2's CR_DIE, CR_PSP; KIT_REROLL on the kit page): the
     # creation hit points' most, a level's die (6D28Fh, SL's 65677h); the creation PSP routine's end
     # (6D85Eh: its WIS bonus and "pop bp / retf" made the site, then "xor ax,ax / jmp short" back to it for
@@ -1843,6 +1857,12 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "rift_range": (113, 0x01, b"\xff\xff\x00", b"\xc8\x00\x00"),
     "rift_effect": (113, 0x19, b"\x00", b"\x22"),
     "rift_time": (113, 0x04, b"\x16", b"\x00"),
+    # Prismatic Spray (90): its record gave each creature 1d4 points and Petrified for no time, and a save of no kind,
+    # which always failed. The mod gives each its ray (prismatic.py, DSCLOG2's PRISMATIC SPRAY), so the record's own
+    # dice and effect are none, its damage magic's, and its save the ray's (against a spell here)
+    "prismatic_spray_effect": (90, 0x19, b"\x46\x01\x02", b"\x00\x00\x02"),
+    "prismatic_spray_dice": (90, 0x1D, b"\x08\x04", b"\x01\x00"),
+    "prismatic_spray_save": (90, 0x1F, b"\x01", b"\xa1"),
     # Incendiary Cloud (93): a flat 1d4 a round at any level; the book's fire grows with its caster (1d2 a level in
     # its hottest round, half in the rounds either side: 2d2 a level in all). The game's cloud burns for all its
     # 5-10 rounds, and its damage counts the caster's level up to 10 (game.SPELL_LEVEL_CAP: the cloud's pass gave
@@ -2336,7 +2356,8 @@ LANTERN_TYPE = TORCH_TYPE + 1
 # takes the sequel's metal leg armour (63), AC 1 as SL's mended 24 is.
 SL_GREY_ARMS_RECORD = bytes.fromhex("000000003200fa000403000000000080" "6f120100")
 GREY_ARMS_OWN = LANTERN_TYPE + 1
-RAV_TYPE_COUNT = GREY_ARMS_OWN + 1  # (ALL 4's rows in the Loader's copy)
+MOONLIGHT_OWN = GREY_ARMS_OWN + 1  # (moonlight.py's sword, SL's record: DSCLOG2's MOON_SWORD)
+RAV_TYPE_COUNT = MOONLIGHT_OWN + 1  # (ALL 4's rows in the Loader's copy)
 
 
 def wotr_type(sl: bytes) -> bytes:
@@ -2376,6 +2397,7 @@ def rav_kinds() -> Dict[int, int]:
                     if game.GAME_TYPES <= t < game.GAME_TYPES + MOD_TYPES})
         out.update({EXTRA_FIRST + i: specialize.KINDS.index(kind) for i, t in enumerate(SL_EXTRA_TYPES)
                     if t in types})
+        out.update({mod_type(t): specialize.KINDS.index(kind) for t in types if t == game.MOONLIGHT_TYPE})
     return out
 
 
@@ -2421,6 +2443,8 @@ def sequel_weapon_type(sl_type: int) -> Optional[int]:
 
 def mod_type(sl_type: int) -> int:
     """The sequel's number for the mod's Shattered Lands item type SL_TYPE (115 on; the Chitinward's KREEN_OWN on)."""
+    if sl_type == game.MOONLIGHT_TYPE:
+        return MOONLIGHT_OWN
     if sl_type == game.LANTERN_TYPE:
         return LANTERN_TYPE
     if sl_type == game.TORCH_TYPE:
@@ -2758,7 +2782,7 @@ def mod_types_table(types: bytes) -> bytes:
             out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,)
                                              + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE))
-                                             + (SL_GREY_ARMS_RECORD,))
+                                             + (SL_GREY_ARMS_RECORD, npcitems.TYPES[game.MOONLIGHT_TYPE - game.GAME_TYPES]))
 
 
 # The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a

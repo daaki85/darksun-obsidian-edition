@@ -2722,7 +2722,11 @@
           "text": "Any sign of Toma? His skimmer had a red sail.",
           "if": "Asked about Toma",
           "answers": [
-            {"text": "  We found Toma. He sent this.", "next": 8, "if": {"has": {"item": "toma-tally"}}},
+            {
+              "text": "  He's at the cliff. He says to stay away.",
+              "next": 8,
+              "if": {"has": {"item": "toma-tally"}}
+            },
             {"text": "  Who buys your salt?", "next": 5},
             {"text": "  What lives out here?", "next": 6},
             {"text": "Goodbye."}
@@ -2734,7 +2738,11 @@
             {"text": "  Who are you?", "next": 4},
             {"text": "  Who buys your salt?", "next": 5},
             {"text": "  What lives out here?", "next": 6},
-            {"text": "  We found Toma. He sent this.", "next": 8, "if": {"has": {"item": "toma-tally"}}},
+            {
+              "text": "  He's at the cliff. He says to stay away.",
+              "next": 8,
+              "if": {"has": {"item": "toma-tally"}}
+            },
             {"text": "Goodbye."}
           ]
         },

@@ -930,7 +930,7 @@ better on the first kind of save alone, Paralyzation, Poison or Death Magic (Daa
 the game's; the save is both helpers': `cloak_save` in DSCLOG, `p_spider` in DSCLOG2's `PROT_SAVE`, and in the
 sequel's race and poison save too (`RACE_POISON`). `GameData.arachnida` gives the log and the sheets the same 4.
 
-A Grey Isles item's power is a spell on its wearer, and on a weapon a spell on whoever it hits: `wornpower.wear`
+A Grey Isles item's power is a spell on its wearer, and on a weapon a spell on whoever it hits: `wornpower.worn`
 leaves a weapon's out, or a shopkeeper with a Smoking Mirror in stock stands Afraid of it.
 
 Tests: `tests/test_vendor_magic.py`. Verified: [log](../playtest/logs/2026-12-22-vendor-magic.md).
@@ -955,7 +955,7 @@ The mod's rule:
   pairs it struck (`AOO_PAIRS`: striker's creature, mover's) forgotten.
 - **A step** (`AOO_TEST`, at the free attack's distance test): the blow when the mover's last square (its
   square less the step just made, the walk's +11h) was beside the slot and its square now isn't, and the slot
-  may strike (`AOO_MAY`: a blow left, other sides, not helpless or Afraid, the pair not struck yet; with all 16 of `AOO_PAIRS`' places taken the blow is still struck, the pair not kept). The
+  may strike (`AOO_MAY`: a blow left, other sides, not helpless, Afraid or, in the sequel, Petrified (`AOO_BARRED`), the pair not struck yet; with all 16 of `AOO_PAIRS`' places taken the blow is still struck, the pair not kept). The
   striker's turn flags, attacks made and used and facing are kept (`AOO_KEEP`) and put back after
   (`AOO_POST`), so the blow is free; `AOO_ONE` makes a character's blow one swing (SL `AOO_SWING` at the swing
   loop's test, the sequel the loop's `SF_SITE`).
@@ -1377,7 +1377,7 @@ spells](DEVELOPMENT-AREAS.md#a-creatures-own-spells) has the choice). Two faults
 - **Wake of the Ravager** gives its wizard spells 66 to 114 and its priest spells 205 to 234, all but Wall of Fire, the weight 0 (3C78h:0000h, a
   byte a spell). The log gives six of them `areacasts.WEIGHTS`' numbers, unless the box is unticked. Harm stays at 0: a stock caster steps back before it
   casts, so a touch hardly ever lands.
-  Prismatic Spray does little when cast, by anyone: 1d4 hit points, and Petrified for no time (its record's +04h is 0d1 + 0).
+  Prismatic Spray is cast with [its seven rays](DEVELOPMENT-CONTENT.md#prismatic-sprays-seven-rays).
 
 `enemyspells.Switch` writes the words or bytes in the running game when the box changes, and only over the other value it knows. The
 casts are counted at a creature's first turn in a fight, so in Shattered Lands one that has had its turn takes the change in

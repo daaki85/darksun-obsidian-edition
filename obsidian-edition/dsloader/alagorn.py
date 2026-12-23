@@ -322,6 +322,10 @@ ISLES = {
                "lived on tax collectors."),),
     RINGS: (("Ring of Fire Resistance",
              "A smith in Urik had the Ring of Fire Resistance made. He'd burned his beard off twice."),),
+    # (Master of the Two Moons is Tectuktitlay's own title: the 1991 Dark Sun set, PDF p. 168)
+    SWORDS: (("Moonlight",
+              "Moonlight! Tectuktitlay put his magic into it under both moons. Then he gave it to his high "
+              "templar. How did you get it away from him?"),),
     # (the Smoking Mirror: Draj's emblem, and the coward's reflection that strangles him; the Flowery Wars and their
     # stone-edged clubs: Veiled Alliance pp. 39-41)
     WEAPONS: (("Smoking Mirror",
@@ -329,20 +333,30 @@ ISLES = {
                "shape. Then it climbs out and strangles him."),
               ("Maca",
                "The Draji swing clubs like this Maca in their Flowery Wars. Most of them lose their obsidian "
-               "teeth in the first fight. This one hasn't lost any."),),
+               "teeth in the first fight. This one hasn't lost any."),
+              ("Stoneheart",
+               "That's a golem's heart on a stick! It's still humming. Put it down slowly, and over there."),),
     ARMOUR: (("Grey Scale Chest",
               "That's the chest piece of the Grey Scale! The Druid of the Grey Isles made it for his son. "
               "Then the boy's mother ran off with him, and all the Druid had left was the armor."),
              ("Grey Scale Helm",
               "That's an old helm, but the Druid of the Grey Isles has worked on it! He put all four "
-              "elements into it, and they hate each other."),),
+              "elements into it, and they hate each other."),
+             # (Draj's jaguar warriors and the last jaguars, and the great pyramid: Veiled Alliance pp. 39-41)
+             ("Jaguar Helm",
+              "Draj's best warriors wear a jaguar's head into battle, like this Jaguar Helm. Soon they'll have "
+              "more warriors than jaguars!"),
+             ("Moonscale",
+              "The Moon Priests of Draj scrub this Moonscale before every feast. I hear the last priest who "
+              "scratched it went up the pyramid himself."),),
 }
 AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Grey Scale Chest": "25/chest",
               "Grey Scale Helm": "25/helm", "Ring of Fire Resistance": "36/fire-ring",
               "Smoking Mirror": "46/smoking-mirror", "Maca": "46/maca",
-              "Cloak of Arachnida": "46/arachnida-cloak"}
-# ... and the new areas' of a kind he tells of already
-AREA_MORE = {"Cloak of Protection": "46/protection-cloak"}
+              "Cloak of Arachnida": "46/arachnida-cloak", "Stoneheart": "46/stoneheart", "Moonlight": "48/moonlight",
+              "Jaguar Helm": "48/jaguar-helm", "Moonscale": "48/moonscale-chest"}
+# ... and the new areas' of a kind he tells of already, there or above
+AREA_MORE = {"Cloak of Protection": ("46/protection-cloak",), "Moonscale": ("48/moonscale-arms", "48/moonscale-legs")}
 
 
 def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: bool = True,
@@ -351,8 +365,10 @@ def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: boo
     AREA_ITEMS (each identity's object number)."""
     numbers = area_items or {}
     pictures = {name: [-numbers[identity]] for name, identity in AREA_ITEMS.items() if identity in numbers}
-    pictures.update((name, _pictures(name) + [-numbers[identity]]) for name, identity in AREA_MORE.items()
-                    if identity in numbers)
+    for name, identities in AREA_MORE.items():
+        more = [-numbers[identity] for identity in identities if identity in numbers]
+        if more:
+            pictures[name] = (pictures.get(name) or _pictures(name)) + more
     out = []
     for kind in (SWORDS, WEAPONS, RINGS, ARMOUR, SHIELDS, NECKLACES, CLOTHES, OTHER, *OWN):
         if SCRIPT_OF.get(kind, OWN_SCRIPT) != script:

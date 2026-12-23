@@ -171,6 +171,19 @@ class ShatteredLands(unittest.TestCase):
                          [0x18, 0x3E, 0x54, 0x4F, 0x4F, 0x4F, 0x54, 0x31, 0x67, 0x64])
         self.assertEqual([added[i].args[0][1] for i in (2, 6)], [0, 30])
 
+    def test_narration_wears_no_speakers_face(self):
+        """Where nobody is speaking in the stock script, a scene's message still goes under the emblem: the last person
+        spoken to, on another map even, kept their face over "The pens are quiet" (played, 2026-12-23)."""
+        hook = {"script": 137, "before": 1930, "if": "Told", "instead": True}
+        for actions, codes in (([{"message": "The pens are quiet."}], [0x18, 0x3E, 0x54, 0x4F]),
+                               ([{"set": "Pact"}], [0x18, 0x3E, 0x16, 0x19])):
+            with self.subTest(actions):
+                code = ops(build("sl", hooks=[hook | {"actions": actions}])[1], 137)
+                added = code[at(code, code[at(code, 1930)].args[0][1]):]
+                self.assertEqual([op.code for op in added[:4]], codes)
+                if codes[2] == 0x54:
+                    self.assertEqual(added[2].args[0], ("n", 0))
+
     def test_a_scene_ends_as_the_part_it_stands_in_for(self):
         """31h ends everything, the area's arrival too: a part of a script that the map's own calls goes back by 19h
         or 15h (Draj's old pens: GPL 137 at 78Ah brings the guards back, and 31h there left the doors shut)."""

@@ -140,7 +140,7 @@ WEAPON_SHAPES: Dict[int, str] = {
     3: STAFF, 80: STAFF,
     4: SHIELD, 16: SHIELD, 34: SHIELD, 83: SHIELD, game.METAL_SHIELD_TYPE: SHIELD,  # (the last worldgear.py's Ironbulwark)
     0: SLING, 64: SLING, 1: BOW, 69: BOW, 48: CHATKCHA,
-    47: SWORD,  # (Dragonsbane, El's Drinker)
+    47: SWORD, game.MOONLIGHT_TYPE: SWORD,  # (Dragonsbane, El's Drinker)
     # the Loader's own weapons (game.py): a new warrior's (weaponchoice.py) and the world's
     game.BONE_SHORT_SWORD_TYPE: SHORT_SWORD, game.OBSIDIAN_SHORT_SWORD_TYPE: SHORT_SWORD, game.METAL_SHORT_SWORD_TYPE: SHORT_SWORD,
     game.BONE_AXE_TYPE: AXE, game.OBSIDIAN_AXE_TYPE: AXE,

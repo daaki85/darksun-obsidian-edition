@@ -1,6 +1,7 @@
 # Draj: the way in once the war is won
 
-2026-12-22, Shattered Lands in DOSBox from `pens-after-arena`, `obsidian-edition/draj/areas/sl/` copied into
+2026-12-22, Shattered Lands in DOSBox from `pens-after-arena`, Draj's layouts
+([now in `areas/sl/`](../../obsidian-edition/areas/sl/DRAJ.md), then in a folder of their own) copied into
 `areas/sl/` for the play and taken out after it. The win was faked in memory (`gameflags.py 138=1`, autosave off,
 nothing saved), so the last battle itself and a save from after it weren't played.
 

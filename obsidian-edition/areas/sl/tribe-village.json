@@ -5978,7 +5978,7 @@
           "answers": [{"text": "  Sing us one of your hunting songs, Dirssa.", "next": 11}]
         },
         {
-          "text": "Our hunters saw you go into the house's warehouse. You came out without our young. Go, before I gut you.",
+          "text": "You walked away from our young, unscaled. Go, before I gut you.",
           "if": "Kept the secret",
           "answers": [{"text": "Goodbye."}],
           "unless": "Pens freed"
@@ -6032,7 +6032,7 @@
         },
         {"text": "Hunter! The unscaled want to bleed. Gut them!", "actions": [{"fight": "Champion"}]},
         {
-          "text": "You smell of fear. All of you! It has fed us for so long....",
+          "text": "Songs? What songs? You smell of fear, all of you! It has fed us for so long....",
           "actions": [{"set": "Dirssa unmasked"}, {"reveal": ["self", "Chief's guard"]}]
         }
       ],
@@ -6066,7 +6066,7 @@
           ]
         },
         {
-          "text": "The tribe is mine to guide now. May you always find prey.",
+          "text": "The tribe is mine to guide now. The spirits are quiet.",
           "if": "Relic given",
           "answers": [
             {
@@ -6100,7 +6100,7 @@
           "if": "Kept the secret",
           "answers": [
             {
-              "text": "  Kivssan's spirit spoke to us.",
+              "text": "  Kivssan says that isn't Dirssa.",
               "if": "Kivssan spoke",
               "unless": "Tribe gathered",
               "next": 15
@@ -6133,7 +6133,7 @@
           "answers": [
             {"text": "  What happened to Kivssan?", "next": 9},
             {
-              "text": "  Kivssan's spirit spoke to us.",
+              "text": "  Kivssan says that isn't Dirssa.",
               "if": "Kivssan spoke",
               "unless": "Tribe gathered",
               "next": 15
@@ -6165,7 +6165,7 @@
             },
             {"text": "  What's wrong here?", "next": 12},
             {
-              "text": "  Kivssan's spirit spoke to us.",
+              "text": "  Kivssan says that isn't Dirssa.",
               "if": "Kivssan spoke",
               "unless": "Tribe gathered",
               "next": 15
@@ -6204,7 +6204,7 @@
           "answers": [{"text": "  We'll get them out.", "next": 13}, {"text": "Goodbye."}]
         },
         {
-          "text": "A warding mark guards that door. Our hunters heard the guards say 'salt road' to pass it.",
+          "text": "There is a warding mark on the door. Our hunters heard the guards say 'salt road' to pass it.",
           "actions": [{"set": "Know the word"}],
           "answers": [{"text": "Goodbye."}]
         },
@@ -6319,17 +6319,21 @@
       "talk": [
         {
           "if": "Village roused",
-          "text": "You cut down my people. Keep away from me!",
+          "text": "You cut down my people. Come closer, and I will cut you down.",
           "answers": [{"text": "Goodbye."}]
         },
         {
           "if": "Pens freed",
           "text": "You opened the cages. I know your smell now, and I will not hunt you.",
-          "answers": [{"text": "  What do you hunt?", "next": 3}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What do you hunt?", "next": 4}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "Stay out of the shallows, unscaled. You will scare off my prey.",
+          "answers": [{"text": "  What do you hunt?", "next": 4}, {"text": "Goodbye."}]
         },
         {
           "text": "I hunt the shallows. The silt runners take my prey by day, and the floaters come at night.",
-          "answers": [{"text": "  How do you fight the floaters?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  How do you fight the floaters?", "next": 5}, {"text": "Goodbye."}]
         },
         {"text": "We do not. We stay by the fire until dawn.", "answers": [{"text": "Goodbye."}]}
       ]
@@ -6354,7 +6358,7 @@
       "talk": [
         {
           "if": "Village roused",
-          "text": "You cut down my people. Keep away from me!",
+          "text": "Get away from my hides. You have killed enough.",
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -6450,6 +6454,11 @@
       "mood": "talk",
       "group": "Spirit",
       "talk": [
+        {
+          "if": "Dirssa unmasked",
+          "text": "My tribe has seen what Dirssa was. Now I can rest, unscaled ones.",
+          "answers": [{"text": "Goodbye."}]
+        },
         {"text": "Show my tribe what Dirssa is.", "if": "Kivssan spoke", "answers": [{"text": "Goodbye."}]},
         {
           "text": "You left our hatchlings in the house's cages. The dead see that. Go.",
@@ -6459,19 +6468,19 @@
         },
         {
           "text": "You walk where I fell, unscaled ones.",
-          "answers": [{"text": "  Who are you?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who are you?", "next": 5}, {"text": "Goodbye."}]
         },
         {
           "text": "Kivssan. I was chief of this tribe, until Dirssa gutted me.",
-          "answers": [{"text": "  Why did he do it?", "next": 5}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Why did he do it?", "next": 6}, {"text": "Goodbye."}]
         },
         {
           "text": "He went to the black ruins alone. One day later he came home, and he had forgotten our hunting songs.",
-          "answers": [{"text": "  Forgotten them?", "next": 6}]
+          "answers": [{"text": "  Forgotten them?", "next": 7}]
         },
         {
           "text": "Every hatchling knows them. He did not know one, and he hit ten times as hard. I fought a thing with Dirssa's face.",
-          "answers": [{"text": "  What do you want from us?", "next": 7}]
+          "answers": [{"text": "  What do you want from us?", "next": 8}]
         },
         {
           "text": "Show my tribe what it is, unscaled ones.",
