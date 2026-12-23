@@ -1,5 +1,7 @@
 # New talk portraits for the people of Draj (2026-12-23)
 
+**For the work that is left, use `2026-12-23-portraits-all-the-rest.md` instead of this note.** It has everything in one batch.
+
 Daaki wants you to paint the talk portraits for the City of Draj chapter of Shattered Lands. Today its people borrow the portraits of other people in
 the game, and Daaki's rule is: "We shouldn't reuse portraits from other NPCs." There are **43 portraits in five batches** (33 for Draj, and ten for the Grey Isles: two in batch 3, eight in batch 5), the most important first.
 **Portraits only.** Claude does the code, maps, texts, stats and map figures.
