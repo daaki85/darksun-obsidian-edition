@@ -570,9 +570,8 @@ class CampaignTests(unittest.TestCase):
                 self.assertEqual(party.count([("n", gpl.PARTY), ("n", 100)]), 1)  # The key alone.
         layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
         box = next(a for a in layout["actors"] if a.get("use", {}).get("trap"))
-        box["use"]["actions"].append({"give": "skimmer-key"})
-        with self.assertRaisesRegex(ValueError, "Skill XP on a trap"):
-            arealimits.preview(areas.Stock(SL, "sl"), layout)
+        box["use"]["actions"].append({"give": 1184})
+        self.assertTrue(arealimits.preview(areas.Stock(SL, "sl"), layout))  # paid only once the find is kept
 
     def test_floaters_and_hadra_are_created_never_placed(self):
         stock = areas.Stock(SL, "sl")
@@ -711,9 +710,10 @@ class CampaignTests(unittest.TestCase):
                 scripts, fields = gpl.load_scripts((dos / "GPLDATA.GFF").read_bytes())
                 rewards = [-op.args[1][1] for (k, n), data in scripts.items() if k == "GPL " and (k, n) not in stock.scripts
                            for op in gpl.decode(data, fields) if op.code == 0x39 and op.args[1][0] == "n"
-                           and -op.args[1][1] in (key, 2514, 2274, 1233, 2752, 1018, 2498, 1016)]
+                           and -op.args[1][1] in (key, 2514, 2274, 1233, 2752, 2754, 1018, 2498, 1016)]
                 # With new items off the sword and the lotulis searches give Arrows +2 too.
                 self.assertCountEqual(rewards, [key, 2514 if enabled else 2274, 1233, 2752 if enabled else 1233,
+                                                 2754 if enabled else 1233,
                                                  2498 if enabled else 1016] + ([] if enabled else [2274, 2274]))
             with patch.object(areas, "LAYOUTS", dos / "removed"):
                 restored = build(True)

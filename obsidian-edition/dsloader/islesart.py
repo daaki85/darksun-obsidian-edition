@@ -70,6 +70,7 @@ LOOKS = {
     "bone-heap": 282,  # Animal Bones
     9565: 297, 1309: BOWL,  # (the game's own scenery, by object: Shelf; its bowl is the "Elder's Bowl")
     10485: GATE,  # (a length of the bone fence)
+    9902: 188,  # (the game's own bones on the ground, which it never lets anyone search: Skeleton)
 }
 
 # Pieces whose Shattered Lands picture also holds the shade they throw. It falls south-east, past the
@@ -162,11 +163,6 @@ def tile(game, donor, number, palette, alternate=False):
         r, g, b = drawn["colours"][i]
         mapping[i] = min(choices, key=lambda c: (r-c[1][0])**2 + (g-c[1][1])**2 + (b-c[1][2])**2)[0]
     return icons.encode([[mapping[p] for p in indices[j:j+16]] for j in range(0, 256, 16)])
-
-
-def look(ref):
-    """The Look box's name number for a piece a script works, ours or the game's own."""
-    return LOOKS.get(ref if type(ref) is int else scenery(ref))
 
 
 def scenery(ref):

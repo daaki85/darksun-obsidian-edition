@@ -80,6 +80,16 @@ mantle in the arena's opening show again (Shattered Lands; his dagger had given 
 player's own that uses the number of one of the mod's maps is the one left out, with a line saying why; before, it
 could push out the mod's maps (`areas.py`; `areas/sl-numbers.json` names each shipped map's file). Both games.
 
+**Four magic items move to the Grey Isles** (Shattered Lands, branch `claude/isles-item-moves`). **Changed**: Greenbright
+goes from Arant to an old grave in the burial court of the ruins of the curse, the Boots of Speed from Dagger to the
+trapped chest in the fear maze, Headsman from the arena Announcer to the captain of House Tsalaxa's guards, who had no
+weapon, and Pehtucl's Ring of Protection +1 to Dirssa, the tribe's false chief, who wears it in his true shape. Without the Isles they stay with their old owners. The wizards' Bracers of Defense change: Dagolar's AC 2 pair is now AC 5, and Wyrmias's AC 5
+pair AC 4, the same as Balkazar's, as Dagolar is met much earlier. **New**: a second Eternal Light Coin, on a skeleton in the
+giants' cove. **Fixed**: a find in the new maps said "You can't carry any
+more!" when the party already had the same item, and could be taken again and again; the area builder's `quantity` condition
+counted no higher than one for the same reason. The game's plain scenery can be searched (the eye never found it).
+**Dev**: a trapped find with `skill_xp` may hold items; an actor with `unmasked` gives its `loot` to the true form; someone who loses a moved item is drawn with the weapons they have left.
+
 **The Grey Isles' items cross to Wake of the Ravager** (Wake of the Ravager, branch `claude/isles-items-to-wake`).
 **Fixed**: the party transfer didn't know the item types and names that the Isles layouts make, so Grey's Scale's chest
 and helm and the silt runners' Javelin and Short Sword came across as nameless keepsakes that couldn't be worn or

@@ -7016,7 +7016,8 @@
     "Starlight": 182,
     "Street roll": {"number": 176, "bit": 9},
     "Night roll": {"number": 176, "bit": 10},
-    "Mask called": {"number": 176, "bit": 11}
+    "Mask called": {"number": 176, "bit": 11},
+    "Old grave": {"number": 176, "bit": 12}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
@@ -7105,6 +7106,19 @@
               ]
             }
           }
+        ]
+      }
+    },
+    {
+      "at": [336, 624, 9902],
+      "use": {
+        "flag": "Old grave",
+        "closed": "There's nothing here now but old bones.",
+        "actions": [
+          {
+            "message": "The wind has dug up an old grave. A sword lies across the bones. It's metal, and there isn't a spot of rust on it!"
+          },
+          {"give": {"gift": "Greenbright"}}
         ]
       }
     },

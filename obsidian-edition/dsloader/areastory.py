@@ -280,11 +280,12 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
                     records = [r._replace(number=name) if r.level == dataitems.ATTRIBUTE
                                and r.of == 0 and r.kind == dataitems.NAME else r for r in records]
                 rdff = dataitems.chunk(records, end)
-        # The pointer finds only a picture with flag 10h, which plain scenery lacks (a kitchen shelf
-        # and a basin made into switches could not be clicked, 2026-12-22).
-        picture = bytearray(objects["OJFF", original])
-        picture[0] |= 0x10
-        return {("OJFF", number): bytes(picture), ("RDFF", number): rdff}
+        look_at = objects["OJFF", original]
+        if not rav:
+            # Plain scenery has no record, and its first word is 0: the eye never found it
+            # (played, 2026-12-22). Everything with a record has 10h there.
+            look_at = struct.pack("<H", struct.unpack_from("<H", look_at)[0] | 0x10) + look_at[2:]
+        return {("OJFF", number): look_at, ("RDFF", number): rdff}
     source = original
     if "loot" in actor and ("RDFF", source) not in objects:
         raise ValueError("Choose an openable chest or a hostile creature")
@@ -404,19 +405,23 @@ def compile_story(borrowed, region, chunks, taken=None):
     return Story(borrowed.stock, borrowed.layout, chunks, borrowed, taken).build(region, objects)
 
 
-# Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling or Arrows +2.
-GIFTS = {"Hooded Lantern": 1233, "Windlash": 1016, "Arrowbane": 2274,
+# Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling, Arrows +2 or a plain
+# one of its kind.
+GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
-         "Linebreaker": 1186, "Ironbulwark": 1189,
+         "Linebreaker": 1186, "Ironbulwark": 1189, "Boots of Speed": 1051, "Greenbright": 1014,
+         "Headsman": 1183, "Ring of Protection +1": 2274,
          # The market trader's (the merchants' isle): sold at Kel's, Melkor's and Jark's without the isles.
          "Veiled Robe": 1500, "Metal Great Sword": 1014, "Metal Lotulis": 1013,
          "Double Spear": 1186, "Trikal": 1012,
          "Great Sword +3": 2274}
+# (worn where a figure doesn't show it: whoever gives one up is drawn as before)
+UNSEEN = ("Ring of Protection +1", "Boots of Speed", "Amulet of Magic Resistance")
 
 
 def gift_owner(name):
     """(object, item record) of a moved world gift: the merchant, foe or body that loses it."""
-    from . import worldgear
+    from . import npcitems, worldgear
     return {"Arrowbane": (107, worldgear.ARROWBANE_ITEM),  # Kel
             "Windlash": (283, worldgear.weapon(*worldgear.STAFF_SLING_1)),  # the Bowyer
             "Amulet of Magic Resistance": (107, worldgear.MR_AMULET_ITEM),  # Kel
@@ -424,6 +429,10 @@ def gift_owner(name):
             "Lotulis +1": (2624, worldgear.weapon(*worldgear.LOTULIS_1)),  # a Hot Springs Guard's clone
             "Linebreaker": (worldgear.TROOP_LEADER, worldgear.weapon(*worldgear.POLEARM_2)),
             "Ironbulwark": (worldgear.GUARDIAN, worldgear.METAL_SHIELD_3),
+            "Boots of Speed": (worldgear.DAGGER, worldgear.SPEED_BOOTS),
+            "Greenbright": (22, worldgear.weapon(*worldgear.SHORT_SWORD_2)),  # Arant
+            "Headsman": (91, worldgear.weapon(*worldgear.GREAT_AXE_2)),  # the arena's Announcer
+            "Ring of Protection +1": (npcitems.PEHTUCL, npcitems.RING_ITEM),
             "Veiled Robe": (107, worldgear.VEILED_ROBE),  # Kel
             "Metal Great Sword": (233, worldgear.weapon(worldgear.METAL_TWOHAND_SWORD)),  # Melkor
             "Metal Lotulis": (233, worldgear.weapon(worldgear.METAL_LOTULIS)),
@@ -438,9 +447,11 @@ def world_gift(imports, name):
     if imports.stock.game != "sl" or name not in GIFTS:
         raise ValueError(f"Unknown world gift {name}")
     objects = imports.objects
-    if name == "Hooded Lantern":
-        lamp = -struct.unpack_from("<h", worldgear.LANTERN_ITEM)[0]
-        if worldgear.game_object_item(objects, lamp) == dataitems.placed(worldgear.LANTERN_ITEM):
+    # A light has no owner to leave: one more is made of the Loader's own object.
+    light = {"Hooded Lantern": worldgear.LANTERN_ITEM, "Eternal Light Coin": worldgear.LIGHT_COIN_ITEM}.get(name)
+    if light is not None:
+        lamp = -struct.unpack_from("<h", light)[0]
+        if worldgear.game_object_item(objects, lamp) == dataitems.placed(light):
             return lamp
         return GIFTS[name]
     # Promote the owner's exact inline item, preserving unrelated stock.
@@ -467,10 +478,12 @@ def world_gift(imports, name):
     imports.chunks[owner] = dataitems.with_items_removed(base, lambda r: r == reward)
     figure = ("OJFF", owner_object)  # (drawn with it in hand: the game's own figure again)
     record = imports.chunks.get(figure, objects.get(figure))
-    if record is not None:
-        plain = npcgear.stock_figure(owner_object, record)
+    if record is not None and name not in UNSEEN:
+        plain = npcgear.stock_figure(owner_object, record, imports.chunks[owner])
         if plain != record:
             imports.chunks[figure] = plain
+            # What it has left may have a figure of its own (Arant's long sword and shield).
+            imports.chunks.update(npcgear.object_chunks({**objects, **imports.chunks}, only=owner_object))
     kind = struct.unpack_from("<H", reward, game.ITEM_TYPE)[0]
     imports.chunks["RDFF", obj] = dataitems.item_object(reward, worldgear.header_numbers(objects)[kind])
     return obj
@@ -658,6 +671,7 @@ class Story:
         # A disguise's true form when revealed: stats for the doppelganger made in its place
         # (the greater doppelgangers who play the patriarch and Dirssa).
         self.unmasked = {}
+        self.spoils = {}  # (what a disguise's true form carries)
         self.bound = {}  # ... and the stats laid over those when the face-binder holds it (reveal-bound)
         self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
@@ -790,7 +804,8 @@ class Story:
                 return [*owned, op, number(areas.number(limit, 0, 32767))] if key == "quantity" else owned
             item(self.objects, value)
             items, all_items, field = (16, 18, 0) if rav else (77, 80, 72)
-            query = [number(gpl.PARTY), items, all_items, [(field, 4, number(-value))]]
+            tests = [(field, 4, number(-value)), *([(field, 3, None)] if key == "quantity" else [])]  # (as carried())
+            query = [number(gpl.PARTY), items, all_items, tests]
             result = ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
             if key == "quantity":
                 result.extend([op, number(areas.number(limit, 0, 32767))])
@@ -936,6 +951,15 @@ class Story:
             self.forms[kind, obj] = make()
         return self.forms[kind, obj]
 
+    def true_form(self, obj, ref):
+        """The foe disguise OBJ turns into, carrying what the actor's loot names."""
+        foe = isles.build(self.imports, ref)
+        if self.spoils.get(obj):
+            add = ravgear.with_pack_items if self.stock.game == "wotr" else dataitems.with_items
+            self.imports.chunks["RDFF", foe] = add(self.imports.chunks["RDFF", foe],
+                                                   [item(self.objects, n) for n in self.spoils[obj]])
+        return foe
+
     def reveal(self, script, group, form, *, many=False, bound=False):
         # The air wavers as the shape does (SL GPL 43's body that isn't there).
         if self.stock.game == "sl":
@@ -961,7 +985,7 @@ class Story:
             held = bound and obj in self.bound
             if held:
                 true["stats"] = {**true.get("stats", {}), **self.bound[obj]}
-            foe = self.form((shown, held), obj, lambda: isles.build(self.imports, true))
+            foe = self.form((shown, held), obj, lambda: self.true_form(obj, true))
             foes.append(foe)
             command(script, 0x5e, -obj, 255, 99, 99, 0)
             command(script, 0x25, -shape, 1, x, y, 6, 0)
@@ -1279,7 +1303,9 @@ class Story:
         from . import worldgear
         record = None if self.stock.game == "wotr" else worldgear.game_object_item(self.objects, value)
         picture = struct.unpack_from("<h", record)[0] if record else -value
-        query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture))]]
+        # The second test makes it a count, as the vase buyer's (SL GPL 71): the first alone answers
+        # only 1 or 0, so a second copy looked as if it never came (played, 2026-12-22).
+        query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture)), (field, 3, None)]]
         return ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
 
     def keep_or_return(self, script, record, rest=None):
@@ -1355,8 +1381,6 @@ class Story:
             skill_xp = areas.number(skill_xp, 1, 1000000)
             if not node.get("trap") and not node.get("pick"):
                 raise ValueError("Skill XP needs a trap or a lock a thief can pick")
-            if node.get("trap") and any(isinstance(a, dict) and "give" in a for a in node["actions"]):
-                raise ValueError("Skill XP on a trap needs a find without items (a full pack would pay twice)")
 
         key_xp = node.get("key_xp")
         if key_xp is not None:
@@ -1418,7 +1442,9 @@ class Story:
 
         def found():
             record(True)
-            if node.get("trap"):
+            if not node.get("trap"):
+                take()
+            else:
                 from . import pehtuclchest
                 def spring():
                     command(script, 0x09, kalzith.ACTOR)
@@ -1439,15 +1465,30 @@ class Story:
                                 lambda: self.notice(script, "You disarm the trap."), spring)
                 if skill_xp is None:
                     party()
+                    take()
                 else:
-                    # A thief who opens it rolls their own skill and earns the XP; anyone else
-                    # leaves it to the party's best, with no XP.
+                    # A thief who opens it rolls their own skill and earns the XP, once the find is
+                    # kept (a full pack leaves the trap to try again); anyone else leaves it to the
+                    # party's best, with no XP.
+                    script.sub("take", take)
+
                     def thief():
                         def disarmed():
                             self.notice(script, "You disarm the trap.")
-                            earn()
-                        script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]), disarmed, spring)
-                    self.guarded(script, {"if": {"class": "Thief"}}, thief, party)
+                            script.call("take")
+                            script.when(used, earn)
+
+                        def sprung():
+                            spring()
+                            script.call("take")
+                        script.when(("expr", ["(", pehtuclchest._skill(2, 0), ")"]), disarmed, sprung)
+
+                    def others():
+                        party()
+                        script.call("take")
+                    self.guarded(script, {"if": {"class": "Thief"}}, thief, others)
+
+        def take():
             # Messages and items first, in their order; the rest only once the items fit.
             actions = node["actions"]
             if not isinstance(actions, list) or len(actions) > 64:
@@ -1895,6 +1936,9 @@ class Story:
                 if any(isinstance(n, dict) and "gift" in n for n in actor.get(stock_list, [])):
                     actor = {**actor, stock_list: [self.gift_object(n) if isinstance(n, dict) and "gift" in n else n
                                                    for n in actor[stock_list]]}
+            if "unmasked" in actor and "loot" in actor:  # (the disguise carries nothing: its true form does)
+                self.spoils[obj] = actor["loot"]
+                actor = {k: v for k, v in actor.items() if k != "loot"}
             source = stock_id
             fitting = fittings.get(stock_id) if "door" in actor else None
             if fitting:
@@ -1923,7 +1967,7 @@ class Story:
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
                               fought(self.layout, actor),
-                              islesart.look(ref or stock_id)))
+                              islesart.LOOKS.get(islesart.scenery(ref) or source)))
             if "sheet" in actor and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
