@@ -322,6 +322,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded. A key picked from his pocket, followed by the way to Dinos in the same talk, stayed with him and his pocket could not be tried again.
 - **[Fixed]** **Alagorn** told two items wrong, and showed an empty clothes menu.
 - **[Fixed]** The **sewer grate**'s hack, a ranger's **tracking** at the Wagon Train, the **Rebel Mindhome**'s repeated award, the **messenger** and the **Draj serf** (found by yuan-ti and OpenDS).
+- **[Fixed]** The **messenger's letter** changed its words while the party carried it. Now four messengers carry the four letters, each in his own time and place, and each letter keeps its words and is read with Use from the pack on any map.
 - **[Fixed]** Lines that depend on the speaker's **race, sex or class** read the wrong record; script bugs in **Darkhold**, the **Lava Rifts** and **Linara**'s talk; 32 **typos** in the text.
 - **[Fixed]** Cilla, an elf, was drawn with the half-elf woman's figure.
 - **[Fixed]** **Kraxis** never held **Dragonsbane**, the sword the ending calls his (it was made after the fight); now he fights with it and his Great Axe +3, and both can be looted.

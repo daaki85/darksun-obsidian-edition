@@ -76,5 +76,8 @@ A build with this helper, its entry lists clean in round 1. The last battle, the
 green on the party in four casts, with its own saves. The blue one turned Thy'rokh to stone, with no more turns.
 
 The battle played out there too (`ravplay.py`, as above): won in 22 rounds with Gerakis alone standing, Incendiary Cloud and Meteor Swarm the
-worst of it; the Spray once on the party, a violet ray at Thy'rokh and an orange one at Gerakis. Six attacks of opportunity
-were struck. No missing function in the program's log.
+worst of it. The Spray once: Gerakis took 20, and **the violet ray sent Thy'rokh away** (a 6 on the save, 8 needed). Six attacks of
+opportunity were struck. No missing function in the program's log.
+
+A creature gone to another plane still lies in the game's list, and a later Chain Lightning on it made Gone into Dead (5CC5Ah: any
+damage to a creature with no hit points left sets its state again). The game's own, after Disintegrate too.
