@@ -34,6 +34,39 @@ def at(code, offset):
     return next(i for i, op in enumerate(code) if op.at == offset)
 
 
+class WalkTriggers(unittest.TestCase):
+    """The game runs a walk trigger at a party member's step in a fight too."""
+
+    def trigger(self, game, node):
+        """The code of NODE's script in GAME, and whether it is all inside "no fight is on"."""
+        _, scripts = build(game, triggers=[{"rect": [5, 5, 2, 2], **node}])
+        code = ops(scripts, max(n for kind, n in scripts if kind == "GPL "))
+        test = ("expr", [("var", 0x89, areastory.IN_FIGHT), "==", ("n", 0)])
+        return code, code[1].code == 0x18 and code[1].args[0] == test and [op.code for op in code[-2:]] == [0x67, 0x31]
+
+    def test_a_question_waits_for_the_end_of_a_fight(self):
+        ask = {"ask": "Do you go in?", "actions": [{"set": "Told"}]}
+        for game in GAMES:
+            if not GAMES[game]:
+                continue
+            for node in ({"actions": [{"when": ask}]}, {"unless": "Told", "actions": [{"set": "Pact"}, {"when": ask}]},
+                         {"actions": [{"when": {"if": "Pact", "actions": [{"xp": 5}], "else": [{"when": ask}]}}]},
+                         {"actions": [{"rest": True}]}):
+                with self.subTest(game=game, node=node):
+                    self.assertTrue(self.trigger(game, node)[1])
+
+    def test_the_others_run_in_a_fight(self):
+        for game in GAMES:
+            if not GAMES[game]:
+                continue
+            for actions in ([{"message": "Feet scrape on stone."}], [{"move": [12, 9, 9]}] if game == "sl" else [{"set": "Pact"}],
+                            [{"when": {"if": "Told", "actions": [{"set": "Pact"}]}}]):
+                with self.subTest(game=game, actions=actions):
+                    code, waits = self.trigger(game, {"actions": actions})
+                    self.assertFalse(waits)
+                    self.assertNotIn(("var", 0x89, areastory.IN_FIGHT), [v for op in code if op.code == 0x18 for v in op.args[0][1]])
+
+
 class Register(unittest.TestCase):
     def test_a_script_whose_last_byte_only_looks_like_its_end(self):
         """The Loader's addition to a map's script ends with a jump back, here to 131h: its last byte is an end's."""

@@ -70,6 +70,12 @@ throws; the javelin in the hand not drawn; the thri-kreen throwing from its bow 
 Ravager the party stood about ten pixels right of its squares and nine below. **Dev**: `partyweapons.py` and its drawings,
 `party-weapons.txt`, replace `spritemelee.py`; each picture frame has its own fixed room; `tests/test_partyweapons.py`.
 
+**Three ways a fight could stop** (both games, branch `claude/fight-freeze`). **Fixed**: an archer under Computer Control with no
+arrow left and nobody in reach ends its turn: since the turn is kept for a dry quiver (2026-11-14) it shot an empty bow for ever. Scrolling the view in a
+foe's turn could stop Shattered Lands for good (`FREE_LOOK` and an attack of opportunity left a number in BP, where the game's overlay
+manager looks for its way back; the sequel's attack of opportunity too). On an added map, a walk trigger that asks a question or rests
+now waits until the fight is over.
+
 **Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
 and in its colours (`areahouses.py`).

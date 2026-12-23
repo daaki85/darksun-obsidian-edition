@@ -1255,7 +1255,11 @@ dock raid works this way: the isle reads the outpost's `Hired`, and the
 outpost reads the isle's `Raid fought`.
 
 A walk trigger also fires during a fight, when a party member steps on
-it in combat. For words that belong after a fight (the Isles' dying
+it in combat. One that asks the player something (`when ask`, at any
+depth) or rests does nothing at all while a fight is on, and works again
+once it is over: the builder puts the games' own test (variable 89h, 32)
+round the whole script (`Story.walk`), as Wake's GPL 4 has it at 109h.
+Everything else runs, so a trigger can start or join a fight. For words that belong after a fight (the Isles' dying
 raider), test `dead` for the group as well, and put the rectangle behind
 the party, where it walks only once the fight is over.
 

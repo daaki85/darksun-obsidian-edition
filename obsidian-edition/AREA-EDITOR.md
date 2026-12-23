@@ -423,6 +423,8 @@ clear The watch
 4. Press **Apply**. Drag the orange rectangle if you want it elsewhere. The
    message appears only if you took the watch. Clearing the flag
    keeps the message from repeating on your next step through.
+   A trigger works in a fight too, when somebody walks into it. One that
+   asks a question or rests waits until the fight is over.
 
 ![A new trigger in Wake of the Ravager: its place on the street (column, row, width and height) and its three lines](docs/area-editor/trigger.png)
 
