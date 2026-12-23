@@ -109,7 +109,17 @@
           "text": "It's you! You got out! We thought you'd be dead by now. We're chained up, see?",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -134,11 +144,30 @@
           ]
         },
         {
+          "id": "new-key-dead",
+          "text": "The new templar has it. You'll find her at her post, up by the temple.",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "others",
           "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -147,13 +176,23 @@
           "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "free",
-          "text": "Down the grate? All right. We'd crawl through worse to get out!",
+          "text": "All right! We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -193,7 +232,7 @@
       "face": "pens-captive",
       "talk": [
         {
-          "text": "You've got the key! Me first! No, him first. He can hardly stand.",
+          "text": "Is that the key? Quick, before anybody comes!",
           "if": "Pens key",
           "answers": [
             {"text": "  Go down the grate, into the sewers.", "next": "free"},
@@ -201,10 +240,20 @@
           ]
         },
         {
-          "text": "It's you! You got out! We thought you'd be dead by now. We're chained up, see?",
+          "text": "You're the ones who got out! They whipped every guard in here for it. We cheered, very quietly.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -229,11 +278,30 @@
           ]
         },
         {
+          "id": "new-key-dead",
+          "text": "The new templar has it. You'll find her at her post, up by the temple.",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "others",
           "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -242,13 +310,23 @@
           "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "free",
-          "text": "Down the grate? All right. We'd crawl through worse to get out!",
+          "text": "The sewers? Fine. They won't follow us in there.",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -288,7 +366,7 @@
       "face": "pens-captive",
       "talk": [
         {
-          "text": "You've got the key! Do the others first. I can hardly stand.",
+          "text": "Do the others first. I can't even stand.",
           "if": "Pens key",
           "answers": [
             {"text": "  Go down the grate, into the sewers.", "next": "free"},
@@ -296,10 +374,20 @@
           ]
         },
         {
-          "text": "It's you! You got out! We thought you'd be dead by now. We're chained up, see?",
+          "text": "Are you real? I see things, lately. Mostly bread.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -324,11 +412,30 @@
           ]
         },
         {
+          "id": "new-key-dead",
+          "text": "The new templar has it. You'll find her at her post, up by the temple.",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "others",
           "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -337,13 +444,23 @@
           "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "free",
-          "text": "Down the grate? All right. We'd crawl through worse to get out!",
+          "text": "Somebody will have to carry me. I don't weigh much, these days.",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -383,7 +500,7 @@
       "face": "pens-captive",
       "talk": [
         {
-          "text": "You've got the key! Me first! No, him first. He can hardly stand.",
+          "text": "Here! This foot! Get the chain off!",
           "if": "Pens key",
           "answers": [
             {"text": "  Go down the grate, into the sewers.", "next": "free"},
@@ -391,10 +508,20 @@
           ]
         },
         {
-          "text": "It's you! You got out! We thought you'd be dead by now. We're chained up, see?",
+          "text": "The guards put a new lock on my foot after you left. It's a good one, too.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -419,11 +546,30 @@
           ]
         },
         {
+          "id": "new-key-dead",
+          "text": "The new templar has it. You'll find her at her post, up by the temple.",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "others",
           "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -432,13 +578,23 @@
           "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
-            {"text": "  Who has the key?", "next": "new-key", "if": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "free",
-          "text": "Down the grate? All right. We'd crawl through worse to get out!",
+          "text": "I'll go last, and pull the grate shut behind me.",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -1069,7 +1225,7 @@
       "killed": {"actions": [{"set": "Count dead"}]},
       "talk": [
         {
-          "text": "I paid you in gems, and you gave me to Izel!",
+          "text": "I paid you well, and you gave me to Izel!",
           "if": "Count helped",
           "answers": [{"text": "Goodbye."}]
         },

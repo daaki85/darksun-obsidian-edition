@@ -200,7 +200,7 @@ class Installed(unittest.TestCase):
                 for child in widget.winfo_children():
                     yield from parts(child)
             ticks = {w["text"]: w for w in parts(dialog) if isinstance(w, tk.Checkbutton)}
-            self.assertEqual(list(ticks), ["Asked about Toma", "At the stones", "Told Hadra"])
+            self.assertEqual(list(ticks), ["Asked about Toma", "At the stones", "Told Hadra", "Toma cured"])
             ticks["Told Hadra"].invoke()
             with tempfile.TemporaryDirectory() as tmp, patch.object(editor.tempfile, "gettempdir", return_value=tmp), \
                     patch.object(editor.subprocess, "Popen") as started:

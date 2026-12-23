@@ -5994,7 +5994,7 @@
           "unless": "Heard",
           "actions": [{"set": "Heard"}],
           "answers": [
-            {"text": "  What happened to Kivssan?", "next": 7},
+            {"text": "  Who was chief before you?", "next": 7},
             {"text": "  What do you want from the house?", "next": 8},
             {"text": "Goodbye."}
           ]
@@ -6005,7 +6005,7 @@
           "unless": "Heard",
           "actions": [{"set": "Heard"}],
           "answers": [
-            {"text": "  What happened to Kivssan?", "next": 7},
+            {"text": "  Who was chief before you?", "next": 7},
             {"text": "  What do you want from the house?", "next": 8},
             {"text": "Goodbye."}
           ]
@@ -6014,7 +6014,7 @@
           "text": "Speak, unscaled. Be quick.",
           "if": "Heard",
           "answers": [
-            {"text": "  What happened to Kivssan?", "next": 7},
+            {"text": "  Who was chief before you?", "next": 7},
             {"text": "  What do you want from the house?", "next": 8},
             {"text": "Goodbye."}
           ]
@@ -6085,7 +6085,7 @@
           ]
         },
         {
-          "text": "That thing wore our chief's face. This hung at its neck. Take it, unscaled ones, and end this.",
+          "text": "That thing wore our chief's face. This black relic hung at its neck. Take it, unscaled ones, and end this.",
           "if": "Dirssa unmasked",
           "actions": [
             {"give": {"item": "relic"}},
@@ -6137,7 +6137,7 @@
           "text": "Sit at the fire, friends. What do you need?",
           "if": "Young home",
           "answers": [
-            {"text": "  What happened to Kivssan?", "next": 9},
+            {"text": "  Who leads the tribe?", "next": 9},
             {
               "text": "  Kivssan says that isn't Dirssa.",
               "if": "Kivssan spoke",
@@ -6194,7 +6194,7 @@
           ]
         },
         {
-          "text": "Dirssa challenged him and killed him. Dirssa fought like ten hunters that day. That was not his own strength.",
+          "text": "Dirssa killed Kivssan, and now he is chief. He fought like ten hunters that day. That was not his own strength.",
           "answers": [{"text": "  Where is Kivssan now?", "next": 10}, {"text": "Goodbye."}]
         },
         {
@@ -6216,7 +6216,7 @@
         },
         {
           "text": "Then the tribe owes you. You are welcome at my fire.",
-          "answers": [{"text": "  What happened to Kivssan?", "next": 9}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who leads the tribe?", "next": 9}, {"text": "Goodbye."}]
         },
         {
           "text": "Kivssan? Then the whole tribe must hear it. Go to Dirssa. I will bring everyone.",
@@ -6296,7 +6296,7 @@
       "talk": [
         {
           "if": "Village roused",
-          "text": "You cut down my people. Keep away from me!",
+          "text": "You brought a fight to my village. Keep away from me!",
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -6334,7 +6334,7 @@
       "talk": [
         {
           "if": "Village roused",
-          "text": "You cut down my people. Come closer, and I will cut you down.",
+          "text": "One more step, unscaled, and I will cut you down.",
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -6347,7 +6347,7 @@
           "answers": [{"text": "  What do you hunt?", "next": 4}, {"text": "Goodbye."}]
         },
         {
-          "text": "I hunt the shallows. The silt runners take my prey by day, and the floaters come at night.",
+          "text": "Whatever comes to the shallows. The silt runners take most of it by day, and the floaters come at night.",
           "answers": [{"text": "  How do you fight the floaters?", "next": 5}, {"text": "Goodbye."}]
         },
         {"text": "We do not. We stay by the fire until dawn.", "answers": [{"text": "Goodbye."}]}
@@ -6389,7 +6389,7 @@
       "talk": [
         {
           "if": "Village roused",
-          "text": "Get away from my hides. You have killed enough.",
+          "text": "Get away from my hides! You have done enough.",
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -6517,7 +6517,7 @@
         },
         {
           "text": "Kivssan. I was chief of this tribe, until Dirssa gutted me.",
-          "answers": [{"text": "  Why did he do it?", "next": 6}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What made him do it?", "next": 6}, {"text": "Goodbye."}]
         },
         {
           "text": "He went to the black ruins alone. One day later he came home, and he had forgotten our hunting songs.",

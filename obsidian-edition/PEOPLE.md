@@ -310,17 +310,17 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ## Uses for leftover items
 
-Always on. The original game sells these four or leaves them lying about, and nobody in it wants them.
+The original game sells these four or leaves them lying about, and nobody in it wants them. Three of the uses are always there; the
+Sword Blank's needs the Options tab's **New items** on, since Shadowseeker is one of them.
 
 | Item | Where it is | Who wants it | What comes of it |
 |---|---|---|---|
 | Dreaming Eye | Kel sells it, 1,500 ceramic | the [Old Watcher](#the-old-watcher), once the party has promised to take word to his brother | He sees the last sledge in it and tells which lamps it passes, in order. With the crawlway already open he sees his brother instead. He keeps the Eye; **1,500 XP** |
-| Sword Blank | on the floor of the Subterranean Temple, beside a weapon rack | **Elliam**, the smith and stable master in Korbnor's palace, if the party has Shadowseeker | He works the blank into the blade: **Shadowseeker is +2** from then on, in Wake of the Ravager too. Without the sword he asks for one and leaves the party the blank |
-| Skull | the slave pens, Undermountain, Dagolar's tunnels, the sewers' drains | a **Guardian** of the Tari's Skull Temple, who lets the party in | He puts it beside the Elders, once; **500 XP** |
-| Degula's Tear | Kel sells it, 1,000 ceramic | the **well in Cedrilte**, which the bandits spoiled | The water runs clean and the party can drink there; **1,000 XP**. The villagers stop warning about it, and the first one spoken to thanks the party |
+| Sword Blank | on the floor of the Subterranean Temple, beside a weapon rack | **Elliam**, the smith and stable master in Korbnor's palace. Show him the blank, and bring Shadowseeker for him to work on | He works the blank into the blade: **Shadowseeker is +2** from then on, in Wake of the Ravager too. Without the sword he asks for it and leaves the party the blank |
+| Skull | the slave pens, Undermountain, Dagolar's tunnels, the sewers' drains | the **Guardian** at the Tari's Skull Temple, once he agrees to talk | He puts it beside the Elders, once; **500 XP** |
+| Degula's Tear | Kel sells it, 1,000 ceramic | the **well in Cedrilte**, which the bandits spoiled | The water runs clean and the party can drink there; **1,000 XP**. The villagers stop warning about it. Before the victory over Draj, the first one the party talks to thanks them |
 
-The XP is for each party member, as the game gives it (someone with two or three classes shares it among them). Elliam needs the
-Options tab's **New items** on, since the sword is one of them.
+The XP is for each party member, as the game gives it (someone with two or three classes shares it among them).
 
 ![Elliam's forge: the reply about the sword blank, the question before the sword is handed over, and Shadowseeker's item box, now +2](docs/leftover-sword-blank.png)
 

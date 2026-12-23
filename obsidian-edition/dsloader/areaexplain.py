@@ -377,16 +377,23 @@ class Reader:
             return tree[1].code not in (0x33,) and self.question(tree[1]) is not None
         return tree[0] == "var" and (tree[1] & 127 in BOOLEANS or tree[1:] == (0x80 | SPECIAL, 32))
 
-    def masked(self, value, mask, yes=True):
-        """(value & mask) as the parts of it that are set."""
+    def masked(self, value, mask, every=False):
+        """What holds when any bit of MASK is set in VALUE (with EVERY, when all of them are), and what holds when not."""
         n = constant(mask)
+        single = n is not None and n > 0 and not n & n - 1
+        if every and not single:
+            part = f"every bit of {self.value(mask)} in {self.value(value)} is set"
+            return part, f"not {part}"
         classes = value[0] == "field" and self.field_name(value[2]) == "classes"
         if classes and n is not None and n < 2048:
             names = ["cleric"] if n & 15 else []
             names += [label.lower() for i, label in game.CREATION_CLASS_NAMES.items() if i > 1 and n & 1 << i + 2]
             who = self.owner(value[1])
             return f"{who} is a {' or '.join(names)}", f"{who} is not a {' or '.join(names)}"
-        part = f"bit {self.value(mask)} of {self.value(value)}"
+        if not single:
+            part = f"bit of {self.value(mask)} in {self.value(value)} is set"
+            return f"any {part}", f"no {part}"
+        part = f"bit {n} of {self.value(value)}"
         return f"{part} is set", f"{part} is not set"
 
     def truth(self, tree, yes=True, nested=False):
@@ -433,7 +440,7 @@ class Reader:
         if n == 1 and operator in ("==", "!=") and self.is_boolean(left):
             return self.truth(left, operator == "==")
         if masked and masked[1] == "&" and operator in ("==", "!=") and right == masked[2]:
-            return self.truth(left, operator == "==")
+            return self.masked(masked[0], masked[2], every=True)[operator == "!="]
         if left[0] == "op" and left[1].code == 0x80:
             a, b = map(self.who, left[1].args)
             if n == 999 and operator in ("==", "!=", "<"):

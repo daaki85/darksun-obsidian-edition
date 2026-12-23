@@ -60,15 +60,20 @@ Releases, newest first (2.20.0 and older in the archive):
 ## Unreleased (branch `obsidian-edition`)
 
 **Uses for four leftover items** (Shattered Lands, branch `claude/leftover-items`). **New**: items the game sells or leaves lying
-about with no use have one each (Daaki's, 2026-12-23). Kel's Dreaming Eye shows the Old Watcher the last sledge, so he tells the
-order of the five lamps, or his brother once the crawlway is open (1,500 XP). Elliam, the smith in Korbnor's palace, works the
+about with no use have one each (Daaki's, 2026-12-23). In Kel's Dreaming Eye the Old Watcher sees the last sledge and tells the
+order of the five lamps; once the crawlway is open, he sees his brother instead (1,500 XP). Elliam, the smith in Korbnor's palace, works the
 Sword Blank into Shadowseeker, +2 from then on, and so in Wake of the Ravager. The Guardian of the Tari's Skull Temple takes a
-skull (500 XP). Degula's Tear cleans the well in Cedrilte (1,000 XP), and the villagers thank the party (`leftovers.py`).
+skull (500 XP). Degula's Tear cleans the well in Cedrilte (1,000 XP), and the villagers stop warning about the water (`leftovers.py`).
 
 **Two finds of Codex's in the area editor** (both games, branch `claude/paste-shadow-kept`, issues #1448 and #1461). **Fixed**: setting
 down a piece over two decorations at one pixel took away the shadow of the one that stays, too (`areapiece.cleared`). A shadow goes
 with its own decoration now. **Docs**: the guide said that a rim shows only over the low ground. The **Rim**, the **Crag** and the
 **Rock face** work on high ground as well, and a rim closes the row of squares just south of the line.
+
+**Quest checks on several bits read right** (both games, branch `claude/quest-bits-and-deleted-saves`). **Fixed**: the area
+editor's What's here gave a script's test for every one of several bits the same words as its test for any one of them (#1468). It now
+says "every bit of 3 in saved number 56 is set", or "any bit of 3". **Dev**: `ownsaves.bring` reads
+Dark Sun Recompiled's note of a deleted save (its issue #343) and doesn't bring that save back; no button in either game deletes one.
 
 **The walls' shade redrawn** (Wake of the Ravager, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
 helper lays beside walls came from the walk map's squares: too short for these walls, stepped at its ends, over the bushes, and
@@ -402,6 +407,30 @@ with the attack pointer over a distant enemy, a bow whose arrow stack holds none
 says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games take an emptied stack away, so only an edited or
 damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
 (#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
+
+**The writing review of Draj and the Isles** (Shattered Lands, branch `claude/draj-isles-lines`, issues #1464 and #1465, Daaki's yes
+of 2026-12-23). **Changed**: 124 lines of talk, replies, narration and item notes, after a second review against the style guide's 21
+checks. Six are said only while they fit now (a captive doesn't name a dead slave master, the queen isn't asked about a basin
+whose priest is dead, the house gate is barred at night to friends too). **New**: Hadra says what a skimmer is, and the Skimmer
+Pilot how one crosses the silt. **Fixed**: only one captive in Draj's old pens answered questions, and on a full map he wasn't
+there; all four do. With new items off, nine lines no longer name an item that isn't given. **New: the layouts**: `without gifts`,
+the words for a gift that is off ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)). **Dev**: `test_lines_fit.py`.
+
+**The Isles' quests close in any order** (Shattered Lands, branch `claude/isles-quest-order`, issues #1453, #1454, #1456, #1458 and
+#1459). **Fixed**: the matriarch's daughter, killed at the outpost, came back as the messenger; a house guard brings the plea then.
+The sister heard her brother's message from a party that had never spoken to him. With the bloom taken first, the Old Gardener could
+not be given the Watcher's message. The raid on the docks counted as won when it began. Toma, cured before the party could carry
+his tally cord, never gave it, and Hadra's quest stayed open. **Dev**: `test_isles_quest_order.py`, a test for each.
+
+**Draj holds in whatever order it is played** (Shattered Lands, branch `claude/draj-story-order`, issues #1451, #1452, #1455 and #1457).
+**Fixed**: Count Kalkin took a letter though the speaker's pack had no room for his gems; now nothing changes hands until they fit. Ylakez
+met for the first time after the basin had stopped was never counted as met, and her messenger's quest stayed open. She remembered
+asking for her father's life though the party had left before she did, and Cuetzal's replies knew of a family and of grain nobody had
+spoken of. About twenty more places took for granted what the party may never have heard or done: the serf in Teaquetzl, Balint,
+Ydris, Tlotipec, Xicotencatl, Chimali, the queen, her warriors, the high templar and the hall's priests. Ydris has an answer once Balint
+is dead, and his quest ends when he turns the party away. **New: the layouts**: `offer`, a talk's trade that gives everything or
+nothing ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)), in the editor too. **Dev**: `test_draj_told.py` plays the
+talks in every order.
 
 **Count Kalkin, Kurzak and an unsent letter in Draj** (Shattered Lands, branch `claude/draj-kalkin`). **New**: Kalkin, who wrote to
 Pehtucl in the messengers' scrolls, is a guest in House Tsalaxa's villa with two guards of his own. What he says goes by which of

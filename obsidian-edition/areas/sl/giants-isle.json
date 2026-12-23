@@ -5966,6 +5966,7 @@
     "Chief paid": {"number": 175, "bit": 5},
     "Met the brother": {"number": 175, "bit": 6},
     "Flower cut": {"number": 175, "bit": 7},
+    "Brother's word": {"number": 175, "bit": 8},
     "Watcher told": {"number": 175, "bit": 9},
     "Cove fight": {"number": 175, "bit": 10},
     "Steps barred": {"number": 175, "bit": 11},
@@ -5988,6 +5989,11 @@
   "items": {
     "bloom": {"base": 2244, "name": "Halfling Bloom", "quest": true, "shared": true, "icon": "halfling-bloom"},
     "air": {"base": 2244, "name": "Jar of Wind", "quest": true, "shared": true, "icon": "reagent-air"}
+  },
+  "without gifts": {
+    "Eternal Light Coin": {
+      "A light shines up between the ribs! You dig out a coin on a cord. It's as bright as a lamp!": "There's a torch under the ribs, and it's still dry!"
+    }
   },
   "actors": [
     {
@@ -6068,13 +6074,13 @@
       "face": "giant-chief",
       "talk": [
         {
-          "text": "You killed my people! I won't lose any more of them. If it's the flower you want, take it and go!",
+          "text": "No more fighting! If it's the flower you want, take it and go!",
           "if": "Giants fought",
           "answers": [{"text": "  Nobody warned us.", "next": 13, "if": "Warned"}, {"text": "Goodbye."}]
         },
         {
           "if": "Camp roused",
-          "text": "I called you guests, and you killed my people! If it's the flower you want, take it and go!",
+          "text": "I called you guests, and you turned on my people! If it's the flower you want, take it and go!",
           "actions": [{"set": "Giants fought"}],
           "answers": [{"text": "Goodbye."}]
         },
@@ -6544,9 +6550,10 @@
       "face": "gardener",
       "talk": [
         {
-          "text": "You again? Go and use that flower before it wilts!",
+          "text": "You again? Mind your feet! That stem has to grow back.",
           "if": "Flower cut",
           "answers": [
+            {"text": "  His lamp never went out.", "if": "Promised", "unless": "Met the brother", "next": 5},
             {"text": "  How do we stop the shapechangers?", "next": 9},
             {"text": "  Any word for your brother?", "if": "Met the brother", "next": 7},
             {"text": "Goodbye."}
@@ -6558,11 +6565,12 @@
           "answers": [
             {"text": "  A boy's been bitten. We need the flower.", "next": 8},
             {"text": "  What happened to your bell?", "next": 6},
+            {"text": "  Any word for your brother?", "next": 7},
             {"text": "Goodbye."}
           ]
         },
         {
-          "text": "Stop staring. He's my twin, you big fools! Did he send you?",
+          "text": "Stop staring. The lamp keeper's my twin, you big fools! Did he send you?",
           "answers": [
             {"text": "  His lamp never went out.", "if": "Promised", "next": 5},
             {"text": "  Maybe you're a shapechanger.", "next": 4},
@@ -6596,6 +6604,7 @@
         },
         {
           "text": "Tell him I'm growing flowers. He'll laugh at me. He hasn't had much to laugh at.",
+          "actions": [{"set": "Brother's word"}],
           "answers": [{"text": "Goodbye."}]
         },
         {

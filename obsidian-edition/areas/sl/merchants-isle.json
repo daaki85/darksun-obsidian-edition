@@ -5694,6 +5694,7 @@
     [null,[1640,648,0,8,{"art":"grey-isles/lit-brazier"}]], [null,[1695,648,0,8,-9361]],
     [null,[1684,651,0,8,-9376]], [null,[353,652,0,8,-9362]], [null,[379,654,0,8,-9362]],
     [null,[512,656,0,0,{"art":"grey-isles/daughter","base":118,"stats":{"name":"Daughter"}}]],
+    [null,[528,656,0,0,{"art":"grey-isles/guard","base":105,"stats":{"name":"House Guard","ac":10,"abilities":[17,18,18,12,16,12]}}]],
     [null,[976,656,0,0,{"art":"grey-isles/relic-trader","base":284,"stats":{"name":"Relic Trader"}}]],
     [null,[1692,658,0,8,-9361]], [null,[1264,661,0,8,-9549]],
     [null,[1352,664,0,8,{"art":"grey-isles/lit-brazier"}]],
@@ -5987,28 +5988,33 @@
       "at": [880, 1328, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
       "group": "Raiders",
-      "loot": [31031]
+      "loot": [31031],
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [944, 1360, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
-      "group": "Raiders"
+      "group": "Raiders",
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [1008, 1328, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
-      "group": "Raiders"
+      "group": "Raiders",
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [1072, 1360, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
       "group": "Raiders",
-      "loot": [31018]
+      "loot": [31018],
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [1136, 1328, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
-      "group": "Raiders"
+      "group": "Raiders",
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [
@@ -6017,7 +6023,8 @@
         {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider", "hp": 27, "attacks": 4}}
       ],
       "mood": "peaceful",
-      "group": "Raiders"
+      "group": "Raiders",
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [512, 656, {"art": "grey-isles/daughter", "base": 118, "stats": {"name": "Daughter"}}],
@@ -6059,7 +6066,8 @@
         "unless": ["Plea heard", "Daughter called"],
         "actions": [{"set": "Daughter called"}, {"talk": true}]
       },
-      "caught": {"actions": [{"say": "You're robbing me? Mother will hear about this!"}]}
+      "caught": {"actions": [{"say": "You're robbing me? Mother will hear about this!"}]},
+      "killed": {"actions": [{"set": "Daughter dead"}]}
     },
     {
       "at": [832, 1312, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Skimmer Pilot"}}],
@@ -6068,13 +6076,14 @@
       "talk": [
         {
           "if": "Pact",
-          "text": "The lady says you're friends of the house. It's still twenty ceramic.",
+          "text": "The lady says you're friends of the house. It's still twenty ceramic to the ssurrans' isle.",
           "answers": [
             {
               "text": "  Here's twenty.",
               "if": {"purse": 20},
               "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
             },
+            {"text": "  Is it safe to cross the silt?", "next": 5},
             {"text": "Goodbye."}
           ]
         },
@@ -6092,6 +6101,7 @@
               "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
             },
             {"text": "  The ssurrans' isle?", "next": 4},
+            {"text": "  Is it safe to cross the silt?", "next": 5},
             {"text": "Goodbye."}
           ]
         },
@@ -6103,6 +6113,18 @@
               "if": {"purse": 20},
               "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
             },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "With me, it is! There's hard sand under the silt for the wheels, and I know where it runs. The ones who sink hired somebody cheaper.",
+          "answers": [
+            {
+              "text": "  Here's twenty.",
+              "if": {"purse": 20},
+              "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
+            },
+            {"text": "  The ssurrans' isle?", "next": 4},
             {"text": "Goodbye."}
           ]
         }
@@ -6132,7 +6154,7 @@
         },
         {"text": "Then you know the rules. Nobody goes in after dark.", "answers": [{"text": "Goodbye."}]},
         {
-          "text": "Try the market at first light. Nobody goes in after dark.",
+          "text": "Then sleep in the sand. The market opens at first light.",
           "answers": [{"text": "Goodbye."}]
         }
       ],
@@ -6277,7 +6299,53 @@
     {"at": [776, 1368, {"art": "grey-isles/crate"}], "loot": [1050, 1051]},
     {"at": [888, 1256, {"art": "grey-isles/crate"}], "loot": []},
     {"at": [1144, 1368, {"art": "grey-isles/crate"}], "loot": [1070]},
-    {"at": [1064, 1288, {"art": "grey-isles/crate"}], "loot": [1233]}
+    {"at": [1064, 1288, {"art": "grey-isles/crate"}], "loot": [1233]},
+    {
+      "at": [
+        528,
+        656,
+        {
+          "art": "grey-isles/guard",
+          "base": 105,
+          "stats": {"name": "House Guard", "ac": 10, "abilities": [17, 18, 18, 12, 16, 12]}
+        }
+      ],
+      "mood": "talk",
+      "group": "Sent guard",
+      "talk": [
+        {
+          "text": "You! Stand still. The lady sent me, or you'd be dead on this sand.",
+          "answers": [{"text": "  What does she want?", "next": 2}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "She wants you to find the Druid of the isles. Her boy's sick, and nobody here can cure him.",
+          "answers": [{"text": "  Why send us?", "next": 3}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "She's out of choices. She'd sooner owe her daughter's killers than bury her son.",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "He spits in the sand. 'Come by day, and the gate will open for you.' He stalks off toward the gate."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "Goodbye."}
+          ]
+        }
+      ],
+      "sight": {
+        "range": 7,
+        "unless": ["Plea heard", "Guard called"],
+        "actions": [{"set": "Guard called"}, {"talk": true}]
+      },
+      "caught": {"actions": [{"say": "Thief! The lady should have let us kill you!"}]}
+    }
   ],
   "triggers": [
     {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]},
@@ -6293,7 +6361,19 @@
                   "if": "Let in",
                   "unless": "Night",
                   "actions": [{"move": [24, 63, 61]}],
-                  "else": [{"message": "The gate is barred. A guard on the wall shouts, 'No thieves in this house!'"}]
+                  "else": [
+                    {
+                      "when": {
+                        "if": "Let in",
+                        "actions": [{"message": "The gate is barred for the night."}],
+                        "else": [
+                          {
+                            "message": "The gate is barred. A guard on the wall shouts, 'No thieves in this house!'"
+                          }
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             ],
@@ -6314,9 +6394,9 @@
     {
       "rect": [58, 74, 6, 1],
       "if": ["Hired", "Night"],
-      "unless": "Raid fought",
+      "unless": ["Raid started", "Raid fought"],
       "actions": [
-        {"set": "Raid fought"},
+        {"set": "Raid started"},
         {"sound": 26},
         {"message": "Shapes climb out of the silt onto the pier. Ssurrans!"},
         {"ambush": "Raiders"}
@@ -6324,10 +6404,11 @@
     },
     {
       "rect": [48, 71, 26, 1],
-      "if": ["Raid fought", {"gone": "Raiders"}],
+      "if": ["Raid started", {"gone": "Raiders"}],
       "unless": "Heard the raider",
       "actions": [
         {"set": "Heard the raider"},
+        {"set": "Raid fought"},
         {
           "message": "One raider still breathes. 'Our hatchlings....' he hisses. 'The house keeps them under the floor....'"
         }
@@ -6369,7 +6450,10 @@
     "Agent called": {"number": 166, "bit": 2},
     "Daughter called": {"number": 166, "bit": 3},
     "Trader called": {"number": 166, "bit": 4},
-    "Trader dead": {"number": 166, "bit": 5}
+    "Trader dead": {"number": 166, "bit": 5},
+    "Raid started": {"number": 166, "bit": 6},
+    "Guard called": {"number": 166, "bit": 7},
+    "Guard roll": {"number": 162, "bit": 6}
   },
   "external": ["Night", "Saw a false face", "Signet given", "Relic given", "Patriarch unmasked"],
   "night flag": "Night",
@@ -6379,9 +6463,17 @@
       "visit": "Messenger roll",
       "every": true,
       "if": "Pens freed",
-      "unless": "Plea heard",
+      "unless": ["Plea heard", "Daughter dead"],
       "chance": 100,
       "group": "Messenger"
+    },
+    {
+      "visit": "Guard roll",
+      "every": true,
+      "if": ["Pens freed", "Daughter dead"],
+      "unless": "Plea heard",
+      "chance": 100,
+      "group": "Sent guard"
     },
     {"visit": "Gate roll", "every": true, "if": "Night", "chance": 100, "group": "Gate watch"},
     {
@@ -6405,6 +6497,7 @@
     "Hired": "tsalaxa-outpost.json",
     "Pens freed": "tsalaxa-outpost.json",
     "Plea heard": "tsalaxa-outpost.json",
+    "Daughter dead": "tsalaxa-outpost.json",
     "Flower wanted": "druids-isle.json",
     "Heir cured": "druids-isle.json",
     "Heir home": "druids-isle.json",

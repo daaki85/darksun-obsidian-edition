@@ -190,7 +190,7 @@ class WatcherTests(unittest.TestCase):
 
     def test_what_he_sees(self):
         """The sledge while the crawlway is shut, else his brother; each keeps the Eye and pays once."""
-        self.assertEqual(self.nodes("  What do you see?"), {24, 27, 28})
+        self.assertEqual(self.nodes("  You can have it. What do you see?"), {24, 27, 28})
         for ask in self.talk[22]["answers"][:3]:
             self.assertEqual(ask["actions"][0], {"take": 1601})
             self.assertEqual(ask["actions"][-1], {"xp": 1500})

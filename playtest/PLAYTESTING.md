@@ -1140,6 +1140,9 @@ to check the clear approach to the seat.
 
 - **Load the save again before a walk**, if `startat.py` jumped more than once inside the area: each jump leaves its
   triggers where it started, and walking over one makes that jump again. [Druid's isle](logs/2026-12-22-druids-isle-layout.md)
+- **Answer a talk that is up before `startat.py`**: a save can load into somebody's greeting, and the jump then waits for a
+  step the leader can't take ([the changed lines](logs/2026-12-23-writing-review-lines.md)). A menu cut to nothing on a
+  full map can mean the one person who has the answers found no room: count them with `whereis.py`.
 - **A `startat.py` jump skips the map's exit**, which is what clears an `every` group's visit flag, so the group
   never rolls again: `gameflags.py nWORD=0` before the jump back (logs/2026-12-22-isles-content-additions.md).
   Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group.
@@ -1194,6 +1197,11 @@ to check the clear approach to the seat.
   one of them with a number that `areas/sl-numbers.json` doesn't have, is a leftover, and its old sight trigger prints "BAD GPL EXIT" at
   every step nearby. Take it off the map by script (5Eh, `startat.py --run`), leave and come back.
   [The count](logs/2026-12-23-draj-kalkin.md)
+- **A jump says "did not step" while the eye is up**: a look leaves it up, and it holds the game. Put the walk arrow back first
+  (`pointer.py walk 60 150`). A click to turn a page lands on the map when no page is up, and on a person it can start a fight.
+  [Another order](logs/2026-12-23-draj-story-order.md)
+- **A pack with no room, or room for one**: fill it by script, then `dropcell.py MEMBER CELL` frees cells one at a time.
+  [Another order](logs/2026-12-23-draj-story-order.md)
 - **A pick that must succeed or fail**: the roll forced in the log (`pickpocket.attempt`'s ROLL: 1 or 100). For a fight after it, look for
   the other side's names in the log's "Round 1" line, not only for the line itself.
   [The count](logs/2026-12-23-draj-kalkin.md)
