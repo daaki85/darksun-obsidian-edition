@@ -21,9 +21,9 @@ sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
 from paths import WORK  # noqa: E402
 from dsloader import game, ravager  # noqa: E402
 
-Kind = collections.namedtuple('Kind', 'pid things size camera frame turn control creature art zoom')
-SL = Kind('dsun.pid', 0x6694, 0x20, 0x1178, 0x11, 0x4979, 0x21, game.CREATURE_SIZE, 'sl', 1)
-RAV = Kind('rav.pid', 0x67BB, 0x25, 0x1408, 0x12, 0x426D, 0x18, ravager.CREATURE_SIZE, 'wr', 2)
+Kind = collections.namedtuple('Kind', 'pid things size camera frame turn control creature zoom')
+SL = Kind('dsun.pid', 0x6694, 0x20, 0x1178, 0x11, 0x4979, 0x21, game.CREATURE_SIZE, 1)
+RAV = Kind('rav.pid', 0x67BB, 0x25, 0x1408, 0x12, 0x426D, 0x18, ravager.CREATURE_SIZE, 2)
 FPS, W, H, BASE, AFTER, NEAR = 60, 320, 200, 15, range(23), 12  # (NEAR: day and night move a shade by up to 12)
 
 
@@ -93,10 +93,10 @@ def palette(kind):
 
 def pictures(kind, name):
     """The figure's 26 frames as the games draw them: palette numbers, -1 where nothing is drawn."""
-    from dsloader import art
-    folder, out = os.path.join(PT, '..', 'obsidian-edition', 'art', 'grey-isles', kind.art, name), []
+    from dsloader import art, isles
+    out = []
     for part in ('base', 'combat'):
-        chunk = open(os.path.join(folder, part + '.chunk'), 'rb').read()
+        chunk = isles.picture(name, part, kind is RAV)  # (Wake shows Shattered Lands' in its colours where it has none)
         for i in range(struct.unpack_from('<H', chunk, 4)[0]):
             wide, high, rows = art.decode_frame(chunk, i)
             a = np.array([[-1 if v is None else v for v in row] for row in rows], int).reshape(high, wide)
