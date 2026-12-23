@@ -2942,6 +2942,7 @@
                     {"set": "Balint gone"},
                     {"set": "House hostile"},
                     {"message": "They pour in with baskets and pots. By morning every bin is empty!"},
+                    {"when": {"unless": {"gone": "Night office"}, "actions": [{"leave": "Night office"}]}},
                     {"xp": 5000}
                   ]
                 }
@@ -2962,6 +2963,7 @@
                     {"set": "Balint gone"},
                     {"set": "House hostile"},
                     {"message": "They pour in with baskets and pots. By morning every bin is empty!"},
+                    {"when": {"unless": {"gone": "Night office"}, "actions": [{"leave": "Night office"}]}},
                     {"xp": 5000}
                   ]
                 }
@@ -3041,7 +3043,18 @@
       "face": 47,
       "loot": [31018],
       "killed": {"actions": [{"set": "House hostile"}]},
-      "sight": {"range": 6, "unless": "Met Ydris", "actions": [{"talk": true}]},
+      "sight": {
+        "range": 6,
+        "actions": [
+          {
+            "when": {
+              "if": "House hostile",
+              "actions": [{"talk": true}],
+              "else": [{"when": {"unless": "Met Ydris", "actions": [{"talk": true}]}}]
+            }
+          }
+        ]
+      },
       "talk": [
         {
           "text": "They're here! Close the passage!",
@@ -3835,6 +3848,7 @@
         "flag": "Sword taken",
         "closed": "The chest is empty.",
         "actions": [
+          {"message": "You lift out a great sword, wrapped in oiled silk. It doesn't have a scratch on it!"},
           {"give": {"gift": "Great Sword +3"}},
           {"set": "House hostile"},
           {"message": "A bell rings somewhere below. House Tsalaxa knows!"},

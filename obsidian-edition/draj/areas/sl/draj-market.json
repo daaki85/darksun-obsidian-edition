@@ -3581,7 +3581,7 @@
         },
         {
           "id": "f-izel",
-          "text": "Izel took him? Alive? Then it's more than he deserved. The street has bread today. Thank you.",
+          "text": "They say Izel took him, and he's alive. That's more than he deserved! The street has bread today. Thank you.",
           "if": ["Balint gone", "Izel has tally"],
           "answers": [
             {"text": "  Who falls sick?", "next": "near", "unless": "Basin done"},
@@ -4051,14 +4051,11 @@
         {
           "id": "tally",
           "text": "Give me that! Two thousand sacks?! He told us there were ninety!",
-          "actions": [
-            {"clear": "Tally"},
-            {"set": "Izel has tally"},
-            {"set": "Balint gone"},
-            {"set": "Grain opened"},
-            {"xp": 5000}
-          ],
-          "answers": [{"text": "  Will you feed the city now?", "next": "feed"}, {"text": "Goodbye."}]
+          "actions": [{"clear": "Tally"}, {"set": "Izel has tally"}, {"set": "Balint gone"}, {"set": "Grain opened"}],
+          "answers": [
+            {"text": "  Will you feed the city now?", "next": "feed", "actions": [{"xp": 5000}]},
+            {"text": "Goodbye.", "actions": [{"xp": 5000}]}
+          ]
         },
         {
           "id": "feed",
