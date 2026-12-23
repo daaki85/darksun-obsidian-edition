@@ -5612,7 +5612,8 @@
     "Boy roll": {"number": 180, "bit": 0},
     "Shore roll": {"number": 180, "bit": 1},
     "Night": 188,
-    "Helm made": {"number": 179, "bit": 9}
+    "Helm made": {"number": 179, "bit": 9},
+    "Boy's word": {"number": 179, "bit": 10}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
@@ -6053,6 +6054,7 @@
         },
         {
           "text": "I miss my sister. If you see her, tell her I'm all right.",
+          "actions": [{"set": "Boy's word"}],
           "answers": [{"text": "Goodbye."}]
         }
       ],

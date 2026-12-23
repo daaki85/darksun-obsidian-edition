@@ -2159,7 +2159,8 @@
     "Guard called": {"number": 165, "bit": 6},
     "Daughter hurt": {"number": 165, "bit": 7},
     "Daughter dead": {"number": 165, "bit": 8},
-    "Grief": {"number": 165, "bit": 9}
+    "Grief": {"number": 165, "bit": 9},
+    "Daughter roll": {"number": 165, "bit": 10}
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -2181,7 +2182,8 @@
       "unless": "Pact",
       "chance": 100,
       "group": "Envoy"
-    }
+    },
+    {"visit": "Daughter roll", "every": true, "unless": "Daughter dead", "chance": 100, "group": "Daughter"}
   ],
   "actors": [
     {
@@ -2639,11 +2641,16 @@
     {
       "at": [1520, 736, {"art": "grey-isles/daughter", "base": 118, "stats": {"name": "Daughter"}}],
       "mood": "talk",
+      "group": "Daughter",
       "talk": [
         {
-          "text": "Did you see him? Is he eating?",
+          "text": "Did you see my brother? Is he eating?",
           "if": "Heir home",
-          "answers": [{"text": "  He misses you. He's all right.", "next": 6}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  He misses you. He's all right.", "if": "Boy's word", "next": 6},
+            {"text": "  He's safe. His arm's getting better.", "next": 7},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Mother let him go. She never lets anyone go.",
@@ -2668,6 +2675,10 @@
         },
         {
           "text": "He told you to say that. He's a terrible liar. Thank you.",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Good. Mother cried all night when he left, but she'd do it again.",
           "answers": [{"text": "Goodbye."}]
         }
       ],
@@ -3125,6 +3136,7 @@
   ],
   "requires": ["merchants-isle.json", "druids-isle.json", "fear-maze.json"],
   "shared": {
+    "Boy's word": "druids-isle.json",
     "Raid fought": "merchants-isle.json",
     "Patriarch unmasked": "merchants-isle.json",
     "Hall called": "merchants-isle.json",

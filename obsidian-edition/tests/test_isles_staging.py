@@ -512,7 +512,7 @@ class Crossing(unittest.TestCase):
         house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
         self.assertEqual({k: v for k, v in areastory.shared_flags("sl", isle).items() if k in house["flags"]},
                          {"Hired": house["flags"]["Hired"], "Pens freed": house["flags"]["Pens freed"],
-                          "Plea heard": house["flags"]["Plea heard"]})
+                          "Plea heard": house["flags"]["Plea heard"], "Daughter dead": house["flags"]["Daughter dead"]})
         self.assertEqual(areastory.shared_flags("sl", house),
                          {name: value for name, value in areastory.shared_flags("sl", house).items()
                           if name not in isle["flags"]} | {name: isle["flags"][name] for name in (
@@ -525,13 +525,15 @@ class Crossing(unittest.TestCase):
             areastory.shared_flags("sl", dict(isle, flags=dict(isle["flags"], Hired=170)))
         with self.assertRaisesRegex(ValueError, "not one of"):
             areastory.shared_flags("sl", dict(isle, shared={"Paid": "tsalaxa-outpost.json"}))
-        # Six raiders come up at night once hired, a fight started once; the dying raider speaks
-        # only after the kills, behind the party (a walk trigger fires in a fight too: played).
+        # Six raiders come up at night once hired, a fight started once; the raid is fought only once
+        # they are gone (issue 1458: tests/test_isles_quest_order.py); the dying raider speaks only
+        # after the kills, behind the party (a walk trigger fires in a fight too: played).
         raid = next(t for t in isle["triggers"] if any("ambush" in a for a in t["actions"]))
         hiss = next(t for t in isle["triggers"] if t.get("unless") == "Heard the raider")
         self.assertEqual((raid["if"], raid["unless"], raid["actions"][0], raid["actions"][-1]),
-                         (["Hired", "Night"], "Raid fought", {"set": "Raid fought"}, {"ambush": "Raiders"}))
-        self.assertEqual(hiss["if"], ["Raid fought", {"gone": "Raiders"}])
+                         (["Hired", "Night"], ["Raid started", "Raid fought"], {"set": "Raid started"},
+                          {"ambush": "Raiders"}))
+        self.assertEqual(hiss["if"], ["Raid started", {"gone": "Raiders"}])
         self.assertLess(hiss["rect"][1], raid["rect"][1])
         self.assertEqual(sum(a.get("group") == "Raiders" for a in isle["actors"]), 6)
         # The patriarch pays once, after the raid.

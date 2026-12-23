@@ -271,7 +271,7 @@ QUESTS: Tuple[Quest, ...] = (
           "An old halfling tunnel east of the elven pens leads to the merchants' isle.",
           given=(B(151, 2), B(152, 0)), done=(B(152, 7),), steps=(B(152, 0),), ours=True),
     Quest("isles-toma", "Hadra's brother", ISLES_ROAD,
-          "Toma is alive, but the bite on his arm won't heal. Hadra has gone to him. He needs a cure.",
+          "Toma is alive. Hadra has his tally cord, and she has gone to him at the cliff.",
           "Hadra's brother Toma took a skimmer across the silt and hasn't come back.",
           given=(B(151, 2), B(150, 1)), done=(B(151, 3),), steps=(B(150, 1),), ours=True),
     # ---- the City of Draj, after the war is won (its layouts name the bits: tests/test_quests.py) ----

@@ -3336,7 +3336,7 @@
       "talk": [
         {
           "text": "Well? Did you find my brother, or did you just come back to stare?",
-          "if": ["Stone stirred", "Met the brother"],
+          "if": ["Stone stirred", "Brother's word"],
           "unless": "Watcher told",
           "answers": [{"text": "  He says he's growing flowers.", "next": 20}, {"text": "Goodbye."}]
         },
@@ -3830,7 +3830,7 @@
   ],
   "remap tiles": true,
   "counters": {"Lamps": 160},
-  "shared": {"Met the brother": "giants-isle.json", "Watcher told": "giants-isle.json"},
+  "shared": {"Brother's word": "giants-isle.json", "Watcher told": "giants-isle.json"},
   "shadows": {
     "walls": true,
     "paint": [

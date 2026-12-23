@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "requires": ["cliff.json", "collapsed-tunnel.json", "elven-pass.json"],
+  "requires": ["cliff.json", "collapsed-tunnel.json", "druids-isle.json", "elven-pass.json"],
   "game": "sl",
   "source": 20,
   "area": 19,
@@ -2725,7 +2725,13 @@
             {
               "text": "  He's at the cliff. He says to stay away.",
               "next": 8,
-              "if": {"has": {"item": "toma-tally"}}
+              "if": {"has": {"item": "toma-tally"}},
+              "unless": "Toma cured"
+            },
+            {
+              "text": "  He's at the cliff, and he's well.",
+              "next": 11,
+              "if": [{"has": {"item": "toma-tally"}}, "Toma cured"]
             },
             {"text": "  Who buys your salt?", "next": 5},
             {"text": "  What lives out here?", "next": 6},
@@ -2741,7 +2747,13 @@
             {
               "text": "  He's at the cliff. He says to stay away.",
               "next": 8,
-              "if": {"has": {"item": "toma-tally"}}
+              "if": {"has": {"item": "toma-tally"}},
+              "unless": "Toma cured"
+            },
+            {
+              "text": "  He's at the cliff, and he's well.",
+              "next": 11,
+              "if": [{"has": {"item": "toma-tally"}}, "Toma cured"]
             },
             {"text": "Goodbye."}
           ]
@@ -2784,6 +2796,17 @@
         {
           "text": "Gladiators! They get them from the ssurrans near Gedron.",
           "answers": [{"text": "  Who are you?", "next": 4}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "His tally cord! He's alive.... Take our salt money. It's all we have. I'm going to bring him home!",
+          "actions": [
+            {"take": {"item": "toma-tally"}},
+            {"set": "Told Hadra"},
+            {"money": 300},
+            {"message": "The party gains 1,500 experience points!"},
+            {"xp": 1500},
+            {"leave": true}
+          ]
         }
       ],
       "caught": {"actions": [{"say": "Hands off! I cut salt all day for that ceramic!"}]}
@@ -2885,6 +2908,7 @@
     {"visit": "On watch", "every": true, "chance": 35, "group": "Soldiers"},
     {"visit": "Raid roll", "every": true, "unless": "Night", "chance": 50, "group": "Runners"}
   ],
+  "shared": {"Toma cured": "druids-isle.json"},
   "items": {
     "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true, "icon": "skimmer-key"},
     "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true, "icon": "tally-cord"},

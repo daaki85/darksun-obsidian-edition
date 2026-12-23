@@ -5966,6 +5966,7 @@
     "Chief paid": {"number": 175, "bit": 5},
     "Met the brother": {"number": 175, "bit": 6},
     "Flower cut": {"number": 175, "bit": 7},
+    "Brother's word": {"number": 175, "bit": 8},
     "Watcher told": {"number": 175, "bit": 9},
     "Cove fight": {"number": 175, "bit": 10},
     "Steps barred": {"number": 175, "bit": 11},
@@ -6547,6 +6548,7 @@
           "text": "You again? Go and use that flower before it wilts!",
           "if": "Flower cut",
           "answers": [
+            {"text": "  His lamp never went out.", "if": "Promised", "unless": "Met the brother", "next": 5},
             {"text": "  How do we stop the shapechangers?", "next": 9},
             {"text": "  Any word for your brother?", "if": "Met the brother", "next": 7},
             {"text": "Goodbye."}
@@ -6558,6 +6560,7 @@
           "answers": [
             {"text": "  A boy's been bitten. We need the flower.", "next": 8},
             {"text": "  What happened to your bell?", "next": 6},
+            {"text": "  Any word for your brother?", "next": 7},
             {"text": "Goodbye."}
           ]
         },
@@ -6596,6 +6599,7 @@
         },
         {
           "text": "Tell him I'm growing flowers. He'll laugh at me. He hasn't had much to laugh at.",
+          "actions": [{"set": "Brother's word"}],
           "answers": [{"text": "Goodbye."}]
         },
         {
