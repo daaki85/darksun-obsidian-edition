@@ -15,7 +15,6 @@ keeps their light and dark. The caps lie over a cape and over hair that falls on
 hands or the bow. fit() finds what must stay clear in this pose, and paint() draws the caps."""
 
 from functools import lru_cache
-import math
 import os
 from typing import Dict, Iterable, List, NamedTuple, Set, Tuple
 
@@ -33,8 +32,6 @@ NARROW = (2055, 2059, 2061, 2099) + HALFLINGS  # the shoulders of the women, the
 WHITE = 46
 SHOULDERS, CAPS, PLATES = (os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
                            for name in ("party-shoulders.txt", "party-caps.txt", "party-plates.txt"))
-OWN_PAD = (61, 63, 155, 194, 199, 206)  # what an outfit's own shoulder pad or strap is drawn in
-SUN = (-.42, -.62, .66)  # where the light on a plate comes from: the upper left, as on the bodies
 ROUND = ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1))
 # Which shade of a tuple a pixel takes, by its place, so that a mixed colour has no pattern to the eye.
 MIX = ((0, 1, 0, 0, 1), (1, 0, 0, 1, 1), (0, 0, 1, 1, 0), (0, 1, 1, 0, 0), (1, 1, 0, 1, 0), (0, 0, 1, 0, 1), (1, 0, 1, 0, 0))
@@ -219,35 +216,19 @@ def _shoulder_line(out, body: Body, edge: int, top: int, side: int, wide: int) -
 
 
 class Plate(NamedTuple):
-    """A metal plate along one shoulder and upper arm, in one picture."""
+    """A metal plate on one shoulder, in one picture."""
     side: int  # (-1 left, 1 right, 0 from the side)
-    neck: Tuple[float, float]
-    arm: Tuple[float, float]
-    wide: float  # (half its width)
-
-    def along(self, x, y) -> Tuple[float, float]:
-        """How far (X, Y) is down the arm from the neck's end, and how far to its side."""
-        dx, dy = x - self.neck[0], y - self.neck[1]
-        ux, uy = self.way
-        return dx * ux + dy * uy, dy * ux - dx * uy
-
-    @property
-    def long(self) -> float:
-        return math.dist(self.neck, self.arm)
-
-    @property
-    def way(self) -> Tuple[float, float]:
-        return (self.arm[0] - self.neck[0]) / self.long, (self.arm[1] - self.neck[1]) / self.long
+    signs: Dict[sp.Point, str]  # (unpadded)
 
 
 @lru_cache(None)
 def _plate_table() -> Dict[Tuple[int, bool, int], Tuple[Plate, ...]]:
     """party-plates.txt: (the body whose clothes it wears, fighting, the picture) -> its plates, by hand."""
     def plate(word):
-        side, place = word.split(":")
-        line, wide = place.split("/")
-        neck, arm = (tuple(map(float, end.split(","))) for end in line.split(">"))
-        return Plate("LSR".index(side) - 1, neck, arm, float(wide))
+        place, rows = word.split(":")
+        left, top = map(int, place[1:].split(","))
+        return Plate("LSR".index(place[0]) - 1, {(left + i, top + j): sign for j, row in enumerate(rows.split("/"))
+                                                 for i, sign in enumerate(row) if sign != "."})
     table = {}
     with open(PLATES, encoding="utf-8") as lines:
         for line in lines:
@@ -257,74 +238,23 @@ def _plate_table() -> Dict[Tuple[int, bool, int], Tuple[Plate, ...]]:
     return table
 
 
-def _plates(pose, out, body: Body, parts, kind: Kind) -> List[Tuple[int, Dict[sp.Point, str]]]:
-    """As _caps, for a body with plates of its own: the figure's own pixels along each shoulder, turned to metal."""
-    from .spritegear import outfit_layer
-    figure = {(x, y): p for y, row in enumerate(out) for x, p in enumerate(row) if p is not None}
-    face = body.face
-    if parts.facing != sp.SIDE:  # (over the hair on a shoulder)
-        face = _near({p for p in face if isinstance(figure.get(p), Skin)}, ROUND) & face
-    body_clothes = outfit_layer(pose.model, pose.own)
-    pads = {p for p, colour in figure.items() if colour in OWN_PAD and not isinstance(colour, Skin)} - body.hands - body.bow
-    if pose.costume is not _fighter(pose, body_clothes):
-        pads = set()  # (only the Fighter's clothes have a pad: these are a robe's light folds)
-    found = []
-    for plate in _plate_table()[body_clothes, bool(pose.combat), pose.frame]:
-        def place(p):
-            return plate.along(p[0] - pose.pad, p[1] - pose.pad)
-
-        def covers(p):
-            down, across = place(p)
-            round_end = math.sqrt(max(0, 1 - (down / 1.6) ** 2)) if down < 0 else 1
-            return down <= plate.long + .35 and abs(across) <= plate.wide * round_end + .05
-        cells = {p for p in set(figure) - face - body.hands - body.bow if covers(p)}
-        if not cells:
-            continue
-        cells = max(_pieces(cells), key=len)
-        for _ in range(2):  # The outfit's own pad beside it becomes part of it, and no hole or notch is left.
-            for p in _near(cells, ROUND) & pads - cells:
-                down, across = place(p)
-                if -2.6 <= down <= plate.long + .4 and abs(across) <= plate.wide + 1.6:
-                    cells.add(p)
-        for _ in range(2):
-            cells |= {(x, y) for x, y in set(figure) - cells - face - body.bow
-                      if sum(p in cells for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))) >= 3}
-        if len(cells) >= 7:  # (less is a fleck, not a plate)
-            found.append((plate.side, _shine(figure, {p: place(p) for p in cells}, plate.way, kind)))
-    return found
-
-
-def _shine(figure, places: Dict[sp.Point, Tuple[float, float]], way, kind: Kind) -> Dict[sp.Point, str]:
-    """The sign of each pixel of one plate: a rounded piece of metal lit by SUN, with the FIGURE's own light and dark
-    on it. PLACES: each pixel's place down and across the arm, whose direction is WAY."""
-    from .spritegear import _LIGHT
-
-    def spread(values):
-        return (min(values) + max(values)) / 2, (max(values) - min(values)) / 2 + .5
-    own = {p: _LIGHT.get(getattr(figure[p], "shade", figure[p]), 0) for p in places}
-    mean = sum(own.values()) / len(own)
-    spare = max(12, math.sqrt(sum((v - mean) ** 2 for v in own.values()) / len(own)))
-    (down_middle, half_long), (across_middle, half_wide) = (spread(axis) for axis in zip(*places.values()))
-    levels = {}
-    for p, (down, across) in places.items():
-        a, b = (down - down_middle) / half_long, (across - across_middle) / half_wide
-        x, y = a * way[0] - b * way[1], a * way[1] + b * way[0]
-        z = math.sqrt(1 - min(.98, x * x + y * y))
-        light = max(0, x * SUN[0] + y * SUN[1] + z * SUN[2])
-        level = round(9 * light + .55 * max(-1.5, min(1.5, (own[p] - mean) / spare)))
-        rim = (p[0], p[1] - 1) not in figure
-        levels[p] = max(0, min(5 if rim else 9, level))
-    order = sorted(range(10), key=lambda sign: _LIGHT.get(_colour(kind, str(sign), 0, 0), 0))
-    # One glint, two bright pixels by it, and plain steel round them.
-    brightest = sorted(levels, key=lambda p: (-levels[p], p))
-    return {p: str(order[min(levels[p], 9 if i < 1 else 8 if i < 3 else 7)]) for i, p in enumerate(brightest)}
+def _plates(pose, out, body: Body, plates: Tuple[Plate, ...]) -> List[Tuple[int, Dict[sp.Point, str]]]:
+    """As _caps, for a body with plates of its own: as they are drawn, but for a bow in front of them and a pixel that
+    would stand away from the figure in other clothes."""
+    drawn = {(x, y) for y, row in enumerate(out) for x, p in enumerate(row) if p is not None}
+    free = _near(drawn, ROUND) - body.bow
+    placed = ((plate.side, {(x + pose.pad, y + pose.pad): sign for (x, y), sign in plate.signs.items()})
+              for plate in plates)
+    return [(side, {p: sign for p, sign in signs.items() if p in free and 0 <= p[0] < len(out[0]) and 0 <= p[1] < len(out)})
+            for side, signs in placed]
 
 
 def _caps(pose, out, body: Body, parts, kind: Kind) -> List[Tuple[int, Dict[sp.Point, str]]]:
     """(the shoulder's side, the signs of its cap where they go) of each cap of KIND that shows in this pose."""
     from .spritegear import outfit_layer
-    if kind.art == "plate" and (outfit_layer(pose.model, pose.own), bool(pose.combat), pose.frame) in _plate_table():
-        return _plates(pose, out, body, parts, kind)
+    plates = _plate_table().get((outfit_layer(pose.model, pose.own), bool(pose.combat), pose.frame))
+    if kind.art == "plate" and plates is not None:
+        return _plates(pose, out, body, plates)
     # A cap goes over the hair that falls on a shoulder, but never over the face.
     face = body.face
     if parts.facing != sp.SIDE and pose.model != HUMAN_MAN:
