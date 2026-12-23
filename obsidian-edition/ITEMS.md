@@ -226,6 +226,7 @@ Worn in a hand, in this game.
 
 | Icon | Slot | Item | Bonus / power | Where |
 |---|---|---|---|---|
+| ![](docs/items/ring-of-fire-resistance.png) | Finger | ***Ring of Fire Resistance*** | Resist Fire on its wearer while worn: +3 on saves against fire spells, and half damage from them | sold by the **relic trader** in the market of the Grey Isles' merchants' isle |
 | ![](docs/items/bracers-of-defense.png) | Arms | ***Bracers of Defense*** | AC for those wearing no armour: [Bracers of Defense](#bracers-of-defense) | worn by the defiler in the arena's champions' bout (AC 6: [the champions' bout](PEOPLE.md#the-champions-bout)), **Dagolar** (AC 5, the one carrying Dag's Dagger), **Balkazar** and **Wyrmias** (AC 4 each); worn by **[Celgor](PEOPLE.md#celgor-in-the-slave-pens)** in the slave pens, who sells them (AC 8); Highest Sun's festival prize (the AC 5 pair) ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/ashen-robe.png) | Chest | ***Ashen Robe*** | +1 AC; +1 on saves against spells | worn by **[Celgor](PEOPLE.md#celgor)**, in the arena's opening show and in the slave pens, where he sells it with his scrolls, and left with his body if he's killed ([Robes](#robes)) |
 | ![](docs/items/veiled-robe.png) | Chest | ***Veiled Robe*** | +2 AC; +1 on every save; a wizard slot more at spell levels 1-3 | sold by the **relic trader** in the market of the Grey Isles' merchants' isle ([Robes](#robes)) |
@@ -266,7 +267,8 @@ Worn in a hand, in this game.
 | ![](docs/items/wildwynd-wand.png) | Wildwynd Wand | Confusion (70 charges) | dropped by Queen Cheee-smak-tunk! of the dark spiders in Undermountain (Darkhold) when she is defeated |
 | ![](docs/items/wand-of-metal-detection.png) | Wand of Metal Detection ("Metal Detection" in the game) | detects metal (25 charges) | the sage's gift in the Red Sands Plateau, after he identifies the party's magic items (with an obelisk gem) |
 | ![](docs/items/llods-rod.png) | Llod's Rod | travel between the obelisks | the Visionary |
-| ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | read as a scroll is (right-click it in the inventory, click its icon): the one whose pack it is in gains a point of WIS for good (at most 25), and the tome is gone. Not in a fight, as no scroll can be read in one (in Wake of the Ravager it is the other way round: [only in a fight](RAVAGER.md#the-mods-gear-in-the-sequel)) | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
+| ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | read as a scroll is (right-click it in the inventory, click its icon), by anyone, wizard or not: the one whose pack it is in gains a point of WIS for good (at most 25), and the tome is gone. Not in a fight, as no scroll can be read in one (in Wake of the Ravager it is the other way round: [only in a fight](RAVAGER.md#the-mods-gear-in-the-sequel)) | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
+| ![](docs/items/manual-of-quickness.png) | ***Manual of Quickness in Action*** | a book of exercises, read as the tome is: a point of DEX for good (at most 25), and the manual is gone | sold by the **relic trader** in the market of the Grey Isles' merchants' isle |
 | ![](docs/items/apple.png) ![](docs/items/scroll.png) ![](docs/items/celgor-scroll.png) | Magic fruit (15 kinds), spell scrolls (19), psionic scrolls (11), ***Celgor's six scrolls*** | used once | many places; Celgor's in [his shop](FEATURES.md#celgor) in the slave pens, spells the game has no scroll of; and a scroll of any preserver spell on a defiler's body ([defilers' scrolls](FEATURES.md#defilers-scrolls)) |
 
 ## Every mundane weapon
@@ -493,6 +495,8 @@ dearest, the Wand of Missiles, is 65,000):
 | Gutterward | 25,000 (the game's Drake Shield +1 is 25,400) |
 | Ironbulwark | 65,000 (the game's El's Shield +2 is 50,200) |
 | Tome of Understanding | 43,500 (AD&D's) |
+| Manual of Quickness in Action | 50,000 |
+| Ring of Fire Resistance | 15,000 |
 
 ![The Tome of Understanding's box in the game: a night-steel book with a fiery emblem, 43500, Tome/Understand, and the icon to click](docs/tome.png)
 
@@ -592,7 +596,7 @@ Nightsliver, Drakejaw, Headsman, the Obsidian Lotulis +1 and the Drake Armor als
 the Boots of Speed, the Sling +1, Greenbright and Ironbulwark (both of the Green Age's iron) shine green. Silk Armor, the Living Cloak
 and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
 Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
-arena's Ring of Protection +1, Stillwater, Hayneedle and the Cloak of Displacement use water blue. Windlash, Galefang
+arena's Ring of Protection +1, Stillwater, Hayneedle, the Cloak of Displacement and the Manual of Quickness in Action use water blue. The Ring of Fire Resistance's stone burns with fire. Windlash, Galefang
 and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the two colours the sequel gave its own bracers: green for AC 9, AC 8, AC 6 and AC 5, water blue for AC 4 and AC 2.
 
 The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,

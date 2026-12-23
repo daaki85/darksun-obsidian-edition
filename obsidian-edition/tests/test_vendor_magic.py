@@ -52,6 +52,19 @@ class ItemTests(unittest.TestCase):
                 self.assertLess(len(widesheet.BLURBS[notes[short]]), 128)
                 self.assertIn(full, told)
 
+    def test_a_layouts_cloak_of_protection(self):
+        """The Cloak Seller's +2 is of the mod's Cloak of Protection type, so its plus counts, and keeps its own
+        picture; the mod's +1 keeps its own. Alagorn knows both."""
+        from dsloader import icons, npcitems
+        self.assertEqual(areaitems.LOADER_TYPES["cloak of protection"], game.CLOAK_TYPE)
+        self.assertEqual(icons.which(npcitems.CLOAK_ITEM), "Cloak of Protection +1")
+        self.assertIsNone(icons.which(struct.pack("<h", -4625) + npcitems.CLOAK_ITEM[2:]))
+        kind = next(k for k in alagorn.kinds(script=alagorn.OTHER_SCRIPT, area_items={"17/protection-cloak": 4625})
+                    if k.first_reply == alagorn.CLOTHES[0])
+        carried = str(alagorn._carried("Cloak of Protection", kind.pictures))
+        self.assertIn("-4625", carried)
+        self.assertIn(str(icons.PICTURES["Cloak of Protection +1"] - 0x10000), carried)
+
     def test_pictures(self):
         """One picture for each game, no larger than the game's own cloak's 21 by 16."""
         from dsloader import icons

@@ -534,8 +534,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 63,200, so 2,336 bytes of the segment free, 288 past `MARGIN`; `UMB_NEED` 6,519 and
-`UMB_KEPT` 6,802 paragraphs of the 8,182 (2026-12-16: `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` moved to the
+`IMAGE_END` 63,200, so 2,336 bytes of the segment free, 288 past `MARGIN`; `UMB_NEED` 6,518 and
+`UMB_KEPT` 6,801 paragraphs of the 8,182 (2026-12-16: `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` moved to the
 tail as `TAIL_GO`-style stubs, 1,040 bytes of the segment freed; 2026-12-17: `RIFT_CUT` and the priests'
 Rift bar, 80, and the 10th spell level in `RAV_SLOTS`, 90 in the tail; SUMMONS FIXED, 192 bytes with its guard and the Fist's own object; DISJUNCTION, 16; MC_FRIEND, in the tail but for its 10-byte stub; Symbol of Pain's In Pain, 48, Wall of Ash animation adds 96 bytes to the tail; Reverse Winds' RW_SWING, 32, its tables in the tail; Disruption's sides in MC_FRIEND's tail; thieves' illusions past 20th (`SH_ROGUE_IS`, `SH_HIGH_TOP`, `KIT_TABLE`'s rows), 320, their tables in the tail; an Elementalist's least slot at the 8th to 10th, 16; free look in foes' turns; 2026-12-20: Body Weaponry's arm a broadsword, 80, and Animal Affinity's claws cutting, 16, and SPELL_BLADES (the Flameblade on undead, the Spiritual Hammer's plus), 144; with the combat log's edge hold beside them, `WC_ARCHER`'s and `EDGE_TEST`'s work moved to the tail behind TAIL_CALL stubs, as DSCLOG's EDGE_TEST_FAR, 336 back; the memory pass of that evening: `EF_KINDS` and `XP_FIXES` to the tail, `PSI_ASK` and `TOME_READ`'s reading behind TAIL_CALL stubs, 720 back; 2026-12-22: `DARK_TICK` and the area `DARK` is for, 112, and the Cloak of Displacement, 176). A port that needs more of the segment moves a table or a
 routine to the tail first.

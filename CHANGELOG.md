@@ -68,6 +68,14 @@ meet both go out. Both have icons, notes in the wide item box and stories from A
 of stripes in DOSBox when a night's lights took long to draw (the VGA's 256-colour bit was off meanwhile). **Dev**: an
 area's `gift` knows both lanterns; `playtest/giveobj.py` gives loose items such as the lights.
 
+**Magic for the vendors of the Grey Isles and Draj** (both games, branch `claude/vendor-magic`). **New**: the relic trader of the
+merchants' isle sells a Ring of Fire Resistance (Resist Fire while worn, 15,000) and a Manual of Quickness in Action (+1 DEX
+for good, 50,000). Four more are made and wait for Draj's market, which isn't in players' games yet: the Smoking Mirror (an obsidian
+dagger +3 whose hit can frighten), a maca (a club +2), a Cloak of Arachnida (Free Action, and 4 better on saves against
+paralysis, poison and death magic) and a Cloak of Protection +2. All keep their powers in Wake of the Ravager.
+**Fixed** (Shattered Lands): anyone can read the Tome of Understanding, not only a wizard; its message fits its line.
+**Dev**: a layout's item may be a `cloak of protection` by `type`.
+
 **The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
 the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
 then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.

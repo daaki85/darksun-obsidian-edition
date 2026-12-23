@@ -11211,7 +11211,7 @@ join_readied dw 0               ; worn items readied as a member joined (for the
 ; power (+10h, the spell + 1). The Tome of Understanding as the transfer makes it (ravtransfer's
 ; WOTR_TOME_SPELL, the Loader's object TM_OBJECT) gives the one on show a point of WIS, in the sheet and
 ; the creature record, at most TM_MOST, and the game goes on as for a psionic power taught (99B44h): the
-; tome used up and the message in its buffer at [BP-56h] shown, "<name> reads the tome: WIS <n>." At
+; tome used up and the message in its buffer at [BP-56h] shown, "<name>'s WIS is now <n>." At
 ; TM_MOST already, only the message ("... can grow no wiser.", 99B67h) and the tome kept. Anything
 ; else: the DEC, and on. The Manual of Quickness in Action (MN_OBJECT, MN_POWER: WOTR_MANUAL_SPELL) the
 ; same for DEX, in its own words.
@@ -11329,9 +11329,9 @@ tr_wis   db 0
 tr_used  db 0
 tr_text  dw 0
 tr_full  dw 0
-tr_reads db " reads the tome: WIS ", 0
+tr_reads db "'s WIS is now ", 0
 tr_wiser db " can grow no wiser.", 0
-tr_moves db " reads the manual: DEX ", 0
+tr_moves db "'s DEX is now ", 0
 tr_quicker db " can grow no quicker.", 0
 section image
 tomes_read dw 0                 ; (for the tests)

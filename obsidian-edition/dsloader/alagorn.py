@@ -250,6 +250,8 @@ ISLES = {
 AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Ring of Fire Resistance": "36/fire-ring",
               "Smoking Mirror": "17/smoking-mirror", "Maca": "17/maca",
               "Cloak of Arachnida": "17/arachnida-cloak"}
+# ... and the new areas' of a kind he tells of already
+AREA_MORE = {"Cloak of Protection": "17/protection-cloak"}
 
 
 def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: bool = True,
@@ -258,6 +260,8 @@ def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: boo
     AREA_ITEMS (each identity's object number)."""
     numbers = area_items or {}
     pictures = {name: [-numbers[identity]] for name, identity in AREA_ITEMS.items() if identity in numbers}
+    pictures.update((name, _pictures(name) + [-numbers[identity]]) for name, identity in AREA_MORE.items()
+                    if identity in numbers)
     out = []
     for kind in (SWORDS, WEAPONS, RINGS, ARMOUR, SHIELDS, CLOTHES, OTHER):
         if SCRIPT_OF[kind] != script:

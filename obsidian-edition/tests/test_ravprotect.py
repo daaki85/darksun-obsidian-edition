@@ -458,7 +458,7 @@ class ProtectionTests(unittest.TestCase):
             if (power, obj) != (318, 21446):
                 self.assertEqual((ip, got_power, new_wis), (0, power - 1, (wis, wis)))
             elif wis < 25:
-                self.assertEqual((ip, text, new_wis), (0x99B44 - 0x999D0, b"Meggyn reads the tome: WIS 19.", (19, 19)))
+                self.assertEqual((ip, text, new_wis), (0x99B44 - 0x999D0, b"Meggyn's WIS is now 19.", (19, 19)))
             else:
                 self.assertEqual((ip, text, new_wis), (0x99B67 - 0x999D0, b"Meggyn can grow no wiser.", (25, 25)))
 
@@ -467,7 +467,7 @@ class ProtectionTests(unittest.TestCase):
         an object of the other book's, the DEC."""
         sheets = 0xB000
         for dex, power, obj, ip, text, after in (
-                (17, 317, 21447, 0x99B44 - 0x999D0, b"Meggyn reads the manual: DEX 18.", 18),
+                (17, 317, 21447, 0x99B44 - 0x999D0, b"Meggyn's DEX is now 18.", 18),
                 (25, 317, 21447, 0x99B67 - 0x999D0, b"Meggyn can grow no quicker.", 25),
                 (17, 318, 21447, 0, b"", 17), (17, 317, 21446, 0, b"", 17)):
             mu = self.machine([])

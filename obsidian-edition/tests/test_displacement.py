@@ -223,13 +223,18 @@ class WornTests(unittest.TestCase):
         gd.combatants.return_value = {4: 30, 6: 31}
         gd.power_effect.return_value = DISPLACED
         cloak = struct.pack("<hH", -4620, POWER) + bytes(17)
-        records = {5: cloak, 6: bytes(21)}
+        dagger = struct.pack("<hH", -4622, POWER) + bytes(6) + struct.pack("<H", 1) + bytes(9)
+        records = {5: cloak, 6: bytes(21), 7: dagger}
+        flags = {1: wornpower.restrict.MELEE}
+        gd.item_type_record.side_effect = lambda data: bytes(wornpower.restrict.TYPE_FLAGS) + bytes(
+            [flags.get(struct.unpack_from("<H", data, game.ITEM_TYPE)[0], 0)]) + bytes(8)
         with mock.patch.object(wornpower, "put_on") as put_on, mock.patch.object(wornpower.ring, "Items") as items:
             items.return_value.item.side_effect = records.get
             wornpower.wear(gd, 31, [5, 6])
             put_on.assert_called_once_with(gd, 6, DISPLACED, 152)
             put_on.reset_mock()
             wornpower.wear(gd, 31, [6])
+            wornpower.wear(gd, 31, [7])  # (a weapon's spell is for whoever it hits)
             wornpower.wear(gd, 99, [5])  # (not on the map)
             gd.sequel = True
             wornpower.wear(gd, 31, [5])

@@ -19148,9 +19148,9 @@ hp_again db 0
 ; segment the game names in its "mov ax,348h" at 8B7E3h) gains a point of WIS, in the sheet
 ; (+1Fh) and the creature record (+26h), at most TOME_MOST, and the game goes on as for a psionic
 ; power taught (8B7E2h): it uses the scroll up and shows the message in its buffer at [BP-54h],
-; here "<name> reads the tome: WIS <n>." At TOME_MOST already, only the message ("... can grow no
+; here "<name>'s WIS is now <n>." At TOME_MOST already, only the message ("... can grow no
 ; wiser."), shown as the game shows its own (8B810h), and the tome is kept. The Manual of Quickness in
-; Action, MANUAL_SPELL, is the same for DEX (+1Ch and +23h): "... reads the manual: DEX <n>.", "... can
+; Action, MANUAL_SPELL, is the same for DEX (+1Ch and +23h): "... 's DEX is now <n>.", "... can
 ; grow no quicker.". Any other scroll: the game's message.
 TOME_SPELL   equ 0xB0             ; (172-195: the game lets the icon be clicked for below 196)
 MANUAL_SPELL equ 0xB1             ; (tome.py's too)
@@ -19270,8 +19270,8 @@ tm_wis   db 0
 tm_used  db 0
 tm_text  dw 0
 tm_full  dw 0
-tm_reads db " reads the tome: WIS ", 0
-tm_moves db " reads the manual: DEX ", 0
+tm_reads db "'s WIS is now ", 0
+tm_moves db "'s DEX is now ", 0
 tm_wiser db " can grow no wiser.", 0
 tm_quicker db " can grow no quicker.", 0
 
@@ -21550,26 +21550,33 @@ box_pop4:
 ; sheets' segment). The box's spell picture is a button only for a class the type allows (its
 ; DS:9CF6h), so a Shinobi, a thief to the game, could never click a scroll to learn its spell
 ; (PROBE_SCROLL_LEARN, SHINOBI_READ). The test made; a scroll (type SCROLL_TYPE) passes for a
-; Shinobi too. Its flags into the INT's frame.
+; Shinobi too, and the Tome of Understanding and the Manual of Quickness in Action (PROBE_TOME) for
+; anyone: a book anybody reads. The item's record is number [BP-6]. Its flags into the INT's frame.
 SCROLL_TYPE equ 0x60
 scroll_use:
         pushad
         push es
-        mov di, sp
         test [es:bx + 0x10], ax
         jnz .flags              ; (allowed: ZF clear)
         sub bx, [ITEM_TYPES]
         cmp bx, SCROLL_TYPE * 0x14
         jne .zero
+        imul di, [bp - 6], 0x15
+        les bx, [0x165D]        ; (the item records)
+        mov al, [es:bx + di + 0x0F]
+        sub al, TOME_SPELL + 1  ; (the byte is one past the spell's number)
+        cmp al, MANUAL_SPELL - TOME_SPELL + 1
+        jb .set
         les bx, [LV_SHEETS]     ; (the sheets' segment)
         mov bx, si
         call kit_is_b
         db KIT_SHINOBI
         jne .zero
-        or al, 1                ; (ZF clear)
+.set:   or al, 1                ; (ZF clear)
         jmp .flags
 .zero:  xor ax, ax              ; (ZF set)
-.flags: jmp ns_flags_iret
+.flags: mov di, sp
+        jmp ns_flags_iret
 
 ARMOR_EFFECT equ 2             ; (the game's Armor, Improved AC)
 
