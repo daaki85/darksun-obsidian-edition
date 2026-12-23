@@ -105,8 +105,8 @@ python -m dsloader.arealook "C:/Games/Shattered Lands" my-map.json --other "C:/G
 | mirror | how far the open ground matches its mirror image: 1 is wholly, 0 is chance | 0.60 at most |
 | rows (a warning only) | people, creatures or beds, four or more in a line the same step apart within 4 pixels. Groups an `ambush` calls in are left out | one line in each game |
 | repeats | the share of open ground in 11 by 11 stretches of a shape found three times or more | 0.16 at most |
-| even | how far apart pieces stand, against as many thrown at random | 0.39 to 1.08 (SL), 0.53 to 1.41 (Wake) |
-| over walls | plants, stones and bones whose picture is a tenth over a wall | 4% at most |
+| even | how far apart pieces stand, against as many thrown at random | 0.39 to 1.08 (SL), 0.54 to 1.41 (Wake) |
+| over walls | plants, stones and bones whose picture is a tenth over a wall | 4% at most (SL's area 30 has 1 of its 16) |
 
 Shattered Lands areas 42 and 44 go past the first two: small places in a corner of a map. The pieces that count for the
 last are learned from the game: objects its maps keep off walls (`habits`).
@@ -224,9 +224,9 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
 ### Linked maps and the clock
 
 * A layout's optional `requires` lists sibling JSON filenames. Names must
-  match exactly. All four route files require each other. One missing or
-  rejected file leaves the whole route out of the working copy, including
-  its doorway and questions. Check **Started without** after a start.
+  match exactly. The Grey Isles' eleven files are all tied together this way. One missing or
+  rejected file leaves all of them out of the working copy, with
+  their doorways and questions. Check **Started without** after a start.
 * `fill` starts the map with one source tile and blocked ground. Tile,
   placement and blocking edits then apply as usual. Remove unwanted
   template placements explicitly. List incoming move destinations as
@@ -376,11 +376,14 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   weapon shares its picture's object with its kind, so it gets an object
   of its own, counted down from 29999. If new items are off, these give
   a staff sling (1016) and Arrows +2 (2274) for the rest.
-  `gift Boots of Speed` (Dagger's), `gift Greenbright` (Arant's),
-  `gift Headsman` (the arena Announcer's) and `gift Ring of Protection +1`
-  (Pehtucl's) give a plain one of their kind
-  then. An owner drawn with the item goes back to the figure that fits
-  what is left (`npcgear`).
+  The market trader's seven gifts are Linebreaker (from the Troop Leader),
+  Ironbulwark (the Guardian), the Veiled Robe (Kel), the Metal Great Sword
+  and Metal Lotulis (Melkor), and the Double Spear and Trikal (Jark). The
+  ruins, the maze and the house use `gift Boots of Speed` (Dagger's),
+  `gift Greenbright` (Arant's), `gift Headsman` (the arena Announcer's) and
+  `gift Ring of Protection +1` (Pehtucl's). Each has a stock piece of its
+  kind instead, the ring Arrows +2 (`areastory.GIFTS`). An owner drawn with
+  the item goes back to the figure that fits what is left (`npcgear`).
   Act 1 uses the first two at the camp, the circlet in the locker, the
   sword in the rubble at the fall and the lotulis under the jars by the
   wreck. Removing the campaign restores every owner in a fresh build.
@@ -401,7 +404,7 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   with none, says "You can't carry any more!". A talk can't take its
   other actions back, so offer the item again while the party lacks
   it (`"unless":{"has":{"item":...}}`), as Toma does on the Cliff.
-* A `loot` list also takes `{"gift": name}`. Act 1's earth elemental
+* A `loot` or `shop` list, and a talk's `give`, also take `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a
   `fight` instruction in the layout names its group, as the elemental's
@@ -459,9 +462,10 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   filename order, and the other is left out ("it repeats area N", `areas.install`).
 
 The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in Shattered
-Lands and 53 and 64 in Wake of the Ravager. Act 1 of the Grey Isles takes 1 (`cliff.json`), 19
-(`far-sands.json`) and 22 (`collapsed-tunnel.json`), and edits area 20 in place (`elven-pass.json`).
-That leaves ten Shattered Lands numbers for other layouts.
+Lands and 53 and 64 in Wake of the Ravager. The Grey Isles take ten of the
+Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36 and 37) and edit area 20 in place
+(`elven-pass.json`). That leaves 17, 23 and 32. In a source checkout Draj's staged maps hold those
+three, so the editor offers no free number there.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
 numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
@@ -509,7 +513,7 @@ script runs for, 51h as a new line, 6Ch as picking up, 1Ch as losing sight, and 
 Two optional [example layouts](../playtest/areas/) are in the source checkout (not in the release
 zip). Each is a copy of a stock map with a patch of different ground by the return door. Copy the JSON
 for one game into its active folder. **In Shattered Lands, `desert.json` (and its `flags/`, `imports/`,
-`isles/` and `stories/` versions) use area 1, which Act 1's `cliff.json` takes.** The Loader builds
+`isles/` and `stories/` versions) use area 1, which the Grey Isles' `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
 all eleven Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
 need Act 1's four), and put them back together once the example is gone.
@@ -601,10 +605,10 @@ A profile marked `armed` (the spearmen and leaders) strikes once with its
 weapon, the second set (the bite) beside it.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
-Ravager, for the 19 figures with a book profile. `isles.ART_BASES` adds the figures that are
-art alone, such as the silt runners and the salt traders' people (listed in the
-[art README](art/grey-isles/README.md#act-1-additions)). They take
-the stock record's rules, so give them `stats`. The SL ssurran wears picture 280 on object 84. Ravager uses its
+Ravager, for 19 figures with a book profile. `isles.ART_BASES` holds the other figures (listed in the
+[art README](art/grey-isles/README.md#act-1-additions)). Four of them, the silt runner, spearman,
+leader and spawn, have a profile too (`islesrules.PROFILES`). The rest, such as the salt traders' people,
+are art alone. They take the stock record's rules, so give them `stats`. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
 uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
 and a birdlike monster or their local counterparts. The wall-walker
@@ -910,7 +914,10 @@ a way out when all answers are conditional.
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
-| `talk` | Open the creature's talk. Only on first sight, as the last instruction. |
+| `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
+| `heal 25` | In a talk: take a healer's fee and heal the party. Without the money it takes nothing and says so. |
+| `walk 61 60` | The creature walks to that square. Only in its own talk or scripts. |
+| `if quantity 1011 >= 3` | True when the party carries that many of the item. `count` is for the layout's own counters. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
 | `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. |
 | `unblock 96 66`, `block 96 66` | Open or shut a square of this map for walking and sight. |
@@ -944,6 +951,21 @@ Actions run in order. Each is an object with one key, such as
 `{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.
 A branch is `{"when":{"if":"Promised","actions":[...],"else":[...]}}`, with
 `unless` beside or instead of `if`.
+
+### Every key in JSON
+
+The Loader refuses a key it doesn't know in most of these places.
+
+| Where | Keys |
+| --- | --- |
+| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `when`. Up to 64 actions in a list. |
+| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `class`, `race`, `member` (up to two in one condition). |
+| A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
+| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `killed`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
+| A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
+| A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
+| `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
+| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for one of the Loader's own Shattered Lands weapon types: `javelin`, `bone short sword`, `obsidian short sword` or `metal short sword` (`areaitems.LOADER_TYPES`; the name, picture and value are then the only other changes it takes). |
 
 ### Creatures that see, are attacked or are killed
 
@@ -985,7 +1007,8 @@ its working copy, starting at unused object 20000. The map's ETAB points to
 those copies. The original objects and every other placement retain their
 own inventory and behaviour. New routines get separate GPL chunks and GPLI
 entries at offset 1. The area script registers the events before its final
-end command. Existing code keeps its offsets.
+end command, or before its first command when the Loader or a shift has added to that
+script, which then runs on past its last command (`areahooks.register`). Existing code keeps its offsets.
 
 A save names a talk or trigger by its row number in GPLI, a person by an object
 number, a door by its pair of numbers and a search by a bit, so each part of a
@@ -1013,8 +1036,8 @@ the editor uses the 16 bits of a saved global number (word). The editor scans re
 writes in every installed MAS and GPL script, including tests in answers.
 It also excludes the Loader's numbers, including the four haysneak words
 190–193. With stock files and no layouts installed, SL has 752 places in
-words 147–189 and 194–197 (SAVE 30). Ravager has 656 in words 151–159 and
-166–197 (SAVE 31).
+words 147–189 and 194–197 (SAVE 30). Ravager has 640 in words 151–159 and
+166–196 (SAVE 31).
 
 Here is part of the [SL test layout](../playtest/areas/flags/desert.json).
 
@@ -1192,7 +1215,7 @@ the party, where it walks only once the fight is over.
 | 15 | Return from a reply. |
 | 33 | Look for an item carried by the party. |
 | 52 | Draw a random number from zero through the argument. |
-| 65 | Run an action when a creature dies. |
+| 65 | Run an action at every blow aimed at a creature, a miss too. The creature's status tells a death. |
 | 16 | Set a saved number (variable 7, read as 87h) or a local menu variable. |
 | 18, 3E, 3F, 67 | Test a condition, skip a branch, handle an alternative and end the test. |
 | 48, 63, 64 | Offer replies and run the reply loop until an answer ends it. |
@@ -1201,7 +1224,7 @@ the party, where it walks only once the fight is over.
 | 25, 40, 3C, 6F | Create a creature, set SL movement field 75 to 8, walk and register or clear the no-orders callback. |
 | 6E | Register conversation on a specific creature. |
 | 6A | Register a rectangle for travel or a walk-in trigger. |
-| 1B | Register a sight event with a five-square range. |
+| 1B | Register a sight event with its range in squares: 5 for a foe, 1 to 20 for **First sight**. |
 | 22 | Action 18 changes sides for a fight. Ravager map setup also uses 33, 34 and 37 for view bounds and transition. |
 | 08, 35 | Give hunt orders and start the fight. |
 | 39, 5C | Give or take one item, using the negative stock number and 9999. |

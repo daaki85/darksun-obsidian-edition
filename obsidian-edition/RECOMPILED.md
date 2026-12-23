@@ -29,7 +29,7 @@ your DOSBox installation and [back up your saves](README.md#files-backups-and-re
 **Installing it.** Unzip its `darksun-recompiled-windows-x64.zip` (on Linux, unpack its `.tar.gz`) into this
 folder, the one with `Start Obsidian Edition.bat`: the program is then `darksun-recompiled\dsun.exe` here. A
 `darksun-recompiled...` folder beside this one works too. Up to 0.2.7 that is only when you start the game from
-the Loader; from 0.2.8 the program's own window finds this folder as well, under the name its zip gives it. From
+the Loader; from 0.3.0 the program's own window finds this folder as well, under the name its zip gives it. From
 then on the Loader starts it instead of DOSBox, with the dice log and the Loader's window as usual, unless an engine is chosen in the Options tab's **DOSBox** section
 (**DOSBox-X** or **DOSBox 0.74, which comes with the game**; **Restore defaults** takes the choice away: [which engine
 starts](ENGINES.md#which-engine-starts)). The dice log says
@@ -46,7 +46,7 @@ py -3-64 -m dsloader launch --dosbox
 installed beside it and first on the path, which can't follow the game. These pages' other
 commands are typed the same way.)
 
-**Without installing the mod first.** From Dark Sun Recompiled 0.2.8 its download brings the mod too, in an
+**Without installing the mod first.** From Dark Sun Recompiled 0.3.0 its download brings the mod too, in an
 `obsidian-edition` folder of its own, with a Python that runs the Loader. So on a computer with neither, Dark Sun
 Recompiled alone is enough, and there is no Python to install. A copy of the mod you put beside it, or unzip it
 into, is used before the one that came with it. RecompLauncher, a launcher for programs like this one, can
@@ -66,7 +66,7 @@ images and the translated code) next to itself.
 not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOSBox may be in
 `cloud_saves`, so it doesn't show here until you copy it: [where your saves are](README.md#where-your-saves-are).
 
-From 0.2.8, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves in
+From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves in
 that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel. When the
 mod starts, a save that only the game folder has is copied there. The game folder itself is not changed.
 
@@ -78,7 +78,7 @@ parchment each item's full name (where the game cuts it short), a weapon's kind,
 trait does, and a short word on armour and other things.
 
 **Started on its own.** You can also start Dark Sun Recompiled first, by double-clicking it, when
-its folder is inside this one (from 0.2.8 wherever it is, with the mod that came with it). In its picker, a button marked OBSIDIAN EDITION (one for each game) hands the
+its folder is inside this one (from 0.3.0 wherever it is, with the mod that came with it). In its picker, a button marked OBSIDIAN EDITION (one for each game) hands the
 start to this Loader (`dsloader launch --recompiled`, so that start is on the program whatever engine
 is chosen). The Loader's window opens beside the game with the dice log, and the game runs with your
 saved options, as through **Play** (kits, the rules, the outfits and shadows on the map and the rest,
@@ -159,7 +159,7 @@ places to click:
 - **Under the message bar**, each member's classes in white (a priest's in the colour of the
   sphere) and kits in gold, which the game's own screen has no room for.
 - **On a shop's shelf**, the good under the mouse shows its name, as the game's own screen does (from Dark
-  Sun Recompiled 0.2.8, its next release).
+  Sun Recompiled 0.3.0, its next release).
 - Windows opened over it (the portrait's menu, a spell's text, INFO's list, a shop's question) open
   at the size of the game's windows where they would on the game's screen.
 
