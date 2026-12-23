@@ -24,6 +24,20 @@ air, with no arm to it.
 | A fight with them, filmed with each build | Both strike with the arm whole. The first great sword drawn was as short as a long sword **on film**, though not on the sheet: made 18 pixels long, with the game's gold guard, and filmed again |
 | A patrol's Draxan with a great axe | Joins in by itself; the axe upright, then over the head in the same hand |
 
+## The walk, every step (second round)
+
+**Under test**: the same branch at 56b156664, after every frame was gone through for parts that jump, shrink or vanish from
+one step to the next. The build before is the same 44eda4f7. Autosave and Quick Save were on in the copy of Wake used here,
+and it wrote an Autosave into that scratch copy; the saves of the repository are untouched.
+
+| Game | Step | Seen |
+|---|---|---|
+| Shattered Lands | The arena: a human with a long sword, a mul with axe and club, an elf woman with a staff and a half-giant woman with a long sword walk toward the viewer and away | Before: the one-handed weapons shrink to a dot or go for a step or two, the staff changes length. Now: each is the same in every step |
+| Shattered Lands | The same four sideways | Before: the half-giant's sword lies loose at the hip in one step of four. Now: in the forward hand |
+| Shattered Lands | The guards' ambush at the fountain | The Arena Guards and the Troop Leader walk in and strike with their swords in the hand |
+| Wake of the Ravager | 0x34, 32,34, a quiet street: the party walks toward the viewer | Before: Gerakis's sword and Ar'Anda's axe vanish while they walk. Now: always there |
+| Wake of the Ravager | The same street | A Draxan with a great sword and a gladiator with a lotulis pass, their weapons steady |
+
 Not played: the Grey Isles' captain with the axe (its pictures were compared on a sheet) and Dark Sun Recompiled, which shows the same
 pictures.
 
@@ -38,3 +52,7 @@ pictures.
 - After a write to the camera the screen stays as it was until something moves.
 - ffmpeg's film starts 0.35 to 0.6 seconds after the log's clock: add that to a frame's time in the log to find it in the film.
 - Judge a weapon's length on film, beside the people it stands with, not on a sheet.
+- **Compare a figure's neighboring steps, not only single pictures.** A weapon that is right in every picture can still hop or change length between
+  two of them, and that is what shows in play.
+- A quiet place to film a walk in Wake: 0x34 at 31 to 32,34. At 30,23 a patrol joins and the combat log covers the party. `l` hides Wake's panel.
+- `session.py stop` doesn't stop a DOSBox that `ravload.sh` started: end it by its process id.
