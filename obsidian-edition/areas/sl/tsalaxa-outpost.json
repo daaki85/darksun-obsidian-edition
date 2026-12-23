@@ -2649,8 +2649,11 @@
         },
         {
           "if": ["Daughter called", "Plea heard"],
-          "text": "My brother was awake all night again. Have you found the Druid?",
-          "answers": [{"text": "Not yet. Goodbye."}]
+          "text": "My brother was awake all night again. Do you have a cure yet?",
+          "answers": [
+            {"text": "We have it here. Goodbye.", "if": {"has": {"item": "cure"}}},
+            {"text": "Not yet. Goodbye.", "unless": {"has": {"item": "cure"}}}
+          ]
         },
         {
           "text": "Mother says I can't talk to hirelings. Go away before she sees you!",
