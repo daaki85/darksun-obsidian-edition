@@ -136,8 +136,9 @@ Six more of Draj's people have figures of their own. `maxtlixoco`, the high temp
 bone scales over a long blue robe, with a round shield and Moonlight. `jaguar-warrior` looks out from under a jaguar's head and
 pelt, over brown leather. `tionaca`, the queen, has red hair, a green gown and a gold headdress. `tlotipec`, the merchant, wears a
 cream turban and a plum robe. `cocoton` is a bald mul with blue tattoos, in padded cloth. `chimali`, the old wizard, has a gray
-topknot in a copper band and a striped poncho over a red smock. `tlotipec` and `maxtlixoco` have pictures of their own in `wr`, as
-`kalkin` has: Wake's nearest colors would turn plum to pink and dark blue to purple.
+topknot in a copper band and a striped poncho over a red smock. All but `chimali` have pictures of their
+own in `wr`, as `kalkin` has: Wake's nearest colors would turn plum to pink, dark blue to purple, tan fur to peach and red hair to
+scarlet. The colors to change are few (one to five a figure).
 
 **Faces.** The game draws no eyes on its people, only the shade of the brow. From the front that is one row right under the hair or
 hat: a shadow two pixels wide on each side, joined by red-brown over the nose (128 129 131 129 128 on 424, 130 134 131 129 134 on 924),
