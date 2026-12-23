@@ -60,16 +60,14 @@ class Kind(NamedTuple):
 
 # The shades are those of the kinds' own pictures in the pack (objects 1022-1038). Where a step names two or three,
 # they are mixed at random, as the games' artists mixed them.
-LEATHER = Kind("leather", ((129, 204), (204, Shade(128, 222)), (Shade(128, 222), Shade(203, 221)), (Shade(128, 221), Shade(205, 220)),
-                           (Shade(179, 219), Shade(205, 220)), (Shade(157, 218), Shade(179, 219)), (Shade(180, 217), Shade(157, 218)),
-                           (Shade(168, 215), Shade(138, 216))))
-STUDDED = Kind("studded", (254, (254, 129), 129, (129, 208), (208, 129), (207, 208)), (209, 210, 212, 214, 215))
-RING = Kind("ring", (254, (254, Shade(207, 222)), (Shade(207, 222), Shade(207, 253)), (Shade(207, 253), Shade(205, 221)),
-                     (Shade(205, 252), Shade(194, 220)), (Shade(194, 251), Shade(194, 219))), (209, 210, 211, 212, 213))
+LEATHER = Kind("leather", (254, Shade(129, 223), (Shade(129, 223), Shade(204, 222)), (Shade(204, 222), Shade(128, 221)),
+                           (Shade(128, 221), Shade(203, 220)), Shade(203, 219), Shade(179, 207), (Shade(180, 207), Shade(179, 207)),
+                           Shade(157, 206), Shade(168, 205)), off=True)
+STUDDED = LEATHER._replace(art="studded", bits=(209, 210, 212, 213))
+RING = LEATHER._replace(art="ring", bits=(48, 49, 24, 27, 28))
 SCALE = Kind("scale", BONE, off=True)
 # (Mail and plate as well in the shades of the mail the games' own people wear, picture 1484: never gray alone.)
-CHAIN = Kind("chain", ((254, 48), (48, 69, 209), (69, 209, 48), (49, 210, 129), (210, 49, 24), (211, 24, 212), (212, 25), (213, 27),
-                       (214, 28), (215, 31)))
+CHAIN = Kind("chain", (254, 48, (48, 69), (69, 49), (49, 210), (24, 49), (24, 210), (211, 24), (27, 24), 28), off=True)
 PLATE = Kind("plate", (48, 209, 49, 210, 24, 211, 27, 213, 31, 52), off=True)
 GREY_SCALE = SCALE._replace(shades=(17, 20, 22, 25, 28, 31, 52))
 DRAKE = SCALE._replace(shades=(254, 188, 53, 54, 55, 56, 57))
