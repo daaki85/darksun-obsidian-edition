@@ -2,7 +2,8 @@
 what each does (areaexplain). The area's master script sets them up as the party arrives. The
 window that draws this is areaeditview. No Tk here, and nothing here changes a layout."""
 import struct
-from dataclasses import dataclass, field
+from collections import Counter
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 
 from . import areaart, areaexplain, areasheet, dataitems, doccreatures, game, gpl, ravitems
@@ -26,7 +27,13 @@ class Event:
     code: int
     part: tuple  # ("GPL ", script, offset), or None when the script works it out
     tests: tuple = ()  # what must hold as the party arrives for it to be set up
-    script: int = 0  # the script that sets it up later. 0: the area's own, on arrival
+    scripts: tuple = ()  # the scripts that set it up later. The area's own does on arrival
+    other: int = None  # the object used on it, or that it is used on
+
+    @property
+    def key(self):
+        """What tells it from the object's other events. One part can serve many pairs of things (Wake's Pot and Scale)."""
+        return self.code, self.part, self.other, self.title
 
 
 @dataclass
@@ -119,37 +126,48 @@ class Atlas:
 
     @cached_property
     def later(self):
-        """{object: [Event]} set up by the scripts themselves as the game goes on."""
+        """{object: {Event.key: [(command, Event)]}} set up by the scripts themselves as the game goes on."""
         found = {}
         for kind, n in sorted(self.stock.scripts):
             if kind == "GPL ":
                 for op in gpl.walk(self.reader.ops(kind, n)[0]):
-                    for obj, event in self.events_of(op, (), n):
-                        rows = found.setdefault(obj, [])
-                        if event.part and not any(e.code == event.code and e.part == event.part for e in rows):
-                            rows.append(event)
+                    for obj, event in self.events_of(op, (), (n,)):
+                        if event.part:
+                            found.setdefault(obj, {}).setdefault(event.key, []).append((op, event))
         return found
 
-    def events_of(self, op, tests, script=0):
+    def events_of(self, op, tests, scripts=()):
         if op.code in EVENTS:
             obj = constant(op.args[-1] if op.code not in (0x1B, 0x1C) else op.args[2])
             part = self.registered(op)
             if obj is not None and part != ("GPL ", 0, 0):
-                yield abs(obj), Event(TITLES[op.code], op.code, part, tests, script)
+                yield abs(obj), Event(TITLES[op.code], op.code, part, tests, scripts)
         elif op.code == USED_WITH:
             one, other = map(constant, op.args[:2])
             part = self.registered(op)
             if one is not None and other is not None:
-                yield abs(one), Event(f"When used on {self.reader.object(other)}", op.code, part, tests, script)
-                yield abs(other), Event(f"When {self.reader.object(one)} is used on it", op.code, part, tests, script)
+                yield abs(one), Event(f"When used on {self.reader.object(other)}", op.code, part, tests, scripts, abs(other))
+                yield abs(other), Event(f"When {self.reader.object(one)} is used on it", op.code, part, tests, scripts,
+                                        abs(one))
 
     def events(self, area, obj):
         """Everything that can happen to an object here: what the area sets up, then the rest."""
-        found = []
+        found, here = [], set()
         for op, tests in self.arrival(area):
-            found += [event for n, event in self.events_of(op, tests) if n == obj]
-        parts = {(event.code, event.part) for event in found}
-        return found + [event for event in self.later.get(obj, ()) if (event.code, event.part) not in parts]
+            here.add(id(op))
+            found += [event for n, event in self.events_of(op, tests) if n == obj and event not in found]
+        last = {event.key: i for i, event in enumerate(found)}
+        for key, rows in self.later.get(obj, {}).items():
+            scripts = tuple(sorted({n for op, event in rows if id(op) not in here for n in event.scripts}))
+            if scripts and key not in last:
+                found.append(replace(rows[0][1], scripts=scripts))
+            elif scripts and all(event.tests for event in found if event.key == key):
+                found[last[key]] = replace(found[last[key]], scripts=scripts)
+        # Two doors are both "Door": the same words for different things get their numbers.
+        same = Counter(title for title, _ in {(event.title, event.other) for event in found})
+        return [event if same[event.title] < 2 else replace(event, title=event.title.replace(
+            self.reader.object(event.other), f"{self.reader.object(event.other)} (object {event.other})", 1))
+                for event in found]
 
     # ---- the map ----
     def places(self, area):
@@ -243,8 +261,11 @@ class Atlas:
         rows = [Row(None, event.title)]
         if event.tests:
             rows.append(Row(0, f"Only if, on arriving here, {' and '.join(event.tests)}."))
-        if event.script:
-            rows.append(Row(0, f"Not from the start: script {event.script} sets this up."))
+        if event.scripts:
+            *most, last = map(str, event.scripts)
+            who, verb = (f"scripts {', '.join(most)} and {last}", "set") if most else (f"script {last}", "sets")
+            rows.append(Row(0, f"{who.capitalize()} {verb} this up later too." if event.tests else
+                            f"Not from the start: {who} {verb} this up."))
         if event.part is None:
             return [*rows, Row(0, "The script to run is worked out as the game goes.", False)]
         who = {"runner" if event.code == IDLE else "speaker": obj}
@@ -288,8 +309,11 @@ class Atlas:
             rows.append(Row(0, "Carries nothing."))
         rows += self.arriving(area, obj)
         events = self.events(area, obj)
+        alike = {}  # things used on it that run the same steps: their headings together, the steps once
         for event in events:
-            rows += self.explained(event, obj)
+            alike.setdefault((event.code, event.part, event.tests, event.scripts), []).append(event)
+        for *others, event in alike.values():
+            rows += [Row(None, other.title) for other in others] + self.explained(event, obj)
         if not events:
             rows.append(Row(0, "No script of its own."))
         return name, rows

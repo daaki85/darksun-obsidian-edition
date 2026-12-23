@@ -91,6 +91,59 @@ class Words(unittest.TestCase):
             self.assertEqual((line.text, line.known), (text, False))
 
 
+class Setups(unittest.TestCase):
+    """What sets an object's events up: 70h (one thing used on another) and 6Dh (used), by hand."""
+    def atlas(self, arrival=(), **scripts):
+        atlas = areaview.Atlas(reader().stock)
+        ops = {("MAS ", 1): list(arrival), **{("GPL ", int(n[1:])): rows for n, rows in scripts.items()}}
+        atlas.stock.names = {}
+        atlas.stock.scripts = dict.fromkeys(ops, b"")
+        atlas.reader.ops = lambda kind, n: (ops.get((kind, n), []), {op.at: i for i, op in enumerate(ops.get((kind, n), []))})
+        return atlas
+
+    @staticmethod
+    def pair(at, one, other, part=1):
+        return Op(at, 0x70, [n(-one), n(-other), n(part), n(24)])
+
+    def told(self, atlas, obj):
+        return [(e.title, e.tests, e.scripts) for e in atlas.events(1, obj)]
+
+    def test_one_part_for_many_pairs(self):
+        """Every ingredient of a pot is listed, though all run the same part (#1482)."""
+        pairs = [self.pair(0, 5, 9), self.pair(1, 6, 9), self.pair(2, 6, 9)]
+        want = ["When object 5 is used on it", "When object 6 is used on it"]
+        self.assertEqual(self.told(self.atlas(_98=pairs), 9), [(title, (), (98,)) for title in want])
+        self.assertEqual(self.told(self.atlas(pairs), 9), [(title, (), ()) for title in want])
+        # one pair set up on arrival, the other by a script
+        self.assertEqual(self.told(self.atlas(pairs[:1], _98=pairs[1:]), 9), [(want[0], (), ()), (want[1], (), (98,))])
+
+    def test_both_ways_round(self):
+        atlas = self.atlas(_98=[self.pair(0, 5, 9), self.pair(1, 9, 5)])
+        self.assertEqual([title for title, *_ in self.told(atlas, 9)], ["When object 5 is used on it", "When used on object 5"])
+
+    def test_things_of_one_name(self):
+        atlas = self.atlas(_98=[self.pair(0, 5, 9), self.pair(1, 6, 9), self.pair(2, 7, 9)])
+        atlas.stock.names.update({5: "Key", 6: "Key", 7: "Rope"})
+        self.assertEqual([title for title, *_ in self.told(atlas, 9)],
+                         ["When Key (object 5) is used on it", "When Key (object 6) is used on it", "When Rope is used on it"])
+
+    def test_every_script_that_sets_it_up(self):
+        used = Op(0, 0x6D, [n(1), n(24), n(-9)])
+        atlas = self.atlas(_3=[used], _4=[used], _7=[used], _24=[Op(1, 0x15, [])])
+        self.assertEqual(self.told(atlas, 9), [("When used", (), (3, 4, 7))])
+        self.assertIn("Not from the start: scripts 3, 4 and 7 set this up.",
+                      [row.text for row in atlas.explained(atlas.events(1, 9)[0], 9)])
+
+    def test_a_script_sets_up_what_arriving_may_not(self):
+        op, later = Op(0, 0x6D, [n(1), n(24), n(-9)]), Op(3, 0x6D, [n(1), n(24), n(-9)])
+        atlas = self.atlas(_7=[op, later])
+        for tests, scripts in (("flag 1 is set",), (7,)), ((), ()):
+            atlas.arrivals[1] = [(op, tests)]  # (arriving runs script 7's first setup, never its second)
+            self.assertEqual(self.told(atlas, 9), [("When used", tests, scripts)])
+        atlas.arrivals[1] = [(op, ("flag 1 is set",)), (later, ("flag 2 is set",))]
+        self.assertEqual([scripts for *_, scripts in self.told(atlas, 9)], [(), ()])
+
+
 class Maps:
     """Every stock area of one game."""
     @classmethod
@@ -244,6 +297,17 @@ class WakeOfTheRavager(Maps, unittest.TestCase):
         self.assertEqual((ways[1, 24, 1, 9], ways[70, 96, 10, 1]), ([1], [59]))
         # Here the script picks the area by a number first.
         self.assertIn([65], [[lead[0] for lead in place.leads] for place in self.atlas.places(66)])
+
+    def test_the_pot_and_the_scale(self):
+        """All seven ingredients, on each part they run (#1482)."""
+        for obj, times in ((4407, 2), (4408, 1)):
+            titles = [event.title for event in self.atlas.events(60, obj)]
+            for name in ("Baya leaf", "Erdlu blood", "Randar", "Hervelian", "Bartini", "Garvinalia", "Sethuli oil"):
+                self.assertEqual(titles.count(f"When {name} is used on it"), times, (obj, name))
+        rows = [row.text for row in self.atlas.about_thing(60, self.placed(60, 4408))[1]]
+        first = rows.index("When Baya leaf is used on it")  # the seven headings, then the steps once
+        self.assertEqual(rows[first+6:first+8], ["When Sethuli oil is used on it", "Not from the start: script 114 sets this up."])
+        self.assertEqual(rows.count("Tells: “Where do you put”"), 1)
 
     def test_a_chest(self):
         crate = self.placed(58, 5164)
