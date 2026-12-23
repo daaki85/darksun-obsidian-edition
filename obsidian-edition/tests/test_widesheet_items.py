@@ -162,6 +162,13 @@ class ItemRows(unittest.TestCase):
         for key in list(widesheet.PACK_NAMES.values()) + list(widesheet.RAV_PACK_NAMES.values()):
             self.assertIn(key, widesheet.BLURBS)
 
+    def test_own_blurbs(self):
+        """An item of the mod's with a name of its own has its own text; every name is one of the mod's."""
+        from dsloader import names, ravager
+        self.assertEqual(blurb_of(self.data, "Kreenfang"), widesheet.OWN_BLURBS["Kreenfang"])
+        ours = {n.decode() for n in (*names.NAMES.values(), *ravager.RAV_NAMES)} | {"Grey's Scale"}  # (the game's name)
+        self.assertLessEqual(set(widesheet.OWN_BLURBS), ours)
+
     def test_rules_off(self):
         """Without the half-giants' rule every member needs both hands; without Weapon traits the gythka
         has none."""
@@ -178,7 +185,7 @@ class ItemRows(unittest.TestCase):
                 text.encode("ascii")
         self.assertLessEqual(set(widesheet.TRAITS), set(specialize.KINDS))
         self.assertIn("One more attack a round with the off head", widesheet.TRAITS["cahulaks"][1])
-        for blurb in widesheet.BLURBS.values():
+        for blurb in [*widesheet.BLURBS.values(), *widesheet.OWN_BLURBS.values()]:
             self.assertLess(len(blurb), 128, blurb)
             blurb.encode("ascii")
         self.assertLessEqual(set(specialize.KINDS), set(widesheet.BLURBS))  # (every weapon kind has one)
