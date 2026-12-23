@@ -452,6 +452,8 @@ class ScriptTests(unittest.TestCase):
     def test_done_is_set_by_the_reward(self):
         for q in self.game_quests:
             for cond in q.done:
+                if cond[0] == "bit":  # (set by the Loader's own scripts: test_messengers.test_a_letter_read_ends_the_errand)
+                    continue
                 with self.subTest(q.key, cond=cond):
                     if q.confidence == HIGH:
                         self.assertTrue(self.near(q, cond), "not beside a reward of its script")

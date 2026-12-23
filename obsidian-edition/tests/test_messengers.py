@@ -1,13 +1,13 @@
 """The four messengers and their letters (dsloader/messengers.py): who rides when, what the save keeps, the copies."""
 
 import os
-import re
+import struct
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areahooks, areas, areastory, dataitems, gff, gpl, kalzith, messengers as ms  # noqa: E402
+from dsloader import areahooks, areas, areastory, dataitems, gff, gpl, kalzith, messengers as ms, quests  # noqa: E402
 
 SL = os.environ.get("DSUN_SL", "")
 HOOKS = {0x6A: (4, 5), 0x1B: (0, 1), 0x6D: (0, 1), 0x6E: (0, 1), 0x6F: (0, 1), 0x65: (0, 1), 0x14: (0, 1)}
@@ -215,6 +215,19 @@ class GameFiles(unittest.TestCase):
                 self.assertTrue(read.numbers[239] >> m.stage & 1)
                 read.numbers[16] = 0
                 self.assertEqual(read.run(ms.script_of(m, ms.LETTER)).numbers[16], 0)  # (once)
+
+    def test_a_letter_read_ends_the_errand(self):
+        """The Journal's dispatch: each of the three letters' scripts sets one bit of its "done", beside its XP."""
+        errand = next(q for q in quests.QUESTS if q.key == "dispatch")
+        bits = {cond for cond in errand.done if cond[0] == "bit"}
+        self.assertEqual(bits, {("bit", *ms._bit(m, ms.READ)) for m in ms.PEOPLE})
+        for m in ms.PEOPLE:
+            read = self.world().run(ms.script_of(m, ms.LETTER))
+            self.assertEqual((read.numbers[16], read.numbers[ms.WORD]), (ms.XP, 1 << ms._bit(m, ms.READ)[1]))
+            for word, status in ((read.numbers[ms.WORD], quests.FINISHED), (0, None)):
+                numbers = bytearray(2 * (ms.WORD + 2))
+                struct.pack_into("<H", numbers, 2 * ms.WORD, word)
+                self.assertEqual(quests.status(errand, quests.State(bytes(101), bytes(numbers))), status)
 
     def test_the_first_letter_is_held(self):
         at, was, now = ms.LETTER_PICK
