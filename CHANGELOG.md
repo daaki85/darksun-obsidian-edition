@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Replies on the new maps stand where the game's do** (branch `claude/reply-indent`). **Fixed**: a layout's replies are
+written with their two spaces, and the menu put in two more, so every question on the new maps stood four spaces in,
+the way out two. The menu now takes them as written (`kalzith.indented`).
+
 **Even staffs, and gear for the Isles' house agent** (both games, branch `claude/even-staffs`). **Fixed**: staffs that looked like clubs. The Druid
 of the Steaming Waters, Balkazar's image and Maris hold a staff of one width in every pose (`sl-1448-quarterstaff`, `sl-724-quarterstaff`,
 `sl-559-quarterstaff`), and the raised staff of Mikquetzl, Wyrmias, Notaku and eight people in Wake of the Ravager is even too. **New**: House

@@ -1698,12 +1698,14 @@ class Story:
                     # narration and an award's level-up each wipe the box (played, 2026-12-22).
                     part.page()
                 self.actions(part, node, obj)
-                replies = [(words(a["text"], 52), reply(a), self.condition(a))
-                           for a in node.get("answers", [])]
+                # (a layout's replies are written with their two spaces, and its ways out without: four in, seen in Draj,
+                # when the menu put in two more, 2026-12-23)
+                replies = [(kalzith.indented(words(a["text"], 52)) if "next" in a else words(a["text"], 52), reply(a),
+                            self.condition(a)) for a in node.get("answers", [])]
                 if replies:
                     if not any(test == kalzith.ALWAYS for _, _, test in replies):
                         replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))
-                    part.menu(replies)
+                    part.menu(replies, written=True)
 
             test = [dispatch, "==", number(i)]
             if i in starts:
