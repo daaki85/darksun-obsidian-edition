@@ -150,6 +150,7 @@ class TableTests(unittest.TestCase):
         self.check_bits(quests.DRAJ, self.named_bits("draj-*.json"), {
             "draj-ylakez": (["News"], [], ["Met Ylakez"]),
             "draj-basin": (["Sickness known", "Passage shown", "Met Chimali"], ["Passage shown", "Met Chimali"], ["Basin done"]),
+            "draj-golem": (["Golem broken"], [], ["Heart forged"]),
             "draj-home": (["Basin done"], [], ["Serf home"]),
             "draj-grain": (["Grain asked", "Cuetzal told", "Tally"], ["Tally"], ["Grain opened", "Balint paid"]),
             "draj-pen": (["Met Xicotencatl"], [], ["Pen freed"]),

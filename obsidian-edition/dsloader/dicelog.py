@@ -1939,6 +1939,10 @@ class DiceLog:
         self._torch_minute = minute
         return result
 
+    def _moonlight_pass(self) -> None:
+        from . import moonlight
+        moonlight.Hours().update(self.game)
+
     def _relight_torches(self) -> List[str]:
         from . import lightart, torchfuel
         return torchfuel.relight(self.game, lightart.TORCH)
@@ -5772,6 +5776,7 @@ DiceLog.PASS = (
     PassStep("loading", lambda log, now, loading: None, CHECK),
     # (the committed journal head made available before a save is asked for)
     PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
+    PassStep("moonlight", lambda log, now, loading: log._moonlight_pass(), LOADED, says=False),  # (moonlight.py)
     PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED, says=False),
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
     PassStep("area_test", lambda log, now, loading: log.area_test and log.area_test.watch(log), LOADED, says=False),  # (the editor's "Test from here")

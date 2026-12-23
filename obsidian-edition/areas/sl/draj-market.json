@@ -3260,11 +3260,11 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Keep moving! Nobody stands about here.",
+          "text": "Keep moving! Nobody stands around here.",
           "if": "Guard passed",
           "answers": [
             {"text": "  Why are there so few of you?", "next": "few"},
-            {"text": "  What's wrong at the pyramid?", "next": "pyramid"},
+            {"text": "  Is something wrong in the city?", "next": "pyramid"},
             {"text": "Goodbye."}
           ]
         },
@@ -3302,7 +3302,7 @@
         {
           "id": "few",
           "text": "The rest marched out to burn some villages. The slaves there killed them! SLAVES!",
-          "answers": [{"text": "  What's wrong at the pyramid?", "next": "pyramid"}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
         {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
       ],
@@ -3466,15 +3466,15 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Post guards"}]},
         {
-          "text": "Go on in. She's in a good mood. I've never seen that before!",
+          "text": "Go on in. Izel's in a good mood. I've never seen that before!",
           "if": "Izel has tally",
           "answers": [{"text": "Goodbye."}]
         },
         {
           "text": "Leave your trouble outside. The templar's in a foul mood today.",
           "answers": [
-            {"text": "  What is she angry about?", "next": "mood", "unless": "Grain opened"},
-            {"text": "  What is she angry about?", "next": "empty", "if": "Grain opened"},
+            {"text": "  What is the templar angry about?", "next": "mood", "unless": "Grain opened"},
+            {"text": "  What is the templar angry about?", "next": "empty", "if": "Grain opened"},
             {"text": "Goodbye."}
           ]
         },
@@ -3573,11 +3573,11 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Keep moving! Nobody stands about here.",
+          "text": "Keep moving! Nobody stands around here.",
           "if": "Guard passed",
           "answers": [
             {"text": "  Why are there so few of you?", "next": "few"},
-            {"text": "  What's wrong at the pyramid?", "next": "pyramid"},
+            {"text": "  Is something wrong in the city?", "next": "pyramid"},
             {"text": "Goodbye."}
           ]
         },
@@ -3619,7 +3619,7 @@
         {
           "id": "few",
           "text": "The rest marched out to burn some villages. The slaves there killed them! SLAVES!",
-          "answers": [{"text": "  What's wrong at the pyramid?", "next": "pyramid"}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
         {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
       ],
@@ -4030,12 +4030,12 @@
         },
         {
           "id": "up",
-          "text": "My cook's up! He came in shouting about the mess. I've never been so happy!",
+          "text": "My doorman's up! He came in shouting and threw out two drunks. I've never been so happy!",
           "answers": [{"text": "Goodbye."}]
         },
         {
           "id": "cook",
-          "text": "My cook. I shake him, and I shout at him, and he just lies there. Three days now!",
+          "text": "My doorman. I shake him, and I shout at him, and he just lies there. Three days now!",
           "answers": [{"text": "Goodbye."}]
         }
       ],
@@ -4086,7 +4086,7 @@
         },
         {
           "id": "sick",
-          "text": "Not here. My sister lives up by the temple wall. She fell asleep nine days ago, and she's still asleep.",
+          "text": "Not here. My sister lives up by the temple wall. She fell asleep six days ago, and she's still asleep.",
           "answers": [{"text": "Goodbye."}]
         }
       ],
@@ -4526,7 +4526,7 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Pen guards"}]},
         {
-          "text": "They got out in the night! The templars say one of us fell asleep. It wasn't ME!",
+          "text": "They got out! The templars say one of us fell asleep. It wasn't ME!",
           "if": "Pen freed",
           "answers": [{"text": "Goodbye."}]
         },
@@ -4923,7 +4923,7 @@
                       {"remove": [90, 84]},
                       {"set": "Pen freed"},
                       {"leave": "Pen captives"},
-                      {"message": "They run for the dyers' alley. The last one turns and lifts a hand."},
+                      {"message": "The captives run for the dyers' alley. The last one turns and waves."},
                       {"message": "The party gains 5,000 experience points!"},
                       {"xp": 5000}
                     ]
@@ -4990,7 +4990,7 @@
           ]
         },
         {
-          "text": "Come by day, when he's out in the stores. And keep your voice down!",
+          "text": "Come by day, when my father's out in the stores. And keep your voice down!",
           "if": "Cuetzal told",
           "unless": "Tally",
           "answers": [
@@ -5138,7 +5138,7 @@
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "There they are! Balint wants his 2,000 ceramic back. We get to keep the rest!",
+          "text": "Balint wants his 2,000 ceramic back! We get to keep the rest!",
           "actions": [{"fight": "Knives"}]
         }
       ]

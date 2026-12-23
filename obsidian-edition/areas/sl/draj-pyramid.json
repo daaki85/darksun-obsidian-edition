@@ -3061,7 +3061,7 @@
   },
   "external": ["Serf roll"],
   "items": {
-    "moonlight": {"base": 1013, "name": "Moonlight", "icon": "moonlight", "bonus": 3, "value": 62400},
+    "moonlight": {"base": 1013, "name": "Moonlight", "icon": "moonlight", "type": "moonlight", "bonus": 2, "value": 62400},
     "moonscale-chest": {"base": 1033, "name": "Moonscale Chest", "icon": "moonscale-chest", "bonus": 1, "value": 8000},
     "moonscale-arms": {"base": 1034, "name": "Moonscale Arms", "icon": "moonscale-arms", "bonus": 1, "value": 4000},
     "moonscale-legs": {"base": 1035, "name": "Moonscale Legs", "icon": "moonscale-legs", "bonus": 1, "value": 4000},
@@ -3110,7 +3110,7 @@
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "That scream was TECTUKTITLAY! Out of my way, slave!",
+          "text": "Not now! Tectuktitlay wants every priest upstairs. Out of my way, slave!",
           "if": "Basin done",
           "answers": [{"text": "Goodbye."}]
         },
@@ -3590,7 +3590,7 @@
         },
         {
           "id": "above",
-          "text": "Tectuktitlay's Crystal Garden. The high templar sleeps in there now! I can't tell you what he's guarding.",
+          "text": "Tectuktitlay's Crystal Garden. The high templar sleeps in there now! I wish I knew what he's guarding.",
           "answers": [
             {"text": "  How do we get up there?", "next": "up"},
             {"text": "  Could you hide it, if we took it?", "next": "hide"},
@@ -4267,7 +4267,27 @@
       "at": [1088, 768, 272],
       "mood": "peaceful",
       "group": "Basin guards",
-      "sheet": {"name": "Elite Guard", "award": 2000},
+      "sheet": {
+        "name": "Jaguar Warrior",
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420
+      },
       "loot": [1013, 1022, 1023, 1026, 31020],
       "gear": {}
     },
@@ -4373,7 +4393,7 @@
           ]
         },
         {
-          "text": "Slaves, in the king's garden! Don't touch the crystals. They bite.",
+          "text": "Slaves, in Tectuktitlay's garden! Don't touch the crystals. They bite.",
           "answers": [
             {"text": "  What does it do?", "next": "what"},
             {
@@ -4402,7 +4422,7 @@
         },
         {
           "id": "tell",
-          "text": "Does she? The king will hear of it tonight. He won't hear of you. Guards! Shut the garden!",
+          "text": "Does she? Tectuktitlay will hear of it tonight. He won't hear of you. Guards! Shut the garden!",
           "actions": [
             {"set": "Queen betrayed"},
             {"fight": ["High templar", "Basin priests", "Basin guards", "Stair guards", "Garden guards"]}
@@ -4427,7 +4447,7 @@
                   }
                 ],
                 "else": [
-                  {"message": "The bowl swings round. Light pours out of Maxtlixoco, and out of you, too!"},
+                  {"message": "The bowl swings around. Light pours out of Maxtlixoco, and out of you, too!"},
                   {"hurt": 12},
                   {"spawn": {"group": "Drained templar", "at": [[66, 50]], "side": "foe"}},
                   {"leave": true},
@@ -4736,7 +4756,14 @@
       },
       "loot": [{"item": "golem-heart"}],
       "killed": {
-        "actions": [{"set": "Golem broken"}, {"message": "The golem breaks apart. One piece of it is still warm."}]
+        "actions": [
+          {
+            "when": {
+              "unless": "Golem broken",
+              "actions": [{"set": "Golem broken"}, {"message": "The golem breaks apart. One piece of it is still warm."}]
+            }
+          }
+        ]
       },
       "gear": {}
     },
@@ -4775,7 +4802,14 @@
       },
       "loot": [{"item": "golem-heart"}],
       "killed": {
-        "actions": [{"set": "Golem broken"}, {"message": "The golem breaks apart. One piece of it is still warm."}]
+        "actions": [
+          {
+            "when": {
+              "unless": "Golem broken",
+              "actions": [{"set": "Golem broken"}, {"message": "The golem breaks apart. One piece of it is still warm."}]
+            }
+          }
+        ]
       },
       "gear": {}
     },
@@ -4991,7 +5025,7 @@
           "actions": [
             {"set": "Captives freed"},
             {"leave": "Captives"},
-            {"message": "The captives run. None of them looks back."},
+            {"message": "The captives run, barefoot and half washed."},
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ],
@@ -5002,7 +5036,7 @@
           "actions": [
             {"set": "Captives freed"},
             {"leave": "Captives"},
-            {"message": "The captives run. None of them looks back."},
+            {"message": "The captives run, barefoot and half washed."},
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ],
@@ -5038,7 +5072,7 @@
       "sight": {"range": 6, "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "Tectuktitlay's screaming, and nobody's told us what to do. Are we still washing them?",
+          "text": "Everybody's running around up there, and nobody's told us what to do. Are we still washing them?",
           "if": "Basin done",
           "answers": [
             {"text": "  Go home. It's over.", "next": "home"},

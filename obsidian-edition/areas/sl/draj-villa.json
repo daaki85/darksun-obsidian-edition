@@ -4218,7 +4218,7 @@
         },
         {
           "id": "sleep",
-          "text": "I've looked into their minds. They aren't sick. Something is drinking the life out of them, and it's in the pyramid.",
+          "text": "I've looked into their minds. They aren't sick. Something is emptying them, and it's in the pyramid.",
           "answers": [
             {"text": "  We'll stop it.", "next": "vouch", "unless": ["Met Xicotencatl", "Keeper inside"]},
             {

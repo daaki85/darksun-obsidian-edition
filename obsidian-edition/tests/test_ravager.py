@@ -665,13 +665,16 @@ class ItemTypeTests(unittest.TestCase):
             if not code.startswith("db "):
                 break
             rows += [int(n) for n in code[3:].split(",")]
-        self.assertEqual(len(rows), ravager.EXTRA_FIRST + len(ravager.SL_EXTRA_TYPES))
+        self.assertEqual(len(rows), ravager.RAV_TYPE_COUNT)
         self.assertIn("KIND_TYPES  equ %d" % len(rows), asm)
         for sl in range(game.GAME_TYPES, game.GAME_TYPES + ravager.MOD_TYPES):
             self.assertEqual(rows[ravager.mod_type(sl)], specialize.KIND_OF_TYPE.get(sl, -1) + 1, sl)
         for i, sl in enumerate(ravager.SL_EXTRA_TYPES):  # (SL's own weapon types the sequel lacks)
             self.assertEqual(rows[ravager.EXTRA_FIRST + i], specialize.KIND_OF_TYPE[sl] + 1, sl)
         self.assertEqual(ravager.rav_kinds()[ravager.EXTRA_FIRST], specialize.KINDS.index("long sword"))
+        # (then the gloves, the Chitinward, the torch, the lantern and Grey's Scale's arms, no weapon kinds, and Moonlight)
+        self.assertEqual(rows[ravager.GLOVES_OWN:], [0] * (ravager.MOONLIGHT_OWN - ravager.GLOVES_OWN) + [1])
+        self.assertEqual(ravager.rav_kinds()[ravager.MOONLIGHT_OWN], specialize.KINDS.index("long sword"))
 
     def test_materials(self):
         """The sequel's club, toothed club, bow and sling of SL's materials (wood, wood, wood, leather, with the

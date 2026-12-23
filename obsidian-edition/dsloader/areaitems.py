@@ -32,7 +32,7 @@ OBJECT_FIRST, TYPE_FIRST, SL_NAME_FIRST = 4600, 170, 400
 LOADER_TYPES = {"javelin": game.JAVELIN_TYPE, "bone short sword": game.BONE_SHORT_SWORD_TYPE,
                 "obsidian short sword": game.OBSIDIAN_SHORT_SWORD_TYPE, "metal short sword": game.METAL_SHORT_SWORD_TYPE,
                 "bone helm": game.BONE_HELM_TYPE,
-                "cloak of protection": game.CLOAK_TYPE}
+                "cloak of protection": game.CLOAK_TYPE, "moonlight": game.MOONLIGHT_TYPE}
 
 
 def limits(key, rav):

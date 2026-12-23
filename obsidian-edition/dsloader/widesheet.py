@@ -227,6 +227,11 @@ BLURBS = {
     "manual": "A slim book of drills, each page a figure in motion. Whoever works through it moves faster, and its ink "
               "fades.",
     "maca": "A flat wooden club with obsidian blades set along both edges. Draj's soldiers carry it to war.",
+    "stoneheart": "A golem's heart on a bone handle. It gets warm when there's a fight coming.",
+    "moonlight": "Tectuktitlay calls himself Master of the Two Moons. He held this blade up to both of them, and it "
+                 "kept their light.",
+    "jaguar helm": "The skull and hide of a white jaguar. It killed nine of Tectuktitlay's hunters first.",
+    "moonscale": "The Moon Priests scrubbed these bones white under both moons. It took them a whole year.",
     "fire ring": "A gold ring with a red stone, always warm. Flames bend away from the hand that wears it.",
     "finger ring": "A ring for the finger. Most magic rings look alike: only wearing one shows what it does.",
     "necklace": "A chain of metal worn at the neck, often set with stones; on Athas any metal makes it precious.",
@@ -352,6 +357,7 @@ BLURBS = {
     "coins": "A handful of coins.",
     # the Grey Isles' things (areas/sl) and the arena vulture's feather
     "skimmer key": "A key off a silt skimmer, with the ship stamped on it. There's gray silt in its teeth.",
+    "golem heart": "A lump of obsidian out of Tectuktitlay's golem. It's still warm, and sometimes it hums.",
     "tally cord": "A salt hauler's cord, with a knot tied for every load. This one is Toma's.",
     "halfling cure": "An old brew of the halfling healers. It takes a whole flower to make one dose.",
     "halfling bloom": "The halfling healers' own flower. Only one grows at a time. The stem is wrapped in wet moss.",
@@ -494,7 +500,8 @@ NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritu
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
          ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"),
          ("Cloak/Displacmt", "displacement cloak"), ("Tome/Understand", "tome"), ("Smoking Mirror", "smoking mirror"),
-         ("Maca", "maca"), ("Ring/FireResist", "fire ring"), ("Cloak/Arachnida", "arachnida cloak"))
+         ("Maca", "maca"), ("Ring/FireResist", "fire ring"), ("Cloak/Arachnida", "arachnida cloak"),
+         ("Stoneheart", "stoneheart"), ("Moonlight", "moonlight"), ("Jaguar Helm", "jaguar helm"), ("Moonscale", "moonscale"))
 ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
                 ("Chain", "chain"), ("Promere", "chain"), ("Silk", "silk"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
                 ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
@@ -521,7 +528,7 @@ PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": 
               "Elder's Bowl": "bowl", "Jar": "jar", "Empty Water Pot": "water pot", "Pot of Water": "pot of water",
               "broken pot": "broken pot", "Grain": "grain", "A pot of grain": "grain", "Heavy bones": "heavy bones",
               "Hero's Body": "remains", "Holy Relics": "relics", "Orb of Knowledge": "orb", "Horn": "horn", "Seedpod": "seedpod",
-              "Skimmer Key": "skimmer key", "Toma's Tally Cord": "tally cord", "Feather": "feather",
+              "Skimmer Key": "skimmer key", "Toma's Tally Cord": "tally cord", "Golem's Heart": "golem heart", "Feather": "feather",
               **{name: name.lower() for name in ("Halfling Cure", "Halfling Bloom", "Old Metal Helm", "Living Coal",
                                                  "Black Earth", "Spring Water", "Jar of Wind", "Signet Ring",
                                                  "Black Relic", "Face-Binder", "Worn Mysk")}}  # (story things by name, from the walkthrough)

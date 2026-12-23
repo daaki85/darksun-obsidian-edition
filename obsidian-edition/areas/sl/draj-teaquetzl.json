@@ -80,7 +80,7 @@
         },
         {
           "id": "news",
-          "text": "Whole rows of crops died in one night! Then my brother wouldn't wake up. Now there are nine like him.",
+          "text": "Whole rows of crops died in one night! Then my brother wouldn't wake up. Now there are seven like him.",
           "actions": [{"set": "News"}],
           "answers": [
             {"text": "  What killed the crops?", "next": "crops"},

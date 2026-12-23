@@ -28,8 +28,8 @@ DEFAULT = 0  # long sword
 
 # The game's item types (DSUN's IT1R, numbered from 0) by kind, and the Loader's own short sword
 _TYPES = {
-    "long sword": (45, 63, 81, 47, 41, 50, 85, 97, 98),  # obsidian, metal, bone; Dragonsbane and El's
-    # Drinker (47), Draketooth, Swiftbite, Dark Flame, Hornblade, Bloodwrath: all 1d8 blades
+    "long sword": (45, 63, 81, 47, 41, 50, 85, 97, 98, game.MOONLIGHT_TYPE),  # obsidian, metal, bone; Dragonsbane and El's
+    # Drinker (47), Draketooth, Swiftbite, Dark Flame, Hornblade, Bloodwrath, Moonlight: all 1d8 blades
     "dagger": (17, 33, 84, 94, game.METAL_DAGGER_TYPE, game.AIR_DAGGER_TYPE, game.BONE_DAGGER_TYPE),  # obsidian, stone; Dag's Dagger, Terror Blade; the Loader's metal and bone
     "short sword": (game.SHORT_SWORD_TYPE, game.BONE_SHORT_SWORD_TYPE, game.OBSIDIAN_SHORT_SWORD_TYPE,
                     game.METAL_SHORT_SWORD_TYPE),  # Kurzak's (metal); the Loader's
