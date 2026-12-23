@@ -10,10 +10,11 @@ the source area for a new number. Draj's staged market, villa and pyramid stood 
 - **One bound was found in each game: 99.** The routine that loads an area's people and things compares its number with
   63h (Shattered Lands 24C80h, the sequel 8925Dh) and skips the load above it. 99 is Shattered Lands' common script
   (`MAS` 99), 255 is Limbo.
-- A save keeps an area's things as `SAVE` chunks area × 60 + 1 to + 16 and its ground as type `RG` and two hex digits.
-  Both hold any number up to 255.
+- A save keeps an area's things as `SAVE` chunks area × 60 + 1 to + 16 (the sequel's area × 61 + 1 to + 18) and its ground
+  as type `RG` and two hex digits. Both hold any number up to 255.
 - Stock files use none of the numbers: Shattered Lands' scripts never move the party to 46 to 98. The sequel's
-  random-monster rows stop at 69, and its RESOURCE.GFF has overhead pictures under area 74's numbers (21950 to 21952).
+  random-monster rows stop at 69. Its overhead pictures are `BMP` 20100 + 25 × area + the view, and that runs into other
+  pictures at 74 (21950 to 21952) and from 92 on (22400, the mod's icons). So 70 to 73 and 75 to 91 are the clean ones there.
 - **What stops at 45 and 69 is ours**: the Loader's two tables and the helpers' lists. A file missing from a helper's list is
   looked for in the game's folder, isn't there, and the game ends with return code 1.
 - The longer lists add 640 bytes to DSCLOG (UMB_NEED 7,300 to 7,340 paragraphs) and 864 to DSCLOG2 (6,506 to 6,560). They
@@ -70,4 +71,19 @@ With the saves above and the layouts changed under them:
 Shattered Lands' maps have 47 saved numbers of 16 yes/no facts; `python -m dsloader.areaset` counts 9 left after the Isles
 and Draj. In the scripts of the Loader's copy only flags 25 and 544 are never read or written. The scripts' long numbers
 (`SAVE` 31, 20 of 32 bits) are used from 1 to 6 there, and in the sequel 1 to 15, 18 and 19. So 7 to 19, and the sequel's 16
-and 17, are free by the scripts. Whether the program itself writes any of them was not traced, and no layout can use one yet.
+and 17, are free by the scripts: 13 numbers, 416 facts, and in the sequel 64. No layout can use one yet.
+
+**The programs leave them alone** (read in the code). The 80 bytes are at the far pointer 2C0h:343h (the sequel's 2E8h:343h).
+Each program has ten references to it: the script interpreter's read, address and write (Shattered Lands 0C0E4h, 0C0C3h and
+0BD58h, 0C277h), the block made, freed and cleared for a new game (52FA1h, 53069h, 1A76Eh and 534D6h, 50h zeros), and the save
+table (690CFh, `SAVE` 31). The sequel's ten are the same kinds (0E49Eh to 0E986h, 1CD4Bh, 57666h to 57B59h, 70B9Fh, `SAVE` 32). In the
+40 saves of `playtest/saves/`, 30 of them Shattered Lands', only numbers the stock scripts use are not 0. So an old save has every new fact at no.
+
+**Their bits work in scripts.** The interpreter's sums are 32 bits wide throughout (Shattered Lands 0D34Ah to 0D411h; its `^`
+is "and not"), and a script can hold a 32-bit number (8Bh). Tried in the running games by `startat.py --run`, nothing
+saved: 80010001h put in a free number, 40000000h added with `|`, 1 taken off with `&`, then bit 31 and bit 0 asked for into
+two others. Memory held C0010000h, 1 and 0 in Shattered Lands (numbers 7 to 9), and C0010000h and 1 in the sequel (16 and 17).
+
+**What the builder would need**: a third kind of saved place beside a word and a word's bit (`areastory.location`,
+`available` and `flag_mask`), tests with `!= 0` in place of `> 0` (bit 31 makes the number negative), a reader of the pointer above for the
+Journal's quests, and the same in `gameflags.py`. The helpers need no change, so Recompiled needs none.
