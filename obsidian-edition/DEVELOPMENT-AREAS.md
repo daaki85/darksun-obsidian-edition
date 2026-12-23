@@ -1,7 +1,7 @@
 # Development: areas
 
 *Part of the [development notes](DEVELOPMENT.md). For developers working on the area editor and
-its layouts. It covers the Grey Isles' layouts, the JSON a layout records, the script compiler and the GPL it
+its layouts. It covers the Grey Isles' and Draj's layouts, the JSON a layout records, the script compiler and the GPL it
 writes, the creature and item records, and the DOS limits a built area must fit. The player's steps
 (painting, placing, the doorway, the first talk) are on [Make your own area](AREA-EDITOR.md); this
 page links there rather than repeating them.*
@@ -17,6 +17,7 @@ saved games out of your layout.
 ## Contents
 
 - [The Grey Isles](#the-grey-isles): Act 1's layouts, linked maps, encounters and rewards
+- [The City of Draj](#the-city-of-draj): the chapter after the last battle
 - [The editor and its files](#the-editor-and-its-files): launching, numbers, blocking bytes, the free areas, saves
 - [What's here](#whats-here): the marks over the game's own maps, and its scripts in plain words
 - [Example layouts](#example-layouts)
@@ -184,9 +185,8 @@ notes (`areas/sl/README.md`) and `trial.py` stay out of the zip, and so does the
 folder `obsidian-edition/grey-isles/areas/sl/`, where a later map is built until it is
 ready for play (it holds none now). The editor's `art/grey-isles/` ships too.
 
-The City of Draj has a staging folder of its own, `obsidian-edition/draj/areas/sl/`
-([its notes](draj/areas/sl/README.md)). The editor keeps its area numbers for it, and neither the Loader nor the
-release zip has it. `areas.STAGES` lists the staging folders.
+`areas.STAGES` lists the staging folders. The Loader and the release zip have none of what is in them, and the editor
+keeps their area numbers.
 
 Keep the area 20 east exit, Laussa's extra answer, the sage's answer and
 any later changes to stock maps or scripts with the layouts that need
@@ -213,6 +213,8 @@ directory even if a check fails. It never launches the game or opens a save.
 ```
 python areas/sl/trial.py "C:/Games/Shattered Lands"
 ```
+
+It leaves Draj's layouts out, which need the sequel's files as well.
 
 The [Act 1 route](areas/sl/README.md) starts west of the ridge
 in area 20. `elven-pass.json` edits the existing area in place in the
@@ -315,7 +317,7 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   one more, and the party can be sent to `at`. `name` goes in "You are already in ...". The stone and the gem
   that lights it are a `use` node of the layout's own (Draj's market).
 * `speakers` names who speaks under one of the game's faces from nowhere (`voice`):
-  `{"32":"The king"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
+  `{"32":"Tectuktitlay"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
   name without it (`speakers.new_maps`), as long as the party is on that map. Name both people for a face the
   game's own people on the map use too: `{"82":"Captive / Bowyer"}`.
 * **The game clears every local when it loads another script, and again when
@@ -501,6 +503,30 @@ Class 6 halves cold and electricity as well as fire. Neither gives a
 ssurran's exact protection, so the Wake default remains class 0 (normal
 fire damage). Changing a shared mask would affect stock creatures too.
 
+## The City of Draj
+
+A last chapter, open once the last battle is won. Its seven layouts are `draj-*.json` in `obsidian-edition/areas/sl/` and ship
+in the release zip. [Their page](areas/sl/DRAJ.md) stays out of it: who stands where, the endings, the saved numbers, and how
+hard the fights are.
+
+| Layout | Map | What it is |
+| --- | --- | --- |
+| `draj-market.json` | 46 | New: the market, by day and by night |
+| `draj-villa.json` | 47 | New: House Tsalaxa's villa and Balint's grain stores |
+| `draj-pyramid.json` | 48 | New: Tectuktitlay's pyramid |
+| `draj-sewers.json`, `draj-pens.json`, `draj-fields.json`, `draj-teaquetzl.json` | 40, 41, 38, 11 | The game's own maps, edited in place |
+
+- **All seven or none.** Each `requires` the other six. `draj-pyramid.json` borrows its jaguar and its golem from Wake of the
+  Ravager (objects 521 and 540), so without the sequel's files all seven are left out and named under **Started without**.
+  `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother.
+- **After the war.** Saved number 138 opens it: `if` on the sewers' trigger, `shifts` for the old pens' people, and `hooks` on GPL 2
+  and 3 (the arena) and 137 (the pens).
+- **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival.
+- **Its items**: seven from the pyramid and the smith, and four that the market sells
+  ([the list](areas/sl/DRAJ.md#the-new-things)). Moonlight is an item type of its own (`moonlight.py`): the Loader keeps the
+  hour's plus in its item records and the hour's dice in its type's record, so the game's own item box, rolls and log have them,
+  in both games.
+
 ## The editor and its files
 
 The player's steps are on [Make your own area](AREA-EDITOR.md): [choosing a free
@@ -546,8 +572,8 @@ The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36,
 Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numbers past the games'
 own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take ten of the
 Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36 and 37) and edit area 20 in place
-(`elven-pass.json`). That leaves 17, 23, 32 and 46 to 98. In a source checkout Draj's staged maps hold
-46, 47 and 48.
+(`elven-pass.json`). The City of Draj takes three (46, 47 and 48) and edits areas 11, 38, 40 and 41 in place. That
+leaves 17, 23, 32 and 49 to 98.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
 numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
@@ -598,7 +624,8 @@ for one game into its active folder. **In Shattered Lands, `desert.json` (and it
 `isles/` and `stories/` versions) use area 1, which the Grey Isles' `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
 all eleven Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
-need Act 1's four), and put them back together once the example is gone.
+need Act 1's four), and put them back together once the example is gone. Draj's seven are then left out too: its
+villa needs the merchants' isle.
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
 | --- | --- | --- | --- |
@@ -1013,7 +1040,7 @@ a way out when all answers are conditional.
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
-| `voice 32 Visitors! Come in.` | Someone who isn't on the map speaks, under portrait 32 (the king of Draj, from his crystals). In JSON `{"voice":{"face":32,"text":"..."}}`. |
+| `voice 32 Visitors! Come in.` | Someone who isn't on the map speaks, under portrait 32 (Tectuktitlay, from his crystals). In JSON `{"voice":{"face":32,"text":"..."}}`. |
 | `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
 | `heal 25` | In a talk: take a healer's fee and heal the party. Without the money it takes nothing and says so. |

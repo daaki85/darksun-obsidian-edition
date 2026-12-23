@@ -1134,8 +1134,8 @@ to check the clear approach to the seat.
 - **An ambush whose line shows but nobody comes, or one person of a crowd missing**: count the kinds of people on the map
   at that hour. The game has 12 character sheets besides the party's, one for each kind (`tests/test_draj_people.py` counts
   them for Draj). [Draj](logs/2026-12-23-draj-endings.md)
-- **Names in the talk log on a staged map** come from its layout in `areas/sl/`: leave the copies there until the play is
-  over, or the log names whoever has the face in the stock game. [Draj](logs/2026-12-23-draj-endings.md)
+- **Names in the talk log on a new map** come from its layout in `areas/sl/` (Draj's and the Isles' live there): leave a staged
+  map's copies there until the play is over, or the log names whoever has the face in the stock game. [Draj](logs/2026-12-23-draj-endings.md)
 - **How hard is it? Several parties side by side** ([Draj](logs/2026-12-23-draj-side-by-side.md)): a checkout, a work folder, a
   display and a copy of DOSBox under its own name for each party (`PLAYTEST_WORK`, `DISPLAY`), and from then on every tool
   goes to the game whose variables are set. Three ran at once without trouble. Give each party its real levels and gear
@@ -1692,8 +1692,8 @@ tools, and where each is described:
   sets every creature outside the party to 1 HP, allies too; `KEEP_HP=1 HEAL=1` keeps an ally's strength
   while the party is healed each pass. An ally's death pays no XP in the game.
 - **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md; all four acts ship in `areas/sl/`
-  since 2026-12-22, so this is for a map staged later): copy the staged layouts from
-  `grey-isles/areas/sl/` (Draj's from `draj/areas/sl/`) into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
+  since 2026-12-22 and Draj's seven layouts since 2026-12-23, so this is for a map staged later): copy the staged layouts from
+  `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
   while they are there. Copy all of them: a map whose `requires` names one left behind is left out too, and
   `startat.py` into it stops the game with an error (2026-12-22): `areas.LEFT_OUT` after a `prepare` says why. A
