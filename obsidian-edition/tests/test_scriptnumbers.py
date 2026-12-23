@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import alagorn, elvenevenings, festivals, gpl, kalzith, pehtuclchest, semyon
+from dsloader import alagorn, elvenevenings, festivals, gpl, kalzith, messengers, pehtuclchest, semyon
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
 CALL = 0x14  # (place, script): a call into another script
@@ -27,7 +27,8 @@ class NumbersTests(unittest.TestCase):
         self.assertEqual(alagorn.OWN_SCRIPT, 224)  # (his arena weapons and missiles)
         self.assertEqual(festivals.WORDS_SCRIPT, 225)  # (the arena's festival words)
         self.assertEqual(sorted(elvenevenings.scripts(elvenevenings.SL)), list(range(226, 233)))
-        self.assertEqual(sorted(kalzith.LOADER_SCRIPTS), list(range(218, 233)))
+        self.assertEqual(messengers.SCRIPTS, range(233, 261))
+        self.assertEqual(sorted(kalzith.LOADER_SCRIPTS), list(range(218, 261)))
         self.assertTrue(set(kalzith.ENTRY_SCRIPTS) <= set(kalzith.LOADER_SCRIPTS))
 
 
@@ -70,7 +71,7 @@ class CopyTests(unittest.TestCase):
     def test_calls_land_inside(self):
         """Every call in every script of the copy (all switches on) goes to a place inside a script
         there."""
-        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True,
+        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True, messengers=True,
                                     area_items=AREA_ITEMS)
         scripts = {**self.chunks, **out}
         for key, data in scripts.items():
@@ -89,7 +90,7 @@ class CopyTests(unittest.TestCase):
         the weapons' copy once grew past the buffer and was dropped without a word), each new item's
         reply in it."""
         from dsloader import pensasks
-        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True,
+        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True, messengers=True,
                                     area_items=AREA_ITEMS)
         self.assertEqual(alagorn.LEFT_OUT, [])
         for number in sorted(set(alagorn.COPY_OF.values()) | {alagorn.OWN_SCRIPT}):
@@ -105,7 +106,7 @@ class CopyTests(unittest.TestCase):
 
     def test_loader_calls_on_commands(self):
         """Every call in the Loader's own scripts goes to the start of a command of its target."""
-        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True,
+        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True, messengers=True,
                                     area_items=AREA_ITEMS)
         scripts = {**self.chunks, **out}
         starts = {}
@@ -124,7 +125,7 @@ class CopyTests(unittest.TestCase):
         """Every script of the copy (all switches on) fits the game's script buffer, as the longest
         the scripts' writers allow (pensasks.LONGEST)."""
         from dsloader import pensasks
-        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True,
+        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True, messengers=True,
                                     area_items=AREA_ITEMS)
         for key, data in out.items():
             if key[0] == "GPL ":

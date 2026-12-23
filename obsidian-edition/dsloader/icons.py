@@ -1543,6 +1543,10 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
         added["RDFF", kraxis.OBJECT] = commander
     from . import npcgear
     added.update(npcgear.object_chunks({**chunks, **added}))
+    from . import messengers  # (the messengers past the first, and their scrolls: the first's figure, sword and all)
+    riders = messengers.object_chunks({**chunks, **added})
+    items.update(riders)
+    added.update(riders)
     out = with_chunks(data, added, room)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return True, tuple(sorted(n for (k, n) in items if k == "RDFF" and ("RDFF", n) not in chunks)), \

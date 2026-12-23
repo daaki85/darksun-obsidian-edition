@@ -83,6 +83,12 @@ shades were ordered by brightness alone, with the game's golds among them, so a 
 turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
 gold in leather. **Dev**: `BONE_SHADES`, `LEATHER_SHADES` (`spritegear.py`), `test_no_gold_in_bone_or_leather`.
 
+**Four messengers, four letters** (Shattered Lands, branch `claude/messenger-letter`). **Fixed: the game**: the messenger's scroll
+changed its words with the war, even in the pack, and could be read only on the Messenger Route. Each of the four letters now has
+its own messenger, met in his own time (Messenger Route twice, White Sands, the Fields of Draj), keeps its words, and is read
+with Use on any map. The fourth can't be missed, and the save keeps which letters the party stopped (`messengers.py`).
+**Dev**: long number 19 is the Loader's: 1,136 free flags in Shattered Lands. MAS 99 runs only at a new game's start.
+
 **Lamps shine at night again in Shattered Lands** (branch `claude/night-lights-mark`). **Fixed: DSCLOG**: the table of creatures' own
 spells (#1409) had been put between the two marks the Loader looks for, so no torch, lantern or Eternal Light Coin lit the
 night, on the maps or in the party's hands. Never released. **Dev**: `test_the_marks_where_the_loader_looks` reads the marks in both helpers.

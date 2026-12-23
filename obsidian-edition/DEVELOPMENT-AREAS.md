@@ -1198,12 +1198,12 @@ All 808 Shattered Lands bit flags (the game's and the Loader's, 0–807) are spo
 the editor uses the bits of two kinds of numbers that a save keeps: the 200 global numbers of 16 bits
 (words, variables 07h and 87h) and the scripts' 20 long numbers of 32 (0Ah and 8Ah). The editor scans
 reads and writes in every installed MAS and GPL script, including tests in answers. It also excludes the
-Loader's numbers: the four haysneak words 190–193, say, and Ravager's long numbers 18 and 19
+Loader's numbers: the four haysneak words 190–193, say, and the messengers' long number 19 in Shattered Lands, and Ravager's 18 and 19
 (`areastory.LOADER_WORDS`, `LOADER_LONGS`). With stock files and no layouts installed the places are:
 
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
-| Shattered Lands | 147–189 and 194–197 (`SAVE` 30), 752 flags | 7–19 (`SAVE` 31), 416 | 1,168 |
+| Shattered Lands | 147–189 and 194–197 (`SAVE` 30), 752 flags | 7–18 (`SAVE` 31), 384 | 1,136 |
 | Wake of the Ravager | 151–159 and 166–196 (`SAVE` 31), 640 flags | 16 and 17 (`SAVE` 32), 64 | 704 |
 
 **A long number in a layout.** From 200 up, a number is half of a long one: 200 + 2n is the low 16 bits of long

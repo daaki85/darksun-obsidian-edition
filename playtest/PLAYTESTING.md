@@ -800,7 +800,9 @@ to check the clear approach to the seat.
   Check the ordinary free head at DS:4D74 (Wake 56F1). A value of 9999
   and an unresolved row in view together identify exhaustion.
   When checking triggers, include MAS 99 before counting a region's
-  registrations. It takes 16 records in SL and 33 in Wake. Check the
+  registrations. It takes 16 records in SL and 33 in Wake. MAS 99 runs
+  only at START GAME: a trigger added there never fires in a loaded save,
+  so try one from a new game, or register it in each area's own script. Check the
   free head at load+3781:032D or load+3C13:032D for FFFFh.
   Check picture slots again after walking. Wake resolved 270 live
   indices before caching any of their banks. For a store-size reading
