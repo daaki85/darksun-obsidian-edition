@@ -203,6 +203,8 @@ def _shoulder_line(out, body: Body, edge: int, top: int, side: int, wide: int) -
             row = top if last is None else last
         elif last is not None and abs(row - last) > 1:  # (an arm's or a cape's step, not the shoulder's slope)
             row = last + (1 if row > last else -1)
+        while (x, row) in body.face and row < top + 2:  # (a dwarf's head lies on his shoulder from the side)
+            row += 1
         last = line[x] = row
     return line
 

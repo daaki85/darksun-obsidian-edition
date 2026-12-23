@@ -61,7 +61,7 @@
 307 fight 13 S8,8
 2053 walk 0 L3,5 R18,4
 2053 walk 1 L3,6 R16,5
-2053 walk 2 S4,6
+2053 walk 2 S4,8
 2053 walk 3 L3,5 R17,4
 2053 walk 4 L2,6 R17,3
 2053 walk 5 L3,5 R17,4
@@ -70,10 +70,10 @@
 2053 walk 8 L1,4 R13,7
 2053 walk 9 L1,5 R13,5
 2053 walk 10 L1,5 R13,6
-2053 walk 11 S4,6
-2053 walk 12 S8,6
-2053 walk 13 S4,6
-2053 walk 14 S6,5
+2053 walk 11 S4,8
+2053 walk 12 S8,8
+2053 walk 13 S4,8
+2053 walk 14 S6,7
 2053 fight 0 L4,5 R16,5
 2053 fight 1 L7,5 R17,4
 2053 fight 2 R14,6
@@ -90,7 +90,7 @@
 2053 fight 13 S9,9
 2055 walk 0 L3,5 R18,4
 2055 walk 1 L3,6 R16,5
-2055 walk 2 S4,6
+2055 walk 2 S4,8
 2055 walk 3 L3,5 R17,4
 2055 walk 4 L2,6 R17,3
 2055 walk 5 L3,5 R17,4
@@ -99,10 +99,10 @@
 2055 walk 8 L1,4 R13,7
 2055 walk 9 L1,5 R13,5
 2055 walk 10 L1,5 R13,6
-2055 walk 11 S4,6
-2055 walk 12 S8,6
-2055 walk 13 S4,6
-2055 walk 14 S6,5
+2055 walk 11 S4,8
+2055 walk 12 S8,8
+2055 walk 13 S4,8
+2055 walk 14 S6,7
 2055 fight 0 L2,7 R10,8
 2055 fight 1 L7,5 R17,4
 2055 fight 2 R14,6
