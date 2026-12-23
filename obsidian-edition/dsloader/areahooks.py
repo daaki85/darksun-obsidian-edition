@@ -376,17 +376,17 @@ def shift(story, spec):
         # Who is alive on the map, before and after (22h 20, as the arena counts its fighters).
         living = ("op", gpl.Op(0, 0x22, [areastory.number(20), THIS_AREA, areastory.number(0), areastory.number(0)]))
         if left:
-            areastory.command(script, 0x16, living, ("var", 7, left))
+            areastory.command(script, 0x16, living, areastory.variable(left, False))
         areastory.command(script, 0x5E, -obj, areastory.OFF_MAP, 99, 99, 0)
         if left:
-            areastory.command(script, 0x16, ("expr", [("var", 0x87, left), "-", "(", living, ")"]), ("var", 7, left))
+            areastory.command(script, 0x16, ("expr", [areastory.variable(left), "-", "(", living, ")"]), areastory.variable(left, False))
 
     def make(squares):
         for n, (x, y) in enumerate(squares):
             def one():
                 areastory.command(script, 0x25, -obj, 1, x, y, 6, 0)
             if left:
-                script.when(("expr", [("var", 0x87, left), ">", areastory.number(n)]), one)
+                script.when(("expr", [areastory.variable(left), ">", areastory.number(n)]), one)
             else:
                 one()
 

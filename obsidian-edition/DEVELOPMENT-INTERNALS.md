@@ -1425,7 +1425,9 @@ numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which l
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
 (the day's festival, `festivals.NUMBER`), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
-journal's place). 151-159 and 166-196 are the area editor's.
+journal's place). 151-159 and 166-196 are the area editor's. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
+sequel's 32) have free ones for it too: 7-19, and the sequel's 16 and 17 (18 and 19 are the volcano's and the temple's
+clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
 
 **Reading them for the quests.** The Journal tab's quest list reads the game's own flags
 (0-755) and numbers, and the Loader's flags above, without changing any

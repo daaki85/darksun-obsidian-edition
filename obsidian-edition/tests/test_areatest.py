@@ -58,6 +58,13 @@ class Plan(unittest.TestCase):
         self.assertEqual([op.code for op in ops], [0x19, 0x16, 0x16, 0x5E, 0x31])
         self.assertEqual([arg[1] for arg in ops[3].args], [gpl.PARTY, 12, 10, 11, 0])
 
+    def test_script_keeps_the_other_half_of_a_long_number(self):
+        for word, keep, put in ((214, ~0xFFFF, 0x8001), (215, 0xFFFF, -0x7FFF0000)):
+            ops = gpl.decode(areatest.script(12, (10, 11), {word: 0x8001}), b"")
+            (_, terms), dest = ops[1].args
+            self.assertEqual(terms, ["(", ("var", 0x8A, 7), "&", ("n", keep), ")", "|", ("n", put)])
+            self.assertEqual(dest, ("var", 0x0A, 7))
+
     def test_one_map_a_number(self):
         path = self.plan(on=["Met"], hour=20)
         test = areatest.Test(path)

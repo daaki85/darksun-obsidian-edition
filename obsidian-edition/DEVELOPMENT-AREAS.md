@@ -1137,12 +1137,26 @@ map with a flag instead of taking them out.
 ### Sharing saved numbers
 
 All 808 Shattered Lands bit flags (the game's and the Loader's, 0–807) are spoken for. In both games
-the editor uses the 16 bits of a saved global number (word). The editor scans reads and
-writes in every installed MAS and GPL script, including tests in answers.
-It also excludes the Loader's numbers, including the four haysneak words
-190–193. With stock files and no layouts installed, SL has 752 places in
-words 147–189 and 194–197 (SAVE 30). Ravager has 640 in words 151–159 and
-166–196 (SAVE 31).
+the editor uses the bits of two kinds of numbers that a save keeps: the 200 global numbers of 16 bits
+(words, variables 07h and 87h) and the scripts' 20 long numbers of 32 (0Ah and 8Ah). The editor scans
+reads and writes in every installed MAS and GPL script, including tests in answers. It also excludes the
+Loader's numbers: the four haysneak words 190–193, say, and Ravager's long numbers 18 and 19
+(`areastory.LOADER_WORDS`, `LOADER_LONGS`). With stock files and no layouts installed the places are:
+
+| | Words | Long numbers | Flags in all |
+| --- | --- | --- | --- |
+| Shattered Lands | 147–189 and 194–197 (`SAVE` 30), 752 flags | 7–19 (`SAVE` 31), 416 | 1,168 |
+| Wake of the Ravager | 151–159 and 166–196 (`SAVE` 31), 640 flags | 16 and 17 (`SAVE` 32), 64 | 704 |
+
+**A long number in a layout.** From 200 up, a number is half of a long one: 200 + 2n is the low 16 bits of long
+number n and 201 + 2n the high 16. So `{"number": 214, "bit": 15}` is bit 15 of Shattered Lands' long number 7,
+and `{"number": 215, "bit": 0}` its bit 16. New flags fill the long numbers from the first, then the words, which
+counters need more. A counter, or a flag without a bit, takes a word while there is one, then a long number to
+itself, from the last: its number is the low half's (even), and the other half is taken with it. A `Finds` word
+(below) is one half. The quests read both kinds (`quests.State`: numbers 0 to 239).
+Until 2026-12-23 only the words were used. No layout or save needs a change: an older save has zeros in the long
+numbers, and a new game clears them with the flags and the words.
+Nothing of the story goes from Shattered Lands to Ravager with a party, in the Loader's transfer or in SSI's own.
 
 Here is part of the [SL test layout](../playtest/areas/flags/desert.json).
 
@@ -1153,7 +1167,7 @@ Here is part of the [SL test layout](../playtest/areas/flags/desert.json).
 An integer keeps the original whole word and the same GPL assignments
 and comparisons to 1 and 0. There is no conversion of old layouts or saves.
 New flags use bits 0 through 15. Command 16h writes `word | mask` to set
-a bit or `word & ~mask` to clear it. Conditions compare `(word & mask)`
+a bit or `word & ~mask` to clear it (in a long number with 32-bit literals, 8Bh). Conditions compare `(word & mask)`
 to zero, using inequality for `if` and equality for `unless`. The top bit
 uses the signed literal −32768. Its clear mask is 32767. See SL GPL 80
 at 79Ch and 81Ch (word 51 AND 8 and OR 512) and Ravager GPL 1 at 415h
@@ -1189,7 +1203,7 @@ private object number as `give` and `take`.
 | if race Elf | `{"race":"Elf"}` | GPL 44 at 2F9h, fields 71 and 20 | GPL 89 at 84Eh, fields 15 and 41 |
 
 Declare `"counters":{"Blades":148,"Deaths: Raiders":149}` alongside
-`flags`. Each counter owns a whole word. Never put a counter (a `Deaths: X` name
+`flags`. Each counter owns a whole word, or a whole long number. Never put a counter (a `Deaths: X` name
 above all) under `flags`: the builder refuses it, since a flag of that
 name beside the automatic counter crashed the game on entering the map. Use `add`, `sub` and `setcount`
 with a name and an amount from 0 to 32767. Arithmetic stops at either

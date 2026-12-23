@@ -67,7 +67,8 @@ class TableTests(unittest.TestCase):
             ravlog.apply_layout()
             self.assertIs(quests.QUESTS, ravquests.QUESTS)
             self.assertIs(quests.BY_KEY, ravquests.BY_KEY)
-            self.assertEqual((quests.SAVE_FLAGS, quests.SAVE_NUMBERS), (("SAVE", 30), ("SAVE", 31)))
+            self.assertEqual((quests.SAVE_FLAGS, quests.SAVE_NUMBERS, quests.SAVE_LONGS),
+                             (("SAVE", 30), ("SAVE", 31), ("SAVE", 32)))
             self.assertEqual((game.FLAGS_PTR, game.NUMBERS_PTR), (ravlog.RAV_FLAGS_PTR, ravlog.RAV_NUMBERS_PTR))
             done = quests.listing(quests.State(bytes(13) + b"\x01"), ())[1]  # (flag 104: Dmitri)
             self.assertEqual([q.key for q in done], ["dmitri"])

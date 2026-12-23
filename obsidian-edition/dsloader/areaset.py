@@ -190,12 +190,12 @@ def words(stock, layouts):
     taken = set()
     for layout in layouts.values():
         for table in ("flags", "counters"):
-            for value in layout.get(table, {}).values():
+            for name, value in layout.get(table, {}).items():
                 try:
-                    taken.add(areastory.location(value)[0])
+                    taken.update(areastory.spans(value, name))
                 except ValueError:
                     pass  # (check() tells of it)
-    pool = areastory.pool(stock)
+    pool = areastory.places(stock)
     return len(taken & set(pool)), len(pool)
 
 

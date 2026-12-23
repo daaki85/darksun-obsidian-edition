@@ -16,7 +16,7 @@ LAYOUT = {"version": 1, "area": 17, "name": "Far Shore", "counters": {"Hides": 1
 
 
 def state(**words):
-    numbers = [0] * quests.NUMBER_COUNT
+    numbers = [0] * quests.READ_COUNT
     for word, value in words.items():
         numbers[int(word[1:])] = value
     return quests.State(b"", struct.pack(f"<{len(numbers)}h", *numbers))
@@ -51,6 +51,15 @@ class Folder(unittest.TestCase):
                 self.assertEqual(self.listed(game, state(_148=3, _149=3)), ([("The lost ring", "2 of 2")], []))
                 self.assertEqual(self.listed(game, state(_148=3, _150=1)), ([], ["The ring is back."]))
                 self.assertEqual(quests.table(game)[-1].area, "Far Shore")
+
+    def test_it_follows_flags_in_the_long_numbers(self):
+        flags = {name: {"number": n, "bit": bit} for name, n, bit in (("Asked", 214, 15), ("Found", 215, 0), ("Back", 215, 15))}
+        for game in ("sl", "wotr"):
+            with self.subTest(game):
+                self.write(game, [RING], flags=flags)
+                self.assertEqual(self.listed(game, state(_214=1)), ([], []))
+                self.assertEqual(self.listed(game, state(_214=-32768, _215=1)), ([("The lost ring", "1 of 2")], []))
+                self.assertEqual(self.listed(game, state(_214=-32768, _215=-32768)), ([], ["The ring is back."]))
 
     def test_the_maps_name_heads_its_entries(self):
         self.write("sl", [])

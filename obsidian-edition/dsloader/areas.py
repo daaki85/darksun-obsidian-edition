@@ -551,7 +551,7 @@ def doorway(chunks, layout, numbers=None):
             from . import areastory  # (it imports this module)
             for encounter in areastory.encounters(layout):
                 word = number(layout["flags"][encounter["visit"]], 1, 32767)
-                travel += gpl.encode_op((0x16, [("n", 0), ("var", 7, word)]))
+                travel += gpl.encode_op((0x16, [("n", 0), areastory.variable(word, False)]))
         chunks["GPL ", script] = body + travel + _command(0x5E, 0x7FFE, target, tx, ty, 0) + b"\x31"
 
 
