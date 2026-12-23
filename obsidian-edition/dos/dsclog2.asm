@@ -2173,6 +2173,7 @@ pf_failed  dw 0                         ; reused slots let go after a failed rea
 ; RGN038 uses its copy for the northern barrel stack in Mines 1.
 ; RGN045 (Under Tyr, the Sorrows) uses its copy for its bags on the ground (ravobjects.sorrows_bags).
 ; RGN03D and RGN03E use their copies for the Volcano silver seats and the Volcano 2 barrel stack.
+; DJ.DAT uses its copy, there only when a map from the area editor has music of its own (areamusic.py).
 ; With no copy there, the game's own. Everything else goes on to DOS.
 probe_dos_open:
         cmp ah, 3Dh
@@ -2298,6 +2299,8 @@ copies  db 12, 'RESOURCE.GFF'
         dw mines1_copy, 256
         db 10, 'RGN045.GFF'
         dw sorrows_copy, 512
+        db 6, 'DJ.DAT'          ; the CD's track list, for the editor's maps with music of their own (areamusic.py)
+        dw music_copy, 0
         ; Editor layouts for the other regions. As above, RGN035.GFF
         ; opens RGN0352.GFF if present. No furniture flag for these.
 %macro layout_regions 1
@@ -2329,6 +2332,7 @@ volcano_copy db 'D:\RGN03D2.GFF', 0
 volcano1_copy db 'D:\RGN03E2.GFF', 0
 mines1_copy db 'D:\RGN0382.GFF', 0
 sorrows_copy db 'D:\RGN0452.GFF', 0
+music_copy db 'D:\DJ.DAT', 0
 section image
 
 ; ---- SPELL SLOTS ON USE: DSCLOG's PROBE_USE, PROBE_WIN and USE_DRAW ----

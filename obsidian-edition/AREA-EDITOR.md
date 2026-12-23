@@ -443,8 +443,8 @@ Use the eye on the chest and press its third button to open it.
 ### Add to the game's own talks and scenes
 
 Your story can reach into the original game: a new question for someone who
-was always there, or friends of yours in one of its battles. Shattered Lands
-takes both. Wake of the Ravager takes scenes.
+was always there, or friends of yours in one of its battles. In Wake of the
+Ravager a question can be 48 characters long at most.
 
 1. Open **Scripts** and press **Read scripts**. Pick a person or a script on
    the left. Each step is one row on the right.
@@ -479,10 +479,39 @@ In **Scripts**:
   the next time the party comes to the map. For a group, pick a counter too:
   those the party has killed then stay dead when the others return.
 - **This map** says where other maps send the party and which map files yours
-  needs. In Shattered Lands it also says whether the sky is open or roofed,
+  needs. On an added map it also says whether the sky is open or roofed,
   and which flags follow the night: **Set at night** and **Set on moonless
   nights**.
   **Use its flag** lets your scripts read and change a flag another map keeps.
+
+### Give someone a torch or a lantern
+
+Choose **Story → Placement** with a person selected and pick **Torch** or
+**Lantern** beside **Carries a light**. The light goes where they go. It
+shines from 18:00 to 06:00, and by day too where there is a roof. Set the
+map's sky to **open** on **This map**, or it counts as roofed.
+
+A friend keeps the light. A foe who dies in a fight leaves a real torch or
+lantern to pick up. [**Day and night**](PLAYING-WITH-THE-MOD.md#day-and-night)
+has to be on in the Loader. **Check area** warns you about a creature with
+no hands for a light.
+
+### Choose the music
+
+Choose **Story → This map**. The list names the game's own maps that play
+each song.
+
+- **Shattered Lands** has one **Song** for a map. Most songs grow wilder in
+  the map's fights. Your map starts with the song the
+  game keeps for its number. The copied map's song is next in the list.
+- **Wake of the Ravager** plays tracks from its CD. **On the map** plays
+  once each time the party arrives, as on the game's own maps. **In fights**
+  plays over and over while a fight lasts. **Hear it** opens the track in
+  your computer's own player. Some tracks are on none of the game's maps.
+
+Leave **The game's choice** to keep what the game does by itself. The three
+mines (areas 56 to 58) share one entry in the game's list, so change the
+music on area 56. The other two follow it.
 
 ### Put a quest in the Journal
 

@@ -905,6 +905,7 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-effect-names-room.md) | The new spells' effect names in Wake, which the game wrote over with the monsters' powers left to use: the EFFECTS screen before and after |
 | [2026-12-23](2026-12-23-items-in-the-editor.md) | The mod's items and people on a map of the area editor's: given, asked for, taken, in a chest and a shop, both games |
 | [2026-12-23](2026-12-23-faces-sounds-festivals.md) | The area editor's faces, sounds, search boxes and `if festival`, both games |
+| [2026-12-23](2026-12-23-map-lights-music-sky.md) | Torches, the maps' music, and Wake's sky, night flags and added question, from the area editor, in both games |
 | [2026-12-23](2026-12-23-map-town-houses.md) | Houses, doorways, floors and a street drawn in the area editor, walked in both games |
 | [2026-12-23](2026-12-23-map-journal-quests.md) | A map's own quest on the Journal tab: open, counted and finished, both games |
 | [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |

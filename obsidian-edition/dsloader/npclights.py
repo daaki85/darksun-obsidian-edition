@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
 
-from . import dataitems, game, gff, itemgate, lightart, npcitems, ravitems, ring, rings, torchfuel
+from . import arealights, dataitems, game, gff, itemgate, lightart, npcitems, ravitems, ring, rings, torchfuel
 
 
 class Thing(NamedTuple):
@@ -189,7 +189,8 @@ def live_rules(gd, ravager, area, table):
         leader = gd.creature(0)
         if len(leader) < game.CREATURE_SIZE or leader[game.CREATURE_SIDE] != rings.SIDE_NEUTRAL:
             show = {}
-    if not gd._light_homes and not bands and not show:
+    own = arealights.carried(gd)  # (the area editor's people)
+    if not gd._light_homes and not bands and not show and not own:
         return {}
     owners = gd.combatants()
     layout = RAV_THING if ravager else SL_THING
@@ -203,6 +204,8 @@ def live_rules(gd, ravager, area, table):
         obj, = struct.unpack_from('<h', table, at + layout.obj)
         if obj in show:
             show_things[thing] = show[obj]
+        elif obj in own:
+            show_things[thing] = own[obj]
         if obj in bands:
             band_things.setdefault(obj, {})[owner] = thing
         if obj in gd._light_homes:

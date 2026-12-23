@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Lights and music for the area editor, and the rest of Wake's story tools** (branch `claude/map-lights-music-sky`). **New**, both
+games: **Placement** gives a person a torch or a lantern (`arealights.py`), and **This map** picks the map's music (`areamusic.py`),
+in Wake one track for the map and one for its fights. Wake's added maps get what Shattered Lands' had: an open or roofed sky, the
+two flags that follow the night, and new questions in the game's own talks. DSCLOG2 reads a copy of `DJ.DAT` when a map has music of
+its own, so **Dark Sun Recompiled needs its lists for this DSCLOG2**.
 **Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
 leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
 

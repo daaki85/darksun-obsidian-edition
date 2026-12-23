@@ -88,7 +88,7 @@ class Bare(unittest.TestCase):
 
 @unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
 class Pages(unittest.TestCase):
-    def open(self, layout, path=None):
+    def open(self, layout, path=None, game="sl"):
         import tkinter as tk
         from dsloader import areaeditstory, editor
         try:
@@ -100,7 +100,7 @@ class Pages(unittest.TestCase):
         errors.start()
         self.addCleanup(errors.stop)
         self.window = editor.Editor(root)
-        self.window.start(areas.Stock(GAMES["sl"], "sl"), copy.deepcopy(layout), path)
+        self.window.start(areas.Stock(GAMES[game], game), copy.deepcopy(layout), path)
         return areaeditstory.StoryDialog(self.window, (ValueError,))
 
     def widgets(self, page, kind):
@@ -196,6 +196,18 @@ class Pages(unittest.TestCase):
         self.assertEqual({k: page.data[k] for k in ("sky", "night flag", "external", "arrivals", "requires")},
                          {"sky": "open", "night flag": "Dark", "external": ["Dark"], "arrivals": [[14, 94], [63, 32]],
                           "requires": ["cliff.json"]})
+
+    @unittest.skipUnless(GAMES["wotr"], "needs Wake of the Ravager")
+    def test_the_sequels_added_map_has_a_sky(self):
+        layout = {"version": 1, "game": "wotr", "source": 50, "area": 64, "name": "Test", "flags": {"Dark": 152}}
+        page = self.open(layout, game="wotr")
+        page.switch(lambda: areaeditpages.map_page(page))
+        sky, night, stars, *_ = self.widgets(page, "Combobox")
+        sky.set("open")
+        night.set("Dark")
+        page.switch(page.rest)
+        self.assertEqual({k: page.data[k] for k in ("sky", "night flag", "external")},
+                         {"sky": "open", "night flag": "Dark", "external": ["Dark"]})
 
 
 if __name__ == "__main__":
