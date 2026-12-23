@@ -70,6 +70,10 @@ class NewMapTests(unittest.TestCase):
         patch = mock.patch("dsloader.areas.saved_layouts", lambda game, staged=True: [("a.json", layout)] if game == "sl" else [])
         patch.start()
         self.addCleanup(patch.stop)
+        # (the journal heads an entry with the name areaquests reads, which follows a map saved while the Loader is open)
+        named = mock.patch("dsloader.areaquests.maps", lambda game: ((17, layout["name"], ()),) if game == "sl" else ())
+        named.start()
+        self.addCleanup(named.stop)
         speakers.new_maps.cache_clear()
         self.addCleanup(speakers.new_maps.cache_clear)
 
