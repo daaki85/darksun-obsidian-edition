@@ -392,6 +392,16 @@ says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games tak
 damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
 (#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
 
+**Draj holds in whatever order it is played** (Shattered Lands, branch `claude/draj-story-order`, issues #1451, #1452, #1455 and #1457).
+**Fixed**: Count Kalkin took a letter though the speaker's pack had no room for his gems; now nothing changes hands until they fit. Ylakez
+met for the first time after the basin had stopped was never counted as met, and her messenger's quest stayed open. She remembered
+asking for her father's life though the party had left before she did, and Cuetzal's replies knew of a family and of grain nobody had
+spoken of. About twenty more places took for granted what the party may never have heard or done: the serf in Teaquetzl, Balint,
+Ydris, Tlotipec, Xicotencatl, Chimali, the queen, her warriors, the high templar and the hall's priests. Ydris has an answer once Balint
+is dead, and his quest ends when he turns the party away. **New: the layouts**: `offer`, a talk's trade that gives everything or
+nothing ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)), in the editor too. **Dev**: `test_draj_told.py` plays the
+talks in every order.
+
 **Count Kalkin, Kurzak and an unsent letter in Draj** (Shattered Lands, branch `claude/draj-kalkin`). **New**: Kalkin, who wrote to
 Pehtucl in the messengers' scrolls, is a guest in House Tsalaxa's villa with two guards of his own. What he says goes by which of
 the four letters the party stopped. His letter to Tectuktitlay (`messengers.UNSENT`, object 30063, read with **Use** from the pack)
