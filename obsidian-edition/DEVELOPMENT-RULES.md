@@ -1366,16 +1366,16 @@ Verified: [log](../playtest/logs/2026-11-08-spell-to-hit.md).
 
 ## The enemies' strongest spells
 
-([In the features page](FEATURES.md#the-enemies-strongest-spells).) `enemyspells.py`, the setting `strong_spells`, off
-unless ticked. Both games pick a creature's spell by a weight from a list in the program ([a creature's own
+([In the features page](FEATURES.md#the-enemies-strongest-spells).) `enemyspells.py`, the setting `strong_spells`, on
+unless unticked (the owner's choice, 2026-12-23). Both games pick a creature's spell by a weight from a list in the program ([a creature's own
 spells](DEVELOPMENT-AREAS.md#a-creatures-own-spells) has the choice). Two faults kept the strongest out:
 
 - **Shattered Lands** looks up a spell's place in its list by a signed byte (`cbw` at 5DCDFh), so 131 (Flame Strike) and 136
   (Slay Living) were never found. `strong_spell_find` makes it a `nop`, always in: the high byte is 0 there already.
-  `strong_spell_druid` and `strong_spell_priest` take the two off lists 4 and 2 (3FB9h:0110h, seven words a list), so with
-  the box unticked the enemies cast what they did. No creature with list 2 has a cast of 136's level, so it changes nothing yet.
+  With the box unticked the log takes the two off lists 4 and 2 in memory (3FB9h:0110h, seven words a list), so the enemies
+  cast what they did. No creature with list 2 has a cast of 136's level, so it changes nothing yet.
 - **Wake of the Ravager** gives its wizard spells 66 to 114 and its priest spells 205 to 234, all but Wall of Fire, the weight 0 (3C78h:0000h, a
-  byte a spell). The switch gives six of them `areacasts.WEIGHTS`' numbers. Harm stays at 0: a stock caster steps back before it
+  byte a spell). The log gives six of them `areacasts.WEIGHTS`' numbers, unless the box is unticked. Harm stays at 0: a stock caster steps back before it
   casts, so a touch hardly ever lands.
 
 `enemyspells.Switch` writes the words or bytes in the running game when the box changes, and only over the other value it knows. The

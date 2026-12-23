@@ -1,4 +1,4 @@
-"""The strongest spells of the games' own enemies (dsloader/enemyspells.py): the Options tab's switch, off at first."""
+"""The strongest spells of the games' own enemies (dsloader/enemyspells.py): on for everyone, and the Options tab's box."""
 import os
 import struct
 import unittest
@@ -62,13 +62,13 @@ class SwitchTests(unittest.TestCase):
             enemyspells.Switch(variant).update(game, False)
             self.assertEqual(game.guest.writes, 0)
 
-    def test_off_unless_ticked(self):
-        self.assertIs(launch.SWITCH_DEFAULTS[enemyspells.SETTING], False)
-        for settings, on in (({}, False), ({enemyspells.SETTING: None}, False), ({enemyspells.SETTING: False}, False),
+    def test_on_unless_unticked(self):
+        self.assertIs(launch.SWITCH_DEFAULTS[enemyspells.SETTING], True)
+        for settings, on in (({}, True), ({enemyspells.SETTING: None}, True), ({enemyspells.SETTING: False}, False),
                              ({enemyspells.SETTING: True}, True)):
             self.assertIs(enemyspells.chosen(settings), on)
         log = dicelog.DiceLog(guest=None)
-        self.assertIs(log.strong_spells, False)
+        self.assertIs(log.strong_spells, True)
 
     def test_harm_left_out(self):
         """Every weight is areacasts'; a touch spell stays out, as these casters step back before they cast."""
@@ -85,13 +85,13 @@ class FilesTests(unittest.TestCase):
         return data, struct.unpack_from("<H", data, 8)[0] * 16
 
     def test_shattered_lands(self):
-        """The game's lists hold the two spells there, and the mod's copy neither."""
+        """The game's lists hold the two spells there, and the mod's copy too, its look-up mended."""
         data, header = self.program(SL)
         mended = gamepatch.patched(data)
         for place in enemyspells.PLACES["sl"]:
             offset = header + place.seg * 16 + place.off
             self.assertEqual(data[offset:offset + 2], place.on)
-            self.assertEqual(mended[offset:offset + 2], place.never)
+            self.assertEqual(mended[offset:offset + 2], place.on)
 
     def test_wake(self):
         """The game's weights there are 0, in the mod's copy too, and each spell is on a list of its creatures'."""

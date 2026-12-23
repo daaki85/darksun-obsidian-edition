@@ -59,10 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**A switch for the enemies' strongest spells** (both games, branch `claude/enemy-strong-spells`). **New**: *Enemies cast their
-strongest spells* on the Options tab, off at first (`enemyspells.py`). The games' own enemies carry spells they never cast:
+**The enemies cast their strongest spells** (both games, branch `claude/enemy-strong-spells`). **Fixed: the game**
+(`enemyspells.py`): its own enemies carry spells that they never cast:
 Flame Strike in Shattered Lands, looked up by a signed byte, and Chain Lightning, Prismatic Spray, Incendiary Cloud, Meteor
-Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. It works at once, in Dark Sun Recompiled too.
+Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. Now they do, and those fights are harder.
+A box on the Options tab puts the old way back at once, in Dark Sun Recompiled too.
 
 **No yellow paint from bone, ring and studded armor** (both games, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin

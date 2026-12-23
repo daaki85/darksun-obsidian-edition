@@ -1095,11 +1095,9 @@ PATCHES = (
                                     ("own_spells_weight", 0x5A45E, "268a840000", 2), ("own_spells_harm", 0x5A48B, "268a840000", 2),
                                     ("own_spells_aim", 0x5A4A2, "c746ea0000", 3), ("own_spells_near", 0x57AD5, "837ef6057d74", 4))),
     # ... and that look-up made the spell's number a signed byte ("cbw", its high byte 0 already), so the games' own
-    # enemies never cast the two on their lists past 127, Flame Strike and Slay Living. Mended, and the two taken off the
-    # lists: the Options tab's switch puts them back in the running game (enemyspells.py)
+    # enemies never cast the two on their lists past 127, Flame Strike and Slay Living (the Options tab's box takes the two
+    # off the lists in the running game: enemyspells.py)
     Patch("strong_spell_find", 0x5DCDF, bytes.fromhex("98"), bytes.fromhex("90")),
-    Patch("strong_spell_druid", 0x450E0, bytes.fromhex("8300"), bytes.fromhex("ffff")),
-    Patch("strong_spell_priest", 0x450C2, bytes.fromhex("8800"), bytes.fromhex("ffff")),
     # ... and a shop's magic items didn't shine: the map's main loop turns the palette's colour
     # cycles; a shop (opened from a conversation) runs a loop of its own and waits in the game's
     # wait for an event. The wait's test, "or di,di / jz 084Fh", and the shop's loop's, "cmp word

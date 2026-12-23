@@ -115,7 +115,7 @@ The game's rules brought closer to AD&D's, in three groups: [characters](#charac
 armour](#weapons-and-armour) and [magic](#magic). **Most are always on**, with no switch; four have
 one in the Options tab's **Rules and characters** section: [hit dice](#hit-dice-the-better-of-two),
 [half-giants' two-handed weapons](#half-giants-two-handed-weapons), [helms give AC
-1](#helms-give-ac-1) and [the enemies' strongest spells](#the-enemies-strongest-spells), the one that is off at first. (The section's other two, kits and fuller starting gear, are under [More character
+1](#helms-give-ac-1) and [the enemies' strongest spells](#the-enemies-strongest-spells). (The section's other two, kits and fuller starting gear, are under [More character
 customization](#more-character-customization).) Untick one and the game's own rule is back at once. [How the game
 works](HOW-THE-GAME-WORKS.md) has what the game does without them, and the player's guide the rules
 with them.
@@ -424,13 +424,13 @@ they are.
 
 #### The enemies' strongest spells
 
-The games' own enemies know spells none of them ever casts. Ticked, they cast them, and those fights
-get harder. In Shattered Lands two druids get Flame Strike. In Wake of the Ravager the wizards of
+The games' own enemies know spells that a fault of each game kept them from ever casting. Now they cast them, and those
+fights are harder. In Shattered Lands two druids get Flame Strike. In Wake of the Ravager the wizards of
 level 14 get Chain Lightning, the templars of level 15 Blade Barrier and Firestorm, and the Lord Warrior Chain Lightning,
 Prismatic Spray, Incendiary Cloud and Meteor Swarm. A party member under Computer Control in Wake
 picks from the same spells, if it knows them.
 
-**Switch** (at once, off at first): *Enemies cast their strongest spells*. How it works:
+**Switch** (at once): *Enemies cast their strongest spells*. Untick it for the fights as the games had them. How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-enemies-strongest-spells). **Both games.**
 
 #### Resting as in AD&D

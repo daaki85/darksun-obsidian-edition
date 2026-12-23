@@ -704,7 +704,7 @@ class DiceLog:
         self.squares_shown = SQUARES_SHOWN  # ... shown with R in a fight, or hidden (the settings' squares_shown)
         self._squares = squares.Squares()
         self._keys = keywatch.KeyWatch()  # the keys pressed, for R (keywatch.py)
-        self.strong_spells = False  # the games' own enemies cast their strongest spells (enemyspells.py)
+        self.strong_spells = True  # the games' own enemies cast their strongest spells (enemyspells.py)
         self.move_back = True  # F10 after the last step: the move taken back can be walked again (moveback.py)
         self._move_back = moveback.MoveBack()
         self._strong = enemyspells.Switch(self.CASTS)

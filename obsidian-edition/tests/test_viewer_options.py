@@ -75,7 +75,6 @@ class OptionsTests(unittest.TestCase):
         v.engine.set("dosbox-x")
         v._show_midi(2)
         v.recompiled_full_log.set(True)  # (Dark Sun Recompiled's section: off by default)
-        v.strong_spells.set(True)  # (off by default too)
         v.recompiled_zoom.set("3x")
         v.recompiled_rim.set("15 times a second")
         v._options_changed()
@@ -83,7 +82,6 @@ class OptionsTests(unittest.TestCase):
         self.assertEqual(settings["engine"], "dosbox-x")
         self.assertEqual((settings["recompiled_zoom"], settings["recompiled_rim_hz"], settings["recompiled_full_log"]),
                          ("3", "15", True))
-        self.assertIs(settings["strong_spells"], True)
         # (every switch off; the game changes with no switch, game.ALWAYS_ON, none of theirs written)
         self.assertEqual(launch.content(settings), {key: False for key in launch.CONTENT})
         self.assertFalse(set(settings) & game.ALWAYS_ON)

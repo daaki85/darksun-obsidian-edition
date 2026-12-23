@@ -1,14 +1,14 @@
-"""The strongest spells of the games' own enemies, which none of them ever cast (the Options tab's box, SETTING, off
-at first: the late fights get harder with it).
+"""The strongest spells of the games' own enemies, which none of them ever cast. Mended for everyone; the late fights get
+harder with it, so the Options tab's box (SETTING) takes it out again.
 
 A creature of the games casts from a list in the program (areapowers), and the computer picks by a weight a spell
 (areacasts). Two faults kept the best of the lists out of every fight:
 
 - Shattered Lands looks a spell's place in its list up by a signed byte (5DCDFh), so 131 (Flame Strike) and 136 (Slay
-  Living) were never found. gamepatch's strong_spell_find mends the look-up, and strong_spell_druid and
-  strong_spell_priest take the two off the lists, so nothing changes until the switch puts them back.
-- Wake of the Ravager gives its 6th-level spells and up no weight, and a spell with none is never picked. The switch
-  gives those on its lists areacasts' weights. Harm stays out: it takes a touch, and these casters step back first.
+  Living) were never found. gamepatch's strong_spell_find mends the look-up. With the box unticked the two are taken off
+  the lists.
+- Wake of the Ravager gives its 6th-level spells and up no weight, and a spell with none is never picked. The log gives
+  those on its lists areacasts' weights, or the game's 0 with the box unticked. Harm stays out: it takes a touch, and these casters step back first.
 
 Both are plain tables in the game's memory, so the box works at once, in a running game too, and a program of Dark Sun
 Recompiled needs no build of its own for it. In Wake the computer picks by the same weights for a party member it plays."""
@@ -43,8 +43,8 @@ PLACES = {"sl": (DRUIDS, PRIESTS),
 
 
 def chosen(settings: dict) -> bool:
-    """Whether SETTINGS ask for the strong spells: only a tick does."""
-    return settings.get(SETTING) is True
+    """Whether SETTINGS leave the strong spells in: only an unticked box takes them out."""
+    return settings.get(SETTING, True) is not False
 
 
 class Switch:

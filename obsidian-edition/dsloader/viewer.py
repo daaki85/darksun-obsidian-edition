@@ -513,11 +513,10 @@ class Viewer:
                         "they can use, a sling, and leather armour where they may wear it",
                         variable=self.starting_gear, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
-        # (off at first, unlike the rest: the late fights get harder with it)
         self.strong_spells = tk.BooleanVar(value=enemyspells.chosen(settings))
-        ttk.Checkbutton(rules, text="Enemies cast their strongest spells (off at first): in Shattered Lands druids cast Flame "
-                        "Strike; in Wake of the Ravager strong wizards cast Chain Lightning, high templars Blade Barrier and "
-                        "Firestorm, and the Lord Warrior spells up to Meteor Swarm",
+        ttk.Checkbutton(rules, text="Enemies cast their strongest spells, which the game never let them: in Shattered "
+                        "Lands druids cast Flame Strike; in Wake of the Ravager strong wizards cast Chain Lightning, high "
+                        "templars Blade Barrier and Firestorm, and the Lord Warrior spells up to Meteor Swarm",
                         variable=self.strong_spells, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}
@@ -1063,12 +1062,11 @@ class Viewer:
             return
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
             var.set(True)
-        for var in (self.monster_info, self.floating_names, self.starting_gear, self.steady_pace,
+        for var in (self.monster_info, self.floating_names, self.starting_gear, self.strong_spells, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.aoo_count, self.night_tint, self.move_back, self.quick_save, self.autosave,
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide):
             var.set(True)
         self.recompiled_full_log.set(False)
-        self.strong_spells.set(False)
         self._wide_controls_state()  # (the wide view on again: its controls with it; a variable set here runs no command)
         self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
         self.recompiled_rim.set(self._labelled(RIM_CHOICES, ""))
