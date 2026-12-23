@@ -21,7 +21,8 @@ import functools
 import struct
 from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from . import arealights, areapalette, combatlog, game, lightart, lightslot, moonlight, rings, shadows, stealth, torchfuel, worldlights, npclights
+from . import (arealights, areapalette, combatlog, game, lightart, lightslot, moonlight, npclights, ravshine, rings, shadows,
+               stealth, torchfuel, worldlights)
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -29,6 +30,11 @@ MARK = b"NIGHT"  # right before NIGHT_ON in the tail: a helper without it (one o
 # some other field's bytes) is never written to
 CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' cycled colours (icons.FIRE): kept
 # as they are, and never given to another colour
+RIPPLES = {CYCLED: ravshine.SL_RIPPLES}  # by the colours kept: two more runs the game cycles, each area's own silt,
+# grass, water or lava. A still colour is never given one of theirs, which would have its ground pulse; each run
+# stays as it is, whole, until the light is too far from it (AS_DRAWN): cut in two, it flickers
+AS_LIT = 0.8  # (a light dimmer than this always changes a run: dusk, a darkness lantern, a lantern's edge at night)
+AS_DRAWN = 4  # (how many times worse than the nearest still colours, in squared distance: 07:00 to 16:15 for silt)
 DAY = game.DAY
 STEP = 15 * 60  # the light changes every quarter of an hour of the game's clock
 # The light through the day: (hour, red, green, blue), each a part of the colour kept; between two, a
@@ -159,25 +165,32 @@ def plain(rgb) -> bool:
 @functools.lru_cache(maxsize=32)
 def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int] = CYCLED) -> bytes:
     """Each colour's nearest among those not in KEEP to itself in the light RGB (DAC: 0-63 values, as
-    DSCLOG read the palette; nearest by WEIGHTS and HUE); KEEP's as they are."""
+    DSCLOG read the palette; nearest by WEIGHTS and HUE), a still colour's among the still ones and a
+    ripple whole (RIPPLES); KEEP's as they are."""
     pal = [tuple(min(63, dac[i * 3 + k]) * 4 for k in range(3)) for i in range(256)]
-    out = bytearray(range(256))
-    seen = {}
+    runs = RIPPLES.get(keep, ())
+    moving = frozenset(i for run in runs for i in run)
     free = [i for i in range(256) if i not in keep]
+    still = [i for i in free if i not in moving]
     tilt = [p[1] - (p[0] + p[2]) / 2 for p in pal]
-    for i in free:
-        want = tuple(min(255.0, v * k) for v, k in zip(pal[i], rgb))
-        if want in seen:
-            out[i] = seen[want]
-            continue
-        best, score = i, None
-        want_tilt = want[1] - (want[0] + want[2]) / 2
-        for j in free:
-            p = pal[j]
-            d = sum(w * (a - b) ** 2 for w, a, b in zip(WEIGHTS, p, want)) + HUE * (tilt[j] - want_tilt) ** 2
-            if score is None or d < score:
-                best, score = j, d
-        out[i] = seen[want] = best
+    want = {i: tuple(min(255.0, v * k) for v, k in zip(pal[i], rgb)) for i in free}
+
+    def apart(j, wanted):
+        return (sum(w * (a - b) ** 2 for w, a, b in zip(WEIGHTS, pal[j], wanted)) +
+                HUE * (tilt[j] - (wanted[1] - (wanted[0] + wanted[2]) / 2)) ** 2)
+
+    @functools.lru_cache(maxsize=None)
+    def nearest(wanted):
+        return min(still, key=lambda j: apart(j, wanted))
+
+    out = bytearray(range(256))
+    for i in still:
+        out[i] = nearest(want[i])
+    for run in runs:
+        if (sum(rgb) / 3 < AS_LIT or sum(apart(i, want[i]) for i in run) >
+                AS_DRAWN * sum(apart(nearest(want[i]), want[i]) for i in run)):
+            for i in run:
+                out[i] = nearest(want[i])
     return bytes(out)
 
 

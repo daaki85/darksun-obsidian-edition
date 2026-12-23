@@ -1030,7 +1030,9 @@ rw_off     dw rw_now            ; +2142 offset of RW_NOW in the tail, RW_LAST af
                                 ;      RavDiceLog's "Reverse Winds" -5 on a missile's swing, RW_SWING's)
 casts_off  dw own_casts         ; +2144 offset of OWN_CASTS in the tail: the Loader's: the spells of the area
                                 ;      editor's casters (OWN SPELLS; areacasts.py; DSCLOG's +1904)
-hdr_end:                        ; +2146 (HDR_LEN: the header's end; new words go above this line)
+walls_off  dw wall_areas        ; +2146 offset of WALL_AREAS in the tail: the Loader's: it takes out an area whose
+                                ;      walls were changed in the area editor (WALL SHADOWS; wallshade.py)
+hdr_end:                        ; +2148 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -25430,8 +25432,12 @@ align 2
 
 
 ; ---- WALL SHADOWS: SL's shadows on the floor, cast by the sequel's walls ----
-; Shattered Lands draws its walls' shadows into its floor tiles; the sequel has none. Here they are
-; drawn into the floor as the game draws it, as DSCLOG's SHADOWS draws its figures' (dsclog.asm):
+; Shattered Lands draws its walls' shadows into its floor tiles. So does the sequel in most of its areas (the
+; roosts, the mines, the wizard's halls), and nothing is added there: a second shade on top greyed the sand,
+; the clouds and the walls' own tops (2026-12-23). Nor in the tents, whose carpets it would stop at: Shattered
+; Lands never shades a carpet. Tyr, the forest's ruins and the ruined keep have none, or a thin line of it along some of the
+; walls, which the table goes on from. There they are drawn into the floor as the game draws it, as DSCLOG's SHADOWS draws its figures'
+; (dsclog.asm):
 ; the game draws a view of the map into a page of its planar (mode X) video memory, first the floor
 ; (DSUN.EXE 2B81Ch: all of the view, arguments page, camera x, y; 2B97Fh: a rectangle of it, page,
 ; x0, y0, x1 + 1, y1, camera x, y: SL's 2700Eh and 27162h, the same frames), then the walls and
@@ -25439,18 +25445,26 @@ align 2
 ; (PROBE_FLOOR: INT + 4 NOPs for "push bp / mov bp,sp / sub sp,N"): their way back becomes
 ; FLOOR_POST, which darkens the shadows into the floor just drawn, clipped to it.
 ;
-; The walls: the cells GMAP marks (DS:0538h, far, 98 rows of 128 bytes; a wall C0h, the cells
-; beside walls and furniture 40h, which no one walks on). As SL's (its slave pens: floor 28,
-; shadowed floor 26, the shadow's diagonal edge 70), each wall cell's square is swept a full cell
-; along the light, from (0, 0) to (+16, +16) (the light from the upper left): in an open cell, the
-; north-west wall's square covers all of it, the west wall's the pixels with x <= y, the north's
-; those with x > y: full bands right of and below walls, with 45-degree ends, one span a row. DARK:
-; each colour darkened evenly (Lab lightness x 0.73, a and b kept: SL's own tone, a + 11 and b x 0.82,
-; read maroon on the sequel's grey cobbles; in the palette's 6-bit values about x 0.74 a channel,
-; 51 for a grey 69), then the nearest of WS_FIRST to
-; WS_LAST to that (the sequel cycles 1-31: water, flame, a turn's marker; the top, 240-255, is its grey ramp, the street's too), made from
-; the palette when it changes (at most once a second, not while the screen is dark: a fade), for the
-; area it was made in: in another there is no shade till its own palette is in (DARK_CHECK).
+; The shade of the game's own areas is a table, WALL_AREAS (dos/wall_shade.inc, made by playtest/wallshade.py):
+; pieces that never overlap, each a band of rows whose ends stand still or move a pixel right on every row
+; (WS_PIECES_T). They come from the ground each wall stands on, swept 45 degrees down and right as far as the wall
+; is high (Shattered Lands' rule), not from GMAP, whose wall marks run past the walls' pictures in places and
+; stop short of them in others. An area made in the area editor isn't in the table, and the Loader takes out one of
+; the game's whose walls were changed there (WALLS_OFF). It marks its walls exactly, and gets its shade from the
+; marks: GMAP's cells (DS:0538h, far, 98 rows of 128 bytes; a wall
+; C0h, the cells beside walls and furniture 40h, which no one walks on). Each wall cell's square is swept a full
+; cell along the light, from (0, 0) to (+16, +16): in an open cell, the north-west wall's square covers all of
+; it, the west wall's the pixels with x <= y, the north's those with x > y: full bands right of and below walls,
+; with 45-degree ends, one span a row.
+;
+; DARK: each colour darkened evenly (Lab lightness x 0.73, a and b kept: SL's own tone, a + 11 and b x 0.82,
+; read maroon on the sequel's grey cobbles; in the palette's 6-bit values about x 0.74 a channel, 51 for a grey
+; 69), then the nearest of WS_FIRST to WS_LAST to that (the sequel cycles 1-31: water, flame, a turn's marker;
+; the top, 240-255, is its grey ramp, the street's too), made from the palette when it changes (at most once a
+; second, not while the screen is dark: a fade), for the area it was made in: in another there is no shade till
+; its own palette is in (DARK_CHECK). It is two tables, one for the map's even pixels (x + y) and one for its
+; odd ones, alike but for the colours the area's table gives (WS_TONES_T): where the palette has no fitting
+; shade for the ground, two near colours take turns.
 WS_FIRST    equ 32
 WS_LAST     equ 255
 GMAP_PTR    equ 0x0538              ; DS: the region's GMAP, far
@@ -25590,8 +25604,23 @@ wall_pass:
         mov ds, [cs:game_ds]
         cmp dword [GMAP_PTR], 0
         je .ring
-        inc word [cs:wall_passes]
+        mov ax, [cs:dark_region]
+        cmp ax, [cs:ws_region]
+        je .known
+        push word ws_area_t
+        call tail_call
+.known: cmp byte [cs:ws_table], 0
+        je .draw
+        cmp word [cs:ws_count], 0       ; (an area with its own shade in its floor)
+        je .ring
+.draw:  inc word [cs:wall_passes]
         call vga_save
+        cmp byte [cs:ws_table], 0
+        je .cells
+        push word ws_pieces_t
+        call tail_call
+        jmp .done
+.cells:
         ; the cells the clip covers: rows (cam_y + clip_y0) / 16 .. (cam_y + clip_y1) / 16
         mov ax, [cs:cam_y]
         add ax, [cs:clip_y0]
@@ -25747,7 +25776,9 @@ ws_rect:
         jmp .row
 .ret:   ret
 
-; WS_DARKEN: DSCLOG's DARKEN: DX..DI on row BX noted (FS: the far block's FAR_SPANS)
+; WS_DARKEN: DSCLOG's DARKEN: DX..DI on row BX noted (FS: the far block's FAR_SPANS): where its row starts, DX,
+; and DI, with WS_ODD if the map's pixel at the screen's x 0 on this row is an odd one (x + y)
+WS_ODD  equ 0x8000
 ws_darken:
         cmp bx, [cs:clip_y0]
         jl .out
@@ -25770,7 +25801,8 @@ ws_darken:
         pop bx
         pop di
         pop dx
-.room:  mov cx, dx
+.room:  push bx
+        mov cx, dx
         mov ax, bx
         sub ax, [cs:v_y0]
         mul word [cs:v_row]
@@ -25779,7 +25811,13 @@ ws_darken:
         mov [fs:FAR_SPANS + bx], ax
         mov [fs:FAR_SPANS + bx + 2], cx
         mov [fs:FAR_SPANS + bx + 4], di
-        inc word [cs:n_spans]
+        pop ax
+        add ax, [cs:cam_x]
+        add ax, [cs:cam_y]
+        test al, 1
+        jz .even
+        or byte [fs:FAR_SPANS + bx + 5], WS_ODD >> 8
+.even:  inc word [cs:n_spans]
 .out:   ret
 
 ; WS_FLUSH: DSCLOG's SPANS_FLUSH: the noted runs darkened through DARK, a plane at a time
@@ -25795,7 +25833,6 @@ ws_flush:
         add bp, FAR_SPANS
         push fs
         pop ds
-        mov bx, FAR_DARK
         xor ah, ah
 .plane: push ax
         mov cl, ah
@@ -25813,6 +25850,13 @@ ws_flush:
         and dx, 3
         add dx, [fs:si + 2]
         mov cx, [fs:si + 4]
+        mov bh, ch                      ; BX: DARK, or the odd pixels' (a plane is every fourth pixel of a
+        shr bh, 7                       ;  row, so all even or all odd)
+        xor bh, ah
+        and bh, 1
+        mov bl, 0
+        add bx, FAR_DARK
+        and ch, ~(WS_ODD >> 8)
         sub cx, dx
         jl .nspan
         shr cx, 2
@@ -26971,6 +27015,7 @@ ws_build_t:                            ; (WS_BUILD, the tail's: TAIL_CALL, GS th
         push gs
         call seg_gs
         call .run
+        call ws_tones_t
         pop gs
         ret
 .run:
@@ -27109,6 +27154,147 @@ n_spans    dw 0
 dark_ready db 0
 dark_tried dw 0
 dark_region dw 0xFFFF            ; (the area DARK is for)
+ws_region dw 0xFFFF              ; the area these are for (WS_AREA_T):
+ws_table db 0                    ; 1 if it is in WALL_AREAS (one of the game's own) ...
+         db 0
+ws_at    dw 0                    ; ... its pieces in the tail (WS_PIECES_T) ...
+ws_count dw 0                    ; ... and how many
+
+section tail
+%include "wall_shade.inc"
+WS_AREA  equ 10                  ; (a row of WALL_AREAS: the area, its pieces, how many, its tones, how many)
+
+; WS_FIND (the tail's): SI the row of WALL_AREAS for the area DARK is for; CF set if there is none. GS the segment.
+ws_find:
+        mov si, wall_areas
+.row:   mov ax, [cs:si]
+        or ax, ax
+        jz .none
+        cmp ax, [gs:dark_region]
+        je .ret                         ; (CF clear)
+        add si, WS_AREA
+        jmp .row
+.none:  stc
+.ret:   ret
+
+; WS_AREA_T (TAIL_CALL's): WS_TABLE, WS_AT and WS_COUNT for the area DARK is for
+ws_area_t:
+        push gs
+        pusha
+        call seg_gs
+        mov ax, [gs:dark_region]
+        mov [gs:ws_region], ax
+        mov byte [gs:ws_table], 0
+        call ws_find
+        jc .out
+        inc byte [gs:ws_table]
+        mov ax, [cs:si + 2]
+        mov [gs:ws_at], ax
+        mov ax, [cs:si + 4]
+        mov [gs:ws_count], ax
+.out:   popa
+        pop gs
+        ret
+
+; WS_PIECES_T (TAIL_CALL's): the area's pieces of shade (WS_AT, WS_COUNT) that the clip meets, a span a row
+; (the segment's WS_DARKEN). A piece, the topmost first: its top row on the map, how many rows, its first x and its
+; last there, each with WS_RIGHT if that end moves a pixel right on every row. FS the far block.
+WS_RIGHT equ 0x8000
+WS_PIECE equ 8
+ws_pieces_t:
+        push gs
+        call seg_gs
+        mov si, [gs:ws_at]
+        mov cx, [gs:ws_count]
+.piece: push cx
+        mov bx, [cs:si]                 ; BX: its row on the screen
+        sub bx, [gs:cam_y]
+        cmp bx, [gs:clip_y1]
+        jg .last                        ; (every one after it starts lower)
+        mov cx, [cs:si + 2]
+        mov dx, [cs:si + 4]             ; DX, DI: its ends
+        xor ax, ax
+        shl dx, 1
+        adc ax, 0
+        shr dx, 1
+        mov [cs:ws_step0], ax
+        mov di, [cs:si + 6]
+        xor ax, ax
+        shl di, 1
+        adc ax, 0
+        shr di, 1
+        mov [cs:ws_step1], ax
+        sub dx, [gs:cam_x]
+        cmp dx, [gs:clip_x1]
+        jg .next
+        sub di, [gs:cam_x]
+        mov ax, di
+        add ax, cx                      ; (as far right as it can come)
+        cmp ax, [gs:clip_x0]
+        jl .next
+        mov ax, [gs:clip_y0]            ; the rows above the clip passed over
+        sub ax, bx
+        jle .row
+        sub cx, ax
+        jle .next
+        add bx, ax
+        cmp word [cs:ws_step0], 0
+        je .end1
+        add dx, ax
+.end1:  cmp word [cs:ws_step1], 0
+        je .row
+        add di, ax
+.row:   cmp bx, [gs:clip_y1]
+        jg .next
+        push bx
+        push cx
+        push dx
+        push di
+        push si                         ; (WS_DARKEN's, when it draws a full list of spans)
+        push word ws_darken
+        call seg_call
+        pop si
+        pop di
+        pop dx
+        pop cx
+        pop bx
+        inc bx
+        add dx, [cs:ws_step0]
+        add di, [cs:ws_step1]
+        loop .row
+.next:  add si, WS_PIECE
+        pop cx
+        dec cx
+        jnz .piece
+        jmp .out
+.last:  pop cx
+.out:   pop gs
+        ret
+ws_step0 dw 0                    ; (how far each end of the piece moves a row)
+ws_step1 dw 0
+
+; WS_TONES_T (WS_BUILD_T's): DARK's second table, the first again, then the area's own tones in both
+ws_tones_t:
+        mov si, FAR_DARK
+        mov cx, 256 / 2
+.copy:  mov ax, [fs:si]
+        mov [fs:si + 256], ax
+        inc si
+        inc si
+        loop .copy
+        call ws_find
+        jc .ret
+        mov cx, [cs:si + 8]
+        jcxz .ret
+        mov si, [cs:si + 6]
+.tone:  movzx bx, byte [cs:si]
+        mov ax, [cs:si + 1]
+        mov [fs:FAR_DARK + bx], al
+        mov [fs:FAR_DARK + 256 + bx], ah
+        add si, 3
+        loop .tone
+.ret:   ret
+section image
 ws_dac_sum    dd 0
 want       db 0, 0, 0
 diffs      db 0, 0, 0
@@ -34349,8 +34535,8 @@ FAR_DAC    equ FAR_END                         ; the palette (DAC_TICK), 768 byt
 FAR_PANEL  equ FAR_DAC + 768                   ; the combat log's panel's picture (PANEL_BLIT)
 FAR_SPANS  equ FAR_PANEL + PANEL_BYTES         ; WALL SHADOWS' spans, 6 bytes each
 FAR_WS_DAC equ FAR_SPANS + WS_SPANS_MOST * 6   ; ... the palette DARK was made from
-FAR_DARK   equ FAR_WS_DAC + 768                ; ... DARK (XLAT)
-FAR_RED    equ FAR_DARK + 256                 ; RINGS' RED (XLAT), the Loader's
+FAR_DARK   equ FAR_WS_DAC + 768                ; ... DARK (XLAT), the even pixels' table, then the odd ones'
+FAR_RED    equ FAR_DARK + 512                 ; RINGS' RED (XLAT), the Loader's
 FAR_TBUF   equ FAR_RED + 256                  ; the text buffer (TEXT: PROBE_TEXT, PROBE_MSG), TSIZE bytes
 FAR_LIGHT  equ FAR_TBUF + TSIZE               ; SQUARES' LIGHT (XLAT), the Loader's (dust.light_table)
 FAR_RING_TAB equ FAR_LIGHT + 256               ; RINGS' RING_TAB, the Loader's: a byte a thing (THINGS)

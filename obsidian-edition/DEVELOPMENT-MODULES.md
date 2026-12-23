@@ -280,6 +280,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areascatter.py`, `areaeditscatter.py` | plants, stones and bones thrown down in clumps, as the games' own maps have them, and the editor's Scatter window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areaeditcompare.py` | the editor's Compare window: the open map beside one of the games' own, with figures for each | [AREAS: does it look like the game?](DEVELOPMENT-AREAS.md#does-it-look-like-the-game) |
 | `areashadows.py` | static floor shadows and dark tints, stored as choices and made into tiles | [AREAS: floor shadows](DEVELOPMENT-AREAS.md#floor-shadows) |
+| `wallshade.py` | the walls' shade in Wake of the Ravager's own areas, read from `dos/wall_shade.inc` for the editor's picture | [AREAS: Wake of the Ravager's own areas](DEVELOPMENT-AREAS.md#wake-of-the-ravagers-own-areas) |
 | `terrain.py` | the editor's ground brushes; the result is stored as ordinary tile edits | [AREAS: terrain brushes](DEVELOPMENT-AREAS.md#terrain-brushes) |
 | `areaset.py` | Check all maps: the shipped and staged layouts built and checked together, with flags and moves between them | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areatest.py` | Test from here: the plan the editor writes, its script in the copy, the step that runs it, the saves put back | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |

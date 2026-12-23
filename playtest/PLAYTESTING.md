@@ -998,6 +998,10 @@ to check the clear approach to the seat.
   one after the other: two started at once can fight over one display. [The map shadows](logs/2026-12-23-map-shadows.md)
 - **Bars in the ground of a map of ours** (grey-blue or black, the lower half of a square): more than 240 ground
   pictures. `tilesheet.py` lists the page; which squares show them changes with the way walked. (Same log.)
+- **Ground that brightens and dims all at once** (Shattered Lands): still ground with one of the moving colors, 224 to 239.
+  `python3 groundfilm.py OUT [X Y]` films the view and says how many pixels change and whether they go up and down together. Look
+  at 8 in the morning as well as at noon (`gameclock.py 8`): the light of the hour gives the ground other colors.
+  [Still ground](logs/2026-12-23-still-ground.md)
 - **Region maps with no game running**: `python3 regionmap.py [--rav] [--grid] [--walls] REGION OUT.png`
   draws a whole region from the game's files in seconds (`all OUTDIR` for every region: 32 in
   Shattered Lands, 20 in the sequel): the ground, the walls and every object the region file places,
@@ -1008,6 +1012,10 @@ to check the clear approach to the seat.
   (`ravjump.py`), to find water and chests, and to see an area before walking there. Ported from John
   Glassmyer's dsun_music (MIT), whose pictures it matched pixel for pixel on all 52 regions
   (2026-12-07); keep the ones worth having in `playtest/maps/`.
+- **Is the ground drawn as the editor shows it?** `python3 viewmatch.py [--rav] AREA SHOT.png` finds where on the map a picture of
+  the window was taken and paints every pixel that differs from the editor's picture magenta (logs/2026-12-23-ravager-wall-shade.md).
+  People, their shadows and the pointer always do; a patch of ground should not. For Dark Sun Recompiled add `--recomp`, and for
+  its wide view `--view 640x360` with its window at 970x573.
 - **Opening a door (the user): the look pointer.** Cycle the pointer with right-clicks to the look
   cursor and click the door; then, with the walk arrow, click on the far side of the open door to
   move past it. The walk arrow on a door, or on the floor beyond a closed one, does nothing.
