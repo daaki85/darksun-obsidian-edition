@@ -3,7 +3,7 @@ import os
 import unittest
 from pathlib import Path
 
-from dsloader import art, classoutfits as co, partyarmor as pa, spritegear as sg, spriteparts as sp, sprites
+from dsloader import art, partyarmor as pa, spritegear as sg, spriteparts as sp, sprites
 
 SETS = {"leather": (6, 7, 8), "ring": (9, 10, 11), "studded": (12, 13, 14), "bone scale": (15, 55, 56),
         "chain": (57, 58, 59), "plate": (88, 25, 26)}
@@ -21,17 +21,25 @@ class DrawingTests(unittest.TestCase):
         kinds = {kind for _, kind in sg.PARTY_ARMOUR.values()}
         fixed = {*sg.STEADY, 254}  # (254 is the games' black, outside the ranges a region changes)
         for kind in kinds:
-            for step in kind.shades:
+            for step in kind.shades + kind.bits:
                 self.assertLessEqual({int(c) for c in (step if isinstance(step, tuple) else (step,))}, fixed)
         for step in pa.BONE:
             for shade in step:
                 self.assertIn(shade.wake, range(224, 232))
 
-    def test_a_limb_is_lit_whichever_way_it_lies(self):
-        upright = pa._round({(x, y) for x in range(4) for y in range(12)})
-        level = pa._round({(x, y) for x in range(12) for y in range(4)})
-        self.assertGreater(upright[1, 6], upright[3, 6])
-        self.assertGreater(level[6, 1], level[6, 3])
+
+class CapArtTests(unittest.TestCase):
+    def test_every_kind_has_a_cap_for_every_size(self):
+        """party-caps.txt draws a left, a right and a side cap for each kind and size, in signs the kind has."""
+        caps = pa._cap_art()
+        for kind in {kind for _, kind in sg.PARTY_ARMOUR.values()}:
+            for size in ("giant", "man", "slim", "small"):
+                with self.subTest(kind=kind.art, size=size):
+                    left_right_side = caps[kind.art, size]
+                    self.assertEqual(len(left_right_side), 3)
+                    for cap in left_right_side:
+                        self.assertEqual(len({len(row) for row in cap}), 1)
+                        self.assertLessEqual(set("".join(cap)), {*"0123456789.", *"abcde"[:len(kind.bits)]})
 
 
 class ShoulderTableTests(unittest.TestCase):
@@ -63,35 +71,56 @@ class FigureTests(unittest.TestCase):
         picture = self.pics.build(figure, combat, {}, armour, role=outfit(figure, role))
         return [art.decode_frame(picture, f)[2] for f in range(picture[4])]
 
+    def changed(self, figure, combat, armour, role):
+        """How many pixels ARMOUR changes in each picture."""
+        bare, worn = self.frames(figure, combat, (), role), self.frames(figure, combat, armour, role)
+        return [sum(a != b for r, q in zip(x, y) for a, b in zip(r, q)) for x, y in zip(bare, worn)]
+
     def test_every_kind_shows_and_the_class_stays(self):
         """On every race and class each kind shows from the front, unlike any other, and most of the figure is still
         the class's own clothes."""
         for figure in FIGURES:
             for role in ("Cleric", "Fighter", "Gladiator", "Psionicist" if figure in (308, 309) else "Thief"):
-                bare = self.frames(figure, False, (), role)[3]
-                ink = sum(p is not None for row in bare for p in row)
+                ink = sum(p is not None for row in self.frames(figure, False, (), role)[3] for p in row)
                 looks = set()
                 for name, worn in SETS.items():
                     with self.subTest(figure=figure, role=role, kind=name):
-                        rows = self.frames(figure, False, worn, role)[3]
-                        looks.add(repr(rows))
-                        self.assertEqual(len(rows), len(bare))
-                        changed = sum(a != b for r, q in zip(bare, rows) for a, b in zip(r, q))
-                        self.assertGreater(changed, min(12, ink * .05))  # (a halfling is small)
-                        self.assertLess(changed, ink * .55)
+                        looks.add(repr(self.frames(figure, False, worn, role)[3]))
+                        changed = self.changed(figure, False, worn, role)[3]
+                        self.assertGreater(changed, 8)
+                        self.assertLess(changed, ink * .3)
                 self.assertEqual(len(looks), len(SETS))
 
-    def test_each_piece_alone(self):
-        """A chest piece, an arm piece and a leg piece each show on their own, on different pixels."""
+    def test_a_cap_shows_at_every_step(self):
+        """A chest piece never blinks off while the party walks."""
         for figure in FIGURES:
-            bare = self.frames(figure, False, (), "Fighter")[3]
-            places = []
-            for item in SETS["chain"]:
-                rows = self.frames(figure, False, (item,), "Fighter")[3]
-                places.append({(x, y) for y, (r, q) in enumerate(zip(bare, rows)) for x, (a, b) in enumerate(zip(r, q)) if a != b})
-                self.assertGreater(len(places[-1]), 3, (figure, item))
-            chest, arms, legs = places
-            self.assertFalse(chest & legs or arms & legs, figure)
+            for role in ("Cleric", "Fighter", "Gladiator"):
+                for frame, changed in enumerate(self.changed(figure, False, SETS["plate"][:1], role)):
+                    with self.subTest(figure=figure, role=role, frame=frame):
+                        self.assertGreater(changed, 2)
+
+    def test_each_piece_alone(self):
+        """An arm piece shows on one shoulder, a chest piece on both, a leg piece not at all."""
+        chest, arms, legs = SETS["chain"]
+        for figure in FIGURES:
+            with self.subTest(figure=figure):
+                one = self.changed(figure, False, (arms,), "Fighter")
+                self.assertGreater(min(one), 2)
+                for frame in (3, 7):  # (toward the viewer and away)
+                    self.assertLess(one[frame], self.changed(figure, False, (chest,), "Fighter")[frame])
+                self.assertFalse(any(self.changed(figure, False, (legs,), "Fighter")))
+
+    def test_a_chest_and_an_arm_piece_of_two_kinds_both_show(self):
+        """The arm piece's cap is on the right shoulder, the picture's left from the front and its right from behind."""
+        chest, arms = SETS["leather"][0], SETS["plate"][1]
+        for figure in FIGURES:
+            leather, both = (self.frames(figure, False, worn, "Fighter") for worn in ((chest,), (chest, arms)))
+            for frame, left in ((3, True), (7, False)):
+                with self.subTest(figure=figure, frame=frame):
+                    changed = [x for r, q in zip(leather[frame], both[frame]) for x, (a, b) in enumerate(zip(r, q)) if a != b]
+                    self.assertTrue(changed)
+                    middle = len(leather[frame][0]) / 2
+                    self.assertEqual(sum(changed) / len(changed) < middle, left)
 
     def test_no_loose_pixels(self):
         """Armour never leaves a pixel of its own away from the figure."""

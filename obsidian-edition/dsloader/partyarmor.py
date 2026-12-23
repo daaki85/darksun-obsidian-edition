@@ -1,23 +1,20 @@
 """The party's armour on the map, worn over the class's own clothes (both games).
 
-Nobody on Athas walks about in a whole suit of metal: heroes wear scavenged portions of it, and the rules count
-a breast plate, two arms and two legs apart (Dark Sun Campaign Setting, Rules Book, page 72). The party's armour is
-drawn so. A chest piece shows as its shoulder guards, an arm piece on the forearms and a leg piece on the shins,
-while the torso, belt, skirt, hood and cape stay the class's. A Gladiator and a Fighter in the same plate are still
-a Gladiator and a Fighter.
+Heroes on Athas wear scavenged portions of armour, and the rules count a breast plate, two arms and two legs apart
+(Dark Sun Campaign Setting, Rules Book, page 72). The party's armour is drawn so, as caps on the shoulders with the
+class's own clothes round them: a Gladiator and a Fighter in the same plate are still a Gladiator and a Fighter.
 
-The kinds differ in shape as well as in shade. Leather and studs have small guards and the elbow bare. Scale and
-plate have large ones standing off the shoulder, plate with a dark joint at the elbow. Ring and chain are sleeves
-and leggings: they cover the whole bare arm and thigh.
+A chest piece shows as a cap on each shoulder. An arm piece shows as one cap, on the right shoulder, in the
+place of the chest piece's there: worn alone it is a gladiator's single guard, and with armour of another kind both show.
+A leg piece shows nothing: a gray shin looks like a sock.
 
-fit() finds the body under the clothes (the hands, forearms, upper arms, shoulders and shins of this pose), and
-paint() draws the pieces on it. Shoulder guards go on over a cape or hood, so armour shows from behind too."""
+The caps are drawn by hand for each kind of armour and each size of body (party-caps.txt) and placed by hand in each
+pose (party-shoulders.txt). They lie over a cape and over hair that falls on the shoulder, never over the face, the
+hands or the bow. fit() finds what must stay clear in this pose, and paint() draws the caps."""
 
-from bisect import bisect_left
 from functools import lru_cache
-from math import dist
 import os
-from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Set, Tuple
+from typing import Dict, Iterable, List, NamedTuple, Set, Tuple
 
 from . import classoutfits as co, partyweapons, spriteparts as sp
 from .spriteskin import Skin
@@ -29,12 +26,10 @@ CHEST, ARMS, LEGS = "chest", "arms", "legs"
 HALF_GIANTS = (2072, 2074)
 HALFLINGS = (2068, 2070)
 NARROW = (2055, 2059, 2061, 2099) + HALFLINGS  # the shoulders of the women, the elves and the halflings
-CALF = {2055: 3, 2053: 3, 2068: 3, 2070: 3, 2072: 0, 2074: 0}  # rows of a greave above the ankle, where not five
 WHITE = 46
 SHOULDERS, CAPS = (os.path.join(os.path.dirname(os.path.abspath(__file__)), name) for name in ("party-shoulders.txt", "party-caps.txt"))
 ROUND = ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1))
-
-
+# Which shade of a tuple a pixel takes, by its place, so that a mixed colour has no pattern to the eye.
 MIX = ((0, 1, 0, 0, 1), (1, 0, 0, 1, 1), (0, 0, 1, 1, 0), (0, 1, 1, 0, 0), (1, 1, 0, 1, 0), (0, 0, 1, 0, 1), (1, 0, 1, 0, 0))
 
 
@@ -82,18 +77,10 @@ SHIMMER = PLATE._replace(shades=(17, 20, 23, 26, 28, 31, 52, WHITE))
 
 
 class Body(NamedTuple):
-    """The figure under its clothes in one pose, as padded pixels (Frame.regions keep the native ones)."""
-    torso: Cells
-    shoulders: Cells
-    hands: Cells
-    forearms: Cells
-    upper_arms: Cells  # (bare ones)
-    sleeves: Cells
-    thighs: Cells
-    shins: Cells
+    """What a cap leaves clear in one pose, as padded pixels."""
     face: Cells
-    head: Cells  # the face with a hood or cape's collar
-    cape: Cells
+    head: Cells  # the face with a hood or a cape's collar
+    hands: Cells
     bow: Cells
 
 
@@ -117,74 +104,29 @@ def _pieces(cells: Cells) -> List[Cells]:
     return pieces
 
 
-def _steps(start: sp.Point, within: Cells) -> Dict[sp.Point, int]:
-    """How many pixels along WITHIN each is from START."""
-    steps, edge = {start: 0}, {start}
-    while edge:
-        edge = (_near(edge, ROUND) & within) - set(steps)
-        steps.update(dict.fromkeys(edge, max(steps.values()) + 1))
-    return steps
-
-
 def fit(pose, out, parts) -> Body:
-    """Where the body's limbs are in this POSE. OUT is the padded, clothed drawing with nothing worn on it yet."""
-    pad, costume = pose.pad, pose.costume
+    """What a shoulder cap must leave clear in this POSE. OUT: the padded, clothed drawing with nothing worn on it."""
     from .spritegear import outfit_layer
+    pad, costume = pose.pad, pose.costume
     layer = outfit_layer(pose.model, pose.own)
     # The Fighter's clothes (the Warrior's on the human bodies) are cut the same on everyone: they show where
-    # the torso ends and the limbs begin under any outfit.
+    # the head ends under any outfit.
     cut = co.frames("Warrior" if layer in (2095, 2099) else "Fighter", pose.combat, layer)[pose.frame]
     figure = {(x, y) for y, row in enumerate(out) for x, p in enumerate(row) if p is not None}
 
     def placed(cells):
         return {(x + pad, y + pad) for x, y in cells} & figure
 
-    regions = {bit: placed(cells) for bit, cells in cut.regions.items()}
     head = placed(cut.head) | placed(costume.head) | placed(parts.hair)
     if parts.head and parts.shoulders:
         top, left, right, _ = parts.head
         head |= {(x, y) for x, y in figure
                  if top + pad <= y < parts.shoulders[0] + pad and left + pad - 1 <= x <= right + pad + 1}
-    bow = placed(costume.regions[co.BOW])
-    torso, shoulders, hips = regions[co.CHEST] - head, regions[co.ARMS] - head, regions[co.LEGS]
-    feet = regions[co.LEFT_FOOT] | regions[co.RIGHT_FOOT]
-    waist = parts.waist if parts.waist is not None else max((y for _, y in regions[co.CHEST]), default=14 + pad) - pad
-    bare = {(x, y) for x, y in figure - head - torso - shoulders - hips - feet - bow - regions[co.FOREARM]
-            if 0 <= y - pad < len(pose.rows) and 0 <= x - pad < len(pose.rows[0])
-            and isinstance(pose.rows[y - pad][x - pad], int)}
-    hands = _fists(pose, parts)
-    fists = {(x, y) for x, y in figure - head - torso - shoulders - hips - feet - bow
-             if any(abs(x - hx - pad) + abs(y - hy - pad) <= 2 for hx, hy in hands)}
-    bare -= fists
-    thighs = {(x, y) for x, y in bare if y > waist + pad}
-    shins: Cells = set()
-    for bit in (co.LEFT_FOOT, co.RIGHT_FOOT):
-        sole = max((y for _, y in regions[bit]), default=0)
-        shin = {(x, y) for x, y in regions[bit] if y < sole - 1}
-        # The short bodies' boots end at the ankle: the greave goes on up the bare calf.
-        calf = {(x, y) for x, y in thighs if sole - 1 - CALF.get(pose.model, 5) <= y < sole - 1}
-        joined = _near(shin | regions[bit], ROUND) & calf
-        while joined - shin:
-            shin |= joined
-            joined = _near(shin, ROUND) & calf
-        shins |= shin
-    thighs -= shins
-    shins -= _hem(placed(costume.regions[co.LEGS]), 12 if pose.model in HALF_GIANTS else 7)
     cape = placed((x, y) for x, y, _ in costume.cloak) if costume.native_cloak else set()
-    arm = (regions[co.FOREARM] | bare | fists | shoulders) - thighs - hips - feet - head - bow
-    skin = {(x, y) for x, y in arm if isinstance(out[y][x], Skin)}
-    # A dark stroke or a wristband on the bare arm belongs to it.
-    arm = skin | {p for p in arm - shoulders - cape if len(_near((p,), ROUND) & skin) > 1}
-    arm = _within_reach(pose, arm, hands)
-    hands, forearms = _hands_and_forearms(pose.model, arm, torso, hips | head, hands, pad)
-    return Body(torso, shoulders, hands, forearms, arm - hands - forearms - torso, shoulders - skin, thighs, shins,
-                head - cape, head, cape, bow)
-
-
-def _hem(cloth: Cells, leg: int) -> Cells:
-    """The part of an outfit's CLOTH below the waist that hangs over the greaves: a robe or a skirt, wider than one
-    LEG in one piece. A trouser leg goes under them."""
-    return {p for p, (_, wide) in _runs(cloth, True).items() if wide >= leg}
+    reach = 3 if pose.model in HALF_GIANTS else 2
+    hands = {(x, y) for x, y in figure - head if isinstance(out[y][x], Skin)
+             and any(abs(x - hx - pad) + abs(y - hy - pad) <= reach for hx, hy in _fists(pose, parts))}
+    return Body(head - cape, head, hands, placed(costume.regions[co.BOW]))
 
 
 def _fists(pose, parts) -> List[sp.Point]:
@@ -192,87 +134,6 @@ def _fists(pose, parts) -> List[sp.Point]:
     if partyweapons.pose_of(pose.frame, pose.combat) is None:
         return list(parts.hands.values())
     return [partyweapons.fist(pose.model, pose.frame, pose.combat, pose.own, second) for second in (False, True)]
-
-
-def _within_reach(pose, arm: Cells, fists: List[sp.Point]) -> Cells:
-    """ARM without the bare chest or belly it touches: what lies between a fist and its shoulder, or by either."""
-    shoulders = [(x, y) for x, y, _ in _shoulder_points(pose)]
-    if not shoulders:
-        return arm
-    by, bend, longest = (6.5, 4, 21) if pose.model in HALF_GIANTS else (5, 2.5, 15)
-    # (whatever is as high as the shoulders is a raised arm)
-    high = min(y for _, y in shoulders) + 1
-    kept = {p for p in arm if p[1] <= high or any(dist(p, shoulder) <= by for shoulder in shoulders)}
-    for x, y in fists:
-        fist = x + pose.pad, y + pose.pad
-        shoulder = min(shoulders, key=lambda s: dist(s, fist))
-        length = dist(shoulder, fist)
-        kept |= {p for p in arm if (dist(p, fist) + dist(p, shoulder) <= length + bend if length <= longest else dist(p, fist) <= by)}
-    return kept
-
-
-def _hands_and_forearms(model, arm, torso, trunk, fists: List[sp.Point], pad) -> Tuple[Cells, Cells]:
-    """Measure up each arm from the tip of its fist: the hand first, then the forearm to the elbow."""
-    giant = model in HALF_GIANTS
-    if not torso:
-        return set(), set()
-    top = min(y for _, y in torso)
-    neck = sum(x for x, _ in torso) / len(torso), top
-    steps: Dict[sp.Point, int] = {}
-
-    def away(p):
-        return (p[0] - neck[0]) ** 2 + (p[1] - neck[1]) ** 2
-    for hx, hy in fists:
-        fist = [(x, y) for x, y in sorted(arm) if abs(x - hx - pad) + abs(y - hy - pad) <= (5 if giant else 3)]
-        if fist:
-            for p, n in _steps(max(fist, key=away), arm).items():
-                steps[p] = min(n, steps.get(p, n))
-    for piece in _pieces(arm - set(steps) - torso):  # an arm with no fist to be found
-        tip = max(sorted(piece), key=away)
-        if len(piece) >= 8 and all(max(abs(tip[0] - x), abs(tip[1] - y)) >= 3 for x, y in trunk | torso):
-            steps.update(_steps(tip, piece))
-    wrist, elbow = (4, 11) if giant else (3, 9)
-    hands: Cells = set()
-    for piece in _pieces(set(steps)):  # (of an arm mostly out of sight, the hand takes no more than half)
-        hand = {p for p in piece if steps[p] < min(wrist, (max(steps[q] for q in piece) + 1) / 2)}
-        knuckles = sum(y for _, y in hand) / max(1, len(hand))
-        if knuckles > top + 6:  # (the arm hangs: what is below the middle of the fist is the fist)
-            hand |= {(x, y) for x, y in piece if y > knuckles}
-        hands |= hand
-    return hands, {p for p, n in steps.items() if n < elbow} - hands
-
-
-def _runs(piece: Cells, across: bool) -> Dict[sp.Point, Tuple[int, int]]:
-    """(the place in its run, the run's length) of each pixel of PIECE, along its row (ACROSS) or its column."""
-    lines: Dict[int, List[int]] = {}
-    for x, y in piece:
-        lines.setdefault(y if across else x, []).append(x if across else y)
-    runs = {}
-    for line, places in lines.items():
-        run: List[int] = []
-        for place in sorted(places) + [None]:
-            if run and place != run[-1] + 1:
-                runs.update({((q, line) if across else (line, q)): (i, len(run)) for i, q in enumerate(run)})
-                run = []
-            run.append(place)
-    return runs
-
-
-def _round(piece: Cells) -> Dict[sp.Point, float]:
-    """The light on a round limb, whichever way it lies: lit from the upper left, dark along its right or below."""
-    rows, columns = _runs(piece, True), _runs(piece, False)
-    light = {}
-    for p in piece:
-        (i, wide), (j, high) = rows[p], columns[p]
-        across, down = 1.05 - abs((i + .5) / wide - .3) * 1.35, 1.05 - abs((j + .5) / high - .3) * 1.35
-        part = high / (wide + high)  # (an upright limb is lit across, a level one from above)
-        light[p] = max(0, min(1, part * across + (1 - part) * down))
-    return light
-
-
-def _whole(cells: Cells) -> Cells:
-    """CELLS without the odd pixels at an ear's tip or past a robe's hem."""
-    return set().union(*(piece for piece in _pieces(cells) if len(piece) > 2))
 
 
 @lru_cache(None)
@@ -315,8 +176,8 @@ def _size(model: int) -> str:
     return ("giant" if model in HALF_GIANTS else "small" if model in HALFLINGS else "slim" if model in NARROW else "man")
 
 
-def _caps(pose, out, body: Body, parts, kind: Kind) -> List[Dict[sp.Point, str]]:
-    """The signs of each shoulder cap that shows in this pose, where they go."""
+def _caps(pose, out, body: Body, parts, kind: Kind) -> List[Tuple[int, Dict[sp.Point, str]]]:
+    """(the shoulder's side, the signs of its cap where they go) of each cap of KIND that shows in this pose."""
     # A cap goes over the hair that falls on a shoulder, but never over the face.
     face = body.face
     if parts.facing == sp.FRONT and parts.head:
@@ -344,7 +205,7 @@ def _caps(pose, out, body: Body, parts, kind: Kind) -> List[Dict[sp.Point, str]]
             cap = {p: cap[p] for p in whole}
         # (a lock of hair or a bow's tip is no shoulder)
         if len(cap) > 2 and sum(drawn(*p) for p in cap) * 3 >= len(cap):
-            caps.append(cap)
+            caps.append((side, cap))
     return caps
 
 
@@ -354,31 +215,6 @@ def _colour(kind: Kind, sign: str, x: int, y: int) -> int:
     else:
         shade = kind.bits["abcde".index(sign)]
     return shade[MIX[y % 7][x % 5] % len(shade)] if isinstance(shade, tuple) else shade
-
-
-def _plates(cells: Cells, kind: Kind, out) -> None:
-    """Small plates on CELLS: lit from the upper left, dark along the foot."""
-    for piece in _pieces(cells):
-        lit, bottom = _round(piece), max(y for _, y in piece)
-        top = min(y for _, y in piece)
-        for (x, y), light in lit.items():
-            sign = str(max(1, min(7, round((.18 + .6 * light - (.4 if y == bottom else 0)) * 9))))
-            if kind.bits and (x + y) % 2 and y != bottom:
-                sign = "d" if light > .5 else "c"
-            if kind.art == "chain":
-                sign = str(max(0, min(9, int(sign) + (1 if (x + y) % 2 else -2))))
-            out[y][x] = _colour(kind, sign, x, y)
-
-
-def _lames(body: Body, caps: List[Cells], model: int) -> Cells:
-    """The arm piece: a second plate on the upper arm, just under each cap."""
-    arm = (body.upper_arms | body.forearms | body.sleeves) - body.torso
-    found: Cells = set()
-    for cap in caps:
-        low = max(y for _, y in cap)
-        left, right = min(x for x, _ in cap), max(x for x, _ in cap)
-        found |= {(x, y) for x, y in arm - cap if low < y <= low + (3 if model in HALF_GIANTS else 2) and left - 1 <= x <= right + 1}
-    return found
 
 
 def _cast_shadows(out, source, body: Body, caps: Cells) -> None:
@@ -399,23 +235,24 @@ def _cast_shadows(out, source, body: Body, caps: Cells) -> None:
             out[y][x] = darker[len(darker) // 4]
 
 
-def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: Cells) -> Dict[str, Cells]:
+def _right_shoulder(side: int, facing) -> bool:
+    """Whether the shoulder on this SIDE of the picture is the figure's right one: on the picture's left as the figure
+    faces the viewer, on its right from behind, and the near one from the side."""
+    return side == 0 or side == (1 if facing == sp.BACK else -1)
+
+
+def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind]) -> Dict[str, Cells]:
     """Draw the pieces WORN ({CHEST, ARMS or LEGS: Kind}) on OUT. SOURCE: the clothed drawing before anything was
-    worn. COVERED: what a cloak or bracers hide. Returns the pixels of each piece."""
-    drawn: Dict[str, Cells] = {}
-    caps = _caps(pose, source, body, parts, worn[CHEST]) if CHEST in worn else []
-    shoulders = set().union(*caps)
-    seats = caps or (_caps(pose, source, body, parts, worn[ARMS]) if ARMS in worn else [])
-    if ARMS in worn:
-        cells = _lames(body, [set(cap) for cap in seats], pose.model)
-        drawn[ARMS] = _whole(cells - shoulders - body.cape - body.head - covered)
-        _plates(drawn[ARMS], worn[ARMS], out)
-    if LEGS in worn:  # (a leg piece shows nothing: a gray shin reads as a sock, not as armour)
-        drawn[LEGS] = set()
-    _cast_shadows(out, source, body, shoulders)
-    for cap in caps:
+    worn. Returns the pixels of each piece."""
+    caps = {}
+    for piece in (CHEST, ARMS):  # (the arm piece's cap in the place of the chest piece's)
+        if piece in worn:
+            caps.update({side: (piece, cap) for side, cap in _caps(pose, source, body, parts, worn[piece])
+                         if piece == CHEST or _right_shoulder(side, parts.facing)})
+    _cast_shadows(out, source, body, {p for _, cap in caps.values() for p in cap})
+    drawn: Dict[str, Cells] = {piece: set() for piece in worn}
+    for piece, cap in caps.values():
+        drawn[piece] |= set(cap)
         for (x, y), sign in cap.items():
-            out[y][x] = _colour(worn[CHEST], sign, x, y)
-    if CHEST in worn:
-        drawn[CHEST] = shoulders
+            out[y][x] = _colour(worn[piece], sign, x, y)
     return drawn

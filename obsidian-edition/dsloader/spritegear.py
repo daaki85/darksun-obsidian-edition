@@ -1427,11 +1427,7 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak, helm=None):
             visible = sorted((x, y) for x, y in fabric if out[y][x] != 254)
             sparkle_cells(out, visible, _glow(item), spacing=11, sparse=True)
     if fitted:
-        covered = set(fabric)
-        if any(item & (MAGIC_ARMOUR - 1) == game.BRACERS_TYPE for item in armour):
-            covered.update((x + pad, y + pad) for x, y in spritebracers.visible(
-                rows, model, frame, combat, own, costume, base_outfit, pad))
-        drawn = partyarmor.paint(pose, out, base_outfit, body, parts, dict(fitted.values()), covered)
+        drawn = partyarmor.paint(pose, out, base_outfit, body, parts, dict(fitted.values()))
         for item, (piece, _) in fitted.items():
             if item & MAGIC_ARMOUR:
                 glints = sorted((x, y) for x, y in drawn[piece] if out[y][x] != 254)
