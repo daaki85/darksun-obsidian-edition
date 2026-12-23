@@ -22,7 +22,7 @@ DOSBox](ENGINES.md).
   screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
 - [The Merchants' Calendar](#the-merchants-calendar), [day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
-  [the Grey Isles](#the-grey-isles), [no manual check](#no-manual-check)
+  [the Grey Isles](#the-grey-isles), [the City of Draj](#the-city-of-draj), [no manual check](#no-manual-check)
 
 ## The combat log on the map
 
@@ -480,6 +480,7 @@ light counts from there. With **Day and night** on
   its carrier, a hooded lantern 44 (it has an inventory square of its own, below the waist), and the
   Eternal Light Coin at the neck 60, in blue-white. A Lantern of Continual Light shines as far as the coin, and a
   Lantern of Continual Darkness darkens as much, by day too ([what it does in a fight](PLAYER-GUIDE.md#magical-darkness)).
+  One magic sword, Moonlight, shines as far as the coin while it is in its owner's hand.
   The widest a character wears lights the map, and it moves with them.
   A held torch burns for an hour of game time, and a completed rest refills it; the lanterns and the
   coin never run out. Where to find them, their fuel and the lantern square: [carried
@@ -726,6 +727,41 @@ about the old tunnel there.
 
 With the mod's [new items](FEATURES.md#new-items) off, its magic items there give way to plainer finds,
 such as a torch, a plain staff sling or arrows. Where each item is: [items](ITEMS.md) (spoilers). Wake of the Ravager has no Grey Isles.
+
+## The City of Draj
+
+*Shattered Lands only.* Draj is in every Shattered Lands game started from the Loader, with no switch. It is a
+last chapter, and it opens once the party has won the game's last battle. A serf waits in Teaquetzl with news:
+the sorcerer-king Tectuktitlay is back in his city, the crops around it have died in a night, and people there
+fall asleep and don't wake. He says how to get in. The party can also go without hearing him out.
+
+- **The way in** is from below. In the sewers of Draj, look for a broken pipe that runs green with dye, and climb it to the
+  market. The drain in the fields outside the city leads to the sewers, as it did when the party broke out. The
+  arena, empty now, has a corridor down to the old slave pens.
+- **The market** is one big map with the weavers, the dyers, the pulque house, the smith and the stalls. The
+  villa of House Tsalaxa is down an alley on its east side, and the gate to the great pyramid is in the north.
+- **The old slave pens** aren't quite empty, and somebody the party knows runs them.
+- **When to go**: the fights are set for a party that has won the last battle, about levels 8 to 12. The guards of
+  the city are weaker than that. The high templar at the end, and what comes after him, are not, and a party of
+  two or three can't count on winning by the sword alone. Bring weapons of +1 or better, and spells.
+- **Talk first.** Most guards ask a question before they draw. A good answer, a little ceramic or a step back
+  lets the party by, and more than one door opens to people who help the city. A guard killed or insulted raises the alarm, and
+  every guard then attacks on sight. It dies down by the next night or morning, once the party has been out by the
+  sewers.
+- **Day and night** matter. By day (06:00 to 18:00) the shops are open and the streets are guarded. By night
+  the watch is thin, other people are about, and the temple's gate can be passed.
+- **Resting**: there is no safe fire in the market, the villa or the pyramid, so rest before you climb up.
+- **Shops**: the Obsidian Smith, the Fruit Seller and the Cloak Seller, all in the market by day. The smith and
+  the Cloak Seller each have two magic items.
+- **An obelisk** by the market's west wall has lost its gem. With the gem back, Llod's Rod travels there too.
+- **Stuck?** [The way through Draj](PEOPLE.md#the-way-through-draj) has the steps (spoilers).
+- **The Journal** (the [Loader's Journal tab](LOADER.md#the-journal-tab)) keeps the quests under "The city of
+  Draj".
+- **Saving**: you can save anywhere in Draj. An older save whose party has won the last battle can go there too
+  ([older saves](README.md#compatibility-with-older-saves)).
+
+With the mod's [new items](FEATURES.md#new-items) off, one treasure in the villa is plain arrows. Where each
+item is: [items](ITEMS.md) (spoilers). Wake of the Ravager has no City of Draj.
 
 ## No manual check
 
