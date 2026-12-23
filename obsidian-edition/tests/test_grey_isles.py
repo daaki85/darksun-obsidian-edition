@@ -33,7 +33,7 @@ class TextTests(unittest.TestCase):
         toma, = [a for a in cliff["actors"] if isinstance(a["at"][2], dict) and a["at"][2].get("stats", {}).get("name") == "Toma"]
         offers = [answer for line in toma["talk"] for answer in line.get("answers", [])
                   if any("give" in action for action in answer.get("actions", []))]
-        self.assertEqual(len(offers), 3)
+        self.assertEqual(len(offers), 4)  # (the fourth: Toma cured before the party could take it, issue 1459)
         for answer in offers:
             unless = answer["unless"] if isinstance(answer["unless"], list) else [answer["unless"]]
             first = {"set": "Found Toma"} in answer["actions"]
@@ -126,13 +126,15 @@ class TextTests(unittest.TestCase):
         hadra, = [a for a in sands["actors"] if isinstance(a["at"][2], dict) and a["at"][2].get("stats", {}).get("name") == "Hadra"]
         talk = hadra["talk"]
         handover = [line for line in talk if {"set": "Told Hadra"} in line.get("actions", [])]
-        self.assertEqual(len(handover), 1)
-        self.assertEqual(handover[0]["actions"][-1], {"leave": True})
+        self.assertEqual(len(handover), 2)  # (Toma bitten, or already cured: issue 1459)
+        for line in handover:
+            self.assertEqual(line["actions"][-1], {"leave": True})
+            self.assertIn({"take": {"item": "toma-tally"}}, line["actions"])
         self.assertIn({"leave": True}, talk[0]["actions"])  # Her greeting once told, if she is still there.
         for line in talk:  # Both offers of the cord lead to the handover.
             for answer in line.get("answers", []):
                 if "He's at the cliff" in answer["text"]:
-                    self.assertIs(talk[answer["next"] - 1], handover[0])
+                    self.assertTrue(any(talk[answer["next"] - 1] is line for line in handover))
         cliff = json.loads((STAGED / "cliff.json").read_bytes())
         sister, = cliff["encounter"]
         self.assertEqual((sister["group"], sister["if"], sister["chance"]), ("Sister", "Cord given", 100))

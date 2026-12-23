@@ -35,8 +35,8 @@ class World:
             return test in self.flags
         if "has" in test:
             return test["has"].get("item") in self.items
-        if "gone" in test:
-            return test["gone"] in self.gone
+        if "gone" in test or "dead" in test:  # (every one of the group fallen, for these scenes)
+            return (test.get("gone") or test.get("dead")) in self.gone
         raise AssertionError(f"not modelled: {test}")
 
     def shows(self, node):
@@ -147,7 +147,7 @@ class Order(unittest.TestCase):
         self.assertFalse(World({"Hired", "Night"}, gone={"Raiders"}).shows(hiss))
         raiders = [a for a in isle["actors"] if a.get("group") == "Raiders"]
         self.assertEqual(len(raiders), 6)
-        for raider in raiders:  # each killing blow checks for the last one
+        for raider in raiders:  # each killing blow checks for the last one (played: `gone` still fails at that blow)
             self.assertFalse(world.shows(raider["killed"]))
         world.gone.add("Raiders")
         self.assertTrue(world.shows(raiders[-1]["killed"]))

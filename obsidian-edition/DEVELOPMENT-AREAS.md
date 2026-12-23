@@ -495,6 +495,9 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
 * `{"gone":"Spawn"}` holds when nobody in the group is on the map, in any form it
   can be revealed in. It also holds before an ambush brings the group in, so test
   the ambush's flag beside it. Use it, not `dead`, to end a story fight.
+  In the group's own `killed` handler it still fails at the last blow (the one struck is still on
+  the map then; played, 2026-12-23): there test `dead`, and keep a `gone` trigger the party must walk
+  through as well, for deaths no blow brings (the dock raid on the merchants' isle does both).
 * `{"member":"Druid"}` holds with one anywhere in the party. `class` asks about the
   character acting, or the leader in a trigger. No play has tested it yet.
 * A talk can give a world gift (`gift Linebreaker`) and test for it

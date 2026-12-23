@@ -2518,7 +2518,7 @@
           "answers": [
             {
               "text": "  We'll tell Hadra you're alive.",
-              "unless": {"has": {"item": "toma-tally"}},
+              "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
               "next": 16,
               "actions": [{"give": {"item": "toma-tally"}}]
             },

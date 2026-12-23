@@ -940,3 +940,4 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-ravager-wall-shade.md) | The walls' shade in Wake of the Ravager redrawn: before and after in Tyr, the ruins, the keep, the tents and the roost, the floors with a line of shade of their own, and pixel for pixel against the area editor |
 | [2026-12-23](2026-12-23-isles-cell-guard-pilot.md) | The Grey Isles' maze cell guard with empty hands and the Skimmer Pilot as a mul pilot, seen in the game (PR 1445) |
 | [2026-12-23](2026-12-23-two-handed-arms.md) | Two-handed weapons with the holding arm whole, before and after in both games: gladiators, Zeefram, Draxans, the party walking and striking, Templars with a shield |
+| [2026-12-23](2026-12-23-isles-quest-order.md) | Five Isles quests that broke when things happened in another order (issues 1453, 1454, 1456, 1458, 1459), before and after |
