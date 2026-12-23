@@ -13,7 +13,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 from PIL import Image, ImageTk
 
 from . import areaart, areacheck, areaeditmaps, areaeditrecovery, arealimits, areapiece, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
-from .areaeditstory import StoryDialog, anchor
+from .areaeditstory import StoryDialog
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
 from .areaeditmenus import Bar
@@ -24,7 +24,7 @@ from .areaeditpiece import Pieces
 from .areaeditplace import DrawDoor, DrawTrigger
 from .areaeditview import View, HINT
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
-from .areas import COLS, ROWS, SQ, OBJECT
+from .areas import COLS, ROWS, SQ, OBJECT, anchor
 
 CROSS = "#78e7ff"
 SHORT = {"sl": "SL", "wotr": "WotR", "isles": "Isles"}

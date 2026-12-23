@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Two finds of Codex's in the area editor** (both games, branch `claude/paste-shadow-kept`, issues #1448 and #1461). **Fixed**: setting
+down a piece over two decorations at one pixel took away the shadow of the one that stays, too (`areapiece.cleared`). A shadow goes
+with its own decoration now. **Docs**: the guide said that a rim shows only over the low ground. The **Rim**, the **Crag** and the
+**Rock face** work on high ground as well, and a rim closes the row of squares just south of the line.
+
 **The walls' shade redrawn** (Wake of the Ravager, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
 helper lays beside walls came from the walk map's squares: too short for these walls, stepped at its ends, over the bushes, and
 on top of the shade most of the sequel's areas have painted in. It is now drawn only in the three areas that need it (Tyr, the

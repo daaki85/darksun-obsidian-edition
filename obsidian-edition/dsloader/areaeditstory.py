@@ -5,14 +5,8 @@ from tkinter import messagebox, ttk
 
 from . import areaeditmedia, areaeditpages, areaeditpicker, areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .areaeditsteps import Steps, keys, writes
+from .areas import anchor
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
-
-
-def anchor(record, refs=None):
-    obj = record[4]
-    if isinstance(obj, int):
-        obj = (refs or {}).get(abs(obj), abs(obj))
-    return [record[0], record[1], obj]
 
 
 def item_id(value):
