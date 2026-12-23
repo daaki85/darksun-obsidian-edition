@@ -63,6 +63,15 @@ Releases, newest first (2.20.0 and older in the archive):
 line gives experience, starts narration or sends them away, a level-up or the next box wiped what they said before it
 could be read. Every line without answers now waits for a click first, as those before a fight already did.
 
+**The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
+the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
+then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.
+Its icon is the game's cloak shape in pale sand cloth with blue glints, the wide item box names it whole with a note of its own, and
+Alagorn tells its story.
+**Changed**: strike the giants' chief and all seven other giants join him; killed, he
+drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them yet; three of the others carry a fruit. **Dev**: an area script's `fight` may name several groups at once (a
+second `fight` in one script brings nobody).
+
 **Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
 day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
 **Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the

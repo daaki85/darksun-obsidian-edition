@@ -140,6 +140,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `bodyart.py` | the dead Tohr-kreen champion's picture | [CONTENT: the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout) |
 | `vulture.py` | the cooked vulture, a meal at last | [CONTENT: the cooked vulture](DEVELOPMENT-CONTENT.md#the-cooked-vulture) |
 | `defilerscrolls.py` | defilers' scrolls, dropped where they die | [CONTENT: defilers' scrolls](DEVELOPMENT-CONTENT.md#defilers-scrolls) |
+| `wornpower.py` | an effect put on a creature as the game keeps its own: Celgor's spells in the opening show, a Grey Isles item's spell on someone the Loader dresses | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `people.py` | the game's people wearing their gear from the start | [CONTENT: the game's people's gear](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) |
 | `scriptfixes.py` | bugs in the game's scripts, mended in the Loader's copy | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
 | `kurzak.py` | Kurzak notices Legcrusher is gone; Legcrusher at the fountain | [CONTENT: script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs) |
@@ -266,6 +267,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areacliffs.py`, `arearecast.py` | the rules the game lays cliffs by, and its rocks in a layout's own colours and grounds | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areacoast.py`, `areaeditcliff.py` | cliffs drawn on a layout as an outline or a line, and the editor's Cliffs window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areawalls.py`, `areadungeon.py`, `arearuins.py` | walls drawn on a layout with the games' own kits: dungeon rooms and passages (area 28's rules), ruined brick walls (area 31's) | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
+| `areaeditsteps.py`, `areaeditrecovery.py` | the editor's Undo and Redo, and its copy of an unsaved map for after a crash | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditwalls.py` | the editor's Walls window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areascatter.py`, `areaeditscatter.py` | plants, stones and bones thrown down in clumps, as the games' own maps have them, and the editor's Scatter window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areaeditcompare.py` | the editor's Compare window: the open map beside one of the games' own, with figures for each | [AREAS: does it look like the game?](DEVELOPMENT-AREAS.md#does-it-look-like-the-game) |

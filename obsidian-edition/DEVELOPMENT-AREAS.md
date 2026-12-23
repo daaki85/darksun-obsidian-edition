@@ -447,6 +447,11 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   **Edit** changes height, flags and the signed object number.
 - **Colours.** Wake of the Ravager layouts can rename the map and change palette entries; a
   Shattered Lands map keeps its source's colours.
+- **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
+  after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
+- **The recovery copy** (`areaeditrecovery.py`) is `area-recovery-PID-TIME.json` beside the Loader: the layout, its
+  path and what was last saved, written a moment after each change. A save, another map or a normal close deletes it.
+  One whose editor no longer runs is offered at the next start. It lacks what is still open in the Scripts window.
 - **Saving and building.** **Save** writes the layout to `areas/sl/` or `areas/wotr/` beside the
   Loader. The Loader builds it at the next start (with Recompiled, a build made with the current DOS
   helpers). A layout it can't build is left out, with its file and reason under **Started without**,
@@ -873,9 +878,10 @@ The view reads the installed game and cannot change it.
 - **Triggers** adds entries to `triggers`. Each has a `rect` array giving
   column, row, width and height in squares and an `actions` list. Drag the
   orange marker in the area to move it. Shift-click to work underneath.
-- **Apply** checks the scripts and returns to the map. **Undo** reverses the
-  edit. **Save** writes the layout. If the Loader leaves a file out, check
-  **Started without** for the filename and reason.
+- **Undo** and **Redo** in the window go through its own steps: a new page, a button that changes something, or what
+  was typed on a page. In a text box the keys take back the typing first.
+- **Apply** checks the scripts and returns to the map, where the whole visit is one step for **Undo**. **Save** writes
+  the layout. If the Loader leaves a file out, check **Started without** for the filename and reason.
 
 ### Writing lines, replies and actions
 
@@ -896,7 +902,7 @@ a way out when all answers are conditional.
 | `set The watch`, `clear The watch` | Turn just this flag on or off. |
 | `give 1011`, `take 1011` | Give one item to the character talking, or take one from the party. Use a local number or a reference such as `give sl/1011` in Ravager. |
 | `money 10`, `xp 50` | Give ceramic pieces or party experience. |
-| `fight self`, `fight Raiders` | Fight the speaker or everyone in the named group. A trigger needs a group. |
+| `fight self`, `fight Raiders`, `fight Camp, Guards` | Fight the speaker or everyone in the named group. Name all the groups in one `fight` (`{"fight":["self","Camp","Guards"]}`): a second one in the same script brings nobody. A trigger needs a group. |
 | `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
 | `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
 | `if purse 100`, `pay 100` | Offer a reply only when the party has 100 ceramic pieces, and take them (a bribe or a fee). Without the money `pay` takes nothing and says so. |
@@ -955,7 +961,8 @@ and `actions`.
 on `sight` makes a guard call the party over once and for all.
 `{"unless":"Roused","actions":[{"set":"Roused"},{"say":"To arms!"},{"fight":"Villagers"}]}`
 on `attacked` brings the neighbours into the fight: set a flag so that the cry
-comes once.
+comes once. An ambush group isn't on the map until its trigger runs: `spawn` it as
+`foe` first to bring it into such a fight, as the giants' chief does.
 
 A line with no answers waits for a click before its instructions run: a fight's start, someone leaving, narration
 and an award's level-up each wipe the box. With answers it can't wait, so put `xp` on the answers. A merchant's
@@ -1240,6 +1247,10 @@ A cache uses 6Dh like the SL safe and cell
 doors, a saved word for successful use and the existing GPL give command.
 Wake's 2201 is a chest picture on a type 50 object. For loot the build
 uses the contents list representation of Wake crate 5164 (type 58).
+An item's `power` is the number of a spell plus one, put on its wearer while
+it is worn, as the game's Serpent Boots do (153, Displacement). The game casts
+it when the party puts the item on. For one of the game's people the Loader
+puts the item on and `wornpower.py` puts the effect on with it.
 Keep hostile loot in a pack. Appearance-only gear on a friendly placement
 must never add an item record. Fitted NPC art currently uses the human
 warrior layer and needs pose review for other body shapes.
