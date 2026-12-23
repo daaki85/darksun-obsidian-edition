@@ -2954,7 +2954,10 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": "tectuktitlay", "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {
+            "face": "tectuktitlay",
+            "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."
+          }
         }
       ]
     },
@@ -2964,7 +2967,10 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": "tectuktitlay", "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {
+            "face": "tectuktitlay",
+            "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."
+          }
         }
       ]
     },
@@ -2974,7 +2980,10 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": "tectuktitlay", "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {
+            "face": "tectuktitlay",
+            "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."
+          }
         }
       ]
     },
@@ -4459,7 +4468,10 @@
                   {"set": "Basin done"},
                   {"message": "The bowl cracks from lip to foot. The light goes out."},
                   {
-                    "voice": {"face": "tectuktitlay", "text": "My own weapon! You learned something in my arena, after all."}
+                    "voice": {
+                      "face": "tectuktitlay",
+                      "text": "My own weapon! You learned something in my arena, after all."
+                    }
                   },
                   {
                     "fight": ["Drained templar", "Basin priests", "Basin guards", "Stair guards", "Garden guards"]
