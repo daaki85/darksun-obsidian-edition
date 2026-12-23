@@ -75,6 +75,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `giveitems.py MEMBER N [FIRST]` | gives party member MEMBER up to N items of different objects in memory (never save after). |
 | `giveobj.py MEMBER RDFF[:PLUS] ...` | gives party member MEMBER the item record of each RDFF chunk named (the Loader's copy of SEGOBJEX.GFF, obsidian-edition/dos/, so the Loader's own items too), its plus set to PLUS when given, into free backpack cells,... |
 | `groundfill.sh CYCLES [FIRST_TYPE]` | fill the ground with items (2026-11-09, the picture-cache test). |
+| `groundfilm.py OUT [X Y] [SHOTS] [STEP]` | film the map view, to see whether still ground moves. |
 | `guard_start.sh` | the watchdog. Every 20 s: GONE if DOSBox has quit; |
 | `healparty.py` | each party member's hit points to their sheet's most (memory only: never save after) |
 | `heirsave.py IN.SAV OUT.SAV OBJ...` | a copy of a Shattered Lands save whose party's items, first to last (member 0's lists first), are given object OBJ's own item record in turn (the Loader's copy of SEGOBJEX.GFF's, so its own items too: Hayneedle... |

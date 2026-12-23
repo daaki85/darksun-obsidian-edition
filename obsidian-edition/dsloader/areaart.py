@@ -1,4 +1,5 @@
 """Resolve art references against the two installations. No editor or Pillow dependency."""
+import math
 import struct
 from functools import cached_property, lru_cache
 
@@ -108,14 +109,30 @@ def needs_other(value, key=None, game=None):
     return isinstance(value, list) and any(needs_other(v, key, game) for v in value if isinstance(v, (dict, list)))
 
 
+# How far apart, in Lab over a run, two areas' ripples can be and still pass for the same ground. The game's own
+# areas' are under 8 apart or over 12: mauve silt and the beaches' sand are 24, and one moved to the other glitters.
+ALIKE = 10
+
+
+def ripples(source, target):
+    """The colours of Shattered Lands' ripples that can keep their numbers in another area's palette."""
+    def apart(run):
+        return sum(math.dist(*(ravdress._lab(art.palette_colours(p)[i]) for p in (source, target))) for i in run)
+    return {i for run in ravshine.SL_RIPPLES if apart(run) <= ALIKE*len(run) for i in run}
+
+
 @lru_cache(maxsize=32)
 def colours(source, target, reverse, same_game=False):
-    cycling = {p for run, _ in ravshine.SL_RUNS for p in run} if reverse else ravshine.CYCLED
+    """{a colour of SOURCE: the nearest in TARGET}. A still colour never takes one the game cycles: all the pixels
+    that did would brighten and dim together."""
+    cycling = ravshine.SL_CYCLED if reverse else ravshine.CYCLED
     stable = [(i, c) for i, c in enumerate(art.palette_colours(target)) if i and i not in cycling]
     mapper = ravdress.Colours(art.palette_colours(source), stable, reverse=reverse)
     if same_game:
-        # Preserve the SL fire cycle and identical regional colours.
-        mapper.cycle = lambda i: i if i in cycling or source[i*3:i*3+3] == target[i*3:i*3+3] else None
+        # Preserve the SL fire cycle, a ripple of the same ground and identical regional colours.
+        kept = cycling.difference(*ravshine.SL_RIPPLES) | ripples(source, target) if reverse else cycling
+        mapper.cycle = lambda i: i if i in kept or (i not in cycling and
+                                                    source[i*3:i*3+3] == target[i*3:i*3+3]) else None
     return {i: mapper(i) for i in range(256)}
 
 
