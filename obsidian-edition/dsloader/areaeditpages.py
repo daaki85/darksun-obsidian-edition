@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-from . import areaquests, areas
+from . import arealights, areaquests, areas
 from .areaeditsteps import writes
 from .editormenu import GOLD, INK, NIGHT, WELL
 
@@ -365,6 +365,17 @@ def reveal_fields(dialog, actor):
         for key, field in fields.items():
             put(actor, key, stats(field.get()))
     return store
+
+
+def light_field(dialog, actor):
+    """What a person carries by night: nothing, or one of arealights' lights."""
+    none = "Nothing"
+    bar = dialog.row()
+    dialog.menu.label(bar, "Carries a light").pack(side="left", padx=6)
+    box = choice(bar, [none, *map(str.capitalize, arealights.KINDS)], actor.get("light", none).capitalize(), 10)
+    box.pack(side="left")
+    dialog.menu.label(bar, "Shown at night and under a roof").pack(side="left", padx=6)
+    return lambda: put(actor, "light", "" if box.get() == none else box.get().lower())
 
 
 def search_fields(dialog, node):

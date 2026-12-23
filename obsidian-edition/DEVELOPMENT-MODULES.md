@@ -283,6 +283,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaitems.py` | an area's named items, their build numbers reserved across starts | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areamade.py`, `areaeditpicker.py` | the mod's own items for a layout, read from the finished objects file, and the editor's item list with pictures | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areaeditmedia.py`, `areasounds.py` | the editor's choosers for a talk's face and a script's sound: where the game's scripts and spells play each sound, and playing one | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
+| `arealights.py` | the torch or lantern in a placed person's hand: an actor's `light`, kept in the installed maps' marker for `npclights.py` | [AREAS: what goes in a layout](DEVELOPMENT-AREAS.md#what-goes-in-a-layout) |
 | `areaquests.py` | a map's own Journal quests, from its layout to `quests.py`'s table, and the maps' names for the Journal's headings | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areasheet.py` | the editable fields of a placement's own RDFF | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areapowers.py` | the NPC casting lists, read from the installed program | [AREAS: NPC spell selection](DEVELOPMENT-AREAS.md#npc-spell-selection) |

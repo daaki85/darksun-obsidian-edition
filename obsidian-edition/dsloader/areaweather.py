@@ -31,19 +31,20 @@ def settings(layout):
 
 def attach(gd, dos):
     """Only the successful install's marker can opt in. Old markers are lists."""
-    from . import areas, areastory
+    from . import arealights, areas, areastory
     try:
         variant = "wotr" if getattr(gd, "sequel", False) else "sl"
         data = json.loads((Path(dos) / (variant + "-areas.json")).read_bytes())
         if not isinstance(data, dict):
             return
-        sky, words, stars, stalls = {}, set(), set(), {}
+        sky, words, stars, stalls, lights = {}, set(), set(), {}, {}
         for key, row in data.items():
             if row is None:
                 continue
             kind, word, *extra = row
             n = int(key)
             if extra and n in areas.SLOTS[variant]:
+                lights[n] = arealights.read(row)
                 stalls[n] = {p for p in extra[0] if type(p) is int and 12000 <= p < 20000}
             if variant != "sl" or n not in areas.FREE["sl"] or kind not in ("open", "roofed"):
                 continue
@@ -53,6 +54,7 @@ def attach(gd, dos):
             if len(extra) > 1 and type(extra[1]) is int and extra[1] in areastory.POOLS["sl"]:
                 stars.add(extra[1])
         gd.timed_stalls = stalls
+        gd.area_lights = lights
         if variant == "sl":
             gd.area_sky = sky
             gd.night_words = words

@@ -890,6 +890,13 @@ The view reads the installed game and cannot change it.
 - A creature who starts peaceful or talking may carry `loot` once a `fight` or an `ambush` names its group, or its own
   talk or reactions fight. The items are added to those it already has, so don't list what the game's own creature
   carries (`playtest/npcgear.py` lists it). An empty `gear`, `{}`, takes that away: a townsman with empty hands.
+- `"light":"torch"` or `"light":"lantern"` on a creature with a `mood` puts that light in its hand, in both games
+  (`arealights.py`). The build keeps the person's own object number with the light in the fifth place of the area's row
+  in `dos/<game>-areas.json`, and the running Loader lights whoever has the number (`npclights.live_rules`), on
+  another map too after a `send`. It behaves as the approved people's lights do
+  ([GRAPHICS](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights)): drawn at night, and by day where the sky is roofed;
+  out when they die; a foe's is a real item on the body. A new Wake map has no `sky`, so it counts as roofed. A
+  disguise's light goes out at its `reveal`. A layout with no `light` leaves the marker as it was.
 - **Triggers** adds entries to `triggers`. Each has a `rect` array giving
   column, row, width and height in squares and an `actions` list. Drag the
   orange marker in the area to move it. Shift-click to work underneath.
@@ -972,7 +979,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `when`. Up to 64 actions in a list. |
 | A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
-| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `killed`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
+| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `killed`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |

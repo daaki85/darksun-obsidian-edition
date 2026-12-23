@@ -919,7 +919,7 @@ class StoryDialog:
                     if value == "healer":
                         new["talk"] = parse("Line Shall I heal your party for 25 ceramics?\n"
                                             "Answer end Yes.\nheal 25\nAnswer end No.", True)
-                    for key in ("group", "sheet", "gear", "unmasked", "bound", *areastory.EVENTS) if actor else ():
+                    for key in ("group", "sheet", "gear", "light", "unmasked", "bound", *areastory.EVENTS) if actor else ():
                         if key != "sight" or "hostile" not in (value, actor.get("mood")):
                             areaeditpages.put(new, key, actor.get(key))
                 actors.append(new)
@@ -985,6 +985,7 @@ class StoryDialog:
         for event, label in REACTIONS.items():
             if event != "sight" or actor["mood"] != "hostile":
                 self.button(bar, label, lambda e=event: self.switch(lambda: self.reaction(at, e)))
+        keep_light = areaeditpages.light_field(self, actor)
         # (a guard who talks, or a peaceful guardian, carries what he fights with once a fight or an
         # ambush names his group or his own talk turns on the party)
         if actor["mood"] in ("hostile", "merchant") or areastory.fought(self.data, actor):
@@ -1008,6 +1009,7 @@ class StoryDialog:
         def store():
             if keep_reveal:
                 keep_reveal()
+            keep_light()
             actor.pop("group", None)
             if group.get().strip():
                 actor["group"] = group.get().strip()

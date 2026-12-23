@@ -470,6 +470,20 @@ In **Scripts**:
   nights**.
   **Use its flag** lets your scripts read and change a flag another map keeps.
 
+### Give someone a torch or a lantern
+
+Choose **Story → Placement** with a person selected and pick **Torch** or
+**Lantern** beside **Carries a light**. The light goes where they go. It
+shines from 18:00 to 06:00, and by day too where there is a roof. In
+Shattered Lands set the map's sky to **open** on **This map**, or it counts
+as roofed. Every new Wake map counts as roofed, so the light there shows
+at any hour.
+
+A friend keeps the light. A foe who dies in a fight leaves a real torch or
+lantern to pick up. [**Day and night**](PLAYING-WITH-THE-MOD.md#day-and-night)
+has to be on in the Loader. **Check area** warns you about a creature with
+no hands for a light.
+
 ### Put a quest in the Journal
 
 The Loader's **Journal** tab lists quests as the party finds and finishes

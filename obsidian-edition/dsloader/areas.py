@@ -578,7 +578,7 @@ def install(folder, dos, game, other_folder=None):
 
 
 def _install(folder, dos, game, other_folder, paths=None):
-    from . import arealimits, areastory, areaweather, icons, prepcache, ravager, worldgear
+    from . import arealights, arealimits, areastory, areaweather, icons, prepcache, ravager, worldgear
     if paths is None:
         # (the maps that ship first: a player's own with one's area would leave out all that need it)
         ours = areanumbers.shipped_layouts(game)
@@ -681,6 +681,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             if timed:
                 sky, night, *more = climate or [None, None]
                 climate = [sky, night, timed, *more[1:]]
+            climate = arealights.marked(climate, borrowed.lights)
             made = gff.write_gff(data, region)
         except ERRORS as e:
             LEFT_OUT.append(f"the area in {path.name} ({e})")

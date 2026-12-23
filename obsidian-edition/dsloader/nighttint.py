@@ -20,7 +20,7 @@ import functools
 import struct
 from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from . import game, lightart, lightslot, rings, shadows, stealth, torchfuel, worldlights, npclights
+from . import arealights, game, lightart, lightslot, rings, shadows, stealth, torchfuel, worldlights, npclights
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -245,7 +245,8 @@ class NightTint:
             night = stealth.night_hour(game.hour_of(seconds))
             rv = bool(self.picture_offset)
             npc_areas = npclights.RAV if rv else npclights.SL
-            indoor_npcs = not night and self.world_capable and gd.region() in npc_areas
+            indoor_npcs = (not night and self.world_capable
+                           and (gd.region() in npc_areas or arealights.of(gd).get(gd.region())))
             if (night and rgb) or indoor_npcs:
                 scene = (gd.region(), night) if self.world_capable else None
                 if self._carriers is None or now >= self._poll_equipment_at or scene != self._world_region:

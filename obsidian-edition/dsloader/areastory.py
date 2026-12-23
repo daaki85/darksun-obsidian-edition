@@ -6,8 +6,8 @@ import struct
 from functools import lru_cache
 from typing import NamedTuple
 
-from . import (areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
-               ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+from . import (arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal,
+               kalzith, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -1878,7 +1878,8 @@ class Story:
         parts = self.numbers.moved(areanumbers.OBJECT, [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors])
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked killed")
+                        "sight attacked killed light")
+            light = arealights.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
                 raise ValueError("Only a creature sees the party or is attacked")
             if "sight" in actor and actor["mood"] == "hostile":
@@ -1914,6 +1915,8 @@ class Story:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
             if "mood" in actor:
                 self.squares[obj] = x//areas.SQ, y//areas.SQ
+            if light and self.imports:
+                self.imports.lights[obj] = light
             if "unmasked" in actor:
                 if obj not in self.figures or not isinstance(actor["unmasked"], dict):
                     raise ValueError("Give a Grey Isles disguise its unmasked stats")
