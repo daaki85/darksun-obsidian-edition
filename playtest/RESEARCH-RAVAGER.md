@@ -167,8 +167,13 @@ chunks are SL's kind; `sequelicons.decode` reads all three.
 Anti-Magic 4: no wizard or priest spell's effect), its effect switch at 85351h (9 cases at module 83400h + 2386h;
 STR `[BP-348h]`, DEX `-346h` ... CHA `-33Eh`; out at 8543Bh); a natural attack's dice 86A45h (DX the attack, far
 `[BP+0Eh]`/`[BP+12h]`/`[BP+16h]` count, sides, bonus); the effect records (31 bytes at the load + 3C870h) end
-with 112, zeros after for 3169 bytes, and the creature's effect bits are 15 bytes (7FE93h: 0-119), so 113-116 are
-free for data. The swing's `[BP+0Ah]` THAC0 holds for the call's swings (5D052h is each swing's start; the first
+with 112, and the creature's effect bits are 15 bytes (7FE93h: 0-119), so the mod's effects are 113-119. **The zeros
+after the table are not free** (2026-12-23, logs/2026-12-23-effect-names-room.md): selector 320h's segment starts one byte
+into record 113 with the monsters' special powers left to use: 28 entries of 33 bytes (+0 the creature, FFFFh none; +2 fifteen
+words, a power's uses left each; +20h when it was filled in), how many are filled at DS:654h, cleared as each is taken (62159h),
+and at +39Ch the known spells. Before a patch puts data in zeros, find the selector or segment that starts there. DSCLOG2's
+`FX_SETUP` copies the effect table to its tail before the game runs and points selector 318h and the program's one own reader
+(1C5Fh:5A4h, the line under a portrait) at the copy. The swing's `[BP+0Ah]` THAC0 holds for the call's swings (5D052h is each swing's start; the first
 when `[BP-16h]` = `[BP-0Ch]`). In play: a spell dropped on a member's portrait on USE is cast on that member, a
 drop on the list's panel brings the aim pointer up; the USE screen keeps its LEVEL between openings.
 

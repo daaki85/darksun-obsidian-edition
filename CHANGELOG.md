@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The new spells' effects keep their names** (Wake of the Ravager, branch `claude/effect-names-room`, seen in play). **Fixed: the
+game**: after some minutes of play Cat's Grace lost its icon on the EFFECTS screen and read "C" under the portrait, and Erdlu Claw
+lost its name; Fogbolt, Friends, Iron Body, Undead Ward and In Pain would have followed. Their records were right after the game's own
+table of effects, where the game counts the monsters' special powers left to use. DSCLOG2 now has the whole table in memory of its own
+(`FX_SETUP`, 3,808 bytes of its tail), and the game its bytes back. The monsters' powers and the saves were never touched.
+
 **Reverse Winds and the shot that starts a fight** (Wake of the Ravager, branch `claude/winds-opening-shot`, seen in play).
 **Fixed: DSCLOG2**: the shot that opens a fight comes before its first round, so it still had the last fight's -5 (#1370
 ended it at the first round). STINK_SWING and the combat log now count the winds only in a fight. **Fixed: the combat log**

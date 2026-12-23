@@ -1061,7 +1061,7 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   (creature +15h not 7). Mystic Shield is Minor Globe's case from 8th (`NS_SHIELD_FROM`). Laeral's blade
   is Mordenkainen's Sword's summons (site 168 `HS_SUMMON`) at the whole level, not half (169 `HS_BLADE`,
   which also names the summons' creature, slot 4, Laeral's Blade).
-  Effects 117 and 118 are named Iron Body and Undead Ward ("ns_effects"; a portrait's line holds about 12
+  Effects 117 and 118 are named Iron Body and Undead Ward ("ns_effects", in `FX_SETUP`'s copy of the table; a portrait's line holds about 12
   letters). Their icons are drawn (`ravhigh.ART`, in the sequel's icon colours). `NS_INFO`'s "no text" for a
   new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
   click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.

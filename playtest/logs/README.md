@@ -883,3 +883,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
 | [2026-12-22](2026-12-22-chitinward-lower-plus.md) | The Chitinward without a plus in Shattered Lands and +1 in Wake of the Ravager, old saves too |
 | [2026-12-23](2026-12-23-audit-fixes-played.md) | The code audit's last fixes in the games: an older save on a changed map, the large slig, Reverse Winds, Turn Undead's fear |
+| [2026-12-23](2026-12-23-effect-names-room.md) | The new spells' effect names in Wake, which the game wrote over with the monsters' powers left to use: the EFFECTS screen before and after |

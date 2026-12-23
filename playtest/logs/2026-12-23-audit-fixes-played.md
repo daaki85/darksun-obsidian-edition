@@ -20,12 +20,12 @@ A Shattered Lands save keeps its area's people as they were, so the talker put i
   already gone, so "dispelled" was said of a fear that stayed. The game pushes its chance before the d100: the line reads that.
 - **Effect names**: a log joined to a running Wake game said "Poisoned" for Afraid. See below.
 
-## Found, not fixed
+## Found here, fixed after
 
 - **The new spells' effect records are in memory the game uses** (Wake). Records 113 to 119 (`ns_effects`) were taken as empty, but
   the game's next segment starts one byte into 113 (load + 3D620h). After a few minutes of play Cat's Grace's name was "C" and
-  other bytes, and Erdlu Claw's had lost its first letters. Not looked at: what the EFFECTS screen then shows, and what the game
-  makes of the names found where it keeps its own.
+  other bytes, and Erdlu Claw's had lost its first letters. Looked at and fixed the same day:
+  [the effect names' log](2026-12-23-effect-names-room.md).
 
 ## Learned
 

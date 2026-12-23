@@ -92,8 +92,8 @@ EFFECT_RECORDS, EFFECT_RECORD, OWN_EFFECTS = 0x3C870, 31, ravspells.GRACE_EFFECT
 
 def effect_names(guest, load: int) -> Dict[int, str]:
     """The sequel's effect names by number, as its program holds them ({} if they don't read as names), and the new
-    spells' (ravspells.EFFECTS), whose records the game writes over as it runs: the first two were found so
-    2026-12-23, and a log joined to that game took none of the names."""
+    spells' (ravspells.EFFECTS), which aren't in its table: DSCLOG2's FX_SETUP has them in a copy of its own, since
+    the monsters' special powers left to use start right after the game's 113."""
     data = guest.read(load * 16 + EFFECT_RECORDS, EFFECT_RECORD * OWN_EFFECTS)
     out = {n: name.decode("ascii") for n, (name, _) in ravspells.EFFECTS.items()}
     for n in range(OWN_EFFECTS):
