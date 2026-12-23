@@ -42,15 +42,15 @@ def _plain(x, y, left, top, light) -> Tone:
 
 def _studs(x, y, left, top, light) -> Tone:
     stud = (y - top) % 2 == 1 and (x - left + (y - top) // 2 * 2) % 4 == 1
-    return .1 + .8 * light, (215 if light > .6 else 213 if light > .3 else 211) if stud else None
+    return .1 + .8 * light, (214 if light > .6 else 212 if light > .3 else 211) if stud else None
 
 
 def _rings(x, y, left, top, light) -> Tone:
     # Iron rings on dark leather. They catch the light here and there, never in an even pattern.
     grain = GRAIN[y % 5][x % 7]
-    if light < .25 or grain < 0:
-        return .7 * light, None
-    return 0, (209, 210, 210, 211, 211, 212, 213, 214)[min(7, int(light * 5.5 + grain * 1.2))]
+    if light < .3 or grain < 1:
+        return .85 * light, None
+    return 0, (210, 211, 211, 212, 213, 214)[min(5, int(light * 5 + grain * .5))]
 
 
 def _scales(x, y, left, top, light) -> Tone:
@@ -115,8 +115,8 @@ SCALE_GUARD = ((2, 4), (1, 5), (0, 5), (0, 3))
 # The shades are those of the kinds' own pictures in the pack (objects 1022-1038). Where a step names two or three,
 # they are mixed at random, as the games' artists mixed them.
 LEATHER = Kind((129, (129, 134), (134, 128), (135, 134), (136, 135), (136, 137), 138, 139), _plain, SMALL_GUARD)
-STUDDED = Kind((207, (207, 129), (205, 58), (74, 205), (205, 74), (130, 59), 130), _studs, SMALL_GUARD)
-RING = Kind((208, (207, 209), (194, 207), (58, 210), (194, 206), 206, 60), _rings, SMALL_GUARD, mail=True)
+STUDDED = Kind((254, 129, (207, 129), (129, 74), (205, 74), (74, 205), 130), _studs, SMALL_GUARD)
+RING = Kind((208, (207, 208), 207, (205, 207), (194, 205), (205, 194), 206), _rings, SMALL_GUARD, mail=True)
 SCALE = Kind(BONE, _scales, SCALE_GUARD, off=True)
 CHAIN = Kind((208, 209, 209, 210, (211, 210), 212, 213, (213, 214), (214, 51), 215), _chain,
              ((1, 3), (0, 4), (0, 4), (0, 3)), mail=True)
@@ -238,7 +238,11 @@ def _hands_and_forearms(model, arm, torso, trunk, parts, pad) -> Tuple[Cells, Ce
     wrist, elbow = (4, 11) if giant else (3, 9)
     hands: Cells = set()
     for piece in _pieces(set(steps)):  # (of an arm mostly out of sight, the hand takes no more than half)
-        hands |= {p for p in piece if steps[p] < min(wrist, (max(steps[q] for q in piece) + 1) / 2)}
+        hand = {p for p in piece if steps[p] < min(wrist, (max(steps[q] for q in piece) + 1) / 2)}
+        knuckles = sum(y for _, y in hand) / max(1, len(hand))
+        if knuckles > top + 6:  # (the arm hangs: what is below the middle of the fist is the fist)
+            hand |= {(x, y) for x, y in piece if y > knuckles}
+        hands |= hand
     return hands, {p for p, n in steps.items() if n < elbow} - hands
 
 
@@ -288,8 +292,8 @@ def _dome(guard: Cells) -> Dict[sp.Point, float]:
     """The light on a rounded shoulder GUARD, brightest at its upper left."""
     left, top = min(x for x, _ in guard), min(y for _, y in guard)
     width, height = max(x for x, _ in guard) - left + 1, max(y for _, y in guard) - top + 1
-    return {(x, y): max(0, 1 - 1.3 * (((x - left - .3 * (width - 1)) / width) ** 2
-                                      + ((y - top - .2 * (height - 1)) / height) ** 2) ** .5) for x, y in guard}
+    return {(x, y): max(0, 1 - 1.3 * (((x - left - .4 * (width - 1)) / width) ** 2
+                                      + ((y - top - .34 * (height - 1)) / height) ** 2) ** .5) for x, y in guard}
 
 
 def _whole(cells: Cells) -> Cells:
@@ -395,11 +399,13 @@ def _guards(pose, out, body: Body, parts, kind: Kind) -> List[Cells]:
 
 
 def _yoke(pose, body: Body, parts) -> Cells:
-    """The middle of a tunic's shoulders seen from the front: the class's collar and lacing stay over the mail."""
-    if parts.facing != sp.FRONT or not parts.shoulders:
+    """The middle of a tunic's shoulders: the class's collar and lacing stay over the mail, and the bare back between
+    locks of hair stays bare."""
+    if parts.facing not in (sp.FRONT, sp.BACK) or not parts.shoulders:
         return set()
     _, left, right = parts.shoulders
-    return {(x, y) for x, y in body.sleeves | body.upper_arms if abs(x - pose.pad - (left + right) / 2) < (right - left) / 4}
+    half = (right - left) * (.36 if pose.model in HALFLINGS else .28)
+    return {(x, y) for x, y in body.sleeves | body.upper_arms if abs(x - pose.pad - (left + right) / 2) < half}
 
 
 def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: Cells) -> Dict[str, Cells]:
@@ -439,9 +445,9 @@ def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: 
         _lay(out, drawn[ARMS], kind, _round if kind.mail else light)
     for guard in guards:
         _lay(out, guard, worn[CHEST], lambda piece: _folded(_dome(piece), source, .3))
-        if worn[CHEST].tone is _plate:  # (its one glint)
+        if worn[CHEST].tone is _plate and len(guard) > 9:  # (its one glint)
             x, y = min(guard, key=lambda p: (-_dome(guard)[p], p))
-            out[y][x] = WHITE
+            out[y][x] = WHITE if pose.model not in NARROW else 217
     if CHEST in worn:
         drawn[CHEST] = shoulders
     return drawn
