@@ -10,8 +10,8 @@ The City of Draj, the chapter after the last battle, is beside them: seven
 files, `draj-*.json`, with [its own page](DRAJ.md).
 
 Keep the maps, stock doorway and the conversation additions together
-in this folder. The Loader builds the Isles in every Shattered Lands game,
-and Draj where Wake of the Ravager is installed too. The release zip ships
+in this folder. The Loader builds the Isles and Draj in every Shattered
+Lands game. The release zip ships
 the Isles' eleven JSON files and Draj's seven (this page, `DRAJ.md` and
 `trial.py` stay out). A later map can be staged in `grey-isles/areas/sl/` until it
 is ready for play.

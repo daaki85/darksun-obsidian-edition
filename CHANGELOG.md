@@ -267,8 +267,11 @@ becomes Stoneheart, a mace +4, at the Obsidian Smith's. Moonlight is an obsidian
 at night, and in its owner's hand it shines as the Eternal Light Coin does (`moonlight.py`). All cross to Wake of the Ravager, and
 Codex drew the icons. **Changed**: Pehtucl is alive in Draj whatever the party did, and remembers it (Tectuktitlay raised him);
 Maxtlixoco has a 15th-level templar's scores, seven spells and one Elite Guard fewer at his side; twenty lines after the writing
-review; the people say "sorcerer-king" or "Tectuktitlay", never "king". **New: the layouts**: a merchant may talk first and open the
-shop from an answer (`shop`), and items may be a `bone helm` or `moonlight` by `type`. **Docs**: the features, playing, people, items,
+review; the people say "sorcerer-king" or "Tectuktitlay", never "king". Whoever is struck, or catches a hand in his pocket, fights
+with his whole post. The golem is a figure of ours in black glass, so Draj needs no file of Wake's. **New: the layouts**: a merchant
+may talk first and open the shop from an answer (`shop`), and items may be a `bone helm` or `moonlight` by `type`, which the
+editor's **Keep item** keeps. **Fixed**: a scene in place of a stock one shows its narration under the emblem, not under the last
+speaker's face. **Docs**: the features, playing, people, items,
 patch notes and manual pages cover the chapter.
 
 **Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by

@@ -5,9 +5,10 @@ one night, and people in the city fall asleep and don't wake. Seven layouts make
 game's own with something added. The Loader builds them in Shattered Lands beside [the Grey Isles](README.md), and the
 release zip ships the seven JSON files (this page stays out). Players have it from release 2.22.0.
 
-**It needs both games.** The pyramid's jaguar and golem are drawn from Wake of the Ravager's files, and the seven layouts
-name each other (`requires`), so a player with Shattered Lands alone gets none of them. The Loader then names them under
-**Started without**. The villa needs the Isles' `merchants-isle.json` too.
+**Shattered Lands is enough.** The pyramid's jaguar and golem are figures of our own (`art/grey-isles/sl/jaguar` and
+`obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The seven layouts name each other
+(`requires`): if one can't be built, all seven are left out, and the Loader names them under **Started without**. The villa
+needs the Isles' `merchants-isle.json` too.
 
 The three new maps were made as 17, 23 and 32 and moved past the game's own numbers on 2026-12-23, so a player's own map on
 one of those still loads. Logs from before that day use the old numbers.

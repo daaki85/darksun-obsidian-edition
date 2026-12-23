@@ -516,8 +516,9 @@ hard the fights are.
 | `draj-pyramid.json` | 48 | New: Tectuktitlay's pyramid |
 | `draj-sewers.json`, `draj-pens.json`, `draj-fields.json`, `draj-teaquetzl.json` | 40, 41, 38, 11 | The game's own maps, edited in place |
 
-- **All seven or none.** Each `requires` the other six. `draj-pyramid.json` borrows its jaguar and its golem from Wake of the
-  Ravager (objects 521 and 540), so without the sequel's files all seven are left out and named under **Started without**.
+- **All seven or none.** Each `requires` the other six, so if one can't be built all seven are left out and named under
+  **Started without**. None borrows from Wake of the Ravager: the jaguar and the golem are ours (`grey-isles/jaguar`,
+  `grey-isles/obsidian-golem`), so the chapter is in a game without the sequel's files too.
   `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother.
 - **After the war.** Saved number 138 opens it: `if` on the sewers' trigger, `shifts` for the old pens' people, and `hooks` on GPL 2
   and 3 (the arena) and 137 (the pens).
