@@ -18,7 +18,8 @@
     "Old master dead": "draj-market.json",
     "Pens passed": "draj-market.json",
     "Pens seen": "draj-market.json",
-    "Basin done": "draj-pyramid.json"
+    "Basin done": "draj-pyramid.json",
+    "Guards roll": "draj-villa.json"
   },
   "shifts": [
     {
@@ -107,7 +108,9 @@
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
-            {"message": "The chains drop to the floor, and the four of them run for the grate."},
+            {
+              "message": "The chains drop to the floor. Three of the slaves run for the grate, and they carry the fourth."
+            },
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
@@ -178,7 +181,9 @@
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
-            {"message": "The chains drop to the floor, and the four of them run for the grate."},
+            {
+              "message": "The chains drop to the floor. Three of the slaves run for the grate, and they carry the fourth."
+            },
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
@@ -211,7 +216,7 @@
       "face": 98,
       "talk": [
         {
-          "text": "You've got the key! Me first! No, him first. He can hardly stand.",
+          "text": "You've got the key! Do the others first. I can hardly stand.",
           "if": "Pens key",
           "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
         },
@@ -249,7 +254,9 @@
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
-            {"message": "The chains drop to the floor, and the four of them run for the grate."},
+            {
+              "message": "The chains drop to the floor. Three of the slaves run for the grate, and they carry the fourth."
+            },
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
@@ -320,7 +327,9 @@
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
-            {"message": "The chains drop to the floor, and the four of them run for the grate."},
+            {
+              "message": "The chains drop to the floor. Three of the slaves run for the grate, and they carry the fourth."
+            },
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
@@ -512,6 +521,7 @@
       "gear": {},
       "loot": [1013, 1189, 1033, 1034, 1035],
       "sight": {"range": 6, "actions": [{"talk": true}]},
+      "attacked": {"actions": [{"fight": ["Old master", "Pens guards"]}]},
       "killed": {
         "unless": "Old master dead",
         "actions": [
@@ -550,17 +560,17 @@
               "next": "dear-left",
               "if": [{"fact": 218}, "Basin done"]
             },
-            {"text": "  Where are our 5,000 ceramic pieces?", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  You sent us to the Headless Giant.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We'll kill you again.", "next": "not-again"},
             {"text": "Nothing. Goodbye."}
           ]
         },
         {
-          "text": "You came BACK?! Slaves don't come back! What do you want?",
+          "text": "You got out of here, and you came BACK?! What do you want?",
           "answers": [
             {"text": "  We want the people in that cell.", "next": "want", "unless": "Basin done"},
             {"text": "  We want the people in that cell.", "next": "left", "if": "Basin done"},
-            {"text": "  Where are our 5,000 ceramic pieces?", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  You sent us to the Headless Giant.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We came to kill you.", "next": "fight"},
             {"text": "Nothing. Goodbye."}
           ]
@@ -622,7 +632,7 @@
         },
         {
           "id": "tavern",
-          "text": "You really went to the tavern? You ASKED him for it? Ha ha ha!",
+          "text": "You believed that? I owe that man for nine jars! Ha ha ha!",
           "answers": [
             {
               "text": "  We want the people in that cell.",
@@ -688,8 +698,16 @@
       "every": true,
       "if": {"fact": 138},
       "chance": 100,
-      "group": ["Old captives", "Pens guards"],
+      "group": "Old captives",
       "unless": "Old pens freed"
+    },
+    {
+      "visit": "Guards roll",
+      "every": true,
+      "if": {"fact": 138},
+      "chance": 100,
+      "group": "Pens guards",
+      "unless": ["Old pens freed", "Old master dead"]
     }
   ],
   "requires": [

@@ -3017,6 +3017,8 @@
     "Watch paid": {"number": 197, "bit": 7},
     "Tally found": {"number": 197, "bit": 8},
     "Sword taken": {"number": 197, "bit": 9},
+    "Ydris refused": {"number": 197, "bit": 14},
+    "Guards roll": {"number": 197, "bit": 15},
     "Golem broken": {"number": 195, "bit": 15},
     "Pen folk": {"number": 197, "bit": 10},
     "Cell folk": {"number": 197, "bit": 11},
@@ -3028,7 +3030,8 @@
     "Keeper inside": "draj-market.json",
     "Met Ylakez": "draj-market.json",
     "Sickness known": "draj-market.json",
-    "Patriarch unmasked": "merchants-isle.json"
+    "Patriarch unmasked": "merchants-isle.json",
+    "Basin done": "draj-pyramid.json"
   },
   "actors": [
     {
@@ -3157,10 +3160,23 @@
           ]
         },
         {
-          "text": "Have you thought about my price?",
+          "text": "You had your chance. What else could you want from me?",
+          "if": "Ydris refused",
+          "answers": [
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You're back. I have a way out of Draj, if you can pay for it.",
           "if": "Met Ydris",
           "answers": [
-            {"text": "  What was it again?", "next": "price"},
+            {"text": "  What does it cost?", "next": "price"},
             {"text": "  Here is Balint's tally.", "next": "give", "if": "Tally"},
             {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
             {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
@@ -3221,7 +3237,7 @@
         },
         {
           "id": "free",
-          "text": "Now I owe you, and I hate that. There's a tunnel under this house, out past the wall. It's yours when you need it.",
+          "text": "Now I owe you, and I hate that. The tunnel under this house is yours. It comes out past the wall.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -3231,7 +3247,7 @@
         },
         {
           "id": "sell",
-          "text": "Ha! You should have been merchants. Take it. And there's a tunnel under this house, out past the wall. Use it once.",
+          "text": "Ha! You should have been merchants. Take it, and take the tunnel under my house, too. It comes out past the wall.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -3274,7 +3290,8 @@
         },
         {
           "id": "sold",
-          "text": "You sold it back to HIM?! I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "text": "And you didn't ask me first? I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "actions": [{"set": "Ydris refused"}],
           "answers": [
             {
               "text": "  Where is your brother?",
@@ -3287,7 +3304,8 @@
         },
         {
           "id": "hers",
-          "text": "You gave it to a TEMPLAR? My name is in that thing! Get out of my house, before I remember that I have guards."
+          "text": "My name is in that thing, and you gave it to a templar! Get out of my house, before I remember that I have guards.",
+          "actions": [{"set": "Ydris refused"}]
         },
         {
           "id": "give",
@@ -3411,10 +3429,23 @@
           ]
         },
         {
-          "text": "Have you thought about my price?",
+          "text": "You had your chance. What else could you want from me?",
+          "if": "Ydris refused",
+          "answers": [
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You're back. I have a way out of Draj, if you can pay for it.",
           "if": "Met Ydris",
           "answers": [
-            {"text": "  What was it again?", "next": "price"},
+            {"text": "  What does it cost?", "next": "price"},
             {"text": "  Here is Balint's tally.", "next": "give", "if": "Tally"},
             {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
             {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
@@ -3475,7 +3506,7 @@
         },
         {
           "id": "free",
-          "text": "Now I owe you, and I hate that. There's a tunnel under this house, out past the wall. It's yours when you need it.",
+          "text": "Now I owe you, and I hate that. The tunnel under this house is yours. It comes out past the wall.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -3485,7 +3516,7 @@
         },
         {
           "id": "sell",
-          "text": "Ha! You should have been merchants. Take it. And there's a tunnel under this house, out past the wall. Use it once.",
+          "text": "Ha! You should have been merchants. Take it, and take the tunnel under my house, too. It comes out past the wall.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -3528,7 +3559,8 @@
         },
         {
           "id": "sold",
-          "text": "You sold it back to HIM?! I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "text": "And you didn't ask me first? I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "actions": [{"set": "Ydris refused"}],
           "answers": [
             {
               "text": "  Where is your brother?",
@@ -3541,7 +3573,8 @@
         },
         {
           "id": "hers",
-          "text": "You gave it to a TEMPLAR? My name is in that thing! Get out of my house, before I remember that I have guards."
+          "text": "My name is in that thing, and you gave it to a templar! Get out of my house, before I remember that I have guards.",
+          "actions": [{"set": "Ydris refused"}]
         },
         {
           "id": "give",
@@ -3936,7 +3969,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "I heard it all from in here. My father's dead. Please, just go!",
+          "text": "My father's dead. I know it was you. Please, just go!",
           "if": "Balint dead",
           "answers": [{"text": "Goodbye."}]
         },
@@ -3948,6 +3981,16 @@
         {
           "text": "My father ran away in the night. I'm still counting sacks. So far there are none.",
           "if": "Balint gone",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "My father's been shouting all day, and he won't say why. Please, just go!",
+          "if": "Balint paid",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "The chest's empty, and my father hasn't looked yet. Please, just go!",
+          "if": "Tally found",
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -4020,7 +4063,7 @@
       "sight": {"range": 6, "unless": "Watch paid", "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "We didn't see you. We're going to stand over there for a while.",
+          "text": "Keep the noise down in there. We're having that drink.",
           "if": "Watch paid",
           "answers": [{"text": "Goodbye."}]
         },
@@ -4118,7 +4161,7 @@
       "face": 53,
       "talk": [
         {
-          "text": "You're the ones who got out of the pens! We all know about you. Do you want to see something?",
+          "text": "Is anybody looking? Good. Do you want to see something?",
           "answers": [{"text": "  What is it?", "next": "cup"}, {"text": "Goodbye."}]
         },
         {
@@ -4176,7 +4219,12 @@
           "if": "Met Tlotipec",
           "answers": [
             {"text": "  What do you teach here?", "next": "school"},
-            {"text": "  People fall asleep and don't wake up.", "next": "sleep", "if": "Sickness known"},
+            {
+              "text": "  People fall asleep and don't wake up.",
+              "next": "sleep",
+              "if": "Sickness known",
+              "unless": "Basin done"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -4203,7 +4251,12 @@
           "text": "The Way. Nobody can put a chain on your mind.",
           "answers": [
             {"text": "  Does Ydris know you're here?", "next": "own"},
-            {"text": "  People fall asleep and don't wake up.", "next": "sleep", "if": "Sickness known"},
+            {
+              "text": "  People fall asleep and don't wake up.",
+              "next": "sleep",
+              "if": "Sickness known",
+              "unless": "Basin done"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -4212,7 +4265,12 @@
           "text": "He thinks I left Draj. The men who guard this room are my students, too.",
           "answers": [
             {"text": "  What do you teach them?", "next": "school"},
-            {"text": "  People fall asleep and don't wake up.", "next": "sleep", "if": "Sickness known"},
+            {
+              "text": "  People fall asleep and don't wake up.",
+              "next": "sleep",
+              "if": "Sickness known",
+              "unless": "Basin done"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -4367,5 +4425,14 @@
       "unless": "Grain opened"
     }
   ],
-  "external": ["Alliance folk", "Cell folk", "Cuetzal told", "Garden folk", "Golem broken", "Izel has tally", "Pen folk"]
+  "external": [
+    "Alliance folk",
+    "Cell folk",
+    "Cuetzal told",
+    "Garden folk",
+    "Golem broken",
+    "Guards roll",
+    "Izel has tally",
+    "Pen folk"
+  ]
 }

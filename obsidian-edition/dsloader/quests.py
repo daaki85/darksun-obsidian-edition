@@ -275,7 +275,7 @@ QUESTS: Tuple[Quest, ...] = (
           given=(B(151, 2), B(150, 1)), done=(B(151, 3),), steps=(B(150, 1),), ours=True),
     # ---- the City of Draj, after the war is won (its layouts name the bits: tests/test_quests.py) ----
     Quest("draj-ylakez", "Ylakez's messenger", DRAJ,
-          "Ylakez hides with the weavers in Draj's market. She sits with the people who can't wake up.",
+          "You found Ylakez with the weavers in Draj's market.",
           "Something kills the crops around Draj, and people fall asleep and don't wake. Ylakez, in the city, sent for you.",
           given=(B(168, 0),), done=(B(168, 6),), ours=True),
     Quest("draj-basin", "The sleepers of Draj", DRAJ,
@@ -291,7 +291,7 @@ QUESTS: Tuple[Quest, ...] = (
           "The people of Draj are awake. A serf in Teaquetzl waits to hear about his brother.",
           given=(B(169, 10),), done=(B(168, 14),), ours=True),
     Quest("draj-grain", "Balint's grain", DRAJ,
-          "Balint's grain went out to the people of Draj.",
+          "The people of Draj got grain out of Balint's stores.",
           "Balint the templar hides grain while Draj goes hungry. His stores stand beside House Tsalaxa's villa.",
           given=(B(168, 8), B(195, 0), B(195, 1)), done=(B(195, 4), B(195, 3)), steps=(B(195, 1),), ours=True),
     Quest("draj-pen", "The pen by the south gate", DRAJ,

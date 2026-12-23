@@ -2752,11 +2752,12 @@
     [null,[992,784,0,14,-272]], [null,[1088,768,0,14,-272]], [null,[960,816,0,14,-321]],
     [null,[1120,816,0,14,-321]], [null,[1040,784,0,14,-37]], [null,[1056,816,0,14,-37]],
     [null,[1048,756,0,8,-1255]], [null,[1048,768,25,12,-1309]],
-    [null,[912,688,0,14,{"game":"wotr","object":540}]], [null,[928,720,0,14,{"game":"wotr","object":540}]],
-    [null,[880,720,0,14,-272]], [null,[944,736,0,14,-272]], [null,[896,752,0,14,-272]],
-    [null,[960,688,0,14,-272]], [null,[176,1136,0,14,-125]], [null,[320,1104,0,14,-127]],
-    [null,[336,1152,0,14,-126]], [null,[288,1136,0,14,-126]], [null,[400,1344,0,14,-321]],
-    [null,[320,1376,0,14,-321]], [null,[1040,364,0,14,-10491]]
+    [null,[912,688,0,14,{"art":"grey-isles/obsidian-golem"}]],
+    [null,[928,720,0,14,{"art":"grey-isles/obsidian-golem"}]], [null,[880,720,0,14,-272]],
+    [null,[944,736,0,14,-272]], [null,[896,752,0,14,-272]], [null,[960,688,0,14,-272]],
+    [null,[176,1136,0,14,-125]], [null,[320,1104,0,14,-127]], [null,[336,1152,0,14,-126]],
+    [null,[288,1136,0,14,-126]], [null,[400,1344,0,14,-321]], [null,[320,1376,0,14,-321]],
+    [null,[1040,364,0,14,-10491]]
   ],
   "recast": {
     "28": {
@@ -3110,12 +3111,12 @@
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "Not now! Tectuktitlay wants every priest upstairs. Out of my way, slave!",
+          "text": "Not now! Tectuktitlay wants every priest upstairs. Out of my way!",
           "if": "Basin done",
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "New robes, and no names. Who sent you?",
+          "text": "New faces, and no names. Who sent you?",
           "if": "Robes",
           "answers": [{"text": "  Izel did.", "next": "izel"}, {"text": "We're leaving. Goodbye."}]
         },
@@ -3124,7 +3125,7 @@
           "answers": [
             {"text": "  We bring meat for the jaguars.", "next": "meat"},
             {"text": "  Is this where Tectuktitlay lives?", "next": "king"},
-            {"text": "  Nobody lets us in anywhere.", "next": "fight"},
+            {"text": "  We let ourselves in. Get out of our way.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
           ]
         },
@@ -3135,7 +3136,7 @@
           "answers": [{"text": "  We bring meat for the jaguars.", "next": "meat"}, {"text": "We're going. Goodbye."}]
         },
         {"id": "fight", "text": "You'll bleed for that, slave!", "actions": [{"fight": "Hall priests"}]},
-        {"id": "izel", "text": "Her again! She never tells me anything. Go on, then. Stay off the big stair."}
+        {"id": "izel", "text": "Her again! One day she'll ask me first. Go on, then. Stay off the big stair."}
       ],
       "gear": {}
     },
@@ -3212,7 +3213,7 @@
         },
         {
           "id": "stair",
-          "text": "The garden. I've never seen it. The warriors on the stair won't let you, either."
+          "text": "The garden. I've never seen it. The warriors on the stair don't let anybody up."
         },
         {
           "id": "sick",
@@ -3268,7 +3269,10 @@
             {"text": "We're leaving. Goodbye."}
           ]
         },
-        {"id": "feed", "text": "At this hour? Use the east passage. And stay off the big stair!"},
+        {
+          "id": "feed",
+          "text": "Where's the other man? Never mind. Use the east passage, and stay off the big stair!"
+        },
         {"id": "fight", "text": "Thieves! Kill them!", "actions": [{"fight": "Hall watch"}]}
       ],
       "gear": {}
@@ -3560,7 +3564,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "You're back. Is it done?",
+          "text": "You're back. Have you been up there yet?",
           "if": "Met Chimali",
           "answers": [
             {"text": "  What made them sick?", "next": "ill"},
@@ -3600,7 +3604,7 @@
         },
         {
           "id": "burn",
-          "text": "I could burn that thing to dust from here. I choose not to. Tectuktitlay would notice.",
+          "text": "I could burn this whole pyramid to dust from here. I choose not to. Tectuktitlay would notice.",
           "answers": [
             {"text": "  How do we get up there?", "next": "up"},
             {"text": "  What's above us?", "next": "above"},
@@ -3862,7 +3866,7 @@
       "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "You were in the GARDEN? Nobody comes out of there! Kill them!",
+          "text": "They've been in the garden! Nobody comes out of there! Kill them!",
           "actions": [{"fight": "Stair guards"}],
           "if": "Basin done"
         },
@@ -4009,7 +4013,7 @@
       "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "You were in the GARDEN? Nobody comes out of there! Kill them!",
+          "text": "They've been in the garden! Nobody comes out of there! Kill them!",
           "actions": [{"fight": "Garden guards"}],
           "if": "Basin done"
         },
@@ -4184,7 +4188,7 @@
           ]
         },
         {
-          "text": "You again. Have you made up your minds?",
+          "text": "You again. The basin still drinks, and I still want it gone.",
           "if": "Met queen",
           "answers": [
             {"text": "  We'll do it. Send the guards away.", "next": "deal"},
@@ -4245,7 +4249,7 @@
         },
         {
           "id": "turn",
-          "text": "The bowl turns on its foot. It drinks from the one who stands under the lip. Let that be Maxtlixoco.",
+          "text": "The bowl turns on its foot. It drinks from the one who stands under the lip. Let that be the high templar.",
           "answers": [
             {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
             {"text": "Goodbye."}
@@ -4395,7 +4399,7 @@
         {
           "text": "Slaves, in Tectuktitlay's garden! Don't touch the crystals. They bite.",
           "answers": [
-            {"text": "  What does it do?", "next": "what"},
+            {"text": "  What does that basin do?", "next": "what"},
             {
               "text": "  The queen wants your basin gone.",
               "next": "tell",
@@ -4430,7 +4434,7 @@
         },
         {
           "id": "fight",
-          "text": "Guards! Kill them, and give them to the basin!",
+          "text": "Guards! Hold them down, and give them to the basin!",
           "actions": [{"fight": ["High templar", "Basin priests", "Basin guards", "Stair guards", "Garden guards"]}]
         },
         {
@@ -4570,7 +4574,7 @@
                                               {"set": "Basin done"},
                                               {"set": "Basin carried"},
                                               {
-                                                "message": "You lift the bowl off its foot. Chimali's mul is waiting on the stair with a blanket. He takes it and runs."
+                                                "message": "You lift the bowl off its foot. Chimali's mul is waiting on the stair with a blanket. He wraps up the bowl and runs."
                                               },
                                               {"remove": [65, 48]},
                                               {
@@ -4666,7 +4670,7 @@
                                               {"set": "Basin done"},
                                               {"set": "Basin carried"},
                                               {
-                                                "message": "You lift the bowl off its foot. Chimali's mul is waiting on the stair with a blanket. He takes it and runs."
+                                                "message": "You lift the bowl off its foot. Chimali's mul is waiting on the stair with a blanket. He wraps up the bowl and runs."
                                               },
                                               {"remove": [65, 48]},
                                               {
@@ -4722,7 +4726,7 @@
     {"at": [1692, 1525, 1564], "loot": [1021, 1070, 1070]},
     {"at": [604, 1468, 1564], "loot": [1053, 31020]},
     {
-      "at": [912, 688, {"game": "wotr", "object": 540}],
+      "at": [912, 688, {"art": "grey-isles/obsidian-golem"}],
       "mood": "peaceful",
       "group": "Golem",
       "sheet": {
@@ -4768,7 +4772,7 @@
       "gear": {}
     },
     {
-      "at": [928, 720, {"game": "wotr", "object": 540}],
+      "at": [928, 720, {"art": "grey-isles/obsidian-golem"}],
       "mood": "peaceful",
       "group": "Golem behind",
       "sheet": {
@@ -4998,7 +5002,12 @@
               "if": {"gone": "Hall priests"},
               "unless": {"gone": "Hall watch"}
             },
-            {"text": "  Behind the kitchen. Friends will hide you.", "next": "hide", "if": "Met Chimali"},
+            {
+              "text": "  Behind the kitchen. Friends will hide you.",
+              "next": "hide",
+              "if": "Met Chimali",
+              "unless": "Basin carried"
+            },
             {"text": "Wait here. Goodbye."}
           ]
         },
