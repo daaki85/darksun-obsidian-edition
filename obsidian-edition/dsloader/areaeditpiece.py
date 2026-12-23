@@ -5,7 +5,7 @@ from tkinter import messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areapiece, regionmap as art
+from . import areaeditmaps, areapiece, regionmap as art
 from .areas import COLS, ROWS, SQ
 from .editormenu import AMBER, GOLD, NIGHT, WELL
 
@@ -51,7 +51,7 @@ class Pieces:
         self.editor.hint()
 
     def hint(self):
-        self.editor.status.set("Click to set the piece down. Each click sets down another. Escape when done.")
+        self.editor.ask("Click to set the piece down. Each click sets down another. Escape when done.")
 
     def corner(self, x, y):
         """The square of the piece's corner with the pointer at its middle."""
@@ -144,10 +144,10 @@ class Pieces:
             title = "Wake of the Ravager" if source.game == "wotr" else "Shattered Lands"
             menu.button(bar, title, lambda: guarded(switch), width=230).pack(side="left", padx=4)
             menu.label(bar, "Area").pack(side="left", padx=(10, 6))
-            pick = ttk.Combobox(bar, values=editor.numbers(source), width=5, state="readonly", font=("Helvetica", -16))
-            pick.set(abs(state["area"]))
+            pick = ttk.Combobox(bar, values=editor.map_labels(source), width=22, state="readonly", font=("Helvetica", -16))
+            pick.set(areaeditmaps.label(source.game, abs(state["area"])))
             pick.pack(side="left")
-            pick.bind("<<ComboboxSelected>>", lambda e: show(int(pick.get()) * (-1 if foreign else 1)))
+            pick.bind("<<ComboboxSelected>>", lambda e: show(areaeditmaps.number(pick.get()) * (-1 if foreign else 1)))
             menu.button(bar, "Leave out the ground round it", surroundings, active=state["trim"]).pack(side="left", padx=10)
             menu.button(bar, "Cancel", window.destroy).pack(side="right", padx=4)
             menu.button(bar, "Take it", take, active=state["piece"] is not None).pack(side="right", padx=4)

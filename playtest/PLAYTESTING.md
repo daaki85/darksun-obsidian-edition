@@ -1052,6 +1052,10 @@ to check the clear approach to the seat.
 
 - **Use on the map**: an orange ring round the look pointer's eye means that the thing has no use. In Wake that is also
   what a thing of the mod's own with a number from 12000 on shows (2026-12-22). `ravclick.py`, not `click.py`, in Wake.
+- **Test from here in Wake on Linux**: the stand-in `DOSBox.exe` must also swap `game.ins` for a one-track `data.cue`
+  (as `ravstart.sh` writes it) in the configs it is given. Shift skips the intro. From `ravager-fayina` the first steps
+  off the start square did nothing: walk back over the squares round it.
+  [Drawn doors](logs/2026-12-23-drawn-doors.md)
 - **Test from here and nothing moves the party?** Read the end of `obsidian-edition/play.log`: "Started without the new
   areas" gives the reason the map was left out. [Drawn cliffs](logs/2026-12-22-drawn-cliffs.md)
 

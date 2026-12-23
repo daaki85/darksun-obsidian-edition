@@ -5,7 +5,7 @@ from tkinter import messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areapiece, arealook, regionmap as art
+from . import areaart, areaeditmaps, areapiece, arealook, regionmap as art
 from .areas import COLS, ROWS, SQ
 from .editormenu import AMBER, GOLD, INK, NIGHT, WELL
 
@@ -108,11 +108,11 @@ class Compare:
             menu.button(bar, "Full size", size, active=not self.whole).pack(side="left", padx=4)
             if not self.whole:
                 menu.label(bar, "Drag either map. Both move.", GOLD).pack(side="left", padx=8)
-            pick = ttk.Combobox(bar, values=editor.numbers(stock if self.area > 0 else stock.other), width=5,
+            pick = ttk.Combobox(bar, values=editor.map_labels(stock if self.area > 0 else stock.other), width=22,
                                 state="readonly", font=("Helvetica", -16))
-            pick.set(abs(self.area))
+            pick.set(areaeditmaps.label((stock if self.area > 0 else stock.other).game, abs(self.area)))
             pick.pack(side="right", padx=4)
-            pick.bind("<<ComboboxSelected>>", lambda e: show(int(pick.get()) * (1 if self.area > 0 else -1)))
+            pick.bind("<<ComboboxSelected>>", lambda e: show(areaeditmaps.number(pick.get()) * (1 if self.area > 0 else -1)))
             menu.label(bar, "Area").pack(side="right", padx=(8, 4))
             for sign, name in ((-1, stock.other_game), (1, stock.game)):
                 menu.button(bar, areaart.TITLES[name], lambda s=sign: game(s), active=self.area*sign > 0).pack(
