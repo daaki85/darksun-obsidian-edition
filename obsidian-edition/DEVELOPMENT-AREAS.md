@@ -451,6 +451,8 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   used. The menus, the button bar (`BAR`), the keys and Help's list all come from it, so a new tool is one line there.
 - **What to click next.** A tool that waits for the map calls `Editor.ask(text)`, which also shows the line above the
   map. The status line alone won't do: the square under the pointer takes its place at the first move.
+- **A door being drawn** (`areaeditplace.DrawDoor`) keeps its marks in `found` and changes the layout once, after the
+  fourth. Meanwhile `abroad()` names the other map, which `Editor.draw()` shows without a door in the layout.
 - **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`).
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.

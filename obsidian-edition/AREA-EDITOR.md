@@ -308,21 +308,31 @@ like a plain gem if the game has no match.
 
 ## Connect the two maps
 
-Choose **Doorway**. A door is a patch of ground the party walks onto. The
-arrival square is where the party stands on the other side. Give the party
-room to arrive clear of walls, objects and the door back.
+A door is a patch of ground the party walks onto. The arrival square is where
+the party stands on the other side. Give the party room to arrive clear of
+walls, objects and the door back. One door has both on each map, and you draw
+all four. The line above the map tells you which comes next.
 
-![Doorway between the example map and Shattered Lands area 2](docs/area-editor/door.png)
+1. Press **Doorway**, click the map the door leads to and press **Choose**.
+2. Drag a box where the party leaves your map.
+3. Click the square where the party arrives when it comes back.
+4. The editor shows the other map. Drag a box where the party leaves it.
+5. Click the square where the party arrives there. Your map comes back, with
+   the door in place.
 
-For example, to connect a copy of Shattered Lands area 2 to the original,
-enter **2** for the neighbour. In **Door there**, type `59 57 5 1`. The
-door starts at column 59, row 57. It is five squares wide and one high.
-In **Arrival here**, type `61 60`. For this copy, use the same door numbers
-in **Door here** and the same arrival numbers in **Arrival there**.
+Escape takes back the last step. The arrow keys and the zoom work meanwhile.
+The editor turns down a box or a square where nobody can walk.
 
-Press **Apply**. **Locate** finds the cyan door and yellow arrival square.
+![Drawing a door on a copy of Shattered Lands area 2: the box is drawn, and the line above the map asks for the arrival square](docs/area-editor/door.png)
+
+**Locate** finds the cyan door and yellow arrival square.
 Drag either to move it. **View 2** shows the other end on area 2. Adjust
 the markers there and use **Back** to return. One layout keeps both ends.
+
+Press **Doorway** again to draw the door afresh, remove it or set it by
+numbers. For a copy of Shattered Lands area 2 with a door to the original,
+type `59 57 5 1` in both door boxes: column 59, row 57, five squares wide and
+one high. Type `61 60` for both arrivals.
 
 ## Bring the area to life
 
@@ -356,8 +366,9 @@ you type in a box, the keys take back your typing first. Once you press
 
 ![Writing the druid's conversation in Shattered Lands, under Placement and Talk](docs/area-editor/talk.png)
 
-3. Click **Triggers** and **New trigger**. Replace the greeting with these
-   three instructions.
+3. Press **Apply**. Choose **Story → New trigger** and drag a box over a
+   walkable stretch of the path. Its page opens. Replace the greeting with
+   these three instructions.
 
 ```
 if The watch
@@ -365,8 +376,8 @@ message You kept your word. The passage is safe.
 clear The watch
 ```
 
-4. Press **Apply** and drag the orange rectangle onto a walkable stretch of
-   the path. The message appears only if you took the watch. Clearing the flag
+4. Press **Apply**. Drag the orange rectangle if you want it elsewhere. The
+   message appears only if you took the watch. Clearing the flag
    keeps the message from repeating on your next step through.
 
 ![A new trigger in Wake of the Ravager: its place on the street (column, row, width and height) and its three lines](docs/area-editor/trigger.png)

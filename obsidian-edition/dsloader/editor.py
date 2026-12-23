@@ -21,6 +21,7 @@ from .areaeditscatter import Scatter
 from .areaeditsteps import Steps, keys
 from .areaeditwalls import Walls
 from .areaeditpiece import Pieces
+from .areaeditplace import DrawDoor, DrawTrigger
 from .areaeditview import View, HINT
 from .editormenu import Menu, NIGHT, WELL, INK, GOLD, AMBER, EDGE
 from .areas import COLS, ROWS, SQ, OBJECT
@@ -306,6 +307,7 @@ class Editor:
         self.view = View(self)
         self.pieces = Pieces(self)
         self.cliffs, self.walls, self.scattering = Cliffs(self), Walls(self), Scatter(self)
+        self.doors, self.trips = DrawDoor(self), DrawTrigger(self)
         self.compare = Compare(self)
         self.map.xview_moveto(0)
         self.map.yview_moveto(0)
@@ -643,7 +645,7 @@ class Editor:
     def visit(self, issue, layout, dialog=None):
         if not issue.square:
             if not dialog and "door" in layout:
-                self.door()
+                self.draw_with(self.doors)
             return
         if self.neighbour != issue.neighbour:
             self.flip()
@@ -748,10 +750,11 @@ class Editor:
             originals = {sign*v: sign*k for k, v in self.borrowed.fountains.items()}
             self.placed = [(*row[:4], originals.get(row[4], row[4])) for row in self.placed]
         shown = self.files
-        if "door" not in self.layout:
+        abroad = self.doors.abroad()
+        if "door" not in self.layout and not abroad:
             self.neighbour = False
         if self.neighbour:
-            n = self.layout["door"]["from"]
+            n = abroad or self.layout["door"]["from"]
             shown = art.Files(chunks=[self.stock.region(n), self.stock.objects, self.stock.scripts])
         elif not self.show_shadows and hasattr(self.borrowed, "lit_ground"):
             lit = dict(self.region)
@@ -784,6 +787,8 @@ class Editor:
         self.map.configure(scrollregion=(0, 0, art.W*self.zoom, art.H*self.zoom))
         self.viewport()
         self.mark_door()
+        if self.doors.active:
+            self.doors.sketch()
         self.view.draw()
         if self.selected is not None and not self.neighbour:
             self.select(self.selected)
@@ -815,7 +820,7 @@ class Editor:
         self.map.delete("door")
         self.door_labels = {}
         markers = []
-        if "door" in self.layout:
+        if "door" in self.layout and not self.doors.active:
             for key, text, colour in zip(self.door_keys(), ("Door", "Arrival"), ("#5affda", "#fff36a")):
                 markers.append((key, text, colour, self.layout["door"][key]))
         if not self.neighbour:
@@ -910,6 +915,8 @@ class Editor:
             self.map.delete("cliff")
         elif self.door_drag or self.pending and self.mode.get() != "Objects":
             self.take_back()  # (these mark their step at the press)
+        elif self.doors.active and self.doors.found:
+            self.doors.back(ERRORS)
         elif self.pending:
             self.pending = None
             self.map.delete("preview")
@@ -989,6 +996,12 @@ class Editor:
             box.create_rectangle(x, y, x+24, y+24, fill=colour)
         box.bind("<Button-1>", edit)
         self.menu.show(window)
+
+    def remove_door(self):
+        self.before()
+        self.layout.pop("door", None)
+        self.commit()
+        self.hint()
 
     @staticmethod
     def door_numbers(label, text):
@@ -1077,7 +1090,7 @@ class Editor:
     @property
     def drawing(self):
         """The tool that has the map's clicks."""
-        return next((tool for tool in (self.cliffs, self.walls, self.scattering)
+        return next((tool for tool in (self.cliffs, self.walls, self.scattering, self.doors, self.trips)
                      if tool.active), None)
 
     def put_down(self):
@@ -1601,7 +1614,7 @@ class Editor:
         if self.pieces.carried and not self.neighbour:
             self.pieces.press(x, y, ERRORS)
             return
-        if self.drawing and not self.neighbour:
+        if self.drawing and (self.doors.active or not self.neighbour):
             self.drawing.press(x, y, ERRORS)
             return
         if self.testing:

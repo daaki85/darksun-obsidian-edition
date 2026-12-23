@@ -87,8 +87,10 @@ def commands(ed):
         ],
         "Story": [
             story("Placement", "What the chosen person or thing says, does and carries", "Person or thing"),
+            Command("New trigger", draws("trips"), "Draw a place that does something when the party walks over it",
+                    ready=ed.editable),
             story("Triggers", "What each trigger does"),
-            Command("Doorway", ed.door, "Join this map to another with a door", ready=ed.editable),
+            Command("Doorway", draws("doors"), "Join this map to another by drawing the door on both", ready=ed.editable),
             None,
             story("Quest flags", "What your story remembers"),
             story("Items", "Make items of your own"),

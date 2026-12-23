@@ -543,6 +543,84 @@ class Window(unittest.TestCase):
                 dialog.apply()
             dialog.window.destroy()
 
+    def stroke(self, window, *squares):
+        """Press on the first of SQUARES, drag over the others and let go."""
+        z = window.zoom * 16
+        def at(square):
+            return SimpleNamespace(x=square[0]*z + 4 - window.map.canvasx(0), y=square[1]*z + 4 - window.map.canvasy(0), state=0)
+        window.press(at(squares[0]))
+        for square in squares[1:]:
+            window.drag(at(square))
+        window.release(at(squares[-1]))
+
+    def test_a_door_is_drawn_on_both_maps_in_one_step(self):
+        from dsloader import areaeditmaps, editor
+        for game, other in (("sl", 3), ("wotr", 50)):
+            window = self.open(game)
+            before = copy.deepcopy(window.layout)
+            with patch.object(areaeditmaps, "pick", return_value=other):
+                window.draw_with(window.doors)
+            self.stroke(window, (44, 32), (40, 32))
+            self.stroke(window, (42, 32))  # (in the box: asked for again)
+            self.assertEqual(list(window.doors.found), ["inside"])
+            self.stroke(window, (40, 30))
+            self.assertTrue(window.neighbour)
+            self.assertEqual(window.number, other)
+            self.stroke(window, (59, 57), (63, 57))
+            window.undo()  # (one mark back, the layout as it was)
+            self.assertEqual(list(window.doors.found), ["inside", "enter"])
+            self.stroke(window, (59, 57), (63, 57))
+            self.stroke(window, (61, 60))
+            self.assertEqual(window.layout["door"], {"from": other, "inside": [40, 32, 5, 1], "enter": [40, 30],
+                                                     "outside": [59, 57, 5, 1], "leave": [61, 60]})
+            self.assertFalse(window.neighbour or window.drawing)
+            window.undo()
+            self.assertEqual(window.layout, before)
+
+    def test_a_door_is_not_drawn_where_nobody_can_walk(self):
+        from dsloader import areaeditmaps
+        window = self.open("sl")
+        with patch.object(areaeditmaps, "pick", return_value=3):
+            window.draw_with(window.doors)
+        self.stroke(window, (0, 0), (2, 1))
+        self.assertFalse(window.doors.found)
+        self.assertIn("Nobody can walk there", window.prompt.cget("text"))
+        self.stroke(window, (40, 32), (44, 32))
+        self.stroke(window, (0, 0))
+        self.assertEqual(list(window.doors.found), ["inside"])
+        self.assertTrue(window.prompt.winfo_manager())
+        window.escape()
+        window.escape()
+        self.assertFalse(window.prompt.winfo_manager())  # (and the line over the map goes with the tool)
+
+    def test_escape_leaves_a_half_drawn_door(self):
+        from dsloader import areaeditmaps
+        window = self.open("sl")
+        before = copy.deepcopy(window.layout)
+        with patch.object(areaeditmaps, "pick", return_value=3):
+            window.draw_with(window.doors)
+        self.stroke(window, (40, 32), (44, 32))
+        self.stroke(window, (40, 30))
+        for _ in range(3):
+            window.escape()
+        self.assertFalse(window.neighbour or window.drawing)
+        self.assertEqual(window.layout, before)
+        self.assertFalse(window.steps.past)
+
+    def test_a_trigger_is_drawn_where_it_belongs(self):
+        from dsloader import editor
+        window = self.open("sl")
+        window.draw_with(window.trips)
+        with patch.object(editor, "StoryDialog") as page:
+            self.stroke(window, (50, 40), (46, 41))
+        self.assertEqual(window.layout["triggers"][0]["rect"], [46, 40, 5, 2])
+        self.assertEqual(page.call_args.args[2:], ("Triggers", 0))
+        window.undo()
+        self.assertFalse(window.layout.get("triggers"))
+        window.redo()
+        dialog = editor.StoryDialog(window, editor.ERRORS, "Triggers", 0)
+        self.assertEqual(dialog.data["triggers"][0]["rect"], [46, 40, 5, 2])
+
     def test_every_menu_line_can_be_reached(self):
         for game in GAMES:
             window = self.open(game)
