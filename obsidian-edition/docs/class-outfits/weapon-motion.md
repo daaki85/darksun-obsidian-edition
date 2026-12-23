@@ -1,6 +1,6 @@
 # Weapons in motion
 
-Each column shows the same party figure on the arena floor. The weapon stays in the hand through the walk and the strikes, as it does on the game's own armed people: compare the sword with the retail Warrior's in the last column, whose hand it was lifted from. The shield turns edge-on on the other arm. The bow and quiver ride on the back. In poses 24–26, the original attack artwork supplies the drawn bow. That bow appears even in the empty-slot column when the gallery displays those poses.
+Each column shows the same party figure on the arena floor. The weapon stays in the hand through the walk and the strikes, as it does on the game's own armed people: compare the sword with the retail Warrior's in the last column, whose hand it was lifted from. His shrinks to a dot, or goes, in most steps toward the viewer and away; the party's stays whole. The shield turns edge-on on the other arm. The bow and quiver ride on the back. In poses 24–26, the original attack artwork supplies the drawn bow. That bow appears even in the empty-slot column when the gallery displays those poses.
 
 [How weapons hung at the hip before](hip-walk.md)
 
@@ -33,6 +33,6 @@ The party sprites come directly from the Loader's picture builder. The gallery h
 
 ## Weapon fit checks
 
-`tests/test_partyweapons.py` draws every weapon in both hands of every figure's 25 standing, walking and fighting poses. None is cut at a side or the top of its picture. The end of a long staff, or the tip of a blade striking low, can go into the ground. All 873 outfit and armor pictures without a weapon stayed as they were, to the pixel, when the weapons changed.
+`tests/test_partyweapons.py` draws every weapon in both hands of every figure's 25 standing, walking and fighting poses. None is cut at a side or the top of its picture. The end of a long staff, or the tip of a blade striking low, can go into the ground. All 873 outfit and armor pictures without a weapon stayed as they were, to the pixel, when the weapons changed. Walking toward the viewer and away, a long weapon keeps one height over the ground, and no other shrinks to a dot or goes.
 
 To regenerate the images, run `python prototypes/weaponmotionreview.py GAME_DIR OUTPUT_DIR` from the repository root.

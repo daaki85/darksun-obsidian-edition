@@ -17,4 +17,7 @@ in the way; the village and the first half of the outpost were done on the real 
 - **A stripped village stops the game on arrival**, with or without finds on it: a map without its people but with its
   `night flag` and questions left in. The real one is fine.
 
-Not played: Dark Sun Recompiled, and a save made after emptying a chest.
+- **Emptied, saved and loaded** (DOSBox): the Far Sands' jars and crate emptied into the purse and Gerakis's pack, a save by the
+  game's own routine, a load, off to the Cliff and back, a second save, load and trip: both stay empty, the purse and the pack hold one of each.
+- **Dark Sun Recompiled** (main of the day, `DS_WIDE=0`): the jars, the crate, a chest in Draj's market, the villa's wardrobe, a skeleton and a
+  bag open with the right things in them, and no `no function` in its log.

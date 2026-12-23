@@ -31,7 +31,7 @@ def darker(game, palette, tint=None):
     """The shade of every palette colour (0 to 63 a channel). Wake's is DSCLOG2 WS_BUILD's."""
     wake = game == "wotr"
     colours = [tuple(palette[i:i+3]) for i in range(0, 768, 3)]
-    stable = range(32, 256) if wake else range(24, 240)
+    stable = range(32, 256) if wake else range(24, 224)  # (short of the ripples)
     keep = ravshine.CYCLED if wake else {p for run, _ in ravshine.SL_RUNS for p in run}
     gain = (189, 189, 189) if wake else (189, 185, 196)
     table = bytearray(range(256))

@@ -310,6 +310,9 @@ kit's side; `dsloader/dosboxx.py` the configuration and why each line is there).
 The kit drives the recompiled program (Dark Sun Recompiled) too (`PT_TARGET=recomp`, exported for
 every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/build/cmake/dsun`):
 
+- **When `loadsave.sh` leaves the program in the intro** (2026-12-23): its short clicks are missed. Hold them (`xdotool mousedown 1`, 0.25 s,
+  `mouseup 1`), and in a menu or the LOAD window put the pointer there first by its place in the window, `xdotool mousemove 5+X 28+Y*6/5`:
+  `click.py`'s relative moves alone can leave it where it was. `DS_WIDE=0` keeps the windows where the guide's numbers are.
 - `start_recomp.sh` (and `loadsave.sh` under that target) starts it with the Loader's patched
   game (`prepare_patched_game`, as start.sh) and the mod's `dos` folder, makes its window 330x273
   at 0,0 (`RECOMP_W` x `RECOMP_H` in env.sh): since the program draws its own title bar (28 rows) and a 5-pixel

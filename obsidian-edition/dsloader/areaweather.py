@@ -31,10 +31,12 @@ def settings(layout):
 
 def attach(gd, dos):
     """Only the successful install's marker can opt in. Old markers are lists."""
-    from . import areacasts, arealights, areas, areastory
+    from . import areacasts, arealights, areas, areastory, wallshade
     try:
         variant = "wotr" if getattr(gd, "sequel", False) else "sl"
         data = json.loads((Path(dos) / (variant + "-areas.json")).read_bytes())
+        if variant == "wotr":
+            gd.edited_walls = wallshade.edited(dos, map(int, data))
         if not isinstance(data, dict):
             return
         sky, words, stars, stalls, lights, casts = {}, set(), set(), {}, {}, {}

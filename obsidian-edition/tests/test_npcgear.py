@@ -13,6 +13,8 @@ from dsloader import art, doccreatures, gff, kraxis, npcgear, npcloadouts, ravge
 
 SL = os.environ.get("DSUN_SL")
 WAKE = os.environ.get("DSUN_WOTR")
+# Shattered Lands' pictures with nothing in their hands (the redrawn figures the sequel's start from all are)
+BARE_HANDED = ("48", "150", "195", "384", "750", "924", "1118", "1750", "1781")
 
 
 class Equipment(unittest.TestCase):
@@ -51,6 +53,51 @@ class Equipment(unittest.TestCase):
                     number = spec["picture"]
                     self.assertFalse({number, number+1} & used)
                     used.update((number, number+1))
+
+    def test_two_handed_weapons_leave_the_arms(self):
+        """People drawn bare-handed keep every pixel of their bodies when they get a two-handed weapon: an arm cut
+        away for a second grip came out loose from the shoulder. (The snake-bodied 2847 gives up a dagger.)"""
+        long = ("staff", "polearm", "spear", "lotulis", "trikal", "great-axe", "great-sword", "gythka")
+        with zipfile.ZipFile(npcgear.DATA) as archive:
+            for tag in archive.namelist():
+                game, _, rest = tag.partition("-")
+                source, _, kind = rest.partition("-")
+                if not kind.endswith(long) or tag == "wake-2847-quarterstaff" or game == "sl" and source not in BARE_HANDED:
+                    continue
+                data, at, cleared = archive.read(tag), 0, 0
+                while at < len(data):
+                    count, = struct.unpack_from("<H", data, at)
+                    cleared += sum(c == 255 for _, _, c in struct.iter_unpack("<bbB", data[at + 2:at + 2 + 3 * count]))
+                    at += 2 + 3 * count
+                with self.subTest(tag=tag):
+                    self.assertEqual(cleared, 0)
+
+    def test_shields_have_a_face_and_an_inside(self):
+        """A round shield shows its rim and boss from the front, and its boards, not the face, from behind."""
+        looks = {"sl": {"wood": 184, "leather": 140, "boss": 156, "boards": 128},
+                 "wake": {"wood": 110, "leather": 205, "boss": 232, "boards": 221}}
+        shields = 0
+        with zipfile.ZipFile(npcgear.DATA) as archive:
+            for tag in archive.namelist():
+                game, _, kind = tag.partition("-")
+                stuff = next((s for s in ("wood", "leather") if kind.endswith(s + "-shield")), None)
+                if not stuff:
+                    continue
+                shields += 1
+                data, at, frames = archive.read(tag), 0, []
+                while at < len(data):
+                    count, = struct.unpack_from("<H", data, at)
+                    frames.append([c for _, _, c in struct.iter_unpack("<bbB", data[at + 2:at + 2 + 3 * count])])
+                    at += 2 + 3 * count
+                stand = 15 if tag.startswith("wake-914-") else 0  # (its first fifteen pictures are another body's)
+                front, behind = frames[stand:stand + 2]
+                look = looks[game]
+                with self.subTest(tag=tag):
+                    self.assertGreaterEqual(front.count(look[stuff]), 5)
+                    self.assertIn(look["boss"], front)
+                    self.assertGreaterEqual(behind.count(look["boards"]), 15)
+                    self.assertNotIn(look["boss"], behind)
+        self.assertGreaterEqual(shields, 16)
 
     def check_game(self, source, wake):
         output = npcgear.object_chunks(source, wake=wake)

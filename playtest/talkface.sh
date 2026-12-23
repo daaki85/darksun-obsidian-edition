@@ -31,7 +31,9 @@ for _ in 1 2 3; do
 done
 timeout 8 python3 teleport.py $((X + 32)) $((Y + 32)) $((X - 100)) $((Y - 64)) >/dev/null; sleep 1
 timeout 8 python3 pointer.py walk 60 150 >/dev/null; timeout 8 python3 pointer.py look 60 150 >/dev/null
-click 108 54; sh shot.sh "$LOOK" >/dev/null
+# (the camera stops at the map's edge: where it really is says where the person stands on the screen)
+set -- $(timeout 9 python3 state.py | sed -n 's/.*camera (\(-*[0-9]*\), \(-*[0-9]*\)).*/\1 \2/p')
+click $((X + 8 - $1)) $((Y - 10 - $2)); sh shot.sh "$LOOK" >/dev/null
 talking || lips
 talking || { click 20 157; lips; }  # (the whole stats line came first: Continue, and the lips again)
 sh shot.sh "$PIC" >/dev/null
