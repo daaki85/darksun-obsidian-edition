@@ -4,7 +4,7 @@ import struct
 from collections import ChainMap, Counter
 from dataclasses import dataclass
 
-from . import areaart, areas, areastory, dataitems, gpl
+from . import areaart, areas, areastory, areatiles, dataitems, gpl
 
 PARTY = 4
 # Non-layout cache entries on a fresh visit with the playtest parties.
@@ -128,7 +128,8 @@ def measure(borrowed, region, chunks, edits):
         Usage("Draw list (ETAB + party)", len(rows) + PARTY, DRAW[game]),
         Usage("Map things (busiest view + party)", peak(rows, game) + PARTY,
               (272 if game == "sl" else 271) + PARTY),
-        Usage("Tile numbers", len(tiles), 255),
+        # (areatiles.fold has put the likest together already: the map's own count is told)
+        Usage(f"Tile numbers (past {areatiles.ROOM} the likest share one)", len(tiles) + len(borrowed.folded), 255),
         Usage("Pictures (estimated)", slots + len(pictures), 300, len(required) + PARTY > 300),
         Usage("Store bytes (estimated)", size + sum(pictures.values()), STORE[game],
               sum(required.values()) > STORE[game]),

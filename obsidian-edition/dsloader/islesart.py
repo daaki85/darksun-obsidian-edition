@@ -44,7 +44,11 @@ THICKETS = tuple(f"{kind}-{n}" for kind, count in (("thicket", 6), ("wide-thicke
 # Columns lying where they fell, in the greys of the game's own standing ones, and the fear maze's marks on its walls
 # and floor. New names go on the end of LATER.
 LATER = THICKETS + ("fallen-column", "fallen-shaft", "fallen-drum", "carved-eye", "claw-marks", "wall-crack",
-                    "floor-mask")
+                    "floor-mask", "fallen-column-earth", "fallen-shaft-earth", "fallen-drum-earth")
+# The same columns for red earth. Their pictures hold the shade they throw, in the paving's colours, so on
+# earth it takes the earth's: {the file's colour: this one's}, on a map from area 6.
+EARTH = {f"fallen-{piece}-earth": f"fallen-{piece}" for piece in ("column", "shaft", "drum")}
+EARTH_SHADE = {84: 102, 85: 103, 86: 104, 87: 105}
 PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER)
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
           "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}
@@ -193,7 +197,7 @@ def shaded(chunk, source):
 
 def place(chunks, game, name, obj, pic, source=None):
     toggle = game == "sl" and name in TOGGLES
-    name = TIMED.get(name, name)
+    earth, name = name in EARTH, TIMED.get(name, EARTH.get(name, name))
     # Wake takes the Shattered Lands picture where it has none of its own. The thorns are in the greens of area 35's
     # palette, and Wake's helper draws the shade.
     borrowed = game != "sl" and not (isles.ROOT / "scenery" / "wr" / (name + ".chunk")).exists()
@@ -202,6 +206,8 @@ def place(chunks, game, name, obj, pic, source=None):
     if name in SHADED and (borrowed or game == "sl"):
         width, height = SHADED[name]
         data = shaded(data, None if borrowed else source)
+    if earth:
+        data = icons.recolour_frames(data, EARTH_SHADE)
     if borrowed:
         data = icons.recolour_frames(data, isles.wake_colours(35 if name in THICKETS else 6))
     chunks["BMP ", pic] = data

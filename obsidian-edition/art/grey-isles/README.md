@@ -107,19 +107,54 @@ head. The number before the slash is the body's walking picture, the one after i
 | Body | Figures |
 | --- | --- |
 | 280 / 281, ssurran | `warrior`, `female`, `dirssa`, `chief`, `shaman`, `young`, `kivssan`, `silt-runner`, `silt-spearman`, `silt-leader` |
-| 1563 / 1564, robed man | `patriarch` |
-| 1124 / 1125, robed woman | `matriarch`, `salt-trader` |
+| 1563 / 1564, robed man | `patriarch`, `tlotipec` |
+| 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
-| 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well` |
-| 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid` |
-| 154 / 155, robed woman | `watcher` |
-| 2329 / 2330, bare man | `doppelganger` |
+| 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
+| 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin` |
+| 154 / 155, robed woman | `watcher`, `tionaca` |
+| 2329 / 2330, bare man | `doppelganger`, `cocoton` |
 | 48 / 49, Blind One | `ruler` |
 | Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
 | 563 / 564, bald man with an axe | `salt-guard` |
 | 1131 / 1132, boulder walker | `wood-golem`, `obsidian-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
 | 162, sick patient in his bed | `heir` |
+
+`kalkin` is Draj's: Count Kalkin, a frightened noble in a turquoise cloak, a gold headcloth with the one feather a Draji who is no
+warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His long sword shows only in
+a fight, where the game's own swordsman of this body (980 / 981) holds his. His head with its headcloth is 7 pixels wide and 7
+high, as the captain's is, and centred over the neck: a bigger one looks set on the wrong body.
+Wake has fewer steady teals, so his two light tones have Wake's own (`wr/kalkin`): the nearest color would be a gray.
+
+**Cloth.** Each pixel of his cloak starts from the color the game's body has there, not from a light worked out by rule. The browns of the
+old cape go to turquoise, its olives and maroons to dark blue, each to the nearest lightness. So the folds and the second hue stay
+where the game's artists put them; five even tones in stripes look painted on. Where the body under a figure is bare (`cocoton`,
+`maxtlixoco` below the belt), the cloth comes from the robed man (1563) in the same step.
+
+Six more of Draj's people have figures of their own. `maxtlixoco`, the high templar, wears the bone Jaguar Helm and a shirt of
+bone scales over a long blue robe, with a round shield and Moonlight. `jaguar-warrior` looks out from under a jaguar's head and
+pelt, over brown leather. `tionaca`, the queen, has red hair, a green gown and a gold headdress. `tlotipec`, the merchant, wears a
+cream turban and a plum robe. `cocoton` is a bald mul with blue tattoos, in a quilted vest. `chimali`, the old wizard, has a gray
+topknot in a copper band and a striped poncho over a red smock. All have pictures of their
+own in `wr`, as `kalkin` has: Wake's nearest colors would turn plum to pink, dark blue to purple, tan fur to peach, red hair to
+scarlet, gold to olive and cream cloth to the color of skin.
+
+**What moves.** A belt, a hem, long hair, a poncho or a shield laid over one of the game's bodies has to move with that body, or it reads as a
+strip pasted on. The waist's line is a different one in every frame: it is read off the game's bare man (2329 / 2330, the edge of
+his loincloth) and slim woman (384 / 385), who walk and strike on the same skeletons. Along that line the belt tilts with the hips,
+bends round the waist, takes the light of the body under it, passes behind the hand and the hair, and its loose end swings with the
+step. A hem follows the robed man's (1563), and a poncho's edge ripples over the folds below it. A garment covers the same part of
+the body in every frame, so nothing flickers from cloth to skin. The game's swordsman trails a gray streak beside his blade: only
+the blade is copied, or its tip looks forked. Look at all 26 frames beside the body they are drawn on, in both games' colors.
+The hit and the fallen picture keep the same hair, hat, colors and folds as the rest: Draj's robed people are laid along the
+thrown-back body from their own standing picture, with their own side head tipped back a quarter turn.
+
+**Faces.** The game draws no eyes on its people, only the shade of the brow. From the front that is one row right under the hair or
+hat: a shadow two pixels wide on each side, joined by red-brown over the nose (128 129 131 129 128 on 424, 130 134 131 129 134 on 924),
+with the lit cheeks right under it (146 148 151 146 133). Two single dark dots stare, and a row of lit forehead under a hat pushes the
+eyes too low. From the side there is no eye at all: three rows (133 144 147, the same a pixel further back, then 134 132 144), so the
+face slants back from the nose to the chin.
 
 `obsidian-golem` (Draj's) is the wood golem in black glass: each shade of its bark and moss is one of the greys of the
 game's own obsidian weapons (208 to 217), with their blade blue (162) for the glints, and the twigs at its edge are gone.
@@ -219,7 +254,9 @@ colours of the lava maps (source areas 6 and 27). On another Shattered Lands pal
 
 `fallen-column`, `fallen-shaft` and `fallen-drum` lie beside Shattered Lands' own standing
 columns (scenery 10158 and 10165) and take their greys. They block the squares under them.
-On a map from area 6 they match. `broken-column` is the older, blue one.
+On a map from area 6 they match: their shade is drawn for its dark paving, and `fallen-column-earth`,
+`fallen-shaft-earth` and `fallen-drum-earth` are the same three with shade for its red earth.
+`broken-column` is the older, blue one.
 
 The walls of the curse ruins are the game's own, from area 31, recast in black stone, and those of
 the fear maze are area 28's in slate: see [`recast`](../../DEVELOPMENT-AREAS.md#what-the-layout-records).
@@ -231,5 +268,5 @@ clear picture shows the floor and the party through it.
 
 Use `tomb` as the switch and `tomb-open` for a fixed open picture.
 Only `ember-vent` emits light. `halfling-bloom` is supplied
-as a separate inventory picture in items/sl. `heir-well`, `survivor-well` and `chief-giant`
-are separate standing figures. These art entries grant no new powers.
+as a separate inventory picture in items/sl. `heir-well`, `survivor-well`, `chief-giant` and Draj's seven
+people are separate standing figures. These art entries grant no new powers.
