@@ -38,6 +38,17 @@ and it wrote an Autosave into that scratch copy; the saves of the repository are
 | Wake of the Ravager | 0x34, 32,34, a quiet street: the party walks toward the viewer | Before: Gerakis's sword and Ar'Anda's axe vanish while they walk. Now: always there |
 | Wake of the Ravager | The same street | A Draxan with a great sword and a gladiator with a lotulis pass, their weapons steady |
 
+## Shields (third round)
+
+**Under test**: the branch with the people's shields drawn again, against 44eda4f7. The pictures `sl-980-short-sword-leather-shield`,
+`sl-980-long-sword-leather-shield`, `sl-1179-long-sword-wood-shield` and `wake-2427-long-sword-leather-shield` were seen.
+
+| Game | Step | Seen |
+|---|---|---|
+| Shattered Lands | `selling-junk-celgor`, `startat.py 0x1C 44 86`, `0x29 9 86`, `0x27 95 58`: people with a shield, standing | The round face with rim and boss (its edge still black then) |
+| Shattered Lands | `startat.py 0x23 62 70`, "Yes" to the runaway, then the first answer each time till the guards attack: the Templar crosses the sand and strikes | Before: the shield's face shows from behind as well, and a green patch hangs at the sword hand. The first new drawing hid the shield as soon as the Templar turned sideways, and its black edge read as a loose dot: held further out and edged in brown, it shows in every step |
+| Wake of the Ravager | `ravager-roost`, `startat.py --rav 0x3F 63 14 --long 13=14000`: the Templar at the bridge, attacked, put to the left of the party (his place written in memory) so that he walks in | Before: the shield's face from behind. Now: rim and boss from the front, the shield before his chest while he walks |
+
 Not played: the Grey Isles' captain with the axe (its pictures were compared on a sheet) and Dark Sun Recompiled, which shows the same
 pictures.
 
@@ -56,3 +67,7 @@ pictures.
   two of them, and that is what shows in play.
 - A quiet place to film a walk in Wake: 0x34 at 31 to 32,34. At 30,23 a patrol joins and the combat log covers the party. `l` hides Wake's panel.
 - `session.py stop` doesn't stop a DOSBox that `ravload.sh` started: end it by its process id.
+- **Film every side of a figure that carries something.** On the sheet the shield's edge was enough to see from the side; on sand, at the game's size, it was gone.
+- People with a shield, for a look: Shattered Lands 0x23 at 62,70 (a Templar who walks and fights), 0x1C at 44,86, 0x27 at 95,58; Wake 0x3F at 63,14. The five Templars
+  with mace and shield at 0x34, 118,12 stand outside the part of the map the view can reach.
+- In Wake a person's place written in the middle of a fight shows only at that person's next turn.

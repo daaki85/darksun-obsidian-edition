@@ -1804,8 +1804,12 @@ A two-handed weapon is held the way the games' own staff carriers (picture 1179)
 standing, behind the whole arm from shoulder to fingers, the other arm as the figure has it. Take no arm away to draw a grip of two hands:
 at this size the figure seems to lose it. In the low swing what lies behind the hand goes behind the legs
 (`test_two_handed_weapons_leave_the_arms`).
-People with a one-handed weapon or a shield have the party's own drawings (`partyweapons`, `spriteshields`), fitted to their bodies, so
-they [carry them alike in every step](DEVELOPMENT-GRAPHICS.md#what-the-party-wears). A picture that came with a weapon of its own has it taken
+People with a one-handed weapon have the party's own drawings (`partyweapons`), fitted to their bodies, so
+they [carry them alike in every step](DEVELOPMENT-GRAPHICS.md#what-the-party-wears). The weapon is at the picture's right from the front and from
+behind, as the games' own people have it (pictures 246, 563, 980, 1179 and Wake's 1754). A wooden or leather shield is brighter than the party's plain brown one: a round face with
+a rim, studs and a boss from the front, its boards from behind (at the picture's left), and from the side a narrow one held out before the
+chest till a good half of it shows, as Wake's skeleton (1753), the only shield bearer among the games' own pictures, holds its own
+(`test_shields_have_a_face_and_an_inside`). A picture that came with a weapon of its own has it taken
 out of every frame first: dots of it were left beside the new one. In Wake of the Ravager a shield's browns are the nearest colors that no area changes.
 A swing leaves the fist the arm throws: in the front swing's second and third frames that is the arm on the
 screen's right, as the Tari's own club shows. `npcgear.zip` holds the changed

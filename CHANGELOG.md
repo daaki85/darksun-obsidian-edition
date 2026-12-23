@@ -68,9 +68,10 @@ of the Ravager and the Isles' captain ([played](playtest/logs/2026-12-23-two-han
 **Fixed**, from a look at every frame: walking toward the viewer or away, a long weapon hopped and changed its length from step to step, and
 a sword, axe or other one-handed weapon was whole in one step and a dot or gone in the next (as the games' own swordsman has it);
 both now stay as they are in every step. In one step of the side walk the half-giants' weapons hung loose at the hip, and the dwarf woman's
-changed hands as she raised it. The 129 people with a one-handed weapon or a shield are drawn anew from the party's, without the
-dots their own old weapons left. **Dev**: "slide" and "small" in `party-weapons.txt`; `test_a_long_weapon_keeps_its_height`,
-`test_a_weapon_shows_in_every_step`.
+changed hands as she raised it. The 129 people with a one-handed weapon or a shield are drawn anew with the party's weapons, without the
+dots their own old weapons left. Their round shields show the rim and the boss from the front, the boards and the hand on the grip from behind
+(the face showed there too), and stand out before the chest from the side, as Wake's skeleton warriors hold theirs. **Dev**: "slide" and "small" in
+`party-weapons.txt`; `test_a_long_weapon_keeps_its_height`, `test_a_weapon_shows_in_every_step`, `test_shields_have_a_face_and_an_inside`.
 
 **Flesh to Stone turns to stone** (Wake of the Ravager, branch `claude/flesh-to-stone`). **Fixed: the game**: the 6th-level wizard
 spell gave Petrified for no time at all, so a failed save did nothing, and the last layer of Prismatic Wall and Prismatic

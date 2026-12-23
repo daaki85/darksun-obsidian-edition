@@ -72,6 +72,33 @@ class Equipment(unittest.TestCase):
                 with self.subTest(tag=tag):
                     self.assertEqual(cleared, 0)
 
+    def test_shields_have_a_face_and_an_inside(self):
+        """A round shield shows its rim and boss from the front, and its boards, not the face, from behind."""
+        looks = {"sl": {"wood": 184, "leather": 140, "boss": 156, "boards": 128},
+                 "wake": {"wood": 110, "leather": 205, "boss": 232, "boards": 221}}
+        shields = 0
+        with zipfile.ZipFile(npcgear.DATA) as archive:
+            for tag in archive.namelist():
+                game, _, kind = tag.partition("-")
+                stuff = next((s for s in ("wood", "leather") if kind.endswith(s + "-shield")), None)
+                if not stuff:
+                    continue
+                shields += 1
+                data, at, frames = archive.read(tag), 0, []
+                while at < len(data):
+                    count, = struct.unpack_from("<H", data, at)
+                    frames.append([c for _, _, c in struct.iter_unpack("<bbB", data[at + 2:at + 2 + 3 * count])])
+                    at += 2 + 3 * count
+                stand = 15 if tag.startswith("wake-914-") else 0  # (its first fifteen pictures are another body's)
+                front, behind = frames[stand:stand + 2]
+                look = looks[game]
+                with self.subTest(tag=tag):
+                    self.assertGreaterEqual(front.count(look[stuff]), 5)
+                    self.assertIn(look["boss"], front)
+                    self.assertGreaterEqual(behind.count(look["boards"]), 15)
+                    self.assertNotIn(look["boss"], behind)
+        self.assertGreaterEqual(shields, 16)
+
     def check_game(self, source, wake):
         output = npcgear.object_chunks(source, wake=wake)
         every = {}
