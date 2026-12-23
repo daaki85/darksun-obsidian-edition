@@ -23,6 +23,7 @@ Cells = Set[sp.Point]
 Row = Tuple[int, int]  # (the first column, and the one after the last)
 
 CHEST, ARMS, LEGS = "chest", "arms", "legs"
+HUMAN_MAN = 2095  # (his caps are drawn to his own shoulders)
 HALF_GIANTS = (2072, 2074)
 HALFLINGS = (2068, 2070)
 NARROW = (2055, 2059, 2061, 2099) + HALFLINGS  # the shoulders of the women, the elves and the halflings
@@ -50,25 +51,24 @@ BONE = ((Shade(207, 231),), (Shade(205, 229), Shade(204, 230)), (Shade(194, 228)
 
 
 class Kind(NamedTuple):
-    """One kind of armour: the ART of its shoulder caps in party-caps.txt, its SHADES, dark to light, the shades of
-    its rings or studs (BITS), and whether a cap stands OFF the shoulder by a pixel."""
+    """One kind of armour: the ART of its shoulder caps in party-caps.txt, its SHADES, dark to light, and the
+    shades of its rings or studs (BITS)."""
     art: str
     shades: tuple  # (of colours, or of tuples of them to be mixed)
     bits: tuple = ()
-    off: bool = False
 
 
 # The shades are those of the kinds' own pictures in the pack (objects 1022-1038). Where a step names two or three,
 # they are mixed at random, as the games' artists mixed them.
 LEATHER = Kind("leather", (254, Shade(129, 223), (Shade(129, 223), Shade(204, 222)), (Shade(204, 222), Shade(128, 221)),
                            (Shade(128, 221), Shade(203, 220)), Shade(203, 219), Shade(179, 207), (Shade(180, 207), Shade(179, 207)),
-                           Shade(157, 206), Shade(168, 205)), off=True)
+                           Shade(157, 206), Shade(168, 205)))
 STUDDED = LEATHER._replace(art="studded", bits=(209, 210, 212, 213))
 RING = LEATHER._replace(art="ring", bits=(48, 49, 24, 27, 28))
-SCALE = Kind("scale", BONE, off=True)
+SCALE = Kind("scale", BONE)
 # (Mail and plate as well in the shades of the mail the games' own people wear, picture 1484: never gray alone.)
-CHAIN = Kind("chain", (254, 48, (48, 69), (69, 49), (49, 210), (24, 49), (24, 210), (211, 24), (27, 24), 28), off=True)
-PLATE = Kind("plate", (48, 209, 49, 210, 24, 211, 27, 213, 31, 52), off=True)
+CHAIN = Kind("chain", (254, 48, (48, 69), (69, 49), (49, 210), (24, 49), (24, 210), (211, 24), (27, 24), 28))
+PLATE = Kind("plate", (48, 209, 49, 210, 24, 211, 27, 213, 31, 52))
 GREY_SCALE = SCALE._replace(shades=(17, 20, 22, 25, 28, 31, 52))
 DRAKE = SCALE._replace(shades=(254, 188, 53, 54, 55, 56, 57))
 SHIMMER = PLATE._replace(shades=(17, 20, 23, 26, 28, 31, 52, WHITE))
@@ -171,14 +171,49 @@ def _cap_art() -> Dict[Tuple[str, str], Tuple[Tuple[str, ...], ...]]:
 
 
 def _size(model: int) -> str:
-    return ("giant" if model in HALF_GIANTS else "small" if model in HALFLINGS else "slim" if model in NARROW else "man")
+    return ("human" if model == HUMAN_MAN else "giant" if model in HALF_GIANTS else
+            "small" if model in HALFLINGS else "slim" if model in NARROW else "man")
+
+
+def _shoulder_line(out, body: Body, edge: int, top: int, side: int, wide: int) -> Dict[int, int]:
+    """The WIDE columns a cap covers, from the shoulder's outer EDGE to the neck (from the side, round its middle),
+    each with the row its shoulder begins on, so that the cap follows the slope the body is drawn with."""
+    def drawn(x, y):
+        return 0 <= y < len(out) and 0 <= x < len(out[0]) and out[y][x] is not None
+
+    def begins(x):
+        if side and any((x, y) in body.head and drawn(x, y) for y in (top, top + 1)):
+            return top  # (hair or a hood falls on the shoulder: the cap lies over it)
+        return next((y for y in range(top - 2, top + 4) if drawn(x, y) and (x, y) not in body.head), None)
+
+    def shoulder(x):
+        row = begins(x)
+        return row is not None and row <= top + 1
+    if side:
+        first = next((x for x in (edge, edge - side, edge - 2 * side) if shoulder(x)), edge)
+        if shoulder(first + side):
+            first += side
+        columns = range(first, first - side * wide, -side)
+    else:
+        columns = range(edge - wide // 2, edge - wide // 2 + wide)
+    line, last = {}, None
+    for x in columns:
+        row = begins(x)
+        if row is None:
+            row = top if last is None else last
+        elif last is not None and abs(row - last) > 1:  # (an arm's or a cape's step, not the shoulder's slope)
+            row = last + (1 if row > last else -1)
+        last = line[x] = row
+    return line
 
 
 def _caps(pose, out, body: Body, parts, kind: Kind) -> List[Tuple[int, Dict[sp.Point, str]]]:
     """(the shoulder's side, the signs of its cap where they go) of each cap of KIND that shows in this pose."""
     # A cap goes over the hair that falls on a shoulder, but never over the face.
     face = body.face
-    if parts.facing == sp.FRONT and parts.head:
+    if parts.facing != sp.SIDE and pose.model != HUMAN_MAN:
+        face = _near({(x, y) for x, y in face if isinstance(out[y][x], Skin)}, ROUND) & face
+    elif parts.facing == sp.FRONT and parts.head:
         top, left, right, _ = parts.head
         face = {(x, y) for x, y in face if left + pose.pad <= x <= right + pose.pad}
     kept_clear = face | body.hands | body.bow
@@ -189,15 +224,24 @@ def _caps(pose, out, body: Body, parts, kind: Kind) -> List[Tuple[int, Dict[sp.P
         return 0 <= y < len(out) and 0 <= x < len(out[0]) and out[y][x] is not None
 
     caps = []
+    size = _size(pose.model)
     for edge, top, side in points:
-        rows = _cap_art()[kind.art, _size(pose.model)][0 if side < 0 else 1 if side else 2]
-        wide, off = len(rows[0]), int(kind.off)
-        out_by = off + (1 if pose.model in HALF_GIANTS else 0)
-        first = edge - out_by if side < 0 else edge + out_by - wide + 1 if side else edge - wide // 2
-        cap = {(first + i, top - off + j): sign for j, row in enumerate(rows) for i, sign in enumerate(row) if sign != "."}
+        rows = _cap_art()[kind.art, size][0 if side < 0 else 1 if side else 2]
+        wide = len(rows[0])
+        if size == "human":  # (drawn for his own shoulders, so placed as it is)
+            first = edge - 1 if side < 0 else edge + 2 - wide if side else edge - wide // 2
+            line = dict.fromkeys(range(first, first + wide), top)
+        else:
+            line = _shoulder_line(out, body, edge, top, side, wide)
+        cap = {(x, line[x] - 1 + j): row[i] for i, x in enumerate(sorted(line)) for j, row in enumerate(rows)
+               if row[i] != "."}
         cap = {(x, y): sign for (x, y), sign in cap.items() if (x, y) not in kept_clear
                and (middle is None or side * (x - middle) >= 1.5) and 0 <= x < len(out[0]) and 0 <= y < len(out)
-               and (drawn(x, y) or drawn(x + 1, y) or drawn(x - 1, y) or drawn(x, y + 1))}
+               and (drawn(x, y) or drawn(x, y + 1) or size == "human" and (drawn(x + 1, y) or drawn(x - 1, y)))}
+        if side and size != "human":  # No single pixel stands up from the rest.
+            highest = min((y for _, y in cap), default=0)
+            if sum(y == highest for _, y in cap) == 1:
+                cap = {(x, y): sign for (x, y), sign in cap.items() if y != highest}
         if not side and cap:  # From the side it lies on the arm, in one piece, never on the hair behind it.
             whole = max(_pieces({p for p in cap if drawn(*p)}), key=len, default=set())
             cap = {p: cap[p] for p in whole}

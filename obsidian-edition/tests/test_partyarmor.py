@@ -33,7 +33,7 @@ class CapArtTests(unittest.TestCase):
         """party-caps.txt draws a left, a right and a side cap for each kind and size, in signs the kind has."""
         caps = pa._cap_art()
         for kind in {kind for _, kind in sg.PARTY_ARMOUR.values()}:
-            for size in ("giant", "man", "slim", "small"):
+            for size in ("human", "giant", "man", "slim", "small"):
                 with self.subTest(kind=kind.art, size=size):
                     left_right_side = caps[kind.art, size]
                     self.assertEqual(len(left_right_side), 3)
@@ -135,6 +135,19 @@ class FigureTests(unittest.TestCase):
                             lone = {(x, y) for x, y in ink - own
                                     if not any((x + i, y + j) in ink for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j)}
                             self.assertFalse(lone)
+
+    def test_a_cap_keeps_to_the_shoulder(self):
+        """A cap stands at most a pixel above the body, and never out past its arm."""
+        for figure in FIGURES:
+            if figure == 300:  # (the human man's caps are drawn to his own shoulders)
+                continue
+            for combat in (False, True):
+                worn = self.frames(figure, combat, SETS["plate"], "Gladiator")
+                for frame, bare in enumerate(self.frames(figure, combat, (), "Gladiator")):
+                    with self.subTest(figure=figure, combat=combat, frame=frame):
+                        self.assertFalse([(x, y) for y, row in enumerate(worn[frame]) for x, p in enumerate(row)
+                                          if p is not None and bare[y][x] is None
+                                          and (y + 1 == len(bare) or bare[y + 1][x] is None)])
 
 
 if __name__ == "__main__":
