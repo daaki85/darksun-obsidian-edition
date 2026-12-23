@@ -348,3 +348,31 @@ def reveal_fields(dialog, actor):
         for key, field in fields.items():
             put(actor, key, stats(field.get()))
     return store
+
+
+def search_fields(dialog, node):
+    """What a search pays, and what it says when it gives nothing."""
+    menu = dialog.menu
+    bar = dialog.row()
+    trapped = tk.BooleanVar(bar, value=node.get("trap", False))
+    tk.Checkbutton(bar, text="Trapped", variable=trapped, bg=NIGHT, fg=GOLD, selectcolor=WELL).pack(side="left")
+    fields = {}
+    for key, label, width in (("skill_xp", "XP for the thief", 7), ("key_xp", "XP for using the key", 7)):
+        menu.label(bar, label).pack(side="left", padx=6)
+        fields[key] = menu.entry(bar, width)
+        fields[key].pack(side="left")
+    for key, label in (("pick", "While locked, say"), ("closed", "With nothing to find, say")):
+        row = dialog.row()
+        menu.label(row, label).pack(side="left", padx=6)
+        fields[key] = menu.entry(row, 50)
+        fields[key].pack(side="left")
+    for key, field in fields.items():
+        field.insert(0, str(node.get(key, "")))
+    menu.label(dialog.body, "Give the locked line for a lock that a key or a thief can open, and test for the key above.").pack()
+
+    def store():
+        for key, field in fields.items():
+            words = field.get().strip()
+            put(node, key, int(words) if words and key.endswith("_xp") else words)
+        put(node, "trap", trapped.get() or None)
+    return store

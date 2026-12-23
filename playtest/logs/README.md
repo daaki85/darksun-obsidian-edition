@@ -902,4 +902,5 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-audit-fixes-played.md) | The code audit's last fixes in the games: an older save on a changed map, the large slig, Reverse Winds, Turn Undead's fear |
 | [2026-12-23](2026-12-23-effect-names-room.md) | The new spells' effect names in Wake, which the game wrote over with the monsters' powers left to use: the EFFECTS screen before and after |
 | [2026-12-23](2026-12-23-items-in-the-editor.md) | The mod's items and people on a map of the area editor's: given, asked for, taken, in a chest and a shop, both games |
+| [2026-12-23](2026-12-23-faces-sounds-festivals.md) | The area editor's faces, sounds, search boxes and `if festival`, both games |
 | [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |
