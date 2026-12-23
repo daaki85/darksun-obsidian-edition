@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Uses for four leftover items** (Shattered Lands, branch `claude/leftover-items`). **New**: items the game sells or leaves lying
+about with no use have one each (Daaki's, 2026-12-23). Kel's Dreaming Eye shows the Old Watcher the last sledge, so he tells the
+order of the five lamps, or his brother once the crawlway is open (1,500 XP). Elliam, the smith in Korbnor's palace, works the
+Sword Blank into Shadowseeker, +2 from then on, and so in Wake of the Ravager. The Guardian of the Tari's Skull Temple takes a
+skull (500 XP). Degula's Tear cleans the well in Cedrilte (1,000 XP), and the villagers thank the party (`leftovers.py`).
+
 **Both arms on, with a two-handed weapon** (both games, branch `claude/two-handed-arms`, the user's find). **Fixed**: with a staff, great
 axe, polearm, gythka, trikal, lotulis or great sword, the arm that held it looked cut off from the shoulder: the shaft was drawn over
 the elbow or the wrist, and on the people met one arm had been taken away to make a grip of two hands. The weapon is now held as the

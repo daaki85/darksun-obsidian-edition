@@ -1075,6 +1075,11 @@ to check the clear approach to the seat.
 - **Only the leader sets off a walk trigger** whose byte +0Ah is 0, and the leader can be any member: the word at the load
   segment + 3781h (the sequel's 3C13h), +369h. Member 0's place is not the leader's in `ravager-fayina` (member 2 leads).
   Keys 1 to 4 choose one. [First step](logs/2026-12-23-test-from-here-first-step.md)
+- **Don't run the tests while the game is up**: some rewrite the Loader's copies in `obsidian-edition/dos/`, which the game reads
+  from. A jump that ends in "The game stopped with an error" can also be a layout left out for a fault: run
+  `test_start_files.py`. [Leftover items](logs/2026-12-23-leftover-items.md)
+- **A script that takes a magic item**: TAKE (5Ch) reads the item's +2 as a count, and a power put on by wielding stays after
+  the item is taken from the hand. Check `effects.py` and the items after it. [Leftover items](logs/2026-12-23-leftover-items.md)
 - **Test from here and nothing moves the party?** Read the end of `obsidian-edition/play.log`: "Started without the new
   areas" gives the reason the map was left out. [Drawn cliffs](logs/2026-12-22-drawn-cliffs.md)
 

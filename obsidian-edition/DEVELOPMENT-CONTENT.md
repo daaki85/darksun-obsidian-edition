@@ -631,6 +631,18 @@ eleventh on can't be reached, so his kinds are two lists. **A query answers yes 
 runs on to the next bracket (`value == 0 > 0`), so close the bracket right after it. The script is 9,479 bytes with every
 change of ours. Verified: [log](../playtest/logs/2026-12-22-kurzak-weapons.md). Tests: `test_kurzakweapons`.
 
+**Leftover items** (`dsloader/leftovers.py`, always; the user's picks, 2026-12-23): items no script of the game asks for. The
+Tari's Guardian (GPL 121, menu at 444h) and Elliam (GPL 101, menu at CCCh) get replies through `pensasks.with_asks`; the well
+(GPL 38 at 2F1h, called by MAS 31's box at 79-84, 82-85) and the villagers (GPL 42: the greeting's call at 28h, the bad water's line at
+42Fh with the local that opens the question about it) have those commands moved after the script's end. What is done once is
+in long number 19, word 239, bits 8 (skull given), 9 (well clean), 10 (thanked) and 11 (the sword forged), above [the
+letters' bits](#the-four-messengers). **Shadowseeker isn't taken and given back**: TAKE (5Ch) reads an item's +2 as its count, and a
+magic item keeps there the spell its box shows, so taking 1 left the sword in Cenna's hand with a 13 there; taking 14 freed it, but she kept
+Detect Invisibility for good. The script takes the blank and sets bit 11, and the dice log's `forge` pass makes the party's
+Shadowseeker +2 (42,800 ceramic) where it is, under the item gate. The transfer copies an item's plus and price
+(`ravtransfer.ITEM_RUNS`). The Dreaming Eye's lines are the Old Watcher's in `areas/sl/collapsed-tunnel.json` (nodes 23 to 28, bit 11
+of word 152). Verified: [log](../playtest/logs/2026-12-23-leftover-items.md). Tests: `test_leftovers`.
+
 **The Trustee** (`pensasks.py`). The Trustee's key (his own pick, in his talk): a thief with no room for it has
 it dropped at his feet (script 146), and his rounds (script 8, from 3767; its
 step in word variable 135,20) test after each step whether the key is stolen
@@ -2099,7 +2111,7 @@ messenger and a scroll each, with the game's own words and pictures.
   the messenger there in his time and takes a living one away after it.
 - **What the save keeps**: long number 19 (words 238 and 239 in a layout's terms). Word 238 has four bits a messenger
   (gone, sphere thrown, wounded, letter read) and bit 12, the fourth's scroll left lying. Word 239 bits 0 to 3 are letters 1
-  to 4 intercepted: the messenger killed, the scroll in the pack, or the letter read. A layout asks them with
+  to 4 intercepted (8 to 11 are [the leftover items'](#the-games-script-bugs)): the messenger killed, the scroll in the pack, or the letter read. A layout asks them with
   `{"letter": n}`, as Draj's Count Kalkin does. A clear bit there means that the letter arrived.
 - **The fourth can't be missed.** Draj is reached only by the pool in the sewers (area 40). All three holes of the fields
   run GPL 60 at 9BBh: before its question the copy calls `STOP`, which brings him to that hole if his scroll was never had. A
