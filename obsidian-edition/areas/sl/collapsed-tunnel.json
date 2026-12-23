@@ -3463,7 +3463,7 @@
           "text": "What, that? Hold it up to my lamp.",
           "answers": [
             {
-              "text": "  What do you see?",
+              "text": "  You can have it. What do you see?",
               "next": 24,
               "unless": "Crawlway open",
               "actions": [
@@ -3475,7 +3475,7 @@
               ]
             },
             {
-              "text": "  What do you see?",
+              "text": "  You can have it. What do you see?",
               "next": 27,
               "if": "Crawlway open",
               "unless": "Watcher told",
@@ -3487,7 +3487,7 @@
               ]
             },
             {
-              "text": "  What do you see?",
+              "text": "  You can have it. What do you see?",
               "next": 28,
               "if": ["Crawlway open", "Watcher told"],
               "actions": [
@@ -3509,10 +3509,10 @@
         },
         {
           "text": "The west one in the north hall! Then the east one.",
-          "answers": [{"text": "  Where does it go next?", "next": 25}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where does the sledge go next?", "next": 25}, {"text": "Goodbye."}]
         },
         {"text": "My brother! He's got dirt up to his elbows. What's he digging for?"},
-        {"text": "There he is, shouting at his flowers! He used to talk to me like that."}
+        {"text": "There's my brother, shouting at his flowers! He used to talk to me like that."}
       ],
       "caught": {"actions": [{"say": "You call that sneaking? I heard your boots, big folk!"}]}
     },

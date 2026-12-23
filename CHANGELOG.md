@@ -60,10 +60,10 @@ Releases, newest first (2.20.0 and older in the archive):
 ## Unreleased (branch `obsidian-edition`)
 
 **Uses for four leftover items** (Shattered Lands, branch `claude/leftover-items`). **New**: items the game sells or leaves lying
-about with no use have one each (Daaki's, 2026-12-23). Kel's Dreaming Eye shows the Old Watcher the last sledge, so he tells the
-order of the five lamps, or his brother once the crawlway is open (1,500 XP). Elliam, the smith in Korbnor's palace, works the
+about with no use have one each (Daaki's, 2026-12-23). In Kel's Dreaming Eye the Old Watcher sees the last sledge and tells the
+order of the five lamps; once the crawlway is open, he sees his brother instead (1,500 XP). Elliam, the smith in Korbnor's palace, works the
 Sword Blank into Shadowseeker, +2 from then on, and so in Wake of the Ravager. The Guardian of the Tari's Skull Temple takes a
-skull (500 XP). Degula's Tear cleans the well in Cedrilte (1,000 XP), and the villagers thank the party (`leftovers.py`).
+skull (500 XP). Degula's Tear cleans the well in Cedrilte (1,000 XP), and the villagers stop warning about the water (`leftovers.py`).
 
 **Two finds of Codex's in the area editor** (both games, branch `claude/paste-shadow-kept`, issues #1448 and #1461). **Fixed**: setting
 down a piece over two decorations at one pixel took away the shadow of the one that stays, too (`areapiece.cleared`). A shadow goes
