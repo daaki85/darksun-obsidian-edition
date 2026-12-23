@@ -1565,6 +1565,8 @@ tools, and where each is described:
 - `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
   (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
   then a minute after: the dice log gives the festival line.
+- **The Journal tab's quests** need the Loader window's own dice log: stop the kit's (`start.sh`'s), or it says the flags
+  have not been read ([log](logs/2026-12-23-map-journal-quests.md)).
 - `festivalday.py sl|rav KIND` goes on to the next day of one festival (2 is Dessalia). Scripts see it only while a dice
   log runs: in the sequel start `ravdice.py SECONDS` first
   ([log](logs/2026-12-23-faces-sounds-festivals.md)).

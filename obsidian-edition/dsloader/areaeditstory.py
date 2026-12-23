@@ -375,7 +375,7 @@ class StoryDialog:
                 ("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
                 ("Triggers", self.triggers), ("Rest", self.rest)), (
                 ("This map", lambda: areaeditpages.map_page(self)), ("Visits", lambda: areaeditpages.visits_page(self)),
-                ("Hours", lambda: areaeditpages.hours_page(self)),
+                ("Hours", lambda: areaeditpages.hours_page(self)), ("Quests", lambda: areaeditpages.quests_page(self)),
                 ("Original scenes", lambda: areaeditstock.page(self)), ("Read scripts", self.read)))):
             for label, page in pages:
                 self.tabs[page] = self.button(bar, label, lambda p=page: self.open_tab(p))

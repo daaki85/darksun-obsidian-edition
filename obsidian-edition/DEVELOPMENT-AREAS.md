@@ -269,6 +269,10 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`
   moves them. A death handler sits in the layout's own map, so in a stock scene
   test `gone`, never `dead`.
+* `quests` are the map's rows of the Loader's Journal tab, in both games (`areaquests.py`): `{"name", "place", "told",
+  "ended", "given", "done", "steps"}`, the last three lists of flags, or `["Hides", 3]` for a counter at 3 or more.
+  `quests.table` reads them from the layouts in the `areas` folder after its own table. Nothing goes in the game's files.
+  A layout with a quest that can't be shown gives none, and **Check area** says why. The map still loads
 * `shifts` keep some of the game's own people to hours, in both games
   (`areahooks.shift`): `{"object":267,"area":4,"hours":[6,18],"flag":"Lazy away"}`.
   From 06:00 up to 18:00 they stand where they do now. At other hours they

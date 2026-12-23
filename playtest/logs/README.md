@@ -885,4 +885,5 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-chitinward-lower-plus.md) | The Chitinward without a plus in Shattered Lands and +1 in Wake of the Ravager, old saves too |
 | [2026-12-23](2026-12-23-items-in-the-editor.md) | The mod's items and people on a map of the area editor's: given, asked for, taken, in a chest and a shop, both games |
 | [2026-12-23](2026-12-23-faces-sounds-festivals.md) | The area editor's faces, sounds, search boxes and `if festival`, both games |
+| [2026-12-23](2026-12-23-map-journal-quests.md) | A map's own quest on the Journal tab: open, counted and finished, both games |
 | [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |

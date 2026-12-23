@@ -405,6 +405,26 @@ In **Scripts**:
   night, where other maps send the party, and which map files yours needs.
   **Use its flag** lets your scripts read and change a flag another map keeps.
 
+### Put a quest in the Journal
+
+The Loader's **Journal** tab lists quests as the party finds and finishes
+them. **Scripts → Quests** adds your own.
+
+1. Make the flags first on **Quest flags**, such as `Asked`, `Ring found`
+   and `Ring back`. Set them in your scripts with `set Asked`.
+2. On **Quests**, choose **New** and give the quest a **Name**. **Place** is
+   shown beside it. Leave it empty for the map's own name.
+3. **While open, the Journal says** tells what the party was asked, and no
+   more than they know. **Once finished, it says** tells how it ended.
+4. **Open once any of these is set** takes `Asked`. **Finished once any of
+   these is set** takes `Ring back`. Put commas between several.
+5. **Steps to count** is for progress. With `Ring found, Hides 3` the
+   Journal says "Done so far: 1 of 2" once one of them holds. `Hides 3`
+   means the counter Hides is at 3 or more.
+
+A quest with nothing to open it stays hidden until it is finished. The
+Journal also heads what was said on your map with the map's name.
+
 ## Make an item
 
 Open **Area scripts**, then **Items** and **New**. Give the item a short

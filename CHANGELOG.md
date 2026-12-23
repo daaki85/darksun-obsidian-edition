@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Journal quests for the area editor's maps** (both games, branch `claude/map-journal-quests`). **New**: **Scripts → Quests**
+gives a map its own quests on the Loader's Journal tab, opened, counted and finished by the map's flags (`areaquests.py`).
+The Journal heads what was said on an added map with the map's name, not "Area 11h".
+
 **Faces, sounds, festivals and the thief's XP in the area editor** (both games, branch `claude/editor-small-gaps`). **New**:
 **Faces** shows every talk face with who has it; **Sounds** lists every sound with where the game plays it, and plays it;
 a search has boxes for its trap, its XP and what it says while locked or empty; `if festival Dessalia` tests the day.
