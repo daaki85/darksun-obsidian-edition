@@ -873,6 +873,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-draj-market.md) | Draj's market by day and by night: its people, shops, guards and their alarm |
 | [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
 | [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
+| [2026-12-22](2026-12-22-bare-npc-gear.md) | Gear for people who had none, both games: who holds what, and the wild muls' cahulaks |
 | [2026-12-22](2026-12-22-isles-people-gear.md) | The Grey Isles foes geared: the Far Sands raid fought by Computer Control, the runners clawing and biting, the leader sword and shield, the spearmen polearms; the javelin looted |
 | [2026-12-22](2026-12-22-isles-item-moves.md) | Greenbright in an old grave, the Boots of Speed in the maze's trapped chest, Headsman in the house captain's hands; a find's false "You can't carry any more!" fixed |
 | [2026-12-22](2026-12-22-cloak-of-displacement.md) | The Cloak of Displacement on the party, the fear maze's ruler and in the sequel: the first attack misses, a natural 20 too; the giants' chief struck, and all seven others join him |
@@ -882,3 +883,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-terror-blade.md) | The Terror Blade does 1d4 in both games: how an item type's shots, sides and dice are read |
 | [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
 | [2026-12-22](2026-12-22-chitinward-lower-plus.md) | The Chitinward without a plus in Shattered Lands and +1 in Wake of the Ravager, old saves too |
+| [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |
