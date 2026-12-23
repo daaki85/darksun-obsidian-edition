@@ -61,7 +61,7 @@ put.squares, put.tiles, put.left, put.notes                    # changed squares
   Isles tiles and the shade never pick one (`ravshine.SL_CYCLED`). A ripple keeps its numbers where the two areas'
   runs are all but the same (`areaart.ALIKE`: area 2's mauve silt glittered in the beaches' run) and stands still
   elsewhere. `test_areacolours.py` looks for such patches on every map of ours; the game's own areas have none. The
-  light of the hour keeps a still colour still in the same way (`nighttint.RIPPLES`).
+  light of the hour keeps a still colour still in the same way, and a run whole (`nighttint.RIPPLES`).
 - `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h.
 
 ### The mod's own figures

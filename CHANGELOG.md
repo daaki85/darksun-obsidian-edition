@@ -68,10 +68,12 @@ Their poison layer slew a creature that saved as well as one that didn't; a save
 anyone in it, the caster too: damage alone now. Its description and MAGIC.md say how both strike
 ([played](playtest/logs/2026-12-23-flesh-to-stone.md)). Bytes of the game's records and program only: DSCLOG2 is unchanged.
 
-**Ground that stands still** (Shattered Lands; branch `claude/still-ground`). The game moves colors 224 to 239 by itself for the ripple in
-grass and silt, so still ground given one of them brightens and dims all at once. **Fixed: the mod's own**: the light of the hour did that
-on the game's own sandy maps, to a third of the ground around 8 in the morning and a tenth of it around noon (`nighttint.night_table`). **Fixed: the Grey Isles**: the silt round the tribe's village, the trodden ground at Merchants' Isle's market
-and dark ground on the Far Sands were drawn in those colors at any hour (`areaart.colours`). The sequel has no such colors.
+**Ground that stands still** (Shattered Lands; branch `claude/still-ground`). The game moves colors 224 to 239 by itself for the
+ripple in grass and silt, so still ground given one of them brightens and dims all at once. **Fixed: the mod's own**: the light of the
+hour did that to the game's own sandy maps, to a third of the ground around 8 in the morning and a tenth of it around noon, and had the
+real ripples flicker (`nighttint.night_table`). **Fixed: the Grey Isles**: the silt round the tribe's village, the trodden ground at
+Merchants' Isle's market and dark ground on the Far Sands had those colors at any hour (`areaart.colours`). The sequel has no such
+colors.
 
 **A caught thief gets an answer of their own** (both games, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
 `caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the

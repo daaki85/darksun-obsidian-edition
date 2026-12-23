@@ -497,20 +497,23 @@ class LoaderTests(unittest.TestCase):
         for c in range(256):  # (each its own nearest, or a colour just like it)
             self.assertEqual(dac[same[c] * 3:same[c] * 3 + 3], dac[c * 3:c * 3 + 3])
 
-    def test_a_still_colour_never_takes_a_ripples(self):
-        """Shattered Lands moves 224-239 too, in colours of each area's own: ground given one would pulse."""
+    def test_still_ground_stays_still_and_a_ripple_whole(self):
+        """Shattered Lands moves 224-239 too, in colours of each area's own: ground given one would pulse, and a run
+        with some of its colours moved together or stopped would flicker."""
         from dsloader import ravlog
         ripples = set(range(224, 240))
         dac = bytearray(768)
-        for i, value in ((40, 40), (50, 30), *((i, 38) for i in ripples)):
+        for i, value in ((40, 40), (50, 30), (60, 18), *((i, 34 + i % 8) for i in ripples)):
             dac[3*i:3*i+3] = bytes([value] * 3)
-        dac, dim = bytes(dac), (0.95, 0.95, 0.95)
-        tab = nighttint.night_table(dac, dim)
+        dac, mild = bytes(dac), (0.95, 0.95, 0.95)
+        tab = nighttint.night_table(dac, mild)
         self.assertEqual(tab[40], 40)  # (a ripple's 38 is the light's own shade: nearer)
-        self.assertLessEqual({tab[i] for i in ripples}, ripples)  # (what moves stays moving)
-        self.assertIn(nighttint.night_table(dac, dim, ravlog.RAV_CYCLED)[40], ripples)  # (still in the sequel)
-        for tables in (nighttint.light_tables(dac, dim, nighttint.CYCLED),
-                       nighttint.dark_tables(dac, dim, nighttint.CYCLED)):
+        self.assertEqual({i: tab[i] for i in ripples}, {i: i for i in ripples})
+        self.assertIn(nighttint.night_table(dac, mild, ravlog.RAV_CYCLED)[40], ripples)  # (still in the sequel)
+        dark = nighttint.night_table(dac, nighttint.light(0))
+        self.assertFalse({dark[i] for i in ripples} & ripples)
+        for tables in (nighttint.light_tables(dac, mild, nighttint.CYCLED),
+                       nighttint.dark_tables(dac, mild, nighttint.CYCLED)):
             for k in range(0, len(tables), 256):
                 self.assertFalse({tables[k + i] for i in range(256) if i not in ripples} & ripples)
 
