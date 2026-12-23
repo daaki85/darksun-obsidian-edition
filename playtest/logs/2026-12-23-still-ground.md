@@ -16,6 +16,8 @@ checkout, `loadsave.sh pens-after-arena`, `gameclock.py` for the hour, `startat.
 | The game's own area 9, noon | 6,515 | 0 |
 
 - A real ripple still runs. In the light of 8 in the morning its mean went up and down by 30 before, which showed as a flicker. After, by 2.
+- In dim light a ripple stands still: from dusk to dawn, at the edge of a lantern's light and under a darkness lantern. One area's silt (2)
+  kept its daylight in the outer ring of a darkness lantern at first; `test_continual_lanterns.py` caught it.
 - The film shows it best: the sand of area 20 grew pale and dim again about every second and a half.
 - Played again on top of pull request 1430: area 20 and Merchants' Isle at 8, Merchants' Isle at noon, still. What twinkles in area 20's
   sand is the game's own: a few pixels in tiles 70, 71, 77 and 78 have the moving colors.

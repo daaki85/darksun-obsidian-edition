@@ -516,6 +516,8 @@ class LoaderTests(unittest.TestCase):
                        nighttint.dark_tables(dac, mild, nighttint.CYCLED)):
             for k in range(0, len(tables), 256):
                 self.assertFalse({tables[k + i] for i in range(256) if i not in ripples} & ripples)
+        dark = nighttint.dark_tables(dac, mild, nighttint.CYCLED)
+        self.assertFalse(set(dark) & ripples)  # (a darkness lantern dims a ripple too, which then stands still)
 
     def at(self, gd, n=1):
         return gd.guest.read(TAIL * 16 + NIGHT, n)

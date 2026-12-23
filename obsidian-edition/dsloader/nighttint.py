@@ -33,6 +33,7 @@ CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' c
 RIPPLES = {CYCLED: ravshine.SL_RIPPLES}  # by the colours kept: two more runs the game cycles, each area's own silt,
 # grass, water or lava. A still colour is never given one of theirs, which would have its ground pulse; each run
 # stays as it is, whole, until the light is too far from it (AS_DRAWN): cut in two, it flickers
+AS_LIT = 0.8  # (a light dimmer than this always changes a run: dusk, a darkness lantern, a lantern's edge at night)
 AS_DRAWN = 4  # (how many times worse than the nearest still colours, in squared distance: 07:00 to 16:15 for silt)
 DAY = game.DAY
 STEP = 15 * 60  # the light changes every quarter of an hour of the game's clock
@@ -179,17 +180,17 @@ def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int
                 HUE * (tilt[j] - (wanted[1] - (wanted[0] + wanted[2]) / 2)) ** 2)
 
     @functools.lru_cache(maxsize=None)
-    def nearest(wanted, steady):
-        return min(still if steady else free, key=lambda j: apart(j, wanted))
+    def nearest(wanted):
+        return min(still, key=lambda j: apart(j, wanted))
 
     out = bytearray(range(256))
     for i in still:
-        out[i] = nearest(want[i], True)
+        out[i] = nearest(want[i])
     for run in runs:
-        if (sum(apart(i, want[i]) for i in run) >
-                AS_DRAWN * sum(apart(nearest(want[i], True), want[i]) for i in run)):
+        if (sum(rgb) / 3 < AS_LIT or sum(apart(i, want[i]) for i in run) >
+                AS_DRAWN * sum(apart(nearest(want[i]), want[i]) for i in run)):
             for i in run:
-                out[i] = nearest(want[i], False)
+                out[i] = nearest(want[i])
     return bytes(out)
 
 
