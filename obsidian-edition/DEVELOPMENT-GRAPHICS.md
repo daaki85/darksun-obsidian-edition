@@ -591,6 +591,16 @@ clock (`OPEN_SKY`: the region maps read from the RGN files, any case, by `files.
 Gemfields and the serfs' field count as open); roofed rooms and caves take the fixed warm `INDOOR_NIGHT` from 18:00
 to 06:00 and the plain palette by day. The leader's square decides for the whole view.
 
+**Going to another area** (`areapalette.py`). The helper reads the palette off the screen, so its copy is the last
+area's until the new one has been drawn, and its main loop stands still through the load. The new area's first pictures then went through
+the last area's table: Draj's palettes have 35 unused colours of bright pink, and its sand flashed pink (2026-12-23).
+The game writes the new region's number some 5 to 7 seconds before it draws, so the Loader makes the table from the region's own
+palette meanwhile: `PAL ` of the region's number, in GPLDATA.GFF in Shattered Lands (the Loader's copy has the added
+areas') and in the region's RGN file in the sequel. Once the helper's copy has the same colours, in any order, it is
+used again, since an area may cycle colours beyond `CYCLED` (the sequel's mosaic museum: 32-36). The combat log's
+picture is drawn anew in that palette too, the panel hidden or not (`Panel.stale`): DSCLOG puts the picture it has back on
+the new area's first view.
+
 **Carried lights.** Five new items, drawn once for both games (`lightart.py`: objects 2750 torch, 2752 lantern,
 2754 Eternal Light Coin, 2758 and 2760 the Lanterns of Continual Light and Continual Darkness, 8-bit indexed PNGs beside the module; the sequel's own numbers through
 `ravitems.own_object`). Where each counts (`lightslot.SLOTS`): a torch in either hand, the lantern in its own
