@@ -3505,7 +3505,7 @@
       "attacked": {"actions": [{"fight": ["self", "Post guards"]}]},
       "caught": {
         "actions": [
-          {"say": "I've lived on half my bread for a month, and now you want my money, too?!"},
+          {"say": "A month on half my bread, and now you want my money, too?!"},
           {"fight": ["self", "Post guards"]}
         ]
       }

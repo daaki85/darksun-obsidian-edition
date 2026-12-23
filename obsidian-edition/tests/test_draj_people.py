@@ -105,6 +105,24 @@ class People(unittest.TestCase):
         self.assertEqual(next(n["give"] for n in nodes(chest) if "give" in n), {"gift": "Great Sword +3"})
         self.assertIn("Great Sword +3", areastory.GIFTS)
 
+    def test_everybody_answers_a_caught_thief_in_their_own_words(self):
+        """Whoever has a line to say has one for a thief too, before the fight their `attacked` starts (the owner,
+        2026-12-23), and no two people say the same one."""
+        said = {}
+        for actor in people():
+            if "caught" not in actor:
+                # (The knives are only ever met in a fight; a jaguar has nothing to say.)
+                self.assertTrue(not actor.get("talk") or actor["group"] == "Knives", actor.get("sheet"))
+                continue
+            words = [action["say"] for action in actor["caught"]["actions"] if "say" in action]
+            self.assertEqual(len(words), 1, actor)
+            said.setdefault(words[0], set()).add(actor.get("sheet", {}).get("name"))
+            blow = actor.get("attacked", {})
+            self.assertEqual([action for action in actor["caught"]["actions"] if "say" not in action], blow.get("actions", []))
+            self.assertEqual(actor["caught"].get("unless"), blow.get("unless"))
+        self.assertGreater(len(said), 80)
+        self.assertEqual({words: names for words, names in said.items() if len(names) > 1}, {})
+
     def test_the_warriors_gone_never_fight(self):
         """The queen sends them away, so nothing the high templar shouts may count on their still being there."""
         gone = {"Stair guards", "Garden guards", "Basin guards"}

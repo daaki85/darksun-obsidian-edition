@@ -90,6 +90,11 @@ Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. Now they
 somewhat harder ([played](playtest/logs/2026-12-23-enemy-strong-spells.md)). **Dev**: `ravstage.py`, `ravplay.py`, `RAV_FIRST` and `RAV_STRONG` of `ravdice.py`.
 A box on the Options tab puts the old way back at once, in Dark Sun Recompiled too.
 
+**A jaguar of its own for Draj** (both games, branch `claude/draj-jaguar`). **New**: the jaguar loose under the great pyramid was
+Wake's small brown Aurumvorax. Now it is a spotted cat, drawn from nothing in 26 poses, with the Monstrous Manual's scores,
+and the area editor has it for any map of either game. **Dev**: `art/grey-isles/sl/jaguar`, `islesrules.JAGUAR`; `figfilm.py` checks
+Shattered Lands' figures in Wake ([played](playtest/logs/2026-12-23-draj-jaguar.md)).
+
 **No yellow paint from bone, ring and studded armor** (both games, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
 turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
@@ -284,7 +289,8 @@ can be stolen, fought for or left alone, and given to Izel or to Pehtucl. Izel t
 a cell. Kurzak, if the party spared him in the escape, sits in chains there and can have his keys back. His own scrolls buy the
 party a bed next door. Kalkin's Necklace has Mind Bar while worn, in Wake of the Ravager too. A tenth Journal quest. **New: the
 layouts**: `{"here": 29}` (a stock person still on the map) and `{"letter": 1}` (a messenger's letter stopped). **Changed**: 37 of
-Draj's lines after a second reading, and "The grain", the captives and the cells know the letter's outcome. **Fixed**: people on a
+Draj's lines after a second reading, and "The grain", the captives and the cells know the letter's outcome. Everybody in Draj answers a caught
+thief in words of their own (`caught`). **Fixed**: people on a
 borrowed body kept its own weapons and armor beside those given to them (`test_nobody_wears_two_of_a_piece`); an item made of a stock
 power came to Wake without it for Mind Bar, Cell Adjustment and Energy Containment, whose names differ there (`SPELL_ALIASES`).
 **Dev**: `test_draj_kalkin.py`; a number given to two maps in `areas/*-numbers.json` fails a test (`test_no_number_is_given_twice`).

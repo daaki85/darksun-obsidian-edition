@@ -51,6 +51,9 @@ can be passed only by night, or by day in robes.
 - **Gear and stats.** The guards are 4th-level warriors (Veiled Alliance, PDF page 44) with the abilities of the pens'
   Arena Guards, their armor class from the leather they wear and drop. They carry what the fields' guards do, and some
   have a fruit. Only they and the hired knives can be looted. The townsfolk are 1st level and unarmed.
+- **A caught thief** hears from everybody in Draj, on all its maps, in words of their own (`caught`). Then they fight as they
+  do when struck: guards, patrols and the count's men together, anybody else alone. Those who are only ever met in a fight and
+  the jaguars have no such line.
 - **The pen** (gate at 90, 84) holds four captives. By day its guards must be fought. By night the two there wait for a
   priest: whoever says they come from the temple is let in, as Xicotencatl hints.
 - **Hired knives** wait by the villa's alley (108, 61-66) on the first night after Balint has paid the party, and say who
