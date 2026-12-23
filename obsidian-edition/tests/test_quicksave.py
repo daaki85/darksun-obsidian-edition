@@ -566,7 +566,7 @@ class HelperTests(unittest.TestCase):
         tail_len = len(self.scene.image) - tail_paras * 16
         for name in ("save_far", "tint_far"):
             self.assertLess(sym[name], tail_len, name)  # (an offset in the tail)
-            self.assertNotIn(name, self.scene.sym)  # (not a label of the segment's)
+            self.assertEqual(self.scene.sym[name], tail_paras * 16 + sym[name])  # (its place in the image: the tail)
         self.assertEqual(tail_len % 16, 0)  # (KEPT_PARAS counts whole paragraphs: the code's end is kept)
         self.assertLess(self.scene.sym["tail_call"] - self.scene.sym["save_tick"], 0x20)  # (the stub is short)
         self.write_text(b"SAVQ01.SAV", b"x")
