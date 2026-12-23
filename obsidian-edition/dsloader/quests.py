@@ -80,7 +80,7 @@ class Quest(NamedTuple):
 ARENA, PENS, SEWERS = "The arena", "The slave pens", "The sewers of Draj"
 WAGONS, TEMPLE, NOTAKU, TEAQUETZL = "The wagon train", "The buried temple", "Notaku the trader", "Teaquetzl"
 SPRINGS, CASTLE, DARKHOLD = "The hot springs", "Tara's castle", "Darkhold"
-ISLES_ROAD, ISLES = "The Grey Isles road", "The Grey Isles"
+ISLES_ROAD, ISLES, DRAJ = "The Grey Isles road", "The Grey Isles", "The city of Draj"
 
 QUESTS: Tuple[Quest, ...] = (
     # ---- the arena and the slave pens (regions 42 and 41) ----
@@ -270,6 +270,38 @@ QUESTS: Tuple[Quest, ...] = (
           "Toma is alive, but the bite on his arm won't heal. Hadra asks you to find a cure.",
           "Hadra's brother Toma took a skimmer across the silt and hasn't come back.",
           given=(B(151, 2), B(150, 1)), done=(B(151, 3),), steps=(B(150, 1),), ours=True),
+    # ---- the City of Draj, after the war is won (its layouts name the bits: tests/test_quests.py) ----
+    Quest("draj-ylakez", "Ylakez's messenger", DRAJ,
+          "Ylakez hides with the weavers in Draj's market. She sits with the people who can't wake up.",
+          "Something kills the crops around Draj, and people fall asleep and don't wake. Ylakez, in the city, sent for you.",
+          given=(B(168, 0),), done=(B(168, 6),), ours=True),
+    Quest("draj-basin", "The sleepers of Draj", DRAJ,
+          "The basin in the king's garden was stopped, and the people of Draj woke up.",
+          "People in Draj fall asleep and don't wake. Most of them live or work close to the pyramid.",
+          given=(B(168, 7), B(169, 1), B(169, 3)), done=(B(169, 10),), steps=(B(169, 1), B(169, 3)), ours=True),
+    Quest("draj-home", "Home to Teaquetzl", DRAJ,
+          "The serf in Teaquetzl has gone home to feed his brother.",
+          "The people of Draj are awake. A serf in Teaquetzl waits to hear about his brother.",
+          given=(B(169, 10),), done=(B(168, 14),), ours=True),
+    Quest("draj-grain", "Balint's grain", DRAJ,
+          "Balint's grain went out to the people of Draj.",
+          "Balint the templar hides grain while Draj goes hungry. His stores stand beside House Tsalaxa's villa.",
+          given=(B(168, 8), B(195, 0), B(195, 1)), done=(B(195, 4), B(195, 3)), steps=(B(195, 1),), ours=True),
+    Quest("draj-pen", "The pen by the south gate", DRAJ,
+          "The people in the pen by the south gate were set free.",
+          "There's a pen by the south gate, full of people for the temple. One of them is Xicotencatl's friend.",
+          given=(B(168, 12),), done=(B(168, 11),), ours=True),
+    Quest("draj-old-pens", "The last four in the pens", DRAJ,
+          "The last slaves in the arena's pens got out through the sewers.",
+          "Four slaves are still chained up in the arena's old pens.",
+          given=(B(170, 10), B(170, 7)), done=(B(170, 8),), steps=(B(170, 7),), ours=True),
+    Quest("draj-captives", "The captives in the pyramid", DRAJ,
+          "The captives in the pyramid were set free.",
+          done=(B(169, 2),), ours=True),
+    Quest("draj-tsalaxa", "A bargain with House Tsalaxa", DRAJ,
+          "Your business with House Tsalaxa in Draj is over.",
+          "Ydris of House Tsalaxa kept his guards from selling you. He wants to talk.",
+          given=(B(195, 5),), done=(B(195, 6), B(195, 7), B(195, 8)), ours=True),
     # ---- the Grey Isles (areas/sl: tests/test_quests.py names the bits) ----
     Quest("isles-raiders", "Raiders at the docks", ISLES,
           "The raid on House Tsalaxa's docks was beaten.",

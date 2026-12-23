@@ -50,11 +50,12 @@
       "group": "Old captives",
       "sheet": {
         "name": "Captive",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
-        "hp": 6,
-        "max hp": 6,
-        "rolled hp": 6,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
         "thac0": 20,
         "save death": 14,
         "save wand": 16,
@@ -62,11 +63,8 @@
         "save breath": 17,
         "save spell": 17,
         "STR": 14,
-        "base STR": 14,
         "CON": 14,
-        "base CON": 14,
-        "INT": 9,
-        "base INT": 9
+        "INT": 9
       },
       "face": 98,
       "sight": {"range": 4, "actions": [{"talk": true}]},
@@ -101,6 +99,7 @@
             {"set": "Old pens freed"},
             {"message": "The chains drop to the floor. They run for the grate."},
             {"leave": "Old captives"},
+            {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
         }
@@ -113,11 +112,12 @@
       "group": "Old captives",
       "sheet": {
         "name": "Captive",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
-        "hp": 6,
-        "max hp": 6,
-        "rolled hp": 6,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
         "thac0": 20,
         "save death": 14,
         "save wand": 16,
@@ -125,11 +125,8 @@
         "save breath": 17,
         "save spell": 17,
         "STR": 14,
-        "base STR": 14,
         "CON": 14,
-        "base CON": 14,
-        "INT": 9,
-        "base INT": 9
+        "INT": 9
       },
       "gear": {}
     },
@@ -139,11 +136,12 @@
       "group": "Old captives",
       "sheet": {
         "name": "Captive",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
-        "hp": 6,
-        "max hp": 6,
-        "rolled hp": 6,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
         "thac0": 20,
         "save death": 14,
         "save wand": 16,
@@ -151,11 +149,8 @@
         "save breath": 17,
         "save spell": 17,
         "STR": 14,
-        "base STR": 14,
         "CON": 14,
-        "base CON": 14,
-        "INT": 9,
-        "base INT": 9
+        "INT": 9
       },
       "gear": {}
     },
@@ -165,11 +160,12 @@
       "group": "Old captives",
       "sheet": {
         "name": "Captive",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
-        "hp": 6,
-        "max hp": 6,
-        "rolled hp": 6,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
         "thac0": 20,
         "save death": 14,
         "save wand": 16,
@@ -177,11 +173,8 @@
         "save breath": 17,
         "save spell": 17,
         "STR": 14,
-        "base STR": 14,
         "CON": 14,
-        "base CON": 14,
-        "INT": 9,
-        "base INT": 9
+        "INT": 9
       },
       "gear": {}
     },

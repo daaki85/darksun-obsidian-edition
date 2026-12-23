@@ -54,6 +54,43 @@ class TablesTests(unittest.TestCase):
         self.assertIsNone(speakers.named(speakers.RAV_PORTRAITS + 119 + 1000))
 
 
+class NewMapTests(unittest.TestCase):
+    """On a map of ours a face is the layout's person: Draj's Chimali spoke as Old One-Eye in the talk log
+    (played, 2026-12-23)."""
+
+    def setUp(self):
+        from unittest import mock
+        layout = {"area": 17, "name": "Market of Draj", "speakers": {"32": "The king"}, "actors": [
+            {"at": [0, 0, 118], "face": 27, "sheet": {"name": "Chimali"}},
+            {"at": [0, 0, 90], "face": 90, "sheet": {"name": "Drajian Guard"}},
+            {"at": [0, 0, 90], "face": 90, "sheet": {"name": "Drajian Guard"}},
+            {"at": [0, 0, 126], "face": 82, "sheet": {"name": "Captive"}},
+            {"at": [0, 0, {"art": "x/pilot", "base": 105, "stats": {"name": "Old Pilot"}}], "face": 82},
+            {"at": [0, 0, {"art": "x/son", "base": 78, "stats": {"name": "Heir"}}], "face": "son"}]}
+        patch = mock.patch("dsloader.areas.saved_layouts", lambda game, staged=True: [("a.json", layout)] if game == "sl" else [])
+        patch.start()
+        self.addCleanup(patch.stop)
+        speakers.new_maps.cache_clear()
+        self.addCleanup(speakers.new_maps.cache_clear)
+
+    def test_its_people_have_their_names(self):
+        self.assertEqual(speakers.new_maps(False)[17].speakers,
+                         {27: "Chimali", 32: "The king", 82: "Captive / Old Pilot", 90: "Drajian Guard"})
+        self.assertIsNone(speakers.on_new_map(27, 60))
+        self.assertIsNone(speakers.on_new_map(speakers.RAV_PORTRAITS + 27, 17))
+
+    def test_the_log_and_the_journal(self):
+        from types import SimpleNamespace
+        from dsloader import dicelog, journal, quests
+        log = SimpleNamespace(speaker_names={33: "Algy"}, learned_speakers={82: "Izgg"})
+        name = lambda portrait, area=None: dicelog.DiceLog.speaker(log, portrait, area)  # noqa: E731
+        self.assertEqual([name(27, 17), name(27, 60), name(27), name(82, 17), name(82, 60), name(33, 17)],
+                         ["Chimali", "Old One-Eye", "Old One-Eye", "Captive / Old Pilot", "Izgg", "Algy"])
+        self.assertEqual([journal.region_name(n, quests.SL) for n in (17, 41, 31)],
+                         ["Market of Draj", "The slave pens", "Area 1Fh"])
+        self.assertEqual(journal.region_name(17, quests.WOTR), "Area 11h")
+
+
 class GameFilesTests(unittest.TestCase):
     def check(self, folder, sequel):
         spoken = faces_spoken(folder)

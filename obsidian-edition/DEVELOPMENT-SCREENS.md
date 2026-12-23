@@ -74,16 +74,18 @@ the Ravager's show 161, 159 named. A name
 comes from, first to last:
 
 1. the player's own (`settings.json`'s `speakers`);
-2. `SL_NAMED` / `RAV_NAMED`: a face only one person speaks with (Kurzak's 5,
+2. on a map of ours, the layout's (`speakers.on_new_map`, by the map the line was said on): its people
+   speak under the games' faces too, and Draj's Chimali has Old One-Eye's. A talk there teaches no name;
+3. `SL_NAMED` / `RAV_NAMED`: a face only one person speaks with (Kurzak's 5,
    the Announcer's 119, Matthias Morthen's 8 in the sequel). Nothing is
    learned over it, so the Announcer calling out mid-fight, or Kurzak's call
    run on no one, can't give it a wrong name;
-3. the learned name, above;
-4. `SL_SHARED` / `RAV_SHARED`: a face the game gives to several people, a
+4. the learned name, above;
+5. `SL_SHARED` / `RAV_SHARED`: a face the game gives to several people, a
    role (`Guard`, `Miner`, `Mind flayer`) or the two it is used for
    (`Alhena / Lukyan`, `Rhone / Talo`): a talk started on its speaker puts
    the right one in its place;
-5. `Portrait N`, the game's number (none is left with a line under it).
+6. `Portrait N`, the game's number (none is left with a line under it).
 
 The sequel's tables are keyed by its own numbers (`RavDiceLog` keeps a sequel
 face as `RAV_PORTRAITS` + its number), so neither game's names stand for the

@@ -106,6 +106,14 @@ its own where there is no room, new people come to the game's own maps on every 
 **New: the area editor**: an encounter of several groups, a fight that calls other groups, `voice`, `hurt`, `remove`, an
 `empty` line for a searched chest, and people taken off a map for good once a test holds.
 
+**The City of Draj's endings** (part 6, branch `claude/draj-endings`; kept out of players' games). **New**: the way home
+by the grate goes one of three ways, Teaquetzl hears what became of the city and takes in those who got out, a templar's
+robes open doors, the market's obelisk gets its gem back and gives Llod's Rod a seventh stop, and the Journal has eight
+quests. **Fixed: new areas** (both games): the talk log and the Journal name the people of a new map, not whoever has
+their face in the game's own places (Draj's Chimali was "Old One-Eye"), and the Journal names the map. **New: the
+layouts**: `"like"` in a sheet lets people of different figures share one of the game's 12 free character sheets
+(Draj's market needed 13, and the last ones never came), `obelisk`, and `speakers`.
+
 **Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
 ceramic pieces of his flask, half on a won haggle; he takes the broken one (`kurzakweapons.py`). **Fixed**: a broken
