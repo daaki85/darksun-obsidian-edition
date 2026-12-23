@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dsloader import dicelog, gff, icons, pickpocket, ravager, ravlog  # noqa: E402
 
 try:
-    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
+    from unicorn import Uc, UC_ARCH_X86, UC_HOOK_CODE, UC_MODE_16
     from unicorn import x86_const as r
 except ImportError:
     Uc = None
@@ -182,3 +182,35 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(ip, 0xFFF0)
         sp = mu.reg_read(r.UC_X86_REG_SP)
         self.assertEqual((word(self.SS * 16 + sp), word(self.SS * 16 + sp + 2)), (0xFFFF, 0x0132))
+
+    def caught(self, taken):
+        """CAUGHT_T run with PICK_TAKEN at TAKEN: the game's calls as (segment, stack's two words), the fight's state."""
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        image = bytearray(self.image)
+        hdr = self.sym["hdr"]
+        struct.pack_into("<H", image, hdr + ravlog.PP_TAKEN, taken)
+        struct.pack_into("<HH", image, hdr + ravlog.PP_WHO, 60, 1)  # (the thing robbed, the thief)
+        mu.mem_write(self.TSR * 16, bytes(image))
+        paras, = struct.unpack_from("<H", image, self.sym["tail_paras"])
+        tail = self.TSR + paras
+        mu.mem_write(DS * 16 + 0x19C9, struct.pack("<HH", 6, 0x9000))
+        mu.mem_write(0x9000 * 16 + 6 + 0x31 + 0x15, b"\x04")  # (the thief's side)
+        calls = []
+        for seg, at in ((0x18C9, 0x2E0E), (0x0695, 0x02AD)):
+            where = (LOAD + seg) * 16 + at
+            mu.mem_write(where, b"\xcb")
+            mu.hook_add(UC_HOOK_CODE, lambda uc, _at, _size, name: calls.append((name, struct.unpack(
+                "<HH", uc.mem_read(self.SS * 16 + uc.reg_read(r.UC_X86_REG_SP) + 4, 4)))), seg, where, where)
+        mu.mem_write(self.SS * 16 + 0x7F0, struct.pack("<H", 0xFFF0))
+        for name, value in dict(cs=tail, ds=DS, ss=self.SS, sp=0x7F0).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        mu.emu_start(self.TSR * 16 + self.sym["caught_t"], tail * 16 + 0xFFF0, count=500)
+        self.assertEqual(mu.reg_read(r.UC_X86_REG_SP), 0x7F2)
+        return calls, struct.unpack("<H", mu.mem_read((LOAD + 0x3C10) * 16 + 0x19, 2))[0]
+
+    def test_caught(self):
+        """A thief caught: the one robbed turned against the thief's side, a fight to start and what their script
+        does when attacked run, as a hostile spell has it; else nothing."""
+        self.assertEqual(self.caught(dicelog.PICK_CAUGHT), ([(0x18C9, (60, 4)), (0x0695, (1, 60))], 1))
+        self.assertEqual(self.caught(1), ([], 0))

@@ -204,7 +204,7 @@ class VultureTests(unittest.TestCase):
             lines, text = self.ask(dicelog.PICKED_BY + 2, None)
         finally:
             pickpocket.attempt = real
-        self.assertEqual((text, tried), ("tried", [{"who": DINOS, "thief": 2}]))
+        self.assertEqual((text, tried), ("tried", [{"who": DINOS, "thief": 2, "bright": set()}]))
 
     def test_tools_do_nothing(self):
         """Thieves' Tools an earlier version gave, used on someone: the game's own doing (no pick)."""
