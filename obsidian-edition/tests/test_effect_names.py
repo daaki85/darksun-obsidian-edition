@@ -23,14 +23,19 @@ SEGMENT = 0x3C87
 
 def references():
     """FX_REFS, from the helper's source."""
-    text = open(ASMS["DSCLOG2"]).read().split("fx_refs dw ", 1)[1].split("fx_refs_end:", 1)[0]
+    text = open(ASMS["DSCLOG2"]).read().split("fx_refs dw ", 1)[1].split("ww_refs_end:", 1)[0]
     words = [int(word, 16) for word in re.findall(r"0x[0-9A-F]+", text)]
     return tuple(zip(words[::2], words[1::2]))
 
 
 class PlaceTests(unittest.TestCase):
     def test_references(self):
+        """FX_REFS, between the labels WW_REFS and WW_REFS_END: Dark Sun Recompiled reads the words listed there as it
+        runs, and with the list outside them its game kept the emptied table and showed no effect at all."""
         self.assertEqual(references(), REFS)
+        text = open(ASMS["DSCLOG2"]).read()
+        self.assertLess(text.index("\nww_refs dw "), text.index("\nfx_refs dw "))
+        self.assertLess(text.index("\nfx_refs dw "), text.index("\nww_refs_end:"))
 
     def test_every_effect_has_room(self):
         """The mod's effects follow the game's with no gap, and none is past the copy's end."""

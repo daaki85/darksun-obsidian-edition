@@ -7421,7 +7421,7 @@ ww_setup:
         push cs
         pop ds
         mov si, ww_refs
-        mov cx, (ww_refs_end - ww_refs) / 4
+        mov cx, (fx_refs - ww_refs) / 4
 .ref:   lodsw
         add ax, [bp + 4]
         mov es, ax
@@ -7472,7 +7472,7 @@ fx_setup:
         push cs
         pop ds
         mov si, fx_refs
-        mov cx, (fx_refs_end - fx_refs) / 4
+        mov cx, (ww_refs_end - fx_refs) / 4
 .ref:   lodsw
         add ax, [bp + 4]
         mov es, ax
@@ -7483,10 +7483,6 @@ fx_setup:
         loop .ref
         mov word [es:di], FX_COUNT * FX_RECORD ; size of selector 318h
         ret
-; DOS relocation words for 3C87h. The last word is the overlay selector.
-fx_refs dw 0x1C5F,0x5A4
-        dw 0x45E8,0x318
-fx_refs_end:
 ; HS_AREAS: the 8th- and 9th-level wizard spells' areas (ravhigh.AREAS): the game's area table gives each area the
 ; spell it acts for (+0: a lasting area's damage, an instant one's targets are that spell's), so a new spell needs
 ; an area of its own. Each its template's (the offset in the copy), the place it takes (one the game's records
@@ -7511,10 +7507,15 @@ hs_areas:
                                                           ;   touched nobody), its own swirl kept (RW_PICTURE)
         dw 0x0A * 18, 0x60 * 18, DS_SPELL, 0              ; Disruption: Dispel Magic's (its own, 60h: OUT OF RANGE)
 hs_areas_end:                           ; (its own, 3Dh, quit the game aimed: Daaki's choice 2026-12-17, a barrier)
-; DOS relocation words for 41F1h. The last word is the overlay selector.
+; DOS relocation words for 41F1h. The last word is the overlay selector. Dark Sun Recompiled reads each word from
+; WW_REFS to WW_REFS_END at run time (its helper_symbols.CODE_REFS): any other of the game's keeps the segment it
+; had as the program was built, so a word rewritten at start-up must be listed between the two labels.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF
         dw 0x21E0,0x8AB, 0x271D,0x671, 0x271D,0x65A, 0x271D,0x615
         dw 0x45E8,0x3D0
+; ... and FX_SETUP's, for 3C87h, the last the overlay selector too.
+fx_refs dw 0x1C5F,0x5A4
+        dw 0x45E8,0x318
 ww_refs_end:
 
 ; Lasting areas can touch one target during both movement and its turn.
