@@ -1458,6 +1458,8 @@ to check the clear approach to the seat.
   line under the paper doll and in the dice log ("X reads the scroll of Y: ..."). The dice log
   doesn't repeat a `Message:` line the same as the last one, so look for the "reads the scroll"
   line.
+  Take no screenshot between pointing at the box's icon and pressing: the click is lost (2026-12-22). In Wake a book of the
+  mod's (the tome, the manual) has a name and works only with `ravdice.py` running, in a fight, on its reader's turn.
 - **An item box's layout** (logs/2026-11-29-item-box-dice.md): text at x 13 of the box's window, rows from 28
   (a picture of 16 or less) or the picture's height + 12, 7 apart; the font 6 pixels a character. The fourth row
   (y 49) shares INFO's row, and only ten characters fit before the button (x 73). To look at a particular item's

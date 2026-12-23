@@ -257,6 +257,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   next recipe's trick: from `pens-after-scar`, give the items, then `startat.py 7 55 30`. He wanders area 7, so if he
   doesn't come up, `whereis.py Sage` gives his place in pixels: `startat.py 7 X/16+2 Y/16`, and he talks at once. 1, 1, Y
   gives "What kind of magic item...". A story that is its menu's last waits for a key (Return) before the next menu.
+  A reply below a menu's fifth line needs the Down key first, then the number of the line it stands on. An item made in
+  memory from another's record needs its own type, plus and name too, or the Loader gives it back the other's picture
+  (logs/2026-12-23-item-icons.md).
 - **Someone else's talk through Kalzith** (logs/2026-11-10-outstanding-checks.md), for a talk whose
   speaker isn't in the pens (Alagorn's): a test build with Kalzith's entry (1139) pointed at the
   other talk's script and place (Alagorn's 211 at 1h) in `kalzith.script_chunks`, `loadsave.sh`

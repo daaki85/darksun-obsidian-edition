@@ -45,7 +45,7 @@ from typing import Dict, List, Optional, Tuple
 from . import gpl, icons
 from .kalzith import _Script
 from .pensasks import GOTO, LONGEST, MENU, TEST
-from .tome import TOME_OBJECT
+from .tome import MANUAL_OBJECT, TOME_OBJECT
 
 SCRIPT = 213  # Alagorn's
 LOCAL_READ, LOCAL_SET = 0x8E, 14
@@ -145,9 +145,6 @@ MAGIC = {
               ("Deepbiter",
                "Deepbiter! A dwarf swore he'd dig through a hill with this pick. It took him sixty years. He "
                "could have walked around it in a day."),
-              ("Windlash",
-               "An elf chieftain's son wanted a sling that nobody would steal. So he braided Windlash out of "
-               "his own hair. Somebody stole it anyway."),
               ("Drakejaw",
                "Somebody killed a drake and made Drakejaw out of its jaw. He lost two fingers on the teeth "
                "while he was carving it."),
@@ -172,11 +169,6 @@ MAGIC = {
               ("Nightsliver",
                "Nightsliver is glass from the lava rifts. An assassin kept it up his sleeve until the day he "
                "tripped."),
-              ("Dunesong",
-               "The elf who made Dunesong sang to it while he worked. The string still hums the same tune."),
-              ("Skycutter",
-               "A thri-kreen climbed a mountain to have Skycutter blessed. The clerics of the air saw him "
-               "coming and barred the door for two days."),
               ("Emberlash",
                "Emberlash! The blades are volcanic glass, and the cord is giant's hair. The giant woke up "
                "while they were cutting it."),
@@ -213,7 +205,16 @@ MAGIC = {
             ("Trikal +2",
              "This trikal was made for a wizard's son! The boy wasn't strong, so his father put a spell in "
              "it. The first swing took down a wall."),),
-    MISSILES: (("Javelin +1",
+    # (no more than 25 replies in a menu, the game's limit: its weapons and the mod's fill that one)
+    MISSILES: (("Windlash",
+                "An elf chieftain's son wanted a sling that nobody would steal. So he braided Windlash out of "
+                "his own hair. Somebody stole it anyway."),
+               ("Dunesong",
+                "The elf who made Dunesong sang to it while he worked. The string still hums the same tune."),
+               ("Skycutter",
+                "A thri-kreen climbed a mountain to have Skycutter blessed. The clerics of the air saw him "
+                "coming and barred the door for two days."),
+               ("Javelin +1",
                 "Ssurrans made this javelin. Their hunters lie still in the hot sand until the prey walks up "
                 "to them. I nearly stepped on one once."),
                ("Darts +1",
@@ -298,6 +299,9 @@ MAGIC = {
     OTHER: (("Tome of Understanding",
              "An old cleric of water wrote the Tome of Understanding. He put everything he knew into it and died "
              "that night."),
+            ("Manual of Quickness in Action",
+             "A dancer from Balic drew every page of the Manual of Quickness in Action. She made only the one, "
+             "and thieves have stolen it eleven times."),
             ("Lantern of Continual Light",
              "A Lantern of Continual Light! A cleric put the spell in it long ago, and it's never gone "
              "out. Caravans used to pay well for one."),
@@ -312,7 +316,20 @@ MAGIC = {
 ISLES = {
     CLOTHES: (("Cloak of Displacement",
                "A Cloak of Displacement! It bends the light around you. I tried to shake hands with a man "
-               "who wore one, and I missed."),),
+               "who wore one, and I missed."),
+              ("Cloak of Arachnida",
+               "Someone fed a giant spider for years to get enough silk for the Cloak of Arachnida. I hear it "
+               "lived on tax collectors."),),
+    RINGS: (("Ring of Fire Resistance",
+             "A smith in Urik had the Ring of Fire Resistance made. He'd burned his beard off twice."),),
+    # (the Smoking Mirror: Draj's emblem, and the coward's reflection that strangles him; the Flowery Wars and their
+    # stone-edged clubs: Veiled Alliance pp. 39-41)
+    WEAPONS: (("Smoking Mirror",
+               "The Smoking Mirror is named for Draj's emblem. They say a coward who looks into one sees a dark "
+               "shape. Then it climbs out and strangles him."),
+              ("Maca",
+               "The Draji swing clubs like this Maca in their Flowery Wars. Most of them lose their obsidian "
+               "teeth in the first fight. This one hasn't lost any."),),
     ARMOUR: (("Grey Scale Chest",
               "That's the chest piece of the Grey Scale! The Druid of the Grey Isles made it for his son. "
               "The boy was stolen from him, so he wore it himself."),
@@ -321,7 +338,11 @@ ISLES = {
               "elements into it, and they hate each other."),),
 }
 AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Grey Scale Chest": "25/chest",
-              "Grey Scale Helm": "25/helm"}
+              "Grey Scale Helm": "25/helm", "Ring of Fire Resistance": "36/fire-ring",
+              "Smoking Mirror": "17/smoking-mirror", "Maca": "17/maca",
+              "Cloak of Arachnida": "17/arachnida-cloak"}
+# ... and the new areas' of a kind he tells of already
+AREA_MORE = {"Cloak of Protection": "17/protection-cloak"}
 
 
 def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: bool = True,
@@ -330,6 +351,8 @@ def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: boo
     AREA_ITEMS (each identity's object number)."""
     numbers = area_items or {}
     pictures = {name: [-numbers[identity]] for name, identity in AREA_ITEMS.items() if identity in numbers}
+    pictures.update((name, _pictures(name) + [-numbers[identity]]) for name, identity in AREA_MORE.items()
+                    if identity in numbers)
     out = []
     for kind in (SWORDS, WEAPONS, RINGS, ARMOUR, SHIELDS, NECKLACES, CLOTHES, OTHER, *OWN):
         if SCRIPT_OF.get(kind, OWN_SCRIPT) != script:
@@ -351,7 +374,8 @@ PICTURES_OF = {"Ring of Protection": ("Ring of Protection +1", "Pehtucl's Ring o
                "Eternal Light Coin": ("Eternal Light Coin necklace",)}
 # (... and items known by their objects' pictures: the tome; the game's Gythka +1, made +2, and its
 # Cahulaks +1, with its shining icon or without: icons.SHINE)
-OBJECTS_OF = {"Tome of Understanding": (TOME_OBJECT,), "Gythka +2": (2534,), "Cahulaks +1": (2653, 30003)}
+OBJECTS_OF = {"Tome of Understanding": (TOME_OBJECT,), "Manual of Quickness in Action": (MANUAL_OBJECT,),
+              "Gythka +2": (2534,), "Cahulaks +1": (2653, 30003)}
 
 
 def _pictures(name: str) -> List[int]:

@@ -218,12 +218,15 @@ def item_spell(rec: bytes, spells: Mapping[int, int]) -> int:
 # power names TOME_SPELL, one of the sequel's unused monster spells (Mons317: 269-319 the scroll routine
 # answers CANNOT LEARN FROM THIS ITEM, 99B6Eh; below 320h-327h, which a readied item's routine treats
 # apart), so that DSCLOG2's TOME (site 48) knows it when its box's icon is clicked: +1 WIS
-WOTR_TOME_SPELL = 317
+# or to its like for the Manual of Quickness in Action, +1 DEX.
+WOTR_TOME_SPELL, WOTR_MANUAL_SPELL = 317, 316
 
 
-def is_tome(rec: bytes) -> bool:
+def book_spell(rec: bytes) -> Optional[int]:
+    """The sequel's spell of the tome or the manual (WOTR_TOME_SPELL, WOTR_MANUAL_SPELL), None of any other item."""
     from . import tome
-    return tome.is_tome(rec)
+    return WOTR_TOME_SPELL if tome.is_book(rec, tome.TOME) else WOTR_MANUAL_SPELL if tome.is_book(rec, tome.MANUAL) \
+        else None
 
 
 class Sequel(NamedTuple):
@@ -345,9 +348,9 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
         out[:] = named(bytes(out))
     if struct.unpack_from("<H", rec, SL_ITEM_NAME)[0] == ravager.SL_FINE_BOW_NAME:  # (the Spellarcher's Fine
         struct.pack_into("<H", out, ITEM_NAME_AT, ravager.FINE_BOW_NAME)  # Bow: the sequel's bow, its name kept)
-    if is_tome(rec) and is_own(new):
-        struct.pack_into("<H", out, ITEM_POWER, WOTR_TOME_SPELL + 1)
-        struct.pack_into("<H", out, ITEM_SPELL_SHOWN, WOTR_TOME_SPELL + 1)
+    if book_spell(rec) and is_own(new):
+        struct.pack_into("<H", out, ITEM_POWER, book_spell(rec) + 1)
+        struct.pack_into("<H", out, ITEM_SPELL_SHOWN, book_spell(rec) + 1)
     elif spell is not None:
         out[SCROLL_USES] = sequel.record(new)[SCROLL_USES]
         struct.pack_into("<H", out, SCROLL_SPELL, spell[1])

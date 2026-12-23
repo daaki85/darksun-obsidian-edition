@@ -22,7 +22,7 @@ from . import arms, game, npcitems, ring, robes, spellarrows, tome, tools, world
 from .game import GameData
 
 OWN = 0x142  # the game's own names: 0-321
-EXTRA = 63  # how many DSCLOG adds (its NAMES_EXTRA)
+EXTRA = 64  # how many DSCLOG adds (its NAMES_EXTRA)
 RING, TOOLS = ring.NAME_ENTRY, tools.NAME_ENTRY  # 0x142, 0x143
 NAMES = {RING: ring.NAME, TOOLS: tools.NAME, **npcitems.NAMES, **arms.NAMES,
          worldgear.BRACERS_NAME: b"Bracers/Defns", **worldgear.NAMES, **tome.NAMES, **robes.NAMES,
