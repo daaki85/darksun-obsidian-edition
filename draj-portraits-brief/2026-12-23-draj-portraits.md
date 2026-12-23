@@ -70,8 +70,8 @@ In `grey-isles-portraits.png`, our `patriarch`, `matriarch`, `daughter`, `druid`
 ## Batch 1: the five
 
 Daaki has settled the looks of Kalkin (`kalkin-figure.png`), Maxtlixoco (`maxtlixoco-figure.png`) and Tionaca (`five-new-figures.png`). `1-people.png` still
-shows the old figures of the last two. The eyes of the figures may still change, and that doesn't touch the portraits. **Chimali's figure isn't settled**, so paint the
-other four first.
+shows the old figures of the last two. The eyes of the figures may still change, and that doesn't touch the portraits. Chimali's
+figure is settled too (`chimali-figure.png`).
 
 **1. `kalkin`, Count Kalkin.** A noble guest in a merchant house's villa. The war is lost, Tectuktitlay is looking for somebody to blame, and the Count can't leave.
 He has written a letter that would ruin another man, and doesn't dare to send it. Black hair to the shoulders, gold headcloth with one turquoise stone and **one green feather**, clean-shaven. Turquoise cloak, yellow
@@ -89,10 +89,10 @@ looks. For the helm see the Complete Gladiator's Handbook, printed p. 125.
 her people call her the Flame Woman for her **red hair**, which is long and loose. About 38. A tall gold headdress like a crown with one turquoise stone, a gold
 collar, a jade green gown. She is cold, exact and always calculating. She is beautiful, and she isn't smiling. Veiled Alliance, printed p. 39 and 45.
 
-**4. `chimali`, Chimali Zaachila. Paint her last, after a new note with her colors.** She is a wizard and leads the Veiled Alliance in hiding under the pyramid.
-Daaki chose the book's look for her, and that stays: an impressive old Draji woman who looks wise and trustworthy. Coppery, lined skin and dark eyes. Long black hair
-in a topknot, held by a wide copper band. A bright smock and a fringed poncho. She is calm and warm, and sounds sure even when she isn't. Veiled Alliance, printed
-p. 43. Claude is still redrawing her map figure, and **the colors of her clothes aren't final**. Ignore the golden-haired figure in `1-people.png`.
+**4. `chimali`, Chimali Zaachila.** She is a wizard and leads the Veiled Alliance in hiding under the pyramid. An old Draji woman who looks wise and trustworthy. Lined, coppery skin and brown eyes. Black hair, grey at the temples, pulled up tight into a topknot
+in a wide copper band. A **cream wool poncho with red and turquoise woven stripes**, and a bit of the **red smock** at the neck if it shows. The poncho's
+yellow fringe is too low for the portrait. No feather and no other jewelry.
+She is calm and warm, and sounds sure even when she isn't. Veiled Alliance, printed p. 43. Figure: `chimali-figure.png`, not the golden-haired one in `1-people.png`.
 
 **5. `tectuktitlay`, Tectuktitlay, the sorcerer-king.** He has no figure. Only his voice is heard, with this portrait. He is broad and jowly, with thick lips, a flat nose,
 narrow eyes and sharp cheekbones; the Black Guards share his features (Veiled Alliance, printed p. 41). He calls himself Father of Life and Master of the Two Moons, so give
