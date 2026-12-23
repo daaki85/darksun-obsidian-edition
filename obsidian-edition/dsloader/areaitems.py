@@ -9,7 +9,7 @@ from . import dataitems, game, isles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
-         "displacement-cloak", "smoking-mirror", "maca", "fire-ring", "arachnida-cloak",
+         "displacement-cloak", "tally-cord", "mysk", "smoking-mirror", "maca", "fire-ring", "arachnida-cloak",
          "protection-cloak-2")
 WORN = ICONS[:4]
 PLAIN_CLOAK = 65

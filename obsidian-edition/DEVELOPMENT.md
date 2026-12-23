@@ -155,7 +155,7 @@ them (`launch --ravager`).
 | `dsloader/pagestyle.css` | the web pages' look, the manual's and the patch notes' |
 | `dos/` | DSCLOG (`dsclog.asm`, built to `DSCLOG.EXE`), DSCLOG2 (`dsclog2.asm`, `DSCLOG2.EXE`), the `.inc` files they include (`shared_routines.inc` the routines both have), `umbplus.asm` (`UMBPLUS.COM`), `gameend.asm` (`GAMEEND.COM`), `least_scores.asm`, the sequel's `rav_least_scores.asm` and their table (assembled into a patch of each game); the Loader writes DSUNLOG.EXE and its copies of the game's files here |
 | `art/` | pictures that ship with the mod, made for it: `art/celgor/` (`celgorart.py`) and `art/grey-isles/`, the area editor's Grey Isles figures, tiles, scenery and worn layers (`isles.py`, `islesart.py`; [its README](art/grey-isles/README.md)) |
-| `grey-isles/`, `areas/` | the Grey Isles' staged later acts (not in the release zip), and the layouts the Loader builds (`areas/sl/`, `areas/wotr/`): the Grey Isles' Act 1 in `areas/sl/`, which ships ([The Grey Isles](DEVELOPMENT-AREAS.md#the-grey-isles)) |
+| `grey-isles/`, `areas/` | the Grey Isles' writing style guide and a place to stage a map until it is ready (not in the release zip), and the layouts the Loader builds (`areas/sl/`, `areas/wotr/`): the Grey Isles' eleven in `areas/sl/`, which ship ([The Grey Isles](DEVELOPMENT-AREAS.md#the-grey-isles)) |
 | `layouts/` | the game's memory layout (`shattered_lands.json`), for the Loader's window and Memory tools |
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
 | `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |
@@ -373,8 +373,8 @@ The release zip is the `obsidian-edition` folder as `git archive` makes it, less
 and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` checks `questdraft`'s).
 These stay in the repository and are linked from the manual at the release's tag (and from the
 Markdown pages at `obsidian-edition`). Also left out are git's own `.gitattributes` and `.gitignore`,
-`grey-isles/` (the staged later acts and the writing style guide), and Act 1's route notes and
-trial script (`areas/sl/README.md`, `areas/sl/trial.py`). It holds Act 1's four layouts in `areas/sl/`, the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
+`grey-isles/` (the writing style guide and any staged map), `draj/`, and the Grey Isles' route notes and
+trial script (`areas/sl/README.md`, `areas/sl/trial.py`). It holds the Isles' eleven layouts in `areas/sl/`, the player's pages, the manual (whose `changes.html` is the zip's copy of the patch notes), the Loader, `dos/`,
 `layouts/`, `docs/`, `art/` and the .bat files. The top-level
 `patch-notes.html` is not in the zip; it is attached to the release as an asset of its own.
 
@@ -400,11 +400,7 @@ Before it:
    guide](../playtest/PLAYTESTING.md)).
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
    change is in the guide's "Pictures for the docs" ([the 2.20.0 round's
-   log](../playtest/logs/2026-11-29-release-pictures.md) is an example). Still to retake for the next
-   release: `docs/backstab-see-through.gif` (the trailer's clip: the Thief hood before #752, the weapons before
-   #1163) and `docs/floating-charges.png` (Gerakis's figure before #1163's weapons and #1226's skin; the
-   2026-12-21 retake had no hit on him while Armor lasted). The rest of the pictures those changes dated were
-   retaken on 2026-12-21 ([the log](../playtest/logs/2026-12-21-docs-pictures-retake.md)).
+   log](../playtest/logs/2026-11-29-release-pictures.md) is an example).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`.
@@ -481,7 +477,8 @@ Every module opens with a docstring saying what it does. A new module gets a row
 1. In `dsloader/gamepatch.py`, a `Patch(name, offset, original, replacement)` in `PATCHES`: the
    DSUN.EXE file offset, the bytes there, and an `INT` the same length (`_interrupt(VEC_X, n)`,
    NOPs after it), or, as every new one since the vectors ran out, a site of the shared one (`_site(X_SITE, n)`: the
-   `INT`, the site's number, NOPs). Keep the game's far calls and their relocations where they are.
+   `INT`, the site's number, NOPs). Keep the game's far calls and their relocations where they are:
+   `gamepatch.patched` refuses a patch over a word DOS relocates or one the overlay manager fixes up.
 2. In `dos/dsclog.asm`: a new vector's handler in `ALL_VECTORS` (`vector VEC_X, probe_x`), or a
    site's routine in `site_tab` (`site X_SITE, x_site`, in number order: the build fails
    otherwise), with the number as an `equ` beside the Python constant of the same name. A new

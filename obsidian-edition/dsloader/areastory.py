@@ -441,6 +441,14 @@ def gift_owner(name):
             }[name]
 
 
+def _item_kind(record):
+    return struct.unpack_from("<H", record, game.ITEM_TYPE)[0]
+
+
+def _carries(rdff, kind):
+    return any(_item_kind(r) == kind for r in dataitems.items_of(rdff))
+
+
 def world_gift(imports, name):
     from . import npcgear, worldgear
     if imports.stock.game != "sl" or name not in GIFTS:
@@ -478,7 +486,14 @@ def world_gift(imports, name):
         if obj is None or ("OJFF", picture) not in objects:
             raise ValueError(f"No object number left for {name}")
         imports.chunks["OJFF", obj] = objects["OJFF", picture]
-    imports.chunks[owner] = dataitems.with_items_removed(base, lambda r: r == reward)
+    left = dataitems.with_items_removed(base, lambda r: r == reward)
+    if name == "Greenbright" and _carries(left, game.CAHULAKS_TYPE):
+        # Arant fights with his Cahulaks +1 now, a head in each hand: no shield (Daaki's, 2026-12-22).
+        left = dataitems.with_items_removed(left, lambda r: _item_kind(r) == worldgear.WOODEN_SHIELD_TYPE)
+    elif name == "Headsman":
+        # The Announcer's own figure holds a small blade: a dagger, so that he has what he is drawn with (Daaki's, the same day).
+        left = dataitems.with_items(left, [worldgear.weapon(worldgear.BONE_DAGGER)], worldgear.header_numbers(objects))
+    imports.chunks[owner] = left
     figure = ("OJFF", owner_object)  # (drawn with it in hand: the game's own figure again)
     record = imports.chunks.get(figure, objects.get(figure))
     if record is not None and name not in UNSEEN:

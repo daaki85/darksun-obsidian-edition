@@ -239,7 +239,8 @@ class AlagornTests(unittest.TestCase):
         kinds = alagorn.kinds(script=alagorn.OTHER_SCRIPT)
         kinds = tuple(k for k in kinds if k.first_reply in (alagorn.ARMOUR[0], alagorn.CLOTHES[0]))
         added = self.new_ops(alagorns(last="Nothing", kinds=kinds, done=4), kinds)
-        sets = [alagorn._sets(op)[0] for op in added if op.code == SET and op.args[0][0] == "op"]
+        # (each a query on the party's items, of several pictures an "or" of them; a story's clearing a number)
+        sets = [op.args[1][2] for op in added if op.code == SET and op.args[0][0] in ("op", "expr")]
         self.assertEqual(sets, [2, 3, 5, 6, 7, 2, 3, 5, 6, 7, 8, 9, 10])
 
     def test_past_the_locals_flags(self):
@@ -265,7 +266,8 @@ class AlagornTests(unittest.TestCase):
         told = {n for kinds in (alagorn.ARMS, alagorn.PENS, alagorn.MAGIC) for items in kinds.values()
                 for name, _ in items for n in alagorn.PICTURES_OF.get(name, (name,))}
         self.assertEqual(told, {"Shadowseeker", "Kreenfang", "Greenbright", "Searing Blade", "Gutterknot", "Deepbiter",
-                                "Windlash", "Bracers of Defense", "Arrowbane", "Sunking Crown", "Warden's Helm",
+                                "Windlash", "Bracers of Defense", *(f"Bracers of Defense AC {ac}" for ac in (9, 8, 5, 4, 2)),
+                                "Arrowbane", "Sunking Crown", "Warden's Helm",
                                 "Warden's Arms", "Warden's Legs", "Warden's Chest", "Cloak of Elvenkind",
                                 "Boots of Elvenkind", "Tome of Understanding", "Manual of Quickness in Action", "Ring of Protection +1",
                                 "Pehtucl's Ring of Protection +1", "Cloak of Protection +1", "Inixhide",

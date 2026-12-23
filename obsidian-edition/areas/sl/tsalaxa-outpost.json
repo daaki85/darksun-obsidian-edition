@@ -3084,7 +3084,7 @@
   },
   "counters": {"Deaths: Pens guard": 174},
   "items": {
-    "signet": {"base": 2244, "name": "Signet Ring", "quest": true, "shared": true},
+    "signet": {"base": 2244, "name": "Signet Ring", "quest": true, "shared": true, "icon": "signet"},
     "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"}
   },
   "shadows": {"paint": []}
