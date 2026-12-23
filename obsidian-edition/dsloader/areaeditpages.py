@@ -97,8 +97,7 @@ def map_page(dialog):
     data = dialog.data
     whole = ["", *whole_flags(data)]
     rows = []
-    isles = data["game"] == "sl"  # (the sky and its clocks are for SL's added maps)
-    if isles:
+    if data["game"] == "sl" or data["area"] in areas.FREE["wotr"]:  # (the sky and its clocks are for added maps)
         rows.append(("Sky", lambda p: choice(p, ["", "open", "roofed"], data.get("sky", ""))))
         rows.extend((label, lambda p, key=key: choice(p, whole, data.get(key, ""))) for key, label in CLOCKS.items())
     rows += [("Arrival squares", entry(dialog, squares_text(data.get("arrivals", [])), 50)),

@@ -429,8 +429,7 @@ Use the eye on the chest and press its third button to open it.
 ### Add to the game's own talks and scenes
 
 Your story can reach into the original game: a new question for someone who
-was always there, or friends of yours in one of its battles. Shattered Lands
-takes both. Wake of the Ravager takes scenes.
+was always there, or friends of yours in one of its battles.
 
 1. Open **Scripts** and press **Read scripts**. Pick a person or a script on
    the left. Each step is one row on the right.
@@ -465,7 +464,7 @@ In **Scripts**:
   the next time the party comes to the map. For a group, pick a counter too:
   those the party has killed then stay dead when the others return.
 - **This map** says where other maps send the party and which map files yours
-  needs. In Shattered Lands it also says whether the sky is open or roofed,
+  needs. On an added map it also says whether the sky is open or roofed,
   and which flags follow the night: **Set at night** and **Set on moonless
   nights**.
   **Use its flag** lets your scripts read and change a flag another map keeps.

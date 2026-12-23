@@ -12,12 +12,15 @@ from . import areas, areastory, gpl, kalzith, pensasks
 PERSONAL = ("class", "race", "check", "skill")
 THIS_AREA = ("var", 0x89, 40)
 LOCALS = (1, 2, 14)  # words of text, numbers and yes or no
+# Both games' answer windows cut an answer of more than 50 characters, our two spaces among them (DSUN.EXE 7CF1Bh,
+# the sequel's 87C4Ch). Shattered Lands' layouts may already have longer ones.
+LONGEST_QUESTION = {"sl": 65, "wotr": 48}
 
 
 def build(story):
     for question in story.layout.get("questions", []):
         from . import areaanswers
-        if areaanswers.STORY & question.keys():
+        if story.stock.game != "sl" or areaanswers.STORY & question.keys():
             ask(story, question)
     for spec in story.layout.get("hooks", []):
         hook(story, spec)
@@ -85,13 +88,12 @@ def speaker(ops, at):
 
 
 def ask(story, question):
-    if story.stock.game != "sl":
-        raise ValueError("Stock questions require Shattered Lands")
     areastory.keys(question, "menu beside question answer if unless actions ends all")
     chunks = story.chunks
     key = script_key(chunks, question["menu"])
     ops = gpl.decode(chunks[key], fields(chunks))
     ends = question.get("ends") is True
+    text = areastory.words(question["question"], LONGEST_QUESTION[story.stock.game])
     # (a menu is a part of its own, called with the speaker's face up)
     faces = {op.args[0][1] for op in ops if op.code == 0x54 and op.args[0][0] == "n"} - {0}
 
@@ -108,7 +110,7 @@ def ask(story, question):
         else:
             script.op(0x15)
         return script
-    put_reply(chunks, key, question["beside"], areastory.words(question["question"], 65), story.condition(question),
+    put_reply(chunks, key, question["beside"], text, story.condition(question),
               reply, every=question.get("all") is True, returns=not ends)
     story.talk_face = None
 

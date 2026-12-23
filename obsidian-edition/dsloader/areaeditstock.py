@@ -81,8 +81,7 @@ def read(dialog, at=None):
     bar = dialog.row()
     dialog.menu.label(bar, "Click a step, then").pack(side="left")
     dialog.button(bar, "Add before this step", lambda: dialog.attempt(add_hook))
-    if dialog.stock.game == "sl":
-        dialog.button(bar, "Add a question here", lambda: dialog.attempt(add_question))
+    dialog.button(bar, "Add a question here", lambda: dialog.attempt(add_question))
     box.bind("<<ListboxSelect>>", show)
     first = len(choices) - 1 if at else 0
     box.selection_set(first)
