@@ -24,7 +24,8 @@ Row = Tuple[int, int]  # (the first column, and the one after the last)
 
 CHEST, ARMS, LEGS = "chest", "arms", "legs"
 HALF_GIANTS = (2072, 2074)
-NARROW = (2055, 2059, 2061, 2068, 2070, 2099)  # the shoulders of the women, the elves and the halflings
+HALFLINGS = (2068, 2070)
+NARROW = (2055, 2059, 2061, 2099) + HALFLINGS  # the shoulders of the women, the elves and the halflings
 WHITE, PALE = 46, 216
 ROUND = ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1))
 
@@ -44,7 +45,7 @@ def _studs(x, y, left, top, light) -> Tone:
 
 
 def _rings(x, y, left, top, light) -> Tone:
-    return .1 + .7 * light, (194, 206, 214, 215, 216)[min(4, int(light * 5))] if (x + y) % 2 == 0 else None
+    return .1 + .7 * light, (206, 212, 213, 214, 215)[min(4, int(light * 5))] if (x + y) % 2 == 0 else None
 
 
 def _scales(x, y, left, top, light) -> Tone:
@@ -74,7 +75,7 @@ SMALL_GUARD = ((1, 3), (0, 4), (0, 4))
 SCALE_GUARD = ((1, 4), (0, 5), (0, 5), (0, 5))
 LEATHER = Kind((208, 129, 134, 135, 136, 137, 138), _plain, SMALL_GUARD)
 STUDDED = Kind((208, 204, 129, 203, 203, 128), _studs, SMALL_GUARD)
-RING = Kind((207, 58, 205, 194, 194), _rings, SMALL_GUARD, mail=True)
+RING = Kind((129, 129, 195, 134, 133), _rings, SMALL_GUARD, mail=True)
 SCALE = Kind((207, 205, 168, 199, 187, 63, 156), _scales, SCALE_GUARD, off=True)
 CHAIN = Kind((17, 18, 20, 24, 26, 28, 31), _chain, SMALL_GUARD + ((0, 4),), mail=True)
 PLATE = Kind((18, 22, 24, 27, 30, 31, 52, WHITE), _plate, SCALE_GUARD + ((1, 4),), off=True)
@@ -192,7 +193,7 @@ def _hands_and_forearms(model, arm, torso, trunk, parts, pad) -> Tuple[Cells, Ce
         tip = max(sorted(piece), key=away)
         if len(piece) >= 8 and all(max(abs(tip[0] - x), abs(tip[1] - y)) >= 3 for x, y in trunk | torso):
             steps.update(_steps(tip, piece))
-    wrist, elbow = (4, 14) if giant else (3, 9)
+    wrist, elbow = (4, 11) if giant else (3, 9)
     return {p for p, n in steps.items() if n < wrist}, {p for p, n in steps.items() if wrist <= n < elbow}
 
 
@@ -231,12 +232,13 @@ def _shoulder_points(pose, body: Body, parts) -> List[Tuple[int, int, int]]:
     """(column, row, side) of the outer edge of each shoulder that shows: side -1 left, 1 right, 0 seen from the side."""
     shoulders, torso = body.shoulders - body.hands - body.forearms - body.face, body.torso - body.face
     if parts.facing in (sp.FRONT, sp.BACK) and parts.shoulders:
-        _, left, right = parts.shoulders
+        row, left, right = parts.shoulders
         middle = (left + right) / 2 + pose.pad
         points = []
         for side in (-1, 1):
             def here(cells):
-                return {(x, y) for x, y in cells if (x <= middle) == (side < 0) and left - 2 <= x - pose.pad <= right + 2}
+                return {(x, y) for x, y in cells if (x <= middle) == (side < 0)
+                        and left - 2 <= x - pose.pad <= right + 2 and y >= row + pose.pad - 1}
             arm = here(shoulders | body.upper_arms - body.face)
             if len(arm) < 3 and torso:
                 neck = min(y for _, y in torso)
@@ -266,7 +268,8 @@ def _guard(kind: Kind, model: int) -> List[Row]:
         rows = [row for i, row in enumerate(kind.guard) for _ in range(2 if i in (1, 2) else 1)]
         return [(start, end + (2 if start else 3)) for start, end in rows]
     if model in NARROW and widest > 4:
-        return [(start, end - 1) for start, end in kind.guard[:4]]
+        rows, less = (3, 2) if model in HALFLINGS else (4, 1)
+        return [(start, end - less) for start, end in kind.guard[:rows]]
     return list(kind.guard)
 
 
