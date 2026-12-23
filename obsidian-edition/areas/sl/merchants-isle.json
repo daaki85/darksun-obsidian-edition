@@ -6083,6 +6083,7 @@
               "if": {"purse": 20},
               "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
             },
+            {"text": "  Is it safe to cross the silt?", "next": 5},
             {"text": "Goodbye."}
           ]
         },
@@ -6100,6 +6101,7 @@
               "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
             },
             {"text": "  The ssurrans' isle?", "next": 4},
+            {"text": "  Is it safe to cross the silt?", "next": 5},
             {"text": "Goodbye."}
           ]
         },
@@ -6111,6 +6113,18 @@
               "if": {"purse": 20},
               "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
             },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "With me, it is! There's hard sand under the silt for the wheels, and I know where it runs. The ones who sink hired somebody cheaper.",
+          "answers": [
+            {
+              "text": "  Here's twenty.",
+              "if": {"purse": 20},
+              "actions": [{"pay": 20}, {"move": [16, 23, 57]}]
+            },
+            {"text": "  The ssurrans' isle?", "next": 4},
             {"text": "Goodbye."}
           ]
         }
