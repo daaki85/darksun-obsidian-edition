@@ -13,7 +13,7 @@ WAIT = 1500  # milliseconds after a change, so that a run of strokes writes one
 
 class Recovery:
     def __init__(self, root):
-        self.root, self.due = root, None
+        self.root, self.due, self.old = root, None, None
         self.file = FOLDER / f"{START}{os.getpid()}-{time.time_ns()}{END}"
         root.bind("<Destroy>", lambda e: e.widget is root and self.forget(), add=True)
 
@@ -35,7 +35,8 @@ class Recovery:
             gff.write_atomic(str(self.file), json.dumps(
                 {"path": path and str(path), "layout": layout, "saved": saved}).encode())
         except OSError:
-            pass  # (a full disk or a read-only folder: the work itself goes on)
+            return  # (a full disk or a read-only folder: the work itself goes on)
+        self.drop_old()
 
     def adopt(self, file):
         """Take over the copy an editor left, as this one's. It is never without a file, even on a full disk."""
@@ -43,10 +44,19 @@ class Recovery:
         try:
             os.replace(file, self.file)
         except OSError:
-            self.file = file
+            self.old = file  # (stays until there is one under this editor's own name)
+
+    def drop_old(self):
+        if self.old:
+            try:
+                self.old.unlink()
+            except OSError:
+                return
+        self.old = None
 
     def forget(self):
         self.stop()
+        self.drop_old()
         try:
             self.file.unlink()
         except OSError:
