@@ -1,6 +1,8 @@
 """figfilm.py: film the foes of a test fight and prove, pixel by pixel, which of their pictures the game drew.
   python3 figfilm.py record DIR [SECONDS]          a fight that is on, filmed into DIR (v.raw, log.jsonl)
   python3 figfilm.py --rav record DIR [SECONDS]    the same in Wake of the Ravager ($WORK/rav.pid)
+  python3 figfilm.py [--rav] --fallen record DIR   the hit and the fallen picture (24, 25) of each foe, asked for by hand:
+                                                   neither game shows them by itself. The party guards throughout
   python3 figfilm.py [--rav] check DIR FOE=ART ... each foe's frames against art/grey-isles' ART: which of the 26
                                                    (0-14 the walking bank, 15-25 the combat bank) were on screen,
                                                    and the share of exact pixels at the best grab
@@ -24,6 +26,7 @@ from dsloader import game, ravager  # noqa: E402
 Kind = collections.namedtuple('Kind', 'pid things size camera frame turn control creature zoom')
 SL = Kind('dsun.pid', 0x6694, 0x20, 0x1178, 0x11, 0x4979, 0x21, game.CREATURE_SIZE, 1)
 RAV = Kind('rav.pid', 0x67BB, 0x25, 0x1408, 0x12, 0x426D, 0x18, ravager.CREATURE_SIZE, 2)
+HIT, FALLEN = 28, 68  # (the figures' own animation steps, in grey-isles' SCMD)
 FPS, W, H, BASE, AFTER, NEAR = 60, 320, 200, 15, range(23), 12  # (NEAR: day and night move a shade by up to 12)
 
 
@@ -43,7 +46,16 @@ def attach(kind):
     return g, ds * 16, log.game
 
 
-def record(kind, out, seconds):
+def ask(g, kind, things, at, name, now, done):
+    """Six seconds a round: the hit picture for a moment, then the fallen one, written once each."""
+    step = HIT if 1 < now % 6 < 2 else FALLEN if 3 < now % 6 < 5.5 else None
+    if step and things[0] != 0xFF and done.get(name) != (step, now // 6):
+        done[name] = (step, now // 6)
+        g.write(at + kind.frame + 6, bytes([step]))
+        g.write(at, bytes([things[0] & ~0x08 | 0x01]))
+
+
+def record(kind, out, seconds, fallen=False):
     g, ds, gd = attach(kind)
     off, seg = struct.unpack('<HH', g.read(ds + (ravager.CREATURES_PTR if kind is RAV else game.CREATURES_PTR), 4))
     os.makedirs(out, exist_ok=True)
@@ -52,13 +64,13 @@ def record(kind, out, seconds):
     film = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-f', 'x11grab', '-framerate', str(FPS), '-video_size',
                              f'{wide}x{high}', '-i', os.environ['DISPLAY'] + '+0,0', '-t', str(seconds), '-pix_fmt',
                              'rgb24', '-f', 'rawvideo', '-'], stdout=subprocess.PIPE)
-    names, start, last, pressed, n = {}, time.time(), 0, 0, 0
+    names, done, start, last, pressed, n = {}, {}, time.time(), 0, 0, 0
     with open(os.path.join(out, 'v.raw'), 'wb') as video, open(os.path.join(out, 'log.jsonl'), 'w') as log:
         while len(grab := film.stdout.read(wide * high * 3)) == wide * high * 3:
             camera = struct.unpack('<hh', g.read(ds + kind.camera, 4))
             things = g.read(ds + kind.things, 64 * kind.size)
             video.write(np.frombuffer(grab, np.uint8).reshape(high, wide, 3)[rows][:, ::kind.zoom].tobytes())
-            now, late = time.time(), time.time() - start > seconds / 3
+            now, late = time.time(), time.time() - start > seconds / 3 and not fallen
             if now - last > .25:
                 last = now
                 turn = struct.unpack('<H', g.read(ds + kind.turn, 2))[0]
@@ -75,6 +87,10 @@ def record(kind, out, seconds):
                 if (turn == 0 or turn < 4 and not late) and now - pressed > 1:
                     pressed = now
                     subprocess.Popen(['xdotool', 'key', 'g'])
+            if fallen:
+                for c, name in names.items():
+                    at = c * kind.size
+                    ask(g, kind, things[at:at + kind.size], ds + kind.things + at, name, now - start, done)
             log.write(json.dumps([n, *camera, [(name, things[c * kind.size:][:kind.size].hex())
                                                for c, name in names.items()]]) + '\n')
             n += 1
@@ -145,12 +161,13 @@ def check(kind, folder, foes):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--rav', action='store_true')
+    parser.add_argument('--fallen', action='store_true')
     parser.add_argument('command', choices=('record', 'check'))
     parser.add_argument('folder')
     parser.add_argument('rest', nargs='*')
     args = parser.parse_args()
     which = RAV if args.rav else SL
     if args.command == 'record':
-        record(which, args.folder, float(args.rest[0]) if args.rest else 66)
+        record(which, args.folder, float(args.rest[0]) if args.rest else 66, args.fallen)
     else:
         check(which, args.folder, [pair.split('=') for pair in args.rest])

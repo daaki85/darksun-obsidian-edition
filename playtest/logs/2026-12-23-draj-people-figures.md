@@ -19,7 +19,10 @@ is the second film.
 - **Look at each frame, not at a still**: a belt, a hem, hair, a poncho or a shield that stays the same while the body moves shows at
   once in play ([what moves](../../obsidian-edition/art/grey-isles/README.md)). Two figures walking past are not enough to pass a film:
   cut it into frames and look at each one enlarged.
-- 24 and 25 (hurt, fallen) are never drawn, as for every foe ([why](2026-12-22-figures-on-film.md)).
+- 24 and 25 (hit, fallen) are never drawn, as for every foe ([why](2026-12-22-figures-on-film.md)). Asked for by hand (`figfilm.py
+  --fallen record`), both came up for all seven in both games: every pixel right, Shattered Lands' Maxtlixoco (90 to 93 percent) and
+  Jaguar Warriors (97) but for the same two near-whites. Judge these two beside the poses round them too: the first ones had other
+  hair, a robe of another color in Wake, and no feather or crown.
 - `figfilm.py` calls Maxtlixoco 91 to 98 percent right in Shattered Lands and the Jaguar Warriors 89 to 98: the game shows two near-whites (46 and 52: the blades and
   the bone) a shade warmer than their numbers in the palette file. The lower numbers are poses partly behind somebody.
 - **A trap**: `ravload.sh` starts a new DOSBox and leaves the last one's window up on the same display. The film then shows the old game

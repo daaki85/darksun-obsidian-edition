@@ -188,9 +188,9 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravplay.py SECONDS STAGE OUT [TAG]` | a late fight of the running sequel played to its end, for how hard it is (RESEARCH-RAVAGER.md, "How hard is a late fight?"): its talk pressed on, ravstage.py's party of STAGE full as round 1 starts, then Computer... |
 | `ravprobe.py HEX` | a script probe for a test in Wake of the Ravager: Reyhan's talk (GPL 140 from +45, ravjump.py's place, in the Loader's obsidian-edition/dos/GPLDAT2.GFF) replaced by the script commands HEX, then return and exit. |
 | `ravquick.py` | the quick saves in the running sequel ($WORK/rav.pid): DSCLOG2's QUICK SAVES (its header's +1904 on, MAIN_TICKS at +260) and the game's words the Loader writes for them. |
+| `ravray.py` | choose the ray of Prismatic Spray in the running sequel ($WORK/rav.pid), for a test of each one. |
 | `ravring.py OUT SECONDS [PID]` | follows Wake of the Ravager's helper (DSCLOG2, header "DSCLOGR1") and appends every new ring entry (192 bytes, DSCLOG's ENTRY LAYOUT) to OUT as a hex line, polling 5 times a second, for SECONDS. |
 | `ravroute.py TX TY [PID]` | walk Wake of the Ravager's leader to world position TX, TY over any distance: a path found from the leader's feet on the game's live walk grid (the far pointer DS:0538h, 128 squares a row, one byte a 16-pixel square:... |
-| `ravray.py N\|off` | Prismatic Spray's ray in the running sequel ($WORK/rav.pid): every cast rolls N (1 red to 7 violet, 8 two rays) until `off`; memory only, never save after it |
 | `ravscare.sh [FOLDER]` | Scare in Wake of the Ravager's first fight (the Draxans' ambush in Tyr), for the saving throw's fixes: ravstart.sh FOLDER (default $WORK/rav; |
 | `ravsetitem.py ITEM OBJ[:PLUS[:SLOT[:COUNT]]] [ITEM OBJ... ...]` | a test edit (never saved) in the running sequel ($WORK/rav.pid): item ITEM (ravitems.py's numbers) made object OBJ's own item record from the Loader's copy of OBJEX.GFF (obsidian-edition/dos/OBJEX2.GFF), its plus... |
 | `ravshop.py CMD ...` | Wake of the Ravager's shops and scrolls for a test (run from playtest/; |

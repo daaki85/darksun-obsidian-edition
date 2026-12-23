@@ -147,6 +147,8 @@ bends round the waist, takes the light of the body under it, passes behind the h
 step. A hem follows the robed man's (1563), and a poncho's edge ripples over the folds below it. A garment covers the same part of
 the body in every frame, so nothing flickers from cloth to skin. The game's swordsman trails a gray streak beside his blade: only
 the blade is copied, or its tip looks forked. Look at all 26 frames beside the body they are drawn on, in both games' colors.
+The hit and the fallen picture keep the same hair, hat, colors and folds as the rest: Draj's robed people are laid along the
+thrown-back body from their own standing picture, with their own side head tipped back a quarter turn.
 
 **Faces.** The game draws no eyes on its people, only the shade of the brow. From the front that is one row right under the hair or
 hat: a shadow two pixels wide on each side, joined by red-brown over the nose (128 129 131 129 128 on 424, 130 134 131 129 134 on 924),
