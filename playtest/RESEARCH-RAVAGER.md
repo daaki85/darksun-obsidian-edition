@@ -173,7 +173,8 @@ into record 113 with the monsters' special powers left to use: 28 entries of 33 
 words, a power's uses left each; +20h when it was filled in), how many are filled at DS:654h, cleared as each is taken (62159h),
 and at +39Ch the known spells. Before a patch puts data in zeros, find the selector or segment that starts there. DSCLOG2's
 `FX_SETUP` copies the effect table to its tail before the game runs and points selector 318h and the program's one own reader
-(1C5Fh:5A4h, the line under a portrait) at the copy. The swing's `[BP+0Ah]` THAC0 holds for the call's swings (5D052h is each swing's start; the first
+(1C5Fh:5A4h, the line under a portrait) at the copy. **Any word of the game's rewritten so at start-up goes between `WW_REFS` and
+`WW_REFS_END`**, the only ones Dark Sun Recompiled reads at run time. The swing's `[BP+0Ah]` THAC0 holds for the call's swings (5D052h is each swing's start; the first
 when `[BP-16h]` = `[BP-0Ch]`). In play: a spell dropped on a member's portrait on USE is cast on that member, a
 drop on the list's panel brings the aim pointer up; the USE screen keeps its LEVEL between openings.
 

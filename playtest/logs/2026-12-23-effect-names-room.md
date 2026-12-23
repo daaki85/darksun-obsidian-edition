@@ -31,9 +31,24 @@ opened. Before is 3686829bc, after this branch. Memory edits, never saved.
 ![EFFECTS before and after, DOSBox](img/2026-12-23-effect-names/effects-dosbox.png)
 ![Erdlu Claw's name before and after, DOSBox](img/2026-12-23-effect-names/erdlu-claw-dosbox.png)
 
-RECOMPILED_PART
+## In Dark Sun Recompiled
+
+The same fight in builds of both, made here (the entry lists carried from other helpers, not yet this one's own), 14 to 20 party turns.
+Before, the names go to pieces in the same way.
+
+**The first version of the fix showed no effect at all there**: no icon, and nothing under the portraits. Recompiled keeps
+each segment as it was when the program was built, but for the words the helper lists from `WW_REFS` to `WW_REFS_END`, and
+`FX_REFS` stood outside them: the game read the table it had just been emptied of. Listed there, both readers follow the copy with no change to
+Recompiled. The final version (DSCLOG2 f28387b3) was played again in both, with every name whole and the same bytes in the game's entry.
+
+![EFFECTS before and after, Dark Sun Recompiled](img/2026-12-23-effect-names/effects-recompiled.png)
 
 ## Learned
 
+- **A word of the game's that DSCLOG2 rewrites at start-up must be between `WW_REFS` and `WW_REFS_END`**, and the change played in Recompiled:
+  DOSBox is right either way.
+- The miner's fight (`startat.py --rav 0x32 99 62`) never fills an entry: its people have no special powers. The opening street fight does, in its first rounds.
+- Two of the generated files took over 25 minutes to compile at -O3 without the helper's own lists. For a test build, compile them at -O0 (seconds)
+  and the rest at -O1 (under 2 minutes).
 - Zeros after a table in the program's file aren't free room: look for the selector or segment that starts there first.
 - `ravclick.py X Y none` on the EFFECTS screen: an icon's name needs the pointer on it, first icon at (172, 56).
