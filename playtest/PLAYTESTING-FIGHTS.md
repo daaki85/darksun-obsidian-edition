@@ -286,7 +286,10 @@ hurt or fallen](logs/2026-12-22-figures-on-film.md)
   whatever is left; a kill with attacks left keeps it (walk, ready, strike again). For a kill on
   demand, `foeset.py C hp=1`. **Arrows set in memory must be set before the fight starts**
   ([arrows in memory](RESEARCH-MEMORY.md#items-in-memory)). With no arrows at all, a click on a far foe
-  walks the member up and strikes with its melee weapon instead of shooting.
+  with the attack pointer says "Out of ammo" and puts the walk arrow back; the next click walks the member up
+  to strike with its melee weapon (logs/2026-12-23-empty-quiver-label.md). Wake of the Ravager bars
+  the attack pointer instead, and a stack made 0 in memory still shoots there. A held foe's label is "Hits" whatever the weapon: free it (its effect 34) to
+  compare numbers.
 - **Readying arrows in a fight** (logs/2026-11-14-quiver-turn.md): on the member's turn, I, then
   the quiver (66,26) and a backpack cell (195,26) by clicks; another member's arrows: its portrait
   (20,63 the second), its quiver, the archer's portrait (20,104 the third), the archer's quiver
