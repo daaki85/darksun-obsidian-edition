@@ -303,9 +303,9 @@ class LeftoverTests(unittest.TestCase):
 
     def test_fine_bow_waits_on_the_arrows(self):
         """ravkitstart.fine_bow names the bow only once the starting arrows are in: a full pack leaves it plain
-        (tried again in a later pass, not marked done); with room, the arrows in and then the bow named, by its
-        name word alone (the arrows' moves relink the records)."""
-        from dsloader import ravkitstart, specialize
+        (tried again in a later pass, not marked done); with room, the arrows in and then the bow named and given
+        its picture, by those words alone (the arrows' moves relink the records)."""
+        from dsloader import ravgear, ravkitstart, specialize
         bow = bytearray(23)
         struct.pack_into("<H", bow, game.ITEM_TYPE, 18)
         gd = FakeGame()
@@ -319,11 +319,13 @@ class LeftoverTests(unittest.TestCase):
             self.assertEqual(gd.written, [])
         with mock.patch.object(specialize, "kind_of", return_value=weaponchoice.BOW), \
                 mock.patch.object(game, "far_pointer", return_value=0x60000), \
+                mock.patch.object(ravarrows, "objects_ready", return_value=True), \
                 mock.patch.object(ravarrows, "starting_arrows", return_value=lines):
             out = ravkitstart.fine_bow(gd, 0)
         self.assertEqual(out, ["Lex starts with a Fine Bow (+1 to hit): a Spellarcher's"] + lines)
-        self.assertEqual(gd.written, [(0x60000 + 4 * game.ITEM_SIZE + game.ITEM_NAME,
-                                       struct.pack("<H", ravager.FINE_BOW_NAME))])
+        at = 0x60000 + 4 * game.ITEM_SIZE
+        self.assertEqual(gd.written, [(at + game.ITEM_NAME, struct.pack("<H", ravager.FINE_BOW_NAME)),
+                                      (at, struct.pack("<h", -ravgear.FINE_BOW)), (at + 12, bytes(2))])
 
     def test_strays_on_the_sequels_names(self):
         """return_strays with the sequel's names: another member's chill arrows back onto the Spellarcher's stack;
