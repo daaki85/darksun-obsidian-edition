@@ -7168,9 +7168,9 @@
                           ],
                           "else": [
                             {
-                              "message": "The ring and the relic fit, but the stone stays cold. Marks like claws run round the door."
+                              "message": "The ring and the relic fit, but the stone stays cold. Marks like claws run around the door."
                             },
-                            {"message": "The marks are faint, as if they wait for a darker sky."}
+                            {"message": "The marks are faint, as if they're waiting for a darker sky."}
                           ]
                         }
                       }

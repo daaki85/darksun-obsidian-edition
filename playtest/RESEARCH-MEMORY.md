@@ -34,6 +34,11 @@ raised before stopping.
   (`SHEET_CLASSES`, 13 a ranger) and its flags (0200h a ranger, 0040h a gladiator). **party.py's
   classes don't tell a human**: a human who dual-classed lists two; read the race (sheet +18h, 1
   human) before making a priest with turnsetup.py (a human's added class is level 0).
+- **A member dropped from the party** (VIEW CHARACTER's DROP) keeps the creature record in its slot, name, hit points and
+  status Okay; what goes is the figure, the slot's entry in the things table (`gd.combatant_creature(slot)` is None; one dead or
+  out cold keeps it). The next area change gives every item and list a new number but the record's three list heads stay as they
+  were, so they lead to somebody else's items. `gd.in_party(slot)` tells, in both games.
+  [Draj](logs/2026-12-23-draj-side-by-side.md)
 - **A creature's name** for a test: its record's +28h (16 bytes); the Loader's lists that go by
   name (`cahulaks.big_table`) follow within a pass.
 - **An item type's record**: `gd.item_type_record(item)` through live.py reads an item's 20-byte

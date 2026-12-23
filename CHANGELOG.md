@@ -63,6 +63,19 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Three faults in the games' own code** (both games, #1419, branch `claude/use-button-and-queues`; found by ElWardoLoco's Preserver Decomp).
+**Fixed: the game**: with 100 timed effects running, a new spell's effect never ended (`timed_events_full`: the one with the least time left
+now ends early to make room). Seven answering spells at once, as from a Fireball on seven wearers of Cloak of Fear, froze the fight
+(`spell_queue_full`). The spell sign on an item's box went by another item's plus (`use_sign_own_plus`; no item of the games' own shows it).
+**Dev**: `test_original_faults.py`, `playtest/fillevents.py`, `ravkeys.py effect` takes a spell and charges. Byte patches only: DSCLOG and DSCLOG2 are unchanged.
+
+**The enemies cast their strongest spells** (both games, #1415, branch `claude/enemy-strong-spells`). **Fixed: the game**
+(`enemyspells.py`): its own enemies carry spells that they never cast:
+Flame Strike in Shattered Lands, looked up by a signed byte, and Chain Lightning, Prismatic Spray, Incendiary Cloud, Meteor
+Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. Now they do, and those fights are
+somewhat harder ([played](playtest/logs/2026-12-23-enemy-strong-spells.md)). **Dev**: `ravstage.py`, `ravplay.py`, `RAV_FIRST` and `RAV_STRONG` of `ravdice.py`.
+A box on the Options tab puts the old way back at once, in Dark Sun Recompiled too.
+
 **No yellow paint from bone, ring and studded armor** (both games, #1417, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
 turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
@@ -102,6 +115,11 @@ shape and shimmers on its blade or head. **Fixed**: weapons in the wrong fist in
 throws; the javelin in the hand not drawn; the thri-kreen throwing from its bow and carrying one across its jaws; in Wake of the
 Ravager the party stood about ten pixels right of its squares and nine below. **Dev**: `partyweapons.py` and its drawings,
 `party-weapons.txt`, replace `spritemelee.py`; each picture frame has its own fixed room; `tests/test_partyweapons.py`.
+
+**The Isles' lines read against the whole writing guide** (Shattered Lands, #1421, branch `claude/draj-isles-writing-review`). **Changed**:
+23 lines of talk and narration, six item texts and Alagorn's story of the Grey Scale chest: "it", "he" and "they" with nobody
+named, phrases that came up in line after line (a dead man "still holding" something), flat endings. The halflings' cure no longer
+claims to be one dose when the Druid's pot holds three. The Old Watcher tells of the broken sledge only when asked about the ruts.
 
 **Three ways a fight could stop** (both games, #1408, branch `claude/fight-freeze`). **Fixed**: an archer under Computer Control with no
 arrow left and nobody in reach ends its turn: since the turn is kept for a dry quiver (2026-11-14) it shot an empty bow for ever. Scrolling the view in a
@@ -270,6 +288,13 @@ awards out of order, and guards who stood idle after an alarm.
 
 **Draj's three maps are 46, 47 and 48** (#1414, branch `claude/draj-map-numbers`; kept out of players' games). **Changed**: they were
 17, 23 and 32, and a player's own map on one of those would have been left out once Draj opens.
+
+**A member dropped from the party no longer takes the others' weapons along** (#1418, branch `claude/draj-casting-plays`). **Fixed** (both
+games): the game leaves a dropped member's record in its slot, and after an area change its item lists point at other people's
+items. The Loader mended those lists as if the member were there: a party member's weapons could go for good (since 2.21.6), and
+"take all" could hand loot to nobody. Such a slot counts as empty now (`GameData.in_party`), so its dances, fights and lost items
+are out of the dice log too. **Dev**: `playtest/castfight.py` plays a fight with spells by a plan file. The end of Draj played by a
+party that casts and by parties of three and two.
 
 **Kurzak sells weapons** (Shattered Lands, #1362, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40

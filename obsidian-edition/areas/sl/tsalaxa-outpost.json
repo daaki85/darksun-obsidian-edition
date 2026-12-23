@@ -2311,7 +2311,7 @@
           ]
         },
         {
-          "text": "They are ssurrans. In Draj, their young fetch a fair price at the arenas.",
+          "text": "They are ssurrans. The arena in Draj pays well for their young.",
           "answers": [
             {
               "text": "  We'll keep quiet.",
@@ -2342,7 +2342,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "You found him! Is that the cure?",
+          "text": "You found the Druid! Is that the cure?",
           "if": {"has": {"item": "cure"}},
           "unless": "Heir cured",
           "answers": [
@@ -2403,7 +2403,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "A year, and it was not him. This ring was on its hand. Take it, and find where that thing came from.",
+          "text": "For a year, that was not my husband. This ring was on its hand. Take it, and find where that thing came from.",
           "if": "Patriarch unmasked",
           "actions": [
             {"give": {"item": "signet"}},
@@ -2579,7 +2579,7 @@
                   }
                 },
                 {
-                  "message": "'Then the tribe will walk your sands for you,' the shaman says. 'We will not carry your goods. We will be paid.'"
+                  "message": "'Then the tribe will walk the silt for you,' the shaman says. 'We will not carry your goods. We will be paid.'"
                 },
                 {"set": "Pact"},
                 {"message": "The party gains 10,000 experience points!"},
@@ -2593,7 +2593,7 @@
           "answers": [{"text": "  Then it's settled.", "next": 32}]
         },
         {
-          "text": "My husband kept this shield over his bed. It is true iron. Take it. I would rather you had it than the wall.",
+          "text": "My husband kept this iron shield over his bed. Take it. I would rather you had it than the wall.",
           "actions": [
             {"give": {"gift": "Ironbulwark"}},
             {
@@ -2768,7 +2768,7 @@
       "group": "Young",
       "talk": [
         {
-          "text": "Unscaled ones. Have you come to take more of us to the arenas?",
+          "text": "Unscaled ones. Have you come to take more of us to the arena?",
           "answers": [
             {"text": "  No. We came to get you out.", "next": 3},
             {"text": "  Who are you?", "next": 2},

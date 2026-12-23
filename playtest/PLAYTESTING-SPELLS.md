@@ -211,6 +211,32 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   play](logs/2026-12-04-psionic-defence-modes.md)). Wake of the Ravager's side, and aiming a spell in
   its fights: [its spells](RESEARCH-RAVAGER.md#its-spells).
 
+### A whole fight with spells
+
+Computer Control never casts, so a fight it plays says how hard that fight is for weapons alone
+([Draj's plays](logs/2026-12-23-draj-side-by-side.md)). `castfight.py 900 PLAN` plays one with spells: each caster casts by a plan
+file, one spell a turn, and Computer Control does the rest.
+
+```
+1 strongman Hold Person
+1 area48 Flame Strike
+2 near Magic Missile
+3 m3 Stoneskin
+```
+
+- **Once for a game folder**, teach it the pages: the USE screen open on a caster's first page, then `castfight.py learn Wizard 1 2 3 5`
+  (the levels as the LEVEL button steps through them), and the same with `Priest`.
+- **The armor off first**: a wizard in armor can't cast, and a helm counts as armor. The screen still says 5 spells left and
+  the icons are plain, but no cast comes.
+- **Protection before the talk that starts the fight** (Stoneskin on the casters, Haste). Without it archers and swordsmen
+  hit the casters before nearly every turn, and a caster hit before its turn has every icon crossed out. The same party lost
+  to Maxtlixoco without protection and beat him with it.
+- **"No slot gone yet"** isn't a miss: Hold Person takes its slot when the last target is chosen. The dice log has the saves.
+- **A Lightning Bolt runs on past its target**: it hit the party's own gladiator twice, and Cermak too. Aim along a line with no friend on it.
+- **Escape** on the bare map asks EXIT: SAVE GAME?. Leave the USE screen by RETURN TO GAME (266,171), an aim by a right-click. The
+  right-click also passes the turn.
+- **Computer Control does nothing while the pointer is a sword or an aim** (DS:11B8h not 1): `pointer.py walk 160 150`, and it goes on.
+
 ### Rests for a test
 
 - `pens-fire-count4`, `ringrest.sh`; each rest test from a fresh load (two rests bring Kurzak's

@@ -165,9 +165,7 @@ def archer_level(sheet: bytes, in_party: bool) -> int:
 
 
 def is_spellarcher(gd: GameData, member: int) -> bool:
-    rec = gd.creature(member)
-    return (len(rec) >= game.CREATURE_SIZE and bool(rec[game.CREATURE_NAME])
-            and kits.SPELLARCHER in gd.kit_ids(member))
+    return gd.in_party(member) and kits.SPELLARCHER in gd.kit_ids(member)
 
 
 def knows(gd: GameData, member: int, spell: int) -> bool:

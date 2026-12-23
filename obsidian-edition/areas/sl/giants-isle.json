@@ -6082,7 +6082,7 @@
           "answers": [{"text": "  They're all yours.", "next": 11}]
         },
         {
-          "text": "It's still eating my erdlus! The cove's to the east, past the big hut.",
+          "text": "Something's still eating my erdlus! The cove's to the east, past the big hut.",
           "if": "Cove asked",
           "answers": [{"text": "  Do the shapechangers ever come here?", "next": 7}, {"text": "Goodbye."}]
         },
