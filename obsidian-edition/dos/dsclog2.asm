@@ -20298,6 +20298,8 @@ stink_swing:
         add word [bp + 0x0A], SP_TO_HIT
 .winds: cmp word [bp + 0x16], 1         ; (Reverse Winds: a missile from or at a creature in the winds, RW_IN_T)
         jle .pained
+        call pp_fighting                ; (not on the shot that starts a fight: it comes before the first round,
+        jz .pained                      ;   with the last fight's marks still up)
         push word rw_in_t
         call tail_call
         je .gusty

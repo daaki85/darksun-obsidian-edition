@@ -2650,8 +2650,8 @@ class RavDiceLog(dicelog.DiceLog):
 
     def in_winds(self, combatant: Optional[int]) -> bool:
         """Whether COMBATANT is in Reverse Winds' swirl (DSCLOG2's RW_NOW or RW_LAST: WW_GATE's marks, this round's and
-        the last's)."""
-        if combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(RW_HDR_END):
+        the last's), never out of a fight: the shot that starts one comes with the last fight's marks still up."""
+        if not self.game.fight_on() or combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(RW_HDR_END):
             return False
         seg, = struct.unpack("<H", self.guest.read(self.tsr_hdr + dicelog.TSR_TAIL_SEG, 2))
         off, = struct.unpack("<H", self.guest.read(self.tsr_hdr + RAV_RW_OFF, 2))

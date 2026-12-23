@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Reverse Winds and the shot that starts a fight** (Wake of the Ravager, branch `claude/winds-opening-shot`, seen in play).
+**Fixed: DSCLOG2**: the shot that opens a fight comes before its first round, so it still had the last fight's -5 (#1370
+ended it at the first round). STINK_SWING and the combat log now count the winds only in a fight.
+
 **Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
 day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
 **Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the
