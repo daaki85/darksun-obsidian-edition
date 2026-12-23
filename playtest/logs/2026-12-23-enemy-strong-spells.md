@@ -17,3 +17,6 @@ ended its turns. Each cast was read from the creature's own count going down (PL
 - **Four templars together cast little**: the game's aim takes off the friends in a spell's area. Two of them, apart, cast
   Firestorm at once.
 - `ravdice.py` now follows the box, as the Loader's window does.
+- **On Dark Sun Recompiled the same**, the box on, with no build or list of its own (the Loader writes the game's memory): Dakaren
+  and the Druid cast Flame Strike on their first turns, and Wake's Lord Warrior cast Chain Lightning, Meteor Swarm, Prismatic
+  Spray (Petrified on three of the party) and Incendiary Cloud within a minute.
