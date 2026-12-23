@@ -79,6 +79,7 @@ def _plate(x, y, left, top, light) -> Tone:
     return (.8 * light + GRAIN[y % 5][x % 7] * .03 if light > .3 else .4 * light + .04), None
 
 
+MIX = ((0, 1, 0, 0, 1), (1, 0, 0, 1, 1), (0, 0, 1, 1, 0), (0, 1, 1, 0, 0), (1, 1, 0, 1, 0), (0, 0, 1, 0, 1), (1, 0, 1, 0, 0))
 # The unevenness of the games' own mail (picture 1484), brighter and darker than the light alone would have it.
 GRAIN = ((0, 1, -1, 0, 2, -2, 0), (-1, 0, 2, -1, 0, 0, 1), (1, -2, 0, 1, -1, 2, 0), (0, 1, -1, 0, 1, -1, -2), (2, 0, 1, -2, 0, 0, -1))
 
@@ -94,13 +95,15 @@ class Shade(int):
 
 
 # Old bone, yellower than the sand and than a Cleric's robe. The sequel's nearest colours to these are its skin.
-BONE = tuple(map(Shade, (207, 205, 168, 168, 199, 171, 172, 63), (231, 229, 228, 227, 227, 226, 225, 224)))
+BONE = ((Shade(207, 231),), (Shade(205, 229), Shade(204, 230)), (Shade(194, 228), Shade(205, 229)),
+        (Shade(206, 228), Shade(168, 227)), (Shade(168, 227), Shade(60, 228)), (Shade(169, 226),),
+        (Shade(170, 225), Shade(199, 226)), (Shade(171, 224),))
 
 
 class Kind(NamedTuple):
     """One kind of armour: its SHADES, dark to light, its TONE, its shoulder GUARD's rows, whether it is MAIL (sleeves
     and leggings) and whether it stands OFF the shoulder by a pixel."""
-    shades: Tuple[int, ...]
+    shades: tuple  # (of colours, or of tuples of them to be mixed)
     tone: Callable[..., Tone]
     guard: Tuple[Row, ...]
     mail: bool = False
@@ -109,12 +112,16 @@ class Kind(NamedTuple):
 
 SMALL_GUARD = ((1, 3), (0, 4), (0, 4))
 SCALE_GUARD = ((1, 4), (0, 5), (0, 5), (0, 5))
-LEATHER = Kind((254, 207, 204, 205, 205, 201, 168), _plain, SMALL_GUARD)
-STUDDED = Kind((254, 129, 129, 203, 128, 179), _studs, SMALL_GUARD)
-RING = Kind((254, 129, 129, 204, 207, 205), _rings, SMALL_GUARD, mail=True)
+# The shades are those of the kinds' own pictures in the pack (objects 1022-1038). Where a step names two or three,
+# they are mixed at random, as the games' artists mixed them.
+LEATHER = Kind((129, (129, 134), (134, 128), (135, 134), (136, 135), (136, 137), 138, 139), _plain, SMALL_GUARD)
+STUDDED = Kind((207, (207, 129), (205, 58), (74, 205), (205, 74), (130, 59), 130), _studs, SMALL_GUARD)
+RING = Kind((208, (207, 209), (194, 207), (58, 210), (194, 206), 206, 60), _rings, SMALL_GUARD, mail=True)
 SCALE = Kind(BONE, _scales, SCALE_GUARD, off=True)
-CHAIN = Kind((254, 17, 69, 48, 48, 49, 24, 50, 213, 214), _chain, SMALL_GUARD + ((0, 4),), mail=True)
-PLATE = Kind((18, 21, 23, 26, 28, 30, 52, WHITE), _plate, SCALE_GUARD + ((1, 4),), off=True)
+CHAIN = Kind((208, 209, (209, 48), 210, (211, 49), (211, 212), (212, 50), 213, (214, 51), 215), _chain,
+             SMALL_GUARD + ((0, 4),), mail=True)
+PLATE = Kind((209, (210, 48), (211, 49), (212, 50), 213, (213, 27), (214, 51), (215, 52), WHITE), _plate,
+             SCALE_GUARD + ((1, 4),), off=True)
 GREY_SCALE = SCALE._replace(shades=(17, 20, 22, 25, 28, 31, 52))
 DRAKE = SCALE._replace(shades=(208, 188, 53, 54, 55, 56, 57))
 SHIMMER = PLATE._replace(shades=(17, 20, 23, 26, 28, 31, 52, WHITE), tone=_plain)
@@ -246,7 +253,7 @@ def _light(piece: Cells, source) -> Dict[sp.Point, float]:
         rank = bisect_left(order, value) / max(1, len(order) - 1)
         edge = (.5 + .25 * ((x - 1, y) not in piece) - .3 * ((x + 1, y) not in piece)
                 + .25 * ((x, y - 1) not in piece) - .25 * ((x, y + 1) not in piece))
-        light[x, y] = min(1, max(0, .45 * rank + .55 * edge))
+        light[x, y] = min(.88, max(0, .45 * rank + .55 * edge))  # (the brightest glint is the shoulder's)
     return light
 
 
@@ -277,6 +284,15 @@ def _dome(guard: Cells) -> Dict[sp.Point, float]:
                                       + ((y - top - .2 * (height - 1)) / height) ** 2) ** .5) for x, y in guard}
 
 
+def _worn_dome(guard: Cells, source) -> Dict[sp.Point, float]:
+    """_dome's light with some of the folds under it, so no two guards are alike."""
+    from .spritegear import _LIGHT
+    own = {(x, y): _LIGHT.get(int(source[y][x]), 0) if source[y][x] is not None else 0 for x, y in guard}
+    order = sorted(own.values())
+    return {(x, y): max(0, min(1, light + .3 * (bisect_left(order, own[x, y]) / max(1, len(order) - 1) - .5)))
+            for (x, y), light in _dome(guard).items()}
+
+
 def _whole(cells: Cells) -> Cells:
     """CELLS without the odd pixels at an ear's tip or past a robe's hem."""
     return set().union(*(piece for piece in _pieces(cells) if len(piece) > 2))
@@ -288,7 +304,8 @@ def _lay(out, cells: Cells, kind: Kind, light: Callable[[Cells], Dict[sp.Point, 
         left, top = min(x for x, _ in piece), min(y for _, y in piece)
         for (x, y), value in light(piece).items():
             place, own = kind.tone(x, y, left, top, value)
-            out[y][x] = own if own is not None else kind.shades[max(0, min(last, round(place * last)))]
+            shade = own if own is not None else kind.shades[max(0, min(last, round(place * last)))]
+            out[y][x] = shade[MIX[y % 7][x % 5] % len(shade)] if isinstance(shade, tuple) else shade
 
 
 def _shoulder_points(pose, body: Body, parts) -> List[Tuple[int, int, int, int]]:
@@ -414,11 +431,11 @@ def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: 
                 cells -= elbow
             if kind.tone is _plate:
                 for x, y in elbow - covered:
-                    out[y][x] = kind.shades[1]
+                    out[y][x] = 209
         drawn[ARMS] = _whole(cells - shoulders - covered)
         _lay(out, drawn[ARMS], kind, _round if kind.mail else light)
     for guard in guards:
-        _lay(out, guard, worn[CHEST], _dome)
+        _lay(out, guard, worn[CHEST], lambda piece: _worn_dome(piece, source))
     if CHEST in worn:
         drawn[CHEST] = shoulders
     return drawn
