@@ -52,6 +52,20 @@ class ItemTests(unittest.TestCase):
                 self.assertLess(len(widesheet.BLURBS[notes[short]]), 128)
                 self.assertIn(full, told)
 
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs the game's files")
+    def test_a_shops_manual_with_new_items_off(self):
+        """A copy without the mod's books (new items off) gets them for a layout's shop, the game's picture of the
+        manual's number moved as ever; one that has them gets nothing more."""
+        from dsloader import areaart, gff, icons, tome
+        with open(os.path.join(os.environ["DSUN_SL"], "SEGOBJEX.GFF"), "rb") as f:
+            chunks = gff.read_gff(f.read())
+        made = areaart.books(chunks)
+        for book in tome.BOOKS:
+            icon, = struct.unpack_from("<H", made["OJFF", book.object], icons.OJFF_ICON)
+            self.assertIn(("RDFF", book.object), made)
+            self.assertIn(("BMP ", icon), made)
+        self.assertEqual(areaart.books({**chunks, **made}), {})
+
     def test_a_layouts_cloak_of_protection(self):
         """The Cloak Seller's +2 is of the mod's Cloak of Protection type, so its plus counts, and keeps its own
         picture; the mod's +1 keeps its own. Alagorn knows both."""

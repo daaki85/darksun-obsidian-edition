@@ -6203,7 +6203,8 @@
       "mood": "merchant",
       "group": "Trader",
       "shop": [
-        {"item": "fire-ring"}, 1447,
+        {"item": "fire-ring"},
+        1447,
         {"gift": "Veiled Robe"},
         {"gift": "Metal Great Sword"},
         {"gift": "Metal Lotulis"},
@@ -6528,6 +6529,8 @@
       [102, 41, "full"]
     ]
   },
-  "items": {"mysk": {"base": 1502, "name": "Worn Mysk"},
-    "fire-ring": {"base": 1509, "name": "Ring/FireResist", "icon": "fire-ring", "power": 88, "value": 15000}}
+  "items": {
+    "mysk": {"base": 1502, "name": "Worn Mysk"},
+    "fire-ring": {"base": 1509, "name": "Ring/FireResist", "icon": "fire-ring", "power": 88, "value": 15000}
+  }
 }

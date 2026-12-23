@@ -19,12 +19,11 @@ have walk and combat banks for these four pieces.
 * `harpoon` uses the right-hand bone polearm grip.
 * `staff` uses the two-handed staff poses and weathered bone.
 * `javelin` is the harpoon's shaft with a knapped obsidian point. Wake's copy is the same picture in its colours.
-* `displacement-cloak` is the game's own cloak shape in pale sand cloth with a brown lining, with sparks in the
-  water blues each game cycles.
-* `arachnida-cloak` and `protection-cloak-2` keep the fall of the game's own cloak: black with a pale web and a red
-  spider, and royal blue with a gold lining.
-* `smoking-mirror` is the obsidian dagger with violet on its polished flat, `maca` the club with obsidian teeth,
-  `fire-ring` a ring with a flame for its stone, and `quickness-manual` a closed book in green.
+* `displacement-cloak`, `arachnida-cloak` and `protection-cloak-2` hang as the game's Living Cloak does: cream with a brown
+  lining and blue glints, near-black silk with thin threads and a red spider, and royal blue with a gold edge.
+* `smoking-mirror` is a black glass dagger with violet in the blade, `maca` a club with obsidian teeth, `fire-ring` a ring
+  with a flame for its stone, and `quickness-manual` a closed green book. `tally-cord` is knotted hemp, `skimmer-key` a key.
+* Codex drew these but the maca; `../../item-icons` holds its drawings of older items.
 
 The thri-kreen has no class outfit. Its two weapon banks live under
 `313/Thri-kreen`. An empty layer in a particular pose leaves the figure

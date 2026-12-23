@@ -7,6 +7,16 @@ from . import areanumbers, art, dataitems, game, icons, isles, islesart, ravager
 TITLES = {"sl": "Shattered Lands", "wotr": "Wake of the Ravager"}
 
 
+def books(chunks):
+    """The Tome of Understanding and the Manual of Quickness in Action where CHUNKS lack them: a shop may sell one."""
+    from . import tome, worldgear
+    header, made = worldgear.header_numbers(chunks).get(tome.SCROLL_TYPE, 0), {}
+    for book in tome.BOOKS:
+        if ("OJFF", book.object) not in chunks:
+            made.update(tome.object_chunks({**chunks, **made}, header, book))
+    return made
+
+
 def modded(game_id, chunks):
     """What the mod draws anew or adds in its copy of the objects file (icons.py's and ravager.py's), so the
     editor shows, and a map of the other game borrows, what the player sees."""
@@ -14,7 +24,7 @@ def modded(game_id, chunks):
     wake = game_id == "wotr"
     steps = ((ravfigures.object_chunks, lambda c: npcgear.object_chunks(c, wake=True), tyrfeyrs.object_chunks,
               lambda c: elvenevenings.object_chunks(c, wake=True)) if wake else
-             (celgor.figure_chunks, champions.body_chunks, elvenevenings.object_chunks, npcgear.object_chunks))
+             (celgor.figure_chunks, champions.body_chunks, elvenevenings.object_chunks, npcgear.object_chunks, books))
     made = {}
     for step in steps:
         try:
