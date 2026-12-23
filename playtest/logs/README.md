@@ -917,5 +917,6 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-item-icons.md) | Codex's item icons in both games' packs, and Alagorn's 67 stories as reworded |
 | [2026-12-23](2026-12-23-weapons-in-hand.md) | The party's weapons in the hand while walking and fighting, before and after in both games; the walk no slower |
 | [2026-12-23](2026-12-23-creature-spells.md) | Creatures casting spells picked in the area editor, the mod's own among them, in both games; Harm in Shattered Lands mended |
+| [2026-12-23](2026-12-23-enemy-strong-spells.md) | The strongest spells of the games' own enemies, with the Options tab's box off and on, both games |
 | [2026-12-23](2026-12-23-fight-freezes.md) | A computer-run archer with no arrows, the view scrolled in a foe's turn, and questions in the middle of a fight, both games |
 | [2026-12-23](2026-12-23-more-map-numbers.md) | Map numbers up to 98 in both games, tried with a throwaway build: doors, saves, a save with all 98 maps, maps taken away, two maps on one number |

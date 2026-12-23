@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A switch for the enemies' strongest spells** (both games, branch `claude/enemy-strong-spells`). **New**: *Enemies cast their
+strongest spells* on the Options tab, off at first (`enemyspells.py`). The games' own enemies carry spells they never cast:
+Flame Strike in Shattered Lands, looked up by a signed byte, and Chain Lightning, Prismatic Spray, Incendiary Cloud, Meteor
+Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. It works at once, in Dark Sun Recompiled too.
+
 **Spells of its own for a creature of the area editor's** (both games, branch `claude/creature-spells`). **New**: **Sheet →
 Magic → Spells of its own** picks a creature's spells one by one, the mod's among them (`areacasts.py`, `areaeditspells.py`):
 up to 7 in Shattered Lands and 15 in Wake. DSCLOG and DSCLOG2 keep a table of them and the computer weighs, aims and casts

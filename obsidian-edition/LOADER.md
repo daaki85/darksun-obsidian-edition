@@ -284,6 +284,7 @@ The [squares in reach](FEATURES.md#squares-in-reach) (**R** in a fight) and [sho
 | Helms give AC 1 (the game's helms give none) | on | at once | [Helms](FEATURES.md#helms-give-ac-1) |
 | Kits: three for each class and some for multiclass characters, one a character, each giving something and costing something (chosen on the creation panel's KIT page, or after DUAL by a human with none) | on | new characters, and a human's DUAL | [Kits](FEATURES.md#kits); [every kit](KITS.md) |
 | Fuller starting gear: new characters (and the game's own party) also get a weapon they can use, a sling, and leather armour where they may wear it | on | new characters (the game's own party: in a new game) | [Starting gear](FEATURES.md#fuller-starting-gear) |
+| Enemies cast their strongest spells (off at first): in Shattered Lands druids cast Flame Strike; in Wake of the Ravager strong wizards cast Chain Lightning, high templars Blade Barrier and Firestorm, and the Lord Warrior spells up to Meteor Swarm | off | at once (a caster already in a fight: from its next) | [Strongest spells](FEATURES.md#the-enemies-strongest-spells) |
 
 **New content** (the tab's note: "People, a quest, an arena bout and items:
 from the next start, in places not yet visited. What a saved game already has

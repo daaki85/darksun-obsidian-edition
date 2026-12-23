@@ -287,6 +287,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaquests.py` | a map's own Journal quests, from its layout to `quests.py`'s table, and the maps' names for the Journal's headings | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areamusic.py` | a map's own song or CD tracks, from its layout to the copies of `RESOURCE.GFF` or `DJ.DAT`, and the songs in words for the editor | [AREAS: the maps' music](DEVELOPMENT-AREAS.md#the-maps-music) |
 | `areacasts.py`, `areaeditspells.py` | a placed creature's own spells: which it can have, how the computer picks them, the lists written to the helpers; and the editor's window for them | [AREAS: a creature's own spells](DEVELOPMENT-AREAS.md#a-creatures-own-spells) |
+| `enemyspells.py` | the strongest spells of the games' own enemies, cast only with the Options tab's box ticked | [RULES: the enemies' strongest spells](DEVELOPMENT-RULES.md#the-enemies-strongest-spells) |
 | `areasheet.py` | the editable fields of a placement's own RDFF | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areapowers.py` | the NPC casting lists, read from the installed program | [AREAS: NPC spell selection](DEVELOPMENT-AREAS.md#npc-spell-selection) |
 | `areaart.py` | art references resolved against the two installations | [AREAS: borrow pictures from the other game](DEVELOPMENT-AREAS.md#borrow-pictures-from-the-other-game) |
