@@ -1959,7 +1959,9 @@ class Story:
             for x, y, _, _, n in entries:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
-        parts = self.numbers.moved(areanumbers.OBJECT, [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors])
+        places = [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors]
+        parts = self.numbers.moved(areanumbers.OBJECT, places)
+        self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
                         "sight attacked killed light spells")

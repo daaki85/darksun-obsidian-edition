@@ -1,0 +1,378 @@
+"""Spells of its own for a creature of the area editor's maps (dsloader/areacasts.py): the list a layout gives, the
+numbers and the marker it is kept by, the table the Loader writes, and both helpers' OWN SPELLS at the games'
+patched places in an emulated CPU, on fake creatures. The game's files (DSUN_SL, DSUN_WOTR) and unicorn where needed."""
+import json
+import os
+import shutil
+import struct
+import sys
+import unittest
+from types import SimpleNamespace
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+from dsloader import areaart, areacasts, areanumbers, areas, areastory, dataitems, game, gamepatch, ravager  # noqa: E402
+
+try:
+    from unicorn import Uc, UC_ARCH_X86, UC_HOOK_INTR, UC_MODE_16
+    from unicorn import x86_const as r
+except ImportError:
+    Uc = None
+
+GAMES = {"sl": os.environ.get("DSUN_SL"), "wotr": os.environ.get("DSUN_WOTR")}
+FILES = unittest.skipUnless(all(GAMES.values()), "DSUN_SL and DSUN_WOTR not set")
+CASTER = {"sl": 258, "wotr": 369}  # (a defiler of each game)
+# A list of each game: an attack of the game's own, one of the mod's, a spell for itself, a heal.
+SPELLS = {"sl": [8, 200, 12, 71], "wotr": [8, 322, 12, 117]}
+TSR, DS, SS, CODE = 0x1000, 0x6000, 0x7000, 0x5000
+CREATURES, SHEETS, WEIGHTS = 0x4000, 0x4200, 0x4400
+
+
+class Machine:
+    """The helper of GAME in an emulated CPU, with one creature (thing 5) whose sheet has SET."""
+    SL = dict(things=0x3972 - 0x4356, creature=0xC37, creatures=0x1665, size=0x3A, sheets=0x1661, sheet=0x47, set=0x3E,
+              effects=(0x3BF6 - 0x4356, 0x106, 0x1E24, 10), places=(0x669D, 0x20))
+    WOTR = dict(things=0x3F49 - 0x47E0, creature=0xC34, creatures=0x19C9, size=0x31, sheets=0x19C5, sheet=0x42, set=0x38,
+                effects=(0x3E71 - 0x47E0, 0x24D, 0x2100, 10), places=(0x67C5, 0x25))
+
+    def __init__(self, variant, casts, chosen, hp=(20, 20), effect=None):
+        from test_dsclog import HDR_SIG, install_at, load_image, real_mode_interrupt
+        self.wake = variant == "wotr"
+        at = self.at = self.WOTR if self.wake else self.SL
+        mu = self.mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
+        if self.wake:
+            from dsloader import ravlog
+            from test_dsclog_drawing import build
+            from test_ravkits import ASM
+            exe, sym = build(ASM)
+            image = bytearray(exe[struct.unpack_from("<H", exe, 8)[0] * 16:])
+            hdr, vector, handler = image.find(ravlog.HDR_SIG), ravager.VEC_SITE, sym["site_int"]
+            struct.pack_into("<H", image, hdr + areacasts.TAIL_SEG, TSR + sym["TAIL_PARAS"])
+        else:
+            image = bytearray(load_image())
+            hdr, vector = image.find(HDR_SIG), gamepatch.VEC_CR_SPELLS
+            handler, = struct.unpack_from("<H", image, install_at(image, vector) + 4)
+            struct.pack_into("<H", image, hdr + areacasts.TAIL_SEG,
+                             TSR + struct.unpack_from("<H", image, hdr + areacasts.TAIL_SEG + 2)[0])
+        mu.mem_write(TSR * 16, bytes(image))
+        mu.mem_write(vector * 4, struct.pack("<HH", handler, TSR))
+        guest = SimpleNamespace(read=lambda a, n: bytes(mu.mem_read(a, n)), write=lambda a, b: mu.mem_write(a, b),
+                                allow=lambda spans: None)
+        areacasts.Table(variant).update(SimpleNamespace(own_casts=casts, rules=game.RULE_NEW_SPELLS, guest=guest),
+                                        TSR * 16 + hdr)
+        mu.mem_write((DS + at["things"]) * 16 + at["creature"] + 5 * 3, struct.pack("<H", 7))
+        mu.mem_write(DS * 16 + at["creatures"], struct.pack("<HH", 0, CREATURES))
+        mu.mem_write(DS * 16 + at["sheets"], struct.pack("<HH", 0, SHEETS))
+        creature = CREATURES * 16 + 7 * at["size"]
+        mu.mem_write(creature, struct.pack("<h", hp[0]))
+        mu.mem_write(creature + 4, struct.pack("<H", 3))
+        sheet = SHEETS * 16 + 3 * at["sheet"]
+        mu.mem_write(sheet + 8, struct.pack("<h", hp[1]))
+        mu.mem_write(sheet + at["set"], bytes((chosen,)))
+        if effect:
+            seg, off, count, _ = at["effects"]
+            row = bytearray(10)
+            struct.pack_into("<H", row, 0, 5)
+            row[6] = effect
+            mu.mem_write((DS + seg) * 16 + off, bytes(row))
+            mu.mem_write(DS * 16 + count, struct.pack("<H", 1))
+        self.places = {}
+        for patch in (ravager.PATCHES if self.wake else gamepatch.PATCHES):
+            if patch.name.startswith("own_spells"):
+                self.places[patch.offset] = patch
+
+    def run(self, at, outs=(), frame=(), parent=None, **regs):
+        """The patched place AT (a file offset): (the place it goes on at, its registers). FRAME: {[BP+n]: word}."""
+        mu, patch = self.mu, self.places[at]
+        start = CODE * 16 + 0x4000
+        for offset in (at + len(patch.replacement), *outs):
+            mu.mem_write(start + offset - at, b"\xF4")
+        mu.mem_write(start, patch.replacement)
+        bp, over = 0x600, 0x700
+        mu.mem_write(SS * 16 + bp, struct.pack("<H", over))
+        for base, words in ((bp, dict(frame)), (over, {6: 5} if parent is None else parent)):
+            for n, value in words.items():
+                mu.mem_write(SS * 16 + base + n, struct.pack("<H", value & 0xFFFF))
+        kept = dict(eax=0x1111, ebx=0x2222, ecx=0x3333, edx=0x4444, esi=0x5555, edi=0x6666)
+        kept.update(regs)
+        for name, value in dict(cs=CODE, ds=DS, ss=SS, esp=0x500, ebp=bp, eflags=0x202, **kept).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        mu.emu_start(start, 0, count=200000)
+        got = {name: mu.reg_read(getattr(r, "UC_X86_REG_" + name.upper())) & 0xFFFF
+               for name in ("eax", "ebx", "ecx", "edx", "esi", "edi", "es", "ds", "ebp", "esp", "ip")}
+        assert (got["ds"], got["ebp"], got["esp"]) == (DS, bp, 0x500), got
+        on = got["ip"] - 1 - 0x4000 + at
+        return on, got, kept
+
+    def word(self, segment, at):
+        return struct.unpack("<H", self.mu.mem_read(segment * 16 + at, 2))[0]
+
+
+CASTS = {"sl": {12: [(8, 40, 0), (200, 25, 0), (136, 50, 0), (1, 20, 0x21), (71, 30, 0xFF)], 10: [(9, 1, 0)]},
+         "wotr": {14: [(8, 40, 0), (322, 30, 0), (208, 50, 0), (1, 20, 0x21), (117, 30, 0xFF)], 13: [(9, 1, 0)]}}
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class HelperTests(unittest.TestCase):
+    def machine(self, variant, chosen=None, **more):
+        return Machine(variant, CASTS[variant], (12 if variant == "sl" else 14) if chosen is None else chosen, **more)
+
+    def test_the_list_is_counted_out(self):
+        """SL 5DB0Bh: DX the spell in place CL of the sheet's list. The game's own set 3 comes from its table."""
+        m = self.machine("sl")
+        at = 0x5DB0B
+        m.mu.mem_write(CREATURES * 16 + 0x110 + 3 * 14 + 2, struct.pack("<H", 27))
+        for chosen, place, spell in ((12, 0, 8), (12, 2, 136), (12, 4, 71), (12, 5, 0xFFFF), (3, 1, 27), (99, 0, 0xFFFF)):
+            on, got, kept = m.run(at, ebx=chosen * 14 + place * 2, es=CREATURES)
+            self.assertEqual((on, got["edx"]), (at + 5, spell), (chosen, place))
+            self.assertEqual([got[k] for k in ("eax", "ebx", "ecx", "esi", "edi", "es")],
+                             [kept["eax"], kept["ebx"], kept["ecx"], kept["esi"], kept["edi"], CREATURES])
+
+    def test_a_spells_place_in_the_list(self):
+        """SL 5DCBEh: a set of the game's goes on to its search; one of ours is answered, past 127 too."""
+        m, at = self.machine("sl"), 0x5DCBE
+        outs = (0x5DCC9, 0x5DCF4)
+        self.assertEqual(m.run(at, outs, {6: 3, 8: 8})[0], 0x5DCC9)
+        for spell, place in ((8, 0), (200, 1), (136, 2), (71, 4), (9, 0xFFFF)):
+            on, got, _ = m.run(at, outs, {6: 12, 8: spell})
+            self.assertEqual((on, got["eax"]), (0x5DCF4, place), spell)
+
+    def test_wakes_list(self):
+        """Wake's far pointer to the sheet's list, wherever it is read; ours ends in FFFFh."""
+        m = self.machine("wotr")
+        m.mu.mem_write(CREATURES * 16 + 0x14 + 3 * 4, struct.pack("<HH", 0x1234, 0x4321))
+        for at in (0x622A4, 0x622EF, 0x624C2, 0x624E1, 0x62E94, 0x62ED8, 0x62F80, 0x62FC4):
+            on, got, kept = m.run(at, ebx=14 * 4, es=CREATURES)
+            self.assertEqual(on, at + 5)
+            self.assertEqual([m.word(got["es"], got["ebx"] + 2 * i) for i in range(6)], [8, 322, 208, 1, 117, 0xFFFF])
+            self.assertEqual([got[k] for k in ("eax", "ecx", "edx", "esi", "edi")],
+                             [kept[k] for k in ("eax", "ecx", "edx", "esi", "edi")])
+            _, got, _ = m.run(at, ebx=3 * 4, es=CREATURES)
+            self.assertEqual((got["es"], got["ebx"]), (0x4321, 0x1234))
+            _, got, _ = m.run(at, ebx=99 * 4, es=CREATURES)
+            self.assertEqual(m.word(got["es"], got["ebx"]), 0xFFFF)
+
+    def weight(self, m, spell):
+        for at in ((0x5EF46, 0x5EF73) if m.wake else (0x5A45E, 0x5A48B)):
+            on, got, _ = m.run(at, esi=spell, es=WEIGHTS)
+            assert on == at + 5
+        return got["eax"] & 0xFF
+
+    def test_weights(self):
+        """The list's weight for a spell of its own; the game's for another's or a stock creature's."""
+        for variant, ours, heal in (("sl", 200, 71), ("wotr", 322, 117)):
+            with self.subTest(variant):
+                m = self.machine(variant)
+                m.mu.mem_write(WEIGHTS * 16, bytes(range(256)))
+                self.assertEqual([self.weight(m, n) for n in (8, ours, 1, 30)], [40, dict(sl=25, wotr=30)[variant], 20, 30])
+                self.assertEqual(self.weight(m, heal), 0)  # (unhurt)
+                m = self.machine(variant, hp=(10, 20), effect=0x21)
+                self.assertEqual((self.weight(m, heal), self.weight(m, 1)), (30, 0))  # (half left, the effect on it)
+                m = self.machine(variant, chosen=3)
+                m.mu.mem_write(WEIGHTS * 16, bytes(range(256)))
+                self.assertEqual([self.weight(m, n) for n in (8, 1)], [8, 1])
+
+    def test_aim(self):
+        """A spell for itself goes to its own square; any other is aimed by the game."""
+        for variant, at, own, answer, counter in (("sl", 0x5A4A2, 0x5A729, 0x669D + 5 * 0x20, -0x16),
+                                                  ("wotr", 0x5EF8A, 0x5F3B9, 0x67C5 + 5 * 0x25, -0x14)):
+            with self.subTest(variant):
+                m = self.machine(variant)
+                m.mu.mem_write(DS * 16 + answer, struct.pack("<HH", 300, 210))
+                frame = {6: 5, 8: 1, 0x0A: 0x900, 0x0C: 0x902, counter: 0x7777}
+                on, got, _ = m.run(at, (own,), frame)
+                self.assertEqual((on, got["eax"] & 0xFF, m.word(DS, 0x900), m.word(DS, 0x902)), (own, 1, 18, 13))
+                on, got, kept = m.run(at, (own,), {**frame, 8: 8})
+                self.assertEqual((on, m.word(SS, 0x600 + counter), got["eax"]), (at + 5, 0, kept["eax"]))
+
+
+class RuleTests(unittest.TestCase):
+    def test_what_an_actor_can_have(self):
+        self.assertEqual(areacasts.check({"loot": []}), [])
+        self.assertEqual(areacasts.check({"mood": "hostile", "spells": [8, 27]}), [8, 27])
+        for actor, words in (({"mood": "hostile", "spells": 8}, "list of whole numbers"),
+                             ({"mood": "hostile", "spells": [True]}, "list of whole numbers"),
+                             ({"loot": [], "spells": [8]}, "Only a creature"),
+                             ({"mood": "hostile", "spells": [8, 8]}, "each spell once"),
+                             ({"mood": "hostile", "spells": [8], "sheet": {"spell set": 1}}, "not both")):
+            with self.subTest(actor), self.assertRaisesRegex(ValueError, words):
+                areacasts.check(actor)
+
+    def test_the_stock_list_gives_way(self):
+        actor = {"spells": [8], "sheet": {"class 1": 11}}
+        self.assertEqual(areacasts.changed(actor), {"class 1": 11, "spell set": 0})
+        self.assertEqual(actor["sheet"], {"class 1": 11})
+        self.assertEqual(areacasts.changed({"sheet": {"spell set": 2}}), {"spell set": 2})
+        self.assertEqual(areacasts.changed({}), {})
+
+    def test_the_markers_row(self):
+        casts = {12: [[8, 40, 0], [71, 30, 255]]}
+        for row in (None, ["open", 5], ["open", 5, [], 6], [None, None, [], None, {"20001": "torch"}]):
+            self.assertIs(areacasts.marked(row, {}), row)
+            made = json.loads(json.dumps(areacasts.marked(row, casts)))
+            self.assertEqual(made[:len(row or [])], row or [])
+            self.assertEqual(areacasts.read(made), {12: [(8, 40, 0), (71, 30, 255)]})
+        self.assertEqual(areacasts.read(["open", 5]), {})
+
+    def test_the_numbers_stay(self):
+        for variant in GAMES:
+            book = areanumbers.Book(shipped={"17": {}})
+            ours, own = book.of(17), book.of(18)
+            parts = ["orc @1,1", "orc @2,2"]
+            first = areacasts.FIRST[variant]
+            self.assertEqual([areacasts.number(variant, ours, p, parts) for p in parts], [first, first + 1])
+            self.assertEqual(areacasts.number(variant, own, parts[0], parts), first + areacasts.ROWS)
+            ours.keep()
+            again = book.of(17)
+            again.moved(areanumbers.LIST, [("orc", "3,3"), ("orc", "2,2")])
+            self.assertEqual([areacasts.number(variant, again, p, parts) for p in ("orc @3,3", "orc @2,2")], [first, first + 1])
+
+    def test_a_number_is_given_again_when_none_is_left(self):
+        """A map whose casters were changed over and over: the gone ones' numbers go round."""
+        numbers = areanumbers.Book().of(17)
+        count = areacasts.LAST["sl"] - areacasts.FIRST["sl"] + 1
+        given = {areacasts.number("sl", numbers, f"orc @{i}", [f"orc @{i}" for i in range(count)]) for i in range(count)}
+        self.assertEqual((min(given), max(given), len(given)), (10, 127, count))
+        numbers.keep()
+        later = numbers.book.of(17)
+        self.assertIn(areacasts.number("sl", later, "elf @1", ["elf @1"]), given)
+        with self.assertRaisesRegex(ValueError, "No numbers left"):
+            areacasts.number("sl", numbers, "elf @1", ["elf @1", *numbers.parts[areanumbers.LIST]])
+
+    def test_the_table(self):
+        """Its size is the helper's, and the mod's spells go when their switch is off."""
+        for variant, size in (("sl", 22), ("wotr", 64)):
+            self.assertEqual(len(areacasts.table({}, variant)), areacasts.ROWS * size)
+        sl = areacasts.table({12: [(8, 40, 0), (200, 25, 0), (71, 30, 255)]}, "sl")
+        self.assertEqual(sl[:22], bytes((12, 8, 200, 71, 0, 0, 0, 0, 40, 25, 30, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 0)))
+        self.assertEqual(areacasts.table({12: [(8, 40, 0), (200, 25, 0)]}, "sl", False)[:3], bytes((12, 8, 0)))
+        wake = areacasts.table({14: [(8, 40, 0), (322, 30, 7)]}, "wotr")
+        self.assertEqual(struct.unpack_from("<17H", wake), (14, 8, 322, *[0xFFFF] * 14))
+        self.assertEqual((wake[34:36], wake[49:51]), (bytes((40, 30)), bytes((0, 7))))
+
+    def test_it_is_written_when_it_changes(self):
+        memory = bytearray(0x20000)
+        struct.pack_into("<H", memory, 0x100 + areacasts.TAIL_SEG, 0x1000)
+        struct.pack_into("<H", memory, 0x100 + areacasts.HEADER["sl"], 0x500)
+        writes = []
+        def write(at, data):
+            writes.append(at)
+            memory[at:at + len(data)] = data
+        gd = SimpleNamespace(own_casts={}, rules=game.RULE_NEW_SPELLS,
+                             guest=SimpleNamespace(read=lambda a, n: bytes(memory[a:a + n]), write=write))
+        table = areacasts.Table("sl")
+        table.update(SimpleNamespace(), 0x100)
+        table.update(gd, 0x100)
+        gd.own_casts = {12: [(8, 40, 0)]}
+        table.update(gd, 0x100)
+        self.assertEqual(writes, [])  # (a helper from before the table: no mark)
+        memory[0x10500 - 5:0x10500] = areacasts.MARK
+        table.update(gd, 0x100)
+        table.update(gd, 0x100)
+        self.assertEqual((writes, memory[0x10500:0x10502]), ([0x10500], bytes((12, 8))))
+        gd.own_casts = {}
+        table.update(gd, 0x100)
+        self.assertEqual(memory[0x10500], 0)
+
+
+SOURCE, AREA, AT = {"sl": 2, "wotr": 50}, {"sl": 17, "wotr": 64}, {"sl": (1504, 448), "wotr": (704, 560)}
+
+
+def layout(name, *actors):
+    rows = [([AT[name][0], AT[name][1] + 32 * i, n], extra) for i, (n, extra) in enumerate(actors)]
+    return {"version": 1, "game": name, "source": SOURCE[name], "area": AREA[name], "name": "Shore",
+            "objects": [[None, [x, y, 0, 0, n]] for (x, y, n), _ in rows],
+            "actors": [{"at": at, "mood": "hostile", **extra} for at, extra in rows]}
+
+
+@FILES
+class FileTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stocks = {name: areas.Stock(folder, name, GAMES["wotr" if name == "sl" else "sl"])
+                      for name, folder in GAMES.items()}
+
+    def test_the_choices(self):
+        """Every spell offered has a name, a level, a weight the computer picks by and a kind its list can hold; the
+        mod's are there; a summons or a detection isn't."""
+        for name, count in (("sl", 94), ("wotr", 107)):
+            known = areacasts.choices(self.stocks[name])
+            self.assertEqual(len(known), count)
+            for n, spell in known.items():
+                self.assertFalse(spell.name.isdigit(), n)
+                self.assertTrue(1 <= spell.level <= 10 and 0 < spell.weight < 128 and 0 <= spell.kind < 256, spell)
+            self.assertLessEqual(set(areacasts.OWN[name]), set(known))
+            self.assertFalse(set(areacasts.LEFT_OUT[name]) & set(known))
+        self.assertEqual(areacasts.choices(self.stocks["sl"])[8][:4], ("Magic Missile", "wizard", 1, 40))
+        self.assertEqual(areacasts.choices(self.stocks["sl"])[200][:3], ("Spook", "wizard", 1))
+        self.assertEqual(areacasts.choices(self.stocks["wotr"])[69][:4], ("Chain Lightning", "wizard", 6, 60))
+
+    def built(self, name, *actors):
+        """(the built map, {place: its sheet's (spell set, own word)}, the lists)."""
+        stock = self.stocks[name]
+        borrowed = areaart.Imports(stock, stock.objects)
+        one, scripts = layout(name, *actors), dict(stock.scripts)
+        region, art = stock.build(one, borrowed=borrowed)
+        areas.apply_art(scripts, one, art)
+        areas.doorway(scripts, one)
+        chunks = {**stock.objects, **borrowed.chunks, **areastory.compile_story(borrowed, region, scripts)}
+        found = {}
+        for x, y, _, _, obj in areas.OBJECT.iter_unpack(region["ETAB", AREA[name]]):
+            if x == AT[name][0] and y >= AT[name][1] and ("RDFF", abs(obj)) in chunks and abs(obj) not in stock.names:
+                records = dataitems.records(chunks["RDFF", abs(obj)])[0]
+                at = 0x38 if name == "wotr" else 0x3E
+                found[(y - AT[name][1]) // 32] = (records[1].data[at], struct.unpack_from("<h", records[1].data, 14 if name == "wotr" else 16)[0])
+        return found, borrowed.casts
+
+    def test_the_built_creature_has_its_list(self):
+        for name, spells in SPELLS.items():
+            with self.subTest(name):
+                first = areacasts.FIRST[name] + areacasts.ROWS
+                found, casts = self.built(name, (CASTER[name], {"spells": spells}), (CASTER[name], {}),
+                                          (CASTER[name], {"spells": spells}), (CASTER[name], {"spells": spells[:1]}))
+                self.assertEqual({found[0][0], found[2][0]}, {first})
+                self.assertEqual(found[3][0], first + 1)
+                self.assertNotIn(found.get(1, (0, 0))[0], (first, first + 1))
+                self.assertEqual(sorted(casts), [first, first + 1])
+                self.assertEqual([row[0] for row in casts[first]], spells)
+                self.assertEqual(casts[first][3][2], areacasts.HEAL)
+                self.assertGreater(casts[first][2][2], 0)
+                self.assertEqual(found[0][1], found[2][1])  # (the same sheet: one kept for both)
+                self.assertNotEqual(found[0][1], found[3][1])
+
+    def test_other_classes_with_a_list_of_its_own(self):
+        """The stock creature's list needn't suit the new classes, as it isn't used."""
+        for name, spells in SPELLS.items():
+            changes = {"class 1": 1, "class 2": 0, "class 3": 0}
+            found, _ = self.built(name, (CASTER[name], {"spells": spells, "sheet": changes}))
+            self.assertEqual(found[0][0], areacasts.FIRST[name] + areacasts.ROWS)
+            with self.assertRaisesRegex(ValueError, "stock spell set"):
+                self.built(name, (CASTER[name], {"sheet": changes}))
+
+    def test_a_wrong_list_is_told(self):
+        for name in GAMES:
+            most = areacasts.MOST[name]
+            many = list(areacasts.choices(self.stocks[name]))[:most + 1]
+            for spells, words in ((many, f"{most} spells of its own at most"), ([1, 9999], "Spell 9999 is not one")):
+                with self.subTest(name=name, words=words), self.assertRaisesRegex(ValueError, words):
+                    self.built(name, (CASTER[name], {"spells": spells}))
+
+    def test_check_area(self):
+        for name, spells in SPELLS.items():
+            stock = self.stocks[name]
+            def said(spells, **sheet):
+                x, y = AT[name]
+                return " ".join(areacasts.warnings(stock, {"at": [x, y, CASTER[name]], "mood": "hostile", "spells": spells, "sheet": sheet}))
+            self.assertEqual(said(spells), "")
+            self.assertIn("INT 10", said(spells, INT=9))
+            self.assertIn("no wizard or priest levels", said(spells, **{"class 1": 10}))
+            high = max(areacasts.choices(stock).items(), key=lambda row: row[1].level)
+            self.assertIn(f"not {high[1].name}", said([8, high[0]], **{"level 1": 3}))
+            self.assertIn("is not one a creature can cast", said([9999]))
+
+
+if __name__ == "__main__":
+    unittest.main()

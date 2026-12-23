@@ -48,7 +48,8 @@ LEVELS = {"sl": game.NEW_SPELL_LEVELS, "wotr": {**ravspells.LEVELS, **ravhigh.LE
 WEIGHTS = {"sl": {}, "wotr": {69: 60, 84: 60, 90: 60, 93: 50, 105: 70, 208: 50, 209: 55, 211: 60, 213: 50, 214: 45, 222: 60}}
 
 
-HEADER = {"sl": 1904, "wotr": 2144}  # the helper's header: OWN_CASTS' offset in its tail
+TSR_CASTS_OFF, RAV_CASTS_OFF = 1904, 2144  # the helpers' headers: OWN_CASTS' offset in the tail
+HEADER = {"sl": TSR_CASTS_OFF, "wotr": RAV_CASTS_OFF}
 TAIL_SEG = 1834
 MARK = b"CASTS"  # right before OWN_CASTS in DSCLOG's tail (DSCLOG2's header says how long it is)
 
@@ -145,8 +146,9 @@ def names(stock, spells):
 def number(game_name, numbers, part, parts):
     """The spell set of the list of PART, one of the map's PARTS. The number of one no longer on the map is given
     again only when there is no other left."""
-    span = range(FIRST[game_name], LAST[game_name] + 1)
-    n = numbers.take(areanumbers.LIST, part, span)
+    first, last = FIRST[game_name], LAST[game_name] + 1
+    middle = first if numbers.ships else first + ROWS  # (the maps that ship keep the first ones to themselves)
+    n = numbers.take(areanumbers.LIST, part, [*range(middle, last), *range(first, middle)])
     kept = numbers.parts[areanumbers.LIST]
     gone = [name for name in kept if name not in parts and name not in numbers.used[areanumbers.LIST]]
     if n is None and gone:

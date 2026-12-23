@@ -32502,6 +32502,7 @@ own_list:
         je .ret
         mov ax, [bp + 6]
         call ct_row_of
+        mov ch, 0
         jc .ret
         les di, [bp + 8]
         cld
