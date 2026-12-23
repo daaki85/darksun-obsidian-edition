@@ -7987,11 +7987,15 @@ probe_cast_level:
 ; ranger): AX that, for a wizard spell a Shinobi's as PROBE_CAST_LEVEL's; for a priest spell a
 ; Spirit Caller's or Wasteland Seer's (or K'ratchek's: OWN_RACE_B) 2 more under the open sky (its KIT_OUTDOORS bit), 1 less
 ; under a roof, no less than 1 (SKY_LEVEL; kits.sky_level); for a wizard spell an Arcanist's 1 more
-; (ARC_LEVEL; kits.arc_level).
+; (ARC_LEVEL; kits.arc_level); 0 for a creature with spells of its own (OWN SPELLS): its own level.
 probe_spell_level:
         mov ax, di
         call sky_level
         call arc_level
+        or ax, ax
+        jnz shinobi_wizard
+        call tail_go
+        dw own_level_far
         jmp shinobi_wizard
 
 ; ARC_LEVEL: AX (the level wizard spell [BP+8] is cast at by combatant [BP+6], for its duration and
@@ -31897,10 +31901,8 @@ ct_find:
         stc
 .out:   ret
 
-; CT_ROW_OF: CS:BX the row of thing AX's own list, CF clear; CF set if it has none. CH 1 when it has half its
-; hit points left or fewer. DS the game's; AX changed, others kept.
-ct_row_of:
-        push es
+; CT_SHEET: ES:BX the character sheet of thing AX, AX its hit points. DS the game's; others kept.
+ct_sheet:
         mov bx, ds
         add bx, THINGS_SEG
         mov es, bx
@@ -31909,12 +31911,44 @@ ct_row_of:
         les bx, [CREATURES]
         imul ax, ax, 0x3A
         add bx, ax
-        push word [es:bx]               ; (its hit points)
+        push word [es:bx]
         mov ax, [es:bx + 4]
         les bx, [LV_SHEETS]
         imul ax, ax, 0x47
         add bx, ax
         pop ax
+        ret
+
+; OWN_LEVEL: (PROBE_SPELL_LEVEL, through TAIL_GO; BP the game's) AX the level creature [BP+6] casts a spell at that
+; none of its classes has, when it has a list of its own: the best of its classes' levels; else 0, as the game
+; has it for any. DS the game's; others kept.
+own_level_far:
+        push bx
+        push cx
+        push es
+        mov ax, [bp + 6]
+        call ct_sheet
+        xor ax, ax
+        cmp word [bp + 6], 4
+        jl .out                         ; (a party member)
+        cmp byte [es:bx + 0x3E], CT_FIRST
+        jl .out                         ; (signed, as the game's)
+        mov cx, 3
+.each:  cmp al, [es:bx + 0x24]
+        jae .next
+        mov al, [es:bx + 0x24]
+.next:  inc bx
+        loop .each
+.out:   pop es
+        pop cx
+        pop bx
+        retf
+
+; CT_ROW_OF: CS:BX the row of thing AX's own list, CF clear; CF set if it has none. CH 1 when it has half its
+; hit points left or fewer. DS the game's; AX changed, others kept.
+ct_row_of:
+        push es
+        call ct_sheet
         shl ax, 1
         cmp ax, [es:bx + 8]             ; (its most)
         setle ch

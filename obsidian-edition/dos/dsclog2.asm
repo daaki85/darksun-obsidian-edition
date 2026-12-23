@@ -5404,7 +5404,8 @@ section image
 ; (0-72h, and the new spells NS_FIRST on) 1 more (ARC_MORE); a Spirit Caller's or Wasteland Seer's priest spell (73h-EAh; or the sequel's own
 ; party's thri-kreen psionicist's, OWN_RACE_B: SL's K'ratchek) 2 more under the open sky (its KIT_OUTDOORS
 ; bit, the Loader's), 1 less under a roof but no less than 1. The spell levels it may cast stay the caster
-; level routine's (97DC5h), its own level's. Counted (KC_LEVELS). The flags are the game's CMP's after.
+; level routine's (97DC5h), its own level's. Counted (KC_LEVELS). The flags are the game's CMP's after. DI 0 for
+; a creature with spells of its own (OWN SPELLS): its own level (OWN_LEVEL).
 ARC_MORE equ 1
 SKY_MORE equ 2
 kit_cast_level:
@@ -5412,7 +5413,11 @@ kit_cast_level:
         cmp byte [bp - 1], 3
         jl .ret                     ; (not the loop's end)
         or di, di
-        jle .ret                    ; (no class of its casts it)
+        jg .cast
+        push word own_level         ; (no class of its casts it)
+        call tail_call
+        iret
+.cast:
         push ax
         push bx
         push es
@@ -32553,10 +32558,8 @@ ct_find:
         stc
 .out:   ret
 
-; CT_ROW_OF: CS:BX the row of thing AX's own list, CF clear; CF set if it has none. CH 1 when it has more than
-; half its hit points left. DS the game's; AX changed, others kept.
-ct_row_of:
-        push es
+; CT_SHEET: ES:BX the character sheet of thing AX, AX its hit points. DS the game's; others kept.
+ct_sheet:
         mov bx, ds
         sub bx, CT_THINGS_GAP
         mov es, bx
@@ -32565,12 +32568,47 @@ ct_row_of:
         les bx, [CREATURES_PTR]
         imul ax, ax, 0x31
         add bx, ax
-        push word [es:bx]               ; (its hit points)
+        push word [es:bx]
         mov ax, [es:bx + 4]
         les bx, [SHEETS_PTR]
-        imul ax, ax, 0x42
+        imul ax, ax, SHEET_SIZE
         add bx, ax
         pop ax
+        ret
+
+; OWN_LEVEL: (KIT_CAST_LEVEL; BP the game's) DI the level creature [BP+6] casts a spell at that none of its classes
+; has, when it has a list of its own: the best of its classes' levels; else as it was (the game's 0: an air
+; cleric's Firestorm did 2d8 + 1). DS the game's; others kept.
+own_level:
+        cmp word [bp + 6], 4
+        jl .ret                         ; (a party member)
+        push ax
+        push bx
+        push cx
+        push es
+        mov ax, [bp + 6]
+        call ct_sheet
+        xor ax, ax
+        cmp byte [es:bx + 0x38], CT_FIRST
+        jb .out
+        mov cx, 3
+.each:  cmp al, [es:bx + 0x1E]
+        jae .next
+        mov al, [es:bx + 0x1E]
+.next:  inc bx
+        loop .each
+        mov di, ax
+.out:   pop es
+        pop cx
+        pop bx
+        pop ax
+.ret:   ret
+
+; CT_ROW_OF: CS:BX the row of thing AX's own list, CF clear; CF set if it has none. CH 1 when it has more than
+; half its hit points left. DS the game's; AX changed, others kept.
+ct_row_of:
+        push es
+        call ct_sheet
         shl ax, 1
         cmp ax, [es:bx + 8]             ; (its most)
         setg ch

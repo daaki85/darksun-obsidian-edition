@@ -32,7 +32,7 @@ HEALS = {"sl": {71: 30, 112: 45, 127: 60}, "wotr": {117: 30, 170: 45, 194: 60, 2
 LEFT_OUT = {"sl": {13, 17, 26, 31, 46, 60, 74, 84, 98, 110}, "wotr": {13, 17, 26, 31, 44, 60, 120, 125, 133, 150, 168}}
 # The mod's spells: (the weight, the kind). Weights are on the game's scale (Magic Missile 40, Fireball 63).
 # Friends and Restore Youth do nothing for a creature, Heartseeker needs a bow in hand, Water of Life heals
-# another, and Laeral's Invisible Blade is a summons.
+# another, Laeral's Invisible Blade is a summons, and Immunity to Undeath wards whoever stands near, foes too.
 OWN = {"sl": {game.GRACE_SPELL: (20, game.GRACE_EFFECT), game.CLAW_SPELL: (15, game.CLAW_EFFECT), game.FOG_SPELL: (30, ATTACK),
               game.REFLECT_SPELL: (30, game.MIRROR_EFFECT), game.SPOOK_SPELL: (25, ATTACK), game.HARM_SPELL: (60, TOUCH),
               game.HEAL_SPELL: (80, HEAL),
@@ -42,8 +42,7 @@ OWN = {"sl": {game.GRACE_SPELL: (20, game.GRACE_EFFECT), game.CLAW_SPELL: (15, g
                 ravspells.FOG: (30, ATTACK), ravspells.REFLECT: (30, 46), ravspells.SPOOK: (25, ATTACK),
                 ravspells.WHIRLWIND: (45, ATTACK), ravhigh.LIGHTNING_STORM: (65, ATTACK), ravhigh.SUNSTRIKE: (65, ATTACK),
                 ravhigh.TEMPEST: (75, ATTACK), ravhigh.VOLCANIC_CIRCLE: (70, ATTACK), ravhigh.SUNBURST: (45, ATTACK),
-                ravhigh.MYSTIC_SHIELD: (40, 55), ravhigh.IRON_BODY: (40, ravhigh.IRON_EFFECT),
-                ravhigh.UNDEATH_WARD: (20, ravhigh.WARD_EFFECT)}}
+                ravhigh.MYSTIC_SHIELD: (40, 55), ravhigh.IRON_BODY: (40, ravhigh.IRON_EFFECT)}}
 NAMES = {"sl": {**game.NEW_SPELLS, **game.PRIEST6_SPELLS},
          "wotr": {**ravspells.SPELLS, ravspells.WHIRLWIND: "Whirlwind", **ravhigh.SPELLS}}
 LEVELS = {"sl": game.NEW_SPELL_LEVELS, "wotr": {**ravspells.LEVELS, **ravhigh.LEVELS}}  # (a priest's not in it are 6th)

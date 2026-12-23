@@ -31,10 +31,10 @@ CREATURES, SHEETS, WEIGHTS = 0x4000, 0x4200, 0x4400
 
 class Machine:
     """The helper of GAME in an emulated CPU, with one creature (thing 5) whose sheet has SET."""
-    SL = dict(things=0x3972 - 0x4356, creature=0xC37, state=0x1C, sides=(2, 1), creatures=0x1665, size=0x3A, sheets=0x1661, sheet=0x47, set=0x3E,
+    SL = dict(things=0x3972 - 0x4356, creature=0xC37, state=0x1C, sides=(2, 1), levels=0x24, creatures=0x1665, size=0x3A, sheets=0x1661, sheet=0x47, set=0x3E,
               effects=(0x3BF6 - 0x4356, 0x106, 0x1E24, 10), places=(0x669D, 0x20), after=(0x3931 - 0x4356, 0x1DD))
-    WOTR = dict(things=0x3F49 - 0x47E0, creature=0xC34, state=0x14, sides=(7, 0),
-                creatures=0x19C9, size=0x31, sheets=0x19C5, sheet=0x42, set=0x38,
+    WOTR = dict(things=0x3F49 - 0x47E0, creature=0xC34, state=0x14, sides=(7, 0), levels=0x1E,
+                creatures=0x19C9, size=0x31, sheets=0x19C5, sheet=ravager.SHEET_SIZE, set=0x38,
                 effects=(0x3E71 - 0x47E0, 0x24D, 0x2100, 10), places=(0x67C5, 0x25), after=(0x3E71 - 0x47E0, 0xAC6))
 
     def __init__(self, variant, casts, chosen, hp=(20, 20), effect=None):
@@ -55,7 +55,9 @@ class Machine:
         else:
             image = bytearray(load_image())
             hdr, vector = image.find(HDR_SIG), gamepatch.VEC_CR_SPELLS
-            handler, = struct.unpack_from("<H", image, install_at(image, vector) + 4)
+            handler, level = (struct.unpack_from("<H", image, install_at(image, n) + 4)[0]
+                              for n in (vector, gamepatch.VEC_SPELL_LEVEL))
+            mu.mem_write(gamepatch.VEC_SPELL_LEVEL * 4, struct.pack("<HH", level, TSR))
             struct.pack_into("<H", image, hdr + areacasts.TAIL_SEG,
                              TSR + struct.unpack_from("<H", image, hdr + areacasts.TAIL_SEG + 2)[0])
         mu.mem_write(TSR * 16, bytes(image))
@@ -73,6 +75,7 @@ class Machine:
         sheet = SHEETS * 16 + 3 * at["sheet"]
         mu.mem_write(sheet + 8, struct.pack("<h", hp[1]))
         mu.mem_write(sheet + at["set"], bytes((chosen,)))
+        mu.mem_write(sheet + at["levels"], bytes((4, 9, 2)))
         if effect:
             seg, off, count, _ = at["effects"]
             row = bytearray(10)
@@ -83,7 +86,7 @@ class Machine:
         self.stands(5, 7, at["sides"][0])
         self.places = {}
         for patch in (ravager.PATCHES if self.wake else gamepatch.PATCHES):
-            if patch.name.startswith("own_spells"):
+            if patch.name.startswith("own_spells") or patch.name in ("spell_level", "kit_cast_level"):
                 self.places[patch.offset] = patch
 
     def run(self, at, outs=(), frame=(), parent=None, **regs):
@@ -231,6 +234,17 @@ class HelperTests(unittest.TestCase):
                     seg, off = m.at["after"]
                     self.assertEqual((on, m.word(SS, 0x600 - 4), m.word(DS + seg, off + 7 * 2)), (cast, after, after))
                     self.assertEqual(m.word(SS, 0x600 - 0x0A), 1 if after == 11 else 7)
+
+    def test_a_spell_of_no_class_is_cast_at_its_own_level(self):
+        """The level a spell is cast at for its dice and rounds is 0 when none of the caster's classes has it: one with
+        spells of its own casts it at the best level it has."""
+        for variant, at in (("sl", 0x5E3D1), ("wotr", 0x629FE)):
+            for chosen, found, level in ((None, 0, 9), (None, 4, 4), (3, 0, 0), (3, 4, 4)):
+                with self.subTest(variant, chosen=chosen, found=found):
+                    m = self.machine(variant, chosen)
+                    _, got, kept = m.run(at, (), {-2: 0x0200, 6: 5, 8: 8}, edi=found)
+                    self.assertEqual(got["eax" if variant == "sl" else "edi"], level)
+                    self.assertEqual([got[k] for k in ("ebx", "ecx", "edx", "esi")], [kept[k] for k in ("ebx", "ecx", "edx", "esi")])
 
     def test_aim(self):
         """A spell for itself goes to its own square; any other is aimed by the game."""
