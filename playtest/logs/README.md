@@ -913,3 +913,4 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-alagorn-stories.md) | Alagorn's new stories and the named items' box texts |
 | [2026-12-23](2026-12-23-item-icons.md) | Codex's item icons in both games' packs, and Alagorn's 67 stories as reworded |
 | [2026-12-23](2026-12-23-weapons-in-hand.md) | The party's weapons in the hand while walking and fighting, before and after in both games; the walk no slower |
+| [2026-12-23](2026-12-23-fight-freezes.md) | A computer-run archer with no arrows, the view scrolled in a foe's turn, and questions in the middle of a fight, both games |
