@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Flesh to Stone turns to stone** (Wake of the Ravager, branch `claude/flesh-to-stone`). **Fixed: the game**: the 6th-level wizard
+spell gave Petrified for no time at all, so a failed save did nothing, and the last layer of Prismatic Wall and Prismatic
+Sphere the same. It lasts until cured or the fight's end now (`flesh_to_stone_lasts`), and Stone to Flesh frees a member of stone.
+Only that layer turns to stone: since Petrified holds, the others had as well (`prismatic_wall_layers`, `prismatic_sphere_layers`).
+Their poison layer slew a creature that saved as well as one that didn't; a save leaves it alive now (`prismatic_wall_poison`,
+`prismatic_wall_saved`). Prismatic Sphere's 10d8 a round gave the same stone to
+anyone in it, the caster too: damage alone now. Its description and MAGIC.md say how both strike
+([played](playtest/logs/2026-12-23-flesh-to-stone.md)). Bytes of the game's records and program only: DSCLOG2 is unchanged.
+
 **A caught thief gets an answer of their own** (both games, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
 `caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the
 game's saved number 196, so DSCLOG and DSCLOG2 are unchanged. Everyone who talks on the Grey Isles has words for a thief, and the
