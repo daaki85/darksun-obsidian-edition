@@ -92,16 +92,18 @@ way there again for the party of two.
 | Fight | Four, weapons | Four, casting | Three, weapons | Two, weapons |
 | --- | --- | --- | --- | --- |
 | Maxtlixoco, not weakened | 50 to 65% | Lost without protection. With Stoneskin and Haste first: 7 rounds, 45% | Lost twice | Lost |
-| Maxtlixoco, weakened by the bowl | 0 to 3% | Turned by their own preserver, his guards all there: 4 rounds, 15% | | With the queen's help: 11%, and again 9% |
+| Maxtlixoco, weakened by the bowl | 0 to 3% | Turned by their own preserver, his guards all there: 4 rounds, 15% | With the queen's help: 3 rounds, 0% | With the queen's help: 11%, and again 9% |
 | The golem | 20 to 30% | 3 rounds, 21% | 4 rounds, 40% | Lost. Again: 6 rounds, 76%, one fell |
 | Last patrol at the grate | 9 to 14% | 8 rounds, 64%, a good third of it from their own Lightning Bolts. Without that spell: 4 rounds, 34% | 7 rounds, 52%, one fell | Lost |
 | Ydris's men at the grate | 16% | 5 rounds, 10% | | |
 
 - **Spells don't make the end easy.** The archers and the priests' own spells reach the casters, and a caster hit before its turn
   casts nothing that turn. What wins is Hold Person and Hold Monster on the Elite Guards, and protection cast before the talk.
-- **A small party can't fight its way out, and doesn't have to.** Two people did it with 16 points lost: the queen sent the guards away,
+- **A small party can't fight its way out, and doesn't have to.** Two people did it with 16 points lost to blows, and three with none (the
+  bowl itself takes a few more from each): the queen sent the guards away,
   the bowl was turned on Maxtlixoco, they ran from the golem (the captives were already free), and at the grate the market's people
-  stood in the guards' way (Balint's grain was open). No fight in the chapter changes with the size of the party, as in the rest
+  stood in the guards' way (Balint's grain was open). The queen's trust, the freed captives and the opened grain were set with
+  `gameflags.py` for these runs, not played for again. No fight in the chapter changes with the size of the party, as in the rest
   of the game.
 - The captives' two priests: 2 rounds, 1 point lost. The four stair guards: 4 rounds, 44 points, with Cromwell out from the first round.
 
