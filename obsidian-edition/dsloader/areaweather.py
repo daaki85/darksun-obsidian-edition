@@ -3,7 +3,7 @@ import json
 import struct
 from pathlib import Path
 
-from . import daynight, game, stealth
+from . import daynight, game, quests, stealth
 
 
 def settings(layout):
@@ -19,7 +19,7 @@ def settings(layout):
         word = None
         if flag is not None:
             word = layout.get("flags", {}).get(flag)
-            if type(word) is not int or flag not in layout.get("external", []):
+            if type(word) is not int or word >= quests.NUMBER_COUNT or flag not in layout.get("external", []):
                 raise ValueError("Choose a whole external flag for the night clock")
         words.append(word)
     night, stars = words

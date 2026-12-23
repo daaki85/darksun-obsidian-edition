@@ -46,12 +46,13 @@ def words(layout, game_name, on):
     unknown = set(on) - set(flags)
     if unknown:
         raise ValueError("No such flag: " + ", ".join(sorted(unknown)))
-    values = {word: 0 for word in layout.get("counters", {}).values()}
+    values = {word: 0 for name, value in layout.get("counters", {}).items() for word in areastory.spans(value, name)}
     for name, place in flags.items():
         if name in clock_flags(layout):
             continue
         word, bit = areastory.location(place)
-        values.setdefault(word, 0)
+        for part in areastory.spans(place):
+            values.setdefault(part, 0)
         if name in on:
             values[word] |= 1 << (bit or 0)
     return values

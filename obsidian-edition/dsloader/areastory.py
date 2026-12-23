@@ -4,6 +4,7 @@ import collections
 import re
 import struct
 from functools import lru_cache
+from pathlib import Path
 from typing import NamedTuple
 
 from . import (arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal,
@@ -21,7 +22,7 @@ LOADER_WORDS = {
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
-# The scripts' long numbers past the game's own and the Loader's, which are for flags alone (`place`)
+# The scripts' long numbers past the game's own and the Loader's (`place`)
 LOADER_LONGS = {"sl": set(), "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR}}
 LONGS = {game: set(range(first, quests.LONG_COUNT)) - LOADER_LONGS[game] for game, first in (("sl", 7), ("wotr", 16))}
 
@@ -61,10 +62,16 @@ def pool(stock):
 
 
 def places(stock):
-    """The numbers whose 16 bits can each be a flag: first the halves of the free long numbers, which hold nothing
-    else, then the whole ones."""
+    """The numbers whose 16 bits can each be a flag: the halves of the free long numbers, then the whole ones."""
     whole, halves = _free(stock)
     return halves + whole
+
+
+def wholes(stock):
+    """The numbers that can count, or be one flag: the whole ones, then the long ones (each by its low half) from
+    the last, as the flags fill them from the first."""
+    whole, halves = _free(stock)
+    return whole + halves[-2::-2]
 
 
 def place(word, bit):
@@ -74,6 +81,12 @@ def place(word, bit):
         return NUMBER, word, bit
     n, half = divmod(word - quests.NUMBER_COUNT, 2)
     return LONG, n, bit + 16 * half
+
+
+def variable(word, read=True):
+    """The scripts' variable of a WORD that is one flag or a counter, to READ or to write."""
+    kind, n, _ = place(word, 0)
+    return "var", kind | 0x80 if read else kind, n
 
 
 def location(value):
@@ -118,29 +131,40 @@ def shared_flags(game, layout):
     return found
 
 
-def slots(value):
+def finds(name):
+    """Whether a counter is one of the words whose bits remember what was searched."""
+    return name.startswith("Finds ")
+
+
+def spans(value, name=""):
+    """The numbers that a flag or the counter NAME takes up: both halves of a long number it has to itself."""
     word, bit = location(value)
-    return [(word, i) for i in (range(16) if bit is None else (bit,))]
+    return (word, word + 1) if bit is None and word >= quests.NUMBER_COUNT and not finds(name) else (word,)
 
 
-def reservations(game, exclude=None, *, staged=True):
+def slots(value, name=""):
+    bit = location(value)[1]
+    return [(word, i) for word in spans(value, name) for i in (range(16) if bit is None else (bit,))]
+
+
+def reservations(game, exclude=None, *, staged=True, recorded=True):
+    """{number: the layout and the flag or counter that has it}, but for EXCLUDE's. With RECORDED, those that the
+    shipped maps took for themselves too."""
     result = {}
+    if recorded:
+        result = {word: f"{file} ({part})" for word, (file, part) in areanumbers.shipped_words(game).items()
+                  if exclude is None or file != Path(exclude).name}
     for path, data in areas.saved_layouts(game, exclude, staged=staged):
         for table in ("flags", "counters"):
             values = data.get(table)
             if isinstance(values, dict):
                 for name, value in values.items():
                     try:
-                        word, _ = location(value)
+                        words = spans(value, name)
                     except ValueError:
                         continue  # The Loader reports malformed layouts separately.
-                    result[word] = f"{path.name} ({name})"
+                    result.update(dict.fromkeys(words, f"{path.name} ({name})"))
     return result
-
-
-def finds(name):
-    """Whether a counter is one of the words whose bits remember what was searched."""
-    return name.startswith("Finds ")
 
 
 def validate_flags(stock, flags, taken, counters=None):
@@ -151,16 +175,16 @@ def validate_flags(stock, flags, taken, counters=None):
     if flags.keys() & counters.keys():
         raise ValueError("Use different names for flags and counters")
     claims = {}
-    whole, bits = (pool(stock), places(stock)) if flags or counters else ((), ())
+    whole, bits = (wholes(stock), places(stock)) if flags or counters else ((), ())
     for name, value in {**flags, **counters}.items():
         word, bit = location(value)
         if (not isinstance(name, str) or not name.strip() or (name in counters and bit is not None)
-                or word not in (whole if bit is None and not (name in counters and finds(name)) else bits)):
+                or word not in (whole if bit is None and not finds(name) else bits)):
             raise ValueError(f"Invalid quest number {word} for {name}")
-        for slot in slots(value):
-            conflict = claims.get(slot) or taken.get(word)
+        for slot in slots(value, name):
+            conflict = claims.get(slot) or taken.get(slot[0])
             if conflict:
-                raise ValueError(f"Quest number {word}, bit {slot[1]} for {name} is already used by {conflict}")
+                raise ValueError(f"Quest number {slot[0]}, bit {slot[1]} for {name} is already used by {conflict}")
             claims[slot] = name
     return claims
 
@@ -193,11 +217,10 @@ def memory(stock, layout, taken):
     """How full the story memory is, with TAKEN the other layouts' numbers (reservations)."""
     words, mine, used = set(places(stock)), set(), set()
     for table in ("flags", "counters"):
-        for value in layout.get(table, {}).values():
-            word, bit = location(value)
-            if word in words - set(taken):
-                mine.add(word)
-                used.update(slots(value))
+        for name, value in layout.get(table, {}).items():
+            if location(value)[0] in words - set(taken):
+                mine.update(spans(value, name))
+                used.update(slots(value, name))
     return Memory(len(mine), len(words & set(taken)), len(words), 16*len(mine) - len(used))
 
 
@@ -663,7 +686,7 @@ def retire_entries(numbers, chunks):
 
 def free_counters(stock, taken, claims):
     occupied = set(taken) | {word for word, bit in claims}
-    return [word for word in pool(stock) if word not in occupied]
+    return [word for word in wholes(stock) if occupied.isdisjoint(spans(word))]
 
 
 def free_counter(stock, taken, claims):
@@ -778,12 +801,16 @@ class Story:
         if name not in self.counters:
             # Hand-written layouts may omit generated counters. Avoid the
             # declared words of later files as well as earlier installations.
-            used = {**reservations(self.stock.game, staged=self.editing), **self.taken}
-            claims = validate_flags(self.stock, self.flags, {}, self.counters)
-            word = self.numbers.take(areanumbers.WORD, name, (places if finds(name) else pool)(self.stock),
-                                     lambda n: n not in used and n not in {word for word, bit in claims})
+            used = {**reservations(self.stock.game, staged=self.editing, recorded=False), **self.taken}
+            used = set(used) | {word for word, bit in validate_flags(self.stock, self.flags, {}, self.counters)}
+            upper = f"{name} (upper half)"
+            others = self.numbers.held(areanumbers.WORD, name, upper)
+            word = self.numbers.take(areanumbers.WORD, name, (places if finds(name) else wholes)(self.stock),
+                                     lambda n: used.isdisjoint(spans(n, name)) and others.isdisjoint(spans(n, name)))
             if word is None:
                 raise ValueError("No whole number left for a counter")
+            if len(spans(word, name)) > 1:  # (so that no other map is given it)
+                self.numbers.take(areanumbers.WORD, upper, [word + 1])
             self.counters[name] = word
             self.layout["counters"] = self.counters
         return self.counters[name]
@@ -865,7 +892,7 @@ class Story:
             if isinstance(test, str):
                 word, bit = self.flag(test)
                 if bit is None:
-                    parts = [("var", 0x87, word), "==", number(int(not negate))]
+                    parts = [variable(word), "==", number(int(not negate))]
                 else:
                     parts = bit_is(word, bit, not negate)
             else:
@@ -918,7 +945,7 @@ class Story:
                 name, op, target = value
             if op not in COMPARISONS:
                 raise ValueError(f"Unknown comparison {op}")
-            return [("var", 0x87, self.counter(name)), op, number(areas.number(target, 0, 32767))]
+            return [variable(self.counter(name)), op, number(areas.number(target, 0, 32767))]
         if key == "skill":
             if trigger:
                 raise ValueError("Skill checks need a character using or talking to a thing")
@@ -1008,11 +1035,11 @@ class Story:
     def change_count(self, script, key, name, amount):
         areas.number(amount, 0, 32767)
         word = self.counter(name)
-        dest = ("var", 7, word)
+        dest = variable(word, False)
         if key == "setcount":
             command(script, 0x16, amount, dest)
             return
-        read = ("var", 0x87, word)
+        read = variable(word)
         op, comparison, limit, cap = ("+", "<=", 32767-amount, 32767) if key == "add" else ("-", ">=", amount, 0)
         script.when(("expr", [read, comparison, number(limit)]),
                     lambda: command(script, 0x16, ("expr", [read, op, number(amount)]), dest),
@@ -1119,7 +1146,7 @@ class Story:
             if key in ("set", "clear"):
                 word, bit = self.flag(value)
                 if bit is None:
-                    command(script, 0x16, int(key == "set"), ("var", 7, word))
+                    command(script, 0x16, int(key == "set"), variable(word, False))
                 else:
                     set_bit(script, word, bit, key == "set")
             elif key in ("add", "sub", "setcount"):
@@ -1522,11 +1549,11 @@ class Story:
             if mark in self.counters:
                 # A layout that already names the find's word keeps it (and its saves).
                 word = self.counters[mark]
-                used = ("expr", [("var", 0x87, word), "==", number(1)])
-                unused = ("expr", [("var", 0x87, word), "==", number(0)])
+                used = ("expr", [variable(word), "==", number(1)])
+                unused = ("expr", [variable(word), "==", number(0)])
 
                 def record(on):
-                    command(script, 0x16, int(on), ("var", 7, word))
+                    command(script, 0x16, int(on), variable(word, False))
             else:
                 # Otherwise a bit of a word shared by the layout's finds, sixteen to a word:
                 # SL has 47 free words, and a word for each find ran out (2026-12-22).
@@ -1800,7 +1827,7 @@ class Story:
                 for local, name in enumerate(TALK_WORDS, 2):
                     word = self.automatic(name)
                     for read in (0, 0x80):
-                        variables["var", read | 2, local] = ("var", read | 7, word)
+                        variables["var", read | 2, local] = variable(word, bool(read))
             except ValueError as error:
                 raise ValueError(f"Line {len(lines)}: long talks need two free saved numbers") from error
             start = 0
