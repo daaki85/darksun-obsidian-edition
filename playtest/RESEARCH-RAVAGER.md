@@ -204,7 +204,7 @@ item box's spell icon, outside a fight) is 999A9h on: `[BP-4]` the power - 1, ob
 999F8h, YOU LEARN THE SPELL at 99A5Ch (the book used up), YOU ALREADY KNOW THIS SPELL at 99A86h. An item's power is
 the spell + 1, compared with 140h at 77CF9h, 9A7D4h and 9A9C5h. **The overlay manager fixes up segment words in
 overlay code** (`mov ax,370h` at 999F8h, as `mov dx,338h` in least_scores): none of them is in the MZ relocation
-table (`gamepatch.relocated` doesn't see them), so a site whose INT number or NOPs land on one runs another INT
+table (`gamepatch.relocated` doesn't see them; `gamepatch.overlay_fixed` does, and `patched` refuses a patch over one since 2026-12-22), so a site whose INT number or NOPs land on one runs another INT
 (here: DS:4 and DS:4Ch written, the Borland signature broken, the Loader's `find_data_segment` then None). Put a site
 after such a `mov` (999FBh). **The hit routine's frame**: NS_SWING's BP is the hit routine's; the set-up's locals
 (the natural attacks' set `[BP-20h]`, which the dice log reads as the d20's parent) are at `[bp]`'s frame.
@@ -347,6 +347,14 @@ are the return address, then the arguments: the dice routine's count and sides) 
 that address at once, before the overlay moves, then find those bytes in DSUN.EXE.
 **Playing it** (2026-11-20, logs/2026-11-20-ravager-dicelog.md; the walkthrough: `setup_guide.sh`, then
 `$WORK/guide/ravager.txt`, the owner's copy from the private repository):
+- **Starting a fight with people who only stand there**: right click bare floor until the pointer's mode (DS:1440h)
+  reads 4, the sword, then click the person. From afar the party only walks up; click again beside them. `q` in a
+  fight opens the member's GUARD, WAIT, END TURN box (END TURN at game 40,109); with no fight on it opens the USE
+  screen, and Escape then is needed before anything else ([log](logs/2026-12-22-bare-npc-gear.md)).
+- **The Pyramid garden's defilers**: `startat.py --rav 0x34 49 33` from `ravager-roost` stands beside one. People there
+  keep their gear in the pack (`ravitems.py` slot 14 and on) till a fight starts, then hold it (slot 3).
+- **Another person's figure for a look**: with the game at its loaded save, write one object's OJFF and RDFF over
+  another's of the same length in `dos/OBJEX2.GFF` in place, then jump: the area reads them as it is entered.
 - **Attacking**: in a fight the **Walk pointer, the plain arrow**, clicked on a foe walks to it and attacks
   (the manual); the sword pointer shows a barred sword in a fight and does nothing, unless the member has a
   missile weapon (the next entry). Right clicks on bare

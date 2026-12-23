@@ -1024,6 +1024,9 @@ What the game's code does, and the Loader after it:
   the target Invisible, 23, or Invisible to Undead, 24, against the undead, unless the attacker has
   Detect Invis, 15); Biofeedback (4) 1 better. Not read: 7BD4Bh's first test of the target (5C0:20h
   with 1Bh), which makes it seen.
+- **In Wake of the Ravager** the effects have other numbers (`game.BLUR_EFFECT` and `game.FOG_EFFECT` name
+  each game's), and `RavDiceLog._predict` adds what only its to-hit routine counts: the target's Life
+  Drained, the attacker's Berserk and Soothe (`_routine_parts`), In Pain (4 worse) and Reverse Winds.
 - **What DSCLOG adds to the AC**: a ring of protection's plus is counted (`PROBE_RING_AC`: every
   ring's, or with AD&D's protection rule the better one's and none over magical armour; the
   Templar's ring at the fountain was the first prediction's 1 off). The rest (`KIT_AC`,
@@ -1112,8 +1115,11 @@ the walk arrow on a square) is drawn in the same pass, under a setting of its ow
   arrow's (1B0E9h: at a distance above 1 the member walks up) is the first melee weapon's, and the
   eye shows that too. The attack pointer's (1B67Bh on: with a line of sight, 898:00A4h, the attack
   at the distance between them, so the picker takes the missile weapon) is the shot's when
-  `predict` has one (its range reaches) and the quiver holds something (`quiver.quiver`; with
-  none the game walks the member up), else the melee number. Not read: the line of sight (a
+  `predict` has one (its range reaches) and the quiver can feed it (`quiver.loaded`), else the
+  melee number: with no stack a click with Shattered Lands' attack pointer says "Out of ammo" and puts
+  the walk arrow back, whose click walks the member up (the sequel bars the pointer: no label). A stack of none (an edited or damaged save's: the games
+  take an emptied stack away) is the same in Shattered Lands, while Wake of the Ravager still shoots
+  from it, so its number stays the bow's ([log](../playtest/logs/2026-12-23-empty-quiver-label.md)). Not read: the line of sight (a
   blocked shot's click does nothing, the label still shows), and which weapons have already swung
   this turn (after a kill that keeps the turn, Seneca's label was her Hayneedle's 12+ and the
   swing left her Shadowseeker's 11+).
@@ -1511,7 +1517,7 @@ its record (one `push dword`). The game's `mov ax,377Eh` stays at `CA15h`: DOS
 adds the load segment to that word as the game loads (the EXE's relocation
 table), so other code put there runs garbled:
 `gamepatch.patched` refuses any patch that changes a word DOS relocates
-(`gamepatch.relocated`). Out of a fight the same routine runs too (the arena's
+(`gamepatch.relocated`) or one the overlay manager fixes up (`gamepatch.overlay_fixed`). Out of a fight the same routine runs too (the arena's
 opening, the party walking out through the gate: held still, the party never
 left the view and the scene never went on), so there it is as the game has it,
 as is the map's own walking.
@@ -1710,9 +1716,9 @@ places for the spells on offer, APFM 2BCDh-2BE1h, which the routine (85560h) fil
 the first 15 are the middle five of seven columns, row by row (x 47 to 123, y 24, 44, 64), the next
 three the right-hand column (142), the last three the left-hand one (28). Past 15 spells the grid
 sat right of centre: the game's 4th level has 16 wizard spells, and with the new spells the 1st has
-18 (seen 2026-11-16, compared with the window in the unchanged game's RESOURCE.GFF, the same). The
+17 (its own 12 and five more; seen 2026-11-16, compared with the window in the unchanged game's RESOURCE.GFF, the same). The
 Loader's copy of RESOURCE.GFF (`icons.py`'s chunks) has the first 18 places six to a row, 19 apart,
-filled row by row and centred where the seven columns were (x 38 to 133); no level offers more, and
+filled row by row and centred where the seven columns were (x 38 to 133): room for 18, one more than any level offers, and
 the last three stay as they are. The routine and its clicks are the game's: only the places move.
 
 ## More saves

@@ -8,8 +8,8 @@ mail's two arms AC 1 and two legs AC 1. The Loader gives their types scale's AC 
 (itemtables.TYPE_FIXES) and the pieces a plus of 2, so each is AC 3
 (scale's 1, +2), its name shows "+2", and the rules that weigh magic armour (a ring or cloak of
 protection, DSCLOG's PROT_SCAN; a worn piece's shine, sprites.py; the party's way into Wake of the
-Ravager, which makes it its own object, ravtransfer.loader_pairs) take it for what it is. Up to
-2.21.8 their types were AC 3 and the pieces had no plus: a saved game's are given it as the game
+Ravager, which makes it its own object, ravtransfer.loader_pairs) take it for what it is. Before
+2.22.0 their types were AC 3 and the pieces had no plus: a saved game's are given it as the game
 runs (worldgear.mend_items), so none drops to AC 1.
 """
 

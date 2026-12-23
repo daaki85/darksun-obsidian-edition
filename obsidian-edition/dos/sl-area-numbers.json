@@ -1,0 +1,18 @@
+{
+ "-1": {
+  "item": {
+   "air": 10,
+   "bloom": 7,
+   "cure": 2,
+   "earth": 8,
+   "face-binder": 13,
+   "fire": 4,
+   "plain-helm": 3,
+   "relic": 6,
+   "signet": 5,
+   "skimmer-key": 0,
+   "toma-tally": 1,
+   "water": 9
+  }
+ }
+}
