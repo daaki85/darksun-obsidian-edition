@@ -5610,6 +5610,8 @@
     "Boy seen": {"number": 179, "bit": 7},
     "Reached the grove": {"number": 179, "bit": 8},
     "Boy roll": {"number": 180, "bit": 0},
+    "Boy dead": {"number": 180, "bit": 2},
+    "Druid dead": {"number": 180, "bit": 3},
     "Shore roll": {"number": 180, "bit": 1},
     "Night": 188,
     "Helm made": {"number": 179, "bit": 9},
@@ -5652,7 +5654,7 @@
     }
   },
   "encounter": [
-    {"visit": "Boy roll", "every": true, "if": "Heir cured", "chance": 100, "group": "Boy"},
+    {"visit": "Boy roll", "every": true, "if": "Heir cured", "unless": ["Boy dead", "Druid dead"], "chance": 100, "group": "Boy"},
     {"visit": "Shore roll", "every": true, "if": "Night", "chance": 35, "group": "Shore floaters"}
   ],
   "actors": [
@@ -5715,11 +5717,16 @@
       "mood": "talk",
       "talk": [
         {
+          "text": "You cut down my son in my own grove! Get out, before I set the thorns on you!",
+          "if": "Boy dead",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "My son walked to the spring and back today. Sit a while, if you have the time.",
           "if": "Helm enchanted",
           "answers": [
-            {"text": "  Is he cured?", "next": 39},
-            {"text": "  We'll take the armor now.", "unless": "Chest given", "next": 32},
+            {"text": "  Is he cured?", "next": 40},
+            {"text": "  We'll take the armor now.", "unless": "Chest given", "next": 33},
             {"text": "Goodbye."}
           ]
         },
@@ -5727,8 +5734,8 @@
           "if": ["Helm asked", "Helm made"],
           "text": "The boy sleeps through the night now. And your helm's ready.",
           "answers": [
-            {"text": "  We'll take it.", "next": 40},
-            {"text": "  How is your son?", "next": 38},
+            {"text": "  We'll take it.", "next": 41},
+            {"text": "  How is your son?", "next": 39},
             {"text": "Goodbye."}
           ]
         },
@@ -5745,12 +5752,12 @@
                 {"has": {"item": "air"}},
                 {"has": {"item": "fire"}}
               ],
-              "next": 36
+              "next": 37
             },
-            {"text": "  Is the helm ready?", "if": "Helm made", "next": 40},
-            {"text": "  What did you need for it?", "next": 34},
-            {"text": "  How is your son?", "next": 38},
-            {"text": "  We'll take the armor now.", "unless": "Chest given", "next": 32},
+            {"text": "  Is the helm ready?", "if": "Helm made", "next": 41},
+            {"text": "  What did you need for it?", "next": 35},
+            {"text": "  How is your son?", "next": 39},
+            {"text": "  We'll take the armor now.", "unless": "Chest given", "next": 33},
             {"text": "Goodbye."}
           ]
         },
@@ -5758,110 +5765,110 @@
           "text": "My boy's home. I still can't believe it. What can I do for you?",
           "if": "Heir home",
           "answers": [
-            {"text": "  We'll take the armor now.", "unless": "Chest given", "next": 32},
-            {"text": "  Did you make anything else?", "next": 33},
-            {"text": "  How is your son?", "next": 38},
+            {"text": "  We'll take the armor now.", "unless": "Chest given", "next": 33},
+            {"text": "  Did you make anything else?", "next": 34},
+            {"text": "  How is your son?", "next": 39},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "He has my nose, poor boy. Come here, son. Let me see that arm.",
           "if": "Heir cured",
-          "answers": [{"text": "  He's had the cure.", "next": 30}]
+          "answers": [{"text": "  He's had the cure.", "next": 31}]
         },
         {
           "text": "My son needs that cure. Don't stop for me!",
           "if": "Cure brewed",
           "answers": [
-            {"text": "  We lost the cure.", "unless": {"has": {"item": "cure"}}, "next": 29},
-            {"text": "  Who else should have it?", "next": 28},
+            {"text": "  We lost the cure.", "unless": {"has": {"item": "cure"}}, "next": 30},
+            {"text": "  Who else should have it?", "next": 29},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "You fought the giants. I heard it from here. They're my friends.... Give me the flower. My son comes first.",
           "if": ["Flower wanted", {"has": {"item": "bloom"}}, "Giants fought"],
-          "answers": [{"text": "  Can you brew the cure now?", "next": 25}]
+          "answers": [{"text": "  Can you brew the cure now?", "next": 26}]
         },
         {
           "text": "That's the one! I haven't seen it since the healers left. How did you get it from the chief?",
           "if": ["Flower wanted", {"has": {"item": "bloom"}}],
           "answers": [
-            {"text": "  We waited to be asked in.", "next": 24},
-            {"text": "  Can you brew the cure now?", "next": 25}
+            {"text": "  We waited to be asked in.", "next": 25},
+            {"text": "  Can you brew the cure now?", "next": 26}
           ]
         },
         {
           "text": "No flower yet? Light the pyre on the shoal, and wait until the giants call you.",
           "if": "Flower wanted",
-          "answers": [{"text": "  Tell us about the shapechangers.", "next": 17}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Tell us about the shapechangers.", "next": 18}, {"text": "Goodbye."}]
         },
         {
           "text": "You're back. What was it you wanted?",
           "if": "Met the Druid",
-          "answers": [{"text": "  The matriarch sent us.", "next": 15}, {"text": "Goodbye."}]
+          "answers": [{"text": "  The matriarch sent us.", "next": 16}, {"text": "Goodbye."}]
         },
         {
           "text": "You walked through my maze. Most people turn back at the thorns.",
           "actions": [{"set": "Met the Druid"}],
           "answers": [
-            {"text": "  Your golem tried to kill us.", "unless": "Golem passed", "next": 13},
-            {"text": "  Your golem let us by.", "if": "Golem passed", "next": 14},
-            {"text": "  The matriarch sent us.", "next": 15},
-            {"text": "  Are you the Druid?", "next": 12},
+            {"text": "  Your golem tried to kill us.", "unless": "Golem passed", "next": 14},
+            {"text": "  Your golem let us by.", "if": "Golem passed", "next": 15},
+            {"text": "  The matriarch sent us.", "next": 16},
+            {"text": "  Are you the Druid?", "next": 13},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "I am. This is the last green place out here, and I look after it. What brings you over the silt?",
-          "answers": [{"text": "  The matriarch sent us.", "next": 15}, {"text": "Goodbye."}]
+          "answers": [{"text": "  The matriarch sent us.", "next": 16}, {"text": "Goodbye."}]
         },
         {
           "text": "It was supposed to. That was a good golem, too. It'll take me a year to grow another.",
-          "answers": [{"text": "  The matriarch sent us.", "next": 15}, {"text": "Goodbye."}]
+          "answers": [{"text": "  The matriarch sent us.", "next": 16}, {"text": "Goodbye."}]
         },
         {
           "text": "It knows a druid when it sees one. It doesn't get much company. What brings you here?",
-          "answers": [{"text": "  The matriarch sent us.", "next": 15}, {"text": "Goodbye."}]
+          "answers": [{"text": "  The matriarch sent us.", "next": 16}, {"text": "Goodbye."}]
         },
         {
           "text": "Her? Then this is about my son. She took him before I'd even named him. Is he alive?",
-          "answers": [{"text": "  Yes, but scales are growing on his arm.", "next": 16}]
+          "answers": [{"text": "  Yes, but scales are growing on his arm.", "next": 17}]
         },
         {
           "text": "Then something bit him, and I know what. One of them is in that house!",
-          "answers": [{"text": "  One of what?", "next": 17}]
+          "answers": [{"text": "  One of what?", "next": 18}]
         },
         {
           "text": "Shapechangers. They came to these isles long before I did. They take a man's face and then they turn his friends on each other.",
           "answers": [
-            {"text": "  How do we know one?", "next": 18},
-            {"text": "  What does the bite do?", "next": 19},
+            {"text": "  How do we know one?", "next": 19},
+            {"text": "  What does the bite do?", "next": 20},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "They wear the same faces over and over. If you see one man in two places, one of him is lying.",
-          "answers": [{"text": "  What does the bite do?", "next": 19}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What does the bite do?", "next": 20}, {"text": "Goodbye."}]
         },
         {
           "text": "It gets into the blood. Scare him or make him angry, and he'll change. Then he won't know his own mother.",
-          "answers": [{"text": "  Can you cure him?", "unless": "Flower wanted", "next": 20}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Can you cure him?", "unless": "Flower wanted", "next": 21}, {"text": "Goodbye."}]
         },
         {
           "text": "The halfling healers taught me how to brew the cure. But it takes a flower, and I haven't got one.",
-          "answers": [{"text": "  Where does it grow?", "next": 21}]
+          "answers": [{"text": "  Where does it grow?", "next": 22}]
         },
         {
           "text": "The healers grew it. When the house came to the isle, they carried the last one to the giants.",
           "answers": [
-            {"text": "  Then we'll go to the giants.", "next": 23},
-            {"text": "  Why haven't you gone yourself?", "next": 22}
+            {"text": "  Then we'll go to the giants.", "next": 24},
+            {"text": "  Why haven't you gone yourself?", "next": 23}
           ]
         },
         {
           "text": "If I leave, the maze dies. Then anything could walk in here. It has to be you.",
-          "answers": [{"text": "  Then we'll go to the giants.", "next": 23}]
+          "answers": [{"text": "  Then we'll go to the giants.", "next": 24}]
         },
         {
           "text": "Light the pyre on the shoal, then stay where you are. Giants are polite. They expect you to be polite too.",
@@ -5892,14 +5899,14 @@
         },
         {
           "text": "Good. He'd have thrown rocks at you otherwise. He never misses.",
-          "answers": [{"text": "  Can you brew the cure now?", "next": 25}]
+          "answers": [{"text": "  Can you brew the cure now?", "next": 26}]
         },
         {
           "text": "I can. It takes a night. Sleep by the fire. Nothing will hurt you here.",
           "answers": [
             {
               "text": "  We'll wait.",
-              "next": 26,
+              "next": 27,
               "actions": [
                 {"take": {"item": "bloom"}},
                 {"message": "All night a pot hisses over the fire. The whole grove smells of wet leaves."},
@@ -5914,8 +5921,8 @@
         {
           "text": "There's enough here for three. One drink will stop it. But my son has to stay here for a year, until his blood clears.",
           "answers": [
-            {"text": "  We'll bring him to you.", "next": 27},
-            {"text": "  Who else should have it?", "next": 28}
+            {"text": "  We'll bring him to you.", "next": 28},
+            {"text": "  Who else should have it?", "next": 29}
           ]
         },
         {
@@ -5936,7 +5943,7 @@
           "answers": [
             {
               "text": "  He came here to stay.",
-              "next": 31,
+              "next": 32,
               "actions": [{"set": "Heir home"}, {"message": "The party gains 4,000 experience points!"}, {"xp": 4000}]
             }
           ]
@@ -5971,12 +5978,12 @@
         },
         {
           "text": "I made him a helm, too. A thief took it before I'd put any magic in it. He ran to the black ruins and never came out.",
-          "answers": [{"text": "  Could you still enchant it?", "next": 34}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Could you still enchant it?", "next": 35}, {"text": "Goodbye."}]
         },
         {
           "text": "Bring me the helm. Then I need earth from my grove and water from my spring. And wind, from the giants' highest ledge.",
           "actions": [{"set": "Helm asked"}],
-          "answers": [{"text": "  Is that all?", "next": 35}]
+          "answers": [{"text": "  Is that all?", "next": 36}]
         },
         {
           "text": "And fire. There's a crack in the black ruins, and the fire in it never goes out. Get me a coal from it.",
@@ -5987,7 +5994,7 @@
           "answers": [
             {
               "text": "  We'll wait.",
-              "next": 37,
+              "next": 38,
               "actions": [
                 {"take": {"item": "plain-helm"}},
                 {"take": {"item": "earth"}},
@@ -6022,7 +6029,8 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "Thief! You only had to ask! I would have shared what I have."}]}
+      "caught": {"actions": [{"say": "Thief! You only had to ask! I would have shared what I have."}]},
+      "killed": {"actions": [{"set": "Druid dead"}]}
     },
     {
       "at": [1184, 368, {"art": "grey-isles/heir-well", "base": 78, "stats": {"name": "Heir"}}],
@@ -6054,7 +6062,8 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "Father! They're going through my pockets!"}]}
+      "caught": {"actions": [{"say": "Father! They're going through my pockets!"}]},
+      "killed": {"actions": [{"set": "Boy dead"}]}
     },
     {
       "at": [1016, 616, {"art": "grey-isles/bone-heap"}],

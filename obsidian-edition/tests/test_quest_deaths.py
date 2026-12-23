@@ -1,0 +1,312 @@
+"""Anyone a quest needs can be killed, and any quest item lost, at any time (issues 1483 to 1487, 1492, 1493).
+
+The Grey Isles and Draj let the party attack everybody. These checks read the area layouts and find the whole kind
+of fault, so that a new person or a new line can't bring one back:
+
+- someone whose talk sets a fact that others read dies with no outcome: their death sets nothing;
+- the dead come back: an encounter that places them every visit doesn't test their death;
+- someone speaks of a dead person's present as if they lived: a line that reads a fact only the dead one's talk set,
+  and doesn't test their death, is one of the facts below that stay true after it;
+- the main quest can't be finished: a fact it needs is set only in someone's talk;
+- a quest can't end: its done fact is set only in someone's talk, and their death doesn't end it another way;
+- a gift that a full pack refused counts as given, because the party already had one like it.
+
+A person or fact left out is named below with the reason, so that each new one is a choice someone made.
+"""
+import json
+import unittest
+from pathlib import Path
+
+from dsloader import quests
+
+LAYOUTS = Path(__file__).resolve().parents[1] / "areas/sl"
+
+# Being fixed on other branches. Remove an entry when its branch merges, and the checks run on it.
+ELSEWHERE = {
+    # The Draj thread (branch claude/draj-deaths: issues 1489, 1490 and the rest of Draj's people).
+    "draj-market.json": "Draj", "draj-villa.json": "Draj", "draj-pyramid.json": "Draj",
+    "draj-teaquetzl.json": "Draj", "draj-fields.json": "Draj", "draj-sewers.json": "Draj", "draj-pens.json": "Draj",
+}
+# Hadra and Toma: the thread rewriting their talk (branch claude/hadra-talk-shape: issues 1488 and 1491).
+ELSEWHERE_PEOPLE = {("cliff.json", "Toma", None), ("cliff.json", "Hadra", "Sister"), ("far-sands.json", "Hadra", None)}
+
+# People whose talk sets something others read, and who need no death of their own.
+NO_DEATH = {
+    ("tribe-village.json", "Ssurran", "Lane watch"): "a shapechanger: killing him only ends a clue the shaman follows",
+    ("tribe-village.json", "Ssurran", "Fire mask"): "a shapechanger: killing him only ends a clue the shaman follows",
+    ("tribe-village.json", "Kivssan", "Spirit"): "his ghost: the tribe still sees Dirssa's true face when Dirssa dies",
+    ("merchants-isle.json", "House Guard", "Gate watch"): "his word only lets a dock mask be caught out",
+    ("merchants-isle.json", "House Guard", "Dock masks"): "a shapechanger: killed, the two guards' trick is over",
+    ("fear-maze.json", "Prisoner", "Prisoner"): "a shapechanger: dead, the ruler meets the party the usual way",
+}
+
+# Groups placed every visit whose dead come back, and why that is right.
+RETURNS = {
+    ("merchants-isle.json", "Sent guard"): "a house guard: the lady sends another until the party has heard her plea",
+    ("merchants-isle.json", "Gate watch"): "a house guard: another takes his post at the gate",
+    ("merchants-isle.json", "Dock masks"): "shapechangers in guards' faces: another wears the face until they are caught",
+    ("tsalaxa-outpost.json", "Barracks"): "the house's captain: the house puts another in charge of the docks",
+    ("merchants-isle.json", "Agent"): "the house's agent on the isle: another takes his stall",
+    ("tsalaxa-outpost.json", "Pens guard"): "a house guard: another takes his post by the cellar",
+    ("tribe-village.json", "Fire mask"): "a shapechanger in a hunter's face: another wears it until the shaman calls it out",
+    ("tribe-village.json", "Lane watch"): "a hunter of the tribe: another watches the lane at night",
+    ("tribe-village.json", "Spirit"): "Kivssan's ghost: it rises again each night until the tribe sees Dirssa's true face",
+    ("cliff.json", "Sister"): "Hadra: the dialogue-trees thread's (branch claude/hadra-talk-shape, issue 1491)",
+}
+
+# Facts that stay true after the person whose talk set them dies, and why.
+LASTING = {
+    "Third measure": "the hunter drank the cure: it counts the doses left",
+    "Tribe gathered": "the tribe stays gathered when the shaman dies",
+    "Saw the lane watch": "the party saw him", "Saw the fire hunter": "the party saw him",
+    "Kivssan spoke": "the ghost did speak",
+    "Hired": "the captain knows the house hired the party",
+    "Kept the secret": "the party took the money",
+    "Heir cured": "the boy drank the cure; who he is with is tested by Heir home, Boy dead and Druid dead",
+    "Pact": "the house's word stands when the matriarch dies",
+    "Gate guard spoke": "the guard did speak",
+    "Caught out": "the party caught the false prisoner",
+    "Flower wanted": "the pilot still knows the way to the giants",
+    "Heir home": "the boy's sister knows only that he went to the Druid",
+}
+
+# What the main quest needs: the reveals, the two keys to the black door and the fight beneath it.
+MAIN = ("Dirssa unmasked", "Patriarch unmasked", "Signet given", "Relic given", "Ruler fight")
+
+
+def as_list(value):
+    return value if isinstance(value, list) else [] if value is None else [value]
+
+
+def flags_set(node):
+    out = set()
+    if isinstance(node, dict):
+        for key, value in node.items():
+            if key == "set" and isinstance(value, str):
+                out.add(value)
+            else:
+                out |= flags_set(value)
+    elif isinstance(node, list):
+        for value in node:
+            out |= flags_set(value)
+    return out
+
+
+def named_in(node):
+    """The flags NODE's own if and unless name."""
+    return {t for t in as_list(node.get("if")) + as_list(node.get("unless")) if isinstance(t, str)}
+
+
+def named_within(node):
+    out = set()
+    if isinstance(node, dict):
+        out |= named_in(node) if ("if" in node or "unless" in node) else set()
+        for value in node.values():
+            out |= named_within(value)
+    elif isinstance(node, list):
+        for value in node:
+            out |= named_within(value)
+    return out
+
+
+def flags_and_actions(node):
+    """Every action within NODE, a branch's too."""
+    out = []
+    for action in node.get("actions", []):
+        out.append(action)
+        if isinstance(action.get("when"), dict):
+            out.extend(flags_and_actions(action["when"]))
+    return out
+
+
+class Unit:
+    """A part of a layout that can set or read a fact: a creature, a trigger or an encounter."""
+
+    def __init__(self, file, kind, node):
+        self.file, self.kind, self.node = file, kind, node
+        at = node.get("at", [0, 0, {}])[2] if kind == "actor" else {}
+        stats = at.get("stats", {}) if isinstance(at, dict) else {}
+        self.name = stats.get("name") or (at.get("art") if isinstance(at, dict) else str(at))
+        self.key = (file, self.name, node.get("group"))
+        self.talk = node.get("talk") if kind == "actor" else None
+        self.deaths = flags_set(node.get("killed", {})) if kind == "actor" else set()
+
+    def __repr__(self):
+        return f"{self.file}: {self.name} ({self.node.get('group')})"
+
+
+def load():
+    units = []
+    for path in sorted(LAYOUTS.glob("*.json")):
+        data = json.loads(path.read_bytes())
+        if not data.get("flags"):
+            continue
+        for kind, nodes in (("actor", data.get("actors")), ("trigger", data.get("triggers")),
+                            ("encounter", data.get("encounter"))):
+            if isinstance(nodes, list):
+                units.extend(Unit(path.name, kind, node) for node in nodes if isinstance(node, dict))
+    return units
+
+
+UNITS = load()
+SETTERS = {}
+for _unit in UNITS:
+    for _flag in flags_set(_unit.node):
+        SETTERS.setdefault(_flag, []).append(_unit)
+
+
+def own_facts(person):
+    """The facts only PERSON's talk sets."""
+    return {f for f in flags_set(person.talk) if all(u is person for u in SETTERS[f])} if person.talk else set()
+
+
+def readers(fact, besides):
+    return [u for u in UNITS if u is not besides and fact in named_within(u.node)]
+
+
+def checked(unit):
+    return unit.file not in ELSEWHERE and unit.key not in ELSEWHERE_PEOPLE
+
+
+def quest_people():
+    """Those whose talk sets a fact that someone else reads."""
+    return [u for u in UNITS if u.talk and checked(u) and any(readers(f, u) for f in own_facts(u))]
+
+
+class Deaths(unittest.TestCase):
+    def test_everyone_a_quest_needs_has_a_death(self):
+        missing = [p for p in quest_people() if not p.deaths and p.key not in NO_DEATH]
+        self.assertEqual(missing, [], "Give each a killed action that sets a fact, or name them in NO_DEATH")
+        stale = [key for key in NO_DEATH if not any(p.key == key for p in quest_people())]
+        self.assertEqual(stale, [])
+
+    def test_the_dead_stay_dead(self):
+        """An encounter that places a group every visit places its absent members again, the dead too (played in
+        Draj, 2026-12-23): it tests a fact their death sets, unless they are named in RETURNS."""
+        for roll in (u for u in UNITS if u.kind == "encounter" and u.node.get("every") and checked(u)):
+            group = roll.node.get("group")
+            members = [u for u in UNITS if u.kind == "actor" and u.file == roll.file and u.node.get("group") == group]
+            if (roll.file, group) in RETURNS or not any(m.talk for m in members):
+                continue
+            deaths = set().union(*(m.deaths for m in members))
+            # (or a fact set once the whole group is gone: a trigger that tests it)
+            deaths |= {f for u in UNITS if u.file == roll.file and u is not roll
+                       and {"gone": group} in as_list(u.node.get("if")) for f in flags_set(u.node)}
+            with self.subTest(roll=roll.node.get("visit")):
+                self.assertTrue(deaths & set(as_list(roll.node.get("unless"))),
+                                f"{roll.file}'s {roll.node.get('visit')} brings back the dead")
+        self.assertEqual([k for k in RETURNS if not any(u.kind == "encounter" and (u.file, u.node.get("group")) == k
+                                                       for u in UNITS)], [])
+
+    def test_nobody_speaks_of_the_dead_as_alive(self):
+        wrong = []
+        for person in quest_people():
+            for fact in sorted(own_facts(person) - set(LASTING)):
+                for reader in readers(fact, person):
+                    for line in reader.talk or ():
+                        for item, parent in [(line, None)] + [(a, line) for a in line.get("answers", [])]:
+                            if fact in as_list(item.get("if")):
+                                seen = named_in(item) | (named_in(parent) if parent else set())
+                                if not seen & person.deaths:
+                                    wrong.append((person.name, fact, reader.name, item["text"].strip()))
+        self.assertEqual(wrong, [], "Test the speaker's death, or name the fact in LASTING")
+
+    def test_the_main_quest_outlives_anyone(self):
+        for fact in MAIN:
+            for person in (u for u in SETTERS[fact] if u.talk and fact in flags_set(u.talk)):
+                with self.subTest(fact=fact, person=person.name):
+                    self.assertTrue(person.deaths, f"{person} must die with an outcome")
+                    others = [u for u in SETTERS[fact] if u is not person]
+                    # Set by the death itself, or by something that runs once they are dead.
+                    after = [u for u in others if (u.kind != "actor" or not u.talk or u.deaths & person.deaths
+                                                   or fact in flags_set(u.node.get("killed", {})))
+                             and (named_within(u.node) & person.deaths or fact in flags_set(u.node.get("killed", {})))]
+                    self.assertTrue(fact in person.deaths or after, f"Nothing sets {fact} once {person} is dead")
+
+    def test_every_quest_can_end(self):
+        named = {}
+        for path in LAYOUTS.glob("*.json"):
+            for name, at in (json.loads(path.read_bytes()).get("flags") or {}).items():
+                if isinstance(at, dict) and "bit" in at:
+                    named[at["number"], at["bit"]] = name
+        for quest in (q for q in quests.SL_QUESTS if q.ours and q.area == quests.ISLES and q.given):
+            done = {named[c[1:]] for c in quest.done}
+            endings = done | {named[c[1:]] for c, _ in quest.ends}
+            for fact in done:
+                talkers = [u for u in SETTERS.get(fact, []) if u.talk and fact in flags_set(u.talk) and checked(u)]
+                if not talkers or len(SETTERS[fact]) != len(talkers):
+                    continue  # (something else sets it too)
+                with self.subTest(quest=quest.key, fact=fact):
+                    # Once all of them are dead, a death sets an ending, or lets something else set one.
+                    deaths = set().union(*(p.deaths for p in talkers))
+                    later = {f for u in UNITS if named_within(u.node) & deaths for f in flags_set(u.node)}
+                    gone = {f for u in UNITS for p in talkers if p.node.get("group")
+                            and ({"gone": p.node["group"]} in as_list(u.node.get("if"))) for f in flags_set(u.node)}
+                    self.assertTrue(endings & (deaths | later | gone),
+                                    f"{quest.key} stays open once {', '.join(map(str, talkers))} are dead")
+
+    def test_a_gift_counts_only_once_it_arrives(self):
+        """Give a gift in an offer: `has` after a give also finds a stock copy the party had (issue 1487)."""
+        def lists(node):
+            if isinstance(node, dict):
+                if isinstance(node.get("actions"), list):
+                    yield node["actions"]
+                for value in node.values():
+                    yield from lists(value)
+            elif isinstance(node, list):
+                for value in node:
+                    yield from lists(value)
+        found = []
+        for unit in (u for u in UNITS if u.talk):
+            for actions in lists(unit.talk):
+                gifts = [a["give"]["gift"] for a in actions if isinstance(a.get("give"), dict) and "gift" in a["give"]]
+                for gift in gifts:
+                    if any({"has": {"gift": gift}} in as_list(a.get("when", {}).get("if")) for a in actions):
+                        found.append((unit.name, gift))
+        self.assertEqual(found, [])
+
+
+class Outcomes(unittest.TestCase):
+    """What each death does, read from the layouts."""
+
+    def person(self, file, name, group=None):
+        return next(u for u in UNITS if u.key == (file, name, group))
+
+    def test_shapechangers_show_their_faces_when_they_die(self):
+        for key, fact in ((("tribe-village.json", "Dirssa", None), "Dirssa unmasked"),
+                          (("tsalaxa-outpost.json", "Patriarch", "Audience"), "Patriarch unmasked"),
+                          (("fear-maze.json", "Patriarch", "Ruler"), "Ruler fight")):
+            with self.subTest(fact=fact):
+                self.assertIn(fact, self.person(*key).deaths)
+
+    def test_the_ruler_falls_in_disguise_too(self):
+        maze = json.loads((LAYOUTS / "fear-maze.json").read_bytes())
+        ends = [t for t in maze["triggers"] if {"set": "Ruler fallen"} in t["actions"]]
+        self.assertEqual(len(ends), 2)
+        for end in ends:  # (set by his death: the fallen ruler is gone)
+            self.assertEqual(end["if"], ["Ruler fight", {"gone": "Ruler"}])
+
+    def test_the_keys_of_the_black_door_outlive_their_holders(self):
+        village = json.loads((LAYOUTS / "tribe-village.json").read_bytes())
+        relic = [t for t in village["triggers"] if t.get("unless") == "Relic given"]
+        self.assertEqual([t["if"] for t in relic], [["Dirssa unmasked", "Shaman dead"]])
+        house = json.loads((LAYOUTS / "tsalaxa-outpost.json").read_bytes())
+        signet = [t for t in house["triggers"] if t.get("unless") == "Signet given"]
+        self.assertEqual([t["if"] for t in signet], [["Patriarch unmasked", "Matriarch dead"]])
+
+    def test_the_bloom_can_be_cut_once_its_keeper_is_dead(self):
+        isle = json.loads((LAYOUTS / "giants-isle.json").read_bytes())
+        cut = [t for t in isle["triggers"] if {"set": "Bloom taken"} in flags_and_actions(t)]
+        self.assertEqual([(t["if"], t["unless"]) for t in cut], [("Gardener dead", ["Flower cut", "Bloom taken"])])
+        self.assertIn({"give": {"item": "bloom"}}, cut[0]["actions"])
+        self.assertIn("Gardener dead", self.person("giants-isle.json", "Old Gardener").deaths)
+
+    def test_the_cove_closes_without_the_chief(self):
+        isle = json.loads((LAYOUTS / "giants-isle.json").read_bytes())
+        cleared = [t for t in isle["triggers"] if t.get("unless") == "Cove cleared"]
+        self.assertEqual([t["if"] for t in cleared], [["Cove fight", {"gone": "Spawn"}]])
+        self.assertIn("Cove cleared", self.person("giants-isle.json", "Giant Chief").deaths)
+
+
+if __name__ == "__main__":
+    unittest.main()

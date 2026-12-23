@@ -2160,7 +2160,10 @@
     "Daughter hurt": {"number": 165, "bit": 7},
     "Daughter dead": {"number": 165, "bit": 8},
     "Grief": {"number": 165, "bit": 9},
-    "Daughter roll": {"number": 165, "bit": 10}
+    "Daughter roll": {"number": 165, "bit": 10},
+    "Matriarch dead": {"number": 165, "bit": 11},
+    "Heir dead": {"number": 165, "bit": 12},
+    "Young dead": {"number": 164, "bit": 13}
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -2173,13 +2176,13 @@
       "group": "Audience"
     },
     {"visit": "Watch roll", "every": true, "unless": "Night", "chance": 100, "group": "Pens guard"},
-    {"visit": "Young roll", "every": true, "unless": "Pens freed", "chance": 100, "group": "Young"},
+    {"visit": "Young roll", "every": true, "unless": ["Pens freed", "Young dead"], "chance": 100, "group": "Young"},
     {"visit": "Captain roll", "every": true, "unless": "Pens freed", "chance": 100, "group": "Barracks"},
     {
       "visit": "Pact roll",
       "every": true,
       "if": "Ruler fallen",
-      "unless": "Pact",
+      "unless": ["Pact", "Shaman dead"],
       "chance": 100,
       "group": "Envoy"
     },
@@ -2213,7 +2216,7 @@
         {
           "text": "My wife has called the whole hall together. What is this?",
           "if": "Hall called",
-          "unless": "Patriarch unmasked",
+          "unless": ["Patriarch unmasked", "Matriarch dead"],
           "answers": [
             {
               "text": "  Ask him, lady.",
@@ -2336,7 +2339,14 @@
       ],
       "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
       "loot": [{"gift": "Lantern of Continual Darkness"}],
-      "caught": {"actions": [{"say": "You would rob me in my own hall?!"}]}
+      "caught": {"actions": [{"say": "You would rob me in my own hall?!"}]},
+      "killed": {
+        "unless": "Patriarch unmasked",
+        "actions": [
+          {"set": "Patriarch unmasked"},
+          {"message": "The patriarch falls, and his face sags like melting wax. The thing on the floor was never a man!"}
+        ]
+      }
     },
     {
       "at": [1392, 736, {"art": "grey-isles/matriarch", "base": 118, "stats": {"name": "Matriarch"}}],
@@ -2359,25 +2369,25 @@
         {
           "text": "You found the Druid! Is that the cure?",
           "if": {"has": {"item": "cure"}},
-          "unless": "Heir cured",
+          "unless": ["Heir cured", "Heir dead", "Druid dead"],
           "answers": [
             {
               "text": "  Give this to your son.",
               "if": [{"has": {"item": "cure"}}, "Toma cured", "Third measure"],
-              "next": 23,
+              "next": 24,
               "actions": [{"take": {"item": "cure"}}]
             },
             {
               "text": "  Give this to your son.",
               "if": {"has": {"item": "cure"}},
               "unless": "Toma cured",
-              "next": 23
+              "next": 24
             },
             {
               "text": "  Give this to your son.",
               "if": [{"has": {"item": "cure"}}, "Toma cured"],
               "unless": "Third measure",
-              "next": 23
+              "next": 24
             },
             {"text": "Not yet. Goodbye."}
           ]
@@ -2387,17 +2397,17 @@
           "if": "Heir cured",
           "unless": "Debt named",
           "answers": [
-            {"text": "  Free your slaves.", "unless": "Pens freed", "next": 27},
-            {"text": "  Free your slaves.", "if": "Pens freed", "next": 28},
-            {"text": "  Two thousand ceramic.", "next": 29},
-            {"text": "  Nothing. Keep it.", "next": 30}
+            {"text": "  Free your slaves.", "unless": ["Pens freed", "Young dead"], "next": 28},
+            {"text": "  Free your slaves.", "if": "Pens freed", "next": 29},
+            {"text": "  Two thousand ceramic.", "next": 30},
+            {"text": "  Nothing. Keep it.", "next": 31}
           ]
         },
         {
           "text": "The pens are empty, and they will stay empty. One thing is still yours.",
           "if": "Pact",
           "unless": "Ironbulwark given",
-          "answers": [{"text": "  What is it?", "next": 36}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What is it?", "next": 37}, {"text": "Goodbye."}]
         },
         {
           "if": ["Pact", "Daughter dead"],
@@ -2413,8 +2423,8 @@
           "text": "You came back. Is it finished?",
           "if": "Ruler fallen",
           "answers": [
-            {"text": "  It's dead. We found your husband, too.", "if": "True bones", "next": 31},
-            {"text": "  It's dead. We never found your husband.", "unless": "True bones", "next": 31}
+            {"text": "  It's dead. We found your husband, too.", "if": "True bones", "next": 32},
+            {"text": "  It's dead. We never found your husband.", "unless": "True bones", "next": 32}
           ]
         },
         {
@@ -2440,6 +2450,11 @@
           ]
         },
         {
+          "if": "Heir dead",
+          "text": "My son is dead, and you killed him. Say what you came to say, then go.",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "if": "Hall called",
           "text": "Go down to the hall. I will follow you.",
           "answers": [{"text": "Goodbye."}]
@@ -2448,7 +2463,7 @@
           "if": "Heir cured",
           "text": "The house is quiet without my son. What is it?",
           "answers": [
-            {"text": "  Someone here is wearing stolen faces.", "if": "Saw a false face", "next": 20},
+            {"text": "  Someone here is wearing stolen faces.", "if": "Saw a false face", "next": 21},
             {"text": "Goodbye."}
           ]
         },
@@ -2460,7 +2475,7 @@
               "text": "  Someone here is wearing stolen faces.",
               "if": "Saw a false face",
               "unless": "Hall called",
-              "next": 20
+              "next": 21
             },
             {"text": "Goodbye."}
           ]
@@ -2468,20 +2483,20 @@
         {
           "text": "Come in, and close the door. My husband must not hear this.",
           "if": "Kept the secret",
-          "answers": [{"text": "  What is it?", "next": 17}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What is it?", "next": 18}, {"text": "Goodbye."}]
         },
         {
           "text": "You are my husband's new hirelings? Then do his work, and stay out of these rooms.",
-          "answers": [{"text": "  Who are you?", "next": 16}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who are you?", "next": 17}, {"text": "Goodbye."}]
         },
         {"text": "His wife. That is all you need to know.", "answers": [{"text": "Goodbye."}]},
         {
           "text": "My son is sick. Gray scales grow on his arm, more every night. And the fever will not break.",
-          "answers": [{"text": "  What's making him sick?", "next": 18}]
+          "answers": [{"text": "  What's making him sick?", "next": 19}]
         },
         {
           "text": "I do not know. His real father might. He is the Druid of these isles.",
-          "answers": [{"text": "  Your husband isn't his father?", "next": 22}]
+          "answers": [{"text": "  Your husband isn't his father?", "next": 23}]
         },
         {
           "text": "You know how to keep quiet. Nobody in this house will help me. Find the Druid. Find a cure, before I lose my son.",
@@ -2492,7 +2507,7 @@
         },
         {
           "text": "Then I am not mad. My husband has not been himself for a year.",
-          "answers": [{"text": "  What do we do?", "next": 21}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What do we do?", "next": 22}, {"text": "Goodbye."}]
         },
         {
           "text": "I will ask him one thing, in the hall, in front of his guards. Meet me there.",
@@ -2501,22 +2516,22 @@
         },
         {
           "text": "No. I took the boy from the Druid when he was a baby.",
-          "answers": [{"text": "  Why tell us?", "next": 19}]
+          "answers": [{"text": "  Why tell us?", "next": 20}]
         },
         {
           "text": "It smells like wet leaves. Will it hurt him?",
-          "answers": [{"text": "  No. But then he has to live with the Druid.", "next": 24}]
+          "answers": [{"text": "  No. But then he has to live with the Druid.", "next": 25}]
         },
         {
           "text": "For how long?",
-          "answers": [{"text": "  A year. Does he know who his father is?", "next": 25}]
+          "answers": [{"text": "  A year. Does he know who his father is?", "next": 26}]
         },
         {
           "text": "He thinks it is my husband. Now I have to tell him the truth.",
           "answers": [
             {
               "text": "  Give him the cure first.",
-              "next": 26,
+              "next": 27,
               "actions": [
                 {"set": "Heir cured"},
                 {"sound": 96},
@@ -2534,10 +2549,10 @@
         {
           "text": "Take him, before I change my mind. And name your reward. This house pays its debts.",
           "answers": [
-            {"text": "  Free your slaves.", "unless": "Pens freed", "next": 27},
-            {"text": "  Free your slaves.", "if": "Pens freed", "next": 28},
-            {"text": "  Two thousand ceramic.", "next": 29},
-            {"text": "  Nothing. Keep it.", "next": 30}
+            {"text": "  Free your slaves.", "unless": ["Pens freed", "Young dead"], "next": 28},
+            {"text": "  Free your slaves.", "if": "Pens freed", "next": 29},
+            {"text": "  Two thousand ceramic.", "next": 30},
+            {"text": "  Nothing. Keep it.", "next": 31}
           ]
         },
         {
@@ -2570,29 +2585,29 @@
         },
         {
           "text": "Then my husband is dead. I think I have known it for a year.",
-          "answers": [{"text": "  The tribe's shaman is here.", "next": 32}]
+          "answers": [{"text": "  The tribe's shaman is here.", "unless": "Shaman dead", "next": 33}]
         },
         {
           "text": "I sent for her. My house has taken her people's young. What can I offer her for that?",
           "answers": [
-            {"text": "  Swear you'll take no more of them.", "next": 34},
-            {"text": "  Hire her hunters, and pay them.", "next": 33}
+            {"text": "  Swear you'll take no more of them.", "next": 35},
+            {"text": "  Hire her hunters, and pay them.", "next": 34}
           ]
         },
         {
           "text": "As guides? They know the silt better than my pilots do. But she will want more than wages.",
-          "answers": [{"text": "  Swear you'll take no more of them.", "next": 34}]
+          "answers": [{"text": "  Swear you'll take no more of them.", "next": 35}]
         },
         {
           "text": "No more young in cages. Not here. I swear it on my house.",
           "answers": [
             {
               "text": "  Shaman, will the tribe take that?",
-              "next": 35,
+              "next": 36,
               "actions": [
                 {
                   "when": {
-                    "unless": "Pens freed",
+                    "unless": ["Pens freed", "Young dead"],
                     "actions": [
                       {
                         "message": "'Open the cages first,' the shaman says. The matriarch gives an order, and the young climb out of the cellar."
@@ -2623,24 +2638,24 @@
         },
         {
           "text": "Paid like anyone else. Draj will call me a fool, but Draj is a long way off.",
-          "answers": [{"text": "  Then it's settled.", "next": 36}]
+          "answers": [{"text": "  Then it's settled.", "next": 37}]
         },
         {
           "text": "My husband kept this iron shield over his bed. Take it. I would rather you had it than the wall.",
           "actions": [
-            {"give": {"gift": "Ironbulwark"}},
             {
-              "when": {
-                "if": {"has": {"gift": "Ironbulwark"}},
-                "unless": "Ironbulwark given",
-                "actions": [{"set": "Ironbulwark given"}]
+              "offer": {
+                "give": [{"gift": "Ironbulwark"}],
+                "actions": [{"set": "Ironbulwark given"}],
+                "else": [{"message": "You can't carry any more!"}]
               }
             }
           ],
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "I count every ceramic in this house, thief!"}]}
+      "caught": {"actions": [{"say": "I count every ceramic in this house, thief!"}]},
+      "killed": {"actions": [{"set": "Matriarch dead"}]}
     },
     {
       "at": [1520, 736, {"art": "grey-isles/daughter", "base": 118, "stats": {"name": "Daughter"}}],
@@ -2651,8 +2666,8 @@
           "text": "Did you see my brother? Is he eating?",
           "if": "Heir home",
           "answers": [
-            {"text": "  He misses you. He's all right.", "if": "Boy's word", "next": 6},
-            {"text": "  He's safe. His arm's getting better.", "next": 7},
+            {"text": "  He misses you. He's all right.", "if": "Boy's word", "unless": "Boy dead", "next": 6},
+            {"text": "  He's safe. His arm's getting better.", "unless": "Boy dead", "next": 7},
             {"text": "Goodbye."}
           ]
         },
@@ -2705,7 +2720,8 @@
         }
       ],
       "group": "Heir",
-      "caught": {"actions": [{"say": "Why... why are you going through my clothes?"}]}
+      "caught": {"actions": [{"say": "Why... why are you going through my clothes?"}]},
+      "killed": {"actions": [{"set": "Heir dead"}]}
     },
     {
       "at": [
@@ -3083,7 +3099,8 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "You steal from a guest in this hall, unscaled?!"}]}
+      "caught": {"actions": [{"say": "You steal from a guest in this hall, unscaled?!"}]},
+      "killed": {"actions": [{"set": "Shaman dead"}]}
     },
     {"at": [1103, 684, 9428], "loot": [1510, 1053]},
     {"at": [1080, 685, {"art": "grey-isles/strongbox"}], "loot": [1386]},
@@ -3136,11 +3153,25 @@
         {"message": "Torches fill the warehouse. The captain shouts, 'Thieves in the pens! Kill them!'"},
         {"ambush": "House guards"}
       ]
+    },
+    {"rect": [91, 66, 11, 11], "if": {"gone": "Young"}, "unless": ["Pens freed", "Young dead"], "actions": [{"set": "Young dead"}]},
+    {
+      "rect": [60, 51, 7, 7],
+      "if": ["Patriarch unmasked", "Matriarch dead"],
+      "unless": "Signet given",
+      "actions": [
+        {"message": "The patriarch's signet ring lies on the floor of the hall."},
+        {"give": {"item": "signet"}},
+        {"when": {"if": {"has": {"item": "signet"}}, "actions": [{"set": "Signet given"}]}}
+      ]
     }
   ],
-  "requires": ["merchants-isle.json", "druids-isle.json", "fear-maze.json"],
+  "requires": ["merchants-isle.json", "druids-isle.json", "fear-maze.json", "tribe-village.json"],
   "shared": {
     "Boy's word": "druids-isle.json",
+    "Boy dead": "druids-isle.json",
+    "Shaman dead": "tribe-village.json",
+    "Druid dead": "druids-isle.json",
     "Raid fought": "merchants-isle.json",
     "Patriarch unmasked": "merchants-isle.json",
     "Hall called": "merchants-isle.json",

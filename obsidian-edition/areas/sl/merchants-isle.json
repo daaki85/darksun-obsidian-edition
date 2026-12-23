@@ -6205,7 +6205,7 @@
         {
           "text": "The boy's asleep under the sail. Shall we go to his father?",
           "if": "Heir cured",
-          "unless": "Heir home",
+          "unless": ["Heir home", "Druid dead"],
           "answers": [
             {"text": "  The Druid's isle.", "actions": [{"move": [25, 61, 79]}]},
             {"text": "  The giants' isle.", "if": "Flower wanted", "actions": [{"move": [37, 57, 85]}]},
@@ -6494,6 +6494,7 @@
     {"visit": "Shore roll", "every": true, "if": "Night", "chance": 35, "group": "Shore floaters"}
   ],
   "shared": {
+    "Druid dead": "druids-isle.json",
     "Hired": "tsalaxa-outpost.json",
     "Pens freed": "tsalaxa-outpost.json",
     "Plea heard": "tsalaxa-outpost.json",

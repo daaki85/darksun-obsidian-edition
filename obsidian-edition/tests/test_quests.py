@@ -137,7 +137,7 @@ class TableTests(unittest.TestCase):
             "isles-patriarch": (["Hall called"], [], ["Patriarch unmasked"]),
             "isles-faces": (["Signet given", "Relic given"], ["Signet given", "Relic given"], ["Door opened"]),
             "isles-flower": (["Flower wanted"], [], ["Flower cut"]),
-            "isles-cove": (["Cove asked"], [], ["Chief paid"]),
+            "isles-cove": (["Cove asked"], [], ["Chief paid", "Cove cleared"]),
             "isles-helm": (["Helm asked", "Earth taken", "Water taken", "Wind taken", "Fire taken"],
                            ["Earth taken", "Water taken", "Wind taken", "Fire taken"], ["Helm enchanted"]),
             "isles-toma-cure": ([], [], ["Toma cured"]),
@@ -145,6 +145,25 @@ class TableTests(unittest.TestCase):
             "isles-peace": ([], [], ["Pact"]),
             "isles-ruler": (["Door opened", "Mirror passed", "Device taken"], ["Mirror passed", "Device taken"], ["Ruler fallen"]),
         })
+        # The other endings: a quest whose giver or subject was killed (issues 1485, 1492, 1493).
+        named = self.named_bits()
+        ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.ISLES and q.ends}
+        self.assertEqual(ends, {"isles-pens": ["Young dead"], "isles-heir": ["Heir dead", "Druid dead", "Matriarch dead"],
+                                "isles-flower": ["Bloom taken", "Druid dead"],
+                                "isles-helm": ["Druid dead", "Boy dead"]})
+
+    def test_other_endings(self):
+        """A killed giver finishes the quest with its own words; a done condition still wins (issue 1492)."""
+        by = {q.key: q for q in quests.SL_QUESTS}
+        flower = by["isles-flower"]
+        taken = state(numbers={187: 1 << 5, 189: 1 << 3})
+        self.assertEqual(quests.status(flower, taken), FINISHED)
+        self.assertEqual(quests.ended(flower, taken), "The old gardener is dead. You cut the healers' flower yourselves.")
+        cut = state(numbers={175: 1 << 7, 180: 1 << 3, 189: 1 << 3})  # cut by the gardener, then the Druid killed
+        self.assertEqual(quests.ended(flower, cut), flower.ended)
+        rows, _, finished = quests.rows(taken, wanted="gardener is dead")
+        self.assertEqual(finished, 1)
+        self.assertIn(("reward", quests.ended(flower, taken)), rows)
 
     def test_draj_bits(self):
         """Draj's quests read the flags its layouts name (areas/sl/draj-*.json)."""
