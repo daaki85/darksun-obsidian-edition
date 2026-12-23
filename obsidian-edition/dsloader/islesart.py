@@ -68,9 +68,11 @@ CRAFT = {"skimmer-stern": (46, 68), "skimmer-bow": (40, 48), "skimmer-rail": (80
          "skimmer-fore": (70, 83), "skimmer-sail": (114, 117), "skimmer-wheel": (45, 45), "skimmer-dust": (48, 36)}
 CROSSING = (*SILT, *CRAFT)
 # The same craft at rest at the isles' shores, its sail rolled up, in colours every map has. A board leads aboard.
-PARKED = {"skimmer-parked-deck": (80, 21), "skimmer-parked-stern": (46, 68), "skimmer-parked-bow": (40, 48),
-          "skimmer-parked-aft": (74, 16), "skimmer-parked-fore": (70, 83), "skimmer-parked-mast": (100, 115),
-          "skimmer-parked-wheel": (43, 44), "skimmer-plank": (11, 45)}
+PARKED = {"skimmer-parked-deck-1": (40, 21), "skimmer-parked-deck-2": (40, 16), "skimmer-parked-stern": (29, 63),
+          "skimmer-parked-bow": (44, 48), "skimmer-parked-aft-1": (33, 16), "skimmer-parked-aft-2": (33, 12),
+          "skimmer-parked-fore-1": (4, 63), "skimmer-parked-fore-2": (42, 12), "skimmer-parked-fore-3": (42, 63),
+          "skimmer-parked-mast-1": (29, 63), "skimmer-parked-mast-2": (54, 63), "skimmer-parked-wheel": (43, 44),
+          "skimmer-plank": (11, 45)}
 PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER + CROSSING + tuple(PARKED))
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
           "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}

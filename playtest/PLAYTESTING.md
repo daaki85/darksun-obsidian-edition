@@ -1183,6 +1183,8 @@ to check the clear approach to the seat.
   jump, since the ride lasts about nine seconds, and read the four members' squares while it runs. A jump by `startat.py` leaves
   the leader facing another way than a trip from the pilot's talk, and the others' places follow the way the leader faces: play both.
   What moves at the edge of a wide view is seen only in Dark Sun Recompiled.
+- **DOSBox and Dark Sun Recompiled side by side**: both starts write `dos/GPLDATA.GFF` of their checkout, so the later one takes the
+  earlier one's jump scripts away ("no GPL 4005", "NOT MOVED"). Start one from a git worktree of its own.
 - **A jump to a square where someone speaks at once** leaves the talk open, and the next `startat.py` then says "did not step".
   Land a few squares off: in Teaquetzl (62, 20), not (62, 37). A look click on a member of the party opens the USE screen:
   its close button is at (262, 173). Rows under the combat log's panel take no click: L hides it, and a map's last rows need

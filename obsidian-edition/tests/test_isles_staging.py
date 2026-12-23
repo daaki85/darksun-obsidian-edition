@@ -256,7 +256,7 @@ class Staging(unittest.TestCase):
 
         isle, outside, fronts = build("merchants-isle")
         house, inside, backs = build("tsalaxa-outpost")
-        self.assertCountEqual(fronts["skimmer-parked-mast"], [(49, 88), (76, 88)])
+        self.assertCountEqual(fronts["skimmer-parked-mast-2"], [(46, 88), (73, 88)])
         # Twenty beds for the guards: twelve pallets and eight of the game's own bone beds.
         # The heir lies on the 21st bed in the sickroom (the house, slice B).
         bone = [row for _, row in house["objects"] if row and row[-1] in (-9494, -9528)]
@@ -466,6 +466,12 @@ class SkimmerRide(unittest.TestCase):
             self.assertLess(width, 256, name)
         for x, y in (*islesart.CRAFT.values(), *islesart.PARKED.values()):
             self.assertLess(max(x, y), 128)
+
+    def test_a_parked_craft_is_drawn_whole(self):
+        # The game leaves out what is anchored over 64 pixels from its view, so a piece reaching further is cut there.
+        for name, (x, y) in islesart.PARKED.items():
+            _, width, height = self.size(name)
+            self.assertLessEqual(max(x, y, width - x, height - y), 64, name)
 
     def test_the_wide_view_is_all_silt(self):
         # The game moves what is anchored within 64 pixels of its view; Dark Sun Recompiled shows 160 more a side.

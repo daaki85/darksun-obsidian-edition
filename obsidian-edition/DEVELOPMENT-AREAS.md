@@ -325,8 +325,9 @@ squares are chosen so that each of the four gets one of their own whichever way 
   game says the party is defeated.
 
 The same craft stands at the shores at full size with its sail rolled up: the `skimmer-parked-` pieces of
-`islesart.PARKED`, by these places from the deck's north-west corner. Deck (80,2), mast (126,16), stern (-12,34),
-bow (200,34), aft (30,66), fore (160,66), wheels (10,108) and (150,108). They block no squares of their own.
+`islesart.PARKED`, cut so that none reaches more than 64 pixels from its anchor. The game leaves out what is anchored
+further than that from its view, and Dark Sun Recompiled joins its wide view from several such views: a deck in one piece
+160 wide lost a strip where two of them met. They block no squares of their own.
 
 ### Linked maps and the clock
 
