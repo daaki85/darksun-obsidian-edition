@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areacoast, areas
@@ -422,6 +422,23 @@ class Window(unittest.TestCase):
         self.assertTrue(page.data["actors"])
         page.text.event_generate("<Control-z>")
         self.assertFalse(page.data["actors"])
+
+    def test_a_copy_that_cannot_be_renamed_stays_until_there_is_a_new_one(self):
+        from dsloader import areaeditrecovery
+        with tempfile.TemporaryDirectory() as tmp, patch.object(areaeditrecovery, "FOLDER", Path(tmp)):
+            old = Path(tmp, "area-recovery-999999999-1.json")
+            layout = {"game": "sl", "area": 12}
+            old.write_text(json.dumps({"path": None, "layout": layout, "saved": None}))
+            keeper = areaeditrecovery.Recovery(MagicMock())
+            with patch.object(areaeditrecovery.os, "replace", side_effect=OSError):
+                keeper.adopt(old)
+                keeper.keep(None, layout, None)  # (this write fails too)
+            self.assertEqual(list(Path(tmp).glob("*.json")), [old])
+            keeper.keep(None, {**layout, "name": "New"}, None)
+            self.assertEqual(list(Path(tmp).glob("*.json")), [keeper.file])
+            self.assertEqual(areaeditrecovery.left("sl"), [])  # (not offered to another editor)
+            keeper.forget()
+            self.assertEqual(list(Path(tmp).iterdir()), [])
 
     def test_an_editor_cut_off_leaves_its_map(self):
         from dsloader import areaeditrecovery, editor
