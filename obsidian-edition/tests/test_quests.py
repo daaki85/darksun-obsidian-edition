@@ -153,7 +153,7 @@ class TableTests(unittest.TestCase):
             "draj-basin": (["Sickness known", "Passage shown", "Met Chimali"], ["Passage shown", "Met Chimali"], ["Basin done"]),
             "draj-golem": (["Golem broken"], [], ["Heart forged"]),
             "draj-home": (["Basin done"], [], ["Serf home"]),
-            "draj-grain": (["Grain asked", "Cuetzal told", "Tally"], ["Tally"], ["Grain opened", "Balint paid"]),
+            "draj-grain": (["Grain asked", "Tally"], ["Tally"], ["Grain opened", "Balint paid"]),
             "draj-pen": (["Met Xicotencatl"], [], ["Pen freed"]),
             "draj-old-pens": (["Pens passed", "Pens key"], ["Pens key"], ["Old pens freed"]),
             "draj-captives": ([], [], ["Captives freed"]),

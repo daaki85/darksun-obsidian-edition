@@ -1,0 +1,210 @@
+"""Draj after a killing: the dead stay dead, nobody speaks of them as alive, and a quest that hung on them ends
+(issues #1489 and #1490, and what a walk through everybody who can be killed found, 2026-12-23)."""
+import unittest
+
+from tests.test_draj_kalkin import greets, replies, there
+from tests.test_draj_people import MAPS, listed, nodes, people
+from tests.test_draj_told import one, walk
+
+MARKET, VILLA, PYRAMID, PENS, HOME = (MAPS[f"draj-{name}.json"]
+                                      for name in ("market", "villa", "pyramid", "pens", "teaquetzl"))
+WON, DAY, NIGHT = {"fact": 138}, {"hour": [6, 18]}, {"hour": [18, 6]}
+SERF = HOME["actors"][0]
+
+
+def said(names, dead, *worlds, later=()):
+    """Every word the party can come upon in the talks of NAMES ({name: actor}) with DEAD holding."""
+    return {words for world in worlds or ((),) for _, words, _ in walk(names, (*dead, *world), frozenset(), later)}
+
+
+def starts(words, line):
+    return any(word.startswith(line) for word in words)
+
+
+class StayDead(unittest.TestCase):
+    """An "every" encounter puts back whoever is missing, the killed too: a flag of theirs has to keep them away."""
+
+    def test_whoever_matters_does_not_come_back(self):
+        for layout, group, flag, *true in (
+                (MARKET, "Izel", "Izel dead", DAY), (MARKET, "Smith", "Smith dead", DAY),
+                (MARKET, "Fruit seller", "Fruit seller dead", DAY), (MARKET, "Cloak seller", "Cloak seller dead", DAY),
+                (MARKET, "Keeper", "Xicotencatl dead", NIGHT), (MARKET, "Tavern", "Cuetzal dead", NIGHT),
+                (VILLA, "Office", "Cuetzal dead", DAY), (VILLA, "School", "Tlotipec dead", NIGHT),
+                (PYRAMID, "Cage keeper", "Xicotencatl dead", "Keeper inside"),
+                (PYRAMID, "Alliance", "Alliance gone"), (PYRAMID, "Sick", "Alliance gone"),
+                (PENS, "Old captives", "Cell hurt", WON), (HOME, "Messenger", "Serf dead", WON),
+                (HOME, "Pen folk", "Pen folk hurt", "Folk come", "Pen freed"),
+                (HOME, "Cell folk", "Cell folk hurt", "Folk come", "Old pens freed"),
+                (HOME, "Garden folk", "Garden folk hurt", "Folk come", "Captives freed"),
+                (HOME, "Alliance folk", "Alliance gone", "Folk come", "Basin carried")):
+            with self.subTest(group=group):
+                self.assertIn(group, there(layout, *true))
+                self.assertNotIn(group, there(layout, *true, flag))
+                for actor in (actor for actor in layout["actors"] if actor.get("group") == group):
+                    if group != "School" or actor["sheet"]["name"] == "Tlotipec":  # (without him his pupils stay away too)
+                        self.assertIn({"set": flag}, actor.get("killed", {}).get("actions", []))
+
+    def test_balints_knives_do_not_come_for_a_dead_man(self):
+        knives, = [place for place in MARKET["encounter"] if "Knives done" in listed(place, "unless")]
+        self.assertIn("Balint dead", listed(knives, "unless"))
+
+    def test_kurzak_is_gone_from_his_chains_and_from_his_post(self):
+        for actor in people("Kurzak"):
+            self.assertEqual(actor["killed"]["actions"],
+                             [{"clear": flag} for flag in ("Kurzak spared", "Kurzak has keys", "Met Kurzak")])
+        master = one("Pehtucl", "Old master")
+        first = next(line for line in master["talk"] if line["text"].startswith("You got out of here"))
+        self.assertEqual(replies(first, "Kurzak asked")["Where's Kurzak?"], "kurzak-dead")
+
+
+class Told(unittest.TestCase):
+    """Nobody speaks of the dead as alive, however the party goes round."""
+
+    def check(self, names, dead, wrong, right=(), worlds=((),), later=()):
+        alive, now = said(names, (), *worlds, later=later), said(names, dead, *worlds, later=later)
+        for line in wrong:
+            self.assertTrue(starts(alive, line), line)  # (it does come up while they live)
+            self.assertFalse(starts(now, line), line)
+        for line in right:
+            self.assertFalse(starts(alive, line), line)
+            self.assertTrue(starts(now, line), line)
+
+    def test_ylakez(self):
+        """#1489: the serf went on asking after her, and could be told that she was fine."""
+        self.check({"Serf": SERF}, ["Ylakez dead"],
+                   ["You again! Have you seen Ylakez yet?", "She's fine.", "Where is she?", "In Draj, with the weavers",
+                    "Who is Ylakez?"],
+                   ["She's dead.", "Ylakez is dead.", "Dead? Then the templars caught her!", "Please, go back to Draj!"],
+                   later=("Met Ylakez",))
+        self.check({"Weaver": one("Weaver")}, ["Ylakez dead"],
+                   ["Not so loud! She's in the back", "Ylakez is still in the back.", "We're looking for Ylakez."],
+                   ["Ylakez fed half this street"], (("News",),))
+        self.check({"Cuetzal": one("Cuetzal", "Tavern"), "Balint": one("Balint", "Stores")}, ["Ylakez dead"],
+                   ["You're Ylakez's brother.", "Your daughter told us about you."],
+                   worlds=(({"purse": 2}, "Brother known", "Father known"),))
+
+    def test_the_serf_hears_it_once_and_her_messenger_ends(self):
+        talk = {line.get("id"): line for line in SERF["talk"]}
+        for world in (("News",), ("News", "Met Ylakez")):
+            self.assertTrue(greets(SERF, "Ylakez dead", *world).startswith("Did you find Ylakez?"))
+            self.assertTrue(greets(SERF, "Ylakez dead", "Death told", *world).startswith("Please, go back"))
+        self.assertIn({"set": "Death told"}, talk["dead"]["actions"])
+        self.assertIn({"set": "News"}, talk["brother"]["actions"])
+        for name in ("news", "who"):
+            self.assertEqual(replies(talk[name], "Ylakez dead")["Ylakez is dead."], "dead")
+            self.assertNotIn("Ylakez is dead.", replies(talk[name], "Ylakez dead", "Death told"))
+        # (the good news comes before anything else)
+        self.assertTrue(greets(SERF, "Ylakez dead", "Death told", "News", "Basin done").startswith("Is it true?"))
+
+    def test_her_brother(self):
+        """With Cuetzal dead by the party's hand nobody is sent to look for him, and his chest is there to be opened."""
+        self.check({"Ylakez": one("Ylakez")}, ["Cuetzal dead", "Cuetzal told"],
+                   ["Can you prove it?", "You will? Then find my brother Cuetzal first."])
+        for actor in people("Cuetzal"):
+            self.assertIn({"set": "Cuetzal told"}, actor["killed"]["actions"])
+        where = next(line for line in one("Cuetzal", "Tavern")["talk"] if line.get("id") == "where")
+        self.assertIn({"set": "Grain asked"}, where["actions"])  # (his death alone starts no quest)
+
+    def test_ydris(self):
+        """#1490: Tlotipec still said that Ydris thought he had left the city."""
+        self.check({"Tlotipec": one("Tlotipec", "School")}, ["Ydris dead"],
+                   ["Does Ydris know you're here?", "He thinks I left Draj"], worlds=(("Met Ydris",),))
+        self.check({"Cook": one("Cook")}, ["Ydris dead"], ["Mine! The house is Ydris's."], ["Mine! The house was Ydris's."])
+
+    def test_tlotipec_and_xicotencatl(self):
+        slave = next(actor for actor in VILLA["actors"] if actor.get("sheet", {}).get("name") == "Slave" and "cup" in
+                     {line.get("id") for line in actor.get("talk", [])})
+        self.check({"Slave": slave}, ["Tlotipec dead"], ["An old man. He comes after dark"], ["An old man. He used to come"])
+        self.check({"Tlotipec": one("Tlotipec", "School")}, ["Xicotencatl dead"],
+                   ["The man at the temple gate knows about you now.", "The man at the temple gate won't let us in.",
+                    "We'll stop it."],
+                   worlds=(("Sickness known",), ("Sickness known", "Met Xicotencatl"), ("Met Tlotipec", "Tlotipec vouches")))
+        self.check({"Captive": one("Captive", "Pen captives")}, ["Xicotencatl dead"],
+                   ["Your friend sent us to get you out."], worlds=(("Met Xicotencatl",),))
+
+    def test_izel(self):
+        """The robes, the hall, the pens and her own chest go by her."""
+        self.check({"Cuetzal": one("Cuetzal", "Tavern")}, ["Izel dead"],
+                   ["The guards don't look at faces. They look at robes. If a priest asks, say Izel sent you."],
+                   ["The guards don't look at faces. They look at robes. Wait here"],
+                   worlds=(({"purse": 2}, "Sickness known"),))
+        self.check({"Priest": one("Moon Priest", "Hall priests")}, ["Izel dead"], ["Her again!"], ["Izel? Somebody killed Izel!"],
+                   worlds=(("Robes",),))
+        self.assertIn("nobody tells us anything", greets(one("Arena Guard", "Pens guards"), "Izel has letter", "Izel dead"))
+        killed = one("Izel")["killed"]["actions"]
+        self.assertIn({"set": "Alarm"}, list(nodes(killed)))
+        key, = [node["when"] for node in killed if "when" in node and "Izel has letter" in listed(node["when"])]
+        self.assertEqual(key["unless"], ["Pens key", "Old pens freed"])
+        self.assertIn({"set": "Pens key"}, key["actions"])
+        chest, = [actor["use"] for actor in MARKET["actors"] if "Izel looks up." in actor.get("use", {}).get("closed", "")]
+        self.assertEqual(chest["if"], {"gone": "Izel"})  # (at night, or for good)
+
+    def test_the_queen(self):
+        guards = [one("Jaguar Warrior", group) for group in ("Stair guards", "Garden guards")]
+        for name, actor in (("Stair", guards[0]), ("Garden", guards[1]), ("Maxtlixoco", one("Maxtlixoco", "High templar"))):
+            wrong = "The queen wants your basin gone." if name == "Maxtlixoco" else "The queen is plotting"
+            self.check({name: actor}, ["Queen dead"], [wrong], worlds=(("Queen's wish",),))
+        self.assertIn({"clear": "Queen trusted"}, one("Tionaca")["killed"]["actions"])
+        # (what she told the party still turns the bowl, whatever has become of her)
+        bowl, = [node["when"] for node in nodes(PYRAMID["actors"]) if "Bowl known" in listed(node.get("when", {}), "unless")]
+        self.assertIn("won't turn", bowl["actions"][0]["message"])
+
+    def test_the_high_templars_bed(self):
+        """Chimali may be asked about the garden with Maxtlixoco dead and the bowl still standing."""
+        above = next(line for line in one("Chimali", "Alliance")["talk"] if line.get("id") == "above")
+        self.assertNotIn("sleeps", above["text"])
+
+    def test_the_wizards_leave_when_one_is_killed(self):
+        self.assertTrue(greets(one("Xicotencatl", "Cage keeper"), "Alliance gone", "Passage shown").startswith("I sent you to Chimali"))
+        carry = [node["when"] for node in nodes(PYRAMID["actors"]) if "Met Chimali" in listed(node.get("when", {}))
+                 and "ask" in next(iter(node["when"]["actions"]), {}).get("when", {})]
+        self.assertEqual([listed(ask, "unless") for ask in carry], [["Alliance gone"]] * 2)  # (the bowl, and its foot)
+        captive, = [actor for actor in people("Captive", "Captives") if "talk" in actor]
+        self.check({"Captive": captive}, ["Alliance gone"], ["Behind the kitchen. Friends will hide you."],
+                   worlds=((({"gone": "Moon priests"}), "Met Chimali"),))
+
+
+class Hurt(unittest.TestCase):
+    """Whoever was to be saved wants nothing more from the party that killed one of them."""
+
+    def test_the_others_refuse(self):
+        for group, layout, flag, freed in (("Pen captives", MARKET, "Pen hurt", "Pen freed"),
+                                           ("Captives", PYRAMID, "Captives hurt", "Captives freed"),
+                                           ("Old captives", PENS, "Cell hurt", "Old pens freed")):
+            for actor in (actor for actor in layout["actors"] if actor.get("group") == group):
+                self.assertIn({"set": flag}, actor["killed"]["actions"])
+                if "talk" in actor:
+                    first = actor["talk"][0]
+                    self.assertEqual((first["if"], [a["text"] for a in first["answers"]]), (flag, ["Goodbye."]), group)
+        gate, = [actor["switch"]["actions"][0]["when"] for actor in MARKET["actors"]
+                 if any({"set": "Pen freed"} == node for node in nodes(actor.get("switch", {})))]
+        self.assertEqual(gate["if"], "Pen hurt")
+        self.assertNotIn({"set": "Pen freed"}, list(nodes(gate["actions"])))
+
+    def test_freed_people_come_though_the_serf_is_dead(self):
+        self.assertIn({"set": "Folk come"}, SERF["killed"]["actions"])
+        self.assertIn({"set": "Folk come"}, next(line for line in SERF["talk"] if line.get("id") == "home")["actions"])
+
+
+class TheFourInThePens(unittest.TestCase):
+    """The Trustee, on the rack: "They killed everybody except for myself." (GPL 147). So the four in the pens after the war
+    were bought after the party got out, and have never seen it (the owner's word, 2026-12-23)."""
+    four = [actor for actor in PENS["actors"] if actor.get("group") == "Old captives"]
+
+    def test_none_of_them_knows_the_party(self):
+        words = said({n: actor for n, actor in enumerate(self.four)}, ())
+        for line in ("It's you!", "You're the ones who got out", "The guards put a new lock on my foot after you left"):
+            self.assertFalse(starts(words, line))
+        self.assertTrue(starts(words, "You're not guards! Can you get us out?"))
+        self.assertTrue(starts(words, "We're the last four. Slavers brought in fifty of us"))
+
+    def test_what_they_remember(self):
+        first, second = self.four[:2]
+        self.assertEqual(greets(first, "Cell seen"), "Well? Did you get the key?")
+        self.assertEqual(greets(second, "Four got out"), "You know the way out. All we need is the key.")
+        for actor in (first, second):
+            self.assertEqual(len({greets(actor, "Pens key", *more) for more in ((), ("Cell seen", "Four got out"))}), 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

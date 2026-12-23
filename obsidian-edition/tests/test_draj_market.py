@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areahooks, areastory, dataitems, game, gpl, kalzith  # noqa: E402
 from tests.test_areahooks import GAMES, build, ops  # noqa: E402
 from tests.test_draj_way_in import MAPS  # noqa: E402
+from tests.test_draj_people import listed  # noqa: E402
 
 MARKET = MAPS["draj-market.json"]
 GUARD, DAY = 213, {"hour": [6, 18]}
@@ -48,7 +49,7 @@ class Market(unittest.TestCase):
             self.assertIn({"set": "Alarm"}, done)
             self.assertIn({"clear": "Guard passed"}, done)
             for line in guard.get("talk", []):
-                if areastory.fought_groups(line) and line.get("if") != "Alarm":
+                if areastory.fought_groups(line) and "Alarm" not in listed(line):
                     self.assertIn({"set": "Alarm"}, line["actions"])
 
     def test_the_alarm_dies_down_by_the_next_night_or_morning(self):

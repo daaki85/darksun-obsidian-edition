@@ -16,10 +16,20 @@
     "News": "draj-market.json",
     "Met Ylakez": "draj-market.json",
     "Serf home": "draj-market.json",
+    "Ylakez dead": "draj-market.json",
+    "Death told": "draj-market.json",
+    "Serf dead": "draj-market.json",
+    "Folk come": "draj-market.json",
     "Basin done": "draj-pyramid.json",
     "Serf roll": "draj-pyramid.json",
     "Pen freed": "draj-market.json",
     "Old pens freed": "draj-market.json",
+    "Izel dead": "draj-market.json",
+    "Queen dead": "draj-market.json",
+    "Alliance gone": "draj-market.json",
+    "Pen folk hurt": "draj-market.json",
+    "Cell folk hurt": "draj-market.json",
+    "Garden folk hurt": "draj-market.json",
     "Captives freed": "draj-pyramid.json",
     "Basin broken": "draj-pyramid.json",
     "Basin carried": "draj-pyramid.json",
@@ -55,6 +65,17 @@
         },
         {
           "text": "Did you find Ylakez? Is she all right?",
+          "if": ["Ylakez dead", "News"],
+          "unless": "Death told",
+          "answers": [{"text": "  She's dead.", "next": "dead"}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "Please, go back to Draj! Somebody has to wake my brother!",
+          "if": "Death told",
+          "answers": [{"text": "We will. Goodbye.", "next": "thanks"}]
+        },
+        {
+          "text": "Did you find Ylakez? Is she all right?",
           "if": ["Met Ylakez", "News"],
           "answers": [{"text": "  She's fine. She's hiding with the weavers.", "next": "fine"}, {"text": "Goodbye."}]
         },
@@ -80,17 +101,19 @@
           "text": "Ylakez sent me. She used to live near here, so she knew the way. She said you'd listen.",
           "answers": [
             {"text": "  I'm listening. What happened?", "next": "news"},
+            {"text": "  Ylakez is dead.", "next": "dead", "if": "Ylakez dead", "unless": "Death told"},
             {"text": "I can't talk now. Goodbye."}
           ]
         },
         {
           "id": "news",
-          "text": "Whole rows of crops died in one night! Then my brother wouldn't wake up. Ylakez has found seven more like him.",
+          "text": "Whole rows of crops died in one night! Then my brother wouldn't wake up. Ylakez found seven more like him.",
           "actions": [{"set": "News"}],
           "answers": [
             {"text": "  What killed the crops?", "next": "crops"},
-            {"text": "  Who is Ylakez?", "next": "ylakez", "unless": "Met Ylakez"},
-            {"text": "  How do we get into Draj?", "next": "way", "unless": "Met Ylakez"},
+            {"text": "  Ylakez is dead.", "next": "dead", "if": "Ylakez dead", "unless": "Death told"},
+            {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},
             {"text": "We'll go. Goodbye.", "next": "thanks"}
           ]
         },
@@ -98,8 +121,8 @@
           "id": "crops",
           "text": "I don't know! They were green when we lay down. In the morning they were gray, and they broke when you touched them.",
           "answers": [
-            {"text": "  Who is Ylakez?", "next": "ylakez", "unless": "Met Ylakez"},
-            {"text": "  How do we get into Draj?", "next": "way", "unless": "Met Ylakez"},
+            {"text": "  Who is Ylakez?", "next": "ylakez", "unless": ["Met Ylakez", "Ylakez dead"]},
+            {"text": "  How do we get into Draj?", "next": "way", "unless": ["Met Ylakez", "Ylakez dead"]},
             {"text": "We'll go. Goodbye.", "next": "thanks"}
           ]
         },
@@ -134,6 +157,24 @@
           "text": "A few still do. Most of them marched off with the army. You know how many came back.",
           "answers": [{"text": "  Where is Ylakez?", "next": "where"}, {"text": "We'll go. Goodbye.", "next": "thanks"}]
         },
+        {
+          "id": "dead",
+          "text": "Dead? Then the templars caught her! She brought us bread when nobody else did. Who'll help my brother now?",
+          "actions": [{"set": "Death told"}],
+          "answers": [
+            {"text": "  What's wrong with your brother?", "next": "brother", "unless": "News"},
+            {"text": "We will. Goodbye.", "next": "thanks"}
+          ]
+        },
+        {
+          "id": "brother",
+          "text": "He won't wake up! It started the night our crops died. Ylakez found seven more like him.",
+          "actions": [{"set": "News"}],
+          "answers": [
+            {"text": "  What killed the crops?", "next": "crops"},
+            {"text": "We'll go. Goodbye.", "next": "thanks"}
+          ]
+        },
         {"id": "fine", "text": "Good! But please hurry. Nobody lives long without eating."},
         {
           "id": "home",
@@ -141,6 +182,7 @@
           "actions": [
             {"set": "Serf home"},
             {"leave": true},
+            {"set": "Folk come"},
             {
               "when": {
                 "if": "Basin broken",
@@ -258,6 +300,7 @@
             {
               "when": {
                 "if": "Izel has tally",
+                "unless": "Izel dead",
                 "actions": [
                   {
                     "message": "Izel holds the keys to the grain now. Nobody has to kneel for bread, but the lines are long."
@@ -376,24 +419,32 @@
             },
             {
               "when": {
-                "if": "Queen betrayed",
-                "actions": [{"message": "Queen Tionaca hasn't forgotten who sold her. She has plenty of time."}],
+                "if": "Queen dead",
+                "actions": [{"message": "The temple buries Queen Tionaca before sunrise. Nobody will say how she died."}],
                 "else": [
                   {
                     "when": {
-                      "if": "Queen trusted",
-                      "actions": [
-                        {
-                          "message": "Queen Tionaca tells the court that she drove the thieves out herself. Tectuktitlay thanks her for it."
-                        }
-                      ],
+                      "if": "Queen betrayed",
+                      "actions": [{"message": "Queen Tionaca hasn't forgotten who sold her. She has plenty of time."}],
                       "else": [
                         {
                           "when": {
-                            "if": "Met queen",
+                            "if": "Queen trusted",
                             "actions": [
                               {
-                                "message": "Queen Tionaca says nothing to anybody. She smiles when Tectuktitlay isn't looking."
+                                "message": "Queen Tionaca tells the court that she drove the thieves out herself. Tectuktitlay thanks her for it."
+                              }
+                            ],
+                            "else": [
+                              {
+                                "when": {
+                                  "if": "Met queen",
+                                  "actions": [
+                                    {
+                                      "message": "Queen Tionaca says nothing to anybody. She smiles when Tectuktitlay isn't looking."
+                                    }
+                                  ]
+                                }
                               }
                             ]
                           }
@@ -412,6 +463,7 @@
         },
         {"id": "thanks", "text": "Hurry! My brother hasn't eaten since it started."}
       ],
+      "killed": {"actions": [{"set": "Serf dead"}, {"set": "Folk come"}]},
       "sight": {
         "range": 5,
         "actions": [
@@ -461,6 +513,11 @@
       "gear": {},
       "talk": [
         {
+          "text": "You got us out of that pen, and now you kill us?!",
+          "if": "Pen folk hurt",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "Remember me? In Draj they only counted us. Here they asked me for my name!",
           "answers": [
             {"text": "  How did you get out of the city?", "next": "out"},
@@ -479,6 +536,7 @@
           "answers": [{"text": "  How did you get out of the city?", "next": "out"}, {"text": "Goodbye."}]
         }
       ],
+      "killed": {"actions": [{"set": "Pen folk hurt"}]},
       "caught": {"actions": [{"say": "You got me out of that pen to rob me?!"}]}
     },
     {
@@ -513,6 +571,7 @@
         "name": "Captive"
       },
       "gear": {},
+      "killed": {"actions": [{"set": "Pen folk hurt"}]},
       "caught": {"actions": [{"say": "I only got out with my shirt! Let go of it!"}]}
     },
     {
@@ -547,6 +606,7 @@
         "name": "Captive"
       },
       "gear": {},
+      "killed": {"actions": [{"set": "Pen folk hurt"}]},
       "caught": {"actions": [{"say": "It's you?! Of all people, you?!"}]}
     },
     {
@@ -584,6 +644,11 @@
       "gear": {},
       "talk": [
         {
+          "text": "Don't come any closer! I'd rather have my chain back!",
+          "if": "Cell folk hurt",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "It's too quiet here at night! In the pens, somebody was always yelling.",
           "answers": [{"text": "  Did all four of you get out?", "next": "four"}, {"text": "Goodbye."}]
         },
@@ -592,6 +657,7 @@
           "text": "All four! Remember the one who couldn't stand? Look at him! He's showing off."
         }
       ],
+      "killed": {"actions": [{"set": "Cell folk hurt"}]},
       "caught": {"actions": [{"say": "We never robbed each other in the pens! Not once!"}]}
     },
     {
@@ -626,6 +692,7 @@
         "name": "Captive"
       },
       "gear": {},
+      "killed": {"actions": [{"set": "Cell folk hurt"}]},
       "caught": {"actions": [{"say": "I can stand now, and I can hit you, too!"}]}
     },
     {
@@ -663,6 +730,11 @@
       "gear": {},
       "talk": [
         {
+          "text": "I thought we'd left the killing in the pyramid! Get away from us!",
+          "if": "Garden folk hurt",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "They had us half washed when you came. I'm never going to wash again!",
           "answers": [{"text": "  Are you all right?", "next": "well"}, {"text": "Goodbye."}]
         },
@@ -671,6 +743,7 @@
           "text": "My hands still shake. But I ate three bowls of soup today, and nobody counted."
         }
       ],
+      "killed": {"actions": [{"set": "Garden folk hurt"}]},
       "caught": {"actions": [{"say": "The priests went through my clothes, too! Never again!"}]}
     },
     {
@@ -705,6 +778,7 @@
         "name": "Captive"
       },
       "gear": {},
+      "killed": {"actions": [{"set": "Garden folk hurt"}]},
       "caught": {"actions": [{"say": "I've owned that purse for one day! Let go!"}]}
     },
     {
@@ -751,7 +825,14 @@
           "text": "Find out how Tectuktitlay made it. Then I'll burn it to dust, if Cocoton doesn't break it first."
         }
       ],
-      "caught": {"actions": [{"say": "The Alliance hasn't got any gold, thief. It's got fire!"}]}
+      "killed": {"actions": [{"set": "Alliance gone"}]},
+      "attacked": {"actions": [{"fight": ["self", "Alliance folk"]}]},
+      "caught": {
+        "actions": [
+          {"say": "The Alliance hasn't got any gold, thief. It's got fire!"},
+          {"fight": ["self", "Alliance folk"]}
+        ]
+      }
     },
     {
       "at": [752, 1184, {"art": "grey-isles/cocoton", "base": 181}],
@@ -795,9 +876,13 @@
         "name": "Cocoton"
       },
       "gear": {},
+      "killed": {"actions": [{"set": "Alliance gone"}]},
       "face": "cocoton",
       "talk": [{"text": "I'm building huts. It's easier than carrying people.", "answers": [{"text": "Goodbye."}]}],
-      "caught": {"actions": [{"say": "You helped us, so I'll only break one finger."}]}
+      "attacked": {"actions": [{"fight": ["self", "Alliance folk"]}]},
+      "caught": {
+        "actions": [{"say": "You helped us, so I'll only break one finger."}, {"fight": ["self", "Alliance folk"]}]
+      }
     }
   ],
   "encounter": [
@@ -805,31 +890,41 @@
       "visit": "Serf roll",
       "every": true,
       "if": {"fact": 138},
-      "unless": "Serf home",
+      "unless": ["Serf home", "Serf dead"],
       "chance": 100,
       "group": "Messenger"
     },
-    {"visit": "Pen folk", "every": true, "chance": 100, "group": "Pen folk", "if": ["Serf home", "Pen freed"]},
+    {
+      "visit": "Pen folk",
+      "every": true,
+      "chance": 100,
+      "group": "Pen folk",
+      "if": ["Folk come", "Pen freed"],
+      "unless": "Pen folk hurt"
+    },
     {
       "visit": "Cell folk",
       "every": true,
       "chance": 100,
       "group": "Cell folk",
-      "if": ["Serf home", "Old pens freed"]
+      "if": ["Folk come", "Old pens freed"],
+      "unless": "Cell folk hurt"
     },
     {
       "visit": "Garden folk",
       "every": true,
       "chance": 100,
       "group": "Garden folk",
-      "if": ["Serf home", "Captives freed"]
+      "if": ["Folk come", "Captives freed"],
+      "unless": "Garden folk hurt"
     },
     {
       "visit": "Alliance folk",
       "every": true,
       "chance": 100,
       "group": "Alliance folk",
-      "if": ["Serf home", "Basin carried"]
+      "if": ["Folk come", "Basin carried"],
+      "unless": "Alliance gone"
     }
   ],
   "requires": [
