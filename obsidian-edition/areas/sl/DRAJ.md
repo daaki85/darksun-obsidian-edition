@@ -72,9 +72,13 @@ room on the first visit.
 
 - **From a party that never killed him** he wants 1,000 ceramic for the key.
 - **He remembers those who did** (fact 218). Tectuktitlay raised him himself, and he can die when his master is done with him.
-  They pay 2,000. If he owes them 5,000 from the first game (fact 551), they can ask for it.
+  They pay 2,000. If he sent them to the Headless Giant in the first game (fact 551), they can bring it up.
 - Either way he takes the money, gives the key and calls the guards at once. The money is in his purse when he dies.
-- Killed first, he leaves the guards nothing to fight for: they let the party take the four and go home.
+- **"Don't make us kill you again."** (Daaki, 2026-12-23), only at the price of 2,000. One throw of a d20 against the speaker's
+  CHA (`{"check": ["CHA", 0, 0]}`). Under it he gives the key for nothing, and the guards let the party by (`Old master
+  scared`). Over it he calls them: Tectuktitlay would only raise him again.
+- Killed first, he leaves the guards nothing to fight for: they let the party take the four and go home. Struck without a word,
+  he and his four guards fight together (`attacked`), as every post in the market, the villa and the pyramid does.
 
 ## The villa and Balint's grain
 
@@ -218,9 +222,10 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
 | 170 | market | 0 to 5 who is out this visit, 6 Heart forged, 7 Pens key, 8 Old pens freed, 9 Old master dead, 10 Pens passed, 11 the cages' visit, 12 Pens seen, 13 Robes, 14 Grate passed, 15 the hideout's visit |
 | 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 Tectuktitlay spoke (`King spoke`), 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
 | 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
-| 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance) |
+| 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
+| 215 | villa | 0 Old master scared (the old pens set it) |
 
-Free: 197 bits 14 and 15. The files need each other (`requires`), and the villa the
+Free: 215 bits 1 to 15, kept for Count Kalkin. The files need each other (`requires`), and the villa the
 Isles' `merchants-isle.json`, so the Loader takes all or none.
 
 ## Where things are (columns, rows)

@@ -516,8 +516,9 @@ fights. Most of it can be done in any order, and only the basin has to be.
 3. **The pen by the south gate.** Come after dark and tell its two guards that the temple sent you. They walk
    off. Pull the pegs from the gate (**5,000 XP**). By day its four guards must be fought.
 4. **The old slave pens.** Pehtucl has the key to the captives' chains, for 1,000 ceramic, or 2,000 if the party
-   killed him before. He takes the money and calls the guards. It is in his purse when he dies. Send the
-   captives down the grate (**5,000 XP**).
+   killed him before. He takes the money and calls the guards. It is in his purse when he dies. A party that
+   killed him can threaten to do it again: if a d20 rolls the speaker's Charisma or less, he hands over the key
+   for nothing, and otherwise he calls the guards. Send the captives down the grate (**5,000 XP**).
 5. **Balint's tally.** Buy Cuetzal a jar at the Headless Giant at night and ask about his father's grain. By day
    he looks the other way while the party opens the yellow chest in Balint's office, in the villa. The tally
    goes to one person only:

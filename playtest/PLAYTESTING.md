@@ -1154,6 +1154,19 @@ to check the clear approach to the seat.
   saved BPs up from there whose call it was. [Draj](logs/2026-12-23-draj-side-by-side.md)
 - **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
+- **A map with a changed layout needs a fresh visit** ([Draj](logs/2026-12-23-draj-opens.md)): a save made on one of the chapter's
+  maps with an older build names triggers that are gone ("BAD GPL EXIT" at every click), till the party leaves and comes back.
+- **A jump to a square where someone speaks at once** leaves the talk open, and the next `startat.py` then says "did not step".
+  Land a few squares off: in Teaquetzl (62, 20), not (62, 37). A look click on a member of the party opens the USE screen:
+  its close button is at (262, 173). Rows under the combat log's panel take no click: L hides it, and a map's last rows need
+  clicks as low as y 196. [Draj](logs/2026-12-23-draj-opens.md)
+- **A quick save as a test's starting point**: `qsave.py load`, then the QUICK row, puts the party back in 20 seconds. A roll
+  against a score can be forced in memory for a test's other half: the leader's CHA set to 1, say, never saved.
+  [Draj](logs/2026-12-23-draj-opens.md)
+- **On Dark Sun Recompiled `click.py`'s pointer doesn't move in a talk box**: use `xdotool` on the window itself, with the picture's
+  corner at about (5, 58) in the wide view. Its start scripts want `DSUN` exported. [Draj](logs/2026-12-23-draj-opens.md)
+- **Who is he in the talk log?** Pehtucl is "Templar" at (136, 1416) in the stock pens, and fact 218 (he is dead) is set only
+  as the party leaves by the grate. [Draj](logs/2026-12-23-draj-opens.md)
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
   click on the lips lands under the Look box and only shuts it. [Toma's bed](logs/2026-12-22-toma-bed.md)
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not

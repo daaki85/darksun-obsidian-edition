@@ -311,6 +311,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 - [Act 2 house](logs/2026-12-21-isles-act-2-house.md), staged 24's hall, family rooms, sickroom and barracks.
   No water seen; the kitchen and the slave hold's trough not visited.
 
+- [Draj's way in](logs/2026-12-23-draj-opens.md): **Teaquetzl (11)** has two wells, (64, 56) and (63, 79). **The fields (38)** have
+  their canals and a stone well at (24, 82). **The sewers (40)** have only foul channels. **The old pens (41)** have a pool round a
+  fountain (62-74, 81-93), seen on the map's picture only.
+
 - [Draj's market](logs/2026-12-22-draj-market.md), 46 (17 in that log): the well above. The dye vats aren't for drinking.
 
 - [Act 2 crossing](logs/2026-12-21-isles-act-2-crossing.md), staged 22 and 36.
