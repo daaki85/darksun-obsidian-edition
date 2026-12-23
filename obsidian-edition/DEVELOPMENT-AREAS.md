@@ -1469,7 +1469,9 @@ uses the contents list representation of Wake crate 5164 (type 58).
 An item's `power` is the number of a spell plus one, put on its wearer while
 it is worn, as the game's Serpent Boots do (153, Displacement). The game casts
 it when the party puts the item on. For one of the game's people the Loader
-puts the item on and `wornpower.py` puts the effect on with it. On
+puts the item on, and `wornpower.keep` puts the effect on them and looks
+at it each pass: the game numbers a map's people afresh as they arrive, and
+drops the effect when the party leaves, but not the gear. On
 a weapon the power is a spell on whoever it hits, so its holder gets none.
 Keep hostile loot in a pack. Appearance-only gear on a friendly placement
 must never add an item record. Fitted NPC art currently uses the human

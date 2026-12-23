@@ -134,7 +134,8 @@ class WatchTests(unittest.TestCase):
         gd, placed, plans = WatchFake(), [], [[(5, 9)], [(6, 9)]]
         with mock.patch.object(people.People, "moves", side_effect=lambda g, i: plans.pop(0)), \
                 mock.patch.object(people.pickpocket, "place", side_effect=lambda g, i, it, sl: placed.append(it) or True), \
-                mock.patch.object(people.itemgate, "hold"), mock.patch.object(people.wornpower, "wear") as wear:
+                mock.patch.object(people.itemgate, "hold"), mock.patch.object(people.wornpower, "worn", return_value=[12]), \
+                mock.patch.object(people.wornpower, "keep", side_effect=lambda gd, wearers: dict.fromkeys(wearers, 41)) as keep:
             watcher = people.People()
             watcher.watch(gd)
             watcher.watch(gd)  # (seen to: nothing again)
@@ -143,7 +144,8 @@ class WatchTests(unittest.TestCase):
             gd.map = {42: 7}
             watcher.watch(gd)
         self.assertEqual(placed, [5, 6])
-        self.assertEqual([c.args for c in wear.call_args_list], [(gd, 7, [5]), (gd, 7, [6])])  # (its items' spells on)
+        # Its items' spells are kept on it while it is there: a newcomer in its place starts afresh.
+        self.assertEqual([c.args for c in keep.call_args_list], [(gd, {7: None}), (gd, {7: 41}), (gd, {7: None})])
 
 
 if __name__ == "__main__":
