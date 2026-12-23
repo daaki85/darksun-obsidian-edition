@@ -14,3 +14,6 @@ hostile copies stood round the party in test layouts. DOSBox, `figfilm.py`, the 
 
 **Filmed again the same day**, with the game's own way of drawing a face, his eyes a pixel higher and the cloak's folds taken from the
 game's cape. Five of him and five of Chimali round the party.
+
+**A third film**, after his trousers, sword, feather and hair were set right frame by frame, is in [the others'
+log](2026-12-23-draj-people-figures.md).
