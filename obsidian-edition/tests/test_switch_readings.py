@@ -149,6 +149,7 @@ class BoxTests(unittest.TestCase):
         log_reads = {"monster_info": log.monster_info, "floating_names": log.floating_names,
                      "starting_gear": log.starting_gear, "hit_chance": log.hit_chance, "hit_hover": log.hit_hover,
                      "aoo_count": log.aoo_count, "night_tint": log.night_tint, "move_back": log.move_back,
+                     "strong_spells": log.strong_spells,
                      "quick_save": log.quicksave.keys,
                      "autosave": log.quicksave.auto, "vulture": log.vulture_on,
                      "defiler_scrolls": log.defiler_scrolls, launch.NEW_ITEMS: log.arena_ring,
