@@ -109,6 +109,8 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 
 ### Foes in a test fight
 
+- **Who is in a fight** is what the dice log's "Round 1:" line lists. A fight can begin with only the party in it, so
+  for a test that somebody attacks, find their name there and let their turn come (logs/2026-12-23-caught-thief.md).
 - **The arena's opening show, either way** (logs/2026-12-14-celgor-replaces-kalzith.md): edits before Round 1 are
   lost (the bout makes its fighters afresh); a loop by name from "Watch and enjoy" on holds one fighter's HP (the
   Rampager at 1 for Celgor's win; the Defiler at 1, side 1 only, after the Loader's 45, for his death). A dead
