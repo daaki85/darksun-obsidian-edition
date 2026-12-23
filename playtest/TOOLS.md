@@ -25,7 +25,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `camera.py [X Y]` | read the camera (the view's top-left, DS:1178h), or set it to X, Y (map units) to look somewhere the view won't scroll to by itself (it does not follow the leader everywhere) |
 | `canuse.py MEMBER TYPE...` | whether the kit rules (restrict.kit_forbids) let party member MEMBER use each item type, and pick it as a weapon spec |
 | `carried.py NAME` | what the creature named NAME carries, list by list: item, name as the game shows it, type, slot, value, plus, name entry and the +02h word (2026-11-11: guavas named "Brgnd.Chst Armor"). |
-| `castfight.py SECONDS PLAN` | plays a fight on with spells: each caster casts by a plan file, a spell a turn, and the rest goes to Computer Control, which never casts. `castfight.py learn KIND LEVEL...` first, to teach it the USE screen's pages ([recipe](PLAYTESTING-SPELLS.md#a-whole-fight-with-spells)). |
+| `castfight.py SECONDS PLAN` | a fight with spells. On a caster's turn it casts by the plan file, one spell a turn; |
 | `cellshimmer.py NAME [CELL]` | which parts of a burst of grabs shimmer: every CELL-pixel square (default 40) of $WORK/burst/NAME-*.png (ravburst.sh's, or any numbered grabs) whose pixels change across the frames, with how many change and their... |
 | `chartran.sh SAVE.SAV OUTDIR [DEBUG]` | runs Wake of the Ravager's own transfer utility (CHARTRAN.EXE, from $RAV, setup_ravager.sh) on one Shattered Lands save in a headless DOSBox of its own (not the game's: no Loader, no lock needed), and leaves in... |
 | `chestuse.sh [y\|n]` | uses Pehtucl's chest from a square beside it (ROUTE.md, Pehtucl's chest): the eye set with pointer.py look, a slow press on the chest (163,70), its look box's third button (236,101), then the walk arrow back. |
@@ -56,13 +56,14 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `fightout.sh [MAX]` | finish a fight the game's own way, so its scripts see each kill: every foe to 1 HP (hp.py 1), then on each party turn Tab (the mod picks the nearest enemy) + Return (attacks). |
 | `figwatch.py SECONDS [EVERY] [TAG]` | passive watch for the party's figures (no writes). |
 | `fillcache.py MEMBER SLOT UNTIL` | fills the game's picture slots (cachelist.py) the way a change of gear does, fast. |
+| `fillevents.py [fill N OWNER... \| list OWNER] [--sequel]` | the game's list of timed effects filled for a test (memory only, never save after). |
 | `foepos.py` | each combatant past the party: its name, HP and figure on screen (feet x, y - 10) |
 | `foeset.py` | foeset.py [COMBATANT [race=R] [cls=A,B,C] [lv=A,B,C] [mr=N] [hp=N] [int=N] [con=N] [name=S] [eff=ID[:SPELL[:AMOUNT]]] ...]: memory only, never save after (2026-11-09, logs/2026-11-09-group-3.md). |
 | `follow.py OBJECT [ROUNDS]` | keep the party within a few squares of a map object that walks (an escort). |
 | `framegrab.sh DIR SECONDS` | the game window grabbed (import -window) as fast as it goes, about 36 a second, into DIR/f00000.png on, for SECONDS; |
 | `framerate.py SECONDS [X1 X2 Y]` | walks the party back and forth between screen points (X1,Y) and (X2,Y) for SECONDS and reports the frame rate, a second at a time and in all. |
 | `gameclock.py [HOUR \| +HOUR]` | the game's clock moved to HOUR (0-23) of its present day, in memory, and the header's KIT_OUTDOORS byte the Loader writes from it a tick later (daynight.py: 10h night, 20h a map open to the sun, 40h dark, the low... |
-| `gameflags.py [F=0\|1 ...] [nN=V ...]` | set the game's script flags (F, read with var 141) and global numbers (nN, var 135) in memory, then show the ones named (flag 512 Mirlon's gem given, n137 the pens' door reply, 2026-11-29). n200 and up are the halves of the scripts' long numbers, as in a layout. |
+| `gameflags.py [F=0\|1 ...] [nN=V ...]` | set the game's script flags (F, read with var 141) and global numbers (nN, var 135) in memory, then show the ones named (flag 512 Mirlon's gem given, n137 the pens' door reply, 2026-11-29). |
 | `gamekeys.py [dis START [LEN]]` | the keys the game itself acts on with the map up, read from DSUN.EXE ($DS_GAME): the root's table at 1BC5Bh (26 keys, then their handlers), the map overlay's at 71C1Bh (overlay 4272h: 33 keys) and that overlay's jump... |
 | `gearpoll.py` | watches the Loader's creation gear reach the roster, for 110 s. |
 | `ghostchk.py [THING...]` | DSCLOG's see-through figures: its block (GHOST_SEG), GHOST_ON, the first REP and BLEND bytes and GHOST_TAB; |

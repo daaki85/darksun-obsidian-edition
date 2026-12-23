@@ -611,7 +611,9 @@ What these pages owe to others:
   author shared a test build with daaki85, 2026-12-14): the list of the original's quirks it reproduces on
   purpose gave the lead for [dwarves' and halflings' saves](GAME-BUGS.md#saving-throws) (its
   `DwarfSaveBonusByGroup`; read again in both games' code, none of its code used), and it found the shop's
-  stack price bug ([OpenDS issue #33](https://github.com/VirInvictus/opends/issues/33)), and its author worked out the GFF files' free list and header on our saves (`dsloader/gff.py`).
+  stack price bug ([OpenDS issue #33](https://github.com/VirInvictus/opends/issues/33)), and its author worked out the GFF files' free list and header on our saves (`dsloader/gff.py`). The
+  author's Preserver Decomp, which matches the games' routines one by one, found [three limits in the games'
+  code](DEVELOPMENT-CONTENT.md#three-limits-in-the-games-code) (none of its code used).
 - **SSI's note 2712** for Wake of the Ravager (the same engine): [graphics disappearing in a busy
   area](DEVELOPMENT-CONTENT.md#graphics-disappearing-in-a-busy-area).
 - **[dsun_music](https://github.com/JohnGlassmyer/dsun_music)**, John Glassmyer's tools for the games' files

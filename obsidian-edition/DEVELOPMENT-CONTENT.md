@@ -9,6 +9,7 @@
   - [The game's spells](#the-games-spells)
   - [Worn items, the gladiator's armour and Psionic Blast](#worn-items-the-gladiators-armour-and-psionic-blast)
   - [An archer's last arrow and a dry quiver](#an-archers-last-arrow-and-a-dry-quiver)
+  - [Three limits in the game's code](#three-limits-in-the-games-code)
   - [Graphics disappearing in a busy area](#graphics-disappearing-in-a-busy-area)
   - [The game's script bugs](#the-games-script-bugs)
   - [Restored people and answers](#restored-people-and-answers)
@@ -372,6 +373,27 @@ kept it did so for ever ([log](../playtest/logs/2026-12-23-fight-freezes.md)). T
 stands, and the turn ends. The computer already draws a melee weapon and walks up when it can reach a foe. The count over the archer: [the quiver's
 count](DEVELOPMENT-SCREENS.md#names-over-figures). Verified: [log](../playtest/logs/2026-11-14-quiver-turn.md). Tests: `test_quiver.py`, `test_gamepatch`'s
 `test_new_counts_as_okay`.
+
+## Three limits in the game's code
+
+(In the bugs fixed: [effects](GAME-BUGS.md#effects-that-did-the-wrong-thing), [fights](GAME-BUGS.md#sides-and-blows),
+[the spell sign](GAME-BUGS.md#numbers-and-pointers-on-screen).) Found by ElWardoLoco in matching the games' routines for the
+Preserver Decomp, read again in both games' code here. Byte patches in the program itself, no helper code (`gamepatch.py`, `ravager.py`):
+
+- **`timed_events_full`** (3267:020Dh, 27C7Dh; the sequel's 2C5C9h). The timed events are a list sorted by time, 17 bytes each (time,
+  kind, owner, handle; far pointer DS:2FBEh, count DS:2FC6h, most 100), and an effect's end is one of kind 7. A full list dropped
+  the new event. Now the first event of kind 7 ends at once by the game's own routine for ending one early (27A7Ch; 2C3D2h), and the
+  new one takes its room. An event with the new one's own time is passed over, or Bless on a party would knock itself off the
+  members it had just reached. With none of kind 7 to end, the new event is dropped as before. The list can't grow: it is a fixed block with the next
+  segment right behind it, and other code (77422h) reads it directly.
+- **`spell_queue_full`** (790D2h; 65591h). Spells set off by a hit wait in a list of six (the last one's number DS:1E74h, FFh with none; the
+  sequel's DS:0915h) until 78FFAh casts them. A seventh called the routine again with a stand-in spell, which found the list full too,
+  and so on until the stack ran over the game's data. It is now left out. The items' twin (7911Eh; 655E4h) comes through here for its own seventh.
+- **`use_sign_own_plus`** (8B13Ah; 9943Fh). The box's spell sign (button 3BC9h) is off for some powers on an item with a plus below 0. The test
+  took the plus from the item whose number is this one's *type*. It now reads the item's own, as the game's second copy of the test does
+  (8B4CDh; 997D2h, for the box put back after INFO). No item in either game's own records has a plus below 0, so it was only seen with one made in memory.
+
+Verified in both games: [log](../playtest/logs/2026-12-23-three-original-faults.md). Tests: `test_original_faults.py`.
 
 ## Graphics disappearing in a busy area
 
