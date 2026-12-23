@@ -1,7 +1,7 @@
 # Development: areas
 
 *Part of the [development notes](DEVELOPMENT.md). For developers working on the area editor and
-its layouts. It covers the Grey Isles' layouts, the JSON a layout records, the script compiler and the GPL it
+its layouts. It covers the Grey Isles' and Draj's layouts, the JSON a layout records, the script compiler and the GPL it
 writes, the creature and item records, and the DOS limits a built area must fit. The player's steps
 (painting, placing, the doorway, the first talk) are on [Make your own area](AREA-EDITOR.md); this
 page links there rather than repeating them.*
@@ -17,6 +17,7 @@ saved games out of your layout.
 ## Contents
 
 - [The Grey Isles](#the-grey-isles): Act 1's layouts, linked maps, encounters and rewards
+- [The City of Draj](#the-city-of-draj): the chapter after the last battle
 - [The editor and its files](#the-editor-and-its-files): launching, numbers, blocking bytes, the free areas, saves
 - [What's here](#whats-here): the marks over the game's own maps, and its scripts in plain words
 - [Example layouts](#example-layouts)
@@ -184,9 +185,8 @@ notes (`areas/sl/README.md`) and `trial.py` stay out of the zip, and so does the
 folder `obsidian-edition/grey-isles/areas/sl/`, where a later map is built until it is
 ready for play (it holds none now). The editor's `art/grey-isles/` ships too.
 
-The City of Draj has a staging folder of its own, `obsidian-edition/draj/areas/sl/`
-([its notes](draj/areas/sl/README.md)). The editor keeps its area numbers for it, and neither the Loader nor the
-release zip has it. `areas.STAGES` lists the staging folders.
+`areas.STAGES` lists the staging folders. The Loader and the release zip have none of what is in them, and the editor
+keeps their area numbers.
 
 Keep the area 20 east exit, Laussa's extra answer, the sage's answer and
 any later changes to stock maps or scripts with the layouts that need
@@ -213,6 +213,8 @@ directory even if a check fails. It never launches the game or opens a save.
 ```
 python areas/sl/trial.py "C:/Games/Shattered Lands"
 ```
+
+It leaves Draj's layouts out, which need the sequel's files as well.
 
 The [Act 1 route](areas/sl/README.md) starts west of the ridge
 in area 20. `elven-pass.json` edits the existing area in place in the
@@ -315,7 +317,7 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   one more, and the party can be sent to `at`. `name` goes in "You are already in ...". The stone and the gem
   that lights it are a `use` node of the layout's own (Draj's market).
 * `speakers` names who speaks under one of the game's faces from nowhere (`voice`):
-  `{"32":"The king"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
+  `{"32":"Tectuktitlay"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
   name without it (`speakers.new_maps`), as long as the party is on that map. Name both people for a face the
   game's own people on the map use too: `{"82":"Captive / Bowyer"}`.
 * **The game clears every local when it loads another script, and again when
@@ -501,6 +503,31 @@ Class 6 halves cold and electricity as well as fire. Neither gives a
 ssurran's exact protection, so the Wake default remains class 0 (normal
 fire damage). Changing a shared mask would affect stock creatures too.
 
+## The City of Draj
+
+A last chapter, open once the last battle is won. Its seven layouts are `draj-*.json` in `obsidian-edition/areas/sl/` and ship
+in the release zip. [Their page](areas/sl/DRAJ.md) stays out of it: who stands where, the endings, the saved numbers, and how
+hard the fights are.
+
+| Layout | Map | What it is |
+| --- | --- | --- |
+| `draj-market.json` | 46 | New: the market, by day and by night |
+| `draj-villa.json` | 47 | New: House Tsalaxa's villa and Balint's grain stores |
+| `draj-pyramid.json` | 48 | New: Tectuktitlay's pyramid |
+| `draj-sewers.json`, `draj-pens.json`, `draj-fields.json`, `draj-teaquetzl.json` | 40, 41, 38, 11 | The game's own maps, edited in place |
+
+- **All seven or none.** Each `requires` the other six, so if one can't be built all seven are left out and named under
+  **Started without**. None borrows from Wake of the Ravager: the jaguar and the golem are ours (`grey-isles/jaguar`,
+  `grey-isles/obsidian-golem`), so the chapter is in a game without the sequel's files too.
+  `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother.
+- **After the war.** Saved number 138 opens it: `if` on the sewers' trigger, `shifts` for the old pens' people, and `hooks` on GPL 2
+  and 3 (the arena) and 137 (the pens).
+- **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival.
+- **Its items**: seven from the pyramid and the smith, and four that the market sells
+  ([the list](areas/sl/DRAJ.md#the-new-things)). Moonlight is an item type of its own (`moonlight.py`): the Loader keeps the
+  hour's plus in its item records and the hour's dice in its type's record, so the game's own item box, rolls and log have them,
+  in both games.
+
 ## The editor and its files
 
 The player's steps are on [Make your own area](AREA-EDITOR.md): [choosing a free
@@ -546,8 +573,8 @@ The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36,
 Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numbers past the games'
 own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take ten of the
 Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36 and 37) and edit area 20 in place
-(`elven-pass.json`). That leaves 17, 23, 32 and 46 to 98. In a source checkout Draj's staged maps hold
-46, 47 and 48.
+(`elven-pass.json`). The City of Draj takes three (46, 47 and 48) and edits areas 11, 38, 40 and 41 in place. That
+leaves 17, 23, 32 and 49 to 98.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
 numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
@@ -598,7 +625,8 @@ for one game into its active folder. **In Shattered Lands, `desert.json` (and it
 `isles/` and `stories/` versions) use area 1, which the Grey Isles' `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
 all eleven Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
-need Act 1's four), and put them back together once the example is gone.
+need Act 1's four), and put them back together once the example is gone. Draj's seven are then left out too: its
+villa needs the merchants' isle.
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
 | --- | --- | --- | --- |
@@ -947,8 +975,9 @@ The view reads the installed game and cannot change it.
   positive stock object number in a three-element array. Moving the placement
   moves its script. Deleting it removes the script. A pair of identical
   objects on the same pixel must be separated first.
-- A creature has `mood` set to `peaceful`, `talk` or `hostile` and can have
-  a `group` name. A talking creature has a `talk` list. Each element has
+- A creature has `mood` set to `peaceful`, `talk`, `hostile` or `merchant` and can have
+  a `group` name. A talking creature has a `talk` list, and [a merchant can have
+  one](#merchants) too. Each element has
   `text` and can have `answers`. Each answer has `text` and optionally
   `next`, the line number starting at 1. Omit `next` to end. A line without
   answers waits for a click and ends. Use printable English keyboard characters,
@@ -1013,7 +1042,7 @@ a way out when all answers are conditional.
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
-| `voice 32 Visitors! Come in.` | Someone who isn't on the map speaks, under portrait 32 (the king of Draj, from his crystals). In JSON `{"voice":{"face":32,"text":"..."}}`. |
+| `voice 32 Visitors! Come in.` | Someone who isn't on the map speaks, under portrait 32 (Tectuktitlay, from his crystals). In JSON `{"voice":{"face":32,"text":"..."}}`. |
 | `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
 | `heal 25` | In a talk: take a healer's fee and heal the party. Without the money it takes nothing and says so. |
@@ -1059,14 +1088,14 @@ The Loader refuses a key it doesn't know in most of these places.
 
 | Where | Keys |
 | --- | --- |
-| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `when`. Up to 64 actions in a list. |
+| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `shop` ([a merchant's own](#merchants)), `when`. Up to 64 actions in a list. |
 | A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
 | A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
-| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for one of the Loader's own Shattered Lands weapon types: `javelin`, `bone short sword`, `obsidian short sword` or `metal short sword` (`areaitems.LOADER_TYPES`; the name, picture and value are then the only other changes it takes). |
+| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for [one of the Loader's own Shattered Lands types](#the-loaders-own-item-types): `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword`, `bone helm`, `cloak of protection` or `moonlight`. |
 
 ### Creatures that see, are attacked, catch a thief or are killed
 
@@ -1090,8 +1119,7 @@ comes once. An ambush group isn't on the map until its trigger runs: `spawn` it 
 Give the same creature a `caught` with the same flag and `fight`, and its own words for a thief.
 
 A line with no answers waits for a click before its instructions run: a fight's start, someone leaving, narration
-and an award's level-up each wipe the box. With answers it can't wait, so put `xp` on the answers. A merchant's
-`face` is shown in the shop too; without one the shop shows whoever spoke last.
+and an award's level-up each wipe the box. With answers it can't wait, so put `xp` on the answers.
 
 The game keeps one character sheet for each own word (sheet offset 16, Wake 14), and only so many: past them a creature
 is not made at all (a slave of Draj's market went missing). `share_sheet` gives placements of one creature with the same
@@ -1106,6 +1134,37 @@ the group's death counter in one. The creature's status tells them apart
 (above 2 is out of the fight: SL GPL 154 at C9h reads field 73, Ravager GPL
 29 at 59Eh field 22). Ravager GPL 29 at 289h is the game's own call to arms:
 22h 18 and 08h for each neighbour, then 35h.
+
+### Merchants
+
+A creature with the `mood` `merchant` has a `shop`, a list of up to 40 items for sale, and can have `prices`, a number
+or `null` for each of them. Speaking to the merchant opens the shop at once. `face` is the portrait in the shop, and
+without one the shop shows whoever spoke last.
+
+A merchant with a `talk` as well has a conversation first, and the shop opens only where the talk says so, with the
+action `{"shop": true}` on an answer or a line. Draj's Obsidian Smith asks about the Golem's Heart in the party's pack
+and offers his goods as another answer (his talk is cut short here):
+
+```json
+"mood": "merchant", "face": 20, "shop": [1013, 1184],
+"talk": [
+  {"text": "Something's humming in your pack. That's obsidian, isn't it? Let me see!",
+   "if": {"has": {"item": "golem-heart"}},
+   "answers": [{"text": "  Show me your goods.", "next": "goods"}, {"text": "Goodbye."}]},
+  {"id": "goods", "actions": [{"shop": true}]}
+]
+```
+
+- The `text` of a merchant's line can be left out, as in `goods` above: nothing is said and the shop opens. Anyone
+  else's line must have its words.
+- The first line has a test and `goods` has none, so a party without the heart starts at `goods` and gets the shop at
+  once, as with any other merchant.
+- A talk that never uses `shop` leaves the party no way to buy, and nothing warns about it.
+- `shop` is refused for anyone who isn't a merchant and in a trigger, a Search or a lever. Keep it out of the
+  merchant's `sight` too, and out of a talk that `sight` opens: the command opens the shop of the one spoken to, and at
+  a first sight the game puts whoever was seen in that place.
+- The editor's **Merchant** page has the goods and the prices alone. Write the `talk` and the `face` in the layout's
+  file. The page keeps them as they are.
 
 ### Game commands and saves
 
@@ -1399,6 +1458,8 @@ Keep +0Eh intact and leave class 17 to ravobjects.DEVOURER_CLASS.
 
 A merchant uses talk registration 6Eh and command 24h on the speaker,
 following SL Jark (area 26, GPL 23) and Wake's Weaponer (GPL 158).
+With a `talk`, 6Eh runs the conversation instead and 24h comes from its
+[`shop` action](#merchants).
 Optional `prices` entries correspond to the merchant's `shop` entries.
 Null keeps the usual value. A number from 1 to 9998 replaces the word
 at +6 on that pack copy. Quest items use prices.NOT_FOR_SALE (9999).
@@ -1410,14 +1471,37 @@ uses the contents list representation of Wake crate 5164 (type 58).
 An item's `power` is the number of a spell plus one, put on its wearer while
 it is worn, as the game's Serpent Boots do (153, Displacement). The game casts
 it when the party puts the item on. For one of the game's people the Loader
-puts the item on and `wornpower.py` puts the effect on with it. On
+puts the item on, and `wornpower.keep` puts the effect on them and looks
+at it each pass: the game numbers a map's people afresh as they arrive, and
+drops the effect when the party leaves, but not the gear. On
 a weapon the power is a spell on whoever it hits, so its holder gets none.
-An item's `type` names one of the Loader's own item types
-(`areaitems.LOADER_TYPES`): `cloak of protection` gives a cloak whose `bonus`
-counts for AC and saves by the rules for a Cloak of Protection.
 Keep hostile loot in a pack. Appearance-only gear on a friendly placement
 must never add an item record. Fitted NPC art currently uses the human
 warrior layer and needs pose review for other body shapes.
+
+### The Loader's own item types
+
+An item's `type` names one of the item types the Loader adds to Shattered Lands
+(`areaitems.LOADER_TYPES`), and the item takes it in place of its base's. It is then that
+kind of thing everywhere: where it is worn, who can use it, its damage dice or AC, the weapon
+kind for specialization, its look on the figure, and its type in Wake of the Ravager after a transfer.
+
+| `type` | What the item is |
+| --- | --- |
+| `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword` | The mod's own plain weapon of that name. |
+| `bone helm` | The mod's Bone Helm: worn on the head, made of bone, AC 1 while the rule **Helms give AC 1** is on and 0 while it is off, with the item's `bonus` on top. The figure wears it as the Bone Helm's spikes. |
+| `cloak of protection` | A cloak whose `bonus` counts for AC and saves by the rules for a Cloak of Protection. |
+| `moonlight` | An obsidian long sword that follows the clock (`moonlight.py`). By day it is +2 with one damage die. From 18:00 to 06:00 it is +4 with two, unless **Day and night** is off on the Loader's Options tab. In its owner's hand it is also the same light as an Eternal Light Coin. |
+
+- The layout can still set the item's `name`, `icon`, `value`, `charges`, `bonus` and `power`. `worn`, `quest`, `edit`
+  and every key that changes a type (`weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`) are
+  refused beside a `type`, and so is any `type` in a layout for Wake of the Ravager.
+- `base` still has to be an item of the game. It gives the record the type is put on, and the picture if there is no
+  `icon`. Draj's Jaguar Helm is a `bone helm` made from the bone scale chest piece (1033).
+- The running Loader sets the plus and the dice of every `moonlight` item in the game, whatever its name. Give it
+  `"bonus": 2`: another number lasts only until the Loader's next pass. A second sword of this type is a second
+  Moonlight.
+- The editor's **Items** page has no box for `type`: write it in the layout's file. **Keep item** keeps it.
 
 ## Check area and DOS limits
 

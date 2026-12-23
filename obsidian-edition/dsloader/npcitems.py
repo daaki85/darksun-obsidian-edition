@@ -121,6 +121,8 @@ TYPES = (  # as DSCLOG's EXTRA_TYPES has them
     bytes.fromhex("000000000a00fa004005000000000000ff1f0000"),
     # Hooded lantern: two pounds, light slot, no armour or material prefix.
     bytes.fromhex("000000001400fa00400d000000000000ff1f0000"),
+    # Moonlight (moonlight.py): the game's obsidian long sword's (45)
+    bytes.fromhex("010030001e00fa0003050101080100007e160001"),
 )
 TSR_TYPES_COUNT, TSR_TYPES_FIRST, TSR_TYPES_PTR = 210, 212, 214
 

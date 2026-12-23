@@ -77,11 +77,15 @@ class ReleaseTests(unittest.TestCase):
                 if re.match(r"(DEVELOPMENT[A-Z-]*\.md|tests/|docs/viewer\.png|dsloader/questdraft\.py)", n)]
         self.assertEqual(left, [])
         # The staging folder stays out; Act 1's four layouts ship (Daaki, 2026-12-20) and the later acts'
-        # seven (2026-12-22), without their route notes and trial script. The editor still needs art/grey-isles.
+        # seven (2026-12-22), and the City of Draj's
+        # seven (2026-12-23), without their notes and trial script. The editor still needs art/grey-isles.
         self.assertFalse([n for n in names if n.startswith("grey-isles/")])
         self.assertEqual(sorted(n for n in names if n.startswith("areas/") and not n.endswith("/")),
                          ["areas/sl-numbers.json",  # (the numbers saves know the maps' parts by: areanumbers.py)
                           "areas/sl/cliff.json", "areas/sl/collapsed-tunnel.json", "areas/sl/curse-ruins.json",
+                          "areas/sl/draj-fields.json", "areas/sl/draj-market.json", "areas/sl/draj-pens.json",
+                          "areas/sl/draj-pyramid.json", "areas/sl/draj-sewers.json",
+                          "areas/sl/draj-teaquetzl.json", "areas/sl/draj-villa.json",
                           "areas/sl/druids-isle.json", "areas/sl/elven-pass.json", "areas/sl/far-sands.json",
                           "areas/sl/fear-maze.json", "areas/sl/giants-isle.json", "areas/sl/merchants-isle.json",
                           "areas/sl/tribe-village.json", "areas/sl/tsalaxa-outpost.json"])

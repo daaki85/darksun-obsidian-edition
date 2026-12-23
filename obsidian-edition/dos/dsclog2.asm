@@ -12331,7 +12331,8 @@ SPHERE_WATER equ 0x03           ; wood, bone
 CU_BOW_KIND equ 14              ; (KIND_OF_TYPE's bow)
 CU_FIGHTER  equ 9
 CU_GLADIATOR equ 10
-KIND_TYPES  equ 147             ; (KIND_OF_TYPE's types: the sequel's 102, the mod's 44, SL's 1: ravager.SL_EXTRA_TYPES)
+KIND_TYPES  equ 155             ; (KIND_OF_TYPE's types: the sequel's 102, the mod's 44, SL's 1 (ravager.SL_EXTRA_TYPES), then 8 more)
+MOON_SWORD  equ 154             ; (ravager.MOONLIGHT_OWN: the Loader gives its type a second die at night, moonlight.py)
 ARM_SLOT    equ 0               ; (an item's +13h while worn: arms, legs, head, chest)
 LEG_SLOT    equ 6
 HEAD_SLOT   equ 7
@@ -21232,52 +21233,19 @@ size_dice:
         inc word [bp - 0x14]
         jmp .done
 .large: inc word [cs:large_hits]
-        cmp bx, HAMMER_TYPE
-        jne .kind
-        dec word [bp - 0x14]        ; (Spiritual Hammer: 1d4)
-        jmp .done
-.kind:  mov si, rav_large                ; (the sequel's own weapons first: RAV_LARGE)
-        or bh, bh
-        jnz .table
-.own:   cmp byte [cs:si], 0
-        je .table
-        cmp bl, [cs:si]
-        je .found
-        add si, 4
-        jmp .own
-.found: movzx ax, byte [cs:si + 1]
-        or ax, ax
-        jz .done                    ; (its dice the same on any size)
-        mov [bp - 0x10], ax
-        movzx ax, byte [cs:si + 2]
-        mov [bp - 0x12], ax
-        movsx ax, byte [cs:si + 3]
-        add [bp - 0x14], ax
+        mov si, bx                  ; (its dice against the large: SZ_CHANGE's, as the damage line's)
+        call sz_change
+        jc .done
+        movsx cx, dl
+        add [bp - 0x14], cx
+        or ah, ah
+        jz .done                    ; (Spiritual Hammer: 1d4, its own)
+        or al, al
+        jz .sides                   ; (Moonlight: its own count, one die by day, two at night)
+        mov [bp - 0x10], al
+.sides: mov [bp - 0x12], ah
         call spec_grand_die         ; (a grand master's: the next greater die, as its own dice's at
         jmp .done                   ;   SPEC_DAMAGE, which these replace)
-.table: cmp bx, KIND_TYPES
-        jae .done
-        movzx si, byte [cs:bx + kind_of_type]
-        or si, si
-        jz .done
-        dec si
-        imul si, si, 3
-        push fs
-        call tail_fs                ; (LARGE_DICE: the tail's)
-        movzx ax, byte [fs:si + large_dice]
-        pop fs
-        or ax, ax
-        jz .done
-        mov [bp - 0x10], ax
-        push fs
-        call tail_fs
-        movzx ax, byte [fs:si + large_dice + 1]
-        mov [bp - 0x12], ax
-        movsx ax, byte [fs:si + large_dice + 2]
-        pop fs
-        add [bp - 0x14], ax
-        call spec_grand_die
-        jmp .done
 .body:  mov bx, [bp]                ; (Body Weaponry's arm, the first set's 2d4 (NS_CLAW's way on): a
         cmp byte [ss:bx + NS_NATURAL_SET], 0 ; broadsword's 1d6+1 on a large target, the bonus kept, SL's)
         jne .done
@@ -21423,6 +21391,9 @@ sz_change:
         pop fs
         or al, al
         jz .none
+        cmp si, MOON_SWORD
+        jne .ok
+        xor al, al                  ; (Moonlight's count is the line's: one die by day, two at night)
 .ok:    pop cx
         pop bx
         clc
@@ -21722,6 +21693,8 @@ kind_of_type:
         ; Shattered Lands' own weapon types the sequel has none of its kind and material (ravager.SL_EXTRA_TYPES):
         ; its bone long sword
         db 1                                                     ; type 146
+        ; the Chameleon Gloves, the Chitinward, the torch, the lantern, Grey's Scale's arms, then Moonlight
+        db 0, 0, 0, 0, 0, 0, 0, 1                                ; types 147-154
 LARGE_MOST    equ 520
 section tail                        ; (LARGE_DICE and LARGE_BITS: the tail's)
 large_dice   db 1, 12, 0            ; long sword: 1d12 (DSCLOG's LARGE_DICE, sizes.LARGE_DICE)

@@ -1136,8 +1136,8 @@ to check the clear approach to the seat.
 - **An ambush whose line shows but nobody comes, or one person of a crowd missing**: count the kinds of people on the map
   at that hour. The game has 12 character sheets besides the party's, one for each kind (`tests/test_draj_people.py` counts
   them for Draj). [Draj](logs/2026-12-23-draj-endings.md)
-- **Names in the talk log on a staged map** come from its layout in `areas/sl/`: leave the copies there until the play is
-  over, or the log names whoever has the face in the stock game. [Draj](logs/2026-12-23-draj-endings.md)
+- **Names in the talk log on a new map** come from its layout in `areas/sl/` (Draj's and the Isles' live there): leave a staged
+  map's copies there until the play is over, or the log names whoever has the face in the stock game. [Draj](logs/2026-12-23-draj-endings.md)
 - **How hard is it? Several parties side by side** ([Draj](logs/2026-12-23-draj-side-by-side.md)): a checkout, a work folder, a
   display and a copy of DOSBox under its own name for each party (`PLAYTEST_WORK`, `DISPLAY`), and from then on every tool
   goes to the game whose variables are set. Three ran at once without trouble. Give each party its real levels and gear
@@ -1154,6 +1154,19 @@ to check the clear approach to the seat.
   saved BPs up from there whose call it was. [Draj](logs/2026-12-23-draj-side-by-side.md)
 - **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
+- **A map with a changed layout needs a fresh visit** ([Draj](logs/2026-12-23-draj-opens.md)): a save made on one of the chapter's
+  maps with an older build names triggers that are gone ("BAD GPL EXIT" at every click), till the party leaves and comes back.
+- **A jump to a square where someone speaks at once** leaves the talk open, and the next `startat.py` then says "did not step".
+  Land a few squares off: in Teaquetzl (62, 20), not (62, 37). A look click on a member of the party opens the USE screen:
+  its close button is at (262, 173). Rows under the combat log's panel take no click: L hides it, and a map's last rows need
+  clicks as low as y 196. [Draj](logs/2026-12-23-draj-opens.md)
+- **A quick save as a test's starting point**: `qsave.py load`, then the QUICK row, puts the party back in 20 seconds. A roll
+  against a score can be forced in memory for a test's other half: the leader's CHA set to 1, say, never saved.
+  [Draj](logs/2026-12-23-draj-opens.md)
+- **On Dark Sun Recompiled `click.py`'s pointer doesn't move in a talk box**: use `xdotool` on the window itself, with the picture's
+  corner at about (5, 58) in the wide view. Its start scripts want `DSUN` exported. [Draj](logs/2026-12-23-draj-opens.md)
+- **Who is he in the talk log?** Pehtucl is "Templar" at (136, 1416) in the stock pens, and fact 218 (he is dead) is set only
+  as the party leaves by the grate. [Draj](logs/2026-12-23-draj-opens.md)
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
   click on the lips lands under the Look box and only shuts it. [Toma's bed](logs/2026-12-22-toma-bed.md)
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not
@@ -1697,8 +1710,8 @@ tools, and where each is described:
   sets every creature outside the party to 1 HP, allies too; `KEEP_HP=1 HEAL=1` keeps an ally's strength
   while the party is healed each pass. An ally's death pays no XP in the game.
 - **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md; all four acts ship in `areas/sl/`
-  since 2026-12-22, so this is for a map staged later): copy the staged layouts from
-  `grey-isles/areas/sl/` (Draj's from `draj/areas/sl/`) into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
+  since 2026-12-22 and Draj's seven layouts since 2026-12-23, so this is for a map staged later): copy the staged layouts from
+  `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
   while they are there. Copy all of them: a map whose `requires` names one left behind is left out too, and
   `startat.py` into it stops the game with an error (2026-12-22): `areas.LEFT_OUT` after a `prepare` says why. A

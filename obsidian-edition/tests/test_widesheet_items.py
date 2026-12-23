@@ -231,4 +231,5 @@ class FullNames(unittest.TestCase):
                     name = spec["name"]
                     self.assertIn(widesheet._blurb_key(object(), 60, name, bytes(game.ITEM_TYPE_SIZE), None),
                                   widesheet.BLURBS, name)
-                    self.assertIn("icon", spec, f"{path.name}: {name}")
+                    # (an obelisk's gem is the game's own, 1347-1352, and keeps its picture)
+                    self.assertTrue("icon" in spec or 1347 <= spec["base"] <= 1352, f"{path.name}: {name}")

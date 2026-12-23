@@ -49,7 +49,7 @@
           "answers": [{"text": "  It's true. They're all awake.", "next": "home"}, {"text": "Goodbye."}]
         },
         {
-          "text": "You found Ylakez? Is she all right?",
+          "text": "Did you find Ylakez? Is she all right?",
           "if": "Met Ylakez",
           "answers": [{"text": "  She's fine. She's hiding with the weavers.", "next": "fine"}, {"text": "Goodbye."}]
         },
@@ -80,7 +80,7 @@
         },
         {
           "id": "news",
-          "text": "Whole rows of crops died in one night! Then my brother wouldn't wake up. Now there are nine like him.",
+          "text": "Whole rows of crops died in one night! Then my brother wouldn't wake up. Ylakez has found seven more like him.",
           "actions": [{"set": "News"}],
           "answers": [
             {"text": "  What killed the crops?", "next": "crops"},
@@ -117,7 +117,7 @@
         },
         {
           "id": "way",
-          "text": "Not by the gates! Take the drain in our fields. In the sewers, look for a pipe that runs green. Ylakez climbs that to the market.",
+          "text": "Not by the gates! Take the big drainpipe in our fields. In the sewers, look for one that runs green. Ylakez climbs that to the market.",
           "answers": [
             {"text": "  Do the guards watch the drain?", "next": "drain"},
             {"text": "  Where is she?", "next": "where"},
@@ -141,7 +141,7 @@
                 "if": "Basin broken",
                 "actions": [
                   {
-                    "message": "In the king's garden, the crystals have gone dark. The priests sweep up what is left of the bowl."
+                    "message": "In the sorcerer-king's garden, the crystals have gone dark. The priests sweep up what is left of the bowl."
                   }
                 ],
                 "else": [
@@ -150,12 +150,12 @@
                       "if": "Basin carried",
                       "actions": [
                         {
-                          "message": "The king's guards turn the city upside down, looking for the bowl. It's already gone, and so are Chimali's wizards."
+                          "message": "Tectuktitlay's guards turn the city upside down, looking for the bowl. It's already gone, and so are Chimali's wizards."
                         }
                       ],
                       "else": [
                         {
-                          "message": "The bowl lies cracked in the king's garden. Nobody dares to tell him that it can't be mended."
+                          "message": "The bowl lies cracked in the Crystal Garden. Nobody dares to tell Tectuktitlay that it can't be mended."
                         }
                       ]
                     }
@@ -333,7 +333,7 @@
                       "if": "Queen trusted",
                       "actions": [
                         {
-                          "message": "Queen Tionaca tells the court that she drove the thieves out herself. The king thanks her for it."
+                          "message": "Queen Tionaca tells the court that she drove the thieves out herself. Tectuktitlay thanks her for it."
                         }
                       ],
                       "else": [
@@ -342,7 +342,7 @@
                             "if": "Met queen",
                             "actions": [
                               {
-                                "message": "Queen Tionaca says nothing to anybody. She smiles when the king isn't looking."
+                                "message": "Queen Tionaca says nothing to anybody. She smiles when Tectuktitlay isn't looking."
                               }
                             ]
                           }
@@ -353,7 +353,7 @@
                 ]
               }
             },
-            {"message": "The villages are safe tonight. The king is too weak to leave his pyramid."},
+            {"message": "The villages are safe tonight. The sorcerer-king is too weak to leave his pyramid."},
             {"message": "But he is awake, and he is hungry. And he has seen your faces."},
             {"message": "The party gains 10,000 experience points!"},
             {"xp": 10000}
@@ -532,7 +532,10 @@
           "text": "It's too quiet here at night! In the pens, somebody was always yelling.",
           "answers": [{"text": "  Did all four of you get out?", "next": "four"}, {"text": "Goodbye."}]
         },
-        {"id": "four", "text": "All four! He can stand by himself now. Look at him! He's showing off."}
+        {
+          "id": "four",
+          "text": "All four! Remember the one who couldn't stand? Look at him! He's showing off."
+        }
       ]
     },
     {
@@ -603,7 +606,7 @@
       "gear": {},
       "talk": [
         {
-          "text": "They washed us every morning, for the garden. I'm never going to wash again!",
+          "text": "They had us half washed when you came. I'm never going to wash again!",
           "answers": [{"text": "  Are you all right?", "next": "well"}, {"text": "Goodbye."}]
         },
         {

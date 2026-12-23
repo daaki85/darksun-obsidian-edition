@@ -277,6 +277,23 @@ says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games tak
 damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
 (#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
 
+**The City of Draj opens to players** (Shattered Lands, branch `claude/draj-opens`). **New**: the seven layouts move from
+`draj/areas/sl/` into `areas/sl/`, so every Shattered Lands game has the chapter once its last battle is won: the market (46),
+House Tsalaxa's villa (47) and the great pyramid (48), and additions to the slave pens, sewers, fields and Teaquetzl. **New items**:
+Maxtlixoco, the high templar, drops Moonlight, the Jaguar Helm (+2, Blur) and Moonscale (three pieces, +1), and his golem's heart
+becomes Stoneheart, a mace +4, at the Obsidian Smith's. Moonlight is an obsidian long sword +2 by day, +4 with a second damage die
+at night, and in its owner's hand it shines as the Eternal Light Coin does (`moonlight.py`). All cross to Wake of the Ravager, and
+Codex drew the icons. **Changed**: Pehtucl is alive in Draj whatever the party did, and remembers it (Tectuktitlay raised him), so a
+party that killed him can threaten to do it again (a d20 against the speaker's CHA);
+Maxtlixoco has a 15th-level templar's scores, seven spells and one Elite Guard fewer at his side; twenty lines after the writing
+review; the people say "sorcerer-king" or "Tectuktitlay", never "king". Whoever is struck, or catches a hand in his pocket, fights
+with his whole post. The golem is a figure of ours in black glass, so Draj needs no file of Wake's. **New: the layouts**: a merchant
+may talk first and open the shop from an answer (`shop`), and items may be a `bone helm` or `moonlight` by `type`, which the
+editor's **Keep item** keeps. **Fixed**: a scene in place of a stock one shows its narration under the emblem, not under the last
+speaker's face; a worn item's spell stays with the one of the game's people who wears it (the Jaguar Helm's Blur went to a Jaguar
+Warrior, and on a second visit to nobody). **Docs**: the features, playing, people, items,
+patch notes and manual pages cover the chapter.
+
 **Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
 day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
 **Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the

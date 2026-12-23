@@ -2960,7 +2960,7 @@
         {
           "when": {
             "if": [{"hour": [18, 6]}, "Watch paid"],
-            "unless": ["Grain opened"],
+            "unless": "Grain opened",
             "actions": [
               {
                 "when": {
@@ -3017,6 +3017,10 @@
     "Watch paid": {"number": 197, "bit": 7},
     "Tally found": {"number": 197, "bit": 8},
     "Sword taken": {"number": 197, "bit": 9},
+    "Ydris refused": {"number": 197, "bit": 14},
+    "Guards roll": {"number": 197, "bit": 15},
+    "Golem broken": {"number": 195, "bit": 15},
+    "Old master scared": {"number": 215, "bit": 0},
     "Pen folk": {"number": 197, "bit": 10},
     "Cell folk": {"number": 197, "bit": 11},
     "Garden folk": {"number": 197, "bit": 12},
@@ -3027,7 +3031,8 @@
     "Keeper inside": "draj-market.json",
     "Met Ylakez": "draj-market.json",
     "Sickness known": "draj-market.json",
-    "Patriarch unmasked": "merchants-isle.json"
+    "Patriarch unmasked": "merchants-isle.json",
+    "Basin done": "draj-pyramid.json"
   },
   "actors": [
     {
@@ -3084,7 +3089,8 @@
           "id": "who",
           "text": "Ydris. This is his house, so wipe your feet. He's by the pool, or in his study after dark."
         }
-      ]
+      ],
+      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]}
     },
     {
       "at": [160, 752, 100],
@@ -3110,7 +3116,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "killed": {"actions": [{"set": "House hostile"}]}
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]}
     },
     {
       "at": [480, 688, 78],
@@ -3156,10 +3163,23 @@
           ]
         },
         {
-          "text": "Have you thought about my price?",
+          "text": "You had your chance. What else could you want from me?",
+          "if": "Ydris refused",
+          "answers": [
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You're back. I have a way out of Draj, if you can pay for it.",
           "if": "Met Ydris",
           "answers": [
-            {"text": "  What was it again?", "next": "price"},
+            {"text": "  What does it cost?", "next": "price"},
             {"text": "  Here is Balint's tally.", "next": "give", "if": "Tally"},
             {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
             {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
@@ -3220,7 +3240,7 @@
         },
         {
           "id": "free",
-          "text": "Now I owe you, and I hate that. There's a tunnel under this house, out past the wall. It's yours when you need it.",
+          "text": "Now I owe you, and I hate that. The tunnel under this house is yours. It comes out past the wall.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -3230,7 +3250,7 @@
         },
         {
           "id": "sell",
-          "text": "Ha! You should have been merchants. Take it. And there's a tunnel under this house, out past the wall. Use it once.",
+          "text": "Ha! You should have been merchants. Take it, and take the tunnel under my house, too. It comes out past the wall.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -3268,12 +3288,13 @@
         },
         {
           "id": "why",
-          "text": "He pays me to store his sacks and keep my mouth shut. If the king hears about it, we'll both lose our hearts.",
+          "text": "He pays me to store his sacks and keep my mouth shut. If Tectuktitlay hears about it, we'll both lose our hearts.",
           "answers": [{"text": "  Here is the tally.", "next": "give", "if": "Tally"}, {"text": "Goodbye."}]
         },
         {
           "id": "sold",
-          "text": "You sold it back to HIM?! I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "text": "And you didn't ask me first? I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "actions": [{"set": "Ydris refused"}],
           "answers": [
             {
               "text": "  Where is your brother?",
@@ -3286,7 +3307,8 @@
         },
         {
           "id": "hers",
-          "text": "You gave it to a TEMPLAR? My name is in that thing! Get out of my house, before I remember that I have guards."
+          "text": "My name is in that thing, and you gave it to a templar! Get out of my house, before I remember that I have guards.",
+          "actions": [{"set": "Ydris refused"}]
         },
         {
           "id": "give",
@@ -3310,7 +3332,8 @@
         }
       ],
       "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
-      "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]}
+      "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]},
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
     },
     {
       "at": [432, 640, 110],
@@ -3337,7 +3360,8 @@
         "base INT": 7,
         "race": 12
       },
-      "killed": {"actions": [{"set": "House hostile"}]}
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
     },
     {
       "at": [528, 720, 110],
@@ -3364,7 +3388,8 @@
         "base INT": 7,
         "race": 12
       },
-      "killed": {"actions": [{"set": "House hostile"}]}
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
     },
     {
       "at": [1264, 144, 78],
@@ -3410,10 +3435,23 @@
           ]
         },
         {
-          "text": "Have you thought about my price?",
+          "text": "You had your chance. What else could you want from me?",
+          "if": "Ydris refused",
+          "answers": [
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You're back. I have a way out of Draj, if you can pay for it.",
           "if": "Met Ydris",
           "answers": [
-            {"text": "  What was it again?", "next": "price"},
+            {"text": "  What does it cost?", "next": "price"},
             {"text": "  Here is Balint's tally.", "next": "give", "if": "Tally"},
             {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
             {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
@@ -3474,7 +3512,7 @@
         },
         {
           "id": "free",
-          "text": "Now I owe you, and I hate that. There's a tunnel under this house, out past the wall. It's yours when you need it.",
+          "text": "Now I owe you, and I hate that. The tunnel under this house is yours. It comes out past the wall.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -3484,7 +3522,7 @@
         },
         {
           "id": "sell",
-          "text": "Ha! You should have been merchants. Take it. And there's a tunnel under this house, out past the wall. Use it once.",
+          "text": "Ha! You should have been merchants. Take it, and take the tunnel under my house, too. It comes out past the wall.",
           "actions": [
             {"set": "Brother told"},
             {"set": "Tunnel"},
@@ -3522,12 +3560,13 @@
         },
         {
           "id": "why",
-          "text": "He pays me to store his sacks and keep my mouth shut. If the king hears about it, we'll both lose our hearts.",
+          "text": "He pays me to store his sacks and keep my mouth shut. If Tectuktitlay hears about it, we'll both lose our hearts.",
           "answers": [{"text": "  Here is the tally.", "next": "give", "if": "Tally"}, {"text": "Goodbye."}]
         },
         {
           "id": "sold",
-          "text": "You sold it back to HIM?! I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "text": "And you didn't ask me first? I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "actions": [{"set": "Ydris refused"}],
           "answers": [
             {
               "text": "  Where is your brother?",
@@ -3540,7 +3579,8 @@
         },
         {
           "id": "hers",
-          "text": "You gave it to a TEMPLAR? My name is in that thing! Get out of my house, before I remember that I have guards."
+          "text": "My name is in that thing, and you gave it to a templar! Get out of my house, before I remember that I have guards.",
+          "actions": [{"set": "Ydris refused"}]
         },
         {
           "id": "give",
@@ -3564,7 +3604,8 @@
         }
       ],
       "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
-      "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]}
+      "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]},
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
     },
     {
       "at": [1184, 192, 110],
@@ -3591,7 +3632,8 @@
         "base INT": 7,
         "race": 12
       },
-      "killed": {"actions": [{"set": "House hostile"}]}
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
     },
     {
       "at": [1328, 240, 110],
@@ -3618,7 +3660,8 @@
         "base INT": 7,
         "race": 12
       },
-      "killed": {"actions": [{"set": "House hostile"}]}
+      "killed": {"actions": [{"set": "House hostile"}]},
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
     },
     {
       "at": [1200, 656, 34],
@@ -3722,7 +3765,8 @@
           }
         ]
       },
-      "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]}
+      "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]},
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
     },
     {
       "at": [1152, 704, 213],
@@ -3748,7 +3792,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "loot": [1023, 1026]
+      "loot": [1023, 1026],
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
     },
     {
       "at": [1264, 688, 213],
@@ -3774,7 +3819,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "loot": [1023, 1026, 31020]
+      "loot": [1023, 1026, 31020],
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
     },
     {
       "at": [1248, 1152, 34],
@@ -3878,7 +3924,8 @@
           }
         ]
       },
-      "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]}
+      "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]},
+      "attacked": {"actions": [{"fight": ["self", "Night office"]}]}
     },
     {
       "at": [1168, 1168, 213],
@@ -3904,7 +3951,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "loot": [1023, 1026]
+      "loot": [1023, 1026],
+      "attacked": {"actions": [{"fight": ["self", "Night office"]}]}
     },
     {
       "at": [1232, 1152, 321],
@@ -3935,7 +3983,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "I heard it all from in here. My father's dead. Please, just go!",
+          "text": "My father's dead. I know it was you. Please, just go!",
           "if": "Balint dead",
           "answers": [{"text": "Goodbye."}]
         },
@@ -3947,6 +3995,16 @@
         {
           "text": "My father ran away in the night. I'm still counting sacks. So far there are none.",
           "if": "Balint gone",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "My father's been shouting all day, and he won't say why. Please, just go!",
+          "if": "Balint paid",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "The chest's empty, and my father hasn't looked yet. Please, just go!",
+          "if": "Tally found",
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -4019,7 +4077,7 @@
       "sight": {"range": 6, "unless": "Watch paid", "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "We didn't see you. We're going to stand over there for a while.",
+          "text": "Keep the noise down in there. We're having that drink.",
           "if": "Watch paid",
           "answers": [{"text": "Goodbye."}]
         },
@@ -4037,7 +4095,8 @@
           "actions": [{"pay": 100}, {"set": "Watch paid"}]
         },
         {"id": "fight", "text": "Wrong answer! Get them!", "actions": [{"fight": "Store watch"}]}
-      ]
+      ],
+      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]}
     },
     {
       "at": [1616, 1376, 213],
@@ -4063,7 +4122,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "loot": [1023, 1026]
+      "loot": [1023, 1026],
+      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]}
     },
     {
       "at": [208, 928, 190],
@@ -4117,7 +4177,7 @@
       "face": 53,
       "talk": [
         {
-          "text": "You're the ones who got out of the pens! We all know about you. Do you want to see something?",
+          "text": "Is anybody looking? Good. Do you want to see something?",
           "answers": [{"text": "  What is it?", "next": "cup"}, {"text": "Goodbye."}]
         },
         {
@@ -4175,7 +4235,12 @@
           "if": "Met Tlotipec",
           "answers": [
             {"text": "  What do you teach here?", "next": "school"},
-            {"text": "  People fall asleep and don't wake up.", "next": "sleep", "if": "Sickness known"},
+            {
+              "text": "  People fall asleep and don't wake up.",
+              "next": "sleep",
+              "if": "Sickness known",
+              "unless": "Basin done"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -4202,7 +4267,12 @@
           "text": "The Way. Nobody can put a chain on your mind.",
           "answers": [
             {"text": "  Does Ydris know you're here?", "next": "own"},
-            {"text": "  People fall asleep and don't wake up.", "next": "sleep", "if": "Sickness known"},
+            {
+              "text": "  People fall asleep and don't wake up.",
+              "next": "sleep",
+              "if": "Sickness known",
+              "unless": "Basin done"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -4211,13 +4281,18 @@
           "text": "He thinks I left Draj. The men who guard this room are my students, too.",
           "answers": [
             {"text": "  What do you teach them?", "next": "school"},
-            {"text": "  People fall asleep and don't wake up.", "next": "sleep", "if": "Sickness known"},
+            {
+              "text": "  People fall asleep and don't wake up.",
+              "next": "sleep",
+              "if": "Sickness known",
+              "unless": "Basin done"
+            },
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "sleep",
-          "text": "I've looked into their minds. They aren't sick. Something is drinking the life out of them, and it's in the pyramid.",
+          "text": "I've looked into their minds. They aren't sick. Something is emptying them, and it's in the pyramid.",
           "answers": [
             {"text": "  We'll stop it.", "next": "vouch", "unless": ["Met Xicotencatl", "Keeper inside"]},
             {
@@ -4366,5 +4441,14 @@
       "unless": "Grain opened"
     }
   ],
-  "external": ["Alliance folk", "Cell folk", "Cuetzal told", "Garden folk", "Izel has tally", "Pen folk"]
+  "external": [
+    "Alliance folk",
+    "Cell folk",
+    "Cuetzal told",
+    "Garden folk",
+    "Golem broken",
+    "Guards roll",
+    "Izel has tally",
+    "Pen folk"
+  ]
 }
