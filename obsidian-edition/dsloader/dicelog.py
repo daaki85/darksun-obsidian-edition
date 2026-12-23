@@ -1314,7 +1314,8 @@ class DiceLog:
             index = self.game.combatant_creature(target)
             gap = self.ac_gap.get(index, 0) if index is not None and self.monster_ac(index) is not None else 0
             return hitchance.predict(self.game, attacker, target, bool(hidden), gap, self.pierced.get(target, 0),
-                                     bool(self.game.rules & game.RULE_WEAPON_TRAITS))
+                                     bool(self.game.rules & game.RULE_WEAPON_TRAITS),
+                                     (attacker in self.night_pass.dark, target in self.night_pass.dark))
         except (struct.error, IndexError, ValueError):
             return []
 
@@ -4091,8 +4092,12 @@ class DiceLog:
             kit_parts.append(("fine", game.FINE_TO_HIT))
         if weapon and self._elf_weapon(attacker, item, item_type):  # (an elf's +1: DSCLOG's ELF_HIT, with the kits')
             kit_parts.append(("elf", 1))
+        shroud = daynight.dark_to_hit(attacker_combatant in self.night_pass.dark, target_combatant in self.night_pass.dark)
         night = daynight.night_to_hit(g.sheet(attacker), self.day_night,
                                       target_combatant in self.night_pass.lit) if attacker is not None else None
+        if night and shroud and night[1] < 0:
+            night = None
+        kit_parts += shroud
         if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
             kit_parts.append(night)
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,

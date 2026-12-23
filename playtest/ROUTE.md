@@ -284,6 +284,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [The continual lanterns](logs/2026-12-22-continual-lanterns.md), El's temple (Wake's 37h) round (44,44) and the Crypt's
+  north end: no water, jug or waterskin noticed.
+
 - [The code audit's look](logs/2026-12-22-code-audit-colours.md), Wake's area 36h: two basins and a jug by (85,21),
   not tried.
 

@@ -208,6 +208,24 @@ To-hit changes with:
 
   (A `+` is a bonus and lowers THAC0; a `-` is a penalty and raises it.)
 
+#### Magical darkness
+
+The [Lantern of Continual Darkness](ITEMS.md#carried-lights) darkens everything within 60 pixels of
+whoever wears it, day and night (*Combat & Tactics*' total darkness). It treats everyone in it alike, friend or
+foe, and infravision doesn't help:
+
+- an attacker standing in it is **4 worse to hit**;
+- a target standing in it is **4 easier to hit**, so two who fight inside it are even;
+- **nobody shoots or throws into it or out of it**;
+- **no backstabs**, for an attacker or a target in it.
+
+The chance under the pointer and the dice log count all of it:
+
+```
+Thy'rokh attacks Solurnis with Bone Gythka +1 (2d4+1): d20 = 19, needs 7+ (70%), hits AC -11, target AC 1 -> HIT
+    THAC0 15, +3 STR, +1 weapon, +3 mastery, -4 in magical darkness, +4 target in magical darkness = 8
+```
+
 Damage is the weapon's dice, its plus, specialization's bonus and, in melee,
 STR's bonus; at least 1.
 
@@ -337,7 +355,7 @@ What changes the chance:
   it goes by the floor under the hider: in a building it is out of the sun, in
   a roofless ruin it isn't.
 - **A lit light gives a hider away at night**: a held torch with fuel left, a
-  lantern or the Eternal Light Coin halves its bearer's hiding, under a roof
+  lantern (not one of Continual Darkness) or the Eternal Light Coin halves its bearer's hiding, under a roof
   too (by day it makes no difference).
 - **Out of a fight**, Merzol, the named gladiator in the slave pens, warns
   the party off his haystack. The party's best thief (or ranger) tries to hide and then move
@@ -571,7 +589,7 @@ and the same race and DEX adjustments.
     helm 1.5, a long sword 3) that isn't worn on the body (armour, a belt,
     boots, a helm, a cloak), wherever its owner keeps it: a dagger, a ring, an
     amulet, a gem, food. Keys stay, as scripts may look for them. A torch or
-    a hooded lantern can be lifted by day only, the lantern though it weighs
+    a lantern can be lifted by day only, the lantern though it weighs
     2 lb: at night it is lit, and its owner would see the light go. With
     nothing else on them the thief comes away empty-handed and may try again
     by day;
