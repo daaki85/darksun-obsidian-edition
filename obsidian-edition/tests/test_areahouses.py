@@ -26,7 +26,8 @@ class Kit(unittest.TestCase):
 
 
 # Meant to be shut: the jaguars' cages behind their bone bars (west, north, east and south squares).
-CAGES = {32: [(left, 51, left + 5, 60) for left in (97, 104, 118)]}
+CAGES = {17: [(91, 83, 95, 87)],  # the market's bone pen, until its pegs are drawn
+         32: [(39, 7, 105, 21), *((left, 51, left + 5, 60) for left in (97, 104, 118))]}  # past the king's bars
 
 
 @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")
@@ -65,8 +66,9 @@ class Game(unittest.TestCase):
                 region, _ = self.stock.build(layout)
                 grid = region["GMAP", layout["area"]][-areas.COLS * areas.ROWS:]
                 free = {i for i, value in enumerate(grid) if value < 64}
-                todo = [areas.square(*layout["arrivals"][0])]
-                seen = set(todo) & free
+                todo = [areas.square(*at) for at in layout["arrivals"]]
+                self.assertLessEqual(set(todo), free)
+                seen = set(todo)
                 while todo:
                     at = todo.pop()
                     x = at % areas.COLS
@@ -75,7 +77,6 @@ class Game(unittest.TestCase):
                         if to in free and to not in seen and abs(to % areas.COLS - x) < 2:
                             seen.add(to)
                             todo.append(to)
-                self.assertTrue(all(areas.square(*at) in seen for at in layout["arrivals"]))
                 shut = {i for i in free - seen for left, top, right, bottom in CAGES.get(layout["area"], ())
                         if left <= i % areas.COLS <= right and top <= i // areas.COLS <= bottom}
                 self.assertEqual(bool(shut), layout["area"] in CAGES)
