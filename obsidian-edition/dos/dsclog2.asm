@@ -3189,6 +3189,8 @@ SHEETS_PTR  equ 0x19C5
 SHEET_SIZE  equ 0x48                ; (the Loader's sheet: ravager.SHEET_SIZE; the game's 42h)
 CREATURES_PTR equ 0x19C9
 CREATURE_SIZE equ 0x31
+CREATURE_FLAGS equ 0x18
+BY_COMPUTER equ 0x20                ; ... Computer Control: the computer plays this member
 SHEET_ENTITY equ 0x0E
 SHEET_RACE  equ 0x12
 SHEET_CLASSES equ 0x1B
@@ -32873,6 +32875,8 @@ section image
 ;   against the round's: for a party member (the attacker, [BP+0Eh], 0-3) whose shots were cut, against the
 ;   round's attacks before the cut, so the turn stays its own while attacks are left (AMMO_OUT that member);
 ;   for the others, and every attack not cut, against [BP-0Ah] as the game has it.
+;   So too a member under Computer Control with no shot left: the computer never ends a turn that stays its
+;   own, it shoots again, for ever.
 ; - AMMO_OKAY (site 219): "cmp byte es:[bx+14h],1" (5CA92h, 5CAF7h, 5CB64h; 5 bytes each, their jumps NEW
 ;   AS OKAY's jbe/ja), the attack command's (SL's 58019h) tests of its target still Okay after the attacks:
 ;   Okay, the command ends the turn. For the AMMO_OUT member (the command's attacker, [BP-0Eh]) the target
@@ -32909,7 +32913,18 @@ ammo_turn:
         ja .plain                       ; (not a party member: the game's way)
         cmp ax, bx
         jge .cmp                        ; (the round spent)
-        push word [bp + 0x0E]
+        cmp word [bp - 0x0A], 0
+        jne .kept
+        push es                         ; (no shot left at all, and the computer plays the member: the
+        push bx                         ;   game's way, which ends the turn. It shot for ever)
+        imul bx, [bp + 0x0E], CREATURE_SIZE
+        add bx, [CREATURES_PTR]
+        mov es, [CREATURES_PTR + 2]
+        test byte [es:bx + CREATURE_FLAGS], BY_COMPUTER
+        pop bx
+        pop es
+        jnz .plain
+.kept:  push word [bp + 0x0E]
         pop word [cs:ammo_out]          ; (cut, with attacks left: AMMO_OKAY's)
         jmp short .cmp
 .plain: mov bx, [bp - 0x0A]
@@ -33454,8 +33469,9 @@ aoo_blow:
         push di
         aoo_far AOO_ATK_STUB, 0x57
         add sp, 10
-        mov bp, sp
-        push word [bp]                  ; (the striker's creature)
+        pop ax
+        push ax
+        push ax                         ; (the striker's creature. BP stays the game's: OVR_FRAME)
         aoo_far AOO_ATK_STUB, 0x89
         add sp, 4
         pop es
