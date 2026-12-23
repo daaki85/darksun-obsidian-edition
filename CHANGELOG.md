@@ -104,6 +104,11 @@ throws; the javelin in the hand not drawn; the thri-kreen throwing from its bow 
 Ravager the party stood about ten pixels right of its squares and nine below. **Dev**: `partyweapons.py` and its drawings,
 `party-weapons.txt`, replace `spritemelee.py`; each picture frame has its own fixed room; `tests/test_partyweapons.py`.
 
+**The Isles' lines read against the whole writing guide** (Shattered Lands, branch `claude/draj-isles-writing-review`). **Changed**:
+23 lines of talk and narration, six item texts and Alagorn's story of the Grey Scale chest: "it", "he" and "they" with nobody
+named, phrases that came up in line after line (a dead man "still holding" something), flat endings. The halflings' cure no longer
+claims to be one dose when the Druid's pot holds three. The Old Watcher tells of the broken sledge only when asked about the ruts.
+
 **Three ways a fight could stop** (both games, branch `claude/fight-freeze`). **Fixed**: an archer under Computer Control with no
 arrow left and nobody in reach ends its turn: since the turn is kept for a dry quiver (2026-11-14) it shot an empty bow for ever. Scrolling the view in a
 foe's turn could stop Shattered Lands for good (`FREE_LOOK` and an attack of opportunity left a number in BP, where the game's overlay
