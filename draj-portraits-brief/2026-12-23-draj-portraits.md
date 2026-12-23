@@ -4,11 +4,11 @@ Daaki wants you to paint the talk portraits for the City of Draj chapter of Shat
 the game, and Daaki's rule is: "We shouldn't reuse portraits from other NPCs." There are **33 portraits in four batches**, the most important first.
 **Portraits only.** Claude does the code, maps, texts, stats and map figures.
 
-The pictures named below are in `img-2026-12-23-draj-portraits/`, next to this note.
+The pictures named below are in `img-2026-12-23-draj-portraits/`, next to this note. Both are on the repository's `pr-assets` branch, in `draj-portraits-brief/`.
 
 ## The work
 
-- Repository `daaki85/darksun-obsidian-edition`. Branch from `origin/claude/draj-opens`, or from `obsidian-edition` once that branch has merged.
+- Repository `daaki85/darksun-obsidian-edition`. Branch from `origin/obsidian-edition`, which holds the Draj chapter now, and open the pull requests into it.
 - **One draft pull request for each batch**, for example from `codex/draj-portraits-1`. Finish batch 1 and wait for Daaki's word on it before you start
   batch 2, so that a change of style costs five portraits and not 33.
 - Put **one sheet** in each pull request: every portrait at true size and at 4 times, next to its person's map figure and two or three of the game's own
