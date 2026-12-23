@@ -46,7 +46,7 @@ _built = {}
 
 def build(asm=ASM):
     """DSCLOG built from ASM with a symbol map: (its image, as loaded, and each symbol's offset). DSCLOG2's
-    tail and install (sections of their own, each from 0) have their labels' places in the image: the
+    tail and install (sections of their own, each from 0) and DSCLOG's tail have their labels' places in the image: the
     part's paragraph (TAIL_PARAS, INSTALL_PARAS, in the map too) x 16 + the label's offset."""
     if asm not in _built:
         with tempfile.TemporaryDirectory() as tmp:
@@ -71,6 +71,9 @@ def build(asm=ASM):
                 if len(parts) == 2 and all(c in "0123456789ABCDEF" for c in parts[0]):
                     equs[parts[1]] = int(parts[0], 16)
             sym.update({n: v for n, v in equs.items() if n.startswith("FAR_")})
+            if "TAIL_PARAS" not in equs and "tail_paras" in sym:  # (DSCLOG's, in its header alone)
+                image = struct.unpack_from("<H", exe, 8)[0] * 16
+                equs["TAIL_PARAS"], = struct.unpack_from("<H", exe, image + sym["tail_paras"])
             for section, paras in (("tail", "TAIL_PARAS"), ("tailz", "TAIL_PARAS"), ("install", "INSTALL_PARAS")):
                 if paras not in equs or "Section %s " % section not in listing:
                     continue  # (DSCLOG2's other parts: each label at its place in the image, as loaded)

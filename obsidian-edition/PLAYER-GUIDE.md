@@ -593,19 +593,23 @@ and the same race and DEX adjustments.
     2 lb: at night it is lit, and its owner would see the light go. With
     nothing else on them the thief comes away empty-handed and may try again
     by day;
-  - **failure:** the thief rolls **move silently** to slip away. Made, they can
-    try again at once; missed, they are caught, and that person keeps a hand on
-    their pockets until that thief has gained a level (another thief may try at
-    once): the dice log says why the thief can't try yet (the person "remembers
-    Daaki, and keeps a close hand on their purse").
-  - **at night** (with Day and night on) people are drowsy: +10 to both rolls,
-    up to 95.
+  - **failure:** the thief is caught, and **that person attacks the party**, as
+    if you had struck them: their friends join in, and the story remembers it.
+    If they live through it, they keep a hand on their pockets until that thief
+    has gained a level (another thief may try at once): the person "remembers
+    Daaki, and keeps a close hand on their purse";
+  - **at night** (with Day and night on, 18:00 to 06:00) people are drowsy: +10
+    to the pick, up to 95. A thief no light falls on also **hides in shadows**
+    first, indoors or out, by themselves: hidden, +20 more to the pick, and the
+    message begins "From the shadows"; seen, the pick is as ever. A lantern,
+    torch or coin the party carries, a lamp or a fire on the map, all count as
+    light if they reach the thief.
 
   When nothing worth taking is left, the thief takes 2 to 5 ceramic pieces
   from the purse for each thief level (a 4th-level thief 8 to 20), and that is
   the last try on them. A cleric/thief has both buttons outside fights, the
-  purse beside Turn Undead; in a fight, Turn Undead alone. The one pocket the
-  story itself has you pick is left to its own conversation.
+  purse beside Turn Undead; in a fight, Turn Undead alone. The Trustee's
+  pocket is picked in his own talk, with no hiding first and no +10; fail, and he attacks too.
 
   Three weapons some of the game's people carry can be lifted whatever their
   weight ([Items](ITEMS.md#every-magic-item) says which, with spoilers): each is
@@ -618,7 +622,7 @@ and the same race and DEX adjustments.
   the clock goes back past it, so the try is forgotten and that person can be
   tried again. The game's message window and the dice log say what happened:
   `Daaki picks Celgor's pocket: d100 = 71, needs 63 or less -> failed`, then
-  `Daaki moves silently to get away: d100 = 12, needs 55 or less -> success`.
+  `Celgor catches Daaki's hand!`.
 - **Read languages** is rolled when a Shinobi reads a scroll, and when a thief
   reads old writing the story puts in the party's way that not everyone can read: the character who
   reads it, if a thief, rolls, and on a success reads it as the story's own readers do.

@@ -665,6 +665,12 @@ that first clears flag 55 when it is set while he still carries the key (33h on 
 `kalzith.SPEAKER`), so a game the bug already caught can pick him again. Verified in play:
 [log](../playtest/logs/2026-12-19-trustee-key-dinos.md). Tests: `KeyKeptTests`.
 
+A failed pick in his talk (the line at B65h) only sent the thief back to his menu to try again. In the Loader's copy
+(`pick_caught`) that line jumps to code after the script's end that says it, then "He grabs your hand!", waits for a
+click, turns him on the party (22h 18 and 08h, as his own attacked part), starts the fight (35h) and ends the talk (31h).
+**The click is needed**: with 35h run behind an open menu, the fight waited for good and the menu stayed up. Verified in
+play: [log](../playtest/logs/2026-12-23-caught-thief.md). Tests: `PickCaughtTests`.
+
 ### Restored people and answers
 
 ElWardoLoco (Preserver Engine) found these missing people and answers. The Loader changes
@@ -1687,7 +1693,7 @@ with the new questions after its last about someone. Each then jumps back to
 where the game's script carries on.
 
 That (with [his busy line](DEVELOPMENT-CHARACTERS.md#picking-pockets)) makes the Trustee's script
-10,967 bytes, and the game reads every script into one buffer of 10,000 bytes
+11,131 bytes, and the game reads every script into one buffer of 10,000 bytes
 (a script that calls into another reads it in over its own). One of 9,800
 bytes ran; one of 10,000 ended with "BAD GPL EXIT" (the game's own largest is
 9,792). So the Loader's copy of the game makes the buffer 11,776 bytes where
