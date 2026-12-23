@@ -10,10 +10,10 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ammodump.py` | Jenna's and Ester's quiver, bow and backpack item records (item number, list, address, the record in hex: count +2, link +4, type +0Ah, name +12h, plus +14h, slot +11h). |
 | `arenatrip.sh` | from pens-after-scar, rest in the fire room till Kurzak calls, answer at once, and count the game's free things (thingsfree.py) there and on arriving in the arena. |
 | `arenawaves.sh` | with the arena's first fight on, fight every wave (fightout.sh) and click away the messages between them, until the YES/NO question ("Yell something back at the Announcer?"), which it answers N. |
+| `autoplay.py SECONDS` | the game's Computer Control for all four members, set again every half second for SECONDS (a load or Space clears it): a whole fight played by the game for a balance test (PLAYTESTING-FIGHTS.md). |
 | `award.py N` | N XP as the game's award gives it: each member's sheet XP += N / its classes (a human: N) |
 | `bashloop.sh N` | use Pehtucl's chest from beside it and answer Y to "Bash it open?" until the lock breaks (N tries) |
 | `bigthings.py` | the map's things with their walking picture (+18h), its frames' most runs (from the Loader's SEGOBJEX.GFF) and where they stand, the most runs first: for a test of drawing a big frame |
-| `autoplay.py SECONDS` | the game's Computer Control on for all four members, set again every half second (a load or Space clears it), for a fight the game plays itself ([recipe](PLAYTESTING-FIGHTS.md#a-whole-fight-played-by-the-game)). |
 | `bodyitems.py` | each Dead Body on the map (object 1101 or the thri-kreen's 2666), its things: item, name, type, plus, power, value, name number and +02h, and the type's worn place, weight and flags. |
 | `bodywatch.py` | polls the map's things for bodies (objects 1101 and the thri-kreen's 2666) every 0.3 s and appends each change to $WORK/bodywatch.log with the dice log's line count and whether a fight is on, and the changed records'... |
 | `boxclick.sh` | click a waiting message away by clicking ON it (160, 20, the speech box at the top): a click wherever the pointer happens to be (after a drag, say) didn't always count (2026-11-01) |
@@ -59,6 +59,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `follow.py OBJECT [ROUNDS]` | keep the party within a few squares of a map object that walks (an escort). |
 | `framegrab.sh DIR SECONDS` | the game window grabbed (import -window) as fast as it goes, about 36 a second, into DIR/f00000.png on, for SECONDS; |
 | `framerate.py SECONDS [X1 X2 Y]` | walks the party back and forth between screen points (X1,Y) and (X2,Y) for SECONDS and reports the frame rate, a second at a time and in all. |
+| `festivalday.py sl\|rav KIND` | the running game's clock moved on to the next first day of a festival, in memory (1 Highest Sun, 2 Dessalia, 3 Lowest Sun, 4 Assalia, 5 Zenalia); a dice log must run for scripts to see it |
 | `gameclock.py [HOUR \| +HOUR]` | the game's clock moved to HOUR (0-23) of its present day, in memory, and the header's KIT_OUTDOORS byte the Loader writes from it a tick later (daynight.py: 10h night, 20h a map open to the sun, 40h dark, the low... |
 | `gameflags.py [F=0\|1 ...] [nN=V ...]` | set the game's script flags (F, read with var 141) and global numbers (nN, var 135) in memory, then show the ones named (flag 512 Mirlon's gem given, n137 the pens' door reply, 2026-11-29). |
 | `gamekeys.py [dis START [LEN]]` | the keys the game itself acts on with the map up, read from DSUN.EXE ($DS_GAME): the root's table at 1BC5Bh (26 keys, then their handlers), the map overlay's at 71C1Bh (overlay 4272h: 33 keys) and that overlay's jump... |

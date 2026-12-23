@@ -40,7 +40,7 @@ class Walls(Cliffs):
 
     def hint(self):
         if self.picking:
-            self.editor.status.set("Click a square of the ground the walls stand on. Escape to go back.")
+            self.editor.ask("Click a square of the ground the walls stand on. Escape to go back.")
         else:
             super().hint()
 

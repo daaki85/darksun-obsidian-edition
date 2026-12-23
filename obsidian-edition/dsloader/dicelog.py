@@ -1314,7 +1314,8 @@ class DiceLog:
             index = self.game.combatant_creature(target)
             gap = self.ac_gap.get(index, 0) if index is not None and self.monster_ac(index) is not None else 0
             return hitchance.predict(self.game, attacker, target, bool(hidden), gap, self.pierced.get(target, 0),
-                                     bool(self.game.rules & game.RULE_WEAPON_TRAITS))
+                                     bool(self.game.rules & game.RULE_WEAPON_TRAITS),
+                                     (attacker in self.night_pass.dark, target in self.night_pass.dark))
         except (struct.error, IndexError, ValueError):
             return []
 
@@ -4091,8 +4092,12 @@ class DiceLog:
             kit_parts.append(("fine", game.FINE_TO_HIT))
         if weapon and self._elf_weapon(attacker, item, item_type):  # (an elf's +1: DSCLOG's ELF_HIT, with the kits')
             kit_parts.append(("elf", 1))
+        shroud = daynight.dark_to_hit(attacker_combatant in self.night_pass.dark, target_combatant in self.night_pass.dark)
         night = daynight.night_to_hit(g.sheet(attacker), self.day_night,
                                       target_combatant in self.night_pass.lit) if attacker is not None else None
+        if night and shroud and night[1] < 0:
+            night = None
+        kit_parts += shroud
         if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
             kit_parts.append(night)
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,
@@ -5362,20 +5367,13 @@ class DiceLog:
 
     def _dispel(self, e: Entry, roll: int) -> List[str]:
         """One effect's chance against Dispel Magic."""
-        g = self.game
         target, level, eid = e.parent_arg(6), (e.parent_arg(0x14) or 0) & 0xFF, e.parent_local(-2)
-        if target is None or eid is None:
+        chance = e.arg(0x0A)  # (the game's own, pushed before the d100's arguments)
+        if target is None or eid is None or chance is None:
             return []
         name = EFFECT_NAMES.get(eid, f"effect {eid}")
-        # the game weighs every effect of that kind on the target (usually one): each effect's level
-        levels = []
-        for effect, spell in g.effect_spells():
-            if effect.owner == target and effect.id == eid:
-                caster = g.combatant_creature(effect.caster)
-                found = g.effect_caster_level(caster, spell) if caster is not None else None
-                levels.append(found or 0)
-        chance = 50 + 5 * level - 5 * sum(levels)
-        against = f" - 5 x {sum(levels)} (its caster's level)" if levels else ""
+        weighed = (50 + 5 * level - chance) // 5  # (the level the effect was cast at)
+        against = f" - 5 x {weighed} (its caster's level)" if weighed else ""
         return [f"    Dispel Magic on {self._name(target)}'s {name}: d100 = {roll}, needs {chance} or less "
                 f"(50 + 5 x {level}{against}) -> {'dispelled' if roll <= chance else 'stays'}"]
 

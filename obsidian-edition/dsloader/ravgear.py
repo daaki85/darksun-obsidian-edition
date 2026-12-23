@@ -218,6 +218,10 @@ GIVEN = (SHADOWSEEKER,)  # (the items the Loader gives in the game itself, not p
 LIGHTS = {
     "torch": Gear(_mod(game.TORCH_TYPE), b"TORCH", 1, 0, Picture(lightart.TORCH), 1610, 0),
     "hooded lantern": Gear(_mod(game.LANTERN_TYPE), worldgear.LANTERN_NAME, 10, 0, Picture(lightart.LANTERN), 1610, 0),
+    "lantern of continual light": Gear(_mod(game.LANTERN_TYPE), worldgear.LIGHT_LANTERN_NAME, 500, 0,
+                                       Picture(lightart.LIGHT_LANTERN), 1610, 0),
+    "lantern of continual darkness": Gear(_mod(game.LANTERN_TYPE), worldgear.DARK_LANTERN_NAME, 2500, 0,
+                                          Picture(lightart.DARK_LANTERN), 1610, 0),
     "eternal light coin": Gear(70, worldgear.LIGHT_COIN_NAME, 500, 0, Picture(lightart.COIN), 967, 0),
 }
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC, **LIGHTS}
@@ -249,7 +253,8 @@ OWN: Dict[str, int] = {
 # (142, the Receptionist, who sells the party its pick), Notaku (58) and Sureshot (103, Humbleton forest).
 # Torches and hooded lanterns: Notaku, the Salespersons (155, 320, 321) and the mines' shop (Daaki's 2026-12-09,
 # Combat and Tactics' moonlight and starlight); a torch on the Crypt's Urik dead (3089) and a lantern in the deepest
-# mine's crate (5164).
+# mine's crate (5164). The lanterns of Continual Light and Continual Darkness (Daaki's, 2026-12-22): the one on
+# the Crypt's Urik dead (3089), the other worn by Solurnis (436), who fights in its dark.
 # People met once: Draxans 107 and 202 (Tyr), 502 (the Pyramid), 209 (Volcano 3), the Runner (7, Yuan-ti
 # Tunnels), the silt giants' Leader (195). Bodies and
 # a crate: the dead team from Urik (3087-3089, the Crypt), a body in the Mosaic (2217), one in the Pyramid
@@ -300,7 +305,7 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # (210). Not the Fire Ruby's Templar (209: GPL 21 makes up to three more of him in the Crypt) or the body by
     # the pyramid's fire ring (3124: it lies in the volcano's first level too).
     210: (WARDENS_CHEST,),
-    436: ("wooden longsword +1",),
+    436: ("wooden longsword +1", "lantern of continual darkness"),
     496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION, WARDENS_HELM),
     464: ("shield +3",),
     438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs", "ioun stone wis", "arrow of harm"),
@@ -313,14 +318,20 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # Alliance guard (166) or a Thief (60) the walkthrough never fights: their first placements (2026-11-29),
     # moved to the Draxans, templars and gladiators of the same weapons, and the magic Cahulaks +1 and Polearm +1 too.
     122: ("metal mace", "metal dagger"),          # a Templar in Tyr (the walkthrough's at the pyramid's grate)
-    506: ("obsidian mace", "bone dagger"),        # a Templar in the Pyramid
-    207: ("metal polearm", "polearm +1", "metal short sword"),  # a Draxan with a polearm, Tyr
-    516: ("metal cahulaks", "metal pick", "metal great axe"),   # a Gladiator with cahulaks, the Pyramid
-    203: ("obsidian cahulaks", "cahulaks +1", "bone axe"),     # a Draxan with cahulaks
-    201: ("bone helm", "bone short sword", "obsidian short sword", "bone great axe"),  # Draxans in the Crypt
+    # (each at most the weapons his two hands can hold: the spares nobody used went on 2026-12-22, Daaki's pick, some
+    # to the bare people below; the Weaponer, 153, sells every kind)
+    506: ("obsidian mace",),                      # a Templar in the Pyramid
+    207: ("polearm +1",),                         # a Draxan with a polearm, Tyr
+    516: ("metal cahulaks",),                     # a Gladiator with cahulaks, the Pyramid
+    203: ("obsidian cahulaks", "cahulaks +1"),    # a Draxan with cahulaks
+    201: ("bone helm", "obsidian short sword"),   # Draxans in the Crypt
+    # people the party fights who carried nothing, and who strike no more often with a weapon than with a fist
+    369: ("bone dagger",),       # the Pyramid garden's five defilers, with the Woman in White
+    246: ("bone short sword",),  # the thief among the guards of the mind flayers' laboratory
+    11: ("bone dagger",),        # Nnamdi, a preserver, whose figure holds one
     160: (ROBE,),                    # Fermin, the defiler at the Crypt's door (the walkthrough's old man, killed)
     3088: ("metal dagger", "armor +3", "gem"),
-    3089: ("bone helm", "torch"),
+    3089: ("bone helm", "torch", "lantern of continual light"),
     2217: ("bone short sword",),
     3124: ("obsidian short sword",),
 }

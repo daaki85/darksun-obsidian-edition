@@ -1061,7 +1061,7 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   (creature +15h not 7). Mystic Shield is Minor Globe's case from 8th (`NS_SHIELD_FROM`). Laeral's blade
   is Mordenkainen's Sword's summons (site 168 `HS_SUMMON`) at the whole level, not half (169 `HS_BLADE`,
   which also names the summons' creature, slot 4, Laeral's Blade).
-  Effects 117 and 118 are named Iron Body and Undead Ward ("ns_effects"; a portrait's line holds about 12
+  Effects 117 and 118 are named Iron Body and Undead Ward ("ns_effects", in `FX_SETUP`'s copy of the table; a portrait's line holds about 12
   letters). Their icons are drawn (`ravhigh.ART`, in the sequel's icon colours). `NS_INFO`'s "no text" for a
   new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
   click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
@@ -1135,6 +1135,7 @@ is kept for a saved game's, which `mend_kin` makes 229.
 A clone whose number the game's SEGOBJEX already holds (an `OJFF` or `RDFF` of that number, in a
 changed copy of the game) is left out with a warning, and the object there is kept
 (`worldgear.object_chunks`; Codex's #859, `tests/test_worldgear.py`).
+The Castle Guard's object holds no gift since the metal polearm went to Zeefram: it is kept for saved games.
 (People of a kind share an object, so every Tari, Renegade and Wild Mul carries
 theirs; the caravan's buried chest is an object the dig's script makes, and has
 the Boots of Elvenkind in it.) The Elven Leader's script (46, in the scripts'
@@ -1192,8 +1193,8 @@ each time the game reads its table in (`TYPES_EXTRA`; its weapon types by item
 type, `kind_of_type`, cover them too). As it copies them in (`PROBE_TYPES_FILL`)
 it also sets the air cleric's class bit (+10h, 1) on the game's dagger types
 (17, 33, 84, 94), makes the Great Axe +3's type (2) metal (+8, from the 40h of no material, a
-ring's: the icon's head is the metal axe's grey and teal, the weight 70 the metal great axe's), as its own daggers have it, so an air cleric of one class may
-use any dagger, as its sphere allows; the Loader's item names
+ring's: the icon's head is the metal axe's grey and teal, the weight 70 the metal great axe's) and lets an earth cleric wield it, and the game's own daggers
+have the air cleric's bit, so an air cleric of one class may use any dagger, as its sphere allows; the Loader's item names
 (`dsloader/names.py`) are entries it adds after the game's 322 (the game puts
 the item type's material before the name when it shows one); and the icons are
 objects in the Loader's copy of `SEGOBJEX.GFF` (`dsloader/icons.py`), which DSCLOG has the game open instead of its own (its `INT 21h` hook). The copy also
@@ -1255,17 +1256,15 @@ Alagorn's new menu lines are in the Loader's copy of his scripts
   items by another (221), and 213's weapons by a copy of 213 (222). His talk
   (script 211) calls each part by its offset in its script, so only the
   called script's number changes.
-- With every switch on, the weapons copy with its fourteen stories (sixteen
-  now) would still be too long (12,405 bytes, the limit `pensasks.LONGEST` 11,376), so their
-  lines are in a script of their own (224, `alagorn.TOLD_IN`): a 19h, then
-  each story's lines and a 19h. Each story subroutine in 222 calls its part
-  (14h, place and script, as his talk calls 212's and 213's parts; the 19h
-  ending a part returns), then clears its value and runs the "none left" test
-  as before. 222 is now 8,684 bytes, 224 4,698 (with Emberlash's and
-  Ironwhirl's stories; their menu lines, with Skycutter's, keep their flags in
-  `alagorn.FLAGS` on, 784-786, past the script's locals). A kind whose copy is still too
-  long (or not as expected) is left out with its reason in `alagorn.LEFT_OUT`
-  and the log, not silently.
+- Each story's lines stand in the script that shows its menu. The game clears a script's 16 locals when it
+  returns from another script (0D0BEh), and the locals say which items the party carries. Until 2026-12-23 the
+  weapons' lines were in a script of their own, and after one story his menu lost the party's other weapons the
+  game's script lists (seen in play: Kreenfang told, Gutterknot and Deepbiter gone).
+- The arena's weapons and the missiles are whole parts of a script of the Loader's (224, `alagorn.OWN_SCRIPT`,
+  `own_parts`), each with its own test, loop, menu and stories; `with_own` puts their two replies into his menu of
+  weapons and armor (211). With every switch on: 222 is 10,772 bytes, 220 9,995, 221 8,396, 224 2,929, all under the
+  limit (`pensasks.LONGEST`, 11,376). A kind whose copy is too long (or not as expected) is left out with its reason in
+  `alagorn.LEFT_OUT` and the log, not silently.
 - The added "none carried" check replays the game's own tests with their own
   jump targets: skipping one leaves the game's if/else nesting one level
   short.
@@ -1341,7 +1340,7 @@ target](DEVELOPMENT-INTERNALS.md#the-bowyers-archery-target).
 
 How: three item types of the mod's (`game.KREEN_TYPES`, 159-161: the chest, the arms and the legs), worn in
 the leather chest, arm and leg armour's slots (`npcitems.TYPES`), of no material, AC 1 each as
-leather's (`worldgear.CHITINWARD`: no plus since 2.21.8, the user's, +1 before; priced as plain metal armour, 1,500, 3,000 and 3,000). The game's equip test (DS 6EE5Ch)
+leather's (`worldgear.CHITINWARD`: no plus since 2.22.0, the user's, +1 before; priced as plain metal armour, 1,500, 3,000 and 3,000). The game's equip test (DS 6EE5Ch)
 lets a thri-kreen (race 8) use only what is held or worn in a hand or at the neck (an item type whose worn
 slot is 0, 5, 7, 0Bh or 0Ch), the rest "THRIKREEN CAN'T USE". DSCLOG's `KREEN_RACE` (the race test at
 6EEAEh, patch `kreen_race`) sends a thri-kreen with one of the three (`KREEN_DX`) on to the class lists'
@@ -1354,7 +1353,7 @@ thri-kreen's (2598), both `worldgear.MAGIC` gifts (the user's, 2026-12-08).
 
 In Wake of the Ravager the types are the sequel's 148-150 (`ravager.KREEN_OWN`, after `GLOVES_OWN`, so
 the sequel's numbers before them stay), DSCLOG2's site 126 the same test (77569h, its equip test at
-77514h). The greater set (`ravgear.GREATER_CHITINWARD`: +1 since 2.21.8, +2 before; priced 8,000, 6,000 and 6,000, its chest
+77514h). The greater set (`ravgear.GREATER_CHITINWARD`: +1 since 2.22.0, +2 before; priced 8,000, 6,000 and 6,000, its chest
 with Free Action, power 176) is Gamemaster Yiss's (object 531). A party carried across keeps its lesser
 pieces (`ravdress.py`, `ravitems.py`). A saved game's pieces take today's plus as it plays
 (`worldgear.mend_items`; the sequel's `ravgear.mended_shell`), and so do an older save's on the way across
@@ -1703,7 +1702,16 @@ picture already stored on a saved map. Party equipment still uses the game's
 own drawing routine.
 
 The [studies](https://github.com/daaki85/darksun-obsidian-edition/pull/1117)
-supply 78 Shattered Lands and 95 Wake variants. `npcgear.zip` holds the changed
+supply 78 Shattered Lands and 95 Wake variants. More were drawn later: the Tari guards' bone axe and club
+(`sl-1712-axe-club`, the axe in the hand the game's own club is in), Zeefram's polearm (`sl-1118-polearm`: standing and walking
+he holds it upright, as Seref's `sl-150-polearm` now does; the two figures share their poses), Mirlon's short sword and the Trustee's club (`sl-424-short-sword`, `sl-424-club`), Dinos'
+bone dagger (`sl-1669-bone-dagger`), the wild muls' bone cahulaks (`sl-2329-bone-cahulaks`, 2329's in bone), Arant's (`sl-258-bone-cahulaks`), Legcrusher's polearm (`sl-1781-polearm`), and in Wake
+the garden defilers' dagger and the thief guard's short sword (`wake-2425-dagger`, `wake-3967-short-sword`).
+The Troop Leader's staff (`sl-980-quarterstaff`) is one width along its length, since the game's own thick-ended staff reads as a club, and so are
+the druid's, Balkazar's image's and Maris' (`sl-1448-quarterstaff`, `sl-724-quarterstaff`, `sl-559-quarterstaff`);
+the captive gladiators' axe is the game's in bone (`sl-239-bone-axe`), and Jasmine's sword is cut to a dagger (`sl-2155-dagger`), a preserver's.
+A swing leaves the fist the arm throws: in the front swing's second and third frames that is the arm on the
+screen's right, as the Tari's own club shows. `npcgear.zip` holds the changed
 pixels in frame order. Its index identifies each source by picture, script
 and SHA-256 digests. A different source or an occupied destination leaves
 that figure alone. Numbers start at 7400 in each game. Shattered Lands uses

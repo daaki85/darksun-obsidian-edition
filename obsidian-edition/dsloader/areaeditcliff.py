@@ -55,9 +55,9 @@ class Cliffs:
     def hint(self):
         if self.picking:
             name = "high" if self.picking == "land" else "low"
-            self.editor.status.set(f"Click a square of the {name} ground. Escape to go back.")
+            self.editor.ask(f"Click a square of the {name} ground. Escape to go back.")
             return
-        self.editor.status.set(f"{self.title()}. {self.told()} Escape when done.")
+        self.editor.ask(f"{self.title()}. {self.told()} Escape when done.")
 
     def title(self):
         return next(title for title, shape, _ in self.SHAPES if shape == self.shape)
@@ -122,8 +122,8 @@ class Cliffs:
         editor.before()
         editor.layout = drawn.layout
         if editor.commit():
-            editor.status.set(f"{self.title()} drawn. Room for {drawn.left} of {MOST} tile pictures. "
-                              "Draw another, or Escape when done.")
+            editor.ask(f"{self.title()} drawn. Room for {drawn.left} of {MOST} tile pictures. "
+                       "Draw another, or Escape when done.")
 
     # ---- the window ----
     def choose(self, errors):

@@ -22,16 +22,23 @@ def named(name):
 
 class Market(unittest.TestCase):
     def test_everyone_with_hours_is_put_there_by_them(self):
-        hours = {place["group"]: place["if"]["hour"] for place in MARKET["encounter"]}
+        hours = {}
+        for place in MARKET["encounter"]:
+            tests = place["if"] if isinstance(place["if"], list) else [place["if"]]
+            kept = next(test["hour"] for test in tests if "hour" in test)
+            hours.update(dict.fromkeys(areastory.group_names(place["group"]), kept))
         self.assertTrue(all(place["every"] for place in MARKET["encounter"]))
-        self.assertEqual({actor["group"] for actor in MARKET["actors"] if "group" in actor}, set(hours))
-        self.assertEqual({group for group, (start, _) in hours.items() if start == 18}, {"Night watch", "Drinkers"})
+        # The captives in the pen are the only group who never leave but by the party's hand.
+        self.assertEqual({actor["group"] for actor in MARKET["actors"] if "group" in actor}, {*hours, "Pen captives"})
+        self.assertEqual({group for group, (start, _) in hours.items() if start == 18},
+                         {"Night watch", "Pen watch", "Drinkers", "Tavern", "Knives", "Keeper"})
 
-    def test_only_the_guards_can_be_fought_or_looted(self):
+    def test_only_the_guards_and_the_hired_knives_can_be_fought_or_looted(self):
+        armed = named("Drajian Guard") + named("Hired Knife")
         for actor in MARKET["actors"]:
-            guard = actor in named("Drajian Guard")
-            self.assertEqual("loot" in actor, guard)
-            self.assertEqual(areastory.fought(MARKET, actor), guard)
+            self.assertEqual(areastory.fought(MARKET, actor) or actor.get("mood") == "hostile", actor in armed)
+            self.assertFalse("loot" in actor and actor not in armed)
+        self.assertTrue(all("loot" in guard for guard in named("Drajian Guard")))
 
     def test_a_guard_killed_or_provoked_raises_the_alarm_and_ends_the_pass(self):
         for guard in named("Drajian Guard"):
@@ -82,16 +89,43 @@ class Builder(unittest.TestCase):
         self.assertEqual(len(bare), 2)
         self.assertFalse(any(struct.unpack_from("<H", bare[0].data, offset)[0] for offset in game.CREATURE_ITEM_LISTS))
 
-    def test_last_words_wait_for_a_click_before_the_fight(self):
-        def order(answers):
-            talk = [{"text": "Take them!", "actions": [{"fight": "self"}], **answers}]
-            scripts = self.scripts(self.actor(10, mood="talk", talk=talk))
-            return [op.code for op in ops(scripts, max(n for kind, n in scripts if kind == "GPL "))]
-        with_fight = order({})
-        self.assertLess(with_fight.index(0x4F), len(with_fight) - 1 - with_fight[::-1].index(0x08))
-        page = [i for i, code in enumerate(with_fight) if code == 0x4F]
-        fight = next(i for i, code in enumerate(with_fight) if code == 0x08)
-        self.assertGreaterEqual(sum(i < fight for i in page), 3)  # (the words, the wait and the clearing)
+    def test_last_words_wait_for_a_click_before_what_they_do(self):
+        """A fight's start and an award's level-up wipe the box."""
+        for action, does in (({"fight": "self"}, 0x08), ({"xp": 1000}, 0x21), ({"leave": True}, 0x5E)):
+            with self.subTest(action):
+                talk = [{"text": "Take them!", "actions": [action]}]
+                scripts = self.scripts(self.actor(10, mood="talk", talk=talk))
+                code = [op.code for op in ops(scripts, max(n for kind, n in scripts if kind == "GPL "))]
+                # (the words, the wait and the clearing)
+                self.assertGreaterEqual(code[:code.index(does)].count(0x4F), 3)
+
+    def test_a_crowd_comes_and_goes_by_one_flag(self):
+        """An encounter may bring several groups. On the game's own maps, whose ways out clear no visit flag,
+        it is tried on every arrival (a party that knew the old pens never met the people of after the war)."""
+        actors = [self.actor(10, group="Smiths"), self.actor(12, group="Folk")]
+        place = {"visit": "Pact", "every": True, "if": "Told", "chance": 100, "group": ["Smiths", "Folk"]}
+        rows = [[*actor["at"][:2], 0, 14, -actor["at"][2]] for actor in actors]
+        for area, spends in ((12, True), (4, False)):
+            stock, scripts = build("sl", objects=rows, actors=actors, encounter=place, area=area, source=area if area == 4 else 2)
+            code = [ops(scripts, n) for kind, n in scripts if kind == "GPL " and (kind, n) not in stock.scripts]
+            arrival = next(part for part in code if any(op.code == 0x25 for op in part))
+            self.assertEqual(sum(op.code == 0x25 for op in arrival), 2)
+            self.assertEqual(sum(op.code == 0x5E for op in arrival), 2)
+            self.assertEqual(any(op.code == 0x16 for op in arrival), spends)
+        with self.assertRaises(ValueError):
+            build("sl", objects=rows, actors=actors, encounter={**place, "group": ["Smiths", "Nobody"]})
+
+    def test_a_fight_calls_the_others_who_are_left(self):
+        """Its first group fights; the living of the rest join in the one 35h, for a second calls nobody."""
+        talk = [{"text": "Guards!", "actions": [{"fight": ["Priest", "Guards"]}]}]
+        actors = [self.actor(10, mood="talk", talk=talk, group="Priest"), self.actor(12, group="Guards")]
+        rows = [[*actor["at"][:2], 0, 14, -actor["at"][2]] for actor in actors]
+        stock, scripts = build("sl", objects=rows, actors=actors)
+        added = [ops(scripts, n) for kind, n in scripts if kind == "GPL " and (kind, n) not in stock.scripts]
+        code = next(code for code in added if any(op.code == 0x35 for op in code))
+        fight = [op.code for op in code if op.code in (0x08, 0x18, 0x35)]
+        self.assertEqual(fight[-4:], [0x08, 0x18, 0x08, 0x35])
+        self.assertTrue(areastory.fought({"actors": actors}, actors[1]))
 
     def test_a_shop_shows_its_sellers_face(self):
         scripts = self.scripts(self.actor(10, 107, mood="merchant", shop=[31031], face=54))

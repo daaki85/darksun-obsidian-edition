@@ -162,7 +162,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 - **[Fixed]** Every thri-kreen leaves a thri-kreen's body *(was a human's Dead Body)*.
 - **[New]** Merchants give the leader a discount for high CHA, 5% at 18 to 40% at 25 ([CHA at shops](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#the-leaders-cha-at-shops)).
 - **[Changed]** Merchants pay 60% of an item's price *(was all of it)*, and keep the magical items you sell (and the Eternal Light Coin, worth 500), to buy back *(was destroyed)* ([buying back](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#buying-back-magical-items)).
-- **[New]** Scar and his henchmen fight with cahulaks and great axes, and people who struck with their fists carry weapons and armour that suit them.
+- **[New]** Scar, his henchmen and the wild muls fight with cahulaks and great axes, and people who struck with their fists, from the slave pens' Mirlon to the Pyramid's defilers, carry weapons and armour that suit them.
 
 ## Graphics
 

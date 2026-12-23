@@ -410,3 +410,14 @@ Goodbye.
 14. Read it aloud: does it sound like this person talking, not like writing? No question
     echoed back, no neat balanced phrasing, no bookish words ("kin", "aye") in a common mouth
     (see "Talk that sounds like talk").
+15. Is it a game rule in plain clothes (Daaki, 2026-12-22, of "It was made for a thri-kreen, and
+    no one else can wear it.")? Who can or can't use a thing, what it fits, how many pieces there
+    are, what it doesn't work on, or a list of its bonuses: cut it, the item screen shows that. Say
+    who made it, who had it or what happened, with at most one plain power ("A Belt of Might gives
+    its wearer great strength.").
+16. Read it beside all the others of its kind. An opening, an ending or a phrase ("its wearer",
+    "true iron", "no one can") that more than two of them use gets rewritten.
+17. Is the last sentence worth saying (Daaki, 2026-12-23, of "The leader wore it.")? A story ends on something odd, a
+    cost, a joke or what came of it, never on a plain fact left over once a rule was cut ("The students made these.").
+    Then look at the whole: three clipped statements in a row are a list, so join them the way the games do ("He hoped
+    to give it to his newborn son, but the child was stolen away by its mother.", SL 212).

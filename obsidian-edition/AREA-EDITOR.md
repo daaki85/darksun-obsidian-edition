@@ -16,59 +16,87 @@ layout file, and the Loader makes a playable copy when you start the game.
    minute and needs the internet. If that fails, it shows a command to run
    yourself.
 2. Choose the original game folder, the one with the files that start with
-   `RGN`. The editor opens **Free areas**. You can bring this list back from
-   the top bar, or use **Game folder** to change games.
+   `RGN`. The editor opens **Map numbers**. You can bring this list back from
+   the **File** menu. **Change game**, in the same menu, opens the other game.
 3. Look for **Free**. A row marked **Used by** names the layout that has
    that number. **Staged in** marks a work in progress. It reserves the
    number in the editor and stays out of normal play. Click **Open** on that row to carry on editing it. **Not free
    in these files** means the editor found a map or a move there in the
    game's scripts, or could not check the files. Pick another number.
-4. Close the list. Click **New from**, choose a map to copy and press
-   **Apply**. Click a free number and press **Create**. Grey numbers are
-   taken. **Open area** instead keeps the original number, so your changes
-   appear in the existing area when you play.
+4. Close the list. Choose **File → New map**, click a map in the list to see
+   its picture, and press **Choose**. Click a free number and press **Create**.
+   Grey numbers are taken. **Open a game map** instead keeps the original
+   number, so your changes appear in the existing area when you play.
 
-In the picture, a Shattered Lands folder with the Grey Isles' Act 1, which
-the Loader puts in every game. Its three new maps use areas 1, 19 and 22.
-Since the later acts shipped, the Isles use 12, 16, 21, 24, 25, 36 and 37 as well.
+![New map: the list of Shattered Lands' maps by name, and a picture of Gedron](docs/area-editor/new-map.png)
 
-![Free areas in Shattered Lands: area 1 used by cliff.json, 19 by far-sands.json and 22 by collapsed-tunnel.json, each with Open; the rest free](docs/area-editor/modal-sl-free.png)
+The Grey Isles come with the Loader and have eleven layouts. In Shattered
+Lands ten of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36 and 37, and
+the last changes the game's own area 20. That leaves you **17, 23 and 32**.
 
-In the next, a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
+![Map numbers in Shattered Lands: ten used by the Grey Isles' maps, each with Open, and 17, 23 and 32 free](docs/area-editor/modal-sl-free.png)
+
+And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
 another map at 64.
 
 ![Wake of the Ravager with 64 still free](docs/area-editor/modal-wotr-free.png)
+
+## Find your way round
+
+Every tool is in the menus at the top, and the ones you use most have a button
+beside them. Rest the pointer on a button to see what it does. While a menu is
+open, the bottom bar describes the line under the pointer. A grey line can't be
+used yet: **Mirror**, for one, needs a person or a thing chosen on the map.
+
+- **File** makes, opens and saves maps.
+- **Edit** has Undo and Redo, and changes the thing you have chosen.
+- **View** has the grid, the blocked squares and the zoom.
+- **Draw** has the ground, people and scenery, cliffs, walls and shadows.
+- **Story** has the doorway, talks, triggers, quest flags and items.
+- **Test** looks for mistakes and starts the game on your map.
+- **Help** opens this page. **Keys** lists every key, such as Ctrl+S to save.
+
+When a tool waits for you to click or draw on the map, a yellow line above the
+map says what to do next. Press Escape to put the tool down.
 
 ## Paint and place things
 
 - Choose **1x**, **2x** or **3x**, or hold Ctrl and turn the mouse wheel over
   the place you want to see. To move around, point at the map and use the
-  arrow keys, hold Space and drag, or use the scrollbars.
-- In **Ground**, click a tile and drag on the map. Right-click the map to
-  pick up the tile under the pointer. **Art from area** lets you borrow
-  a tile. An amber **3/12** means tile 12 from area 3. The colours may
+  arrow keys, hold Space and drag, drag with the middle button, or use the
+  scrollbars.
+- In **Ground**, click a tile and drag on the map. Hold Ctrl and drag to
+  fill a rectangle. Right-click the map to pick up the tile under the
+  pointer. **Art from** lets you borrow a tile.
+  An amber **3/12** means tile 12 from area 3. The colours may
   change because the new area has its own palette.
-- Switch on **Grid** to see square numbers. The bottom bar gives the exact
+- Switch on **Grid** to see square numbers, eight squares apart. The bottom bar gives the exact
   square under the pointer. Count from the top left, starting at zero.
 
-![A copy of Shattered Lands area 2 on area 12, borrowing ground tiles from area 3, with its door and arrival square](docs/area-editor/sl-ground-1x.png)
+![A copy of Shattered Lands area 2 on area 17, borrowing ground tiles from area 3, with its door and arrival square](docs/area-editor/sl-ground-1x.png)
 
 - In **Blocking**, paint **0** for open ground, **64** for a solid object
   or **192** to block a square. The key shows the colours. Right-click an
-  existing square to copy its setting. Leave a clear path to the door.
+  existing square to copy its setting. Ctrl-drag fills a rectangle here too.
+  Leave a clear path to the door. The **Blocking** button above the map shows
+  the colours while you work on something else.
 - In **Objects**, enter part of a name or a number and press **Find**. Click
   a picture and then click clear ground to place it. Drag a creature or
   object to move it. Select it for **Mirror**, **Edit** or **Delete**.
+  **Edit** takes an exact place in pixels and a height. Hold Shift to click
+  something that lies under a door marker.
 - Use **Undo** or Ctrl+Z if you make a mistake, and **Redo**, Ctrl+Y or
   Ctrl+Shift+Z to put it back. Each stroke, click or window is one step, and
   the editor remembers the last 500. The bottom bar counts them. A new
   change clears what you could redo.
+- In Wake of the Ravager, **Rename** sets the area's name, up to 15
+  characters. **Palette** changes one of the map's colours.
 
 ![Selecting a Preserver at double size in a copy of Tyr on area 53, Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
 ### See how one of the game's own maps works
 
-1. Press **Open area** and pick a map, or press **View** to look at the map
+1. Choose **File → Open a game map** and pick one, or press **View** to look at the map
    at the other end of your door.
 2. Switch on **What's here** above the map. Blue boxes are the ways out, with
    the area they lead to. Dashed orange boxes are the other triggers. The
@@ -91,7 +119,7 @@ The games build every cliff from one set of rocks: a light rim along the north,
 a tall face along the south and a notched coast between. **Cliffs** lays
 that set for you, over your map's own ground.
 
-1. Press **Cliffs** and choose a shape:
+1. Choose **Draw → Cliffs** and choose a shape:
    - **High ground**: draw round an island or a plateau.
    - **Crag**: draw round a rock that stands on the ground. Nobody
      reaches its top.
@@ -108,10 +136,14 @@ edge of an island to make it larger: its whole coast is cut afresh, and the
 crags on it stay. Draw past the edge of the map and the ground runs off it.
 **Undo** takes back one drawing at a time.
 
+High ground and rims show only where you draw over the low ground you
+chose. If nothing changes, pick the low ground again at that spot.
+
 A map has one high ground, one low ground and one rock for all its cliffs. A
 cliff takes about 80 of the 255 tile pictures a map can hold, and the next one
 few or none. In Wake of the Ravager the rocks come from Shattered Lands, so
-that map needs both games.
+that map needs both games. If a message asks for Shattered Lands, press **SL
+art** in Ground or Objects and choose its folder.
 
 ![Cliffs: the shapes, the two grounds and the rock's colours](docs/area-editor/cliffs.png)
 
@@ -122,7 +154,7 @@ that map needs both games.
 **Walls** lays two more of the games' sets over your ground: the stone
 rooms of its dungeons and the broken brick of its ruins.
 
-1. Press **Walls** and choose a shape. For a dungeon:
+1. Choose **Draw → Walls** and choose a shape. For a dungeon:
    - **Room**: drag a box for the floor. The walls go up round it.
    - **Passage**: draw a line, straight or with one corner. Its floor is
      three squares wide, and it opens the walls of the rooms it meets.
@@ -148,7 +180,7 @@ Ravager both sets come from Shattered Lands, so that map needs both games.
 
 ### Scatter plants and stones
 
-1. Press **Scatter** and choose an area. The window shows the small pieces
+1. Choose **Draw → Scatter** and choose an area. The window shows the small pieces
    that stand loose on its map. **Grey Isles** shows ours.
 2. Click the pieces you want, then **Few**, **Some** or **Many**.
 3. Press **Draw** and draw round some open ground.
@@ -158,11 +190,26 @@ in the games. They stay off walls, doorways and arrival squares. Each is an
 object of its own afterwards, to move or delete. **Undo** takes back a
 whole drawing, and drawing again gives another arrangement.
 
-![Scatter: the loose pieces of area 33, two of them chosen](docs/area-editor/scatter.png)
+![Scatter: the loose pieces of area 2, two of them chosen](docs/area-editor/scatter.png)
+
+### Add shade to the floor
+
+Choose **Draw → Shadows**. In Shattered Lands, **Auto walls** casts shade from the
+squares you blocked with 192. Wake of the Ravager shades its own walls in
+play. In both games you can add more:
+
+- **Scenery**: click a fixed object to cast its shadow, and again to remove it.
+- **Shade**: drag across the floor. **West half** and **North half** taper
+  an end.
+- **Erase** leaves a gap in the shade. **Restore** takes your brush marks away.
+
+**Preview** shows the map with and without the shade. Shade uses up tile
+pictures, so a full map may have no room for it. There is more in
+[Floor shadows](art/grey-isles/tiles/README.md#floor-shadows).
 
 ### Compare your map with one of the games'
 
-Press **Compare**, above the map, and choose an area. The two maps stand
+Choose **View → Compare** and choose an area. The two maps stand
 side by side, whole or at **Full size**, where dragging one moves both. Below
 them are the figures to compare: how much ground is open, how much scenery
 there is and how it stands, and how many people. Pick a place of the same
@@ -174,7 +221,7 @@ kind as yours, such as a village for a village.
 
 A house, a ruin or a stretch of cliff from any map can stand on yours.
 
-1. Press **Copy a piece** and choose the area. The button with the game's name
+1. Choose **Draw → Copy a piece** and choose the area. The button with the game's name
    switches to the other game's maps.
 2. Drag a box round the piece. **Leave out the ground round it** keeps the house
    and its floor and drops the open ground outside. The dark squares stay
@@ -211,7 +258,8 @@ Anyone playing a map with blue imports needs both games.
 ### Paint the Grey Isles
 
 Choose **Ground → Isles tiles** and a [set](art/grey-isles/tiles/README.md).
-Right-click a painted square to return to its set. Use **Blocking** for
+The shore and tunnel sets have a [brush](art/grey-isles/tiles/README.md#painting-with-a-brush)
+that rounds the edges for you. Right-click a painted square to return to its set. Use **Blocking** for
 walls and impassable ground.
 
 Under **Objects → Isles art**, scenery marked **(blocks)** adds a solid
@@ -228,7 +276,7 @@ only. A merchant still needs a script to stop trading.
 ### Place a Grey Isles creature
 
 1. Choose **Objects**, then **Isles art**. Choose a figure from the list
-   for your game. Both games have the same 19
+   for your game. Both games have the same 35
    figures. You only need the game you are editing.
 2. Find **Dirssa** and click on open ground. Leave a clear square to the
    south for his change of shape.
@@ -240,11 +288,12 @@ only. A merchant still needs a script to stop trading.
    **Apply**. Use **Scripts** to give him something to say. His face appears
    when the party speaks to him.
 
-Under **Talk**, choose **Face** to override the usual face. The captain,
-son, giant chief, elder and ruler are available in either game. Shattered
-Lands also offers portraits 34, 89, 90 and 111. In Wake of the Ravager
-you can choose 9, 13, 38, 53, 78, 85, 114, 148, 171, 172 and 174.
-The numbers belong to the game you are editing, even for a borrowed speaker.
+Under **Talk**, choose **Faces** to override the usual face. It shows
+every face with the name of who speaks with it, the faces drawn for the
+Grey Isles first. Type part of a name to find one, and click the face you
+want. **Never used** marks the ones the game holds but never shows. A
+number in the box belongs to the game you are editing, even for a
+borrowed speaker.
 
 To spring a trap, try this conversation in the script writer. Replace
 `reveal self` with `reveal-ruler self` for the crowned ruler. Both use
@@ -289,21 +338,31 @@ like a plain gem if the game has no match.
 
 ## Connect the two maps
 
-Choose **Doorway**. A door is a patch of ground the party walks onto. The
-arrival square is where the party stands on the other side. Give the party
-room to arrive clear of walls, objects and the door back.
+A door is a patch of ground the party walks onto. The arrival square is where
+the party stands on the other side. Give the party room to arrive clear of
+walls, objects and the door back. One door has both on each map, and you draw
+all four. The line above the map tells you which comes next.
 
-![Doorway between the example map and Shattered Lands area 2](docs/area-editor/door.png)
+1. Press **Doorway**, click the map the door leads to and press **Choose**.
+2. Drag a box where the party leaves your map.
+3. Click the square where the party arrives when it comes back.
+4. The editor shows the other map. Drag a box where the party leaves it.
+5. Click the square where the party arrives there. Your map comes back, with
+   the door in place.
 
-For example, to connect a copy of Shattered Lands area 2 to the original,
-enter **2** for the neighbour. In **Door there**, type `59 57 5 1`. The
-door starts at column 59, row 57. It is five squares wide and one high.
-In **Arrival here**, type `61 60`. For this copy, use the same door numbers
-in **Door here** and the same arrival numbers in **Arrival there**.
+Escape takes back the last step. The arrow keys and the zoom work meanwhile.
+The editor turns down a box or a square where nobody can walk.
 
-Press **Apply**. **Locate** finds the cyan door and yellow arrival square.
+![Drawing a door on a copy of Shattered Lands area 2: the box is drawn, and the line above the map asks for the arrival square](docs/area-editor/door.png)
+
+**Locate** finds the cyan door and yellow arrival square.
 Drag either to move it. **View 2** shows the other end on area 2. Adjust
 the markers there and use **Back** to return. One layout keeps both ends.
+
+Press **Doorway** again to draw the door afresh, remove it or set it by
+numbers. For a copy of Shattered Lands area 2 with a door to the original,
+type `59 57 5 1` in both door boxes: column 59, row 57, five squares wide and
+one high. Type `61 60` for both arrivals.
 
 ## Bring the area to life
 
@@ -337,8 +396,9 @@ you type in a box, the keys take back your typing first. Once you press
 
 ![Writing the druid's conversation in Shattered Lands, under Placement and Talk](docs/area-editor/talk.png)
 
-3. Click **Triggers** and **New trigger**. Replace the greeting with these
-   three instructions.
+3. Press **Apply**. Choose **Story → New trigger** and drag a box over a
+   walkable stretch of the path. Its page opens. Replace the greeting with
+   these three instructions.
 
 ```
 if The watch
@@ -346,8 +406,8 @@ message You kept your word. The passage is safe.
 clear The watch
 ```
 
-4. Press **Apply** and drag the orange rectangle onto a walkable stretch of
-   the path. The message appears only if you took the watch. Clearing the flag
+4. Press **Apply**. Drag the orange rectangle if you want it elsewhere. The
+   message appears only if you took the watch. Clearing the flag
    keeps the message from repeating on your next step through.
 
 ![A new trigger in Wake of the Ravager: its place on the street (column, row, width and height) and its three lines](docs/area-editor/trigger.png)
@@ -358,9 +418,10 @@ clear The watch
    group name. Repeat for a second creature with the same group name. Leave
    more than five squares between the guards and the entrance so you have
    time to speak to the quest giver. Choose **Peaceful** for bystanders.
-   A creature's page also has **First sight**, **When attacked** and **When
-   killed**: a guard can call out as the party comes near, and a bystander
-   can call the neighbours to arms.
+   A creature's page also has **When attacked** and **When killed**, so a
+   bystander can call the neighbours to arms. **First sight** lets a guard
+   call out as the party comes near. Its **Squares away** is 5 unless you
+   change it, up to 20. A creature that attacks on sight doesn't have it.
 
 In play, use the eye on the speaker and press the first button to talk.
 Use the eye on the chest and press its third button to open it.
@@ -380,7 +441,8 @@ takes both. Wake of the Ravager takes scenes.
 3. For a scene, click the step yours should come before and press **Add before
    this step**. `spawn Raiders at 87 20, 88 21` brings in a group from your
    area on the map the party is on, one square for each creature, to fight on
-   the party's side. Add `as foe` for enemies. `send Raiders to 10 85 22`
+   the party's side. The group must be figures from **Isles art**. Add `as foe`
+   for enemies. `send Raiders to 10 85 22`
    moves them to column 85, row 22 of area 10. Tick **The original scene stops
    here** to replace the rest.
 4. **Original scenes** lists what you added. **Remove** gives the game its own
@@ -394,19 +456,23 @@ In **Scripts**:
   name on **Placement** first, then press **New** and set the chance. A group
   can come on every visit, or once in the game. **Only when** takes tests such
   as `if hour 18 6` or `unless Told`. Each visit needs a flag of its own: type
-  a name in **Quest flags** and press **Add visit flag**.
+  a name in **Quest flags** and press **Add visit flag**. A group that comes
+  once must be **Isles art** figures set to **Attack on sight**. It needs a
+  second flag in **Once: flag set when seen**, and takes no tests.
 - **Hours** sends some of the game's own people off the map outside their
   hours, or to another square of it. **What's here** shows a person's object
   number. Everyone with the same number goes together, and the change shows
   the next time the party comes to the map. For a group, pick a counter too:
   those the party has killed then stay dead when the others return.
-- **This map** says whether the sky is open or roofed, which flag follows the
-  night, where other maps send the party, and which map files yours needs.
+- **This map** says where other maps send the party and which map files yours
+  needs. In Shattered Lands it also says whether the sky is open or roofed,
+  and which flags follow the night: **Set at night** and **Set on moonless
+  nights**.
   **Use its flag** lets your scripts read and change a flag another map keeps.
 
 ## Make an item
 
-Open **Area scripts**, then **Items** and **New**. Give the item a short
+Open **Scripts**, then **Items** and **New**. Give the item a short
 lowercase key, its stock item number and a name. Start with an item of the
 same kind in the game you are editing. For a Grey's Scale chest piece try
 1033 in Shattered Lands or 813 in Wake. Pick **grey-scale** for both
@@ -423,7 +489,7 @@ Use **Apply** and save the map.
   so 88 for Resist Fire in Shattered Lands. The Druid's Grey's Scale on
   the Grey Isles is 1033 with material 4, AC 3, bonus 2 and power 88.
 * **Find base** searches the installed game's items by name or number.
-  **Find picture** also searches the other installed game.
+  **Find picture** also searches the other installed game and the mod's items.
 * Picture accepts a local item number, an Isles picture or an item from
   the other installed game such as **sl/1033**. Borrowing the icon
   leaves the rules local. Worn look applies to walking and combat.
@@ -433,6 +499,26 @@ Use **Apply** and save the map.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working folder.
   Keep the layout installed when returning to a save that uses its items.
+
+### Use an item the mod or another map has
+
+The item lists show every item with its picture and where it is from:
+
+| Beside the name | What it is |
+|---|---|
+| a number | one of the game's own items |
+| **sl/** or **wotr/** and a number | one of the other game's, if you have it |
+| **mod** | an item the mod makes, such as Headsman or the Hooded Lantern |
+| a map's name | an item another map defines, such as the Halfling Cure on the Cliff |
+| **@** and a key | an item of this map's own |
+
+Type part of a name to narrow the list, or type **mod** to see the mod's.
+An item of another map's is copied into yours when you add it, under
+**Items**, where you can change it. In a talk the mod's items go by name:
+**give mod/Headsman +2, metal**. The mod's items need **New items** on
+the Loader's Options tab. While it is off, the party finds a plain item of
+the same kind instead. A few items share a picture, and the game tells
+them apart by it: **if has** then answers for either of them.
 
 Select a chest and **Choose loot**, or select **Attack on sight** for
 a foe, or **Merchant** for a shop. Add the item from the list. Select a
@@ -445,7 +531,9 @@ once a fight or an ambush names its group or its own talk says
 **fight self**. The game puts on its weapon and armour at its first
 action in the fight. For a two-handed weapon leave the opposite hand empty.
 Use **Sheet** on a creature placement to change that copy's abilities,
-combat numbers, magic or gear. The class estimates exclude gear, effects
+combat numbers, magic or gear. The **Abilities** page has each score twice,
+as it is now and at its best. Set both, from 1 to 25, and press **Keep
+changes**. The class estimates exclude gear, effects
 and monster exceptions. Check the stored numbers beside them.
 
 In a talk, **give @device** gives an item, **if has @device** checks it
@@ -460,6 +548,16 @@ if skill open locks
 message Under the false bottom you find a small vial.
 give @cure
 ```
+
+The boxes under the script are for a search that can fail. **While
+locked, say** is for a lock that a key or a thief opens. Put the key
+above it, as `if has @key`. **XP for the thief** goes to the one who picks the
+lock, and to a thief who disarms the trap if you tick **Trapped**. **XP
+for using the key** goes to each of the party. **With nothing to find,
+say** is shown when the tests above fail, and after the find.
+
+**Sounds**, under the script, lists every sound with where the game plays
+it. Choose one and **Play** to hear it, or **Add to the script**.
 
 ### Locks, switches and services
 
@@ -576,9 +674,59 @@ name `Raiders`. The editor adds a counter for their deaths.
 For opening hours, put `if hour 6 18` above a line, an answer or a
 message: it is true from 06:00 until 18:00. `if hour 18 6` is the night.
 
+`if festival any` is true on every festival day of the Merchants'
+Calendar, and `if festival Dessalia` on the days of that one. The others
+are Highest Sun, Lowest Sun, Assalia and Zenalia. The Loader keeps the
+day while its combat log runs, as it does for the festivals in the games' own towns.
+
 A line can have a name: `Line @thanks You did it!`. An answer can then lead
 to `@thanks` instead of a number, and still finds it when you add lines
 above.
+
+### Every instruction
+
+These go under a line, an answer or a trigger, one to a row. Those above
+work the same way.
+
+| Write | What it does |
+| --- | --- |
+| `money 10`, `xp 50` | Gives the party ceramic pieces or experience. |
+| `if purse 100`, `pay 100` | Tests for the money, then takes it. |
+| `give 1011`, `take 1011` | Gives an item to the character talking, or takes one from the party. |
+| `fight self`, `fight Raiders` | Starts a fight with the speaker or a group. |
+| `leave`, `leave Raiders` | Takes the speaker or a group off the map. |
+| `walk 53 50` | Sends the speaker to a square. |
+| `move 2 61 60` | Takes the party to area 2, column 61, row 60. |
+| `say Who goes there?` | The creature speaks without a talk. Only on **First sight**, **When attacked** and **When killed**. |
+| `talk` | Opens the creature's talk, as the last row of **First sight**. |
+| `sound 72` | Plays one of the game's sounds, 1 to 255. |
+| `add Blades 1`, `sub Blades 1`, `setcount Blades 0` | Changes a counter. |
+| `block 96 66`, `unblock 96 66` | Shuts or opens a square. |
+| `toggle 108 23` | Shows the other picture of a glyph door, bars or seal. |
+| `rest 2` | Rests two hours. Without a number it rests eight. |
+| `if class Ranger`, `if race Elf` | Tests the character talking. On a trigger it tests the leader. |
+| `if member Ranger` | True when anyone in the party has that class. |
+| `if skill open locks` | Rolls the skill of the character talking or searching. |
+| `if chance 25` | True a quarter of the time. |
+| `if gone Raiders` | True when none of the group is on the map. |
+
+Every test also works with `unless`. To do some rows only when a test holds,
+put them between `when` and `end`:
+
+```
+when if The watch
+  message The guards wave you through.
+else
+  message The guards bar your way.
+end
+```
+
+`when ask Do you climb down?` puts a yes-or-no question to the player. Keep
+`give` and `take` outside these blocks. The
+[development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#writing-lines-replies-and-actions)
+has the rarer ones.
+
+### Check your work
 
 Press **Check area** before playing. Click a finding to visit its square
 or open its script. Look for blocked paths, missing items, replies you
@@ -586,6 +734,7 @@ can't reach and rewards you promised but forgot to give. These are clues.
 A warning about a reward won't stop you saving. To silence the warning
 that a flag is never set, select it in **Quest flags** and press
 **Suppress never-set warning**. This only marks the flag for the checker.
+The list also shows how full the map is, such as its tile numbers out of 255.
 
 A map you filled from scratch is also held against the maps the game came
 with. **Check area** warns when yours does what they hardly ever do:
@@ -641,7 +790,8 @@ back as they were. Quick saves and autosaves are off meanwhile.
 ## Save, play and share
 
 1. Press **Save**. Keep the suggested folder beside the Loader, `areas/sl`
-   or `areas/wotr`. Use a different folder for work you want to set aside.
+   or `areas/wotr`. Use **Save as** and a different folder for work you want
+   to set aside, and **Open JSON** to go back to it.
 2. Start your game through [the Loader](LOADER.md). If **Started without**
    names your layout, open that file, fix the problem it lists, save it and
    restart.
@@ -651,13 +801,19 @@ back as they were. Quick saves and autosaves are off meanwhile.
 4. Try the return trip. You can add people, doors and scripts later: a save
    made inside still finds the ones it knew. Keep the layout installed while
    you use such a save, and hide someone with a flag instead of deleting them.
-   Before removing a layout, get the party
-   out and save in a separate slot.
+   To delete an area, get the party out, save in a separate slot, then delete
+   the layout's `.json` file. Its number is free again.
 5. To share an area, send the layout's `.json` file. It contains your choices
-   and no game files. Your friend checks **Free areas** first, then puts
+   and no game files. Your friend checks **Map numbers** first, then puts
    the file in the matching folder and starts the Loader with their own game.
-   If **Free areas** shows **needs both games**, your friend needs both
+   If **Map numbers** shows **needs both games**, your friend needs both
    games installed too.
+6. When you update the mod, copy your own `.json` files into the new Loader's
+   folder ([how to update](README.md#updating)), then open **Map numbers**. If
+   the new release uses your number, open your file in a text editor, change
+   the number after `"area"` to a free one, and rename the file to match. Do
+   this before you play: two layouts on one number can stop the Grey Isles
+   from loading.
 
 If the editor or the computer crashes, open the editor again on the same
 game. It offers to bring back the changes you hadn't saved. Press **Yes**, then

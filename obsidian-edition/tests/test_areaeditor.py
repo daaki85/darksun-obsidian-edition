@@ -475,6 +475,172 @@ class Window(unittest.TestCase):
                 free.assert_called_once()
                 self.assertEqual(list(Path(tmp).glob("area-recovery-*")), [])
 
+    def test_the_scripts_window_keeps_its_buttons_on_a_low_screen(self):
+        import tkinter as tk
+        window = self.open("sl")
+        self.person(window)
+        with patch.object(type(window.menu), "available_height", staticmethod(lambda w: 520)):
+            dialog = self.scripts(window)
+            self.press(dialog.body, "Talk")
+            window.root.update()
+            apply = next(w for w in self.widgets(dialog.window) if isinstance(w, tk.Button) and w["text"] == "Apply")
+            self.assertLessEqual(apply.winfo_rooty() + apply.winfo_height(),
+                                 dialog.window.winfo_rooty() + dialog.window.winfo_height())
+            self.assertTrue(dialog.scrollbar.winfo_ismapped())
+            dialog.canvas.yview_moveto(1)
+            window.root.update()
+            give = next(w for w in self.widgets(dialog.body) if isinstance(w, tk.Button) and w["text"] == "Give item")
+            self.assertLessEqual(give.winfo_rooty() + give.winfo_height(), apply.winfo_rooty())
+        dialog.open_tab(dialog.placement)
+        window.root.update()
+        self.assertFalse(dialog.scrollbar.winfo_ismapped())
+
+    def test_the_scripts_window_marks_the_page_that_is_open(self):
+        from dsloader.editormenu import AMBER
+        window = self.open("sl")
+        dialog = self.scripts(window)
+        def marked():
+            return [b["text"] for b in dialog.tabs.values() if b["highlightbackground"] == AMBER]
+        self.assertEqual(marked(), ["Placement"])
+        self.press(dialog.window, "Quest flags")
+        self.assertEqual(marked(), ["Quest flags"])
+        dialog.data["flags"] = {"The watch": {"number": 157, "bit": 0}}
+        dialog.note()
+        self.press(dialog.window, "Triggers")
+        dialog.undo()
+        self.assertEqual(marked(), ["Quest flags"])
+
+    def test_the_font_has_an_at_sign_of_its_own(self):
+        for game in GAMES:
+            font = self.open(game).menu.font
+            self.assertNotEqual(font.glyph("@"), font.glyph("%"))
+            for sign in "@|":
+                width, data = font.glyph(sign)
+                self.assertEqual(len(data), width * font.height)
+
+    def test_a_doorway_box_says_which_numbers_it_needs(self):
+        from dsloader.editor import Editor
+        self.assertEqual(Editor.door_numbers("Door there (x y width height)", "59 57 5 1"), [59, 57, 5, 1])
+        for label, text, says in (("Door there (x y width height)", "", "Door there needs four numbers"),
+                                  ("Arrival here (x y)", "4 b", "Arrival here needs two numbers"),
+                                  ("Neighbour area", "2 3", "Neighbour area needs one number")):
+            with self.assertRaisesRegex(ValueError, says):
+                Editor.door_numbers(label, text)
+
+    def test_a_talk_names_the_flag_or_counter_that_is_missing(self):
+        from dsloader import areaeditstory
+        window = self.open("sl")
+        self.person(window)
+        for line, says in (("set The watch", 'no flag called "The watch"'), ("if The watch", 'no flag called "The watch"'),
+                           ("add Blades 1", 'no counter called "Blades"'),
+                           ("if count Blades >= 3", 'no counter called "Blades"')):
+            dialog = self.scripts(window)
+            self.press(dialog.body, "Talk")
+            actor = next(a for a in dialog.data["actors"] if "talk" in a)
+            actor["talk"] = areaeditstory.parse(f"Line Hello.\nAnswer end Yes.\n{line}\nAnswer end No.", True)
+            dialog.flush = None
+            with self.assertRaisesRegex(ValueError, says):
+                dialog.apply()
+            dialog.window.destroy()
+
+    def stroke(self, window, *squares):
+        """Press on the first of SQUARES, drag over the others and let go."""
+        z = window.zoom * 16
+        def at(square):
+            return SimpleNamespace(x=square[0]*z + 4 - window.map.canvasx(0), y=square[1]*z + 4 - window.map.canvasy(0), state=0)
+        window.press(at(squares[0]))
+        for square in squares[1:]:
+            window.drag(at(square))
+        window.release(at(squares[-1]))
+
+    def test_a_door_is_drawn_on_both_maps_in_one_step(self):
+        from dsloader import areaeditmaps, editor
+        for game, other in (("sl", 3), ("wotr", 50)):
+            window = self.open(game)
+            before = copy.deepcopy(window.layout)
+            with patch.object(areaeditmaps, "pick", return_value=other):
+                window.draw_with(window.doors)
+            self.stroke(window, (44, 32), (40, 32))
+            self.stroke(window, (42, 32))  # (in the box: asked for again)
+            self.assertEqual(list(window.doors.found), ["inside"])
+            self.stroke(window, (40, 30))
+            self.assertTrue(window.neighbour)
+            self.assertEqual(window.number, other)
+            self.stroke(window, (59, 57), (63, 57))
+            window.undo()  # (one mark back, the layout as it was)
+            self.assertEqual(list(window.doors.found), ["inside", "enter"])
+            self.stroke(window, (59, 57), (63, 57))
+            self.stroke(window, (61, 60))
+            self.assertEqual(window.layout["door"], {"from": other, "inside": [40, 32, 5, 1], "enter": [40, 30],
+                                                     "outside": [59, 57, 5, 1], "leave": [61, 60]})
+            self.assertFalse(window.neighbour or window.drawing)
+            window.undo()
+            self.assertEqual(window.layout, before)
+
+    def test_a_door_is_not_drawn_where_nobody_can_walk(self):
+        from dsloader import areaeditmaps
+        window = self.open("sl")
+        with patch.object(areaeditmaps, "pick", return_value=3):
+            window.draw_with(window.doors)
+        self.stroke(window, (0, 0), (2, 1))
+        self.assertFalse(window.doors.found)
+        self.assertIn("Nobody can walk there", window.prompt.cget("text"))
+        self.stroke(window, (40, 32), (44, 32))
+        self.stroke(window, (0, 0))
+        self.assertEqual(list(window.doors.found), ["inside"])
+        self.assertTrue(window.prompt.winfo_manager())
+        window.escape()
+        window.escape()
+        self.assertFalse(window.prompt.winfo_manager())  # (and the line over the map goes with the tool)
+
+    def test_escape_leaves_a_half_drawn_door(self):
+        from dsloader import areaeditmaps
+        window = self.open("sl")
+        before = copy.deepcopy(window.layout)
+        with patch.object(areaeditmaps, "pick", return_value=3):
+            window.draw_with(window.doors)
+        self.stroke(window, (40, 32), (44, 32))
+        self.stroke(window, (40, 30))
+        for _ in range(3):
+            window.escape()
+        self.assertFalse(window.neighbour or window.drawing)
+        self.assertEqual(window.layout, before)
+        self.assertFalse(window.steps.past)
+
+    def test_a_trigger_is_drawn_where_it_belongs(self):
+        from dsloader import editor
+        window = self.open("sl")
+        window.draw_with(window.trips)
+        with patch.object(editor, "StoryDialog") as page:
+            self.stroke(window, (50, 40), (46, 41))
+        self.assertEqual(window.layout["triggers"][0]["rect"], [46, 40, 5, 2])
+        self.assertEqual(page.call_args.args[2:], ("Triggers", 0))
+        window.undo()
+        self.assertFalse(window.layout.get("triggers"))
+        window.redo()
+        dialog = editor.StoryDialog(window, editor.ERRORS, "Triggers", 0)
+        self.assertEqual(dialog.data["triggers"][0]["rect"], [46, 40, 5, 2])
+
+    def test_every_menu_line_can_be_reached(self):
+        for game in GAMES:
+            window = self.open(game)
+            for name, lines in window.commands.items():
+                drop = window.bar.menus[name]
+                drop.tk.call(*drop.tk.splitlist(drop["postcommand"]))  # (as opening it does)
+                for i, line in enumerate(lines):
+                    if line:
+                        self.assertTrue(line.tip)
+                        self.assertEqual(drop.entrycget(i, "label"), line.label)
+                        self.assertEqual(drop.entrycget(i, "state") == "normal", window.bar.ready(line), line.label)
+
+    def test_every_map_has_a_name(self):
+        from dsloader import areaeditmaps
+        for game in GAMES:
+            window = self.open(game)
+            for n in window.numbers():
+                self.assertTrue(areaeditmaps.name(game, n), n)
+                self.assertEqual(areaeditmaps.number(areaeditmaps.label(game, n)), n)
+
 
 if __name__ == "__main__":
     unittest.main()

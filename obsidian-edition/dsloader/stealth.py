@@ -108,6 +108,8 @@ def carried_light(gd: GameData, creature: int) -> Optional[str]:
         slot = item[game.ITEM_SLOT]
         if obj == lightart.COIN and slot in lightslot.SLOTS[lightart.COIN]:
             return "Eternal Light coin"
+        if obj == lightart.LIGHT_LANTERN and slot in lightslot.SLOTS[lightart.LIGHT_LANTERN]:
+            return "Continual Light lantern"
         if obj == lightart.LANTERN and slot in lightslot.SLOTS[lightart.LANTERN]:
             found = "lantern"
         elif obj == lightart.TORCH and slot in lightslot.SLOTS[lightart.TORCH] and item[torchfuel.CHARGES] \
