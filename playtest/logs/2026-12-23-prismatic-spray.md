@@ -20,7 +20,7 @@ so that each ray was seen, and left to the game for the first four.
 | Blindness | Terrannus (7 hit dice) blinded 4, 5 and 8 rounds, with no save; the Draxans, of more hit dice, never |
 
 - **The cone strikes friends too**, as the game's areas do: Terrannus beside a Draxan got a ray of his own each time.
-- **The USE screen** shows the new description whole, and the panel in Short says `A blue ray strikes Draxan#26`.
+- **The USE screen** shows the new description whole (written shorter since), and the panel in Short says `A blue ray strikes Draxan#26`.
 
 Two faults the play found, mended before the rest:
 
@@ -28,3 +28,30 @@ Two faults the play found, mended before the rest:
    stack, so "death" in the record itself was not seen. The row goes into the copy too now.
 2. **A Draxan turned to stone went on fighting.** The game gives Petrified and takes it off after a fight, but no code asks for it:
    only Paralyzed is tested. Three of those tests take Petrified as well now.
+
+Then, with the party's saves made impossible (40 in memory), Terrannus was turned to stone and driven insane by two casts, and so was a
+Draxan. Terrannus had no more turns. The Draxans killed in memory, the fight ended: Petrified and Confused both came off him, and his
+blindness ran on.
+
+## The Lord Warrior casts it
+
+`ravager-roost`, `ravstage.py end`, area 0x44, the last battle. His other weights were put to nothing and his casts kept at nine, so
+that he cast only this, the party under no control but to end its turns:
+
+- **With its own saves** the party of that stage (needing 5 to 8 against most rays, before bonuses) came through the first cast, four
+  indigo rays, unharmed.
+- **With its saves made impossible**: stone took Ar'Anda, Thy'rokh and Gerakis out at once, and the rounds then went by with Terrannus
+  alone; insanity on the next cast; the violet ray sent all three away; the green one killed Terrannus: YOUR PARTY HAS BEEN DEFEATED.
+- **His own side is struck too**: the Tarrasque (saved), a fire elemental, skeleton warriors. Their magic resistance is rolled for each
+  ray, and the undead are immune to the insane one, as the game has it.
+
+From the four's own saves, without bonuses, one cast that catches all four costs the party a member 29 times in 100 (poison or the violet
+ray), and each is hurt for 17 or 18 on the average, less than his Fireball does.
+
+**The last battle played to its end**, as in [the enemies' strongest spells](2026-12-23-enemy-strong-spells.md): the other gates'
+elementals gone first, the two fighters by hand, 14 potions.
+
+| | How it ended | The Lord Warrior |
+|---|---|---|
+| 1 | **won**, 16 rounds, all four standing | dead in round 9; Incendiary Cloud and Meteor Swarm, no Spray |
+| 2 | lost, 62 rounds, the Tarrasque and skeleton warriors left | dead in round 2, none of the strongest spells |

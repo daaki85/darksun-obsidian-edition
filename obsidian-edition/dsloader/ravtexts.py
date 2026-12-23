@@ -58,8 +58,8 @@ SHARED: Dict[int, int] = {
 # The item box shows 7 lines of about 26 letters (a text of 186 at most, fewer with long words) and prints no "%"
 # (played 2026-12-17: Mind Blank's "75%" showed as "75" and its last line fell off the box).
 OWN: Dict[int, str] = {
-    90: "PRISMATIC SPRAY:  A random ray strikes each creature in a cone: 20, 40 or 80 pts, poison, stone, "
-        "insanity or another plane. Blinds those under 8 Hit Dice.",
+    90: "PRISMATIC SPRAY:  A random ray strikes each creature in a cone. Rays do 20, 40 or 80 pts, slay, petrify, "
+        "madden or banish. Blinds those under 8 Hit Dice.",
     93: "INCENDIARY CLOUD:  Burning smoke fills a wide area for 5 to 10 rounds: each in it takes 1d2 fire "
         "a round per 2 caster levels (5d2 at most), half on a save.",
     94: "MASS CHARM:  Every creature in the area not on the caster's side that fails a saving throw at -2 "
