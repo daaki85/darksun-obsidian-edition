@@ -845,6 +845,8 @@ PATCHES = (
               "8b07663b4608750883c311e2eae9f4006a00068d4705506a0726ff77050ee8aafd83c40a0fbe5e06d1e38b8fc62f3b8f"
               "ca2f0f8dce00d1e3c49fbe2f31f6e31026668b07663b46087f2283c31146e2f0e9460090909090909090909090909090"
               "909090909090909090909090660fb7c9666bc911665106538d47110650")),
+    # (the old search loop's last jump, back into the bytes above: nothing reaches it now, and nothing may)
+    Patch("timed_events_loop", 0x27D47, bytes.fromhex("e96dff"), bytes.fromhex("909090")),
     # Scare's save (the save modifiers' routine, 80F5:119Ch: spell 15h): a target of 6th level or
     # more always saves, and one below may save as usual only if a priest whose race is elf (3)
     # and half-elf (4) at once ("cmp race,3 / jne fail", then "cmp race,4 / je save"), so no one

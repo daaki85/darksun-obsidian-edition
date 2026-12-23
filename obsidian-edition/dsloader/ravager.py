@@ -636,6 +636,7 @@ PATCHES: Tuple[Patch, ...] = (
               "8b07663b4608750883c311e2eae9f4006a00068d4705506a0726ff77050ee8b4fd83c40a0fbe5e06d1e38b8f6b2a3b8f"
               "6f2a0f8dce00d1e3c49f632a31f6e31026668b07663b46087f2283c31146e2f0e9460090909090909090909090909090"
               "909090909090909090909090660fb7c9666bc911665106538d47110650")),
+    _sl("timed_events_loop", 0x2C693),  # (the old search loop's last jump, never reached now)
     _sl("monster_count", 0x8D3FB),  # random monsters: the next slot's strength, a divide by 0
     _sl("thief_slots", 0x49C90),    # thief skills' equipment penalty for anything in the hands
     _sl("dam_half", 0x7B1E8),       # a slowed character's DAM line on the inventory
