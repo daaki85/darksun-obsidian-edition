@@ -363,7 +363,7 @@ BLURBS = {
     "halfling bloom": "The halfling healers' own flower. Only one grows at a time. The stem is wrapped in wet moss.",
     "old metal helm": "A plain metal helm from the black ruins. Whoever had it last hid in a tomb with it, and died there.",
     "living coal": "A coal from a fire that never goes out. It glows brighter with the lid on the jar.",
-    "black earth": "A jar of black earth from the Druid's grove, cool and damp even at noon.",
+    "black earth": "Black earth from the Druid's grove. Even at noon it's cool and damp.",
     "spring water": "A jar of water from the Druid's spring. It keeps moving, even with the lid on.",
     "jar of wind": "A jar of wind from the giants' highest ledge. Hold it to your ear, and it sings.",
     "signet ring": "The seal ring of House Tsalaxa. For a year it sealed letters that the head of the house never wrote.",
