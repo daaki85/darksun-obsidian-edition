@@ -5658,7 +5658,7 @@
     {
       "at": [1024, 1280, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Old Pilot"}}],
       "mood": "talk",
-      "face": 34,
+      "face": "old-pilot",
       "talk": [
         {
           "text": "I was here once, with the lady. Where to now?",

@@ -42,7 +42,18 @@ RESTLESS = {"heir": TOSSING, "survivor": TOSSING}
 FIGURES = (*BASES, *ART_BASES)
 MORE_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
-FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan") + MORE_FACES
+DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay",  # (some have no figure of our own)
+              "ydris", "balint", "izel", "xicotencatl", "nauhyotl", "tlotipec", "cocoton",
+              "obsidian-smith", "weaver", "bartender", "dyer", "potter", "fruit-seller", "cloak-seller", "hungry-woman",
+              "deserter", "draj-serf", "sick-wizard", "kitchen-slave", "draj-cook",
+              "jaguar-warrior", "moon-priest", "villa-guard", "draj-slave", "market-captive", "pens-captive",
+              "garden-captive", "hired-knife")
+# The people of the Isles who had none: a figure among them speaks under its own, the rest are named in the layouts.
+KIND_FACES = ("gardener", "maze-trader", "guard", "skimmer-pilot", "old-pilot", "salt-hauler", "giant", "giant-herder",
+              "warrior", "female", "young")
+FACES = (*EXTRA_FACES, "dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan", *MORE_FACES, *DRAJ_FACES,
+         *KIND_FACES)
+FIRST_FACE = 180  # the number the first of FACES has in both games, past all of their own: add new faces at the end
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
           "attacks": (1, 12), "dice": (1, 20), "sides": (1, 100), "bonus": (-99, 99),
           "xp": (0, 2147483647), "side": (0, 7)}
@@ -333,11 +344,18 @@ def build(imports, ref, change=False):
     return obj
 
 
+def face_number(name):
+    """The portrait number a figure or face of ours speaks under, the same on every map; 0 without one."""
+    name = "son" if name == "heir" else name
+    return FIRST_FACE + FACES.index(name) if name in FACES else 0
+
+
 def portrait(stock, chunks, name):
-    if name == "heir":
-        name = "son"
-    if name not in FACES:
+    """Put NAME's face in CHUNKS under its number, and return that; 0 without one."""
+    number = face_number(name)
+    if not number:
         return 0
+    name = FACES[number - FIRST_FACE]
     face = chunk(f"sl/{name}/talk.chunk", False)
     if stock.game == "wotr":
         template = next(v for (k, n), v in chunks.items() if k == "PORT")
@@ -350,11 +368,8 @@ def portrait(stock, chunks, name):
             for x in range(inside[0]):
                 border[7+y][8+x] = mapped[y*32//inside[1]][x*32//inside[0]]
         face = art.plnr_frames([border])
-    for i in range(180, 256):
-        if chunks.get(("PORT", i), face) == face:
-            chunks["PORT", i] = face
-            return i
-    raise ValueError("No free talk portraits")
+    chunks["PORT", number] = face
+    return number
 
 
 def mapped_face(face):

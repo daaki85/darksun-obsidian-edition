@@ -2974,7 +2974,10 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {
+            "face": "tectuktitlay",
+            "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."
+          }
         }
       ]
     },
@@ -2984,7 +2987,10 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {
+            "face": "tectuktitlay",
+            "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."
+          }
         }
       ]
     },
@@ -2994,7 +3000,10 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {
+            "face": "tectuktitlay",
+            "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."
+          }
         }
       ]
     },
@@ -3126,7 +3135,7 @@
         "spell set": 7,
         "award": 1400
       },
-      "face": 76,
+      "face": "moon-priest",
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
@@ -3222,7 +3231,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "face": 53,
+      "face": "draj-slave",
       "talk": [
         {
           "text": "Did you feel that? I'm not tired! I could sweep this whole hall twice.",
@@ -3277,7 +3286,7 @@
         "class flags": 32,
         "award": 420
       },
-      "face": 90,
+      "face": "jaguar-warrior",
       "loot": [1013, 1022, 1023, 1026, 31030],
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
@@ -3372,7 +3381,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "face": 41,
+      "face": "kitchen-slave",
       "talk": [
         {
           "text": "The cook's back! He says my soup's too thin.",
@@ -3484,7 +3493,7 @@
         "psp": 0,
         "max psp": 0
       },
-      "face": 117,
+      "face": "xicotencatl",
       "talk": [
         {
           "text": "They're waking up! I can hear them shouting from here. That was you, wasn't it?",
@@ -3554,7 +3563,7 @@
         "sex": 2,
         "alignment": 1
       },
-      "face": 27,
+      "face": "chimali",
       "sight": {"range": 7, "unless": "Met Chimali", "actions": [{"talk": true}]},
       "talk": [
         {
@@ -3693,7 +3702,7 @@
         "base ac": 8,
         "ac": 8
       },
-      "face": 37,
+      "face": "cocoton",
       "talk": [
         {
           "text": "They can walk by themselves now. I'm out of work.",
@@ -3753,7 +3762,7 @@
         "psp": 0,
         "max psp": 0
       },
-      "face": 116,
+      "face": "nauhyotl",
       "talk": [
         {"text": "I have nothing to say to you.", "if": "Nauhyotl shamed", "answers": [{"text": "Goodbye."}]},
         {
@@ -3826,7 +3835,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "face": 118,
+      "face": "sick-wizard",
       "talk": [
         {"text": "What day is it? Is there any soup?", "if": "Basin done", "answers": [{"text": "Goodbye."}]},
         {"text": "I had a spell for this. I can't remember how it starts.", "answers": [{"text": "Goodbye."}]}
@@ -3897,7 +3906,7 @@
         "class flags": 32,
         "award": 420
       },
-      "face": 90,
+      "face": "jaguar-warrior",
       "loot": [1013, 1022, 1023, 1026, 31018],
       "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
       "talk": [
@@ -4075,7 +4084,7 @@
         "class flags": 32,
         "award": 420
       },
-      "face": 90,
+      "face": "jaguar-warrior",
       "loot": [1013, 1022, 1023, 1026],
       "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
       "talk": [
@@ -4243,7 +4252,7 @@
         "spell set": 0,
         "psionic set": 0
       },
-      "face": 64,
+      "face": "tionaca",
       "sight": {"range": 8, "unless": "Met queen", "actions": [{"talk": true}]},
       "talk": [
         {
@@ -4525,7 +4534,7 @@
         "alignment": 3,
         "award": 9000
       },
-      "face": 79,
+      "face": "maxtlixoco",
       "loot": [
         {"item": "moonlight"},
         {"item": "jaguar-helm"},
@@ -4607,7 +4616,10 @@
                   {"set": "Basin done"},
                   {"message": "The bowl cracks from lip to foot. The light goes out."},
                   {
-                    "voice": {"face": 32, "text": "My own weapon! You learned something in my arena, after all."}
+                    "voice": {
+                      "face": "tectuktitlay",
+                      "text": "My own weapon! You learned something in my arena, after all."
+                    }
                   },
                   {
                     "fight": ["Drained templar", "Basin priests", "Basin guards", "Stair guards", "Garden guards"]
@@ -4667,7 +4679,7 @@
         "alignment": 3,
         "award": 9000
       },
-      "face": 79,
+      "face": "maxtlixoco",
       "loot": [
         {"item": "moonlight"},
         {"item": "jaguar-helm"},
@@ -4710,7 +4722,7 @@
                                   {"remove": [65, 48]},
                                   {
                                     "voice": {
-                                      "face": 32,
+                                      "face": "tectuktitlay",
                                       "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                     }
                                   }
@@ -4744,7 +4756,7 @@
                                               {"remove": [65, 48]},
                                               {
                                                 "voice": {
-                                                  "face": 32,
+                                                  "face": "tectuktitlay",
                                                   "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                                 }
                                               }
@@ -4806,7 +4818,7 @@
                                   {"remove": [65, 48]},
                                   {
                                     "voice": {
-                                      "face": 32,
+                                      "face": "tectuktitlay",
                                       "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                     }
                                   }
@@ -4840,7 +4852,7 @@
                                               {"remove": [65, 48]},
                                               {
                                                 "voice": {
-                                                  "face": 32,
+                                                  "face": "tectuktitlay",
                                                   "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                                 }
                                               }
@@ -5147,7 +5159,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "face": 39,
+      "face": "garden-captive",
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
@@ -5245,7 +5257,7 @@
         "spell set": 7,
         "award": 1400
       },
-      "face": 76,
+      "face": "moon-priest",
       "loot": [31018],
       "sight": {"range": 6, "actions": [{"talk": true}]},
       "talk": [
@@ -5319,7 +5331,7 @@
     {"at": [1904, 1481, 2029], "loot": [1185, 1384]},
     {"at": [1971, 1426, 9552], "loot": [1070]}
   ],
-  "speakers": {"32": "Tectuktitlay"},
+  "speakers": {"tectuktitlay": "Tectuktitlay"},
   "shadows": {
     "paint": [
       [13, 23, "west"],

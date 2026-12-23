@@ -489,11 +489,10 @@ class Crossing(unittest.TestCase):
                 self.assertLess(codes.index(0x54), codes.index(0x4f))
         # The bell's narration clears the last talker's face (it showed the patriarch's).
         # (the house's three switches, the bell, the glyph door and the hold's bars, after 19h;
-        # talk routines start with their speaker's face instead, and the pens' guard and the eldest
-        # young, who have no portrait, with none)
+        # talk routines start with their speaker's face instead)
         firsts = [gpl.decode(data, b"")[1] for (kind, n), data in scripts.items()
                   if kind == "GPL " and ("GPL ", n) not in self.stock.scripts]
-        self.assertEqual(sum((op.code, op.args) == (0x54, [("n", 0)]) for op in firsts), 5)
+        self.assertEqual(sum((op.code, op.args) == (0x54, [("n", 0)]) for op in firsts), 3)
 
     def test_dock_raid_shares_flags_across_the_two_maps(self):
         # Slice B, part 2: the isle reads the outpost's Hired, the outpost the isle's Raid fought.

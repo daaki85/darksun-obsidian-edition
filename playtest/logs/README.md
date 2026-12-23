@@ -935,3 +935,4 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-map-shadows.md) | The shadows on ten Grey Isles maps and Draj's three, before and after, whole maps from the running game; the 240 ground pictures a map may have |
 | [2026-12-23](2026-12-23-new-area-finds.md) | The 97 small finds on the Grey Isles' and Draj's maps, each opened; a cupboard that could be carried off; a skeleton behind a wall's edge; "Failed to open window" after a jump in memory |
 | [2026-12-23](2026-12-23-draj-pink-flash.md) | The pink flash on arriving in Draj, filmed before and after in both games and Recompiled, on foot and by jumps to 16 arrivals; the museum's portal kept moving |
+| [2026-12-23](2026-12-23-portraits-draj-isles.md) | The new portraits of Draj and the Isles, seen in talks |

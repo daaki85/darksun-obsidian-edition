@@ -79,6 +79,16 @@ Their poison layer slew a creature that saved as well as one that didn't; a save
 anyone in it, the caster too: damage alone now. Its description and MAGIC.md say how both strike
 ([played](playtest/logs/2026-12-23-flesh-to-stone.md)). Bytes of the game's records and program only: DSCLOG2 is unchanged.
 
+**Portraits of their own for the people of Draj, the first five** (branch `claude/draj-portraits-wired`). **New**: Chimali, Tionaca,
+Maxtlixoco and Tectuktitlay speak under Codex's portraits (#1435) and no longer borrow the game's. Tectuktitlay's is a shadow behind a curtain.
+Kalkin's is ready for his arrival. **Changed**: a face of ours has the same number on every map (`isles.face_number`), so the talk log and
+the Journal name whoever speaks under one. **Fixed**: the Journal had no picture for a face of ours. The area editor's `voice` takes one by name.
+
+**Portraits of their own for everyone else in Draj and the Isles** (branch `claude/draj-isles-portraits`). **New**: 39 more portraits by Codex
+(#1442). In Draj 28 people and kinds of people no longer borrow the game's faces, and neither does Count Kalkin. On the Isles, the guards, the Salt Hauler, the
+giants and the ssurrans talked under the plain stone emblem, and the talk log called them "[Narration]": each has a face and a name now. The pilots, the Old
+Gardener and the maze's Salt Trader no longer borrow one. A test keeps anyone on our maps from talking under the emblem again.
+
 **A caught thief gets an answer of their own** (both games, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
 `caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the
 game's saved number 196, so DSCLOG and DSCLOG2 are unchanged. Everyone who talks on the Grey Isles has words for a thief, and the
