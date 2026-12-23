@@ -1194,6 +1194,11 @@ to check the clear approach to the seat.
   one of them with a number that `areas/sl-numbers.json` doesn't have, is a leftover, and its old sight trigger prints "BAD GPL EXIT" at
   every step nearby. Take it off the map by script (5Eh, `startat.py --run`), leave and come back.
   [The count](logs/2026-12-23-draj-kalkin.md)
+- **A jump says "did not step" while the eye is up**: a look leaves it up, and it holds the game. Put the walk arrow back first
+  (`pointer.py walk 60 150`). A click to turn a page lands on the map when no page is up, and on a person it can start a fight.
+  [Another order](logs/2026-12-23-draj-story-order.md)
+- **A pack with no room, or room for one**: fill it by script, then `dropcell.py MEMBER CELL` frees cells one at a time.
+  [Another order](logs/2026-12-23-draj-story-order.md)
 - **A pick that must succeed or fail**: the roll forced in the log (`pickpocket.attempt`'s ROLL: 1 or 100). For a fight after it, look for
   the other side's names in the log's "Round 1" line, not only for the line itself.
   [The count](logs/2026-12-23-draj-kalkin.md)

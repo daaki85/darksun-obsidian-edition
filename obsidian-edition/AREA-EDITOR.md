@@ -837,7 +837,22 @@ end
 ```
 
 `when ask Do you climb down?` puts a yes-or-no question to the player. Keep
-`give` and `take` outside these blocks. The
+`give` and `take` outside these blocks.
+
+In a talk, a trade goes into an `offer`. It gives up to four items, and only if
+they all fit in the pack does it go on to the rows below it. If they don't fit,
+the party gets none of them and the rows after `else` run:
+
+```
+offer 1500, 1500
+  take 30061
+  set Count helped
+else
+  say You cannot carry them? Then make room.
+end
+```
+
+The
 [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#writing-lines-replies-and-actions)
 has the rarer ones.
 
