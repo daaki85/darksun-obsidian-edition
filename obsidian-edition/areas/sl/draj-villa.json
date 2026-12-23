@@ -2918,7 +2918,7 @@
       "rect": [12, 42, 2, 7],
       "if": "House hostile",
       "unless": {"gone": "Door guards"},
-      "actions": [{"voice": {"face": 47, "text": "Nobody leaves! Shut that door!"}}, {"fight": "Door guards"}]
+      "actions": [{"voice": {"face": "villa-guard", "text": "Nobody leaves! Shut that door!"}}, {"fight": "Door guards"}]
     },
     {
       "rect": [60, 90, 3, 2],
@@ -3059,7 +3059,7 @@
         "CON": 18,
         "base CON": 18
       },
-      "face": 47,
+      "face": "villa-guard",
       "loot": [31018],
       "killed": {"actions": [{"set": "House hostile"}]},
       "sight": {
@@ -3145,7 +3145,7 @@
         "spell set": 0,
         "psionic set": 0
       },
-      "face": 105,
+      "face": "ydris",
       "loot": [1184],
       "talk": [
         {
@@ -3417,7 +3417,7 @@
         "spell set": 0,
         "psionic set": 0
       },
-      "face": 105,
+      "face": "ydris",
       "loot": [1184],
       "talk": [
         {
@@ -3686,7 +3686,7 @@
         "base INT": 14,
         "award": 5000
       },
-      "face": 34,
+      "face": "balint",
       "gear": {},
       "loot": [1013, 1189, 1033, 1034, 1035],
       "talk": [
@@ -3845,7 +3845,7 @@
         "base INT": 14,
         "award": 5000
       },
-      "face": 34,
+      "face": "balint",
       "gear": {},
       "loot": [1013, 1189, 1033, 1034, 1035],
       "talk": [
@@ -4143,7 +4143,7 @@
         "save breath": 17,
         "save spell": 17
       },
-      "face": 3,
+      "face": "draj-cook",
       "talk": [
         {
           "text": "Out of my kitchen! Unless you can peel.",
@@ -4174,7 +4174,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 53,
+      "face": "draj-slave",
       "talk": [
         {
           "text": "Is anybody looking? Good. Do you want to see something?",
@@ -4222,7 +4222,7 @@
         "CHA": 14,
         "base CHA": 14
       },
-      "face": 43,
+      "face": "tlotipec",
       "sight": {"range": 6, "unless": "Met Tlotipec", "actions": [{"talk": true}]},
       "talk": [
         {

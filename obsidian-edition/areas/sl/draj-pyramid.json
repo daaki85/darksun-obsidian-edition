@@ -3127,7 +3127,7 @@
         "spell set": 7,
         "award": 1400
       },
-      "face": 76,
+      "face": "moon-priest",
       "loot": [1020, 1030, 1031],
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
@@ -3219,7 +3219,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "face": 53,
+      "face": "draj-slave",
       "talk": [
         {
           "text": "Did you feel that? I'm not tired! I could sweep this whole hall twice.",
@@ -3270,7 +3270,7 @@
         "base CON": 16,
         "award": 420
       },
-      "face": 90,
+      "face": "jaguar-warrior",
       "loot": [1013, 1022, 1023, 1026, 31030],
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
@@ -3360,7 +3360,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "face": 41,
+      "face": "kitchen-slave",
       "talk": [
         {
           "text": "The cook's back! He says my soup's too thin.",
@@ -3466,7 +3466,7 @@
         "WIS": 14,
         "base WIS": 14
       },
-      "face": 117,
+      "face": "xicotencatl",
       "talk": [
         {
           "text": "They're waking up! I can hear them shouting from here. That was you, wasn't it?",
@@ -3660,7 +3660,7 @@
         "CHA": 12,
         "base CHA": 12
       },
-      "face": 37,
+      "face": "cocoton",
       "talk": [
         {
           "text": "They can walk by themselves now. I'm out of work.",
@@ -3711,7 +3711,7 @@
         "base CHA": 12,
         "race": 1
       },
-      "face": 116,
+      "face": "nauhyotl",
       "talk": [
         {"text": "I have nothing to say to you.", "if": "Nauhyotl shamed", "answers": [{"text": "Goodbye."}]},
         {
@@ -3783,7 +3783,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "face": 118,
+      "face": "sick-wizard",
       "talk": [
         {"text": "What day is it? Is there any soup?", "if": "Basin done", "answers": [{"text": "Goodbye."}]},
         {"text": "I had a spell for this. I can't remember how it starts.", "answers": [{"text": "Goodbye."}]}
@@ -3849,7 +3849,7 @@
         "base CON": 16,
         "award": 420
       },
-      "face": 90,
+      "face": "jaguar-warrior",
       "loot": [1013, 1022, 1023, 1026, 31018],
       "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
       "talk": [
@@ -4000,7 +4000,7 @@
         "base CON": 16,
         "award": 420
       },
-      "face": 90,
+      "face": "jaguar-warrior",
       "loot": [1013, 1022, 1023, 1026],
       "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
       "talk": [
@@ -5011,7 +5011,7 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "face": 39,
+      "face": "garden-captive",
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
@@ -5108,7 +5108,7 @@
         "spell set": 7,
         "award": 1400
       },
-      "face": 76,
+      "face": "moon-priest",
       "loot": [1020, 1030, 1031, 31018],
       "sight": {"range": 6, "actions": [{"talk": true}]},
       "talk": [

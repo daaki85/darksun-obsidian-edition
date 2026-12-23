@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import art, gff, gpl, isles, speakers  # noqa: E402
+from dsloader import areas, art, gff, gpl, isles, speakers  # noqa: E402
 
 # Faces a script shows that never have a line under them (no one to name): the sequel's 123 (GPL 53) and 155
 # (GPL 59), each set just before another face takes the window
@@ -121,7 +121,7 @@ class OurFacesTests(unittest.TestCase):
         self.assertEqual(numbers, sorted(set(numbers)))
         self.assertTrue(isles.FIRST_FACE <= numbers[0] and numbers[-1] < 256)
         self.assertEqual((isles.face_number("heir"), isles.face_number("kank")), (isles.face_number("son"), 0))
-        for name in isles.DRAJ_FACES:
+        for name in isles.DRAJ_FACES + isles.KIND_FACES:
             face = isles.chunk(f"sl/{name}/talk.chunk", False)
             self.assertEqual(art.decode_frame(face)[:2], (32, 32), name)
             self.assertTrue(all(p is not None for row in isles.mapped_face(face) for p in row), name)
@@ -130,6 +130,22 @@ class OurFacesTests(unittest.TestCase):
         for area, given in ((48, ("maxtlixoco", "tionaca", "chimali", "tectuktitlay")), (11, ("chimali",))):
             for name in given:
                 self.assertEqual(speakers.on_new_map(isles.face_number(name), area), name.capitalize())
+        self.assertEqual(speakers.on_new_map(isles.face_number("draj-serf"), 11), "Serf")
+        self.assertEqual(speakers.on_new_map(isles.face_number("jaguar-warrior"), 46), "Jaguar Warrior")
+
+    def test_nobody_on_our_maps_talks_under_the_plain_emblem(self):
+        # (portrait 0 is a stone emblem, and the talk log heads its lines "[Narration]")
+        for file, layout in areas.saved_layouts("sl", staged=False):
+            for actor in layout.get("actors", []):
+                kind = actor["at"][2] if len(actor["at"]) > 2 else None
+                name = actor.get("sheet", {}).get("name")
+                own = ""
+                if isinstance(kind, dict):  # (one of our figures speaks under its own)
+                    name = name or kind.get("stats", {}).get("name")
+                    own = "giant" if kind["art"] == "ssi/giant" else kind["art"].split("/")[-1]
+                if actor.get("talk") and name:  # (chests and signs talk without a name)
+                    face = actor.get("face", own)
+                    self.assertTrue(isles.face_number(face) if isinstance(face, str) else face, (file, name))
 
 
 class GameFilesTests(unittest.TestCase):

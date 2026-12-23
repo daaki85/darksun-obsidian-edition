@@ -5993,7 +5993,7 @@
     {
       "at": [944, 1376, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Old Pilot"}}],
       "mood": "talk",
-      "face": 34,
+      "face": "old-pilot",
       "talk": [
         {
           "text": "This is as close as I go. I've seen what they throw. Where to?",
@@ -6259,6 +6259,7 @@
     {
       "at": [704, 752, {"art": "grey-isles/giant", "base": 308, "stats": {"name": "Giant Herder"}}],
       "mood": "talk",
+      "face": "giant-herder",
       "talk": [
         {
           "text": "Listen! Nothing's squealing in the cove. My erdlus are lying down already, and so am I!",
@@ -6540,6 +6541,7 @@
     {
       "at": [816, 384, {"art": "grey-isles/watcher", "base": 114, "stats": {"name": "Old Gardener"}}],
       "mood": "talk",
+      "face": "gardener",
       "talk": [
         {
           "text": "You again? Go and use that flower before it wilts!",

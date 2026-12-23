@@ -6064,6 +6064,7 @@
     {
       "at": [832, 1312, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "Skimmer Pilot"}}],
       "mood": "talk",
+      "face": "skimmer-pilot",
       "talk": [
         {
           "if": "Pact",
@@ -6177,7 +6178,7 @@
     {
       "at": [1088, 1296, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Old Pilot"}}],
       "mood": "talk",
-      "face": 34,
+      "face": "old-pilot",
       "talk": [
         {
           "text": "The boy's asleep under the sail. Shall we go to his father?",

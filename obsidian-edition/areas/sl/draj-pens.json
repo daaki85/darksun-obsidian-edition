@@ -67,7 +67,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 98,
+      "face": "pens-captive",
       "sight": {"range": 4, "actions": [{"talk": true}]},
       "talk": [
         {
@@ -144,7 +144,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 98,
+      "face": "pens-captive",
       "talk": [
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",
@@ -220,7 +220,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 98,
+      "face": "pens-captive",
       "talk": [
         {
           "text": "You've got the key! Do the others first. I can hardly stand.",
@@ -296,7 +296,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 98,
+      "face": "pens-captive",
       "talk": [
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",

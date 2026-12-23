@@ -7052,7 +7052,7 @@
     {
       "at": [976, 1376, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Old Pilot"}}],
       "mood": "talk",
-      "face": 34,
+      "face": "old-pilot",
       "talk": [
         {
           "text": "The screaming stopped a while ago. I didn't want to know why. Where to?",
