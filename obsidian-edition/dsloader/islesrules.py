@@ -22,6 +22,8 @@ class Profile:
     # The games use a fighter sheet for monsters. The earth druid is class 6.
     profession: int = 9
     abilities: tuple = (12,) * 6  # unmodified attacks, as on SL's ssurran sheet
+    # Fights with a weapon from its pack for the first set: the sheet's weapon rate is that set's alone.
+    armed: bool = False
     psp: int = 0
     resistance: int = 0
     sl_kind: int = 0
@@ -58,6 +60,9 @@ VES = Profile(1, 7, 10, 20, 12, "M", 15, ((1, 1, 2, 0),), race=1, alignment=4,
               abilities=(7, 14, 12, 10, 13, 16))
 WAVIR = Profile(5, 30, 6, 16, 12, "M", 175, ((1, 1, 6, 0),), race=1)
 CROSSBOW = Profile(5, 30, 6, 16, 12, "M", 270, ((1, 1, 4, 0),), race=1)
+# The house's captain: a 7th-level fighter with the Arena Guard's abilities (the user's pick, 2026-12-22); bare
+# fists (1d2) until a weapon from his pack, his AC from the armour he wears.
+CAPTAIN = Profile(7, 45, 10, 14, 12, "M", 650, ((1, 1, 2, 0),), race=1, abilities=(17, 18, 18, 12, 16, 12))
 DRUID = Profile(9, 47, 6, 16, 12, "M", 2000, ((1, 1, 6, 0),), race=1, profession=6,
                 abilities=(14, 12, 18, 18, 13, 15))
 
@@ -81,9 +86,15 @@ SILT_SPAWN = Profile(2, average(2), 8, 19, 15, "M", 65, ((1, 1, 8, 0),))
 # band's leader has 4 HD, thick scales and a shield (AC 5, 120 XP). Their psionics (combat mind,
 # see sound) aren't kept.
 SILT_RUNNER = Profile(2, average(2), 7, 19, 48, "S", 35, ((2, 1, 3, 0), (1, 1, 6, 0)), alignment=9)
-SILT_SPEARMAN = Profile(2, average(2), 7, 19, 48, "S", 35, ((1, 1, 6, 0),), alignment=9)
+# The armed ones strike with the weapon in hand and keep the bite (the user's ask, 2026-12-22: the book gives
+# the weapon in place of all three).
+SILT_SPEARMAN = Profile(2, average(2), 7, 19, 48, "S", 35, ((1, 1, 6, 0), (1, 1, 6, 0)), alignment=9, armed=True)
 # (AC 6 bare: the wooden shield he carries makes it the book's 5)
-SILT_LEADER = Profile(4, average(4), 6, 17, 48, "S", 120, ((1, 1, 8, 0),), alignment=9)
+SILT_LEADER = Profile(4, average(4), 6, 17, 48, "S", 120, ((1, 1, 8, 0), (1, 1, 6, 0)), alignment=9, armed=True)
+
+# The Druid's wood golem: no book creature, our own numbers (a golem of 8 hit dice, two fists of 2d8+3);
+# no spell resistance of the donor's.
+WOOD_GOLEM = Profile(8, 47, 6, 13, 9, "L", 3000, ((2, 2, 8, 3),), race=14)
 
 PROFILES = {
     "doppelganger": MASK, "ruler": MASK, "dirssa": SSURRAN, "female": SSURRAN,
@@ -91,5 +102,5 @@ PROFILES = {
     "matriarch": VES, "daughter": VES, "guard": WAVIR, "agent": CROSSBOW, "druid": DRUID,
     "floater": FLOATER, "giant": GIANT, "kank": KANK, "erdlu": ERDLU, "wall-walker": WALL_WALKER,
     "silt-spawn": SILT_SPAWN, "silt-runner": SILT_RUNNER, "silt-spearman": SILT_SPEARMAN,
-    "silt-leader": SILT_LEADER,
+    "silt-leader": SILT_LEADER, "captain": CAPTAIN, "wood-golem": WOOD_GOLEM, "chief-giant": GIANT,
 }

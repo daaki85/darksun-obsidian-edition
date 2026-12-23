@@ -75,7 +75,10 @@ RAV_SHILLELAGH_TYPE, RAV_HAMMER_TYPE = 90, 95  # (the sequel's item types: Shill
 TABLE = NAMES  # (the names' table in force: RAV_NAMES while the sequel's dice log is attached)
 
 
-ISLES = {name.title(): rules.size for name, rules in islesrules.PROFILES.items()}
+ISLES = {name.replace("-", " ").title(): rules.size for name, rules in islesrules.PROFILES.items()}
+# (the names the Isles' layouts give these figures)
+ISLES.update({"Soldier Kank": islesrules.KANK.size, "Giant Herder": islesrules.GIANT.size,
+              "Giant Chief": islesrules.GIANT.size, "Runner Leader": islesrules.SILT_LEADER.size})
 
 
 def size(name: str, race: int) -> str:

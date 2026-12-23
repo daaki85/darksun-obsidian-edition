@@ -15,6 +15,8 @@ GPLDATA = os.environ.get("DSUN_GPLDATA")
 CALL = 0x14  # (place, script): a call into another script
 
 
+AREA_ITEMS = {identity: 4620 + i for i, identity in enumerate(alagorn.AREA_ITEMS.values())}  # (any numbers)
+
 class NumbersTests(unittest.TestCase):
     def test_each_module_its_own(self):
         """Each module's script numbers are the ones LOADER_SCRIPTS gives it, none shared."""
@@ -68,7 +70,8 @@ class CopyTests(unittest.TestCase):
     def test_calls_land_inside(self):
         """Every call in every script of the copy (all switches on) goes to a place inside a script
         there."""
-        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True)
+        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True,
+                                    area_items=AREA_ITEMS)
         scripts = {**self.chunks, **out}
         for key, data in scripts.items():
             if key[0] not in ("GPL ", "MAS "):
@@ -87,12 +90,13 @@ class CopyTests(unittest.TestCase):
         reply in it, and the weapons' stories script decodes, each call into it landing on a
         command just after a 19h (where a called part starts)."""
         from dsloader import pensasks
-        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True)
+        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True,
+                                    area_items=AREA_ITEMS)
         self.assertEqual(alagorn.LEFT_OUT, [])
         for number in sorted(set(alagorn.COPY_OF.values()) | set(alagorn.TOLD_IN.values())):
             self.assertIn(("GPL ", number), out)
         for number in (alagorn.SCRIPT, alagorn.OTHER_SCRIPT):
-            for kind in alagorn.kinds(script=number):
+            for kind in alagorn.kinds(script=number, area_items=AREA_ITEMS):
                 target = alagorn.COPY_OF.get((kind.first_reply, kind.none_text), number)
                 for item, _ in kind.items:
                     self.assertIn(gpl.encode_expr(("str", f"  {item}")), out[("GPL ", target)], (target, item))
@@ -110,7 +114,8 @@ class CopyTests(unittest.TestCase):
 
     def test_loader_calls_on_commands(self):
         """Every call in the Loader's own scripts goes to the start of a command of its target."""
-        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True)
+        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True,
+                                    area_items=AREA_ITEMS)
         scripts = {**self.chunks, **out}
         starts = {}
         for key in out:
@@ -128,7 +133,8 @@ class CopyTests(unittest.TestCase):
         """Every script of the copy (all switches on) fits the game's script buffer, as the longest
         the scripts' writers allow (pensasks.LONGEST)."""
         from dsloader import pensasks
-        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True)
+        out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True,
+                                    area_items=AREA_ITEMS)
         for key, data in out.items():
             if key[0] == "GPL ":
                 self.assertLessEqual(len(data), pensasks.LONGEST, key)

@@ -26,7 +26,7 @@ the rest stay in the pack. Nothing is moved that the game has put in place alrea
 import struct
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from . import game, itemgate, pickpocket, restrict, ring
+from . import game, itemgate, pickpocket, restrict, ring, wornpower
 
 ARM, AMMO, MISSILE, RIGHT, FINGER, WAIST, LEGS, HEAD, NECK, CHEST, LEFT, FINGER2, CLOAK, FOOT = range(14)  # (the game's slots)
 TYPE_FLAGS, TYPE_WORN = restrict.TYPE_FLAGS, pickpocket.TYPE_WORN
@@ -144,6 +144,7 @@ class People:
                     tries = self.tries[key] = self.tries.get(key, 0) + 1
                     if tries < TRIES:  # (no list to be had, the game's things all in use: the rest
                         continue       # a later pass; not every pass for good, each one pausing DOSBox)
+                wornpower.wear(gd, index, [item for item, _ in moves])
             self.done.add(key)
         return []
 

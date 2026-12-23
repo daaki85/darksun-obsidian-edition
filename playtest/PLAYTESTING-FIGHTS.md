@@ -250,7 +250,8 @@ run side by side (logs/2026-12-21-isles-act-1-balance.md, where the numbers show
 
 - **The switch in memory**: bit 20h of the byte at +21h of a member's creature record (`CREATURES_PTR`). Set it for
   all four, and again every half second: a load or Space clears it. For one member to cast by hand, clear only theirs.
-  On the inventory screen it is the lower small icon by the portrait.
+  On the inventory screen it is the lower small icon by the portrait. `autoplay.py SECONDS` in the background does it
+  (2026-12-22: the Far Sands raid, [log](logs/2026-12-22-isles-people-gear.md)).
 - **Read the result from the dice log's `Fight over:` line** (rounds, damage taken). HP read after the jump misses
   what the party lost before the script looked. No such line, with a member at 1 HP, is a defeat: the game never ends it
   with everyone down.

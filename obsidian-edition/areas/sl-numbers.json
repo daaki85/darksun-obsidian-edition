@@ -86,6 +86,7 @@
    "6d -20051": 20066,
    "6d -20052": 20067,
    "6d -20053": 20068,
+   "6d -20224": 20270,
    "arrival": 20069,
    "arrival #2": 20070,
    "revealed 5062": 20072,
@@ -96,6 +97,7 @@
   },
   "file": "curse-ruins.json",
   "object": {
+   "9902 @336,624": 20224,
    "figure agent base": 5032,
    "figure agent change": 5062,
    "figure daughter base": 5030,
@@ -193,6 +195,10 @@
    "talk 20184": 20231
   },
   "file": "tribe-village.json",
+  "item": {
+   "javelin": 17,
+   "short-sword": 18
+  },
   "object": {
    "figure dirssa base": 5196,
    "figure dirssa change": 5216,
@@ -213,6 +219,7 @@
    "figure warrior change #2": 5224,
    "figure warrior change #3": 5228,
    "figure young base": 5212,
+   "gift Ring of Protection +1": 29998,
    "grey-isles/dirssa Dirssa @1024,656": 20173,
    "grey-isles/female Ssurran @1104,880": 20176,
    "grey-isles/female Ssurran @928,864": 20179,
@@ -289,6 +296,10 @@
   "file": "far-sands.json",
   "find": {
    "Used 544 1120": 0
+  },
+  "item": {
+   "javelin": 15,
+   "short-sword": 16
   },
   "object": {
    "figure kank base": 5010,
@@ -383,6 +394,9 @@
    "talk 20111": 20131
   },
   "file": "fear-maze.json",
+  "item": {
+   "displacement-cloak": 20
+  },
   "object": {
    "figure agent base": 5090,
    "figure agent base #2": 5094,
@@ -407,6 +421,7 @@
    "figure female change": 5112,
    "figure female change #2": 5134,
    "figure guard base": 5080,
+   "figure guard base #2": 5266,
    "figure guard change": 5104,
    "figure guard change #2": 5120,
    "figure guard change #3": 5130,
@@ -568,6 +583,9 @@
    "talk 20223": 20262
   },
   "file": "tsalaxa-outpost.json",
+  "item": {
+   "inixhide": 19
+  },
   "object": {
    "figure captain base": 5244,
    "figure captain base #2": 5248,
@@ -577,6 +595,7 @@
    "figure doppelganger base #3": 5260,
    "figure doppelganger base #4": 5264,
    "figure guard base": 5240,
+   "figure guard base #2": 5270,
    "figure guard change": 5254,
    "figure guard change #2": 5258,
    "figure guard change #3": 5262,
@@ -765,6 +784,7 @@
    "figure floater base": 5172,
    "figure guard base": 5164,
    "figure guard base #2": 5176,
+   "figure guard base #3": 5268,
    "figure guard change": 5182,
    "figure guard change #2": 5186,
    "figure guard change #3": 5190,
@@ -834,6 +854,7 @@
    "6d -20122": 20162,
    "6d -20146": 20163,
    "6d -20147": 20164,
+   "6d -20225": 20271,
    "arrival": 20165,
    "talk 20121": 20166,
    "talk 20123": 20167,
@@ -843,6 +864,7 @@
   },
   "file": "giants-isle.json",
   "object": {
+   "9902 @1792,696": 20225,
    "figure chief-giant base": 5152,
    "figure erdlu base": 5160,
    "figure giant base": 5156,
