@@ -125,6 +125,11 @@ head. The number before the slash is the body's walking picture, the one after i
 warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His long sword hangs at his hip; in a fight it is
 in his hand, where the game's own swordsman of this body (980 / 981) holds his. His head with its headcloth is 7 pixels wide and 7
 high, as the captain's is, and centred over the neck: a bigger one looks set on the wrong body.
+Wake has fewer steady teals, so his two light tones have Wake's own (`wr/kalkin`): the nearest color would be a gray.
+
+**Cloth.** Each pixel of his cloak starts from the color the game's body has there, not from a light worked out by rule. The browns of the
+old cape go to turquoise, its olives and maroons to dark blue, each to the nearest lightness. So the folds and the second hue stay
+where the game's artists put them; five even tones in stripes look painted on.
 
 `obsidian-golem` (Draj's) is the wood golem in black glass: each shade of its bark and moss is one of the greys of the
 game's own obsidian weapons (208 to 217), with their blade blue (162) for the glints, and the twigs at its edge are gone.

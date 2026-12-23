@@ -11,3 +11,6 @@ hostile copies stood round the party in test layouts. DOSBox, `figfilm.py`, the 
 - 24 and 25 (hurt, fallen) are never drawn, as for every foe ([why](2026-12-22-figures-on-film.md)).
 - `figfilm.py --rav check` stopped on him for want of a file in `wr/`: the jaguar's branch has the mended tool, used here.
 - Water: none seen that isn't in ROUTE.md already.
+
+**Filmed again the same day**, with the game's own way of drawing a face, his eyes a pixel higher and the cloak's folds taken from the
+game's cape. Five of him and five of Chimali round the party.
