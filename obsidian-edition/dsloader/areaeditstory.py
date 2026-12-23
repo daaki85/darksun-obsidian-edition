@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areaeditpages, areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areaeditpages, areaeditpicker, areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .areaeditsteps import Steps, keys, writes
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
 
@@ -21,6 +21,8 @@ def item_id(value):
             return "@" + value["item"]
         if "gift" in value:
             return "gift " + value["gift"]
+        if "made" in value:
+            return "mod/" + value["made"]
         return f"{value['game']}/{value['object']}"
     return str(value)
 
@@ -28,6 +30,8 @@ def item_id(value):
 def parse_item(value):
     if value.startswith("@"):
         return {"item": value[1:]}
+    if value.lower().startswith("mod/"):
+        return {"made": value[4:]}
     if value.startswith("gift "):
         return {"gift": value[5:]}
     if "/" in value:
@@ -715,52 +719,9 @@ class StoryDialog:
             messagebox.showerror("Check the script", str(error), parent=self.window)
 
     def items(self, parent, stock_only=False, local=False):
-        values = []
-
-        def include(stock):
-            for kind, n in stock.objects:
-                if kind == "RDFF":
-                    records, _ = dataitems.records(stock.objects[kind, n])
-                    if records and records[0].kind == dataitems.ITEM:
-                        values.append(n if stock is self.stock else {"game": stock.game, "object": n})
-            values.sort(key=lambda n: self.item(n).partition("   ")[2].casefold())
-
-        include(self.stock)
-        if not stock_only:
-            values.extend({"item": key} for key in self.data.get("items", {}))
-        frame = tk.Frame(parent, bg=NIGHT)
-        frame.pack(side="left")
-        search = self.menu.entry(frame, 24)
-        search.pack(pady=(0, 2))
-        box = self.listing(frame, [], 35, 10)
-        shown = []
-
-        def find(event=None):
-            needle = search.get().lower().strip()
-            shown[:] = [n for n in values if needle in self.item(n).lower()]
-            box.delete(0, "end")
-            box.insert("end", *(self.item(n) for n in shown))
-        def more():
-            try:
-                other = self.editor.other_game()
-                if other:
-                    include(other)
-                    button.destroy()
-                    find()
-            except self.errors as error:
-                messagebox.showerror("Cannot open items", str(error), parent=self.window)
-
-        if not local:
-            try:
-                other = self.stock.other
-            except (OSError, ValueError):
-                button = self.menu.button(frame, "Add " + self.stock.other_game.upper() + " items", more)
-                button.pack()
-            else:
-                include(other)
-        search.bind("<KeyRelease>", find)
-        find()
-        return box, shown
+        """An item list, and what each of its rows is. STOCK_ONLY: none of the maps' own items; LOCAL: this game's alone."""
+        box = areaeditpicker.Items(self, parent, stock_only, local)
+        return box, box.shown
 
     def item(self, n):
         if isinstance(n, dict) and "gift" in n:
@@ -768,6 +729,8 @@ class StoryDialog:
         if isinstance(n, dict) and "item" in n:
             spec = self.data.get("items", {}).get(n["item"], {})
             return f"{item_id(n)}   {spec.get('name', 'Missing item')}"
+        if isinstance(n, dict) and "made" in n:
+            return f"mod   {n['made']}"
         stock, obj = (self.stock.other, n["object"]) if isinstance(n, dict) else (self.stock, n)
         return f"{item_id(n)}   {stock.names.get(obj, 'Item')}"
 

@@ -423,7 +423,7 @@ Use **Apply** and save the map.
   so 88 for Resist Fire in Shattered Lands. The Druid's Grey's Scale on
   the Grey Isles is 1033 with material 4, AC 3, bonus 2 and power 88.
 * **Find base** searches the installed game's items by name or number.
-  **Find picture** also searches the other installed game.
+  **Find picture** also searches the other installed game and the mod's items.
 * Picture accepts a local item number, an Isles picture or an item from
   the other installed game such as **sl/1033**. Borrowing the icon
   leaves the rules local. Worn look applies to walking and combat.
@@ -433,6 +433,26 @@ Use **Apply** and save the map.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working folder.
   Keep the layout installed when returning to a save that uses its items.
+
+### Use an item the mod or another map has
+
+The item lists show every item with its picture and where it is from:
+
+| Beside the name | What it is |
+|---|---|
+| a number | one of the game's own items |
+| **sl/** or **wotr/** and a number | one of the other game's, if you have it |
+| **mod** | an item the mod makes, such as Headsman or the Hooded Lantern |
+| a map's name | an item another map defines, such as the Halfling Cure on the Cliff |
+| **@** and a key | an item of this map's own |
+
+Type part of a name to narrow the list, or type **mod** to see the mod's.
+An item of another map's is copied into yours when you add it, under
+**Items**, where you can change it. In a talk the mod's items go by name:
+**give mod/Headsman +2, metal**. The mod's items need **New items** on
+the Loader's Options tab. While it is off, the party finds a plain item of
+the same kind instead. A few items share a picture, and the game tells
+them apart by it: **if has** then answers for either of them.
 
 Select a chest and **Choose loot**, or select **Attack on sight** for
 a foe, or **Merchant** for a shop. Add the item from the list. Select a
