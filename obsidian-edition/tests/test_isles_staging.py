@@ -253,7 +253,7 @@ class Staging(unittest.TestCase):
 
         isle, outside, fronts = build("merchants-isle")
         house, inside, backs = build("tsalaxa-outpost")
-        self.assertCountEqual(fronts["skimmer-intact"], [(49, 80), (70, 80)])
+        self.assertCountEqual(fronts["skimmer-parked-mast"], [(49, 88), (76, 88)])
         # Twenty beds for the guards: twelve pallets and eight of the game's own bone beds.
         # The heir lies on the 21st bed in the sickroom (the house, slice B).
         bone = [row for _, row in house["objects"] if row and row[-1] in (-9494, -9528)]
@@ -423,6 +423,118 @@ class Staging(unittest.TestCase):
             region, _ = self.stock.build(layout)
             route = areacheck.flood(region["GMAP", num], layout["arrivals"][:1], set())
             self.assertFalse(squares - route, slug)
+
+
+class SkimmerRide(unittest.TestCase):
+    """The ride's moving pictures: what the game needs of them so the silt never shows a gap or stands still."""
+
+    @staticmethod
+    def size(name):
+        data = (MOD / f"art/grey-isles/scenery/sl/{name}.chunk").read_bytes()
+        frames, first = struct.unpack_from("<HI", data, 4)
+        return frames, *struct.unpack_from("<HH", data, first)
+
+    def steps(self, name):
+        file = islesart.SILT[name][0] if name in islesart.SILT else name
+        frames, _, height = self.size(file)
+        data = islesart.crossing_script(name, height, frames)
+        self.assertEqual(data[:72], bytes(72))
+        return list(struct.iter_unpack("<BBBbbbbB", data[72:]))
+
+    def test_silt_runs_round_without_a_gap(self):
+        for name, (file, period, slide, start, west, far) in islesart.SILT.items():
+            frames, width, height = self.size(file)
+            *shown, jump = self.steps(name)
+            self.assertEqual((jump[0], jump[2]), (0, 1))
+            self.assertTrue(all(step[1:5] == (0, 0, 0, 0) for step in shown))
+            # Counted along the sea, each step goes on by the same few pixels, the round's end included.
+            along = [step[0] * slide + step[5] - west for step in shown]
+            self.assertEqual({(b - a) % period for a, b in zip(along, along[1:] + along[:1])}, {islesart.SILT_SPEED})
+            self.assertEqual(max(step[0] for step in shown), frames - 1)
+            self.assertEqual({step[6] for step in shown}, {height + 1 if far else 0})
+            # It slides out of its own way: a stretch covers its place at every step.
+            self.assertGreater(width, 2 * slide if slide < 96 else slide)
+
+    def test_pictures_the_game_can_draw(self):
+        # It takes the anchor and the height as signed bytes.
+        for name in islesart.CROSSING + tuple(islesart.PARKED):
+            _, width, height = self.size(islesart.SILT[name][0] if name in islesart.SILT else name)
+            self.assertLess(height, 128, name)
+            self.assertLess(width, 256, name)
+        for x, y in (*islesart.CRAFT.values(), *islesart.PARKED.values()):
+            self.assertLess(max(x, y), 128)
+
+    def test_the_wide_view_is_all_silt(self):
+        # The game moves what is anchored within 64 pixels of its view; Dark Sun Recompiled shows 160 more a side.
+        ride = json.loads((LIVE / "skimmer-crossing.json").read_bytes())
+        view = ride["arrivals"][0][0] * 16 + 8 - 160
+        rows = {}
+        for old, place in ride["objects"]:
+            name = place and islesart.scenery(place[4])
+            if name in islesart.SILT:
+                file, _, slide, _, west, _ = islesart.SILT[name]
+                x = place[0]
+                self.assertTrue(view - 65 <= x <= view + 320 + 65, (name, x))
+                steps = [step[5] for step in self.steps(name)[:-1]]
+                width = self.size(file)[1]
+                rows.setdefault(place[1], []).append((x - min(steps), x - max(steps) + width))
+        self.assertEqual(len(rows), 10)
+        for y, spans in rows.items():
+            at = view - 160
+            for west, east in sorted(spans):
+                if west <= at:
+                    at = max(at, east)
+                elif 744 < y < 816 and west <= view + 248:  # the craft lies between its two plain rows' halves
+                    at = max(at, east)
+            self.assertGreaterEqual(at, view + 480, y)
+
+
+@unittest.skipUnless(SL, "needs Shattered Lands")
+class SkimmerTrip(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.stock = areas.Stock(SL, "sl")
+        cls.ride = json.loads((LIVE / "skimmer-crossing.json").read_bytes())
+
+    def story(self, layout):
+        imports = areaart.Imports(self.stock)
+        region, extra = self.stock.build(layout, borrowed=imports)
+        scripts = dict(self.stock.scripts)
+        areas.apply_art(scripts, layout, extra)
+        areas.doorway(scripts, layout)
+        areastory.compile_story(imports, region, scripts, {})
+        return scripts
+
+    def test_the_ride_ends_where_it_is_bound(self):
+        from dsloader import gpl
+        scripts = self.story(self.ride)
+        ops = [op for (kind, n), data in scripts.items()
+               if kind == "GPL " and ("GPL ", n) not in self.stock.scripts for op in gpl.decode(data, b"")]
+        moves = [[a[1] for a in op.args[1:4]] for op in ops if op.code == 0x5e]
+        self.assertCountEqual(moves, [[25, 61, 79], [37, 60, 85], [12, 64, 86], [16, 23, 57], [36, 69, 82]])
+
+    def test_every_skimmer_goes_by_the_ride(self):
+        aboard = self.ride["arrivals"][0]
+        bound = {name for name in json.loads((LIVE / "merchants-isle.json").read_bytes())["flags"]
+                 if name.startswith("Skimmer to")}
+        self.assertEqual(len(bound), 4)
+        read = json.dumps(self.ride["actors"])
+        for name in bound:
+            self.assertEqual(read.count(f'"if": "{name}"'), 1)
+            self.assertIn(f'{{"clear": "{name}"}}, {{"move"', read)
+        for isle, trips in (("merchants-isle", 9), ("druids-isle", 4), ("giants-isle", 4), ("curse-ruins", 7)):
+            text = (LIVE / f"{isle}.json").read_text("utf-8")
+            self.assertEqual(json.dumps(json.loads(text)).count(json.dumps({"move": [49, *aboard]})), trips, isle)
+            for landing in ([25, 61, 79], [37, 60, 85], [12, 64, 86], [16, 23, 57], [36, 69, 82]):
+                self.assertNotIn(f'"move": {json.dumps(landing)}', text)
+
+    def test_only_the_peaceful_walk_in(self):
+        for change, message in ((dict(mood="hostile"), "peaceful"),
+                                (dict(arrive={"walk": [], "actions": []}), "at least one square")):
+            layout = json.loads(json.dumps(self.ride))
+            layout["actors"][0].update(change)
+            with self.assertRaisesRegex(ValueError, message):
+                self.story(layout)
 
 
 @unittest.skipUnless(SL, "needs Shattered Lands")
@@ -617,7 +729,8 @@ class Crossing(unittest.TestCase):
         pilot = next(a for a in isle["actors"] if a["at"][2].get("stats", {}).get("name") == "Skimmer Pilot")
         rides = [answer["actions"] for line in pilot["talk"] for answer in line.get("answers", [])
                  if "actions" in answer]
-        self.assertTrue(rides and all(r == [{"pay": 20}, {"move": [16, 23, 57]}] for r in rides))
+        self.assertTrue(rides and all(
+            r == [{"pay": 20}, {"set": "Skimmer to the village"}, {"move": [49, 66, 49]}] for r in rides))
         messenger = {"visit": "Messenger roll", "every": True, "if": "Pens freed", "unless": "Plea heard",
                      "chance": 100, "group": "Messenger"}
         self.assertIn(messenger, isle["encounter"])
@@ -755,7 +868,7 @@ class Crossing(unittest.TestCase):
     def test_isle_stair_leads_back(self):
         layout = json.loads((STAGE / "merchants-isle.json").read_bytes())
         self.assertEqual(layout["requires"], ["collapsed-tunnel.json", "tsalaxa-outpost.json", "druids-isle.json",
-                                              "tribe-village.json"])
+                                              "tribe-village.json", "skimmer-crossing.json"])
         stair = layout["triggers"][0]
         self.assertEqual(stair, {"rect": [29, 35, 3, 1], "actions": [{"move": [22, 108, 27]}]})
         # The landing's words come before the move, in the tunnel: a walk trigger

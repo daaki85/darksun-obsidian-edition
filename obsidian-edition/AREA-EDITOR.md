@@ -31,8 +31,8 @@ layout file, and the Loader makes a playable copy when you start the game.
 
 ![New map: the list of Shattered Lands' maps by name, and a picture of Gedron](docs/area-editor/new-map.png)
 
-The Grey Isles come with the Loader and have eleven layouts. In Shattered
-Lands ten of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36 and 37, and
+The Grey Isles come with the Loader and have twelve layouts. In Shattered
+Lands eleven of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49, and
 the last changes the game's own area 20. The City of Draj has seven more. Three
 of them use areas 46, 47 and 48, and four change the game's own areas 11, 38, 40
 and 41. That leaves you **17, 23, 32 and 49 to 98**.

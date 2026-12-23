@@ -1174,6 +1174,10 @@ to check the clear approach to the seat.
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
 - **A map with a changed layout needs a fresh visit** ([Draj](logs/2026-12-23-draj-opens.md)): a save made on one of the chapter's
   maps with an older build names triggers that are gone ("BAD GPL EXIT" at every click), till the party leaves and comes back.
+- **A trip through a map that moves the party on** ([the skimmer](logs/2026-12-23-skimmer-trips.md)): start the film before the
+  jump, since the ride lasts about nine seconds, and read the four members' squares while it runs. A jump by `startat.py` leaves
+  the leader facing another way than a trip from the pilot's talk, and the others' places follow the way the leader faces: play both.
+  What moves at the edge of a wide view is seen only in Dark Sun Recompiled.
 - **A jump to a square where someone speaks at once** leaves the talk open, and the next `startat.py` then says "did not step".
   Land a few squares off: in Teaquetzl (62, 20), not (62, 37). A look click on a member of the party opens the USE screen:
   its close button is at (262, 173). Rows under the combat log's panel take no click: L hides it, and a map's last rows need
