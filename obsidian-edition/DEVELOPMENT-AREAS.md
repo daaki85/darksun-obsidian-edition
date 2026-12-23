@@ -179,9 +179,10 @@ only applies to Shattered Lands. Neither DOS helper changes.
 ### Wake of the Ravager's own areas
 
 Fifteen of the game's areas have their shade painted into the floor tiles, or have nothing a wall could shade (the
-clouds, the lava, the void). `wallshade.OWN` lists them, and DSCLOG2 draws no wall shade there. Four areas have
-walls and bare floors: the forest ruins (01h), Tyr (32h), the ruined keep (37h) and the tents (3Bh). Their shade is
-in a table, `dos/wall_shade.inc`, which DSCLOG2 and the editor's picture (`dsloader/wallshade.py`) both read.
+clouds, the lava, the void). In the tents (3Bh) carpets cover most of the floor. A carpet is an
+object drawn over the floor, and Shattered Lands leaves it lit where it lies in shade (area 2Bh at 21 50, 0Eh at 9 5,
+1Ch at 10 22). So shade in the tents would show only in the gaps between carpets. `wallshade.OWN` lists these sixteen, and DSCLOG2 draws no wall shade there. Three areas get shade from us: the
+forest ruins (01h), Tyr (32h) and the ruined keep (37h). It is in a table, `dos/wall_shade.inc`, which DSCLOG2 and the editor's picture (`dsloader/wallshade.py`) both read.
 `playtest/wallshade.py` makes it from the game's files:
 
     python3 playtest/wallshade.py /path/to/the/sequel          (--check only compares)
@@ -195,6 +196,10 @@ It follows the shade the artists of Shattered Lands painted:
 - Shade has about three quarters of the ground's lightness and keeps its hue. Each color of the ground has its own
   shade in the table. Where the palette has no fitting color, two near ones take turns, pixel by pixel, counted from
   the map's corner so that they stay put as the view scrolls. The sequel's artists did the same (area 33h).
+- Some floors in Tyr and the keep have a thin line of shade painted along the walls, 4 to 6 pixels wide, in tiles of
+  their own. `Area.painted` lists those tiles. Our shade stops at that line and goes on from its edge in the same
+  tones, which come from comparing each such tile with the lit one. Shade laid over the line gave two darknesses side
+  by side.
 
 An area's walls are lists of object numbers in `AREAS`: faces (seen from the front) and sides (seen from above). To
 change one, edit it there, run the script and assemble DSCLOG2. `test_wallshade.py` runs DSCLOG2's pass and compares

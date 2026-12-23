@@ -11,6 +11,9 @@ at a time, and all it passes over is shade. How far it slides follows the wall's
 walls, three squares tall, and less where one is broken down. Shade has about three quarters of the ground's
 lightness and never turns greener. Where the palette has no such colour, two near ones take turns, pixel by
 pixel, as the sequel's own artists did.
+
+Some floors have a thin line of shade painted along the walls, four to six pixels wide. Ours goes on from its
+edge in that shade's own tones, for on top of it there would be two darknesses side by side.
 """
 import argparse
 from pathlib import Path
@@ -30,6 +33,7 @@ DOOR = 48       # a doorway is narrower than this
 SLIT = 4        # gaps this narrow in the shade are closed ...
 SLIVER = 3      # ... and strips this thin left out
 SPECK = 12      # a piece has at least this many pixels
+SLACK = 1       # how many pixels a piece may lie off a ragged edge
 LEVEL = np.array((.77, .75, .72))   # a colour's shade, a channel: Shattered Lands' brown earth gives it
 
 
@@ -40,15 +44,12 @@ def span(*parts):
 class Area:
     """The pictures an area's walls are made of. A face is a wall seen from the front, solid from its top to the
     ground whatever window or door is in it. A side runs up the screen and shows only its top."""
-    def __init__(self, height, faces, sides, own=(), empty=(), tones=None, slack=1, open_=False):
-        self.height = height        # a face, in pixels, without its top
+    def __init__(self, height, faces, sides, painted=None, tones=None):
+        self.height = height            # a face, in pixels, without its top
         self.faces, self.sides = faces, sides
-        self.own = own              # squares (x, y, x, y) these walls don't shade: a floor with shade of its own, or
-                                    # the desert beside the rooms in the tents
-        self.empty = empty          # colours of the void round the rooms
-        self.tones = tones or {}    # pairs chosen by eye over the nearest
-        self.slack = slack          # how many pixels a piece may lie off a ragged edge
-        self.open = open_           # doorways are bare from the lintel to the ground, not drawn in a wall's picture
+        self.painted = painted or {}    # floor tiles with a strip of shade painted along a wall: {tile: (how many
+                                        # columns at its left, how many rows at its top)}
+        self.tones = tones or {}        # the tones of that painted shade, and pairs chosen by eye over the nearest
 
 
 AREAS = {
@@ -63,16 +64,17 @@ AREAS = {
                           9269, 9275, 9277, 9278, 9294, 9298, 9303, 9304, 9311, 9317, 9318, 9322, 9330, 9337, 9355,
                           9359, 9361, (9365, 9368), 9374, 9383, 9392, 9405, 9408, (9415, 9417), 9420, 9423, 9425,
                           (9427, 9429), 9432, 9434, 9436, 9438, 9439, (9445, 9447)),
-               own=((2, 72, 20, 92),), tones={42: (43, 43), 230: (53, 252), 251: (252, 252), 252: (252, 252)}),
+               painted={72: (5, 0), 73: (0, 5), 74: (5, 5), 75: (5, 0), 77: (0, 5), 70: (5, 5), 67: (6, 0),
+                        68: (0, 6), 69: (6, 6), 91: (0, 5)},
+               tones={33: (226, 226), 34: (35, 35), 35: (36, 36), 36: (37, 37), 40: (41, 42), 41: (42, 222),
+                      42: (43, 222), 43: (44, 44), 44: (45, 45), 95: (230, 230), 225: (35, 35), 226: (36, 36),
+                      227: (37, 37), 228: (229, 229), 229: (95, 95), 230: (230, 230),
+                      251: (252, 252), 252: (252, 252)}),
     0x37: Area(52, faces=span((9891, 9896), (9906, 9908), 9917, 9919, (9926, 9929), (9932, 9935), (9937, 9938)),
                sides=span(9890, 9897, 9905, 9909, 9910, 9915, 9916, 9930, 9939, 9940),
-               tones={58: (59, 37), 59: (60, 200), 78: (79, 79), 79: (79, 72), 230: (42, 42)}),
-    0x3B: Area(64, faces=span(10410, 10414, 10454, 10457, (10497, 10499), 10505, 10506, 10510, 10513, 10514, 10517,
-                              10539, 10541),
-               sides=span((10411, 10413), (10416, 10418), 10420, 10421, 10423, 10425, 10426, 10435, 10436, 10439,
-                          10440, 10441, 10447, 10451, 10452, 10453, 10455, 10456, 10462, 10480, 10500, 10501, 10502,
-                          10507, 10508, 10509, 10511, 10512, 10515, 10516, 10540, 10542, 10543),
-               own=((41, 0, 128, 98),), empty=range(88, 96), slack=2, open_=True),
+               painted={158: (4, 0), 159: (0, 4), 160: (4, 4), 162: (5, 0), 163: (0, 4)},
+               tones={58: (59, 37), 59: (60, 200), 78: (79, 79), 79: (79, 72), 226: (228, 228), 227: (229, 229),
+                      228: (229, 229), 229: (230, 230), 230: (42, 42)}),
 }
 
 
@@ -158,9 +160,10 @@ def ends(row):
     return [(int(a), int(b)-1) for a, b in zip(edge[::2], edge[1::2])]
 
 
-def runs(shade, drawn, slack):
+def runs(shade, drawn, painted):
     """A row's stretches of shade, each as how far left and right its first and its last pixel may lie.
-    A wall's picture hides what is under it, and SLACK pixels off the edge don't show."""
+    A wall's picture hides what is under it, and SLACK pixels off the edge don't show. On shade that is PAINTED
+    in the floor they would: it has none of ours."""
     seen = ends(shade & ~drawn)
     joined = []
     for a, b in seen:
@@ -169,25 +172,28 @@ def runs(shade, drawn, slack):
         else:
             joined.append((a, b))
     result = []
+    stops = np.flatnonzero(painted & ~drawn)
     for n, (a, b) in enumerate(joined):
         low = (joined[n-1][1]+a)//2+1 if n else 0
         high = (joined[n+1][0]+b)//2 if n+1 < len(joined) else W-1
+        low = max([low, *stops[stops < a]+1])
+        high = min([high, *stops[stops > b]-1])
         left, right = a, b
         while left > low and drawn[left-1]:
             left -= 1
         while right < high and drawn[right+1]:
             right += 1
-        within = min(slack, (b-a)//2)
-        result.append(((max(low, left-slack), a+within), (b-within, min(high, right+slack))))
+        within = min(SLACK, (b-a)//2)
+        result.append(((max(low, left-SLACK), a+within), (b-within, min(high, right+SLACK))))
     return result
 
 
-def pieces(shade, drawn, slack):
+def pieces(shade, drawn, painted):
     """The shade as pieces that never overlap: (y, rows, first x, last x, and whether each end moves a pixel
     right with every row). Rows of which nothing shows are left out."""
     done, live = [], []
     for y in range(H):
-        left, still = runs(shade[y], drawn[y], slack) if shade[y].any() else [], []
+        left, still = runs(shade[y], drawn[y], painted[y]) if shade[y].any() else [], []
         for top, rows, fits in live:
             for run in left:
                 # What still fits every row, by which of the ends move.
@@ -207,7 +213,7 @@ def pieces(shade, drawn, slack):
     result = []
     for top, rows, fits in done+live:
         step, (first, last) = next(iter(fits.items()))
-        a, b = max(first[0], first[1]-slack), min(last[1], last[0]+slack)
+        a, b = max(first[0], first[1]-SLACK), min(last[1], last[0]+SLACK)
         if rows*(b-a+1) >= SPECK:
             result.append((top, rows, a, b, *step))
     return sorted(result)
@@ -247,26 +253,30 @@ def tones(palette, used, chosen):
     return result
 
 
-def area(game, number):
-    """The pieces and the tones of one of AREAS."""
-    ground = np.zeros((H, W), np.uint8)
+def floor(game, number):
+    """The colours of an area's floor tiles, and which pixels of them are painted as shade already."""
+    ground, painted = np.zeros((H, W), np.uint8), np.zeros((H, W), bool)
     stock = game.region()
     for i, tile in enumerate(game.get("MAP ", number)[:128*98]):
         if tile and ("TILE", tile) in stock:
-            y, x = divmod(i, 128)
-            ground[y*16:y*16+16, x*16:x*16+16] = np.asarray(regionmap.first_frame(stock["TILE", tile]).pix)
-    this = AREAS[number]
+            y, x = i//128*16, i % 128*16
+            ground[y:y+16, x:x+16] = np.asarray(regionmap.first_frame(stock["TILE", tile]).pix)
+            west, north = AREAS[number].painted.get(tile, (0, 0))
+            painted[y:y+16, x:x+west] = painted[y:y+north, x:x+16] = True
+    return ground, painted
+
+
+def area(game, number):
+    """The pieces and the tones of one of AREAS."""
+    ground, painted = floor(game, number)
     solid, drawn = walls(game, number)
-    foot = feet(solid, this.height)
-    shade = slide(foot) & ~(doorways(drawn) & ((foot > 0) | this.open))     # (a threshold is under the wall)
-    for x0, y0, x1, y1 in this.own:
-        shade[y0*16:y1*16, x0*16:x1*16] = False
-    shade &= ~np.isin(ground, list(this.empty))
-    shade = ~close(~close(shade, SLIT), SLIVER)
+    foot = feet(solid, AREAS[number].height)
+    shade = slide(foot) & ~(doorways(drawn) & (foot > 0))     # (a threshold is under the wall)
+    shade = ~close(~close(shade, SLIT), SLIVER) & ~painted
     seen = shade & ~drawn
     count = np.bincount(ground[seen], minlength=256)
     used = [n for n in range(32, 256) if count[n] > seen.sum()/5000]
-    return pieces(shade, drawn, this.slack), tones(game.get("PAL ", number), used, this.tones)
+    return pieces(shade, drawn, painted), tones(game.get("PAL ", number), used, AREAS[number].tones)
 
 
 def main():

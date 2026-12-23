@@ -25432,8 +25432,9 @@ align 2
 ; ---- WALL SHADOWS: SL's shadows on the floor, cast by the sequel's walls ----
 ; Shattered Lands draws its walls' shadows into its floor tiles. So does the sequel in most of its areas (the
 ; roosts, the mines, the wizard's halls), and nothing is added there: a second shade on top greyed the sand,
-; the clouds and the walls' own tops (2026-12-23). Tyr, the forest's ruins, the ruined keep and the tents have
-; none. There they are drawn into the floor as the game draws it, as DSCLOG's SHADOWS draws its figures'
+; the clouds and the walls' own tops (2026-12-23). Nor in the tents, whose carpets it would stop at: Shattered
+; Lands never shades a carpet. Tyr, the forest's ruins and the ruined keep have none, or a thin line of it along some of the
+; walls, which the table goes on from. There they are drawn into the floor as the game draws it, as DSCLOG's SHADOWS draws its figures'
 ; (dsclog.asm):
 ; the game draws a view of the map into a page of its planar (mode X) video memory, first the floor
 ; (DSUN.EXE 2B81Ch: all of the view, arguments page, camera x, y; 2B97Fh: a rectangle of it, page,

@@ -2,7 +2,8 @@
 from, read for the area editor's picture. playtest/wallshade.py makes it from the game's files.
 
 Most of the game's areas have their walls' shade in the floor tiles. A second one on top greyed the sand, the
-clouds and the walls' own tops, so those are in the table with no pieces.
+clouds and the walls' own tops, so those are in the table with no pieces. So are the tents: carpets cover most of
+their floor, and a carpet stays lit in shade (Shattered Lands' do).
 """
 from functools import lru_cache
 from pathlib import Path
@@ -11,8 +12,8 @@ import re
 from .areas import COLS, ROWS, SQ
 
 TABLE = Path(__file__).resolve().parents[1] / "dos" / "wall_shade.inc"
-# Their floors have shade already, or show nothing that a wall could shade: caves, clouds, lava, the void.
-OWN = (0x33, 0x34, 0x36, 0x38, 0x39, 0x3A, 0x3C, 0x3D, 0x3E, 0x3F, 0x41, 0x42, 0x43, 0x44, 0x45, 0xFF)
+# Their floors have shade already, or show nothing that a wall could shade: caves, clouds, lava, the void, carpets.
+OWN = (0x33, 0x34, 0x36, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F, 0x41, 0x42, 0x43, 0x44, 0x45, 0xFF)
 RIGHT = 0x8000      # with a piece's x: this end moves a pixel right on every row
 
 

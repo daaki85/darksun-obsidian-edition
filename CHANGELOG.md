@@ -61,9 +61,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **The walls' shade redrawn** (Wake of the Ravager, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
 helper lays beside walls came from the walk map's squares: too short for these walls, stepped at its ends, over the bushes, and
-on top of the shade most of the sequel's areas have painted in. It is now drawn only in the four areas that have none (Tyr, the
-forest ruins, the ruined keep, the tents), as Shattered Lands' artists drew theirs: from the ground a wall stands on, as long
-as the wall is tall, with slanted ends and a shade chosen for each colour of the ground. The other fifteen keep the game's own.
+on top of the shade most of the sequel's areas have painted in. It is now drawn only in the three areas that need it (Tyr, the
+forest ruins, the ruined keep), as Shattered Lands' artists drew theirs: from the ground a wall stands on, as long as the wall
+is tall, with slanted ends and a shade chosen for each colour of the ground. Where the floor has a thin line of shade painted
+along a wall, ours goes on from it in the same tones. The other sixteen areas look as the game was sold.
 The table is `dos/wall_shade.inc`, made by `playtest/wallshade.py`, and the area editor shows the same picture
 ([played](playtest/logs/2026-12-23-ravager-wall-shade.md)). **Dev**: `viewmatch.py` lays a picture of the game over the editor's.
 

@@ -94,12 +94,13 @@ loads it; rebuild with `nasm -f bin -o dos/DSCLOG2.EXE dos/dsclog2.asm`.
 **Which walls get shade, and what shape** (2026-12-23, logs/2026-12-23-ravager-wall-shade.md): the squares above are
 now only for maps made in the editor. In the sequel's own areas they were too short for walls three squares tall,
 started and ended in steps, shaded the bushes themselves, and lay on top of the shade that fifteen of the nineteen
-areas have painted into their tiles. Those fifteen now get none from DSCLOG2; 01h, 32h, 37h and 3Bh get theirs from a
+areas have painted into their tiles. Those fifteen now get none from DSCLOG2, nor do the tents (3Bh), where carpets
+cover the floor; 01h, 32h and 37h get theirs from a
 table (`dos/wall_shade.inc`), a few hundred pieces an area ([how it is made](../obsidian-edition/DEVELOPMENT-AREAS.md#wake-of-the-ravagers-own-areas)).
 A piece is some rows with a first and a last pixel, each end still or a pixel further right on every row.
 The colours are the area's own too, laid over DARK after WS_BUILD has made it; the figures' shadows
 there use them as well. To see it: `ravload.sh ravager-roost`, then `startat.py --rav 0x32 43 26 --shot FILE` (0x37 119
-55, 0x01 113 60, 0x3B 34 24). A jump to 0x32 45 24 can leave the leader shut in, and 0x37 107 47 starts a talk: start again after either.
+55, 0x01 113 60). A jump to 0x32 45 24 can leave the leader shut in, and 0x37 107 47 starts a talk: start again after either.
 
 **The figures' shadows at run time** (2026-11-26, logs/2026-11-26-ravager-figure-shadows.md): DSCLOG2's FIGURE
 SHADOWS draws in the walls' floor pass. **The sequel lets a picture go from memory whenever it wants room**: a picture

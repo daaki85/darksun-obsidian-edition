@@ -22,10 +22,10 @@ except ImportError:
 
 ASM = ROOT / "obsidian-edition" / "dos" / "dsclog2.asm"
 WOTR = os.environ.get("DSUN_WOTR")
-SHADED = {0x01, 0x32, 0x37, 0x3B}
+SHADED = {0x01, 0x32, 0x37}
 SIZE = COLS*SQ, ROWS*SQ
 DARK = bytes(max(c-1, 0) for c in range(256))       # a table of darker colours, as WS_BUILD would leave it
-GROUND = (40, 41, 58, 79, 230, 251)                 # some that take turns in one area or another, some that don't
+GROUND = (40, 41, 58, 79, 229, 251)                 # some that take turns in one area or another, some that don't
 
 
 def rows(pieces):
@@ -133,17 +133,30 @@ class HelperTests(unittest.TestCase):
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR not set")
 class GameFilesTests(unittest.TestCase):
-    def test_the_table_is_what_the_files_give(self):
+    @classmethod
+    def setUpClass(cls):
         try:
             import numpy  # noqa: F401
         except ImportError:
-            self.skipTest("numpy not installed")
+            raise unittest.SkipTest("numpy not installed")
         import importlib.util
         spec = importlib.util.spec_from_file_location("make_wallshade", ROOT / "playtest" / "wallshade.py")
-        maker = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(maker)
+        cls.maker = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.maker)
+
+    def test_the_table_is_what_the_files_give(self):
+        maker = self.maker
         self.assertEqual(wallshade.table({n: maker.area(maker.files(WOTR, n), n) for n in maker.AREAS}),
                          wallshade.TABLE.read_text())
+
+    def test_painted_shade_is_not_darkened_again(self):
+        """Two darknesses side by side showed as seams in Tyr's houses."""
+        for number in sorted(SHADED):
+            game = self.maker.files(WOTR, number)
+            painted, (_, drawn) = self.maker.floor(game, number)[1], self.maker.walls(game, number)
+            twice = [(y, a, b) for y, a, b in rows(wallshade.areas()[number][0])
+                     if (painted & ~drawn)[y, a:b+1].any()]
+            self.assertEqual(twice, [], hex(number))
 
 
 if __name__ == "__main__":
