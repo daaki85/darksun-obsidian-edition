@@ -1,0 +1,156 @@
+# New talk portraits for the people of Draj (2026-12-23)
+
+Daaki wants you to paint the talk portraits for the City of Draj chapter of Shattered Lands. Today its people borrow the portraits of other people in
+the game, and Daaki's rule is: "We shouldn't reuse portraits from other NPCs." There are **33 portraits in four batches**, the most important first.
+**Portraits only.** Claude does the code, maps, texts, stats and map figures.
+
+The pictures named below are in `img-2026-12-23-draj-portraits/`, next to this note.
+
+## The work
+
+- Repository `daaki85/darksun-obsidian-edition`. Branch from `origin/claude/draj-opens`, or from `obsidian-edition` once that branch has merged.
+- **One draft pull request for each batch**, for example from `codex/draj-portraits-1`. Finish batch 1 and wait for Daaki's word on it before you start
+  batch 2, so that a change of style costs five portraits and not 33.
+- Put **one sheet** in each pull request: every portrait at true size and at 4 times, next to its person's map figure and two or three of the game's own
+  portraits. Follow "Pull request images" in `AGENTS.md`.
+- **Do not merge without Daaki's OK.**
+
+## Size, colors and files
+
+- **32 x 32 pixels, all of them filled.** No transparent pixels, no border and no frame: the game draws the stone frame (`in-the-game.png`; the man in it
+  is today's borrowed portrait, and the white mark in his corner is only from a test).
+- The palette is `PAL ` 1 of `GPLDATA.GFF`. A portrait is shown in the colors of the map the party stands on, so use **only the numbers that are the same
+  on every map: 16-18, 20, 22-28, 30-79 and 128-222**. They are drawn in `safe-colors.png` and listed in `safe-colors.json`. There is no pure black among
+  them; 208 is the darkest grey.
+- The game's 112 portraits use 11 to 80 colors, and the middle one uses 37. **Aim for 35 to 60.**
+- Deliver two files for each person, with the names given below:
+  `obsidian-edition/art/grey-isles/sl/NAME/talk.png` (your 32 x 32 picture) and `obsidian-edition/art/grey-isles/sl/NAME/talk.chunk` (what the game reads).
+- `face.py` makes the `talk.chunk` files from the PNGs, stops on a wrong size or color, and draws a sheet. Copy it somewhere outside the repository and run
+  it in the `obsidian-edition` folder: `python3 /path/to/face.py /tmp/sheet.png /path/to/safe-colors.json kalkin maxtlixoco`.
+  Portraits need `icons.encode`. In a test, faces packed with `art.plnr_frames` left the frame empty in the game.
+- Draj is only in Shattered Lands, so no Wake of the Ravager versions are needed.
+
+## What earlier portraits taught us
+
+Daaki turned down three rounds of talk portraits. These were the reasons:
+
+1. **Too flat.** Faces of 8 to 12 colors looked like a cartoon. The game's faces have a lit side and a shadow side, with a dithered turn between them.
+2. **Lost eyes.** Each open eye needs a white or lit iris pixel and a dark pupil. No doubled or smeared eyes, and no single stray bright pixel in them.
+3. **Blotchy skin.** Patches of unrelated tones read as dirt. Keep one run of related skin tones, and change tone along the shape of the face.
+4. **Too close.** Keep the game's framing: the face fills most of the square, with some hair or headdress and a bit of neck and collar.
+5. **Background in the hair.** The background is plain or softly dithered, and the hair or headdress has a clear edge against it.
+6. **Women who looked like men.** No square jaw, and no shadow on the upper lip that could be a moustache.
+7. **Caricature.** Age, fear or cruelty comes from the eyes, brow and mouth, not from a huge nose or chin.
+
+**Judge each one at true size first**, next to the game's own, and only then enlarged.
+
+**Style to match**, in `stock-to-match.png` (the game's `PORT` numbers):
+
+- 4, 47, 110 and 74 for lit and shadow sides on a man's face
+- 56, 77, 48 and 81 for women; 77 also shows gold jewelry
+- 25, 40 and 92 for turbans and beards
+- 35 and 55 for bald heads, and 35 for marks on the skin
+- 16 and 63 for headdresses and strong color
+
+In `grey-isles-portraits.png`, our `patriarch`, `matriarch`, `daughter`, `druid`, `captain` and `relic-trader` are the level to reach. `kivssan` and
+`salt-guard` have too few colors.
+
+## Rules for all the people
+
+- **The portrait and the map figure must be the same person**: hair, headdress, clothes and their colors. The player sees both at once. The sheets
+  `1-people.png` to `4-people.png` show each figure as it is today, and the borrowed portrait on its left. **Don't copy the borrowed portrait.** It belongs
+  to somebody else.
+- Draji have coppery skin, a wide face, thin lips, dark eyes and little or no beard, and a citizen wears some headdress (Veiled Alliance, printed p. 40).
+  Where a figure has golden or brown hair, follow the figure. **Only warriors may wear more than one feather.** Slaves and captives wear no jewelry.
+- No two of the 33 may look like one face with other hair. Change the angle, age, build and expression.
+- Several people wear the same body on the map, so the portrait is where they become different people.
+- The books are for looking up. Don't copy a book picture, and never put a book page, a game file, or a picture taken out of a game file into the
+  repository as an asset. Screenshots and review sheets are fine.
+
+## Batch 1: the five
+
+Daaki has settled the looks of Kalkin (`kalkin-figure.png`), Maxtlixoco (`maxtlixoco-figure.png`) and Tionaca (`five-new-figures.png`). `1-people.png` still
+shows the old figures of the last two. The eyes of the figures may still change, and that doesn't touch the portraits. **Chimali's figure isn't settled**, so paint the
+other four first.
+
+**1. `kalkin`, Count Kalkin.** A noble guest in a merchant house's villa. The war is lost, Tectuktitlay is looking for somebody to blame, and the Count can't leave.
+He has written a letter that would ruin another man, and doesn't dare to send it. Black hair to the shoulders, gold headcloth with one turquoise stone and **one green feather**, clean-shaven. Turquoise cloak, yellow
+shirt, silver necklace with one blue-green stone. **An ordinary, rather small chin.** Daaki sent back an earlier figure because the chin was too big.
+He speaks without contractions, stiffly, and shouts when he is afraid. He can be a frightened man or a vicious one, so give him pride with fear under it.
+Figure: `kalkin-figure.png`. He is in no book.
+
+**2. `maxtlixoco`, Maxtlixoco.** The high templar and the last fight. A lean man near 60, coppery skin, hard lines. He wears the **Jaguar Helm**: the skull and
+hide of a white jaguar, bone white with dark spots and green eyes, its fangs above his brow and his face open below. A shirt of white bone scales over a **blue robe**, so
+show scales at the neck and blue at the shoulders. The robe's gold belt and hem are too low for the portrait. No cloak. The helm's icon is
+`art/grey-isles/items/sl/jaguar-helm.chunk`. He is zealous and cruel, and he exclaims. He enjoys this. Veiled Alliance, printed p. 39, gives his rank and no
+looks. For the helm see the Complete Gladiator's Handbook, printed p. 125.
+
+**3. `tionaca`, Queen Tionaca.** Tectuktitlay's wife, who plots against him. She was born in Raam to parents from Balic, so she is **paler than the Draji**, and
+her people call her the Flame Woman for her **red hair**, which is long and loose. About 38. A tall gold headdress like a crown with one turquoise stone, a gold
+collar, a jade green gown. She is cold, exact and always calculating. She is beautiful, and she isn't smiling. Veiled Alliance, printed p. 39 and 45.
+
+**4. `chimali`, Chimali Zaachila. Paint her last, after a new note with her colors.** She is a wizard and leads the Veiled Alliance in hiding under the pyramid.
+Daaki chose the book's look for her, and that stays: an impressive old Draji woman who looks wise and trustworthy. Coppery, lined skin and dark eyes. Long black hair
+in a topknot, held by a wide copper band. A bright smock and a fringed poncho. She is calm and warm, and sounds sure even when she isn't. Veiled Alliance, printed
+p. 43. Claude is still redrawing her map figure, and **the colors of her clothes aren't final**. Ignore the golden-haired figure in `1-people.png`.
+
+**5. `tectuktitlay`, Tectuktitlay, the sorcerer-king.** He has no figure. Only his voice is heard, with this portrait. He is broad and jowly, with thick lips, a flat nose,
+narrow eyes and sharp cheekbones; the Black Guards share his features (Veiled Alliance, printed p. 41). He calls himself Father of Life and Master of the Two Moons, so give
+him the richest headdress of all: gold, many feathers (he is the great warrior), and two moons if they read at this size. He is turning into a dragon and hides it with
+an illusion (Dragon Kings, printed p. 10), so **he looks human, with one thing wrong**, such as eyes that are too bright or a hint of scale at the
+temple. He plays the kind host: "Visitors! Come in, come in." He smiles, and nothing about it is safe.
+
+## Batch 2: the other named people
+
+Daaki has approved the new figures of Tlotipec and Cocoton, in `five-new-figures.png`. `2-people.png` still shows the old ones.
+
+| File name | Who | Looks | How they speak |
+| --- | --- | --- | --- |
+| `ydris` | Ydris, who runs the villa of House Tsalaxa | About 50, pale turban, short dark beard, blue-violet robe. He is the brother of the Isles' `patriarch`: the same brow and nose, but neater and cooler. | Urbane, businesslike |
+| `balint` | Balint, a templar who hides grain | Heavy, 55 to 60, red-orange and gold templar headdress, dark blue-grey cloak | Greedy and blustering, to hide his fear |
+| `izel` | Izel, the templar at the market post, a woman | About 35, thin and tired, the same templar dress as Balint | Short, sharp, resentful |
+| `xicotencatl` | Xicotencatl, who feeds the jaguars and helps the Alliance | Young, reddish-brown hair, blue-grey mail, weathered. A healed claw mark would suit him. Veiled Alliance, printed p. 46 | Careful, dry |
+| `nauhyotl` | Nauhyotl, a wizard who took a templar's gold | Young, thin, golden hair to the shoulders, brown leather, a **stare like an owl's**. Veiled Alliance, printed p. 45 | Nervous, guilty |
+| `tlotipec` | Tlotipec, once a slaver, who now teaches slaves in secret | Old and lined, cream turban with one small stone, grey-white hair to the neck, no beard, worn **plum** robe | Gentle |
+| `cocoton` | Cocoton, a mul who carries the sick | Big and bald, copper skin, padded cream cloth at the collar, thin blue war signs at the shoulders, with skin between the lines. He looks slow, and he isn't. Veiled Alliance, printed p. 44 | Few words, quiet |
+
+## Batch 3: traders and townsfolk
+
+| File name | Who | Looks | How they speak |
+| --- | --- | --- | --- |
+| `obsidian-smith` | The Obsidian Smith | 50, broad, brown headcloth and leather, small old cuts on the face, bright eyes | Loud, keen: thirty years at the work |
+| `weaver` | The Weaver, who hides a girl in the back room | Woman about 45, long dark brown hair, brown leather | Wary, hushed |
+| `bartender` | The Bartender of the Headless Giant | Round, red in the cheeks, brown headcloth and leather | Jovial, broke |
+| `dyer` | The Dyer | 30, thin, brown headcloth, a smear of green dye on one cheek | Friendly, worried about his sister |
+| `potter` | The Potter | 60, narrow face, brown headcloth, grey clay dust | Anxious |
+| `fruit-seller` | The Fruit Seller | Woman about 25, long golden hair, brown leather, plump, sunburnt | Bright, cheeky |
+| `cloak-seller` | The Cloak Seller | Woman about 45, long golden hair, a strip of fine blue cloth at the neck, shrewd | Brisk, selling |
+| `hungry-woman` | The Hungry Woman | About 35, loose golden hair, hollow cheeks and eyes | Desperate |
+| `deserter` | The Deserter | 25, reddish-brown hair, blue-grey mail, unshaven, a bruise | Ashamed, defiant: "I ran. Everybody ran!" |
+| `draj-serf` | The Serf who walked to Teaquetzl for help | 40, long brown hair, bare shoulders, dust and sweat | Worn out, earnest |
+| `sick-wizard` | The Sick Wizard | 50, long brown hair, bare shoulders, grey under the eyes, half asleep | Lost: "What day is it?" |
+| `kitchen-slave` | The Kitchen Slave | Boy of about 15, brown headcloth, thin | Eager, scared of the cook |
+| `draj-cook` | The villa's Cook | Man of 50, thick neck, brown headcloth, sweat, scowl | Bossy |
+
+## Batch 4: one face for each kind
+
+These have no names, and every man of the kind shows the same portrait. Give them a face you can meet twice, without a mark that only one man would have.
+
+| File name | Who | Looks | How they speak |
+| --- | --- | --- | --- |
+| `jaguar-warrior` | The Jaguar Warriors. Their new figure, approved, is in `five-new-figures.png`. | A golden jaguar pelt with dark spots, its head worn as a hood with the fangs above the brow, and a hard Draji face open below. Brown leather, no feather. It must not be mistaken for Maxtlixoco's white helm. | Barked orders |
+| `moon-priest` | The Moon Priests, templars of the pyramid | Man of 40, shaven, red-orange and gold headdress, blue-grey cloak, a small yellow moon if it reads | Haughty, bored |
+| `villa-guard` | The House Guards at the villa | Black hair, blue-grey mail, a heavy watchful face | Curt |
+| `draj-slave` | Slaves in the market, villa and pyramid | Man of 30, long brown hair, bare shoulders | Quick whispers, sudden hope |
+| `market-captive` | Captives from the market pen | Man of 45, long brown hair, broad and frightened | Pleading |
+| `pens-captive` | Captives from the old slave pens | Man of 25, long brown hair, thin, a split lip | Bitter jokes |
+| `garden-captive` | Captives at the pyramid | Man of 35, long brown hair, scrubbed clean and pale with fear: they were washed for the sacrifice | Whispers |
+| `hired-knife` | Three hired killers | Man of 35, long dark brown hair, brown leather, a crooked nose | Cheerful menace |
+
+The three captives end up living in the same village, so **they must be three clearly different men**.
+
+## What to leave alone
+
+- Code, tests, map layouts (`areas/sl/draj-*.json`), texts, stats, item icons and map figures. Claude adds the names to the game after Daaki's OK.
+- The portraits that stay: Pehtucl, Kurzak, Ylakez, Cuetzal and the city's steel-helmed guards.
+- Every other `talk.chunk`, and all of Wake of the Ravager.
