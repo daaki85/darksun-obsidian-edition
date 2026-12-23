@@ -423,7 +423,7 @@
           }
         ]
       },
-      "caught": {"actions": [{"say": "I walked five days to find you, and you rob me?!"}]}
+      "caught": {"actions": [{"say": "I walked five days to find you, and this is what I get?!"}]}
     },
     {
       "at": [736, 1344, 126],
@@ -512,7 +512,7 @@
         "name": "Captive"
       },
       "gear": {},
-      "caught": {"actions": [{"say": "You saved my life! You don't get my purse, too!"}]}
+      "caught": {"actions": [{"say": "I only got out with my shirt! Let go of it!"}]}
     },
     {
       "at": [768, 1312, 190],

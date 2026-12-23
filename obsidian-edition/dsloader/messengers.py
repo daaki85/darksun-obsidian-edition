@@ -98,7 +98,8 @@ LETTERS = 4
 UNSENT, UNSENT_NAME = 30063, 395  # his fifth: its object, and its entry in the NAME chunk (below islesart.NAMES')
 NAMES = {UNSENT_NAME: b"Unsent Letter"}
 UNSENT_TEXT = ("To the Mighty and Omnipotent Tectuktitlay: The slaves who led the villages came out of your own pens. "
-               "Templar Pehtucl told me so himself. Did he ever tell you? I would have told you sooner, but")
+               "Templar Pehtucl told me so himself, before the last battle. Did he ever tell you? I would have told you "
+               "sooner, but")
 UNSENT_ENDS = "The letter stops there."
 OBJECTS = tuple(m.obj for m in PEOPLE) + tuple(m.letter for m in PEOPLE) + (UNSENT,)
 AREAS = tuple(m.area for m in MESSENGERS)

@@ -122,7 +122,7 @@ leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of
   resistance to spells on the mind). A failed pick, a demand for the letter or a blow brings his guards.
 - **The letter** says that the slaves who led the villages came out of Pehtucl's pens, and that Pehtucl knew.
   - **Izel** has both men locked up and takes the pens: Pehtucl in the middle cell (50, 45) with Kalkin (52, 46). The key to the captives'
-    chains comes with it. A word to her then puts Kurzak back in charge (50, 35).
+    chains comes with it. A word to her then puts Kurzak back in charge (50, 35). She talks of them as locked up once the party has left the market.
   - **Pehtucl** gives the key for it, or 1,000 ceramic if the pens are empty, shouts at Kalkin and takes his ink.
   - Whoever of the two is dead is left out: a cell with one man in it, or with none.
 - The six warriors on the stair come to the last battle in every case.
@@ -254,10 +254,10 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
 | 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
 | 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
 | 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's) |
-| 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak |
+| 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
 
-Free: 214 bits 4 to 15 and 215 bits 13 to 15. The files need each other (`requires`), and the villa the
-Isles' `merchants-isle.json`, so the Loader takes all or none.
+Free: 214 bits 4 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json`, so the Loader
+takes all or none.
 
 ## Where things are (columns, rows)
 

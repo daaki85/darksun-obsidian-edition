@@ -3140,9 +3140,7 @@
       ],
       "gear": {},
       "attacked": {"actions": [{"fight": ["self", "Hall priests"]}]},
-      "caught": {
-        "actions": [{"say": "That hand goes on the altar tonight! Kill them!"}, {"fight": ["self", "Hall priests"]}]
-      }
+      "caught": {"actions": [{"say": "That hand goes on the altar tonight!"}, {"fight": ["self", "Hall priests"]}]}
     },
     {
       "at": [1584, 1296, 321],
@@ -3495,7 +3493,7 @@
         }
       ],
       "gear": {},
-      "caught": {"actions": [{"say": "Quiet, you fool! You'll set off the jaguars!"}]}
+      "caught": {"actions": [{"say": "The jaguars have better manners than you!"}]}
     },
     {
       "at": [528, 1472, 118],
@@ -3921,10 +3919,7 @@
       "gear": {},
       "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]},
       "caught": {
-        "actions": [
-          {"say": "Give me that hand, thief, and I'll cut it off for you!"},
-          {"fight": ["self", "Stair guards"]}
-        ]
+        "actions": [{"say": "I've been so bored on this stair! Thank you, thief!"}, {"fight": ["self", "Stair guards"]}]
       }
     },
     {
@@ -3987,7 +3982,9 @@
       "loot": [1013, 1022, 1023, 1026],
       "gear": {},
       "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]},
-      "caught": {"actions": [{"say": "They only came to rob us! Kill them!"}, {"fight": ["self", "Stair guards"]}]}
+      "caught": {
+        "actions": [{"say": "There's a whole temple to rob, and you picked me?!"}, {"fight": ["self", "Stair guards"]}]
+      }
     },
     {
       "at": [1424, 704, 272],
@@ -4550,7 +4547,7 @@
       },
       "caught": {
         "actions": [
-          {"say": "You got past all my guards to pick my pocket? Kill them!"},
+          {"say": "I eat in here, I sleep in here, and now I get robbed in here!"},
           {
             "fight": ["self", "High templar", "Basin priests", "Basin guards", "Stair guards", "Garden guards"]
           }
@@ -4967,7 +4964,7 @@
         "base CHA": 10
       },
       "gear": {},
-      "caught": {"actions": [{"say": "Leave me alone! I've got enough trouble!"}]}
+      "caught": {"actions": [{"say": "That money was for whoever got us out of here!"}]}
     },
     {
       "at": [320, 1104, 127],
@@ -5001,7 +4998,7 @@
         "base CHA": 10
       },
       "gear": {},
-      "caught": {"actions": [{"say": "Thief! Oh no, the priests heard that!"}]}
+      "caught": {"actions": [{"say": "Get off me! I'm still wet from the washing!"}]}
     },
     {
       "at": [336, 1152, 126],
@@ -5201,7 +5198,7 @@
       ],
       "gear": {},
       "attacked": {"actions": [{"fight": ["self", "Moon priests"]}]},
-      "caught": {"actions": [{"say": "My list! Let go of my list! Kill them!"}, {"fight": ["self", "Moon priests"]}]}
+      "caught": {"actions": [{"say": "My list! Let go of my list!"}, {"fight": ["self", "Moon priests"]}]}
     },
     {
       "at": [320, 1376, 321],
@@ -5229,10 +5226,7 @@
       "gear": {},
       "attacked": {"actions": [{"fight": ["self", "Moon priests"]}]},
       "caught": {
-        "actions": [
-          {"say": "Thieves? I only came down here to wash people! Kill them!"},
-          {"fight": ["self", "Moon priests"]}
-        ]
+        "actions": [{"say": "Thieves? I only came down here to wash people!"}, {"fight": ["self", "Moon priests"]}]
       }
     }
   ],

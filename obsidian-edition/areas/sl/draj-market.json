@@ -3066,7 +3066,10 @@
                           {
                             "when": {
                               "ask": "The grate leads down to the sewers. Do you climb down?",
-                              "actions": [{"move": [40, 121, 41]}]
+                              "actions": [
+                                {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                                {"move": [40, 121, 41]}
+                              ]
                             }
                           }
                         ],
@@ -3094,7 +3097,10 @@
               {
                 "when": {
                   "ask": "The grate leads down to the sewers. Do you climb down?",
-                  "actions": [{"move": [40, 121, 41]}]
+                  "actions": [
+                    {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                    {"move": [40, 121, 41]}
+                  ]
                 }
               }
             ]
@@ -3121,7 +3127,10 @@
                           {
                             "when": {
                               "ask": "The gate opens on the sorcerer-king's pyramid. Do you go in?",
-                              "actions": [{"move": [48, 83, 93]}]
+                              "actions": [
+                                {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                                {"move": [48, 83, 93]}
+                              ]
                             }
                           }
                         ],
@@ -3136,7 +3145,10 @@
               {
                 "when": {
                   "ask": "The gate opens on the sorcerer-king's pyramid. Do you go in?",
-                  "actions": [{"move": [48, 83, 93]}]
+                  "actions": [
+                    {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                    {"move": [48, 83, 93]}
+                  ]
                 }
               }
             ]
@@ -3150,7 +3162,7 @@
         {
           "when": {
             "ask": "The alley leads to the villa of House Tsalaxa. Do you go on?",
-            "actions": [{"move": [47, 4, 45]}]
+            "actions": [{"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}}, {"move": [47, 4, 45]}]
           }
         }
       ]
@@ -3191,7 +3203,10 @@
         {
           "when": {
             "ask": "This corridor leads down to the slave pens. Do you go on?",
-            "actions": [{"move": [41, 113, 27]}]
+            "actions": [
+              {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+              {"move": [41, 113, 27]}
+            ]
           }
         }
       ]
@@ -3445,7 +3460,10 @@
       },
       "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]},
       "caught": {
-        "actions": [{"say": "You're robbing a guard? You must be new here!"}, {"fight": ["self", "Gate guards"]}]
+        "actions": [
+          {"say": "I stand here all day, and you think I won't notice that?!"},
+          {"fight": ["self", "Gate guards"]}
+        ]
       }
     },
     {
@@ -4282,7 +4300,7 @@
         "actions": [{"say": "These cloaks came in before the war. When they're gone, they're gone!"}]
       },
       "face": 52,
-      "caught": {"actions": [{"say": "That cloak isn't for sale! I'm wearing it! Thief!"}]}
+      "caught": {"actions": [{"say": "That cloak isn't for sale! I'm wearing it!"}]}
     },
     {
       "at": [1664, 432, 321],
@@ -4291,6 +4309,26 @@
       "sheet": {"name": "Izel", "WIS": 15, "base WIS": 15, "CHA": 14, "base CHA": 14},
       "face": 97,
       "talk": [
+        {
+          "text": "Be quiet. I'm writing to Tectuktitlay, and I want every word right.",
+          "if": "Izel has letter",
+          "unless": "Izel settled",
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "Goodbye."}
+          ]
+        },
         {
           "text": "The pens are mine now. It's a pity you killed everybody I wanted to put in them.",
           "if": ["Izel has letter", "Count dead", "Old master dead"],
@@ -4371,7 +4409,7 @@
           "text": "The stores are mine now. You'll get no thanks for it, so don't stand there waiting.",
           "if": "Izel has tally",
           "answers": [
-            {"text": "  Read this letter.", "next": "read-tally", "if": {"has": 30063}},
+            {"text": "  Read this letter. Count Kalkin wrote it.", "next": "read-tally", "if": {"has": 30063}},
             {"text": "  Is Tectuktitlay back?", "next": "king"},
             {"text": "Goodbye."}
           ]
@@ -4379,7 +4417,18 @@
         {
           "text": "You're tracking sand on my floor. What do you want?",
           "answers": [
-            {"text": "  Read this letter.", "next": "read", "if": {"has": 30063}, "unless": "Izel has tally"},
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read",
+              "if": {"has": 30063},
+              "unless": ["Izel has tally", "Old master dead"]
+            },
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read-dead",
+              "if": [{"has": 30063}, "Old master dead"],
+              "unless": "Izel has tally"
+            },
             {"text": "  Pehtucl wrote this letter.", "next": "first-letter", "if": {"has": 30058}},
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
@@ -4432,6 +4481,16 @@
         {
           "id": "read",
           "text": "So Pehtucl knew! I've waited years for him to make a mistake like this. I'll finish the letter myself.",
+          "actions": [
+            {"take": 30063},
+            {"set": "Izel has letter"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "read-dead",
+          "text": "So Pehtucl knew! He was lucky to die before I read this. I'll finish the letter myself.",
           "actions": [
             {"take": 30063},
             {"set": "Izel has letter"},
@@ -4535,7 +4594,7 @@
         }
       ],
       "gear": {},
-      "caught": {"actions": [{"say": "Look at me! Do I look like I've got anything? Thief!"}]}
+      "caught": {"actions": [{"say": "There's nothing in there but crumbs, and I want them!"}]}
     },
     {
       "at": [208, 896, 190],
@@ -4990,7 +5049,9 @@
         ]
       },
       "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]},
-      "caught": {"actions": [{"say": "Hey! Whose fingers are those? Thieves!"}, {"fight": ["self", "Pen watch"]}]}
+      "caught": {
+        "actions": [{"say": "I thought that was a rat in my pocket! It's a thief!"}, {"fight": ["self", "Pen watch"]}]
+      }
     },
     {
       "at": [1472, 1360, 126],
@@ -5097,7 +5158,7 @@
         "INT": 9
       },
       "gear": {},
-      "caught": {"actions": [{"say": "Guards! Guards! They're robbing me!"}]}
+      "caught": {"actions": [{"say": "You're robbing the pen? They only put poor people in here!"}]}
     },
     {
       "at": [1472, 1392, 190],
@@ -5503,7 +5564,11 @@
         {
           "id": "in",
           "text": "Keep your heads down. If anybody asks, you're helping me carry the meat.",
-          "actions": [{"set": "Keeper inside"}, {"move": [48, 115, 80]}]
+          "actions": [
+            {"set": "Keeper inside"},
+            {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+            {"move": [48, 115, 80]}
+          ]
         }
       ],
       "gear": {},
@@ -5559,8 +5624,7 @@
         "base INT": 7,
         "race": 12,
         "name": "House Giant"
-      },
-      "caught": {"actions": [{"say": "That tickles! Hey! You're stealing!"}]}
+      }
     },
     {
       "at": [416, 928, 110],
@@ -5586,8 +5650,7 @@
         "base INT": 7,
         "race": 12,
         "name": "House Giant"
-      },
-      "caught": {"actions": [{"say": "They're robbing me! Can I hit them now?"}]}
+      }
     },
     {
       "at": [400, 960, 110],
@@ -5613,8 +5676,7 @@
         "base INT": 7,
         "race": 12,
         "name": "House Giant"
-      },
-      "caught": {"actions": [{"say": "I'm slow, but I'm not that slow!"}]}
+      }
     },
     {
       "at": [336, 928, 100],
@@ -5640,8 +5702,7 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": [],
-      "caught": {"actions": [{"say": "I just saved your life, thief!"}]}
+      "loot": []
     },
     {
       "at": [448, 912, 100],
@@ -5667,8 +5728,7 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": [],
-      "caught": {"actions": [{"say": "Ydris pays me by the day! Hands off my pay!"}]}
+      "loot": []
     },
     {
       "at": [352, 960, 100],
@@ -5694,8 +5754,7 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": [],
-      "caught": {"actions": [{"say": "At a time like this?! Thief!"}]}
+      "loot": []
     },
     {
       "at": [336, 960, 213],
@@ -5958,7 +6017,7 @@
         "name": "Hungry Woman"
       },
       "gear": {},
-      "caught": {"actions": [{"say": "Look at me! Do I look like I've got anything? Thief!"}]}
+      "caught": {"actions": [{"say": "There's nothing in there but crumbs, and I want them!"}]}
     },
     {
       "at": [432, 896, 205],
@@ -6065,6 +6124,7 @@
     "Izel has tally": "draj-villa.json",
     "Tally found": "draj-villa.json",
     "Izel has letter": "draj-villa.json",
+    "Izel settled": "draj-villa.json",
     "Count dead": "draj-villa.json",
     "Kurzak has keys": "draj-villa.json",
     "Met Kurzak": "draj-villa.json",

@@ -30,6 +30,7 @@
     "Kurzak spared": "draj-villa.json",
     "Kurzak has keys": "draj-villa.json",
     "Met Kurzak": "draj-villa.json",
+    "Met Kalkin": "draj-villa.json",
     "Kurzak roll": "draj-villa.json",
     "Keys roll": "draj-villa.json",
     "Cell roll": "draj-villa.json",
@@ -124,7 +125,7 @@
         },
         {
           "id": "new-key",
-          "text": "The new templar has it. She put Pehtucl in the next cell, and he cried all night.",
+          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
           "answers": [
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
@@ -219,7 +220,7 @@
         },
         {
           "id": "new-key",
-          "text": "The new templar has it. She put Pehtucl in the next cell, and he cried all night.",
+          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
           "answers": [
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
@@ -259,7 +260,7 @@
         }
       ],
       "gear": {},
-      "caught": {"actions": [{"say": "I told everybody you'd come back for us, and you came to rob us!"}]}
+      "caught": {"actions": [{"say": "We thought you were dead! Now you come back, and you rob us?!"}]}
     },
     {
       "at": [960, 752, 190],
@@ -314,7 +315,7 @@
         },
         {
           "id": "new-key",
-          "text": "The new templar has it. She put Pehtucl in the next cell, and he cried all night.",
+          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
           "answers": [
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
@@ -409,7 +410,7 @@
         },
         {
           "id": "new-key",
-          "text": "The new templar has it. She put Pehtucl in the next cell, and he cried all night.",
+          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
           "answers": [
             {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
             {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
@@ -639,7 +640,7 @@
       },
       "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]},
       "caught": {
-        "actions": [{"say": "Over here! I've caught one! Help me hold them!"}, {"fight": ["self", "Pens guards"]}]
+        "actions": [{"say": "Over here! I've caught a thief! Help me hold on!"}, {"fight": ["self", "Pens guards"]}]
       }
     },
     {
@@ -699,12 +700,12 @@
       },
       "talk": [
         {
-          "text": "The count and I had a long talk. I did the talking.",
+          "text": "I burned that letter, and I stirred the ashes.",
           "if": ["Pehtucl has letter", "Old pens freed"],
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "The count and I had a long talk. I did the talking. Now take those four slaves and go!",
+          "text": "I burned that letter, and I stirred the ashes. Now take those four slaves and go!",
           "if": "Pehtucl has letter",
           "answers": [{"text": "We're going. Goodbye."}]
         },
@@ -752,7 +753,12 @@
             {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
             {"text": "  We want the people in that cell.", "next": "want", "unless": "Basin done"},
             {"text": "  We want the people in that cell.", "next": "left", "if": "Basin done"},
-            {"text": "  Where's Kurzak?", "next": "kurzak-cell", "if": "Kurzak spared"},
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak-cell",
+              "if": "Kurzak spared",
+              "unless": "Met Kurzak"
+            },
             {
               "text": "  Where's Kurzak?",
               "next": "kurzak-dead",
@@ -766,7 +772,7 @@
         },
         {
           "id": "letter",
-          "text": "Kalkin wrote this? And he didn't even finish it!",
+          "text": "Kalkin wrote this? I knew he'd sell me to save himself!",
           "actions": [
             {"take": 30063},
             {"set": "Pehtucl has letter"},
@@ -789,24 +795,24 @@
           "text": "In a cell. Somebody had to be blamed for you, and it wasn't going to be me.",
           "answers": [
             {
-              "text": "  We want the people in that cell.",
+              "text": "  We want the slaves you have chained up.",
               "next": "want",
               "unless": ["Basin done", {"fact": 218}]
             },
             {
-              "text": "  We want the people in that cell.",
+              "text": "  We want the slaves you have chained up.",
               "next": "left",
               "if": "Basin done",
               "unless": {"fact": 218}
             },
             {
-              "text": "  We want the people in that cell.",
+              "text": "  We want the slaves you have chained up.",
               "next": "dear",
               "if": {"fact": 218},
               "unless": "Basin done"
             },
             {
-              "text": "  We want the people in that cell.",
+              "text": "  We want the slaves you have chained up.",
               "next": "dear-left",
               "if": [{"fact": 218}, "Basin done"]
             },
@@ -850,7 +856,12 @@
               "if": "Kurzak asked",
               "unless": "Kurzak spared"
             },
-            {"text": "  Where's Kurzak?", "next": "kurzak-cell", "if": "Kurzak spared"},
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak-cell",
+              "if": "Kurzak spared",
+              "unless": "Met Kurzak"
+            },
             {
               "text": "  We want the people in that cell.",
               "next": "dear",
@@ -1010,13 +1021,13 @@
       "killed": {"actions": [{"set": "Old master dead"}]},
       "talk": [
         {
-          "text": "Izel comes down every morning to ask me how I slept.",
+          "text": "Izel came down here just to ask me how I slept.",
           "if": "Count dead",
           "answers": [{"text": "Goodbye."}]
         },
         {"text": "I've been dead. It was quieter.", "if": {"fact": 218}, "answers": [{"text": "Goodbye."}]},
         {
-          "text": "Take the count out of here! He talks all day, and then he talks in his sleep!",
+          "text": "Take the count out of here! He hasn't stopped talking since they locked the door!",
           "answers": [{"text": "Goodbye."}]
         }
       ],
@@ -1046,12 +1057,12 @@
       "killed": {"actions": [{"set": "Count dead"}]},
       "talk": [
         {
-          "text": "I gave you a room! I called you my friends!",
+          "text": "I paid you in gems, and you gave me to Izel!",
           "if": "Count helped",
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Kurzak spits in our water. I have seen him do it!",
+          "text": "Kurzak spits in my water. I have seen him do it!",
           "if": "Kurzak has keys",
           "answers": [{"text": "Goodbye."}]
         },
@@ -1085,7 +1096,7 @@
         },
         {
           "id": "money",
-          "text": "Pehtucl says I took money to open the grate. I took money for everything BUT the grate!",
+          "text": "Pehtucl said I took money to open the grate. I took money for everything BUT the grate!",
           "answers": [
             {"text": "  Did he tell Tectuktitlay about us?", "next": "tell"},
             {"text": "  Do you want to get out of here?", "next": "job", "if": "Pens key"},
@@ -1100,7 +1111,14 @@
         {
           "id": "count",
           "text": "Some count called Kalkin. I handed Pehtucl's letters to the messenger myself.",
-          "answers": [{"text": "  Where is Kalkin now?", "next": "where"}, {"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "where",

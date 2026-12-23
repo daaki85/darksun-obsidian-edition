@@ -3047,6 +3047,9 @@
     "Kurzak spared": {"number": 215, "bit": 10},
     "Kurzak has keys": {"number": 215, "bit": 11},
     "Met Kurzak": {"number": 215, "bit": 12},
+    "Necklace missed": {"number": 215, "bit": 13},
+    "Count called brave": {"number": 215, "bit": 14},
+    "Izel settled": {"number": 215, "bit": 15},
     "Kurzak roll": {"number": 214, "bit": 0},
     "Keys roll": {"number": 214, "bit": 1},
     "Cell roll": {"number": 214, "bit": 2},
@@ -3057,6 +3060,7 @@
     "Alliance folk": {"number": 197, "bit": 13}
   },
   "shared": {
+    "Old master dead": "draj-market.json",
     "Met Xicotencatl": "draj-market.json",
     "Keeper inside": "draj-market.json",
     "Met Ylakez": "draj-market.json",
@@ -3773,6 +3777,11 @@
           ]
         },
         {
+          "text": "My letter is gone, and now Pehtucl is dead. Keep away from me!",
+          "if": ["Pehtucl has letter", "Old master dead"],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "Pehtucl was here. He shouted at me for an hour. What did you give him?",
           "if": "Pehtucl has letter",
           "answers": [{"text": "  Your letter.", "next": "ink"}, {"text": "Goodbye."}]
@@ -3780,19 +3789,23 @@
         {
           "text": "My necklace is gone! Tectuktitlay can hear every word I think!",
           "if": {"has": {"item": "kalkin-necklace"}},
-          "actions": [{"set": "Met Kalkin"}],
+          "actions": [{"set": "Necklace missed"}],
           "answers": [
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter"},
-            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {"text": "  We have a letter of yours.", "next": "give3", "if": ["Met Kalkin", {"has": 30061}]},
             {
               "text": "  We have a letter of yours.",
               "next": "give2",
-              "if": {"has": 30060},
+              "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
-            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
-            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": ["Met Kalkin", {"has": 30058}]},
+            {
+              "text": "  Pehtucl wrote to you after the war.",
+              "next": "give4",
+              "if": ["Met Kalkin", {"has": 30062}]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -3836,11 +3849,11 @@
           ]
         },
         {
-          "text": "Did you hear that scream? I have not slept since. What do you want now?",
+          "text": "I heard Tectuktitlay scream, and I have not slept since. What do you want now?",
           "if": ["Met Kalkin", "Basin done"],
           "answers": [
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
             {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
               "text": "  We have a letter of yours.",
@@ -3854,11 +3867,11 @@
           ]
         },
         {
-          "text": "You again? Keep your voices down. The servants listen to everything.",
+          "text": "You again? The servants have started to ask me who you are.",
           "if": "Met Kalkin",
           "answers": [
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
             {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
               "text": "  We have a letter of yours.",
@@ -3877,7 +3890,7 @@
           "actions": [{"set": "Met Kalkin"}],
           "answers": [
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
             {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
               "text": "  We have a letter of yours.",
@@ -3892,20 +3905,10 @@
         },
         {
           "text": "You are not the servants. Did Tectuktitlay send you?",
-          "actions": [{"set": "Met Kalkin"}],
           "answers": [
             {"text": "  No. We got out of the slave pens.", "next": "pens"},
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter"},
-            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
-            {
-              "text": "  We have a letter of yours.",
-              "next": "give2",
-              "if": {"has": 30060},
-              "unless": {"has": 30061}
-            },
-            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
-            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
             {"text": "Goodbye."}
           ]
         },
@@ -3919,9 +3922,10 @@
         {
           "id": "pens",
           "text": "Out of the pens? Pehtucl told me about you! Do not come any closer!",
+          "actions": [{"set": "Met Kalkin"}],
           "answers": [
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
             {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
               "text": "  We have a letter of yours.",
@@ -3937,6 +3941,7 @@
         {
           "id": "who",
           "text": "I am Count Kalkin. My lands lie on the northern trade route, a long way from here.",
+          "actions": [{"set": "Met Kalkin"}],
           "answers": [
             {"text": "  Why are you in Draj?", "next": "why"},
             {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
@@ -3946,6 +3951,15 @@
               "if": {"letter": 3},
               "unless": {"letter": 2}
             },
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
             {"text": "Goodbye."}
           ]
         },
@@ -3968,14 +3982,18 @@
           "id": "war-lost",
           "text": "I sent my men, and I wrote to Pehtucl that they were coming. Not one guide met them on the road!",
           "answers": [
-            {"text": "  We stopped your messenger.", "next": "you", "unless": {"has": 30061}},
+            {
+              "text": "  We stopped your messenger.",
+              "next": "you",
+              "unless": [{"has": 30061}, "Count called brave"]
+            },
             {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "you",
-          "text": "That was you? Pehtucl tells the whole court that I never sent a single man!",
+          "text": "That was you? Pehtucl told the whole court that I never sent a single man!",
           "answers": [{"text": "  Why don't you go home?", "next": "home"}, {"text": "Goodbye."}]
         },
         {
@@ -3985,9 +4003,9 @@
             {
               "text": "  Can't he read your mind?",
               "next": "mind",
-              "unless": {"has": {"item": "kalkin-necklace"}}
+              "unless": [{"has": {"item": "kalkin-necklace"}}, "Necklace missed"]
             },
-            {"text": "  What are you writing?", "next": "letter", "unless": "Count helped"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
             {"text": "Goodbye."}
           ]
         },
@@ -4015,7 +4033,12 @@
           "id": "letter",
           "text": "Nothing! A letter. It is private.",
           "answers": [
-            {"text": "  Does Pehtucl know about it?", "next": "squeeze", "unless": "Count paid"},
+            {
+              "text": "  Does Pehtucl know about it?",
+              "next": "squeeze",
+              "if": "Met Kalkin",
+              "unless": ["Count paid", "Old master dead"]
+            },
             {"text": "  Give us the letter you're writing.", "next": "rob"},
             {"text": "Goodbye."}
           ]
@@ -4050,8 +4073,14 @@
         },
         {
           "id": "give3",
-          "text": "My letter to Pehtucl! It says that my men were coming. Now he cannot call me a coward! Take these two gems.",
-          "actions": [{"take": 30061}, {"give": 1500}, {"give": 1500}, {"set": "Count helped"}],
+          "text": "My letter to Pehtucl! It says that my men were coming. Now the court will see that I am no coward! Take these two gems.",
+          "actions": [
+            {"take": 30061},
+            {"set": "Count called brave"},
+            {"give": 1500},
+            {"give": 1500},
+            {"set": "Count helped"}
+          ],
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -4062,11 +4091,11 @@
         },
         {
           "id": "give1",
-          "text": "He did write, then! He tells the court that I never answered him. How could I?",
+          "text": "He did write, then! He was furious that I never answered him. How could I?",
           "actions": [{"take": 30058}],
           "answers": [
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
             {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
               "text": "  We have a letter of yours.",
@@ -4079,7 +4108,7 @@
         },
         {
           "id": "give4",
-          "text": "'He remembers his friends'? Is that supposed to be good news?",
+          "text": "So Tectuktitlay remembers his friends? Is that supposed to be good news?",
           "actions": [{"take": 30062}],
           "answers": [{"text": "  Aren't you his friend?", "next": "late"}, {"text": "Goodbye."}]
         },
@@ -4654,10 +4683,7 @@
       "loot": [1023, 1026],
       "attacked": {"actions": [{"fight": ["self", "Store watch"]}]},
       "caught": {
-        "actions": [
-          {"say": "I've only got four ceramic! What do you want with four ceramic?"},
-          {"fight": ["self", "Store watch"]}
-        ]
+        "actions": [{"say": "That money's my wife's! She'll kill me if I lose it!"}, {"fight": ["self", "Store watch"]}]
       }
     },
     {
@@ -4899,7 +4925,7 @@
         "WIS": 14
       },
       "gear": {},
-      "caught": {"actions": [{"say": "Tlotipec said somebody would try that today!"}]}
+      "caught": {"actions": [{"say": "Tlotipec said somebody would try that tonight!"}]}
     },
     {
       "at": [848, 1184, 190],
@@ -4993,6 +5019,7 @@
     "Alliance folk",
     "Cell folk",
     "Cell roll",
+    "Count called brave",
     "Count cell roll",
     "Cuetzal told",
     "Garden folk",
@@ -5000,12 +5027,14 @@
     "Guards roll",
     "Izel has letter",
     "Izel has tally",
+    "Izel settled",
     "Keys roll",
     "Kurzak asked",
     "Kurzak has keys",
     "Kurzak roll",
     "Kurzak spared",
     "Met Kurzak",
+    "Necklace missed",
     "Pehtucl has letter",
     "Pen folk"
   ]
