@@ -138,7 +138,7 @@ class Told(unittest.TestCase):
 
     def test_what_has_happened_since(self):
         office = one("Cuetzal", "Office")
-        self.assertIn("before he comes back", greets(office, "Tally"))
+        self.assertIn("before my father comes back", greets(office, "Tally"))
         for since in ("Balint dead", "Balint gone"):
             self.assertIn("My father", greets(office, "Tally", since))
         sleep = next(line for line in one("Tlotipec", "School")["talk"] if line.get("id") == "sleep")

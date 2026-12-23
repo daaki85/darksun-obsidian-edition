@@ -81,7 +81,7 @@ class Order(unittest.TestCase):
         self.assertEqual(tunnel["shared"]["Brother's word"], "giants-isle.json")
         for flower_first in (True, False):
             with self.subTest(flower_first=flower_first):
-                world = World({"Promised", "Stone stirred"} | ({"Flower cut"} if flower_first else set()))
+                world = World({"Promised", "Stone stirred"} | ({"Flower cut"} if flower_first else set()), gone={"Stone"})
                 start = world.greeting(gardener)
                 self.assertIn("His lamp never went out.", world.replies(gardener, start))
                 node = world.answer(gardener, start, "His lamp never went out.")
@@ -105,9 +105,9 @@ class Order(unittest.TestCase):
         # Found him with a full pack: no cord, no Cord given. Then cured.
         world = World(full_pack=True)
         node = world.greeting(toma)
-        for text in ("Who are you?", "Did you reach the isle?", "What did they do?", "Your arm. Is that the bite?"):
+        for text in ("Who are you?", "What happened out there?", "What did they do?", "Your arm. Is that the bite?"):
             node = world.answer(toma, node, text)
-        self.assertIsNone(world.answer(toma, node, "We'll tell Hadra you're alive."))
+        self.assertIsNone(world.answer(toma, node, "We'll tell your people you're alive."))
         self.assertEqual((world.flags, world.items), ({"Found Toma"}, set()))
         world.flags.add("Toma cured")
         world.full_pack = False
@@ -123,7 +123,7 @@ class Order(unittest.TestCase):
         world.flags.add("Asked about Toma")
         replies = world.replies(hadra, world.greeting(hadra))
         self.assertIn("He's at the cliff, and he's well.", replies)
-        self.assertNotIn("He's at the cliff. He says to stay away.", replies)
+        self.assertNotIn("Toma's at the cliff. He says to stay away.", replies)
         world.answer(hadra, world.greeting(hadra), "He's at the cliff, and he's well.")
         self.assertIn("Told Hadra", world.flags)
         self.assertEqual(world.items, set())
@@ -131,7 +131,7 @@ class Order(unittest.TestCase):
         self.assertIn("Hadra already", toma[world.greeting(toma)]["text"])
         # Before the cure she still hears that he wants her away.
         early = World({"Asked about Toma"}, {"toma-tally"})
-        self.assertEqual(early.replies(hadra, early.greeting(hadra))[0], "He's at the cliff. He says to stay away.")
+        self.assertEqual(early.replies(hadra, early.greeting(hadra))[0], "Toma's at the cliff. He says to stay away.")
 
     def test_1458_the_raid_counts_only_once_the_raiders_are_gone(self):
         isle = layout("merchants-isle.json")

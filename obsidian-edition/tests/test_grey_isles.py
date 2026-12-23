@@ -504,7 +504,7 @@ class CampaignTests(unittest.TestCase):
         watcher, = [a for a in layout["actors"] if "talk" in a]
         # (Act 3's line for the Watcher's brother goes first, behind the same guard.)
         self.assertIn(guard, watcher["talk"][0]["if"])
-        self.assertEqual(watcher["talk"][1]["if"], guard)
+        self.assertEqual(watcher["talk"][1]["if"], [guard, {"gone": "Stone"}])  # (he thanks only for a dead one)
         self.assertNotIn("answers", watcher["talk"][2])
         # Stopping at the fight strip must cut off both the Watcher and the fall.
         # (From the Cliff's way in: the crawl's return from the isle, (108,27), is past the fall.)
