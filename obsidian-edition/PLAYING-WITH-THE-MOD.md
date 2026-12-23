@@ -735,21 +735,21 @@ last chapter, and it opens once the party has won the game's last battle. A serf
 the sorcerer-king Tectuktitlay is back in his city, the crops around it have died in a night, and people there
 fall asleep and don't wake. He says how to get in. The party can also go without hearing him out.
 
-- **The way in** is from below. In the sewers of Draj, look for a broken pipe that runs green with dye, and climb it to the
-  market. The drain in the fields outside the city leads to the sewers, as it did when the party broke out. The
-  arena, empty now, has a corridor down to the old slave pens.
+- **The way in** is from below. In the sewers of Draj, look for a broken pipe that runs green with dye, and
+  climb it to the market. The drain in the fields outside the city leads to the sewers, as it did when the party
+  broke out. The arena, empty now, has a corridor down to the old slave pens.
 - **The market** is one big map with the weavers, the dyers, the pulque house, the smith and the stalls. The
   villa of House Tsalaxa is down an alley on its east side, and the gate to the great pyramid is in the north.
 - **The old slave pens** aren't quite empty, and somebody the party knows runs them.
-- **When to go**: the fights are set for a party that has won the last battle, about levels 8 to 12. The guards of
-  the city are weaker than that. The high templar at the end, and what comes after him, are not, and a party of
-  two or three can't count on winning by the sword alone. Bring weapons of +1 or better, and spells.
+- **When to go**: the fights are set for a party that has won the last battle, about levels 8 to 12. The guards
+  of the city are weaker than that. The high templar at the end, and what comes after him, are not, and a party
+  of two or three can't count on winning by the sword alone. Bring weapons of +1 or better, and spells.
 - **Talk first.** Most guards ask a question before they draw. A good answer, a little ceramic or a step back
-  lets the party by, and more than one door opens to people who help the city. A guard killed or insulted raises the alarm, and
-  every guard then attacks on sight. It dies down by the next night or morning, once the party has been out by the
-  sewers.
-- **Day and night** matter. By day (06:00 to 18:00) the shops are open and the streets are guarded. By night
-  the watch is thin, other people are about, and the temple's gate can be passed.
+  lets the party by, and more than one door opens to people who help the city. A guard killed or insulted raises
+  the alarm, and every guard then attacks on sight. It dies down by the next night or morning, once the party
+  has been out by the sewers.
+- **Day and night** matter. By day (06:00 to 18:00) the shops are open and the streets are guarded. By night the
+  watch is thin, other people are about, and the temple's gate can be passed.
 - **Resting**: there is no safe fire in the market, the villa or the pyramid, so rest before you climb up.
 - **Shops**: the Obsidian Smith, the Fruit Seller and the Cloak Seller, all in the market by day. The smith and
   the Cloak Seller each have two magic items.
