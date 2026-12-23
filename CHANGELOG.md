@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The walls' shade redrawn** (Wake of the Ravager, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
+helper lays beside walls came from the walk map's squares: too short for these walls, stepped at its ends, over the bushes, and
+on top of the shade most of the sequel's areas have painted in. It is now drawn only in the four areas that have none (Tyr, the
+forest ruins, the ruined keep, the tents), as Shattered Lands' artists drew theirs: from the ground a wall stands on, as long
+as the wall is tall, with slanted ends and a shade chosen for each colour of the ground. The other fifteen keep the game's own.
+The table is `dos/wall_shade.inc`, made by `playtest/wallshade.py`, and the area editor shows the same picture
+([played](playtest/logs/2026-12-23-ravager-wall-shade.md)). **Dev**: `viewmatch.py` lays a picture of the game over the editor's.
+
 **Flesh to Stone turns to stone** (Wake of the Ravager, branch `claude/flesh-to-stone`). **Fixed: the game**: the 6th-level wizard
 spell gave Petrified for no time at all, so a failed save did nothing, and the last layer of Prismatic Wall and Prismatic
 Sphere the same. It lasts until cured or the fight's end now (`flesh_to_stone_lasts`), and Stone to Flesh frees a member of stone.

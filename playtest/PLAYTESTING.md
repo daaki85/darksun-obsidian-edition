@@ -1001,6 +1001,9 @@ to check the clear approach to the seat.
   (`ravjump.py`), to find water and chests, and to see an area before walking there. Ported from John
   Glassmyer's dsun_music (MIT), whose pictures it matched pixel for pixel on all 52 regions
   (2026-12-07); keep the ones worth having in `playtest/maps/`.
+- **Is the ground drawn as the editor shows it?** `python3 viewmatch.py [--rav] AREA SHOT.png` finds where on the map a picture of
+  the window was taken and paints every pixel that differs from the editor's picture magenta (logs/2026-12-23-ravager-wall-shade.md).
+  People, their shadows and the pointer always do; a patch of ground should not.
 - **Opening a door (the user): the look pointer.** Cycle the pointer with right-clicks to the look
   cursor and click the door; then, with the walk arrow, click on the far side of the open door to
   move past it. The walk arrow on a door, or on the floor beyond a closed one, does nothing.

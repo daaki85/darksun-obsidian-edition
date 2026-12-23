@@ -930,3 +930,4 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-caught-thief.md) | A thief caught picking a pocket is attacked, and hides in shadows first at night, both games; the Trustee's own pick, a Grey Isles village |
 | [2026-12-23](2026-12-23-draj-opens.md) | Draj before it opens to players: Pehtucl met again, paid, refused and frightened; the walk in by the sewers and out again; the golem, the high templar's Blur, a guard struck; the same on Dark Sun Recompiled |
 | [2026-12-23](2026-12-23-draj-pink-flash.md) | The pink flash on arriving in Draj, filmed before and after in both games and Recompiled, on foot and by jumps to 16 arrivals; the museum's portal kept moving |
+| [2026-12-23](2026-12-23-ravager-wall-shade.md) | The walls' shade in Wake of the Ravager redrawn: before and after in Tyr, the ruins, the keep, the tents and the roost, and pixel for pixel against the area editor |
