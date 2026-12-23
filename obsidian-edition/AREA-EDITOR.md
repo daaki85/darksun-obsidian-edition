@@ -544,7 +544,8 @@ them. Choose **Story → Quests** to add your own.
    these is set** takes `Ring back`. Put commas between several.
 5. **Steps to count** is for progress. With `Ring found, Hides 3` the
    Journal says "Done so far: 1 of 2" once one of them holds. `Hides 3`
-   means the counter Hides is at 3 or more.
+   means the counter Hides is at 3 or more. If you also have a flag called
+   `Hides 3`, that name means the flag, and `Hides >= 3` means the counter.
 
 A quest with nothing to open it stays hidden until it is finished. The
 Journal also heads what was said on your map with the map's name.
@@ -817,6 +818,8 @@ work the same way.
 | `if skill open locks` | Rolls the skill of the character talking or searching. |
 | `if chance 25` | True a quarter of the time. |
 | `if gone Raiders` | True when none of the group is on the map. |
+| `if here 29` | True when one of the game's own people, by object number, is alive on this map (29 is Kurzak). |
+| `if letter 3` | Shattered Lands: true when the party stopped the messengers' letter 1, 2, 3 or 4. |
 
 Every test also works with `unless`. To do some rows only when a test holds,
 put them between `when` and `end`:

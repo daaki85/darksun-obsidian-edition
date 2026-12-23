@@ -158,6 +158,7 @@ class TableTests(unittest.TestCase):
             "draj-old-pens": (["Pens passed", "Pens key"], ["Pens key"], ["Old pens freed"]),
             "draj-captives": ([], [], ["Captives freed"]),
             "draj-tsalaxa": (["Met Ydris"], [], ["Tunnel", "House hostile", "Ydris dead"]),
+            "draj-count": (["Met Kalkin"], [], ["Izel has letter", "Pehtucl has letter", "Count dead"]),
         })
 
     def test_our_quests_use_the_modules_flags(self):

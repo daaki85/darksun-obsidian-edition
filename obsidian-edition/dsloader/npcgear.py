@@ -17,6 +17,7 @@ import zipfile
 from . import art, dataitems, npcloadouts, ravfigures, sprites
 
 DATA = Path(__file__).with_name("npcgear.zip")
+UNARMED = Path(__file__).with_name("npcunarmed.zip")  # (the same edits, for the figures the game itself draws armed)
 # The studies were drawn in the arena's palette and Tyr's. These numbers of theirs are set by each
 # area for itself: a brown haft there was pink, orange or white elsewhere, and in the sequel a black
 # outline magenta. Each goes to the nearest colour no area changes.
@@ -151,3 +152,16 @@ def stock_figure(obj, record, pack=b""):
                 return record
             return record[:12] + struct.pack("<HH", spec["source"], spec["script"])
     return record
+
+
+def unarmed(objects, source, allocate):
+    """Shattered Lands' picture SOURCE with nothing in its hands, for a person a new area gives nothing to fight with,
+    or None where it is left as it is. Three of the game's own are drawn with a blade (Pehtucl's, Kurzak's and the robed
+    man's), taken out of every pose here. ALLOCATE gives the copy its number: {chunk: data}, its number."""
+    with zipfile.ZipFile(UNARMED) as archive:
+        spec = json.loads(archive.read("index.json")).get(str(source))
+        if spec is None:
+            return None
+        spec["picture"] = allocate()
+        made = _picture(objects, archive, str(source), spec, False)
+    return (made, spec["picture"]) if made else None

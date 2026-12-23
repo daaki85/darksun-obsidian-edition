@@ -28,6 +28,10 @@ the party has killed its messenger, has its scroll or has read it (`intercepted`
 delivered once its time is over, so in Draj, where all four are, a clear bit means that it reached its reader: the
 count for the first and the fourth, Pehtucl for the second and the third, which the count wrote.
 
+A fifth paper goes with them: the letter Count Kalkin, in Draj, is writing to Tectuktitlay and doesn't dare to send
+(UNSENT). The layouts give it out (areas/sl/draj-villa.json); it is made here because the pack's Use button is only for
+the objects 30029 to 30999, and a layout's own items are numbered below them.
+
 A scroll in an older save is letter 1, intercepted if the party has it or has read it. A messenger's state is BITS of a
 saved long number (LONG).
 """
@@ -35,7 +39,7 @@ saved long number (LONG).
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import areahooks, areastory, dataitems, game, gff, gpl, kalzith, quests, worldgear
+from . import areahooks, areastory, dataitems, game, gff, gpl, itemtables, kalzith, quests, worldgear
 
 STOCK_SCRIPT, STOCK_MESSENGER, STOCK_LETTER = 58, 194, 30058
 SLAAD, SPHERE = 278, 2039  # the blue slaad; the thing whose trap is the sphere's burst
@@ -90,13 +94,21 @@ MESSENGERS = (
     Messenger(3, 7018, 30062, (0x7E6, 0x934), 40, (122, 39), (110, 29), (2, 3), sure=True),  # (the same man)
 )
 PEOPLE = MESSENGERS[:3]
-OBJECTS = tuple(m.obj for m in PEOPLE) + tuple(m.letter for m in PEOPLE)
+LETTERS = 4
+UNSENT, UNSENT_NAME = 30063, 395  # his fifth: its object, and its entry in the NAME chunk (below islesart.NAMES')
+NAMES = {UNSENT_NAME: b"Unsent Letter"}
+UNSENT_TEXT = ("To the Mighty and Omnipotent Tectuktitlay: The slaves who led the villages came out of your own pens. "
+               "Templar Pehtucl told me so himself, before the last battle. Did he ever tell you? I would have told you "
+               "sooner, but")
+UNSENT_ENDS = "The letter stops there."
+OBJECTS = tuple(m.obj for m in PEOPLE) + tuple(m.letter for m in PEOPLE) + (UNSENT,)
 AREAS = tuple(m.area for m in MESSENGERS)
 FIELDS, SEWERS = MESSENGERS[2:]
 FIRST_SCRIPT = 233
 ARRIVE, MEET, THROW, WOUND, RIDE, LETTER, STOP = range(7)  # each messenger's scripts
 PARTS = 7
 SCRIPTS = range(FIRST_SCRIPT, FIRST_SCRIPT + len(MESSENGERS) * PARTS)
+UNSENT_SCRIPT = SCRIPTS.stop
 # Rows of the scripts' entry table, which a save names: past the game's and the Loader's others, whose count moves
 FIRST_ENTRY = 19000
 
@@ -397,7 +409,13 @@ def scripts(stock: List[gpl.Op]) -> Dict[int, bytes]:
         for part, body in parts.items():
             called = part == ARRIVE or part == STOP and m is FIELDS
             out[script_of(m, part)] = _script(body, called)
+    out[UNSENT_SCRIPT] = _script(_unsent)
     return out
+
+
+def _unsent(s) -> None:
+    for text in UNSENT_TEXT, UNSENT_ENDS:
+        _narrate(s, text)
 
 
 def _ride_first(s, m: Messenger) -> None:
@@ -414,7 +432,7 @@ def script_chunks(chunks: gff.Chunks, out: Optional[gff.Chunks] = None) -> gff.C
     stock = ("GPL ", STOCK_SCRIPT)
     at, was, now = LETTER_PICK
     if (stock not in work or kalzith.ENTRIES not in work or MASTER not in work
-            or any(("GPL ", n) in work for n in SCRIPTS) or work[stock][at:at + len(was)] != was):
+            or any(("GPL ", n) in work for n in (*SCRIPTS, UNSENT_SCRIPT)) or work[stock][at:at + len(was)] != was):
         return {}
     try:
         # (the words at the game's own places: the Loader's repairs add only past a script's end)
@@ -423,6 +441,12 @@ def script_chunks(chunks: gff.Chunks, out: Optional[gff.Chunks] = None) -> gff.C
         for n, code in made.items():
             areahooks.store(work, ("GPL ", n), code)
             work[kalzith.ENTRIES] = kalzith.with_entry(work[kalzith.ENTRIES], n, number=FIRST_ENTRY + n - FIRST_SCRIPT)
+        table = bytearray(work[itemtables.NAMES_CHUNK])
+        for entry, name in NAMES.items():
+            at = entry * itemtables.NAME_SIZE
+            table.extend(bytes(max(0, at + itemtables.NAME_SIZE - len(table))))
+            table[at:at + itemtables.NAME_SIZE] = name.ljust(itemtables.NAME_SIZE, b"\0")
+        work[itemtables.NAMES_CHUNK] = bytes(table)
         for m in MESSENGERS:
             key = ("MAS ", m.area)
             hook = kalzith._Script()
@@ -456,19 +480,20 @@ def script_chunks(chunks: gff.Chunks, out: Optional[gff.Chunks] = None) -> gff.C
 
 
 def readable(chunks: gff.Chunks, key: Tuple[str, int]) -> None:
-    """The four letters read from the pack on the map whose script is KEY, once in it. The game has its other papers
+    """The letters read from the pack on the map whose script is KEY, once in it. The game has its other papers
     read anywhere from MAS 99, but that runs only as a new game starts, and a save keeps what it set: a letter there
     couldn't be read in an older save. Where the game already reads its own (area 9), the first in the list runs."""
     if ("GPL ", script_of(MESSENGERS[0], LETTER)) not in chunks:
-        return  # (the four aren't in this copy)
-    uses = [(LETTER_USE, STOCK_SCRIPT, STOCK_LETTER), *((1, script_of(m, LETTER), m.letter) for m in PEOPLE)]
+        return  # (they aren't in this copy)
+    uses = [(LETTER_USE, STOCK_SCRIPT, STOCK_LETTER), *((1, script_of(m, LETTER), m.letter) for m in PEOPLE),
+            (1, UNSENT_SCRIPT, UNSENT)]
     commands = b"".join(gpl.encode_op((0x6D, [("n", place), ("n", n), ("n", -obj)])) for place, n, obj in uses)
     if commands not in chunks[key]:
         areahooks.register(chunks, key, commands)
 
 
 def object_chunks(chunks: gff.Chunks) -> gff.Chunks:
-    """The objects' copy with the three messengers and their scrolls; none if a number is taken or a source missing."""
+    """The objects' copy with the three messengers, their scrolls and the count's letter; none if a number is taken or a source missing."""
     if any(n in OBJECTS for kind, n in chunks if kind in ("OJFF", "RDFF")):
         return {}
     out = {}
@@ -487,6 +512,12 @@ def object_chunks(chunks: gff.Chunks) -> gff.Chunks:
             man = dataitems.with_items_removed(man, lambda it: it[game.ITEM_TYPE] == FIRE_SHIELD_TYPE)
             out["RDFF", m.obj] = dataitems.renumbered(man, m.obj)
             out["OJFF", m.obj] = chunks["OJFF", STOCK_MESSENGER]
+        rows, end = dataitems.records(dataitems.renumbered(chunks["RDFF", STOCK_LETTER], UNSENT))
+        paper = bytearray(rows[0].data)
+        struct.pack_into("<H", paper, game.ITEM_NAME, UNSENT_NAME)
+        rows[0], rows[2] = rows[0]._replace(data=bytes(paper)), rows[2]._replace(number=UNSENT_NAME)
+        out["RDFF", UNSENT] = dataitems.chunk(rows, end)
+        out["OJFF", UNSENT] = chunks["OJFF", STOCK_LETTER]
     except (KeyError, ValueError, IndexError, TypeError, struct.error):
         return {}
     return out

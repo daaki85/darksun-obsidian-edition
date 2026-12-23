@@ -2938,8 +2938,10 @@
     [null,[1216,224,0,14,-232]], [null,[1624,498,0,8,-1326]], [null,[368,912,0,14,-110]],
     [null,[416,928,0,14,-110]], [null,[400,960,0,14,-110]], [null,[336,928,0,14,-100]],
     [null,[448,912,0,14,-100]], [null,[352,960,0,14,-100]], [null,[336,960,0,14,-213]],
-    [null,[432,960,0,14,-213]], [null,[320,928,0,14,-272]], [null,[352,912,0,14,-272]],
-    [null,[416,912,0,14,-272]], [null,[448,928,0,14,-272]], [null,[384,928,0,14,-272]],
+    [null,[432,960,0,14,-213]], [null,[320,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[352,912,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[416,912,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[448,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]], [null,[384,928,0,14,-272]],
     [null,[384,976,0,14,-321]], [null,[336,896,0,14,-190]], [null,[368,912,0,14,-111]],
     [null,[400,912,0,14,-102]], [null,[432,896,0,14,-205]], [null,[464,912,0,14,-190]]
   ],
@@ -3050,7 +3052,7 @@
                         "actions": [
                           {"set": "Grate passed"},
                           {
-                            "message": "Guards run into the alley with their spears down. The street fills up behind them!"
+                            "message": "Guards run into the alley with their weapons out. The street fills up behind them!"
                           },
                           {
                             "message": "The dyers come out, and the potter, and children with bread in their hands. Nobody lets the guards through."
@@ -3068,7 +3070,10 @@
                           {
                             "when": {
                               "ask": "The grate leads down to the sewers. Do you climb down?",
-                              "actions": [{"move": [40, 121, 41]}]
+                              "actions": [
+                                {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                                {"move": [40, 121, 41]}
+                              ]
                             }
                           }
                         ],
@@ -3099,7 +3104,10 @@
               {
                 "when": {
                   "ask": "The grate leads down to the sewers. Do you climb down?",
-                  "actions": [{"move": [40, 121, 41]}]
+                  "actions": [
+                    {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                    {"move": [40, 121, 41]}
+                  ]
                 }
               }
             ]
@@ -3126,7 +3134,10 @@
                           {
                             "when": {
                               "ask": "The gate opens on the sorcerer-king's pyramid. Do you go in?",
-                              "actions": [{"move": [48, 83, 93]}]
+                              "actions": [
+                                {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                                {"move": [48, 83, 93]}
+                              ]
                             }
                           }
                         ],
@@ -3141,7 +3152,10 @@
               {
                 "when": {
                   "ask": "The gate opens on the sorcerer-king's pyramid. Do you go in?",
-                  "actions": [{"move": [48, 83, 93]}]
+                  "actions": [
+                    {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                    {"move": [48, 83, 93]}
+                  ]
                 }
               }
             ]
@@ -3155,7 +3169,7 @@
         {
           "when": {
             "ask": "The alley leads to the villa of House Tsalaxa. Do you go on?",
-            "actions": [{"move": [47, 4, 45]}]
+            "actions": [{"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}}, {"move": [47, 4, 45]}]
           }
         }
       ]
@@ -3196,7 +3210,10 @@
         {
           "when": {
             "ask": "This corridor leads down to the slave pens. Do you go on?",
-            "actions": [{"move": [41, 113, 27]}]
+            "actions": [
+              {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+              {"move": [41, 113, 27]}
+            ]
           }
         }
       ]
@@ -3265,7 +3282,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Keep moving! Nobody stands around here.",
+          "text": "Keep moving! No standing around!",
           "if": "Guard passed",
           "answers": [
             {"text": "  Why are there so few of you?", "next": "few"},
@@ -3306,14 +3323,17 @@
         },
         {
           "id": "few",
-          "text": "The rest marched out to burn some villages. The slaves there killed them! SLAVES!",
+          "text": "The rest marched out to burn some villages. The slaves there killed most of them. Don't you get any ideas!",
           "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
         {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]},
+      "caught": {
+        "actions": [{"say": "That's my pay you've got hold of! Get them!"}, {"fight": ["self", "Avenue guards"]}]
+      }
     },
     {
       "at": [1232, 672, 213],
@@ -3349,7 +3369,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]},
+      "caught": {
+        "actions": [{"say": "Robbing a guard in broad daylight?! Grab them!"}, {"fight": ["self", "Avenue guards"]}]
+      }
     },
     {
       "at": [1280, 208, 213],
@@ -3400,7 +3423,13 @@
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]},
+      "caught": {
+        "actions": [
+          {"say": "Thieves, at the temple gate! You picked a bad place for it!"},
+          {"fight": ["self", "Gate guards"]}
+        ]
+      }
     },
     {
       "at": [1376, 208, 213],
@@ -3436,7 +3465,13 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]},
+      "caught": {
+        "actions": [
+          {"say": "I stand here all day, and you think I won't notice that?!"},
+          {"fight": ["self", "Gate guards"]}
+        ]
+      }
     },
     {
       "at": [1632, 608, 213],
@@ -3492,7 +3527,13 @@
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]},
+      "caught": {
+        "actions": [
+          {"say": "A month on half my bread, and now you want my money, too?!"},
+          {"fight": ["self", "Post guards"]}
+        ]
+      }
     },
     {
       "at": [1712, 608, 213],
@@ -3528,7 +3569,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]},
+      "caught": {
+        "actions": [{"say": "There's a hand in my pocket, and it isn't mine!"}, {"fight": ["self", "Post guards"]}]
+      }
     },
     {
       "at": [1344, 960, 213],
@@ -3584,7 +3628,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Keep moving! Nobody stands around here.",
+          "text": "Keep moving! No standing around!",
           "if": "Guard passed",
           "answers": [
             {"text": "  Why are there so few of you?", "next": "few"},
@@ -3629,14 +3673,17 @@
         },
         {
           "id": "few",
-          "text": "The rest marched out to burn some villages. The slaves there killed them! SLAVES!",
+          "text": "The rest marched out to burn some villages. The slaves there killed most of them. Don't you get any ideas!",
           "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
         {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]},
+      "caught": {
+        "actions": [{"say": "Out after dark, and robbing the watch! Get them!"}, {"fight": ["self", "Night watch"]}]
+      }
     },
     {
       "at": [1312, 992, 213],
@@ -3672,7 +3719,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]},
+      "caught": {
+        "actions": [{"say": "Who's that? That's my belt you're pulling! Thieves!"}, {"fight": ["self", "Night watch"]}]
+      }
     },
     {
       "at": [992, 400, 208],
@@ -3732,7 +3782,7 @@
         },
         {
           "id": "f-asked",
-          "text": "I heard about my father. I asked you not to, if you could help it. ...There's bread today. I'll try to think about that.",
+          "text": "I heard about my father. I asked you not to, if you could help it. I know there's bread today. I'm trying to think about that.",
           "if": ["Met Ylakez", "Balint dead", "Grain asked"],
           "answers": [
             {
@@ -3941,9 +3991,10 @@
         {"id": "bye", "text": "Be careful! The guards are jumpy."},
         {
           "id": "basin",
-          "text": "You took it from the sorcerer-king? ...Thank you. Now get out of Draj, before he finds out who it was!"
+          "text": "You took it from the sorcerer-king? Thank you! Now get out of Draj, before he finds out who it was!"
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "If you're hungry, say so! Don't steal from me!"}]}
     },
     {
       "at": [784, 416, 205],
@@ -3992,7 +4043,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I've got a needle, thief, and I know where to stick it!"}]}
     },
     {
       "at": [320, 448, 285],
@@ -4061,7 +4113,8 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Ha! I've been robbed twice this month, and they were better at it!"}]}
     },
     {
       "at": [736, 832, 111],
@@ -4112,7 +4165,8 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "There's wet dye in that pocket! Now everybody can see you're a thief!"}]}
     },
     {
       "at": [592, 1152, 284],
@@ -4198,7 +4252,8 @@
           }
         ]
       },
-      "face": "obsidian-smith"
+      "face": "obsidian-smith",
+      "caught": {"actions": [{"say": "That pocket's full of sharp chips, thief! I hope they cut you!"}]}
     },
     {
       "at": [976, 624, 107],
@@ -4224,7 +4279,8 @@
         "range": 4,
         "actions": [{"say": "Fruit! The last fruit in Draj! Don't ask me the price if you're poor."}]
       },
-      "face": "fruit-seller"
+      "face": "fruit-seller",
+      "caught": {"actions": [{"say": "Keep your hands on the fruit, not on me! Thief!"}]}
     },
     {
       "at": [1024, 752, 106],
@@ -4250,23 +4306,137 @@
         "range": 4,
         "actions": [{"say": "These cloaks came in before the war. When they're gone, they're gone!"}]
       },
-      "face": "cloak-seller"
+      "face": "cloak-seller",
+      "caught": {"actions": [{"say": "The belts are for sale. My purse isn't! Thief!"}]}
     },
     {
       "at": [1664, 432, 321],
       "mood": "talk",
       "group": "Folk",
-      "sheet": {"name": "Izel", "WIS": 15, "base WIS": 15, "CHA": 14, "base CHA": 14},
+      "sheet": {"name": "Izel", "sex": 2, "WIS": 15, "base WIS": 15, "CHA": 14, "base CHA": 14},
       "face": "izel",
       "talk": [
         {
+          "text": "Be quiet. I'm writing to Tectuktitlay, and I want every word right.",
+          "if": "Izel has letter",
+          "unless": "Izel settled",
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The pens are mine now. It's a pity you killed everybody I wanted to put in them.",
+          "if": ["Izel has letter", "Count dead", "Old master dead"],
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The pens are mine now, and Pehtucl's in one of the cells. He complains about the smell.",
+          "if": ["Izel has letter", "Count dead"],
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The pens are mine now, and that count's in one of the cells. He sent his supper back!",
+          "if": ["Izel has letter", "Old master dead"],
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The pens are mine now. Pehtucl and his count are sharing a cell. Go and look!",
+          "if": "Izel has letter",
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "The stores are mine now. You'll get no thanks for it, so don't stand there waiting.",
           "if": "Izel has tally",
-          "answers": [{"text": "  Is Tectuktitlay back?", "next": "king"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Read this letter. Count Kalkin wrote it.", "next": "read-tally", "if": {"has": 30063}},
+            {"text": "  Is Tectuktitlay back?", "next": "king"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "You're tracking sand on my floor. What do you want?",
           "answers": [
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read",
+              "if": {"has": 30063},
+              "unless": ["Izel has tally", "Old master dead"]
+            },
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read-dead",
+              "if": [{"has": 30063}, "Old master dead"],
+              "unless": "Izel has tally"
+            },
+            {"text": "  Pehtucl wrote this letter.", "next": "first-letter", "if": {"has": 30058}},
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
             {"text": "  Who hands out the grain?", "next": "nobody", "if": "Balint gone"},
@@ -4281,7 +4451,7 @@
         },
         {
           "id": "nobody",
-          "text": "Nobody, now! Balint's stores are empty, and they want ME to fill them. Get out!"
+          "text": "There isn't any! Balint's stores are empty, and now I'm supposed to fill them. Get out!"
         },
         {
           "id": "like",
@@ -4304,8 +4474,71 @@
           "id": "feed",
           "text": "Some of it. The rest goes where I say. Now get out of my post!",
           "actions": [{"message": "The party gains 5,000 experience points!"}, {"xp": 5000}]
+        },
+        {
+          "id": "read-tally",
+          "text": "First the tally, and now this! So Pehtucl knew, and his friend too. I'll finish this letter myself.",
+          "actions": [
+            {"take": 30063},
+            {"set": "Izel has letter"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "read",
+          "text": "So Pehtucl knew! I've waited years for him to make a mistake like this. I'll finish the letter myself.",
+          "actions": [
+            {"take": 30063},
+            {"set": "Izel has letter"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "read-dead",
+          "text": "So Pehtucl knew! He was lucky to die before I read this. I'll finish the letter myself.",
+          "actions": [
+            {"take": 30063},
+            {"set": "Izel has letter"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "first-letter",
+          "text": "Slaves get away every year. If he knew who was leading the villages, that would be different.",
+          "answers": [{"text": "We'll see what we can find. Goodbye."}]
+        },
+        {
+          "id": "keys",
+          "text": "Pehtucl swore that he did. So that was a lie, too! Kurzak can have his keys back.",
+          "actions": [{"set": "Kurzak has keys"}],
+          "answers": [
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "cell",
+          "text": "Take them. I'm not wasting bread on people who can't even stand. Here's the key.",
+          "actions": [{"set": "Pens key"}],
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {"text": "Goodbye."}
+          ]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "You'd rob a templar, in the templars' own post?! How stupid are you?"}]}
     },
     {
       "at": [1536, 672, 102],
@@ -4367,7 +4600,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "There's nothing in there but crumbs, and I want them!"}]}
     },
     {
       "at": [208, 896, 190],
@@ -4411,7 +4645,7 @@
           "text": "The man next door won't wake up. His wife won't, either. I'm going to my brother's, by the south gate.",
           "answers": [{"text": "  Why there?", "next": "why"}, {"text": "Goodbye."}]
         },
-        {"id": "why", "text": "Nobody's sick there! Isn't that enough?"},
+        {"id": "why", "text": "Everyone's still waking up there. Isn't that enough?"},
         {
           "id": "stone",
           "text": "It used to hum at night. Then the templars dug a gem out of it. It hasn't made a sound since.",
@@ -4419,7 +4653,8 @@
         },
         {"id": "gem", "text": "To their post, up by the temple. To keep it safe, they said. Safe from who?"}
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "A customer, at last! Oh. A thief!"}]}
     },
     {
       "at": [1728, 1280, 125],
@@ -4451,12 +4686,13 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "You're not from here. Nobody lets us walk around with swords!",
+          "text": "You're not from here. We'd be killed for carrying swords!",
           "answers": [{"text": "  Where is everybody?", "next": "gone"}, {"text": "Goodbye."}]
         },
         {"id": "gone", "text": "Hauling stone at the temple. They come back after dark. Not all of them...."}
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'm a slave! What would I have in there? Let go!"}]}
     },
     {
       "at": [240, 400, 87],
@@ -4464,6 +4700,7 @@
       "group": "Drinkers",
       "sheet": {
         "name": "Deserter",
+        "like": 213,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -4480,7 +4717,8 @@
         "DEX": 18,
         "base DEX": 18,
         "CON": 18,
-        "base CON": 18
+        "base CON": 18,
+        "ac": 10
       },
       "face": "deserter",
       "talk": [
@@ -4493,7 +4731,8 @@
           "text": "Slaves! They just kept coming! I threw away my sword, and now I'm alive. Drink with me!"
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I threw away my sword, but I've still got my fists!"}]}
     },
     {
       "at": [192, 464, 190],
@@ -4514,7 +4753,8 @@
         "save breath": 17,
         "save spell": 17
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Not my drinking money! Anything but that!"}]}
     },
     {
       "at": [1408, 1328, 213],
@@ -4553,7 +4793,7 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Pen guards"}]},
         {
-          "text": "They got out! The templars say one of us fell asleep. It wasn't ME!",
+          "text": "The captives got out! The templars say one of us fell asleep. Don't look at me!",
           "if": "Pen freed",
           "answers": [{"text": "Goodbye."}]
         },
@@ -4594,7 +4834,8 @@
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]},
+      "caught": {"actions": [{"say": "Thieves! Throw them in the pen!"}, {"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1408, 1392, 213],
@@ -4630,7 +4871,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]},
+      "caught": {
+        "actions": [{"say": "Hey, everybody! This one's trying to rob me!"}, {"fight": ["self", "Pen guards"]}]
+      }
     },
     {
       "at": [1488, 1264, 213],
@@ -4666,7 +4910,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]},
+      "caught": {
+        "actions": [{"say": "They're after my purse! Don't just stand there!"}, {"fight": ["self", "Pen guards"]}]
+      }
     },
     {
       "at": [1488, 1456, 213],
@@ -4702,7 +4949,8 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]},
+      "caught": {"actions": [{"say": "They're robbing us, and we're the guards!"}, {"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1408, 1344, 213],
@@ -4772,7 +5020,8 @@
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]},
+      "caught": {"actions": [{"say": "First no supper, and now thieves! Get them!"}, {"fight": ["self", "Pen watch"]}]}
     },
     {
       "at": [1408, 1376, 213],
@@ -4808,7 +5057,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]},
+      "caught": {
+        "actions": [{"say": "I thought that was a rat in my pocket! It's a thief!"}, {"fight": ["self", "Pen watch"]}]
+      }
     },
     {
       "at": [1472, 1360, 126],
@@ -4855,7 +5107,7 @@
         },
         {
           "id": "friend",
-          "text": "That fool! He'll get himself killed. ...Tell him I'm all right.",
+          "text": "That fool! He'll get himself killed. Tell him I'm all right. Tell him to stay home!",
           "answers": [{"text": "  How does the gate open?", "next": "gate"}, {"text": "Goodbye."}]
         },
         {
@@ -4864,7 +5116,8 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'm in a pen. I'm not asleep! Get off me!"}]}
     },
     {
       "at": [1504, 1344, 127],
@@ -4888,7 +5141,8 @@
         "CON": 14,
         "INT": 9
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "The guards already took everything! Let go!"}]}
     },
     {
       "at": [1504, 1376, 125],
@@ -4912,7 +5166,8 @@
         "CON": 14,
         "INT": 9
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "You're robbing the pen? They only put poor people in here!"}]}
     },
     {
       "at": [1472, 1392, 190],
@@ -4936,7 +5191,8 @@
         "CON": 14,
         "INT": 9
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'll bite that hand off!"}]}
     },
     {
       "at": [1446, 1359, 10485],
@@ -5029,7 +5285,7 @@
           ]
         },
         {
-          "text": "You have it? Good. I never saw you. I'm very drunk.",
+          "text": "You have it? Good. I slept through it all. I'm very drunk.",
           "if": ["Cuetzal told", "Tally"],
           "answers": [
             {
@@ -5083,23 +5339,17 @@
         },
         {
           "id": "jar",
-          "text": "You're all right! Nobody ever buys ME one. What do you want to know?",
+          "text": "You're all right, you know that? Good pulque, too. So what do you want to know?",
           "actions": [{"pay": 2}],
           "answers": [
             {"text": "  How much grain does your father have?", "next": "much"},
             {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Met Ylakez"},
-            {
-              "text": "  Can you get us past the gate guards?",
-              "next": "robes",
-              "if": "Sickness known",
-              "unless": ["Robes", "Basin done"]
-            },
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "much",
-          "text": "Enough for a year. A YEAR! I write it all down, and he locks it away.",
+          "text": "Enough for a year, and people line up in the street for a loaf! I write it all down, and he locks it away.",
           "answers": [{"text": "  Where is it written down?", "next": "where"}, {"text": "Goodbye."}]
         },
         {
@@ -5110,10 +5360,11 @@
         },
         {
           "id": "robes",
-          "text": "Nobody looks at your face. They look at the ROBE! Wait here. Don't touch my jar.",
+          "text": "The guards don't look at faces. They look at robes. Wait here, and don't touch my jar!",
           "actions": [{"set": "Robes"}, {"message": "Cuetzal staggers out. He comes back with an armful of old robes."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "That's the wrong pocket. Try the other one. Wait.... Thief!"}]}
     },
     {
       "at": [1728, 976, 206],
@@ -5138,7 +5389,6 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [1184],
       "attacked": {"actions": [{"fight": ["self", "Knives"]}]}
     },
     {
@@ -5164,7 +5414,7 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [1184, 31030],
+      "loot": [31030],
       "face": "hired-knife",
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
@@ -5198,7 +5448,6 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [1184],
       "attacked": {"actions": [{"fight": ["self", "Knives"]}]}
     },
     {
@@ -5223,7 +5472,12 @@
         "DEX": 15,
         "base DEX": 15,
         "WIS": 14,
-        "base WIS": 14
+        "base WIS": 14,
+        "alignment": 1,
+        "class flags": 512,
+        "psionic set": 0,
+        "psp": 0,
+        "max psp": 0
       },
       "face": "xicotencatl",
       "sight": {
@@ -5322,10 +5576,15 @@
         {
           "id": "in",
           "text": "Keep your heads down. If anybody asks, you're helping me carry the meat.",
-          "actions": [{"set": "Keeper inside"}, {"move": [48, 115, 80]}]
+          "actions": [
+            {"set": "Keeper inside"},
+            {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+            {"move": [48, 115, 80]}
+          ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "That's the jaguars' supper in there! Get your hand out!"}]}
     },
     {
       "at": [184, 1337, 1343],
@@ -5376,9 +5635,9 @@
         "INT": 7,
         "base INT": 7,
         "race": 12,
+        "class flags": 32,
         "name": "House Giant"
-      },
-      "gear": {}
+      }
     },
     {
       "at": [416, 928, 110],
@@ -5403,9 +5662,9 @@
         "INT": 7,
         "base INT": 7,
         "race": 12,
+        "class flags": 32,
         "name": "House Giant"
-      },
-      "gear": {}
+      }
     },
     {
       "at": [400, 960, 110],
@@ -5430,9 +5689,9 @@
         "INT": 7,
         "base INT": 7,
         "race": 12,
+        "class flags": 32,
         "name": "House Giant"
-      },
-      "gear": {}
+      }
     },
     {
       "at": [336, 928, 100],
@@ -5458,7 +5717,8 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": []
+      "gear": {},
+      "loot": [1012, 1022, 1023, 1026, 1051]
     },
     {
       "at": [448, 912, 100],
@@ -5484,7 +5744,8 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": []
+      "gear": {},
+      "loot": [1012, 1022, 1023, 1026, 1051]
     },
     {
       "at": [352, 960, 100],
@@ -5510,7 +5771,8 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": []
+      "gear": {},
+      "loot": [1012, 1022, 1023, 1026, 1051]
     },
     {
       "at": [336, 960, 213],
@@ -5565,7 +5827,7 @@
       "loot": [1023, 1026]
     },
     {
-      "at": [320, 928, 272],
+      "at": [320, 928, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {
@@ -5582,17 +5844,21 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
       },
+      "gear": {},
       "loot": [1013, 1022, 1023, 1026]
     },
     {
-      "at": [352, 912, 272],
+      "at": [352, 912, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {
@@ -5609,17 +5875,21 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
       },
+      "gear": {},
       "loot": [1013, 1022, 1023, 1026]
     },
     {
-      "at": [416, 912, 272],
+      "at": [416, 912, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {
@@ -5636,17 +5906,21 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
       },
+      "gear": {},
       "loot": [1013, 1022, 1023, 1026]
     },
     {
-      "at": [448, 928, 272],
+      "at": [448, 928, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {
@@ -5663,21 +5937,26 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
       },
+      "gear": {},
       "loot": [1013, 1022, 1023, 1026]
     },
     {
       "at": [384, 928, 272],
       "mood": "peaceful",
       "group": "Last patrol",
-      "sheet": {"award": 2000, "name": "Elite Guard"},
-      "loot": [1013, 1022, 1023, 1026]
+      "sheet": {"award": 2000, "class flags": 32, "ac": 10, "base ac": 10, "name": "Elite Guard"},
+      "gear": {},
+      "loot": [1014, 1033, 1034, 1035]
     },
     {
       "at": [384, 976, 321],
@@ -5700,8 +5979,7 @@
         "spell set": 7,
         "award": 1400,
         "name": "Moon Priest"
-      },
-      "loot": [1020, 1030, 1031]
+      }
     },
     {
       "at": [336, 896, 190],
@@ -5722,7 +6000,8 @@
         "save spell": 17,
         "name": "Potter"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "A customer, at last! Oh. A thief!"}]}
     },
     {
       "at": [368, 912, 111],
@@ -5743,7 +6022,8 @@
         "save spell": 17,
         "name": "Dyer"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "There's wet dye in that pocket! Now everybody can see you're a thief!"}]}
     },
     {
       "at": [400, 912, 102],
@@ -5753,7 +6033,7 @@
         "like": 190,
         "class 1": 9,
         "level 1": 1,
-        "hp": 5,
+        "hp": 3,
         "max hp": 5,
         "rolled hp": 5,
         "thac0": 20,
@@ -5762,9 +6042,12 @@
         "save petrify": 15,
         "save breath": 17,
         "save spell": 17,
+        "STR": 8,
+        "CON": 7,
         "name": "Hungry Woman"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "There's nothing in there but crumbs, and I want them!"}]}
     },
     {
       "at": [432, 896, 205],
@@ -5785,7 +6068,8 @@
         "save spell": 17,
         "name": "Weaver"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I've got a needle, thief, and I know where to stick it!"}]}
     },
     {
       "at": [464, 912, 190],
@@ -5806,7 +6090,8 @@
         "save spell": 17,
         "name": "Neighbor"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I slept for days, and I still felt that!"}]}
     }
   ],
   "encounter": [
@@ -5868,6 +6153,11 @@
     "Knives done": "draj-villa.json",
     "Izel has tally": "draj-villa.json",
     "Tally found": "draj-villa.json",
+    "Izel has letter": "draj-villa.json",
+    "Izel settled": "draj-villa.json",
+    "Count dead": "draj-villa.json",
+    "Kurzak has keys": "draj-villa.json",
+    "Met Kurzak": "draj-villa.json",
     "House hostile": "draj-villa.json",
     "Ydris dead": "draj-villa.json"
   },

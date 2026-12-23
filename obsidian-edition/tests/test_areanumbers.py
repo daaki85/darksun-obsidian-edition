@@ -5,12 +5,13 @@ import shutil
 import sys
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areanumbers, areas, gff, gpl, icons, kalzith, launch
-from dsloader.areanumbers import ENTRY, FIND, ITEM, OBJECT, WORD, Book
+from dsloader.areanumbers import ENTRY, FIND, ITEM, KINDS, OBJECT, WORD, Book
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 
@@ -58,6 +59,20 @@ class Numbers(unittest.TestCase):
                 self.assertEqual(areanumbers.read(path), {})
             path.write_text(areanumbers.text({"5": {OBJECT: {"a": 3}, WORD: {}}}))
             self.assertEqual(areanumbers.read(path)["5"][OBJECT], {"a": 3})
+
+
+class ShippedNumbers(unittest.TestCase):
+    def test_no_number_is_given_twice(self):
+        """Two branches can each give the next number to a map of theirs, and git merges the file without a word: take
+        the base's file then and run python -m dsloader.areanumbers again."""
+        for path in areas.LAYOUTS.glob("*-numbers.json"):
+            maps = areanumbers.read(path)
+            self.assertTrue(maps, path.name)
+            for kind in KINDS:
+                given = [(area, part, n) for area, kinds in maps.items() for part, n in kinds[kind].items()]
+                for area in {area for area, _, _ in given} if kind == FIND else [None]:  # (a find is its own map's)
+                    counts = Counter(n for where, _, n in given if area in (None, where))
+                    self.assertEqual([one for one in given if counts[one[2]] > 1 and area in (None, one[0])], [], kind)
 
 
 @unittest.skipUnless(SL and WOTR, "needs both games")

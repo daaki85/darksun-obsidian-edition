@@ -26,7 +26,7 @@ class Editing(unittest.TestCase):
             from dsloader import areaeditstory
         except ImportError:
             self.skipTest("needs Tk")
-        node = {"if": [{"gone": "Hall masks"}, {"member": "Druid"}],
+        node = {"if": [{"gone": "Hall masks"}, {"member": "Druid"}, {"here": 29}, {"letter": 3}],
                 "actions": [{"rest": True}, {"rest": 2}, {"reveal-bound": ["self", "Court"]},
                             {"fight": ["self", "Camp"]}, {"fight": "Camp"}, {"give": {"gift": "Linebreaker"}}]}
         text = "\n".join(areaeditstory.instructions(node))
