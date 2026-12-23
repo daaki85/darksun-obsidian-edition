@@ -195,6 +195,58 @@ class FigureTests(unittest.TestCase):
                     with self.subTest(model=model, combat=combat, frame=frame):
                         self.assertGreater(abs(a - x) + abs(b - y), 4)
 
+    def drawn(self, model, frame, kind, combat=False, second=False):
+        """{(x, y): colour} of a KIND in MODEL's FRAME, on an empty picture padded by 60."""
+        item = (next(t for t in sg.WEAPON_SHAPES if pw.kind_of(t) == kind), 4)
+        out = [[None] * 160 for _ in range(160)]
+        pw.draw(out, model, frame, combat, [item] * (1 + second), 60)
+        return {(x - 60, y - 60): c for y, row in enumerate(out) for x, c in enumerate(row) if c is not None}
+
+    def test_a_long_weapon_keeps_its_height(self):
+        """Standing and walking toward the viewer or away, its top stays as high over the ground: lifted from a
+        picture of its own in each step, a staff grew, shrank and hopped by up to six rows."""
+        for model in sp.MODELS:
+            if model == sp.KREEN:
+                continue
+            for kind in pw.LONG:
+                with self.subTest(model=model, kind=kind):
+                    tops = {len(self.pics.own(model)[frame]) - min(y for _, y in self.drawn(model, frame, kind))
+                            for frame in pw.TOWARD + pw.AWAY}
+                    self.assertLessEqual(max(tops) - min(tops), 1)
+
+    def test_a_weapon_shows_in_every_step(self):
+        """Walking toward the viewer or away it neither goes nor shrinks to a dot: the game's own swordsman, whose
+        pictures these were, shows his sword whole in one step of four."""
+        for obj in FIGURES:
+            model = self.pics.model(obj)
+            if model == sp.KREEN:
+                continue
+            for kind in pw.ONE_HANDED:
+                item = (next(t for t in sg.WEAPON_SHAPES if pw.kind_of(t) == kind), 4)
+                with mock.patch.object(pw, "draw"):
+                    bare = self.frames(obj, False, {"right": item})
+                shown = [sum(c is not None and c != old for r, q in zip(new, was) for c, old in zip(r, q))
+                         for new, was in zip(self.frames(obj, False, {"right": item}), bare)]
+                for steps in (pw.TOWARD[1:], pw.AWAY[1:]):
+                    with self.subTest(figure=obj, kind=kind, steps=steps):
+                        self.assertGreater(min(shown[f] for f in steps), max(shown[f] for f in steps) / 3)
+
+    def test_the_half_giants_carry_theirs_in_the_forward_hand(self):
+        """In the side walk's second step the near arm is still held out, where the people's is back at the hip."""
+        for model in (m for m, body in pw.BODIES.items() if body == pw.HALF_GIANTS):
+            for frame in (11, 12, 13, 14):
+                x, _ = pw.fist(model, frame, False)
+                with self.subTest(model=model, frame=frame):
+                    self.assertGreater(x, pw.fist(model, frame, False, second=True)[0])
+                    self.assertGreater(x, len(self.pics.own(model)[frame][0]) * 3 / 4)
+
+    def test_the_dwarf_woman_keeps_the_hand(self):
+        """The first picture of her blow is the one she stands in, so her weapon stays as it is there."""
+        self.assertEqual(self.pics.own(pw.DWARF_WOMAN)[0], self.pics.own(pw.DWARF_WOMAN + 1)[0])
+        for kind in pw.ONE_HANDED + pw.LONG:
+            with self.subTest(kind=kind):
+                self.assertEqual(self.drawn(pw.DWARF_WOMAN, 0, kind), self.drawn(pw.DWARF_WOMAN, 0, kind, combat=True))
+
     def test_cahulaks_are_a_pair(self):
         """One item, one in each hand; two items are no more than that."""
         for obj in FIGURES:
@@ -215,7 +267,7 @@ class FigureTests(unittest.TestCase):
         for obj in FIGURES:
             own = len(self.pics.own(self.pics.model(obj))[0])
             small = self.frames(obj, False, {"right": (STAFF, 0)})[pw.SMALL]
-            self.assertLessEqual(len(small), max(32, own + pw.SMALL_TOP))
+            self.assertLessEqual(len(small), max(32, own + 2))
 
 
 if __name__ == "__main__":

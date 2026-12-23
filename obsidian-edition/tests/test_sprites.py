@@ -148,7 +148,7 @@ class SpriteTests(unittest.TestCase):
         pics = sprites.Pictures(game_chunks())
         staff = pics.build(300, False, {"right": (3, 0)}, ())
         small, standing = (art.decode_frame(staff, f)[2] for f in (partyweapons.SMALL, partyweapons.STANDING))
-        self.assertEqual(len(small), len(rows()) + partyweapons.SMALL_TOP)
+        self.assertEqual(len(small), len(rows()) + partyweapons.room(2095, False, partyweapons.SMALL)[1])
         self.assertGreater(len(standing), len(small))
         side, wide = ((len(r[0]) - len(rows()[0])) // 2 for r in (small, standing))
         self.assertEqual([r[wide - side:len(r) - wide + side] for r in standing[-len(small):]], small)

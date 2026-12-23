@@ -196,12 +196,20 @@ Cahulaks hang low from the fists while walking. Rules a change here must keep:
   shows above and below it; drawn over the elbow or the wrist, it leaves the hand loose in the air. The text file's
   "arms" lines trace that arm on every body in every pose: `draw` moves a long shaft into the hand and keeps it off the arm
   (`test_the_arm_on_a_shaft_is_whole`). [The people met](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) follow the same rule.
-- **Each frame's room is fixed** (the text file's last section), whatever is held: the games put a figure on
+- **A weapon looks the same in every step of the walk.** Toward the viewer and away, people and half-giants carry it one
+  way (`TOWARD`, `AWAY`): a long one upright at one height over the ground however the hand swings (the text file's
+  "slide" lines), any other in the swinging hand. Lifted from a picture of its own in each step, a staff hopped by up to six rows, and
+  a sword was whole in one step and a dot or nothing in the next, as the game's own swordsman still has it. In the side walk's second
+  step the half-giants' near arm is held out where the people's is back at the hip (`GIANTS_AS_NEXT`).
+  Tests: `test_a_long_weapon_keeps_its_height`, `test_a_weapon_shows_in_every_step`,
+  `test_the_half_giants_carry_theirs_in_the_forward_hand`. Look at every new drawing as a loop, not only frame by frame.
+- **Each frame's room is fixed** (the text file's "room" lines), whatever is held: the games put a figure on
   its square by the frame's size (Shattered Lands the middle of its bottom edge, Wake of the Ravager the
   script's bytes 5 and 6, which `ravdress.standing` sets), so a frame that grew with its weapon would shift
   the figure as its gear changes.
 - **Frame 0 is the small figure** of the inventory's party column and the creation screen, in a box 32 rows
-  high that cuts a taller one's feet off. It keeps two rows above. The figure standing toward the viewer has
+  high that cuts a taller one's feet off. It keeps the rows above that the box has (the "small" lines), the half-giants, taller
+  than the box, two. The figure standing toward the viewer has
   a frame of its own, the sixteenth (`STANDING`), which the party's script shows instead
   (`sprites.standing_script`).
 - A save made with pictures of other sizes has its party standing by those: `sprites.stood_right` puts each
