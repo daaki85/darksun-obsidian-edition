@@ -5989,32 +5989,32 @@
       "mood": "peaceful",
       "group": "Raiders",
       "loot": [31031],
-      "killed": {"if": {"gone": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [944, 1360, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
       "group": "Raiders",
-      "killed": {"if": {"gone": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [1008, 1328, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
       "group": "Raiders",
-      "killed": {"if": {"gone": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [1072, 1360, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
       "group": "Raiders",
       "loot": [31018],
-      "killed": {"if": {"gone": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [1136, 1328, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran Raider"}}],
       "mood": "peaceful",
       "group": "Raiders",
-      "killed": {"if": {"gone": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [
@@ -6024,7 +6024,7 @@
       ],
       "mood": "peaceful",
       "group": "Raiders",
-      "killed": {"if": {"gone": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
+      "killed": {"if": {"dead": "Raiders"}, "unless": "Raid fought", "actions": [{"set": "Raid fought"}]}
     },
     {
       "at": [512, 656, {"art": "grey-isles/daughter", "base": 118, "stats": {"name": "Daughter"}}],
@@ -6318,7 +6318,7 @@
           "answers": [{"text": "  What does she want?", "next": 2}, {"text": "Goodbye."}]
         },
         {
-          "text": "She begs you to find the Druid of the isles and cure her boy. Nobody in the house can help him.",
+          "text": "She wants you to find the Druid of the isles. Her boy's sick, and nobody here can cure him.",
           "answers": [{"text": "  Why send us?", "next": 3}, {"text": "Goodbye."}]
         },
         {

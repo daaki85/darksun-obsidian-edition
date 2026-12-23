@@ -127,9 +127,10 @@ class TextTests(unittest.TestCase):
         hadra, = [a for a in sands["actors"] if isinstance(a["at"][2], dict) and a["at"][2].get("stats", {}).get("name") == "Hadra"]
         talk = hadra["talk"]
         handover = [line for line in talk if {"set": "Told Hadra"} in line.get("actions", [])]
-        self.assertEqual(len(handover), 2)  # A bitten Toma's cord and a cured one's (#1459).
+        self.assertEqual(len(handover), 2)  # (Toma bitten, or already cured: issue 1459)
         for line in handover:
             self.assertEqual(line["actions"][-1], {"leave": True})
+            self.assertIn({"take": {"item": "toma-tally"}}, line["actions"])
         self.assertIn({"leave": True}, talk[0]["actions"])  # Her greeting once told, if she is still there.
         for line in talk:  # Each offer of the cord leads to the handover for the brother it speaks of.
             for answer in line.get("answers", []):
