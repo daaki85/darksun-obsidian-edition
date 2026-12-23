@@ -760,7 +760,7 @@ fall asleep and don't wake. He says how to get in. The party can also go without
 - **Saving**: you can save anywhere in Draj. An older save whose party has won the last battle can go there too
   ([older saves](README.md#compatibility-with-older-saves)).
 
-With the mod's [new items](FEATURES.md#new-items) off, one treasure in the villa is plain arrows. Where each
+With the mod's [new items](FEATURES.md#new-items) off, one treasure in the villa is only Arrows +2. Where each
 item is: [items](ITEMS.md) (spoilers). Wake of the Ravager has no City of Draj.
 
 ## No manual check

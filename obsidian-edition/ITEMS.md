@@ -477,8 +477,8 @@ continual light (the coin or the other lantern) both go out. It goes with its be
 does in a fight: [magical darkness](PLAYER-GUIDE.md#magical-darkness).
 
 **Moonlight**, the high templar's sword, is a light too. While its owner wields it, it shines as far as the coin does,
-with the same light, so no hand or neck is spent on a lamp. In a pack it is dark. Where it meets magical darkness both go
-out.
+with the same light, so its owner needs no lamp. In a pack it is dark. Where it meets magical darkness both go out.
+With **Day and night** off it stays at +2 around the clock.
 
 The lantern's own square, below the waist, leaves the girdle free for a belt. The square stays with
 **Day and night** off, and switching it moves nothing worn. A lantern worn on the girdle in an older
