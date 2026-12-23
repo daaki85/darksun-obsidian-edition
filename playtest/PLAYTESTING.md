@@ -1111,6 +1111,12 @@ to check the clear approach to the seat.
 - **A teleport beside someone who speaks on sight opens their line at once**, and the next `click.py` shuts it unseen:
   take the picture before the click. A person speaks on sight once a visit. If the look pointer opens the USE screen,
   Escape, `pointer.py walk 60 150`, and look again. [Draj](logs/2026-12-22-draj-market.md)
+- **The Look box is as wide as its longest line**, so its lips move: 177 for a short name, 188 for a long one with a weapon,
+  at height 133. `click.py 183 132` hits both. A talk still open swallows the next look: end it first.
+  [Draj](logs/2026-12-22-draj-pens-villa-pyramid.md)
+- **All of a chapter's maps gone at once** ("Started without the new areas" in play.log): one of them broke the build, and `requires`
+  takes the rest out with it. `areas.LEFT_OUT` after `launch.prepare_patched_game` names it: the plain game files don't
+  show it, since the Loader's own patches fill the scripts first. [Draj](logs/2026-12-22-draj-pens-villa-pyramid.md)
 - **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a

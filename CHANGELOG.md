@@ -124,6 +124,15 @@ could be read. Every line without answers now waits for a click first, as those 
 repair of the pens' barred doorway (`kurzakdoor.py`) counted the door's leaves together, so two open records of one leaf
 passed for both. Each leaf must now be there exactly once. No save is known to have hit it.
 
+**Draj's old slave pens, House Tsalaxa's villa and the king's pyramid have their people** (City of Draj, parts 3 to 5,
+branch `claude/draj-villa`; kept out of players' games). **New**: Balint's hidden grain and three buyers for his tally, a
+tunnel out of the city, a hidden school, the pens' last captives, the Veiled Alliance under the pyramid, the queen's
+bargain and the basin that feeds the king. The Great Sword +3 moves from Balkazar's chest to the villa once the chapter
+opens. **Fixed: new areas** (both games): a scene that stands in for one of the game's ends as it did and gets a script of
+its own where there is no room, new people come to the game's own maps on every arrival, and a pen's gate is called one.
+**New: the area editor**: an encounter of several groups, a fight that calls other groups, `voice`, `hurt`, `remove`, an
+`empty` line for a searched chest, and people taken off a map for good once a test holds.
+
 **Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
 ceramic pieces of his flask, half on a won haggle; he takes the broken one (`kurzakweapons.py`). **Fixed**: a broken

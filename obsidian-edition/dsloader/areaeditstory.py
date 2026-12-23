@@ -189,12 +189,15 @@ def parse(text, talk):
             elif key in areastory.REVEALS and not value:
                 value = "self"
             elif key in ("fight", *areastory.REVEALS) and "," in value:
-                # reveal self, Hall masks: the speaker and a group change together; fight Camp, Guards.
+                # reveal self, Hall masks: the speaker and a group change together (or fight).
                 value = [name.strip() for name in value.split(",") if name.strip()]
             elif key in ("rest", "leave", "talk") and not value:
                 value = True
-            elif key == "rest":
-                value = int(value)  # the hours, when not the usual eight
+            elif key in ("rest", "hurt"):
+                value = int(value)  # the hours, when not the usual eight, or the most points
+            elif key == "voice":
+                face, _, said = value.partition(" ")
+                value = {"face": int(face), "text": said}
             elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave"):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
@@ -239,6 +242,8 @@ def steps(actions, indent=""):
             value = " ".join(map(str, value))
         elif key in ("spawn", "send"):
             value = group_text(key, value)
+        elif key == "voice":
+            value = f"{value['face']} {value['text']}"
         elif key in ("fight", *areastory.REVEALS) and isinstance(value, list):
             value = ", ".join(value) + "," * (len(value) == 1)  # (a list still: only its first is the ruler)
         yield indent + (key if value is True else f"{key} {value}")

@@ -1292,6 +1292,13 @@ class AreaChecks:
             self.assertTrue(any(issue in f.text for f in found), issue)
         layout["external"] = ["Missing"]
         self.assertFalse(any("Missing is never set" in f.text for f in areacheck.check(self.stock, layout, region)))
+        # A chest of the game's own by the wall is opened from the next square, so it needs only a way there.
+        region["GMAP", layout["area"]] = bytes(192 if square == y*areas.COLS + x+1 else 0
+                                               for square in range(areas.ROWS*areas.COLS))
+        layout["triggers"], layout["objects"] = [], [[None, [16*x+20, 16*y+8, 0, 8, -1564]]]
+        self.assertFalse(any("No path to placement" in f.text for f in areacheck.check(self.stock, layout, region)))
+        actor["talk"][-1]["answers"][0]["actions"] = [{"pay": 50}]  # (a price is paid, not given)
+        self.assertFalse(any("mentions money" in f.text for f in areacheck.check(self.stock, layout, region)))
 
     def test_check_area_before_apply(self):
         import tkinter as tk
