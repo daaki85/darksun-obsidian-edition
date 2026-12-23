@@ -63,6 +63,45 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**The walls' shade redrawn** (Wake of the Ravager, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
+helper lays beside walls came from the walk map's squares: too short for these walls, stepped at its ends, over the bushes, and
+on top of the shade most of the sequel's areas have painted in. It is now drawn only in the three areas that need it (Tyr, the
+forest ruins, the ruined keep), as Shattered Lands' artists drew theirs: from the ground a wall stands on, as long as the wall
+is tall, with slanted ends and a shade chosen for each colour of the ground. Where the floor has a thin line of shade painted
+along a wall, ours goes on from it in the same tones. The other sixteen areas look as the game was sold.
+A map whose walls you change in the area editor gets its shade from the new walls.
+The table is `dos/wall_shade.inc`, made by `playtest/wallshade.py`, and the area editor shows the same picture
+([played](playtest/logs/2026-12-23-ravager-wall-shade.md)). **Dev**: `viewmatch.py` lays a picture of the game over the editor's.
+
+**The Loader starts without Pillow again** (both games, branch `claude/tiles-without-pillow`). **Fixed**: since #1430 the
+Loader needed Pillow, the area editor's picture library, to build the Grey Isles' and Draj's maps (`areatiles.py` imported it
+at the top), so on a Python without it the game didn't start. Dark Sun Recompiled's Windows check found it. Without Pillow the
+same sums are made in plain Python (`_plain_differences`), and every map folds its pictures exactly as with Pillow. **Dev**:
+`WithoutPillow` in `test_areatiles.py`.
+
+**Grey Isles people lose their borrowed bodies' classes** (Shattered Lands, branch `claude/isles-people-check`).
+**Fixed**: Hadra, the maze's salt trader, Toma, the heir (sick and well) and the salt hauler kept the class and spell list
+of the game's body they are drawn on (a preserver's, the hauler a halfling cleric's), so attacked they could cast; the
+skimmer pilots and Garr were elves. All are now fighters, human, and the pilots and Garr the mul their figure shows;
+their levels, hit points and XP are as before.
+**Changed**: the merchants' isle's young skimmer pilot was drawn as a house guard; he is drawn as the pilot he is now,
+like the four old pilots. The house guard locked in a cell of the fear maze held a polearm; his figure has empty hands
+now (`cell-guard`).
+
+**Both arms on, with a two-handed weapon** (both games, branch `claude/two-handed-arms`, the user's find). **Fixed**: with a staff, great
+axe, polearm, gythka, trikal, lotulis or great sword, the arm that held it looked cut off from the shoulder: the shaft was drawn over
+the elbow or the wrist, and on the people met one arm had been taken away to make a grip of two hands. The weapon is now held as the
+games' own staff carriers hold theirs: upright in one closed hand, behind the whole arm. The party, 31 people of Shattered Lands, 29 of Wake
+of the Ravager and the Isles' captain ([played](playtest/logs/2026-12-23-two-handed-arms.md)). **Dev**: the "arms" section of
+`party-weapons.txt`; `test_the_arm_on_a_shaft_is_whole`, `test_two_handed_weapons_leave_the_arms`.
+**Fixed**, from a look at every frame: walking toward the viewer or away, a long weapon hopped and changed its length from step to step, and
+a sword, axe or other one-handed weapon was whole in one step and a dot or gone in the next (as the games' own swordsman has it);
+both now stay as they are in every step. In one step of the side walk the half-giants' weapons hung loose at the hip, and the dwarf woman's
+changed hands as she raised it. The 129 people with a one-handed weapon or a shield are drawn anew with the party's weapons, without the
+dots their own old weapons left. Their round shields show the rim and the boss from the front, the boards and the hand on the grip from behind
+(the face showed there too), and stand out before the chest from the side, as Wake's skeleton warriors hold theirs. **Dev**: "slide" and "small" in
+`party-weapons.txt`; `test_a_long_weapon_keeps_its_height`, `test_a_weapon_shows_in_every_step`, `test_shields_have_a_face_and_an_inside`.
+
 **Two faults in the area editor** (both games, branch `claude/quest-flags-empty-dismissal`, issues #1436 and #1439). **Fixed**: with a
 flag called `Hides 3` and a counter `Hides`, a visit to **Story → Quests** turned the flag into the counter at 3. The words mean the
 flag now, `Hides >= 3` the counter, and a line left alone keeps what it held. A `shifts` entry with no people in its list says
@@ -76,6 +115,19 @@ Their poison layer slew a creature that saved as well as one that didn't; a save
 `prismatic_wall_saved`). Prismatic Sphere's 10d8 a round gave the same stone to
 anyone in it, the caster too: damage alone now. Its description and MAGIC.md say how both strike
 ([played](playtest/logs/2026-12-23-flesh-to-stone.md)). Bytes of the game's records and program only: DSCLOG2 is unchanged.
+
+**Ground that stands still** (Shattered Lands; #1447, branch `claude/still-ground`). The game moves colors 224 to 239 by itself for the
+ripple in grass and silt, so still ground given one of them brightens and dims all at once. **Fixed: the mod's own**: the light of the
+hour did that to the game's own sandy maps, to a third of the ground around 8 in the morning and a tenth of it around noon, and had the
+real ripples flicker (`nighttint.night_table`). **Fixed: the Grey Isles**: the silt round the tribe's village, the trodden ground at
+Merchants' Isle's market and dark ground on the Far Sands had those colors at any hour (`areaart.colours`;
+[played](playtest/logs/2026-12-23-still-ground.md)). The sequel has no such
+colors.
+
+**Portraits of their own for the people of Draj, the first five** (#1443, branch `claude/draj-portraits-wired`). **New**: Chimali, Tionaca,
+Maxtlixoco and Tectuktitlay speak under Codex's portraits (#1435) and no longer borrow the game's. Tectuktitlay's is a shadow behind a curtain.
+Kalkin's is ready for his arrival. **Changed**: a face of ours has the same number on every map (`isles.face_number`), so the talk log and
+the Journal name whoever speaks under one. **Fixed**: the Journal had no picture for a face of ours. The area editor's `voice` takes one by name.
 
 **A caught thief gets an answer of their own** (both games, #1428, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
 `caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the

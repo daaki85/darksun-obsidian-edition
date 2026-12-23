@@ -52,6 +52,36 @@ class Fold(unittest.TestCase):
 
 
 @unittest.skipUnless(SL, "set DSUN_SL to a Shattered Lands folder")
+class WithoutPillow(unittest.TestCase):
+    """Pillow is the area editor's: the Loader builds maps on a Python without it (Dark Sun Recompiled's Windows
+    start stopped at `from PIL import`, 2026-12-23)."""
+
+    def pictures(self):
+        import random
+        rand = random.Random(7)
+        return {n: icons.encode([[rand.choice((8, 9, 10, 200)) for _ in range(SQ)] for _ in range(SQ)]) for n in range(1, 9)}
+
+    def test_the_loader_loads_without_pillow(self):
+        import subprocess
+        code = ("import sys; sys.modules['PIL'] = None; sys.path.insert(0, sys.argv[1]); "
+                "from dsloader import areas, arealimits, areatiles; print('ok')")
+        done = subprocess.run([sys.executable, "-c", code, str(Path(__file__).resolve().parents[1])],
+                              capture_output=True, text=True, timeout=120)
+        self.assertEqual(done.stdout.strip(), "ok", done.stderr)
+
+    def test_the_sums_are_pillows(self):
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("no Pillow to compare with")
+        pictures = self.pictures()
+        region = {("TILE", n): chunk for n, chunk in pictures.items()}
+        numbers = sorted(pictures)
+        self.assertEqual(areatiles._plain_differences(region, numbers, PALETTE),
+                         areatiles.differences(region, numbers, PALETTE))
+
+
+@unittest.skipUnless(SL, "needs Shattered Lands' files (DSUN_SL)")
 class OurMaps(unittest.TestCase):
     def test_every_map_fits_the_page(self):
         stock = areas.Stock(SL, "sl", os.environ.get("DSUN_WOTR"))

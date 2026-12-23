@@ -39,6 +39,11 @@ class Editor(unittest.TestCase):
         self.assertEqual(areaeditstory.parse(text, False), node)
         self.assertEqual(areaeditstory.test_text("fact finder"), "flag fact finder")
 
+    def test_a_voice_keeps_its_face_by_name_or_number(self):
+        for face in ("tectuktitlay", 32):
+            node = {"actions": [{"voice": {"face": face, "text": "Visitors! Come in."}}]}
+            self.assertEqual(areaeditstory.parse("\n".join(areaeditstory.instructions(node)), False), node)
+
 
 class Maps(unittest.TestCase):
     def test_they_all_ship_together(self):
