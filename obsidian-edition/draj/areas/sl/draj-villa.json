@@ -2943,6 +2943,7 @@
                     {"set": "House hostile"},
                     {"message": "They pour in with baskets and pots. By morning every bin is empty!"},
                     {"when": {"unless": {"gone": "Night office"}, "actions": [{"leave": "Night office"}]}},
+                    {"message": "The party gains 5,000 experience points!"},
                     {"xp": 5000}
                   ]
                 }
@@ -2964,6 +2965,7 @@
                     {"set": "House hostile"},
                     {"message": "They pour in with baskets and pots. By morning every bin is empty!"},
                     {"when": {"unless": {"gone": "Night office"}, "actions": [{"leave": "Night office"}]}},
+                    {"message": "The party gains 5,000 experience points!"},
                     {"xp": 5000}
                   ]
                 }
@@ -3008,7 +3010,11 @@
     "Watch roll 2": {"number": 197, "bit": 6},
     "Watch paid": {"number": 197, "bit": 7},
     "Tally found": {"number": 197, "bit": 8},
-    "Sword taken": {"number": 197, "bit": 9}
+    "Sword taken": {"number": 197, "bit": 9},
+    "Pen folk": {"number": 197, "bit": 10},
+    "Cell folk": {"number": 197, "bit": 11},
+    "Garden folk": {"number": 197, "bit": 12},
+    "Alliance folk": {"number": 197, "bit": 13}
   },
   "shared": {
     "Met Ylakez": "draj-market.json",
@@ -3205,12 +3211,23 @@
         {
           "id": "free",
           "text": "Now I owe you, and I hate that. There's a tunnel under this house, out past the wall. It's yours when you need it.",
-          "actions": [{"set": "Brother told"}, {"set": "Tunnel"}, {"xp": 5000}]
+          "actions": [
+            {"set": "Brother told"},
+            {"set": "Tunnel"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
         },
         {
           "id": "sell",
           "text": "Ha! You should have been merchants. Take it. And there's a tunnel under this house, out past the wall. Use it once.",
-          "actions": [{"set": "Brother told"}, {"set": "Tunnel"}, {"money": 3000}, {"xp": 5000}]
+          "actions": [
+            {"set": "Brother told"},
+            {"set": "Tunnel"},
+            {"money": 3000},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
         },
         {
           "id": "want",
@@ -3245,7 +3262,12 @@
         {
           "id": "give",
           "text": "Good. This will burn nicely. The tunnel is yours. Come to me when you need it.",
-          "actions": [{"clear": "Tally"}, {"set": "Tunnel"}, {"xp": 5000}]
+          "actions": [
+            {"clear": "Tally"},
+            {"set": "Tunnel"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
         },
         {
           "id": "find",
@@ -3422,12 +3444,23 @@
         {
           "id": "free",
           "text": "Now I owe you, and I hate that. There's a tunnel under this house, out past the wall. It's yours when you need it.",
-          "actions": [{"set": "Brother told"}, {"set": "Tunnel"}, {"xp": 5000}]
+          "actions": [
+            {"set": "Brother told"},
+            {"set": "Tunnel"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
         },
         {
           "id": "sell",
           "text": "Ha! You should have been merchants. Take it. And there's a tunnel under this house, out past the wall. Use it once.",
-          "actions": [{"set": "Brother told"}, {"set": "Tunnel"}, {"money": 3000}, {"xp": 5000}]
+          "actions": [
+            {"set": "Brother told"},
+            {"set": "Tunnel"},
+            {"money": 3000},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
         },
         {
           "id": "want",
@@ -3462,7 +3495,12 @@
         {
           "id": "give",
           "text": "Good. This will burn nicely. The tunnel is yours. Come to me when you need it.",
-          "actions": [{"clear": "Tally"}, {"set": "Tunnel"}, {"xp": 5000}]
+          "actions": [
+            {"clear": "Tally"},
+            {"set": "Tunnel"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
         },
         {
           "id": "find",
@@ -3602,7 +3640,13 @@
         {
           "id": "pay",
           "text": "Fine! Two thousand, and one store, for one day. Now give me that tally!",
-          "actions": [{"clear": "Tally"}, {"set": "Balint paid"}, {"money": 2000}, {"xp": 3000}]
+          "actions": [
+            {"clear": "Tally"},
+            {"set": "Balint paid"},
+            {"money": 2000},
+            {"message": "The party gains 3,000 experience points!"},
+            {"xp": 3000}
+          ]
         },
         {
           "id": "fight",
@@ -3735,7 +3779,13 @@
         {
           "id": "pay",
           "text": "Fine! Two thousand, and one store, for one day. Now give me that tally!",
-          "actions": [{"clear": "Tally"}, {"set": "Balint paid"}, {"money": 2000}, {"xp": 3000}]
+          "actions": [
+            {"clear": "Tally"},
+            {"set": "Balint paid"},
+            {"money": 2000},
+            {"message": "The party gains 3,000 experience points!"},
+            {"xp": 3000}
+          ]
         },
         {
           "id": "fight",
@@ -3936,6 +3986,7 @@
       "mood": "talk",
       "sheet": {
         "name": "Cook",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 5,
@@ -3963,11 +4014,12 @@
       "mood": "talk",
       "sheet": {
         "name": "Slave",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
-        "hp": 6,
-        "max hp": 6,
-        "rolled hp": 6,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
         "thac0": 20,
         "save death": 14,
         "save wand": 16,
@@ -3975,11 +4027,8 @@
         "save breath": 17,
         "save spell": 17,
         "STR": 14,
-        "base STR": 14,
         "CON": 14,
-        "base CON": 14,
-        "INT": 9,
-        "base INT": 9
+        "INT": 9
       },
       "face": 53,
       "talk": [
@@ -4090,7 +4139,7 @@
         {
           "id": "vouch",
           "text": "Then go to the temple gate after dark. Look for a man who smells of meat. I'll tell him about you.",
-          "actions": [{"set": "Tlotipec vouches"}, {"xp": 2000}]
+          "actions": [{"set": "Tlotipec vouches"}, {"message": "The party gains 2,000 experience points!"}, {"xp": 2000}]
         }
       ],
       "gear": {}
@@ -4101,6 +4150,7 @@
       "group": "School",
       "sheet": {
         "name": "Pupil",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 5,
@@ -4112,8 +4162,7 @@
         "save petrify": 15,
         "save breath": 17,
         "save spell": 17,
-        "WIS": 14,
-        "base WIS": 14
+        "WIS": 14
       },
       "gear": {}
     },
@@ -4123,6 +4172,7 @@
       "group": "School",
       "sheet": {
         "name": "Pupil",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 5,
@@ -4134,8 +4184,7 @@
         "save petrify": 15,
         "save breath": 17,
         "save spell": 17,
-        "WIS": 14,
-        "base WIS": 14
+        "WIS": 14
       },
       "gear": {}
     },
@@ -4145,6 +4194,7 @@
       "group": "School",
       "sheet": {
         "name": "Pupil",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 5,
@@ -4156,8 +4206,7 @@
         "save petrify": 15,
         "save breath": 17,
         "save spell": 17,
-        "WIS": 14,
-        "base WIS": 14
+        "WIS": 14
       },
       "gear": {}
     },
@@ -4219,5 +4268,5 @@
       "unless": "Grain opened"
     }
   ],
-  "external": ["Cuetzal told", "Izel has tally"]
+  "external": ["Alliance folk", "Cell folk", "Cuetzal told", "Garden folk", "Izel has tally", "Pen folk"]
 }

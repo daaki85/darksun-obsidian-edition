@@ -132,7 +132,7 @@ world_on db 0
 world_profiles times 320*2 db 0
 %include "light_sizes.inc"
            LIGHT_SIZE_TABLES
-NAMES_ROOM  equ 165                 ; (ITEM_NAMES: SITE_NAME's)
+NAMES_ROOM  equ 166                 ; (ITEM_NAMES: SITE_NAME's)
 NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as the Loader's names.NAMES)
 NAME_STORAGE_ROWS equ NAMES_ROOM
 NO_NAME     equ 418                 ; (ravager.NO_NAME: its row holds the end of 417's name; SITE_NAME gives none)
@@ -4976,6 +4976,10 @@ FIGHTERS_OFF  equ 0x0C33
 DISPLACED_FX    equ 29
 DISPLACED_POWER equ 250             ; (an item's +10h: the sequel's power, 249, + 1)
 DISPLACED_SAVE  equ 2
+; CLOAK OF ARACHNIDA (SL's CLOAK_SAVE): on the back, an item whose power is Free Action (the game's own rest of
+; it); SPIDER_SAVE on the paralysis/poison/death save alone, in PROT_SAVE and in the poison check (RACE_POISON)
+SPIDER_POWER    equ 176             ; (the sequel's Free Action, 175, + 1)
+SPIDER_SAVE     equ 4
 DISPLACED_BYTES equ (MAP_COUNT + 15) / 16 * 2
         SHARED_displaced_first
 ; CLOAK_DISPLACES: CF set if combatant AX wears it, its effect on (PROT_SCAN's P_DISPLACES). DS the game's;
@@ -11258,11 +11262,15 @@ join_readied dw 0               ; worn items readied as a member joined (for the
 ; power (+10h, the spell + 1). The Tome of Understanding as the transfer makes it (ravtransfer's
 ; WOTR_TOME_SPELL, the Loader's object TM_OBJECT) gives the one on show a point of WIS, in the sheet and
 ; the creature record, at most TM_MOST, and the game goes on as for a psionic power taught (99B44h): the
-; tome used up and the message in its buffer at [BP-56h] shown, "<name> reads the tome: WIS <n>." At
+; tome used up and the message in its buffer at [BP-56h] shown, "<name>'s WIS is now <n>." At
 ; TM_MOST already, only the message ("... can grow no wiser.", 99B67h) and the tome kept. Anything
-; else: the DEC, and on.
+; else: the DEC, and on. The Manual of Quickness in Action (MN_OBJECT, MN_POWER: WOTR_MANUAL_SPELL) the
+; same for DEX, in its own words.
 TM_OBJECT   equ 21446               ; (ravitems.own_object(1446))
 TM_POWER    equ 317 + 1
+MN_OBJECT   equ 21447               ; (ravitems.own_object(1447))
+MN_POWER    equ 316 + 1
+TM_DEX      equ -3                  ; (from WIS: STR DEX CON INT WIS CHA)
 TM_MOST     equ 25
 TM_SHEET_WIS equ 0x19
 TM_CRE_WIS  equ 0x1D
@@ -11270,6 +11278,11 @@ TM_NAME     equ 0x21
 TM_USE      equ 0x99B44 - 0x999D0
 TM_SHOW     equ 0x99B67 - 0x999D0
 tome_read:
+        cmp di, MN_OBJECT
+        jne .not_manual
+        cmp word [bp - 4], MN_POWER
+        je .tome
+.not_manual:
         cmp di, TM_OBJECT
         jne .game
         cmp word [bp - 4], TM_POWER
@@ -11300,21 +11313,29 @@ tome_read_t:                            ; (TOME_READ's reading, the tail's: TAIL
         mov es, ax
         mov bx, [es:USE_WHO_OFF]        ; the reader
         mov byte [cs:tr_used], 0
+        mov word [cs:tr_text], tr_reads
+        mov word [cs:tr_full], tr_wiser
         les di, [SHEETS_PTR]
         imul ax, bx, SHEET_SIZE
         add di, ax                      ; ES:DI: their sheet
         lfs si, [CREATURES_PTR]
         imul ax, bx, CREATURE_SIZE
         add si, ax                      ; FS:SI: their creature record
-        mov al, [es:di + TM_SHEET_WIS]
+        xor bx, bx
+        cmp word [bp - 4], MN_POWER
+        jne .raise
+        mov bx, TM_DEX
+        mov word [cs:tr_text], tr_moves
+        mov word [cs:tr_full], tr_quicker
+.raise: mov al, [es:bx + di + TM_SHEET_WIS]
         cmp al, TM_MOST
         jae .text
         inc al
-        mov [es:di + TM_SHEET_WIS], al
+        mov [es:bx + di + TM_SHEET_WIS], al
         mov byte [cs:tr_used], 1
-        cmp byte [fs:si + TM_CRE_WIS], TM_MOST
+        cmp byte [fs:bx + si + TM_CRE_WIS], TM_MOST
         jae .text
-        inc byte [fs:si + TM_CRE_WIS]
+        inc byte [fs:bx + si + TM_CRE_WIS]
 .text:  mov [cs:tr_wis], al
         push ss
         pop es
@@ -11330,10 +11351,10 @@ tome_read_t:                            ; (TOME_READ's reading, the tail's: TAIL
 .named: push ds
         push cs
         pop ds
-        mov si, tr_reads
-        cmp byte [cs:tr_used], 0
+        mov si, [tr_text]
+        cmp byte [tr_used], 0
         jne .copy
-        mov si, tr_wiser
+        mov si, [tr_full]
 .copy:  lodsb
         stosb
         or al, al
@@ -11357,8 +11378,12 @@ tome_read_t:                            ; (TOME_READ's reading, the tail's: TAIL
 .shown: ret
 tr_wis   db 0
 tr_used  db 0
-tr_reads db " reads the tome: WIS ", 0
+tr_text  dw 0
+tr_full  dw 0
+tr_reads db "'s WIS is now ", 0
 tr_wiser db " can grow no wiser.", 0
+tr_moves db "'s DEX is now ", 0
+tr_quicker db " can grow no quicker.", 0
 section image
 tomes_read dw 0                 ; (for the tests)
 ; NEW_SHEET (site 50, "sheet_new_tail"): "add sp,0Ah" (6E77Dh; 3 bytes) after the creation screen's
@@ -14974,7 +14999,19 @@ race_poison:
         push dx
         push es
         mov byte [cs:race_given], 0
-        les bx, [bp - 8]
+        cmp word [bp + 0x0C], 1         ; a Cloak of Arachnida's, on this save alone
+        jne .race
+        mov ax, [bp - 4]
+        sub ax, [CREATURES_PTR]
+        xor dx, dx
+        mov bx, CREATURE_SIZE
+        div bx
+        mov dx, ax                      ; (the creature's number)
+        call prot_scan
+        cmp byte [cs:p_spider], 0
+        je .race
+        add si, SPIDER_SAVE
+.race:  les bx, [bp - 8]
         mov dl, [es:bx + 0x12]          ; (the race)
         les bx, [bp - 4]
         mov al, [es:bx + 0x1B]          ; (CON)
@@ -19005,7 +19042,13 @@ prot_save:
         call cloak_displaces
         jnc .plain
         add di, DISPLACED_SAVE
-.plain: pop ax
+.plain: cmp word [bp + 0x12], 1
+        jne .no_spider
+        cmp byte [cs:p_spider], 0
+        je .no_spider
+        add di, SPIDER_SAVE
+.no_spider:
+        pop ax
         inc word [cs:prot_saves]
 .out:   call kit_save                   ; (the kits': KITS)
         call ns_spook_save              ; (the new spells' Spook)
@@ -19061,6 +19104,7 @@ prot_scan_t:                           ; (PROT_SCAN, the tail's: TAIL_CALL, GS t
         mov [gs:p_girdle], ax           ; (and P_AMULET)
         mov [gs:p_gear], al
         mov [gs:p_displaces], al
+        mov [gs:p_spider], al
         imul bx, dx, CREATURE_SIZE
         mov [gs:p_creature], bx
         mov cx, 8
@@ -19097,8 +19141,12 @@ prot_scan_t:                           ; (PROT_SCAN, the tail's: TAIL_CALL, GS t
         jne .g_feet
         or byte [gs:p_gear], G_CLOAK
         cmp word [es:bx + ITEM_SPELL], DISPLACED_POWER
-        jne .g_elf_cloak
+        jne .g_spider
         mov byte [gs:p_displaces], 1
+.g_spider:
+        cmp word [es:bx + ITEM_SPELL], SPIDER_POWER
+        jne .g_elf_cloak
+        mov byte [gs:p_spider], 1
 .g_elf_cloak:
         cmp di, ELVEN_CLOAK_TYPE
         jne .g_done
@@ -19233,6 +19281,7 @@ p_girdle   db 0                 ; (1 the Girdle of Back Defense, 2 the Golden Gi
 p_amulet   db 0                 ; (1 the Amulet of Magic Resistance at the neck)
 p_gear     db 0                 ; (THIEF GEAR's G_ bits)
 p_displaces db 0                ; (1 a Cloak of Displacement on the back)
+p_spider   db 0                 ; (1 a Cloak of Arachnida there)
 boots_count dw 0                ; (the boots' AC and movement given, for a look in play)
 p_creature dw 0
 prot_count dw 0                 ; (AC counts changed so, and saves weighed, for a look in play)
@@ -21291,6 +21340,10 @@ rbox_tall dw 1050, 2036, 2075, 2078, 2087, 2236, 2238, 2239, 2308, 2312, 2313, 2
           dw 3992, 19903, 19904, 19906, 22496, 22498, 22510, 22512, 22570, 22572, 22670, 22674, 22676
           dw 533, 703, 744, 809, 813, 817, 1047, 1049, 1480, 1483, 1744, 1746, 1749, 2211, 2240, 2315 ; (the
           dw 2317, 2324, 2443, 3108, 3448, 3692, 3743, 3895 ;   other things carried, 2026-11-29)
+          dw 19950, 19951, 19952, 19953, 19954, 19955 ; (the drawn icons: ravgear.ART)
+          dw 22446, 22492, 22508, 22534, 22558, 22574, 22576, 22672, 22678, 22680, 22682, 22684, 22686 ; (Shattered
+          dw 22688, 22690, 22692, 22694, 22696, 22698, 22700, 22702, 22704, 22706, 22708, 22710, 22712 ;   Lands' magic
+          dw 22714, 22716, 22718, 22720, 22722, 22724 ;   weapons, brought by a party)
 RBOX_TALL_COUNT equ ($ - rbox_tall) / 2
 section image
 box_pic_s:                          ; (its site's stub: BOX_PICS the tail's)

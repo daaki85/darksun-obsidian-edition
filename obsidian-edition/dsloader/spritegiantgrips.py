@@ -14,7 +14,3 @@ WALK = {
         ((18, 22), (5, 22)), ((23, 13), (9, 21)), ((16, 16), (5, 23)), ((23, 19), (8, 22)),
     ),
 }
-
-# In the away stride the raised far fist disappears behind its arm at the
-# shoulder. The weapon may emerge beyond the contour but never crosses the back.
-HIDDEN = {8: "left", 10: "right"}

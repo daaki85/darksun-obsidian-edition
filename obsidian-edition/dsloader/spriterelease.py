@@ -1,12 +1,9 @@
-"""Party equipment pixels. The outfit renderer supplies hands, depth and angles.
-
-The footprints use the game's indexed palette. Keep the original blade and
-shield painters for controls, spells, scabbards and the exact glint budget.
-"""
+"""What the party throws or slings, in the hand as it leaves: drawn over the game's three shooting frames, whose
+bow is painted out. A javelin has the wood and the head of the one held in a fight (partyweapons)."""
 
 import math
 from math import cos, sin
-from . import game, spritegear as sg, classoutfits
+from . import classoutfits, game, partyweapons, spritegear as sg, spritemissiles, spriteparts as sp
 
 # Fitted layer -> release fist in front, back and profile, before padding.
 GRIPS = {
@@ -23,10 +20,48 @@ GRIPS = {
     2068: [(11, 12), (7, 2), (19, 8)],
     2070: [(14, 12), (9, 2), (20, 8)],
     2093: [(11, 12), (8, 2), (19, 8)],
+    sp.KREEN: [(5, 20), (13, 4), (31, 12)],
 }
+# Which way a javelin points in each: down to the right, then up; the thri-kreen facing the viewer throws to the left.
+AIM = (0.64, -0.52, -0.48)
+KREEN_AIM = (math.pi - 0.64, -0.52, -0.48)
 
 
-def spear(x, y, a, reach, tail, width, height, paint):
+def bow(rows, model, frame, costume, own):
+    """The pixels of the bow painted in a shooting FRAME, None for a figure whose bow can't be told."""
+    if costume:
+        return costume.regions[classoutfits.BOW]
+    if model != sp.KREEN:
+        return None
+    found = spritemissiles.native_bow(rows, model, frame, own)
+    if frame == 11:  # (its arms are the bow's colours: only the limbs above and below its claw)
+        found = {(x, y) for x, y in found if x >= 25 and not 9 < y < 15}
+    return found
+
+
+def _closed(rows, holes):
+    """HOLES, the bow's pixels painted out, given the figure's own colours where the bow crossed the figure: those
+    with some of it close by on both sides."""
+    def near(x, y, dx, dy):
+        for step in (1, 2):
+            X, Y = x + dx * step, y + dy * step
+            if 0 <= Y < len(rows) and 0 <= X < len(rows[Y]) and rows[Y][X] is not None:
+                return step, rows[Y][X]
+        return None
+
+    filled = {}
+    for x, y in holes:
+        for ways in (((-1, 0), (1, 0)), ((0, -1), (0, 1))):
+            sides = [near(x, y, *way) for way in ways]
+            if all(sides):
+                filled[x, y] = min(sides)[1]
+                break
+    for (x, y), colour in filled.items():
+        rows[y][x] = colour
+
+
+def spear(x, y, a, reach, tail, width, height, colours, paint):
+    head, wood, shine = colours
     dx, dy = math.cos(a), math.sin(a)
 
     def loc(t, h):
@@ -44,17 +79,9 @@ def spear(x, y, a, reach, tail, width, height, paint):
         for j in range(-tail * 3, (reach - 3) * 3 + 1):
             t = j / 3
             col = (
-                207
+                wood[0]
                 if shadow
-                else (
-                    185
-                    if round(t) == reach - 5
-                    else (
-                        179
-                        if round(t) == reach - 4
-                        else 215 if round(t) == -tail else 182 if round(t) % 5 else 181
-                    )
-                )
+                else wood[1] if round(t) in (reach - 5, reach - 4) else wood[3] if round(t) % 5 else wood[2]
             )
             paint(*loc(t, shadow), col, t)
     for u in range(-5, 6):
@@ -63,13 +90,15 @@ def spear(x, y, a, reach, tail, width, height, paint):
             p = u * dx + v * dy
             h = v * dx - u * dy
             if -2.35 <= p <= 2.2 and abs(h) < (1.9 - 0.55 * abs(p + 0.75)):
-                paint(X + u, Y + v, 18 if h > 0.48 or h < -1.18 else 215 if h < -0.04 else 26, reach - 2 + p)
+                shade = 1 if h > 0.48 or h < -1.18 else 3 if h < -0.04 else 2
+                glint = shine and shade == 3
+                paint(X + u, Y + v, shine[(u + 2 * v) % len(shine)] if glint else head[shade], reach - 2 + p)
     for j in range(4):
-        paint(*loc(reach - j, 0), [31, 217, 215, 29][j], reach - j)
+        paint(*loc(reach - j, 0), head[(4, 4, 3, 4)[j]], reach - j)
 
 
-def release(rows, layer, frame, item, costume, pad):
-    """Replace only the painted bow in the three native shooting cels."""
+def release(rows, layer, frame, item, mask, pad):
+    """ITEM thrown or slung on ROWS, a shooting FRAME of LAYER's padded by PAD, in place of its bow (MASK: bow)."""
     typ = item[0]
     if typ in (game.JAVELIN_TYPE, game.METAL_JAVELIN_TYPE):
         kind = "javelin"
@@ -86,8 +115,8 @@ def release(rows, layer, frame, item, costume, pad):
     d = frame - 9
     big = layer in (2072, 2074)
     small = layer in (2068, 2070)
-    mask = costume.regions[classoutfits.BOW]
     z = rows
+    whole = [list(row) for row in rows]
     if not big:
         for x, y in mask:
             z[y + pad][x + pad] = None
@@ -110,10 +139,11 @@ def release(rows, layer, frame, item, costume, pad):
                     row[x] = None
                 if d == 2 and ((r <= 11 and u >= 23) or (16 <= r <= 25 and u >= 26)):
                     row[x] = None
+    _closed(z, [(x, y) for y, row in enumerate(z) for x, c in enumerate(row) if c is None and whole[y][x] is not None])
     px, py = GRIPS[layer][d]
     px += pad
     py += pad
-    a = [0.64, -0.52, -0.48][d]
+    a = (KREEN_AIM if layer == sp.KREEN else AIM)[d]
 
     def paint(x, y, col, t):
         if (
@@ -132,6 +162,7 @@ def release(rows, layer, frame, item, costume, pad):
             13 if big else 9 if small else 11,
             len(z[0]),
             len(z),
+            partyweapons.paint_of(item),
             paint,
         )
         return

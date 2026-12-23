@@ -63,6 +63,30 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Two snags in the area editor** (both games, #1402, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
+leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
+
+**The party's weapons in the hand** (both games, #1406, branch `claude/party-weapon-art`). **Changed**: what the party holds is
+drawn from the games' own armed people, who share its poses: 17 kinds of weapon on every race, held while walking too
+(one-handed weapons hung at the belt before), a second weapon, the shield or a torch on the other arm. A magic weapon keeps its
+shape and shimmers on its blade or head. **Fixed**: weapons in the wrong fist in two swings; a hole at the waist of whoever
+throws; the javelin in the hand not drawn; the thri-kreen throwing from its bow and carrying one across its jaws; in Wake of the
+Ravager the party stood about ten pixels right of its squares and nine below. **Dev**: `partyweapons.py` and its drawings,
+`party-weapons.txt`, replace `spritemelee.py`; each picture frame has its own fixed room; `tests/test_partyweapons.py`.
+
+**Houses and streets in the area editor** (both games, #1399, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
+with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
+and in its colours (`areahouses.py`).
+
+**Two faults Codex's reviews of #1395 and #1399 found** (both games, #1405, branch `claude/bundle-review-fixes`). **Fixed**: a face that is
+no number in one layout's `speakers` stopped the name of everyone who talks, on every map; now it is left out alone. In the area
+editor, an inside wall drawn too near another could be moved off the map or on to that wall and be lost; now it moves clear, or the
+editor says it is too close.
+
+**Journal quests for the area editor's maps** (both games, #1392, branch `claude/map-journal-quests`). **New**: **Story → Quests**
+gives a map its own quests on the Loader's Journal tab, opened, counted and finished by the map's flags (`areaquests.py`).
+The Journal heads what was said on an added map with the map's name, not "Area 11h".
+
 **Menus, maps by name, and doors drawn on the map** (area editor, both games, #1383 and #1384). **New**: menus and seven buttons in
 place of the row of eighteen, tips and keys for the common commands, and maps picked by name and picture. A doorway or a trigger is a
 box dragged on the map, and a doorway asks for its arrival squares on both maps. What to do next stands in yellow above the map.
@@ -126,6 +150,17 @@ meet both go out. Both have icons, notes in the wide item box and stories from A
 of stripes in DOSBox when a night's lights took long to draw (the VGA's 256-colour bit was off meanwhile). **Dev**: an
 area's `gift` knows both lanterns; `playtest/giveobj.py` gives loose items such as the lights.
 
+**Magic for the vendors of the Grey Isles and Draj** (both games, #1372, branch `claude/vendor-magic`). **New**: the relic trader of the
+merchants' isle sells a Ring of Fire Resistance (Resist Fire while worn, 15,000) and a Manual of Quickness in Action (+1 DEX
+for good, 50,000). Four more are made and wait for Draj's market, which isn't in players' games yet: the Smoking Mirror (an obsidian
+dagger +3 whose hit can frighten), a maca (a club +2), a Cloak of Arachnida (Free Action, and 4 better on saves against
+paralysis, poison and death magic) and a Cloak of Protection +2. All keep their powers in Wake of the Ravager.
+**Fixed** (Shattered Lands): anyone can read the Tome of Understanding, not only a wizard; its message fits its line.
+**Icons**: the new cloaks, the ring, the manual, the Smoking Mirror and the two continual lanterns have Codex's drawings.
+A party brought to Wake of the Ravager gets our icons as drawn for that game, not recoloured ones.
+**Dev**: a layout's item may be a `cloak of protection` by `type`; a layout's shop may sell the mod's tome or manual, with new
+items off too.
+
 **Gear for people who had none** (both games, #1363, branch `claude/bare-npc-gear`). **New** in Shattered Lands: the high
 warren's three gate guards carry a bone axe, a club and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
 Demothi a bone short sword and leather, the Trustee a club, Dinos a bone dagger; Seref, the Rogue Shaman and Merzol's three gladiators wear leather. In
@@ -144,7 +179,7 @@ used. People already met in a saved game keep what they had.
 **The Cloak of Displacement, and the giants' chief** (both games, #1369, branch `claude/cloak-of-displacement`). **New**: the ruler of
 the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
 then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.
-Its icon is the game's cloak shape in pale sand cloth with blue glints, the wide item box names it whole with a note of its own, and
+Its icon is a cream cloak with blue glints, the wide item box names it whole with a note of its own, and
 Alagorn tells its story.
 **Changed**: strike the giants' chief and all seven other giants join him; killed, he
 drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them yet; three of the others carry a fruit. **Dev**: an area script's `fight` may name several groups at once (a
@@ -178,6 +213,14 @@ opens. **Fixed: new areas** (both games): a scene that stands in for one of the 
 its own where there is no room, new people come to the game's own maps on every arrival, and a pen's gate is called one.
 **New: the area editor**: an encounter of several groups, a fight that calls other groups, `voice`, `hurt`, `remove`, an
 `empty` line for a searched chest, and people taken off a map for good once a test holds.
+
+**The City of Draj's endings** (part 6, #1395, branch `claude/draj-endings`; kept out of players' games). **New**: the way home
+by the grate goes one of three ways, Teaquetzl hears what became of the city and takes in those who got out, a templar's
+robes open doors, the market's obelisk gets its gem back and gives Llod's Rod a seventh stop, and the Journal has eight
+quests. **Fixed: new areas** (both games): the talk log and the Journal name the people of a new map, not whoever has
+their face in the game's own places (Draj's Chimali was "Old One-Eye"), and the Journal names the map. **New: the
+layouts**: `"like"` in a sheet lets people of different figures share one of the game's 12 free character sheets
+(Draj's market needed 13, and the last ones never came), `obelisk`, and `speakers`.
 
 **Kurzak sells weapons** (Shattered Lands, #1362, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
@@ -906,6 +949,10 @@ and the well apart.
 **Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
 `codex/light-items` are off its keep list. It can also delete branches the user approved from a one-time list
 (`DELETE_ONCE`), each only at the commit that was checked. Eleven old ones went that way, and the list is empty again.
+
+**A test that crashed the one after it** (branch `claude/viewer-test-crash`). **Dev**: `test_viewer_options.py` before
+`test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
+and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 

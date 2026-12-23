@@ -9,8 +9,10 @@ from . import dataitems, game, isles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
-         "displacement-cloak", "tally-cord", "mysk")
+         "displacement-cloak", "tally-cord", "mysk", "smoking-mirror", "maca", "fire-ring", "arachnida-cloak",
+         "protection-cloak-2", "skimmer-key")
 WORN = ICONS[:4]
+PLAIN_CLOAK = 65
 # SL type offsets. Wake omits four bytes before material and uses a byte for weight.
 RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (12, 100), "dice": (13, 20),
          "damage": (14, 127), "classes": (16, 65535), "ac": (18, 20)}
@@ -23,11 +25,12 @@ INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127), "powe
 # item the name SL_NAME_FIRST + its slot (finish). The party transfer reads them back (sl_made).
 OBJECT_FIRST, TYPE_FIRST, SL_NAME_FIRST = 4600, 170, 400
 
-# "type": one of the Loader's own Shattered Lands weapon types in place of the base's, so the item is that
-# weapon everywhere (its dice, its kind for specialization, its look in a hand, its type in Wake after a
+# "type": one of the Loader's own Shattered Lands types in place of the base's, so the item is that weapon or
+# cloak (a Cloak of Protection: its plus on AC and saves) everywhere (its dice, its kind for specialization, its look in a hand, its type in Wake after a
 # transfer) and only its name and picture are the layout's.
 LOADER_TYPES = {"javelin": game.JAVELIN_TYPE, "bone short sword": game.BONE_SHORT_SWORD_TYPE,
-                "obsidian short sword": game.OBSIDIAN_SHORT_SWORD_TYPE, "metal short sword": game.METAL_SHORT_SWORD_TYPE}
+                "obsidian short sword": game.OBSIDIAN_SHORT_SWORD_TYPE, "metal short sword": game.METAL_SHORT_SWORD_TYPE,
+                "cloak of protection": game.CLOAK_TYPE}
 
 
 def limits(key, rav):
@@ -150,7 +153,7 @@ def prepare(imports, layout):
             if loader_type not in LOADER_TYPES:
                 raise ValueError(f"Unknown item type {loader_type}: use one of {', '.join(LOADER_TYPES)}")
             if rav or any(k in spec for k in (*RULES, "worn", "quest", "edit")):
-                raise ValueError("An item of the Loader's types is a Shattered Lands weapon: name, picture and value only")
+                raise ValueError("An item of the Loader's types is a Shattered Lands one, without changes to its type")
         for option in ("edit", "quest", "shared"):
             if type(spec.get(option, False)) is not bool:
                 raise ValueError(f"{option} must be true or false")
@@ -368,8 +371,13 @@ def dressed(items, inventory, slot_at):
     return native, layers
 
 
-def overlay(rows, gear, figure, role, combat, frame, variant):
+WORN_ROOM = {False: (6, 2), True: (10, 10)}  # (the room worn.zip's layers keep round the game's own frame: each side, above)
+
+
+def overlay(rows, gear, figure, role, combat, frame, variant, room):
+    """The areas' own things in GEAR over ROWS, a finished frame of FIGURE's that keeps ROOM (each side, above)."""
     from . import art
+    right, down = (kept - theirs for kept, theirs in zip(room, WORN_ROOM[combat]))
     for slot in (9, 3, 10):
         name = gear.get("area-"+str(slot))
         if name:
@@ -377,8 +385,8 @@ def overlay(rows, gear, figure, role, combat, frame, variant):
             pose = "combat" if combat else "walk"
             bank = layer_bank(variant, f"{figure}/{outfit}/{name}-{pose}.chunk")
             if bank:
-                for row, layer in zip(rows, art.decode_frame(bank, frame)[2]):
-                    for x, colour in enumerate(layer):
+                for row, layer in zip(rows[down:], art.decode_frame(bank, frame)[2]):
+                    for x, colour in enumerate(layer, right):
                         if colour and x < len(row):
                             row[x] = colour
 

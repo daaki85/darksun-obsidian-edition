@@ -157,7 +157,7 @@ class GameTests(unittest.TestCase):
         ):
             with self.subTest(combat=combat, frame=frame, x=x, y=y):
                 built = pics.build(he.WOMAN, combat, {}, ())
-                left, top = sprites.room(combat)
+                left, top = pics.margins(he.WOMAN, combat, frame)
                 rows = art.decode_frame(built, frame)[2]
                 self.assertEqual(rows[y + top][x + left], expected)
 
@@ -174,7 +174,7 @@ class GameTests(unittest.TestCase):
                 chunk = pics.build(obj, combat, {"right": (115, 4), "helm": (5, 4), "cloak": (65, 4)}, (9, 10, 11))
                 self.assertLessEqual(len(chunk), pics.room(obj, combat))
                 n, = struct.unpack_from("<H", chunk, 4)
-                self.assertEqual(n, len(pics.own(pics.model(obj) + combat)))
+                self.assertEqual(n, len(pics.own(pics.model(obj) + combat)) + (not combat))  # (and standing: partyweapons.STANDING)
 
 
 if __name__ == "__main__":

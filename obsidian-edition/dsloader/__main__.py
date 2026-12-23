@@ -315,7 +315,7 @@ def _follow_once(args) -> None:
                     if entry.chosen:
                         print(f"    > {entry.chosen}", flush=True)
                         continue
-                    print(f"[{log.speaker(entry.portrait)}] {entry.text}", flush=True)
+                    print(f"[{log.speaker(entry.portrait, log.area())}] {entry.text}", flush=True)
                     if entry.title:
                         print(f"    ({entry.title})", flush=True)
                     for n, reply in enumerate(entry.replies, 1):

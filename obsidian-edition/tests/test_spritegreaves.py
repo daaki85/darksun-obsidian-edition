@@ -18,11 +18,11 @@ class GreaveTests(unittest.TestCase):
     def test_plate_and_enchantment_follow_the_exposed_calf_in_profile(self):
         tier = game.PLATE_LEGS_TYPE
         magic = tier | sg.MAGIC_ARMOUR | (sg.BLUE_GLOW << sg.GLOW_SHIFT)
-        side, top = sprites.room(False)
         for obj, role, anchors in ((309, "Psionicist", ((7, 30), (7, 32), (6, 34))),
                                    (312, "Druid/Fighter", ((4, 22), (4, 23))),
                                    (300, "Warrior", ((4, 21), (4, 22)))):
             with self.subTest(obj=obj):
+                side, top = self.pictures.margins(obj, False, 13)
                 model = self.pictures.model(obj)
                 fit = co.frames(role, False, model)[13]
                 boots = set(fit.regions[co.LEFT_FOOT]) | set(fit.regions[co.RIGHT_FOOT])

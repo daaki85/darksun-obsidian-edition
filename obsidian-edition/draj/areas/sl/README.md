@@ -1,8 +1,8 @@
 # The City of Draj: maps in waiting
 
 Three maps for a chapter after the last battle, what leads to them, and the game's own slave pens as they are after the
-war. All of it has its people and can be played from the way in to the king's basin. The endings are still to come, so it
-stays here, outside the Loader's search path and the release zip.
+war. All of it has its people and can be played from the way in to the endings. It stays here, outside the Loader's search
+path and the release zip, until it opens to players.
 
 | Slot | Layout | Built from | Sky |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ stays here, outside the Loader's search path and the release zip.
 | 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
 | 41 | `draj-pens.json` | The game's own slave pens, half empty after the war | As the game has it |
 | 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel | As the game has it |
-| 11 | `draj-teaquetzl.json` | The game's own Teaquetzl, with one person added | As the game has it |
+| 11 | `draj-teaquetzl.json` | The game's own Teaquetzl, with the serf and those who got out of Draj added | As the game has it |
 
 ## The way in
 
@@ -81,18 +81,37 @@ and calls the guards at once, and the money is in his purse when he dies. The ca
   already free the party may run instead.
 - By day two Moon Priests stand in the hall, by night two Jaguar Warriors. Both let the party by for the word "jaguars".
 
+## The robes and the obelisk
+
+- **Cuetzal lends robes** once the party knows of the sickness. The avenue's guards and the night watch let them by, and
+  the temple gate opens by day too. The hall's priests ask who sent them, and nobody who knows the templars is fooled:
+  Izel, Pehtucl and the warriors on the stair take no notice of them.
+- **The obelisk** by the west wall (11, 83) has lost its gem. The potter says who dug it out. It lies in a chest at the
+  templars' post (101, 31), which Izel watches by day. With the gem in, the obelisk hums and Llod's Rod has a seventh stop
+  (`"obelisk"`, `areahooks.obelisk`). The gem is an item of this layout's own, so it fits none of the game's six.
+
+## The endings
+
+- **The grate** (25, 55) is the way home. Once the basin is dealt with, the first step onto it brings one of three things:
+  Ydris's men (the house was robbed or fought, and Ydris lives), the people of the market, who stand in the guards' way
+  (Balint's grain was opened), or the king's last patrol (neither).
+- **The serf in Teaquetzl** hears that everybody woke up and goes home. What became of the city follows, page by page:
+  the crops, the bowl, the queen, the grain, the house and the captives, each as the party left it.
+- **Those who got out** live in Teaquetzl from then on: the pen's captives, the old pens', the pyramid's, and Chimali and
+  Cocoton if they have the bowl. Behind the pyramid's kitchen the Alliance's rooms are then empty.
+- **The Journal** has eight quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits).
 
 ## Saved numbers
 
 | Number | File | Bits |
 | --- | --- | --- |
-| 168 | market | 0 News, 1 In the city, 2 Arena quiet, 3 Alarm, 4 Raised by day, 5 Guard passed, 6 Met Ylakez, 7 Sickness known, 8 Grain asked, 9 Fed the hungry, 10 Weaver told, 11 Pen freed, 12 Met Xicotencatl, 13 Keeper inside, 14 Serf home |
-| 170 | market | 0 to 6 who is out this visit, 7 Pens key, 8 Old pens freed, 9 Old master dead, 10 Pens passed, 11 the cages' visit, 12 Pens seen |
+| 168 | market | 0 News, 1 In the city, 2 Arena quiet, 3 Alarm, 4 Raised by day, 5 Guard passed, 6 Met Ylakez, 7 Sickness known, 8 Grain asked, 9 Fed the hungry, 10 Weaver told, 11 Pen freed, 12 Met Xicotencatl, 13 Keeper inside, 14 Serf home, 15 Obelisk lit |
+| 170 | market | 0 to 6 who is out this visit, 7 Pens key, 8 Old pens freed, 9 Old master dead, 10 Pens passed, 11 the cages' visit, 12 Pens seen, 13 Robes, 14 Grate passed, 15 the hideout's visit |
 | 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 King spoke, 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
 | 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally |
-| 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken |
+| 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance) |
 
-Free: 168 and 195 bit 15, 170 bits 13 to 15, 197 bits 10 to 15. The files need each other (`requires`), and the villa the
+Free: 195 bit 15, 197 bits 14 and 15. The files need each other (`requires`), and the villa the
 Isles' `merchants-isle.json`, so the Loader takes all or none.
 
 ## Where things are (columns, rows)
@@ -105,7 +124,7 @@ featherworker (56-73, 71-84). The roofed well is in the yard before the smith's 
 templars' post (98-121, 15-34), House Tsalaxa's front court (106-125, 40-58), the slaves' quarters (97-125, 66-87)
 with a bone pen before its door. The grate over the sewers (object
 1234, the pens' own) is in the alley west of the dyers at 24, 51. The stone piece in the empty south-west corner (11, 83)
-is one of Llod's obelisks (object 1343, as in Teaquetzl): it does nothing until a script gives it a gem and the Rod a stop.
+is one of Llod's obelisks (object 1343, as in Teaquetzl).
 
 **Villa.** The family's rooms and the court are paved, the servants' side and the stores have a trodden floor. The street passage comes in at the west (0-17, 42-48) to the court and its pool (24-57, 30-58). North:
 dining hall, counting room, the patriarch's study, two bedrooms on a gallery. South-west: kitchen, servants, guards

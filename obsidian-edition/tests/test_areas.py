@@ -1162,6 +1162,31 @@ class AreaChecks:
         told = [op.args[1] for op in gpl.decode(script.bytes(), b"") if op.code == 0x4F]
         self.assertEqual(told.count(kalzith.MORE), 2)
 
+    def test_people_of_other_figures_share_a_sheet(self):
+        """ "like" gives a figure another creature's character sheet, so a whole street needs one."""
+        import struct
+        from dsloader import areastory, dataitems
+        donors = [n for (kind, n), chunk in self.stock.objects.items() if kind == "RDFF"
+                  and [r.kind for r in dataitems.records(chunk)[0][:2]] == [2, 3 if self.game == "wotr" else 4]][:3]
+        layout = self.watch()
+
+        def words(sheets):
+            made, story = {}, areastory.Story(self.stock, layout, dict(self.stock.scripts))
+            for obj, (donor, sheet) in enumerate(zip(donors, sheets), 20000):
+                actor = {"at": [0, 0, donor], "mood": "peaceful", "sheet": sheet}
+                made.update(areastory.clone(self.stock, self.stock.objects, actor, donor, obj))
+                story.share_sheet(made, actor, donor, obj)
+            records = [dataitems.records(made["RDFF", obj])[0] for obj in range(20000, 20000+len(sheets))]
+            return ([struct.unpack_from("<h", r[1].data, 14 if self.game == "wotr" else 16)[0] for r in records],
+                    [r[0].data for r in records])
+        sheet = {"like": donors[0], "max hp": 9, "hp": 5}
+        own, creatures = words([sheet, {**sheet, "hp": 3, "name": "Potter"}, sheet])
+        self.assertEqual(own, [-20000]*3)
+        self.assertEqual(len(set(creatures)), 3)  # (each its own figure still)
+        self.assertEqual(words([sheet, {**sheet, "max hp": 8}])[0], [-20000, -20001])
+        with self.assertRaisesRegex(ValueError, "creatures"):
+            words([{"like": 29999}])
+
     def test_replies_keep_their_indent(self):
         """A layout's replies come with their two spaces. The menu put in two more, so they stood four in (Draj, 2026-12-23)."""
         from dsloader import areastory

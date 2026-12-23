@@ -85,7 +85,7 @@ PLUS_ONE: Dict[int, Tuple[Weapon, ...]] = {
                    _made(79, "8cfd00000f2732000f274f0000000000000006ff220000")),                # 628, stone
     KIND("quarterstaff"): (Weapon(85, _rec("88fd00000f27983a0f27550000000000000005ff320001")),  # 632
                            ),
-    KIND("polearm"): (Weapon(115, _rec("d6a700000f2740510f27730000000000000004ff190001"), new=True),  # metal
+    KIND("polearm"): (Weapon(115, _rec("11b200000f2740510f27730000000000000004ff190001"), new=True),  # metal
                       _made(80, "a2fd00000f2707000f27500000000000000004ff190000")),             # 606, bone
     KIND("gythka"): (Weapon(52, _rec("8afd00000f2740510f27340000000000000005ff160001")),       # 630
                      ),
@@ -97,7 +97,7 @@ PLUS_ONE: Dict[int, Tuple[Weapon, ...]] = {
                   ),
     KIND("sling"): (Weapon(93, _rec("22fd00000f27f00a0f275d0000000000000005ff350001")),        # 734
                     ),
-    KIND("staff sling"): (Weapon(98, _rec("1ea800000f27f00a0f27620000000000000004ff330001"), new=True),
+    KIND("staff sling"): (Weapon(98, _rec("0eb200000f27f00a0f27620000000000000004ff330001"), new=True),
                           _made(98, "3efd00000f2702000f27620000000000000004ff330000")),         # 706
     KIND("two-handed sword"): (_made(101, "a4fd00000f27dc050f27650000000000000005ff380000"),),  # 604
     KIND("lotulis"): (Weapon(61, _rec("83fd00000f27983a0f273d0000000000000005ff180001")),      # 637

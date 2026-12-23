@@ -91,7 +91,7 @@ Each tile shows the female elf on the left and the male on the right, enlarged a
 
 ## Equipment
 
-[Watch the weapon grips, shield and bow on all 14 party figures](weapon-motion.md) · [Compare the hip fit through front, rear and profile walks](hip-walk.md)
+[Watch the weapon grips, shield and bow on all 14 party figures](weapon-motion.md) · [The cloak in profile, and how weapons once hung at the hip](hip-walk.md)
 
 [Compare rear cloak fittings on the half-giant and Mul](fitted-cloak-rear.gif) · [Watch Warden’s Plate on the chest, arms and legs separately](fitted-armor-slots.gif) · [Inspect plate on the clerical robes and the half-giant’s hem](plate-fit.md)
 
