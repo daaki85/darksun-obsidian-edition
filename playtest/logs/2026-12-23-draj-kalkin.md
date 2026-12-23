@@ -19,6 +19,7 @@ party's flags and purse. [DRAJ.md](../../obsidian-edition/areas/sl/DRAJ.md#count
 | The chapter's ending in Teaquetzl | It tells what became of Pehtucl and the count |
 | A failed pick on Kalkin (roll forced to 100) | "That is my good cloak! You will tear it! Guards, kill them!", then round 1 with him and both his guards |
 | A failed pick on Izel, and on the dyer | Their own line, then a fight that ends at once: see below |
+| The same two again, with the helper mended (#1437) | Both are in round 1. The dyer walks up and strikes at Balthbeorn |
 
 Two fresh readers then went through the talk (the writing guide's 21 checks), and these of their changes were played:
 
@@ -36,7 +37,7 @@ Two fresh readers then went through the talk (the writing guide's 21 checks), an
   `gear` now, and `test_nobody_wears_two_of_a_piece` counts every map of the chapter.
 - **A caught thief's victim who has no friends to call doesn't fight.** DSCLOG's `CAUGHT_FAR` looked for the victim in the wrong segment
   (360h, the overlay manager's number for it, where the things table is at 3972h), so their side stayed as it was: read every 5 ms, it
-  never became the foes'. Kalkin's own script turns him and his guards itself. The fix is the caught-thief work's.
+  never became the foes'. Kalkin's own script turns him and his guards itself. Mended by the caught-thief work (#1437).
 - **On the first visit to the pens after the war three of the four captives stand there**, not four: the map's own people leave the
   table of 42 creatures too little room. It was so before the count, and the fourth stands there from the next visit.
 - **"BAD GPL EXIT" at every step near Teaquetzl's serf** was the test save's fault. It was made inside Teaquetzl with an older build, whose
