@@ -298,7 +298,7 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 - [The code audit's look](logs/2026-12-22-code-audit-colours.md), Wake's area 36h: two basins and a jug by (85,21),
   not tried.
 
-- [Draj's new maps](logs/2026-12-22-draj-maps.md), staged 17, 23 and 32. A roofed well in the market (30-36, 60-65)
+- [Draj's new maps](logs/2026-12-22-draj-maps.md), staged 17, 23 and 32 (46, 47 and 48 since 2026-12-23). A roofed well in the market (30-36, 60-65)
   and water jars by it, the villa's court pool (38-50, 40-52), and the basin in the pyramid's garden (scenery).
   [Played with their people](logs/2026-12-22-draj-pens-villa-pyramid.md): no drinking water to use in any of them, nor in the pens (41).
 
@@ -308,7 +308,7 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 - [Act 2 house](logs/2026-12-21-isles-act-2-house.md), staged 24's hall, family rooms, sickroom and barracks.
   No water seen; the kitchen and the slave hold's trough not visited.
 
-- [Draj's market](logs/2026-12-22-draj-market.md), staged 17.
+- [Draj's market](logs/2026-12-22-draj-market.md), staged 17 (46 since 2026-12-23).
   A roofed well before the obsidian smith's door (30-36, 60-65), scenery so far. The dye vats aren't for drinking.
 
 - [Act 2 crossing](logs/2026-12-21-isles-act-2-crossing.md), staged 22 and 36.

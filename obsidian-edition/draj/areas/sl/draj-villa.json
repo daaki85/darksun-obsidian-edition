@@ -2,7 +2,7 @@
   "version": 1,
   "game": "sl",
   "source": 42,
-  "area": 23,
+  "area": 47,
   "name": "House Tsalaxa",
   "sky": "roofed",
   "arrivals": [[4, 45], [62, 30], [61, 88]],
@@ -2909,7 +2909,7 @@
         {
           "when": {
             "ask": "This passage leads back to the market. Do you leave?",
-            "actions": [{"move": [17, 119, 63]}]
+            "actions": [{"move": [46, 119, 63]}]
           }
         }
       ]
