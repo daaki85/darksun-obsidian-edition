@@ -75,6 +75,18 @@ class Laid(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, words):
                 areahouses.fitted([], name, LAND, place)
 
+    def test_a_wall_is_never_lost(self):
+        last = areahouses.COLS - 1
+        for wall, near in ((3, 1), (last - 3, last - 1)):
+            walls = areahouses.fitted([], "wall", LAND, (wall, 10, wall, 24))
+            with self.assertRaisesRegex(ValueError, "Too close"):
+                areahouses.fitted(walls, "wall", LAND, (near, 10, near, 24))
+        walls = areahouses.fitted([], "wall", LAND, (3, 10, 3, 24))
+        self.assertEqual(areahouses.fitted(walls, "wall", LAND, (5, 10, 5, 24))[-1][2:], [7, 10, 7, 24])  # not on to it
+        self.assertEqual(areahouses.fitted(walls, "wall", LAND, (3, 10, 3, 24))[-1][2:], [3, 10, 3, 24])  # drawn over
+        house = areahouses.fitted(walls, "house", LAND, (1, 10, 12, 27))[-1]
+        self.assertEqual(house[2], 3)  # a house shares the wall, and keeps its west side on the map
+
     def test_a_street_has_ragged_sides(self):
         laid = Town([["path", EARTH, *([x, 10] for x in range(5, 20))]]).lay()
         self.assertEqual([laid[10, y][0] for y in (9, 11)], [areahouses.PATH[1], areahouses.PATH[2]])

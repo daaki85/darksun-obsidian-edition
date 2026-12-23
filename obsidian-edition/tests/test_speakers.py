@@ -83,6 +83,20 @@ class NewMapTests(unittest.TestCase):
         self.assertIsNone(speakers.on_new_map(27, 60))
         self.assertIsNone(speakers.on_new_map(speakers.RAV_PORTRAITS + 27, 17))
 
+    def test_a_bad_face_costs_only_itself(self):
+        from unittest import mock
+        from types import SimpleNamespace
+        from dsloader import dicelog
+        for given, kept in (({"captain": "Guard", "32": "The king", "33": 5}, {32: "The king"}), (["Guard"], {})):
+            for sequel in (False, True):
+                speakers.new_maps.cache_clear()
+                layout = {"area": 17, "speakers": given}
+                with mock.patch("dsloader.areas.saved_layouts", lambda game, staged, found=layout: [(None, found)]):
+                    self.assertEqual(speakers.new_maps(sequel)[17].speakers, kept)
+                    log = SimpleNamespace(speaker_names={}, learned_speakers={})
+                    face = 27 + (speakers.RAV_PORTRAITS if sequel else 0)
+                    self.assertTrue(dicelog.DiceLog.speaker(log, face, 1))
+
     def test_the_log_and_the_journal(self):
         from types import SimpleNamespace
         from dsloader import dicelog, journal, quests

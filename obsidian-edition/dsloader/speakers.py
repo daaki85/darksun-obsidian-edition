@@ -126,7 +126,10 @@ def new_maps(sequel: bool) -> Dict[int, NewMap]:
             if name and type(actor.get("face")) is int:
                 names.setdefault(actor["face"], {})[name] = None
         speakers = {face: " / ".join(who) for face, who in names.items()}
-        speakers.update((int(face), name) for face, name in layout.get("speakers", {}).items())
+        given = layout.get("speakers")
+        if isinstance(given, dict):  # a face that is no number is left out: every map's names come through here
+            speakers.update((int(face), name) for face, name in given.items()
+                            if face.isdecimal() and isinstance(name, str))
         out[layout["area"]] = NewMap(layout.get("name", ""), speakers)
     return out
 
