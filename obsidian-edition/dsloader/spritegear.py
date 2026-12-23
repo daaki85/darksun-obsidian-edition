@@ -20,16 +20,12 @@ shields (all it can use). armed() makes one frame.
 
 import math
 from bisect import bisect_right
-from functools import lru_cache, partial
+from functools import partial
 from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Set, Tuple
 
-from . import classoutfits, game, halfelf, spritebelts, spritebracers, spritegreaves, spritegiantgrips, spritegrips, spritehipcover, spritehips, spritemissiles, spriteparts as sp, spriteskin
+from . import classoutfits, game, halfelf, spritebelts, spritebracers, spritegreaves, spritegrips, spritehipcover, spritehips, spritemissiles, spriteparts as sp, spriteskin
 
 Rows = sp.Rows
-
-# Clearance the encoded picture retains, relative to its native cel.
-COMBAT_MARGIN = 10
-WALK_SIDE, WALK_TOP = 6, 2
 
 # Materials (the item type's +8h, low nibble, as game.MATERIALS): (outline, body, light)
 MATERIAL_COLOURS = {
@@ -1187,8 +1183,7 @@ def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, T
           own: Optional[Own] = None, costume: Optional[classoutfits.Frame] = None, registered: bool = False,
           helm: Optional[Set[sp.Point]] = None) -> Rows:
     """One frame of MODEL with WEAPONS ({"right"/"left": (item type, material[, name in
-    BLADE_COLOURS])}: in the hands in a
-    fight, walking worn at the belt (two-handed ones carried upright);
+    BLADE_COLOURS])}: in the hands, walking or fighting (partyweapons);
     "missile": the bow, sling or chatkcha carried, "ammo": arrows, on the back or at the hip),
     padded by PAD, in ARMOUR (item types, MAGIC_ARMOUR added for a magic one: under all the rest). Nothing in the hands in the bow
     frames (the game draws the bow). OWN: a figure of its own made from MODEL's frame (Own). HELM: given, the

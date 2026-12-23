@@ -22,7 +22,7 @@ class MagicBracersTests(unittest.TestCase):
         equipped = self.pictures.build(obj, combat, gear, (*armor, piece), role=role)
         empty = art.decode_frame(plain, f)[2]
         worn = art.decode_frame(equipped, f)[2]
-        sx, sy = sprites.room(combat)
+        sx, sy = self.pictures.margins(obj, combat, f)
         changes = {(x - sx, y - sy): color for y, row in enumerate(worn)
                    for x, color in enumerate(row) if color != empty[y][x]}
         self.assertTrue(all(value is not None and empty[y + sy][x + sx] is not None

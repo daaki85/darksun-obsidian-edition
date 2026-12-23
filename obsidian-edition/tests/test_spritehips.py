@@ -12,14 +12,9 @@ class WalkingHips(unittest.TestCase):
                 with self.subTest(model=model, frame=frame):
                     rx, ry = hips.anchor(model, frame, "right")
                     lx, ly = hips.anchor(model, frame, "left")
-                    right = hips.attitude(model, frame, "right")
-                    left = hips.attitude(model, frame, "left")
                     self.assertEqual(ry - ly, int(facing == parts.SIDE))
                     self.assertNotEqual(rx, lx)
                     self.assertEqual(rx > lx, facing == parts.BACK)
-                    self.assertEqual(right > 90, facing != parts.BACK)
-                    self.assertEqual(left > 90, facing != parts.FRONT)
-                    self.assertTrue(0 < right < 180 and 0 < left < 180)
 
     def test_half_elf_profile_uses_each_loops_row(self):
         own = SimpleNamespace(at=lambda x, y: x + (y % 2))

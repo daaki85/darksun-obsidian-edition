@@ -47,7 +47,7 @@ class WeaponGripTests(unittest.TestCase):
             empty, shield = [self.pictures.build(obj, True, gear, ()) for gear in
                              ({}, {"left": (4, 5)})]
             body, worn = [art.decode_frame(c, 12)[2] for c in (empty, shield)]
-            sx, sy = sprites.room(True)
+            sx, sy = self.pictures.margins(obj, True, 12)
             points = {(x-sx, y-sy) for y, row in enumerate(worn) for x, p in enumerate(row)
                       if p != body[y][x]}
             self.assertTrue(points)

@@ -316,6 +316,12 @@ class Pictures:
         self.frames: Dict[int, List[sg.Rows]] = {}
         self.made: Dict[Tuple[int, bool], Optional[Tuple[int, List[sg.Rows], List[Optional[sg.Own]]]]] = {}
 
+    def margins(self, figure: int, combat: bool, frame: int) -> Tuple[int, int]:
+        """How much wider (on each side) and taller than the game's own a FRAME of FIGURE's walking (or COMBAT)
+        picture is."""
+        layer = figure if figure in classoutfits.HALF_ELF_SOURCES else self.model(figure)
+        return partyweapons.room(layer, combat, frame)
+
     def supports_outfits(self, figure, model):
         if figure in classoutfits.HALF_ELF_SOURCES:
             return (model is not None and model == self.model(figure)

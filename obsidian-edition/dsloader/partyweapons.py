@@ -10,7 +10,7 @@ DATA holds the drawings, one for each kind and pose: a line "kind: pose fist" (t
 the drawing), then its rows. 0-4 are the blade's or head's shades, dark to light, and a-e the wood's, both in
 front of the body; 5-9 and A-E are the same behind it. Its last two sections say where each figure's fists
 are in each pose, the hand the game's people use first, and how much wider and taller than the game's own
-frame each picture must be for the longest weapon (sprites.room)."""
+frame each picture must be for the longest weapon (room)."""
 
 import os
 from functools import lru_cache
@@ -163,6 +163,13 @@ def room(layer: int, combat: bool, frame: int) -> Tuple[int, int]:
     return rooms[0 if frame == STANDING else frame]
 
 
+def fist(model: int, frame: int, combat: bool, own=None, second: bool = False) -> Point:
+    """The fist the weapon is in on MODEL's FRAME, or the one a SECOND is in. OWN: a half-elf's own figure
+    (spritegear.Own)."""
+    x, y = _figures()[0][model, "second" if second else "main"][pose_of(frame, combat)]
+    return (x if own is None else own.at(x, y)), y
+
+
 def kind_of(item_type: int) -> Optional[str]:
     """Which drawing an item type held in the hand has, or None (a shield, a bow, a sling)."""
     from .spritegear import WEAPON_SHAPES
@@ -222,15 +229,13 @@ def draw(out, model: int, frame: int, combat: bool, items: Sequence[Tuple], pad:
     if pose is None or not items:
         return
     kind_of_body = BODIES.get(model, PEOPLE)
-    shapes, (fists, _) = drawings(kind_of_body), _figures()
+    shapes = drawings(kind_of_body)
     before = [list(row) for row in out]
     for n in reversed(range(min(len(items), 2))):
         held = SECOND[kind_of_body][pose] if n else STRUCK[kind_of_body] if pose == HIT else None
         if pose == HIT and model == ELF_MAN:
             held = ELF_STRUCK_SECOND if n else ELF_STRUCK
         cells = shapes[kind_of(items[n][0]), held.pose if held else pose]
-        x, y = fists[model, "second" if n else "main"][pose]
-        if own is not None:
-            x = own.at(x, y)
+        x, y = fist(model, frame, combat, own, second=n > 0)
         _hold(out, before, (x + pad, y + pad), _moved(cells, held) if held else cells, paint_of(items[n]),
               5 if kind_of_body == HALF_GIANTS else 2, kind_of_body == THRI_KREEN)
