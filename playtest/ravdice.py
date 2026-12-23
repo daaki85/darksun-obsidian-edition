@@ -50,6 +50,7 @@ if numbers:
 # the rules as the Loader sets them (its settings, kits and the other switches with them: DSCLOG2's
 # assembled word has only the always-on ones), then RAV_RULES_OFF's off
 log.set_rules(game.rules_from_settings(launch.load_settings()) & ~int(os.environ.get('RAV_RULES_OFF') or '0', 0))
+log.strong_spells = launch.load_settings().get('strong_spells') is True  # (the Options tab's box: enemyspells.py)
 if os.environ.get('RAV_RULES_OFF'):
     print('rules off: %s, now %#x' % (os.environ['RAV_RULES_OFF'], log.game.rules), flush=True)
 if os.environ.get('RAV_TAB_OFF'):  # (a control: no ring, no chance to hit on the Tab line or under the pointer)
