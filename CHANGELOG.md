@@ -74,6 +74,11 @@ its own, so **Dark Sun Recompiled needs its lists for this DSCLOG2**.
 **Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
 leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
 
+**No floating swords** (both games, branch `claude/weapons-in-the-fist`). **Fixed**: a thin gray hilt showed between the hand and the
+blade of most races, whose hands are smaller than the one the swords were drawn for, and was lost against the ground, so the sword
+seemed to float beside its owner. Each weapon now sits in the fist of every race, in every pose. A bone blade is one pale line
+where it broke into dots, and a dagger seen from the side is a blade, not a hook. **Dev**: `test_no_weapon_floats`.
+
 **The party's weapons in the hand** (both games, branch `claude/party-weapon-art`). **Changed**: what the party holds is
 drawn from the games' own armed people, who share its poses: 17 kinds of weapon on every race, held while walking too
 (one-handed weapons hung at the belt before), a second weapon, the shield or a torch on the other arm. A magic weapon keeps its
@@ -240,6 +245,12 @@ quests. **Fixed: new areas** (both games): the talk log and the Journal name the
 their face in the game's own places (Draj's Chimali was "Old One-Eye"), and the Journal names the map. **New: the
 layouts**: `"like"` in a sheet lets people of different figures share one of the game's 12 free character sheets
 (Draj's market needed 13, and the last ones never came), `obelisk`, and `speakers`.
+
+**The City of Draj played from end to end by three parties** (branch `claude/draj-fights`; kept out of players' games).
+**Changed**: the end is a real fight. Maxtlixoco has two Elite Guards, two Moon Priests who cast and whoever stands near, his
+golem brings two Elite Guards and can't be poisoned or held, and more of the king's and Ydris's men wait at the grate.
+**New**: the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak Seller two magic cloaks. **Fixed**: a dozen lines and
+awards out of order, and guards who stood idle after an alarm.
 
 **Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
