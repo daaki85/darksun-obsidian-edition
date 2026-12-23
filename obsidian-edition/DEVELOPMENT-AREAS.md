@@ -982,8 +982,8 @@ The Loader refuses a key it doesn't know in most of these places.
 
 | Where | Keys |
 | --- | --- |
-| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `when`. Up to 64 actions in a list. |
-| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `class`, `race`, `member` (up to two in one condition). |
+| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `when`. Up to 64 actions in a list. |
+| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
 | A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `killed`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |

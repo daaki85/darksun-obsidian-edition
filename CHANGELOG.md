@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Menus, maps by name, and doors drawn on the map** (area editor, both games, #1383 and #1384). **New**: menus and seven buttons in
+place of the row of eighteen, tips and keys for the common commands, and maps picked by name and picture. A doorway or a trigger is a
+box dragged on the map, and a doorway asks for its arrival squares on both maps. What to do next stands in yellow above the map.
+
+**Stories and box texts for the named items** (#1377). **New**: Alagorn tells 28 more stories, so he knows every magic item of the
+mod's (Shattered Lands), and 65 named items have a text of their own in the wide item box (both games). **Fixed**: after one story his
+weapons menu lost the party's other weapons, as the game clears a script's locals when another script returns.
+
 **Faces, sounds, festivals and the thief's XP in the area editor** (both games, branch `claude/editor-small-gaps`). **New**:
 **Faces** shows every talk face with who has it; **Sounds** lists every sound with where the game plays it, and plays it;
 a search has boxes for its trap, its XP and what it says while locked or empty; `if festival Dessalia` tests the day.
@@ -113,12 +121,6 @@ starts when the false patriarch of House Tsalaxa takes his true form, and Solurn
 meet both go out. Both have icons, notes in the wide item box and stories from Alagorn. **Fixed**: the map could flash a frame
 of stripes in DOSBox when a night's lights took long to draw (the VGA's 256-colour bit was off meanwhile). **Dev**: an
 area's `gift` knows both lanterns; `playtest/giveobj.py` gives loose items such as the lights.
-
-**The Grey Isles, area editor and pictures checked** (branch `claude/docs-isles-and-editor`). **Docs**: the last part of the
-documentation review: the Isles' and the area editor's pages checked against the layouts, the code and the editor itself, about 35
-wrong statements put right; new are a way through the Isles (PEOPLE.md, spoilers), every script instruction (AREA-EDITOR.md)
-and every JSON key (DEVELOPMENT-AREAS.md). All 143 pictures opened, 31 retaken, two new. A save made on the Isles' maps carries on
-after an update (#1351), so the warning against it is gone. The next releases are named 2.22.0 and 0.3.0.
 
 **Gear for people who had none** (both games, branch `claude/bare-npc-gear`). **New** in Shattered Lands: the high
 warren's three gate guards carry a bone axe, a club and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
