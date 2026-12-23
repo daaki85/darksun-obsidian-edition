@@ -5946,7 +5946,8 @@
     "Village roused": {"number": 172, "bit": 7},
     "Told Laussa of the young": {"number": 172, "bit": 3},
     "Told Laussa of Kivssan": {"number": 172, "bit": 4},
-    "Laussa cold": {"number": 172, "bit": 5}
+    "Laussa cold": {"number": 172, "bit": 5},
+    "Shaman dead": {"number": 172, "bit": 8}
   },
   "counters": {"Deaths: Champion": 173},
   "requires": ["merchants-isle.json", "tsalaxa-outpost.json", "druids-isle.json"],
@@ -5955,6 +5956,7 @@
     "Saw the pens": "tsalaxa-outpost.json",
     "Know the word": "tsalaxa-outpost.json",
     "Kept the secret": "tsalaxa-outpost.json",
+    "Young dead": "tsalaxa-outpost.json",
     "Two warriors": "merchants-isle.json",
     "Kivssan spoke": "merchants-isle.json",
     "Dirssa unmasked": "merchants-isle.json",
@@ -6043,7 +6045,14 @@
       ],
       "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
       "loot": [{"gift": "Ring of Protection +1"}],
-      "caught": {"actions": [{"say": "I will feed you that hand, unscaled!"}]}
+      "caught": {"actions": [{"say": "I will feed you that hand, unscaled!"}]},
+      "killed": {
+        "unless": "Dirssa unmasked",
+        "actions": [
+          {"set": "Dirssa unmasked"},
+          {"message": "Dirssa's scales peel away like a shed skin as he dies. The body in the dust isn't a ssurran at all!"}
+        ]
+      }
     },
     {
       "at": [
@@ -6119,7 +6128,7 @@
             },
             {"text": "Goodbye."}
           ],
-          "unless": ["Dirssa unmasked", "Pens freed"]
+          "unless": ["Dirssa unmasked", "Pens freed", "Young dead"]
         },
         {
           "text": "Our young came home over the silt. They say unscaled ones opened the cages. Was it you?",
@@ -6166,7 +6175,7 @@
             {
               "text": "  Your young are in pens under the warehouse.",
               "if": "Saw the pens",
-              "unless": "Pens freed",
+              "unless": ["Pens freed", "Young dead"],
               "next": 11
             },
             {"text": "  What's wrong here?", "next": 12},
@@ -6288,7 +6297,8 @@
         {"text": "The tribe will remember this. So will his hatchlings.", "answers": [{"text": "Goodbye."}]}
       ],
       "sight": {"range": 4, "unless": "Shaman called", "actions": [{"set": "Shaman called"}, {"talk": true}]},
-      "caught": {"actions": [{"say": "The totem sees your hand, unscaled one!"}]}
+      "caught": {"actions": [{"say": "The totem sees your hand, unscaled one!"}]},
+      "killed": {"actions": [{"set": "Shaman dead"}]}
     },
     {
       "at": [1104, 880, {"art": "grey-isles/female", "base": 84, "stats": {"name": "Ssurran"}}],
@@ -6657,6 +6667,16 @@
             ]
           }
         }
+      ]
+    },
+    {
+      "rect": [61, 38, 7, 7],
+      "if": ["Dirssa unmasked", "Shaman dead"],
+      "unless": "Relic given",
+      "actions": [
+        {"message": "Something black glints in the dust by the chief's seat. It's a relic, on a snapped cord."},
+        {"give": {"item": "relic"}},
+        {"when": {"if": {"has": {"item": "relic"}}, "actions": [{"set": "Relic given"}]}}
       ]
     }
   ],

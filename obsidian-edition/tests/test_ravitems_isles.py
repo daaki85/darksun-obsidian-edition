@@ -271,6 +271,30 @@ class GameTests(unittest.TestCase):
             if typed:
                 self.assertNotEqual(wotr_type, ravitems.KEEPSAKE_TYPE, obj)
 
+    def test_a_loader_that_never_started_shattered_lands(self):
+        """Its dos folder has no copy of the objects yet: Moonlight and Moonscale are made for the transfer, not
+        money bags (#1470), and nothing is left in that folder but the transfer's own file."""
+        with tempfile.TemporaryDirectory() as dos:
+            made = rt.made_objects(SL, dos)
+            wanted = [4630, 4631, 4632, 4633]
+            save = gff.read_gff(open(os.path.join(SAVES, "trap-user", "SAVE01.SAV"), "rb").read())
+            _, moved = rt.roster(save, self.sequel)
+            swap = dict(zip([old for m in moved for old, _ in m.items], wanted))
+            items = bytearray(save[("SAVE", rt.ITEMS)])
+            for at in range(0, len(items) - rt.SL_ITEM + 1, rt.SL_ITEM):
+                obj = swap.get(rt.sl_object(bytes(items[at:at + rt.SL_ITEM])))
+                if obj:
+                    rec = dataitems.records(made["RDFF", obj])[0][0].data
+                    for a, b in ((0, 2), (0x0A, 0x0C), (0x12, 0x14)):
+                        items[at + a:at + b] = rec[a:b]
+            save[("SAVE", rt.ITEMS)] = bytes(items)
+            sequel, failed = rt.with_added(save, rt.load_sequel(WOTR), SL, WOTR, dos)
+            _, moved = rt.roster(save, sequel)
+            self.assertEqual(os.listdir(dos), [ravitems.ADDED_FILE])
+        self.assertEqual(failed, [])
+        became = {old: new for m in moved for old, new in m.items}
+        self.assertEqual([became[obj] for obj in wanted], [ravitems.own_object(obj) for obj in wanted])
+
 
 if __name__ == "__main__":
     unittest.main()

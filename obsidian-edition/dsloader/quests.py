@@ -78,6 +78,9 @@ class Quest(NamedTuple):
     confidence: str = HIGH
     sites: Tuple[Tuple[int, int], ...] = ()  # the rewards it was read from: (GPL script, offset)
     ours: bool = False  # the Loader's own content (its flags: DEVELOPMENT.md's The Loader's game flags)
+    # Other ways it can end, each (condition, what is shown then): the first that holds, when no done condition
+    # does. A quest whose giver or whose subject was killed ends so, and says what became of it.
+    ends: Tuple[Tuple[Cond, str], ...] = ()
 
 
 ARENA, PENS, SEWERS = "The arena", "The slave pens", "The sewers of Draj"
@@ -322,12 +325,16 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("isles-pens", "The cages under the warehouse", ISLES,
           "The young ssurrans were let out of their cages.",
           "House Tsalaxa keeps young ssurrans in cages under its warehouse.",
-          given=(B(166, 1), B(164, 9)), done=(B(164, 7),), ours=True),
+          given=(B(166, 1), B(164, 9)), done=(B(164, 7),), ours=True,
+          ends=((B(164, 13), "The young ssurrans died in their cages."),)),
     Quest("isles-heir", "The matriarch's son", ISLES,
           "The boy drank the Druid's cure, and the gray on his arm stopped spreading.",
           "Gray scales grow on the boy's arm. His mother asks you to find the Druid, and a cure.",
           given=(B(164, 11), B(189, 3), B(175, 7), B(189, 4)), done=(B(189, 5),),
-          steps=(B(189, 3), B(175, 7), B(189, 4)), ours=True),
+          steps=(B(189, 3), B(175, 7), B(189, 4)), ours=True,
+          ends=((B(165, 12), "The boy was killed before he could drink the cure."),
+                (B(180, 3), "The boy never got the cure. He needed a year in the Druid's grove after drinking it."),
+                (B(165, 11), "The matriarch died before her son could be cured."))),
     Quest("isles-chief", "The chief of the tribe", ISLES,
           "Something wore Dirssa's face. The tribe has seen what was under it.",
           "Dirssa killed the old chief, Kivssan. Kivssan's spirit asks you to show the tribe what Dirssa is.",
@@ -343,16 +350,20 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("isles-flower", "The healers' flower", ISLES,
           "The old gardener cut the flower and wrapped it in wet moss.",
           "The Druid needs a flower for the cure. Light the pyre on the shoal, and wait for the giants to call.",
-          given=(B(189, 3),), done=(B(175, 7),), ours=True),
+          given=(B(189, 3),), done=(B(175, 7),), ours=True,
+          ends=((B(187, 5), "The old gardener died, so you cut the healers' flower yourselves."),
+                (B(180, 3), "The Druid died before the flower was cut. Nobody else on the isles knew the brew."))),
     Quest("isles-cove", "The giants' cove", ISLES,
           "The spawn in the giants' cove are dead.",
           "Something in the giants' cove is eating their erdlus. The chief wants it gone.",
-          given=(B(175, 4),), done=(B(175, 5),), ours=True),
+          given=(B(175, 4),), done=(B(175, 5), B(187, 6)), ours=True),
     Quest("isles-helm", "The Druid's helm", ISLES,
           "The stone hummed under the helm until the sun came up. The Druid's magic is in it now.",
           "The Druid wants the helm he made for his son. He also needs earth, water, wind and fire.",
           given=(B(189, 10), B(179, 4), B(179, 5), B(175, 12), B(176, 5)), done=(B(189, 11),),
-          steps=(B(179, 4), B(179, 5), B(175, 12), B(176, 5)), ours=True),
+          steps=(B(179, 4), B(179, 5), B(175, 12), B(176, 5)), ours=True,
+          ends=((B(180, 3), "The helm never got its magic. The Druid died first."),
+                (B(180, 2), "The boy is dead, and the Druid will do nothing more for you."))),
     Quest("isles-toma-cure", "Toma's arm", ISLES,
           "Toma drank the cure. The gray on his arm cracked, and there's pink skin under it.",
           done=(B(189, 7),), ours=True),
@@ -494,10 +505,23 @@ def _rewarded(quest: Quest, rewards: Sequence[Tuple[Optional[int], int, bool]]) 
                                       for region, xp, party in rewards)
 
 
+def _ending(quest: Quest, state: Optional[State]) -> Optional[str]:
+    """The text of the other ending (Quest.ends) that holds, when no done condition does; None otherwise."""
+    if state is None or any(state.holds(c) for c in quest.done):
+        return None
+    return next((text for cond, text in quest.ends if state.holds(cond)), None)
+
+
+def ended(quest: Quest, state: Optional[State]) -> str:
+    """What a finished quest shows: its ending, or the other ending that finished it."""
+    return _ending(quest, state) or quest.ended
+
+
 def status(quest: Quest, state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = ()) -> Optional[str]:
     """FINISHED, OPEN, or None for a quest the player doesn't know of. STATE None (no reading
     of the game): only what the journal's rewards say."""
-    if _rewarded(quest, rewards) or (state is not None and any(state.holds(c) for c in quest.done)):
+    if (_rewarded(quest, rewards) or (state is not None and any(state.holds(c) for c in quest.done))
+            or _ending(quest, state) is not None):
         return FINISHED
     if state is not None and any(state.holds(c) for c in quest.given):
         return OPEN
@@ -524,12 +548,12 @@ def progress_line(quest: Quest, state: Optional[State]) -> str:
     return f"Done so far: {steps}" if steps else ""
 
 
-def matches(quest: Quest, wanted: str, finished: bool, shown: str = "") -> bool:
+def matches(quest: Quest, wanted: str, finished: bool, shown: str = "", state: Optional[State] = None) -> bool:
     """WANTED (any case) is in what is shown of the quest: SHOWN, an open quest's progress line
-    (progress_line), with the rest (#916)."""
+    (progress_line), with the rest (#916). STATE: the reading, for the ending a finished one shows."""
     wanted = wanted.casefold()
     return any(wanted in part.casefold()
-               for part in (quest.name, quest.area, quest.ended if finished else quest.told, shown))
+               for part in (quest.name, quest.area, ended(quest, state) if finished else quest.told, shown))
 
 
 def rows(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = (), wanted: str = "",
@@ -540,7 +564,7 @@ def rows(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, boo
     whose table (table)."""
     open_, finished = listing(state, rewards, game)
     open_ = [q for q in open_ if not wanted or matches(q, wanted, False, progress_line(q, state))]
-    finished = [q for q in finished if not wanted or matches(q, wanted, True)]
+    finished = [q for q in finished if not wanted or matches(q, wanted, True, state=state)]
     out: List[Tuple[str, str]] = []
     if note:
         out += [("note", note), ("gap", "")]
@@ -557,7 +581,7 @@ def rows(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, boo
         out += [("day", f"Finished ({len(finished)})"), ("gap", "")]
         for quest in finished:
             out.append(("speaker", f"{quest.name} - {quest.area}"))
-            out.append(("reward", quest.ended))
+            out.append(("reward", ended(quest, state)))
             out.append(("gap", ""))
     return out, len(open_), len(finished)
 

@@ -2987,7 +2987,8 @@
         }
       ],
       "loot": [{"item": "displacement-cloak"}],
-      "caught": {"actions": [{"say": "You want my purse? I want your face!"}]}
+      "caught": {"actions": [{"say": "You want my purse? I want your face!"}]},
+      "killed": {"unless": "Ruler fight", "actions": [{"set": "Ruler fight"}]}
     },
     {
       "at": [1616, 1248, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],

@@ -50,6 +50,21 @@ class Gd:
 
 
 class LoaderTests(unittest.TestCase):
+    def test_the_hammers_level(self):
+        """Spiritual Hammer's caster level: the best of an elf's classes, a human's class now, not the fighter it
+        was (#1473); in both games' sheets."""
+        from dsloader import ravlog
+
+        def bonus(race, *levels):
+            sheet = bytearray(0x48)
+            sheet[game.SHEET_RACE] = race
+            sheet[game.SHEET_LEVELS:game.SHEET_LEVELS + 3] = bytes(levels)
+            return sizes.blade_bonus(sizes.HAMMER_TYPE, bytes(sheet), b"")[0]
+        self.addCleanup(ravlog.restore_layout)
+        for layout in (ravlog.restore_layout, ravlog.apply_layout):
+            layout()
+            self.assertEqual([bonus(1, 6, 7, 0), bonus(1, 7, 6, 0), bonus(1, 13, 0, 0), bonus(3, 6, 7, 0)], [0, 1, 2, 1])
+
     def test_the_sequels_enlarged(self):
         """Wake of the Ravager's Enlarged is its effect 32 (SL's 16 another): Hold Person doesn't take on an
         Enlarged man-sized one there either (DSCLOG2's IS_LARGE), and the dice log says it is too big."""
