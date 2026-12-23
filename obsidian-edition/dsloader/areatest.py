@@ -118,7 +118,7 @@ class Test:
         self.clock = None  # the game's, as last seen: it goes back when a save is loaded
         self.moved = False
         self.last = None  # the leader's square at the last pass
-        self.saves = None
+        self.saves, self.kept = None, False
 
     def install(self, dos):
         """The test's script at the end of the copy the start has just made (areas.install)."""
@@ -146,6 +146,7 @@ class Test:
         self.folders = folders
         try:
             _keep(self.saves, folders)
+            self.kept = True
         except OSError:
             pass  # (no room or a folder that can't be written: they are still put back when the test ends)
 
@@ -154,7 +155,9 @@ class Test:
             return
         _put_back(self.saves, self.folders)
         self.saves = None
-        _forget()
+        if self.kept:  # (never another test's, still to be put back)
+            _forget()
+            self.kept = False
 
     def watch(self, log):
         """A pass of the dice log, with a game loaded: the eight squares round the leader made to run the
@@ -245,7 +248,9 @@ def _saves(folders):
 
 
 def _keep(saves, folders):
-    """SAVES ({file: (its bytes, its time)}) of FOLDERS copied to KEPT."""
+    """SAVES ({file: (its bytes, its time)}) of FOLDERS copied to KEPT; FileExistsError over a copy that still waits."""
+    if pending():
+        raise FileExistsError(str(KEPT / LIST))
     KEPT.mkdir(exist_ok=True)
     rows = []
     for n, (path, (data, when)) in enumerate(saves.items()):
@@ -253,6 +258,11 @@ def _keep(saves, folders):
         rows.append([str(path.absolute()), when])
     gff.write_atomic(str(KEPT / LIST), json.dumps({"folders": [str(f.absolute()) for f in folders],
                                                    "saves": rows}).encode())
+
+
+def pending():
+    """Whether KEPT holds the saves of a test that aren't back yet: in either game, there is one copy."""
+    return (KEPT / LIST).exists()
 
 
 def _put_back(saves, folders, aside=None):

@@ -165,6 +165,33 @@ class Plan(unittest.TestCase):
             (areatest.KEPT / areatest.LIST).unlink()
             self.assertIsNone(areatest.recover())
 
+    def test_a_second_test_leaves_saves_that_wait(self):
+        """Saves that can't be put back yet (their folder away) stay kept through another test, the other game's
+        too, and come back once they can (Codex's review of #1481); the Loader starts no test until then."""
+        from dsloader import launch
+        with tempfile.TemporaryDirectory() as folder:
+            sl, away, wake = (Path(folder, name) for name in ("sl", "away", "wake"))
+            sl.mkdir()
+            wake.mkdir()
+            (sl / "SAVE01.SAV").write_bytes(b"before")
+            areatest.Test(self.plan()).keep_saves(sl)
+            (sl / "SAVE01.SAV").write_bytes(b"test")
+            sl.rename(away)
+            self.assertIn("couldn't be put back", areatest.recover())
+            with mock.patch.object(areatest, "CURRENT", areatest.Test(self.plan())), \
+                    mock.patch.multiple(launch, load_settings=mock.DEFAULT, hold_game=mock.DEFAULT, release_game=mock.DEFAULT,
+                                        running_game=lambda path: None, _launch=mock.DEFAULT) as made:
+                with self.assertRaisesRegex(launch.LaunchError, "No area test starts until they are back"):
+                    launch.launch(str(wake))
+                made["_launch"].assert_not_called()
+            second = areatest.Test(self.plan())
+            second.keep_saves(wake)
+            second.restore_saves()
+            away.rename(sl)
+            self.assertIn("are back", areatest.recover())
+            self.assertEqual((sl / "SAVE01.SAV").read_bytes(), b"before")
+            self.assertFalse(areatest.pending())
+
 
 @unittest.skipUnless(SL and WOTR, "needs both games")
 class Installed(unittest.TestCase):

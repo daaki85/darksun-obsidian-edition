@@ -1812,6 +1812,9 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) ->
             raise GameBusy(game_running_line(running))
         from . import areatest
         RECOVERED[:] = filter(None, [areatest.recover()])  # (before the start reads the saves)
+        if areatest.CURRENT and areatest.pending():  # (another test would keep its saves in the place of those)
+            raise LaunchError(f"{' '.join(RECOVERED)} No area test starts until they are back. To go on without them, "
+                              f"delete {areatest.KEPT}.")
         proc, problem = _launch(game_dir, settings, build_only)
     except BaseException:
         if not held:
