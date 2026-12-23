@@ -403,6 +403,14 @@ says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games tak
 damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
 (#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
 
+**The writing review of Draj and the Isles** (Shattered Lands, branch `claude/draj-isles-lines`, issues #1464 and #1465, Daaki's yes
+of 2026-12-23). **Changed**: 124 lines of talk, replies, narration and item notes, after a second review against the style guide's 21
+checks. Six are said only while they fit now (a captive doesn't name a dead slave master, the queen isn't asked about a basin
+whose priest is dead, the house gate is barred at night to friends too). **New**: Hadra says what a skimmer is, and the Skimmer
+Pilot how one crosses the silt. **Fixed**: only one captive in Draj's old pens answered questions, and on a full map he wasn't
+there; all four do. With new items off, nine lines no longer name an item that isn't given. **New: the layouts**: `without gifts`,
+the words for a gift that is off ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)). **Dev**: `test_lines_fit.py`.
+
 **Draj holds in whatever order it is played** (Shattered Lands, branch `claude/draj-story-order`, issues #1451, #1452, #1455 and #1457).
 **Fixed**: Count Kalkin took a letter though the speaker's pack had no room for his gems; now nothing changes hands until they fit. Ylakez
 met for the first time after the basin had stopped was never counted as met, and her messenger's quest stayed open. She remembered

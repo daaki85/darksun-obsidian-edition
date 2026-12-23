@@ -1140,6 +1140,9 @@ to check the clear approach to the seat.
 
 - **Load the save again before a walk**, if `startat.py` jumped more than once inside the area: each jump leaves its
   triggers where it started, and walking over one makes that jump again. [Druid's isle](logs/2026-12-22-druids-isle-layout.md)
+- **Answer a talk that is up before `startat.py`**: a save can load into somebody's greeting, and the jump then waits for a
+  step the leader can't take ([the changed lines](logs/2026-12-23-writing-review-lines.md)). A menu cut to nothing on a
+  full map can mean the one person who has the answers found no room: count them with `whereis.py`.
 - **A `startat.py` jump skips the map's exit**, which is what clears an `every` group's visit flag, so the group
   never rolls again: `gameflags.py nWORD=0` before the jump back (logs/2026-12-22-isles-content-additions.md).
   Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group.
