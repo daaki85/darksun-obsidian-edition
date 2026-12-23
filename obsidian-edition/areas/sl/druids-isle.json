@@ -5726,7 +5726,7 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "You cut down my son in my own grove! Get out, before I set the thorns on you!",
+          "text": "You cut down my son in my own grove! Leave now, or the thorns will have you!",
           "if": "Boy dead",
           "answers": [{"text": "Goodbye."}]
         },

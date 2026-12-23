@@ -6050,7 +6050,7 @@
         "unless": "Dirssa unmasked",
         "actions": [
           {"set": "Dirssa unmasked"},
-          {"message": "As Dirssa falls, his scales fade to a dull gray. The body in the dust isn't a ssurran at all!"}
+          {"message": "Dirssa's scales peel away like a shed skin as he dies. The body in the dust isn't a ssurran at all!"}
         ]
       }
     },
@@ -6674,7 +6674,7 @@
       "if": ["Dirssa unmasked", "Shaman dead"],
       "unless": "Relic given",
       "actions": [
-        {"message": "A black relic lies in the dust where Dirssa fell."},
+        {"message": "Something black glints in the dust by the chief's seat. It's a relic, on a snapped cord."},
         {"give": {"item": "relic"}},
         {"when": {"if": {"has": {"item": "relic"}}, "actions": [{"set": "Relic given"}]}}
       ]

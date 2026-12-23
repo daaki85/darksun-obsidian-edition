@@ -6849,7 +6849,7 @@
             "actions": [
               {"set": "Bloom taken"},
               {"toggle": [50, 22]},
-              {"message": "You cut the flower as gently as you can, and wrap it in moss."}
+              {"message": "You cut the stem gently and pack the flower in moss from the bed."}
             ]
           }
         }

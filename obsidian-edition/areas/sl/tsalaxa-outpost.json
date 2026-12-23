@@ -2344,7 +2344,7 @@
         "unless": "Patriarch unmasked",
         "actions": [
           {"set": "Patriarch unmasked"},
-          {"message": "The patriarch falls, and his face sags like melting wax. The thing on the floor was never a man!"}
+          {"message": "The patriarch hits the floor, and his face sags like melting wax. Under it is something pale and smooth!"}
         ]
       }
     },
@@ -2361,7 +2361,7 @@
         },
         {
           "if": "Daughter dead",
-          "unless": "Grief",
+          "unless": ["Grief", "Heir dead"],
           "text": "You killed my daughter. I would have you flayed, but no one else will help my son. Get out of my sight.",
           "actions": [{"set": "Grief"}],
           "answers": [{"text": "Goodbye."}]

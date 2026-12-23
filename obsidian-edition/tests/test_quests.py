@@ -158,10 +158,10 @@ class TableTests(unittest.TestCase):
         flower = by["isles-flower"]
         taken = state(numbers={187: 1 << 5, 189: 1 << 3})
         self.assertEqual(quests.status(flower, taken), FINISHED)
-        self.assertEqual(quests.ended(flower, taken), "The old gardener is dead. You cut the healers' flower yourselves.")
+        self.assertEqual(quests.ended(flower, taken), "The old gardener died, so you cut the healers' flower yourselves.")
         cut = state(numbers={175: 1 << 7, 180: 1 << 3, 189: 1 << 3})  # cut by the gardener, then the Druid killed
         self.assertEqual(quests.ended(flower, cut), flower.ended)
-        rows, _, finished = quests.rows(taken, wanted="gardener is dead")
+        rows, _, finished = quests.rows(taken, wanted="gardener died")
         self.assertEqual(finished, 1)
         self.assertIn(("reward", quests.ended(flower, taken)), rows)
 
