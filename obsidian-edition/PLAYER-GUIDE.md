@@ -464,7 +464,7 @@ mod:* no one at all could save against Scare.
 - Raise Dead can fail, and a failure is final. It works 69% of the time at CON 9, 94% at 14 and always from 16. The one
   raised can't act until the party rests, or Heal or Free Action is cast on them.
 - **Reincarnation**, a 6th-level wizard spell, brings back elves too, in a new race taken at random.
-- A **Petrified** character is freed by a rest, Heal, Free Action or Remove Paralysis.
+- A **Petrified** character is freed by a rest, Stone to Flesh, Heal, Free Action or Remove Paralysis.
 - Nothing gives back a level that was drained: it has to be earned again.
 
 ### Leaving a fight

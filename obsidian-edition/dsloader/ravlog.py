@@ -1038,6 +1038,7 @@ def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List
     return short, full + said
 
 
+STONE_TO_FLESH = 78  # (its record: Petrified for no time, RavGameData.effect_records)
 # The sequel's saving throw modifiers (628h:A7h, 83606h; SL's 79D3Ch, otherwise built): the target's and
 # the caster's effects as bit sets (608h:25h, 7FE93h: effect N's bit N % 8 of byte N / 8), the spell's
 # record (its +11h category word, +1Ah kinds word) and the target's sheet; what the routine adds, in its
@@ -1290,6 +1291,12 @@ class RavGameData(game.GameData):
             return None
         nibble = (rec[0x1F] >> 1) & 0x0F
         return game.SpellRules(nibble - 16 if nibble & 8 else nibble)
+
+    def effect_records(self) -> List[Tuple[game.Effect, int, int]]:
+        """SL's, but for Stone to Flesh's: it frees by giving Petrified for no time, which puts the stone out and is gone at
+        the next beat, so the log says the stone's end and no new stone."""
+        return [found for found in super().effect_records()
+                if (found[0].id, found[1]) != (game.PETRIFIED_EFFECT, STONE_TO_FLESH)]
 
     def _effect_ids(self, combatant: Optional[int]) -> set:
         """The effects COMBATANT has (608h:25h's bit set: none for a combatant past 2Fh)."""

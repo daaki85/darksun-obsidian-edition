@@ -1135,6 +1135,20 @@ class PassTests(unittest.TestCase):
         self.assertFalse(data.in_combat())
         ravlog.restore_layout()
 
+    def test_stone_to_flesh_is_no_new_stone(self):
+        """Stone to Flesh (78) frees by giving Petrified for no time: its record is left out of the effects the log
+        goes by, so only the old stone's end is said. Flesh to Stone's (79) stays."""
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        g = FakeGuest()
+        ds = 0x4982
+        data = ravlog.RavGameData(g, ds)
+        g.mem[ds * 16 + game.EFFECT_COUNT:ds * 16 + game.EFFECT_COUNT + 2] = struct.pack("<H", 3)
+        at = (data.load_seg + game.EFFECTS_SEG) * 16 + game.EFFECTS_OFF
+        for i, (owner, spell, effect) in enumerate(((1, 78, 70), (2, 78, 25), (26, 79, 70))):
+            struct.pack_into("<hhhBB", g.mem, at + i * 10, owner, 0, spell, effect, i)
+        self.assertEqual([(e.owner, e.id, spell) for e, spell, _ in data.effect_records()], [(2, 25, 78), (26, 70, 79)])
+
     def test_power_score_parts_from_the_sequels_places(self):
         """A power check's parts in the sequel (2026-12-04: SL's places gave garbage, the check not logged
         before then): the powers' table at selector 3D0h:7E0h, three bytes a power, and the member's own

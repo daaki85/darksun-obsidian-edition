@@ -980,6 +980,12 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   hit points and the party to 250 before each cast, since the cone takes friends too. A Draxan (9 hit dice) is never blinded: set
   its three class levels (its sheet's +1Eh) under 8 for that. For a save that always fails, write 40 in the five saves at the
   sheet's +31h. Paralyzed foes get no save, so don't hold those whose save is to be seen.
+- **The prismatic walls and Flesh to Stone** (logs/2026-12-23-flesh-to-stone.md): `LIST="78 79 100 109"` puts 78 and 79 on her page of
+  the 6th level (LEVEL three times), 100 on the 8th (once more) and 109 on the 9th. The saves decide which layers are seen, so write
+  the foes' five (the sheet's +31h): about 10 shows every branch in a cast or two, 20 kills all at the poison. The sphere reaches only a foe beside
+  her. The wall takes two clicks and reaches across the street. Don't leave her in the sphere: its 10d8 at the round's start crosses out
+  her icons. Flesh to Stone refuses a member (`INVALID TARGET`): give one Petrified with `ravkeys.py effect C 70 79 0`, then put Stone to Flesh
+  on the portrait. **Close the USE screen with its arch (game 267,171), not Escape**, and look at the window before `ravfight.py end`.
 - **Which effects the game itself acts on**: an effect on the list does nothing unless some code asks for it. The bits are read by
   608h:25h into a frame and tested with `test byte [bp-N]`, or one effect is asked for by 608h:20h. Paralyzed (69) is asked for at
   66DFDh and 8DF47h (saves), 84EAFh, 85035h, 85211h, 8526Bh and 858AEh (acting, the turn, the speed); Petrified (70) at none of them
