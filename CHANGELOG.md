@@ -61,7 +61,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Reverse Winds and the shot that starts a fight** (Wake of the Ravager, branch `claude/winds-opening-shot`, seen in play).
 **Fixed: DSCLOG2**: the shot that opens a fight comes before its first round, so it still had the last fight's -5 (#1370
-ended it at the first round). STINK_SWING and the combat log now count the winds only in a fight.
+ended it at the first round). STINK_SWING and the combat log now count the winds only in a fight. **Fixed: the combat log**
+(both games): Dispel Magic's line gives the chance the game itself worked out. It worked out one of its own, which left out the
+level behind Turn Undead's fear and behind effects already gone, and so could say "dispelled" of a fear that stayed. A log joined to a
+Wake of the Ravager game already running calls its effects by their own names ("Poisoned" was said for Afraid).
 
 **The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
 the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,

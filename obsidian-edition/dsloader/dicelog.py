@@ -5362,20 +5362,13 @@ class DiceLog:
 
     def _dispel(self, e: Entry, roll: int) -> List[str]:
         """One effect's chance against Dispel Magic."""
-        g = self.game
         target, level, eid = e.parent_arg(6), (e.parent_arg(0x14) or 0) & 0xFF, e.parent_local(-2)
-        if target is None or eid is None:
+        chance = e.arg(0x0A)  # (the game's own, pushed before the d100's arguments)
+        if target is None or eid is None or chance is None:
             return []
         name = EFFECT_NAMES.get(eid, f"effect {eid}")
-        # the game weighs every effect of that kind on the target (usually one): each effect's level
-        levels = []
-        for effect, spell in g.effect_spells():
-            if effect.owner == target and effect.id == eid:
-                caster = g.combatant_creature(effect.caster)
-                found = g.effect_caster_level(caster, spell) if caster is not None else None
-                levels.append(found or 0)
-        chance = 50 + 5 * level - 5 * sum(levels)
-        against = f" - 5 x {sum(levels)} (its caster's level)" if levels else ""
+        weighed = (50 + 5 * level - chance) // 5  # (the level the effect was cast at)
+        against = f" - 5 x {weighed} (its caster's level)" if weighed else ""
         return [f"    Dispel Magic on {self._name(target)}'s {name}: d100 = {roll}, needs {chance} or less "
                 f"(50 + 5 x {level}{against}) -> {'dispelled' if roll <= chance else 'stays'}"]
 

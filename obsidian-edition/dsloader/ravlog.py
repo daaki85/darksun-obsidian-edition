@@ -86,15 +86,17 @@ EFFECTS: Dict[str, object] = {
     "POWER_EFFECT_NAMES": {69: "Paralysing attack", 27: "Disease attack", 71: "Poison attack"},
 }
 # Its effects' names: 31-byte records in the program's data at load + 3C870h (its file's 41A70h), the
-# name in the first 29 bytes, EFFECT_COUNT_ALL of them (some numbers unused: an empty name)
-EFFECT_RECORDS, EFFECT_RECORD, EFFECT_COUNT_ALL = 0x3C870, 31, ravspells.WARD_EFFECT + 1  # (113 the game's, then the new spells')
+# name in the first 29 bytes, OWN_EFFECTS of them the game's (some numbers unused: an empty name)
+EFFECT_RECORDS, EFFECT_RECORD, OWN_EFFECTS = 0x3C870, 31, ravspells.GRACE_EFFECT  # (the new spells' are past them)
 
 
 def effect_names(guest, load: int) -> Dict[int, str]:
-    """The sequel's effect names by number, as its program holds them ({} if they don't read as names)."""
-    data = guest.read(load * 16 + EFFECT_RECORDS, EFFECT_RECORD * EFFECT_COUNT_ALL)
-    out = {}
-    for n in range(EFFECT_COUNT_ALL):
+    """The sequel's effect names by number, as its program holds them ({} if they don't read as names), and the new
+    spells' (ravspells.EFFECTS), whose records the game writes over as it runs: the first two were found so
+    2026-12-23, and a log joined to that game took none of the names."""
+    data = guest.read(load * 16 + EFFECT_RECORDS, EFFECT_RECORD * OWN_EFFECTS)
+    out = {n: name.decode("ascii") for n, (name, _) in ravspells.EFFECTS.items()}
+    for n in range(OWN_EFFECTS):
         raw = data[n * EFFECT_RECORD:n * EFFECT_RECORD + 29].split(b"\0", 1)[0]
         if not all(32 <= c < 127 for c in raw):
             return {}
