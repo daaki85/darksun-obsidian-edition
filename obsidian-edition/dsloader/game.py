@@ -1084,6 +1084,7 @@ EFFECT_STONESKIN = 48  # (a charge a blow it stops: the dice log's "the blow sto
 EFFECT_FLESH_ARMOR, EFFECT_VESTMENTS = 59, 60
 # the others the game's AC routine counts (7C557h: GameData.attack_ac)
 EFFECT_IMPROVED_AC, EFFECT_BIOFEEDBACK, EFFECT_SHIELDED, EFFECT_DISPEL_EVIL, EFFECT_DISPLACEMENT = 2, 4, 46, 52, 58
+DISPLACED_SAVE = 2  # (a Cloak of Displacement's on each save, the DMG's: DSCLOG's)
 DISPEL_EVIL_RACE = 14  # (the sheet's race Dispelling evil's 7 counts against: 7AF65h)
 BODY_ARMOUR_SLOTS = tuple(EQUIP_SLOTS.index(s) for s in ("arm", "legs", "chest"))  # (the armour the spells stand in for)
 EFFECT_BRAVE = 9  # (Cloak of Bravery: +4 against a spell flagged FEAR_CATEGORY, a charge used)
@@ -2045,7 +2046,7 @@ class GameData:
         theirs = {x.id for x in effects if x.owner == caster} if caster != target else set()
         caster_sheet = self.sheet(ci) if ci is not None else b""
         out: List[Tuple[int, str]] = []
-        out += self.protection(ti)
+        out += self.protection(ti) + self.displaced(ti)
         from . import kits
         for kid in self.kit_ids(ti):
             if kits.save(kid, spell, kinds):
@@ -2639,7 +2640,7 @@ class GameData:
     def save_gear(self, creature: int) -> List[Tuple[int, str]]:
         """What worn gear adds to every save whatever the spell (saves_now): rings and a cloak of
         protection (protection), and the Veiled Robe's +1 (not the Ashen Robe's: against spells only)."""
-        protection = self.protection(creature)
+        protection = self.protection(creature) + self.displaced(creature)
         from . import robes
         if robes.worn_plus(self._worn(creature)) >= robes.VEILED_PLUS:
             protection = protection + [(1, "Veiled Robe")]
@@ -2942,6 +2943,20 @@ class GameData:
         adnd -= plus + (1 if power else 0)
         own = (10 - power if power else None) if armour else 8 - plus
         return ItemSave(self.item_label(rec, typ), name, own, adnd, plus, bool(power))
+
+    # a Cloak of Displacement's power (an item's word, a spell one past its number) and where it is kept: the
+    # sequel's its own (ravlog)
+    DISPLACEMENT_POWER, DISPLACEMENT_WORD = 153, 0x02
+
+    def displaced(self, creature: int) -> List[Tuple[int, str]]:
+        """A Cloak of Displacement's +2 on every save, as protection's list: worn on the back, its Displacement
+        on its wearer (DSCLOG's CLOAK_SAVE)."""
+        if EFFECT_DISPLACEMENT not in {e.id for e in self._mine(creature, self.effects())}:
+            return []
+        if any(item[ITEM_SLOT] == CLOAK_SLOT and struct.unpack_from("<H", item, self.DISPLACEMENT_WORD)[0]
+               == self.DISPLACEMENT_POWER for _, item, _ in self._worn(creature)):
+            return [(DISPLACED_SAVE, "Cloak of Displacement")]
+        return []
 
     def protection(self, creature: int) -> List[Tuple[int, str]]:
         """What the creature's rings and cloak of protection add to its saving throws, as
