@@ -62,6 +62,14 @@ Releases, newest first (2.20.0 and older in the archive):
 **Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
 leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
 
+**Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
+with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
+and in its colours (`areahouses.py`).
+
+**Journal quests for the area editor's maps** (both games, branch `claude/map-journal-quests`). **New**: **Story → Quests**
+gives a map its own quests on the Loader's Journal tab, opened, counted and finished by the map's flags (`areaquests.py`).
+The Journal heads what was said on an added map with the map's name, not "Area 11h".
+
 **Menus, maps by name, and doors drawn on the map** (area editor, both games, #1383 and #1384). **New**: menus and seven buttons in
 place of the row of eighteen, tips and keys for the common commands, and maps picked by name and picture. A doorway or a trigger is a
 box dragged on the map, and a doorway asks for its arrival squares on both maps. What to do next stands in yellow above the map.
@@ -188,6 +196,14 @@ opens. **Fixed: new areas** (both games): a scene that stands in for one of the 
 its own where there is no room, new people come to the game's own maps on every arrival, and a pen's gate is called one.
 **New: the area editor**: an encounter of several groups, a fight that calls other groups, `voice`, `hurt`, `remove`, an
 `empty` line for a searched chest, and people taken off a map for good once a test holds.
+
+**The City of Draj's endings** (part 6, branch `claude/draj-endings`; kept out of players' games). **New**: the way home
+by the grate goes one of three ways, Teaquetzl hears what became of the city and takes in those who got out, a templar's
+robes open doors, the market's obelisk gets its gem back and gives Llod's Rod a seventh stop, and the Journal has eight
+quests. **Fixed: new areas** (both games): the talk log and the Journal name the people of a new map, not whoever has
+their face in the game's own places (Draj's Chimali was "Old One-Eye"), and the Journal names the map. **New: the
+layouts**: `"like"` in a sheet lets people of different figures share one of the game's 12 free character sheets
+(Draj's market needed 13, and the last ones never came), `obelisk`, and `speakers`.
 
 **Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40

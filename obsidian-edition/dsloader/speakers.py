@@ -14,12 +14,15 @@ Two tables a game:
   * SHARED: a face the game gives to several people (a guard's, a villager's) or to two named ones. A name
     learned from a talk started on its speaker (DiceLog._follow_talk) wins; else this name, a role or "A / B"
     for the two it can be.
+On a map of ours the people speak under the games' faces too, so there the map's own names stand over both
+tables (new_maps), and nothing is learned from them: Draj's Chimali has Old One-Eye's face.
 A name the player gives a face (settings.json's "speakers") wins over both. Shattered Lands' tables are keyed
 by its portrait numbers, the sequel's by its own numbers. The Loader keeps a sequel face as RAV_PORTRAITS + the
 game's number (ravlog.SequelText), and named, shared and number take that number: so the two games' names never
 mix, and one lookup serves both."""
 
-from typing import Dict, Optional
+from functools import lru_cache
+from typing import Dict, NamedTuple, Optional
 
 # The sequel's dialogue portraits are its own (its PORTRAIT numbers aren't SL's faces): the Loader keeps them
 # as RAV_PORTRAITS + the number, so the names given and learned (settings.json's "speakers", "speakers_learned")
@@ -99,6 +102,39 @@ RAV_SHARED: Dict[int, str] = {
 def number(portrait: int) -> int:
     """The game's own number of the Loader's PORTRAIT (the sequel's without RAV_PORTRAITS)."""
     return portrait - RAV_PORTRAITS if portrait >= RAV_PORTRAITS else portrait
+
+
+class NewMap(NamedTuple):
+    """A map of ours: its name, and who speaks there under which of the game's faces."""
+    name: str
+    speakers: Dict[int, str]
+
+
+@lru_cache(maxsize=2)
+def new_maps(sequel: bool) -> Dict[int, NewMap]:
+    """{area: its NewMap} of the maps added to a game, read once from their layouts (areas/): a talker's face and
+    name, "A / B" for a face two of them have, and the layout's own "speakers" ({"32": "The king"}) for a
+    face that speaks from nowhere."""
+    from . import areas
+    out = {}
+    for _, layout in areas.saved_layouts("wotr" if sequel else "sl", staged=False):
+        names: Dict[int, Dict[str, None]] = {}
+        for actor in layout.get("actors", []):
+            kind = actor["at"][2] if len(actor.get("at", [])) > 2 else None
+            stats = kind.get("stats", {}) if isinstance(kind, dict) else {}
+            name = actor.get("sheet", {}).get("name") or stats.get("name")
+            if name and type(actor.get("face")) is int:
+                names.setdefault(actor["face"], {})[name] = None
+        speakers = {face: " / ".join(who) for face, who in names.items()}
+        speakers.update((int(face), name) for face, name in layout.get("speakers", {}).items())
+        out[layout["area"]] = NewMap(layout.get("name", ""), speakers)
+    return out
+
+
+def on_new_map(portrait: int, area: Optional[int]) -> Optional[str]:
+    """Who speaks under the Loader's PORTRAIT on the map of ours numbered AREA, or None (the games' own maps)."""
+    ours = new_maps(portrait >= RAV_PORTRAITS).get(area)
+    return ours.speakers.get(number(portrait)) if ours else None
 
 
 def named(portrait: int) -> Optional[str]:

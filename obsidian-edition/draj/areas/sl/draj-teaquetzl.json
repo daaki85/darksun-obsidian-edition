@@ -6,14 +6,35 @@
   "name": "Teaquetzl",
   "arrivals": [[53, 92]],
   "objects": [
-    [null,[912,1376,0,14,-66]]
+    [null,[912,1376,0,14,-66]], [null,[736,1344,0,14,-126]], [null,[704,1312,0,14,-127]],
+    [null,[768,1312,0,14,-190]], [null,[1072,1376,0,14,-125]], [null,[1104,1344,0,14,-126]],
+    [null,[1056,1248,0,14,-126]], [null,[1088,1216,0,14,-127]], [null,[704,1200,0,14,-118]],
+    [null,[752,1184,0,14,-181]]
   ],
   "shared": {
     "News": "draj-market.json",
     "Met Ylakez": "draj-market.json",
     "Serf home": "draj-market.json",
     "Basin done": "draj-pyramid.json",
-    "Serf roll": "draj-pyramid.json"
+    "Serf roll": "draj-pyramid.json",
+    "Pen freed": "draj-market.json",
+    "Old pens freed": "draj-market.json",
+    "Captives freed": "draj-pyramid.json",
+    "Basin broken": "draj-pyramid.json",
+    "Basin carried": "draj-pyramid.json",
+    "Met queen": "draj-pyramid.json",
+    "Queen trusted": "draj-pyramid.json",
+    "Queen betrayed": "draj-pyramid.json",
+    "Grain opened": "draj-villa.json",
+    "Izel has tally": "draj-villa.json",
+    "Balint paid": "draj-villa.json",
+    "Ydris dead": "draj-villa.json",
+    "House hostile": "draj-villa.json",
+    "Tunnel": "draj-villa.json",
+    "Pen folk": "draj-villa.json",
+    "Cell folk": "draj-villa.json",
+    "Garden folk": "draj-villa.json",
+    "Alliance folk": "draj-villa.json"
   },
   "actors": [
     {
@@ -112,21 +133,628 @@
         {
           "id": "home",
           "text": "My brother! I have to go. He'll be hungry. He's always hungry!",
-          "actions": [{"set": "Serf home"}, {"leave": true}]
+          "actions": [
+            {"set": "Serf home"},
+            {"leave": true},
+            {
+              "when": {
+                "if": "Basin broken",
+                "actions": [
+                  {
+                    "message": "In the king's garden, the crystals have gone dark. The priests sweep up what is left of the bowl."
+                  }
+                ],
+                "else": [
+                  {
+                    "when": {
+                      "if": "Basin carried",
+                      "actions": [
+                        {
+                          "message": "The king's guards turn the city upside down, looking for the bowl. It's already gone, and so are Chimali's wizards."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "message": "The bowl lies cracked in the king's garden. Nobody dares to tell him that it can't be mended."
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": {
+                "if": ["Pen freed", "Old pens freed", "Captives freed"],
+                "actions": [
+                  {
+                    "message": "The cells are empty, all three of them! In Teaquetzl, people are building new huts."
+                  }
+                ],
+                "else": [
+                  {
+                    "when": {
+                      "if": ["Pen freed", "Old pens freed"],
+                      "actions": [
+                        {
+                          "message": "Two cells in Draj stand open. Every night a few more people walk in from the sand."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "when": {
+                            "if": ["Pen freed", "Captives freed"],
+                            "actions": [
+                              {
+                                "message": "Two cells in Draj stand open. Every night a few more people walk in from the sand."
+                              }
+                            ],
+                            "else": [
+                              {
+                                "when": {
+                                  "if": ["Old pens freed", "Captives freed"],
+                                  "actions": [
+                                    {
+                                      "message": "Two cells in Draj stand open. Every night a few more people walk in from the sand."
+                                    }
+                                  ],
+                                  "else": [
+                                    {
+                                      "when": {
+                                        "if": "Pen freed",
+                                        "actions": [
+                                          {
+                                            "message": "One cell in Draj stands open. Its people reach Teaquetzl on foot, thin and sunburned."
+                                          }
+                                        ],
+                                        "else": [
+                                          {
+                                            "when": {
+                                              "if": "Old pens freed",
+                                              "actions": [
+                                                {
+                                                  "message": "One cell in Draj stands open. Its people reach Teaquetzl on foot, thin and sunburned."
+                                                }
+                                              ],
+                                              "else": [
+                                                {
+                                                  "when": {
+                                                    "if": "Captives freed",
+                                                    "actions": [
+                                                      {
+                                                        "message": "One cell in Draj stands open. Its people reach Teaquetzl on foot, thin and sunburned."
+                                                      }
+                                                    ],
+                                                    "else": [
+                                                      {
+                                                        "message": "Nobody followed you out of the city. The cells are still full."
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": {
+                "if": "Izel has tally",
+                "actions": [
+                  {
+                    "message": "Izel holds the keys to the grain now. Nobody has to kneel for bread, but the lines are long."
+                  }
+                ],
+                "else": [
+                  {
+                    "when": {
+                      "if": "Grain opened",
+                      "actions": [
+                        {
+                          "message": "Balint's stores are empty, and every oven in Draj is hot. There is bread for everybody, for a while."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "when": {
+                            "if": "Balint paid",
+                            "actions": [
+                              {
+                                "message": "Balint opened one store for one day. Now it's locked again, and people kneel for their bread."
+                              }
+                            ],
+                            "else": [
+                              {
+                                "message": "Balint still hands out the grain by the fistful. People still kneel for it."
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": {
+                "if": "Ydris dead",
+                "actions": [
+                  {
+                    "message": "House Tsalaxa sends a new man to the villa. He doubles the guard, and he sleeps badly."
+                  }
+                ],
+                "else": [
+                  {
+                    "when": {
+                      "if": "House hostile",
+                      "actions": [
+                        {
+                          "message": "In his villa, Ydris counts out 5,000 ceramic pieces. They are for whoever brings him your heads."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "when": {
+                            "if": "Tunnel",
+                            "actions": [
+                              {
+                                "message": "Ydris hears about the pyramid over breakfast. He tells his guards that he never met you."
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": {
+                "if": "Queen betrayed",
+                "actions": [{"message": "Queen Tionaca hasn't forgotten who sold her. She has plenty of time."}],
+                "else": [
+                  {
+                    "when": {
+                      "if": "Queen trusted",
+                      "actions": [
+                        {
+                          "message": "Queen Tionaca tells the court that she drove the thieves out herself. The king thanks her for it."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "when": {
+                            "if": "Met queen",
+                            "actions": [
+                              {
+                                "message": "Queen Tionaca says nothing to anybody. She smiles when the king isn't looking."
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {"message": "The villages are safe tonight. The king is too weak to leave his pyramid."},
+            {"message": "But he is awake, and he is hungry. And he has seen your faces."},
+            {"message": "The party gains 10,000 experience points!"},
+            {"xp": 10000}
+          ]
         },
         {"id": "thanks", "text": "Hurry! My brother hasn't eaten since it started."}
       ],
-      "sight": {"range": 4, "unless": "News", "actions": [{"talk": true}]}
+      "sight": {
+        "range": 5,
+        "actions": [
+          {
+            "when": {
+              "if": "Basin done",
+              "actions": [{"talk": true}],
+              "else": [{"when": {"unless": "News", "actions": [{"talk": true}]}}]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "at": [736, 1344, 126],
+      "mood": "talk",
+      "group": "Pen folk",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "name": "Captive"
+      },
+      "face": 82,
+      "gear": {},
+      "talk": [
+        {
+          "text": "Remember me? I was number nineteen. Here they asked me what my NAME was!",
+          "answers": [
+            {"text": "  How did you get out of the city?", "next": "out"},
+            {"text": "  What will you do now?", "next": "now"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "out",
+          "text": "Down the grate, and through the muck. We held hands the whole way, like children.",
+          "answers": [{"text": "  What will you do now?", "next": "now"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "now",
+          "text": "Dig! They need another well. I don't want to sit down for a year.",
+          "answers": [{"text": "  How did you get out of the city?", "next": "out"}, {"text": "Goodbye."}]
+        }
+      ]
+    },
+    {
+      "at": [704, 1312, 127],
+      "mood": "peaceful",
+      "group": "Pen folk",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "name": "Captive"
+      },
+      "gear": {}
+    },
+    {
+      "at": [768, 1312, 190],
+      "mood": "peaceful",
+      "group": "Pen folk",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "name": "Captive"
+      },
+      "gear": {}
+    },
+    {
+      "at": [1072, 1376, 125],
+      "mood": "talk",
+      "group": "Cell folk",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "name": "Captive"
+      },
+      "face": 98,
+      "gear": {},
+      "talk": [
+        {
+          "text": "It's too quiet here at night! In the pens, somebody was always yelling.",
+          "answers": [{"text": "  Did all four of you get out?", "next": "four"}, {"text": "Goodbye."}]
+        },
+        {"id": "four", "text": "All four! He can stand by himself now. Look at him! He's showing off."}
+      ]
+    },
+    {
+      "at": [1104, 1344, 126],
+      "mood": "peaceful",
+      "group": "Cell folk",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "name": "Captive"
+      },
+      "gear": {}
+    },
+    {
+      "at": [1056, 1248, 126],
+      "mood": "talk",
+      "group": "Garden folk",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "name": "Captive"
+      },
+      "face": 39,
+      "gear": {},
+      "talk": [
+        {
+          "text": "They washed us every morning, for the garden. I'm never going to wash again!",
+          "answers": [{"text": "  Are you all right?", "next": "well"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "well",
+          "text": "My hands still shake. But I ate three bowls of soup today, and nobody counted."
+        }
+      ]
+    },
+    {
+      "at": [1088, 1216, 127],
+      "mood": "peaceful",
+      "group": "Garden folk",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 10,
+        "base INT": 10,
+        "WIS": 11,
+        "base WIS": 11,
+        "CHA": 10,
+        "base CHA": 10,
+        "name": "Captive"
+      },
+      "gear": {}
+    },
+    {
+      "at": [704, 1200, 118],
+      "mood": "talk",
+      "group": "Alliance folk",
+      "sheet": {
+        "class 1": 11,
+        "level 1": 4,
+        "hp": 14,
+        "max hp": 14,
+        "rolled hp": 14,
+        "thac0": 17,
+        "save death": 14,
+        "save wand": 11,
+        "save petrify": 13,
+        "save breath": 15,
+        "save spell": 12,
+        "STR": 12,
+        "base STR": 12,
+        "DEX": 12,
+        "base DEX": 12,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 20,
+        "base INT": 20,
+        "WIS": 13,
+        "base WIS": 13,
+        "CHA": 21,
+        "base CHA": 21,
+        "name": "Chimali"
+      },
+      "face": 27,
+      "gear": {},
+      "talk": [
+        {
+          "text": "We split up. Half of us came here, and the other half took the bowl. Don't ask me where.",
+          "answers": [{"text": "  What will you do with it?", "next": "bowl"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "bowl",
+          "text": "Find out how he made it. Then I'll burn it to dust! ...Or Cocoton will hit it with a hammer."
+        }
+      ]
+    },
+    {
+      "at": [752, 1184, 181],
+      "mood": "talk",
+      "group": "Alliance folk",
+      "sheet": {
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 45,
+        "max hp": 45,
+        "rolled hp": 45,
+        "thac0": 11,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 20,
+        "base STR": 20,
+        "DEX": 13,
+        "base DEX": 13,
+        "CON": 20,
+        "base CON": 20,
+        "INT": 20,
+        "base INT": 20,
+        "WIS": 15,
+        "base WIS": 15,
+        "CHA": 12,
+        "base CHA": 12,
+        "name": "Cocoton"
+      },
+      "gear": {},
+      "face": 37,
+      "talk": [{"text": "I'm building huts. It's easier than carrying people.", "answers": [{"text": "Goodbye."}]}]
     }
   ],
-  "encounter": {
-    "visit": "Serf roll",
-    "every": true,
-    "if": {"fact": 138},
-    "unless": "Serf home",
-    "chance": 100,
-    "group": "Messenger"
-  },
+  "encounter": [
+    {
+      "visit": "Serf roll",
+      "every": true,
+      "if": {"fact": 138},
+      "unless": "Serf home",
+      "chance": 100,
+      "group": "Messenger"
+    },
+    {"visit": "Pen folk", "every": true, "chance": 100, "group": "Pen folk", "if": ["Serf home", "Pen freed"]},
+    {
+      "visit": "Cell folk",
+      "every": true,
+      "chance": 100,
+      "group": "Cell folk",
+      "if": ["Serf home", "Old pens freed"]
+    },
+    {
+      "visit": "Garden folk",
+      "every": true,
+      "chance": 100,
+      "group": "Garden folk",
+      "if": ["Serf home", "Captives freed"]
+    },
+    {
+      "visit": "Alliance folk",
+      "every": true,
+      "chance": 100,
+      "group": "Alliance folk",
+      "if": ["Serf home", "Basin carried"]
+    }
+  ],
   "requires": [
     "draj-market.json",
     "draj-villa.json",
@@ -134,5 +762,6 @@
     "draj-sewers.json",
     "draj-pens.json",
     "draj-fields.json"
-  ]
+  ],
+  "speakers": {"39": "Captive / Warrior", "82": "Captive / Bowyer"}
 }

@@ -972,6 +972,8 @@ to check the clear approach to the seat.
   walls over a screenshot); the view stays put while the party walks, so bring it back
   (`viewto.py`) when the party nears an edge. `route.py` says NO ROUTE when a closed door cuts the
   way: the region file's grid didn't show that.
+- **route.py** says NO ROUTE too from a wall's top row, where the party stands behind the wall: click open ground first
+  (logs/2026-12-23-map-town-houses.md).
 - **route.py** skips squares a figure stands on (96: a party member there takes the click and
   nobody walks), drops a square whose click moved nobody, and brings the view to the way ahead
   when nothing nearer the goal is on screen (the view on the leader can hide the way, as the hall
@@ -1129,6 +1131,11 @@ to check the clear approach to the seat.
 - **All of a chapter's maps gone at once** ("Started without the new areas" in play.log): one of them broke the build, and `requires`
   takes the rest out with it. `areas.LEFT_OUT` after `launch.prepare_patched_game` names it: the plain game files don't
   show it, since the Loader's own patches fill the scripts first. [Draj](logs/2026-12-22-draj-pens-villa-pyramid.md)
+- **An ambush whose line shows but nobody comes, or one person of a crowd missing**: count the kinds of people on the map
+  at that hour. The game has 12 character sheets besides the party's, one for each kind (`tests/test_draj_people.py` counts
+  them for Draj). [Draj](logs/2026-12-23-draj-endings.md)
+- **Names in the talk log on a staged map** come from its layout in `areas/sl/`: leave the copies there until the play is
+  over, or the log names whoever has the face in the stock game. [Draj](logs/2026-12-23-draj-endings.md)
 - **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
@@ -1595,6 +1602,8 @@ tools, and where each is described:
 - `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
   (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
   then a minute after: the dice log gives the festival line.
+- **The Journal tab's quests** need the Loader window's own dice log: stop the kit's (`start.sh`'s), or it says the flags
+  have not been read ([log](logs/2026-12-23-map-journal-quests.md)).
 - `festivalday.py sl|rav KIND` goes on to the next day of one festival (2 is Dessalia). Scripts see it only while a dice
   log runs: in the sequel start `ravdice.py SECONDS` first
   ([log](logs/2026-12-23-faces-sounds-festivals.md)).

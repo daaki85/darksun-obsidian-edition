@@ -272,6 +272,10 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`
   moves them. A death handler sits in the layout's own map, so in a stock scene
   test `gone`, never `dead`.
+* `quests` are the map's rows of the Loader's Journal tab, in both games (`areaquests.py`): `{"name", "place", "told",
+  "ended", "given", "done", "steps"}`, the last three lists of flags, or `["Hides", 3]` for a counter at 3 or more.
+  `quests.table` reads them from the layouts in the `areas` folder after its own table. Nothing goes in the game's files.
+  A layout with a quest that can't be shown gives none, and **Check area** says why. The map still loads
 * `shifts` keep some of the game's own people to hours, in both games
   (`areahooks.shift`): `{"object":267,"area":4,"hours":[6,18],"flag":"Lazy away"}`.
   From 06:00 up to 18:00 they stand where they do now. At other hours they
@@ -297,6 +301,15 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
     which then gives them their orders and talk. 5Eh doesn't bring back someone sent to area
     255. To a square of the same map it only sets them walking straight at
     it, and a wall stops them.
+* `obelisk` (SL) gives Llod's Rod a stop on the layout's map (`areahooks.obelisk`):
+  `{"flag":"Obelisk lit","reply":"Market of Draj.","name":"the market of Draj","at":[13,85]}`. Script 82 is
+  the Rod's. Once the flag is set its menu has the reply beside the game's six, the lit ones it senses are
+  one more, and the party can be sent to `at`. `name` goes in "You are already in ...". The stone and the gem
+  that lights it are a `use` node of the layout's own (Draj's market).
+* `speakers` names who speaks under one of the game's faces from nowhere (`voice`):
+  `{"32":"The king"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
+  name without it (`speakers.new_maps`), as long as the party is on that map. Name both people for a face the
+  game's own people on the map use too: `{"82":"Captive / Bowyer"}`.
 * **The game clears every local when it loads another script, and again when
   it comes back** (DSUN.EXE file offset D0BEh, called from 9BC8h, once any yes/no
   local has been set). A 14h call from inside a stock talk made Laussa forget
@@ -796,6 +809,10 @@ key `"11"`:
 the columns of each tile that show wall, and all else takes `floor`. Without `recast` the brick turns bright red on
 the arena's palette, for its darkest colors are other things there. Draj's market is built this way.
 
+The editor's town (`areahouses.py`) gives the kit a `land` as well: the four tiles of the map's own ground. The kit's
+`land` and `shade` stencils then show that ground beside the walls, lit and shaded, and `floor` colors only the paving
+and the trodden earth. A map made from area 11 leaves `ramp` and `floor` out and keeps its colors.
+
 Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
 kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
 `"rims": [[40, 22, 5], ...]`. The build makes them scenery with the flag 20h, as Wake's own
@@ -832,6 +849,9 @@ drawn = areawalls.draw(stock, layout, "room", points, use, worn)   # or passage,
 - Brick is kept as a list, `"ruins": [["across", 10, 5, 29, 1], ...]`: the direction, the row or column, the two
   ends and how worn it is. Each drawing lays the list again and writes the squares whose piece changed,
   so one painted by hand stays until its own piece does.
+- A town is kept as its strokes, `"town": [["house", 1, 10, 10, 24, 22], ["door", 1, 15, 22, 17, 24], ...]`: what was
+  drawn, the floor (0 the map's ground, 1 paving, 2 trodden earth) and the box, or a street's squares. `Town(strokes)`
+  replays them, so a doorway opens only the walls drawn before it.
 - In Wake a rim takes a fourth number, its kit's area: `[40, 22, 5, 31]`. Those hide who stands behind them
   and have no flag. Walls take 64 there, as Wake shades the ground beside a 192 by itself.
 
@@ -1017,7 +1037,10 @@ and an award's level-up each wipe the box. With answers it can't wait, so put `x
 
 The game keeps one character sheet for each own word (sheet offset 16, Wake 14), and only so many: past them a creature
 is not made at all (a slave of Draj's market went missing). `share_sheet` gives placements of one creature with the same
-sheet changes one word, as the game's own guards have, so give a group one set of changes.
+sheet changes one word, as the game's own guards have, so give a group one set of changes. There is room for 16 at once, the
+party's four among them, so a map can have 12 kinds of people on it at any hour. `"like": 190` in `sheet` takes the
+character sheet of the game's creature 190 before the other changes, whatever the figure, so a whole street can share
+one. `hp`, the abilities without "base" and the other current values are the creature's own and don't split it.
 
 Sight is command 1Bh, as the caravan's guards use it (SL MAS 26). Both
 blows come from 65h, one script a creature, so the builder joins them and

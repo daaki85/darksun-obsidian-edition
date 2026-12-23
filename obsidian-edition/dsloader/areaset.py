@@ -12,7 +12,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import areaart, areacheck, areas, areastory
+from . import areaart, areacheck, areaquests, areas, areastory
 
 # Flags an encounter keeps for itself: it sets and tests each of them.
 ENCOUNTER = ("visit", "appeared", "ready", "repeat_after")
@@ -68,6 +68,8 @@ def uses(layout):
                 where = dict(trigger=i, square=tuple(row["rect"][:2]))
             for node in walk(row):
                 _node(node, where, written, tested, moves)
+    for name in (name for quest in layout.get("quests", []) for name in areaquests.names(quest)):
+        tested.setdefault(name, {})
     for encounter in areastory.encounters(layout):
         for name in (encounter[key] for key in ENCOUNTER if key in encounter):
             written.setdefault(name, {})

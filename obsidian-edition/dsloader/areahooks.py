@@ -1,7 +1,8 @@
 """Additions to the game's own scripts that read and change a layout's flags.
 
-A question joins a stock menu, and a hook runs before a stock command. Each leaves the script's
-old offsets alone: the command becomes a jump to a copy after the script's end, beside the new part.
+A question joins a stock menu, a hook runs before a stock command, and an obelisk joins the stops of
+Llod's Rod. Each leaves the script's old offsets alone: the command becomes a jump to a copy after the
+script's end, beside the new part.
 The new part is no script of its own: the game clears every local (kinds 1, 2 and 14) when it
 loads another script and again when it comes back (DSUN.EXE 0D0BEh, called from 09BC8h), and with them what
 a talk has said or how a scene stands. Only a scene played instead of the game's, after which nothing of the
@@ -13,6 +14,10 @@ from . import areas, areastory, gpl, kalzith, pensasks
 PERSONAL = ("class", "race", "check", "skill")
 THIS_AREA = ("var", 0x89, 40)
 LOCALS = (1, 2, 14)  # words of text, numbers and yes or no
+ROD = 82  # Llod's Rod's script (SL)
+ROD_STAYS = "Never mind, I'll stay here."  # its last reply when it lists the lit obelisks
+ROD_STOP = ("var", 7, 71)  # the map it goes to
+ROD_LIT = [("expr", [("var", 0x82, 0), "+", ("var", 0x82, 1)]), ("var", 2, 2)]  # it adds the lit ones up in two halves
 SCENE_ROOM = 80  # bytes a hook's tests, jumps and moved command take beside its scene (Draj's arena: 38)
 
 
@@ -25,6 +30,8 @@ def build(story):
         hook(story, spec)
     for spec in story.layout.get("shifts", []):
         shift(story, spec)
+    if "obelisk" in story.layout:
+        obelisk(story, story.layout["obelisk"])
 
 
 def nodes(layout):
@@ -140,6 +147,40 @@ def put_reply(chunks, key, beside, text, shown, build, every=False, returns=True
         out += gpl.encode_op(op) + areas._command(0x64, resume)
         gpl.put_jumps(out, chunks[key], fields(chunks), [(op.at, menu)])
         store(chunks, key, bytes(out))
+
+
+def obelisk(story, spec):
+    """Another stop for Llod's Rod: this map's obelisk, once the flag SPEC names is set. The game's six have a reply
+    each in the Rod's menu, a place in the count of the lit ones and one in the list that moves the party."""
+    if story.stock.game != "sl":
+        raise ValueError("Llod's Rod is in Shattered Lands")
+    areastory.keys(spec, "flag reply name at")
+    x, y = spec["at"]
+    areas.square(x, y)
+    area, lit = story.layout["area"], {"if": spec["flag"]}
+    chunks, key = story.chunks, script_key(story.chunks, ROD)
+
+    def chosen(_):
+        script = kalzith._Script()
+        areastory.command(script, 0x16, area, ROD_STOP)
+        script.op(0x0a, ("var", 0x81, 2), ("str", areastory.words(spec["name"])))
+        script.op(0x15)
+        return script
+    # (it sets the script's own words as the game's replies do, so put_reply isn't asked to refuse that)
+    put_reply(chunks, key, ROD_STAYS, areastory.words(spec["reply"], 65), story.condition(lit), chosen, returns=False)
+
+    def before(found, actions):
+        ops = gpl.decode(chunks[key], fields(chunks))
+        script = kalzith._Script()
+        actions(script)
+        insert(chunks, key, ops, next(i for i in range(len(ops)) if found(ops, i)), script)
+    half = ("expr", [("var", 0x82, 1), "+", ("n", 1)])
+    before(lambda ops, i: ops[i].code == 0x16 and ops[i].args == ROD_LIT,
+           lambda script: story.guarded(script, lit, lambda: areastory.command(script, 0x16, half, ("var", 2, 1))))
+    # (before the command ahead of the list: 17h holds the number its 27h cases read, and a jump may not keep it)
+    there = ("expr", [("var", 0x87, ROD_STOP[2]), "==", ("n", area)])
+    before(lambda ops, i: ops[i+1].code == 0x17 and ops[i+1].args == [("var", 0x87, ROD_STOP[2])],
+           lambda script: script.when(there, lambda: areastory.command(script, 0x5e, gpl.PARTY, area, x, y, 0)))
 
 
 def way_out(ops, goodbye):

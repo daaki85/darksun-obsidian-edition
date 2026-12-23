@@ -2979,6 +2979,7 @@
             "if": ["Basin done", "Captives freed", {"gone": "Drained templar"}],
             "unless": "Golem up",
             "actions": [
+              {"message": "The party gains 10,000 experience points!"},
               {"xp": 10000},
               {"sound": 72},
               {
@@ -3003,6 +3004,7 @@
                   "if": ["Basin done", {"gone": "Drained templar"}],
                   "actions": [
                     {"set": "Golem up"},
+                    {"message": "The party gains 10,000 experience points!"},
                     {"xp": 10000},
                     {"sound": 72},
                     {
@@ -3044,13 +3046,19 @@
     "Day roll": {"number": 169, "bit": 14},
     "Night roll": {"number": 169, "bit": 15}
   },
-  "shared": {"Keeper inside": "draj-market.json", "Cages roll": "draj-market.json"},
+  "shared": {
+    "Keeper inside": "draj-market.json",
+    "Cages roll": "draj-market.json",
+    "Robes": "draj-market.json",
+    "Hideout roll": "draj-market.json"
+  },
   "external": ["Serf roll"],
   "items": {"sword": {"base": 1013, "name": "Sword of Draj", "bonus": 2, "value": 3000}},
   "encounter": [
     {"visit": "Day roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Hall priests"},
     {"visit": "Night roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "Hall watch"},
-    {"visit": "Cages roll", "every": true, "if": "Keeper inside", "chance": 100, "group": "Cage keeper"}
+    {"visit": "Cages roll", "every": true, "if": "Keeper inside", "chance": 100, "group": "Cage keeper"},
+    {"visit": "Hideout roll", "every": true, "chance": 100, "group": "Alliance", "unless": "Basin carried"}
   ],
   "actors": [
     {
@@ -3084,6 +3092,11 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
+          "text": "New robes, and no names. Who sent you?",
+          "if": "Robes",
+          "answers": [{"text": "  Izel did.", "next": "izel"}, {"text": "We're leaving. Goodbye."}]
+        },
+        {
           "text": "Slaves! Who let you into this hall?",
           "answers": [
             {"text": "  We bring meat for the jaguars.", "next": "meat"},
@@ -3098,7 +3111,8 @@
           "text": "He's upstairs, and he's hungry. Get back to work before I send you to him!",
           "answers": [{"text": "  We bring meat for the jaguars.", "next": "meat"}, {"text": "We're going. Goodbye."}]
         },
-        {"id": "fight", "text": "You'll bleed for that, slave!", "actions": [{"fight": "Hall priests"}]}
+        {"id": "fight", "text": "You'll bleed for that, slave!", "actions": [{"fight": "Hall priests"}]},
+        {"id": "izel", "text": "Her again! She never tells me anything. Go on, then. Stay off the big stair."}
       ],
       "gear": {}
     },
@@ -3132,6 +3146,7 @@
       "group": "Hall priests' slave",
       "sheet": {
         "name": "Slave",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 6,
@@ -3154,9 +3169,7 @@
         "WIS": 11,
         "base WIS": 11,
         "CHA": 10,
-        "base CHA": 10,
-        "award": 65,
-        "prior 1": 0
+        "base CHA": 10
       },
       "face": 53,
       "talk": [
@@ -3219,6 +3232,11 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
+          "text": "You're up late, templar. Stay off the big stair.",
+          "if": "Robes",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "Who's there? The temple is shut!",
           "answers": [
             {"text": "  We feed the jaguars.", "next": "feed"},
@@ -3264,6 +3282,7 @@
       "mood": "talk",
       "sheet": {
         "name": "Kitchen Slave",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 6,
@@ -3286,9 +3305,7 @@
         "WIS": 11,
         "base WIS": 11,
         "CHA": 10,
-        "base CHA": 10,
-        "award": 65,
-        "prior 1": 0
+        "base CHA": 10
       },
       "face": 41,
       "talk": [
@@ -3595,7 +3612,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "group": "Alliance"
     },
     {
       "at": [576, 1504, 181],
@@ -3644,7 +3662,8 @@
         {"id": "spell", "text": "She's saving her strength. You should save yours."},
         {"id": "do", "text": "I carry the ones who can't walk. There are more every day."}
       ],
-      "gear": {}
+      "gear": {},
+      "group": "Alliance"
     },
     {
       "at": [816, 1504, 104],
@@ -3715,13 +3734,15 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "group": "Alliance"
     },
     {
       "at": [416, 1472, 127],
       "mood": "talk",
       "sheet": {
         "name": "Sick Wizard",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 2,
@@ -3744,22 +3765,22 @@
         "WIS": 11,
         "base WIS": 11,
         "CHA": 10,
-        "base CHA": 10,
-        "award": 65,
-        "prior 1": 0
+        "base CHA": 10
       },
       "face": 118,
       "talk": [
         {"text": "What day is it? Is there any soup?", "if": "Basin done", "answers": [{"text": "Goodbye."}]},
         {"text": "I had a spell for this. I can't remember how it starts.", "answers": [{"text": "Goodbye."}]}
       ],
-      "gear": {}
+      "gear": {},
+      "group": "Alliance"
     },
     {
       "at": [448, 1520, 125],
       "mood": "peaceful",
       "sheet": {
         "name": "Sick Wizard",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 2,
@@ -3782,11 +3803,10 @@
         "WIS": 11,
         "base WIS": 11,
         "CHA": 10,
-        "base CHA": 10,
-        "award": 65,
-        "prior 1": 0
+        "base CHA": 10
       },
-      "gear": {}
+      "gear": {},
+      "group": "Alliance"
     },
     {
       "at": [1040, 1040, 272],
@@ -4369,8 +4389,8 @@
         "class 1": 19,
         "level 1": 15,
         "hp": 9,
-        "max hp": 9,
-        "rolled hp": 9,
+        "max hp": 72,
+        "rolled hp": 72,
         "thac0": 12,
         "save death": 5,
         "save wand": 9,
@@ -4570,6 +4590,7 @@
       "group": "Captives",
       "sheet": {
         "name": "Captive",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 6,
@@ -4592,9 +4613,7 @@
         "WIS": 11,
         "base WIS": 11,
         "CHA": 10,
-        "base CHA": 10,
-        "award": 65,
-        "prior 1": 0
+        "base CHA": 10
       },
       "gear": {}
     },
@@ -4604,6 +4623,7 @@
       "group": "Captives",
       "sheet": {
         "name": "Captive",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 6,
@@ -4626,9 +4646,7 @@
         "WIS": 11,
         "base WIS": 11,
         "CHA": 10,
-        "base CHA": 10,
-        "award": 65,
-        "prior 1": 0
+        "base CHA": 10
       },
       "gear": {}
     },
@@ -4638,6 +4656,7 @@
       "group": "Captives",
       "sheet": {
         "name": "Captive",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 6,
@@ -4660,9 +4679,7 @@
         "WIS": 11,
         "base WIS": 11,
         "CHA": 10,
-        "base CHA": 10,
-        "award": 65,
-        "prior 1": 0
+        "base CHA": 10
       },
       "gear": {}
     },
@@ -4672,6 +4689,7 @@
       "group": "Captives",
       "sheet": {
         "name": "Captive",
+        "like": 190,
         "class 1": 9,
         "level 1": 1,
         "hp": 6,
@@ -4694,9 +4712,7 @@
         "WIS": 11,
         "base WIS": 11,
         "CHA": 10,
-        "base CHA": 10,
-        "award": 65,
-        "prior 1": 0
+        "base CHA": 10
       },
       "face": 39,
       "sight": {"range": 7, "actions": [{"talk": true}]},
@@ -4749,6 +4765,7 @@
             {"set": "Captives freed"},
             {"message": "The captives run. None of them looks back."},
             {"leave": "Captives"},
+            {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ],
           "id": "gate"
@@ -4759,6 +4776,7 @@
             {"set": "Captives freed"},
             {"message": "The captives run. None of them looks back."},
             {"leave": "Captives"},
+            {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ],
           "id": "hide"
@@ -4846,5 +4864,6 @@
       "loot": [1020, 1030, 1031],
       "gear": {}
     }
-  ]
+  ],
+  "speakers": {"32": "The king"}
 }
