@@ -620,6 +620,23 @@ PATCHES: Tuple[Patch, ...] = (
           bytes.fromhex("a02163b4002d05007d0233c0a34c04a22163909090909090")),
     Patch("menu_page_down", 0x88C30, bytes.fromhex("83064c0405a02263b40005fbff3b064c047d18a02263b40005fbffa34c04833e4c04007d06c7064c040000a04c04a22163"),
           bytes.fromhex("a02163b4000505008a0e2263b50083e9053bc17e028bc185c07d0233c0a34c04a221639090909090909090909090909090")),
+    # The spell sign on an item's box by the item's own plus, the seventh waiting spell left out and a full list of
+    # timed events: SL's use_sign_own_plus, spell_queue_full and timed_events_full (gamepatch's comments), the
+    # sequel's code at 9943Fh, 65591h (the jump to 655E2h; its stand-in spell is 307) and 2C5C9h (the same routine at other
+    # addresses: the counts DS:2A6Bh, the most 2A6Fh, the lists 2A63h, the end of one 2C3D2h)
+    Patch("use_sign_own_plus", 0x9943F, bytes.fromhex("8bc76bc017"), bytes.fromhex("8bc66bc017")),
+    Patch("spell_queue_full", 0x655A1, bytes.fromhex("6a066833"), bytes.fromhex("eb3f6833")),
+    Patch("timed_events_full", 0x2C5CD, bytes.fromhex(
+              "807e06027c03e92b01807e0c097e03e922018a460698d1e08bd88b876b2a508a460698d1e08bd8583b876f2a7c03e903"
+              "0133f6e982008a460698c1e0028bd8c49f632a8bc66bc01103d866268b07663b46087e638a460698d1e08bd839b76b2a"
+              "7e678a460698d1e08bd88b876b2a2bc6660fbfc0666bc01166508a460698c1e0028bd88b87632a8bd66bd21103c2ffb7"
+              "652a508a460698c1e0028bd88b87632a8bd6426bd21103c2ffb7652a50"),
+          bytes.fromhex(
+              "807e06020f8d2c01807e0c090f8f24010fbe7606d1e68b846b2a3b846f2a7c34d1e6c49c632a9126807f0407750a2666"
+              "8b07663b4608750883c311e2eae9f4006a00068d4705506a0726ff77050ee8b4fd83c40a0fbe5e06d1e38b8f6b2a3b8f"
+              "6f2a0f8dce00d1e3c49f632a31f6e31026668b07663b46087f2283c31146e2f0e9460090909090909090909090909090"
+              "909090909090909090909090660fb7c9666bc911665106538d47110650")),
+    _sl("timed_events_loop", 0x2C693),  # (the old search loop's last jump, never reached now)
     _sl("monster_count", 0x8D3FB),  # random monsters: the next slot's strength, a divide by 0
     _sl("thief_slots", 0x49C90),    # thief skills' equipment penalty for anything in the hands
     _sl("dam_half", 0x7B1E8),       # a slowed character's DAM line on the inventory
