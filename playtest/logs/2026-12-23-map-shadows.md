@@ -13,8 +13,8 @@ in under a minute. The Isles from `selling-junk-celgor`, Draj from `war-won-A`.
 | Merchants' Isle (36), the Tribe's Village (16) | Cactus shadows loose on the sand, tall cacti bare, cream shade on red earth | Each shadow at its cactus, in the ground's own colors |
 | Cliff (1), Far Sands (19) | Mauve patches under plants; flat stubs for shadows | The ground runs on; the shadows fan down and to the right |
 | Druid's Isle (25) | Pink shade on green ground, loose pillar feet | Darker green; a foot under each pillar |
-| Giants' Isle (37), Curse Ruins (12), Fear Maze (21) | Nearly black shade beside rocks and pillars | The ground's own shade; two walls of the maze shaded as wide as their height asks |
-| Collapsed Tunnel (22) | Doorways cut square, blue-black bars across the ground | Slants; no bars |
+| Giants' Isle (37), Curse Ruins (12), Fear Maze (21) | Nearly black shade beside rocks and pillars; two lit notches where a wall of the maze steps out | The ground's own shade; a foot under each pillar; the maze's two notches filled |
+| Collapsed Tunnel (22) | Shade east of the walls 32 pixels wide, mirrored rocks lit from the wrong side, blue-black bars across the ground | 24 wide, as in the game's own tunnel; the rocks turned back; no bars |
 | Tsalaxa Outpost (24) | Four pillars with no foot | All have one |
 | Market of Draj (46), House Tsalaxa (47), the Pyramid (48) | A straight strip under the city wall, gaps at wall corners, shade ending in steps | The outline the game's own city wall has (area 42), corners closed, slants |
 
