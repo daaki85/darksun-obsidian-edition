@@ -163,7 +163,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I shared my water with you! I should've let you go thirsty!"}]}
     },
     {
       "at": [960, 720, 126],
@@ -257,7 +258,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I told everybody you'd come back for us, and you came to rob us!"}]}
     },
     {
       "at": [960, 752, 190],
@@ -351,7 +353,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I've been in chains since you left! What could I have?"}]}
     },
     {
       "at": [928, 704, 127],
@@ -445,7 +448,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'm chained by the foot, thief. My hands are fine!"}]}
     },
     {
       "at": [928, 848, 90],
@@ -545,7 +549,13 @@
           "actions": [{"fight": "Pens guards"}]
         }
       ],
-      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]},
+      "caught": {
+        "actions": [
+          {"say": "I've lost slaves and I've lost keys, but I'm keeping my purse! Get them!"},
+          {"fight": ["self", "Pens guards"]}
+        ]
+      }
     },
     {
       "at": [992, 832, 90],
@@ -571,7 +581,8 @@
         "CON": 18,
         "base CON": 18
       },
-      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]},
+      "caught": {"actions": [{"say": "I only shut my eyes for a moment! Thieves!"}, {"fight": ["self", "Pens guards"]}]}
     },
     {
       "at": [736, 608, 90],
@@ -597,7 +608,10 @@
         "CON": 18,
         "base CON": 18
       },
-      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]},
+      "caught": {
+        "actions": [{"say": "I won that money last night! It's mine! Get them!"}, {"fight": ["self", "Pens guards"]}]
+      }
     },
     {
       "at": [864, 608, 90],
@@ -623,7 +637,10 @@
         "CON": 18,
         "base CON": 18
       },
-      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]},
+      "caught": {
+        "actions": [{"say": "Over here! I've caught one! Help me hold them!"}, {"fight": ["self", "Pens guards"]}]
+      }
     },
     {
       "at": [800, 560, 37],
@@ -958,7 +975,13 @@
           "text": "Not this time! Guards!",
           "actions": [{"fight": ["Old master", "Pens guards"]}]
         }
-      ]
+      ],
+      "caught": {
+        "actions": [
+          {"say": "You cost me my slaves, and now you want my purse?! Guards!"},
+          {"fight": ["Old master", "Pens guards"]}
+        ]
+      }
     },
     {
       "at": [800, 720, 37],
@@ -996,7 +1019,8 @@
           "text": "Take the count out of here! He talks all day, and then he talks in his sleep!",
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "They took everything when they locked me up. You're too late!"}]}
     },
     {
       "at": [832, 736, 26],
@@ -1035,7 +1059,8 @@
           "text": "Izel read my letter out loud to every guard in the place. She did my voice!",
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "Guards! I'm being robbed! Why won't anybody come?"}]}
     },
     {
       "at": [704, 720, 29],
@@ -1089,7 +1114,8 @@
         },
         {"id": "next", "text": "I know! He asked me for my blanket. Me!", "answers": [{"text": "Goodbye."}]}
       ],
-      "face": 5
+      "face": 5,
+      "caught": {"actions": [{"say": "Come closer. My teeth aren't in chains!"}]}
     },
     {
       "at": [800, 560, 29],
@@ -1113,7 +1139,8 @@
         }
       ],
       "face": 5,
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "After my keys, are you? Come here!"}]}
     }
   ],
   "encounter": [

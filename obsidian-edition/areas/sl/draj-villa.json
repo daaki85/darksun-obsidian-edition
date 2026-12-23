@@ -3121,7 +3121,10 @@
           "text": "Ydris. This is his house, so wipe your feet. He's by the pool, or in his study after dark."
         }
       ],
-      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]},
+      "caught": {
+        "actions": [{"say": "In this house, we do the robbing! Get them!"}, {"fight": ["self", "Door guards"]}]
+      }
     },
     {
       "at": [160, 752, 100],
@@ -3148,7 +3151,8 @@
         "base CON": 18
       },
       "killed": {"actions": [{"set": "House hostile"}]},
-      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]},
+      "caught": {"actions": [{"say": "Ydris! One of your guests is a pickpocket!"}, {"fight": ["self", "Door guards"]}]}
     },
     {
       "at": [480, 688, 78],
@@ -3365,7 +3369,10 @@
       ],
       "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
       "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]},
-      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]},
+      "caught": {
+        "actions": [{"say": "My father taught me that trick when I was six! Kill them!"}, {"fight": ["self", "Court"]}]
+      }
     },
     {
       "at": [432, 640, 110],
@@ -3393,7 +3400,8 @@
         "race": 12
       },
       "killed": {"actions": [{"set": "House hostile"}]},
-      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]},
+      "caught": {"actions": [{"say": "That tickles! Hey! You're stealing!"}, {"fight": ["self", "Court"]}]}
     },
     {
       "at": [528, 720, 110],
@@ -3421,7 +3429,8 @@
         "race": 12
       },
       "killed": {"actions": [{"set": "House hostile"}]},
-      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]},
+      "caught": {"actions": [{"say": "They're robbing me! Can I hit them now?"}, {"fight": ["self", "Court"]}]}
     },
     {
       "at": [1264, 144, 78],
@@ -3638,7 +3647,10 @@
       ],
       "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
       "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]},
-      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]},
+      "caught": {
+        "actions": [{"say": "My father taught me that trick when I was six! Kill them!"}, {"fight": ["self", "Study"]}]
+      }
     },
     {
       "at": [1184, 192, 110],
@@ -3666,7 +3678,8 @@
         "race": 12
       },
       "killed": {"actions": [{"set": "House hostile"}]},
-      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]},
+      "caught": {"actions": [{"say": "That tickles! Hey! You're stealing!"}, {"fight": ["self", "Study"]}]}
     },
     {
       "at": [1328, 240, 110],
@@ -3694,7 +3707,8 @@
         "race": 12
       },
       "killed": {"actions": [{"set": "House hostile"}]},
-      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]},
+      "caught": {"actions": [{"say": "They're robbing me! Can I hit them now?"}, {"fight": ["self", "Study"]}]}
     },
     {
       "at": [1856, 272, 26],
@@ -4074,7 +4088,15 @@
           "text": "I was late with the grain, and more than once. He remembers that, too.",
           "answers": [{"text": "  Why don't you go home?", "next": "home"}, {"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {
+        "unless": "Count hostile",
+        "actions": [
+          {"set": "Count hostile"},
+          {"say": "That's my good cloak! You'll tear it! Guards, kill them!"},
+          {"fight": "Count"}
+        ]
+      }
     },
     {
       "at": [1840, 320, 272],
@@ -4104,7 +4126,15 @@
       "gear": {},
       "loot": [1013, 1189, 1021, 1033, 1034, 1035, 31030],
       "attacked": {"unless": "Count hostile", "actions": [{"set": "Count hostile"}, {"fight": "Count"}]},
-      "killed": {"actions": [{"set": "Count hostile"}]}
+      "killed": {"actions": [{"set": "Count hostile"}]},
+      "caught": {
+        "unless": "Count hostile",
+        "actions": [
+          {"set": "Count hostile"},
+          {"say": "The count pays us to watch for that! Get them!"},
+          {"fight": "Count"}
+        ]
+      }
     },
     {
       "at": [1920, 320, 272],
@@ -4134,7 +4164,11 @@
       "gear": {},
       "loot": [1013, 1189, 1021, 1033, 1034, 1035],
       "attacked": {"unless": "Count hostile", "actions": [{"set": "Count hostile"}, {"fight": "Count"}]},
-      "killed": {"actions": [{"set": "Count hostile"}]}
+      "killed": {"actions": [{"set": "Count hostile"}]},
+      "caught": {
+        "unless": "Count hostile",
+        "actions": [{"set": "Count hostile"}, {"say": "Get behind me, Count! We've got thieves!"}, {"fight": "Count"}]
+      }
     },
     {
       "at": [1200, 656, 34],
@@ -4239,7 +4273,13 @@
         ]
       },
       "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]},
-      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]},
+      "caught": {
+        "actions": [
+          {"say": "You'd steal from the temple?! I'll have you whipped to death!"},
+          {"fight": ["self", "Stores"]}
+        ]
+      }
     },
     {
       "at": [1152, 704, 213],
@@ -4266,7 +4306,8 @@
         "base CON": 18
       },
       "loot": [1023, 1026],
-      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]},
+      "caught": {"actions": [{"say": "Templar! There's a hand in my purse!"}, {"fight": ["self", "Stores"]}]}
     },
     {
       "at": [1264, 688, 213],
@@ -4293,7 +4334,8 @@
         "base CON": 18
       },
       "loot": [1023, 1026, 31020],
-      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]},
+      "caught": {"actions": [{"say": "Get off! That's a month's pay!"}, {"fight": ["self", "Stores"]}]}
     },
     {
       "at": [1248, 1152, 34],
@@ -4398,7 +4440,13 @@
         ]
       },
       "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]},
-      "attacked": {"actions": [{"fight": ["self", "Night office"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Night office"]}]},
+      "caught": {
+        "actions": [
+          {"say": "You'd steal from the temple?! I'll have you whipped to death!"},
+          {"fight": ["self", "Night office"]}
+        ]
+      }
     },
     {
       "at": [1168, 1168, 213],
@@ -4425,7 +4473,8 @@
         "base CON": 18
       },
       "loot": [1023, 1026],
-      "attacked": {"actions": [{"fight": ["self", "Night office"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Night office"]}]},
+      "caught": {"actions": [{"say": "Templar! There's a hand in my purse!"}, {"fight": ["self", "Night office"]}]}
     },
     {
       "at": [1232, 1152, 321],
@@ -4490,7 +4539,8 @@
           "answers": [{"text": "  Who is your father?", "next": "who"}, {"text": "Goodbye."}]
         },
         {"id": "who", "text": "Balint! He runs the stores, and he has people whipped for less. Go!"}
-      ]
+      ],
+      "caught": {"actions": [{"say": "I counted that this morning! Put it back!"}]}
     },
     {
       "at": [1109, 1119, 1563],
@@ -4569,7 +4619,13 @@
         },
         {"id": "fight", "text": "Wrong answer! Get them!", "actions": [{"fight": "Store watch"}]}
       ],
-      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]},
+      "caught": {
+        "actions": [
+          {"say": "You're supposed to put money in my pocket, not take it out! Get them!"},
+          {"fight": ["self", "Store watch"]}
+        ]
+      }
     },
     {
       "at": [1616, 1376, 213],
@@ -4596,7 +4652,13 @@
         "base CON": 18
       },
       "loot": [1023, 1026],
-      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]},
+      "caught": {
+        "actions": [
+          {"say": "I've only got four ceramic! What do you want with four ceramic?"},
+          {"fight": ["self", "Store watch"]}
+        ]
+      }
     },
     {
       "at": [208, 928, 190],
@@ -4624,7 +4686,8 @@
         },
         {"id": "who", "text": "Mine! The house is Ydris's. The kitchen's mine."}
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "That hand's going in the pot, thief!"}]}
     },
     {
       "at": [144, 1184, 125],
@@ -4663,7 +4726,8 @@
           "text": "An old man. He comes after dark, to the room past the guards' beds. Don't tell anyone!"
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'll throw a cup at you! With my mind! You'll see!"}]}
     },
     {
       "at": [848, 1104, 257],
@@ -4788,7 +4852,8 @@
           "actions": [{"set": "Tlotipec vouches"}, {"message": "The party gains 2,000 experience points!"}, {"xp": 2000}]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I heard you thinking about it from across the room."}]}
     },
     {
       "at": [800, 1152, 126],
@@ -4810,7 +4875,8 @@
         "save spell": 17,
         "WIS": 14
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Teacher! Somebody's going through my pockets!"}]}
     },
     {
       "at": [896, 1152, 127],
@@ -4832,7 +4898,8 @@
         "save spell": 17,
         "WIS": 14
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Tlotipec said somebody would try that today!"}]}
     },
     {
       "at": [848, 1184, 190],
@@ -4854,7 +4921,8 @@
         "save spell": 17,
         "WIS": 14
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I felt that with my mind! All right, I felt it with my pocket!"}]}
     },
     {"at": [226, 479, 1564], "loot": [1185, 31018]},
     {"at": [335, 1484, 1564], "loot": [1022, 1070]},

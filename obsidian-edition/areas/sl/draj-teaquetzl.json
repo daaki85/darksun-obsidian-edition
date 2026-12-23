@@ -422,7 +422,8 @@
             }
           }
         ]
-      }
+      },
+      "caught": {"actions": [{"say": "I walked five days to find you, and you rob me?!"}]}
     },
     {
       "at": [736, 1344, 126],
@@ -476,7 +477,8 @@
           "text": "Dig! They need another well. I don't want to sit down for a year.",
           "answers": [{"text": "  How did you get out of the city?", "next": "out"}, {"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "You got me out of that pen to rob me?!"}]}
     },
     {
       "at": [704, 1312, 127],
@@ -509,7 +511,8 @@
         "base CHA": 10,
         "name": "Captive"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "You saved my life! You don't get my purse, too!"}]}
     },
     {
       "at": [768, 1312, 190],
@@ -542,7 +545,8 @@
         "base CHA": 10,
         "name": "Captive"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "It's you?! Of all people, you?!"}]}
     },
     {
       "at": [1072, 1376, 125],
@@ -586,7 +590,8 @@
           "id": "four",
           "text": "All four! Remember the one who couldn't stand? Look at him! He's showing off."
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "We never robbed each other in the pens! Not once!"}]}
     },
     {
       "at": [1104, 1344, 126],
@@ -619,7 +624,8 @@
         "base CHA": 10,
         "name": "Captive"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I can stand now, and I can hit you, too!"}]}
     },
     {
       "at": [1056, 1248, 126],
@@ -663,7 +669,8 @@
           "id": "well",
           "text": "My hands still shake. But I ate three bowls of soup today, and nobody counted."
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "The priests went through my clothes, too! Never again!"}]}
     },
     {
       "at": [1088, 1216, 127],
@@ -696,7 +703,8 @@
         "base CHA": 10,
         "name": "Captive"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I've owned that purse for one day! Let go!"}]}
     },
     {
       "at": [704, 1200, 118],
@@ -739,7 +747,8 @@
           "id": "bowl",
           "text": "Find out how Tectuktitlay made it. Then I'll burn it to dust, if Cocoton's hammer doesn't get there first."
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "The Alliance hasn't got any gold, thief. It's got fire!"}]}
     },
     {
       "at": [752, 1184, 181],
@@ -773,7 +782,8 @@
       },
       "gear": {},
       "face": 37,
-      "talk": [{"text": "I'm building huts. It's easier than carrying people.", "answers": [{"text": "Goodbye."}]}]
+      "talk": [{"text": "I'm building huts. It's easier than carrying people.", "answers": [{"text": "Goodbye."}]}],
+      "caught": {"actions": [{"say": "I've got a hammer, and you've got your hand in my pocket."}]}
     }
   ],
   "encounter": [

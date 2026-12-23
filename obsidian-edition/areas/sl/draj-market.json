@@ -3308,7 +3308,10 @@
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]},
+      "caught": {
+        "actions": [{"say": "That's my pay you've got hold of! Get them!"}, {"fight": ["self", "Avenue guards"]}]
+      }
     },
     {
       "at": [1232, 672, 213],
@@ -3344,7 +3347,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]},
+      "caught": {
+        "actions": [{"say": "Robbing a guard in broad daylight?! Grab them!"}, {"fight": ["self", "Avenue guards"]}]
+      }
     },
     {
       "at": [1280, 208, 213],
@@ -3395,7 +3401,13 @@
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]},
+      "caught": {
+        "actions": [
+          {"say": "Thieves, at the temple gate! You picked a bad place for it!"},
+          {"fight": ["self", "Gate guards"]}
+        ]
+      }
     },
     {
       "at": [1376, 208, 213],
@@ -3431,7 +3443,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]},
+      "caught": {
+        "actions": [{"say": "You're robbing a guard? You must be new here!"}, {"fight": ["self", "Gate guards"]}]
+      }
     },
     {
       "at": [1632, 608, 213],
@@ -3487,7 +3502,13 @@
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]},
+      "caught": {
+        "actions": [
+          {"say": "I've lived on half my bread for a month, and now you want my money, too?!"},
+          {"fight": ["self", "Post guards"]}
+        ]
+      }
     },
     {
       "at": [1712, 608, 213],
@@ -3523,7 +3544,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]},
+      "caught": {
+        "actions": [{"say": "There's a hand in my pocket, and it isn't mine!"}, {"fight": ["self", "Post guards"]}]
+      }
     },
     {
       "at": [1344, 960, 213],
@@ -3631,7 +3655,10 @@
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]},
+      "caught": {
+        "actions": [{"say": "Out after dark, and robbing the watch! Get them!"}, {"fight": ["self", "Night watch"]}]
+      }
     },
     {
       "at": [1312, 992, 213],
@@ -3667,7 +3694,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]},
+      "caught": {
+        "actions": [{"say": "Who's that? That's my belt you're pulling! Thieves!"}, {"fight": ["self", "Night watch"]}]
+      }
     },
     {
       "at": [992, 400, 208],
@@ -3938,7 +3968,8 @@
           "id": "basin",
           "text": "You took it from the sorcerer-king? Thank you! Now get out of Draj, before he finds out who it was!"
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "If you're hungry, say so! Don't steal from me!"}]}
     },
     {
       "at": [784, 416, 205],
@@ -3987,7 +4018,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I've got a needle, thief, and I know where to stick it!"}]}
     },
     {
       "at": [320, 448, 285],
@@ -4056,7 +4088,8 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Ha! I've been robbed twice this month, and they were better at it!"}]}
     },
     {
       "at": [736, 832, 111],
@@ -4107,7 +4140,8 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "There's wet dye in that pocket! Now everybody can see you're a thief!"}]}
     },
     {
       "at": [592, 1152, 284],
@@ -4193,7 +4227,8 @@
           }
         ]
       },
-      "face": 20
+      "face": 20,
+      "caught": {"actions": [{"say": "That pocket's full of sharp chips, thief! I hope they cut you!"}]}
     },
     {
       "at": [976, 624, 107],
@@ -4219,7 +4254,8 @@
         "range": 4,
         "actions": [{"say": "Fruit! The last fruit in Draj! Don't ask me the price if you're poor."}]
       },
-      "face": 54
+      "face": 54,
+      "caught": {"actions": [{"say": "Keep your hands on the fruit, not on me! Thief!"}]}
     },
     {
       "at": [1024, 752, 106],
@@ -4245,7 +4281,8 @@
         "range": 4,
         "actions": [{"say": "These cloaks came in before the war. When they're gone, they're gone!"}]
       },
-      "face": 52
+      "face": 52,
+      "caught": {"actions": [{"say": "That cloak isn't for sale! I'm wearing it! Thief!"}]}
     },
     {
       "at": [1664, 432, 321],
@@ -4434,7 +4471,8 @@
             {"text": "Goodbye."}
           ]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "You'd rob a templar, in the templars' own post?! How stupid are you?"}]}
     },
     {
       "at": [1536, 672, 102],
@@ -4496,7 +4534,8 @@
           ]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Look at me! Do I look like I've got anything? Thief!"}]}
     },
     {
       "at": [208, 896, 190],
@@ -4548,7 +4587,8 @@
         },
         {"id": "gem", "text": "To their post, up by the temple. To keep it safe, they said. Safe from who?"}
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "A customer, at last! Oh. A thief!"}]}
     },
     {
       "at": [1728, 1280, 125],
@@ -4585,7 +4625,8 @@
         },
         {"id": "gone", "text": "Hauling stone at the temple. They come back after dark. Not all of them...."}
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'm a slave! What would I have in there? Let go!"}]}
     },
     {
       "at": [240, 400, 87],
@@ -4622,7 +4663,8 @@
           "text": "Slaves! They just kept coming! I threw away my sword, and now I'm alive. Drink with me!"
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I threw away my sword, but I've still got my fists!"}]}
     },
     {
       "at": [192, 464, 190],
@@ -4643,7 +4685,8 @@
         "save breath": 17,
         "save spell": 17
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Not my drinking money! Anything but that!"}]}
     },
     {
       "at": [1408, 1328, 213],
@@ -4723,7 +4766,8 @@
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]},
+      "caught": {"actions": [{"say": "Thieves! Throw them in the pen!"}, {"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1408, 1392, 213],
@@ -4759,7 +4803,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]},
+      "caught": {
+        "actions": [{"say": "Hey, everybody! This one's trying to rob me!"}, {"fight": ["self", "Pen guards"]}]
+      }
     },
     {
       "at": [1488, 1264, 213],
@@ -4795,7 +4842,10 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]},
+      "caught": {
+        "actions": [{"say": "They're after my purse! Don't just stand there!"}, {"fight": ["self", "Pen guards"]}]
+      }
     },
     {
       "at": [1488, 1456, 213],
@@ -4831,7 +4881,8 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]},
+      "caught": {"actions": [{"say": "They're robbing us, and we're the guards!"}, {"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1408, 1344, 213],
@@ -4901,7 +4952,8 @@
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90,
-      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]},
+      "caught": {"actions": [{"say": "First no supper, and now thieves! Get them!"}, {"fight": ["self", "Pen watch"]}]}
     },
     {
       "at": [1408, 1376, 213],
@@ -4937,7 +4989,8 @@
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
       },
-      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]},
+      "caught": {"actions": [{"say": "Hey! Whose fingers are those? Thieves!"}, {"fight": ["self", "Pen watch"]}]}
     },
     {
       "at": [1472, 1360, 126],
@@ -4993,7 +5046,8 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'm in a pen. I'm not asleep! Get off me!"}]}
     },
     {
       "at": [1504, 1344, 127],
@@ -5017,7 +5071,8 @@
         "CON": 14,
         "INT": 9
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "The guards already took everything! Let go!"}]}
     },
     {
       "at": [1504, 1376, 125],
@@ -5041,7 +5096,8 @@
         "CON": 14,
         "INT": 9
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Guards! Guards! They're robbing me!"}]}
     },
     {
       "at": [1472, 1392, 190],
@@ -5065,7 +5121,8 @@
         "CON": 14,
         "INT": 9
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'll bite that hand off!"}]}
     },
     {
       "at": [1446, 1359, 10485],
@@ -5236,7 +5293,8 @@
           "text": "The guards don't look at faces. They look at robes. Wait here, and don't touch my jar!",
           "actions": [{"set": "Robes"}, {"message": "Cuetzal staggers out. He comes back with an armful of old robes."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "That's the wrong pocket. Try the other one. Wait.... Thief!"}]}
     },
     {
       "at": [1728, 976, 206],
@@ -5448,7 +5506,8 @@
           "actions": [{"set": "Keeper inside"}, {"move": [48, 115, 80]}]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "That's the jaguars' supper in there! Get your hand out!"}]}
     },
     {
       "at": [184, 1337, 1343],
@@ -5500,7 +5559,8 @@
         "base INT": 7,
         "race": 12,
         "name": "House Giant"
-      }
+      },
+      "caught": {"actions": [{"say": "That tickles! Hey! You're stealing!"}]}
     },
     {
       "at": [416, 928, 110],
@@ -5526,7 +5586,8 @@
         "base INT": 7,
         "race": 12,
         "name": "House Giant"
-      }
+      },
+      "caught": {"actions": [{"say": "They're robbing me! Can I hit them now?"}]}
     },
     {
       "at": [400, 960, 110],
@@ -5552,7 +5613,8 @@
         "base INT": 7,
         "race": 12,
         "name": "House Giant"
-      }
+      },
+      "caught": {"actions": [{"say": "I'm slow, but I'm not that slow!"}]}
     },
     {
       "at": [336, 928, 100],
@@ -5578,7 +5640,8 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": []
+      "loot": [],
+      "caught": {"actions": [{"say": "I just saved your life, thief!"}]}
     },
     {
       "at": [448, 912, 100],
@@ -5604,7 +5667,8 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": []
+      "loot": [],
+      "caught": {"actions": [{"say": "Ydris pays me by the day! Hands off my pay!"}]}
     },
     {
       "at": [352, 960, 100],
@@ -5630,7 +5694,8 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": []
+      "loot": [],
+      "caught": {"actions": [{"say": "At a time like this?! Thief!"}]}
     },
     {
       "at": [336, 960, 213],
@@ -5848,7 +5913,8 @@
         "save spell": 17,
         "name": "Potter"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "A customer, at last! Oh. A thief!"}]}
     },
     {
       "at": [368, 912, 111],
@@ -5869,7 +5935,8 @@
         "save spell": 17,
         "name": "Dyer"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "There's wet dye in that pocket! Now everybody can see you're a thief!"}]}
     },
     {
       "at": [400, 912, 102],
@@ -5890,7 +5957,8 @@
         "save spell": 17,
         "name": "Hungry Woman"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Look at me! Do I look like I've got anything? Thief!"}]}
     },
     {
       "at": [432, 896, 205],
@@ -5911,7 +5979,8 @@
         "save spell": 17,
         "name": "Weaver"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I've got a needle, thief, and I know where to stick it!"}]}
     },
     {
       "at": [464, 912, 190],
@@ -5932,7 +6001,8 @@
         "save spell": 17,
         "name": "Neighbor"
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I slept for days, and I still felt that!"}]}
     }
   ],
   "encounter": [
