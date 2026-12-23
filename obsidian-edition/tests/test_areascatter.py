@@ -47,8 +47,10 @@ class Games(unittest.TestCase):
             thrown = areascatter.scatter(stock, layout, inside, picks, 4, seed=3)
             self.assertEqual(layout, before)
             self.assertGreater(thrown.count, 200)
-            added = [row for i, row in thrown.layout["objects"] if i is None]
+            rows = [row for i, row in thrown.layout["objects"] if i is None]
+            added = [row for row in rows if any(p.ref == row[4] for p in picks)]
             self.assertEqual(len(added), thrown.count)
+            self.assertEqual(len(rows) - len(added), sum(bool(p.half) for row in added for p in picks if p.ref == row[4]))
             old, new = (stock.build(one)[0]["GMAP", layout["area"]] for one in (layout, thrown.layout))
             feet = [self.foot(picks, row) for row in added]
             for col, row in feet:
@@ -65,7 +67,20 @@ class Games(unittest.TestCase):
             shut = sum(v >= 64 for v in new) - sum(v >= 64 for v in old)
             self.assertGreater(len(arealook.open_ground(place)), len(whole) - shut - 30)
             self.assertFalse([text for text, _ in arealook.warnings(stock, thrown.layout)
-                              if "evenly" in text or "hides a wall" in text])
+                              if any(words in text for words in ("evenly", "hides a wall", "half of a pair", "mirror"))])
+
+    def test_a_cactus_comes_with_its_shadow(self):
+        sl = self.stocks[0]
+        # The five-finger shadow of area 33's tall cactus is an object of its own there, and no Pick.
+        offered = {p.name: p for p in areascatter.loose(sl, 33)}
+        self.assertNotIn("10178", offered)
+        self.assertEqual(offered["9382"].half[0], -10178)
+        layout = field(sl)
+        thrown = areascatter.scatter(sl, layout, [(x, y) for x in range(30, 60) for y in range(30, 60)],
+                                     [offered["9382"]], 4, seed=1).layout
+        rows = [row for i, row in thrown["objects"] if i is None]
+        self.assertEqual([row[4] for row in rows], [-9382, -10178] * (len(rows) // 2))
+        self.assertFalse(arealook.unlike(arealook.layout_map(sl, thrown), arealook.customs(sl)))
 
     def test_no_piece_reaches_over_a_trigger(self):
         for stock, number in zip(self.stocks, (9263, 11319)):

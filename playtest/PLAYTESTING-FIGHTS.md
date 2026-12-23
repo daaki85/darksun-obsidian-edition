@@ -109,6 +109,8 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 
 ### Foes in a test fight
 
+- **Who is in a fight** is what the dice log's "Round 1:" line lists. A fight can begin with only the party in it, so
+  for a test that somebody attacks, find their name there and let their turn come (logs/2026-12-23-caught-thief.md).
 - **The arena's opening show, either way** (logs/2026-12-14-celgor-replaces-kalzith.md): edits before Round 1 are
   lost (the bout makes its fighters afresh); a loop by name from "Watch and enjoy" on holds one fighter's HP (the
   Rampager at 1 for Celgor's win; the Defiler at 1, side 1 only, after the Loader's 45, for his death). A dead
@@ -290,7 +292,9 @@ run side by side (logs/2026-12-21-isles-act-1-balance.md, where the numbers show
 pictures the game drew and how many of their pixels match the art. Put three to five copies of the figure round the party
 in a test layout, each with its own name: two or three some squares off (the walks), one straight above a member and one
 straight below (the attacks to the front and the back). [What a map thing's record holds, and why no foe is ever drawn
-hurt or fallen](logs/2026-12-22-figures-on-film.md)
+hurt or fallen](logs/2026-12-22-figures-on-film.md) In Wake, end the last DOSBox by its pid before `ravload.sh`
+starts another: its window stays on top at the same place, and the film shows the old game.
+The hit and the fallen picture (24, 25) never come up by themselves: `figfilm.py --fallen record DIR 20` asks for them.
 
 Place them in the layout, never by writing their places in memory: Wake goes on drawing a foe moved so at its old square
 until it acts, and in the film it seems to vanish. A walk toward and away wants a passage three squares wide: Draj's pyramid has one at

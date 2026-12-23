@@ -108,9 +108,26 @@ python -m dsloader.arealook "C:/Games/Shattered Lands" my-map.json --other "C:/G
 | repeats | the share of open ground in 11 by 11 stretches of a shape found three times or more | 0.16 at most |
 | even | how far apart pieces stand, against as many thrown at random | 0.39 to 1.08 (SL), 0.54 to 1.41 (Wake) |
 | over walls | plants, stones and bones whose picture is a tenth over a wall | 4% at most (SL's area 30 has 1 of its 16) |
+| halves (a warning only) | a piece without the one the game always sets with it, at the same place to 3 pixels | one piece each on three maps |
+| mirrored (a warning only) | a mirrored piece that the game uses eight times or more and never mirrors | none |
 
 Shattered Lands areas 42 and 44 go past the first two: small places in a corner of a map. The pieces that count for the
-last are learned from the game: objects its maps keep off walls (`habits`).
+last three are learned from the game (`customs`): the objects its maps keep off walls, those it draws in two halves, and
+those it never mirrors.
+
+The game often draws a thing and its shadow, or a pillar and its foot, as two objects. It never leaves one of them out:
+
+| Thing | Its other half | From the thing's spot, in pixels |
+|---|---|---|
+| tall cacti 9379, 9381, 9382, 9383 on pale sand | 9380 | 4 to 7 left, 1 down |
+| cacti 9010, 9013, 9021, 9039 on orange sand | 9009 | 5 to 7 left, 1 to 3 down |
+| cacti 9382, 9383, 10179, 10180 on the ground of areas 33 to 35 | 10178 | 4 to 6 left, 1 down |
+| pillar 10158 (area 31), 9203 (area 3), 9364 (area 9) | 10159, 9202, 9365 | 9 left, 1 down (9202: level with it; 9365: 6 right) |
+| pillar 10195 (areas 34 and 35) | its foot, 10196 | 1 left, 1 down |
+| crystals 10181 and 10183 | the rest of their shadow, 10182 and 10184 | 9 left, 8 down and 15 left, 18 down |
+
+The game also draws one rock, broken pillar or cactus again for each ground it stands on, with only the shade in other
+colors. Choose the one from a map with your ground, or give the shade your map's colors (`drawn shade`, below).
 
 ## Terrain brushes
 
@@ -149,12 +166,18 @@ dark tint. `TINTS` in `areashadows.py` holds a tint for each palette
 with shaded ground in the game. Other palettes take an even darkening,
 or the layout's own `"tint"` in `shadows` (three numbers from 0 to 63).
 
-Shade falls southeast at 45 degrees from a wall's foot, one square long.
-On maps built on the game's tunnels (source 30) it reaches 24 pixels east.
-The foot is where the wall's picture ends. In the tunnel set that is the
-rim of dirt round the rock (tiles 63-76), so shade follows a diagonal edge
-in one straight strip. The rock shades the rim too. The far end of a wall is its height, so that square
-casts none. Floor blocked for something standing on it casts none either.
+Shade falls southeast at 45 degrees from a wall's foot, and its length
+follows the wall's height: 16 pixels under a front two squares tall, 32 under
+one three squares tall (`TALL`, areas 28, 29, 42 and 43). The tunnels' rock
+(area 30) leans over its foot, so its shade reaches 24 pixels east and 16 south.
+The foot is the ground the wall stands on. In most sets a wall ends in the middle
+of a square, in areas 28, 29, 41, 42 and 43 at its edge (`WHOLE`). Our tunnel
+rock stands on a rim of dirt (tiles 63-76), and the rim casts the shade, so it
+follows a diagonal edge in one straight strip. The rock shades the rim too. The
+far end of a wall is its height, so that square casts none. Floor blocked for
+something standing on it casts none either.
+Against the shade painted on ten of the game's own maps this rule matches 72 to 95%
+of the shaded ground.
 When a map runs out of tile numbers, the least noticed shade pattern takes
 the nearest one its tile already has.
 
@@ -162,6 +185,12 @@ Some stock scenery has its own shade drawn in, in its home region's ground
 colors. On another palette that shade can come out green or pink.
 `DRAWN_SHADE` in `areaart.py` lists the pillars, rocks and plants that get
 a copy in the map's colors when it's built. The layout keeps the stock number.
+A map with a ground of its own says it in the layout: each row of
+`"drawn shade"` has the objects, the first color of their shade, and what
+that color and the ones after it become. `[[10158, 10159], 80, [84, 84, 85]]`
+turns colors 80, 81 and 82 of the two into 84, 84 and 85.
+The game's drawn shade has about .72 of the lightness of the ground beside it,
+in the same hue.
 
 Our own tents, huts and market stalls carry their shade in the picture too,
 in Shattered Lands. `SHADED` in `islesart.py` lists them with the size of the
@@ -1579,7 +1608,8 @@ An area transition resets the cache.
 Zero clears a square. Wake TILE 0 can still supply art for an
 import assigned a nonzero number. Only distinct nonzero numbers still in use count
 toward 255. Imports reuse abandoned numbers and the builder refuses
-an extra distinct tile before a byte can wrap. The trigger initialisers
+an extra distinct tile before a byte can wrap. A map can show 240 of them:
+[the ground pictures' page](#the-ground-pictures-page). The trigger initialisers
 at 1A7E9 and 1CDC6 build one common pool (SAVE 37 and 38).
 A talk, use, death or sight hook can leave no room for a rectangle.
 The global MAS 99 takes 16 slots in SL and 33 in Wake on entry.
@@ -1597,6 +1627,26 @@ That is a compiler rule. Both games ship larger scripts.
 
 See the [DOSBox measurements](../playtest/logs/2026-12-18-area-limits.md)
 and [Recompiled assessment](../reports/area-limits/README.md).
+
+### The ground pictures' page
+
+Shattered Lands draws the ground from one page of video memory (page 5 of its table at `0980:0004`, segment A7E8h,
+320 by 200). A picture goes in the next free place the first time the party's view shows it, 20 to a row, and stays till
+the party leaves the area. Twelve rows fit, so 240 pictures. The 241st on go in a 13th row. Only its first 8 lines are
+on the page, and the pages after it (ABD0h on, the pointer's and the windows') lie under the rest. Each square with
+such a picture shows a flat bar of blue grey or black across its lower half (seen in play, 2026-12-23).
+
+A map can number 255 pictures, and five of ours showed more than 240: the tribe's village (251), Merchants' Isle (250),
+the Giants' Isle (252), the Collapsed Tunnel (255) and Draj's market (244 with its new shade). The builder now ends with
+`areatiles.fold`: it puts the likest pictures together until 240 are left, those on the fewest squares first. It
+compares them in the map's own colours. On these maps most of the pairs differ by a few pixels. The layout keeps every
+picture it names. **Check area** counts them before the fold.
+
+Of the games' own maps only area 15 of Shattered Lands goes past 240 (253), and it shows the bars. The sequel's use
+207 at most. Its page hasn't been measured, and its maps are held to the same 240.
+
+`playtest/mapfast.py` takes a picture of a whole map from the running game, and `playtest/tilesheet.py` lists what the
+page holds. The editor's own picture can't show this fault.
 
 ### Use scripts and service actors
 

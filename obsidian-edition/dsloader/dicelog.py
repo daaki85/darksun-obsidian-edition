@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, areacasts, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, areacasts, areapalette, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -701,7 +701,8 @@ class DiceLog:
         self.show_squares = True  # the squares a party member can still walk to, marked in a fight (squares.py; no
         #                           switch since 2026-12-19, R shows and hides them: kept for the tests)
         self.night_tint = True  # the map's colours following the hour under the open sky (nighttint.py)
-        self._night = nighttint.NightTint(floor_map=self._region_map)
+        self._area_palette = areapalette.AreaPalette(self._region_palette)
+        self._night = nighttint.NightTint(floor_map=self._region_map, area_palette=self._area_palette)
         self.squares_shown = SQUARES_SHOWN  # ... shown with R in a fight, or hidden (the settings' squares_shown)
         self._squares = squares.Squares()
         self._keys = keywatch.KeyWatch()  # the keys pressed, for R (keywatch.py)
@@ -903,7 +904,8 @@ class DiceLog:
         self._ghosts = ghost.Ghosts()
         self._panel.reattached()  # (the combat log's: what it last wrote was the last DSCLOG's)
         self._squares = squares.Squares()
-        self._night = nighttint.NightTint(floor_map=self._region_map)
+        self._area_palette = areapalette.AreaPalette(self._region_palette)
+        self._night = nighttint.NightTint(floor_map=self._region_map, area_palette=self._area_palette)
         self._keys.forget()
         self._move_back = moveback.MoveBack()
         self._strong = enemyspells.Switch(self.CASTS)
@@ -2279,6 +2281,14 @@ class DiceLog:
         path = find_file(folder, "RGN%02X.GFF" % region) if folder else None  # (either case, as the game's files)
         return nighttint.region_map(path, "RMAP", region) if path else None
 
+    def _region_palette(self, region: int) -> Optional[bytes]:
+        """A region's palette, all of them in GPLDATA.GFF: the Loader's copy, which the game reads and which has the
+        added areas' too, else the game folder's."""
+        from . import launch
+        from .files import find_file
+        folders = launch.DOS_DIR, launch.find_game_dir(self.game_dir)
+        return areapalette.read([find_file(f, "GPLDATA.GFF") for f in folders if f], region)
+
     def _drawn(self, now: float) -> List[str]:
         """What DSCLOG draws and does for the Loader, kept up four times a second (not with the
         ring's search, every 3 s: a Tab's ring and the Enter's target were that late): shadows,
@@ -2457,8 +2467,11 @@ class DiceLog:
         # (shown only while the map is the screen: over a window, a screen or a talk DSCLOG would
         # draw it on top, as it did over the save and load windows; back when the map is)
         on = self._panel.open and self._map_up()
+        area = self._area_palette.ahead(self.game.region(), self._shadows.palettes,
+                                        lambda: combatlog.tsr_dac(self.guest, self.tsr_hdr))
+        drawn = on or self._panel.open and self._panel.stale(area)  # (drawn anew for the next area while hidden)
         top, names = "", {}
-        if on:
+        if drawn:
             if not self._font_tried:
                 self._font_tried = True
                 self._panel.font = _game_font(self.game_dir)
@@ -2476,7 +2489,7 @@ class DiceLog:
         names.update({m: "monster" for m in self._fight_monsters if m not in names})
         clock = None
         in_arena = False  # (between fights in the arena: its count in the header; elsewhere the time)
-        if on and not fighting:
+        if drawn and not fighting:
             try:
                 region = self.game.region()
                 count = self.game.number(game.ARENA_FIGHTS) if region in combatlog.ARENA_REGIONS else None
@@ -2490,7 +2503,8 @@ class DiceLog:
             except (struct.error, IndexError, ValueError):
                 pass
         self._panel.update(self.game, self.tsr_hdr, on, self._shadows.palettes, top, names,
-                           self._arena_count, in_arena, dated=clock is not None)
+                           self._arena_count, in_arena, dated=clock is not None,
+                           area=area)
 
     def _learn_lines(self) -> List[str]:
         """A preserver's tries at a scroll's spell since the last look (the rule for INT's chance:

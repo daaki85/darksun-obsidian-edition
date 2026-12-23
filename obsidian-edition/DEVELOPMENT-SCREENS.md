@@ -381,7 +381,7 @@ dice log running:
   load windows' QUICK button and list, and a member's END menu).
 - **Where it lives.** The Loader draws the panel's picture (`combatlog.py`:
   180 × 78 palette indices in the area's own colours, matched to the palette
-  DSCLOG last read, among the colours the game doesn't cycle: 16-223 in Shattered Lands,
+  DSCLOG last read (the next area's own from its file while it loads: [GRAPHICS](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights)), among the colours the game doesn't cycle: 16-223 in Shattered Lands,
   32-223 in the sequel, which cycles 1-31 for fire, so letters there ran orange to yellow
   and back (`Panel.ink_first`; the floating labels the same, `Labels.ink_first`)) into DSCLOG's far block, beside the dice log's ring
   (`FAR_PANEL`; its segment `panel_seg`, header `+328`: [the far

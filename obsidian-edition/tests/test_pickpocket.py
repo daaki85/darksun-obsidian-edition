@@ -315,7 +315,7 @@ class CaughtTests(unittest.TestCase):
         mu.mem_write(self.TSR * 16, bytes(image))
         paras, = struct.unpack_from("<H", image, self.sym["tail_paras"])
         tail = self.TSR + paras
-        mu.mem_write((load + 0x360) * 16 + 0xC37 + 3 * self.THING, struct.pack("<h", self.CREATURE))
+        mu.mem_write((load + 0x3972) * 16 + 0xC37 + 3 * self.THING, struct.pack("<h", self.CREATURE))
         mu.mem_write(self.GAME_DS * 16 + 0x1665, struct.pack("<HH", 4, 0x9000))
         mu.mem_write((load + 0x39D) * 16 + 0x2CD, b"\xcb")
         calls = []
