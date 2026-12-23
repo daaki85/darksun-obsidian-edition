@@ -227,6 +227,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravarrows.py` | the Spellarcher's spell arrows in the sequel | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
 | `ravspells.py` | the mod's six new wizard spells, Whirlwind and Restore Youth: records, icons and descriptions in RESOURC2.GFF | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `ravhigh.py` | the mod's nine 8th- and 9th-level wizard spells, the sequel's alone: records, icons and descriptions in RESOURC2.GFF (DSCLOG2's HIGH SPELLS) | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
+| `prismatic.py` | Prismatic Spray's seven rays in the sequel: the table DSCLOG2's PRISMATIC SPRAY casts by, and the dice log's lines | [CONTENT: Prismatic Spray's seven rays](DEVELOPMENT-CONTENT.md#prismatic-sprays-seven-rays) |
 | `ravfist.py` | Bigby's Clenched Fist's own figure, original pixels in the sequel's palette | [CONTENT: the sequel's own high spells](DEVELOPMENT-CONTENT.md#the-sequels-own-high-spells) |
 | `ravtexts.py` | descriptions for the sequel's own spells (SPIN, the spell + 1, in RESOURC2.GFF): Shattered Lands' mended texts where the rules were ported, and the 8th- to 10th-level spells' own | [CONTENT: the sequel's own high spells](DEVELOPMENT-CONTENT.md#the-sequels-own-high-spells) |
 | `ravquests.py` | the sequel's quests, for the Journal tab | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |

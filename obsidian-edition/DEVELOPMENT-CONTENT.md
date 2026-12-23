@@ -15,6 +15,7 @@
 - **Spells, items and people:**
   - [New spells (wizard and 6th-level priest)](#new-spells-wizard-and-6th-level-priest)
   - [The sequel's own high spells](#the-sequels-own-high-spells)
+  - [Prismatic Spray's seven rays](#prismatic-sprays-seven-rays)
   - [New items](#new-items)
   - [The Chitinward](#the-chitinward)
   - [Bracers of defense](#bracers-of-defense)
@@ -1099,6 +1100,47 @@ Strength's dice by class, Water of Life, Bestow Curse). `OWN` writes 21 8th- and
 each plays, that were the bare name or another spell's (Mass Charm had Charm Person's, Mind Blank the
 psionic mode's). `FIXED` mends 10 of the sequel's own slips. Each is in the game's form: the name in capitals,
 two spaces, at most about 186 letters (the USE box's seven lines).
+
+## Prismatic Spray's seven rays
+
+*Wake of the Ravager only (Shattered Lands has no such spell). The player's side is [MAGIC's list of the
+sequel's high spells](MAGIC.md#spell-lists).*
+
+The game's Prismatic Spray (wizard 7th, spell 90) did 1d4 points and gave Petrified for a time of 0. The seven rays
+are in its Prismatic Wall's routine (7F409h), which only a lasting area's spells reach, and the spell switch
+(65653h) has no case for 90. The Player's Handbook's rays are always on (the owner's choice, 2026-12-23).
+
+**How a ray is cast.** The game does a spell to its targets one at a time (the loop 7E763h-7E847h, the routine
+598h:6Bh), from one spell record in memory (DS:4277h). For spell 90 DSCLOG2 puts the ray's row in that record's fields
+(+04h-08h, +11h, +12h, +19h-1Bh, +1Fh) before each target and the spell's own back after it. The saves, the protections, the
+damage and the effects are then the game's own code. No spell number or record is added.
+
+| Site | Where | What |
+|---|---|---|
+| 207 `PR_NEXT` (`AVENGER_AREA`'s stub) | before a target | `PR_PICK` rolls the 1d8 (an 8: two rays, neither an 8), adds the blindness for one under 8 hit dice (`PR_HD`), and `PR_SET` puts the first in |
+| 130 `PR_DONE` (`prismatic_spray_next`, 7E7D6h) | after a target | `PR_BACK` puts the record back; with a ray left and the creature still standing the loop's index goes back one, so the loop comes to it again |
+| 131 `PR_LOAD` (`prismatic_spray_record`, 21834h) | where the game reads a record | a record read while a ray is at work is the spell's own, not kept as changed |
+
+The loop hands the routine the damage's kinds from a copy of the record on its own stack ([BP-12h]), so `PR_SET`
+writes them there as well: without that the green ray did 40 points and never slew. `prismatic.RAYS` is the same table for the dice log,
+whose raw entry `MN_RAY` (19) names each ray as it strikes; `tests/test_prismatic.py` runs the built helper's code
+and holds the two together.
+
+| Ray | In the game's terms |
+|---|---|
+| Red, orange, yellow | 20, 40, 80 points, half on a save against spells |
+| Green | 40 points of poison with "death on a failed save", half on one: 20 |
+| Blue | effect 70, Petrified, until cured (save against petrification) |
+| Indigo | effect 21, Confused, until cured (save against wands) |
+| Violet | 10000 points: Gone, as Disintegrate leaves a creature |
+| Under 8 hit dice | effect 10, Blinded, 2d4 rounds, no save |
+
+"Until cured" ends with the fight for the party (85DE0h takes Petrified and Confused off).
+
+**Petrified held no one.** The game gives the effect, names it on the portrait and takes it off as a fight ends, but no code
+asked for it, so a creature turned to stone went on fighting. `petrified_acts`, `petrified_turn` and `petrified_speed` (84EAFh,
+85211h, 858AEh) make three of the game's tests of Paralyzed (`test byte [bp-N],20h`) take Petrified as well (60h): a creature of
+stone does nothing and its turn is passed over. Its saves and the blows on it are as before.
 
 ## New items
 

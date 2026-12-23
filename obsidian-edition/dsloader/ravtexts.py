@@ -7,7 +7,8 @@ spell review's (reports/spells-all-levels-review.md, 2026-12-17):
   Curse until Remove Curse): the sequel's own texts still described the rules before.
 - OWN: the sequel's 8th- and 9th-level spells whose description was the bare name (the game's placeholder)
   or another spell's (Mass Charm had Charm Person's, Mind Blank the psionic mode's), as each works in the game
-  (played 2026-12-17, playtest/logs/2026-12-17-ravager-stock-high-spells.md). In the game's form: the name in
+  (played 2026-12-17, playtest/logs/2026-12-17-ravager-stock-high-spells.md), and Prismatic Spray's with its rays
+  (prismatic.py). In the game's form: the name in
   capitals, two spaces, at most about 186 letters (the USE box's 7 lines of about 26).
 
 - FIXED: the sequel's own texts' slips (a misspelt name, "invisable", the priest's Conjure Greater Elementals
@@ -57,6 +58,8 @@ SHARED: Dict[int, int] = {
 # The item box shows 7 lines of about 26 letters (a text of 186 at most, fewer with long words) and prints no "%"
 # (played 2026-12-17: Mind Blank's "75%" showed as "75" and its last line fell off the box).
 OWN: Dict[int, str] = {
+    90: "PRISMATIC SPRAY:  A random ray strikes each creature in a cone: 20, 40 or 80 pts, poison, stone, "
+        "insanity or another plane. Blinds those under 8 Hit Dice.",
     93: "INCENDIARY CLOUD:  Burning smoke fills a wide area for 5 to 10 rounds: each in it takes 1d2 fire "
         "a round per 2 caster levels (5d2 at most), half on a save.",
     94: "MASS CHARM:  Every creature in the area not on the caster's side that fails a saving throw at -2 "
