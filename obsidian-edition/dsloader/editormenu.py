@@ -26,11 +26,24 @@ def stretch(image, width, height, x, y):
     return result
 
 
+class Lettering(art.Font):
+    """The game's FONT 100, with the two signs it draws as something else: its @ is a second % and its | a rune."""
+    OWN = {"@": (".......", ".###...", "#-..#..", "#-##-#.", "#-##-#-", "#--.##-", ".###--.", "..---..", "......."),
+           "|": ("...", ".#.", ".#-", ".#-", ".#-", ".#-", ".#-", ".#-", "..-")}
+    CODES = {"#": art.FONT_INK, "-": art.FONT_SHADOW, ".": 0}
+
+    def glyph(self, ch):
+        rows = self.OWN.get(ch)
+        if not rows:
+            return super().glyph(ch)
+        return len(rows[0]), bytes(self.CODES[c] for row in rows for c in row)
+
+
 class Menu:
     def __init__(self, stock):
         res = stock.resources
         self.names = stock.names
-        self.font = art.Font(res["FONT", 100])
+        self.font = Lettering(res["FONT", 100])
         self.rav = stock.game == "wotr"
 
         def picture(number, kind="BMP "):
@@ -227,10 +240,66 @@ class Menu:
         root.wait_window(window)
         return result
 
-    def button(self, parent, text, command, width=0, active=False):
+    def lettering(self, text, colour, x, y):
+        """TEXT in the game's font on the window's own colour, with X and Y clear round it."""
+        words = self.text(text, colour)
+        face = Image.new("RGB", (words.width + 2*x, words.height + 2*y), NIGHT)
+        face.paste(words, (x, y), words)
+        return ImageTk.PhotoImage(face)
+
+    @staticmethod
+    def explain(widget, text, delay=500):
+        """Show TEXT by WIDGET when the pointer rests on it."""
+        held = {"timer": None, "tip": None}
+
+        def hide(event=None):
+            if held["timer"]:
+                widget.after_cancel(held["timer"])
+            if held["tip"]:
+                held["tip"].destroy()
+            held.update(timer=None, tip=None)
+
+        def show():
+            held["timer"] = None
+            tip = held["tip"] = tk.Toplevel(widget, bg=EDGE)
+            tip.withdraw()
+            tip.overrideredirect(True)
+            tk.Label(tip, text=text, bg=WELL, fg=INK, font=("Helvetica", -15), justify="left", wraplength=420,
+                     padx=8, pady=5).pack(padx=1, pady=1)
+            tip.update_idletasks()
+            x = min(widget.winfo_rootx(), widget.winfo_screenwidth() - tip.winfo_reqwidth() - 4)
+            y = widget.winfo_rooty() + widget.winfo_height() + 4
+            if y + tip.winfo_reqheight() > widget.winfo_screenheight():
+                y = widget.winfo_rooty() - tip.winfo_reqheight() - 4
+            tip.geometry(f"+{max(0, x)}+{max(0, y)}")
+            tip.deiconify()
+            tip.lift()
+
+        def wait(event):
+            hide()
+            held["timer"] = widget.after(delay, show)
+        widget.bind("<Enter>", wait, add="+")
+        for gone in ("<Leave>", "<ButtonPress>", "<Destroy>"):
+            widget.bind(gone, hide, add="+")
+
+    def button(self, parent, text, command, width=0, active=False, tip=None):
         """Use the USE button's ends and repeat its blank stone under the label."""
+        width = max(width, self.text(text, INK).width + 24, 36)
+        button = tk.Button(parent, text=text, command=command, bd=0, highlightthickness=1,
+                           bg=NIGHT, activebackground=NIGHT, highlightcolor=GOLD, relief="flat",
+                           overrelief="flat", padx=0, pady=0, cursor="hand2")
+        self.mark(button, active, width)
+        button.bind("<Enter>", lambda e: button.configure(image=button.images[1]))
+        button.bind("<Leave>", lambda e: button.configure(image=button.images[0]))
+        button.bind("<Return>", lambda e: button.invoke())
+        if tip:
+            self.explain(button, tip)
+        return button
+
+    def mark(self, button, active, width=None):
+        """Draw BUTTON as the chosen one of its row, or as one of the others."""
+        text, width = button["text"], width or button.images[0].width()
         normal = self.text(text, AMBER if active else INK)
-        width = max(width, normal.width + 24, 36)
         base = Image.new("RGBA", (width, 36), WELL)
         stone = self.texture.resize((42, 26), Image.Resampling.NEAREST)
         for x in range(8, width-8, 42):
@@ -243,12 +312,5 @@ class Menu:
             face = base.copy()
             face.alpha_composite(lettering, ((width-lettering.width)//2, 9))
             images.append(ImageTk.PhotoImage(face))
-        button = tk.Button(parent, text=text, image=images[0], command=command, bd=0, highlightthickness=1,
-                           bg=NIGHT, activebackground=NIGHT, highlightcolor=GOLD,
-                           highlightbackground=AMBER if active else NIGHT, relief="flat",
-                           overrelief="flat", padx=0, pady=0, cursor="hand2")
+        button.configure(image=images[0], highlightbackground=AMBER if active else NIGHT)
         button.images = images
-        button.bind("<Enter>", lambda e: button.configure(image=images[1]))
-        button.bind("<Leave>", lambda e: button.configure(image=images[0]))
-        button.bind("<Return>", lambda e: button.invoke())
-        return button

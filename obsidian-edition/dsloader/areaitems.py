@@ -9,7 +9,7 @@ from . import dataitems, game, isles, prices, ravager
 
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
-         "displacement-cloak")
+         "displacement-cloak", "tally-cord", "mysk")
 WORN = ICONS[:4]
 # SL type offsets. Wake omits four bytes before material and uses a byte for weight.
 RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (12, 100), "dice": (13, 20),
@@ -57,13 +57,19 @@ def read(root, game):
     return json.loads(path.read_text()) if path.exists() else {}
 
 
+def drawn(game, name):
+    """One of the mod's own pictures (ICONS) for GAME."""
+    return (isles.ROOT / "items" / ("wr" if game == "wotr" else "sl") / (name+".chunk")).read_bytes()
+
+
 def icon(imports, selected, base, obj):
-    from . import areaart, areas
+    from . import areaart, areamade, areas
     stock = imports.stock
     if selected in ICONS:
-        folder = "wr" if stock.game == "wotr" else "sl"
-        return (isles.ROOT / "items" / folder / (selected+".chunk")).read_bytes()
+        return drawn(stock.game, selected)
     donor = stock
+    if isinstance(selected, dict) and set(selected) == {"made"}:
+        return areamade.icon(imports, selected["made"])
     if isinstance(selected, dict):
         if set(selected) != {"game", "object"} or selected["game"] != stock.other_game:
             raise ValueError("Choose an icon from the other game")
@@ -75,6 +81,31 @@ def icon(imports, selected, base, obj):
     if donor is stock:
         return bmp
     return areaart.picture(bmp, stock.mapping(imports.palette))
+
+
+def elsewhere(game, data):
+    """[(map file, key, definition)] of the items the other maps in the Loader's folders define: those that ship, and
+    the player's own. One that several of them share comes once."""
+    from . import areas
+    here, found = data.get("items", {}), []
+    for path, layout in areas.saved_layouts(game):
+        if layout["area"] == data["area"]:
+            continue
+        for key, spec in (layout.get("items") or {}).items():
+            if spec != here.get(key) and not any((key, spec) == row[1:] for row in found):
+                found.append((path.name, key, spec))
+    return found
+
+
+def adopt(data, key, spec):
+    """Define another map's item in the layout DATA. Returns its key here: a taken one gets a number."""
+    here = data.setdefault("items", {})
+    name, copy = key, 1
+    while here.get(name, spec) != spec:
+        copy += 1
+        name = f"{key[:28]}-{copy}"
+    here[name] = json.loads(json.dumps(spec))
+    return name
 
 
 def item_identity(layout, key, spec):

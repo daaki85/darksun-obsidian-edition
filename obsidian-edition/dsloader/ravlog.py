@@ -86,15 +86,17 @@ EFFECTS: Dict[str, object] = {
     "POWER_EFFECT_NAMES": {69: "Paralysing attack", 27: "Disease attack", 71: "Poison attack"},
 }
 # Its effects' names: 31-byte records in the program's data at load + 3C870h (its file's 41A70h), the
-# name in the first 29 bytes, EFFECT_COUNT_ALL of them (some numbers unused: an empty name)
-EFFECT_RECORDS, EFFECT_RECORD, EFFECT_COUNT_ALL = 0x3C870, 31, ravspells.WARD_EFFECT + 1  # (113 the game's, then the new spells')
+# name in the first 29 bytes, OWN_EFFECTS of them the game's (some numbers unused: an empty name)
+EFFECT_RECORDS, EFFECT_RECORD, OWN_EFFECTS = 0x3C870, 31, ravspells.GRACE_EFFECT  # (the new spells' are past them)
 
 
 def effect_names(guest, load: int) -> Dict[int, str]:
-    """The sequel's effect names by number, as its program holds them ({} if they don't read as names)."""
-    data = guest.read(load * 16 + EFFECT_RECORDS, EFFECT_RECORD * EFFECT_COUNT_ALL)
-    out = {}
-    for n in range(EFFECT_COUNT_ALL):
+    """The sequel's effect names by number, as its program holds them ({} if they don't read as names), and the new
+    spells' (ravspells.EFFECTS), which aren't in its table: DSCLOG2's FX_SETUP has them in a copy of its own, since
+    the monsters' special powers left to use start right after the game's 113."""
+    data = guest.read(load * 16 + EFFECT_RECORDS, EFFECT_RECORD * OWN_EFFECTS)
+    out = {n: name.decode("ascii") for n, (name, _) in ravspells.EFFECTS.items()}
+    for n in range(OWN_EFFECTS):
         raw = data[n * EFFECT_RECORD:n * EFFECT_RECORD + 29].split(b"\0", 1)[0]
         if not all(32 <= c < 127 for c in raw):
             return {}
@@ -1557,10 +1559,10 @@ class RavGameData(game.GameData):
         names = self._name_list()
         if 1 <= name_index <= len(names) and names[name_index - 1]:
             return names[name_index - 1]
-        if ravager.NAMES_GAME <= name_index < ravager.NAMES_GAME + ravager.NAMES_ROOM:
+        if ravager.NAMES_GAME <= name_index < ravager.NAMES_GAME + ravager.NAMES_ROOM and name_index != ravager.NO_NAME:
             table = self.mod_names if self.mod_names is not None else ravager.item_names()
             at = (name_index - ravager.NAMES_GAME) * ravager.NAME_KEPT
-            end = len(table) if name_index == ravager.NAMES_GAME + ravager.NAMES_ROOM - 1 else at + ravager.NAME_KEPT
+            end = at + ravager.NAME_KEPT * (2 if name_index == ravager.LONG_NAME else 1)
             raw = table[at:end].split(b"\0", 1)[0]
             if raw and game.plain_name(raw):
                 return raw.decode("ascii")
@@ -1829,7 +1831,7 @@ class RavDiceLog(dicelog.DiceLog):
         if count >= 160:  # previous helper has the same first 160 rows
             # Older helpers have no continuation row. Never write a partial string.
             size = min(count, ravager.NAME_STORAGE_ROWS) * ravager.NAME_KEPT
-            if count == ravager.NAMES_ROOM:
+            if count == ravager.LONG_NAME + 1 - ravager.NAMES_GAME:
                 size -= ravager.NAME_KEPT
             self.guest.guest.write(at, names[:size])
 
@@ -1959,6 +1961,8 @@ class RavDiceLog(dicelog.DiceLog):
         span = nighttint.LIGHT_BYTES
         if self._rav_night.world_capable:
             span += 5 + len(nighttint.worldlights.EMPTY)
+        if self._rav_night.dark_capable:
+            span = nighttint.TAIL_SPAN
         with self._writable([(at, span), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
             self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
     _rav_night: Optional[nighttint.NightTint] = None
@@ -2652,8 +2656,8 @@ class RavDiceLog(dicelog.DiceLog):
 
     def in_winds(self, combatant: Optional[int]) -> bool:
         """Whether COMBATANT is in Reverse Winds' swirl (DSCLOG2's RW_NOW or RW_LAST: WW_GATE's marks, this round's and
-        the last's)."""
-        if combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(RW_HDR_END):
+        the last's), never out of a fight: the shot that starts one comes with the last fight's marks still up."""
+        if not self.game.fight_on() or combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(RW_HDR_END):
             return False
         seg, = struct.unpack("<H", self.guest.read(self.tsr_hdr + dicelog.TSR_TAIL_SEG, 2))
         off, = struct.unpack("<H", self.guest.read(self.tsr_hdr + RAV_RW_OFF, 2))

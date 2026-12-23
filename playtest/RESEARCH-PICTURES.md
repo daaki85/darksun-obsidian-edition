@@ -434,7 +434,7 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     was at (1116,132) on 2026-11-27; a section's header toggles it, or settings.json's `options_open`
     (a list of the sections' keys: `in_game`, `rules`, `custom`, `new_content`, `engine`, `speed`,
     `picture`, `ravager`, `saves`, `recompiled`: name all ten) opens them as the window starts. The picture is
-    x 608-1314 from y 116 to 10 rows under Restore defaults (706x3282 on 2026-12-07, 706x3336 on 2026-12-15: longer
+    x 608-1314 from y 116 to 10 rows under Restore defaults (696x3433 from (620,100) on 2026-12-22, 706x3282 on 2026-12-07, 706x3336 on 2026-12-15: longer
     labels wrap), saved as a 256-colour PNG. **Stop any game first**: the window attaches to a DOSBox running on
     another display too (2026-12-15: "Connected to the game", a second Loader beside start.sh's dice log). Earlier sizes and set-ups: [HISTORY.md](HISTORY.md#pictures-for-the-docs).
 - **`docs/dicelog-readable.png`** (logs/2026-11-29-docs-pictures-bracers.md): the Loader's window
@@ -685,17 +685,36 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   - `floating-charges.png` (not retaken): Armor's charges need a hit on Gerakis, and none came in two waves; a
     Ctrl+F5 loop can't run beside `shot.sh`.
 
+- **The retake of the charges, the backstab and the last wide pictures** (logs/2026-12-22-wide-pictures-last.md):
+  - **Record, don't loop**: `ffmpeg -f x11grab -framerate 15 -video_size 320x240 -draw_mouse 0 -i :91.0+0,0 -c:v libx264rgb
+    -preset ultrafast -qp 0 FILE.mkv` beside the play loses no moment and does not fight `shot.sh`. A 320x240 frame less
+    every 6th row (`np.delete(frame, np.s_[5::6], 0)`) is the game's 320x200.
+  - `floating-charges.png`: `arena-celgor-user`, Armor on Gerakis's portrait **before** the arena (U, Cilla 112,108, 177,59,
+    66,62), `panel.sh hide`, `viewto.py 500 380`, clicks (144,140) and (150,185), then G (Guard) every party turn: the
+    Sligs come and hit him about twice a round, so ten charges give plenty of frames.
+  - `backstab-see-through.gif`: `skull-temple-attack`, `clockset.py 273600` (noon, memory only; the save is at 02:30),
+    `route.py 1560 808`, `route.py 1640 712`: the fight. G for the others, Tab and Return on Cenna's turn (member 3)
+    until the dice log has BACKSTAB (rounds 1 and 3 in two tries). 143 frames at 15 a second, 640x480, `palettegen=stats_mode=diff`,
+    `paletteuse=dither=none:diff_mode=rectangle`: 246 KB.
+  - `wide-inventory-*.png`: `loadsave.sh` works on the program again (wide). With `DS_WIDE=0` its title click landed on
+    START GAME twice: click the title by hand at the 4:3 picture's (480,400), and the second click opens LOAD. After
+    Gerakis's hands are swapped, close and open the inventory before the grabs: his portrait changes only then.
+  - `wide-creation-panels.png`: the wide board (`DS_WIDE_CREATION`, both games; `RAV_MENU=1 ravload_recomp.sh`), picture
+    positions: the big portrait (220,380) 13 times for the thri-kreen, 13 more for the mul, 8 in the sequel for the
+    half-giant; DRUID (990,228), FIGHTER (1000,260), FIRE (940,632); the pointer parked at (1104,904). Each grab box-scaled
+    to 960x540 at (0,34), (972,34), (0,620), (972,620).
+
 ### The area editor, the Loader window and half-elves.png (2026-12-21)
 
 No game play is needed for these.
 
 - **The area editor's five pictures** (`docs/area-editor/`): run `python3 -m dsloader.editor` from a scratch copy of
   `obsidian-edition/` (`cp -r` to /tmp), so **New from** and **Save** can't touch the repository's `areas/`.
-  Xvfb 1440x900 on a display of its own. The game folder must have had a Loader start, so Act 1's layouts show on
-  1, 19 and 22 under **Free areas**. With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
+  Xvfb 1440x900 on a display of its own. The game folder must have had a Loader start, so the Isles' layouts show under
+  **Free areas** (17, 23 and 32 are left). With no window manager, run `xdotool windowfocus` before typing. In a Tk entry,
   clear with End and BackSpace, not Ctrl+A; in a text box Ctrl+slash selects all. `sl-ground-1x`: New from 2 into
-  12, Art from area 3, the doorway of AREA-EDITOR's example (2; 59 57 5 1; 61 60), 1x. `wotr-objects-2x`: New from
-  50 into 53, Find 12, select the Preserver, 2x. `talk`: the Druid (43) on area 12, a quest flag The watch,
+  17, Art from area 3, the doorway of AREA-EDITOR's example (2; 59 57 5 1; 61 60), 1x. `wotr-objects-2x`: New from
+  50 into 53, Find 12, select the Preserver, 2x. `talk`: the Druid (43) on area 17, a quest flag The watch,
   Placement > Talk with the page's five lines. `trigger`: area 53, New trigger, the page's three lines, rect 74 88 3 1
   (75 84 overlaps the doorway). `import -window`, then quantize to 256 colours.
 - **viewer.png** (the Loader window): a DOSBox copy renamed (`dbfake`) running `FAKEPTY.COM -exit`, then

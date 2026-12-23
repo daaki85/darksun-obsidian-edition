@@ -25,11 +25,21 @@ class Equipment(unittest.TestCase):
         with self.assertRaises(ValueError):
             npcgear._bank(bank, BytesIO(edits[:-3]), {})
 
+    def test_house_agent(self):
+        """The Isles' house agent can be fought, and has the sword and bow he is drawn with."""
+        root = Path(__file__).resolve().parents[1]
+        layout = json.loads((root / "areas/sl/merchants-isle.json").read_text(encoding="utf-8"))
+        agents = [actor for actor in layout["actors"] if actor.get("group") == "Agent"]
+        self.assertEqual([actor["loot"] for actor in agents], [[{"item": "short-sword"}, 1017, 1070, 1022]])
+        self.assertEqual(agents[0]["attacked"], {"actions": [{"fight": "self"}]})
+        anchors = json.loads((root / "art/grey-isles/sl/anchors.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(anchors["agent"]["combat"]), 14)
+
     def test_index(self):
         with zipfile.ZipFile(npcgear.DATA) as archive:
             self.assertIsNone(archive.testzip())
             index = json.loads(archive.read("index.json"))
-            for game, count in (("sl", 109), ("wake", 105)):
+            for game, count in (("sl", 120), ("wake", 108)):
                 entries = index[game]
                 actors = npcloadouts.WAKE if game == "wake" else npcloadouts.SL
                 self.assertEqual(len(actors), count)

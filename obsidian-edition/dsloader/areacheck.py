@@ -214,6 +214,8 @@ def check(stock, layout, region):
                 return
             if isinstance(ref, dict) and "item" in ref and ref["item"] in layout.get("items", {}):
                 return
+            if item and isinstance(ref, dict) and set(ref) == {"made"} and ref["made"] in stock.made[0]:
+                return
             source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
             if item:
                 areastory.item(source.objects, n)
@@ -253,8 +255,11 @@ def check(stock, layout, region):
         missing(ref, (f"At {x//16}, {y//16}", dict(square=(x//16, y//16))), False)
         try:
             source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
-            if dataitems.records(source.objects["RDFF", n])[0][0].kind in (1, 2, 5) and not fixture(source, n):
+            kinds = [r.kind for r in dataitems.records(source.objects["RDFF", n])[0]]
+            if kinds[0] in (1, 2, 5) and not fixture(source, n):
                 placements.add((x, y))
+                if kinds.count(dataitems.ITEM) > 1 and kinds[0] == dataitems.ITEM:  # (a chest with things in it)
+                    containers.add((x, y))
         except (ValueError, OSError, TypeError, IndexError, KeyError):
             pass
     if reached is not None:
@@ -320,7 +325,7 @@ def check(stock, layout, region):
                 for pattern, action in ((r"\b(experience|xp)\b", "xp"),
                                         (r"\d[\d,]*\s*(cp|coins?|ceramics?|pieces|gold)\b", "money")):
                     effects = set(rewards(lines, node))
-                    if action == "money" and "heal" in effects:
+                    if action == "money" and effects & {"heal", "pay"}:  # (a price)
                         continue
                     if re.search(pattern, node["text"], re.I) and action not in effects:
                         warn(f"Warning: mentions {action} with no {action} action on any path", place)
@@ -335,7 +340,7 @@ def check(stock, layout, region):
     for encounter in areastory.encounters(layout):
         tests = {k: encounter[k] for k in ("if", "unless") if k in encounter}
         if tests:
-            nodes.append((tests, (f"Encounter {encounter['group']}", {})))
+            nodes.append((tests, (f"Encounter {', '.join(areastory.group_names(encounter['group']))}", {})))
     for node, place in nodes:
         for text in mistakes(node):
             warn(text, place)

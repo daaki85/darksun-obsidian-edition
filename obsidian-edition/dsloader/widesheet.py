@@ -241,6 +241,10 @@ BLURBS = {
     "torch": "A stick wrapped in pitch-soaked rag, carried in the off hand; it burns about an hour, lighting all "
              "around.",
     "lantern": "An oil flame in thick glass under a metal cap, carried by a handle on top; it lights all around.",
+    "light lantern": "Behind the glass there is no flame, only a Continual Light spell. It needs no oil and shines "
+                     "as white as day.",
+    "dark lantern": "Darkness pours from its black glass, day or night. No torch shines in it, and nobody sees in "
+                    "or out.",
     "light coin": "A coin on a cord, worn at the neck like a necklace. A Continual Light spell on it shines like "
                   "day and never burns out.",
     # pack things by their names (PACK_NAMES); the vulture's by the cooked vulture switch
@@ -339,6 +343,21 @@ BLURBS = {
     "horn": "A horn to blow, its call carrying far over the sands.",
     "seedpod": "A plant's seed pod.",
     "coins": "A handful of coins.",
+    # the Grey Isles' things (areas/sl) and the arena vulture's feather
+    "skimmer key": "A key off a silt skimmer, with the ship stamped on it. There's gray silt in its teeth.",
+    "tally cord": "A salt hauler's cord, with a knot tied for every load. This one is Toma's.",
+    "halfling cure": "An old brew of the halfling healers. It takes a whole flower to make one dose.",
+    "halfling bloom": "The halfling healers' own flower. Only one grows at a time. The stem is wrapped in wet moss.",
+    "old metal helm": "A plain metal helm from the black ruins. A dead man was still holding it.",
+    "living coal": "A coal from a fire that never goes out. It glows brighter with the lid on the jar.",
+    "black earth": "A jar of black earth from the Druid's grove, cool and damp even at noon.",
+    "spring water": "A jar of water from the Druid's spring. It keeps moving, even with the lid on.",
+    "jar of wind": "A jar of wind from the giants' highest ledge. Hold it to your ear, and it sings.",
+    "signet ring": "The seal ring of House Tsalaxa, worn by the head of the house.",
+    "black relic": "A black stone the size of a fist, carved before the silt came. It's from the black ruins.",
+    "face-binder": "An old halfling device, a violet stone set in a ring. They made it to hunt things that steal faces.",
+    "worn mysk": "A clear, limp disk as wide as a face. The halflings made it, long before the silt came.",
+    "feather": "A long gray feather from a carrion bird.",
     "stick": "A stick of wood, rare enough on Athas to be worth picking up.",
     "hoe": "A farmer's hoe, for the dry fields.",
     "silk": "Layers of silk, bound tight: light to wear, yet they turn a blow.",
@@ -364,10 +383,110 @@ BLURBS = {
     "bird": "A small bird.",
     "bust": "A carved stone bust, a head and shoulders.",
 }
+# The mod's items with a name of their own, by the name the game keeps: what each is and where it comes from,
+# in place of its kind's line above. A weapon's trait comes first in the box: with four lines of it (a gythka's, a
+# staff sling's) there is room for one line here, with three (a polearm's) for two, with five (cahulaks') for none.
+# The numbered ones (Lotulis +1) keep their kind's. The same lore as Alagorn's stories (alagorn.py).
+OWN_BLURBS = {
+    "Hayneedle": "A thin dagger cut from a mekillot's shin. The slave who carved it cut a notch in it for "
+                 "every night it took.",
+    "Stillwater": "A bone blade cut from one great rib. It's as smooth as still water, and cool to hold at noon.",
+    "Drakejaw": "An axe with a piece of a drake's jaw for a head. The drake's own teeth are the edge.",
+    "Thornwall": "A long shaft with a great bone hook. A scrap of some rider's cloak is caught on the point.",
+    "Kreenfang": "A gythka blessed by a thri-kreen elder.",
+    "Galefang": "A metal dagger from a mountain shrine. The clerics of the air hung it in the wind for a "
+                "year.",
+    "Greenbright": "An iron blade from the Green Age. It has been sharpened so often that it's half as long as it "
+                   "was.",
+    "Shadowseeker": "The head guard of the Draj slave pens carried this sword. Slaves bought spells to hide "
+                    "from him. He found them anyway.",
+    "Headsman": "A great axe of iron. The executioners of the arena used it until a champion took it from them.",
+    "Linebreaker": "An iron blade on an agafari haft. One man held a city gate with it.",
+    "Ironwhirl": "Two hooked iron blades on a chain. A dead guard in a buried temple wouldn't let go of it.",
+    "Nightsliver": "A sliver of black glass from the lava rifts. It cut the assassin who hid it up his "
+                   "sleeve.",
+    "Searing Blade": "A blade of volcanic glass. The clerics of fire sang over it, and it has been hot ever since.",
+    "Mindshard": "A psionicist shaped this obsidian blade with her mind alone. There isn't a tool mark on it.",
+    "Glasshewer": "An axe with a head chipped from one block of obsidian. A slaver earned it by bringing "
+                  "back forty runaways.",
+    "Emberlash": "Two blades of volcanic glass on a cord of giant's hair. They glow when they're swung.",
+    "Deepbiter": "A stone pick made by a dwarf of the Undermountain. Rock crumbles under it like dry earth.",
+    "Gutterknot": "A knot of agafari root with an iron spike through it. Every gang boss of the Draj warrens has carried it.",
+    "Windlash": "A sling braided with an elf's own hair.",
+    "Skycutter": "A chatkcha of obsidian and crystal, blessed by the clerics of the air. It whistles on its "
+                 "way back to your hand.",
+    "Dunesong": "An elven bow of bone and sinew. The string sings when an arrow leaves it.",
+    "Fine Bow": "A bow that took an old bowyer a whole year to make. He sold it once, and he bought it back "
+                "the next day.",
+    "Chill Arrows": "Arrows with frost on the shafts. The tips are cold enough to burn your fingers.",
+    "Shocking Arrows": "Sparks jump between the tips of these arrows. Pick one up, and it stings your hand.",
+    "Vampiric Arrows": "Arrows with a violet gleam at the tips. They're warm, as if they were alive.",
+    "Inixhide": "Leather cut from the first inix ever broken to harness. A beast trainer of the arena wore it to "
+                "work.",
+    "Chitinward": "A chest plate cut from a cilops' shell. It took a whole thri-kreen pack to bring the beast "
+                  "down.",
+    "Chitinward Arms": "Arm plates cut from a cilops' shell. There are thri-kreen tooth marks in them.",
+    "Chitinward Legs": "Leg plates cut from a cilops' shell. An elf stole them once, and thri-kreen hunters took "
+                       "them back.",
+    "Grey's Scale": "Metal scales the Druid of the Grey Isles enchanted for his newborn son. The boy was "
+                    "stolen away and never wore them.",
+    "Gutterward": "A shield of agafari planks sealed with sewer pitch. It still smells of the Draj warrens.",
+    "Ironbulwark": "An iron shield from the Green Age. A noble once sold a whole village to buy it.",
+    "Arrowbane": "A silver circlet made for a caravan master. Raiders shot at him for years and never hit him.",
+    "Sunking Crown": "The gold crown of a king who ruled before Draj was a city. A few of his gray hairs are "
+                     "caught in it.",
+    "Bracers/Defns": "Wrist cuffs with a spell in them. There are old knife marks across both.",
+    "Ashen Robe": "A preserver's robe, once white. A defiler stole it, and his ash has turned it gray.",
+    "Veiled Robe": "A robe of the Veiled Alliance. The wizard who wore it hid spells in the seams.",
+    "Girdle/Back Def": "A belt made for a templar who was afraid of his own guards. The point of a knife is "
+                       "stuck in the back of it.",
+    "Girdle of Urnst": "A golden belt. Urnst wore it in the old tales, and swords never cut him.",
+    "Boots/Elvenkind": "Soft boots sewn by the desert elves. An elf in these walked through a sleeping camp "
+                       "and left with all its water.",
+    "Boots of Speed": "Boots made for a messenger between the cities. In them he could outrun a crodlu.",
+    "Cloak/Protectn": "A cloak with a spell in its weave. The tailor broke three knives cutting the cloth.",
+    "Cloak/Elvenkind": "A gray cloak of spider silk, woven by the desert elves. A caravan once camped beside "
+                       "an elf in one and never knew.",
+    "Amulet/MagicRes": "An amulet that defilers wear when they fight each other. The stone is cloudy from old "
+                       "magic.",
+    "Ring/Protection": "A ring from the old schools of magic, made before the sorcerer-kings closed them.",
+    "Tome/Understand": "A thick book by an old cleric of water. The writing gets shakier and shakier, and "
+                       "the last page is half empty.",
+    "Warden's Helm": "The helm of Haldren, the last Warden. He wore it when he held a mountain pass alone.",
+    "Warden's Chest": "The breastplate of Haldren, the last Warden. He once walked out of a burning fort in it.",
+    "Warden's Arms": "The arm plates of Haldren, the last Warden. The caravan that was taking them to his "
+                     "tomb never got there.",
+    "Warden's Legs": "The leg plates of Haldren, the last Warden. His squire died trying to save them.",
+    # (the sequel's)
+    "Agafari Sage": "A sword carved from agafari wood. The words cut into the blade could get a slave killed "
+                    "for reading them.",
+    "Sandstrider": "A light stone dagger with an elf's mark on it. A runner won it in a race that lasted "
+                   "three days.",
+    "Drakeclaw Glove": "A glove set with a drake's claws. A thief climbed the walls of Tyr with it.",
+    "Ranger Boots": "Old boots. A ranger crossed the wastes in them for thirty years. The soles are still good.",
+    "Cloud Helm": "A helm from a nest of air drakes, high in the clouds. What was left of its owner was in "
+                  "the nest too.",
+    "Dusk Robe": "A dark robe that a defiler wore for forty years. Leaves curl up and die when it brushes "
+                 "past them.",
+    "Scarab/Protectn": "A dark stone beetle on a gold chain. It was found on a dead man that nothing had dared to "
+                       "touch.",
+    "Ring/Strength": "A ring that feels far too heavy for its size. A stonecutter wore it and worked like two "
+                     "men.",
+    "Steadfast Ring": "A plain ring that belonged to a caravan guard. He lived to be ninety.",
+    "Ring of Insight": "A ring that an old druid wore. People walked for days to ask for his advice.",
+    "Wind Ring": "A ring with a wind of its own. It blows arrows out of the air, and sand into your friends' "
+                 "eyes.",
+    "El's Ring": "The ring of the wizard El, who had a clubfoot. He was quick on his feet when he wore it.",
+    "Belt of Might": "A broad belt with a heavy buckle. The man who wore it once lifted a kank over his head.",
+    "Helm of Might": "An old leather helm from the arena. When its last owner died, it took four guards to "
+                     "carry him out.",
+    "Helm/Contempltn": "A bright metal helm, polished like a mirror. Something in the wastes looked into it and "
+                       "turned to stone.",
+}
 NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
          ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"),
-         ("Cloak/Displacmt", "displacement cloak"))
+         ("Cloak/Displacmt", "displacement cloak"), ("Tome/Understand", "tome"))
 ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
                 ("Chain", "chain"), ("Promere", "chain"), ("Silk", "silk"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
                 ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
@@ -393,7 +512,11 @@ PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": 
               "Book of Focuses": "book", "Book of Guidance": "book", "Personal Diary": "diary", "a diary": "diary",
               "Elder's Bowl": "bowl", "Jar": "jar", "Empty Water Pot": "water pot", "Pot of Water": "pot of water",
               "broken pot": "broken pot", "Grain": "grain", "A pot of grain": "grain", "Heavy bones": "heavy bones",
-              "Hero's Body": "remains", "Holy Relics": "relics", "Orb of Knowledge": "orb", "Horn": "horn", "Seedpod": "seedpod"}  # (story things by name, from the walkthrough)
+              "Hero's Body": "remains", "Holy Relics": "relics", "Orb of Knowledge": "orb", "Horn": "horn", "Seedpod": "seedpod",
+              "Skimmer Key": "skimmer key", "Toma's Tally Cord": "tally cord", "Feather": "feather",
+              **{name: name.lower() for name in ("Halfling Cure", "Halfling Bloom", "Old Metal Helm", "Living Coal",
+                                                 "Black Earth", "Spring Water", "Jar of Wind", "Signet Ring",
+                                                 "Black Relic", "Face-Binder", "Worn Mysk")}}  # (story things by name, from the walkthrough)
 RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire drake hide", "Feyr Teeth": "feyr teeth",
                   "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Key": "rav key", "Egg": "egg",
                   "Berries": "berries", "Groza root": "groza root", "Conch": "conch", "Cork": "cork",
@@ -423,6 +546,7 @@ FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange"
 ITEM_ROW = "<32s24s4s24s224s224s128s40s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading,
 # sentence, INFO, blurb, the full name (FULL_NAMES; empty when the game's is whole)
 FULL_NAMES = {  # (the names the games cut short to fit their small item box, whole on the wide parchment)
+    "Lantern/Light": "Lantern of Continual Light", "Lantern/Dark": "Lantern of Continual Darkness",
     "Ring/Protection": "Ring of Protection", "Cloak/Protectn": "Cloak of Protection",
     "Boots/Elvenkind": "Boots of Elvenkind", "Cloak/Elvenkind": "Cloak of Elvenkind", "Cloak/Displacmt": "Cloak of Displacement",
     "Bracers/Defns": "Bracers of Defense", "Helm/Contempltn": "Helm of Contemplation",
@@ -449,6 +573,8 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
     low = name.lower()  # (the lights, whatever their type says: the sequel's names are capitals)
     if low == "torch":
         return "torch"
+    if low.startswith("lantern/"):
+        return "dark lantern" if low == "lantern/dark" else "light lantern"
     if "lantern" in low:
         return "lantern"
     if low.startswith("eternal light"):
@@ -586,7 +712,7 @@ def item_rows(gd) -> Optional[bytes]:
         heading, sentence, info = trait[:3] if trait else ("", "", "")
         rows[name] = struct.pack(ITEM_ROW, _text(name, 32), _text(shown[:1].upper() + shown[1:], 24), hands,
                                  _text(heading, 24), _text(sentence, 224), _text(info, 224),
-                                 _text(BLURBS.get(blurb, ""), 128), _text(FULL_NAMES.get(name, ""), 40))
+                                 _text(OWN_BLURBS.get(name) or BLURBS.get(blurb, ""), 128), _text(FULL_NAMES.get(name, ""), 40))
     names = b"".join(struct.pack("16s", _text(gd.creature_name(m) if one_hand[m] else "", 16))
                      for m in range(game.PARTY_SIZE))
     return b"DSI4" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))

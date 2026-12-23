@@ -2734,7 +2734,7 @@
   ],
   "items": {
     "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true},
-    "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true},
+    "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true, "icon": "tally-cord"},
     "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"}
   },
   "drafted": {
@@ -2990,7 +2990,7 @@
       "shared": null,
       "items": {
         "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true},
-        "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true}
+        "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true, "icon": "tally-cord"}
       },
       "requires": ["collapsed-tunnel.json", "elven-pass.json", "far-sands.json"],
       "external": ["Night"],

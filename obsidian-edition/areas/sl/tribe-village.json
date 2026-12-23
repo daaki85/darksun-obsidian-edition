@@ -6093,8 +6093,7 @@
                 ]
               }
             }
-          ],
-          "answers": [{"text": "Goodbye."}]
+          ]
         },
         {
           "text": "Our hunters saw you go into the warehouse and come out alone. Our young are still in there. I have nothing to say to you.",
@@ -6481,8 +6480,7 @@
             {"set": "Saw a false face"},
             {"message": "The party gains 3,000 experience points!"},
             {"xp": 3000}
-          ],
-          "answers": [{"text": "Goodbye."}]
+          ]
         }
       ]
     },
@@ -6622,7 +6620,7 @@
     {"visit": "Raiders roll", "every": true, "unless": "Night", "chance": 35, "group": "Lane runners"}
   ],
   "items": {
-    "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true},
+    "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true, "icon": "relic"},
     "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"},
     "javelin": {"base": 1010, "name": "Javelin", "icon": "javelin", "type": "javelin", "value": 50},
     "short-sword": {"base": 1012, "name": "Short Sword", "type": "bone short sword", "value": 10}

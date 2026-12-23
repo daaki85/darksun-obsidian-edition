@@ -638,6 +638,10 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Obsidian Axe", 0xFB61, 2490, 2491, lambda r: recolour(r, AXE_OBSIDIAN)),
     ("Torch", 0xFC05, lightart.TORCH, lightart.TORCH + 1, lambda _: lightart.drawing(lightart.TORCH)),
     ("Lantern", 0xFC01, lightart.LANTERN, lightart.LANTERN + 1, lambda _: lightart.drawing(lightart.LANTERN)),
+    ("Lantern of Continual Light", 0xFC01, lightart.LIGHT_LANTERN, lightart.LIGHT_LANTERN + 1,
+     lambda _: lightart.drawing(lightart.LIGHT_LANTERN)),
+    ("Lantern of Continual Darkness", 0xFC01, lightart.DARK_LANTERN, lightart.DARK_LANTERN + 1,
+     lambda _: lightart.drawing(lightart.DARK_LANTERN)),
     ("Eternal Light Coin necklace", 0x86DD, lightart.COIN, lightart.COIN + 1, lambda _: lightart.drawing(lightart.COIN)),
     # the game's only great axe is its Great Axe +3, its green gem (1, 2) the magic: a plain one's
     # has the handle's mauves there
@@ -673,7 +677,7 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # an earth or fire cleric-warrior's start (weaponchoice.py): the blades in the obsidian axe's blacks
     ("Obsidian Cahulaks", 0xFB5C, 2674, 2675, lambda r: recolour(r, AXE_OBSIDIAN)),
     # the caravan's Cahulaks +2 (worldgear.cahulaks_chunks): its own picture, every pixel of its blades
-    # in the water's colours, where Legcrusher's Cahulaks +1 (the game's object) shines every other in
+    # in the water's colours, where Arant's Cahulaks +1 (the game's object) shines every other in
     # the fire's
     ("Cahulaks +2", 0xFB5C, 2672, 2673, lambda r: glow(r, lambda p, x, y: 210 <= p <= 213, WATER)),
     # the magic cahulaks (worldgear.py): Emberlash, the obsidian cahulaks' with every other pixel of its
