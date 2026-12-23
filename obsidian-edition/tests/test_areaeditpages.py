@@ -47,23 +47,32 @@ class Text(unittest.TestCase):
 
 
 class Undo(unittest.TestCase):
-    """The undo list keeps one copy of what a step didn't change, and undoing gives each step back whole."""
-    def test_steps_share_and_come_back(self):
-        from types import SimpleNamespace
-        from unittest.mock import MagicMock
-        from dsloader import editor
-        layout = {"actors": [{"at": [1, 1]}], "ground": [[0] * 9]}
-        window = SimpleNamespace(layout=layout, history=[], tool=MagicMock(), mode=MagicMock(), draw=MagicMock(),
-                                 catalogue=MagicMock(), brush_hint=MagicMock())
-        for x in (2, 3, 4):
-            editor.Editor.before(window)
-            window.layout["actors"][0]["at"] = [x, 1]
-        self.assertIs(window.history[2]["ground"], window.history[0]["ground"])
-        editor.Editor.undo(window)
-        self.assertEqual(window.layout["actors"], [{"at": [3, 1]}])
-        window.layout["ground"][0][0] = 7  # (a change after an undo stays out of the steps before it)
-        editor.Editor.undo(window)
-        self.assertEqual(window.layout, {"actors": [{"at": [2, 1]}], "ground": [[0] * 9]})
+    def test_steps_go_back_and_on(self):
+        from dsloader.areaeditsteps import MOST, Steps
+        steps, layout = Steps(), {"at": 0, "ground": [[0] * 9]}
+        for x in 1, 2, 3:
+            steps.mark(layout, f"page {x}")
+            layout["at"] = x
+        layout, where = steps.back(layout, "page 4")
+        self.assertEqual((layout["at"], where), (2, "page 3"))
+        layout, _ = steps.back(layout)
+        layout["ground"][0][0] = 7  # (a change after an undo stays out of the other steps)
+        layout, _ = steps.on(layout)
+        self.assertEqual(layout, {"at": 2, "ground": [[0] * 9]})
+        layout, where = steps.on(layout)
+        self.assertEqual((layout["at"], where), (3, "page 4"))
+        self.assertIsNone(steps.on(layout))
+        layout, _ = steps.back(layout)
+        steps.mark(layout)
+        self.assertTrue(steps.same(layout))
+        steps.drop()  # (what came to nothing leaves the redo)
+        self.assertEqual(steps.on(layout)[0]["at"], 3)
+        steps.back(layout)
+        steps.mark(layout)
+        self.assertIsNone(steps.on(layout))
+        for _ in range(MOST + 5):
+            steps.mark(layout)
+        self.assertEqual(len(steps.past), MOST)
 
 
 @unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")

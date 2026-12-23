@@ -12,11 +12,12 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, arealimits, areapiece, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, areaeditrecovery, arealimits, areapiece, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
 from .areaeditscatter import Scatter
+from .areaeditsteps import Steps, keys
 from .areaeditwalls import Walls
 from .areaeditpiece import Pieces
 from .areaeditview import View, HINT
@@ -36,13 +37,6 @@ def change(rows, key, *values):
         rows.append(key + list(values))
 
 
-def kept_copy(layout: dict, last: dict) -> dict:
-    """LAYOUT copied for the undo list; its parts that are the same as in LAST, the step before, are LAST's own (40 whole
-    copies of a big map took 151 MB, and a third of a second each)."""
-    return {key: last[key] if key in last and last[key] == value else copy.deepcopy(value)
-            for key, value in layout.items()}
-
-
 class Editor:
     def __init__(self, root):
         self.root = root
@@ -55,7 +49,8 @@ class Editor:
             root.attributes("-zoomed", True)
         self.layout = self.stock = self.path = None
         self.saved = None
-        self.history = []
+        self.steps = Steps()
+        self.recovery = areaeditrecovery.Recovery(root)
         self.mode = tk.StringVar(value=MODES[0])
         self.donor = tk.StringVar()
         self.show_shadows = True
@@ -77,9 +72,9 @@ class Editor:
         ttk.Label(self.surface, text="Dark Sun area editor", font=("TkDefaultFont", 18, "bold")).pack(pady=10)
         ttk.Label(self.surface, text="Choose your Shattered Lands or Wake of the Ravager folder.").pack(pady=8)
         ttk.Button(self.surface, text="Choose game folder...", command=self.folder).pack(pady=10)
-        for key, action in (("z", self.undo), ("s", self.save)):
-            for letter in (key, key.upper()):  # (a capital with Caps Lock on)
-                root.bind(f"<Control-{letter}>", lambda e, action=action: self.under_dialog() or action())
+        keys(root, lambda: self.under_dialog() or self.undo(), lambda: self.under_dialog() or self.redo())
+        for letter in "sS":  # (a capital with Caps Lock on)
+            root.bind(f"<Control-{letter}>", lambda e: self.under_dialog() or self.save())
         root.bind("<Escape>", lambda e: self.under_dialog() or self.layout and self.escape())
         root.report_callback_exception = self.failed
         root.protocol("WM_DELETE_WINDOW", lambda: self.under_dialog() or self.discard() and root.destroy())
@@ -121,7 +116,7 @@ class Editor:
                                ("Walls", lambda: self.draw_with(self.walls)),
                                ("Scatter", lambda: self.draw_with(self.scattering)),
                                ("Save", self.save), ("Save as", lambda: self.save(True)),
-                               ("Undo", self.undo), ("Doorway", self.door), ("Scripts", self.scripts),
+                               ("Undo", self.undo), ("Redo", self.redo), ("Doorway", self.door), ("Scripts", self.scripts),
                                ("Check area", self.check_area), ("Test from here", self.test_here), ("Shadows", lambda: self.switch("Shadows"))):
             menu.button(bar, label, command, active=label == "Save").grid(row=0, column=len(bar.winfo_children()))
         buttons = bar.winfo_children()
@@ -289,21 +284,24 @@ class Editor:
             if not numbers:
                 raise ValueError("Choose the game folder containing the RGN files.")
             self.start(stock, dict(game=game, source=numbers[0], area=numbers[0], version=1))
-            self.free_areas()
+            if not self.recover():
+                self.free_areas()
         except ERRORS as e:
             messagebox.showerror("Cannot open game", str(e))
 
-    def start(self, stock, layout, path=None):
+    def start(self, stock, layout, path=None, compiled=True):
         borrowed = areaart.Imports(stock)
         region, _ = stock.build(layout, borrowed=borrowed)
         chunks = dict(stock.scripts)
         areas.doorway(chunks, layout)
-        areastory.compile_story(borrowed, region, chunks)
+        if compiled:  # (a map brought back may be half made)
+            areastory.compile_story(borrowed, region, chunks)
         if self.stock is not stock:
             self.workspace(Menu(stock))
         self.stock, self.layout, self.path = stock, layout, path
         self.saved = copy.deepcopy(layout) if path or layout["area"] == layout["source"] else None
-        self.history.clear()
+        self.steps.clear()
+        self.recovery.forget()
         self.selected = None
         self.collection = None
         self.borrowing = False
@@ -721,6 +719,7 @@ class Editor:
                 return
             gff.write_atomic(str(path), layoutfile.text(self.layout).encode())
             self.saved, self.path = copy.deepcopy(self.layout), path
+            self.recovery.forget()
             self.status.set(f"Saved {path}")
         except ERRORS as e:
             messagebox.showerror("Cannot save layout", str(e))
@@ -861,41 +860,106 @@ class Editor:
 
     def drop_door(self):
         self.door_drag = None
-        if self.history[-1] == self.layout:
-            self.history.pop()
-        else:
+        if not self.nothing_done():
             try:
                 areas.doorway(dict(self.stock.scripts), self.layout)
             except ERRORS as e:
-                self.undo()
+                self.take_back()
                 return messagebox.showerror("Check the doorway", str(e))
+            self.keep()
         self.hint()
 
     def before(self):
-        self.history.append(kept_copy(self.layout, self.history[-1] if self.history else {}))
-        self.history = self.history[-40:]
+        """The layout is about to change: a step for Undo."""
+        self.steps.mark(self.layout)
+
+    def nothing_done(self):
+        """Drop the step just marked if it changed nothing."""
+        same = self.steps.same(self.layout)
+        if same:
+            self.steps.drop()
+        return same
+
+    def take_back(self):
+        """Leave out the change just marked, as one that can't stand. It isn't there to redo."""
+        self.put_back(self.steps.drop())
 
     def undo(self):
-        if self.history:
-            self.door_drag = self.pending = None
-            self.selected = None
-            self.layout = copy.deepcopy(self.history.pop())  # (a step before it may share its parts)
-            brush = self.tool.get()
-            self.draw()
-            if self.mode.get() == "Shadows":
-                return
-            self.catalogue()
-            self.tool.set(brush)
-            self.brush_hint()
+        if self.under_way():
+            return
+        self.travel(self.steps.back, "undo")
+
+    def redo(self):
+        if not self.under_way():
+            self.travel(self.steps.on, "redo")
+
+    def travel(self, way, word):
+        found = way(self.layout) if self.layout else None
+        if not found:
+            self.root.bell()
+            return self.status.set(f"Nothing to {word}.")
+        self.put_back(found[0])
+        self.keep()
+        self.status.set(f"{len(self.steps.past)} to undo   |   {len(self.steps.future)} to redo")
+
+    def under_way(self):
+        """Let go of a stroke or a drag that the button still holds."""
+        if self.drawing and self.drawing.points:
+            self.drawing.points = []
+            self.map.delete("cliff")
+        elif self.door_drag or self.pending and self.mode.get() != "Objects":
+            self.take_back()  # (these mark their step at the press)
+        elif self.pending:
+            self.pending = None
+            self.map.delete("preview")
+        else:
+            return False
+        return True
+
+    def put_back(self, layout):
+        self.door_drag = self.pending = None
+        self.selected = None
+        self.layout = layout
+        brush = self.tool.get()
+        self.draw()
+        if self.mode.get() == "Shadows":
+            return
+        self.catalogue()
+        self.tool.set(brush)
+        self.brush_hint()
 
     def commit(self):
         try:
             self.draw()
-            return True
         except ERRORS as e:
-            self.undo()
+            self.take_back()
             messagebox.showerror("Cannot make this change", str(e))
             return False
+        if not self.nothing_done():
+            self.keep()
+        return True
+
+    def keep(self):
+        """A copy for after a crash (areaeditrecovery)."""
+        self.recovery.later(lambda: (self.path, self.layout, self.saved))
+
+    def recover(self):
+        """Offer what an editor that was cut off had not saved. True if it is on the screen."""
+        for file, held in areaeditrecovery.left(self.stock.game):
+            layout, path = held["layout"], held["path"] and Path(held["path"])
+            if not messagebox.askyesno(
+                    "Unsaved map", f"The area editor closed with unsaved changes to {path.name if path else 'a new map'}, "
+                    f"area {layout['area']}. Bring them back?\n\nNo deletes them."):
+                file.unlink()
+                continue
+            if areaart.needs_other(layout) and not self.other_game():
+                return False
+            self.start(self.stock, layout, path, compiled=False)
+            self.saved = held["saved"]
+            self.recovery.adopt(file)
+            self.status.set("Your unsaved map is back. Save it to keep it.")
+            return True
+        return False
 
     def rename(self):
         old = self.files.get("RNME", self.layout["area"]).rstrip(b"\0").decode("cp437")
@@ -1663,7 +1727,7 @@ class Editor:
             try:
                 self.finish_stroke()
             except ValueError as e:
-                self.undo()
+                self.take_back()
                 return messagebox.showerror("Brush", str(e))
             if self.mode.get() == "Shadows":
                 self.save_shadows()
