@@ -182,9 +182,11 @@ NAME_READS = (0x5E496, 0x768A3, 0x7B036, 0x7B081, 0x98CAA, 0x9A227, 0x9A252)
 # DSCLOG2's ITEM_NAMES (its header's +196, NAMES_ROOM of NAME_KEPT bytes, written by the Loader as it
 # attaches) are names 256 on. The mod's own come first, each at 256 + its Shattered Lands entry less
 # names.OWN (so the mod's Short Sword, SL's 144h, is 258).
-NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 162, 16
-# The last name (417) spans two storage rows. 418 remains an unnamed item.
-NAME_STORAGE_ROWS = NAMES_ROOM + 1
+NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 166, 16
+# The Eternal Light Coin's name (417) spans two storage rows, so 418, which items in older games hold for "no
+# name", stays an unnamed item. A helper from before the continual lanterns has the rows to there, or to 417.
+LONG_NAME, NO_NAME = 417, 418
+NAME_STORAGE_ROWS = NAMES_ROOM
 RAV_TSR_NAMES_OFF, TSR_NAMES_COUNT = 196, 198  # (DSCLOG2's NAMES_OFF; DSCLOG's +196 is THING_GONE: RAV_ keeps the header test on DSCLOG's fields)
 # The party transfer's keepsakes' names (ravitems) after the mod's, names.EXTRA (59 since the Chitinward's three,
 # 2026-11-30) of them: at 50 they took the places of the last six, the Ravager weapons' (Great Sword, Lotulis,
@@ -195,11 +197,11 @@ KEEPSAKE_NAMES_FIRST = NAMES_GAME + 59
 
 # Names of the sequel's own for its items of a power of their own that the game showed plainly ("Longsword",
 # "Ring"...), and for what the party transfer makes of Shattered Lands' named rings, belt and helms (the user's,
-# 2026-11-30: "can we give these names?"): the last RAV_NAMES_ROOM places of ITEM_NAMES, so the keepsakes' end
+# 2026-11-30: "can we give these names?"): the RAV_NAMES_ROOM places of ITEM_NAMES before NO_NAME, so the keepsakes' end
 # before them. Each object of RAV_NAMED is given its name (ravobjects.named): its OBJEX.GFF record (an object
 # mend), ravgear's placed copies and the transfer's items. 15 letters at most (NAME_KEPT), as the game's own.
 RAV_NAMES_ROOM = 18
-RAV_NAMES_FIRST = NAMES_GAME + NAMES_ROOM - RAV_NAMES_ROOM  # (400)
+RAV_NAMES_FIRST = NO_NAME - RAV_NAMES_ROOM  # (400)
 RAV_NAMES = (b"Agafari Sage", b"Sandstrider", b"Drakeclaw Glove", b"Ranger Boots", b"Scarab/Protectn",
              b"Ring/Strength", b"Cloud Helm", b"Dusk Robe", b"Steadfast Ring", b"Ring of Insight", b"El's Ring",
              b"Wind Ring", b"Belt of Might", b"Helm of Might", b"Helm/Contempltn")
@@ -223,13 +225,17 @@ def rav_name(text: bytes) -> int:
 def mod_name(sl_entry: int) -> int:
     """The sequel's name number for the mod's Shattered Lands name entry SL_ENTRY (names.OWN on)."""
     from . import names
-    from . import worldgear
+    from . import tome, worldgear
     # 315–399 are saved transfer names. Old full tables returned 416 for unnamed
     # keepsakes, so that slot must still display an empty name.
     if sl_entry == worldgear.LANTERN_NAME:
         return 415
     if sl_entry == worldgear.LIGHT_COIN_NAME:
-        return 417
+        return LONG_NAME
+    if sl_entry in (worldgear.LIGHT_LANTERN_NAME, worldgear.DARK_LANTERN_NAME):
+        return NO_NAME + 1 + sl_entry - worldgear.LIGHT_LANTERN_NAME
+    if sl_entry == tome.MANUAL_NAME:
+        return NO_NAME + 3
     return NAMES_GAME + sl_entry - names.OWN
 
 
@@ -247,7 +253,7 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
     out = bytearray(NAME_STORAGE_ROWS * NAME_KEPT)
     for entry, name in names.NAMES.items():
         at = (mod_name(entry) - NAMES_GAME) * NAME_KEPT
-        width = 2 * NAME_KEPT if mod_name(entry) == NAMES_GAME + NAMES_ROOM - 1 else NAME_KEPT
+        width = 2 * NAME_KEPT if mod_name(entry) == LONG_NAME else NAME_KEPT
         if len(name) >= width:
             raise ValueError(f"item name exceeds its storage: {name!r}")
         out[at:at + width] = name.ljust(width, b"\0")
@@ -2748,7 +2754,12 @@ BOX_TALL = (1050, 2036, 2075, 2078, 2087, 2236, 2238, 2239, 2308, 2312, 2313, 23
             2325, 2326, 3531, 3734, 3898, 3899, 3900, 3901, 3923, 3931, 3992, 19903, 19904, 19906, 22496, 22498,
             22510, 22512, 22570, 22572, 22670, 22674, 22676,
             533, 703, 744, 809, 813, 817, 1047, 1049, 1480, 1483, 1744, 1746, 1749, 2211, 2240, 2315, 2317, 2324,
-            2443, 3108, 3448, 3692, 3743, 3895)
+            2443, 3108, 3448, 3692, 3743, 3895,
+            # the drawn icons (ravgear.ART's), and the magic weapons a party brings from Shattered Lands (icons.BOX_TALL's)
+            19950, 19951, 19952, 19953, 19954, 19955,
+            22446, 22492, 22508, 22534, 22558, 22574, 22576, 22672, 22678, 22680, 22682, 22684, 22686, 22688, 22690,
+            22692, 22694, 22696, 22698, 22700, 22702, 22704, 22706, 22708, 22710, 22712, 22714, 22716, 22718, 22720,
+            22722, 22724)
 
 
 def box_copies(chunks: gff.Chunks) -> gff.Chunks:
@@ -2789,7 +2800,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     unless ravicons.SKIP is; and the magic items glowing as Shattered Lands' (GLOWS(the copy's chunks so far):
     ravglow's) unless ravglow.SKIP is; and always the item box's small copies of the tall weapon pictures
     (box_copies; BOX_DONE in DONE) and Wall of Ash (ashart), even without the new spells."""
-    from . import ashart, elvenevenings, icons, ravitems, ravscripts, tyrfeyrs
+    from . import ashart, elvenevenings, icons, itemart, ravitems, ravscripts, tyrfeyrs
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
     if types is None or len(types) != GAME_TYPES * TYPE_SIZE:
@@ -2847,10 +2858,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         new[TYPES_CHUNK] = bytes(table)
         # The picture object's embedded type may have come from a transferred party.
         from . import dataitems, lightart
-        key = ("RDFF", ravitems.own_object(lightart.LANTERN))
-        if key in new:
+        waist = bytes(table[LANTERN_TYPE * TYPE_SIZE:(LANTERN_TYPE + 1) * TYPE_SIZE])
+        for key in (("RDFF", ravitems.own_object(obj)) for obj in lightart.LANTERNS):
+            if key not in new:
+                continue
             records, end = dataitems.records(new[key])
-            waist = bytes(table[LANTERN_TYPE * TYPE_SIZE:(LANTERN_TYPE + 1) * TYPE_SIZE])
             new[key] = dataitems.chunk([r._replace(data=waist) if r.kind == TYPE_KIND_RECORD
                                        and r.number == LANTERN_TYPE else r for r in records], end)
     if arrows and ravarrows.SKIP not in skip:  # (the spell arrows a Spellarcher makes: DSCLOG2's SPELL ARROWS)
@@ -2883,6 +2895,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(ravglow.SKIP)
+    new.update(itemart.sequel_pictures(new))  # (a transferred party's items', drawn for the sequel: itemart)
     made = box_copies({**chunks, **new})  # (after the glows: the item box's copies of the pictures as they now are;
     if made:                               #   always, as DSCLOG2's BOX_PICS asks for them)
         new.update(made)

@@ -44,7 +44,7 @@ import os
 import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import gff, lightart, namedicons
+from . import gff, itemart, lightart, namedicons
 from .files import find_file
 
 OBJECTS_FILE = "SEGOBJEX.GFF"
@@ -68,7 +68,7 @@ SKY = (46,)  # white, `shining` with the water's blues: the air's (Windlash, Gal
 # shine in all four too (only Bloodwrath in the fire's) (the user's ask, 2026-11-25)
 RAVAGER_SHINE: Dict[str, Tuple[int, ...]] = {
     "Lotulis +1": GREEN, "Lotulis +2": WATER, "Double Spear +1": GREEN, "Double Spear +2": FIRE,
-    "Trikal +1": WATER, "Trikal +2": WATER, "Great Sword +2": WATER, "Great Sword +3": WATER,
+    # (the Trikals and the Great Swords +2 and +3 are drawn, itemart: in the same water)
     "Darts +1": GREEN, "Javelin +1": GREEN}
 
 Rows = List[List[Optional[int]]]
@@ -615,12 +615,6 @@ def darts_icon(_rows: Rows = None) -> Rows:
     return drawn(DART, {"G": 213, "g": 211, "S": 139, "R": 202, "r": 135}, ((0, 3), (4, 0)), (17, 16))
 
 
-def ironwhirl_icon(rows: Rows) -> Rows:
-    """Ironwhirl (worldgear.py): the metal cahulaks', every pixel of its blades' greys in the fire
-    colours, their blue edges kept (Emberlash and the Cahulaks +1 burn every other pixel)."""
-    return glow(recolour(rows, LIGHT_TO_METAL), lambda p, x, y: p in (209, 210, 213, 215), FIRE)
-
-
 ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Short Sword", 0xFC0A, 2427, 2432, shorter_blade),
     ("Inixhide", 0xFC02, 2428, 2433,
@@ -631,13 +625,17 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Ring of Protection +1", 0xFA1C, 2431, 2436, lambda r: glow(r, lambda p, x, y: p == 0x3A, WATER)),
     ("Bone Helm", 0xFC03, 2437, 2438, lambda r: recolour(r, BONE)),
     ("Kreenfang", 0xFC0D, 2446, 2447, lambda r: glow(r, lambda p, x, y: p in BLADE, GREEN)),
-    ("Shadowseeker", 0xFC0A, 2448, 2449, lambda r: shining(shorter_blade(r), lambda p, x, y: p in BLADE, NIGHT_STEEL)),
+    ("Shadowseeker", 0xFC0A, 2448, 2449, itemart.drawing("shadowseeker")),
     ("Bone Short Sword", 0xFC0C, 2419, 2420, shorter_blade),
     ("Bone Axe", 0xFB61, 2421, 2422, lambda r: recolour(r, AXE_BONE)),
     ("Obsidian Short Sword", 0xFC0B, 2488, 2489, shorter_blade),
     ("Obsidian Axe", 0xFB61, 2490, 2491, lambda r: recolour(r, AXE_OBSIDIAN)),
     ("Torch", 0xFC05, lightart.TORCH, lightart.TORCH + 1, lambda _: lightart.drawing(lightart.TORCH)),
     ("Lantern", 0xFC01, lightart.LANTERN, lightart.LANTERN + 1, lambda _: lightart.drawing(lightart.LANTERN)),
+    ("Lantern of Continual Light", 0xFC01, lightart.LIGHT_LANTERN, lightart.LIGHT_LANTERN + 1,
+     lambda _: lightart.drawing(lightart.LIGHT_LANTERN)),
+    ("Lantern of Continual Darkness", 0xFC01, lightart.DARK_LANTERN, lightart.DARK_LANTERN + 1,
+     lambda _: lightart.drawing(lightart.DARK_LANTERN)),
     ("Eternal Light Coin necklace", 0x86DD, lightart.COIN, lightart.COIN + 1, lambda _: lightart.drawing(lightart.COIN)),
     # the game's only great axe is its Great Axe +3, its green gem (1, 2) the magic: a plain one's
     # has the handle's mauves there
@@ -676,12 +674,10 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # in the water's colours, where Arant's Cahulaks +1 (the game's object) shines every other in
     # the fire's
     ("Cahulaks +2", 0xFB5C, 2672, 2673, lambda r: glow(r, lambda p, x, y: 210 <= p <= 213, WATER)),
-    # the magic cahulaks (worldgear.py): Emberlash, the obsidian cahulaks' with every other pixel of its
-    # blades in the fire colours (its embers); Ironwhirl, the metal cahulaks' with its greys
-    # all burning (ironwhirl_icon)
-    ("Emberlash", 0xFB5C, 2676, 2677,
-     lambda r: glow(recolour(r, AXE_OBSIDIAN), lambda p, x, y: 208 <= p <= 212 and (x + y) % 2 == 0, FIRE)),
-    ("Ironwhirl", 0xFB5C, 2678, 2679, ironwhirl_icon),
+    # the magic cahulaks (worldgear.py), drawn: Emberlash, black glass with embers inside; Ironwhirl, iron
+    # hooks on a chain
+    ("Emberlash", 0xFB5C, 2676, 2677, itemart.drawing("emberlash")),
+    ("Ironwhirl", 0xFB5C, 2678, 2679, itemart.drawing("ironwhirl")),
     # the circlet and the crown (worldgear.py), drawn; on the map, the Ring's
     ("Arrowbane", 0xFA1C, 2514, 2515, circlet_icon),
     ("Sunking Crown", 0xFA1C, 2516, 2517, crown_icon),
@@ -720,8 +716,7 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
      lambda r: glow(shorter_blade(r), lambda p, x, y: (p in BLADE or p in (208, 209, 210)) and (x + y) % 2 == 0, MIND)),
     ("Stillwater", 0xFC0C, 2568, 2569,
      lambda r: glow(shorter_blade(r), lambda p, x, y: p in (0x92, 0x94, 0x98, 0x9C) and (x + y) % 2 == 0, WATER)),
-    ("Linebreaker", 0xFB5E, 2570, 2571,
-     lambda r: glow(recolour(r, LIGHT_TO_METAL), lambda p, x, y: p in LIGHT_TO_METAL.values() and (x + y) % 2 == 0, WATER)),
+    ("Linebreaker", 0xFB5E, 2570, 2571, itemart.drawing("linebreaker")),
     ("Thornwall", 0xFB5E, 2572, 2573, namedicons.sprite(namedicons.THORNWALL, GREEN)),
     # the bone and obsidian Great Axes (weaponchoice.py): the Great Axe +3's, without its green gem,
     # its teal head in the bone long sword's whites and the obsidian long sword's greys
@@ -762,7 +757,9 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # blessed it)
     ("Hayneedle", 0xFB60, 2590, 2591, namedicons.sprite(namedicons.HAYNEEDLE, WATER)),
     ("Nightsliver", 0xFB60, 2592, 2593, namedicons.sprite(namedicons.NIGHTSLIVER, FIRE)),
-    ("Dunesong", 0xFC07, 2594, 2595, lambda r: glow(r, lambda p, x, y: 210 <= p <= 214 and (x + y) % 2 == 0, WATER)),
+    ("Dunesong", 0xFC07, 2594, 2595, itemart.drawing("dunesong")),
+    # the Spellarcher's bow (spellarrows.FINE_BOW), drawn: no magic, so no glint
+    ("Fine Bow", 0xFC07, itemart.FINE_BOW, itemart.FINE_BOW + 1, itemart.drawing("fine-bow")),
     ("Skycutter", 0xFC0E, 2596, 2597, lambda r: shining(r, lambda p, x, y: 158 <= p <= 162 and (x + y) % 2 == 0, SKY)),
     # Wake of the Ravager's weapon kinds (worldgear.py): on the map, the obsidian Long Sword, the Gythka,
     # the Quarterstaff and the Chatkcha
@@ -788,12 +785,12 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # own of that item shines in (RAVAGER_SHINE; one it hasn't, as its kind's)
     ("Double Spear +1", 0xFC05, 2702, 2703, burning(double_spear_icon, BLADE_METAL, shine=RAVAGER_SHINE["Double Spear +1"])),
     ("Double Spear +2", 0xFC05, 2704, 2705, burning(double_spear_icon, BLADE_METAL, False, RAVAGER_SHINE["Double Spear +2"])),
-    ("Trikal +1", 0xFC05, 2706, 2707, burning(trikal_icon, BLADE_METAL, shine=RAVAGER_SHINE["Trikal +1"])),
-    ("Trikal +2", 0xFC05, 2708, 2709, burning(trikal_icon, BLADE_METAL, False, RAVAGER_SHINE["Trikal +2"])),
+    ("Trikal +1", 0xFC05, 2706, 2707, itemart.drawing("trikal-plus1")),
+    ("Trikal +2", 0xFC05, 2708, 2709, itemart.drawing("trikal-plus2")),
     ("Lotulis +1", 0xFC0D, 2710, 2711, burning(lotulis_icon, tuple(GYTHKA_STONE.values()), shine=RAVAGER_SHINE["Lotulis +1"])),
     ("Lotulis +2", 0xFC0D, 2712, 2713, burning(metal_lotulis_icon, LOTULIS_METAL, False, RAVAGER_SHINE["Lotulis +2"])),
-    ("Great Sword +2", 0xFC0A, 2714, 2715, burning(longer_blade, SWORD_METAL, shine=RAVAGER_SHINE["Great Sword +2"])),
-    ("Great Sword +3", 0xFC0A, 2716, 2717, burning(longer_blade, SWORD_METAL, False, RAVAGER_SHINE["Great Sword +3"])),
+    ("Great Sword +2", 0xFC0A, 2714, 2715, itemart.drawing("great-sword-plus2")),
+    ("Great Sword +3", 0xFC0A, 2716, 2717, itemart.drawing("great-sword-plus3")),
     # the obsidian lotulis (fire clerics') and the bone great sword (water clerics': the bone Long
     # Sword's, longer: cut a row higher, above its guard) (the user's, 2026-11-25), and their +1s: the lotulis' blades burning, the
     # sword's blade in the water's colours (as Hayneedle's: a water cleric prayed over it)
@@ -843,6 +840,8 @@ SHINE: Tuple[Tuple[str, int, Callable[[Rows], Rows], Optional[int]], ...] = (
     ("Light of Dawn", 30008, lambda r: glow(r, lambda p, x, y: p in (58, 66, 200) and (x + y) % 2 == 0, WATER), 2654),
     ("El's Ring", 30012, lambda r: glow(r, lambda p, x, y: p in (58, 66, 200) and (x + y) % 2 == 0, WATER), 2655),
     ("Orb of Knowledge", 31014, lambda r: glow(r, lambda p, x, y: 208 <= p <= 211, WATER), None),
+    # the Gythka +2 (worldgear.ELVEN_GYTHKA), drawn: it had the game's Gythka +1's picture
+    ("Gythka +2", 2534, itemart.drawing("gythka-plus2"), None),
     # the game's magic items with only a pixel or two in a cycled run, a glint too small to see: every other
     # pixel of their brightest shades in that run as well (ravglow gives the sequel's the same rule, so an
     # item that crosses glows alike in both games: the user's, 2026-11-29)
@@ -1632,7 +1631,7 @@ def which(rec: bytes) -> Optional[str]:
     Cloak by their types, the rings by their names and plus, Inixhide (Leather Chest Armor +1) by its type and plus,
     and Kreenfang by its type, plus and name entry (arms.GYTHKA_NAME: the Elven Leader carries a plain-named Gythka
     +1, made +2 only with world magic on)."""
-    from . import arms, game, npcitems, ring
+    from . import areaitems, arms, game, npcitems, ring
     if len(rec) < game.ITEM_SIZE:
         return None
     kind, = struct.unpack_from("<H", rec, game.ITEM_TYPE)
@@ -1661,6 +1660,8 @@ def which(rec: bytes) -> Optional[str]:
         return "Hayneedle" if plus == 1 else "Bone Dagger" if plus == 0 else None
     if kind == 17 and plus == 2:
         return "Nightsliver"
+    if kind == 1 and struct.unpack_from("<H", rec, game.ITEM_NAME)[0] == game.FINE_BOW_NAME:
+        return "Fine Bow"
     if kind == 1 and plus == 1:
         return "Dunesong"
     if kind == game.BACK_GIRDLE_TYPE:
@@ -1729,8 +1730,9 @@ def which(rec: bytes) -> Optional[str]:
         return MAGIC_KINDS[kind]
     if kind == game.GYTHKA_TYPE and plus == 1 and struct.unpack_from("<H", rec, game.ITEM_NAME)[0] == arms.GYTHKA_NAME:
         return "Kreenfang"  # (by its name too: the Elven Leader's Gythka +1, +2 only with world magic, isn't)
-    if kind == game.CLOAK_TYPE:
-        return "Cloak of Protection +1"
+    if kind == game.CLOAK_TYPE:  # (a layout's, Draj's +2, has its own picture: areaitems)
+        obj = -struct.unpack_from("<h", rec, 0)[0]
+        return None if areaitems.OBJECT_FIRST <= obj < areaitems.OBJECT_FIRST + 300 else "Cloak of Protection +1"
     if ring.is_ring(rec) and plus == 1:
         name, = struct.unpack_from("<H", rec, game.ITEM_NAME)
         if name == ring.NAME_ENTRY:

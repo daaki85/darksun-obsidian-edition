@@ -234,9 +234,9 @@ _FOUNTAIN_NOW = (gpl.encode_op((TEST, [("expr", ["(", *_zone(*FOUNTAIN_ROOM), ")
 # field leads to it, 2026-11-11), only its kind (field 72, the item's +00h: minus the object it
 # was made from, which items of a kind share), so the test leaves out every kind held in a hand
 # whose type isn't a melee weapon (+00h without 1: bows, slings, chatkchas, shields, the Storm
-# Ring), the game's and the Loader's (its magic items: Skycutter, Dunesong, Gutterward, Windlash)
+# Ring), the game's and the Loader's (its magic items: Skycutter, Dunesong, the Fine Bow, Gutterward, Windlash)
 HELD, KIND = ("field", 0x802B, [85]), ("field", 0x802B, [72])
-NOT_MELEE = (-31010, -30016, -2646, -2644, -2596, -2594, -2586, -2533, -2498, -1604, -1189, -1039,
+NOT_MELEE = (-31010, -30016, -2748, -2646, -2644, -2596, -2594, -2586, -2533, -2498, -1604, -1189, -1039,
              -1020, -1017, -1016, -1015, -1010)
 _MELEE_WAS = bytes.fromhex("18e2b1802b0155d78f03e1" "3e0a8f")
 # what the game does on finding it (the flag at 14:3 set, command 41h naming it 2Ch: the item the

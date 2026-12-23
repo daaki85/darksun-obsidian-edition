@@ -328,12 +328,12 @@ class SpellRollTests(unittest.TestCase):
         return g, log
 
     @staticmethod
-    def roll(face, sides, level, parent_code, effect=0, count=1):
+    def roll(face, sides, level, parent_code, effect=0, count=1, under=0):
         """The dice routine's 1dSIDES (one die of its COUNT) showing FACE, called by a spell's routine cast at
-        LEVEL on combatant 0, EFFECT in its [BP-2], PARENT_CODE after the call."""
+        LEVEL on combatant 0, EFFECT in its [BP-2], PARENT_CODE after the call, UNDER the word below the dice's arguments."""
         record = bytearray(dicelog.Entry.SIZE)
         struct.pack_into("<H", record, 6, (face - 1) * 0x8000 // sides + 1)
-        struct.pack_into("<2H", record, 20, count, sides)  # (the dice routine's own arguments)
+        struct.pack_into("<3H", record, 20, count, sides, under)  # (the dice routine's own arguments, then UNDER)
         struct.pack_into("<H", record, 48 + 0x14 - 2, level)
         record[104:104 + len(dicelog.DICE_SITE)] = dicelog.DICE_SITE
         record[128:128 + len(parent_code)] = parent_code
@@ -377,11 +377,15 @@ class SpellRollTests(unittest.TestCase):
         self.assertEqual(log._power_lasts(234, "6d6 = 6"), "")  # (only a monster's power is said so)
 
     def test_dispel_magic(self):
-        """Dispel Magic at level 7 on Slig's Blessed (no such effect listed: nothing to weigh), as SL's line."""
+        """Dispel Magic at level 7 on Slig's Blessed, by the chance the game pushed before its d100, as SL's line. On
+        2026-12-23 the line worked the chance out itself and said "dispelled" of Turn Undead's fear, which stayed."""
         _, log = self.make()
-        e = self.roll(60, 100, 7, bytes.fromhex("83c4045a3bd07c138a46"), effect=7)
-        self.assertEqual(log.describe(e), ["    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less "
-                                           "(50 + 5 x 7) -> dispelled"])
+        code = bytes.fromhex("83c4045a3bd07c138a46")
+        self.assertEqual(log.describe(self.roll(60, 100, 7, code, effect=7, under=85)),
+                         ["    Dispel Magic on Slig's Blessed: d100 = 60, needs 85 or less (50 + 5 x 7) -> dispelled"])
+        self.assertEqual(log.describe(self.roll(75, 100, 6, code, effect=7, under=45)),
+                         ["    Dispel Magic on Slig's Blessed: d100 = 75, needs 45 or less "
+                          "(50 + 5 x 6 - 5 x 7 (its caster's level)) -> stays"])
 
     def test_abjure(self):
         """Abjure at level 5 on a summoned creature (kind 14) of level 6, both on its sheet at the sequel's
@@ -1592,6 +1596,11 @@ class EffectTests(unittest.TestCase):
             g.mem[at:at + len(name)] = name.encode()
         got = ravlog.effect_names(g, load)
         self.assertEqual((got[5], got[1], 12 in got), ("Armor", "Acid", False))
+        # the new spells' records are past the game's own, which writes there as it runs
+        at = load * 16 + ravlog.EFFECT_RECORDS + ravspells.GRACE_EFFECT * ravlog.EFFECT_RECORD
+        g.mem[at:at + 6] = b"C\x15\0\2\0\2"
+        got = ravlog.effect_names(g, load)
+        self.assertEqual((got[5], got[ravspells.GRACE_EFFECT]), ("Armor", "Cat's Grace"))
         g.mem[load * 16 + ravlog.EFFECT_RECORDS + 7 * ravlog.EFFECT_RECORD] = 0xFF  # (not names: none)
         self.assertEqual(ravlog.effect_names(g, load), {})
 

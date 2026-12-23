@@ -566,8 +566,8 @@ clock (`OPEN_SKY`: the region maps read from the RGN files, any case, by `files.
 Gemfields and the serfs' field count as open); roofed rooms and caves take the fixed warm `INDOOR_NIGHT` from 18:00
 to 06:00 and the plain palette by day. The leader's square decides for the whole view.
 
-**Carried lights.** Three new items, drawn once for both games (`lightart.py`: objects 2750 torch, 2752 lantern,
-2754 Eternal Light Coin, 8-bit indexed PNGs beside the module; the sequel's own numbers through
+**Carried lights.** Five new items, drawn once for both games (`lightart.py`: objects 2750 torch, 2752 lantern,
+2754 Eternal Light Coin, 2758 and 2760 the Lanterns of Continual Light and Continual Darkness, 8-bit indexed PNGs beside the module; the sequel's own numbers through
 `ravitems.own_object`). Where each counts (`lightslot.SLOTS`): a torch in either hand, the lantern in its own
 square or, in an older save, the girdle, the coin at the neck. `nighttint.carriers` gives each of the four party
 figures its strongest (1 torch, 2 lantern, 3 coin); the helpers draw a pool round each (`dos/carrier_light.inc`, SL;
@@ -579,6 +579,19 @@ radii and tables, the map's wicks (4) and coals (5) too, are `dos/light_sizes.in
 the same pools over the whole wider map. The sequel's one-light stamp
 covers the torch and the lantern (`STAMP_KINDS`, sized by the lantern's radius); a lone coin goes the way of two
 lights, `light_row`.
+
+**Continual light and darkness.** The Lantern of Continual Light is the coin's kind (3). Continual darkness is kind 6:
+its radii are the coin's (`dark_radius`, after the mark `DARK` in `light_sizes.inc`; a helper without the mark gets no
+dark), its tables the ninth to eleventh pages (`DARK_PAGE`; `nighttint.DARK_BANDS`: 0.6, 0.46 and 0.36 of the hour's
+colour, edge to core). `dark_row` runs after `light_row` has put the row's lights in: it marks continual light's
+pixels, darkens the rest and puts a pixel in both back to the hour's own table. The pass runs by day too while anyone
+wears the dark. Outside the party, `nighttint.bearers` gives the light to every living foe that wears one (`people.py` puts
+it on in Shattered Lands; the sequel's people aren't dressed by the Loader, so there a foe that carries one counts),
+never to a neutral, who may be a merchant with one the party sold. `worldlights.dark_things` marks who stands in it with
+40h (`IN_DARK`) in the thing's kind byte ([the rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)).
+The night pass keeps bit 40h of the graphics controller's mode register set while it reads and writes the planes
+(`4005h`, not `0005h`): with it off the VGA isn't in 256 colours, and a pass as long as the dark's now and then showed a
+frame of stripes in DOSBox.
 
 **The lantern square** (`lightslot.py`, `dos/inventory_light.inc`). The inventory (`WIND` 13500) gets a 15th
 worn square: form `APFM` 11271 at (57,141) below the waist, a copy of the girdle's form (11221), item slot 55
