@@ -81,6 +81,7 @@ class WithoutPillow(unittest.TestCase):
                          areatiles.differences(region, numbers, PALETTE))
 
 
+@unittest.skipUnless(SL, "needs Shattered Lands' files (DSUN_SL)")
 class OurMaps(unittest.TestCase):
     def test_every_map_fits_the_page(self):
         stock = areas.Stock(SL, "sl", os.environ.get("DSUN_WOTR"))
