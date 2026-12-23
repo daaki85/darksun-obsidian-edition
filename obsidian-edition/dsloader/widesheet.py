@@ -410,7 +410,7 @@ OWN_BLURBS = {
     "Chill Arrows": "Arrows with a wizard's spell inside. The tips are cold, and frost grows on the shafts.",
     "Shocking Arrows": "Arrows with a wizard's spell inside. Sparks jump between the tips.",
     "Vampiric Arrows": "Arrows with a wizard's spell inside. The tips have a violet gleam, and they feel warm.",
-    "Inixhide": "Leather cut from the first inix ever broken to harness. Every arena trainer has worn it since.",
+    "Inixhide": "Leather cut from the first inix ever broken to harness. The hide made several suits, and few are left.",
     "Chitinward": "A chest plate of cured chitin, shaped to fit over a thri-kreen's own shell.",
     "Chitinward Arms": "Plates of cured chitin for all four of a thri-kreen's arms.",
     "Chitinward Legs": "Thin plates of cured chitin for a thri-kreen's legs, light enough to leap in.",
