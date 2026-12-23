@@ -329,6 +329,20 @@ says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games tak
 damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
 (#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
 
+**Count Kalkin, Kurzak and an unsent letter in Draj** (Shattered Lands, branch `claude/draj-kalkin`). **New**: Kalkin, who wrote to
+Pehtucl in the messengers' scrolls, is a guest in House Tsalaxa's villa with two guards of his own. What he says goes by which of
+the four letters the party stopped. His letter to Tectuktitlay (`messengers.UNSENT`, object 30063, read with **Use** from the pack)
+can be stolen, fought for or left alone, and given to Izel or to Pehtucl. Izel then has the slave pens, and Pehtucl and Kalkin share
+a cell. Kurzak, if the party spared him in the escape, sits in chains there and can have his keys back. His own scrolls buy the
+party a bed next door. Kalkin's Necklace has Mind Bar while worn, in Wake of the Ravager too. A tenth Journal quest. **New: the
+layouts**: `{"here": 29}` (a stock person still on the map) and `{"letter": 1}` (a messenger's letter stopped). **Changed**: 37 of
+Draj's lines after a second reading, and "The grain", the captives and the cells know the letter's outcome. Everybody in Draj answers a caught
+thief in words of their own (`caught`). **Fixed**: people on a
+borrowed body kept its own weapons and armor beside those given to them (`test_nobody_wears_two_of_a_piece`); an item made of a stock
+power came to Wake without it for Mind Bar, Cell Adjustment and Energy Containment, whose names differ there (`SPELL_ALIASES`).
+**Dev**: `test_draj_kalkin.py`; a number given to two maps in `areas/*-numbers.json` fails a test (`test_no_number_is_given_twice`).
+[Played](playtest/logs/2026-12-23-draj-kalkin.md).
+
 **The City of Draj opens to players** (Shattered Lands, branch `claude/draj-opens`). **New**: the seven layouts move from
 `draj/areas/sl/` into `areas/sl/`, so every Shattered Lands game has the chapter once its last battle is won: the market (46),
 House Tsalaxa's villa (47) and the great pyramid (48), and additions to the slave pens, sewers, fields and Teaquetzl. **New items**:

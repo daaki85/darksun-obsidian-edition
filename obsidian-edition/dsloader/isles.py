@@ -25,6 +25,7 @@ OUTER_FIGURES = {"wood-golem": (35, 540), "silt-spawn": (157, 523)}
 MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-giant": (308, 370),
                 "obsidian-golem": (35, 540),  # (Draj's: the wood golem's shape in black glass)
                 "kalkin": (26, 131),  # (Draj's Count Kalkin; the game's own 26 wears a cloak too)
+                "kalkin-unarmed": (26, 131),  # (in his cell: the same without the dagger in his strikes)
                 # Draj's people, each on the record of the one whose figure they wore before.
                 "maxtlixoco": (37, 131), "jaguar-warrior": (272, 131), "tionaca": (24, 131), "tlotipec": (257, 131),
                 "cocoton": (181, 131), "chimali": (118, 131),

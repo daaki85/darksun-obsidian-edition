@@ -7,7 +7,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areahooks, areas, areastory, dataitems, gff, gpl, kalzith, messengers as ms, quests  # noqa: E402
+from dsloader import (areahooks, areas, areastory, dataitems, game, gff, gpl, islesart, itemtables, kalzith,  # noqa: E402
+                      messengers as ms, names, quests)
 
 SL = os.environ.get("DSUN_SL", "")
 HOOKS = {0x6A: (4, 5), 0x1B: (0, 1), 0x6D: (0, 1), 0x6E: (0, 1), 0x6F: (0, 1), 0x65: (0, 1), 0x14: (0, 1)}
@@ -18,8 +19,9 @@ class Table(unittest.TestCase):
         self.assertEqual(list(ms.SCRIPTS), [ms.script_of(m, part) for m in ms.MESSENGERS for part in range(ms.PARTS)])
         self.assertTrue(set(ms.SCRIPTS) <= set(kalzith.LOADER_SCRIPTS))
         self.assertEqual(len(set(ms.OBJECTS)), len(ms.OBJECTS))
-        for m in ms.PEOPLE:  # (the pack's Use button is only for these)
-            self.assertIn(m.letter, range(30029, 31000))
+        for letter in (*(m.letter for m in ms.PEOPLE), ms.UNSENT):  # (the pack's Use button is only for these)
+            self.assertIn(letter, range(30029, 31000))
+        self.assertTrue(names.OWN + names.EXTRA <= ms.UNSENT_NAME < min(islesart.NAMES))
         self.assertEqual(ms.SEWERS._replace(area=0, post=0, way=0), ms.FIELDS._replace(area=0, post=0, way=0))
 
     def test_bits_are_each_ones_own(self):
@@ -138,7 +140,7 @@ class GameFiles(unittest.TestCase):
         cls.stock = areas.Stock(SL, "sl").scripts
         cls.fields = areahooks.fields(cls.stock)
         cls.made = ms.script_chunks(cls.stock)
-        cls.scripts = {n: code for (kind, n), code in cls.made.items() if kind == "GPL " and n in ms.SCRIPTS}
+        cls.scripts = {n: code for (kind, n), code in cls.made.items() if kind == "GPL " and n in (*ms.SCRIPTS, ms.UNSENT_SCRIPT)}
 
     def world(self, **kept):
         return World(self.scripts, **kept)
@@ -216,6 +218,42 @@ class GameFiles(unittest.TestCase):
                 read.numbers[16] = 0
                 self.assertEqual(read.run(ms.script_of(m, ms.LETTER)).numbers[16], 0)  # (once)
 
+    def test_the_unsent_letter(self):
+        """Count Kalkin's: its words, its own name, and nothing kept or given for reading it."""
+        read = self.world().run(ms.UNSENT_SCRIPT)
+        self.assertEqual(read.text.replace(" ", ""), (ms.UNSENT_TEXT + ms.UNSENT_ENDS).replace(" ", ""))
+        self.assertEqual(read.numbers, {})
+        table = self.made[itemtables.NAMES_CHUNK]
+        self.assertEqual(table[:len(self.stock[itemtables.NAMES_CHUNK])], self.stock[itemtables.NAMES_CHUNK])
+        self.assertEqual(table[ms.UNSENT_NAME * itemtables.NAME_SIZE:].rstrip(b"\0"), b"Unsent Letter")
+        whole = kalzith.script_chunks((Path(SL) / "GPLDATA.GFF").read_bytes(), messengers=True)[itemtables.NAMES_CHUNK]
+        self.assertEqual((whole[names.RING * itemtables.NAME_SIZE:][:len(names.NAMES[names.RING])],
+                          whole[ms.UNSENT_NAME * itemtables.NAME_SIZE:].rstrip(b"\0")),
+                         (names.NAMES[names.RING], b"Unsent Letter"))  # (played 2026-12-23: the Loader's own names wiped it)
+        stock = gff.read_gff((Path(SL) / "SEGOBJEX.GFF").read_bytes())
+        self.assertFalse([key for key in stock if key[1] == ms.UNSENT])
+        paper = dataitems.records(ms.object_chunks(stock)["RDFF", ms.UNSENT])[0]
+        self.assertEqual(struct.unpack_from("<h", paper[0].data)[0], -ms.UNSENT)
+        self.assertEqual(struct.unpack_from("<H", paper[0].data, game.ITEM_NAME)[0], ms.UNSENT_NAME)
+
+    def test_a_layout_asks_which_letter_was_stopped(self):
+        """{"letter": n} in a layout reads the messengers' bit, and {"here": n} finds one of the game's own people."""
+        story = areastory.Story.__new__(areastory.Story)
+        story.stock, story.rav = areas.Stock(SL, "sl"), False
+        for word in (0, 1, 4, 15):
+            world = self.world(numbers={239: word})
+            for letter in range(1, ms.LETTERS + 1):
+                self.assertEqual(bool(world.value(("expr", list(story.predicate({"letter": letter}, False))))),
+                                 bool(word >> letter - 1 & 1), (word, letter))
+        for there in ((), (29,)):
+            self.assertEqual(self.world(there=there).value(("expr", list(story.predicate({"here": 29}, False)))), len(there))
+        for wrong in ({"letter": 0}, {"letter": 5}, {"here": 0}):
+            with self.assertRaises(ValueError):
+                story.predicate(wrong, False)
+        story.stock.game = "wotr"
+        with self.assertRaisesRegex(ValueError, "Shattered Lands"):
+            story.predicate({"letter": 1}, False)
+
     def test_a_letter_read_ends_the_errand(self):
         """The Journal's dispatch: each of the three letters' scripts sets one bit of its "done", beside its XP."""
         errand = next(q for q in quests.QUESTS if q.key == "dispatch")
@@ -242,6 +280,7 @@ class GameFiles(unittest.TestCase):
             for m in ms.PEOPLE:
                 self.assertEqual(uses[-m.letter], ms.script_of(m, ms.LETTER), key)
             self.assertEqual(uses[-ms.STOCK_LETTER], ms.STOCK_SCRIPT, key)
+            self.assertEqual(uses[-ms.UNSENT], ms.UNSENT_SCRIPT, key)
         chunks = dict(self.made)
         ms.readable(chunks, ("MAS ", 9))  # (once in it)
         self.assertEqual(chunks, self.made)
@@ -249,7 +288,7 @@ class GameFiles(unittest.TestCase):
     def test_the_copies(self):
         after = {**self.stock, **self.made}
         unused = {ms.script_of(m, ms.STOP) for m in ms.MESSENGERS if not m.sure}
-        self.assertEqual(set(self.scripts), set(ms.SCRIPTS) - unused)
+        self.assertEqual(set(self.scripts), {*ms.SCRIPTS, ms.UNSENT_SCRIPT} - unused)
         entries = after[kalzith.ENTRIES]
         for n, code in self.scripts.items():
             for op in gpl.decode(code, b""):
