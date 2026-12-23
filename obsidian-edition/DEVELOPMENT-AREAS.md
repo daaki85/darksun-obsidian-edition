@@ -237,7 +237,7 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   builder translate its colours into the template palette. The Far
   Sands uses this for the ochre crossing and the tunnel uses it at
   the mouth. Older layouts keep their original colour indices.
-* An SL free slot can request `"sky":"open"` or `"sky":"roofed"`.
+* A free slot, in both games, can request `"sky":"open"` or `"sky":"roofed"`.
   The optional `night flag` names a whole-word external flag. The installed
   map marker tells the Loader's clock pass which words to refresh. From
   18:00 up to 06:00 each reads 1, otherwise 0. The sky controls tint and
@@ -247,12 +247,18 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   placements peaceful. Guard the trigger with an `unless` flag and set
   that flag before the ambush. These figures count toward Check area's
   budget even though they start off the map.
-* SL `questions` identifies a stock menu by GPL number and the text of
+* `questions` identifies a stock menu by GPL number and the text of
   one existing answer (`beside`). The chosen menu jumps to an extended
   copy. All existing replies keep their destinations. Each new reply
   returns with 15h. For the sage both menus are in 211, which calls the
   new part of 212 with 14h. The script must fit the stock buffer and
   the original answer must match exactly once.
+  * Wake's menu command is SL's (48h: file offset F1B8h, SL's CB5Bh).
+    Its scripts have no GPLX table. Every question there is built by
+    `areahooks.ask`, so `script` is refused.
+  * Both windows show ten answers at most and cut one of over 50 characters.
+    A Wake question can be 48 long, plus its two spaces. Avoid a menu that
+    can already show ten: its last answer would be lost.
 
 * A question can read and change the layout's flags. With any of `if`,
   `unless`, `actions`, `ends` and `all` it is built with the layout's story

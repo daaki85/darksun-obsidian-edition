@@ -237,6 +237,65 @@ class Ravager(unittest.TestCase):
         moved = code[at(code, len(stock.scripts["GPL ", n]))]
         self.assertEqual(moved.args, op.args)
 
+    def test_a_question_joins_a_sequel_menu(self):
+        """The menu command (48h) is Shattered Lands', its scripts without their table of field types."""
+        stock = areas.Stock(GAMES["wotr"], "wotr")
+        word = areastory.pool(stock)[0]
+        flags = {"Pact": {"number": word, "bit": 0}, "Told": {"number": word, "bit": 1}}
+        plain = {"menu": 140, "beside": "Tell me about your inn.", "question": "Do you know the shore?",
+                 "answer": "I have never seen it."}
+        told = {**plain, "if": "Pact", "unless": "Told", "actions": [{"set": "Told"}], "ends": True}
+        was = ops(stock.scripts, 140)
+        menu = was[at(was, 952)]
+        for question, codes in ((plain, [0x4F, 0x15]), (told, [0x4F, 0x16, 0x64])):
+            with self.subTest(question):
+                _, scripts = build("wotr", flags=flags, questions=[question])
+                self.assertEqual(scripts["GPL ", 140][:952], stock.scripts["GPL ", 140][:952])
+                code = ops(scripts, 140)
+                jump = code[at(code, 952)]
+                self.assertEqual(jump.code, 0x64)
+                new = at(code, jump.args[0][1])
+                replies = code[new].args[0]["replies"]
+                self.assertEqual(replies[1]["text"][1], "  Do you know the shore?")
+                self.assertEqual(replies[:1] + replies[2:], menu.args[0]["replies"])
+                # Back to what the game does after its menu.
+                self.assertEqual((code[new+1].code, code[new+1].args[0][1]), (0x64, was[at(was, 952) + 1].at))
+                answer = code[at(code, replies[1]["goto"][1]):][:len(codes)]
+                self.assertEqual([op.code for op in answer], codes)
+        # Past Reyhan's farewell, where the talk's own "done" is set.
+        self.assertEqual(code[at(code, answer[-1].args[0][1])].args[1], ("var", 14, 16))
+
+    def test_an_answer_too_long_for_the_window(self):
+        question = {"menu": 140, "beside": "Tell me about your inn.", "question": "Q" * 49, "answer": "A."}
+        flags = {"Pact": {"number": areastory.pool(areas.Stock(GAMES["wotr"], "wotr"))[0], "bit": 0}}
+        with self.assertRaisesRegex(ValueError, "1 to 48"):
+            build("wotr", flags=flags, questions=[question])
+
+    def test_the_window_offers_it(self):
+        import tkinter as tk
+        from dsloader import areaeditstory, editor
+        try:
+            root = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(f"No Tk display: {error}")
+        self.addCleanup(root.destroy)
+        window = editor.Editor(root)
+        window.start(areas.Stock(GAMES["wotr"], "wotr"), {"version": 1, "game": "wotr", "source": 50, "area": 64,
+                                                          "name": "Test"})
+        page = areaeditstory.StoryDialog(window, (ValueError,))
+        page.switch(lambda: page.read((140, 952)))
+
+        def widgets(kind, parent):
+            for child in parent.winfo_children():
+                if isinstance(child, kind):
+                    yield child
+                yield from widgets(kind, child)
+        text, = widgets(tk.Text, page.body)
+        text.mark_set("insert", text.search("Tell me about your inn", text.index("insert")))
+        with patch.object(areaeditstory.messagebox, "showerror", side_effect=AssertionError):
+            next(b for b in widgets(tk.Button, page.body) if b["text"] == "Add a question here").invoke()
+        self.assertEqual([(q["menu"], q["beside"]) for q in page.data["questions"]], [(140, "Tell me about your inn.")])
+
 
 if __name__ == "__main__":
     unittest.main()

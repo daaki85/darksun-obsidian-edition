@@ -475,11 +475,10 @@ def apply_art(chunks, layout, art):
         for w in range(31):
             chunks.pop(("WALL", dst * 100 + w), None)
     chunks.update(art)
-    for question in layout.get("questions", []):
+    if layout["game"] == "sl":  # (the sequel's are all built with the story: areahooks.build)
         from . import areaanswers
-        if layout["game"] != "sl":
-            raise ValueError("Stock questions require Shattered Lands")
-        areaanswers.extend(chunks, question)
+        for question in layout.get("questions", []):
+            areaanswers.extend(chunks, question)
 
 
 def _command(code, *args):

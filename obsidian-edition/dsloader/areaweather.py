@@ -11,8 +11,8 @@ def settings(layout):
         return None
     from . import areas
     sky = layout.get("sky")
-    if layout["game"] != "sl" or layout["area"] not in areas.FREE["sl"] or sky not in ("open", "roofed"):
-        raise ValueError("Choose open or roofed sky for an SL area")
+    if layout["area"] not in areas.FREE[layout["game"]] or sky not in ("open", "roofed"):
+        raise ValueError("Choose open or roofed sky, on an added area only")
     words = []
     for clock in ("night flag", "starlight flag"):
         flag = layout.get(clock)
@@ -46,19 +46,18 @@ def attach(gd, dos):
             if extra and n in areas.SLOTS[variant]:
                 lights[n] = arealights.read(row)
                 stalls[n] = {p for p in extra[0] if type(p) is int and 12000 <= p < 20000}
-            if variant != "sl" or n not in areas.FREE["sl"] or kind not in ("open", "roofed"):
+            if n not in areas.FREE[variant] or kind not in ("open", "roofed"):
                 continue
             sky[n] = kind == "open"
-            if type(word) is int and word in areastory.POOLS["sl"]:
+            if type(word) is int and word in areastory.POOLS[variant]:
                 words.add(word)
-            if len(extra) > 1 and type(extra[1]) is int and extra[1] in areastory.POOLS["sl"]:
+            if len(extra) > 1 and type(extra[1]) is int and extra[1] in areastory.POOLS[variant]:
                 stars.add(extra[1])
         gd.timed_stalls = stalls
         gd.area_lights = lights
-        if variant == "sl":
-            gd.area_sky = sky
-            gd.night_words = words
-            gd.star_words = stars
+        gd.area_sky = sky
+        gd.night_words = words
+        gd.star_words = stars
     except (OSError, TypeError, ValueError):
         return
 
