@@ -52,6 +52,12 @@ class Words(unittest.TestCase):
         cleric = ("expr", ["(", ("field", 0x8025, [71, 17]), "&", n(15), ")", ">", n(0)])
         self.assertEqual(read.truth(cleric), "the active character is a cleric")
 
+    def test_a_shop(self):
+        """Whose shop it is, whether the script names them or takes the one spoken to."""
+        made = reader("sl", Op(1, 0x24, [("var", 0x89, 39)]), Op(2, 0x24, [n(-5)]), Op(3, 0x31, []))
+        self.assertEqual(lines(made.explain("GPL ", 1, 1, speaker=-5)), [(0, "Opens the shop of Kel")] * 2)
+        self.assertEqual(lines(made.explain("GPL ", 1, 1))[0], (0, "Opens the shop of the one spoken to or used"))
+
     def test_branches_and_calls(self):
         read = reader("sl",
                       Op(1, 0x18, [("expr", [FLAG, "==", n(1)])]), Op(2, 0x3E, [n(5)]),
