@@ -130,14 +130,14 @@ MAGIC = {
               "Stillwater! Carved from the rib of a beast that drank at the last clear pool in the "
               "Tablelands. Its wielder's thoughts stay calm in a fight."),
              ("Bone Great Sword +1",
-              "A great sword of bone! It takes a mekillot's thigh bone to make one. The clerics of water ask for "
-              "them, since they won't fight with metal."),
+              "A great sword of bone! It takes a mekillot's thigh bone to make one. The clerics of water blessed "
+              "this one for a guard at their well."),
              ("Great Sword +2",
-              "This great sword is steel! A merchant house gives one only to its best guard. It's worth "
-              "more than the wagon he rides on."),
+              "This great sword is steel! A merchant house gave it to its best guard. One night he was gone, and "
+              "so was the sword."),
              ("Great Sword +3",
-              "This great sword was forged when Athas was still green! There was steel for every soldier then. "
-              "These days, people kill for a blade like it."),),
+              "This great sword is older than the sorcerer-kings! I've never held a blade this old. They had "
+              "steel for every soldier in those days."),),
     WEAPONS: (("Gutterknot",
                "Gutterknot! A knot of agafari root with an iron spike through it. Every boss of the "
                "Draj low warrens has beaten his way up with it. Churrr was the last."),
@@ -184,26 +184,26 @@ MAGIC = {
                "Ironwhirl! True iron, two hooked blades on a chain, forged for the guards of a temple "
                "now under the sand. Whirled, it is a wall no blade gets through."),
               ("Gythka +2",
-               "This gythka has an elf's grip! Thri-kreen hunt the elves for their meat. Some elves hunt "
-               "them back, with weapons they took from the kreen."),),
+               "An elf took this gythka from a thri-kreen! The kreen had come to eat him. He carved the grip to "
+               "fit his own hand."),),
     ARENA: (("Cahulaks +1",
-             "These cahulaks came from the arena! A mounted gladiator throws them to drag his rival out "
-             "of the saddle. The blades are mekillot bone."),
+             "These cahulaks came from the arena! A mounted gladiator dragged his rival out of the saddle with "
+             "them."),
             ("Cahulaks +2",
-             "There's a healing prayer in these cahulaks! Whoever made them said it backward, so they open wounds "
-             "instead."),
+             "These cahulaks killed a champion in the Draj arena! The man who threw them was a farmer, three days "
+             "a slave."),
             ("Lotulis +1",
-             "This lotulis has a notch on its shaft for every win! A few gladiators earn their freedom. The one who "
-             "cut these notches took his lotulis with him."),
+             "A gladiator cut a notch in this lotulis for every win! I count nineteen. I hope they set him free "
+             "after the last one."),
             ("Lotulis +2",
              "A lotulis of steel! No arena master would trust a slave with so much metal. A noble had this one made "
              "for his own guards."),
             ("Obsidian Lotulis +1",
-             "An obsidian lotulis! The glass came out of the pits near Urik. It should chip on the first "
-             "bone it hits, but a wizard hardened it."),
+             "An obsidian lotulis! The glass came out of the pits near Urik. A wizard hardened it, so it won't "
+             "chip like common glass."),
             ("Double Spear +1",
-             "A double spear! The arena gives one to a gladiator who has to fight two foes at once. He "
-             "can stab behind him without turning around."),
+             "A double spear! A gladiator had to fight two men at once, so the arena gave him this. He killed "
+             "them both."),
             ("Double Spear +2",
              "This double spear is agafari wood! It comes from the forest near Nibenay, and it's almost as "
              "hard as bronze. The Shadow King arms his half-giants with it."),
@@ -211,23 +211,21 @@ MAGIC = {
              "A trikal! Slavers like them for catching runaways. The teeth under the blades hook a man's "
              "leg and bring him down."),
             ("Trikal +2",
-             "The magic in this trikal is in the heavy end of the shaft! Once it starts to swing, it doesn't want "
-             "to stop."),),
+             "This trikal was made for a wizard's son! The boy wasn't strong, so his father put a spell in the "
+             "heavy end."),),
     MISSILES: (("Javelin +1",
                 "This javelin was made by ssurrans! Their hunters lie still in the hot sand until the "
                 "prey walks up to them. They only need one throw."),
                ("Darts +1",
-                "Magic darts! Wizards carry them for the day their spells run out. Whoever owned these put a "
-                "spell on the darts, too."),
+                "Magic darts! A wizard carries darts for the day his spells run out. This one used his last spell "
+                "on the darts."),
                ("Chill Arrows",
-                "Chill Arrows! An archer who knows magic can put a spell into an arrow. The cold in these makes a strong "
-                "man weak."),
+                "Chill Arrows! An archer who had studied magic made these. The cold gets into your bones and "
+                "makes you weak."),
                ("Shocking Arrows",
-                "Shocking Arrows! A wizard has to touch you to cast this spell. An archer can do it from "
-                "across the arena."),
+                "Shocking Arrows! A wizard packed lightning into the tips. I've seen one drop a half-giant."),
                ("Vampiric Arrows",
-                "Vampiric Arrows! They drink the life out of whatever they hit. The archer gets that life "
-                "for himself."),),
+                "Vampiric Arrows! They drink the life out of a man and give it to the archer. I never liked them."),),
     # the Warden's Plate, a piece of its story each: for a save with pieces from before 2026-12-21, when the set
     # moved to Wake of the Ravager
     ARMOUR: (("Warden's Helm",
@@ -244,13 +242,14 @@ MAGIC = {
               "the other three pieces, and the Warden's Plate is whole again."),
              # the Chitinward
              ("Chitinward",
-              "The Chitinward! It was made for a thri-kreen, and no one else can wear it. The plates fit "
-              "over the kreen's own shell."),
+              "The Chitinward! A pack of thri-kreen hunted a cilops for nine days to get this shell. The leader "
+              "wore it."),
              ("Chitinward Arms",
-              "The arms of the Chitinward! There are two pairs, because a thri-kreen has four arms."),
+              "The arms of the Chitinward! They're from the same cilops. You can still see where the kreen bit "
+              "through the shell."),
              ("Chitinward Legs",
-              "The legs of the Chitinward! They're thin and light. A thri-kreen can leap over your head, "
-              "and he can still do it in these."),),
+              "The legs of the Chitinward! An elf stole them once. The pack ran for three days and nights to get "
+              "them back."),),
     # the magic shields
     SHIELDS: (("Gutterward",
                "Gutterward! Agafari planks sealed with sewer pitch. A warrens boss carried it until "
@@ -281,20 +280,19 @@ MAGIC = {
                "A robe of the Veiled Alliance! It wards its wearer, steadies the mind against magic, "
                "and holds more of a wizard's spells ready than the wizard alone could."),
               ("Boots of Speed",
-               "Boots of Speed! They were made for a messenger between the city-states. He ran the whole "
-               "road on foot, because no crodlu could keep up."),
+               "Boots of Speed! They were made for a messenger between the city-states. He could get from Draj to "
+               "Urik faster than a crodlu."),
               ("Girdle of Back Defense",
-               "A Girdle of Back Defense! A templar had it made after someone tried to stab him from "
-               "behind. The next assassin had to face him."),
+               "A Girdle of Back Defense! A templar had it made after someone tried to stab him from behind. A "
+               "year later they tried again, and it saved his life."),
               ("Golden Girdle of Urnst",
-               "The Golden Girdle of Urnst! No one remembers who Urnst was. He must have had enemies with swords, "
-               "because swords are all it guards against."),),
+               "The Golden Girdle of Urnst! In the tales, Urnst walks out of every sword fight without a scratch. "
+               "Nobody can tell me who he was."),),
     NECKLACES: (("Amulet of Magic Resistance",
-                 "An Amulet of Magic Resistance! Defilers wear them when they fight each other. Some spells "
-                 "just fade before they reach you."),
+                 "An Amulet of Magic Resistance! Defilers wear them when they fight each other. I once saw a "
+                 "spell hit a man who wore one, and nothing happened."),
                 ("Eternal Light Coin",
-                 "An Eternal Light Coin! Grave robbers dig them out of old tombs. After all that time in the "
-                 "dark, the coin's still shining!"),),
+                 "An Eternal Light Coin! Grave robbers dig them out of old tombs, still shining."),),
     OTHER: (("Tome of Understanding",
              "The Tome of Understanding! The water clerics kept such books from before the "
              "sorcerer-kings. Whoever reads it sees more clearly, for good. Then its pages fall "
@@ -309,11 +307,11 @@ ISLES = {
                "A Cloak of Displacement! It bends the light, so you never stand quite where you seem "
                "to. An enemy's first blow cuts empty air, and the rest often go wide."),),
     ARMOUR: (("Grey Scale Chest",
-              "That's the chest piece of the Grey Scale! The druid wore it himself, and fire hardly touched him. He "
-              "must think highly of you."),
+              "That's the chest piece of the Grey Scale! The Druid of the Grey Isles wore it himself, and fire "
+              "hardly touched him."),
              ("Grey Scale Helm",
-              "The helm is old, but the magic in it is new! I can feel earth, water, wind and fire in it. "
-              "Only the Druid of the Grey Isles could have done that."),),
+              "That's an old helm, but the Druid of the Grey Isles has worked on it! Four elements in one "
+              "helm! I wouldn't know how to do that."),),
 }
 AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Grey Scale Chest": "25/chest",
               "Grey Scale Helm": "25/helm"}
