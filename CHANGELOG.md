@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Grey Isles' rewards no longer wipe what was said** (Shattered Lands, branch `claude/isles-xp-lines`). **Fixed**: four talk
+lines that give experience (the Old Watcher's bell, Kivssan's word, the relic and the signet) had "Goodbye." as their only
+answer, so a level-up's windows covered the line and left only "Goodbye.". The lone answer is gone: the line now waits for a
+click before its award.
+
 **Replies on the new maps stand where the game's do** (branch `claude/reply-indent`). **Fixed**: a layout's replies are
 written with their two spaces, and the menu put in two more, so every question on the new maps stood four spaces in,
 the way out two. The menu now takes them as written (`kalzith.indented`).
