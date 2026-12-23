@@ -93,5 +93,13 @@ Daaki's pick, the same evening: each gets the weapon in the drawing. Loaded `are
 (0x21, 89, 34) and Balkazar's image (0x0D, 68, 43) a Wooden Quarterstaff; the Sage (0x07, 69, 28) a Bone Dagger; Mow (0x27, 34, 88) a Wooden
 Club. The druid's, the image's and Mow's talks open on arrival, and a jump from an open talk is refused ("did not step"): load the save again
 before the next. Not seen in play: Jasmine and the warren chief's daughter (scripts bring them in; the patched copy gives them the dagger
-and the club) and, in Wake, Nnamdi. The Troop Leader's even staff waits for #1361, which picks a figure anew for what is left.
+and the club) and, in Wake, Nnamdi. The Troop Leader's even staff waited for #1361, which picks a figure anew for what is left.
 `buildcheck.py` said NOT THE BUILD for the item types' and names' sizes only (the helper's code and vectors were right).
+
+## After the item moves (#1361)
+
+Same save and tools. Arant (0x04, 78, 69) has his Cahulaks +1 and bow in hand, his long sword in the pack and no shield, and is drawn with the
+cahulaks. The Isles' house captain (`tsalaxa-outpost`, 44, 63) is drawn with Headsman. The other captain stands with the House guards and
+didn't show from 87, 74 or 82, 73. Both people talk on arrival: Goodbye is a click on its line in the game's 200 lines (22, 166 for the captain,
+22, 182 for Arant). `loadsave.sh` needs up to 80 seconds: a shorter `timeout` leaves the game at its menu. The Announcer's dagger is
+checked by a test only, and the captain's swing wasn't seen.
