@@ -354,13 +354,14 @@ class Stock:
         # Reserve every tile still needed before reusing an unused id on a full map.
         edits = {square(x, y): (a, t) for x, y, a, t in self.tiles(layout)}
         used = {t for i, t in enumerate(ground) if i not in edits}
-        used.update(t for a, t in edits.values() if a == src)
+        redrawn = recasts[src].kit["land"].keys() | recasts[src].kit["shade"].keys() if src in recasts else ()
+        used.update(t for a, t in edits.values() if a == src and t not in redrawn)
         blocks, imports, keys = self.grounds(layout), {}, {}
         # Ravager has TILE 0, but DSUN.EXE clears squares numbered zero.
         available = [i for i in range(1, 256) if i not in used]
         for i, (a, t) in edits.items():
             number(t, 0, 255 if a < 256 else 999)  # An Isles bank may hold more designs than one map can.
-            if a != src:
+            if a != src or t in redrawn:
                 shown = islesart.clear_colours(self.game, a, t) if a in blocks else []
                 phase = (islesart.phase(self.game, a, t, i % COLS, i // COLS, [blocks[a][n][1] for n in shown])
                          if shown else recasts[a].phase(t, i % COLS, i // COLS) if a in recasts else None)
@@ -664,7 +665,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             areastory.validate_flags(stock, flags, taken, layout.get("counters", {}))
             edits = borrowed.chunks
             if acted or "triggers" in layout or "rest" in layout or borrowed.item_ids or \
-                    "hooks" in layout or "questions" in layout or "shifts" in layout:
+                    layout.keys() & {"hooks", "questions", "shifts", "obelisk"}:
                 edits.update(areastory.compile_story(borrowed, region, trial, taken))
             key = "BMP ", areamap.picture_number(dst)
             if overhead and key not in edits and key not in objects:

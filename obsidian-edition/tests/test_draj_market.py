@@ -14,6 +14,7 @@ from tests.test_draj_way_in import MAPS  # noqa: E402
 
 MARKET = MAPS["draj-market.json"]
 GUARD, DAY = 213, {"hour": [6, 18]}
+AT_THE_GRATE = ("Ydris's men", "Last patrol")  # (one of them, on the way home)
 
 
 def named(name):
@@ -28,20 +29,21 @@ class Market(unittest.TestCase):
             kept = next(test["hour"] for test in tests if "hour" in test)
             hours.update(dict.fromkeys(areastory.group_names(place["group"]), kept))
         self.assertTrue(all(place["every"] for place in MARKET["encounter"]))
-        # The captives in the pen are the only group who never leave but by the party's hand.
-        self.assertEqual({actor["group"] for actor in MARKET["actors"] if "group" in actor}, {*hours, "Pen captives"})
+        # The captives in the pen never leave but by the party's hand, and two bands wait for it at the grate.
+        self.assertEqual({actor["group"] for actor in MARKET["actors"] if "group" in actor}, {*hours, "Pen captives", *AT_THE_GRATE})
         self.assertEqual({group for group, (start, _) in hours.items() if start == 18},
                          {"Night watch", "Pen watch", "Drinkers", "Tavern", "Knives", "Keeper"})
 
     def test_only_the_guards_and_the_hired_knives_can_be_fought_or_looted(self):
-        armed = named("Drajian Guard") + named("Hired Knife")
+        armed = named("Drajian Guard") + named("Hired Knife") + [
+            actor for actor in MARKET["actors"] if actor.get("group") in AT_THE_GRATE]
         for actor in MARKET["actors"]:
             self.assertEqual(areastory.fought(MARKET, actor) or actor.get("mood") == "hostile", actor in armed)
             self.assertFalse("loot" in actor and actor not in armed)
         self.assertTrue(all("loot" in guard for guard in named("Drajian Guard")))
 
     def test_a_guard_killed_or_provoked_raises_the_alarm_and_ends_the_pass(self):
-        for guard in named("Drajian Guard"):
+        for guard in (guard for guard in named("Drajian Guard") if guard["group"] not in AT_THE_GRATE):
             done = guard["killed"]["actions"]
             self.assertIn({"set": "Alarm"}, done)
             self.assertIn({"clear": "Guard passed"}, done)

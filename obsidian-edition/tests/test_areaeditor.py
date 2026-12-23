@@ -145,7 +145,7 @@ class Window(unittest.TestCase):
                 before = copy.deepcopy(window.layout)
                 with patch.object(areaeditstory.messagebox, "askyesno", return_value=False) as ask:
                     page = self.scripts(window)
-                    for label in ("Items", "Quest flags", "Triggers", "Rest", "This map", "Visits", "Hours", "Placement"):
+                    for label in ("Items", "Quest flags", "Triggers", "Rest", "This map", "Visits", "Hours", "Quests", "Placement"):
                         self.press(page.window, label)
                     self.escape(page.window)
                     ask.assert_not_called()  # (nothing but looking)
