@@ -229,7 +229,8 @@ def designs(stock, layout):
         if a in blocks and (shown := islesart.clear_colours(stock.game, a, t)):
             found.add((a, t, islesart.phase(stock.game, a, t, i % COLS, i // COLS, [blocks[a][n][1] for n in shown])))
         else:
-            found.add((a, t, recasts[a].phase(t, i % COLS, i // COLS)) if a in recasts and a != src else (a, t))
+            redrawn = a in recasts and (a != src or t in recasts[a].kit["land"] or t in recasts[a].kit["shade"])
+            found.add((a, t, recasts[a].phase(t, i % COLS, i // COLS)) if redrawn else (a, t))
     return found
 
 

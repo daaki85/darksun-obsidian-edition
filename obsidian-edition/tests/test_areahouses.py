@@ -1,4 +1,5 @@
-"""The game's cut-away houses (area 11), borrowed in another map's colours, and Draj's staged maps built with them."""
+"""The game's cut-away houses (area 11), borrowed in another map's colours or drawn by the editor, and Draj's staged maps
+built with them."""
 import json
 import os
 import sys
@@ -6,7 +7,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import arearecast, areas, areastory, art
+from dsloader import areahouses, areapiece, arearecast, areas, areastory, areawalls, art
+from dsloader.areahouses import EARTH, LAND, PAVED, Town
 
 DRAJ = Path(__file__).resolve().parents[1] / "draj" / "areas" / "sl"
 WALL, BARE, SIDE_WALL = 7, 45, 14  # tiles of area 11: a wall's face, trodden earth, sand with a wall down its east half
@@ -17,7 +19,10 @@ class Kit(unittest.TestCase):
     def test_it_holds_numbers_only(self):
         kit = arearecast.kit("houses")
         self.assertEqual(set(kit), {"about", "area", "rock", "floor", "low", "land", "walls", "shade", "stone"})
-        self.assertFalse(kit["low"] or kit["land"] or kit["walls"] or kit["shade"])
+        self.assertFalse(kit["low"] or kit["walls"])
+        for tile in set(kit["land"]) & set(kit["shade"]):  # no pixel is both lit and shaded
+            self.assertFalse(any(a and b for lit, dark in zip(kit["land"][tile], kit["shade"][tile])
+                                 for a, b in zip(lit, dark)), tile)
         for part in ("rock", "floor"):
             colours = [c for step in kit[part] for c in step]
             self.assertEqual(len(colours), len(set(colours)))
@@ -27,6 +32,84 @@ class Kit(unittest.TestCase):
 
 # Meant to be shut: the jaguars' cages behind their bone bars (west, north, east and south squares).
 CAGES = {32: [(left, 51, left + 5, 60) for left in (97, 104, 118)]}
+
+
+HOUSE = ["house", PAVED, 10, 10, 24, 24]
+
+
+class Laid(unittest.TestCase):
+    def test_a_house_takes_the_games_pieces(self):
+        laid = Town([HOUSE]).lay()
+        self.assertEqual(laid[12, 10], (None, areahouses.OVER, 0))  # open, for whoever stands behind
+        self.assertEqual((laid[11, 11][0], laid[23, 11][0]), (7, 12))  # a face between the two walls beside it
+        self.assertEqual([laid[x, 18][0] for x in (9, 11, 12, 23)], [155, 73, 80, 82])  # sand outside, paving inside
+        self.assertEqual([laid[9, y][1] for y in (11, 12)], [areahouses.WEST_TIP, 0])
+        self.assertEqual({laid[x, y][2] for x in range(11, 24) for y in (25, 26)}, {areahouses.SOLID})
+        self.assertEqual(laid[14, 14][0], areahouses.STONES[1])  # the ring of red stones, and plain ones in it
+        self.assertEqual(laid[17, 18][0], areahouses.STONES[0])
+
+    def test_doorways(self):
+        south = Town([HOUSE, ["door", LAND, 15, 25, 15, 26]])  # drawn on the wall's face
+        self.assertEqual({x for x in range(10, 25) if (x, 24) not in south.walls}, {15, 16, 17})
+        laid = south.lay()
+        for y in range(24, 27):
+            self.assertEqual(laid[16, y][2], 0)
+            self.assertIn(laid[16, y][0], (*areahouses.STONES, 71))  # the paving runs out through it
+        self.assertEqual((laid[15, 25][1], laid[17, 25][1]), (areahouses.EAST_END, areahouses.WEST_END))
+        east = Town([HOUSE, ["door", LAND, 24, 17, 24, 19]])
+        self.assertEqual([y for y in range(10, 25) if (24, y) not in east.walls], [15, 16, 17, 18, 19])
+        laid = east.lay()
+        self.assertEqual({laid.get((24, y), (0, 0, 0))[2] for y in (17, 18, 19)}, {0})
+        self.assertEqual({laid[24, y][2] for y in (15, 16)}, {areahouses.SOLID})  # the foot of the wall north of it
+
+    def test_walls_keep_their_distance_and_run_on(self):
+        strokes = areahouses.fitted([HOUSE], "wall", LAND, (12, 17, 22, 17))
+        self.assertEqual(strokes[-1], ["wall", LAND, 10, 17, 24, 17])
+        self.assertFalse(Town(strokes).faults())
+        near = areahouses.fitted([HOUSE], "house", LAND, (26, 10, 36, 24))
+        self.assertEqual(near[-1][2], 24)  # they share the wall between them
+        apart = areahouses.fitted([HOUSE], "house", LAND, (27, 10, 37, 24))
+        self.assertEqual(apart[-1][2], 28)
+        for name, place, words in (("house", (5, 5, 8, 8), "Too small"), ("wall", (5, 5, 6, 5), "Too short")):
+            with self.assertRaisesRegex(ValueError, words):
+                areahouses.fitted([], name, LAND, place)
+
+    def test_a_street_has_ragged_sides(self):
+        laid = Town([["path", EARTH, *([x, 10] for x in range(5, 20))]]).lay()
+        self.assertEqual([laid[10, y][0] for y in (9, 11)], [areahouses.PATH[1], areahouses.PATH[2]])
+        self.assertEqual(laid[4, 9][0], areahouses.PATH[5])
+        self.assertIn(laid[10, 10][0], (44, 45, 46))
+
+
+@unittest.skipUnless(os.environ.get("DSUN_SL") and os.environ.get("DSUN_WOTR"), "needs both games")
+class Drawn(unittest.TestCase):
+    def test_both_games_and_area_11_itself(self):
+        folders = os.environ["DSUN_SL"], os.environ["DSUN_WOTR"]
+        sl, wotr = areas.Stock(folders[0], "sl", folders[1]), areas.Stock(folders[1], "wotr", folders[0])
+        for stock, source, area, tile in ((sl, 2, 17, 2), (sl, 11, 17, 13), (wotr, 65, 53, 3)):
+            with self.subTest(game=stock.game, source=source):
+                plain = [[x, y, 0] for y in range(areas.ROWS) for x in range(areas.COLS)]
+                layout = {"version": 1, "game": stock.game, "source": source, "area": area, "fill": tile, "grid": plain,
+                          "tiles": [], "objects": []}
+                for shape, points in (("home", [(10, 10), (24, 24)]), ("door", [(15, 25), (17, 26)]),
+                                      ("inner", [(12, 17), (22, 18)]), ("door", [(18, 17), (20, 18)]),
+                                      ("path", [(16, 30), (30, 34)]), ("paving", [(40, 40), (50, 50)])):
+                    layout = areawalls.draw(stock, layout, shape, points).layout
+                self.assertEqual(len(layout["town"]), 6)
+                region = stock.build(layout)[0]
+                grid = region["GMAP", area]
+                free = lambda x, y: grid[areas.square(x, y)] < 64
+                self.assertTrue(all(free(16, y) for y in range(20, 30)))  # in by the door
+                self.assertTrue(all(free(19, y) for y in range(13, 24)))  # and on to the north room
+                self.assertFalse(any(free(12, y) for y in (25, 26)) or free(10, 16))
+                self.assertLess(len(areapiece.designs(stock, layout)), 200)
+                rule = layout["recast"][str(arearecast.key(stock.game, "houses"))]
+                self.assertEqual("ramp" in rule, source != 11)
+                # The ground beside a wall is the map's own.
+                show = lambda x, y: art.decode_frame(region["TILE", region[stock.ground, area][areas.square(x, y)]])[2]
+                self.assertEqual([row[:8] for row in show(9, 18)], [row[:8] for row in show(2, 2)])
+                with self.assertRaisesRegex(ValueError, "No house wall there"):
+                    areawalls.draw(stock, layout, "door", [(60, 60), (62, 62)])
 
 
 @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")

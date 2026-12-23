@@ -80,7 +80,7 @@ def commands(ed):
             Command("Shadows", tip="Shade the floor", **paints("Shadows")),
             None,
             Command("Cliffs", draws("cliffs"), "Draw high ground, crags and coasts", ready=ed.editable),
-            Command("Walls", draws("walls"), "Draw dungeon rooms and ruined brick walls", ready=ed.editable),
+            Command("Walls", draws("walls"), "Draw dungeon rooms, ruined brick walls, and a town's houses and streets", ready=ed.editable),
             Command("Scatter", draws("scattering"), "Scatter plants and stones over open ground", ready=ed.editable),
             Command("Copy a piece", ed.copy_piece, "Copy a house or a ruin from any map onto this one",
                     ready=ed.editable),

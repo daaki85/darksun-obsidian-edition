@@ -59,7 +59,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Journal quests for the area editor's maps** (both games, branch `claude/map-journal-quests`). **New**: **Scripts → Quests**
+**Journal quests for the area editor's maps** (both games, branch `claude/map-journal-quests`). **New**: **Story → Quests**
 gives a map its own quests on the Loader's Journal tab, opened, counted and finished by the map's flags (`areaquests.py`).
 The Journal heads what was said on an added map with the map's name, not "Area 11h".
 
