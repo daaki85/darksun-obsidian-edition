@@ -371,8 +371,13 @@ def dressed(items, inventory, slot_at):
     return native, layers
 
 
-def overlay(rows, gear, figure, role, combat, frame, variant):
+WORN_ROOM = {False: (6, 2), True: (10, 10)}  # (the room worn.zip's layers keep round the game's own frame: each side, above)
+
+
+def overlay(rows, gear, figure, role, combat, frame, variant, room):
+    """The areas' own things in GEAR over ROWS, a finished frame of FIGURE's that keeps ROOM (each side, above)."""
     from . import art
+    right, down = (kept - theirs for kept, theirs in zip(room, WORN_ROOM[combat]))
     for slot in (9, 3, 10):
         name = gear.get("area-"+str(slot))
         if name:
@@ -380,8 +385,8 @@ def overlay(rows, gear, figure, role, combat, frame, variant):
             pose = "combat" if combat else "walk"
             bank = layer_bank(variant, f"{figure}/{outfit}/{name}-{pose}.chunk")
             if bank:
-                for row, layer in zip(rows, art.decode_frame(bank, frame)[2]):
-                    for x, colour in enumerate(layer):
+                for row, layer in zip(rows[down:], art.decode_frame(bank, frame)[2]):
+                    for x, colour in enumerate(layer, right):
                         if colour and x < len(row):
                             row[x] = colour
 

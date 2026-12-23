@@ -20,7 +20,7 @@ shields (all it can use). armed() makes one frame.
 
 import math
 from bisect import bisect_right
-from functools import lru_cache
+from functools import lru_cache, partial
 from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Set, Tuple
 
 from . import classoutfits, game, halfelf, spritebelts, spritebracers, spritegreaves, spritegiantgrips, spritegrips, spritehipcover, spritehips, spritemissiles, spriteparts as sp, spriteskin
@@ -167,71 +167,9 @@ def _whole(glow: int) -> Tuple[int, int, int]:
     """A spell weapon's colours (outline, body, light) from a run of cycled ones (GLOWS[GLOW])."""
     shine = GLOWS[glow]
     return FLAME if shine == GLINT else (shine[0], shine[len(shine) // 2], shine[-1])
-# Which steps of a shape (_shape) are its blade
-BLADE_STEPS = {GYTHKA: lambda step: abs(step) >= 6, SWORD: lambda step: step >= 1, SHORT_SWORD: lambda step: step >= 1, DAGGER: lambda step: step >= 1}
-SHEATH_TIPS = {DAGGER: 4, SHORT_SWORD: 6, SWORD: 8}
-HIP_WEAPONS = frozenset((SWORD, SHORT_SWORD, DAGGER, CLUB, MACE, PICK, AXE, CAHULAKS))
-TWO_HANDED = frozenset((GREAT_AXE, POLEARM, GYTHKA, STAFF, BOW))
 
-# Each pose's grip, by hand: the angle the weapon points (degrees, 0 to the right of the picture,
-# 90 straight down) and whether it is behind the body. Set by hand from the walking and combat
-# frames (the same poses for every model); MODEL_GRIPS changes one for one model.
-Grip = Tuple[float, bool]
-WALK_GRIPS: List[Dict[str, Grip]] = [
-    {"right": (112, False), "left": (68, False)},  # 0 front, standing: hanging down and outward
-    {"right": (72, False), "left": (108, False)},  # 1 back
-    {"right": (58, False), "left": (122, True)},  # 2 side: the near hand forward and down
-] + [{"right": (112, False), "left": (68, False)}] * 4 \
-  + [{"right": (72, False), "left": (108, False)}] * 4 \
-  + [{"right": (58, False), "left": (122, True)}] * 4
-# Walking, a one-handed weapon is not in the hand but worn at the belt by that hand's hip, the hilt
-# above the belt and the rest hanging down and back, as a scabbard (and a club or an axe through a
-# loop): its angle, by facing, for each side
-SHEATHED: Dict[Optional[str], Dict[str, Grip]] = {
-    sp.FRONT: {"right": (104, False), "left": (76, False)},  # (down the outside of the thigh)
-    sp.BACK: {"right": (76, False), "left": (104, False)},
-    sp.SIDE: {"right": (118, False), "left": (112, True)},  # (facing right: back is to the left)
-}
-HILT = 2  # (the grip and pommel above the belt)
-SHEATHED_SCALE = 0.8  # (clear of the ground)
-# Two-handed weapons (staffs, polearms, the gythka, the great axe) are carried upright in the right
-# hand, the butt by the feet: their angle, by facing, in place of the hand's own
-UPRIGHT: Dict[Optional[str], Grip] = {sp.FRONT: (262, False), sp.BACK: (278, False), sp.SIDE: (285, False)}
-GIANT_OFF_HAND = {sp.FRONT: (278, False), sp.BACK: (262, False), sp.SIDE: (245, True)}
-# The combat poses (the same for every model): which hand swings (the highest, lowest, leftmost or
-# rightmost of the hands found) and at what angle, then the other hand's angle (a shield or a
-# second weapon). Three frames each way: the wind-up, the strike, the follow-through; then the
-# hit (12). Set by hand from the frames.
-CombatGrip = Tuple[str, float, float]
-COMBAT_POSES: List[Optional[CombatGrip]] = [
-    ("highest", 285, 100),  # 0 toward the viewer: raised over the head
-    ("highest", 200, 80),  # 1 the swing across
-    ("highest", 215, 90),  # 2 followed through, low and out
-    ("highest", 275, 100),  # 3 away: raised
-    ("highest", 320, 100),  # 4 the swing
-    ("lowest", 120, 80),  # 5 followed through
-    ("highest", 250, 110),  # 6 to the side: raised behind
-    ("rightmost", 10, 120),  # 7 thrust forward
-    ("rightmost", 55, 120),  # 8 followed through, down and forward
-    None, None, None,  # 9-11 the bow
-    ("lowest", 100, 80),  # 12 hit
-    None,  # 13 dead
-]
-COMBAT_GRIPS: List[Optional[Dict[str, Grip]]] = [None] * sp.COMBAT_FRAMES  # (by hand, per model, where needed)
-MODEL_GRIPS: Dict[Tuple[int, bool, int], Dict[str, Grip]] = {}
-
-
-# Weapons in proportion to the body: a half-giant's bigger, a halfling's and a dwarf's smaller
+# Shields and slung weapons in proportion to the body: a half-giant's bigger, a halfling's and a dwarf's smaller
 MODEL_SCALE = {2072: 1.35, 2074: 1.35, 2068: 0.85, 2070: 0.85, 2053: 0.9, 2055: 0.9}
-
-
-def grip(model: int, frame: int, combat: bool, hand: str) -> Optional[Grip]:
-    own = MODEL_GRIPS.get((model, combat, frame), {})
-    if hand in own:
-        return own[hand]
-    table = COMBAT_GRIPS if combat else WALK_GRIPS
-    poses = table[frame] if 0 <= frame < len(table) else None
-    return poses.get(hand) if poses else None
 
 
 def padded(rows: Rows, pad: int) -> Rows:
@@ -250,239 +188,12 @@ def _put(rows: Rows, x: float, y: float, colour: int, behind: bool, body: Rows, 
     return None
 
 
-# Where a headed weapon's head starts (steps from the hand): drawn larger, only its haft is longer
-HEADS = {PICK: 4, AXE: 4, GREAT_AXE: 5, MACE: 4}
-
-# Each shape along its line: (from, to) steps from the hand, and the half-width at each step, with
-# which colour, as a list of (step, offsets across, colour index: 0 outline, 1 body, 2 light; WOOD +
-# one of those, the wood's colour whatever the weapon's material: an axe's haft)
-WOOD = 3
-def _shape(shape: str) -> List[Tuple[int, List[Tuple[int, int]]]]:
-    if shape == DAGGER:
-        return [(0, [(-1, 0), (0, 0), (1, 0)])] + [(s, [(0, 2), (1, 0)]) for s in range(1, 4)] + [(4, [(0, 1)])]
-    if shape in (SWORD, SHORT_SWORD):
-        tip = 6 if shape == SHORT_SWORD else 8
-        return [(0, [(-1, 0), (0, 0), (1, 0), (2, 0)])] + [(s, [(0, 2), (1, 1)]) for s in range(1, tip-1)] \
-            + [(tip-1, [(0, 1), (1, 0)]), (tip, [(0, 0)])]
-    if shape == CLUB:
-        return [(s, [(0, 1), (1, 0)]) for s in range(-1, 3)] + [(s, [(-1, 0), (0, 2), (1, 1), (2, 0)]) for s in range(3, 6)] \
-            + [(6, [(0, 0), (1, 0)])]
-    if shape == MACE:  # (a wooden haft, a solid round head)
-        return [(s, [(0, WOOD + 1)]) for s in range(-1, 4)] + [
-            (4, [(-1, 0), (0, 1), (1, 0)]), (5, [(-2, 0), (-1, 1), (0, 2), (1, 1), (2, 0)]),
-            (6, [(-2, 0), (-1, 1), (0, 1), (1, 1), (2, 0)]), (7, [(-1, 0), (0, 0), (1, 0)])]
-    if shape == PICK:
-        # The retail stone pick has a short handle and a tapered beak across
-        # its end. The wooden grip remains visible on the metal variant too.
-        return [(s, [(0, WOOD + 1)]) for s in range(-1, 4)] + [
-            (4, [(-2, 0), (-1, 1), (0, 1), (1, 1), (2, 0), (3, 0)]),
-            (5, [(-1, 0), (0, 2), (1, 2), (2, 1)])]
-    if shape == AXE:  # (a wooden haft, the head a solid wedge on one side, as the game's own axemen's)
-        return [(s, [(0, WOOD + 1)]) for s in range(-1, 5)] + [
-            (4, [(-1, 0), (1, 0), (2, 0)]), (5, [(-1, 0), (0, 1), (1, 2), (2, 2), (3, 0)]),
-            (6, [(-1, 0), (0, 1), (1, 1), (2, 1), (3, 0)]), (7, [(0, 0), (1, 0), (2, 0)])]
-    if shape == GREAT_AXE:  # (a longer haft, a head each side)
-        return [(s, [(0, WOOD + 1)]) for s in range(-4, 6)] + [
-            (5, [(-2, 0), (-1, 0), (1, 0), (2, 0)]), (6, [(-3, 0), (-2, 2), (-1, 1), (0, 1), (1, 2), (2, 2), (3, 0)]),
-            (7, [(-3, 0), (-2, 1), (-1, 1), (0, 1), (1, 1), (2, 1), (3, 0)]), (8, [(-2, 0), (-1, 0), (0, 0), (1, 0), (2, 0)])]
-    if shape == POLEARM:
-        return [(s, [(0, 1)]) for s in range(-5, 9)] + [(9, [(0, 2), (1, 0)]), (10, [(0, 2), (1, 0)]), (11, [(0, 0)])]
-    if shape == GYTHKA:
-        return [(s, [(0, 1)]) for s in range(-5, 6)] + [(6, [(0, 2), (1, 0)]), (7, [(0, 0)]),
-                                                        (-6, [(0, 2), (-1, 0)]), (-7, [(0, 0)])]
-    if shape == CAHULAKS:  # (a short haft, then a head of four blades, their tips hooked one way)
-        return [(0, [(0, 1)]), (1, [(0, 1)]), (2, [(0, 1)]),
-                (3, [(-2, 0), (0, 1), (2, 2)]),
-                (4, [(-2, 2), (-1, 2), (0, 1), (1, 2), (2, 2)]),
-                (5, [(-2, 2), (0, 2), (2, 0)]), (6, [(0, 0)])]
-    if shape == STAFF:
-        return [(s, [(0, 1)]) for s in range(-6, 9)] + [(9, [(0, 0)]), (-7, [(0, 0)])]
-    return []
-
-
 def _visible_glint(rows, surface, shine):
     """Retain one highlight when foreshortening merges the lit edge into a darker texel."""
     if not surface or any(rows[y][x] in shine for x, y in surface):
         return
     x, y = max(surface, key=lambda p: (surface[p], -p[1], -p[0]))
     rows[y][x] = shine[(x + y) % len(shine)]
-
-
-@lru_cache(maxsize=1024)
-def _weapon_pixels(shape, angle, scale):
-    """Integer ink positions relative to the grip, with palette and blade ownership."""
-    theta = math.radians(angle)
-    dx, dy = math.cos(theta), math.sin(theta)
-    head = HEADS.get(shape)
-    pixels = []
-    for step, cells in sorted(_shape(shape), key=lambda entry: entry[0]):
-        if head is not None and step >= head:
-            # The full-size head begins exactly where the scaled shaft ends.
-            # Rounding here, before rotating, can break their join by a pixel.
-            distances = (head * scale + step - head,)
-        elif scale > 1:
-            distances = (step * scale, (step + 0.5) * scale)
-        else:
-            distances = (step * scale,)
-        for offset, colour in cells:
-            for distance in distances:
-                # A half-pixel lands on the same side at each successive step.
-                # Ties-to-even would skip alternate rows along a straight edge.
-                x = math.floor(dx * distance - dy * offset + 0.5)
-                y = math.floor(dy * distance + dx * offset + 0.5)
-                pixels.append((x, y, step, offset, colour))
-    return tuple(pixels)
-
-
-def _hilt_pixels(angle):
-    theta = math.radians(angle)
-    return [(round(-math.cos(theta)*s), round(-math.sin(theta)*s)) for s in range(1, HILT+1)]
-
-
-@lru_cache(maxsize=4096)
-def fit_weapon_angle(hand, angle, shape, scale, size, combat, sheathed=False):
-    """Keep the complete weapon in the emitted cel, pivoting only when an edge clips."""
-    hx, hy = hand
-    side, top = (COMBAT_MARGIN, COMBAT_MARGIN) if combat else (WALK_SIDE, WALK_TOP)
-    width, height = size
-    def fits(direction):
-        ink = _weapon_pixels(shape, direction, scale)
-        if not all(-side <= hx+x < width+side and -top <= hy+y < height for x,y,*_ in ink):
-            return False
-        return not sheathed or all(-side <= hx+x < width+side and -top <= hy+y < height
-                                   for x,y in _hilt_pixels(direction))
-    if fits(angle):
-        return angle
-    for turn in range(5, 181, 5):
-        for direction in ((angle-turn) % 360, (angle+turn) % 360):
-            if fits(direction):
-                return direction
-    return angle
-
-
-def draw_weapon(rows: Rows, body: Rows, hand: sp.Point, angle: float, shape: str, colours: Tuple[int, int, int],
-                behind: bool, scale: float = 1.0, blade: Optional[Tuple[int, int, int]] = None,
-                glint: bool = False, shine: Tuple[int, ...] = GLINT, covered=(), sheath=False, *, detail=None) -> None:
-    """SHAPE drawn on ROWS (BODY: the picture without it, for what is in front) from HAND, pointing
-    at ANGLE, SCALE times its length; its blade (BLADE_STEPS) in BLADE's colours, if given; with
-    GLINT (a magic weapon) its lightest cells in the fire colours the game cycles (a shape with
-    none, the staff, every third cell along it)."""
-    if detail is not None:
-        from . import spritemelee
-        return spritemelee.weapon(*detail, rows, body, hand, angle, shape, colours, behind, scale,
-                                  blade, glint, shine, covered, sheath)
-    on_blade = BLADE_STEPS.get(shape, lambda step: False)
-    pixels = _weapon_pixels(shape, angle, scale)
-    light = 2 if any(c == 2 for _, _, _, _, c in pixels) else None
-    hx, hy = hand
-    surface = {}
-    tip = SHEATH_TIPS.get(shape) if sheath else None
-    for x, y, step, offset, colour in pixels:
-        ramp = MATERIAL_COLOURS[0] if colour >= WOOD else blade if blade and on_blade(step) else colours
-        highlight = colour == light or light is None and colour == 1 and step % 3 == 0
-        tint = shine[(step + offset) % len(shine)] if glint and colour < WOOD and highlight else ramp[colour % WOOD]
-        leather = tip is not None and 1 < step < tip
-        if leather:
-            # The blade lies inside its case. A broken light edge follows the
-            # turned leather; the throat and end fitting keep the item's metal or bone.
-            tint = 207 if offset else (206 if step in (2, 5) else 205)
-        elif tip is not None and step == tip:
-            tint = shine[step % len(shine)] if glint else colours[2]
-        point = _put(rows, hx + x, hy + y, tint, behind, body, covered)
-        if glint and point is not None:
-            head_visible = (shape != GYTHKA or abs(step) >= 6) and (shape != POLEARM or step >= 9)
-            if colour < WOOD and head_visible and not leather:
-                surface[point] = colour
-            else:
-                surface.pop(point, None)
-    _visible_glint(rows, surface, shine)
-
-
-def draw_hilt(rows: Rows, body: Rows, at: sp.Point, angle: float, colours: Tuple[int, int, int], behind: bool, covered=()) -> None:
-    """A sheathed weapon's grip above AT, opposite the way it hangs (ANGLE): dark, its end lighter."""
-    for step, (x, y) in enumerate(_hilt_pixels(angle), 1):
-        _put(rows, at[0]+x, at[1]+y, colours[0] if step < HILT else colours[1], behind, body, covered)
-
-
-def _hip(rows: Rows, parts: sp.Parts, hx: int, pad: int) -> sp.Point:
-    """Where a weapon is worn by the hand at HX: the side of the torso (not the arm) at the waist,
-    on that hand's side; from the side, the middle of the body."""
-    y = parts.waist
-    if not parts.shoulders or not parts.head:
-        return hx, y
-    _, sa, sb = parts.shoulders
-    middle = (parts.head.left + parts.head.right) / 2 if parts.facing != sp.SIDE else (sa + sb) / 2
-    run = _torso_run(rows, y + pad, middle + pad, sa + pad, sb + pad)
-    if not run:
-        return hx, y
-    a, b = run[0] - pad, run[1] - pad
-    if parts.facing == sp.SIDE:
-        return (a + b) // 2, y + 1
-    return (a + 1 if hx < middle else b - 1), y + 1
-
-
-# In a fight, where the shield is: (x, y, behind the body) on the frame (its forearm, as a hand is
-# given: the shield's middle two rows above), by model and frame, set by hand where finding it goes
-# wrong; None for none showing.
-SHIELD_SPOTS: Dict[Tuple[int, int], Optional[Tuple[int, int, bool]]] = {
-    # the human and half-elf man: on the forearm flung up, before the shoulder; from behind, its
-    # rim past the body; edge on at the back; raised to the head when hit
-    (2095, 2): (13, 10, False), (2095, 5): (22, 13, True), (2095, 7): (6, 12, False), (2095, 12): (16, 6, False),
-    # the human and half-elf woman: up to the low hand; past her cloak from behind; before her
-    # shoulder when hit
-    (2099, 1): (19, 18, False), (2099, 2): (12, 15, False), (2099, 5): (23, 13, True), (2099, 7): (7, 12, False),
-    (2099, 12): (14, 9, False),
-    # the elves
-    (2059, 1): (18, 18, False), (2059, 2): (13, 14, False), (2059, 5): (22, 12, True), (2059, 7): (8, 11, False),
-    (2059, 12): (12, 10, False),
-    (2061, 1): (18, 16, False), (2061, 2): (12, 15, False), (2061, 7): (7, 12, False),
-    # the dwarves (the same fight)
-    (2053, 2): (9, 10, False), (2053, 7): (5, 10, False), (2053, 12): (12, 7, False),
-    (2055, 2): (9, 10, False), (2055, 7): (5, 10, False), (2055, 12): (12, 7, False),
-    # the halflings
-    (2068, 2): (9, 10, False), (2068, 7): (5, 10, False), (2068, 12): (12, 7, False),
-    (2070, 2): (10, 10, False), (2070, 5): (14, 12, True), (2070, 7): (5, 11, False), (2070, 12): (12, 8, False),
-    # the half-giants: from the side on the back, and on the arm flung back
-    (2072, 7): (6, 16, False), (2072, 8): (7, 7, False),
-    (2074, 7): (6, 16, False), (2074, 8): (7, 7, False),
-    # the mul
-    (2093, 2): (9, 11, False), (2093, 7): (5, 12, False), (2093, 12): (13, 7, False),
-    # the thri-kreen: on an upper arm
-    (2097, 0): (6, 14, False), (2097, 12): (16, 10, False),
-}
-
-
-def fight_shield(rows: Rows, model: int, frame: int, parts: sp.Parts,
-                 swing: Optional[sp.Point]) -> Optional[Tuple[int, int, bool]]:
-    """Where the shield is in a fight frame: on the forearm of the arm that isn't swinging (its
-    wristband, the one farthest from the swinging hand's); where that arm is hidden, behind the
-    body on that side, at the chest."""
-    if (model, frame) in SHIELD_SPOTS:
-        return SHIELD_SPOTS[(model, frame)]
-    lowest = parts.bottom - 3  # (not a boot's band)
-    arms = []
-    if sp.MODELS[model][1] == sp.GREY_BANDS:  # (bands at the shoulders, elbows and knees too: the hands)
-        arms = list(parts.hands.values())
-    else:
-        for group in sp._clusters(rows, sp.MODELS[model][1]):
-            y = max(gy for _, gy in group)
-            if y <= lowest:
-                arms.append((round(sum(gx for gx, _ in group) / len(group)), y + 2))
-    if swing is not None:
-        arms = [a for a in arms if abs(a[0] - swing[0]) + abs(a[1] - swing[1]) > 4]
-    if arms:
-        far = max(arms, key=lambda a: abs(a[0] - swing[0]) + abs(a[1] - swing[1]) if swing else 0)
-        return far[0], far[1], False
-    if not parts.shoulders or parts.waist is None:
-        return None
-    sy, sa, sb = parts.shoulders
-    middle = (sa + sb) / 2
-    y = (sy + parts.waist) // 2
-    run = _torso_run(rows, y, middle, sa, sb)
-    if not run:
-        return None
-    left = swing is not None and swing[0] > middle  # (the other side from the swing)
-    return (run[0] if left else run[1]), y + 2, True
 
 
 SIDE_FAR = "side, far arm"  # (draw_shield: walking from the side, on the arm beyond the body)
@@ -1368,80 +1079,12 @@ PART_FIXES: Dict[Tuple[int, bool, int], Dict[str, object]] = {
 }
 
 
-class GripFix(NamedTuple):
-    """A costumed figure's grip set by hand (armed): MODELS' frame FRAMES (walking or COMBAT), HAND
-    holding SHAPES (None: any but a shield; ANY_SHAPE: anything), the weapon at ANGLE; BEHIND the body
-    or not, None to keep the grip's own (the fix then wants a grip found); OWN only on a half-elf's own
-    figure."""
-    models: Tuple[int, ...]
-    combat: bool
-    frames: Tuple[int, ...]
-    hand: str
-    shapes: Optional[Tuple[str, ...]]
-    angle: int
-    behind: Optional[bool] = None
-    own: bool = False
-
-
-ANY_SHAPE = ("any",)
-# In order, a later one winning. Elves and dwarves: the picture ends at the soles, so a long point,
-# staff butt or shaft is turned away from that edge with the hand kept where it is (the shorter
-# dwarf's low recoil and follow-through most of all). The man and the woman: lowered across the body
-# on the last swing, the off-hand head clear of the palm (a half-elf's narrower grip a pixel farther
-# in), a staff's butt above the lower edge, a long weapon carried in the woman's last front walk.
-GRIP_FIXES: Tuple[GripFix, ...] = (
-    GripFix(classoutfits.ELVES, False, (6,), "left", (POLEARM,), 55),
-    GripFix(classoutfits.ELVES, False, (11,), "left", (POLEARM,), 130),
-    GripFix((2059,), True, (1,), "left", None, 70),
-    GripFix((2061,), True, (1,), "left", None, 15),
-    GripFix((2059,), True, (12,), "right", None, 160),
-    GripFix((2061,), True, (2,), "right", (STAFF, GYTHKA), 200),
-    GripFix(classoutfits.DWARVES, True, (12,), "right", ANY_SHAPE, 150, False),
-    GripFix(classoutfits.DWARVES, True, (8,), "right", (GREAT_AXE, POLEARM), 45, False),
-    GripFix(classoutfits.DWARVES, True, (0,), "right", (GREAT_AXE,), 280),
-    GripFix(classoutfits.DWARVES, True, (1,), "right", (GREAT_AXE,), 205),
-    GripFix(classoutfits.DWARVES, True, (6,), "right", (GREAT_AXE,), 245),
-    GripFix((2095, 2099), True, (12,), "right", None, 155, False),
-    GripFix((2095, 2099), True, (1,), "left", None, 330, False),
-    GripFix((2095, 2099), True, (1,), "left", (CAHULAKS,), 332, False, own=True),
-    GripFix((2099,), True, (2,), "right", ANY_SHAPE, 200, False),
-    GripFix((2099,), False, (6,), "left", tuple(TWO_HANDED), 52, False),
-)
-
-
-# A costumed figure's weapon carried walking, set by hand: {(model, frame, shape): (angle, behind, None:
-# the carry's own)}: a dwarf's last walk frame, the staff upright and the mace at the hip turned clear.
-CARRY_FIXES: Dict[Tuple[int, int, str], Tuple[int, Optional[bool]]] = {
-    **{(model, 11, shape): (315, False) for model in classoutfits.DWARVES for shape in (STAFF, GYTHKA)},
-    **{(model, 11, MACE): (130, None) for model in classoutfits.DWARVES},
-}
-
-
-def carried(g: Grip, model: int, frame: int, shape: Optional[str]) -> Grip:
-    """G, a weapon's carry walking, with CARRY_FIXES' laid over it."""
-    fix = CARRY_FIXES.get((model, frame, shape))
-    return g if fix is None else (fix[0], g[1] if fix[1] is None else fix[1])
-
-
 def outfit_layer(model: int, own: Optional["Own"]) -> int:
     """Whose outfit layers a figure wears: a half-elf's own figure (OWN) the half-elf man's or woman's,
     else MODEL's."""
     return (halfelf.MAN if model == 2061 else halfelf.WOMAN) if own is not None else model
 
 
-def fixed_grip(g: Optional[Grip], model: int, frame: int, combat: bool, hand: str, shape: Optional[str],
-               own: bool) -> Optional[Grip]:
-    """G, the grip found, with GRIP_FIXES' for a costumed figure laid over it."""
-    for fix in GRIP_FIXES:
-        if (model in fix.models and combat == fix.combat and frame in fix.frames and hand == fix.hand
-                and (fix.shapes is ANY_SHAPE or (shape != SHIELD if fix.shapes is None else shape in fix.shapes))
-                and (own or not fix.own) and (fix.behind is not None or g is not None)):
-            g = (fix.angle, g[1] if fix.behind is None else fix.behind)
-    return g
-
-
-# Off palm in the three archery cels and the fallen cel (native coordinates).
-# These poses carry no melee weapon, so they have no melee grip registration.
 _SHORT_LIGHT = ((10, 13), (8, 10), (19, 8), (12, 9))
 _ELF_LIGHT = ((9, 15), (9, 12), (19, 9), (14, 9))
 _GIANT_LIGHT = ((16, 22), (17, 15), (32, 15), (19, 18))
@@ -1461,6 +1104,7 @@ LANTERN_FLAMES = ((65, 244, 243), (65, 13, 12), (210, 48, 208))
 
 
 def draw_lights(out, rows, model, frame, combat, weapons, parts, own, hands, pad):
+    """The torch in the hand that holds no weapon (HANDS' left: spritegrips.positioned), the lantern at the hip."""
     if "lantern" in weapons:
         if combat and model == sp.KREEN:
             # The girdle meets the forward segment of the abdomen.
@@ -1485,7 +1129,7 @@ def draw_lights(out, rows, model, frame, combat, weapons, parts, own, hands, pad
         x, y = LIGHT_GRIPS[model][3 if frame == sp.DEAD_FRAME else frame - 9]
         palm = (own.at(x, y) if own else x, y)
     else:
-        palm = spritegrips.positioned(rows, model, frame, combat, own, hands).get("left")
+        palm = hands.get("left")
         if palm is None:
             palm = side_shield(rows, parts)
     if palm is None:
@@ -1559,20 +1203,12 @@ def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, T
         spriteskin.mark(out, rows, model, frame, combat, parts, costume, pad, own)
     pose = _EquipmentFrame(rows, model, frame, combat, pad, own, costume, registered)
     robe, fabric = _draw_worn(pose, out, parts, weapons, armour, cloak, helm)
-    from . import spritemelee, spriterelease
-    layer = outfit_layer(model, own)
-    detailed = costume is not None and layer in spriterelease.GRIPS and (not combat or frame < 9)
-    held = [weapons[h] for h in ("right", "left") if h in weapons and weapons[h][0] in WEAPON_SHAPES]
-    base = [row[:] for row in out] if detailed and held else None
-    original = None
-    if base and any(_magic(item) or (len(item) > 2 and item[2] in BLADE_COLOURS) for item in held):
-        original = [row[:] for row in base]
-        _draw_carried(pose, original, parts, weapons, fabric, outfit_bow)
-    _draw_carried(pose, out, parts, weapons, fabric, outfit_bow, detailed)
-    if base:
-        spritemelee.finish(pose, base, out, original)
-    if costume and combat and frame in sp.BOW_FRAMES and layer in spriterelease.GRIPS and "missile" in weapons:
-        spriterelease.release(out, layer, frame, weapons["missile"], costume, pad)
+    _draw_carried(pose, out, parts, weapons, fabric, outfit_bow)
+    if combat and frame in sp.BOW_FRAMES and "missile" in weapons:
+        from . import spriterelease
+        bow = spriterelease.bow(rows, model, frame, costume, own)
+        if bow:
+            spriterelease.release(out, outfit_layer(model, own), frame, weapons["missile"], bow, pad)
     return finish_robe(out, robe)
 
 
@@ -1808,10 +1444,9 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak, helm=None):
     return robe, fabric
 
 
-def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow, detailed=False):
+def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow):
     """Draw weapons and shields over or behind the dressed figure according to its pose."""
-    from functools import partial
-    from . import spritemelee
+    from . import partyweapons
     rows, model, frame, combat, pad, own, costume, registered = pose
     if costume and own is not None:
         k = frame + (sp.WALK_FRAMES if combat else 0)
@@ -1823,10 +1458,6 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow, detailed=False)
     body = [list(r) for r in out]
     missile = weapons.get("missile")
     ammo = weapons.get("ammo")
-    hand_shapes = {hand: WEAPON_SHAPES.get(weapons[hand][0]) for hand in ("right", "left") if hand in weapons}
-    occupied = {hand for hand, shape in hand_shapes.items() if shape in HIP_WEAPONS}
-    if hand_shapes.get("right") == CAHULAKS and "left" not in hand_shapes:
-        occupied.add("left")
     shape = WEAPON_SHAPES.get(missile[0]) if missile else None
     staff = bool(missile and missile[0] == game.STAFF_SLING_TYPE)
     hip = MATERIAL_COLOURS.get(missile[1], MATERIAL_COLOURS[5]) if shape in (SLING, CHATKCHA) and not staff else None
@@ -1839,8 +1470,7 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow, detailed=False)
     pouch = bool(ammo and not cargo)
     loops = {}
     hip_cover = ()
-    fitted_hands = costume is not None or registered or model == sp.KREEN
-    if not combat and fitted_hands and (occupied or hip or pouch):
+    if not combat and (hip or pouch) and (costume is not None or registered or model == sp.KREEN):
         for hand in ("right", "left"):
             point = spritehips.anchor(model, frame, hand, own)
             if point is not None:
@@ -1853,14 +1483,14 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow, detailed=False)
         carrier = spritemissiles.shot(parts, model, frame, own) if fitted_missile and firing else parts
         if costume and model == CLOAK_MODEL and not own and not combat and frame in spritemissiles.WOMAN_PROFILE:
             carrier = carrier._replace(shoulders=spritemissiles.WOMAN_PROFILE[frame])
+        thorax = spritemissiles.THORAX.get(frame + (sp.WALK_FRAMES if combat else 0)) if model == sp.KREEN else None
+        if thorax:
+            carrier = carrier._replace(shoulders=thorax[:3], waist=thorax[3])
         belt_points = ()
         missile_loops = ()
-        if loops and (hip or pouch):
-            # Keep a spare belt loop for the small carried item. A lone sword
-            # already occupies its own hip; fall back to its side on a full belt.
-            sides = ("left", "right") if occupied == {"right"} else ("right", "left")
+        if loops:
             missile_loops = tuple((loops[h][0] + pad, loops[h][1] + pad,
-                                   h == "left" and parts.facing == sp.SIDE) for h in sides)
+                                   h == "left" and parts.facing == sp.SIDE) for h in ("right", "left"))
         elif registered and (hip or pouch):
             layer = outfit_layer(model, own)
             belt_points = spritebelts.waist(layer, combat, frame)
@@ -1889,38 +1519,17 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow, detailed=False)
     if costume and (missile or "ammo" in weapons):
         for x, y in costume.regions.get(classoutfits.FOREARM, ()):
             out[y + pad][x + pad] = body[y + pad][x + pad]
-    hands = dict(parts.hands)
-    pose = COMBAT_POSES[frame] if combat and 0 <= frame < len(COMBAT_POSES) else None
-    if pose and hands:  # (in a fight, the swinging hand is the pose's, not by side)
-        pick, swing, other = pose
-        points = list(hands.values())
-        key = {"highest": lambda p: p[1], "lowest": lambda p: -p[1], "leftmost": lambda p: p[0],
-               "rightmost": lambda p: -p[0]}[pick]
-        points.sort(key=key)
-        hands = {"right": points[0]}
-        if len(points) > 1:
-            hands["left"] = points[1]
-    if model in classoutfits.DWARVES:
-        shields = classoutfits.DWARF_FIGHT_SHIELDS if combat else classoutfits.DWARF_WALK_SHIELDS
-        if model == 2053 and combat and frame == 0:
-            shields = (classoutfits.DWARF_WALK_SHIELDS[0],) + shields[1:]
-    elif model == 2099:
-        shields = classoutfits.WOMAN_FIGHT_SHIELDS if combat else classoutfits.WOMAN_WALK_SHIELDS
-    else:
-        shields = classoutfits.FIGHT_SHIELDS if combat else classoutfits.WALK_SHIELDS
+    hands = spritegrips.positioned(rows, model, frame, combat, own, parts.hands)
     if costume and any(weapons.get(hand, (None,))[0] in GLOVE_SHADES for hand in ("left", "right")):
         # Gloves dye the authored forearm around its wrist, while a handheld
         # weapon sits farther along the limb, inside the fingers.
-        wrists = dict(hands)
-        if combat and model in (*classoutfits.DWARVES, *classoutfits.ELVES, 2095, 2099):
-            pair = spritegrips.combat_hands(model, frame)
-            if pair:
-                wrists = {"right": pair[0], "left": pair[1] if model in classoutfits.ELVES else shields[frame]}
+        wrists = dict(parts.hands)
+        pair = spritegrips.combat_hands(model, frame) if combat else None
+        if pair:
+            wrists = {hand: (own.at(x, y) if own else x, y) for hand, (x, y) in zip(("right", "left"), pair)}
         elif model in classoutfits.ELVES and parts.facing == sp.SIDE and "left" not in wrists and "right" in wrists:
             hx, hy = wrists["right"]
             wrists["left"] = (hx-2, hy-1)
-        if own and combat and pose:
-            wrists = {hand: (own.at(x, y), y) for hand, (x, y) in wrists.items()}
         for hand, point in wrists.items():
             item = weapons.get(hand)
             if item and item[0] in GLOVE_SHADES and point:
@@ -1940,148 +1549,51 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow, detailed=False)
             out[y + pad][x + pad] = outfit_bow[x, y] if outfit_bow else rows[y][x]
     if "torch" in weapons or "lantern" in weapons:
         draw_lights(out, rows, model, frame, combat, weapons, parts, own, hands, pad)
-    if firing or ("left" not in weapons and "right" not in weapons):
+    if firing or combat and frame == sp.DEAD_FRAME:
         return
-    if fitted_hands:
-        hands = spritegrips.positioned(rows, model, frame, combat, own, hands)
-    if "left" not in weapons and WEAPON_SHAPES.get(weapons.get("right", (None,))[0]) == CAHULAKS:
-        weapons = dict(weapons, left=weapons["right"])  # (a pair, one in each hand: one item)
-    # The front shield passes over the suspension. In rear/profile the shield
-    # is on the far side and the near scabbard can cross its edge.
-    shield_in_front = (loops and parts.facing == sp.FRONT and "right" in occupied
-                       and hand_shapes.get("left") == SHIELD)
-    hand_order = ("right", "left") if shield_in_front else ("left", "right")
-    for hand in hand_order:
-        if hand not in weapons:
-            continue
-        item_type, material = weapons[hand][:2]
-        blade = BLADE_COLOURS.get(weapons[hand][2]) if len(weapons[hand]) > 2 else None
-        glint = _magic(weapons[hand]) or blade is not None  # (a named blade is magic too)
-        shine = _glow(weapons[hand])
-        shape = WEAPON_SHAPES.get(item_type)
-        if detailed and combat and item_type == game.JAVELIN_TYPE and weapons.get("missile") == weapons[hand]:
-            shape = POLEARM
-        # The hit pose also shows the shield. Keep its usual weapon and spell effects.
-        matte_hit = costume is not None and combat and frame == 12 and material in (0, 5) and not glint
-        shield = partial(spritemelee.shield, material) if detailed or matte_hit else draw_shield
-        if fitted_hands and model in (*classoutfits.DWARVES, *classoutfits.ELVES, 2095, 2099) and shape == SHIELD and hand == "left":
-            centre = hands.get("left") if model in classoutfits.ELVES else shields[frame]
-            if centre is None and model in classoutfits.ELVES and not combat and parts.facing == sp.SIDE:
-                centre = side_shield(rows, parts)
-            if centre:
-                x, y = centre
-                if own is not None and model == 2099:
-                    x = own.at(x, y)
-                if model in classoutfits.ELVES and not combat:
-                    y -= 2  # hand finder reports the fist, two rows below the band
-                far = parts.facing == sp.SIDE and (not combat or frame == 7)
-                facing = SIDE_FAR if far else parts.facing
-                # In profile the far arm is behind the torso, but the swept
-                # hem trails behind the shield. Use the native torso as its occluder.
-                occluder = padded(rows, pad) if far and model == 2095 else body
-                shield(out, occluder, (x + pad, y + pad + 2), facing,
-                       MATERIAL_COLOURS.get(material, MATERIAL_COLOURS[4]),
-                       far or facing == sp.BACK, glint=glint, shine=shine)
-            continue
-        side = shape == SHIELD and not combat and parts.facing == sp.SIDE  # (placed by side_shield)
-        hip_carry = not combat and shape in HIP_WEAPONS
-        # A walking belt can remain visible while the far palm is behind the body.
-        at_waist = hip_carry and (bool(loops) or (parts.waist is not None and parts.shoulders is not None and parts.head is not None))
-        if hand not in hands and not at_waist and not (shape == SHIELD and pose and hand == "left") and not side:
-            continue
-        g = grip(model, frame, combat, hand)
-        if g is None and pose:
-            g = (pose[1] if hand == "right" else pose[2], False)
-        if shape == SHIELD and (pose and hand == "left" or side):
-            g = g or (0, False)  # (placed by fight_shield, whichever hand was found)
-        if costume:
-            g = fixed_grip(g, model, frame, combat, hand, shape, own is not None)
-        if shape is None or g is None or shape in (SLING, BOW, CHATKCHA):
-            continue
-        colours = FLAME if item_type == FLAME_BLADE else _whole(SPELL_WEAPONS[item_type]) if item_type in SPELL_WEAPONS \
-            else MATERIAL_COLOURS.get(material, MATERIAL_COLOURS[4])
-        hx, hy = hands.get(hand, (0, 0))
-        scale = MODEL_SCALE.get(model, 1.0)
-        sheathed = False
-        if shape in TWO_HANDED and not combat and model in spritegiantgrips.WALK:
-            # The half-giant hands rule permits a long weapon in either hand.
-            # Carry the two shafts upright and clear of one another in profile.
-            positions = UPRIGHT if hand == "right" else GIANT_OFF_HAND
-            angle, behind = positions.get(parts.facing, g)
-            g = angle, behind or (fitted_hands and hand == spritegiantgrips.HIDDEN.get(frame))
-        elif shape in TWO_HANDED and not combat and hand == "right":
-            g = UPRIGHT.get(parts.facing, g)
-            if costume:
-                g = carried(g, model, frame, shape)
-        elif loops and hip_carry:
-            hx, hy = loops[hand]
-            g = spritehips.attitude(model, frame, hand), (hand == "left" and parts.facing == sp.SIDE)
-            sheathed = True
-            scale = SHEATHED_SCALE * MODEL_SCALE.get(model, 1.0)
-            blade = None
-        elif not combat and shape != SHIELD and shape not in TWO_HANDED and parts.facing in SHEATHED:
-            g = SHEATHED[parts.facing][hand]
-            if costume:
-                g = carried(g, model, frame, shape)
-            if at_waist and (hand == "left" or "left" in weapons) and parts.facing != sp.SIDE:
-                # Anatomical hips stay on their own sides when the arms cross.
-                low = (hand == "right") == (parts.facing == sp.FRONT)
-                hx = parts.shoulders[1 if low else 2]
-            hx, hy = _hip(body, parts, hx, pad)
-            if hand == "left" and parts.facing == sp.SIDE and body[hy+pad-1][hx+pad-1] is not None:
-                hx, hy = hx-1, hy-1  # far belt loop, behind the near scabbard
-            sheathed = True
-            scale = SHEATHED_SCALE * MODEL_SCALE.get(model, 1.0)
-            blade = None  # (in its scabbard)
-        if shape == SHIELD and not combat and parts.facing == sp.SIDE:
+    held = [weapons[hand] for hand in ("right", "left") if hand in weapons]
+    armed_with = [item for item in held if partyweapons.kind_of(item[0])]
+    if len(held) == 1 and "torch" not in weapons and WEAPON_SHAPES.get(held[0][0]) == CAHULAKS:
+        armed_with *= 2  # (a pair, one in each hand: one item)
+    for item in held:
+        if WEAPON_SHAPES.get(item[0]) == SHIELD:
+            _draw_held_shield(pose, out, body, parts, hands, item)
+    partyweapons.draw(out, model, frame, combat, armed_with, pad, own)
+
+
+def _draw_held_shield(pose, out, body, parts, hands, item):
+    """The shield ITEM on the arm that holds no weapon (HANDS' left: spritegrips.positioned)."""
+    from . import spriteshields
+    rows, model, frame, combat, pad, own, costume, registered = pose
+    material = item[1]
+    magic = _magic(item)
+    detailed = costume is not None and (not combat or frame < 9 or material in (0, 5) and not magic)
+    shield = partial(spriteshields.shield, material) if detailed else draw_shield
+    colours = MATERIAL_COLOURS.get(material, MATERIAL_COLOURS[4])
+    scale = MODEL_SCALE.get(model, 1.0)
+    walking_past = parts.facing == sp.SIDE and not combat  # (in profile, the shield on the far arm)
+    far = walking_past
+    if model in spritegrips.SHIELD_CUFFS:
+        scale = 1.0
+        far = far or parts.facing == sp.SIDE and frame == 7
+        spot = spritegrips.shield_cuff(rows, model, frame, combat, own, hands)
+        if spot is None and walking_past:
             spot = side_shield(rows, parts)
-            if model == sp.KREEN and hand in hands:
-                wx, wy = spritegrips.supporting_wrist(rows, hands[hand], model)
-                spot = (wx, wy + 2)
-            if spot is None and fitted_hands:
-                spot = hands.get(hand)
-            if spot is not None:
-                shield(out, body, (spot[0] + pad, spot[1] + pad), SIDE_FAR, colours, True, MODEL_SCALE.get(model, 1.0), glint, shine)
-        elif shape == SHIELD:
-            behind = g[1] or parts.facing == sp.BACK  # (from behind: held in front of the body)
-            if pose and hand == "left":
-                if fitted_hands and hand in hands:
-                    # The shield is strapped to the arm opposite the swing.
-                    # A found knee or a kreen's spare arm cannot own it.
-                    wx, wy = spritegrips.supporting_wrist(rows, hands[hand], model)
-                    if model == sp.KREEN and frame == 2:
-                        # The low claw swings to the last rows of this cel.
-                        # Seat the boss one pixel up the sloping forearm.
-                        wx, wy = wx - 1, wy - 1
-                    spot = (wx, wy + round(2 * scale), False)
-                elif own is not None:  # (by the game's frame's wristbands)
-                    spot = fight_shield(own.source, model, frame, own.source_parts, hands.get("right"))
-                    spot = spot and (own.at(spot[0], spot[1]), spot[1], spot[2])
-                else:
-                    spot = fight_shield(rows, model, frame, parts, hands.get("right"))
-                if spot is None:
-                    continue
-                hx, hy, hidden = spot
-                behind = behind or hidden
-            shield(out, body, (hx + pad, hy + pad), parts.facing, colours, behind, MODEL_SCALE.get(model, 1.0), glint, shine)
-        else:
-            X, Y = hx + pad, hy + pad
-            angle = fit_weapon_angle((hx, hy), g[0], shape, scale, (len(rows[0]), len(rows)), combat, sheathed)
-            if sheathed:
-                draw_hilt(out, body, (X, Y), angle, colours, g[1], hip_cover)
-            detail = None
-            if (detailed and material in spritemelee.RAMPS and item_type != FLAME_BLADE
-                    and item_type not in SPELL_WEAPONS and (combat or shape not in (SWORD, DAGGER, SHORT_SWORD))):
-                detail = (item_type, material, combat, frame, hand == "left", pad, len(rows))
-            draw_weapon(out, body, (X, Y), angle, shape, colours, g[1], scale, blade,
-                        glint and blade != FLAME and colours != FLAME and item_type not in SPELL_WEAPONS, shine,
-                        hip_cover if sheathed else (), sheath=bool(loops) and sheathed and item_type != FLAME_BLADE,
-                        detail=detail)
-            if (fitted_hands and (combat or shape in TWO_HANDED) and
-                    0 <= Y < len(body) and 0 <= X < len(body[Y]) and body[Y][X] is not None):
-                # The fingers wrap around the handle. Retain the painted grip
-                # between the parts of the shaft visible beyond the fist.
-                out[Y][X] = body[Y][X]
+        spot = spot and (spot[0], spot[1] + 2)
+        if far and model == 2095:
+            # The far arm is behind the torso, but the swept hem trails behind the
+            # shield. Use the native torso as its occluder.
+            body = padded(rows, pad)
+    elif walking_past and model != sp.KREEN:
+        spot = side_shield(rows, parts) or hands.get("left")
+    else:
+        spot = hands.get("left")
+        if spot and (combat or walking_past):  # (strapped to that arm, whichever way it swings)
+            x, y = spritegrips.supporting_wrist(rows, spot, model)
+            spot = x, y + (round(2 * scale) if combat else 2)
+    if spot:
+        shield(out, body, (spot[0] + pad, spot[1] + pad), SIDE_FAR if far else parts.facing, colours,
+               far or parts.facing == sp.BACK, scale, magic, _glow(item))
 
 
 # Body armour: not drawn on, but the character's own clothing recoloured toward the armour's
