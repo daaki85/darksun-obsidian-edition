@@ -18,6 +18,20 @@ Ravager's Aurumvorax stood in for it until now. DOSBox, `figfilm.py`, the Loader
 hostile jaguars and the street's own people out): frames 0 to 23 all drawn, each exact. Wake shows Shattered Lands' picture in its own colours (`wr/colours.json`): its tawny
 is more orange, for the game has no steady yellow-brown.
 
+**The second films, the same day.** Daaki saw it vanish for a frame or two in Wake, and asked for more of its length from the
+front and the back.
+
+- **The vanishing** was the filming's. The first Wake film moved the one jaguar by writing its place in memory. The game drew it at
+  its old square until it struck. In a new film with nobody moved (three jaguars and the game's own Psurlon, object 441, all placed by the
+  layout) it is in every one of 1,800 grabs of the fight while its square is in view, message boards and damage splashes aside.
+- **The black shape** in Shattered Lands, one to three grabs as its turn begins, is the game's signal: the Sand Howler (object 166), in
+  the same fight, goes black the same way. Wake paints the party's member yellow instead.
+- **The length**, front, back and side in pixels: Sand Howler 19x34, 18x34, 53x25; Strine 28x36, 27x34, 51x29; Wake's giant insect
+  (picture 3917) 36x31, 33x50, 50x32. The jaguar's side is 58x21, 44 without the tail, but it stood only 26 high from the front and the back. Now
+  it is 20x30 and 24x30: the head is low, the back rises behind it, and the rump is darker, with a dark edge behind the ears.
+- Shattered Lands: a fight at `startat.py 48 106 63` (strikes) and at `48 92 57` (walks, in the passage). Every pose but the two
+  no fight shows was drawn, and the check's low scores are poses behind a member.
+
 - The log's line "Maxtlixoco gives Blur to ..." on arrival names whoever stands next in the creatures' table. It was there before the
   jaguar ("to Jaguar Warrior", the Draj plays).
 - `figfilm.py` checks a figure that Wake takes from Shattered Lands too (it looked for a file in `wr/` and stopped).

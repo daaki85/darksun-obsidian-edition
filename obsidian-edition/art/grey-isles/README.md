@@ -134,7 +134,8 @@ scales on the one, a round ribbed dome and whole arms on the other.
 
 `jaguar` is Draj's, drawn from nothing: a body in rounded parts, posed for each frame, lit from above and slightly left and
 brought down to the coat's own eight shades (170 to 208). The rosettes sit at fixed points of the body, whole pixels, dimmer in
-the shade, and the heads are drawn by hand. In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
+the shade, and the heads are drawn by hand. From the front the head is low and the back rises behind it, darker and
+quieter than the face, so its length shows as the game's own long beasts' does (30 pixels high, 58 long). In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
 Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36; `islesrules.JAGUAR`).
 
 Where a body of the game's own lies under a figure, each pixel takes its light from the same pixel of that body

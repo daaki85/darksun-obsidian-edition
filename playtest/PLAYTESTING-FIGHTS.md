@@ -292,10 +292,12 @@ in a test layout, each with its own name: two or three some squares off (the wal
 straight below (the attacks to the front and the back). [What a map thing's record holds, and why no foe is ever drawn
 hurt or fallen](logs/2026-12-22-figures-on-film.md)
 
-One copy does too, moved between films: a thing's place is two words of map pixels at +9 of its record in Shattered Lands
-(DS:6694h + 20h a thing, as `placefoe.py` writes it) and at +10 in Wake (DS:67BBh + 25h a thing), square x 16 + 8. A foe
-goes for the nearest member, so move the others eight squares off. Stop `record` before a third of its time, when the
-foes go to 1 HP, or take a longer one. [The jaguar's films](logs/2026-12-23-draj-jaguar.md)
+Place them in the layout, never by writing their places in memory: Wake goes on drawing a foe moved so at its old square
+until it acts, and in the film it seems to vanish. A walk toward and away wants a passage three squares wide: Draj's pyramid has one at
+columns 91 to 93, rows 50 to 73. If the area is missing (`RGN035.GFF`, or the game stops on arrival), read what the start
+script says: "left out: the area in tyr.json" and why. A foe goes for the nearest member. Stop `record` before a third of its time, when
+the foes go to 1 HP, or take a longer one. A black shape for an instant as a foe's turn begins is Shattered Lands' own
+signal (Wake paints the member whose turn it is yellow). [The jaguar's films](logs/2026-12-23-draj-jaguar.md)
 
 ### An archer's shots
 
