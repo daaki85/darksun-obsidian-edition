@@ -200,6 +200,9 @@ class Maps(unittest.TestCase):
                 drawn = areacoast.draw(stock, layout, shape, line)
                 self.assertGreater(len(drawn.squares), 25)
                 self.assertTrue(all(48 <= x < 82 and 44 <= y < 58 for x, y in drawn.squares))
+            # A rim on high ground closes the row under it, as AREA-EDITOR.md says, and no other.
+            grid = stock.build(drawn.layout)[0]["GMAP", layout["area"]]
+            self.assertEqual([grid[areas.square(64, y)] >= 64 for y in range(48, 54)], [False]*3 + [True] + [False]*2)
 
     def test_wake_rims_are_scenery_in_the_maps_colours(self):
         stock = self.stocks[1]

@@ -298,9 +298,42 @@ def door_numbers(actors, objects, rav, fittings=(), book=None, kind_of=str):
     return numbers
 
 
+def renamed(records, name, rav):
+    """An item's RECORDS under the game's name number NAME."""
+    body = bytearray(records[0].data)
+    struct.pack_into("<H", body, 20 if rav else game.ITEM_NAME, name)
+    records = [records[0]._replace(data=bytes(body)), *records[1:]]
+    if rav:
+        return records
+    return [r._replace(number=name) if r.level == dataitems.ATTRIBUTE and r.of == 0 and r.kind == dataitems.NAME
+            else r for r in records]
+
+
+def container(stock, objects, n, look, ref):
+    """The object whose record makes the scenery N, placed as REF, hold loot, and the name number it keeps (None: that
+    object's own). Most furniture that looks like it opens doesn't: the game's crates, cupboards and bones on the
+    ground are pictures alone (islesart.HOLDS), and a wardrobe's type only plays its doors. Those take a chest's
+    record under their own name, LOOK for a picture (islesart.LOOKS)."""
+    from . import areaart, areacheck
+    rav = stock.game == "wotr"
+    chest = 2201 if rav else 1330  # (chests that stay where they are: most of the game's own can be lifted into a pack)
+    if ("RDFF", n) not in objects:
+        if not islesart.holds(ref, stock.game):
+            raise ValueError("Choose an openable chest or a hostile creature")
+        return chest, None if rav else look
+    record = dataitems.records(objects["RDFF", n])[0][0]
+    if record.kind != dataitems.ITEM or stock.names.get(n, "").lower() == "chest":
+        return n, None
+    if areacheck.item_flags(stock, n, areacheck.USES, objects) & areaart.OPENS:
+        return n, None
+    name, = struct.unpack_from("<H", record.data, 20 if rav else game.ITEM_NAME)
+    return chest, look if look is not None and not rav else None if name == 9999 else name
+
+
 def clone(stock, objects, actor, original, number, custom=False, foe=False, look=None):
     """A private object for this placement, even if the same picture occurs elsewhere. LOOK: the
-    name number SL's Look box shows for searched or switched scenery (islesart.LOOKS)."""
+    name number SL's Look box shows for searched or switched scenery (islesart.LOOKS), or either
+    game's for a container (container)."""
     rav = stock.game == "wotr"
     mode = next((k for k in ("use", "switch", "water", "door", "rest") if k in actor), None)
     if mode:
@@ -342,13 +375,7 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
                 name, = struct.unpack_from("<H", item(objects, original), at)
             if name != 9999:
                 records, end = dataitems.records(rdff)
-                body = bytearray(records[0].data)
-                struct.pack_into("<H", body, at, name)
-                records[0] = records[0]._replace(data=bytes(body))
-                if not rav:
-                    records = [r._replace(number=name) if r.level == dataitems.ATTRIBUTE
-                               and r.of == 0 and r.kind == dataitems.NAME else r for r in records]
-                rdff = dataitems.chunk(records, end)
+                rdff = dataitems.chunk(renamed(records, name, rav), end)
         look_at = objects["OJFF", original]
         if not rav:
             # Plain scenery has no record, and its first word is 0: the eye never found it
@@ -408,6 +435,8 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
             body = bytearray(dataitems.records(objects["RDFF", 5164])[0][0].data)
             body[:2], body[20:22] = data[:2], data[20:22]
             records = [records[0]._replace(data=bytes(body))]
+        if look is not None:
+            records = renamed(records, look, rav)
     result = dataitems.chunk(records, end)
     if "loot" in actor or "shop" in actor:
         loot = actor.get("shop", actor.get("loot"))
@@ -2168,12 +2197,10 @@ class Story:
             if fitting:
                 # Single leaf, shut on frame zero. Leave stock doors alone.
                 source = 2421 if rav else 1131
-            if "loot" in actor and "mood" not in actor and self.imports:
-                if isinstance(ref, dict) and ref.get("art") == "grey-isles/chest":
-                    source = 2201 if self.stock.game == "wotr" else 1063
-                elif any(n in self.imports.item_ids.values() for n in actor["loot"]):
-                    if self.stock.names.get(source, "").lower() != "chest":
-                        raise ValueError("Put area items in an openable chest, a shop or on a hostile foe")
+            # (a piece redrawn for this map's colours is known by the game's own object it is a copy of)
+            look = islesart.LOOKS.get(islesart.scenery(ref) or (ref if isinstance(ref, int) else stock_id))
+            if "loot" in actor and "mood" not in actor:
+                source, look = container(self.stock, objects, stock_id, look, ref or stock_id)
             if "lock" in actor or "trap" in actor:
                 if actor.keys() - {"at", "loot", "lock", "trap"} or not actor.get("loot"):
                     raise ValueError("Locks and traps need a chest with contents")
@@ -2189,8 +2216,6 @@ class Story:
                     node["trap"] = actor["trap"]
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
-            # (a piece redrawn for this map's colours is known by the game's own object it is a copy of)
-            look = islesart.LOOKS.get(islesart.scenery(ref) or (ref if isinstance(ref, int) else source))
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
                               fought(self.layout, actor), look))
             if self.imports and not rav and "mood" in actor and actor.get("gear") == {} and actor["mood"] != "hostile":
@@ -2232,7 +2257,10 @@ class Story:
             if gear:
                 areasheet.costume(self.imports, made, objects, obj, gear)
             if source != stock_id and not fitting:
-                made["OJFF", obj] = objects["OJFF", stock_id]
+                picture = objects["OJFF", stock_id]
+                if not rav:  # (the eye passes over plain scenery: clone)
+                    picture = struct.pack("<H", struct.unpack_from("<H", picture)[0] | 0x10) + picture[2:]
+                made["OJFF", obj] = picture
             if entry[2] and "switch" in actor:
                 # The games draw everything at its own y and take no notice of its height (played, 2026-12-22),
                 # so a switch's own picture is lifted instead: a bowl on its stone foot.

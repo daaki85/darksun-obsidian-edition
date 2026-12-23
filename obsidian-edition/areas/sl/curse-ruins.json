@@ -7052,7 +7052,7 @@
     {
       "at": [976, 1376, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Old Pilot"}}],
       "mood": "talk",
-      "face": 34,
+      "face": "old-pilot",
       "talk": [
         {
           "text": "The screaming stopped a while ago. I didn't want to know why. Where to?",
@@ -7673,7 +7673,11 @@
       "at": [976, 992, {"art": "grey-isles/floater", "base": 177, "stats": {"name": "Floater"}}],
       "mood": "hostile",
       "group": "Night floaters"
-    }
+    },
+    {"at": [560, 912, 9902], "loot": [1184, 1021]},
+    {"at": [998, 1270, 9902], "loot": [1017, 1070]},
+    {"at": [1440, 928, 9232], "loot": [1185, 1384]},
+    {"at": [1600, 1113, 9948], "loot": [1510]}
   ],
   "triggers": [
     {"rect": [64, 87, 1, 1], "actions": [{"clear": "Door shown"}, {"move": [36, 69, 82]}]},

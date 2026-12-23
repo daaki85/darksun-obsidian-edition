@@ -1083,6 +1083,11 @@ to check the clear approach to the seat.
 - **Only the leader sets off a walk trigger** whose byte +0Ah is 0, and the leader can be any member: the word at the load
   segment + 3781h (the sequel's 3C13h), +369h. Member 0's place is not the leader's in `ravager-fayina` (member 2 leads).
   Keys 1 to 4 choose one. [First step](logs/2026-12-23-test-from-here-first-step.md)
+- **Don't run the tests while the game is up**: some rewrite the Loader's copies in `obsidian-edition/dos/`, which the game reads
+  from. A jump that ends in "The game stopped with an error" can also be a layout left out for a fault: run
+  `test_start_files.py`. [Leftover items](logs/2026-12-23-leftover-items.md)
+- **A script that takes a magic item**: TAKE (5Ch) reads the item's +2 as a count, and a power put on by wielding stays after
+  the item is taken from the hand. Check `effects.py` and the items after it. [Leftover items](logs/2026-12-23-leftover-items.md)
 - **Test from here and nothing moves the party?** Read the end of `obsidian-edition/play.log`: "Started without the new
   areas" gives the reason the map was left out. [Drawn cliffs](logs/2026-12-22-drawn-cliffs.md)
 
@@ -1725,6 +1730,11 @@ tools, and where each is described:
   set `clockset.py` to 22:00 after the defiler's Talk opens and before Space (the dice log sets the layout's Night
   word within seconds); set before the Talk, Celgor's night place breaks the jump. **Walking on an Isles map**:
   `walkto.py` stalls (the view doesn't follow): drag it with `scroll.py`, then click the map point less the camera.
+- **Trying many containers** (2026-12-23, logs/2026-12-23-new-area-finds.md): `startat.py AREA COL ROW` to a square beside
+  each, `pointer.py look 60 150`, then a held click (0.15 s) on the piece's drawn pixels, not its box. Never `teleport.py` across the map
+  between two: the next window stops the game with "Failed to open window". A click on a party member opens USE instead, so
+  stand below or beside the piece. One click takes a thing. **Escape** closes the contents, and must not be pressed with
+  nothing open. An eye that stays red from every side means the square under the piece's top left corner is wall.
 - **Never rewrite the whole GPLDATA.GFF while the game runs** (2026-12-21): a file opened for writing is emptied
   first, and the game reads scripts from it at any time: "BAD GPL EXIT" or "Memory is running low: 0 KB" and a
   crash follow, even with an unchanged script. Write a script's bytes in place (`startat.py`'s `write_jump`).

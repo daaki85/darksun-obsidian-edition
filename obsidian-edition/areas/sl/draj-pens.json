@@ -94,7 +94,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 98,
+      "face": "pens-captive",
       "sight": {"range": 4, "actions": [{"talk": true}]},
       "talk": [
         {
@@ -190,7 +190,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 98,
+      "face": "pens-captive",
       "talk": [
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",
@@ -285,7 +285,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 98,
+      "face": "pens-captive",
       "talk": [
         {
           "text": "You've got the key! Do the others first. I can hardly stand.",
@@ -380,7 +380,7 @@
         "CON": 14,
         "INT": 9
       },
-      "face": 98,
+      "face": "pens-captive",
       "talk": [
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",
@@ -1064,7 +1064,7 @@
         "spell set": 0,
         "psionic set": 0
       },
-      "face": 109,
+      "face": "kalkin",
       "gear": {},
       "killed": {"actions": [{"set": "Count dead"}]},
       "talk": [

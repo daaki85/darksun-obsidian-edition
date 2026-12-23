@@ -1631,8 +1631,8 @@ def bracers_name(ac: int) -> str:
 
 
 def which(rec: bytes) -> Optional[str]:
-    """Which of the Loader's items an item record is, if one: the Short Sword (Shadowseeker once +1) and the
-    Cloak by their types, the rings by their names and plus, Inixhide (Leather Chest Armor +1) by its type and plus,
+    """Which of the Loader's items an item record is, if one: the Short Sword (Shadowseeker once
+    magic: Elliam makes it +2, leftovers.py) and the Cloak by their types, the rings by their names and plus, Inixhide (Leather Chest Armor +1) by its type and plus,
     and Kreenfang by its type, plus and name entry (arms.GYTHKA_NAME: the Elven Leader carries a plain-named Gythka
     +1, made +2 only with world magic on)."""
     from . import areaitems, arms, game, npcitems, ring
@@ -1685,7 +1685,7 @@ def which(rec: bytes) -> Optional[str]:
     if kind == OBSIDIAN_MACE_TYPE and plus == 0 and struct.unpack_from("<H", rec, game.ITEM_NAME)[0] == MACE_NAME:
         return "Obsidian Mace"
     if kind == game.SHORT_SWORD_TYPE:
-        return "Shadowseeker" if plus == 1 else "Short Sword"
+        return "Shadowseeker" if plus >= 1 else "Short Sword"
     if kind == game.METAL_SHORT_SWORD_TYPE:
         return "Greenbright" if plus == 2 else "Short Sword" if plus == 0 else None
     if kind == game.BRACERS_TYPE:
