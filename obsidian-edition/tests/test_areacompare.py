@@ -23,8 +23,9 @@ class Games(unittest.TestCase):
             layout = {"flags": {"A": {"number": words[0], "bit": 0}, "B": {"number": words[0], "bit": 1}},
                       "counters": {"C": words[1]}}
             memory = areastory.memory(stock, layout, {words[2]: "other.json (D)", 1: "not in the pool"})
-            self.assertEqual(memory, (2, 1, len(words), 14))
-            self.assertEqual(memory.free, len(words) - 3)
+            places = areastory.places(stock)
+            self.assertEqual(memory, (2, 1, len(places), 14))
+            self.assertEqual(memory.free, len(places) - 3)
 
     def test_windows(self):
         try:

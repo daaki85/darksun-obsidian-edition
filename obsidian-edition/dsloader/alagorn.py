@@ -339,10 +339,10 @@ ISLES = {
 }
 AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Grey Scale Chest": "25/chest",
               "Grey Scale Helm": "25/helm", "Ring of Fire Resistance": "36/fire-ring",
-              "Smoking Mirror": "17/smoking-mirror", "Maca": "17/maca",
-              "Cloak of Arachnida": "17/arachnida-cloak"}
+              "Smoking Mirror": "46/smoking-mirror", "Maca": "46/maca",
+              "Cloak of Arachnida": "46/arachnida-cloak"}
 # ... and the new areas' of a kind he tells of already
-AREA_MORE = {"Cloak of Protection": "17/protection-cloak"}
+AREA_MORE = {"Cloak of Protection": "46/protection-cloak"}
 
 
 def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: bool = True,

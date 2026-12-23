@@ -126,7 +126,9 @@ for areas up to 98 (`cmp` with 63h: Shattered Lands 24C80h, the sequel 8925Dh); 
 own tables (`areas.SLOTS`) and of the helpers' lists of region files. A region file not in a helper's list ends the game with
 return code 1, and so does a save made on a map that is gone. An area's saved things go by its number, whatever map is there now.
 **The scripts' long numbers** (kinds 0Ah and 8Ah; same log): 20 of 32 bits at the far pointer 2C0h:343h, the sequel's 2E8h:343h, kept in
-`SAVE` 31 and 32. Only scripts read or write them. 7 to 19 are free in Shattered Lands, 16 and 17 in the sequel, and every bit works in a script's sums.
+`SAVE` 31 and 32. Only scripts read or write them. 7 to 19 were free in Shattered Lands, 16 and 17 in the sequel (18 and 19 are the Loader's), and every bit works in a script's sums. The area
+builder's flags and counters use them since 2026-12-23 ([log](logs/2026-12-23-story-memory.md)). The program clears all 80 bytes wherever it
+clears the flags and the words (15B21h and C505Dh, the sequel's 181D4h and CAEEBh). `gameflags.py` reads and sets them as `nN` from 200 up.
 **A play with no memory edit, for a test of saves**: hang the way to the test's map on a stock exit the save stands near (a
 layout's `hooks`, `"instead":true`, before the exit's move or its question's yes), then box `triggers` round each `arrivals`
 square: the arrow keys do the rest. A loaded save keeps the triggers its map had, so a trigger added to that map shows only
@@ -514,7 +516,9 @@ its first events, a print of them showed): `xdotool keyup Return` before startin
   its own earlier program; stop it with `kill $(cat $WORK/dsun.pid)` (`session.py stop` leaves it: it has
   no owner record). It needs the Loader's copies of the sequel in the mod's `dos` folder (`DSUNLOG2.EXE`
   and the rest: `ravstart.sh` makes them with `RAV_LOADER=1`) and makes them itself when a checkout has
-  none (2026-12-13: a fresh worktree ran the plain game under the mod's build, "not the mod's build").
+  none (2026-12-13: a fresh worktree ran the plain game under the mod's build, "not the mod's build"), or when a map in
+  `areas/wotr/` is newer than they are (2026-12-23). A map taken away stays in them: delete `dos/DSUNLOG2.EXE`. "left out:"
+  names a map that can't be built, and a jump to it ends the game at the DOS prompt.
   The tools that read `$WORK/rav.pid` (ravdice.py, ravfight.py, ravlevel.py,
   ravgo.py with no PID) need that file pointed at the program's pid for the run, then back; `ravclick.py`,
   `ravgo.py` take a PID. The dice log: `RAV=$WORK/ravr ravdice.py` with rav.pid the program's.

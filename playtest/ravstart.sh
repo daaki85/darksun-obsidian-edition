@@ -25,7 +25,7 @@ if [ -n "$RAV_LOADER" ]; then   # the Loader's way: its copies (dsloader.ravager
   python3 - "$F" "$REPO/obsidian-edition/dos" "${RAV_SL-$GAME}" >> "$C" <<'PY' || exit 1
 import sys, os
 sys.path.insert(0, os.path.join(sys.argv[2], '..'))
-from dsloader import ravager, ravscripts
+from dsloader import areas, ravager, ravscripts
 sl = sys.argv[3] if len(sys.argv) > 3 and os.path.isfile(os.path.join(sys.argv[3], 'SEGOBJEX.GFF')) else None
 settings = {}   # (every switch on; RAV_SETTINGS=1: the Loader's saved ones, as launch._prepare_wotr gives prepare)
 if os.environ.get('RAV_SETTINGS'):
@@ -34,6 +34,7 @@ if os.environ.get('RAV_SETTINGS'):
     print('# the copies made with the saved switches; left out by them:', ', '.join(sorted(ravager.skipped(settings))) or 'nothing')
 problem = ravager.prepare(sys.argv[1], sys.argv[2], settings, sl)   # (the new items with Shattered Lands' pictures: $GAME's, RAV_SL= none)
 if problem: sys.exit('ravager.prepare: ' + problem)
+for what in areas.LEFT_OUT: print('left out:', what, file=sys.stderr)   # (a map of the area editor's that can't be built)
 ravager.widen_files(sys.argv[1])   # (the roster's and the saves' sheets the copy's 48h, as launch does; .42H backups)
 skip = [s for s in os.environ.get('RAV_SKIP', '').split(',') if s]   # (a control run: those fixes left out)
 if skip:

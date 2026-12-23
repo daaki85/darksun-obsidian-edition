@@ -2,7 +2,7 @@
 
 A save made on a new map holds numbers the Loader gave out: each talk and trigger by its row in the game's
 table of script entries (GPLI), each person and thing by its object, what was searched by its bit of a saved
-word, each item by its slot. The Loader builds the maps anew at every start. Were the numbers given in building order, one
+word, each item by its slot, a creature's own list of spells by its spell set. The Loader builds the maps anew at every start. Were the numbers given in building order, one
 more map, person or trigger would move all that come after it, and a save would find another's talk or
 goods in its place. So a number once given stays with its part, and is never given to another.
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 from . import gff
 
-ENTRY, OBJECT, WORD, ITEM, FIND = KINDS = "entry", "object", "word", "item", "find"
+ENTRY, OBJECT, WORD, ITEM, FIND, LIST = KINDS = "entry", "object", "word", "item", "find", "list"
 # Rows of the table of script entries. The game looks a row up by its number, so they need not follow on from its
 # own, or from those of the Loader's other scripts, whose count moves with the Options tab.
 SHIPPED_ENTRIES, OWN_ENTRIES = range(20000, 26000), range(26000, 32000)
@@ -52,6 +52,16 @@ def shipped_layouts(game):
         return {kinds["file"] for kinds in data.values() if "file" in kinds}
     except (OSError, ValueError, AttributeError, TypeError):
         return set()
+
+
+def shipped_words(game):
+    """{saved number: "FILE (part)"} of what the maps that ship took for themselves: their layouts don't name it."""
+    try:
+        data = json.loads(shipped_file(game).read_text(encoding="utf-8"))
+        return {n: (kinds["file"], part) for kinds in data.values() if "file" in kinds
+                for part, n in kinds.get(WORD, {}).items()}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {}
 
 
 def text(maps, files=None):
@@ -109,6 +119,10 @@ class Numbers:
             if number is not None:
                 self.parts[kind][name] = number
         return number
+
+    def held(self, kind, *but):
+        """The numbers that other maps have, and this one's other parts than BUT."""
+        return self.others[kind] | {n for part, n in self.parts[kind].items() if part not in but}
 
     def item(self, name, shared=False):
         """The slot of a map's new item, 0 to 299. A SHARED one has one slot for every map: the shipped maps' is

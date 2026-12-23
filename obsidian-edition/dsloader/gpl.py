@@ -68,6 +68,11 @@ class _Term(tuple):
         return term
 
 
+def dword(n):
+    """N spelled as a 32-bit number, whatever its size."""
+    return _Term(("n", n), 0x8B)
+
+
 class _Reader:
     def __init__(self, data: bytes, field_types: bytes):
         self.d, self.i, self.field_types = data, 0, field_types

@@ -2618,3 +2618,29 @@ displaced_clear:                    ; (a fight's first round; all registers kept
         ret
 displaced_used times DISPLACED_BYTES db 0
 %endmacro
+
+%macro SHARED_ct_find 0
+ct_find:
+        mov bx, own_casts
+.each:  cmp [cs:bx], al
+        je .out                         ; (CF clear)
+        add bx, CT_ROW
+        cmp bx, own_casts + CT_ROWS * CT_ROW
+        jb .each
+        stc
+.out:   ret
+%endmacro
+
+%macro SHARED_ct_beside 0
+ct_beside:
+        push bx
+        push es
+        call ct_target
+        mov bx, [es:bx + CT_TARGETS]
+        test bx, bx
+        js .out                         ; (nobody: ZF clear)
+        call ct_next
+.out:   pop es
+        pop bx
+        ret
+%endmacro

@@ -1,8 +1,8 @@
 # 2026-12-23: torches, music, and Wake's sky, night and questions from the area editor
 
 Under test: branch `claude/map-lights-music-sky`, test layouts in `areas/<game>/` (Shattered Lands' area 17, Wake's 64),
-removed afterwards. Saves `pens-after-arena` and `ravager-roost`. Played before the branch met the darkness lantern (#1372)
-in `nighttint.py`; that merge is covered by the tests alone.
+removed afterwards. Saves `pens-after-arena` and `ravager-roost`. The lights were
+seen again in both games once the branch had met the darkness lantern (#1372) in `nighttint.py`: lit at 22:00, not at 12:00.
 
 - **Lights, Shattered Lands**: at 22:00 a lantern, a torch and a foe's torch are lit, and the person without one is dark. At
   noon none is lit. A light goes out when its bearer dies. Not looked at: the torch lying on the body (a test covers it).

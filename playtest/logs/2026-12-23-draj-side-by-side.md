@@ -75,6 +75,10 @@ left alone).
 - By day in the robes the temple gate says "Go in, templar."
 - Teaquetzl after the bowl was carried down: the pen's captives, the old pens', the garden's, Chimali and Cocoton.
 
+- **On their new numbers** (46, 47 and 48; above they are 17, 23 and 32), with a save from before the
+  move: up from the sewers into the market, to the villa and back, to the pyramid and back. The market had its night people,
+  then after gameclock.py's 11 o'clock and an arrival its day people, and the smith the same two magic wares at the same prices.
+
 Not played: the chapter with a party that casts, a party of fewer than four, and the scene on the stair guards' "There's blood
 all over you!" line.
 

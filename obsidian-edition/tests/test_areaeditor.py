@@ -91,6 +91,51 @@ class Window(unittest.TestCase):
         import tkinter as tk
         next(w for w in self.widgets(dialog) if isinstance(w, tk.Button) and w["text"] == label).invoke()
 
+    def test_spells_of_its_own(self):
+        """Sheet, Magic: spells picked for a creature are kept in the layout, in place of a stock set."""
+        import tkinter as tk
+        from tkinter import ttk
+        from dsloader import areacasts, areasheet
+        for game, caster in (("sl", 258), ("wotr", 369)):
+            with self.subTest(game):
+                window = self.open(game)
+                actor = {"at": [1, 1, caster], "mood": "hostile"}
+                page = MagicMock(window=window.root, menu=window.menu, stock=window.stock)
+                def of(title, kind):
+                    return [w for w in self.widgets(window.root) if isinstance(w, kind) and w.winfo_toplevel().title() == title]
+                def pick(*steps):
+                    """Open the window and take STEPS in it."""
+                    def drive():
+                        every, own = of("Spells of its own", tk.Listbox)
+                        for step in steps:
+                            step(every, own)
+                    window.root.after(50, drive)
+                    self.press(sheet, "Spells of its own")
+                def add(text):
+                    def step(every, own):
+                        every.selection_clear(0, "end")
+                        every.selection_set(next(i for i, row in enumerate(every.get(0, "end")) if row.endswith(text)))
+                        self.press(every.winfo_toplevel(), "Add")
+                    return step
+                def button(label):
+                    return lambda every, own: self.press(every.winfo_toplevel(), label)
+                areasheet.dialog(page, actor, window.stock.objects["RDFF", caster])
+                sheet, = {w.winfo_toplevel() for w in of("Character sheet", ttk.Notebook)}
+                pick(add("Spook"), add("Fireball"), add("Fireball"), button("Keep spells"))
+                pick(add("Shield"), button("Cancel"))
+                pick(lambda every, own: own.selection_clear(0, "end") or own.selection_set(1), button("Remove"), add("Magic Missile"),
+                     button("Keep spells"))
+                self.press(sheet, "Keep changes")
+                known = areacasts.choices(window.stock)
+                self.assertEqual([known[n].name for n in actor["spells"]], ["Spook", "Magic Missile"])
+                self.assertNotIn("spell set", actor["sheet"])
+                areasheet.dialog(page, actor, window.stock.objects["RDFF", caster])
+                sheet, = {w.winfo_toplevel() for w in of("Character sheet", ttk.Notebook)}
+                first = lambda every, own: own.selection_clear(0, "end") or own.selection_set(0)  # noqa: E731
+                pick(first, button("Remove"), first, button("Remove"), button("Keep spells"))
+                self.press(sheet, "Keep changes")
+                self.assertNotIn("spells", actor)
+
     def test_the_map_waits_while_a_dialog_is_up(self):
         import tkinter as tk
         for game in GAMES:
