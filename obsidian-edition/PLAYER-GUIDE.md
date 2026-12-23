@@ -877,7 +877,7 @@ Loader's Characters tab shows the AC of the last attack and what made it.
 ### Protection
 
 Rings and cloaks of protection give +1 AC and +1 on every
-save, by AD&D's rules: two rings don't add up (the better counts, the left
+save (one cloak +2), by AD&D's rules: two rings don't add up (the better counts, the left
 hand's if they're equal); a ring gives no AC with magical armour (its saves
 still count), so with a ring on, leather +1 gives the same AC as plain
 leather (its +1 gained, the ring's 1 lost); a cloak does nothing with magical or metal armour or a shield
@@ -928,6 +928,10 @@ chosen type, often one of these.
 
 | Item | What it is |
 |---|---|
+| Moonlight | obsidian long sword, +2 by day and +4 with a second damage die at night (18:00 to 06:00); in its owner's hand it shines as an Eternal Light Coin does |
+| Stoneheart | obsidian mace +4 |
+| Smoking Mirror | obsidian dagger +3 whose hit can frighten: it casts Cause Fear |
+| Maca | club +2, edged with obsidian blades |
 | Greenbright | metal short sword +2 |
 | Searing Blade | obsidian short sword +2 whose blade burns what it hits: 2d6 fire damage, a save for half |
 | Shadowseeker | metal short sword +1: its wielder sees the invisible |
@@ -942,7 +946,7 @@ chosen type, often one of these.
 | Kreenfang | bone gythka +1, two-handed |
 | Linebreaker | metal polearm +2 |
 | Thornwall | bone polearm +1 |
-| Gutterknot | club +1 (the game has no magic club) |
+| Gutterknot | club +1 (the game has no magic club of its own) |
 | Deepbiter | stone pick +1 |
 | Cahulaks +1 | bone cahulaks +1 |
 | Emberlash | obsidian cahulaks +1 |
@@ -968,10 +972,14 @@ own Polearm +1, which it never placed, can be found now.
 | Item | What it does |
 |---|---|
 | Ring of Protection +1 (two), Cloak of Protection +1 | +1 AC and +1 on every save ([protection](#protection)) |
+| Cloak of Protection +2 | +2 AC and +2 on every save |
+| Cloak of Arachnida | Free Action while worn, and 4 better on saves against paralysis, poison and death magic |
 | Bracers of Defense (five pairs: AC 8, sold by Celgor, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
 | Ashen Robe | worn on the chest by preservers, psionicists and druids, not armour: AC 1 better with no armour, +1 on saves against spells |
 | Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at spell levels 1, 2 and 3 |
 | Inixhide | leather chest armour +1 |
+| Moonscale Chest, Arms and Legs | bone scale armour +1: the chest 3 points of AC better, the arms and legs 2 each |
+| Jaguar Helm | a bone helm +2: 3 points of AC better, and Blur on its wearer while worn |
 | Gutterward | a wooden shield +1: AC 2 better in a hand |
 | Ironbulwark | a metal shield +3, the game's only metal shield: AC 4 better in a hand |
 | Warden's Chest, Arms, Legs and Helm (in Wake of the Ravager) | plate armour +1 in four pieces: the chest 4 points of AC better, the arms and legs 3 each, the helm 2 (a helm's AC 1, +1): 12 better as a set, so AC 10 becomes −2 before DEX; the chest gives Resist Fire, the helm Cloak of Bravery, while worn |
