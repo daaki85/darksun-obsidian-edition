@@ -1278,6 +1278,12 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("petrified_acts", 0x84EAF, bytes.fromhex("f646f820"), bytes.fromhex("f646f860")),
     Patch("petrified_turn", 0x85211, bytes.fromhex("f646f220"), bytes.fromhex("f646f260")),
     Patch("petrified_speed", 0x858AE, bytes.fromhex("f646f820"), bytes.fromhex("f646f860")),
+    # Prismatic Wall's poison layer (the fourth cast of 7F409h, the sphere's too) slew whoever it took a point from, saved or
+    # not: its "test al,1" (7F4F8h) asks if the cast did damage, and a save only halves its 20. So no one lived to meet the
+    # stone layer after it. The damage's kinds, poison (1), get the game's own "death on a failed save" (800h, as the Spray's
+    # green ray: the word in "push dword 10064h", 7F4E8h), and the slaying after it is passed over ("jz" made "jmp short")
+    Patch("prismatic_wall_poison", 0x7F4EC, bytes.fromhex("0100"), bytes.fromhex("0108")),
+    Patch("prismatic_wall_saved", 0x7F4FA, bytes.fromhex("7411"), bytes.fromhex("eb11")),
     # A kit's own hit die and PSP at creation (DSCLOG2's CR_DIE, CR_PSP; KIT_REROLL on the kit page): the
     # creation hit points' most, a level's die (6D28Fh, SL's 65677h); the creation PSP routine's end
     # (6D85Eh: its WIS bonus and "pop bp / retf" made the site, then "xor ax,ax / jmp short" back to it for
@@ -1825,9 +1831,9 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     # level"). (Permanent, -9999, was tried first: +8 then held F1h, 241 levels, and every target died.)
     # Prismatic Sphere: its area (3Dh) aimed quit the game; cast on the caster it struck her with Prismatic Spray's
     # colours (played 2026-12-17). Daaki's choice (2026-12-17): an aimed prismatic barrier. DSCLOG2's HS_AREAS gives
-    # its place 3Dh Prismatic Wall's area (keyed to 109, so it stays this spell); the record keeps its range, effect
-    # (the colours, 70) and turns, and its dice 1d0 made 10d8 (the book's layers: 10 to 40 a colour, the others'
-    # deaths) and its kinds FFFFh pure magic (Sunstrike's 0200h).
+    # its place 3Dh Prismatic Wall's area (keyed to 109, so it stays this spell); the record keeps its range
+    # and turns, and its dice 1d0 made 10d8 (the book's layers: 10 to 40 a colour, the others'
+    # deaths; rolled each round on whoever stands in it, besides the wall's layers as a foe comes in) and its kinds FFFFh pure magic (Sunstrike's 0200h).
     "sphere_damage": (109, 0x1C, b"\x00\x09\x00", b"\x00\x51\x08"),
     "sphere_kinds": (109, 0x1A, b"\xff\xff", b"\x00\x02"),
     "level_drain_levels": (104, 0x04, b"\x10", b"\x12"),
@@ -1863,6 +1869,16 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "prismatic_spray_effect": (90, 0x19, b"\x46\x01\x02", b"\x00\x00\x02"),
     "prismatic_spray_dice": (90, 0x1D, b"\x08\x04", b"\x01\x00"),
     "prismatic_spray_save": (90, 0x1F, b"\x01", b"\xa1"),
+    # Flesh to Stone (79): Petrified for 0d1 + 0 minutes, so given and gone at once, for the spell and for the stone of
+    # Prismatic Wall and Prismatic Sphere (7F525h casts 79 as their last layer). Until cured now (-9999, the Spray's blue
+    # ray's time): a fight's end takes it off the party. Stone to Flesh (78) gives Petrified for no time as well, and is
+    # right so: the game takes an effect off before it gives it again (7F95Fh), so it ends the stone and leaves none.
+    "flesh_to_stone_lasts": (79, 0x07, b"\x3c\x00", b"\xf1\xd8"),
+    # ... and the wall's and the sphere's own records gave Petrified too, a turn a level, so any of their layers a creature
+    # failed against (the red's 20 points, first) turned it to stone, once Petrified held (played 2026-12-23), and the
+    # sphere's own damage, each round and with no save, whoever stood in it. None of their own now: only the stone layer.
+    "prismatic_wall_layers": (100, 0x19, b"\x46", b"\x00"),
+    "prismatic_sphere_layers": (109, 0x19, b"\x46", b"\x00"),
     # Incendiary Cloud (93): a flat 1d4 a round at any level; the book's fire grows with its caster (1d2 a level in
     # its hottest round, half in the rounds either side: 2d2 a level in all). The game's cloud burns for all its
     # 5-10 rounds, and its damage counts the caster's level up to 10 (game.SPELL_LEVEL_CAP: the cloud's pass gave

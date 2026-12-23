@@ -340,7 +340,7 @@ def stock_steps(stock):
     return decoded, speakers
 
 
-REACTIONS = {"sight": "First sight", "attacked": "When attacked", "killed": "When killed"}
+REACTIONS = {"sight": "First sight", "attacked": "When attacked", "caught": "Catching a thief", "killed": "When killed"}
 
 
 SAMPLE = parse("Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
@@ -1036,7 +1036,7 @@ class StoryDialog:
         self.flush = store
 
     def reaction(self, at, event):
-        """What the creature placed AT does on seeing the party, when attacked or when killed."""
+        """What the creature placed AT does on seeing the party, when attacked, on catching a thief or when killed."""
         actor = next((a for a in self.data.get("actors", []) if a["at"] == at), None)
         if actor is None:
             raise LookupError(at)

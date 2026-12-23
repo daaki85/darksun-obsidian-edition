@@ -645,7 +645,7 @@ class AreaChecks:
         # defences: the silt spawn on the Dagolar slime, the silt runners on creatures of the game's)
         self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) -
                          {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader", "wood-golem", "chief-giant",
-                          "captain", "obsidian-golem"})
+                          "captain", "obsidian-golem", "jaguar"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
             rules = isles.profile(ref)
@@ -993,7 +993,7 @@ class AreaChecks:
         from dsloader import areastory
         first = areastory.pool(self.stock)[0]
         free = areastory.free_flags(self.stock, {})
-        self.assertEqual(len(free), 752 + 384 if self.game == "sl" else 640 + 64)
+        self.assertEqual(len(free), 736 + 384 if self.game == "sl" else 624 + 64)
         packed = {"number": first, "bit": 15}
         for a, b in ((first, first), (packed, first), (first, packed), (packed, packed)):
             with self.assertRaisesRegex(ValueError, "old"):
@@ -1384,6 +1384,27 @@ class AreaChecks:
             with self.assertRaisesRegex(ValueError, "talk last"):
                 maker.sight(struck, 20000) if event == "sight" else maker.struck(kalzith._Script(), struck, 20000)
         maker.actions(kalzith._Script(), {"actions": [{"set": flag}, when]}, 20000)
+
+    def test_a_caught_thief_has_an_answer_of_their_own(self):
+        """`caught` runs in place of `attacked` while the Loader's CAUGHT_NUMBER is 1, and puts it back to 0."""
+        from dsloader import areastory, pickpocket
+        word = pickpocket.CAUGHT_NUMBER
+        self.assertNotIn(word, areastory.POOLS[self.game])
+        maker = areastory.Story(self.stock, self.story(), dict(self.stock.scripts))
+        thief, blow, dead = ({"actions": [{"sound": n}]} for n in (71, 72, 73))
+
+        def sounds(**events):
+            script = kalzith._Script()
+            maker.struck(script, {"mood": "talk", **events}, 20000)
+            ops = gpl.decode(script.bytes(), b"")
+            return ops, [o.args[0][1] for o in ops if o.code == 0x5d]
+        ops, heard = sounds(attacked=blow, caught=thief, killed=dead)
+        self.assertEqual(heard, [73, 71, 72])
+        test, = [i for i, o in enumerate(ops) if o.code == 0x18 and (areastory.NUMBER, word) in areastory.variables(o.args)]
+        self.assertEqual((ops[test + 2].code, ops[test + 2].args), (0x16, [("n", 0), ("var", areastory.NUMBER, word)]))
+        self.assertEqual(sounds(caught=thief)[1], [71])
+        self.assertEqual(sounds(attacked=blow)[1], [72])
+        self.assertFalse(any((areastory.NUMBER, word) in areastory.variables(o.args) for o in sounds(attacked=blow)[0]))
 
     def test_a_death_is_counted_at_the_killing_blow(self):
         """65h runs at every blow, a miss too: `dead` held after one swing at the last foe of a group."""
