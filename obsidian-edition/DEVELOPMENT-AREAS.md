@@ -345,8 +345,8 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   the Rod's. Once the flag is set its menu has the reply beside the game's six, the lit ones it senses are
   one more, and the party can be sent to `at`. `name` goes in "You are already in ...". The stone and the gem
   that lights it are a `use` node of the layout's own (Draj's market).
-* `speakers` names who speaks under one of the game's faces from nowhere (`voice`):
-  `{"32":"Tectuktitlay"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
+* `speakers` names who speaks under a face from nowhere (`voice`), one of ours by its name or the game's by
+  its number: `{"tectuktitlay":"Tectuktitlay"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
   name without it (`speakers.new_maps`), as long as the party is on that map. Name both people for a face the
   game's own people on the map use too: `{"82":"Captive / Bowyer"}`.
 * **The game clears every local when it loads another script, and again when
@@ -1075,7 +1075,7 @@ a way out when all answers are conditional.
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
-| `voice 32 Visitors! Come in.` | Someone who isn't on the map speaks, under portrait 32 (Tectuktitlay, from his crystals). In JSON `{"voice":{"face":32,"text":"..."}}`. |
+| `voice tectuktitlay Visitors! Come in.` | Someone who isn't on the map speaks, under a face of ours (`isles.FACES`) or the game's, by its number: `voice 32`. In JSON `{"voice":{"face":"tectuktitlay","text":"..."}}`. |
 | `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
 | `heal 25` | In a talk: take a healer's fee and heal the party. Without the money it takes nothing and says so. |
