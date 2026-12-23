@@ -813,6 +813,40 @@ PATCHES = (
     # give the driver): the music is back at its setting. The segment word before it (a fixup) stays put
     # (found by the Preserver Engine)
     Patch("fight_music_volume", 0x5729D, bytes.fromhex("26a0ae02b40005f1ff"), bytes.fromhex("a02e23b400909090" "90")),
+    # ... and the spell sign on an item's box (button 3BC9h, set as the box opens, 8B008h-8B1BAh): for a power
+    # whose record has 0 in its low two bits, a cursed item (a plus below 0) gets no sign, but the plus was read
+    # from the item whose number is this one's TYPE ("mov ax,di": DI the type, SI the item), so a cursed item
+    # there took the sign from a good one. "mov ax,si", the item's own, as the game's second copy of the test has
+    # it (8B4CDh, for the box put back after INFO). The bytes are the same in the sequel (found by ElWardoLoco's
+    # Preserver decompile, checked in both DSUN.EXEs)
+    Patch("use_sign_own_plus", 0x8B13A, bytes.fromhex("8bc76bc015"), bytes.fromhex("8bc66bc015")),
+    # ... and the spells waiting for a blow's or a spell's end (a poisoned hit's, a Cloak of Fear's Cause Fear:
+    # 790D2h, up to six, cast by 78FFAh when it is over): with six waiting, a seventh made the routine add a
+    # stand-in spell through itself (7AD8Ah), which found the list full too, and so on until the stack ran over
+    # the game's data (a Fireball on seven wearers of Cloak of Fear froze the game). The "push dx" before that
+    # call made a jump to the routine's end: the seventh is left out. The twin for items (7911Eh) comes through
+    # here for its own seventh (found by ElWardoLoco's Preserver decompile, seen in DOSBox)
+    Patch("spell_queue_full", 0x790E2, bytes.fromhex("52900e"), bytes.fromhex("eb380e")),
+    # ... and the list of timed events (3267:020Dh, 27C7Dh: each effect's end is one, sorted by time, 100 at
+    # most): with it full, a new event was dropped without a word, so that spell's effect never ended. Now the
+    # effect due to end first (the first event of kind 7, but not one ending with the new one: the same spell on the
+    # member before) ends at once, by the game's own routine for ending one early (27A7Ch), and the new event
+    # takes its place. The routine's middle (27C81h-27D2Dh, up to the
+    # far call that moves the later events along, whose segment is fixed up as the game loads) is written
+    # again, shorter: the range checks, the full list, the place by time, the move's arguments; the NOPs are
+    # never reached (found by ElWardoLoco's Preserver decompile, seen in DOSBox)
+    Patch("timed_events_full", 0x27C81, bytes.fromhex(
+              "807e06027c03e92b01807e0c097e03e922018a460698d1e08bd88b87c62f508a460698d1e08bd8583b87ca2f7c03e903"
+              "0133f6e982008a460698c1e0028bd8c49fbe2f8bc66bc01103d866268b07663b46087e638a460698d1e08bd839b7c62f"
+              "7e678a460698d1e08bd88b87c62f2bc6660fbfc0666bc01166508a460698c1e0028bd88b87be2f8bd66bd21103c2ffb7"
+              "c02f508a460698c1e0028bd88b87be2f8bd6426bd21103c2ffb7c02f50"),
+          bytes.fromhex(
+              "807e06020f8d2c01807e0c090f8f24010fbe7606d1e68b84c62f3b84ca2f7c34d1e6c49cbe2f9126807f0407750a2666"
+              "8b07663b4608750883c311e2eae9f4006a00068d4705506a0726ff77050ee8aafd83c40a0fbe5e06d1e38b8fc62f3b8f"
+              "ca2f0f8dce00d1e3c49fbe2f31f6e31026668b07663b46087f2283c31146e2f0e9460090909090909090909090909090"
+              "909090909090909090909090660fb7c9666bc911665106538d47110650")),
+    # (the old search loop's last jump, back into the bytes above: nothing reaches it now, and nothing may)
+    Patch("timed_events_loop", 0x27D47, bytes.fromhex("e96dff"), bytes.fromhex("909090")),
     # Scare's save (the save modifiers' routine, 80F5:119Ch: spell 15h): a target of 6th level or
     # more always saves, and one below may save as usual only if a priest whose race is elf (3)
     # and half-elf (4) at once ("cmp race,3 / jne fail", then "cmp race,4 / je save"), so no one
