@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Two faults in the area editor** (both games, branch `claude/quest-flags-empty-dismissal`, issues #1436 and #1439). **Fixed**: with a
+flag called `Hides 3` and a counter `Hides`, a visit to **Story → Quests** turned the flag into the counter at 3. The words mean the
+flag now, `Hides >= 3` the counter, and a line left alone keeps what it held. A `shifts` entry with no people in its list says
+what is missing instead of "list index out of range".
+
 **Flesh to Stone turns to stone** (Wake of the Ravager, #1433, branch `claude/flesh-to-stone`). **Fixed: the game**: the 6th-level wizard
 spell gave Petrified for no time at all, so a failed save did nothing, and the last layer of Prismatic Wall and Prismatic
 Sphere the same. It lasts until cured or the fight's end now (`flesh_to_stone_lasts`), and Stone to Flesh frees a member of stone.
@@ -75,7 +80,9 @@ anyone in it, the caster too: damage alone now. Its description and MAGIC.md say
 **A caught thief gets an answer of their own** (both games, #1428, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
 `caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the
 game's saved number 196, so DSCLOG and DSCLOG2 are unchanged. Everyone who talks on the Grey Isles has words for a thief, and the
-ssurran village and the giants' camp still come to help ([played](playtest/logs/2026-12-23-caught-thief.md)).
+ssurran village and the giants' camp still come to help. A second read (#1437, branch `claude/caught-lines-second-read`) gave each their own
+line, by the writing guide's checks 18 to 21. **Fixed**: in Shattered Lands someone robbed with no friends near and no
+`attacked` of their own spoke, then stood by: `CAUGHT_FAR` changed the side at a wrong address ([played](playtest/logs/2026-12-23-caught-thief.md)).
 
 **Prismatic Spray with its seven rays** (Wake of the Ravager, #1426, branch `claude/prismatic-spray`). **Fixed: the game**: the 7th-level
 wizard spell did 1d4 damage and no more. Each creature in the cone is now struck by one of the Player's Handbook's seven rays,
@@ -103,10 +110,27 @@ Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. Now they
 somewhat harder ([played](playtest/logs/2026-12-23-enemy-strong-spells.md)). **Dev**: `ravstage.py`, `ravplay.py`, `RAV_FIRST` and `RAV_STRONG` of `ravdice.py`.
 A box on the Options tab puts the old way back at once, in Dark Sun Recompiled too.
 
+**A figure of his own for Count Kalkin** (both games, branch `claude/count-kalkin-figure`). **New**: the count who is to be a guest
+in Draj's villa has 26 poses on the game's man in a cape, and the area editor has him for any map of either game. **Dev**:
+`art/grey-isles/sl/kalkin`; no layout uses him yet.
+
+**Figures of their own for Draj's people** (both games, branch `claude/count-kalkin-figure`). **New**: Maxtlixoco, the Jaguar
+Warriors, Tionaca, Tlotipec, Cocoton and Chimali each have 26 poses of their own, and the area editor has them for any map of either
+game. **Dev**: `art/grey-isles/sl/`, `isles.MORE_FIGURES`; how the game draws a face and how a belt or a hem
+moves with the body, in the art's README. The layouts still show the
+borrowed figures.
+
 **A jaguar of its own for Draj** (both games, #1427, branch `claude/draj-jaguar`). **New**: the jaguar loose under the great pyramid was
 Wake's small brown Aurumvorax. Now it is a spotted cat, drawn from nothing in 26 poses, with the Monstrous Manual's scores,
 and the area editor has it for any map of either game. **Dev**: `art/grey-isles/sl/jaguar`, `islesrules.JAGUAR`; `figfilm.py` checks
 Shattered Lands' figures in Wake ([played](playtest/logs/2026-12-23-draj-jaguar.md)).
+
+**No pink flash on arriving in Draj** (both games, branch `claude/draj-pink-flash`). **Fixed**: each new map came up for half a
+second or more in the last map's light. In Draj the market's sand was bright pink, by night other maps came up pale or
+off color, and the combat log's frame had pink specks. In Wake of the Ravager the mosaic museum had pink at night. The
+Loader now reads a map's own palette from its file while the map loads (`areapalette.py`), so its light is ready before it is
+drawn. DSCLOG and DSCLOG2 are unchanged. **Dev**: `playtest/arrivalfilm.py` films an arrival
+([played](playtest/logs/2026-12-23-draj-pink-flash.md)).
 
 **No yellow paint from bone, ring and studded armor** (both games, #1417, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
@@ -174,6 +198,20 @@ arrow left and nobody in reach ends its turn: since the turn is kept for a dry q
 foe's turn could stop Shattered Lands for good (`FREE_LOOK` and an attack of opportunity left a number in BP, where the game's overlay
 manager looks for its way back; the sequel's attack of opportunity too). On an added map, a walk trigger that asks a question or rests
 now waits until the fight is over.
+
+**Shadows as the game draws them** (Shattered Lands' new maps, the Isles' and Draj's, and the area editor; #1430, branch `claude/map-shadow-fixes`; the user's ask of a shadow
+study drawn from scratch). **Fixed: the Grey Isles**: loose five-finger shadows with no cactus and cacti with none (Merchants' Isle, the
+tribe's village), pale and colored patches under rocks and huts (the Druid's isle, the cliff, the Far Sands), near-black shade under the
+stones, pillars and fallen columns of the Curse Ruins, the Giants' Isle and the Fear Maze, standing pillars without the foot of their
+shadow, over 200 mirrored cacti and rocks whose shadows fell the wrong way, and wall shade that was a square too short in the Fear Maze
+and too long in the tunnel. **Fixed: Draj**: wall shade that ended in steps or stopped short in the market, House Tsalaxa and the pyramid, and
+the pyramid's cut-off pillars and half-shadowed crystals made whole. **New: the area editor**: **Check area** names a shadow without its thing, a thing without its shadow and a
+piece the game never mirrors, all three learned from the game's own maps; **Scatter** sets a cactus down with its shadow. **Changed**:
+**Auto walls** follows the wall's height and where its picture ends: 72 to 95% of the shade painted on ten of the game's own maps, up
+from 41 to 93% (`areashadows.py`). A layout can say what the shade drawn into a piece becomes (`"drawn shade"`).
+**Fixed: grey-blue bars on the ground** of the tribe's village, Merchants' Isle, the Giants' Isle and the Collapsed Tunnel, seen
+late in a visit: the game has room for 240 ground pictures and these maps showed up to 255. The Loader now puts the likest
+pictures of any such map together (`areatiles.py`).
 
 **Houses and streets in the area editor** (both games, #1399, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
@@ -296,6 +334,20 @@ with the attack pointer over a distant enemy, a bow whose arrow stack holds none
 says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games take an emptied stack away, so only an edited or
 damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
 (#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
+
+**Count Kalkin, Kurzak and an unsent letter in Draj** (Shattered Lands, branch `claude/draj-kalkin`). **New**: Kalkin, who wrote to
+Pehtucl in the messengers' scrolls, is a guest in House Tsalaxa's villa with two guards of his own. What he says goes by which of
+the four letters the party stopped. His letter to Tectuktitlay (`messengers.UNSENT`, object 30063, read with **Use** from the pack)
+can be stolen, fought for or left alone, and given to Izel or to Pehtucl. Izel then has the slave pens, and Pehtucl and Kalkin share
+a cell. Kurzak, if the party spared him in the escape, sits in chains there and can have his keys back. His own scrolls buy the
+party a bed next door. Kalkin's Necklace has Mind Bar while worn, in Wake of the Ravager too. A tenth Journal quest. **New: the
+layouts**: `{"here": 29}` (a stock person still on the map) and `{"letter": 1}` (a messenger's letter stopped). **Changed**: 37 of
+Draj's lines after a second reading, and "The grain", the captives and the cells know the letter's outcome. Everybody in Draj answers a caught
+thief in words of their own (`caught`). **Fixed**: people on a
+borrowed body kept its own weapons and armor beside those given to them (`test_nobody_wears_two_of_a_piece`); an item made of a stock
+power came to Wake without it for Mind Bar, Cell Adjustment and Energy Containment, whose names differ there (`SPELL_ALIASES`).
+**Dev**: `test_draj_kalkin.py`; a number given to two maps in `areas/*-numbers.json` fails a test (`test_no_number_is_given_twice`).
+[Played](playtest/logs/2026-12-23-draj-kalkin.md).
 
 **The City of Draj opens to players** (Shattered Lands, #1429, branch `claude/draj-opens`). **New**: the seven layouts move from
 `draj/areas/sl/` into `areas/sl/`, so every Shattered Lands game has the chapter once its last battle is won: the market (46),

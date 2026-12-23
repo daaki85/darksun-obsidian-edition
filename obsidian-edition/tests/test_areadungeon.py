@@ -41,6 +41,15 @@ class Lay(unittest.TestCase):
         self.assertEqual(self.dungeon.grid[22][13], BLOCKED + 10)
         self.assertEqual([self.dungeon.grid[y][15] for y in range(19, 24)], [0] * 5)
 
+    def test_shade_runs_on_past_a_step_in_a_wall(self):
+        """A wall running down that steps a square east has no lit notch under the step, as in the game's area 28."""
+        dungeon = Dungeon()
+        dungeon.dig(20, 10, 35, 19)
+        dungeon.dig(21, 20, 35, 34)
+        dungeon.lay()
+        self.assertEqual([dungeon.tile[y][22] for y in range(19, 25)], [24] * 6)
+        self.assertEqual([dungeon.tile[y][23] for y in range(21, 26)], [26, 26, 26, 33, 24])
+
     def test_walls_one_or_two_rows_apart_are_faults(self):
         self.assertEqual(self.dungeon.faults(), [])
         for rows, sound in ((1, False), (2, False), (3, True)):

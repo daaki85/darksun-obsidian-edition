@@ -310,6 +310,10 @@ QUESTS: Tuple[Quest, ...] = (
           "Your business with House Tsalaxa in Draj is over.",
           "Ydris of House Tsalaxa kept his guards from selling you. He wants to talk.",
           given=(B(195, 5),), done=(B(195, 6), B(195, 7), B(195, 8)), ours=True),
+    Quest("draj-count", "The count's letter", DRAJ,
+          "Count Kalkin won't be writing any more letters.",
+          "Count Kalkin is writing a letter in House Tsalaxa's villa. He doesn't want anyone to read it.",
+          given=(B(215, 1),), done=(B(215, 7), B(215, 8), B(215, 4)), ours=True),
     # ---- the Grey Isles (areas/sl: tests/test_quests.py names the bits) ----
     Quest("isles-raiders", "Raiders at the docks", ISLES,
           "The raiders were driven off House Tsalaxa's docks.",

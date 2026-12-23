@@ -280,11 +280,11 @@ class Names:
         self.area = dict(area or {})
 
     def sl_name(self, entry: int) -> bytes:
-        from . import game, names
+        from . import game, messengers, names
         if entry in self.area:
             return self.area[entry]
         if entry >= names.OWN:
-            return names.NAMES.get(entry, b"")
+            return {**names.NAMES, **messengers.NAMES}.get(entry, b"")
         return self.sl_names[entry * game.ITEM_NAME_SIZE:(entry + 1) * game.ITEM_NAME_SIZE].split(b"\0")[0]
 
     def number(self, entry: int) -> int:

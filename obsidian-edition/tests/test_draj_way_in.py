@@ -53,8 +53,9 @@ class Maps(unittest.TestCase):
         serf, *freed = MAPS["draj-teaquetzl.json"]["encounter"]
         self.assertEqual(serf["if"], WAR_WON)
         self.assertTrue(all("Serf home" in place["if"] for place in freed))  # (told that his brother is awake)
-        self.assertTrue(all(h["if"] == WAR_WON for name in ("draj-market.json", "draj-pens.json")
-                            for h in MAPS[name]["hooks"]))
+        # (one hook only notes whether Kurzak still lives, which the game's own script lets nobody ask later)
+        hooks = [h for name in ("draj-market.json", "draj-pens.json") for h in MAPS[name]["hooks"]]
+        self.assertEqual([h["before"] for h in hooks if h.get("if") != WAR_WON], [0x498])
         self.assertTrue(all(WAR_WON in (e["if"] if isinstance(e["if"], list) else [e["if"]])
                             for e in MAPS["draj-pens.json"]["encounter"]))
         self.assertTrue(all(s["if"] == WAR_WON for s in MAPS["draj-pens.json"]["shifts"]))
@@ -88,8 +89,8 @@ class Game(unittest.TestCase):
                 build("sl", triggers=[{"rect": [5, 5, 2, 2], "actions": [{"when": branch}]}])
 
     def test_the_stock_arena_and_its_way_out_wait_for_the_war(self):
-        hooks = MAPS["draj-market.json"]["hooks"]
-        stock, scripts = build("sl", hooks=hooks, flags=MAPS["draj-market.json"]["flags"])
+        market, villa = (MAPS[f"draj-{name}.json"] for name in ("market", "villa"))
+        stock, scripts = build("sl", hooks=market["hooks"], flags={**villa["flags"], **market["flags"]})  # (it shares the villa's)
         for script in (2, 3):
             self.assertGreater(len(scripts["GPL ", script]), len(stock.scripts["GPL ", script]))
             self.assertIn(("var", 0x8D, 138), [v for op in ops(scripts, script) if op.code == 0x18

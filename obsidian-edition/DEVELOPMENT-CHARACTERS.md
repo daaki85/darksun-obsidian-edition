@@ -1098,7 +1098,7 @@ it. Verified in play (no log kept).
 **Caught, and attacked** (the user's rule, 2026-12-23, both games). Every failed pick is a thief caught: the Loader
 answers with `PICK_CAUGHT` (3) in `USE_TAKEN` (the sequel's `PICK_TAKEN`), and once the words are read the helper does
 what the game does for a hostile spell outside a fight. Shattered Lands' `CAUGHT_FAR` (the tail's, as 75570h-755A7h):
-the person's side (+1Dh) made the foes' (2), the fight's state (377Eh:19h) set to 1, so the map's main loop starts the
+the person's side (+1Dh) made the foes' (2; the things table is at 3972h, the 360h in that code the overlay manager's number for it), the fight's state (377Eh:19h) set to 1, so the map's main loop starts the
 fight, and 39Dh:02CDh(attacker, attacked) called. The sequel's `CAUGHT_T` (as 7E7E6h-7E838h): 18C9h:2E0Eh(thing, the
 thief's side), which picks the side to turn to by faction, 3C10h:19h, and 0695h:02ADh. The last routine of each runs the
 script the person's 65h command registered for being attacked: friends called in, flags set, an area layout's `caught`

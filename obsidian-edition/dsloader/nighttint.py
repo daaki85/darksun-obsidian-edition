@@ -6,10 +6,11 @@ as they are by day. The palette isn't touched (the interface, the portraits and 
 colours): DSCLOG puts each pixel of the map the game has just drawn (its floor, walls and things, before
 its boxes and the pointer go on) through a table of 256 colours, each colour's nearest among the
 palette's to itself in the hour's light. The Loader makes the table from the palette as DSCLOG last read
-it (the shadows' DAC), for the hour in steps of a quarter of an hour, writes it into DSCLOG's tail
-(NIGHT_TAB, the header's +1901 giving NIGHT_ON's offset there, the table after it) and has the view drawn
-again. The colours the game cycles (0-15: its water and glints; 240-248: its fire) are left as they are,
-so fires and magic still glow.
+it off the screen (the shadows' DAC), or, as the party goes to another area, from that area's own in the game's
+files (areapalette.py), so that its table is ready before it is drawn; for the hour in steps of a quarter of an
+hour. It writes it into DSCLOG's tail (NIGHT_TAB, the header's +1901 giving NIGHT_ON's offset there, the table
+after it) and has the view drawn again. The colours the game cycles (0-15: its water and glints; 240-248: its
+fire) are left as they are, so fires and magic still glow.
 
 Indoors, the normal palette lasts through the day and a fixed warm table runs at night.
 Mixed maps use the leader's floor tile or a configured building rectangle. Equipped
@@ -20,7 +21,7 @@ import functools
 import struct
 from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from . import arealights, game, lightart, lightslot, moonlight, rings, shadows, stealth, torchfuel, worldlights, npclights
+from . import arealights, areapalette, combatlog, game, lightart, lightslot, moonlight, rings, shadows, stealth, torchfuel, worldlights, npclights
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -197,10 +198,12 @@ class NightTint:
                  open_sky: FrozenSet[int] = OPEN_SKY, view_redraw: int = shadows.TSR_VIEW_REDRAW,
                  floor_map: Optional[Callable[[int], Optional[bytes]]] = None,
                  outdoors: Optional[FrozenSet[int]] = None, indoor_tiles: Optional[Dict[int, FrozenSet[int]]] = None,
-                 buildings=None, picture_offset: int = 0):
+                 buildings=None, picture_offset: int = 0,
+                 area_palette: Optional[areapalette.AreaPalette] = None):
         """KEEP: the colours the game cycles; NIGHT_OFF: the header's word with NIGHT_ON's offset in the tail
         (DSCLOG's +1901, DSCLOG2's +2138); OPEN_SKY: the maps under the sky the outdoor test leaves out;
-        VIEW_REDRAW: the header's word that has the view drawn again (DSCLOG's +242, DSCLOG2's +1922)."""
+        VIEW_REDRAW: the header's word that has the view drawn again (DSCLOG's +242, DSCLOG2's +1922);
+        AREA_PALETTE: the regions' own palettes, DSCLOG's copy alone without one."""
         self.keep, self.night_off, self.open_sky = keep, night_off, open_sky
         self.view_redraw = view_redraw
         # FLOOR_MAP: a region's map (region_map) for the maps with roofed floors and open ground; OUTDOORS and
@@ -208,6 +211,7 @@ class NightTint:
         self.floor_map, self.outdoors, self.indoor_tiles = floor_map, outdoors, indoor_tiles
         self.buildings = buildings or {}
         self.picture_offset = picture_offset
+        self.area_palette = area_palette
         self.world_capable = False
         self._world = None
         self._marked = None  # (the profiles as written: the lit things' top bits in)
@@ -288,9 +292,12 @@ class NightTint:
 
     def update(self, gd, tsr_hdr: int, on: bool, palettes: int, now: float, dac=None) -> None:
         """ON: the Options tab's switch. PALETTES: the shadows' count of palettes read (a new one, a new
-        table). DAC: a reader of the palette DSCLOG last read (768 bytes), the far block's by default."""
+        table). DAC: a reader of the palette DSCLOG last read (768 bytes), the far block's by default. Both only once
+        the screen has the area's own palette, or for one whose own can't be read (AREA_PALETTE)."""
         guest = gd.guest
-        seconds = gd.game_time() if on and palettes else None
+        dac = dac or (lambda: combatlog.tsr_dac(guest, tsr_hdr))
+        own = self.area_palette.ahead(gd.region(), palettes, dac) if on and self.area_palette else None
+        seconds = gd.game_time() if on and (own or palettes) else None
         rgb = self._light_at(gd, seconds)
         at = self._night_on(guest, tsr_hdr)
         if at < 0:
@@ -348,17 +355,12 @@ class NightTint:
             self.dark = set()
         shroud = worldlights.DARKNESS in equipped or worldlights.DARKNESS in world[::2]
         lit = any(equipped) or world != worldlights.EMPTY
-        want = (rgb, palettes if rgb is not None else None, lit, shroud, night)
+        want = (rgb, (own or palettes) if rgb is not None else None, lit, shroud, night)
         changed = False
         if want != self._written:
             table = None
             if rgb is not None:
-                if dac is None:
-                    far = struct.unpack("<H", guest.read(tsr_hdr + rings.TSR_FAR_SEG, 2))[0] * 16
-                    dac_off = struct.unpack("<H", guest.read(tsr_hdr + rings.TSR_DAC, 2))[0]
-                    palette = bytearray(guest.read(far + dac_off, 768))
-                else:
-                    palette = bytearray(dac())
+                palette = bytearray(own or dac())
                 for i in self.keep:
                     palette[3*i:3*i+3] = bytes(3)
                 palette = bytes(palette)
