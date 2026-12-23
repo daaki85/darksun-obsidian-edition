@@ -9,7 +9,7 @@
     [null,[928,736,0,14,-125]], [null,[960,720,0,14,-126]], [null,[960,752,0,14,-190]],
     [null,[928,704,0,14,-127]], [null,[928,848,0,14,-90]], [null,[992,832,0,14,-90]],
     [null,[736,608,0,14,-90]], [null,[864,608,0,14,-90]], [null,[800,560,0,14,-37]],
-    [null,[800,720,0,14,-37]], [null,[832,736,0,14,-26]], [null,[704,720,0,14,-29]], [null,[800,560,0,14,-29]]
+    [null,[800,720,0,14,-37]], [null,[832,736,0,14,-26]], [null,[704,720,0,14,-29]], [null,[800,560,0,14,-90]]
   ],
   "shared": {
     "Pens roll": "draj-market.json",
@@ -1077,7 +1077,18 @@
       "at": [704, 720, 29],
       "mood": "talk",
       "group": "Kurzak in chains",
-      "sheet": {"name": "Kurzak", "like": 29},
+      "sheet": {
+        "name": "Kurzak",
+        "like": 29,
+        "STR": 12,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 12,
+        "WIS": 12,
+        "CHA": 12,
+        "hp": 35,
+        "thac0": 14
+      },
       "gear": {},
       "talk": [
         {
@@ -1136,10 +1147,24 @@
       "caught": {"actions": [{"say": "Come closer. My teeth aren't in chains!"}]}
     },
     {
-      "at": [800, 560, 29],
+      "at": [800, 560, 90],
       "mood": "talk",
       "group": "Kurzak",
-      "sheet": {"name": "Kurzak", "like": 29},
+      "sheet": {
+        "name": "Kurzak",
+        "like": 29,
+        "STR": 12,
+        "DEX": 12,
+        "CON": 12,
+        "INT": 12,
+        "WIS": 12,
+        "CHA": 12,
+        "hp": 35,
+        "thac0": 14
+      },
+      "gear": {},
+      "loot": [1013, 1022, 1023, 30032],
+      "attacked": {"actions": [{"fight": ["Kurzak", "Pens guards"]}]},
       "talk": [
         {
           "text": "I'm in charge of the pens again! I bring Pehtucl his bowl, and he has to say thank you.",
@@ -1157,8 +1182,7 @@
         }
       ],
       "face": 5,
-      "gear": {},
-      "caught": {"actions": [{"say": "After my keys, are you? Come here!"}]}
+      "caught": {"actions": [{"say": "After my keys, are you? Come here!"}, {"fight": ["Kurzak", "Pens guards"]}]}
     }
   ],
   "encounter": [

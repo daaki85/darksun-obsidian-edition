@@ -734,6 +734,8 @@
         "base WIS": 13,
         "CHA": 21,
         "base CHA": 21,
+        "sex": 2,
+        "alignment": 1,
         "name": "Chimali"
       },
       "face": 27,
@@ -745,7 +747,7 @@
         },
         {
           "id": "bowl",
-          "text": "Find out how Tectuktitlay made it. Then I'll burn it to dust, if Cocoton's hammer doesn't get there first."
+          "text": "Find out how Tectuktitlay made it. Then I'll burn it to dust, if Cocoton doesn't break it first."
         }
       ],
       "caught": {"actions": [{"say": "The Alliance hasn't got any gold, thief. It's got fire!"}]}
@@ -778,12 +780,23 @@
         "base WIS": 15,
         "CHA": 12,
         "base CHA": 12,
+        "race": 7,
+        "class 2": 12,
+        "level 2": 7,
+        "class flags": 288,
+        "alignment": 1,
+        "psp": 31,
+        "max psp": 31,
+        "attacks x2": 3,
+        "sides 1": 2,
+        "base ac": 8,
+        "ac": 8,
         "name": "Cocoton"
       },
       "gear": {},
       "face": 37,
       "talk": [{"text": "I'm building huts. It's easier than carrying people.", "answers": [{"text": "Goodbye."}]}],
-      "caught": {"actions": [{"say": "I've got a hammer, and you've got your hand in my pocket."}]}
+      "caught": {"actions": [{"say": "You helped us, so I'll only break one finger."}]}
     }
   ],
   "encounter": [

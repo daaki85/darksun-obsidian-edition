@@ -3050,7 +3050,7 @@
                         "actions": [
                           {"set": "Grate passed"},
                           {
-                            "message": "Guards run into the alley with their spears down. The street fills up behind them!"
+                            "message": "Guards run into the alley with their weapons out. The street fills up behind them!"
                           },
                           {
                             "message": "The dyers come out, and the potter, and children with bread in their hands. Nobody lets the guards through."
@@ -4300,13 +4300,13 @@
         "actions": [{"say": "These cloaks came in before the war. When they're gone, they're gone!"}]
       },
       "face": 52,
-      "caught": {"actions": [{"say": "That cloak isn't for sale! I'm wearing it!"}]}
+      "caught": {"actions": [{"say": "The belts are for sale. My purse isn't! Thief!"}]}
     },
     {
       "at": [1664, 432, 321],
       "mood": "talk",
       "group": "Folk",
-      "sheet": {"name": "Izel", "WIS": 15, "base WIS": 15, "CHA": 14, "base CHA": 14},
+      "sheet": {"name": "Izel", "sex": 2, "WIS": 15, "base WIS": 15, "CHA": 14, "base CHA": 14},
       "face": 97,
       "talk": [
         {
@@ -4552,7 +4552,8 @@
         "save breath": 17,
         "save spell": 17,
         "STR": 8,
-        "CON": 7
+        "CON": 7,
+        "sex": 2
       },
       "face": 49,
       "talk": [
@@ -5380,7 +5381,6 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [1184],
       "attacked": {"actions": [{"fight": ["self", "Knives"]}]}
     },
     {
@@ -5406,7 +5406,7 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [1184, 31030],
+      "loot": [31030],
       "face": 62,
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
@@ -5440,7 +5440,6 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [1184],
       "attacked": {"actions": [{"fight": ["self", "Knives"]}]}
     },
     {
@@ -5465,7 +5464,12 @@
         "DEX": 15,
         "base DEX": 15,
         "WIS": 14,
-        "base WIS": 14
+        "base WIS": 14,
+        "alignment": 1,
+        "class flags": 512,
+        "psionic set": 0,
+        "psp": 0,
+        "max psp": 0
       },
       "face": 117,
       "sight": {
@@ -5830,6 +5834,7 @@
         "base DEX": 16,
         "CON": 16,
         "base CON": 16,
+        "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
       },
@@ -5858,6 +5863,7 @@
         "base DEX": 16,
         "CON": 16,
         "base CON": 16,
+        "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
       },
@@ -5886,6 +5892,7 @@
         "base DEX": 16,
         "CON": 16,
         "base CON": 16,
+        "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
       },
@@ -5914,6 +5921,7 @@
         "base DEX": 16,
         "CON": 16,
         "base CON": 16,
+        "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
       },
@@ -5924,7 +5932,7 @@
       "at": [384, 928, 272],
       "mood": "peaceful",
       "group": "Last patrol",
-      "sheet": {"award": 2000, "name": "Elite Guard"},
+      "sheet": {"award": 2000, "class flags": 32, "name": "Elite Guard"},
       "gear": {},
       "loot": [1013, 1022, 1023, 1026]
     },
@@ -5949,9 +5957,7 @@
         "spell set": 7,
         "award": 1400,
         "name": "Moon Priest"
-      },
-      "gear": {},
-      "loot": [1020, 1030, 1031]
+      }
     },
     {
       "at": [336, 896, 190],
@@ -6005,7 +6011,7 @@
         "like": 190,
         "class 1": 9,
         "level 1": 1,
-        "hp": 5,
+        "hp": 3,
         "max hp": 5,
         "rolled hp": 5,
         "thac0": 20,
@@ -6014,6 +6020,9 @@
         "save petrify": 15,
         "save breath": 17,
         "save spell": 17,
+        "STR": 8,
+        "CON": 7,
+        "sex": 2,
         "name": "Hungry Woman"
       },
       "gear": {},

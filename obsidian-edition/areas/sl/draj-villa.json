@@ -2855,9 +2855,9 @@
     [null,[1573,1496,0,8,-9471]], [null,[1653,1506,0,8,-10438]], [null,[160,704,0,14,-100]],
     [null,[160,752,0,14,-100]], [null,[480,688,0,14,-78]], [null,[432,640,0,14,-110]],
     [null,[528,720,0,14,-110]], [null,[1264,144,0,14,-78]], [null,[1184,192,0,14,-110]],
-    [null,[1328,240,0,14,-110]], [null,[1856,272,0,14,-26]], [null,[1840,320,0,14,-272]],
-    [null,[1920,320,0,14,-272]], [null,[1200,656,0,14,-34]], [null,[1152,704,0,14,-213]],
-    [null,[1264,688,0,14,-213]], [null,[1248,1152,0,14,-34]], [null,[1168,1168,0,14,-213]],
+    [null,[1328,240,0,14,-110]], [null,[1856,272,0,14,-26]], [null,[1840,320,0,14,-5]],
+    [null,[1920,320,0,14,-5]], [null,[1200,656,0,14,-37]], [null,[1152,704,0,14,-213]],
+    [null,[1264,688,0,14,-213]], [null,[1248,1152,0,14,-37]], [null,[1168,1168,0,14,-213]],
     [null,[1232,1152,0,14,-321]], [null,[1552,1376,0,14,-213]], [null,[1616,1376,0,14,-213]],
     [null,[208,928,0,14,-190]], [null,[144,1184,0,14,-125]], [null,[848,1104,0,14,-257]],
     [null,[800,1152,0,14,-126]], [null,[896,1152,0,14,-127]], [null,[848,1184,0,14,-190]]
@@ -3181,6 +3181,8 @@
         "base INT": 17,
         "CHA": 15,
         "base CHA": 15,
+        "sex": 1,
+        "class flags": 1024,
         "spell set": 0,
         "psionic set": 0
       },
@@ -3459,6 +3461,8 @@
         "base INT": 17,
         "CHA": 15,
         "base CHA": 15,
+        "sex": 1,
+        "class flags": 1024,
         "spell set": 0,
         "psionic set": 0
       },
@@ -3746,7 +3750,7 @@
       },
       "face": 109,
       "gear": {},
-      "loot": [{"item": "kalkin-necklace"}, 30063, 1013, 1053, 1051],
+      "loot": [{"item": "kalkin-necklace"}, 30063, 1184, 1053, 1051],
       "killed": {"actions": [{"set": "Count hostile"}, {"set": "Count dead"}]},
       "attacked": {"unless": "Count hostile", "actions": [{"set": "Count hostile"}, {"fight": "Count"}]},
       "sight": {
@@ -4128,11 +4132,12 @@
       }
     },
     {
-      "at": [1840, 320, 272],
+      "at": [1840, 320, 5],
       "mood": "peaceful",
       "group": "Count",
       "sheet": {
         "name": "Count's Guard",
+        "like": 272,
         "class 1": 9,
         "level 1": 10,
         "hp": 80,
@@ -4150,6 +4155,7 @@
         "base DEX": 17,
         "CON": 18,
         "base CON": 18,
+        "class flags": 32,
         "award": 1400
       },
       "gear": {},
@@ -4166,11 +4172,12 @@
       }
     },
     {
-      "at": [1920, 320, 272],
+      "at": [1920, 320, 5],
       "mood": "peaceful",
       "group": "Count",
       "sheet": {
         "name": "Count's Guard",
+        "like": 272,
         "class 1": 9,
         "level 1": 10,
         "hp": 80,
@@ -4188,6 +4195,7 @@
         "base DEX": 17,
         "CON": 18,
         "base CON": 18,
+        "class flags": 32,
         "award": 1400
       },
       "gear": {},
@@ -4200,11 +4208,12 @@
       }
     },
     {
-      "at": [1200, 656, 34],
+      "at": [1200, 656, 37],
       "mood": "talk",
       "group": "Stores",
       "sheet": {
         "name": "Balint",
+        "like": 34,
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -4367,11 +4376,12 @@
       "caught": {"actions": [{"say": "Get off! That's a month's pay!"}, {"fight": ["self", "Stores"]}]}
     },
     {
-      "at": [1248, 1152, 34],
+      "at": [1248, 1152, 37],
       "mood": "talk",
       "group": "Night office",
       "sheet": {
         "name": "Balint",
+        "like": 34,
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -4783,7 +4793,10 @@
         "CON": 17,
         "base CON": 17,
         "CHA": 14,
-        "base CHA": 14
+        "base CHA": 14,
+        "alignment": 1,
+        "psp": 145,
+        "max psp": 145
       },
       "face": 43,
       "sight": {"range": 6, "unless": "Met Tlotipec", "actions": [{"talk": true}]},

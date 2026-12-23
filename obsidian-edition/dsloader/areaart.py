@@ -67,8 +67,11 @@ def item_names(stock, resources):
 
 def object_names(stock, resources):
     """Read just the root record. A chest's inventory is not its name."""
+    from . import messengers
     rav = stock.game == "wotr"
-    names = item_names(stock, resources)
+    names = dict(enumerate(item_names(stock, resources)))
+    if not rav:
+        names.update(messengers.NAMES)  # (the count's letter, which the editor's stock has: modded)
     creature = ravager.creature_field(game.CREATURE_NAME) if rav else game.CREATURE_NAME
     item = ravitems.ITEM_NAME if rav else game.ITEM_NAME
     result = {}
@@ -82,8 +85,7 @@ def object_names(stock, resources):
             name = data[creature:creature+16]
         elif tag == dataitems.ITEM and len(data) >= item + 2:
             index, = struct.unpack_from("<H", data, item)
-            if index < len(names):
-                name = names[index]
+            name = names.get(index, b"")
         elif rav and tag == 5:
             name = data[5:21]
         text = name.split(b"\0", 1)[0].decode("cp437").strip()
