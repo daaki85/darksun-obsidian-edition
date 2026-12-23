@@ -391,7 +391,8 @@ OWN_BLURBS = {
     "Kreenfang": "A gythka blessed by a thri-kreen elder.",
     "Galefang": "A metal dagger made by the clerics of the air. They gave it to the guard of their mountain "
                 "shrine.",
-    "Greenbright": "A short iron blade from the Green Age. A thousand years of sharpening have worn it thin.",
+    "Greenbright": "An iron blade from the Green Age. It has been sharpened so often that it's half as long as it "
+                   "was.",
     "Shadowseeker": "The head guard of the Draj slave pens carried this sword. He could find a slave hidden by a "
                     "spell.",
     "Headsman": "A great axe of iron. The executioners of the arena used it until a champion took it from them.",
@@ -406,7 +407,7 @@ OWN_BLURBS = {
     "Gutterknot": "A knot of agafari root with an iron spike through it. Every gang boss of the Draj warrens has carried it.",
     "Windlash": "A sling braided with an elf's own hair.",
     "Skycutter": "A chatkcha of obsidian and crystal, blessed by the clerics of the air.",
-    "Dunesong": "An elven bow of wild kank horn. The string sings when an arrow leaves it.",
+    "Dunesong": "An elven bow of bone and sinew. The string sings when an arrow leaves it.",
     "Fine Bow": "A bow that took an old bowyer a whole year to make. His mark is burned into the grip.",
     "Chill Arrows": "Arrows with frost on the shafts. The tips are cold enough to burn your fingers.",
     "Shocking Arrows": "Sparks jump between the tips of these arrows. Pick one up, and it stings your hand.",
@@ -423,7 +424,7 @@ OWN_BLURBS = {
     "Ironbulwark": "An iron shield from the Green Age. A noble once sold a whole village to buy it.",
     "Arrowbane": "A silver circlet made for a caravan master. Raiders shot at him for years and never hit him.",
     "Sunking Crown": "The gold crown of a king who ruled before Draj was a city. It was taken from his tomb.",
-    "Bracers/Defns": "Wrist cuffs with a spell in them. A wizard wore them to a duel and walked home.",
+    "Bracers/Defns": "Wrist cuffs with a spell in them. There are old knife marks across both.",
     "Ashen Robe": "A preserver's robe, once white. A defiler stole it, and his ash has turned it gray.",
     "Veiled Robe": "A robe of the Veiled Alliance. The wizard who wore it hid spells in the seams.",
     "Girdle/Back Def": "A belt made for a templar who was nearly stabbed in the back. The next time, it saved "
@@ -431,7 +432,7 @@ OWN_BLURBS = {
     "Girdle of Urnst": "A golden belt. Urnst wore it in the old tales, and swords never cut him.",
     "Boots/Elvenkind": "Soft boots sewn by the desert elves. Their scouts wear them to sneak up on a camp.",
     "Boots of Speed": "Boots made for a messenger between the cities. In them he could outrun a crodlu.",
-    "Cloak/Protectn": "A cloak with a spell in its weave. There's a mark on it where a knife slid off.",
+    "Cloak/Protectn": "A cloak with a spell in its weave. The cloth is hard to cut, even with a good knife.",
     "Cloak/Elvenkind": "A gray cloak of spider silk, woven by the desert elves. An elf lying in the dunes in it "
                        "is hard to find.",
     "Amulet/MagicRes": "An amulet that defilers wear when they fight each other. The stone is cloudy from old "
@@ -450,8 +451,8 @@ OWN_BLURBS = {
     "Ranger Boots": "Old boots. A ranger crossed the wastes in them for thirty years. The soles are still good.",
     "Cloud Helm": "A helm from a nest of air drakes, high in the clouds. It weighs almost nothing.",
     "Dusk Robe": "A dark robe. A defiler wore it for forty years, and there's still ash in the folds.",
-    "Scarab/Protectn": "A dark stone beetle on a gold chain. Priests put it on the dead so that nothing evil "
-                       "would take them.",
+    "Scarab/Protectn": "A dark stone beetle on a gold chain. It was found on a dead man that nothing had dared to "
+                       "touch.",
     "Ring/Strength": "A ring that feels far too heavy for its size. A stonecutter wore it and worked like two "
                      "men.",
     "Steadfast Ring": "A plain ring that belonged to a caravan guard. He lived to be ninety.",

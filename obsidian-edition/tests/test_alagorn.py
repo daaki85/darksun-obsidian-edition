@@ -115,8 +115,8 @@ class AlagornTests(unittest.TestCase):
 
     def test_new_story_said(self):
         lines = " ".join(s for s in gpl.strings(self.added))
-        self.assertIn("Shadowseeker! The head guards of the Draj slave pens", lines)
-        self.assertIn("Kreenfang!", lines)
+        self.assertIn("The head guard of the Draj slave pens carried", lines)
+        self.assertIn("blessed Kreenfang", lines)
 
     def test_once(self):
         self.assertEqual(alagorn.with_items(self.out, FIELDS), self.out)
@@ -152,9 +152,10 @@ class AlagornTests(unittest.TestCase):
                                 (14, alagorn._picture("Dunesong")), None, None, None, None])  # (Skycutter's,
         # Emberlash's, Ironwhirl's and the Gythka's in flags: past the locals)
         lines = " ".join(gpl.strings(added))
-        for name in ("Greenbright!", "The Searing Blade!", "Mindshard!", "Stillwater!", "Gutterknot!", "Deepbiter!",
-                     "Windlash!", "Drakejaw!", "Glasshewer!", "Headsman!", "Galefang!", "Linebreaker!", "Thornwall!",
-                     "Hayneedle!", "Nightsliver!", "Dunesong!", "Skycutter!", "Emberlash!", "Ironwhirl!"):
+        # (the menu has each name once with two spaces before it: these are the stories')
+        for name in ("Greenbright is", "the Searing Blade", "Mindshard!", "Stillwater is", "Gutterknot!", "Deepbiter!",
+                     "had Windlash", "made Drakejaw", "Glasshewer is", "Headsman!", "Galefang there", "carried Linebreaker",
+                     "Thornwall!", "Hayneedle!", "Nightsliver is", "Dunesong!", "have Skycutter", "Emberlash!", "dug Ironwhirl"):
             self.assertIn(name, lines)
         self.assertIn(alagorn._zero(list(range(15)) + [-alagorn.FLAGS - i for i in range(4)]),
                       [op.args[0] for op in added if op.code == TEST])
@@ -206,8 +207,8 @@ class AlagornTests(unittest.TestCase):
         flags = [op.args for op in added if op.code == SET and op.args[0] == ("n", 1)]
         self.assertTrue(flags and all(f == [("n", 1), ("var", 14, 6)] for f in flags))
         lines = " ".join(gpl.strings(added))
-        for name in ("A Ring of Protection!", "Inixhide!", "The Warden's Chest!", "Gutterward!", "Ironbulwark!", "A Cloak of Protection!", "A Cloak of Elvenkind!",
-                     "Bracers of Defense!", "Arrowbane!", "The Sunking Crown!", "The Tome of Understanding!"):
+        for name in ("rings like this", "Inixhide!", "out of a burning fort", "Gutterward!", "Ironbulwark!", "A Cloak of Protection!",
+                     "weave these cloaks", "these bracers", "had Arrowbane", "The Sunking Crown!", "the Tome of Understanding."):
             self.assertIn(name, lines)
 
     def test_either_ring(self):
