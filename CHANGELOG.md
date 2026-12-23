@@ -62,6 +62,14 @@ Releases, newest first (2.20.0 and older in the archive):
 **Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
 leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
 
+**The party's weapons in the hand** (both games, branch `claude/party-weapon-art`). **Changed**: what the party holds is
+drawn from the games' own armed people, who share its poses: 17 kinds of weapon on every race, held while walking too
+(one-handed weapons hung at the belt before), a second weapon, the shield or a torch on the other arm. A magic weapon keeps its
+shape and shimmers on its blade or head. **Fixed**: weapons in the wrong fist in two swings; a hole at the waist of whoever
+throws; the javelin in the hand not drawn; the thri-kreen throwing from its bow and carrying one across its jaws; in Wake of the
+Ravager the party stood about ten pixels right of its squares and nine below. **Dev**: `partyweapons.py` and its drawings,
+`party-weapons.txt`, replace `spritemelee.py`; each picture frame has its own fixed room; `tests/test_partyweapons.py`.
+
 **Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
 and in its colours (`areahouses.py`).

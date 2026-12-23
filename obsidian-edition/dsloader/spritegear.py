@@ -3,11 +3,10 @@ each frame (set by hand where finding them goes wrong). The artist's pixels are 
 can be: what is worn on the body recolours the character's own picture, what is carried is drawn
 on it.
 
-  * Weapons and shields: in a fight in the hands (each pose's grip set by hand); walking, a shield
-    on the arm (from the side, on the far arm held forward of the chest) and a one-handed weapon
-    worn at the belt like a scabbard; a bow and quiver on the back, a sling or chatkcha at the hip:
-    drawn, in their material's colours (Kreenfang's and Shadowseeker's blades in their icons'; an
-    axe's or mace's haft wood, its head solid; on a bigger figure only the haft is longer).
+  * Weapons: in the hand, walking and fighting, from drawings of the game's own armed people
+    (partyweapons.py), in their material's colours (Kreenfang's and Shadowseeker's blades in their
+    icons'). A shield or torch is on the free arm, a bow and quiver on the back, a sling or chatkcha
+    at the hip.
   * Body armour (chest, arms, legs), boots and belts: the character's own clothing, feet or waist
     recoloured toward the material, shade for shade.
   * Helms: a circlet at the brow, blended into the hair under it.
