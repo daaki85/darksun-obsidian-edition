@@ -14,7 +14,7 @@ from tests.test_draj_way_in import MAPS  # noqa: E402
 
 MARKET = MAPS["draj-market.json"]
 GUARD, DAY = 213, {"hour": [6, 18]}
-AT_THE_GRATE = ("Ydris's men", "Last patrol")  # (one of them, on the way home)
+AT_THE_GRATE = ("Ydris's men", "Last patrol")  # (one of them, on the way home, or the crowd)
 
 
 def named(name):
@@ -29,8 +29,8 @@ class Market(unittest.TestCase):
             kept = next(test["hour"] for test in tests if "hour" in test)
             hours.update(dict.fromkeys(areastory.group_names(place["group"]), kept))
         self.assertTrue(all(place["every"] for place in MARKET["encounter"]))
-        # The captives in the pen never leave but by the party's hand, and two bands wait for it at the grate.
-        self.assertEqual({actor["group"] for actor in MARKET["actors"] if "group" in actor}, {*hours, "Pen captives", *AT_THE_GRATE})
+        # The captives in the pen never leave but by the party's hand, and two bands and the crowd wait for it at the grate.
+        self.assertEqual({actor["group"] for actor in MARKET["actors"] if "group" in actor}, {*hours, "Pen captives", "Crowd", *AT_THE_GRATE})
         self.assertEqual({group for group, (start, _) in hours.items() if start == 18},
                          {"Night watch", "Pen watch", "Drinkers", "Tavern", "Knives", "Keeper"})
 

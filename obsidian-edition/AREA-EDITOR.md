@@ -25,21 +25,29 @@ layout file, and the Loader makes a playable copy when you start the game.
    game's scripts, or could not check the files. Pick another number.
 4. Close the list. Choose **File → New map**, click a map in the list to see
    its picture, and press **Choose**. Click a free number and press **Create**.
-   Grey numbers are taken. **Open a game map** instead keeps the original
+   A line such as **46 to 98** gives its last number, and you can type any other
+   on it. Grey numbers are taken. **Open a game map** instead keeps the original
    number, so your changes appear in the existing area when you play.
 
 ![New map: the list of Shattered Lands' maps by name, and a picture of Gedron](docs/area-editor/new-map.png)
 
 The Grey Isles come with the Loader and have eleven layouts. In Shattered
 Lands ten of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36 and 37, and
-the last changes the game's own area 20. That leaves you **17, 23 and 32**.
+the last changes the game's own area 20. That leaves you **17, 23, 32 and 46 to
+98**.
 
-![Map numbers in Shattered Lands: ten used by the Grey Isles' maps, each with Open, and 17, 23 and 32 free](docs/area-editor/modal-sl-free.png)
+![Map numbers in Shattered Lands: ten used by the Grey Isles' maps, each with Open, and 17, 23, 32 and 46 to 98 free](docs/area-editor/modal-sl-free.png)
 
 And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
-another map at 64.
+22 more maps at **64, 70 to 73 and 75 to 91**.
 
-![Wake of the Ravager with 64 still free](docs/area-editor/modal-wotr-free.png)
+![Wake of the Ravager with 64, 70 to 73 and 75 to 91 still free](docs/area-editor/modal-wotr-free.png)
+
+Number your maps from the top down: 98, 97 and so on in Shattered Lands, 91 and
+down in Wake of the Ravager. A later version of the mod may bring maps of its own
+from 46 up (70 in Wake), and where two maps want one number, the mod's is played
+and yours is left out. Don't renumber a map you have already played: a save keeps
+what happened on a map under its number.
 
 ## Find your way round
 
@@ -423,6 +431,8 @@ clear The watch
 4. Press **Apply**. Drag the orange rectangle if you want it elsewhere. The
    message appears only if you took the watch. Clearing the flag
    keeps the message from repeating on your next step through.
+   A trigger works in a fight too, when somebody walks into it. One that
+   asks a question or rests waits until the fight is over.
 
 ![A new trigger in Wake of the Ravager: its place on the street (column, row, width and height) and its three lines](docs/area-editor/trigger.png)
 
@@ -443,8 +453,8 @@ Use the eye on the chest and press its third button to open it.
 ### Add to the game's own talks and scenes
 
 Your story can reach into the original game: a new question for someone who
-was always there, or friends of yours in one of its battles. Shattered Lands
-takes both. Wake of the Ravager takes scenes.
+was always there, or friends of yours in one of its battles. In Wake of the
+Ravager a question can be 48 characters long at most.
 
 1. Open **Scripts** and press **Read scripts**. Pick a person or a script on
    the left. Each step is one row on the right.
@@ -479,10 +489,39 @@ In **Scripts**:
   the next time the party comes to the map. For a group, pick a counter too:
   those the party has killed then stay dead when the others return.
 - **This map** says where other maps send the party and which map files yours
-  needs. In Shattered Lands it also says whether the sky is open or roofed,
+  needs. On an added map it also says whether the sky is open or roofed,
   and which flags follow the night: **Set at night** and **Set on moonless
   nights**.
   **Use its flag** lets your scripts read and change a flag another map keeps.
+
+### Give someone a torch or a lantern
+
+Choose **Story → Placement** with a person selected and pick **Torch** or
+**Lantern** beside **Carries a light**. The light goes where they go. It
+shines from 18:00 to 06:00, and by day too where there is a roof. Set the
+map's sky to **open** on **This map**, or it counts as roofed.
+
+A friend keeps the light. A foe who dies in a fight leaves a real torch or
+lantern to pick up. [**Day and night**](PLAYING-WITH-THE-MOD.md#day-and-night)
+has to be on in the Loader. **Check area** warns you about a creature with
+no hands for a light.
+
+### Choose the music
+
+Choose **Story → This map**. The list names the game's own maps that play
+each song.
+
+- **Shattered Lands** has one **Song** for a map. Most songs grow wilder in
+  the map's fights. Your map starts with the song the
+  game keeps for its number. The copied map's song is next in the list.
+- **Wake of the Ravager** plays tracks from its CD. **On the map** plays
+  once each time the party arrives, as on the game's own maps. **In fights**
+  plays over and over while a fight lasts. **Hear it** opens the track in
+  your computer's own player. Some tracks are on none of the game's maps.
+
+Leave **The game's choice** to keep what the game does by itself. The three
+mines (areas 56 to 58) share one entry in the game's list, so change the
+music on area 56. The other two follow it.
 
 ### Put a quest in the Journal
 

@@ -10,8 +10,13 @@ from . import areaart, areamade, areamap, areanumbers, arearecast, dataitems, gf
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 STAGES = ("grey-isles", "draj")  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
-SLOTS = {"sl": set(range(1, 46)), "wotr": {1, *range(50, 70)}}
-FREE = {"sl": {1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37}, "wotr": {53, 64}}
+# The numbers past the games' own areas (45 and 69). Their programs load the people and things of areas up to 98
+# (Shattered Lands 24C80h, the sequel 8925Dh), and the helpers open the Loader's copies of these (the RGN names in
+# DSCLOG's and DSCLOG2's lists). The sequel's 74 and 92 to 98 stay out: other pictures have the numbers of their
+# overhead maps (20100 + 25 times the area, and the view).
+PAST = {"sl": {*range(46, 99)}, "wotr": {*range(70, 74), *range(75, 92)}}
+SLOTS = {"sl": {*range(1, 46)} | PAST["sl"], "wotr": {1, *range(50, 70)} | PAST["wotr"]}
+FREE = {"sl": {1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37} | PAST["sl"], "wotr": {53, 64} | PAST["wotr"]}
 COLS, ROWS, SQ = 128, 98, 16
 # What a layout with something wrong in it can raise while it is built.
 ERRORS = (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, OverflowError,
@@ -284,6 +289,8 @@ class Stock:
             raise ValueError("Wrong game or layout version")
         from . import areaweather
         areaweather.settings(layout)
+        from . import areamusic
+        areamusic.settings(self, layout)
         src = number(layout["source"], 1, 255)
         dst = number(layout["area"], 1, 255)
         if dst not in SLOTS[self.game] or (dst != src and dst not in FREE[self.game]):
@@ -475,11 +482,10 @@ def apply_art(chunks, layout, art):
         for w in range(31):
             chunks.pop(("WALL", dst * 100 + w), None)
     chunks.update(art)
-    for question in layout.get("questions", []):
+    if layout["game"] == "sl":  # (the sequel's are all built with the story: areahooks.build)
         from . import areaanswers
-        if layout["game"] != "sl":
-            raise ValueError("Stock questions require Shattered Lands")
-        areaanswers.extend(chunks, question)
+        for question in layout.get("questions", []):
+            areaanswers.extend(chunks, question)
 
 
 def _command(code, *args):
@@ -578,13 +584,13 @@ def install(folder, dos, game, other_folder=None):
 
 
 def _install(folder, dos, game, other_folder, paths=None):
-    from . import arealimits, areastory, areaweather, icons, prepcache, ravager, worldgear
+    from . import arealights, arealimits, areastory, areaweather, icons, prepcache, ravager, worldgear
     if paths is None:
         # (the maps that ship first: a player's own with one's area would leave out all that need it)
         ours = areanumbers.shipped_layouts(game)
         paths = sorted((LAYOUTS / game).glob("*.json"), key=lambda p: (p.name not in ours, p.name))
     marker = dos / (game + "-areas.json")
-    from . import areaitems, ravitems
+    from . import areaitems, areamusic, ravitems
     item_path = dos / (game + "-area-items.json")
     book = areaitems.read(dos, game)
     before_numbers = {"reserved": book["reserved"]} if "reserved" in book else {}  # (an older Loader's: areanumbers)
@@ -594,6 +600,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         raise ValueError("The game folder must be separate from the Loader's dos folder")
     if book.get("active"):
         gff.write_atomic(str(item_path), json.dumps(before_numbers).encode())
+    areamusic.clear(dos, game)
     if not paths and not marker.exists():
         return
     stock = Stock(folder, game, other_folder)
@@ -615,7 +622,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     object_path = dos / (ravager.OBJECTS_COPY if game == "wotr" else icons.OBJECTS_FILE)
     objects = object_data = None
     objects_changed = False
-    taken, built, weather = {}, {}, {}
+    taken, built, weather, music = {}, {}, {}, {}
     # The game's files as they are now: a slot that was free at Save can have been filled since (a region
     # added, or a script moving the party there; PR #1062), so it is checked again here.
     reasons = stock_slot_reasons(stock)
@@ -683,6 +690,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             if timed:
                 sky, night, *more = climate or [None, None]
                 climate = [sky, night, timed, *more[1:]]
+            climate = arealights.marked(climate, borrowed.lights)
             made = gff.write_gff(data, region)
         except ERRORS as e:
             LEFT_OUT.append(f"the area in {path.name} ({e})")
@@ -695,6 +703,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         inventory = borrowed.inventory
         dependencies[path.name] = set(required)
         weather[dst] = climate
+        music[dst] = *areamusic.settings(stock, layout), src
         built[dst] = made
         chunks = trial
     # A route into an absent map can strand the party. Drop incomplete
@@ -724,6 +733,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         writes.append((item_path, json.dumps({**before_numbers, "active": inventory}).encode()))
     writes.append((marker, json.dumps(weather if any(weather.values()) else list(built)).encode()))
     writes += [(dos / stock.filename(n, True), data) for n, data in built.items()]
+    writes += areamusic.files(stock, dos, music)
     writes.append((scripts, packed))
     areanumbers.save(numbers, dos, game)
     before = [(f, f.read_bytes() if f.exists() else None) for f, _ in writes]

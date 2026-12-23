@@ -1136,6 +1136,18 @@ to check the clear approach to the seat.
   them for Draj). [Draj](logs/2026-12-23-draj-endings.md)
 - **Names in the talk log on a staged map** come from its layout in `areas/sl/`: leave the copies there until the play is
   over, or the log names whoever has the face in the stock game. [Draj](logs/2026-12-23-draj-endings.md)
+- **How hard is it? Several parties side by side** ([Draj](logs/2026-12-23-draj-side-by-side.md)): a checkout, a work folder, a
+  display and a copy of DOSBox under its own name for each party (`PLAYTEST_WORK`, `DISPLAY`), and from then on every tool
+  goes to the game whose variables are set. Three ran at once without trouble. Give each party its real levels and gear
+  first (`levelup.sh`, `sheetedit.py`, `itemedit.py`), quick save it, and load that before each run. For a fight: hit points
+  full (`healparty.py`), arrows (`setarrows.py`: an archer without any stopped Computer Control), `autoplay.py`, then the
+  dice log's "Fight over" line. An item that goes into an empty slot needs 270Fh in its word at +8, or the game reads another item.
+- **The old slave pens as a real escape leaves them**: a party that got out by the grate has facts 20 and 503 set, and saves made
+  in the pens don't. Without them Kurzak still calls the party to the arena. `gameflags.py 20=1 503=1` beside 138 and 264.
+  [Draj](logs/2026-12-23-draj-side-by-side.md)
+- **Is it a freeze?** Read DSCLOG's `main_ticks` twice (`nasm -l` gives its place): if it stands still while the BIOS clock
+  goes on, the game's main loop has stopped. `dsloader/freeze.py`'s `ticks` says where it is instead, and the chain of
+  saved BPs up from there whose call it was. [Draj](logs/2026-12-23-draj-side-by-side.md)
 - **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
@@ -1402,6 +1414,8 @@ to check the clear approach to the seat.
   close at once, code 65), and the dice log says "The game restarted; attaching again." the moment it happens (it
   checks the copyright there). A Loader patch's change can be left out of a test start with a scratch filter on
   `gamepatch.PATCHES` (by name) to find which one does it: halving the light patches took four starts.
+- **An item held on the pointer** stays there through a save and a load, and the Look box's Talk does nothing with one held:
+  I, a pack cell, Escape first. [Map numbers to 98](logs/2026-12-23-map-numbers-to-98.md)
 - **Testing a gift** (a script's "give"): use a save with room in the packs. `selling-junk-celgor`'s are full, so the
   talk ends in "You can't carry any more!" and nobody has it. `pens-after-arena` has room.
 - **A chest that can be lifted**: in its Look box the middle sign takes the chest onto the pointer, the right one opens
