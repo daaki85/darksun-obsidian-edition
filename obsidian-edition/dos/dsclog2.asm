@@ -2524,6 +2524,15 @@ ms_spend_s:
 dv_kill_s:
         push word dv_kill
         jmp tail_site
+pr_next_s:                              ; (PRISMATIC SPRAY's rays: the tail's)
+        push word pr_next
+        jmp tail_site
+pr_done_s:
+        push word pr_done
+        jmp tail_site
+pr_load_s:
+        push word pr_load
+        jmp tail_site
 rs_weapon_s:                            ; (a weapon's THAC0 on its lines: RS_WEAPON, the tail's)
         push word rs_weapon
         jmp tail_site
@@ -4970,6 +4979,7 @@ RULE_HI_HELD equ 32768          ; (RULES_HI) a held or Out Cold target hit autom
 ; +14h 3, SL's +1Ch). The combatants: 3 bytes each at (load + 3F49h):C33h, kind 2 a creature, its
 ; number the word after (the AC function's own reads, 5D544h). Both sides alike.
 HELD_EFFECT   equ 69
+STONE_EFFECT  equ 70                ; (Petrified: AOO_BARRED. The game's own tests of it are ravager.PATCHES' petrified_*)
 HELD_OUT_COLD equ 3
 CREATURE_STATUS equ 0x14
 FIGHTERS_SEG  equ 0x3F49 - 0x47E0   ; (the combatants' segment less DS's)
@@ -5568,8 +5578,10 @@ cure_more:
 ; one too) has rolled it (AX, 80278h's), the most it could roll at [BP-16h] (what a helpless target takes):
 ; AV_CAUSE's more on both. AVENGER_ONE (site 208, "avenger_cause_one"): the same at "mov [bp-6],ax" (7F727h;
 ; 3 bytes) in the routine for a lasting area's spell (SL's 76175h: WALL_DMG), the most at [BP-8]. Then the
-; move done.
+; move done. (Prismatic Spray's damage is its ray's: PR_NEXT, the tail's.)
 avenger_area:
+        cmp di, PR_SPELL
+        je pr_next_s
         push bx
         call av_cause
         add [bp - 0x16], bx
@@ -6803,8 +6815,8 @@ site_table:
         dw pp_pointer                       ; 127 SITE_PP_POINTER (20586h: the map's pointer over someone: the purse while a pick is armed)
         dw night_site                       ; 128 SITE_NIGHT (the six calls after the map's walls and things)
         dw psi_defend                       ; 129 SITE_PSI_DEFEND (61EE0h: a psionic defence: a party member's defence modes)
-        dw site_none                        ; 130 (another's)
-        dw site_none                        ; 131 (another's)
+        dw pr_done_s                        ; 130 SITE_PR_DONE (7E7D6h: a spell done to one creature of its area: PRISMATIC SPRAY's next ray)
+        dw pr_load_s                        ; 131 SITE_PR_LOAD (21834h: a spell's record read in: PRISMATIC SPRAY's ray put in it again)
         dw site_none                        ; 132 (another's)
         dw site_none                        ; 133 (another's)
         dw site_none                        ; 134 (another's)
@@ -7331,6 +7343,248 @@ dv_hit:
         call seg_call
         mov [es:bx], ax
         iret
+; PRISMATIC SPRAY (the sequel's wizard 7th, spell 90) as the Player's Handbook has it (Daaki's choice, 2026-12-23).
+; The game's own did 1d4 points and gave Petrified for no time at all: its seven rays are Prismatic Wall's
+; routine (7F409h), which only a lasting area's spells reach, and the Spray's area strikes once. Now each creature
+; in the cone is struck by a ray, 1d8: 1 red 20 points, 2 orange 40, 3 yellow 80 (save vs spell for half), 4 green
+; death (save vs poison for 20 points), 5 blue stone (save vs petrification), 6 indigo insane (save vs wand:
+; Confused), 7 violet sent to another plane (save vs spell: Gone, as Disintegrate's), 8 struck by two of the seven;
+; and one of fewer than PR_BLIND_HD hit dice (a character's highest level) is Blind too, 2d4 rounds, no save.
+; - PR_NEXT (site 207, AVENGER_AREA's, in the loop over an instant area's creatures, 7E773h-7E846h: DI the spell,
+;   [BP-1Ah] the creature, [BP-20h] its place in the list, [BP-14h] the damage and [BP-16h] the most it could be,
+;   stored here): a new creature's rays picked (PR_PICK: PR_QUEUE, the last first), then the next one's damage
+;   and its row (PR_ROWS) put in the spell's record in memory (PR_SET), so the game's own routine (598h:6Bh)
+;   makes its save, its protections, its damage and its effect; the damage's kinds, which the loop hands that
+;   routine from a copy of the record on its stack ([BP-12h]), put there too; recorded (MN_RAY: +6 the creature, +8 the row,
+;   +0Ah 0 its only ray, 1 or 2 the first or second of two, +0Ch its hit dice).
+; - PR_DONE (site 130, 7E7D6h: "mov ah,0 / or [bp-22h],ax", back from that routine): the record its own again
+;   (PR_BACK); with a ray left for a creature that still stands, its place in the list taken back one, so the
+;   loop comes to it again.
+; - PR_LOAD (site 131, 21834h: "mov [0F4Bh],si", the record of spell SI just read into the one buffer, DS:4277h):
+;   the Spray's read again while a ray is at work (another spell's was read between): the ray's row put in again.
+; A thing in the cone, or a creature already down, is struck by nothing (PR_NONE). DS the game's; registers kept.
+PR_SPELL     equ 90
+PR_BUFFER    equ 0x4277                 ; (DS: the one spell record in memory; ...
+PR_CURRENT   equ 0x0F4B                 ;   whose it is)
+PR_BLIND_HD  equ 8
+PR_STANDS    equ 2                      ; (a creature's state, +14h: 1 Okay, 2 Stunned; 3 on Out Cold to Gone)
+MN_RAY       equ 19
+PR_FIELDS    equ 11
+PR_ROW       equ 2 + PR_FIELDS
+PR_KINDS     equ 2 + 8                  ; (a row's damage kinds: PR_AT's 1Ah and 1Bh)
+PR_BLIND     equ 7                      ; (PR_ROWS' places after the seven rays)
+PR_NONE      equ 8
+pr_at        db 0x04, 0x05, 0x06, 0x07, 0x08, 0x11, 0x12, 0x19, 0x1A, 0x1B, 0x1F ; (the record's bytes a row sets)
+; a row (dsloader/prismatic.py's RAYS): the damage; then the time's dice, a level and unit (F1D8h: until cured),
+; the save's bits (40h half, C0h none of it; 02h of the mind), the effect, the damage's kinds, the save byte
+pr_rows:
+        dw 20                           ; red
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0, 0x00, 0x02, 0xA1
+        dw 40                           ; orange
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0, 0x00, 0x02, 0xA1
+        dw 80                           ; yellow
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0, 0x00, 0x02, 0xA1
+        dw 40                           ; green (poison, magic and death: a failed save kills, a made one halves)
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0, 0x01, 0x0A, 0x21
+        dw 0                            ; blue (Petrified)
+        db 0x10, 0x00, 0x00, 0xF1, 0xD8, 0x00, 0x40, 70, 0x00, 0x02, 0x61
+        dw 0                            ; indigo (Confused)
+        db 0x10, 0x00, 0x00, 0xF1, 0xD8, 0x02, 0x40, 21, 0x00, 0x02, 0x41
+        dw 10000                        ; violet (Gone)
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xC0, 0, 0x00, 0x02, 0xA1
+        dw 0                            ; PR_BLIND (Blind)
+        db 0x42, 0x00, 0x00, 0x3C, 0x00, 0x00, 0x40, 10, 0x00, 0x02, 0xA0
+        dw 0                            ; PR_NONE
+        db 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40, 0, 0x00, 0x02, 0xA0
+pr_target    dw 0xFFFF                  ; (the creature being struck, ...
+pr_left      dw 0                       ;   its rays still to come, PR_QUEUE's first PR_LEFT, ...
+pr_rays      dw 0                       ;   how many colours it has in all, 1 or 2, ...
+pr_said      dw 0                       ;   and how many of them recorded)
+pr_hits      dw 0                       ; (its hit dice)
+pr_queue     db 0, 0, 0
+pr_row_at    dw pr_rows
+pr_on        db 0                       ; (1: a ray at work, between PR_NEXT and PR_DONE)
+pr_held      db 0                       ; (1: PR_KEPT holds the record's own bytes)
+pr_kept      times PR_FIELDS db 0
+pr_next:
+        sti
+        pushad
+        push es
+        call pr_back
+        mov di, [bp - 0x1A]
+        cmp word [cs:pr_left], 0
+        je .new
+        cmp di, [cs:pr_target]
+        je .ray
+.new:   call pr_pick
+.ray:   dec word [cs:pr_left]
+        mov bx, [cs:pr_left]
+        movzx dx, byte [cs:pr_queue + bx]
+        imul si, dx, PR_ROW
+        add si, pr_rows
+        mov [cs:pr_row_at], si
+        mov byte [cs:pr_on], 1
+        call pr_set
+        call pr_say
+        mov ax, [cs:si]
+        mov [bp - 0x14], ax
+        mov [bp - 0x16], ax
+        les bx, [bp - 0x12]
+        mov ax, [cs:si + PR_KINDS]
+        mov [es:bx + 0x1A], ax
+        pop es
+        popad
+        iret
+pr_done:
+        mov ah, 0
+        or [bp - 0x22], ax
+        cmp di, PR_SPELL
+        jne .out
+        sti
+        pushad
+        push es
+        mov byte [cs:pr_on], 0
+        call pr_back
+        cmp word [cs:pr_left], 0
+        je .end
+        mov di, [bp - 0x1A]
+        call pr_hd
+        jc .down
+        dec word [bp - 0x20]
+        jmp .end
+.down:  mov word [cs:pr_left], 0
+.end:   pop es
+        popad
+.out:   iret
+pr_load:
+        mov [PR_CURRENT], si
+        cmp byte [cs:pr_on], 0
+        je .out
+        call pr_set
+.out:   iret
+; PR_PICK: creature DI's rays: PR_QUEUE, PR_LEFT, PR_RAYS. AX, BX changed.
+pr_pick:
+        mov [cs:pr_target], di
+        xor bx, bx
+        mov [cs:pr_said], bx
+        mov word [cs:pr_rays], 1
+        call pr_hd
+        mov [cs:pr_hits], ax
+        mov al, PR_NONE
+        jc .put
+        cmp byte [cs:pr_hits], PR_BLIND_HD
+        jae .roll
+        mov byte [cs:pr_queue], PR_BLIND ; (the last to come)
+        inc bx
+.roll:  mov ax, 8
+        call game_die_t
+        cmp ax, 8
+        jb .ray
+        inc word [cs:pr_rays]           ; (two of the seven, each put in the queue as one is)
+        call .seven
+.seven: mov ax, 7
+        call game_die_t
+.ray:   dec ax
+.put:   mov [cs:pr_queue + bx], al
+        inc bx
+        mov [cs:pr_left], bx
+        ret
+; PR_HD: AX combatant DI's hit dice (a character's highest level); CF set for a thing or a creature already down.
+; Others kept.
+pr_hd:
+        push bx
+        push es
+        cmp di, 400
+        jae .no
+        imul bx, di, 3
+        mov ax, ds
+        add ax, FIGHTERS_SEG
+        mov es, ax
+        cmp byte [es:bx + FIGHTERS_OFF], 2
+        jne .no
+        imul ax, [es:bx + FIGHTERS_OFF + 1], CREATURE_SIZE
+        les bx, [CREATURES_PTR]
+        add bx, ax
+        cmp byte [es:bx + 0x14], PR_STANDS
+        ja .no
+        imul ax, [es:bx + 4], SHEET_SIZE
+        les bx, [SHEETS_PTR]
+        add bx, ax
+        movzx ax, byte [es:bx + 0x1E]
+        cmp al, [es:bx + 0x1F]
+        jae .second
+        mov al, [es:bx + 0x1F]
+.second:
+        cmp al, [es:bx + 0x20]
+        jae .got
+        mov al, [es:bx + 0x20]
+.got:   clc
+        jmp .out
+.no:    xor ax, ax
+        stc
+.out:   pop es
+        pop bx
+        ret
+; PR_SET: the ray's row (PR_ROW_AT) put in the Spray's record, its own bytes kept (PR_KEPT); PR_BACK: they are
+; put back. Nothing while the buffer holds another spell's. All registers kept.
+pr_set:
+        cmp word [PR_CURRENT], PR_SPELL
+        jne .ret
+        pusha
+        xor si, si
+        mov di, [cs:pr_row_at]
+.each:  movzx bx, byte [cs:pr_at + si]
+        mov al, [cs:di + 2]
+        xchg al, [PR_BUFFER + bx]
+        mov [cs:pr_kept + si], al
+        inc di
+        inc si
+        cmp si, PR_FIELDS
+        jb .each
+        mov byte [cs:pr_held], 1
+        popa
+.ret:   ret
+pr_back:
+        cmp byte [cs:pr_held], 0
+        je .ret
+        mov byte [cs:pr_held], 0
+        cmp word [PR_CURRENT], PR_SPELL
+        jne .ret
+        pusha
+        xor si, si
+.each:  movzx bx, byte [cs:pr_at + si]
+        mov al, [cs:pr_kept + si]
+        mov [PR_BUFFER + bx], al
+        inc si
+        cmp si, PR_FIELDS
+        jb .each
+        popa
+.ret:   ret
+; PR_SAY: row DX at creature DI recorded (MN_RAY; PR_NONE is not). All registers kept.
+pr_say:
+        cmp dx, PR_NONE
+        je .ret
+        pushad
+        push gs
+        xor cx, cx
+        cmp dx, PR_BLIND
+        je .put
+        inc word [cs:pr_said]
+        cmp word [cs:pr_rays], 2
+        jb .put
+        mov cx, [cs:pr_said]
+.put:   call seg_gs
+        mov [gs:mn_frame], di
+        mov [gs:mn_frame + 2], dx
+        mov [gs:mn_frame + 4], cx
+        mov ax, [cs:pr_hits]
+        mov [gs:mn_frame + 6], ax
+        mov ax, MN_RAY
+        push word mn_rec
+        call seg_call
+        pop gs
+        popad
+.ret:   ret
 ms_setup:
         mov si, [bp + 6]                ; (the line the site took)
         pushad
@@ -33404,7 +33658,7 @@ ammo_out  dw -1                         ; (AMMO_TURN's: the party member whose s
 ;   byte the creature's blows until its next turn (AOO_ALLOW: warriors and creatures with no class 3, the
 ;   rest 1, + 1 per 5 levels or hit dice, the best class), the pairs struck by it forgotten;
 ; - AOO_TEST (site 211, the distance's test, "push si / push di / ... / cmp ax,1", 1E797h, 13 bytes; its
-;   "jng" to the blow kept): the blow when DI holds neither Paralyzed nor Afraid, the mover's last square
+;   "jng" to the blow kept): the blow when DI isn't Paralyzed, Petrified or Afraid (AOO_BARRED), the mover's last square
 ;   (its square less the step just made: the walk's +11h, [BP-1Ch] far) was beside DI and its square now
 ;   isn't, and DI hasn't struck it since its own turn (AOO_PAIRS); a blow spent and recorded (MN_AOO), the
 ;   striker's turn's flags (3C4Fh:1D8h + 2 x the creature), attacks made (+184h), attack used (+1AEh) and
@@ -33444,14 +33698,7 @@ aoo_test:
         mov bx, [bp - 0x0C]             ; (the striker's creature)
         cmp bx, AOO_CREATURES
         jae .back
-        mov ax, di
-        mov cl, HELD_EFFECT
-        push word has_effect
-        call seg_call
-        je .back
-        mov cl, TU_AFRAID               ; (the sequel's Afraid)
-        push word has_effect
-        call seg_call
+        call aoo_barred
         je .back
         mov ax, di
         call aoo_square
@@ -33785,8 +34032,28 @@ aoo_near:
         pop es
         popad
         ret
+; AOO_BARRED: ZF set if combatant DI is held from striking: Paralyzed, Petrified or Afraid. DS the game's; all
+; registers kept.
+aoo_barred:
+        push ax
+        push cx
+        mov ax, di
+        mov cl, HELD_EFFECT
+        call .has
+        je .out
+        mov cl, STONE_EFFECT
+        call .has
+        je .out
+        mov cl, TU_AFRAID               ; (the sequel's Afraid)
+        call .has
+.out:   pop cx                          ; (the flags kept)
+        pop ax
+        ret
+.has:   push word has_effect
+        call seg_call
+        ret
 ; AOO_MAY: CF clear if combatant DI (its creature BX) may strike combatant SI (its creature DL) now: DI has
-; blows left, the two on other sides (SF_SIDE), DI neither Paralyzed nor Afraid, nor has it struck SI since its
+; blows left, the two on other sides (SF_SIDE), DI not barred (AOO_BARRED), nor has it struck SI since its
 ; own turn (AOO_PAIRS, which then takes the pair; with all 16 taken the blow is still struck, the pair not
 ; kept); its blow spent and recorded (MN_AOO, CX what drew it). CF
 ; set: none. DS the game's, GS the segment; all registers kept.
@@ -33812,14 +34079,7 @@ aoo_may:
         jc .no
         cmp ax, bx
         je .no
-        mov ax, di
-        mov cl, HELD_EFFECT
-        push word has_effect
-        call seg_call
-        je .no
-        mov cl, TU_AFRAID
-        push word has_effect
-        call seg_call
+        call aoo_barred
         je .no
         mov bp, sp                      ; ([BP] ES, +2 DI, +4 SI, +10 BX, +12 DX, +14 CX: PUSHA's)
         mov al, [bp + 10]               ; AL the striker, AH the target (creatures)
