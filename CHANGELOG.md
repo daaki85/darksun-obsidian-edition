@@ -83,6 +83,10 @@ its own messenger, met in his own time (Messenger Route twice, White Sands, the 
 with Use on any map. The fourth can't be missed, and the save keeps which letters the party stopped (`messengers.py`).
 **Dev**: long number 19 is the Loader's: 1,136 free flags in Shattered Lands. MAS 99 runs only at a new game's start.
 
+**Lamps shine at night again in Shattered Lands** (branch `claude/night-lights-mark`). **Fixed: DSCLOG**: the table of creatures' own
+spells (#1409) had been put between the two marks the Loader looks for, so no torch, lantern or Eternal Light Coin lit the
+night, on the maps or in the party's hands. Never released. **Dev**: `test_the_marks_where_the_loader_looks` reads the marks in both helpers.
+
 **Spells of its own for a creature of the area editor's** (both games, branch `claude/creature-spells`). **New**: **Sheet →
 Magic → Spells of its own** picks a creature's spells one by one, the mod's among them (`areacasts.py`, `areaeditspells.py`):
 up to 7 in Shattered Lands and 15 in Wake. DSCLOG and DSCLOG2 keep a table of them and the computer weighs, aims and casts
