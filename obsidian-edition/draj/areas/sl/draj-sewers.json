@@ -67,5 +67,12 @@
       ]
     }
   ],
-  "requires": ["draj-market.json", "draj-villa.json", "draj-pyramid.json", "draj-teaquetzl.json"]
+  "requires": [
+    "draj-market.json",
+    "draj-villa.json",
+    "draj-pyramid.json",
+    "draj-teaquetzl.json",
+    "draj-pens.json",
+    "draj-fields.json"
+  ]
 }

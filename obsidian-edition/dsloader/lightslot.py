@@ -16,6 +16,8 @@ SLOTS = {
     lightart.TORCH: tuple(game.WEAPON_HANDS),
     lightart.LANTERN: (game.LIGHT_SLOT, game.EQUIP_SLOTS.index("waist")),
     lightart.COIN: (game.EQUIP_SLOTS.index("neck"),),
+    lightart.LIGHT_LANTERN: (game.LIGHT_SLOT, game.EQUIP_SLOTS.index("waist")),
+    lightart.DARK_LANTERN: (game.LIGHT_SLOT, game.EQUIP_SLOTS.index("waist")),
 }
 
 

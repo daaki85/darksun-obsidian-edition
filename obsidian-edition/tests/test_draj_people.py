@@ -1,0 +1,99 @@
+"""Draj's old slave pens, the villa of House Tsalaxa and the king's pyramid: who stands where, and what their talk keeps."""
+import json
+import unittest
+
+from dsloader import areastory
+from tests.test_draj_way_in import MAPS
+
+VILLA, PYRAMID, PENS = (MAPS[f"draj-{name}.json"] for name in ("villa", "pyramid", "pens"))
+NIGHT, GUAVA = {"hour": [18, 6]}, 31031
+QUEST_THINGS = {*range(1347, 1353), 1107}  # (the six gems of Llod's obelisks, and Dinos's necklace)
+
+
+def people(name=None, group=None):
+    return [actor for layout in MAPS.values() for actor in layout.get("actors", [])
+            if name in (None, actor.get("sheet", {}).get("name")) and group in (None, actor.get("group"))]
+
+
+def listed(node, key="if"):
+    value = node.get(key, [])
+    return value if isinstance(value, list) else [value]
+
+
+def nodes(node):
+    if isinstance(node, dict):
+        yield node
+        node = list(node.values())
+    if isinstance(node, list):
+        for value in node:
+            yield from nodes(value)
+
+
+class People(unittest.TestCase):
+    def test_no_two_flags_share_a_saved_bit(self):
+        bits = [(flag["number"], flag["bit"]) for layout in MAPS.values() for flag in layout.get("flags", {}).values()]
+        self.assertEqual(len(bits), len(set(bits)))
+        for name, layout in MAPS.items():
+            for flag, owner in layout.get("shared", {}).items():
+                if owner in MAPS:
+                    self.assertIn(flag, MAPS[owner]["flags"], f"{name}: {flag}")
+
+    def test_nobody_carries_or_sells_the_poison_fruit(self):
+        """The guava poisons whoever eats it (spell 98 in its item record): a mistake found by the vendors' question."""
+        for actor in people():
+            self.assertNotIn(GUAVA, [*actor.get("loot", []), *actor.get("shop", [])])
+
+    def test_no_chest_holds_a_thing_the_game_asks_for(self):
+        """A second gem would open an obelisk far from here: two vaults held all six, one of each."""
+        for actor in people():
+            self.assertFalse(QUEST_THINGS.intersection(n for n in actor.get("loot", []) if isinstance(n, int)), actor["at"])
+
+    def test_a_level_up_never_hides_an_answer(self):
+        """Its windows wipe the talk box, so experience comes with an answer or with last words, not beside a menu."""
+        for actor in people():
+            for line in actor.get("talk", []):
+                if line.get("answers"):
+                    self.assertFalse([node for node in nodes(line.get("actions", [])) if "xp" in node], line["text"])
+
+    def test_those_who_move_after_dark_say_the_same_by_day(self):
+        """Ydris by the pool and in his study, Balint in the stores and at his desk: one person, placed twice."""
+        for name, groups in (("Ydris", ("Court", "Study")), ("Balint", ("Stores", "Night office"))):
+            day, night = (next(actor for actor in people(name) if actor["group"] == group) for group in groups)
+            said = [json.dumps(actor["talk"]).replace(actor["group"], "") for actor in (day, night)]
+            self.assertEqual(said[0], said[1])
+            self.assertEqual((day["sheet"], day["killed"]), (night["sheet"], night["killed"]))
+            places = {e["group"]: e for e in VILLA["encounter"]}
+            self.assertEqual([listed(places[group])[0] for group in groups], [{"hour": [6, 18]}, NIGHT])
+            # Once he is dead or gone neither of the two is put back.
+            self.assertEqual(places[groups[0]]["unless"], places[groups[1]]["unless"])
+            self.assertTrue(set(listed(places[groups[0]], "unless")) & {node.get("set") for node in nodes(day["killed"])})
+
+    def test_the_house_turns_on_whoever_robs_or_kills(self):
+        hostile = {"set": "House hostile"}
+        for actor in VILLA["actors"]:
+            if actor.get("group") in ("Door guards", "Court", "Study"):
+                self.assertIn("killed" in actor and hostile in actor["killed"]["actions"], (True, "Giant" in actor["sheet"]["name"]))
+        chest = next(a for a in VILLA["actors"] if a.get("use", {}).get("flag") == "Sword taken")
+        self.assertIn(hostile, chest["use"]["actions"])
+        self.assertEqual(next(n["give"] for n in nodes(chest) if "give" in n), {"gift": "Great Sword +3"})
+        self.assertIn("Great Sword +3", areastory.GIFTS)
+
+    def test_the_warriors_gone_never_fight(self):
+        """The queen sends them away, so nothing the high templar shouts may count on their still being there."""
+        gone = {"Stair guards", "Garden guards", "Basin guards"}
+        fights = [node["fight"] for node in nodes(PYRAMID) if isinstance(node.get("fight"), list)]
+        self.assertTrue(fights)
+        for first, *more in fights:
+            self.assertNotIn(first, gone)
+            self.assertLessEqual(gone & set(more), gone)
+
+    def test_the_old_pens_are_half_empty_after_the_war(self):
+        shift, = PENS["shifts"]
+        self.assertEqual(shift["if"], {"fact": 138})
+        # Those who guard them now are placed anew, under numbers of their own, by encounters that wait for it too.
+        groups = {name for place in PENS["encounter"] for name in areastory.group_names(place["group"])}
+        self.assertEqual({actor["group"] for actor in PENS["actors"]}, groups)
+
+
+if __name__ == "__main__":
+    unittest.main()

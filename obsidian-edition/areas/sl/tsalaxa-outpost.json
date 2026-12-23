@@ -2327,7 +2327,8 @@
           "actions": [{"set": "Patriarch unmasked"}, {"reveal": ["self", "Hall masks"]}]
         }
       ],
-      "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000}
+      "unmasked": {"level": 9, "hp": 65, "ac": 0, "thac0": 11, "xp": 3000},
+      "loot": [{"gift": "Lantern of Continual Darkness"}]
     },
     {
       "at": [1392, 736, {"art": "grey-isles/matriarch", "base": 118, "stats": {"name": "Matriarch"}}],
@@ -2416,8 +2417,7 @@
                 ]
               }
             }
-          ],
-          "answers": [{"text": "Goodbye."}]
+          ]
         },
         {
           "text": "Go quietly. Find the Druid, and a cure for my son.",

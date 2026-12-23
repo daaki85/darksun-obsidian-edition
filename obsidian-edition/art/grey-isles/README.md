@@ -11,7 +11,8 @@ anchors in `anchors.json`.
   stable region colours. Each figure has a base and combat bank.
 * Base frames 0–2 stand south, north and east. Walks have four frames per
   direction from frame 3. Combat has three attack frames per direction,
-  then hit and death. West mirrors east.
+  then hit and death. West mirrors east. `agent` has three more, 11–13: the bow shot
+  south, north and east (`isles.motion` plays them when there are more than 11).
 * Each change bank holds four frames for each of those three directions.
   The final form uses the doppelganger banks.
 * `anchors.json` gives the foot point of each cropped frame, in pixels from

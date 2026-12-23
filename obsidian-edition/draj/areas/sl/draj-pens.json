@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "game": "sl",
+  "source": 41,
+  "area": 41,
+  "name": "Slave Pens",
+  "arrivals": [[113, 27], [46, 87]],
+  "objects": [
+    [null,[928,736,0,14,-125]], [null,[960,720,0,14,-126]], [null,[960,752,0,14,-190]],
+    [null,[928,704,0,14,-127]], [null,[928,848,0,14,-90]], [null,[992,832,0,14,-90]],
+    [null,[736,608,0,14,-90]], [null,[864,608,0,14,-90]], [null,[800,560,0,14,-37]],
+    [null,[800,560,0,14,-321]]
+  ],
+  "shared": {
+    "Pens roll": "draj-market.json",
+    "Old master roll": "draj-market.json",
+    "New master roll": "draj-market.json",
+    "Pens key": "draj-market.json",
+    "Old pens freed": "draj-market.json",
+    "Old master dead": "draj-market.json",
+    "Pens passed": "draj-market.json",
+    "Pens seen": "draj-market.json"
+  },
+  "shifts": [
+    {
+      "object": [29, 37, 87, 88, 89, 90, 180, 181, 182, 183, 229, 266, 293, 317, 321, 326],
+      "if": {"fact": 138}
+    }
+  ],
+  "hooks": [
+    {
+      "script": 137,
+      "before": 1930,
+      "if": {"fact": 138},
+      "instead": true,
+      "actions": [
+        {
+          "when": {
+            "unless": "Pens seen",
+            "actions": [{"set": "Pens seen"}, {"message": "The pens are quiet. Most of the cells stand empty."}]
+          }
+        }
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "at": [928, 736, 125],
+      "mood": "talk",
+      "group": "Old captives",
+      "sheet": {
+        "name": "Captive",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 9,
+        "base INT": 9
+      },
+      "face": 98,
+      "sight": {"range": 4, "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "You've got the key! Me first! No, him first. He can hardly stand.",
+          "if": "Pens key",
+          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+        },
+        {
+          "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
+          "answers": [
+            {"text": "  Who has the key?", "next": "key"},
+            {"text": "  Where are all the others?", "next": "others"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "key",
+          "text": "The templar. He's in the guard room, on the other side of this wall.",
+          "answers": [{"text": "  Where are all the others?", "next": "others"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "others",
+          "text": "The king has them. Every day they take a dozen of us up there. We're the last four.",
+          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "free",
+          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "actions": [
+            {"set": "Old pens freed"},
+            {"message": "The chains drop to the floor. They run for the grate."},
+            {"leave": "Old captives"},
+            {"xp": 5000}
+          ]
+        }
+      ],
+      "gear": {}
+    },
+    {
+      "at": [960, 720, 126],
+      "mood": "peaceful",
+      "group": "Old captives",
+      "sheet": {
+        "name": "Captive",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 9,
+        "base INT": 9
+      },
+      "gear": {}
+    },
+    {
+      "at": [960, 752, 190],
+      "mood": "peaceful",
+      "group": "Old captives",
+      "sheet": {
+        "name": "Captive",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 9,
+        "base INT": 9
+      },
+      "gear": {}
+    },
+    {
+      "at": [928, 704, 127],
+      "mood": "peaceful",
+      "group": "Old captives",
+      "sheet": {
+        "name": "Captive",
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 6,
+        "max hp": 6,
+        "rolled hp": 6,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "STR": 14,
+        "base STR": 14,
+        "CON": 14,
+        "base CON": 14,
+        "INT": 9,
+        "base INT": 9
+      },
+      "gear": {}
+    },
+    {
+      "at": [928, 848, 90],
+      "mood": "talk",
+      "group": "Pens guards",
+      "sheet": {
+        "name": "Arena Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      },
+      "face": 90,
+      "loot": [31030],
+      "sight": {"range": 6, "unless": "Pens passed", "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "id": "empty",
+          "text": "You killed him? ...I'm not dying for an empty cell. I'm going home.",
+          "actions": [{"leave": "Pens guards"}],
+          "if": ["Old master dead", "Old pens freed"]
+        },
+        {
+          "id": "home",
+          "text": "You killed him? ...Take them. Take whoever you want. I'm going home.",
+          "actions": [{"leave": "Pens guards"}],
+          "if": "Old master dead"
+        },
+        {
+          "text": "Still here? The templar's in the guard room.",
+          "if": "Pens passed",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Halt! Who let you down here?",
+          "answers": [
+            {"text": "  We want to see the templar.", "next": "see"},
+            {"text": "  We want those people out of there.", "next": "out"},
+            {"text": "  Get out of our way.", "next": "fight"},
+            {"text": "We're leaving. Goodbye."}
+          ]
+        },
+        {
+          "id": "see",
+          "text": "He's in the guard room. Knock first. He hates it when people don't knock.",
+          "actions": [{"set": "Pens passed"}]
+        },
+        {
+          "id": "out",
+          "text": "Do you? Then talk to the templar. He's in the guard room. I only guard the door.",
+          "actions": [{"set": "Pens passed"}]
+        },
+        {
+          "id": "fight",
+          "text": "I've been waiting all month for somebody to say that!",
+          "actions": [{"fight": "Pens guards"}]
+        }
+      ]
+    },
+    {
+      "at": [992, 832, 90],
+      "mood": "peaceful",
+      "group": "Pens guards",
+      "sheet": {
+        "name": "Arena Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      }
+    },
+    {
+      "at": [736, 608, 90],
+      "mood": "peaceful",
+      "group": "Pens guards",
+      "sheet": {
+        "name": "Arena Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      }
+    },
+    {
+      "at": [864, 608, 90],
+      "mood": "peaceful",
+      "group": "Pens guards",
+      "sheet": {
+        "name": "Arena Guard",
+        "class 1": 9,
+        "level 1": 4,
+        "hp": 30,
+        "max hp": 30,
+        "rolled hp": 30,
+        "thac0": 17,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18
+      }
+    },
+    {
+      "at": [800, 560, 37],
+      "mood": "talk",
+      "group": "Old master",
+      "sheet": {
+        "name": "Pehtucl",
+        "class 1": 19,
+        "level 1": 8,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 16,
+        "save death": 7,
+        "save wand": 11,
+        "save petrify": 10,
+        "save breath": 13,
+        "save spell": 12,
+        "WIS": 15,
+        "base WIS": 15,
+        "INT": 14,
+        "base INT": 14
+      },
+      "face": 7,
+      "gear": {},
+      "loot": [1013, 1189, 1033, 1034, 1035],
+      "sight": {"range": 6, "actions": [{"talk": true}]},
+      "killed": {
+        "actions": [
+          {"set": "Old master dead"},
+          {
+            "when": {
+              "if": "Pens key",
+              "actions": [{"money": 1000}, {"message": "Your 1,000 ceramic is still in his purse."}],
+              "else": [{"set": "Pens key"}, {"message": "The key to the chains is on his belt."}]
+            }
+          }
+        ]
+      },
+      "talk": [
+        {
+          "text": "You came BACK?! Slaves don't come back! What do you want?",
+          "answers": [
+            {"text": "  We want the people in that cell.", "next": "want"},
+            {"text": "  Where are our 5,000 ceramic pieces?", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  We came to kill you.", "next": "fight"},
+            {"text": "Nothing. Goodbye."}
+          ]
+        },
+        {
+          "id": "want",
+          "text": "Them? They're for the king. He wants a dozen every day now. ...1,000 ceramic for the key, and you never saw me.",
+          "answers": [
+            {"text": "  Here's 1,000 ceramic.", "next": "deal", "if": {"purse": 1000}},
+            {"text": "  Give us the key, or die.", "next": "fight"},
+            {"text": "We'll think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "tavern",
+          "text": "You really went to the tavern? You ASKED him for it? Ha ha ha!",
+          "answers": [
+            {"text": "  We want the people in that cell.", "next": "want"},
+            {"text": "  We came to kill you.", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "deal",
+          "text": "Here's the key. It's always a pleasure. ...GUARDS! They're stealing the king's slaves!",
+          "actions": [{"pay": 1000}, {"set": "Pens key"}, {"fight": ["Old master", "Pens guards"]}]
+        },
+        {
+          "id": "fight",
+          "text": "You should have stayed in the desert! Guards!",
+          "actions": [{"fight": ["Old master", "Pens guards"]}]
+        }
+      ]
+    },
+    {
+      "at": [800, 560, 321],
+      "mood": "talk",
+      "group": "New master",
+      "sheet": {
+        "name": "Templar",
+        "class 1": 19,
+        "level 1": 4,
+        "hp": 16,
+        "max hp": 16,
+        "rolled hp": 16,
+        "thac0": 18,
+        "save death": 9,
+        "save wand": 13,
+        "save petrify": 12,
+        "save breath": 15,
+        "save spell": 14,
+        "WIS": 14,
+        "base WIS": 14
+      },
+      "face": 110,
+      "sight": {"range": 6, "unless": "Pens key", "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "You have the key! Please hurry. They'll come for them at dark.",
+          "if": "Pens key",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Please don't hurt me! I've only been here nine days. You're the ones who killed Pehtucl, aren't you?",
+          "answers": [
+            {"text": "  We want the people in that cell.", "next": "want", "unless": {"gone": "Pens guards"}},
+            {"text": "  We want the people in that cell.", "next": "alone", "if": {"gone": "Pens guards"}},
+            {"text": "  What do you do here?", "next": "do"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "do",
+          "text": "I count them. Every morning I picked twelve, and the priests took them up to the king. Now four are left.",
+          "answers": [
+            {"text": "  We want the people in that cell.", "next": "want", "unless": {"gone": "Pens guards"}},
+            {"text": "  We want the people in that cell.", "next": "alone", "if": {"gone": "Pens guards"}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "want",
+          "text": "Take them! Here's the key. I'll send the guards off to eat. Just don't tell anybody I helped you.",
+          "actions": [{"set": "Pens key"}, {"leave": "Pens guards"}]
+        },
+        {
+          "id": "alone",
+          "text": "Take them! Here's the key. ...You killed ALL the guards? Oh, no. They'll say it was me.",
+          "actions": [{"set": "Pens key"}]
+        }
+      ]
+    }
+  ],
+  "encounter": [
+    {
+      "visit": "Old master roll",
+      "every": true,
+      "if": {"fact": 138},
+      "chance": 100,
+      "group": "Old master",
+      "unless": [{"fact": 218}, {"fact": 460}, "Old master dead"]
+    },
+    {
+      "visit": "New master roll",
+      "every": true,
+      "if": [{"fact": 138}, {"gone": "Old master"}],
+      "chance": 100,
+      "group": "New master",
+      "unless": ["Old master dead", "Old pens freed"]
+    },
+    {
+      "visit": "Pens roll",
+      "every": true,
+      "if": {"fact": 138},
+      "chance": 100,
+      "group": ["Old captives", "Pens guards"],
+      "unless": "Old pens freed"
+    }
+  ],
+  "requires": [
+    "draj-market.json",
+    "draj-villa.json",
+    "draj-pyramid.json",
+    "draj-sewers.json",
+    "draj-teaquetzl.json",
+    "draj-fields.json"
+  ]
+}
