@@ -282,7 +282,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `unlist.py THING \| --restore` | take map thing THING's entries out of the game's draw list (Shattered Lands' far pointer DS:6690h, count DS:1F72h; |
 | `untilturn.sh NAME` | play party turns (Tab + Return) until NAME's turn comes, messages clicked away. |
 | `usable.py [all]` | what the Loader would mark as usable while Alt is held (dsloader/usable.py): each thing's number, kind, name, map place and screen place, those in the view only unless "all"; |
-| `viewmatch.py AREA SHOT.png... [--rav] [--game FOLDER]` | pictures of the game's window laid over the area editor's picture of the same map, to see whether the game draws the ground (its shade above all) as the editor shows it. |
+| `viewmatch.py AREA SHOT.png... [--rav] [--game FOLDER] [--recomp] [--view WxH]` | pictures of the game's window laid over the area editor's picture of the same map, to see whether the game draws the ground (its shade above all) as the editor shows it. |
 | `viewto.py X Y` | drag the view (scroll.py, the middle button) until map point X, Y is near the screen's centre, so a far spot can be clicked. |
 | `volbytes.py [--sequel] [ROSTER.GFF ...]` | the games' volume bytes. With no file, the running game's: Shattered Lands' music volume, sound effect volume (0-127) and music bar's top (DS:232Eh, 232Fh, 2330h) and its sound and music switches (the words at... |
 | `walkprobe.py N X Y DIR [SECS]` | a click at screen X, Y (game pixels), then for SECS seconds (default 6) as often as it can, a sample of the walk. |

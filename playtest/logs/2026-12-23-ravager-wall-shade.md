@@ -21,6 +21,10 @@ the sequel, `ravload.sh ravager-roost`, then `startat.py --rav` to each place. N
 shows. What differs is people, their shadows, the pointer, the door and furniture that the mod redraws. The same after walking about the keep
 with the view scrolling.
 
+**On Dark Sun Recompiled** (built with this helper, `ravload_recomp.sh ravager-after-ambush`): the same in Tyr, the ruins and the keep, on
+the same pixels, and across the whole wide view (640x360) in Tyr. A fight with Tyr's thieves (`startat.py --rav 0x32 111 76`, then Right
+until they talk, the second answer, Computer Control on for all four) and a rest ran without a missing function.
+
 **Found on the way, and mended before the pull request**
 
 - The first table gave the stone building's brown floor a purple shade: the nearest colour in the palette was redder, not
@@ -36,3 +40,6 @@ with the view scrolling.
   the floor, so our shade is off there. In Tyr nothing but loose hides and rugs meets it, with shade on both sides.
 
 **For the next play**: a jump to 32h 45 24 left the leader shut in, 37h 107 47, 37h 113 46 and 32h 60 40 start talks. After any of them load the save again.
+A rest close by for a test: `startat.py --rav 0x3E 55 74`, the fire ring of the volcano's camp. The view doesn't follow the jump: write the
+camera (DS:1408h) 704, 1104 and press Up once. Press 6 for the leader alone first: with the party standing on the ring the eye finds a
+member, and the USE screen opens.
