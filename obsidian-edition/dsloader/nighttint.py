@@ -21,7 +21,8 @@ import functools
 import struct
 from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from . import arealights, areapalette, combatlog, game, lightart, lightslot, moonlight, rings, shadows, stealth, torchfuel, worldlights, npclights
+from . import (arealights, areapalette, combatlog, game, lightart, lightslot, moonlight, npclights, ravshine, rings, shadows,
+               stealth, torchfuel, worldlights)
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -29,6 +30,9 @@ MARK = b"NIGHT"  # right before NIGHT_ON in the tail: a helper without it (one o
 # some other field's bytes) is never written to
 CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' cycled colours (icons.FIRE): kept
 # as they are, and never given to another colour
+RIPPLES = {CYCLED: frozenset(p for run in ravshine.SL_RIPPLES for p in run)}  # by the colours kept: more the game
+# cycles, in shades of each area's own. A still colour is never given one, which would have its ground pulse; they
+# take the hour's light themselves, as they are the area's water, grass and silt
 DAY = game.DAY
 STEP = 15 * 60  # the light changes every quarter of an hour of the game's clock
 # The light through the day: (hour, red, green, blue), each a part of the colour kept; between two, a
@@ -159,25 +163,29 @@ def plain(rgb) -> bool:
 @functools.lru_cache(maxsize=32)
 def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int] = CYCLED) -> bytes:
     """Each colour's nearest among those not in KEEP to itself in the light RGB (DAC: 0-63 values, as
-    DSCLOG read the palette; nearest by WEIGHTS and HUE); KEEP's as they are."""
+    DSCLOG read the palette; nearest by WEIGHTS and HUE), a still colour's among the still ones (RIPPLES);
+    KEEP's as they are."""
     pal = [tuple(min(63, dac[i * 3 + k]) * 4 for k in range(3)) for i in range(256)]
     out = bytearray(range(256))
     seen = {}
+    ripples = RIPPLES.get(keep, frozenset())
     free = [i for i in range(256) if i not in keep]
+    still = [i for i in free if i not in ripples]
     tilt = [p[1] - (p[0] + p[2]) / 2 for p in pal]
     for i in free:
         want = tuple(min(255.0, v * k) for v, k in zip(pal[i], rgb))
-        if want in seen:
-            out[i] = seen[want]
+        steady = i not in ripples
+        if (want, steady) in seen:
+            out[i] = seen[want, steady]
             continue
         best, score = i, None
         want_tilt = want[1] - (want[0] + want[2]) / 2
-        for j in free:
+        for j in still if steady else free:
             p = pal[j]
             d = sum(w * (a - b) ** 2 for w, a, b in zip(WEIGHTS, p, want)) + HUE * (tilt[j] - want_tilt) ** 2
             if score is None or d < score:
                 best, score = j, d
-        out[i] = seen[want] = best
+        out[i] = seen[want, steady] = best
     return bytes(out)
 
 

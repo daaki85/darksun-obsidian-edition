@@ -59,8 +59,9 @@ put.squares, put.tiles, put.left, put.notes                    # changed squares
   first number, length and pace. The game's ground shares a run out over a square, so light seems to travel. A still
   colour mapped to one of these numbers makes the whole patch brighten and dim at once, so `areaart.colours`, the
   Isles tiles and the shade never pick one (`ravshine.SL_CYCLED`). A ripple keeps its numbers where the two areas'
-  runs look alike (`areaart.ALIKE`: mauve and grey silt do, silt and water don't) and stands still elsewhere.
-  `test_areacolours.py` looks for such patches on every map of ours; the game's own areas have none.
+  runs are all but the same (`areaart.ALIKE`: area 2's mauve silt glittered in the beaches' run) and stands still
+  elsewhere. `test_areacolours.py` looks for such patches on every map of ours; the game's own areas have none. The
+  light of the hour keeps a still colour still in the same way (`nighttint.RIPPLES`).
 - `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h.
 
 ### The mod's own figures

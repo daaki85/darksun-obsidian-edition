@@ -109,9 +109,9 @@ def needs_other(value, key=None, game=None):
     return isinstance(value, list) and any(needs_other(v, key, game) for v in value if isinstance(v, (dict, list)))
 
 
-# How far apart, in Lab over a run, two areas' ripples can be and still pass for the same ground: mauve and grey
-# silt are 25 apart, silt and water 45.
-ALIKE = 30
+# How far apart, in Lab over a run, two areas' ripples can be and still pass for the same ground. The game's own
+# areas' are under 8 apart or over 12: mauve silt and the beaches' sand are 24, and one moved to the other glitters.
+ALIKE = 10
 
 
 def ripples(source, target):

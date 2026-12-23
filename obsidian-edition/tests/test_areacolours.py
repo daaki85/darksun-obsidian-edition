@@ -33,7 +33,7 @@ class Colours(unittest.TestCase):
         self.assertEqual(areaart.colours(source, target, True)[40], 50)
 
     def test_a_ripple_of_like_ground_keeps_rippling(self):
-        mapping = areaart.colours(palette((38, 32, 36)), palette((40, 40, 40), c50=(38, 33, 36)), True, same_game=True)
+        mapping = areaart.colours(palette((40, 38, 39)), palette((40, 40, 40), c50=(40, 38, 40)), True, same_game=True)
         self.assertEqual([mapping[i] for i in SILT], list(SILT))
 
     def test_a_ripple_of_other_ground_stands_still(self):
