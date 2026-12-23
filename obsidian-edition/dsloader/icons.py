@@ -68,7 +68,7 @@ SKY = (46,)  # white, `shining` with the water's blues: the air's (Windlash, Gal
 # shine in all four too (only Bloodwrath in the fire's) (the user's ask, 2026-11-25)
 RAVAGER_SHINE: Dict[str, Tuple[int, ...]] = {
     "Lotulis +1": GREEN, "Lotulis +2": WATER, "Double Spear +1": GREEN, "Double Spear +2": FIRE,
-    "Trikal +1": WATER, "Trikal +2": WATER, "Great Sword +2": WATER, "Great Sword +3": WATER,
+    # (the Trikals and the Great Swords +2 and +3 are drawn, itemart: in the same water)
     "Darts +1": GREEN, "Javelin +1": GREEN}
 
 Rows = List[List[Optional[int]]]

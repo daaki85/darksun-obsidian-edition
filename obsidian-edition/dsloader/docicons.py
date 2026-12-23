@@ -110,6 +110,8 @@ RAV_ICONS: Dict[str, int] = {
     "wotr-bracers": 825,
     **{"wotr-" + key.replace(" +1", "-plus1").replace(" ", "-"): ravgear.picture_object(key)
        for key in ravgear.GREATER_CHITINWARD},
+    "wotr-dusk-robe": ravgear.picture_object(ravgear.ROBE),
+    "wotr-ring-of-protection-plus3": ravgear.picture_object(ravgear.RING_OF_PROTECTION),
 }
 
 
