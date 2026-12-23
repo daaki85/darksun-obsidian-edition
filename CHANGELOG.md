@@ -59,6 +59,60 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Menus, maps by name, and doors drawn on the map** (area editor, both games, #1383 and #1384). **New**: menus and seven buttons in
+place of the row of eighteen, tips and keys for the common commands, and maps picked by name and picture. A doorway or a trigger is a
+box dragged on the map, and a doorway asks for its arrival squares on both maps. What to do next stands in yellow above the map.
+
+**Stories and box texts for the named items** (#1377). **New**: Alagorn tells 28 more stories, so he knows every magic item of the
+mod's (Shattered Lands), and 65 named items have a text of their own in the wide item box (both games). **Fixed**: after one story his
+weapons menu lost the party's other weapons, as the game clears a script's locals when another script returns.
+
+**Faces, sounds, festivals and the thief's XP in the area editor** (both games, branch `claude/editor-small-gaps`). **New**:
+**Faces** shows every talk face with who has it; **Sounds** lists every sound with where the game plays it, and plays it;
+a search has boxes for its trap, its XP and what it says while locked or empty; `if festival Dessalia` tests the day.
+**Fixed** in Wake of the Ravager: a message on a new map no longer shows the last speaker's face.
+
+**The mod's items and people in the area editor** (both games, branch `claude/editor-mod-items`). **New**: the item lists show
+every item with its picture: the games' own, all the mod makes (Headsman, the bracers, the Hooded Lantern; read from the
+finished objects file, so later ones come by themselves) and those the other maps define. A map can give, take, ask for, sell
+and hold them (`areamade.py`, `areaeditpicker.py`). Alhena, the arena's champions, Danya and El's spirit can be placed.
+
+**Undo and Redo in the area editor** (both games, #1376). **New**: Ctrl+Z and Ctrl+Y for the map, the Scripts window and its
+boxes, and a copy of unsaved work, offered at the next start if the editor was cut off.
+**The Grey Isles, area editor and pictures checked** (branch `claude/docs-isles-and-editor`). **Docs**: the last part of the
+documentation review: the Isles' and the area editor's pages checked against the layouts, the code and the editor itself, about 35
+wrong statements put right; new are a way through the Isles (PEOPLE.md, spoilers), every script instruction (AREA-EDITOR.md)
+and every JSON key (DEVELOPMENT-AREAS.md). All 143 pictures opened, 31 retaken, two new. A save made on the Isles' maps carries on
+after an update (#1351), so the warning against it is gone. The next releases are named 2.22.0 and 0.3.0.
+
+**The new spells' effects keep their names** (Wake of the Ravager, branch `claude/effect-names-room`, seen in play). **Fixed: the
+game**: after some minutes of play Cat's Grace lost its icon on the EFFECTS screen and read "C" under the portrait, and Erdlu Claw
+lost its name; Fogbolt, Friends, Iron Body, Undead Ward and In Pain would have followed. Their records were right after the game's own
+table of effects, where the game counts the monsters' special powers left to use. DSCLOG2 now has the whole table in memory of its own
+(`FX_SETUP`, 3,808 bytes of its tail), and the game its bytes back. The monsters' powers and the saves were never touched.
+
+**Reverse Winds and the shot that starts a fight** (Wake of the Ravager, branch `claude/winds-opening-shot`, seen in play).
+**Fixed: DSCLOG2**: the shot that opens a fight comes before its first round, so it still had the last fight's -5 (#1370
+ended it at the first round). STINK_SWING and the combat log now count the winds only in a fight. **Fixed: the combat log**
+(both games): Dispel Magic's line gives the chance the game itself worked out. It worked out one of its own, which left out the
+level behind Turn Undead's fear and behind effects already gone, and so could say "dispelled" of a fear that stayed. A log joined to a
+Wake of the Ravager game already running calls its effects by their own names ("Poisoned" was said for Afraid).
+
+**The Grey Isles' rewards no longer wipe what was said** (Shattered Lands, branch `claude/isles-xp-lines`). **Fixed**: four talk
+lines that give experience (the Old Watcher's bell, Kivssan's word, the relic and the signet) had "Goodbye." as their only
+answer, so a level-up's windows covered the line and left only "Goodbye.". The lone answer is gone: the line now waits for a
+click before its award.
+
+**Replies on the new maps stand where the game's do** (branch `claude/reply-indent`). **Fixed**: a layout's replies are
+written with their two spaces, and the menu put in two more, so every question on the new maps stood four spaces in,
+the way out two. The menu now takes them as written (`kalzith.indented`).
+
+**Even staffs, and gear for the Isles' house agent** (both games, branch `claude/even-staffs`). **Fixed**: staffs that looked like clubs. The Druid
+of the Steaming Waters, Balkazar's image and Maris hold a staff of one width in every pose (`sl-1448-quarterstaff`, `sl-724-quarterstaff`,
+`sl-559-quarterstaff`), and the raised staff of Mikquetzl, Wyrmias, Notaku and eight people in Wake of the Ravager is even too. **New**: House
+Tsalaxa's agent in the Merchants' Isle's market has an obsidian short sword, a bow with 24 arrows and leather, and is drawn with the sword at his side and
+the bow when he shoots. He can be attacked, and drops what he has.
+
 **Lanterns of Continual Light and Continual Darkness** (both games, branch `claude/continual-lanterns`). **New**: two lanterns
 for the lantern square. One shines like the Eternal Light Coin; it is in the lamp keeper's box in the Grey Isles' Collapsed
 Tunnel and on Urik's dead in Wake of the Ravager's Crypt. The other spreads magical darkness as far, day and night: everyone in
@@ -67,12 +121,6 @@ starts when the false patriarch of House Tsalaxa takes his true form, and Solurn
 meet both go out. Both have icons, notes in the wide item box and stories from Alagorn. **Fixed**: the map could flash a frame
 of stripes in DOSBox when a night's lights took long to draw (the VGA's 256-colour bit was off meanwhile). **Dev**: an
 area's `gift` knows both lanterns; `playtest/giveobj.py` gives loose items such as the lights.
-
-**The Grey Isles, area editor and pictures checked** (branch `claude/docs-isles-and-editor`). **Docs**: the last part of the
-documentation review: the Isles' and the area editor's pages checked against the layouts, the code and the editor itself, about 35
-wrong statements put right; new are a way through the Isles (PEOPLE.md, spoilers), every script instruction (AREA-EDITOR.md)
-and every JSON key (DEVELOPMENT-AREAS.md). All 143 pictures opened, 31 retaken, two new. A save made on the Isles' maps carries on
-after an update (#1351), so the warning against it is gone. The next releases are named 2.22.0 and 0.3.0.
 
 **Gear for people who had none** (both games, branch `claude/bare-npc-gear`). **New** in Shattered Lands: the high
 warren's three gate guards carry a bone axe, a club and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
@@ -110,9 +158,22 @@ day and by night the market has its own crowd, with guards who ask questions and
 fight began, on two of the Grey Isles too), a shop shows its own seller's face, and a crowded map no longer leaves someone
 out. **New: the area editor**: someone who talks first and fights later can carry loot.
 
+**Last words wait for a click** (new areas, both games, branch `claude/last-words-wait`). **Fixed**: when someone's last
+line gives experience, starts narration or sends them away, a level-up or the next box wiped what they said before it
+could be read. Every line without answers now waits for a click first, as those before a fight already did.
+
 **Kurzak's door repair checks each leaf** (Shattered Lands, #1365, branch `claude/kurzak-door-leaves`). **Fixed**: the
 repair of the pens' barred doorway (`kurzakdoor.py`) counted the door's leaves together, so two open records of one leaf
 passed for both. Each leaf must now be there exactly once. No save is known to have hit it.
+
+**Draj's old slave pens, House Tsalaxa's villa and the king's pyramid have their people** (City of Draj, parts 3 to 5,
+branch `claude/draj-villa`; kept out of players' games). **New**: Balint's hidden grain and three buyers for his tally, a
+tunnel out of the city, a hidden school, the pens' last captives, the Veiled Alliance under the pyramid, the queen's
+bargain and the basin that feeds the king. The Great Sword +3 moves from Balkazar's chest to the villa once the chapter
+opens. **Fixed: new areas** (both games): a scene that stands in for one of the game's ends as it did and gets a script of
+its own where there is no room, new people come to the game's own maps on every arrival, and a pen's gate is called one.
+**New: the area editor**: an encounter of several groups, a fight that calls other groups, `voice`, `hurt`, `remove`, an
+`empty` line for a searched chest, and people taken off a map for good once a test holds.
 
 **Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40

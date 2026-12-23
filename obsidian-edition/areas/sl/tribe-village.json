@@ -6093,8 +6093,7 @@
                 ]
               }
             }
-          ],
-          "answers": [{"text": "Goodbye."}]
+          ]
         },
         {
           "text": "Our hunters saw you go into the warehouse and come out alone. Our young are still in there. I have nothing to say to you.",
@@ -6481,8 +6480,7 @@
             {"set": "Saw a false face"},
             {"message": "The party gains 3,000 experience points!"},
             {"xp": 3000}
-          ],
-          "answers": [{"text": "Goodbye."}]
+          ]
         }
       ]
     },

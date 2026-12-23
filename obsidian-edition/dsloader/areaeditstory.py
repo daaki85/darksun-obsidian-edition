@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areaeditpages, areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areaeditmedia, areaeditpages, areaeditpicker, areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .areaeditsteps import Steps, keys, writes
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
 
@@ -21,6 +21,8 @@ def item_id(value):
             return "@" + value["item"]
         if "gift" in value:
             return "gift " + value["gift"]
+        if "made" in value:
+            return "mod/" + value["made"]
         return f"{value['game']}/{value['object']}"
     return str(value)
 
@@ -28,6 +30,8 @@ def item_id(value):
 def parse_item(value):
     if value.startswith("@"):
         return {"item": value[1:]}
+    if value.lower().startswith("mod/"):
+        return {"made": value[4:]}
     if value.startswith("gift "):
         return {"gift": value[5:]}
     if "/" in value:
@@ -48,7 +52,7 @@ def parse_test(value):
     if key == "hour":
         first, last = arg.split()
         return {key: [int(first), int(last)]}
-    if key in ("race", "class", "member", "dead", "gone", "skill"):
+    if key in ("race", "class", "member", "dead", "gone", "skill", "festival"):
         return {key: arg}
     if key == "check":
         ability, limit, *extra = arg.split()
@@ -86,7 +90,7 @@ def test_text(test):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
         if key in ("flag", "has", "count", "quantity", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
-                   "skill", "hour", "fact"):
+                   "skill", "hour", "fact", "festival"):
             return "flag " + test
         return test
     key, value = next(iter(test.items()))
@@ -189,12 +193,15 @@ def parse(text, talk):
             elif key in areastory.REVEALS and not value:
                 value = "self"
             elif key in ("fight", *areastory.REVEALS) and "," in value:
-                # reveal self, Hall masks: the speaker and a group change together; fight Camp, Guards.
+                # reveal self, Hall masks: the speaker and a group change together (or fight).
                 value = [name.strip() for name in value.split(",") if name.strip()]
             elif key in ("rest", "leave", "talk") and not value:
                 value = True
-            elif key == "rest":
-                value = int(value)  # the hours, when not the usual eight
+            elif key in ("rest", "hurt"):
+                value = int(value)  # the hours, when not the usual eight, or the most points
+            elif key == "voice":
+                face, _, said = value.partition(" ")
+                value = {"face": int(face), "text": said}
             elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave"):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
@@ -239,6 +246,8 @@ def steps(actions, indent=""):
             value = " ".join(map(str, value))
         elif key in ("spawn", "send"):
             value = group_text(key, value)
+        elif key == "voice":
+            value = f"{value['face']} {value['text']}"
         elif key in ("fight", *areastory.REVEALS) and isinstance(value, list):
             value = ", ".join(value) + "," * (len(value) == 1)  # (a list still: only its first is the ruler)
         yield indent + (key if value is True else f"{key} {value}")
@@ -351,7 +360,7 @@ STONE = "#6d6590"  # the other maps' part of the story memory's bar
 class StoryDialog:
     GAUGE = 760  # How wide the story memory's bar is.
 
-    def __init__(self, editor, errors):
+    def __init__(self, editor, errors, page="Placement", at=None):
         self.editor, self.errors = editor, errors
         self.menu, self.stock = editor.menu, editor.stock
         self.data = copy.deepcopy(editor.layout)
@@ -366,15 +375,16 @@ class StoryDialog:
         self.scrolling(panel)
         self.flush = None
         self.taken = areastory.reservations(self.stock.game, editor.path)
-        self.tabs = {}
+        self.tabs, named = {}, {}
         for bar, pages in zip(tabs, ((
                 ("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
                 ("Triggers", self.triggers), ("Rest", self.rest)), (
                 ("This map", lambda: areaeditpages.map_page(self)), ("Visits", lambda: areaeditpages.visits_page(self)),
                 ("Hours", lambda: areaeditpages.hours_page(self)),
                 ("Original scenes", lambda: areaeditstock.page(self)), ("Read scripts", self.read)))):
-            for label, page in pages:
-                self.tabs[page] = self.button(bar, label, lambda p=page: self.open_tab(p))
+            for label, tab in pages:
+                named[label] = tab
+                self.tabs[tab] = self.button(bar, label, lambda p=tab: self.open_tab(p))
         self.button(bottom, "Check area", lambda: editor.check_area(self))
         self.button(bottom, "Undo", self.undo)
         self.button(bottom, "Redo", self.redo)
@@ -387,7 +397,9 @@ class StoryDialog:
         self.shown = None  # the page on the screen, the placement selected then and the button it is under
         self.tab = None
         self.put_by = {}  # {(a placement, what it did): its actor}, for changing back
-        self.open_tab(self.placement)
+        self.open_tab(named[page])
+        if at is not None:
+            self.switch(lambda: self.triggers(at))
 
     def button(self, bar, label, command):
         button = self.menu.button(bar, label, command)
@@ -759,52 +771,9 @@ class StoryDialog:
             messagebox.showerror("Check the script", str(error), parent=self.window)
 
     def items(self, parent, stock_only=False, local=False):
-        values = []
-
-        def include(stock):
-            for kind, n in stock.objects:
-                if kind == "RDFF":
-                    records, _ = dataitems.records(stock.objects[kind, n])
-                    if records and records[0].kind == dataitems.ITEM:
-                        values.append(n if stock is self.stock else {"game": stock.game, "object": n})
-            values.sort(key=lambda n: self.item(n).partition("   ")[2].casefold())
-
-        include(self.stock)
-        if not stock_only:
-            values.extend({"item": key} for key in self.data.get("items", {}))
-        frame = tk.Frame(parent, bg=NIGHT)
-        frame.pack(side="left")
-        search = self.menu.entry(frame, 24)
-        search.pack(pady=(0, 2))
-        box = self.listing(frame, [], 35, 10)
-        shown = []
-
-        def find(event=None):
-            needle = search.get().lower().strip()
-            shown[:] = [n for n in values if needle in self.item(n).lower()]
-            box.delete(0, "end")
-            box.insert("end", *(self.item(n) for n in shown))
-        def more():
-            try:
-                other = self.editor.other_game()
-                if other:
-                    include(other)
-                    button.destroy()
-                    find()
-            except self.errors as error:
-                messagebox.showerror("Cannot open items", str(error), parent=self.window)
-
-        if not local:
-            try:
-                other = self.stock.other
-            except (OSError, ValueError):
-                button = self.menu.button(frame, "Add " + self.stock.other_game.upper() + " items", more)
-                button.pack()
-            else:
-                include(other)
-        search.bind("<KeyRelease>", find)
-        find()
-        return box, shown
+        """An item list, and what each of its rows is. STOCK_ONLY: none of the maps' own items; LOCAL: this game's alone."""
+        box = areaeditpicker.Items(self, parent, stock_only, local)
+        return box, box.shown
 
     def item(self, n):
         if isinstance(n, dict) and "gift" in n:
@@ -812,6 +781,8 @@ class StoryDialog:
         if isinstance(n, dict) and "item" in n:
             spec = self.data.get("items", {}).get(n["item"], {})
             return f"{item_id(n)}   {spec.get('name', 'Missing item')}"
+        if isinstance(n, dict) and "made" in n:
+            return f"mod   {n['made']}"
         stock, obj = (self.stock.other, n["object"]) if isinstance(n, dict) else (self.stock, n)
         return f"{item_id(n)}   {stock.names.get(obj, 'Item')}"
 
@@ -995,6 +966,7 @@ class StoryDialog:
             if mode == "use" and not instructions_text:
                 instructions_text = "message You search."
             text = self.writer(instructions_text, False)
+            keep_search = areaeditpages.search_fields(self, actor[mode]) if mode == "use" else None
 
             def store_use():
                 edited = parse(text.get("1.0", "end"), False)
@@ -1002,6 +974,8 @@ class StoryDialog:
                 for key in ("if", "unless", "actions"):
                     node.pop(key, None)
                 node.update(edited)
+                if keep_search:
+                    keep_search()
             self.flush = store_use
             return
         if not actor.get("mood"):  # (a chest, with loot or none yet)
@@ -1027,6 +1001,7 @@ class StoryDialog:
             face = ttk.Combobox(bar, values=choices, state="readonly", width=14)
             face.set(str(actor.get("face", "Automatic")))
             face.pack(side="left")
+            self.button(bar, "Faces", lambda: areaeditmedia.faces(self, face.set))
             text = self.writer(conversation(actor["talk"]) if "talk" in actor else
                                conversation(SAMPLE), True)
 
@@ -1142,6 +1117,13 @@ class StoryDialog:
             self.button(bar, "Give item", lambda: insert("give"))
             self.button(bar, "Take item", lambda: insert("take"))
             self.button(bar, "If held", lambda: insert("if has"))
+        else:
+            bar = self.row()
+
+        def add_sound(n):
+            text.insert("insert lineend", f"\nsound {n}")
+            text.focus_set()
+        self.button(bar, "Sounds", lambda: areaeditmedia.sounds(self, add_sound))
         writes(text, self.undo, self.redo, refresh if talk else lambda: None)
         return text
 

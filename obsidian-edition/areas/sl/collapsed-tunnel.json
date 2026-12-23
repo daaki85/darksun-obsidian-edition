@@ -3443,8 +3443,7 @@
             {"set": "Watcher told"},
             {"message": "The party gains 2,000 experience points!"},
             {"xp": 2000}
-          ],
-          "answers": [{"text": "Goodbye."}]
+          ]
         }
       ]
     },

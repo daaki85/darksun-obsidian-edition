@@ -253,6 +253,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   first button (163,150) talks. Replies are lines from y 162, 8 apart; "We mean no harm", then click
   the box twice, then "Show us what you have" opens his shop. `openshop.sh` does it from
   `selling-junk-user` ([selling](PLAYTESTING.md#inventory-looting-selling-and-shops)).
+- **Alagorn himself** (logs/2026-12-23-alagorn-stories.md; the game's talk box names him Algernon), without the
+  next recipe's trick: from `pens-after-scar`, give the items, then `startat.py 7 55 30`. He wanders area 7, so if he
+  doesn't come up, `whereis.py Sage` gives his place in pixels: `startat.py 7 X/16+2 Y/16`, and he talks at once. 1, 1, Y
+  gives "What kind of magic item...". A story that is its menu's last waits for a key (Return) before the next menu.
 - **Someone else's talk through Kalzith** (logs/2026-11-10-outstanding-checks.md), for a talk whose
   speaker isn't in the pens (Alagorn's): a test build with Kalzith's entry (1139) pointed at the
   other talk's script and place (Alagorn's 211 at 1h) in `kalzith.script_chunks`, `loadsave.sh`
@@ -292,6 +296,7 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 - [Draj's new maps](logs/2026-12-22-draj-maps.md), staged 17, 23 and 32. A roofed well in the market (30-36, 60-65)
   and water jars by it, the villa's court pool (38-50, 40-52), and the basin in the pyramid's garden (scenery).
+  [Played with their people](logs/2026-12-22-draj-pens-villa-pyramid.md): no drinking water to use in any of them, nor in the pens (41).
 
 - [Elven evenings](logs/2026-12-22-elven-evenings.md), the Elven Caravan (26) round its fire ring and Tyr's Shadow
   Square. No water, jug or waterskin noticed.

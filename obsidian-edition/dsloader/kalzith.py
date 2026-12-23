@@ -193,6 +193,11 @@ def _lines(text: str, width: int = LINE) -> List[str]:
     return out
 
 
+def indented(text: str) -> str:
+    """A reply as SSI's menus show it: a question two spaces in, the way out at the margin."""
+    return text if text.startswith("  ") or text.endswith("Goodbye.") else f"  {text}"
+
+
 class _Script:
     """A script built the way the game's are: structured, with no jump of its own.
 
@@ -272,10 +277,10 @@ class _Script:
         self.op(0x13, ("label", name))
         self.shown = 0
 
-    def menu(self, replies: List[Tuple[str, Callable[[], None], object]]) -> None:
+    def menu(self, replies: List[Tuple[str, Callable[[], None], object]], written: bool = False) -> None:
         """A menu, shown again until a reply leaves it (leave()). Each reply (REPLIES: text, body,
         shown when) is a subroutine doing its own part (calling the rest of the talk, as the
-        game's replies do), so nothing branches after the menu."""
+        game's replies do), so nothing branches after the menu. WRITTEN: the texts have their indents."""
         loop, out = self._new("menu"), self._new("menu out")
         names, conditions, asked = [], [], []
         for text, body, shown in replies:
@@ -303,9 +308,8 @@ class _Script:
         self.label(loop)
         self.op(0x18, ("expr", [("var", 0x8E, DONE), "==", ("n", 0)]))
         self.op(0x63, ("label", out))
-        # SSI indents the questions but leaves the way out at the margin.
         self.op(0x48, {"before": [], "title": TITLE, "replies": [
-            {"text": ("str", text if text == "Goodbye." else f"  {text}"), "goto": ("label", name), "if": shown, "before": [], "after": []}
+            {"text": ("str", text if written else indented(text)), "goto": ("label", name), "if": shown, "before": [], "after": []}
             for (text, _, _), shown, name in zip(replies, conditions, names)]})
         self.op(0x64, ("label", loop))
         self.label(out)
@@ -580,10 +584,10 @@ def with_talk(master: bytes, field_types: bytes = b"") -> bytes:
 ENTRY = struct.Struct("<HHH")  # GPLI: (entry number, place in the script, script), numbered from 0
 ENTRIES = ("GPLI", 1)
 # The Loader's own scripts (the game's run to 217): Kalzith's talk, Semyon's (semyon.SCRIPT), Alagorn's
-# copies of 212 (alagorn.COPY_OF), Pehtucl's chest (pehtuclchest.SCRIPT), the weapons' stories Alagorn's
-# 222 calls (alagorn.TOLD_IN): one number each (test_scriptnumbers)
+# copies of 212 (alagorn.COPY_OF), Pehtucl's chest (pehtuclchest.SCRIPT), Alagorn's own
+# parts (alagorn.OWN_SCRIPT): one number each (test_scriptnumbers)
 LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "Alagorn: rings and others",
-                  222: "Alagorn: weapons", 223: "Pehtucl's chest", 224: "Alagorn: the weapons' stories",
+                  222: "Alagorn: weapons", 223: "Pehtucl's chest", 224: "Alagorn: arena weapons and missiles",
                   225: "Festivals: the arena's words",
                   **{n: "Elven evenings: the caravan by night" for n in range(226, 233)}}  # (elvenevenings.SL)
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)

@@ -407,7 +407,8 @@ Gedron). Magic ones come along the way through the game, the weaker early (where
 **What the Grey Isles' foes carry.** The people the party fights there drop what they fight with. The silt runners'
 spearmen carry an obsidian javelin (1d6, thrown) and a bone polearm. Their leaders carry a bone short sword and
 a wooden shield. The outpost's house guards and the pens' guard carry bone polearms and wear leather on chest, arms and
-legs, which is all their AC; the house's captain wears a second Inixhide with leather arms and legs and swings Headsman, a great axe +2. Some runners, guards and ssurran
+legs, which is all their AC; the house's captain wears a second Inixhide with leather arms and legs and swings Headsman, a great axe +2. The
+house's agent in the market has an obsidian short sword, a bow with 24 arrows and a leather chest. Some runners, guards and ssurran
 raiders carry a guava or grapes, as the slave pens' templar does. The people the party only talks to carry nothing
 worth taking.
 
@@ -632,12 +633,11 @@ first: **Leather Inixhide**, **Metal +1 Shadowseeker** in the item box.
 
 **Alagorn**, the wizard of the Painted Badlands who identifies magic items,
 tells the story of every one of the mod's magic items in [Every magic
-item](#every-magic-item) when the party carries it, but for the plain Gythka +2, the
-Cahulaks +1 and +2, [the sequel's weapon kinds](#the-mods-new-items) (great swords, lotulis,
-double spears, trikals, javelin and darts), the Druid's two pieces of Grey's Scale, the Chitinward, the Boots of Speed, the two girdles, the
-Amulet of Magic Resistance, the spell arrows and Celgor's scrolls. The story is in the
-menu the game would put the item in (swords, weapons,
-rings, armor, shields, clothes or other items), before "Nothing". As with the
+item](#every-magic-item) when the party carries it, but for Celgor's scrolls. The story is in the
+menu the game would put the item in (swords, weapons, rings, necklaces, armor, shields, clothes or
+other items), before "Nothing". Under "Weapons or Armor" he has two menus of the mod's own:
+**Arena weapons** (cahulaks, lotulis, double spears and trikals) and **Missile weapons** (javelin,
+darts and the spell arrows). As with the
 game's own, one story for each kind: the five pairs of bracers share one, and
 so do both rings of protection. The pieces of [the Warden's Plate](#the-wardens-plate) a game from
 before 2.22.0 may hold each tell a part of Haldren's, the last of the Wardens.
@@ -649,6 +649,10 @@ strikes is blasted from within, and the blast can shatter what the foe wears":
 it casts Detonate on every hit; the **Helm of Contemplation** (a "shield of
 thought against all psionic attacks") "turns a creature's gaze back on itself":
 Gaze Reflection.
+
+In [the wide item box](RECOMPILED.md#the-inventory-and-shops-in-the-wide-view) of Dark Sun Recompiled, an item with a name of its own says in a line or
+two what it is and where it comes from, in both games. Emberlash and Ironwhirl show the cahulaks' rule alone,
+which fills the box.
 
 ### Pehtucl's chest
 
