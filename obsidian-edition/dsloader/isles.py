@@ -24,7 +24,10 @@ ART_BASES = {"silt-runner": (114, 432), "silt-spearman": (114, 432), "silt-leade
 OUTER_FIGURES = {"wood-golem": (35, 540), "silt-spawn": (157, 523)}
 MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-giant": (308, 370),
                 "obsidian-golem": (35, 540),  # (Draj's: the wood golem's shape in black glass)
-                "kalkin": (26, 131)}  # (Draj's Count Kalkin; the game's own 26 wears a cloak too)
+                "kalkin": (26, 131),  # (Draj's Count Kalkin; the game's own 26 wears a cloak too)
+                # Draj's people, each on the record of the one whose figure they wore before.
+                "maxtlixoco": (37, 131), "jaguar-warrior": (272, 131), "tionaca": (24, 131), "tlotipec": (257, 131),
+                "cocoton": (181, 131), "chimali": (118, 131)}
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
 # Figures drawn lying down: placed on a bed or the ground, talked to from beside it, no shadow thrown (no_shadow).

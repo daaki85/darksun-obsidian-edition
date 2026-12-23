@@ -290,7 +290,8 @@ run side by side (logs/2026-12-21-isles-act-1-balance.md, where the numbers show
 pictures the game drew and how many of their pixels match the art. Put three to five copies of the figure round the party
 in a test layout, each with its own name: two or three some squares off (the walks), one straight above a member and one
 straight below (the attacks to the front and the back). [What a map thing's record holds, and why no foe is ever drawn
-hurt or fallen](logs/2026-12-22-figures-on-film.md)
+hurt or fallen](logs/2026-12-22-figures-on-film.md) In Wake, end the last DOSBox by its pid before `ravload.sh`
+starts another: its window stays on top at the same place, and the film shows the old game.
 
 ### An archer's shots
 

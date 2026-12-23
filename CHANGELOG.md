@@ -89,6 +89,11 @@ A box on the Options tab puts the old way back at once, in Dark Sun Recompiled t
 in Draj's villa has 26 poses on the game's man in a cape, and the area editor has him for any map of either game. **Dev**:
 `art/grey-isles/sl/kalkin`; no layout uses him yet.
 
+**Figures of their own for Draj's people** (both games, branch `claude/count-kalkin-figure`). **New**: Maxtlixoco, the Jaguar
+Warriors, Tionaca, Tlotipec, Cocoton and Chimali each have 26 poses of their own, and the area editor has them for any map of either
+game. **Dev**: `art/grey-isles/sl/`, `isles.MORE_FIGURES`; how the game draws a face, in the art's README. The layouts still show the
+borrowed figures.
+
 **No yellow paint from bone, ring and studded armor** (both games, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
 turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one

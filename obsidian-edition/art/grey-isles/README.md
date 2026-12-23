@@ -107,13 +107,13 @@ head. The number before the slash is the body's walking picture, the one after i
 | Body | Figures |
 | --- | --- |
 | 280 / 281, ssurran | `warrior`, `female`, `dirssa`, `chief`, `shaman`, `young`, `kivssan`, `silt-runner`, `silt-spearman`, `silt-leader` |
-| 1563 / 1564, robed man | `patriarch` |
-| 1124 / 1125, robed woman | `matriarch`, `salt-trader` |
+| 1563 / 1564, robed man | `patriarch`, `tlotipec` |
+| 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
-| 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well` |
+| 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
 | 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin` |
-| 154 / 155, robed woman | `watcher` |
-| 2329 / 2330, bare man | `doppelganger` |
+| 154 / 155, robed woman | `watcher`, `tionaca` |
+| 2329 / 2330, bare man | `doppelganger`, `cocoton` |
 | 48 / 49, Blind One | `ruler` |
 | Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
 | 563 / 564, bald man with an axe | `salt-guard` |
@@ -129,7 +129,21 @@ Wake has fewer steady teals, so his two light tones have Wake's own (`wr/kalkin`
 
 **Cloth.** Each pixel of his cloak starts from the color the game's body has there, not from a light worked out by rule. The browns of the
 old cape go to turquoise, its olives and maroons to dark blue, each to the nearest lightness. So the folds and the second hue stay
-where the game's artists put them; five even tones in stripes look painted on.
+where the game's artists put them; five even tones in stripes look painted on. Where the body under a figure is bare (`cocoton`,
+`maxtlixoco` below the belt), the cloth comes from the robed man (1563) in the same step.
+
+Six more of Draj's people have figures of their own. `maxtlixoco`, the high templar, wears the bone Jaguar Helm and a shirt of
+bone scales over a long blue robe, with a round shield and Moonlight. `jaguar-warrior` looks out from under a jaguar's head and
+pelt, over brown leather. `tionaca`, the queen, has red hair, a green gown and a gold headdress. `tlotipec`, the merchant, wears a
+cream turban and a plum robe. `cocoton` is a bald mul with blue tattoos, in padded cloth. `chimali`, the old wizard, has a gray
+topknot in a copper band and a striped poncho over a red smock. `tlotipec` and `maxtlixoco` have pictures of their own in `wr`, as
+`kalkin` has: Wake's nearest colors would turn plum to pink and dark blue to purple.
+
+**Faces.** The game draws no eyes on its people, only the shade of the brow. From the front that is one row right under the hair or
+hat: a shadow two pixels wide on each side, joined by red-brown over the nose (128 129 131 129 128 on 424, 130 134 131 129 134 on 924),
+with the lit cheeks right under it (146 148 151 146 133). Two single dark dots stare, and a row of lit forehead under a hat pushes the
+eyes too low. From the side there is no eye at all: three rows (133 144 147, the same a pixel further back, then 134 132 144), so the
+face slants back from the nose to the chin.
 
 `obsidian-golem` (Draj's) is the wood golem in black glass: each shade of its bark and moss is one of the greys of the
 game's own obsidian weapons (208 to 217), with their blade blue (162) for the glints, and the twigs at its edge are gone.
@@ -235,5 +249,5 @@ clear picture shows the floor and the party through it.
 
 Use `tomb` as the switch and `tomb-open` for a fixed open picture.
 Only `ember-vent` emits light. `halfling-bloom` is supplied
-as a separate inventory picture in items/sl. `heir-well`, `survivor-well`, `chief-giant` and `kalkin`
-are separate standing figures. These art entries grant no new powers.
+as a separate inventory picture in items/sl. `heir-well`, `survivor-well`, `chief-giant` and Draj's seven
+people are separate standing figures. These art entries grant no new powers.
