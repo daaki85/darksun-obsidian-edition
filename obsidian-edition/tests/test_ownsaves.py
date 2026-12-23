@@ -54,6 +54,20 @@ class OwnSaves(unittest.TestCase):
             ownsaves.bring(str(self.game))
             self.assertEqual((self.own() / "SAVE01.SAV").read_bytes(), b"played since")
 
+    def test_a_save_deleted_in_the_game_stays_deleted(self):
+        """Dark Sun Recompiled notes a save the player deleted instead of deleting the game folder's (recompiled #343)."""
+        for self.sequel in (False, True):
+            there = self.game / "SAVE03.SAV"
+            there.write_bytes(b"deleted")
+            os.utime(there, (1000, 1000))
+            self.own().mkdir(parents=True)
+            (self.own() / "SAVE03.SAV.deleted").write_text("7 1000\n")
+            ownsaves.bring(str(self.game))
+            self.assertFalse((self.own() / "SAVE03.SAV").exists())
+            there.write_bytes(b"another save")  # (put there since: not the one deleted)
+            ownsaves.bring(str(self.game))
+            self.assertEqual((self.own() / "SAVE03.SAV").read_bytes(), b"another save")
+
     def test_wakes_saves_from_gogs_shortcut_fill_only_empty_slots(self):
         """Wake's saves in cloud_saves, where GOG's shortcut keeps them, never showed in the Loader's game: each
         in a slot the game's folder has nothing in is copied, with its date; a slot in both stays as it is."""

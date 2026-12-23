@@ -70,6 +70,11 @@ down a piece over two decorations at one pixel took away the shadow of the one t
 with its own decoration now. **Docs**: the guide said that a rim shows only over the low ground. The **Rim**, the **Crag** and the
 **Rock face** work on high ground as well, and a rim closes the row of squares just south of the line.
 
+**Quest checks on several bits read right** (both games, branch `claude/quest-bits-and-deleted-saves`). **Fixed**: the area
+editor's What's here gave a script's test for every one of several bits the same words as its test for any one of them (#1468). It now
+says "every bit of 3 in saved number 56 is set", or "any bit of 3". **Dev**: `ownsaves.bring` reads
+Dark Sun Recompiled's note of a deleted save (its issue #343) and doesn't bring that save back; no button in either game deletes one.
+
 **The walls' shade redrawn** (Wake of the Ravager, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
 helper lays beside walls came from the walk map's squares: too short for these walls, stepped at its ends, over the bushes, and
 on top of the shade most of the sequel's areas have painted in. It is now drawn only in the three areas that need it (Tyr, the
