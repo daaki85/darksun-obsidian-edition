@@ -30,3 +30,16 @@ The fight with him (sword pointer, a click on him): Thy'rokh's three blows each 
 said the same number the blow needed (12+). He died in round 1.
 
 **Water**: the lamp keeper's tunnel (22) has jars at (99,60), as its layout says; none seen in El's temple round (44,44).
+
+## On Dark Sun Recompiled (its PR 327, the same helpers)
+
+| Played | Seen |
+|---|---|
+| Shattered Lands, `grate-user`, the wide view, 01:39 and noon | the dark round its wearer; continual light beside it cancels it where they meet |
+| the outpost by day, the sword on the patriarch | "THAC0 17, -4 in magical darkness, +4 target in magical darkness = 17" |
+| `rest-no-call-user`, the ring | rested 8 hours, the dark still there |
+| Wake, `ravager-after-ambush`, a Draxan beside (90,12) | both darkness parts in each blow |
+| Wake, `ravager-roost`, Reyhan's room | rested 8 hours, the dark still there |
+
+No "no function" in any log. The lanterns were given in memory (`giveobj.py`; in the sequel an item's object made -22760,
+slot 55), nothing saved.

@@ -58,7 +58,7 @@ def declared():
         "whirlart.chunks": {("OJFF", whirlart.OBJECT)} | _pictures(whirlart.PICTURE),
         "worldgear.object_chunks": _object(*clones),
         "worldgear.data_chunks": {("RDFF", worldgear.ELVEN_CLOAK_OBJECT), ("RDFF", worldgear.HAYNEEDLE_OBJECT),
-                                 ("RDFF", 2750), ("RDFF", 2752), ("RDFF", 2754)}
+                                 ("RDFF", 2750), ("RDFF", 2752), ("RDFF", 2754), ("RDFF", 2758), ("RDFF", 2760)}
         | _object(tome.MANUAL.object) | _pictures(tome.MANUAL.moved, tome.MANUAL.icon),
         "kurzakweapons.object_chunks": {("RDFF", w.object) for _, kind in kurzakweapons.KINDS + kurzakweapons.OTHER_KINDS
                                         for w in kurzakweapons.weapons(kind)},
