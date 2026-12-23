@@ -20,7 +20,7 @@ so that each ray was seen, and left to the game for the first four.
 | Blindness | Terrannus (7 hit dice) blinded 4, 5 and 8 rounds, with no save; the Draxans, of more hit dice, never |
 
 - **The cone strikes friends too**, as the game's areas do: Terrannus beside a Draxan got a ray of his own each time.
-- **The USE screen** shows the new description whole (written shorter since), and the panel in Short says `A blue ray strikes Draxan#26`.
+- **The USE screen** shows the new description whole (written again since, below), and the panel in Short says `A blue ray strikes Draxan#26`.
 
 Two faults the play found, mended before the rest:
 
@@ -59,3 +59,13 @@ elementals gone first, the two fighters by hand, 14 potions.
 | 4 | **won**, 35 rounds, Ar'Anda down | dead in round 23; the Spray twice: Gerakis saved against insanity, then took 40; Chain Lightning, Incendiary Cloud, Meteor Swarm |
 
 The Spray cost the party no one in four battles. The one defeat had none of his strongest spells in it.
+
+## A creature turned to stone and whoever walks past it
+
+The attacks of opportunity asked only for Paralyzed and Afraid, so a Draxan of stone would still have struck. With `AOO_BARRED` in
+the helper, in the Draxans' fight: Petrified given to all four in memory, Terrannus walked away from two beside him and no one
+struck. Taken off again, Ar'Anda walked away from one: `Ar'Anda#0 walks out of Draxan#21's reach: an attack of opportunity (2 more
+this round)`, and the blow.
+
+The USE screen's box holds the new description whole, on seven lines. A second right-click, on the open box, says UNKNOWN for any spell
+(Bigby's Clenched Fist the same): the game's own, a left-click closes the box.
