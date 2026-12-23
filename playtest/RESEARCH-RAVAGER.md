@@ -908,6 +908,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (a level-4 slot spent for Sunstroke's 6th); shoot the bar first. Sunstroke is Thy'rokh's (fire druid)
   CLERIC LEVEL 6, the first row's fourth icon (233,62). An effect's end comes sooner for a test by moving its
   event in the queue (`game.EVENT_QUEUE`, kind 7 for the effect's owner) to the game time + N.
+- **Another member's spells** show on the USE screen only on that member's turn in a fight ("ONLY ACTIVE CHAR CAN CAST";
+  logs/2026-12-23-release-review-fixes.md): `ravfight.py until N`, then C.
 - **The high summons** (logs/2026-12-17-ravager-summons.md): the LEVEL button skips levels with no spell known,
   and the window can still show the page before the last click a second later (a grab said LEVEL 3 while the game
   was on 8; the next icon click cast a Fireball onto the party): click LEVEL once, wait 3.5 s, move the pointer off,

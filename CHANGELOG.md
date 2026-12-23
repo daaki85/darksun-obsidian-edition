@@ -64,8 +64,7 @@ Releases, newest first (2.20.0 and older in the archive):
 disk meanwhile and the next start puts them back (#1469), and after any test they keep their dates, so F9 still loads the newest (#1471).
 The party's transfer to Wake of the Ravager makes the new items it needs when Shattered Lands was never started from this Loader, no
 money bags for them (#1470), and Minor Malison and Lower Resistance come along, Monster Summoning I and III no longer in their place
-(#1472). An item with a wizard's Dispel Magic, Hold Person, Confusion, Wall of Fire or Domination keeps the wizard's, not the
-priest's or the psionicist's. Wake of the Ravager's folder is no longer taken for Shattered Lands' (#1474). A `play.log` that can't be
+(#1472). The Wildwynd Wand keeps the wizard's Confusion there, not the priest's. Wake of the Ravager's folder is no longer taken for Shattered Lands' (#1474). A `play.log` that can't be
 written stops nothing (#1475). A saves folder that can't be listed is left alone, not written over with older saves (#1476). A
 player's changed map goes when its file does, with the Loader's list of them lost or cut short, too (#1477). **Fixed: DSCLOG2**: Spiritual
 Hammer's bonus goes by a dual-classed human's present class in Wake of the Ravager, as in Shattered Lands (#1473).
