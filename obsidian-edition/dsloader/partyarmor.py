@@ -29,6 +29,7 @@ CHEST, ARMS, LEGS = "chest", "arms", "legs"
 HALF_GIANTS = (2072, 2074)
 HALFLINGS = (2068, 2070)
 NARROW = (2055, 2059, 2061, 2099) + HALFLINGS  # the shoulders of the women, the elves and the halflings
+CALF = {2055: 3, 2053: 3, 2068: 3, 2070: 3, 2072: 0, 2074: 0}  # rows of a greave above the ankle, where not five
 WHITE = 46
 SHOULDERS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "party-shoulders.txt")
 ROUND = ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1))
@@ -50,13 +51,12 @@ def _studs(x, y, left, top, light) -> Tone:
 
 def _rings(x, y, left, top, light) -> Tone:
     # Iron rings on dark leather: iron where the light falls, leather in the shade, never in an even pattern.
-    return .82 * light + GRAIN[y % 5][x % 7] * .09, None
+    return 1.05 * light - .06 + GRAIN[y % 5][x % 7] * .05, None
 
 
 def _scales(x, y, left, top, light) -> Tone:
-    # Rows of scales, each row's gaps over the middles of the row below.
-    shadow = 0 if (y - top) % 2 == 0 else .4 if (x + (y - top) // 2) % 2 else .12
-    return .16 + .74 * light - shadow, None
+    # Bands of scales, too small to tell one from the next: two rows of bone, then the shadow under them.
+    return .12 + .76 * light - (.4 if (y - top) % 3 == 2 else 0), None
 
 
 def _big_scales(x, y, left, top, light) -> Tone:
@@ -117,9 +117,10 @@ SCALE_GUARD = ((2, 4), (1, 5), (0, 5), (0, 3))
 LEATHER = Kind(((129, 204), (204, Shade(128, 222)), (Shade(128, 222), Shade(203, 221)), (Shade(128, 221), Shade(205, 220)),
                 (Shade(179, 219), Shade(205, 220)), (Shade(157, 218), Shade(179, 219)), (Shade(180, 217), Shade(157, 218)),
                 (Shade(168, 215), Shade(138, 216))), _plain, SMALL_GUARD)
-STUDDED = Kind((254, (254, 129), (129, 254), (207, 129), (129, 74), (74, 207), (205, 74)), _studs, SMALL_GUARD)
-RING = Kind((254, (254, 207), Shade(207, 229), (Shade(207, 229), 205), (205, Shade(194, 228)), Shade(194, 228),
-             (Shade(206, 227), Shade(211, 247)), Shade(212, 246), Shade(213, 245)), _rings, SMALL_GUARD, mail=True)
+STUDDED = Kind(((254, 129), (129, 74, 129), (74, 129), (207, 74), (74, 205), (205, 74), (205, 207)), _studs, SMALL_GUARD)
+# (Ring mail is browner in the sequel, whose floors are the olive of this leather.)
+RING = Kind((254, (254, Shade(207, 222)), Shade(207, 222), (Shade(207, 222), Shade(205, 221)), (Shade(205, 221), Shade(194, 220)),
+             Shade(194, 220), (Shade(206, 227), Shade(211, 247)), Shade(212, 245), Shade(213, 243)), _rings, SMALL_GUARD, mail=True)
 SCALE = Kind(BONE, _scales, SCALE_GUARD, off=True)
 # (Mail and plate as well in the shades of the mail the games' own people wear, picture 1484: never gray alone.)
 CHAIN = Kind(((254, 48), (48, 69, 209), (69, 209, 48), (49, 210, 129), (210, 49, 24), (211, 24, 212), (212, 25), (213, 27),
@@ -210,8 +211,16 @@ def fit(pose, out, parts) -> Body:
     shins: Cells = set()
     for bit in (co.LEFT_FOOT, co.RIGHT_FOOT):
         sole = max((y for _, y in regions[bit]), default=0)
-        shins |= {(x, y) for x, y in regions[bit] if y < sole - 1}
-    shins -= placed(costume.regions[co.LEGS])  # (a robe hangs over the greaves)
+        shin = {(x, y) for x, y in regions[bit] if y < sole - 1}
+        # The short bodies' boots end at the ankle: the greave goes on up the bare calf.
+        calf = {(x, y) for x, y in thighs if sole - 1 - CALF.get(pose.model, 5) <= y < sole - 1}
+        joined = _near(shin | regions[bit], ROUND) & calf
+        while joined - shin:
+            shin |= joined
+            joined = _near(shin, ROUND) & calf
+        shins |= shin
+    thighs -= shins
+    shins -= _hem(placed(costume.regions[co.LEGS]), 12 if pose.model in HALF_GIANTS else 7)
     cape = placed((x, y) for x, y, _ in costume.cloak) if costume.native_cloak else set()
     arm = (regions[co.FOREARM] | bare | fists | shoulders) - thighs - hips - feet - head - bow
     skin = {(x, y) for x, y in arm if isinstance(out[y][x], Skin)}
@@ -221,6 +230,12 @@ def fit(pose, out, parts) -> Body:
     hands, forearms = _hands_and_forearms(pose.model, arm, torso, hips | head, hands, pad)
     return Body(torso, shoulders, hands, forearms, arm - hands - forearms - torso, shoulders - skin, thighs, shins,
                 head - cape, head, cape, bow)
+
+
+def _hem(cloth: Cells, leg: int) -> Cells:
+    """The part of an outfit's CLOTH below the waist that hangs over the greaves: a robe or a skirt, wider than one
+    LEG in one piece. A trouser leg goes under them."""
+    return {p for p, (_, wide) in _runs(cloth, True).items() if wide >= leg}
 
 
 def _fists(pose, parts) -> List[sp.Point]:
@@ -397,6 +412,8 @@ def _guards(pose, out, body: Body, parts, kind: Kind) -> List[Cells]:
                  and (drawn(x, y) or drawn(x + 1, y) or drawn(x - 1, y) or drawn(x, y + 1))}
         if parts.facing != sp.FRONT:  # A cape hangs over the guard: no more than its rim shows, past the cloth's edge.
             guard = {(x, y) for x, y in guard if (x, y) not in body.cape or not (drawn(x - 1, y) and drawn(x + 1, y))}
+        if not side and guard:  # From the side it lies on the arm, in one piece, never on the hair behind it.
+            guard = max(_pieces({(x, y) for x, y in guard if drawn(x, y)}), key=len, default=set())
         # (a lock of hair or a bow's tip is no shoulder)
         return guard if len(guard) > 2 and sum(drawn(x, y) for x, y in guard) > len(guard) / 2 else set()
 
@@ -424,7 +441,7 @@ def _cast_shadows(out, source, body: Body, guards: Cells, worn: Dict[str, Kind],
             if (x, y) in sleeves:
                 out[y][x] = 209 if worn[ARMS].tone is _plate else 254 if worn[ARMS].tone is _chain else 129
             elif skin and isinstance(source[y][x], Skin):
-                out[y][x] = skin[len(skin) // 8]
+                out[y][x] = skin[len(skin) // 4]
 
 
 def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: Cells) -> Dict[str, Cells]:
