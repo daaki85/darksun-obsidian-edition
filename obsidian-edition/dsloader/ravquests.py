@@ -19,7 +19,7 @@ from typing import Dict, Tuple
 
 from .quests import F, HIGH, MEDIUM, N, Quest, Reward
 
-SAVE_FLAGS, SAVE_NUMBERS = ("SAVE", 30), ("SAVE", 31)
+SAVE_FLAGS, SAVE_NUMBERS, SAVE_LONGS = ("SAVE", 30), ("SAVE", 31), ("SAVE", 32)
 
 # The sequel's regions a reward is told apart by (ravlog.REGIONS: the Veiled Alliance, the yuan-ti
 # tunnels, the clouds)

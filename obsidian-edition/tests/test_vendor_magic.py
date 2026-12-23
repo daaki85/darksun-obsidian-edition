@@ -81,7 +81,7 @@ class ItemTests(unittest.TestCase):
         self.assertEqual(areaitems.LOADER_TYPES["cloak of protection"], game.CLOAK_TYPE)
         self.assertEqual(icons.which(npcitems.CLOAK_ITEM), "Cloak of Protection +1")
         self.assertIsNone(icons.which(struct.pack("<h", -4625) + npcitems.CLOAK_ITEM[2:]))
-        kind = next(k for k in alagorn.kinds(script=alagorn.OTHER_SCRIPT, area_items={"17/protection-cloak": 4625})
+        kind = next(k for k in alagorn.kinds(script=alagorn.OTHER_SCRIPT, area_items={"46/protection-cloak": 4625})
                     if k.first_reply == alagorn.CLOTHES[0])
         carried = str(alagorn._carried("Cloak of Protection", kind.pictures))
         self.assertIn("-4625", carried)

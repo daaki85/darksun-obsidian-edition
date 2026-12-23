@@ -692,6 +692,7 @@ MONEY_SEG, MONEY = 0x3781, 0x357
 # (2026-12-12: both games' Journal head and quest list read nothing there till then): flags_pointer and
 # numbers_pointer read the live ones
 LIVE_NUMBERS, LIVE_FLAGS = 0x347, 0x34B
+LIVE_LONGS = 0x343  # (its scripts' 0Ah/8Ah variables, 20 of 32 bits: SAVE chunk 31, the sequel's 32)
 FLAGS_PTR = 0x1352
 FLAG_COUNT = 808  # (the flags a save keeps: DEVELOPMENT-INTERNALS.md's The Loader's game flags, 756-807 the Loader's)
 # The game's global numbers (its scripts' 07h/87h variables): words, at the far pointer here
@@ -987,6 +988,12 @@ def flags_pointer(gd) -> int:
 def numbers_pointer(gd) -> int:
     """Where the game's 200 global numbers are now (LIVE_NUMBERS: 0 while they have no place)."""
     off, seg = struct.unpack("<HH", gd.guest.read((gd.load_seg + MONEY_SEG) * 16 + LIVE_NUMBERS, 4))
+    return seg * 16 + off
+
+
+def longs_pointer(gd) -> int:
+    """Where the game's 20 long numbers are now (LIVE_LONGS: 0 while they have no place)."""
+    off, seg = struct.unpack("<HH", gd.guest.read((gd.load_seg + MONEY_SEG) * 16 + LIVE_LONGS, 4))
     return seg * 16 + off
 
 

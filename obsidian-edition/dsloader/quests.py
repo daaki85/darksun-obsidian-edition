@@ -35,7 +35,10 @@ HIGH, MEDIUM = "high", "medium"
 OPEN, FINISHED = "open", "finished"
 FLAG_BYTES = (game.FLAG_COUNT + 7) // 8  # (SAVE chunk 29: 101 bytes)
 NUMBER_COUNT = 200  # (SAVE chunk 30: 400 bytes)
-SAVE_FLAGS, SAVE_NUMBERS = ("SAVE", 29), ("SAVE", 30)
+# The scripts' long numbers (0Ah/8Ah variables, 32 bits: game.longs_pointer, SAVE chunk 31) are read as two numbers each after those
+LONG_COUNT = 20
+READ_COUNT = NUMBER_COUNT + 2 * LONG_COUNT
+SAVE_FLAGS, SAVE_NUMBERS, SAVE_LONGS = ("SAVE", 29), ("SAVE", 30), ("SAVE", 31)
 
 Cond = Tuple  # ("flag", n), ("number", n, at least) or ("bit", n, bit): a bit of a global number
 
@@ -402,13 +405,13 @@ class State:
 
     def __init__(self, flags: bytes, numbers: Optional[bytes] = None):
         self.flags = bytes(flags[:FLAG_BYTES]).ljust(FLAG_BYTES, b"\0")
-        self.numbers = None if numbers is None else bytes(numbers[:NUMBER_COUNT * 2]).ljust(NUMBER_COUNT * 2, b"\0")
+        self.numbers = None if numbers is None else bytes(numbers[:READ_COUNT * 2]).ljust(READ_COUNT * 2, b"\0")
 
     def flag(self, n: int) -> bool:
         return 0 <= n < game.FLAG_COUNT and bool(self.flags[n // 8] >> (n % 8) & 1)
 
     def number(self, n: int) -> Optional[int]:
-        if self.numbers is None or not 0 <= n < NUMBER_COUNT:
+        if self.numbers is None or not 0 <= n < READ_COUNT:
             return None
         return struct.unpack_from("<h", self.numbers, n * 2)[0]
 
@@ -427,21 +430,26 @@ class State:
         return hash((self.flags, self.numbers))
 
 
+def _joined(numbers: Optional[bytes], longs: bytes) -> Optional[bytes]:
+    return None if numbers is None else numbers[:NUMBER_COUNT * 2].ljust(NUMBER_COUNT * 2, b"\0") + longs
+
+
 def read_state(gd) -> Optional[State]:
     """The flags and numbers in the game's memory now; None while the flags have no place there
     (their pointer is null at times: whoever asks keeps its last reading)."""
     flags = game.flags_pointer(gd)
     if not flags:
         return None
-    numbers = game.numbers_pointer(gd)
-    return State(gd.guest.read(flags, FLAG_BYTES), gd.guest.read(numbers, NUMBER_COUNT * 2) if numbers else None)
+    numbers, longs = game.numbers_pointer(gd), game.longs_pointer(gd)
+    return State(gd.guest.read(flags, FLAG_BYTES), _joined(gd.guest.read(numbers, NUMBER_COUNT * 2) if numbers else None,
+                                                           gd.guest.read(longs, LONG_COUNT * 4) if longs else b""))
 
 
 def save_state(chunks: Dict[Tuple[str, int], bytes]) -> Optional[State]:
     """The flags and numbers a saved game holds (CHUNKS: gff.read_gff of its SAVEnn.SAV)."""
     if SAVE_FLAGS not in chunks:
         return None
-    return State(chunks[SAVE_FLAGS], chunks.get(SAVE_NUMBERS))
+    return State(chunks[SAVE_FLAGS], _joined(chunks.get(SAVE_NUMBERS), chunks.get(SAVE_LONGS, b"")))
 
 
 _REWARD = re.compile(r"^(.*?) receives? ([\d,]+) experience points?\b", re.I)

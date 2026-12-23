@@ -4,10 +4,11 @@ import collections
 import re
 import struct
 from functools import lru_cache
+from pathlib import Path
 from typing import NamedTuple
 
-from . import (arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal,
-               kalzith, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+from . import (areacasts, arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
+               journal, kalzith, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -21,6 +22,12 @@ LOADER_WORDS = {
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
+# The scripts' long numbers past the game's own and the Loader's (`place`)
+LOADER_LONGS = {"sl": set(), "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR}}
+LONGS = {game: set(range(first, quests.LONG_COUNT)) - LOADER_LONGS[game] for game, first in (("sl", 7), ("wotr", 16))}
+
+
+NUMBER, LONG = 0x07, 0x0A  # the scripts' variables that a save keeps: 200 numbers of 16 bits and 20 long ones of 32
 
 
 def variables(tree):
@@ -36,17 +43,50 @@ def variables(tree):
 
 
 @lru_cache(maxsize=2)
-def _pool(path, modified, size, game):
+def _pools(path, modified, size, game):
     scripts, fields = gpl.load_scripts(path.read_bytes())
-    used = {n for script in scripts.values() for kind, n in variables(gpl.decode(script, fields))
-            if kind == 7}
-    return sorted(POOLS[game] - used)
+    used = {found for script in scripts.values() for found in variables(gpl.decode(script, fields))}
+    return (sorted(n for n in POOLS[game] if (NUMBER, n) not in used),
+            [quests.NUMBER_COUNT + 2 * n + half for n in sorted(LONGS[game]) if (LONG, n) not in used for half in (0, 1)])
+
+
+def _free(stock):
+    path = stock.files["GPLDATA.GFF"]
+    info = path.stat()
+    return _pools(path, info.st_mtime_ns, info.st_size, stock.game)
 
 
 def pool(stock):
-    path = stock.files["GPLDATA.GFF"]
-    info = path.stat()
-    return _pool(path, info.st_mtime_ns, info.st_size, stock.game)
+    """The whole numbers no script of the game uses, for counters and flags."""
+    return _free(stock)[0]
+
+
+def places(stock):
+    """The numbers whose 16 bits can each be a flag: the halves of the free long numbers, then the whole ones."""
+    whole, halves = _free(stock)
+    return halves + whole
+
+
+def wholes(stock):
+    """The numbers that can count, or be one flag: the whole ones, then the long ones (each by its low half) from
+    the last, as the flags fill them from the first."""
+    whole, halves = _free(stock)
+    return whole + halves[-2::-2]
+
+
+def place(word, bit):
+    """Where the scripts find a flag's BIT of WORD: the variable's kind, its number and the bit there. From
+    quests.NUMBER_COUNT up a WORD is half of a long number, the low half first."""
+    if word < quests.NUMBER_COUNT:
+        return NUMBER, word, bit
+    n, half = divmod(word - quests.NUMBER_COUNT, 2)
+    return LONG, n, bit + 16 * half
+
+
+def variable(word, read=True):
+    """The scripts' variable of a WORD that is one flag or a counter, to READ or to write."""
+    kind, n, _ = place(word, 0)
+    return "var", kind | 0x80 if read else kind, n
 
 
 def location(value):
@@ -91,23 +131,39 @@ def shared_flags(game, layout):
     return found
 
 
-def slots(value):
+def finds(name):
+    """Whether a counter is one of the words whose bits remember what was searched."""
+    return name.startswith("Finds ")
+
+
+def spans(value, name=""):
+    """The numbers that a flag or the counter NAME takes up: both halves of a long number it has to itself."""
     word, bit = location(value)
-    return [(word, i) for i in (range(16) if bit is None else (bit,))]
+    return (word, word + 1) if bit is None and word >= quests.NUMBER_COUNT and not finds(name) else (word,)
 
 
-def reservations(game, exclude=None, *, staged=True):
+def slots(value, name=""):
+    bit = location(value)[1]
+    return [(word, i) for word in spans(value, name) for i in (range(16) if bit is None else (bit,))]
+
+
+def reservations(game, exclude=None, *, staged=True, recorded=True):
+    """{number: the layout and the flag or counter that has it}, but for EXCLUDE's. With RECORDED, those that the
+    shipped maps took for themselves too."""
     result = {}
+    if recorded:
+        result = {word: f"{file} ({part})" for word, (file, part) in areanumbers.shipped_words(game).items()
+                  if exclude is None or file != Path(exclude).name}
     for path, data in areas.saved_layouts(game, exclude, staged=staged):
         for table in ("flags", "counters"):
             values = data.get(table)
             if isinstance(values, dict):
                 for name, value in values.items():
                     try:
-                        word, _ = location(value)
+                        words = spans(value, name)
                     except ValueError:
                         continue  # The Loader reports malformed layouts separately.
-                    result[word] = f"{path.name} ({name})"
+                    result.update(dict.fromkeys(words, f"{path.name} ({name})"))
     return result
 
 
@@ -119,16 +175,16 @@ def validate_flags(stock, flags, taken, counters=None):
     if flags.keys() & counters.keys():
         raise ValueError("Use different names for flags and counters")
     claims = {}
-    available = pool(stock) if flags or counters else ()
+    whole, bits = (wholes(stock), places(stock)) if flags or counters else ((), ())
     for name, value in {**flags, **counters}.items():
         word, bit = location(value)
-        if (not isinstance(name, str) or not name.strip() or word not in available
-                or (name in counters and bit is not None)):
+        if (not isinstance(name, str) or not name.strip() or (name in counters and bit is not None)
+                or word not in (whole if bit is None and not finds(name) else bits)):
             raise ValueError(f"Invalid quest number {word} for {name}")
-        for slot in slots(value):
-            conflict = claims.get(slot) or taken.get(word)
+        for slot in slots(value, name):
+            conflict = claims.get(slot) or taken.get(slot[0])
             if conflict:
-                raise ValueError(f"Quest number {word}, bit {slot[1]} for {name} is already used by {conflict}")
+                raise ValueError(f"Quest number {slot[0]}, bit {slot[1]} for {name} is already used by {conflict}")
             claims[slot] = name
     return claims
 
@@ -136,7 +192,7 @@ def validate_flags(stock, flags, taken, counters=None):
 def free_flags(stock, used):
     """Fill partial words of this layout before claiming another number."""
     partial = {key[0] for key in used if isinstance(key, tuple)}
-    available = sorted(pool(stock), key=lambda n: n not in partial)
+    available = sorted(places(stock), key=lambda n: n not in partial)
     return [(word, bit) for word in available for bit in range(16)
             if (word, bit) not in used and word not in used]
 
@@ -159,19 +215,31 @@ class Memory(NamedTuple):
 
 def memory(stock, layout, taken):
     """How full the story memory is, with TAKEN the other layouts' numbers (reservations)."""
-    words, mine, used = set(pool(stock)), set(), set()
+    words, mine, used = set(places(stock)), set(), set()
     for table in ("flags", "counters"):
-        for value in layout.get(table, {}).values():
-            word, bit = location(value)
-            if word in words - set(taken):
-                mine.add(word)
-                used.update(slots(value))
+        for name, value in layout.get(table, {}).items():
+            if location(value)[0] in words - set(taken):
+                mine.update(spans(value, name))
+                used.update(slots(value, name))
     return Memory(len(mine), len(words & set(taken)), len(words), 16*len(mine) - len(used))
 
 
-def flag_mask(bit):
-    # Use signed word literals even for bit 15. Its complement is +32767.
-    return -32768 if bit == 15 else 1 << bit
+def _mask(kind, bit, on):
+    """The number that sets BIT with | (ON) or clears it with &."""
+    top = 1 << (31 if kind == LONG else 15)
+    mask = ((1 << bit if on else ~(1 << bit)) + top) % (2 * top) - top
+    return gpl.dword(mask) if kind == LONG else number(mask)
+
+
+def bit_is(word, bit, on=True):
+    """The terms that test a flag's bit."""
+    kind, n, bit = place(word, bit)
+    return ["(", ("var", kind | 0x80, n), "&", _mask(kind, bit, True), ")", "!=" if on else "==", number(0)]
+
+
+def set_bit(script, word, bit, on):
+    kind, n, bit = place(word, bit)
+    command(script, 0x16, ("expr", [("var", kind | 0x80, n), "|" if on else "&", _mask(kind, bit, on)]), ("var", kind, n))
 
 
 def item(objects, n):
@@ -315,7 +383,7 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
         from . import areasheet
         if not creature or len(records) < 2:
             raise ValueError("Select a creature with a sheet")
-        areasheet.apply(records, rav, actor["sheet"], stock)
+        areasheet.apply(records, rav, areacasts.changed(actor), stock)
         if areasheet.has_own(actor["sheet"]):
             sheet = bytearray(records[1].data)
             struct.pack_into("<h", sheet, 14 if rav else 16, -number)
@@ -622,11 +690,14 @@ def retire_entries(numbers, chunks):
     chunks[kalzith.ENTRIES] += b"".join(kalzith.ENTRY.pack(n, kalzith.START, index) for n in gone)
 
 
-def free_counter(stock, taken, claims):
+def free_counters(stock, taken, claims):
     occupied = set(taken) | {word for word, bit in claims}
-    for word in pool(stock):
-        if word not in occupied:
-            return word
+    return [word for word in wholes(stock) if occupied.isdisjoint(spans(word))]
+
+
+def free_counter(stock, taken, claims):
+    for word in free_counters(stock, taken, claims):
+        return word
     raise ValueError("No whole number left for a counter")
 
 
@@ -702,6 +773,7 @@ class Story:
         self.editing = not getattr(imports, "installing", False)
         self.figures = {}
         self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
+        self.lists = {}  # {spells of a creature's own: their spell set} (areacasts)
         self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
@@ -716,6 +788,7 @@ class Story:
         # A disguise's true form when revealed: stats for the doppelganger made in its place
         # (the greater doppelgangers who play the patriarch and Dirssa).
         self.unmasked = {}
+        self.casters = {}  # ... and that form's own spells
         self.spoils = {}  # (what a disguise's true form carries)
         self.bound = {}  # ... and the stats laid over those when the face-binder holds it (reveal-bound)
         self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
@@ -736,12 +809,16 @@ class Story:
         if name not in self.counters:
             # Hand-written layouts may omit generated counters. Avoid the
             # declared words of later files as well as earlier installations.
-            used = {**reservations(self.stock.game, staged=self.editing), **self.taken}
-            claims = validate_flags(self.stock, self.flags, {}, self.counters)
-            word = self.numbers.take(areanumbers.WORD, name, pool(self.stock),
-                                     lambda n: n not in used and n not in {word for word, bit in claims})
+            used = {**reservations(self.stock.game, staged=self.editing, recorded=False), **self.taken}
+            used = set(used) | {word for word, bit in validate_flags(self.stock, self.flags, {}, self.counters)}
+            upper = f"{name} (upper half)"
+            others = self.numbers.held(areanumbers.WORD, name, upper)
+            word = self.numbers.take(areanumbers.WORD, name, (places if finds(name) else wholes)(self.stock),
+                                     lambda n: used.isdisjoint(spans(n, name)) and others.isdisjoint(spans(n, name)))
             if word is None:
                 raise ValueError("No whole number left for a counter")
+            if len(spans(word, name)) > 1:  # (so that no other map is given it)
+                self.numbers.take(areanumbers.WORD, upper, [word + 1])
             self.counters[name] = word
             self.layout["counters"] = self.counters
         return self.counters[name]
@@ -822,12 +899,10 @@ class Story:
         for negate, test in conditions(node):
             if isinstance(test, str):
                 word, bit = self.flag(test)
-                read = ("var", 0x87, word)
                 if bit is None:
-                    parts = [read, "==", number(int(not negate))]
+                    parts = [variable(word), "==", number(int(not negate))]
                 else:
-                    parts = ["(", read, "&", number(flag_mask(bit)), ")",
-                             "==" if negate else "!=", number(0)]
+                    parts = bit_is(word, bit, not negate)
             else:
                 parts = self.predicate(test, trigger)
                 if negate:
@@ -878,7 +953,7 @@ class Story:
                 name, op, target = value
             if op not in COMPARISONS:
                 raise ValueError(f"Unknown comparison {op}")
-            return [("var", 0x87, self.counter(name)), op, number(areas.number(target, 0, 32767))]
+            return [variable(self.counter(name)), op, number(areas.number(target, 0, 32767))]
         if key == "skill":
             if trigger:
                 raise ValueError("Skill checks need a character using or talking to a thing")
@@ -968,11 +1043,11 @@ class Story:
     def change_count(self, script, key, name, amount):
         areas.number(amount, 0, 32767)
         word = self.counter(name)
-        dest = ("var", 7, word)
+        dest = variable(word, False)
         if key == "setcount":
             command(script, 0x16, amount, dest)
             return
-        read = ("var", 0x87, word)
+        read = variable(word)
         op, comparison, limit, cap = ("+", "<=", 32767-amount, 32767) if key == "add" else ("-", ">=", amount, 0)
         script.when(("expr", [read, comparison, number(limit)]),
                     lambda: command(script, 0x16, ("expr", [read, op, number(amount)]), dest),
@@ -1021,6 +1096,8 @@ class Story:
     def true_form(self, obj, ref):
         """The foe disguise OBJ turns into, carrying what the actor's loot names."""
         foe = isles.build(self.imports, ref)
+        if obj in self.casters:
+            self.own_spells(self.imports.chunks, foe, *self.casters[obj])
         if self.spoils.get(obj):
             add = ravgear.with_pack_items if self.stock.game == "wotr" else dataitems.with_items
             self.imports.chunks["RDFF", foe] = add(self.imports.chunks["RDFF", foe],
@@ -1078,13 +1155,10 @@ class Story:
             key, value = next(iter(action.items()))
             if key in ("set", "clear"):
                 word, bit = self.flag(value)
-                setting = key == "set"
-                result = int(setting)
-                if bit is not None:
-                    mask = flag_mask(bit)
-                    result = ("expr", [("var", 0x87, word), "|" if setting else "&",
-                                       number(mask if setting else ~mask)])
-                command(script, 0x16, result, ("var", 7, word))
+                if bit is None:
+                    command(script, 0x16, int(key == "set"), variable(word, False))
+                else:
+                    set_bit(script, word, bit, key == "set")
             elif key in ("add", "sub", "setcount"):
                 name, amount = value
                 if name.startswith(("Deaths: ", "Finds ")) or name in TALK_WORDS:
@@ -1317,12 +1391,28 @@ class Story:
         command(script, 0x4f, 98, kalzith.CLEAR)
         script.shown = 0
 
+    def own_spells(self, made, obj, spells, part, parts):
+        """Give a creature SPELLS of its own: a spell set only the helpers know (areacasts), the same for all of
+        the map's with the same spells."""
+        from . import areasheet
+        variant = self.stock.game
+        if tuple(spells) not in self.lists:
+            rows = areacasts.rows(self.stock, spells)
+            n = self.lists[tuple(spells)] = areacasts.number(variant, self.numbers, part, parts)
+            self.imports.casts[n] = rows
+        records, end = dataitems.records(made["RDFF", obj])
+        sheet = bytearray(records[1].data)
+        sheet[areasheet.FIELDS["spell set"].address(variant == "wotr")] = self.lists[tuple(spells)]
+        struct.pack_into("<h", sheet, 14 if variant == "wotr" else 16, -obj)  # (a character sheet of its own)
+        records[1] = records[1]._replace(data=bytes(sheet))
+        made["RDFF", obj] = dataitems.chunk(records, end)
+
     def share_sheet(self, made, actor, source, obj):
         """Give people whose finished sheets are the same one character sheet, as the game's own guards
         have, though their pictures differ (its slaves 125 to 127 do): the engine keeps one for each own
         word, and once they run out makes nobody."""
         from . import areasheet
-        if not areasheet.has_own(actor["sheet"]):
+        if not actor.get("spells") and not areasheet.has_own(actor["sheet"]):
             return  # (the creature's own sheet, unchanged: shared already)
         records, end = dataitems.records(made["RDFF", obj])
         sheet, word = bytearray(records[1].data), 14 if self.stock.game == "wotr" else 16
@@ -1499,25 +1589,20 @@ class Story:
             if mark in self.counters:
                 # A layout that already names the find's word keeps it (and its saves).
                 word = self.counters[mark]
-                used = ("expr", [("var", 0x87, word), "==", number(1)])
-                unused = ("expr", [("var", 0x87, word), "==", number(0)])
+                used = ("expr", [variable(word), "==", number(1)])
+                unused = ("expr", [variable(word), "==", number(0)])
 
                 def record(on):
-                    command(script, 0x16, int(on), ("var", 7, word))
+                    command(script, 0x16, int(on), variable(word, False))
             else:
                 # Otherwise a bit of a word shared by the layout's finds, sixteen to a word:
                 # SL has 47 free words, and a word for each find ran out (2026-12-22).
                 find = self.numbers.take(areanumbers.FIND, mark, range(32767))
                 word, bit = self.automatic(f"Finds {find // 16}"), find % 16
-                read = ("var", 0x87, word)
-                mask = number(flag_mask(bit))
-                used = ("expr", ["(", read, "&", mask, ")", "!=", number(0)])
-                unused = ("expr", ["(", read, "&", mask, ")", "==", number(0)])
+                used, unused = ("expr", bit_is(word, bit)), ("expr", bit_is(word, bit, False))
 
                 def record(on):
-                    command(script, 0x16, ("expr", [read, "|" if on else "&",
-                                                    number(flag_mask(bit) if on else ~flag_mask(bit))]),
-                            ("var", 7, word))
+                    set_bit(script, word, bit, on)
         else:
             used, unused = self.condition({"if": mark}, script=script), self.condition({"unless": mark}, script=script)
 
@@ -1781,7 +1866,7 @@ class Story:
                 for local, name in enumerate(TALK_WORDS, 2):
                     word = self.automatic(name)
                     for read in (0, 0x80):
-                        variables["var", read | 2, local] = ("var", read | 7, word)
+                        variables["var", read | 2, local] = variable(word, bool(read))
             except ValueError as error:
                 raise ValueError(f"Line {len(lines)}: long talks need two free saved numbers") from error
             start = 0
@@ -1958,11 +2043,14 @@ class Story:
             for x, y, _, _, n in entries:
                 if abs(n) == ring and not any(a.get("at") == [x, y, ring] for a in actors):
                     actors.append({"at": [x, y, ring], "rest": "exposed"})
-        parts = self.numbers.moved(areanumbers.OBJECT, [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors])
+        places = [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors]
+        parts = self.numbers.moved(areanumbers.OBJECT, places)
+        self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked killed light")
+                        "sight attacked killed light spells")
             light = arealights.check(actor)
+            spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
                 raise ValueError("Only a creature sees the party or is attacked")
             if "sight" in actor and actor["mood"] == "hostile":
@@ -2057,7 +2145,11 @@ class Story:
             look = islesart.LOOKS.get(islesart.scenery(ref) or (ref if isinstance(ref, int) else source))
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
                               fought(self.layout, actor), look))
-            if "sheet" in actor and "mood" in actor:
+            if spells and self.imports:
+                self.own_spells(made, obj, spells, part, parts)
+                if "unmasked" in actor:
+                    self.casters[obj] = spells, part, parts
+            if (spells or "sheet" in actor) and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
                 # The Tyr double gate uses colours missing from regional palettes.

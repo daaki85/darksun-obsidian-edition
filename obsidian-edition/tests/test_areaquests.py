@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from dsloader import areaeditpages, areaquests, areas, areaset, journal, quests
+from dsloader import areaeditpages, areaquests, areas, areaset, journal, quests, ravlog
 
 RING = {"name": "The lost ring", "told": "Find the ring.", "ended": "The ring is back.",
         "given": ["Asked"], "done": ["Back"], "steps": ["Found", ["Hides", 3]]}
@@ -16,7 +16,7 @@ LAYOUT = {"version": 1, "area": 17, "name": "Far Shore", "counters": {"Hides": 1
 
 
 def state(**words):
-    numbers = [0] * quests.NUMBER_COUNT
+    numbers = [0] * quests.READ_COUNT
     for word, value in words.items():
         numbers[int(word[1:])] = value
     return quests.State(b"", struct.pack(f"<{len(numbers)}h", *numbers))
@@ -52,11 +52,28 @@ class Folder(unittest.TestCase):
                 self.assertEqual(self.listed(game, state(_148=3, _150=1)), ([], ["The ring is back."]))
                 self.assertEqual(quests.table(game)[-1].area, "Far Shore")
 
+    def test_it_follows_flags_in_the_long_numbers(self):
+        flags = {name: {"number": n, "bit": bit} for name, n, bit in (("Asked", 214, 15), ("Found", 215, 0), ("Back", 215, 15))}
+        for game in ("sl", "wotr"):
+            with self.subTest(game):
+                self.write(game, [RING], flags=flags)
+                self.assertEqual(self.listed(game, state(_214=1)), ([], []))
+                self.assertEqual(self.listed(game, state(_214=-32768, _215=1)), ([("The lost ring", "1 of 2")], []))
+                self.assertEqual(self.listed(game, state(_214=-32768, _215=-32768)), ([], ["The ring is back."]))
+
     def test_the_maps_name_heads_its_entries(self):
         self.write("sl", [])
         self.assertEqual(journal.region_name(17, "sl"), "Far Shore")
         self.assertEqual(journal.region_name(17, "wotr"), "Area 11h")
         self.assertEqual(journal.region_name(0x29, "sl"), "The slave pens")
+
+    def test_a_new_maps_autosave_in_the_sequel_says_its_name(self):
+        """It said "Area 47h" (2026-12-23), in the sequel's short names too: cut where its row ends."""
+        self.assertEqual(ravlog.region_short(17), "Area 11h")
+        areaquests._maps.clear()
+        self.write("wotr", [])
+        self.assertEqual(ravlog.region_short(17), "Far Shore")
+        self.assertEqual(ravlog.region_short(0x38), "Mines 1")
 
     def test_a_changed_or_broken_map(self):
         own = len(quests.SL_QUESTS)

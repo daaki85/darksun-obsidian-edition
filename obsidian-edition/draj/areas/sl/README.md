@@ -2,13 +2,14 @@
 
 Three maps for a chapter after the last battle, what leads to them, and the game's own slave pens as they are after the
 war. All of it has its people and can be played from the way in to the endings. It stays here, outside the Loader's search
-path and the release zip, until it opens to players.
+path and the release zip, until it opens to players. The three were made as 17, 23 and 32 and moved past the game's own
+numbers on 2026-12-23, so a player's own map on one of those still loads. Logs from before that day use the old numbers.
 
 | Slot | Layout | Built from | Sky |
 | --- | --- | --- | --- |
-| 17 | `draj-market.json` | Area 11's houses in the arena's colors, under the arena's own front | Open |
-| 23 | `draj-villa.json` | Area 11's houses again, as the house's front court in the market; the pool is area 41's | Indoors |
-| 32 | `draj-pyramid.json` | Area 28's walls in the arena's red | Indoors |
+| 46 | `draj-market.json` | Area 11's houses in the arena's colors, under the arena's own front | Open |
+| 47 | `draj-villa.json` | Area 11's houses again, as the house's front court in the market; the pool is area 41's | Indoors |
+| 48 | `draj-pyramid.json` | Area 28's walls in the arena's red | Indoors |
 | 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
 | 41 | `draj-pens.json` | The game's own slave pens, half empty after the war | As the game has it |
 | 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel | As the game has it |
@@ -174,6 +175,6 @@ The king's three rooms past the bars can't be entered, so Check area finds no pa
 both coffins, in the villa and the pyramid has its own `loot`: a copy left as it is would hold the game's own armor and
 arrows again. The two weapon racks keep theirs.
 
-To try them, copy the JSON files into `areas/sl/`, start the game, and use `playtest/startat.py 17` (or 23, 32).
+To try them, copy the JSON files into `areas/sl/`, start the game, and use `playtest/startat.py 46` (or 47, 48).
 For the way in, set the war as won first, once the save has loaded: `playtest/gameflags.py 138=1`.
 Take the copies out again before the tests and any commit.

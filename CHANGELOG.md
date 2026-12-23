@@ -63,11 +63,29 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**No yellow paint from bone, ring and studded armor** (both games, #1417, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
+shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
+turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
+gold in leather. **Dev**: `BONE_SHADES`, `LEATHER_SHADES` (`spritegear.py`), `test_no_gold_in_bone_or_leather`.
+
+**Spells of its own for a creature of the area editor's** (both games, #1409, branch `claude/creature-spells`). **New**: **Sheet →
+Magic → Spells of its own** picks a creature's spells one by one, the mod's among them (`areacasts.py`, `areaeditspells.py`):
+up to 7 in Shattered Lands and 15 in Wake. DSCLOG and DSCLOG2 keep a table of them and the computer weighs, aims and casts
+them as the game's: touch spells at a foe beside it, healing on itself at half its hit points. **Fixed: the game**: Harm in
+Shattered Lands left its target 1d4 hit points only in the box's words. It did 3d8+3, the party's too. **Fixed**: an autosave on an
+added map in Wake carries the map's own name, not "Area 47h". **Dark Sun Recompiled needs its lists for both helpers.**
+
 **Lights and music for the area editor, and the rest of Wake's story tools** (#1401, branch `claude/map-lights-music-sky`). **New**, both
 games: **Placement** gives a person a torch or a lantern (`arealights.py`), and **This map** picks the map's music (`areamusic.py`),
 in Wake one track for the map and one for its fights. Wake's added maps get what Shattered Lands' had: an open or roofed sky, the
 two flags that follow the night, and new questions in the game's own talks. DSCLOG2 reads a copy of `DJ.DAT` when a map has music of
 its own, so **Dark Sun Recompiled needs its lists for this DSCLOG2**.
+
+**More story memory for added maps** (both games, #1412, branch `claude/more-story-facts`). **New**: an added map's flags and counters can
+use the free long numbers of the games' scripts too: 416 more yes/no facts in Shattered Lands (752 to 1,168) and 64 more in Wake of
+the Ravager (640 to 704). The editor fills them first, so the single numbers stay for counters, and it now counts the numbers the
+mod's own maps took for themselves. Layouts and saves made before need no change. **Dev**: `areastory.places`, `wholes` and `place`;
+numbers from 200 up in a layout; `gameflags.py n214`. No helper file changes.
 
 **No floating swords** (both games, #1411, branch `claude/weapons-in-the-fist`). **Fixed**: a thin gray hilt showed between the hand and the
 blade of most races, whose hands are smaller than the one the swords were drawn for, and was lost against the ground, so the sword
@@ -249,6 +267,9 @@ layouts**: `"like"` in a sheet lets people of different figures share one of the
 golem brings two Elite Guards and can't be poisoned or held, and more of the king's and Ydris's men wait at the grate.
 **New**: the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak Seller two magic cloaks. **Fixed**: a dozen lines and
 awards out of order, and guards who stood idle after an alarm.
+
+**Draj's three maps are 46, 47 and 48** (#1414, branch `claude/draj-map-numbers`; kept out of players' games). **Changed**: they were
+17, 23 and 32, and a player's own map on one of those would have been left out once Draj opens.
 
 **Kurzak sells weapons** (Shattered Lands, #1362, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40

@@ -288,8 +288,14 @@ class ReadingTests(unittest.TestCase):
         struct.pack_into("<HH", gd.guest.mem, 0x1000 + game.LIVE_NUMBERS, 0x0040, 0x2000)
         struct.pack_into("<h", gd.guest.mem, 0x2000 * 16 + 0x40 + 96 * 2, 4)
         read = quests.read_state(gd)
-        self.assertEqual((read.number(96), read.number(95), read.number(200)), (4, 0, None))
+        self.assertEqual((read.number(96), read.number(95), read.number(200)), (4, 0, 0))
         self.assertTrue(read.holds(N(96, 4)) and read.holds(F(528)) and not read.holds(N(96, 5)))
+        # The scripts' long numbers follow the 200, a half each, once they have their place.
+        struct.pack_into("<HH", gd.guest.mem, 0x1000 + game.LIVE_LONGS, 0x0020, 0x2800)
+        struct.pack_into("<I", gd.guest.mem, 0x2800 * 16 + 0x20 + 7 * 4, 0x80010002)
+        read = quests.read_state(gd)
+        self.assertEqual([read.number(n) for n in (96, 213, 214, 215, 216, 240)], [4, 0, 2, -0x7FFF, 0, None])
+        self.assertTrue(read.holds(quests.B(215, 15)) and not read.holds(quests.B(214, 15)))
 
     def test_the_dice_log_keeps_its_last_reading(self):
         gd = self.game()
@@ -356,7 +362,7 @@ class SaveTests(unittest.TestCase):
         for name in names:
             with self.subTest(name):
                 read = self.reading(name)
-                self.assertEqual((len(read.flags), len(read.numbers)), (101, 400))
+                self.assertEqual((len(read.flags), len(read.numbers)), (101, 480))
                 self.assertEqual(read.number(96), 0)  # (none has left Draj: Notaku not met)
                 for part in quests.listing(read):
                     for q in part:

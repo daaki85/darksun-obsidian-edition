@@ -99,6 +99,7 @@ class TableTests(unittest.TestCase):
                          | {"xp_need_%x" % at for at in ravager.XP_READS}  # (DSCLOG2's own interrupts)
                          | {"item_name_%x" % at for at in ravager.NAME_READS}
                          | {p.name for p in ravspells.program_patches()}  # (the new spells)
+                         | {p.name for p in ravager.PATCHES if p.name.startswith("own_spells_")}  # (site 188)
                          | ravportraits.PATCH_NAMES  # (the talk portraits at Shattered Lands' size)
                          | {p.name for p in ravager.RESTART_PATCHES})  # (the game menu's RESTART)
         self.assertEqual(len({p.name for p in ravager.PATCHES}), len(ravager.PATCHES))
