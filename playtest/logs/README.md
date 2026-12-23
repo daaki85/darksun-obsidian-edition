@@ -917,3 +917,4 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-weapons-in-hand.md) | The party's weapons in the hand while walking and fighting, before and after in both games; the walk no slower |
 | [2026-12-23](2026-12-23-fight-freezes.md) | A computer-run archer with no arrows, the view scrolled in a foe's turn, and questions in the middle of a fight, both games |
 | [2026-12-23](2026-12-23-more-map-numbers.md) | Map numbers up to 98 in both games, tried with a throwaway build: doors, saves, a save with all 98 maps, maps taken away, two maps on one number |
+| [2026-12-23](2026-12-23-story-memory.md) | Story flags and counters in the scripts' long numbers: 416 more facts in Shattered Lands, 64 in Wake; saves, older saves, the party's transfer |

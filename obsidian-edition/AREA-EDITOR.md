@@ -706,7 +706,7 @@ Wake needs the linked SL installation for stock outfit layers.
 ## Give the watch three blades
 
 In **Quest flags**, type `Blades` and press **Add counter**. A counter
-uses one whole saved number. It starts at zero. Add a flag called `Open`
+uses one whole saved number, or two once the single ones are gone. It starts at zero. Add a flag called `Open`
 with **Add flag**. Open **Talk** and try this conversation in Shattered
 Lands. In Wake of the Ravager, replace both occurrences of `1011` with
 `615`. Both numbers name a gythka. Use **If held** to insert the number
@@ -835,7 +835,8 @@ same name.
 The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. One number holds 16 flags, or one counter. The bar's line turns
-amber when less than a tenth is left.
+amber when less than a tenth is left. With no other maps installed there is
+room for 1,168 flags in Shattered Lands and 704 in Wake of the Ravager.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the
