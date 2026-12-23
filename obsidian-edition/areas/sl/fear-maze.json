@@ -2786,7 +2786,7 @@
       "group": "Real",
       "talk": [
         {
-          "text": "Are they dead? We thought you were more of them.",
+          "text": "Those things in the hall, are they dead? We thought you were more of them.",
           "if": "Dark hall",
           "answers": [
             {
@@ -2810,7 +2810,7 @@
       "group": "Real",
       "talk": [
         {
-          "text": "Are they dead? We thought you were more of them.",
+          "text": "Are the shapechangers dead? One of them had my brother's face.",
           "if": "Dark hall",
           "answers": [
             {
@@ -2845,7 +2845,7 @@
       "group": "Real",
       "talk": [
         {
-          "text": "Are they dead? We thought you were more of them.",
+          "text": "Is it over? I can walk. I can run, if you want me to!",
           "if": "Dark hall",
           "answers": [
             {
