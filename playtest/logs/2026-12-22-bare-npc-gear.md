@@ -114,3 +114,6 @@ sacks and only its top was seen. He died and the fight ended as it should. Not s
 
 - `figfilm.py record` puts foes at 1 HP after a third of its time, and a foe not in a fight keeps that: load again before the next film.
 - A click can hit the party member in front of the target: `underpointer.py X Y` says who is there (the last line wins).
+
+Daaki, on the pictures: the bone blade blends into the sand. His sword is an obsidian one now, the blade in the obsidian long sword icon's greys
+(208, 210, 212). Seen on the same square.
