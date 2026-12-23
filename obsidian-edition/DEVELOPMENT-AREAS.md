@@ -450,8 +450,8 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 - **Saving and building.** **Save** writes the layout to `areas/sl/` or `areas/wotr/` beside the
   Loader. The Loader builds it at the next start (with Recompiled, a build made with the current DOS
   helpers). A layout it can't build is left out, with its file and reason under **Started without**,
-  and the game still starts. Two layouts for one area: the first in filename order is built and the
-  next is left out ("it repeats area N", `areas.install`).
+  and the game still starts. Two layouts for one area: the mod's own map is built, or else the first in
+  filename order, and the other is left out ("it repeats area N", `areas.install`).
 
 The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in Shattered
 Lands and 53 and 64 in Wake of the Ravager. Act 1 of the Grey Isles takes 1 (`cliff.json`), 19
@@ -459,8 +459,9 @@ Lands and 53 and 64 in Wake of the Ravager. Act 1 of the Grey Isles takes 1 (`cl
 That leaves ten Shattered Lands numbers for other layouts.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
-numbers and kept objects in saves. Keep a save made outside a new map, and use the same layouts and
-filenames when loading a save made inside one. The Loader adds doors in filename order. A save made
+numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
+another layout, person or trigger added later moves nothing in a save. Keep a save made outside a new map all the
+same, and keep a layout installed while a save made inside it is in use. The Loader adds doors in filename order. A save made
 before a door was added has the old triggers for the area where it was made: **leave and re-enter
 that area** to see the door.
 
@@ -866,6 +867,9 @@ The view reads the installed game and cannot change it.
   Only the rules described under **Borrow pictures from the other game** apply.
   **Restore stock** removes this placement's
   changes. The game must already treat the object as a container.
+- A creature who starts peaceful or talking may carry `loot` once a `fight` or an `ambush` names its group, or its own
+  talk or reactions fight. The items are added to those it already has, so don't list what the game's own creature
+  carries (`playtest/npcgear.py` lists it). An empty `gear`, `{}`, takes that away: a townsman with empty hands.
 - **Triggers** adds entries to `triggers`. Each has a `rect` array giving
   column, row, width and height in squares and an `actions` list. Drag the
   orange marker in the area to move it. Shift-click to work underneath.
@@ -954,6 +958,13 @@ on `attacked` brings the neighbours into the fight: set a flag so that the cry
 comes once. An ambush group isn't on the map until its trigger runs: `spawn` it as
 `foe` first to bring it into such a fight, as the giants' chief does.
 
+A line that starts a fight and has no answers waits for a click first: the fight's start wipes the box. A merchant's
+`face` is shown in the shop too; without one the shop shows whoever spoke last.
+
+The game keeps one character sheet for each own word (sheet offset 16, Wake 14), and only so many: past them a creature
+is not made at all (a slave of Draj's market went missing). `share_sheet` gives placements of one creature with the same
+sheet changes one word, as the game's own guards have, so give a group one set of changes.
+
 Sight is command 1Bh, as the caravan's guards use it (SL MAS 26). Both
 blows come from 65h, one script a creature, so the builder joins them and
 the group's death counter in one. The creature's status tells them apart
@@ -968,9 +979,26 @@ its working copy, starting at unused object 20000. The map's ETAB points to
 those copies. The original objects and every other placement retain their
 own inventory and behaviour. New routines get separate GPL chunks and GPLI
 entries at offset 1. The area script registers the events before its final
-end command. Existing code keeps its offsets. Keep the same set and order
-of layout files and scripts while using saves from that area. Changing the
-order can change object and entry numbers.
+end command. Existing code keeps its offsets.
+
+A save names a talk or trigger by its row number in GPLI, a person by an object
+number, a door by its pair of numbers and a search by a bit, so each part of a
+map keeps its numbers from one
+start to the next, whatever is added before it (`areanumbers.py`). The games
+look a row up by its number and gaps do no harm (SL 69BA7h, Wake 71660h).
+The numbers of the maps that ship are in `areas/sl-numbers.json`, with their file names. **After a
+change to a shipped map**, bring them up to date and commit the file:
+
+```
+python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER
+```
+
+A player's own maps have theirs in `dos/sl-area-numbers.json` (`wotr` for
+Wake of the Ravager), in ranges of their own. A number is never given to
+another part. A talk or trigger taken away leaves a row that runs nothing.
+Someone moved keeps their number. Someone taken away doesn't leave an object:
+a save made beside them may show a gap or worse, so hide a person of a shipped
+map with a flag instead of taking them out.
 
 ### Sharing saved numbers
 
@@ -1047,7 +1075,7 @@ before `fight` and guard the trigger with `unless` that flag.
 
 A Search once object without a `flag` of its own marks itself with a bit
 of the layout's `Finds 0` word (`Finds 1` past sixteen searches, and so on),
-in the order the searches are placed: a word each ran SL's free words out
+which it keeps from start to start (`areanumbers.py`): a word each ran SL's free words out
 once Acts 3 and 4 were placed (2026-12-22). A layout that names a search's
 word under `counters` (`Used <x> <y>`, or `Used <x> <y> <object>` for
 searches sharing an anchor) keeps that word, for saves made with it.
@@ -1190,6 +1218,12 @@ Slots start at object and icon 4600. Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
 the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.
+The party transfer to Wake reads these back (`areaitems.sl_made`: the
+layouts and the sidecar's slots, then the Loader's copy of GPLDATA.GFF).
+Each name crosses (`ravitems.Names`). A modified type takes the first
+sequel type that fits it in material, slot, damage dice, AC and armour
+bit (`ravitems.area_type`): a weapon of the kind its name says, else its
+base's type where that fits, else one of its base's kind, else its base's.
 Neither DOS helper is changed. See [the creature survey](../reports/round-7-records.md)
 for offsets. Edit only recognised fields on a private RDFF. Scripts
 keep using their own engine's native field selectors. Wake's resistance

@@ -17,7 +17,7 @@ The Trustee's script is then longer than the game's buffer for scripts allows (1
 less some): the Loader's copy of the game has a bigger one (gamepatch.SCRIPT_BUFFER).
 """
 
-from typing import Callable, NamedTuple, Optional, Sequence
+from typing import Callable, NamedTuple, Optional, Sequence, Union
 
 from . import gamepatch, gpl, kalzith, semyon, vulture
 from .kalzith import _Script
@@ -156,9 +156,10 @@ def _answer(s: _Script, ask: Ask) -> None:
 
 
 def with_asks(script: bytes, field_types: bytes, first: str, asks: Sequence[Ask],
-              before: Optional[str] = None, original: Optional[bytes] = None) -> bytes:
+              before: Union[str, tuple, None] = None, original: Optional[bytes] = None) -> bytes:
     """SCRIPT with ASKS in its menu whose first question is FIRST (once; unchanged without it):
-    after its last question about someone, or just before the reply BEFORE. ORIGINAL: the game's
+    after its last question about someone, or just before the reply BEFORE (its words, or the
+    variable holding them). ORIGINAL: the game's
     script SCRIPT was made from by an earlier call (its commands are where they were, but the
     jumps put over two of them don't decode as a whole), to find the menu in."""
     if gpl.encode_expr(("str", asks[0].text)) in script:
@@ -201,7 +202,8 @@ def with_asks(script: bytes, field_types: bytes, first: str, asks: Sequence[Ask]
         at = 1 + max(i for i, r in enumerate(replies)
                      if r["text"][0] == "str" and str(r["text"][1]).startswith(QUESTION))
     else:
-        at = next((i for i, r in enumerate(replies) if r["text"] == ("str", before)), None)
+        last = ("str", before) if isinstance(before, str) else before
+        at = next((i for i, r in enumerate(replies) if r["text"] == last), None)
         if at is None:
             return script
     for ask in asks:

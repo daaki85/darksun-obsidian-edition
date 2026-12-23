@@ -240,8 +240,8 @@ class WorldGearTests(unittest.TestCase):
 
     def test_mend_items(self):
         """A saved game's Flame Blade (an obsidian long sword +1 of the name's entry) made the
-        Searing Blade wherever it is, once, and its Grey's Scale with no plus made +2; any other
-        obsidian long sword, and a piece already +2, left alone."""
+        Searing Blade wherever it is, once, and its Grey's Scale with no plus made +2, and
+        its Chitinward +1 made plain; any other obsidian long sword, and a piece as it is now, left alone."""
         from dsloader import greyscale
         from unittest import mock
         from dsloader import ring
@@ -254,7 +254,9 @@ class WorldGearTests(unittest.TestCase):
         grey = bytearray(21)
         struct.pack_into("<H", grey, game.ITEM_TYPE, greyscale.ARMS_TYPE)
         records = [bytearray(old), bytearray(plain), bytearray(worldgear.SEARING_BLADE), grey,
-                   bytearray(greyscale.plus2(bytes(grey)))]
+                   bytearray(greyscale.plus2(bytes(grey))), *map(bytearray, worldgear.CHITINWARD)]
+        records[5][game.ITEM_PLUS] = records[6][game.ITEM_PLUS] = 1
+        struct.pack_into("<H", records[5], 6, 10000)
 
         class Guest:
             def write(self, at, data):
@@ -273,11 +275,12 @@ class WorldGearTests(unittest.TestCase):
         class Game:
             guest = Guest()
         with mock.patch.object(ring, "Items", Items):
-            self.assertEqual(worldgear.mend_items(Game()), 2)
+            self.assertEqual(worldgear.mend_items(Game()), 4)
             self.assertEqual(bytes(records[0]), worldgear.SEARING_BLADE)
             self.assertEqual(bytes(records[1]), plain)
             self.assertEqual(records[3][game.ITEM_PLUS], greyscale.PLUS)
             self.assertEqual(records[3], records[4])
+            self.assertEqual(tuple(map(bytes, records[5:])), worldgear.CHITINWARD)
             self.assertEqual(worldgear.mend_items(Game()), 0)
 
     def test_kin(self):
@@ -402,6 +405,9 @@ class WorldGearTests(unittest.TestCase):
         """The Chitinward's arms on the Wyrm School's thri-kreen Guardian (with Ironbulwark) and its legs on
         Skycutter's Gemfields thri-kreen; the chest the champions' Tohr-kreen's alone (the user's, 2026-12-08)."""
         chest, arms, legs = worldgear.CHITINWARD
+        # (no plus, and AC 1 each as leather's: the user's, 2026-12-22)
+        self.assertEqual([p[game.ITEM_PLUS] for p in worldgear.CHITINWARD], [0, 0, 0])
+        self.assertEqual([npcitems.TYPES[t - game.GAME_TYPES][0x12] for t in game.KREEN_TYPES], [1, 1, 1])
         holders = lambda item: [(g.name, g.objects, g.region, g.clone) for g in worldgear.GIFTS + worldgear.MAGIC
                                 if item in g.items]
         self.assertEqual(holders(arms), [("Guardian", (worldgear.GUARDIAN,), worldgear.BALKAZARS, None)])
@@ -544,12 +550,14 @@ class DataTests(unittest.TestCase):
 
     def test_switches(self):
         """The plain weapons, the magic ones (and the cloak's object), the bone scale set: each by
-        its switch."""
-        from dsloader import bonescale, dataitems as d
+        its switch. What Kurzak sells is made whatever is on."""
+        from dsloader import bonescale, dataitems as d, kurzakweapons
+        kurzaks = set(kurzakweapons.object_chunks(self.chunks, {}))
+        self.assertIn(("RDFF", kurzakweapons.PICK), kurzaks)
         none = worldgear.data_chunks(self.chunks, {"world_gear": False, "world_magic": False, "pens_gear": False})
-        self.assertEqual(none, {})
+        self.assertEqual(set(none), kurzaks)
         pens = worldgear.data_chunks(self.chunks, {"world_gear": False, "world_magic": False})
-        self.assertEqual(set(pens), {("RDFF", 1564)})
+        self.assertEqual(set(pens) - kurzaks, {("RDFF", 1564)})
         self.assertEqual([icons.which(r) for r in d.items_of(pens[("RDFF", 1564)])[2:]], [None, None, "Bone Helm"])
         self.assertEqual([r[:2] for r in d.items_of(pens[("RDFF", 1564)])[2:4]], [bonescale.ARM[:2], bonescale.LEG[:2]])
         magic = worldgear.data_chunks(self.chunks, {"world_gear": False, "pens_gear": False})

@@ -589,14 +589,17 @@ LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)
 
 
-def with_entry(entries: bytes, script: int = SCRIPT, place: int = START) -> bytes:
+def with_entry(entries: bytes, script: int = SCRIPT, place: int = START, number: Optional[int] = None) -> bytes:
     """The game's table of script entry points with his talk's (once). A save keeps each talk
     command as its entry's number, and loading turns the number back into place and script: one
-    not in the table is saved as 0 and comes back as entry 0, a dead one."""
+    not in the table is saved as 0 and comes back as entry 0, a dead one. NUMBER: the entry's own, else the
+    next after the table's last."""
     table = [ENTRY.unpack_from(entries, i) for i in range(0, len(entries) - ENTRY.size + 1, ENTRY.size)]
     if any(e[1:] == (place, script) for e in table):
         return entries
-    return entries + ENTRY.pack(max((e[0] for e in table), default=-1) + 1, place, script)
+    if number is None:
+        number = max((e[0] for e in table), default=-1) + 1
+    return entries + ENTRY.pack(number, place, script)
 
 
 def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
@@ -686,6 +689,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     out.update(ag.retold_chunks(chunks, field_types, out))
     from . import kurzak  # Kurzak noticing Legcrusher is gone (kurzak.py): always
     out.update(kurzak.script_chunks(chunks, field_types, out))
+    from . import kurzakweapons  # Kurzak, bribed, sells another weapon for a broken one (kurzakweapons.py): always
+    out.update(kurzakweapons.script_chunks(chunks, field_types, out))
     if champions:  # the champions' bout after Scar's death (champions.py; their objects in the objects' copy)
         from . import champions as ch
         out.update(ch.script_chunks(chunks, field_types, out))

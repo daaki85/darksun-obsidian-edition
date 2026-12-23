@@ -320,7 +320,7 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
     counterpart, or the money bag when there is none or the counterpart has no record (ITEMS.BIN
     pairs a few SL objects with sequel objects that are only a picture, as 1572 with 2228:
     CHARTRAN gives those the money bag too)."""
-    from . import greyscale
+    from . import greyscale, worldgear
     spell = None
     if sequel.loader and is_scroll(rec):
         spell = scroll_spell(rec)
@@ -333,6 +333,8 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
         new = sequel.counterparts.get(sl_object(rec), MONEY_BAG)
     if sequel.loader and greyscale.is_plain(rec):  # (a save from before 2.21.8, not opened in the game since
         rec = greyscale.plus2(rec)  # (worldgear.mend_items): its Grey's Scale +2 as Shattered Lands has it now, #1254)
+    elif sequel.loader and worldgear.is_old_chitinward(rec):  # (... and its Chitinward plain)
+        rec = worldgear.plain_chitinward(rec)
     if ("RDFF", new) not in sequel.objects:
         new, spell = MONEY_BAG, None
     out = bytearray(sequel.record(new))
@@ -772,6 +774,10 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     pairs, typed = loader_pairs(sequel, sl_objects, sl_table, table)
     sequel = sequel._replace(counterparts=pairs)
     need = lacking(save, sequel)
+    from . import areaitems  # (the Grey Isles layouts' own types and names, which the game's tables lack)
+    made, area_names = areaitems.sl_made(dos_dir, sl_objects, sl_table)
+    types = ravitems.type_map(typed, sl_objects, sequel.objects)
+    area = ravitems.area_types(made, types, sl_table, table, area_names)
     kept = ravager.read_added(dos_dir, strict=True)  # (an unreadable one stops the transfer: rewritten, it would lose
     #   the items of every earlier transfer)
     names_text = kept.get(ravitems.NAMES_CHUNK, b"")
@@ -780,7 +786,7 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     # a stale one is made anew too)
     old_pairs = {sl: ravitems.own_object(sl) for sl, rec in need.items()
                  if all((kind, ravitems.own_object(sl) or -1) in kept for kind in ravitems.OBJECT_KINDS)
-                 and not ravitems.stale(kept, ravitems.own_object(sl), rec, sl_table, table)}
+                 and not ravitems.stale(kept, ravitems.own_object(sl), rec, sl_table, table, area, area_names)}
     need = {sl: rec for sl, rec in need.items() if sl not in old_pairs}
     failed: List[Tuple[int, str]] = []
     pairs = dict(old_pairs)
@@ -791,12 +797,11 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
         resources = read(game_file(folder, ravager.RESOURCE_FILE))
         regions = ravitems.region_palettes(folder)
         names = ravitems.Names(sl_names, resources[("TEXT", 1000)],
-                               [n for n in names_text.split(b"\n") if n])
-        types = ravitems.type_map(typed, sl_objects, sequel.objects)
+                               [n for n in names_text.split(b"\n") if n], area_names)
         numbers = [r.number for k, v in added.items() if k[0] == "RDFF" for r in dataitems.records(v)[0]]
         new_pairs, chunks, failed = ravitems.make(need, sl_objects, sequel.objects, types, names, sl_palette,
                                                   ravitems.stable_colours(resources, regions), table,
-                                                  max(numbers + [ravitems.ITEM_NUMBER_FIRST - 1]) + 1, sl_table)
+                                                  max(numbers + [ravitems.ITEM_NUMBER_FIRST - 1]) + 1, sl_table, area)
         pairs.update(new_pairs)
         added.update(chunks)
         out = dict(added)
@@ -962,7 +967,9 @@ def transfer(save_path: str, folder: str, sl_dir: str, dos_dir: str, rng=None, r
     rng = rng or random.Random()
     with open(game_file(sl_dir, "GPLDATA.GFF"), "rb") as f:
         gpl = read_gff(f.read())
-    names = ravitems.Names(next(v for k, v in sorted(gpl.items()) if k[0] == "NAME"), b"")
+    from . import areaitems
+    names = ravitems.Names(next(v for k, v in sorted(gpl.items()) if k[0] == "NAME"), b"",
+                           area=areaitems.sl_made(dos_dir, {}, b"")[1])  # (the report's names of the Isles' items)
     months = roll_gap(rng)
     moved, failed = take_party(save_path, folder, sl_dir, dos_dir, months, rng, replace)
     return player_report(moved, months, failed, lambda e: names.sl_name(e).decode("latin1"))
