@@ -80,8 +80,8 @@ OWN: Dict[int, str] = {
          "fails its saving throw is destroyed.",
     104: "LEVEL DRAIN:  The creature touched loses two levels: -4 to saves, easier to hit. Kills one of 1st "
          "level, or of no more levels than 1 + those drained before.",
-    109: "PRISMATIC SPHERE:  A barrier of seven colors rises where aimed. A creature caught in it takes "
-         "10d8, half on a save, and may be turned to stone or slain.",
+    109: "PRISMATIC SPHERE:  A barrier of seven colors rises where aimed. Foes caught in it may be "
+         "turned to stone or slain. All in it take 10 to 80 pts a round.",
     105: "METEOR SWARM:  Fiery meteors burst over a wide area: each creature in it takes 10 to 40 pts of fire "
          "damage, half on a saving throw.",
     107: "MORDENKAINEN'S DISJUNCTION:  Dispel Magic over a wide area: spells on every creature in it, "

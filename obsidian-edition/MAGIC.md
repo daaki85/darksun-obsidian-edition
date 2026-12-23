@@ -658,8 +658,11 @@ monsters' alone: no character learns it.
 *Without the mod:* Magical Plague and Disruption could not be cast anywhere ("out of range"), Wall of Ash
 drew no wall, Reverse Winds and Rift did nothing.
 
-**The sequel's 7th to 9th-level wizard spells the mod puts right** (the others work as the game has them):
+**The sequel's 6th to 9th-level wizard spells the mod puts right** (the others work as the game has them):
 
+- **Flesh to Stone** (6th): a creature that fails its save against spells is turned to stone and loses every turn until
+  the fight ends. A foe of stone still has to be struck down before the fight can end. In the game the stone wore off at once.
+  **Stone to Flesh** (6th) frees someone turned to stone.
 - **Bigby's Clenched Fist** summons Bigby's Fist, a fist of force with its own figure, that fights for the
   caster at its whole level (the game summoned a Magma Golem).
 - **Monster Summoning VI and VII** each roll on their own list of monsters (the game always sent a Magma
@@ -677,8 +680,11 @@ drew no wall, Reverse Winds and Rift did nothing.
 - **Level Drain**: the creature loses two levels (−4 to saves, easier to hit); in the game it lost none.
 - **Mordenkainen's Disjunction**: Dispel Magic over a wide area, friend and foe alike (the game's could not
   be cast anywhere).
-- **Prismatic Sphere**: a barrier of the seven colours where aimed, 10d8 to a creature in it (half on a
-  save), which may be turned to stone or slain (the game's quit to DOS).
+- **Prismatic Wall** (8th): a foe that crosses it takes 20, 40 and 80 damage (half on a save each), then a poison that kills
+  (10 damage on a save), and then it saves or is turned to stone, as by Flesh to Stone. In the game the poison killed whether the
+  creature saved or not. Your party is spared.
+- **Prismatic Sphere** (9th): a barrier of the seven colours where aimed (the game's quit to DOS). A foe caught in it goes
+  through the wall's layers. Anyone in it at a round's start takes 10d8, with no save, your party too.
 
 **The 6th-level spells** are the mod's, for priests of 11th level and up (with
 the **New spells** switch on), after AD&D's and Wake of the Ravager's. A cleric or druid gets them

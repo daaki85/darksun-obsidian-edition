@@ -1173,6 +1173,19 @@ asked for it, so a creature turned to stone went on fighting. `petrified_acts`, 
 stone does nothing and its turn is passed over. The helper keeps it from [attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity)
 (`AOO_BARRED`, `aoo.threats`). Its saves and the blows on it are as before.
 
+**Flesh to Stone's stone lasts.** Its record (79) gave Petrified for 0d1 + 0 minutes, so the effect went as it came. Prismatic
+Wall's and Prismatic Sphere's last layer is a cast of 79 too (7F525h). `flesh_to_stone_lasts` makes the time's unit -9999, "until
+cured", as the Spray's blue ray. Stone to Flesh (78) gives Petrified for no time as well and is right so: the game takes an
+effect off a creature before it gives the same one again (7F95Fh), so the old stone goes and the new one ends at once
+(`RavGameData.effect_records` leaves it out, so the dice log says only that the stone ended).
+
+The wall's layers (7F409h) are casts of the wall's own record (100) with 20, 40 and 80 points and a poison of 20 that slays, then
+the 79, for a foe only. Each round the area does its own record to whoever stands in it, the party too: 1 point for the wall's 1d0, 10d8
+with no save for the sphere's (109). Both records gave Petrified a turn a level, so every failed layer, and a round in the sphere,
+turned to stone once stone held: `prismatic_wall_layers` and `prismatic_sphere_layers` take it out. Its poison slew every creature it took a point from, saved or not (`test al,1` at 7F4F8h asks
+for damage done, and a save only halves the 20), so none came to the stone: `prismatic_wall_poison` gives the damage the game's
+"death on a failed save" (800h) and `prismatic_wall_saved` passes over the slaying.
+
 ## New items
 
 ([In the features page](FEATURES.md#new-items).)
