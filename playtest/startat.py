@@ -13,6 +13,8 @@
 #   sh ravload.sh ravager-roost; python3 startat.py --rav 0x3C 39 24        (the sequel's mosaic museum)
 #   python3 startat.py --rav 0x3F 63 14 --long 13=14000                     (the Volcano Core, its countdown started:
 #                                                                            without it the volcano erupts in seconds)
+#   python3 startat.py --rav 0x37 44 44 --run 259101b48f018f2c8f2c8f068f00  (no move: Solurnis, object 436 (1B4h), put
+#                                                                            at square (44, 44) of the area the party is in)
 #   python3 startat.py 7 78 37 --clear                                      (SL's wilderness, its wandering foes rolled
 #                                                                            afresh: without it the last ones stay)
 #
@@ -244,6 +246,8 @@ def main():
     ap.add_argument('--shot', metavar='PNG', help='a picture of the game window once there')
     ap.add_argument('--long', metavar='N=V', help="the scripts' long number N made V first (the sequel's volcano: 13=14000)")
     ap.add_argument('--clear', action='store_true', help="SL's wandering foes cleared first, as a map's own exit does")
+    ap.add_argument('--run', metavar='HEX', help="these script commands run in place of the move (someone put on the map: "
+                    "25h, object, count, column, row, side and all)")
     ap.add_argument('--no-step', action='store_true', help="the triggers put only: the step is the tester's")
     a = ap.parse_args()
     if a.list or not (a.area or a.prepare):
@@ -260,7 +264,8 @@ def main():
         sys.exit('--clear is for Shattered Lands (the sequel has no script 99 of wandering foes)')
     script = next_script(gm)
     write_jump(gm, script, (set_long(*map(int, a.long.split('='))) if a.long else b'')
-               + (leave_wilderness() if a.clear else b'') + jump(region, col_to, row_to))
+               + (leave_wilderness() if a.clear else b'')
+               + (bytes.fromhex(a.run) + EXIT if a.run else jump(region, col_to, row_to)))
     print(f'{gm.name}: GPL {script} moves the party to {what}, square ({col_to}, {row_to})')
     g, pid, ds, load = attach(gm)
     quiet_saves()

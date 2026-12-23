@@ -86,15 +86,17 @@ EFFECTS: Dict[str, object] = {
     "POWER_EFFECT_NAMES": {69: "Paralysing attack", 27: "Disease attack", 71: "Poison attack"},
 }
 # Its effects' names: 31-byte records in the program's data at load + 3C870h (its file's 41A70h), the
-# name in the first 29 bytes, EFFECT_COUNT_ALL of them (some numbers unused: an empty name)
-EFFECT_RECORDS, EFFECT_RECORD, EFFECT_COUNT_ALL = 0x3C870, 31, ravspells.WARD_EFFECT + 1  # (113 the game's, then the new spells')
+# name in the first 29 bytes, OWN_EFFECTS of them the game's (some numbers unused: an empty name)
+EFFECT_RECORDS, EFFECT_RECORD, OWN_EFFECTS = 0x3C870, 31, ravspells.GRACE_EFFECT  # (the new spells' are past them)
 
 
 def effect_names(guest, load: int) -> Dict[int, str]:
-    """The sequel's effect names by number, as its program holds them ({} if they don't read as names)."""
-    data = guest.read(load * 16 + EFFECT_RECORDS, EFFECT_RECORD * EFFECT_COUNT_ALL)
-    out = {}
-    for n in range(EFFECT_COUNT_ALL):
+    """The sequel's effect names by number, as its program holds them ({} if they don't read as names), and the new
+    spells' (ravspells.EFFECTS), which aren't in its table: DSCLOG2's FX_SETUP has them in a copy of its own, since
+    the monsters' special powers left to use start right after the game's 113."""
+    data = guest.read(load * 16 + EFFECT_RECORDS, EFFECT_RECORD * OWN_EFFECTS)
+    out = {n: name.decode("ascii") for n, (name, _) in ravspells.EFFECTS.items()}
+    for n in range(OWN_EFFECTS):
         raw = data[n * EFFECT_RECORD:n * EFFECT_RECORD + 29].split(b"\0", 1)[0]
         if not all(32 <= c < 127 for c in raw):
             return {}
@@ -1335,6 +1337,7 @@ class RavGameData(game.GameData):
                 reach *= 2
         return reach or 1
 
+    ARACHNIDA_POWER = 176
     DISPLACEMENT_POWER, DISPLACEMENT_WORD = 250, RAV_ITEM_POWER  # (SL's displaced, by the sequel's numbers)
 
     def save_protection(self, creature: int, spell: int) -> List[Tuple[int, str]]:
@@ -1409,7 +1412,7 @@ class RavGameData(game.GameData):
         category, kinds = struct.unpack_from("<H", rec, 0x11)[0], struct.unpack_from("<H", rec, 0x1A)[0]
         mine, theirs = self._effect_ids(target), self._effect_ids(caster)
         caster_sheet = self.sheet(ci) if ci is not None else b""
-        out = self.save_protection(ti, spell)  # (DSCLOG2's PROT_SAVE, then its KIT_SAVE)
+        out = self.save_protection(ti, spell) + self.arachnida(ti, save)  # (DSCLOG2's PROT_SAVE, then its KIT_SAVE)
         from . import kits
         for kid in self.kit_ids(ti):
             if kits.save(kid, spell, kinds):
@@ -1557,10 +1560,10 @@ class RavGameData(game.GameData):
         names = self._name_list()
         if 1 <= name_index <= len(names) and names[name_index - 1]:
             return names[name_index - 1]
-        if ravager.NAMES_GAME <= name_index < ravager.NAMES_GAME + ravager.NAMES_ROOM:
+        if ravager.NAMES_GAME <= name_index < ravager.NAMES_GAME + ravager.NAMES_ROOM and name_index != ravager.NO_NAME:
             table = self.mod_names if self.mod_names is not None else ravager.item_names()
             at = (name_index - ravager.NAMES_GAME) * ravager.NAME_KEPT
-            end = len(table) if name_index == ravager.NAMES_GAME + ravager.NAMES_ROOM - 1 else at + ravager.NAME_KEPT
+            end = at + ravager.NAME_KEPT * (2 if name_index == ravager.LONG_NAME else 1)
             raw = table[at:end].split(b"\0", 1)[0]
             if raw and game.plain_name(raw):
                 return raw.decode("ascii")
@@ -1829,7 +1832,7 @@ class RavDiceLog(dicelog.DiceLog):
         if count >= 160:  # previous helper has the same first 160 rows
             # Older helpers have no continuation row. Never write a partial string.
             size = min(count, ravager.NAME_STORAGE_ROWS) * ravager.NAME_KEPT
-            if count == ravager.NAMES_ROOM:
+            if count == ravager.LONG_NAME + 1 - ravager.NAMES_GAME:
                 size -= ravager.NAME_KEPT
             self.guest.guest.write(at, names[:size])
 
@@ -1959,6 +1962,8 @@ class RavDiceLog(dicelog.DiceLog):
         span = nighttint.LIGHT_BYTES
         if self._rav_night.world_capable:
             span += 5 + len(nighttint.worldlights.EMPTY)
+        if self._rav_night.dark_capable:
+            span = nighttint.TAIL_SPAN
         with self._writable([(at, span), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
             self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
     _rav_night: Optional[nighttint.NightTint] = None
@@ -2653,8 +2658,8 @@ class RavDiceLog(dicelog.DiceLog):
 
     def in_winds(self, combatant: Optional[int]) -> bool:
         """Whether COMBATANT is in Reverse Winds' swirl (DSCLOG2's RW_NOW or RW_LAST: WW_GATE's marks, this round's and
-        the last's)."""
-        if combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(RW_HDR_END):
+        the last's), never out of a fight: the shot that starts one comes with the last fight's marks still up."""
+        if not self.game.fight_on() or combatant is None or not 0 <= combatant < RW_BITS * 8 or not self.header_holds(RW_HDR_END):
             return False
         seg, = struct.unpack("<H", self.guest.read(self.tsr_hdr + dicelog.TSR_TAIL_SEG, 2))
         off, = struct.unpack("<H", self.guest.read(self.tsr_hdr + RAV_RW_OFF, 2))
@@ -2734,26 +2739,26 @@ class RavDiceLog(dicelog.DiceLog):
         finally:
             itemgate.release(self.game)
 
-    _chitinward_at = None
+    _items_mended_at = None
 
-    def _mend_chitinward(self) -> None:
-        """A saved game's Chitinward pieces as they are now (ravgear.mended_shell), in every item record, under the
-        item gate: the greater set +1 (it was +2) on its own objects (before #496 the lesser set's), a transferred
-        lesser one with no plus (it was +1)."""
+    def _mend_items(self) -> None:
+        """A saved game's items as they are now (ravgear.mended), in every item record, under the item gate: the
+        greater Chitinward +1 (it was +2) on its own objects (before #496 the lesser set's), a transferred lesser
+        one with no plus (it was +1); the drawn gear (ravgear.ART) and the Fine Bow on their own objects."""
         from . import icons, ravgear
         gd = self.game
         if gd is None or self.tsr_hdr is None:
             return
         area = (self._party_changed_at, gd.region())
-        if self._chitinward_at == area:
+        if self._items_mended_at == area:
             return
         base = game.far_pointer(self.guest, gd.ds, game.ITEMS_PTR)
         if not base:
             return
         table = self.guest.read(base, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
-        if not any(ravgear.mended_shell(table[i:i + game.ITEM_SIZE])
+        if not any(ravgear.mended(table[i:i + game.ITEM_SIZE])
                    for i in range(0, len(table) - game.ITEM_SIZE + 1, game.ITEM_SIZE)):
-            self._chitinward_at = area
+            self._items_mended_at = area
             return
         # Only install picture numbers present in the running build (the SL files supply them).
         try:
@@ -2767,7 +2772,7 @@ class RavDiceLog(dicelog.DiceLog):
             # a seller's (ravgear.chunks keeps the old numbers drawable meanwhile, so nothing shows a hole).
             for index in range(itemgate.ITEM_RECORDS):
                 record = items.item(index)
-                mended = ravgear.mended_shell(record)
+                mended = ravgear.mended(record)
                 if mended is None:
                     continue
                 at = items.items + index * game.ITEM_SIZE
@@ -2782,7 +2787,7 @@ class RavDiceLog(dicelog.DiceLog):
                 with self._writable([(at + ravgear.ITEM_VALUE, 2), (at + ravgear.ITEM_PLUS, 1)]):
                     self.guest.write(at + ravgear.ITEM_VALUE, struct.pack("<H", value))
                     self.guest.write(at + ravgear.ITEM_PLUS, bytes([plus]))
-            self._chitinward_at = area
+            self._items_mended_at = area
         finally:
             itemgate.release(gd)
 
@@ -3351,7 +3356,7 @@ RavDiceLog.PASS = (
     _take("torch_fuel"),
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
-    _own("chitinward", lambda log, now, loading: log._mend_chitinward(), dicelog.LOADED, says=False),
+    _own("saved_items", lambda log, now, loading: log._mend_items(), dicelog.LOADED, says=False),
     _take("mend_saves"),  # (a loaded party's saves as the game's routine puts them: savemend)
     _take("festival"),  # (a festival's day: tyrcalendar.festival_line)
     _take("empty_lists"),  # (empty item lists an earlier Loader left: ring.mend_empty_lists)

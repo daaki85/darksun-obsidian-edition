@@ -18,7 +18,7 @@ log's pass): by its type's kind (TYPE_FLAGS) and where it is worn (TYPE_WORN), i
 is free: the best melee weapon (its plus) in the right hand, a shield in the left, or else a
 second melee weapon there (neither with a weapon that takes both hands); a missile weapon in the missile slot, its ammunition in the ammunition
 slot; chest, arm, leg armour and a helm in theirs, and a cloak, a belt, boots, an amulet and up to
-two rings (the game wasn't seen to put those on: they are worn as the party's are, and count by
+two rings, and a lantern of continual light or darkness (the game wasn't seen to put those on: they are worn as the party's are, and count by
 the same rules, a cloak of protection with a shield none under AD&D's). Keys, food, scrolls and
 the rest stay in the pack. Nothing is moved that the game has put in place already.
 """
@@ -26,7 +26,7 @@ the rest stay in the pack. Nothing is moved that the game has put in place alrea
 import struct
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from . import game, itemgate, pickpocket, restrict, ring, wornpower
+from . import game, itemgate, lightart, pickpocket, restrict, ring, wornpower
 
 ARM, AMMO, MISSILE, RIGHT, FINGER, WAIST, LEGS, HEAD, NECK, CHEST, LEFT, FINGER2, CLOAK, FOOT = range(14)  # (the game's slots)
 TYPE_FLAGS, TYPE_WORN = restrict.TYPE_FLAGS, pickpocket.TYPE_WORN
@@ -66,6 +66,9 @@ def plan(items: Sequence[Tuple[int, bytes, bytes]], taken: Set[int], both_held: 
             finger = next((f for f in (FINGER, FINGER2) if free(f)), None)
             if finger is not None:
                 out.append((item, finger))
+        elif worn == game.LIGHT_CLASS:  # (a plain lantern stays packed, npclights' to light: a continual one is worn)
+            if lightart.is_continual(data) and free(game.LIGHT_SLOT):
+                out.append((item, game.LIGHT_SLOT))
         elif worn in WORN_SLOTS and free(WORN_SLOTS[worn]):
             out.append((item, WORN_SLOTS[worn]))
     melee.sort()

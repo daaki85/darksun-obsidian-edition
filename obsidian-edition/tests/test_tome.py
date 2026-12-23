@@ -33,6 +33,28 @@ class TomeItemTests(unittest.TestCase):
         self.assertEqual(names.NAMES[tome.NAME], b"Tome/Understand")
         self.assertLessEqual(len(names.NAMES[tome.NAME]), 15)
 
+    def test_the_manual(self):
+        """The Manual of Quickness in Action: a scroll of its own numbers, with our own picture for its icon; the
+        picture its number had moved, with its owner; and in the sequel a scroll of its own spell (DSCLOG2's MN_POWER)."""
+        from dsloader import isles, ravitems, ravtransfer
+        rec = tome.item(tome.MANUAL)
+        self.assertEqual((struct.unpack_from("<h", rec, 0)[0], rec[0x0F], struct.unpack_from("<H", rec, 6)[0]),
+                         (-1447, 0xB2, 50000))
+        self.assertFalse(tome.is_tome(rec))
+        self.assertLessEqual(len(names.NAMES[tome.MANUAL.name]), 15)
+        chunks = self.chunks()
+        chunks[("BMP ", 1447)] = b"another's icon"
+        out = tome.object_chunks(chunks, 636, tome.MANUAL)
+        self.assertEqual(out[("BMP ", tome.MANUAL.moved)], b"another's icon")
+        self.assertEqual(out[("BMP ", tome.MANUAL.icon)], (isles.ROOT / "items/sl/quickness-manual.chunk").read_bytes())
+        self.assertEqual(ravtransfer.book_spell(rec), 316)
+        self.assertEqual(ravtransfer.book_spell(tome.item()), 317)
+        self.assertIsNone(ravtransfer.book_spell(bytes(game.ITEM_SIZE)))
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos", "dsclog2.asm")) as f:
+            asm = f.read()
+        self.assertIn(f"MN_OBJECT   equ {ravitems.own_object(1447)} ", asm)
+        self.assertIn("MN_POWER    equ 316 + 1", asm)
+
     def chunks(self):
         book = bytearray(16)
         struct.pack_into("<H", book, icons.OJFF_ICON, 765)

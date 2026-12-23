@@ -115,6 +115,10 @@ def profiles(gd, ravager, *, daytime_sky=None):
 
 
 LIT = 0x80  # (a profile's kind byte: the thing stands in a light; the kinds are 1-5)
+DARKNESS = 6  # (a continual darkness lantern's kind)
+IN_DARK = 0x40  # (... the thing stands in magical darkness: the helpers' IN_THE_DARK)
+CONTINUAL = 3  # (continual light: the coin's, the lantern's, the psionic orb's)
+DARK_RADIUS = 60  # (the coin's: Daaki's, 2026-12-22)
 RADII = (30, 44, 60, 18, 24)  # (each kind's outer radius: dos/light_sizes.inc's, read from the helper when it has them)
 
 
@@ -129,40 +133,66 @@ def centre(data: bytes, thing: int, kind_height: Tuple[int, int], ravager: bool)
     return left + width // 2, top + kind_height[1] - rise
 
 
-def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -> Set[int]:
-    """The map things (combatants) standing in a light: inside the outer band of a party member's light
-    (its feet 8 above, as the helpers centre it), a map light's or a bearer's own, the same octagon the
-    helpers draw. An attack at a lit target has no moonlight or starlight penalty, and by starlight
-    may be a shot (NIGHT_HIT, UNSEEN: Combat & Tactics' Limited Visibility, 2026-12-09)."""
+def reaches(centre_, point) -> bool:
+    """POINT inside the octagon of CENTRE_ (x, y, radius), as the helpers' light_span draws it."""
+    (cx, cy, r), (x, y) = centre_, point
+    dy = abs(y - cy)
+    return dy < r and abs(x - cx) <= min(r - dy // 2, 2 * (r - dy))
+
+
+def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii):
+    """(the lights' [(kind, (x, y, radius))], a map thing's point): a party member's light at its feet 8 above,
+    as the helpers centre it, a map light's or a bearer's own."""
     layout = npclights.RAV_THING if ravager else npclights.SL_THING
     size = layout.size
     data = gd.guest.read(gd.ds * 16 + layout.things, COUNT * size)
-    feet = layout.feet
 
     def place(thing):
-        x, y = struct.unpack_from("<hh", data, thing * size + feet)
+        x, y = struct.unpack_from("<hh", data, thing * size + layout.feet)
         return x, y - 8
-    centres = [place(t) + (radii[equipped[t] - 1],) for t in range(4) if 1 <= equipped[t] <= 3]
-    centres += [centre(data, t, (world[2 * t] & ~LIT, world[2 * t + 1]), ravager) + (radii[(world[2 * t] & ~LIT) - 1],)
-                for t in range(COUNT) if 1 <= world[2 * t] & ~LIT <= 5]
-    if not centres:
+    sizes = {**dict(enumerate(radii, 1)), DARKNESS: DARK_RADIUS}
+    out = [(equipped[t], place(t) + (sizes[equipped[t]],)) for t in range(4) if equipped[t] in (1, 2, 3, DARKNESS)]
+    for t in range(COUNT):
+        kind = world[2 * t] & ~(LIT | IN_DARK)
+        if 1 <= kind <= DARKNESS:
+            out.append((kind, centre(data, t, (kind, world[2 * t + 1]), ravager) + (sizes[kind],)))
+    return out, place
+
+
+def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -> Set[int]:
+    """The map things (combatants) standing in a light: inside the outer band of a party member's light, a map
+    light's or a bearer's own, the same octagon the helpers draw, and not of a continual darkness lantern's
+    (no light shines there). An attack at a lit target has no moonlight or starlight penalty, and by
+    starlight may be a shot (NIGHT_HIT, UNSEEN: Combat & Tactics' Limited Visibility, 2026-12-09)."""
+    lights, place = _scene(gd, ravager, world, equipped, radii)
+    if not any(kind != DARKNESS for kind, _ in lights):
         return set()
-    lit = set()
+    out = set()
     for thing in gd.combatants():
-        if thing >= COUNT:
-            continue
-        x, y = place(thing)
-        for cx, cy, r in centres:
-            dy = abs(y - cy)
-            if dy < r and abs(x - cx) <= min(r - dy // 2, 2 * (r - dy)):
-                lit.add(thing)
-                break
-    return lit
+        if thing < COUNT:
+            kinds = {kind for kind, at in lights if reaches(at, place(thing))}
+            if kinds and DARKNESS not in kinds:
+                out.add(thing)
+    return out
 
 
-def with_lit(world: bytes, lit) -> bytes:
-    """WORLD with LIT set in each lit thing's kind byte."""
+def dark_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -> Set[int]:
+    """The map things standing in a continual darkness lantern's dark, but where continual light meets it
+    (each cancels the other: the Player's Handbook's Continual Light)."""
+    lights, place = _scene(gd, ravager, world, equipped, radii)
+    out = set()
+    for thing in gd.combatants():
+        if thing < COUNT:
+            kinds = {kind for kind, at in lights if reaches(at, place(thing))}
+            if DARKNESS in kinds and CONTINUAL not in kinds:
+                out.add(thing)
+    return out
+
+
+def with_lit(world: bytes, lit, dark=()) -> bytes:
+    """WORLD with LIT set in each lit thing's kind byte and IN_DARK in each darkened one's."""
     out = bytearray(world)
-    for thing in lit:
-        out[2 * thing] |= LIT
+    for things, bit in ((lit, LIT), (dark, IN_DARK)):
+        for thing in things:
+            out[2 * thing] |= bit
     return bytes(out)

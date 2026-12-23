@@ -109,7 +109,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `lightslot.py` | the inventory's light square and the worn places that light a carrier | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `lightart.py` | the carried lights' pictures (both games use Shattered Lands' drawings) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
-| `worldlights.py` | the light of things on the map, by the picture the game is drawing; which combatants stand in a light at night (`lit_things`, for the shot rule `NIGHT_HIT`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `worldlights.py` | the light of things on the map, by the picture the game is drawing; which combatants stand in a light at night (`lit_things`, for the shot rule `NIGHT_HIT`) and which in magical darkness (`dark_things`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `npclights.py` | the people who carry a light, by the region's placement number and stock object | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `dataitems.py` | the new items written into the game's objects (SEGOBJEX) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
@@ -269,7 +269,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaeditpiece.py` | the editor's Copy a piece window, and the piece on the pointer | [AREAS: pieces of the games' own maps](DEVELOPMENT-AREAS.md#pieces-of-the-games-own-maps) |
 | `areacliffs.py`, `arearecast.py` | the rules the game lays cliffs by, and its rocks in a layout's own colours and grounds | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areacoast.py`, `areaeditcliff.py` | cliffs drawn on a layout as an outline or a line, and the editor's Cliffs window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
-| `areawalls.py`, `areadungeon.py`, `arearuins.py` | walls drawn on a layout with the games' own kits: dungeon rooms and passages (area 28's rules), ruined brick walls (area 31's) | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
+| `areawalls.py`, `areadungeon.py`, `arearuins.py`, `areahouses.py` | walls drawn on a layout with the games' own kits: dungeon rooms and passages (area 28's rules), ruined brick walls (area 31's), a town's cut-away houses, floors and streets (area 11's) | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areaeditsteps.py`, `areaeditrecovery.py` | the editor's Undo and Redo, and its copy of an unsaved map for after a crash | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditwalls.py` | the editor's Walls window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areascatter.py`, `areaeditscatter.py` | plants, stones and bones thrown down in clumps, as the games' own maps have them, and the editor's Scatter window | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |

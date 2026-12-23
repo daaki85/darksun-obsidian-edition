@@ -1061,7 +1061,7 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   (creature +15h not 7). Mystic Shield is Minor Globe's case from 8th (`NS_SHIELD_FROM`). Laeral's blade
   is Mordenkainen's Sword's summons (site 168 `HS_SUMMON`) at the whole level, not half (169 `HS_BLADE`,
   which also names the summons' creature, slot 4, Laeral's Blade).
-  Effects 117 and 118 are named Iron Body and Undead Ward ("ns_effects"; a portrait's line holds about 12
+  Effects 117 and 118 are named Iron Body and Undead Ward ("ns_effects", in `FX_SETUP`'s copy of the table; a portrait's line holds about 12
   letters). Their icons are drawn (`ravhigh.ART`, in the sequel's icon colours). `NS_INFO`'s "no text" for a
   new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
   click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
@@ -1256,17 +1256,15 @@ Alagorn's new menu lines are in the Loader's copy of his scripts
   items by another (221), and 213's weapons by a copy of 213 (222). His talk
   (script 211) calls each part by its offset in its script, so only the
   called script's number changes.
-- With every switch on, the weapons copy with its fourteen stories (sixteen
-  now) would still be too long (12,405 bytes, the limit `pensasks.LONGEST` 11,376), so their
-  lines are in a script of their own (224, `alagorn.TOLD_IN`): a 19h, then
-  each story's lines and a 19h. Each story subroutine in 222 calls its part
-  (14h, place and script, as his talk calls 212's and 213's parts; the 19h
-  ending a part returns), then clears its value and runs the "none left" test
-  as before. 222 is now 8,684 bytes, 224 4,698 (with Emberlash's and
-  Ironwhirl's stories; their menu lines, with Skycutter's, keep their flags in
-  `alagorn.FLAGS` on, 784-786, past the script's locals). A kind whose copy is still too
-  long (or not as expected) is left out with its reason in `alagorn.LEFT_OUT`
-  and the log, not silently.
+- Each story's lines stand in the script that shows its menu. The game clears a script's 16 locals when it
+  returns from another script (0D0BEh), and the locals say which items the party carries. Until 2026-12-23 the
+  weapons' lines were in a script of their own, and after one story his menu lost the party's other weapons the
+  game's script lists (seen in play: Kreenfang told, Gutterknot and Deepbiter gone).
+- The arena's weapons and the missiles are whole parts of a script of the Loader's (224, `alagorn.OWN_SCRIPT`,
+  `own_parts`), each with its own test, loop, menu and stories; `with_own` puts their two replies into his menu of
+  weapons and armor (211). With every switch on: 222 is 10,772 bytes, 220 9,995, 221 8,396, 224 2,929, all under the
+  limit (`pensasks.LONGEST`, 11,376). A kind whose copy is too long (or not as expected) is left out with its reason in
+  `alagorn.LEFT_OUT` and the log, not silently.
 - The added "none carried" check replays the game's own tests with their own
   jump targets: skipping one leaves the game's if/else nesting one level
   short.
@@ -1709,7 +1707,8 @@ supply 78 Shattered Lands and 95 Wake variants. More were drawn later: the Tari 
 he holds it upright, as Seref's `sl-150-polearm` now does; the two figures share their poses), Mirlon's short sword and the Trustee's club (`sl-424-short-sword`, `sl-424-club`), Dinos'
 bone dagger (`sl-1669-bone-dagger`), the wild muls' bone cahulaks (`sl-2329-bone-cahulaks`, 2329's in bone), Arant's (`sl-258-bone-cahulaks`), Legcrusher's polearm (`sl-1781-polearm`), and in Wake
 the garden defilers' dagger and the thief guard's short sword (`wake-2425-dagger`, `wake-3967-short-sword`).
-The Troop Leader's staff (`sl-980-quarterstaff`) is one width along its length, since the game's own thick-ended staff reads as a club;
+The Troop Leader's staff (`sl-980-quarterstaff`) is one width along its length, since the game's own thick-ended staff reads as a club, and so are
+the druid's, Balkazar's image's and Maris' (`sl-1448-quarterstaff`, `sl-724-quarterstaff`, `sl-559-quarterstaff`);
 the captive gladiators' axe is the game's in bone (`sl-239-bone-axe`), and Jasmine's sword is cut to a dagger (`sl-2155-dagger`), a preserver's.
 A swing leaves the fist the arm throws: in the front swing's second and third frames that is the arm on the
 screen's right, as the Tari's own club shows. `npcgear.zip` holds the changed

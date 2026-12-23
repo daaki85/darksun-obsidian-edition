@@ -407,13 +407,15 @@ def compile_story(borrowed, region, chunks, taken=None):
 
 # Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling, Arrows +2 or a plain
 # one of its kind.
-GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Windlash": 1016, "Arrowbane": 2274,
+GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Lantern of Continual Light": 1233,
+         "Lantern of Continual Darkness": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
          "Linebreaker": 1186, "Ironbulwark": 1189, "Boots of Speed": 1051, "Greenbright": 1014,
          "Headsman": 1183, "Ring of Protection +1": 2274, "Inixhide": 1022,
          # The market trader's (the merchants' isle): sold at Kel's, Melkor's and Jark's without the isles.
          "Veiled Robe": 1500, "Metal Great Sword": 1014, "Metal Lotulis": 1013,
-         "Double Spear": 1186, "Trikal": 1012}
+         "Double Spear": 1186, "Trikal": 1012,
+         "Great Sword +3": 2274}
 # (worn where a figure doesn't show it: whoever gives one up is drawn as before)
 UNSEEN = ("Ring of Protection +1", "Boots of Speed", "Amulet of Magic Resistance")
 
@@ -437,6 +439,7 @@ def gift_owner(name):
             "Metal Lotulis": (233, worldgear.weapon(worldgear.METAL_LOTULIS)),
             "Double Spear": (106, worldgear.weapon(worldgear.DOUBLE_SPEAR)),  # Jark
             "Trikal": (106, worldgear.weapon(worldgear.TRIKAL)),
+            "Great Sword +3": (2629, worldgear.weapon(*worldgear.TWOHAND_SWORD_3)),  # Balkazar's treasure chest's clone
             }[name]
 
 
@@ -454,7 +457,9 @@ def world_gift(imports, name):
         raise ValueError(f"Unknown world gift {name}")
     objects = imports.objects
     # A light has no owner to leave: one more is made of the Loader's own object.
-    light = {"Hooded Lantern": worldgear.LANTERN_ITEM, "Eternal Light Coin": worldgear.LIGHT_COIN_ITEM}.get(name)
+    light = {"Hooded Lantern": worldgear.LANTERN_ITEM, "Eternal Light Coin": worldgear.LIGHT_COIN_ITEM,
+             "Lantern of Continual Light": worldgear.LIGHT_LANTERN_ITEM,
+             "Lantern of Continual Darkness": worldgear.DARK_LANTERN_ITEM}.get(name)
     if light is not None:
         lamp = -struct.unpack_from("<h", light)[0]
         if worldgear.game_object_item(objects, lamp) == dataitems.placed(light):
@@ -546,6 +551,7 @@ def fought(layout, actor):
 # Script locals for a search's item counts (talks use locals 2 and 3).
 SEARCH_COUNTS = (4, 5, 6, 7)
 ANSWER = 12  # the local a yes-or-no question's answer waits in
+HURT_LOCAL = ANSWER  # (the member a script is hurting: a question's answer is read before its actions run)
 MEMBER_LOCALS = (8, 10)  # (each with the next: the member walked to)
 FULL_PACK = "You can't carry any more! You put everything back."
 
@@ -666,6 +672,11 @@ def absent(objects):
     return tests
 
 
+def group_names(value):
+    """The groups an encounter brings in, one name or a list of them."""
+    return value if isinstance(value, list) else [value]
+
+
 def encounters(layout):
     """The layout's encounters: one object, or a list of them (each with its own visit flag)."""
     found = layout.get("encounter")
@@ -685,7 +696,7 @@ class Story:
         self.editing = not getattr(imports, "installing", False)
         self.figures = {}
         self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
-        self.sheets = {}  # {(creature, its changes): the placement whose character sheet the rest share}
+        self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
         self.stock = stock
@@ -961,10 +972,17 @@ class Story:
                     lambda: command(script, 0x16, ("expr", [read, op, number(amount)]), dest),
                     lambda: command(script, 0x16, cap, dest))
 
-    def fight(self, script, group):
-        for obj in group:
+    def fight(self, script, group, called=()):
+        """Everyone of GROUP turns on the party, and whoever of CALLED is still here with them. All of
+        them in one go: 35h starts the fight, and a second one after it calls nobody (played, 2026-12-22)."""
+        def turn(obj):
             command(script, 0x22, 18, -obj, self.foe, 0)
             command(script, 0x08, -obj)
+
+        for obj in group:
+            turn(obj)
+        for obj in called:
+            script.when(("expr", ["(", *absent([obj]), ")", "==", number(0)]), lambda obj=obj: turn(obj))
         command(script, 0x35)
 
     def members_of(self, name):
@@ -976,8 +994,8 @@ class Story:
         """Bring a group in on the map the party is on now, a stock one too, at the squares given."""
         keys(value, "group at side")
         group, places = self.members_of(value["group"]), value["at"]
-        if len(places) != len(group) or any(obj not in self.figures for obj in group):
-            raise ValueError("Give each custom figure of the group its own square")
+        if len(places) != len(group) or any(obj not in self.squares for obj in group):
+            raise ValueError("Give each creature of the group its own square")
         side = {"ally": 1, "foe": self.foe}.get(value.get("side", "ally"))
         if side is None:
             raise ValueError("Choose ally or foe for the group's side")
@@ -1150,30 +1168,32 @@ class Story:
                            if neg and isinstance(test, str)):
                     raise ValueError("Guard the ambush with an unless flag and set it before the fight")
                 for obj in group:
-                    if obj not in self.figures:
-                        raise ValueError("An ambush needs placed custom figures")
-                    _, x, y = self.figures[obj]
+                    x, y = self.squares[obj]
                     command(script, 0x25, -obj, 1, x, y, 6, 0)
                 self.ambushes.update(group)
                 self.fight(script, group)
             elif key in ("fight", *REVEALS):
                 # A list names several at once: one reveal must change the speaker and
                 # their guards together, since the game keeps one arrival routine (a
-                # second reveal left Dirssa half changed, 2026-12-21). A fight's groups too: a
-                # second fight in one script brings nobody (the giants' chief fought alone, 2026-12-22).
-                group = []
+                # second reveal left Dirssa half changed, 2026-12-21). A second fight in one script brings
+                # nobody (the giants' chief fought alone, 2026-12-22), so a fight's first name fights, and
+                # those after it come if they are still alive and on the map.
+                sides = []
                 for name in value if isinstance(value, list) else [value]:
                     if name == "self" and actor:
-                        group.append(actor)
+                        sides.append([actor])
                     elif name in self.groups:
-                        group.extend(self.groups[name])
+                        sides.append(self.groups[name])
                     else:
                         raise ValueError(f"Unknown group {name}")
+                group = [obj for side in sides for obj in side]
                 if key != "fight":
                     self.reveal(script, group, "doppelganger" if key == "reveal" else "ruler",
                                 many=isinstance(value, list), bound=key == "reveal-bound")
                 else:
-                    self.fight(script, group)
+                    if not group:
+                        raise ValueError("Name who fights")
+                    self.fight(script, sides[0], [obj for side in sides[1:] for obj in side])
             elif key in ("unblock", "block"):
                 # Open or shut a square for walking and sight, as the Sewers' secret door
                 # (SL GPL 137: 11 and 13 open, 10 and 12 shut). The save keeps the change.
@@ -1238,18 +1258,46 @@ class Story:
                 script.page()
             elif key == "talk" and value is True and actor in self.talks:
                 command(script, 0x14, 1, self.talks[actor])
+            elif key == "voice":
+                # Someone who isn't on the map speaks under their own portrait (the king, from his crystals).
+                keys(value, "face text")
+                command(script, 0x54, self.speaker_face({"face": value["face"]}, None))
+                script.say(words(value["text"]))
+                script.page()
+                if "rect" not in node and self.talk_face is not None:
+                    command(script, 0x54, self.talk_face)
+            elif key == "hurt":
+                self.hurt(script, areas.number(value, 1, 100))
             elif key == "message":
                 face = self.talk_face if "rect" not in node else None
-                if "rect" in node or face is not None:
+                if "rect" in node or face is not None or actor is not None:
                     # Emblem: narration is nobody's line. In a talk, the speaker's face
                     # comes back for the next line (a hall scene showed the matriarch's
-                    # words under the patriarch's face, 2026-12-21).
+                    # words under the patriarch's face, 2026-12-21). What somebody seen or a thing used
+                    # does is told so too (a jaguar walked off under a priest's face, 2026-12-22).
                     command(script, 0x54, 0)
                 self.notice(script, value)
                 if face is not None:
                     command(script, 0x54, face)
             else:
                 raise ValueError(f"Unknown or misplaced action {key}")
+
+    def hurt(self, script, most):
+        """1 to MOST points of damage to each member of the party, a roll each: 34h gives the members in
+        turn, as walk_party does, and 2Dh hurts one (the flames of SL GPL 47 at 0B2Ch)."""
+        if self.stock.game != "sl":
+            raise ValueError("Only Shattered Lands can hurt the party by script")
+        member = ("var", 0x82, HURT_LOCAL)
+        top, end = script._new("hurt"), script._new("hurt done")
+        command(script, 0x5d, 62)
+        command(script, 0x16, 9999, ("var", 2, HURT_LOCAL))
+        script.label(top)
+        command(script, 0x16, ("op", gpl.Op(0, 0x34, [member])), ("var", 2, HURT_LOCAL))
+        command(script, 0x18, ("expr", [member, "!=", number(9999)]))
+        command(script, 0x63, ("label", end))
+        command(script, 0x2d, member, ("expr", ["(", ("op", gpl.Op(0, 0x52, [("n", most - 1)])), ")", "+", number(1)]))
+        command(script, 0x64, ("label", top))
+        script.label(end)
 
     def fanfare(self, script):
         """The game's own sound with an award (SL GPL 74, 53; most of Wake's awards, 221)."""
@@ -1264,17 +1312,16 @@ class Story:
         script.shown = 0
 
     def share_sheet(self, made, actor, source, obj):
-        """Give placements of one creature with the same changes one character sheet, as the game's own
-        guards have: the engine keeps one for each own word, and once they run out makes nobody."""
+        """Give people whose finished sheets are the same one character sheet, as the game's own guards
+        have, though their pictures differ (its slaves 125 to 127 do): the engine keeps one for each own
+        word, and once they run out makes nobody."""
         from . import areasheet
-        changes = tuple(sorted((k, v) for k, v in actor["sheet"].items()
-                               if k != "name" and areasheet.FIELDS[k].sheet))
-        if not changes:
+        if not any(k != "name" and areasheet.FIELDS[k].sheet for k in actor["sheet"]):
             return  # (the creature's own sheet, unchanged: shared already)
-        owner = self.sheets.setdefault((source, changes), obj)
         records, end = dataitems.records(made["RDFF", obj])
-        sheet = bytearray(records[1].data)
-        struct.pack_into("<h", sheet, 14 if self.stock.game == "wotr" else 16, -owner)
+        sheet, word = bytearray(records[1].data), 14 if self.stock.game == "wotr" else 16
+        struct.pack_into("<h", sheet, word, 0)
+        struct.pack_into("<h", sheet, word, -self.sheets.setdefault(bytes(sheet), obj))
         records[1] = records[1]._replace(data=bytes(sheet))
         made["RDFF", obj] = dataitems.chunk(records, end)
 
@@ -1390,7 +1437,7 @@ class Story:
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
             return
-        keys(node, "if unless actions trap pick skill_xp key_xp flag closed")
+        keys(node, "if unless actions trap pick skill_xp key_xp flag closed empty")
         if not node.get("actions"):
             raise ValueError("A searchable object needs a message or loot")
         # XP for a thief's skill goes to the thief alone, never the party (Daaki, 2026-12-21).
@@ -1544,8 +1591,10 @@ class Story:
                 if key_xp is not None:
                     # The key opens it for everyone: the party shares the XP once the find is kept.
                     script.when(used, party_share)
-        # Its closed line shows whenever there is nothing to do here, before the find and after it.
-        after = (lambda: self.notice(script, node["closed"])) if "closed" in node else None
+        # Its closed line shows whenever there is nothing to do here, before the find and after it
+        # (a spent find can have a line of its own).
+        spent = node.get("empty", node.get("closed"))
+        after = (lambda: self.notice(script, spent)) if spent is not None else None
         script.when(unused, lambda: self.guarded(script, node, success, locked), after)
         self.register(script, 0x6d, -obj)
 
@@ -1656,18 +1705,19 @@ class Story:
             def say():
                 command(part, 0x16, 0, ("var", 2, 3))
                 part.say(words(node["text"]))
-                last_words = not node.get("answers") and bool(fought_groups(node.get("actions", [])))
-                if last_words:
-                    part.page()  # (the fight's start wipes the box, so the words wait for a click first)
+                if not node.get("answers"):
+                    # Last words wait for a click before anything is done: a fight, someone going,
+                    # narration and an award's level-up each wipe the box (played, 2026-12-22).
+                    part.page()
                 self.actions(part, node, obj)
-                replies = [(words(a["text"], 52), reply(a), self.condition(a))
-                           for a in node.get("answers", [])]
+                # (a layout's replies are written with their two spaces, and its ways out without: four in, seen in Draj,
+                # when the menu put in two more, 2026-12-23)
+                replies = [(kalzith.indented(words(a["text"], 52)) if "next" in a else words(a["text"], 52), reply(a),
+                            self.condition(a)) for a in node.get("answers", [])]
                 if replies:
                     if not any(test == kalzith.ALWAYS for _, _, test in replies):
                         replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))
-                    part.menu(replies)
-                elif not last_words:
-                    part.page()
+                    part.menu(replies, written=True)
 
             test = [dispatch, "==", number(i)]
             if i in starts:
@@ -1772,11 +1822,14 @@ class Story:
         if repeat and (encounter["repeat_after"] not in self.groups
                        or encounter["repeat_after"] == encounter["group"] or "door" in self.layout):
             raise ValueError("Repeat encounters need a separate guard group and scripted exits")
-        group = self.groups.get(encounter["group"])
-        if (not group or (visit == state and not every)
+        # (an "every" encounter may bring several groups, which share its flag, test and roll)
+        names = group_names(encounter["group"])
+        group = [obj for name in names for obj in self.groups.get(name, [])]
+        if (not all(self.groups.get(name) for name in names) or (len(names) != 1 and not every)
+                or (visit == state and not every)
                 or any(obj not in (self.squares if every else self.figures) for obj in group)
                 or any(a.get("mood") != "hostile" for a in actors
-                       if a.get("group") == encounter["group"] and not every)):
+                       if a.get("group") in names and not every)):
             raise ValueError("Use a separate visit flag and a hostile group of new figures")
         self.ambushes.update(group)
         script = kalzith._Script()
@@ -1794,13 +1847,18 @@ class Story:
                 else:
                     command(script, *place)
 
+        def away():
+            for obj in group:
+                command(script, 0x5e, -obj, OFF_MAP, 99, 99, 0)
+
         def roll():
             gate = {k: encounter[k] for k in ("if", "unless") if k in encounter}
             if gate:
                 # Its own condition (night or day, a quest flag) is tested before the roll,
-                # so a visit that fails it spends no random number.
+                # so a visit that fails it spends no random number. The living of an earlier visit
+                # still stand there then, and go (the day's people met the night's, 2026-12-22).
                 self.guarded(script, gate,
-                             lambda: self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn))
+                             lambda: self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn), away)
             else:
                 self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn)
 
@@ -1813,7 +1871,13 @@ class Story:
             else:
                 roll()
 
-        self.guarded(script, {"unless": visit if repeat or every else [visit, state]}, attempt)
+        if every and self.layout["area"] not in areas.FREE[self.stock.game]:
+            # The game's own maps have the game's own ways out, which don't clear the flag. A load doesn't
+            # run the map's script, so each run of it is a visit (the old pens, 2026-12-22: a party that had
+            # been there before the war never met the people who come after it).
+            roll()
+        else:
+            self.guarded(script, {"unless": visit if repeat or every else [visit, state]}, attempt)
         script.op(0x19)  # Return to MAS to register sight orders and walk-in triggers.
         self.append(areas._command(0x14, 1, self.routine(script, "arrival", end=False)))
 
@@ -1970,9 +2034,10 @@ class Story:
                     node["trap"] = actor["trap"]
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
+            # (a piece redrawn for this map's colours is known by the game's own object it is a copy of)
+            look = islesart.LOOKS.get(islesart.scenery(ref) or (ref if isinstance(ref, int) else source))
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
-                              fought(self.layout, actor),
-                              islesart.LOOKS.get(islesart.scenery(ref) or source)))
+                              fought(self.layout, actor), look))
             if "sheet" in actor and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
@@ -2007,6 +2072,12 @@ class Story:
                 areasheet.costume(self.imports, made, objects, obj, gear)
             if source != stock_id and not fitting:
                 made["OJFF", obj] = objects["OJFF", stock_id]
+            if entry[2] and "switch" in actor:
+                # The games draw everything at its own y and take no notice of its height (played, 2026-12-22),
+                # so a switch's own picture is lifted instead: a bowl on its stone foot.
+                picture = bytearray(made["OJFF", obj])
+                struct.pack_into("<h", picture, 4, struct.unpack_from("<h", picture, 4)[0] + entry[2])
+                made["OJFF", obj], entry = bytes(picture), (*entry[:2], 0, *entry[3:])
             signed = -obj if self.stock.game == "sl" else obj
             # A new editor placement starts with no draw flags.
             draw = (4 if self.stock.game == "wotr" else 12) | (0 if "loot" in actor and "mood" not in actor else 2)

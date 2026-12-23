@@ -138,6 +138,35 @@ class ShatteredLands(unittest.TestCase):
                          [0x18, 0x3E, 0x54, 0x4F, 0x4F, 0x4F, 0x54, 0x31, 0x67, 0x64])
         self.assertEqual([added[i].args[0][1] for i in (2, 6)], [0, 30])
 
+    def test_a_scene_ends_as_the_part_it_stands_in_for(self):
+        """31h ends everything, the area's arrival too: a part of a script that the map's own calls goes back by 19h
+        or 15h (Draj's old pens: GPL 137 at 78Ah brings the guards back, and 31h there left the doors shut)."""
+        own = ops(self.stock.scripts, 137)
+        found = {areahooks.ending(own, i) for i in range(len(own))}
+        self.assertEqual(found, {0x15, 0x19, 0x31})
+        self.assertEqual(areahooks.ending(own, at(own, 1930)), 0x19)
+        hook = {"script": 137, "before": 1930, "if": "Told", "instead": True, "actions": [{"set": "Pact"}]}
+        code = ops(build("sl", hooks=[hook])[1], 137)
+        added = code[at(code, code[at(code, 1930)].args[0][1]):]
+        self.assertEqual([op.code for op in added[:6]], [0x18, 0x3E, 0x16, 0x19, 0x67, 0x64])
+
+    def test_a_long_scene_goes_in_a_script_of_its_own(self):
+        """The arena's script (GPL 2) has almost no room left once the Loader's patches are in it."""
+        hook = {"script": 2, "before": 1, "if": "Told", "instead": True, "actions": [{"message": "It is quiet."}]}
+        room = len(self.stock.scripts["GPL ", 2]) + areahooks.SCENE_ROOM + 200
+        for longest, alone in ((room, False), (room - 190, True)):
+            with self.subTest(longest), patch.object(areahooks.pensasks, "LONGEST", longest):
+                stock, scripts = build("sl", hooks=[hook])
+                self.assertLessEqual(len(scripts["GPL ", 2]), longest)
+                code = ops(scripts, 2)
+                added = code[at(code, code[1].args[0][1] if code[1].code == 0x64 else code[0].args[0][1]):]
+                calls = [op for op in added if op.code == 0x14]
+                self.assertEqual(bool(calls), alone)
+                if alone:
+                    scene = ops(scripts, calls[0].args[1][1])
+                    self.assertTrue(any(op.code == 0x4F for op in scene))
+                    self.assertEqual(scene[-1].code, 0x19)
+
     def test_check_area_reads_them(self):
         stock = areas.Stock(GAMES["sl"], "sl")
         layout = {"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": FLAGS,

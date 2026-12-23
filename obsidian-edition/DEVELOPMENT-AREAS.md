@@ -269,7 +269,10 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
 * `hooks` run actions before a command of a stock script, in both games:
   `{"script":62,"before":2647,"if":"Pact","actions":[...]}`. `before` is the
   offset **Read scripts** shows, or a line's exact words when the script says
-  it once. `"instead":true` ends the stock scene after the actions.
+  it once. `"instead":true` ends the stock scene after the actions, the way the part it stands in for ends: 31h ends
+  everything, the area's arrival too, while 19h or 15h goes back to what called it (`areahooks.ending`). When the stock
+  script has no room for such a scene (11,376 bytes is the engine's limit, and the Loader's own patches fill the arena's
+  GPL 2 to 11,302), it goes in a script of its own.
 * `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}` creates
   a group's custom figures on the map the party is on, with 25h, one square
   each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`
@@ -295,6 +298,10 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
     how many went, so those the party has killed stay dead. The rest take
     the first squares of the list. Without it the dead come back too.
     One person alone needs no counter.
+  * With no `hours` but an `if` or `unless`, a shift takes them away for good once the test holds:
+    `{"object":[29,37],"if":{"fact":138}}` empties Draj's slave pens after the war. No flag is needed, and `object` can
+    be a list. SL's creature table has 42 rows, and those of the people sent away come free only once the party is there,
+    so a full map has room for few new people on that one arrival.
   * The count is 22h action 20 (`20, area, 0, 0`): how many people are alive
     on the map, read before and after they are taken off. Hostile ones count
     too, and the dead don't (played in both games).
@@ -369,13 +376,18 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   dead or gone are placed: one left alive last time stays the one
   there is. `"if"` and
   `"unless"` take a flag the roll needs, such as `"unless":"Night"`
-  for a band that hunts by day. The Far Sands has both:
+  for a band that hunts by day. A visit that fails the test takes
+  away anyone of the group who is still there from an earlier one, so
+  the day's people don't stand among the night's. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
   sends the silt runners at the salt traders' camp half the days.
   An `"every"` group may be friendly too, with `"chance":100`: the
   Cliff's `{"visit":"Sister roll","every":true,"if":"Cord given",...}`
   puts Hadra by Toma on every visit once she has his cord. The group
-  can be the game's own creatures as well as the new figures.
+  can be the game's own creatures as well as the new figures. `"group":["Traders","Folk"]` brings
+  several groups in by one flag and one roll.
+* On the game's own maps an `"every"` encounter is tried each time the map's script runs, and its visit flag stays
+  untouched: the game's own ways out never clear it. (A saved game doesn't run that script when it loads.)
 * For scripted exits use
   `"encounter":{"visit":"Hunt roll","ready":"Hunt ready","repeat_after":"Stone","group":"Hunters","chance":35}`.
   The first entry spends the visit without rolling. Each outgoing
@@ -394,7 +406,8 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   route calls the same once-only reward routine as the key.
 * `"flag":"Tomb opened"` on a search marks the find with that flag, which can be
   a bit, instead of a whole saved number of its own. `"closed":"The stand is
-  empty."` shows when its tests fail and after the find.
+  empty."` shows when its tests fail and after the find; `"empty":"..."` gives the time after the
+  find a line of its own.
 * `{"gone":"Spawn"}` holds when nobody in the group is on the map, in any form it
   can be revealed in. It also holds before an ambush brings the group in, so test
   the ambush's flag beside it. Use it, not `dead`, to end a story fight.
@@ -412,9 +425,10 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   trap to the party's best for no XP. The XP comes once the find is
   kept, so a full pack never pays twice. `"key_xp":N` beside `pick` is the
   party award (N to each member) when the key opens it.
-* The SL search instructions `gift Hooded Lantern` and `gift Eternal
-  Light Coin` use the existing loose lantern and coin, one more of each:
-  nobody loses theirs, and with new items off both give a torch (1233).
+* The SL search instructions `gift Hooded Lantern`, `gift Eternal
+  Light Coin`, `gift Lantern of Continual Light` and `gift Lantern of
+  Continual Darkness` use the existing loose lights, one more of each:
+  nobody loses theirs, and with new items off all four give a torch (1233).
 * `gift Windlash` and `gift Arrowbane` move the matching item from the
   Bowyer and Kel respectively. `gift Amulet of Magic Resistance` takes
   Kel's amulet, `gift Great Sword +2` the Upper
@@ -829,6 +843,10 @@ key `"11"`:
 the columns of each tile that show wall, and all else takes `floor`. Without `recast` the brick turns bright red on
 the arena's palette, for its darkest colors are other things there. Draj's market is built this way.
 
+The editor's town (`areahouses.py`) gives the kit a `land` as well: the four tiles of the map's own ground. The kit's
+`land` and `shade` stencils then show that ground beside the walls, lit and shaded, and `floor` colors only the paving
+and the trodden earth. A map made from area 11 leaves `ramp` and `floor` out and keeps its colors.
+
 Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
 kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
 `"rims": [[40, 22, 5], ...]`. The build makes them scenery with the flag 20h, as Wake's own
@@ -865,6 +883,9 @@ drawn = areawalls.draw(stock, layout, "room", points, use, worn)   # or passage,
 - Brick is kept as a list, `"ruins": [["across", 10, 5, 29, 1], ...]`: the direction, the row or column, the two
   ends and how worn it is. Each drawing lays the list again and writes the squares whose piece changed,
   so one painted by hand stays until its own piece does.
+- A town is kept as its strokes, `"town": [["house", 1, 10, 10, 24, 22], ["door", 1, 15, 22, 17, 24], ...]`: what was
+  drawn, the floor (0 the map's ground, 1 paving, 2 trodden earth) and the box, or a street's squares. `Town(strokes)`
+  replays them, so a doorway opens only the walls drawn before it.
 - In Wake a rim takes a fourth number, its kit's area: `[40, 22, 5, 31]`. Those hide who stands behind them
   and have no flag. Walls take 64 there, as Wake shades the ground beside a 192 by itself.
 
@@ -968,14 +989,17 @@ a way out when all answers are conditional.
 | `set The watch`, `clear The watch` | Turn just this flag on or off. |
 | `give 1011`, `take 1011` | Give one item to the character talking, or take one from the party. Use a local number or a reference such as `give sl/1011` in Ravager. |
 | `money 10`, `xp 50` | Give ceramic pieces or party experience. |
-| `fight self`, `fight Raiders`, `fight Camp, Guards` | Fight the speaker or everyone in the named group. Name all the groups in one `fight` (`{"fight":["self","Camp","Guards"]}`): a second one in the same script brings nobody. A trigger needs a group. |
+| `fight self`, `fight Raiders`, `fight Camp, Guards` | Fight the speaker or everyone in the named group. Name all the groups in one `fight` (`{"fight":["self","Camp","Guards"]}`): the later groups' living, those on the map, join the same fight, and a second `fight` in the same script brings nobody. A trigger needs a group. |
 | `reveal self`, `reveal Masks` | Change a disguised speaker or group into doppelgangers and fight. |
+| `remove 39 85` | Take away the usable scenery at that square for good. Its picture goes, but not its shut squares: `unblock` those too. |
 | `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
 | `if purse 100`, `pay 100` | Offer a reply only when the party has 100 ceramic pieces, and take them (a bribe or a fee). Without the money `pay` takes nothing and says so. |
 | `if fact 138` | True when the game's own yes/no number 138 is on (1 to 755, read with variable 8Dh). Shattered Lands turns 138 on once the war is won. A layout can only read these. |
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
+| `voice 32 Visitors! Come in.` | Someone who isn't on the map speaks, under portrait 32 (the king of Draj, from his crystals). In JSON `{"voice":{"face":32,"text":"..."}}`. |
+| `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
 | `heal 25` | In a talk: take a healer's fee and heal the party. Without the money it takes nothing and says so. |
 | `walk 61 60` | The creature walks to that square. Only in its own talk or scripts. |
@@ -1020,8 +1044,8 @@ The Loader refuses a key it doesn't know in most of these places.
 
 | Where | Keys |
 | --- | --- |
-| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `when`. Up to 64 actions in a list. |
-| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `class`, `race`, `member` (up to two in one condition). |
+| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `when`. Up to 64 actions in a list. |
+| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
 | A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `killed`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
@@ -1048,7 +1072,8 @@ on `attacked` brings the neighbours into the fight: set a flag so that the cry
 comes once. An ambush group isn't on the map until its trigger runs: `spawn` it as
 `foe` first to bring it into such a fight, as the giants' chief does.
 
-A line that starts a fight and has no answers waits for a click first: the fight's start wipes the box. A merchant's
+A line with no answers waits for a click before its instructions run: a fight's start, someone leaving, narration
+and an award's level-up each wipe the box. With answers it can't wait, so put `xp` on the answers. A merchant's
 `face` is shown in the shop too; without one the shop shows whoever spoke last.
 
 The game keeps one character sheet for each own word (sheet offset 16, Wake 14), and only so many: past them a creature
@@ -1345,7 +1370,11 @@ uses the contents list representation of Wake crate 5164 (type 58).
 An item's `power` is the number of a spell plus one, put on its wearer while
 it is worn, as the game's Serpent Boots do (153, Displacement). The game casts
 it when the party puts the item on. For one of the game's people the Loader
-puts the item on and `wornpower.py` puts the effect on with it.
+puts the item on and `wornpower.py` puts the effect on with it. On
+a weapon the power is a spell on whoever it hits, so its holder gets none.
+An item's `type` names one of the Loader's own item types
+(`areaitems.LOADER_TYPES`): `cloak of protection` gives a cloak whose `bonus`
+counts for AC and saves by the rules for a Cloak of Protection.
 Keep hostile loot in a pack. Appearance-only gear on a friendly placement
 must never add an item record. Fitted NPC art currently uses the human
 warrior layer and needs pose review for other body shapes.

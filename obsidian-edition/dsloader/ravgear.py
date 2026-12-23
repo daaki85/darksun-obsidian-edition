@@ -39,7 +39,7 @@ teaches (DSCLOG2's NS_SCROLL).
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import arms, dataitems, game, gff, icons, lightart, npcitems, ravitems, ravspells, ring, worldgear
+from . import arms, dataitems, game, gff, icons, itemart, lightart, npcitems, ravitems, ravspells, ring, worldgear
 
 PACK, NEXT_FLAGS = 4, 2  # (the item lists' first record's header flags: the pack's; each next item's)
 ITEM_SPELL, ITEM_VALUE, ITEM_POWER, ITEM_PLUS = 0x02, 0x06, 0x10, 0x16  # (the sequel's item record: words, a byte)
@@ -218,6 +218,10 @@ GIVEN = (SHADOWSEEKER,)  # (the items the Loader gives in the game itself, not p
 LIGHTS = {
     "torch": Gear(_mod(game.TORCH_TYPE), b"TORCH", 1, 0, Picture(lightart.TORCH), 1610, 0),
     "hooded lantern": Gear(_mod(game.LANTERN_TYPE), worldgear.LANTERN_NAME, 10, 0, Picture(lightart.LANTERN), 1610, 0),
+    "lantern of continual light": Gear(_mod(game.LANTERN_TYPE), worldgear.LIGHT_LANTERN_NAME, 500, 0,
+                                       Picture(lightart.LIGHT_LANTERN), 1610, 0),
+    "lantern of continual darkness": Gear(_mod(game.LANTERN_TYPE), worldgear.DARK_LANTERN_NAME, 2500, 0,
+                                          Picture(lightart.DARK_LANTERN), 1610, 0),
     "eternal light coin": Gear(70, worldgear.LIGHT_COIN_NAME, 500, 0, Picture(lightart.COIN), 967, 0),
 }
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC, **LIGHTS}
@@ -249,7 +253,8 @@ OWN: Dict[str, int] = {
 # (142, the Receptionist, who sells the party its pick), Notaku (58) and Sureshot (103, Humbleton forest).
 # Torches and hooded lanterns: Notaku, the Salespersons (155, 320, 321) and the mines' shop (Daaki's 2026-12-09,
 # Combat and Tactics' moonlight and starlight); a torch on the Crypt's Urik dead (3089) and a lantern in the deepest
-# mine's crate (5164).
+# mine's crate (5164). The lanterns of Continual Light and Continual Darkness (Daaki's, 2026-12-22): the one on
+# the Crypt's Urik dead (3089), the other worn by Solurnis (436), who fights in its dark.
 # People met once: Draxans 107 and 202 (Tyr), 502 (the Pyramid), 209 (Volcano 3), the Runner (7, Yuan-ti
 # Tunnels), the silt giants' Leader (195). Bodies and
 # a crate: the dead team from Urik (3087-3089, the Crypt), a body in the Mosaic (2217), one in the Pyramid
@@ -300,7 +305,7 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # (210). Not the Fire Ruby's Templar (209: GPL 21 makes up to three more of him in the Crypt) or the body by
     # the pyramid's fire ring (3124: it lies in the volcano's first level too).
     210: (WARDENS_CHEST,),
-    436: ("wooden longsword +1",),
+    436: ("wooden longsword +1", "lantern of continual darkness"),
     496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION, WARDENS_HELM),
     464: ("shield +3",),
     438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs", "ioun stone wis", "arrow of harm"),
@@ -326,7 +331,7 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     11: ("bone dagger",),        # Nnamdi, a preserver, whose figure holds one
     160: (ROBE,),                    # Fermin, the defiler at the Crypt's door (the walkthrough's old man, killed)
     3088: ("metal dagger", "armor +3", "gem"),
-    3089: ("bone helm", "torch"),
+    3089: ("bone helm", "torch", "lantern of continual light"),
     2217: ("bone short sword",),
     3124: ("obsidian short sword",),
 }
@@ -415,6 +420,16 @@ def book_chunks(key: str, objects: gff.Chunks) -> gff.Chunks:
     return {("OJFF", b.object): objects[("OJFF", b.like)], ("RDFF", b.object): dataitems.chunk(recs, end)}
 
 
+# The gear whose picture is drawn for it (itemart; Daaki's pick, 2026-12-23): {key: (its object, the picture)}. Up to
+# 2.21.7 each showed Shattered Lands' item of its Picture, whose object a transferred party's own takes: an object
+# apart, 19950 on, so the two look different.
+ART: Dict[str, Tuple[int, str]] = {
+    "cahulaks +2": (19950, "cahulaks-plus2-obsidian"), "polearm +1": (19951, "polearm-plus1"),
+    "polearm +2": (19952, "polearm-plus2"), "pick +2": (19953, "pick-plus2"),
+    "staff sling +1": (19954, "staff-sling-plus1"), "staff sling +2": (19955, "staff-sling-plus2"),
+    ROBE: (19956, "dusk-robe"), RING_OF_PROTECTION: (19957, "protection-ring-3")}
+
+
 def drawn() -> List[str]:
     """The keys of the items whose pictures are drawn here, in order (their objects OWN_ICONS on)."""
     return [k for k, g in GEAR.items() if g.picture.make is not None]
@@ -426,6 +441,8 @@ def picture_object(key: str) -> int:
         return BOOKS[key].object
     if key in OWN:
         return OWN[key]
+    if key in ART:
+        return ART[key][0]
     pic = GEAR[key].picture
     if pic.make is not None:
         return OWN_ICONS + drawn().index(key)
@@ -440,6 +457,30 @@ def picture_object(key: str) -> int:
 OLD_CHITINWARD = {(-ravitems.own_object(GEAR[k].picture.sl), GEAR[k].type): picture_object(k)
                   for k in GREATER_CHITINWARD}
 GREATER_SHELLS = {(picture_object(k), GEAR[k].type): GEAR[k].value for k in GREATER_CHITINWARD}
+
+
+# The gear a saved game has on its old object: {(that, its type, its plus): its object now}. A transferred party's
+# Linebreaker is the polearm +1's type and plus as well, so the name tells them apart (mended).
+OLD_ART = {(ravitems.own_object(GEAR[k].picture.sl), GEAR[k].type, GEAR[k].plus): obj for k, (obj, _) in ART.items()}
+FINE_BOW = ravitems.own_object(itemart.FINE_BOW)  # (the Spellarcher's bow's object: ravarrows.chunks)
+
+
+def mended(item: bytes) -> Optional[Tuple[int, int, int]]:
+    """The object, plus and price a saved game's ITEM should have, if not those it has: the Chitinward's
+    (mended_shell), the drawn gear's own object (OLD_ART) and the Fine Bow's."""
+    shell = mended_shell(item)
+    if shell is not None:
+        return shell
+    from . import ravager
+    picture, = struct.unpack_from("<h", item)
+    kind, name = struct.unpack_from("<H", item, ravitems.ITEM_TYPE)[0], struct.unpack_from("<H", item, ravitems.ITEM_NAME)[0]
+    plus, = struct.unpack_from("b", item, ITEM_PLUS)
+    want = OLD_ART.get((-picture, kind, plus))
+    if want is not None and name >= ravager.NAMES_GAME and kind not in (GEAR[ROBE].type, SEQUEL_RING):
+        want = None  # (Shattered Lands' Linebreaker, Thornwall, Deepbiter or Windlash, each by its name)
+    if name == ravager.FINE_BOW_NAME and -picture != FINE_BOW:
+        want = FINE_BOW
+    return None if want is None else (want, plus, struct.unpack_from("<H", item, ITEM_VALUE)[0])
 
 
 def mended_shell(item: bytes) -> Optional[Tuple[int, int, int]]:
@@ -518,13 +559,15 @@ def with_pack_items(rdff: bytes, items: Sequence[bytes]) -> bytes:
     return dataitems.chunk(recs, end)
 
 
-def picture_chunks(key: str, sl_objects: gff.Chunks, sl_palette, stable, item: bytes, type_table: bytes
-                   ) -> gff.Chunks:
+def picture_chunks(key: str, sl_objects: gff.Chunks, sl_palette, stable, item: bytes, type_table: bytes,
+                   art: bool = True) -> gff.Chunks:
     """Item KEY's picture object: its OJFF (Shattered Lands' with its picture its own number), its BMP
-    and an RDFF of ITEM (its record) and its type's (TYPE_TABLE's), as the party transfer's objects have."""
+    and an RDFF of ITEM (its record) and its type's (TYPE_TABLE's), as the party transfer's objects have.
+    Without ART, the object an ART item had up to 2.21.7."""
     from . import ravager
     pic = GEAR[key].picture
-    obj = picture_object(key)
+    art = art and key in ART
+    obj = picture_object(key) if art or key not in ART else ravitems.own_object(pic.sl)
     oj = sl_objects.get(("OJFF", pic.sl))
     if oj is None:
         raise ValueError(f"Shattered Lands has no object {pic.sl}")
@@ -543,7 +586,8 @@ def picture_chunks(key: str, sl_objects: gff.Chunks, sl_palette, stable, item: b
         recs, end = dataitems.records(rdff)
         recs[0] = recs[0]._replace(data=item)
         rdff = dataitems.chunk(recs, end)
-    return {("OJFF", obj): bytes(record), ("BMP ", obj): ravitems.picture(bmp, sl_palette, stable),
+    picture = itemart.chunk(ART[key][1], "wr") if art else ravitems.picture(bmp, sl_palette, stable)
+    return {("OJFF", obj): bytes(record), ("BMP ", obj): picture,
             ("RDFF", obj): rdff}
 
 
@@ -559,10 +603,12 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
     table = ravager.mod_types_table(objects[ravager.TYPES_CHUNK][:ravager.GAME_TYPES * ravager.TYPE_SIZE])
     for key in GEAR:
         if key in used:
-            out.update(picture_chunks(key, sl_objects, sl_palette, stable, item_record(key, objects, sequel_text),
-                                      table))
+            made = sl_objects, sl_palette, stable, item_record(key, objects, sequel_text), table
+            out.update(picture_chunks(key, *made))
+            if key in ART:  # (a saved game's still has the old object until RavDiceLog._mend_items: never a hole)
+                out.update({k: v for k, v in picture_chunks(key, *made, art=False).items() if k not in out})
     # Saves before #496 gave the greater pieces the lesser ones' object numbers: copied there, so such a piece always
-    # has an object to draw (no transfer, no lesser ones) until RavDiceLog._mend_chitinward repoints it on load. A
+    # has an object to draw (no transfer, no lesser ones) until RavDiceLog._mend_items repoints it on load. A
     # real transfer's lesser objects take these numbers over when ravager.objects_fixed combines the files.
     for key in GREATER_CHITINWARD:
         if key in used:

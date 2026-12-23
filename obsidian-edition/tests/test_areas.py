@@ -1162,6 +1162,21 @@ class AreaChecks:
         told = [op.args[1] for op in gpl.decode(script.bytes(), b"") if op.code == 0x4F]
         self.assertEqual(told.count(kalzith.MORE), 2)
 
+    def test_replies_keep_their_indent(self):
+        """A layout's replies come with their two spaces. The menu put in two more, so they stood four in (Draj, 2026-12-23)."""
+        from dsloader import areastory
+        layout = self.watch()
+        layout["actors"][0]["talk"] = [{"text": "Yes?", "answers": [
+            {"text": "  Who are you?", "next": 1}, {"text": "Where are we?", "next": 1}, {"text": "Leave him be."},
+            {"text": "Not yet. Goodbye."}]}]
+        chunks = dict(self.stock.scripts)
+        areas.doorway(chunks, layout)
+        areastory.Story(self.stock, layout, chunks).talk(layout["actors"][0], 20000)
+        menu, = (op for key in chunks.keys()-self.stock.scripts.keys() if key[0] == "GPL "
+                 for op in gpl.decode(chunks[key], b"") if op.code == 0x48)
+        self.assertEqual([reply["text"][1] for reply in menu.args[0]["replies"]],
+                         ["  Who are you?", "  Where are we?", "Leave him be.", "Not yet. Goodbye."])
+
     def test_long_loop(self):
         from dsloader import areastory
         layout = self.watch()
@@ -1292,6 +1307,13 @@ class AreaChecks:
             self.assertTrue(any(issue in f.text for f in found), issue)
         layout["external"] = ["Missing"]
         self.assertFalse(any("Missing is never set" in f.text for f in areacheck.check(self.stock, layout, region)))
+        # A chest of the game's own by the wall is opened from the next square, so it needs only a way there.
+        region["GMAP", layout["area"]] = bytes(192 if square == y*areas.COLS + x+1 else 0
+                                               for square in range(areas.ROWS*areas.COLS))
+        layout["triggers"], layout["objects"] = [], [[None, [16*x+20, 16*y+8, 0, 8, -1564]]]
+        self.assertFalse(any("No path to placement" in f.text for f in areacheck.check(self.stock, layout, region)))
+        actor["talk"][-1]["answers"][0]["actions"] = [{"pay": 50}]  # (a price is paid, not given)
+        self.assertFalse(any("mentions money" in f.text for f in areacheck.check(self.stock, layout, region)))
 
     def test_check_area_before_apply(self):
         import tkinter as tk

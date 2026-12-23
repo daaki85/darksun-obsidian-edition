@@ -54,8 +54,8 @@ TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall",
 # Names the game lacks, for LOOKS: entries in SL's NAME chunk past the Loader's own (names.OWN +
 # names.EXTRA) and below the area items' (areaitems.finish: 400 on). The area builder writes them
 # into the Loader's copy of GPLDATA; the game reserves as much memory as the chunk is long.
-STAND, LAMP = 398, 399
-NAMES = {STAND: b"Stand", LAMP: b"Lamp"}
+GATE, BOWL, STAND, LAMP = 396, 397, 398, 399
+NAMES = {GATE: b"Gate", BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp"}
 # What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
 # by number), or one of NAMES. Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {
@@ -68,6 +68,8 @@ LOOKS = {
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
     "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
     "bone-heap": 282,  # Animal Bones
+    9565: 297, 1309: BOWL,  # (the game's own scenery, by object: Shelf; its bowl is the "Elder's Bowl")
+    10485: GATE,  # (a length of the bone fence)
     9902: 188,  # (the game's own bones on the ground, which it never lets anyone search: Skeleton)
 }
 

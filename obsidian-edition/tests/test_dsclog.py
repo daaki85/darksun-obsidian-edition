@@ -33,7 +33,7 @@ except ImportError:  # optional dependency
     Uc = None
 
 EXE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos", "DSCLOG.EXE")
-TSR, GAME_DS, SS, CALLER, PARENT, RAND = 0x1000, 0x3000, 0x4000, 0x5000, 0x6000, 0x7000
+TSR, GAME_DS, SS, CALLER, PARENT, RAND = 0x0C00, 0x3000, 0x4000, 0x5000, 0x6000, 0x7000
 SEG_MOVED = 306  # the header's: SEG_MOVE has made the new spells' records' room
 RING_SEG = 0xC000  # where the tests put the far block, the ring in it (DSCLOG's install: the HMA)
 IF = 0x200  # the interrupt flag
@@ -4006,6 +4006,31 @@ class NewSpellTests(RuleTests):
         """The header's SEG_MOVED: the new spells' records' room made (SEG_MOVE) or not."""
         self.mu.mem_write(TSR * 16 + SEG_MOVED, bytes([value]))
 
+    def test_scroll_use(self):
+        """SCROLL_USE (6D3B9h, an item's box opened): the class test as the game made it; a scroll's
+        picture is a button for the Tome of Understanding and the Manual of Quickness in Action whoever
+        looks, not for another scroll."""
+        from dsloader import gamepatch, tome
+        items, types = 0x9000, 0x9100
+        self.mu.mem_write(GAME_DS * 16 + 0x165D, struct.pack("<HH", 0, items))
+        self.mu.mem_write(GAME_DS * 16 + 0x1669, struct.pack("<HH", 0, types))
+        self.mu.mem_write(GAME_DS * 16 + 0x1661, struct.pack("<HH", 0, 0x9200))
+        self.mu.mem_write(0x9200 * 16, bytes(0x47))
+        self.mu.mem_write(SS * 16 + BP - 6, struct.pack("<H", 5))  # (the item's number)
+        scroll, other = tome.SCROLL_TYPE * 0x14, 7 * 0x14
+        for at in (scroll, other):
+            self.mu.mem_write(types * 16 + at + 0x10, struct.pack("<H", 0x0880))
+        for kind, spell, mask, button in (
+                (scroll, tome.TOME_SPELL, 0x40, True), (scroll, tome.MANUAL_SPELL, 0x40, True),
+                (scroll, tome.MANUAL_SPELL, 0x80, True), (scroll, 12, 0x40, False), (scroll, 12, 0x80, True),
+                (scroll, tome.TOME_SPELL - 1, 0x40, False), (scroll, tome.MANUAL_SPELL + 1, 0x40, False),
+                (other, tome.MANUAL_SPELL, 0x40, False)):
+            with self.subTest(kind=kind, spell=spell, mask=mask):
+                self.mu.mem_write(items * 16 + 5 * 0x15 + 0x0F, bytes([spell + 1]))
+                self.mu.reg_write(r.UC_X86_REG_ES, types)
+                flags = self.site(gamepatch.SCROLL_USE, ebx=kind, eax=mask, esi=0)
+                self.assertEqual(not flags & 0x40, button)
+
     def test_image_chance(self):
         """A touch spell from thing DI at a thing with Mirror Images (25) on it (NS_IMAGE, thing SI,
         the d100 AX): an image takes it on 75 or less, on 50 or less if Reflected Image (199) put
@@ -6217,10 +6242,11 @@ class TomeTests(unittest.TestCase):
         mu.mem_write(self.WHO * 16 + 0x25B, struct.pack("<H", 1))  # the reader: party member 1
         mu.mem_write(self.CREATURES * 16 + 0x3A + 0x28, b"Cilla\0")
 
-    def read(self, spell, wis):
+    def read(self, spell, score, at=(0x1F, 0x26)):
+        """The scroll of SPELL clicked by one whose ability at AT (the sheet's, the creature's: WIS) is SCORE."""
         mu = self.mu
-        mu.mem_write(self.SHEETS * 16 + 0x47 + 0x1F, bytes((wis,)))
-        mu.mem_write(self.CREATURES * 16 + 0x3A + 0x26, bytes((wis,)))
+        mu.mem_write(self.SHEETS * 16 + 0x47 + at[0], bytes((score,)))
+        mu.mem_write(self.CREATURES * 16 + 0x3A + at[1], bytes((score,)))
         mu.mem_write(SS * 16 + BP - 3, bytes((spell,)))
         mu.mem_write(SS * 16 + BP - 0x54, bytes(0x50))
         for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x800, ebp=BP, eflags=IF | 2, eax=0x1111,
@@ -6229,20 +6255,35 @@ class TomeTests(unittest.TestCase):
         mu.emu_start(CALLER * 16 + self.INT_AT, 0, count=400)
         text = bytes(mu.mem_read(SS * 16 + BP - 0x54, 0x50)).split(b"\0")[0]
         regs = {x: mu.reg_read(getattr(r, "UC_X86_REG_" + x.upper())) for x in ("ip", "sp", "ax", "si", "bp")}
-        return regs, text, mu.mem_read(self.SHEETS * 16 + 0x47 + 0x1F, 1)[0], mu.mem_read(self.CREATURES * 16 + 0x3A + 0x26, 1)[0]
+        return regs, text, mu.mem_read(self.SHEETS * 16 + 0x47 + at[0], 1)[0], \
+            mu.mem_read(self.CREATURES * 16 + 0x3A + at[1], 1)[0]
 
     def test_read(self):
         regs, text, sheet, creature = self.read(0xB0, 18)
         self.assertEqual((regs["ip"], regs["sp"], regs["ax"], regs["si"], regs["bp"]),
                          (self.INT_AT + 2 - 0x2C + 1, 0x800, 0x1111, 0x2222, BP))  # (past the hlt)
-        self.assertEqual((text, sheet, creature), (b"Cilla reads the tome: WIS 19.", 19, 19))
-        self.assertEqual(self.read(0xB0, 8)[1], b"Cilla reads the tome: WIS 9.")
+        self.assertEqual((text, sheet, creature), (b"Cilla's WIS is now 19.", 19, 19))
+        self.assertEqual(self.read(0xB0, 8)[1], b"Cilla's WIS is now 9.")
 
     def test_wise_enough(self):
         regs, text, sheet, creature = self.read(0xB0, 25)
         self.assertEqual((regs["ip"], regs["sp"], regs["ax"]), (self.INT_AT + 5, 0x7FC, 0x1111))
         self.assertEqual(struct.unpack("<HH", self.mu.mem_read(SS * 16 + 0x7FC, 4)), (BP - 0x54, SS))
         self.assertEqual((text, sheet, creature), (b"Cilla can grow no wiser.", 25, 25))
+
+    def test_the_manual(self):
+        """The Manual of Quickness in Action (tome.MANUAL): the same for DEX, in its own words, WIS left alone."""
+        from dsloader import tome
+        self.assertEqual(tome.MANUAL_SPELL, 0xB1)
+        self.mu.mem_write(self.SHEETS * 16 + 0x47 + 0x1F, b"\x0e")
+        regs, text, sheet, creature = self.read(0xB1, 17, (0x1C, 0x23))
+        self.assertEqual((regs["ip"], text, sheet, creature),
+                         (self.INT_AT + 2 - 0x2C + 1, b"Cilla's DEX is now 18.", 18, 18))
+        self.assertEqual(self.mu.mem_read(self.SHEETS * 16 + 0x47 + 0x1F, 1)[0], 14)
+        regs, text, sheet, creature = self.read(0xB1, 25, (0x1C, 0x23))
+        self.assertEqual((regs["ip"], text, sheet, creature),
+                         (self.INT_AT + 5, b"Cilla can grow no quicker.", 25, 25))
+        self.assertEqual(self.read(0xB0, 18)[1], b"Cilla's WIS is now 19.")
 
     def test_other_scrolls(self):
         regs, text, sheet, _ = self.read(0xAD, 18)

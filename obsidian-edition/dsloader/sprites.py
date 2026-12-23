@@ -496,9 +496,9 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
     from .quiver import count
     from .robes import VEILED_PLUS
 
-    torch, lantern = lightart.TORCH, lightart.LANTERN
+    torch, lanterns = lightart.TORCH, {obj: obj for obj in lightart.LANTERNS}
     if sequel:
-        torch, lantern = ravitems.own_object(torch), ravitems.own_object(lantern)
+        torch, lanterns = ravitems.own_object(torch), {ravitems.own_object(obj): obj for obj in lanterns}
     gear: Dict[str, Tuple[int, ...]] = {}
     armour: List[int] = []
     for _, item, typ in items:
@@ -510,8 +510,8 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
         if picture == torch and slot in lightslot.SLOTS[lightart.TORCH]:
             gear["torch"] = (picture, 0)
             continue
-        if picture == lantern and slot in lightslot.SLOTS[lightart.LANTERN]:
-            gear["lantern"] = (picture, 0)
+        if picture in lanterns and slot in lightslot.SLOTS[lightart.LANTERN]:
+            gear["lantern"] = (picture, lightart.LANTERNS.index(lanterns[picture]))
             continue
         mapped = read(item, typ)
         if mapped is None:

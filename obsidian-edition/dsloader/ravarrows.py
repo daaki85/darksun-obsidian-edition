@@ -266,7 +266,23 @@ def chunks(sequel_objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stabl
         out[("OJFF", obj)] = bytes(record)
         out[("BMP ", obj)] = ravitems.picture(bmp, sl_palette, stable)
         out[("RDFF", obj)] = ravitems.item_records(obj, 0, record_type, kind, name_number(arrow.row), arrow.spell + 1)
+    out.update(bow_chunks(sl_objects, type_table))
     return out
+
+
+BOW_TYPE = 18  # (the sequel's Bow)
+
+
+def bow_chunks(sl_objects: gff.Chunks, type_table: bytes) -> gff.Chunks:
+    """The Fine Bow's object (itemart: ravgear.FINE_BOW), here in a game with no party transferred too, as the
+    arrows' are: Shattered Lands' with its picture drawn for the sequel."""
+    from . import itemart, ravager, ravgear, ravitems
+    kind, obj = BOW_TYPE, ravgear.FINE_BOW
+    record = bytearray(sl_objects[("OJFF", itemart.FINE_BOW)])
+    struct.pack_into("<H", record, ravitems.OJFF_ICON, obj)
+    return {("OJFF", obj): bytes(record), ("BMP ", obj): itemart.chunk("fine-bow", "wr"),
+            ("RDFF", obj): ravitems.item_records(obj, 0, type_table[kind * ravager.TYPE_SIZE:(kind + 1) * ravager.TYPE_SIZE],
+                                                 kind, ravager.FINE_BOW_NAME, 0)}
 
 
 def from_files(sequel_objects: gff.Chunks, sl_dir: str, sequel_dir: str) -> gff.Chunks:

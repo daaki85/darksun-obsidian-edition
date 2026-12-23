@@ -2871,7 +2871,7 @@
     {"visit": "Raid roll", "every": true, "unless": "Night", "chance": 50, "group": "Runners"}
   ],
   "items": {
-    "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true},
+    "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true, "icon": "skimmer-key"},
     "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true, "icon": "tally-cord"},
     "javelin": {"base": 1010, "name": "Javelin", "icon": "javelin", "type": "javelin", "value": 50},
     "short-sword": {"base": 1012, "name": "Short Sword", "type": "bone short sword", "value": 10}

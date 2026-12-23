@@ -274,7 +274,7 @@ def motion(name, rav, change=False):
     def sequence(slot, frames, dx=0, dy=0):
         slots[slot] = len(steps) // 8
         # Each facing has eight slots. +1 walks straight, +7 walks
-        # diagonally. +5 is a hit reaction and must stay in place.
+        # diagonally. +5 stays in place.
         walking = slot % 8 in (1, 7)
         for i, (part, frame) in enumerate(frames):
             x, y = points[part][frame]
@@ -292,7 +292,8 @@ def motion(name, rav, change=False):
         if not change:
             sequence(slot+3, [("combat", facing*3), stance], dx)
             sequence(slot+4, [("combat", facing*3+i) for i in range(3)] + [stance], dx)
-            sequence(slot+5, [("combat", 9), stance], dx)
+            # +5 is a shot, as in the game's own scripts: frames 11-13 for who has a bow, by facing.
+            sequence(slot+5, [("combat", 11+facing if len(points["combat"]) > 11 else 9), stance], dx)
         diagonal = [("change", 8+i) if change else ("base", 11+i) for i in range(4)]
         sequence(slot+7, diagonal, 1 if slot < 16 else -1, -1 if slot in (0, 24) else 1)
     if not change:

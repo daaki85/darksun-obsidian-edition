@@ -726,6 +726,9 @@ references. These are manual picture checks. On 16 follow the houses
 from (40,60) through (59,65) to (75,66). Look north from (64,45)
 to check the clear approach to the seat.
 
+- **Testing a save under a changed layout** (2026-12-23, [log](logs/2026-12-23-audit-fixes-played.md)): save on the map, put new pieces
+  first in the layout, remake `areas/sl-numbers.json` (`python -m dsloader.areanumbers`), start again, load. A person needs a piece
+  in `objects` too. A save made on a map the Loader leaves out stops the game as it loads.
 - **[Act 1 route](logs/2026-12-20-isles-crossing.md)**. Use
   [a disposable install](../obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles)
   and a save from outside area 20. Start west of the ridge at (95,40).
@@ -969,6 +972,8 @@ to check the clear approach to the seat.
   walls over a screenshot); the view stays put while the party walks, so bring it back
   (`viewto.py`) when the party nears an edge. `route.py` says NO ROUTE when a closed door cuts the
   way: the region file's grid didn't show that.
+- **route.py** says NO ROUTE too from a wall's top row, where the party stands behind the wall: click open ground first
+  (logs/2026-12-23-map-town-houses.md).
 - **route.py** skips squares a figure stands on (96: a party member there takes the click and
   nobody walks), drops a square whose click moved nobody, and brings the view to the way ahead
   when nothing nearer the goal is on screen (the view on the leader can hide the way, as the hall
@@ -1052,6 +1057,9 @@ to check the clear approach to the seat.
 
 - **Use on the map**: an orange ring round the look pointer's eye means that the thing has no use. In Wake that is also
   what a thing of the mod's own with a number from 12000 on shows (2026-12-22). `ravclick.py`, not `click.py`, in Wake.
+- **Isles talk with flags set by hand**: set the flags (`gameflags.py nN=V`) before `startat.py`, since a sight trigger
+  talks on arrival and night visits (Kivssan: Night and Met the Druid) roll as the party comes in. The look box's first
+  icon shows the stats line first: Continue (20,157), then the talk. [Award lines](logs/2026-12-23-isles-award-lines.md)
 - **Test from here in Wake on Linux**: the stand-in `DOSBox.exe` must also swap `game.ins` for a one-track `data.cue`
   (as `ravstart.sh` writes it) in the configs it is given. Shift skips the intro. From `ravager-fayina` the first steps
   off the start square did nothing: walk back over the squares round it.
@@ -1065,6 +1073,15 @@ to check the clear approach to the seat.
   [Walls and scatter](logs/2026-12-22-walls-and-scatter.md)
 - **A black window with the game's numbers still readable**: `ps -o stat -p PID`. `T` means that DOSBox is stopped.
   `kill -CONT` starts it, but the picture stayed black (once, 2026-12-22, cause not found): start again.
+
+- **Someone a script places, for a test** ([the lanterns](logs/2026-12-22-continual-lanterns.md)): `startat.py --run HEX`
+  runs a script's commands where the party stands (25h: object, count, column, row, 6, 0). It says ARRIVED at once; the
+  person comes a step or two later. Read the creatures before you grab.
+- **A frame that shows only now and then**: grab the window 100 times or more and count the grabs with few colours
+  (a normal map has hundreds). One bad picture among good ones is a fault to count, not a bad grab. Compare with the
+  feature off.
+- **The outpost's false patriarch**: he stands in the hall by day only, and only on coming in from another map with
+  `gameflags.py n165=0 n178=256 n163=0`. After "Ask him, lady." he changes only once the walk pointer is back.
 
 - **The clock in a Test from here game goes forward only**: a clock set back looks like a loaded save, and the test
   sets its own hour again. Use `gameclock.py +10` (`ravclock.py +10` in the sequel), the next 10:00. If the save already
@@ -1106,6 +1123,12 @@ to check the clear approach to the seat.
 - **A teleport beside someone who speaks on sight opens their line at once**, and the next `click.py` shuts it unseen:
   take the picture before the click. A person speaks on sight once a visit. If the look pointer opens the USE screen,
   Escape, `pointer.py walk 60 150`, and look again. [Draj](logs/2026-12-22-draj-market.md)
+- **The Look box is as wide as its longest line**, so its lips move: 177 for a short name, 188 for a long one with a weapon,
+  at height 133. `click.py 183 132` hits both. A talk still open swallows the next look: end it first.
+  [Draj](logs/2026-12-22-draj-pens-villa-pyramid.md)
+- **All of a chapter's maps gone at once** ("Started without the new areas" in play.log): one of them broke the build, and `requires`
+  takes the rest out with it. `areas.LEFT_OUT` after `launch.prepare_patched_game` names it: the plain game files don't
+  show it, since the Loader's own patches fill the scripts first. [Draj](logs/2026-12-22-draj-pens-villa-pyramid.md)
 - **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
@@ -1437,6 +1460,8 @@ to check the clear approach to the seat.
   line under the paper doll and in the dice log ("X reads the scroll of Y: ..."). The dice log
   doesn't repeat a `Message:` line the same as the last one, so look for the "reads the scroll"
   line.
+  Take no screenshot between pointing at the box's icon and pressing: the click is lost (2026-12-22). In Wake a book of the
+  mod's (the tome, the manual) has a name and works only with `ravdice.py` running, in a fight, on its reader's turn.
 - **An item box's layout** (logs/2026-11-29-item-box-dice.md): text at x 13 of the box's window, rows from 28
   (a picture of 16 or less) or the picture's height + 12, 7 apart; the font 6 pixels a character. The fourth row
   (y 49) shares INFO's row, and only ten characters fit before the button (x 73). To look at a particular item's

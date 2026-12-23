@@ -10,7 +10,8 @@ member = int(sys.argv[1])
 chunks = gff.read_gff(open(os.path.join(REPO, 'obsidian-edition', 'dos', 'SEGOBJEX.GFF'), 'rb').read())
 for arg in sys.argv[2:]:
     num, _, plus = arg.partition(':')
-    rec = bytearray(dataitems.items_of(chunks[('RDFF', int(num))])[0][:game.ITEM_SIZE])
+    chunk = chunks[('RDFF', int(num))]  # (a container's first item, or the loose item itself: the lights)
+    rec = bytearray((dataitems.items_of(chunk) or [dataitems.records(chunk)[0][0].data])[0][:game.ITEM_SIZE])
     if plus:
         rec[game.ITEM_PLUS] = int(plus) & 0xFF
     it = ring.Items(gd)

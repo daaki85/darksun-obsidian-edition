@@ -101,6 +101,23 @@ class Shifts(unittest.TestCase):
             with self.subTest(change), self.assertRaisesRegex(ValueError, message):
                 build("sl", shifts=[{**spec, **change}])
 
+    def test_a_test_without_hours_takes_them_away_for_good(self):
+        """Draj's old slave pens, half empty once the war is won: a routine of its own, on every arrival."""
+        for name, (area, obj, _, _) in PEOPLE.items():
+            with self.subTest(name):
+                flag = {"object": obj, "area": area, "if": "Pact"}
+                stock, scripts = build(name, shifts=[flag])
+                added = [n for kind, n in scripts if kind == "GPL " and (kind, n) not in stock.scripts]
+                code = gpl.decode(scripts["GPL ", next(n for n in added if any(
+                    op.code == 0x5E for op in gpl.decode(scripts["GPL ", n], b"")))], b"")
+                self.assertEqual([op.code for op in code], [0x19, 0x18, 0x3E, 0x5E, 0x67, 0x19])
+                self.assertEqual([arg[1] for arg in code[3].args], [-obj, 255, 99, 99, 0])
+        for change, message in (({"if": None}, "hours or a test"), ({"object": [240, 999]}, "No object 999"),
+                                ({"area": 12}, "not one of the game's own maps")):
+            spec = {k: v for k, v in {"object": 240, "area": 34, "if": "Pact", **change}.items() if v}
+            with self.subTest(change), self.assertRaisesRegex(ValueError, message):
+                build("sl", shifts=[spec])
+
 
 if __name__ == "__main__":
     unittest.main()

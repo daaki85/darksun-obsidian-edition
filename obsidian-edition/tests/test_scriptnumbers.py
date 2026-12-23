@@ -24,7 +24,7 @@ class NumbersTests(unittest.TestCase):
         self.assertEqual(semyon.SCRIPT, 219)
         self.assertEqual(sorted(set(alagorn.COPY_OF.values())), [220, 221, 222])
         self.assertEqual(pehtuclchest.SCRIPT, 223)
-        self.assertEqual(alagorn.TOLD_IN, {222: 224})  # (the weapons' stories, the copy calls)
+        self.assertEqual(alagorn.OWN_SCRIPT, 224)  # (his arena weapons and missiles)
         self.assertEqual(festivals.WORDS_SCRIPT, 225)  # (the arena's festival words)
         self.assertEqual(sorted(elvenevenings.scripts(elvenevenings.SL)), list(range(226, 233)))
         self.assertEqual(sorted(kalzith.LOADER_SCRIPTS), list(range(218, 233)))
@@ -87,15 +87,14 @@ class CopyTests(unittest.TestCase):
     def test_alagorn_every_kind_written(self):
         """With every switch on, each of Alagorn's copies is written (no kind left out for length:
         the weapons' copy once grew past the buffer and was dropped without a word), each new item's
-        reply in it, and the weapons' stories script decodes, each call into it landing on a
-        command just after a 19h (where a called part starts)."""
+        reply in it."""
         from dsloader import pensasks
         out = kalzith.script_chunks(self.data, cloak=True, tome=True, hay=True, champions=True,
                                     area_items=AREA_ITEMS)
         self.assertEqual(alagorn.LEFT_OUT, [])
-        for number in sorted(set(alagorn.COPY_OF.values()) | set(alagorn.TOLD_IN.values())):
+        for number in sorted(set(alagorn.COPY_OF.values()) | {alagorn.OWN_SCRIPT}):
             self.assertIn(("GPL ", number), out)
-        for number in (alagorn.SCRIPT, alagorn.OTHER_SCRIPT):
+        for number in (alagorn.SCRIPT, alagorn.OTHER_SCRIPT, alagorn.OWN_SCRIPT):
             for kind in alagorn.kinds(script=number, area_items=AREA_ITEMS):
                 target = alagorn.COPY_OF.get((kind.first_reply, kind.none_text), number)
                 for item, _ in kind.items:
@@ -103,14 +102,6 @@ class CopyTests(unittest.TestCase):
         for key, data in out.items():
             if key[0] == "GPL ":
                 self.assertLessEqual(len(data), pensasks.LONGEST, key)
-        for copy, number in alagorn.TOLD_IN.items():
-            told = gpl.decode(out[("GPL ", number)], self.field_types)
-            starts = {o.at for i, o in enumerate(told) if i and told[i - 1].code == alagorn.START}
-            calls = [o.args[0][1] for o in gpl.walk(gpl.decode(out[("GPL ", copy)], self.field_types))
-                     if o.code == CALL and o.args[1] == ("n", number)]
-            self.assertEqual(len(calls), sum(len(k.items) for k in alagorn.kinds(script=alagorn.SCRIPT)
-                                             if alagorn.COPY_OF.get((k.first_reply, k.none_text)) == copy))
-            self.assertTrue(set(calls) <= starts, sorted(set(calls) - starts))
 
     def test_loader_calls_on_commands(self):
         """Every call in the Loader's own scripts goes to the start of a command of its target."""

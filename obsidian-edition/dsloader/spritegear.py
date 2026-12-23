@@ -1456,6 +1456,10 @@ LIGHT_GRIPS = {
 }
 
 
+# (the flame's three colours down the glass, by lightart.LANTERNS: oil, Continual Light's white-blue, the dark)
+LANTERN_FLAMES = ((65, 244, 243), (65, 13, 12), (210, 48, 208))
+
+
 def draw_lights(out, rows, model, frame, combat, weapons, parts, own, hands, pad):
     if "lantern" in weapons:
         if combat and model == sp.KREEN:
@@ -1469,8 +1473,9 @@ def draw_lights(out, rows, model, frame, combat, weapons, parts, own, hands, pad
             hip = spritehips.anchor(model, frame, "right", own)
         if hip:
             x, y = hip
-            for dy, line in enumerate(((None, 212, None), (205, 65, 129),
-                                       (205, 244, 129), (205, 243, 129), (129, 205, 129))):
+            top, flame, core = LANTERN_FLAMES[weapons["lantern"][1]]
+            for dy, line in enumerate(((None, 212, None), (205, top, 129),
+                                       (205, flame, 129), (205, core, 129), (129, 205, 129))):
                 for dx, p in enumerate(line, -1):
                     if p is not None:
                         _put(out, x+pad+dx, y+pad+dy, p, False, rows)
