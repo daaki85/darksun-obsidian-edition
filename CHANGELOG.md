@@ -82,9 +82,20 @@ throws; the javelin in the hand not drawn; the thri-kreen throwing from its bow 
 Ravager the party stood about ten pixels right of its squares and nine below. **Dev**: `partyweapons.py` and its drawings,
 `party-weapons.txt`, replace `spritemelee.py`; each picture frame has its own fixed room; `tests/test_partyweapons.py`.
 
+**Three ways a fight could stop** (both games, branch `claude/fight-freeze`). **Fixed**: an archer under Computer Control with no
+arrow left and nobody in reach ends its turn: since the turn is kept for a dry quiver (2026-11-14) it shot an empty bow for ever. Scrolling the view in a
+foe's turn could stop Shattered Lands for good (`FREE_LOOK` and an attack of opportunity left a number in BP, where the game's overlay
+manager looks for its way back; the sequel's attack of opportunity too). On an added map, a walk trigger that asks a question or rests
+now waits until the fight is over.
+
 **Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
 and in its colours (`areahouses.py`).
+
+**Room for more maps** (both games, branch `claude/map-numbers-to-98`). **New**: the Loader builds maps on numbers past the games' own, 46
+to 98 in Shattered Lands (53 more) and 70 to 73 and 75 to 91 in Wake of the Ravager (21 more). The area editor lists a run of free
+numbers on one line and proposes the highest. A map on a new number gets its source map's music and colour cycles. Both helpers'
+lists of region files are longer, so **Dark Sun Recompiled needs its lists for this DSCLOG and DSCLOG2**.
 
 **Two faults Codex's reviews of #1395 and #1399 found** (both games, branch `claude/bundle-review-fixes`). **Fixed**: a face that is
 no number in one layout's `speakers` stopped the name of everyone who talks, on every map; now it is left out alone. In the area

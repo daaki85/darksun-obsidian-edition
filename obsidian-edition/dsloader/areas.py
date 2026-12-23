@@ -10,8 +10,13 @@ from . import areaart, areamade, areamap, areanumbers, arearecast, dataitems, gf
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 STAGES = ("grey-isles", "draj")  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
-SLOTS = {"sl": set(range(1, 46)), "wotr": {1, *range(50, 70)}}
-FREE = {"sl": {1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37}, "wotr": {53, 64}}
+# The numbers past the games' own areas (45 and 69). Their programs load the people and things of areas up to 98
+# (Shattered Lands 24C80h, the sequel 8925Dh), and the helpers open the Loader's copies of these (the RGN names in
+# DSCLOG's and DSCLOG2's lists). The sequel's 74 and 92 to 98 stay out: other pictures have the numbers of their
+# overhead maps (20100 + 25 times the area, and the view).
+PAST = {"sl": {*range(46, 99)}, "wotr": {*range(70, 74), *range(75, 92)}}
+SLOTS = {"sl": {*range(1, 46)} | PAST["sl"], "wotr": {1, *range(50, 70)} | PAST["wotr"]}
+FREE = {"sl": {1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37} | PAST["sl"], "wotr": {53, 64} | PAST["wotr"]}
 COLS, ROWS, SQ = 128, 98, 16
 # What a layout with something wrong in it can raise while it is built.
 ERRORS = (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, OverflowError,
@@ -702,7 +707,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         inventory = borrowed.inventory
         dependencies[path.name] = set(required)
         weather[dst] = climate
-        music[dst] = areamusic.settings(stock, layout)
+        music[dst] = *areamusic.settings(stock, layout), src
         built[dst] = made
         chunks = trial
     # A route into an absent map can strand the party. Drop incomplete

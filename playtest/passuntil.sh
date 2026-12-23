@@ -2,7 +2,7 @@
 # menu checked by its grey pixels in a shot (over 1300; about 570 without), then E. A Stuck or Paralyzed
 # member's turn opens with the menu already up, and the click there does no harm. MAX tries (40).
 cd "$(dirname "$0")"; . ./env.sh
-W=$(xdotool search --class dosbox | head -1)
+W=$(xdotool search --all --pid "$(cat "$WORK/dsun.pid")" $WINQ | head -1)
 for i in $(seq 1 ${2:-40}); do
   t=$(timeout 10 python3 state.py | sed 's/.*turn \([-0-9]*\).*/\1/')
   [ "$t" = "$1" ] && { echo "TURN $1"; exit 0; }

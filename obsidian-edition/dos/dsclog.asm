@@ -1841,6 +1841,9 @@ mod_desc times MOD_SOUNDS db 1, 0, 0xFF, 0xFF, 0, 0, 10, 0, 0, 1, 0x6E, 0x40 ; (
 ; IP: a far call's), then BP, BP = SP, and BX the SP before those (as "mov bx,sp / push word
 ; [ss:bx+36] / push word [ss:bx+34] / push bp / mov bp,sp" at each site did, memory pass 6). The
 ; rest of the registers and the flags kept. OVR_BACK ends such a handler.
+; The manager goes from BP to the BP pushed at it, frame by frame, whenever the game brings an overlay
+; in, so BP is the game's own, or such a frame's, at EVERY call of the game's code. FREE_LOOK kept a number
+; in it, and scrolling in a foe's turn stopped the game for good (2026-12-23).
 ovr_frame:
         mov bx, sp              ; [ss:bx] the way back here, +36 the interrupt's IP, +38 its CS
         push word [ss:bx + 36]  ; (IP, under where CS goes)
@@ -3317,6 +3320,9 @@ CLOAK      equ 12               ; ... and on the back
 THINGS     equ 0xC36            ; the things table (3 bytes each: kind, index) in its segment
 NO_THING   equ 0x270F
 CREATURES  equ 0x1665           ; DS: far pointer to the creature records (3Ah bytes each)
+CREATURE_SIZE equ 0x3A
+CREATURE_FLAGS equ 0x21
+BY_COMPUTER equ 0x20            ; ... Computer Control: the computer plays this member
 ITEMS      equ 0x165D           ; DS: far pointer to the item records (15h bytes each)
 ITEM_TYPES equ 0x1669           ; DS: far pointer to the item types (14h bytes each; +0Ah: 1 melee)
 WS_MELEE   equ 0xFFFE           ; WS_TYPE: any melee weapon
@@ -17569,8 +17575,9 @@ held_damage:                        ; (normal damage: the game's doubling gone w
 ; AMMO_TURN: "cmp ax,[bp-8]" (58C38h; 3 bytes), the attacks made against the round's: for a party
 ; member (the attacker, [BP+0Eh], 0-3) whose shot was cut, against the round's attacks before the
 ; cut, so the turn stays its own (to ready arrows, or end it) while attacks are left; the others,
-; and every attack not cut, against [BP-8] as the game has it. The flags its JL takes go into the
-; INT's frame. With attacks left so (the shots cut, the round not spent), the member is AMMO_OUT.
+; and every attack not cut, against [BP-8] as the game has it. So too a member under Computer Control
+; with no shot left: the computer never ends a turn that stays its own, it shoots again, for ever. The
+; flags its JL takes go into the INT's frame. With attacks left so (the shots cut, the round not spent), the member is AMMO_OUT.
 ; AMMO_OKAY: "cmp byte es:[bx+1Ch],1" (5843Fh, 584A4h, 5850Eh; 5 bytes each), the attack command's
 ; (58019h) tests of its target still Okay after the attacks (its jumps NEW_AS_OKAY's jbe/ja): Okay,
 ; the command ends the turn (5844Eh's block, then 58543h's call), where a target fallen leaves the
@@ -17609,7 +17616,18 @@ ammo_turn:
         cmp bx, -1
         je .plain
         cmp word [bp + 0x0E], 3
-        jbe .cmp                    ; (a party member: the round's attacks before the cut)
+        ja .plain
+        cmp word [bp - 8], 0
+        jne .cmp                    ; (a party member: the round's attacks before the cut)
+        push es                     ; (no shot left at all, and the computer plays the member: the
+        push bx                     ;   game's way, which ends the turn. It shot for ever)
+        imul bx, [bp + 0x0E], CREATURE_SIZE
+        add bx, [CREATURES]
+        mov es, [CREATURES + 2]
+        test byte [es:bx + CREATURE_FLAGS], BY_COMPUTER
+        pop bx
+        pop es
+        jz .cmp
 .plain: mov bx, [bp - 8]
 .cmp:   mov word [cs:ammo_out], -1
         cmp ax, bx
@@ -17950,8 +17968,9 @@ aoo_near:
         push di
         game_far 0x41BE - DGROUP_SEG, 0x5C
         add sp, 10
-        mov bp, sp
-        push word [bp]                  ; (the creature, as the walk's free attack has it)
+        pop ax
+        push ax
+        push ax                         ; (the creature, as the walk's free attack has it)
         game_far 0x41BE - DGROUP_SEG, 0x8E
         add sp, 4
         popa
@@ -25568,17 +25587,17 @@ free_look:                              ; (a foe's turn's wait; DS the game's; k
         dw fl_plan_far
         jcxz .out
         mov di, [CAM_X]
-        mov bp, [CAM_Y]
+        mov dx, [CAM_Y]                 ; (BP stays the game's: OVR_FRAME)
         pushf
         cli                             ; (drawing: DRAW_MASKED)
-        call pan_to                     ; (keeps CX)
+        call pan_to                     ; (keeps CX, DX)
         popf
         loop .look
         mov byte [cs:fl_free], 0        ; (Space: the view on whoever acts, the game's again)
         jmp .out
 .look:  cmp di, [CAM_X]
         jne .moved
-        cmp bp, [CAM_Y]
+        cmp dx, [CAM_Y]
         je .out
 .moved: mov byte [cs:fl_free], 1
         mov ax, [CAM_X]                 ; (where the player left it)
@@ -28910,9 +28929,9 @@ copies:
         COPY 'RESOURCE.GFF', resources_on
         COPY 'GPLDATA.GFF', scripts_on
         COPY 'RGN29.GFF', region_on
-        ; Every playable region can have a layout. Keep the pens' own flag above.
+        ; Every region the Loader can build a layout for (areas.SLOTS). Keep the pens' own flag above.
 %assign area_id 1
-%rep 45
+%rep 98
 %if area_id != 29h
 %substr high_digit '0123456789ABCDEF' (area_id >> 4) + 1
 %substr low_digit  '0123456789ABCDEF' (area_id & 15) + 1

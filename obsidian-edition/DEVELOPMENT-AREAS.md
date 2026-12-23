@@ -540,11 +540,12 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   and the game still starts. Two layouts for one area: the mod's own map is built, or else the first in
   filename order, and the other is left out ("it repeats area N", `areas.install`).
 
-The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in Shattered
-Lands and 53 and 64 in Wake of the Ravager. The Grey Isles take ten of the
+The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37 and 46 to 98 in
+Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numbers past the games'
+own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take ten of the
 Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36 and 37) and edit area 20 in place
-(`elven-pass.json`). That leaves 17, 23 and 32. In a source checkout Draj's staged maps hold those
-three, so the editor offers no free number there.
+(`elven-pass.json`). That leaves 17, 23, 32 and 46 to 98. In a source checkout Draj's staged maps hold
+the first three.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
 numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
@@ -1308,7 +1309,11 @@ dock raid works this way: the isle reads the outpost's `Hired`, and the
 outpost reads the isle's `Raid fought`.
 
 A walk trigger also fires during a fight, when a party member steps on
-it in combat. For words that belong after a fight (the Isles' dying
+it in combat. One that asks the player something (`when ask`, at any
+depth) or rests does nothing at all while a fight is on, and works again
+once it is over: the builder puts the games' own test (variable 89h, 32)
+round the whole script (`Story.walk`), as Wake's GPL 4 has it at 109h.
+Everything else runs, so a trigger can start or join a fight. For words that belong after a fight (the Isles' dying
 raider), test `dead` for the group as well, and put the rectangle behind
 the party, where it walks only once the fight is over.
 
@@ -1515,7 +1520,30 @@ colour for GMAP 40h squares. A dark edge runs where they meet, and the
 darkest colour fills squares with no tile. The picture goes into the
 Loader's copy of the objects file, where the game also finds pictures.
 A layout whose own art already uses that number keeps the empty map.
-Wake of the Ravager's overhead map in a free slot is not checked yet.
+In Wake of the Ravager the picture is BMP 20100 + 25 x the area + the view, and the
+Loader draws none: M opens an empty stone map on a new area (seen on 70 and 98,
+2026-12-23).
+
+### Numbers past the games' own
+
+Shattered Lands' own areas end at 45 and Wake of the Ravager's at 69. Both programs load an area's people
+and things for any number up to 98 (`cmp` with 63h: DSUN.EXE 24C80h, the sequel's 8925Dh). 99 is
+the common script and 255 the Limbo. Five things had to know the higher numbers:
+
+- **`areas.SLOTS` and `areas.FREE`**, from `PAST`.
+- **The helpers' lists of region files** (`%rep 98` in `dsclog.asm`, `%rep 42` from 50 in
+  `dsclog2.asm`). Without a name there the game looks for the file in its own folder and quits.
+  `test_areas` checks that every number of `SLOTS` is in them.
+- **Music and colour cycles** (Shattered Lands). An area's RDAT record in RESOURCE.GFF holds them, and the
+  game's file has none past 45. `areamusic.files` adds the source map's under the new number.
+- **The sequel's overhead pictures.** 25 numbers an area from 20100 run into other pictures at 74 (21950)
+  and from 92 on (22400, the mod's icons), so Wake of the Ravager has no 74 and stops at 91.
+- **The editor's lists**, which put free numbers in a row on one line.
+
+A save keeps each visited map's people and things under its number (31 to 40 KB a map). So a number can't
+change its map once players have it, and a long save takes longer: in DOSBox 2.4 seconds with 34 maps
+visited and 3.3 with 47, and in the sequel 4.0 with 21 and 7.3 with 41. Recompiled takes under half a second
+([the log](../playtest/logs/2026-12-23-map-numbers-to-98.md)).
 
 ### Local doors, water, shops and rest
 
