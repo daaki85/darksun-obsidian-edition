@@ -1495,7 +1495,9 @@ the leader, once for each load (a clock that goes back). Only the leader's
 own step sets off such a box (its byte +0Ah is 0), and any member can lead,
 so they stand round `leader_square()` and follow it. The records'
 addresses are `playtest/startat.py`'s. The saves are read as the game starts
-and put back when it closes.
+and put back, with their dates, when it closes. A copy is on the disk
+meanwhile (`area-test-saves`), for a Loader that ends before its test:
+`areatest.recover` puts it back at the Loader's next start.
 
 To share a flag between two maps, keep it in one layout's `flags` and
 name it in the other's `shared`, with the owning file:

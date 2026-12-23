@@ -13,7 +13,7 @@ import os
 import re
 from typing import List, Optional
 
-from .files import find_file
+from .files import find_file, names_in
 
 SAVES_ENV = "DS_LOADER_SAVES"
 CLOUD_SAVES = "cloud_saves"  # GOG's folder, which its own shortcut puts over the game's in DOSBox
@@ -55,9 +55,10 @@ def bring(game_dir: str) -> str:
     if own is None:
         return game_dir
     os.makedirs(own, exist_ok=True)
+    there = names_in(own)  # (one that can't be listed stops here: every save in it looked missing, #1476)
     for path in ravager.sheet_files(game_dir):  # (both games name their saves and rosters alike)
         name = os.path.basename(path)
-        if find_file(own, name) is None and not gone(path, own):
+        if name.lower() not in there and not gone(path, own):
             with open(path, "rb") as f:
                 data = f.read()
             to = os.path.join(own, name.upper())
@@ -78,9 +79,10 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
     copied: List[str] = []
     if cloud is None or not os.path.isdir(cloud):
         return copied
+    there = names_in(saves)
     for path in ravager.sheet_files(cloud):
         name = os.path.basename(path).upper()
-        if not SAVE_NAME.fullmatch(name) or find_file(saves, name) is not None:
+        if not SAVE_NAME.fullmatch(name) or name.lower() in there:
             continue  # (the roster and the running game's files belong with the saves already there)
         with open(path, "rb") as f:
             data = f.read()

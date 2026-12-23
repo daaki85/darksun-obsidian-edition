@@ -75,6 +75,21 @@ def is_game_dir(folder: str, recompiled_running: bool = False) -> bool:
     return recompiled_program(settings) is not None or dosboxx.engine(settings) == dosboxx.DOSBOX_X
 
 
+def is_sl_dir(folder: str) -> bool:
+    """A folder to play Shattered Lands from: is_game_dir, and not Wake of the Ravager's, whose DSUN.EXE and
+    DOSBOX folder have the same names (chosen for Shattered Lands, it started the sequel ever after, #1474)."""
+    from . import ravager
+    return is_game_dir(folder) and not ravager.is_wotr_dir(folder)
+
+
+def why_not_sl(folder: str) -> str:
+    """What to say of a FOLDER that is_sl_dir refuses."""
+    from . import ravager
+    if ravager.is_wotr_dir(folder):
+        return f"{folder} holds Wake of the Ravager. Pick the folder of Shattered Lands"
+    return f"{folder} has no {game_dir_wanted()}"
+
+
 def game_dir_wanted() -> str:
     """What a folder must hold to be the game's, for the message when it doesn't."""
     if dosboxx.engine(load_settings()) == dosboxx.DOSBOX_X:
@@ -615,11 +630,14 @@ def find_game_dir(given: Optional[str] = None, recompiled_running: bool = False)
     drives searched once a run: _SEARCHED). RECOMPILED_RUNNING: for a game running as Dark Sun
     Recompiled, `given` or the remembered folder needs only DSUN.EXE (is_game_dir), so another
     install found on the drives never stands in for it (#955)."""
+    from . import ravager
     for folder in (given, load_settings().get("game_dir")):
         if folder and is_game_dir(folder, recompiled_running):
+            if folder is not given and ravager.is_wotr_dir(folder):
+                continue  # (remembered for Shattered Lands by an earlier Loader: #1474)
             return os.path.abspath(folder)
     if "found" not in _SEARCHED:
-        _SEARCHED["found"] = next((os.path.abspath(f) for f in candidate_dirs() if is_game_dir(f)), None)
+        _SEARCHED["found"] = next((os.path.abspath(f) for f in candidate_dirs() if is_sl_dir(f)), None)
     return _SEARCHED["found"]
 
 
@@ -865,6 +883,24 @@ def content(settings: dict) -> dict:
     NEW_ITEMS is)."""
     items = settings.get(NEW_ITEMS, True) is not False
     return {key: items if key in ITEM_PARTS else settings.get(key, True) is not False for key in CONTENT}
+
+
+# what the last start said of an area test's saves (areatest.recover): a line, or none
+RECOVERED: List[str] = []
+
+
+def recover_saves() -> Optional[str]:
+    """areatest.recover for the Loader's window as it opens, unless a game or another Loader is using the saves."""
+    from . import areatest
+    held = holds_game()
+    try:
+        hold_game("the Loader's window")
+        return None if running_game(_HELD.get("path")) else areatest.recover()
+    except GameBusy:
+        return None
+    finally:
+        if not held:
+            release_game()
 
 
 # what the last prepare_patched_game couldn't make, each "PART (FILE: why)": the game then runs with the
@@ -1774,6 +1810,8 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) ->
         running = running_game(_HELD.get("path"))  # (one a closed Loader started: its files in use)
         if running:
             raise GameBusy(game_running_line(running))
+        from . import areatest
+        RECOVERED[:] = filter(None, [areatest.recover()])  # (before the start reads the saves)
         proc, problem = _launch(game_dir, settings, build_only)
     except BaseException:
         if not held:

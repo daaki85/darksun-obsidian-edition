@@ -87,7 +87,7 @@ ITEM_NAME_AT = 0x14  # (the sequel's item's name: ravager.item_field(SL_ITEM_NAM
 ITEM_RUNS = ((0x02, 0x02, 8), (0x0E, 0x0E, 1), (0x12, 0x10, 1), (0x13, 0x11, 1), (0x16, 0x14, 1))
 
 WIZARD_SPELLS = 69  # (SL's 0-68; its priests' after them aren't kept: a priest knows its spheres')
-DROPPED_SPELLS = (34, 42, 49, 64)  # (none in the sequel)
+DROPPED_SPELLS = (35, 42, 49, 65)  # (Monster Summoning I-III and Black Tentacles: none in the sequel)
 POWER_KEPT = 0xF8
 DISCIPLINES = ((0, 6, 1), (6, 20, 2), (20, 34, 4))  # (the powers' places of each, its PSIN bit)
 
@@ -119,9 +119,9 @@ def spell_place(spell: int) -> Optional[int]:
     """The sequel's place in SPST of SL's wizard spell SPELL, or None (not carried)."""
     if spell >= WIZARD_SPELLS or spell in DROPPED_SPELLS:
         return None
-    if spell < 34 or 52 <= spell < 64:
+    if spell < 35 or 52 <= spell < 65:  # (Minor Malison and Lower Resistance are 34 and 64 in both games, #1472)
         return spell
-    if spell < 42 or 50 <= spell < 52 or spell > 64:
+    if spell < 42 or 50 <= spell < 52 or spell > 65:
         return spell - 1
     return spell - 2
 
@@ -171,7 +171,8 @@ def spell_map(sl_resources: Chunks, sequel_names: List[str]) -> Dict[int, int]:
         if kind != "SPIN" or number < 1:
             continue
         name = text.split(b":", 1)[0].decode("latin1").strip().upper()
-        spell = ours.get(SPELL_ALIASES.get(name, name))
+        # (a wizard spell by its place: some names, as Dispel Magic, are a priest's or a psionicist's too)
+        spell = ours.get(SPELL_ALIASES.get(name, name)) if number > WIZARD_SPELLS else spell_place(number - 1)
         if spell is not None:
             out[number - 1] = spell
     return out
@@ -747,6 +748,37 @@ def loader_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: byt
     return pairs, typed
 
 
+def made_objects(sl_dir: str, dos_dir: str) -> Chunks:
+    """Shattered Lands' objects as a start of it makes them, all the Loader's items switched on and the new
+    areas' with them, made from the game in SL_DIR in a folder of their own: for a party that carries one
+    DOS_DIR's copy hasn't, as a Loader that hasn't started Shattered Lands yet (#1470) or has the new items
+    off. What can't be made is left out."""
+    import shutil
+    import tempfile
+    from . import areanumbers, areas, icons, itemtables, kalzith, kraxis, launch
+    from .gff import read_gff
+    left_out = list(areas.LEFT_OUT)
+    objects, scripts = game_file(sl_dir, icons.OBJECTS_FILE), game_file(sl_dir, kalzith.SCRIPTS_FILE)
+    with tempfile.TemporaryDirectory(prefix="dsun-transfer-") as made:
+        dest = os.path.join(made, icons.OBJECTS_FILE)
+        try:
+            pair = kraxis.prepare(objects, scripts)
+            icons.write_objects(objects, dest, launch.content({}), commander=pair[0] if pair else None)
+            itemtables.write(scripts, os.path.join(made, kalzith.SCRIPTS_FILE))
+            for kept in (areanumbers.own_file(dos_dir, "sl"), os.path.join(dos_dir, "sl-area-items.json")):
+                if os.path.exists(kept):  # (the numbers the player's own maps' items were given)
+                    shutil.copy(kept, made)
+            areas.install(sl_dir, made, "sl")
+        except areas.ERRORS:
+            pass
+        finally:
+            areas.LEFT_OUT[:] = left_out  # (a start's own list)
+        if not os.path.exists(dest):
+            return {}
+        with open(dest, "rb") as f:
+            return read_gff(f.read())
+
+
 def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: str) -> Tuple[Sequel, List[Tuple[int, str]]]:
     """SEQUEL with the Loader's objects for the party's items it lacks (ravitems), made from the
     Shattered Lands in SL_DIR and the sequel in FOLDER, and kept in DOS_DIR's ADDED_FILE with the earlier
@@ -778,6 +810,8 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     pairs, typed = loader_pairs(sequel, sl_objects, sl_table, table)
     sequel = sequel._replace(counterparts=pairs)
     need = lacking(save, sequel)
+    if any(("OJFF", obj) not in sl_objects for obj in need):
+        sl_objects = {**made_objects(sl_dir, dos_dir), **sl_objects}
     from . import areaitems  # (the Grey Isles layouts' own types and names, which the game's tables lack)
     made, area_names = areaitems.sl_made(dos_dir, sl_objects, sl_table)
     types = ravitems.type_map(typed, sl_objects, sequel.objects)

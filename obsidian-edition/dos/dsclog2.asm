@@ -19987,8 +19987,11 @@ spell_blades:
         mov ax, [bp + 0x18]
         call bl_sheet
         jc .done
-        xor ax, ax                  ; (its best level)
+        xor ax, ax                  ; (its best level; a human's its class now, not one it left: #1473)
         mov cx, 3
+        cmp byte [es:di + SHEET_RACE], 1
+        jne .level
+        mov cl, 1
 .level: cmp al, [es:di + SHEET_LEVELS]
         jae .next
         mov al, [es:di + SHEET_LEVELS]

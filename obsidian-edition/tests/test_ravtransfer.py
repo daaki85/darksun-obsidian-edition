@@ -74,7 +74,29 @@ def made_sequel():
 class TablesTests(unittest.TestCase):
     def test_spells(self):
         self.assertEqual([rt.spell_place(s) for s in (0, 33, 34, 35, 41, 42, 43, 48, 49, 50, 51, 52, 63, 64, 65, 68, 69)],
-                         [0, 33, None, 34, 40, None, 41, 46, None, 49, 50, 52, 63, None, 64, 67, None])
+                         [0, 33, 34, None, 40, None, 41, 46, None, 49, 50, 52, 63, 64, None, 67, None])
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL") and os.environ.get("DSUN_WOTR"), "needs both games")
+    def test_spells_by_name(self):
+        """Every wizard spell lands on the sequel's of its name, and only those the sequel has (#1472: Minor
+        Malison and Lower Resistance were lost, and given for Monster Summoning I and III); an item's the same."""
+        from dsloader import gff, ravlog
+        with open(os.path.join(os.environ["DSUN_SL"], "RESOURCE.GFF"), "rb") as f:
+            ours = gff.read_gff(f.read())
+        with open(os.path.join(os.environ["DSUN_WOTR"], "RESOURCE.GFF"), "rb") as f:
+            theirs = ravlog.spell_table(f.read())[1]
+        plain = lambda name: name.upper().replace(" ", "")
+        more = {"DOMINATION": "DOMINATE", "LOWER RESISTANCE": "LOWER RESISTANCE TO MAGIC",
+                "MINOR GLOBE OF INVULNERABILITY": "M GLOBE OF INVULNERABILITY"}
+        items = rt.spell_map(ours, theirs)
+        for spell in range(rt.WIZARD_SPELLS):
+            name = ours["SPIN", spell + 1].split(b":")[0].decode("latin1").strip().upper()
+            place = rt.spell_place(spell)
+            if place is None:
+                self.assertNotIn(plain(name), map(plain, theirs))
+            else:
+                self.assertEqual(plain(theirs[place]), plain(more.get(name) or rt.SPELL_ALIASES.get(name, name)))
+            self.assertEqual(items.get(spell), place, name)
 
     def test_powers(self):
         row = bytes([0, 8, 0x0C, 4] + [0] * 16 + [0x10] + [0] * 13)
@@ -241,7 +263,8 @@ class ScrollTests(unittest.TestCase):
     def test_spells(self):
         self.assertEqual(rt.scroll_spell(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 1)), (rt.WIZARD_SCROLL, 1))
         self.assertEqual(rt.scroll_spell(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 46)), (rt.WIZARD_SCROLL, 44))
-        self.assertIsNone(rt.scroll_spell(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 35)))  # (34, dropped)
+        self.assertEqual(rt.scroll_spell(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 35)), (rt.WIZARD_SCROLL, 35))
+        self.assertIsNone(rt.scroll_spell(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 36)))  # (35, dropped)
         self.assertIsNone(rt.scroll_spell(sl_scroll(1440, rt.SL_WIZARD_SCROLL, 197)))  # (Cat's Grace)
         self.assertEqual(rt.scroll_spell(sl_scroll(1419, rt.SL_PRIEST_SCROLL, 145)), (rt.PRIEST_SCROLL, 242))
         self.assertIsNone(rt.scroll_spell(sl_item(1010)))
@@ -261,7 +284,7 @@ class ScrollTests(unittest.TestCase):
         rec, new = rt.item(sl_scroll(1400, rt.SL_PRIEST_SCROLL, 145), sequel)
         self.assertEqual((new, struct.unpack_from("<H", rec, 0x10)[0]), (31407, 242))
         self.assertEqual(rt.item(sl_scroll(1440, rt.SL_WIZARD_SCROLL, 197), sequel)[1], 21440)  # (a keepsake)
-        self.assertEqual(rt.item(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 35), sequel)[1], rt.MONEY_BAG)  # (none made)
+        self.assertEqual(rt.item(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 36), sequel)[1], rt.MONEY_BAG)  # (none made)
         # CHARTRAN's way (no scrolls): the pair, the spell word copied, the power the object's
         rec, new = rt.item(sl_scroll(1400, rt.SL_WIZARD_SCROLL, 10), sequel._replace(scrolls=None))
         self.assertEqual((new, struct.unpack_from("<H", rec, 2)[0], rec[0x10]), (31300, 10, 1))

@@ -1343,8 +1343,8 @@ class Viewer:
             game_dir = filedialog.askdirectory(parent=self.root, title="Where is Dark Sun: Shattered Lands installed?")
             if not game_dir:
                 return
-            if not launch.is_game_dir(game_dir):
-                messagebox.showerror("Play Shattered Lands", f"{game_dir} has no {launch.game_dir_wanted()}.",
+            if not launch.is_sl_dir(game_dir):
+                messagebox.showerror("Play Shattered Lands", launch.why_not_sl(game_dir) + ".",
                                      parent=self.root)
                 return
             self._save_settings({"game_dir": game_dir})
@@ -1385,12 +1385,19 @@ class Viewer:
         else:
             self.status.set(launch.started_line(game_dir))
         self._append_dice([launch.started_line(game_dir)])
+        self._tell_recovered(launch.RECOVERED)
         left_out = launch.left_out_line()
         if left_out:  # (a copy that couldn't be made: told, not silent)
             self._append_dice([left_out])
             messagebox.showwarning(title, left_out, parent=self.root)  # (DOSBox or Dark Sun Recompiled: which runs)
         self.next_try = time.monotonic() + RETRY_SECONDS
         self._start_state()
+
+    def _tell_recovered(self, lines: List[str]) -> None:
+        """What became of the saves of an area test that ended early (areatest.recover)."""
+        if lines:
+            self._append_dice(lines)
+            messagebox.showinfo("Area test", "\n".join(lines), parent=self.root)
 
     def _dosbox_closed(self) -> None:
         """DOSBox started from here has closed: say how, in the log (an exit code a crash of
@@ -2835,7 +2842,7 @@ def take_party_window(parent, sl_dir: str, wotr_dir: Optional[str]) -> "Optional
                              parent=parent)
         return None
     ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({ownsaves.folder(wotr_dir) or wotr_dir})? The save "
-           "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time).")
+           "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time). It can take half a minute.")
     replace = False
     if same:
         listed = "\n".join(f"  {name}, place {place} of the roster" for name, place in same)
@@ -2876,6 +2883,9 @@ def take_party_alone(sl_dir: Optional[str], wotr_dir: Optional[str]) -> bool:
     root.withdraw()
     root.title(TAKE_PARTY)
     try:
+        recovered = launch.recover_saves()  # (before a save is chosen)
+        if recovered:
+            messagebox.showinfo("Area test", recovered, parent=root)
         sl_dir = sl_dir or launch.find_game_dir()
         if not sl_dir:
             messagebox.showinfo(TAKE_PARTY, "The Loader hasn't found Shattered Lands yet: start it once from the "
@@ -2906,4 +2916,6 @@ def run(layout: Layout, connect: Callable[[], GuestMemory], dosbox=None, game_di
     if dosbox is not None:
         viewer._game_dir, viewer._started = game_dir, time.time()
         viewer._start_state()
+    else:  # (`launch` has done it, and printed it)
+        viewer._tell_recovered([line for line in (launch.recover_saves(),) if line])
     root.mainloop()

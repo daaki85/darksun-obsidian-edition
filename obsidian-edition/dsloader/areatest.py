@@ -7,6 +7,8 @@ a door does, so the map's own entry scenes run. Saves made in a test are not kep
 lack the map they stand on.
 """
 import json
+import os
+import shutil
 import struct
 from contextlib import nullcontext
 from pathlib import Path
@@ -22,6 +24,11 @@ HEADS = {"sl": 0x377E, "wotr": 0x3C10}  # their lists' segment, from the load se
 BOXES, FREE = 0x09, 0x30 + 0x32D  # the box list's head and the free list's, in that segment
 SIZE, PLACE, NEXT, NONE = 13, 4, 0x0B, 0xFFFF  # (a record; its column and row; the next one)
 ROUND = ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1))
+# The player's saves while a test runs, on the disk too: a Loader ended before its test (a power cut) leaves
+# them here, and the next one puts them back (recover, #1469).
+KEPT = Path(__file__).resolve().parent.parent / "area-test-saves"
+LIST = "saves.json"  # (written last: without it a copy is not whole)
+FROM_TEST = "made-in-test"
 # (a save's own files, in the game's folder and GOG's cloud_saves)
 CHARACTERS = "charsave.gff"
 
@@ -134,19 +141,20 @@ class Test:
             folders.append(Path(cloud))
         if ownsaves.folder(str(folder)):  # (made now: what the game folder has isn't the test's)
             folders.append(Path(ownsaves.bring(str(folder))))
-        self.saves = {path: path.read_bytes() for path in _saves(folders)}
+        # (their times too: the quick saves go by them, #1471)
+        self.saves = {path: (path.read_bytes(), path.stat().st_mtime_ns) for path in _saves(folders)}
         self.folders = folders
+        try:
+            _keep(self.saves, folders)
+        except OSError:
+            pass  # (no room or a folder that can't be written: they are still put back when the test ends)
 
     def restore_saves(self):
         if self.saves is None:
             return
-        for path in _saves(self.folders):
-            if path not in self.saves:
-                path.unlink(missing_ok=True)
-        for path, data in self.saves.items():
-            if not path.exists() or path.read_bytes() != data:
-                gff.write_atomic(str(path), data)
+        _put_back(self.saves, self.folders)
         self.saves = None
+        _forget()
 
     def watch(self, log):
         """A pass of the dice log, with a game loaded: the eight squares round the leader made to run the
@@ -234,6 +242,75 @@ def _saves(folders):
     """However their names are spelt: on Linux too the game and the Loader find Save01.Sav."""
     return sorted(path for folder in folders for path in folder.iterdir()
                   if (path.suffix.lower() == ".sav" or path.name.lower() == CHARACTERS) and path.is_file())
+
+
+def _keep(saves, folders):
+    """SAVES ({file: (its bytes, its time)}) of FOLDERS copied to KEPT."""
+    KEPT.mkdir(exist_ok=True)
+    rows = []
+    for n, (path, (data, when)) in enumerate(saves.items()):
+        (KEPT / f"{n}.sav").write_bytes(data)
+        rows.append([str(path.absolute()), when])
+    gff.write_atomic(str(KEPT / LIST), json.dumps({"folders": [str(f.absolute()) for f in folders],
+                                                   "saves": rows}).encode())
+
+
+def _put_back(saves, folders, aside=None):
+    """FOLDERS with SAVES and no others. ASIDE: a folder that takes what was there instead (none lost)."""
+    for path in _saves(folders):
+        want = saves.get(path)
+        if want and path.read_bytes() == want[0]:
+            continue
+        if aside:
+            aside.mkdir(parents=True, exist_ok=True)
+            n = 0
+            while (to := aside / (f"{n}-" * bool(n) + path.name)).exists():
+                n += 1
+            shutil.copy2(path, to)
+        if not want:
+            path.unlink(missing_ok=True)
+    for path, (data, when) in saves.items():
+        if not path.exists() or path.read_bytes() != data:
+            gff.write_atomic(str(path), data)
+        if path.stat().st_mtime_ns != when:
+            os.utime(path, ns=(when, when))
+
+
+def _forget():
+    """The copy in KEPT taken away: its list first, so a part of it is never put back."""
+    try:
+        (KEPT / LIST).unlink(missing_ok=True)
+        for path in KEPT.glob("*.sav"):
+            path.unlink()
+        KEPT.rmdir()
+    except OSError:
+        pass  # (made-in-test in it, or a file held: without its list the rest does nothing)
+
+
+def recover():
+    """The saves of a test whose Loader ended before it could put them back, put back now, with the game closed
+    (launch.launch, the Loader's window). A line that says so, or None with nothing to do. The saves they
+    replace are kept in KEPT's made-in-test: the player may have gone on from one."""
+    if CURRENT and CURRENT.saves is not None:
+        return None
+    try:
+        listed = json.loads((KEPT / LIST).read_text(encoding="utf-8"))
+        saves = {Path(name): ((KEPT / f"{n}.sav").read_bytes(), when) for n, (name, when) in enumerate(listed["saves"])}
+        folders = [Path(name) for name in listed["folders"]]
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        return f"The saves kept from an area test in {KEPT} can't be read ({e}). Nothing was changed."
+    try:
+        _put_back(saves, folders, KEPT / FROM_TEST)
+    except OSError as e:
+        return (f"The last area test ended early, and your saves from before it couldn't be put back ({e}). "
+                f"They are kept in {KEPT}, and the next start tries again.")
+    _forget()
+    line = "The last area test ended early. Your saves from before it are back."
+    if (KEPT / FROM_TEST).is_dir():
+        line += f" The ones made since are in {KEPT / FROM_TEST}."
+    return line
 
 
 CURRENT = None  # the Test of this run
