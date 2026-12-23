@@ -3510,12 +3510,8 @@
           "text": "The west one in the north hall! Then the east one.",
           "answers": [{"text": "  Where does it go next?", "next": 25}, {"text": "Goodbye."}]
         },
-        {
-          "text": "My brother! He's got dirt up to his elbows. What's he digging for?"
-        },
-        {
-          "text": "There he is, shouting at his flowers! He used to talk to me like that."
-        }
+        {"text": "My brother! He's got dirt up to his elbows. What's he digging for?"},
+        {"text": "There he is, shouting at his flowers! He used to talk to me like that."}
       ],
       "caught": {"actions": [{"say": "You call that sneaking? I heard your boots, big folk!"}]}
     },
