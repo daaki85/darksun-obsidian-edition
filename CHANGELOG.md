@@ -75,6 +75,15 @@ at the top), so on a Python without it the game didn't start. Dark Sun Recompile
 same sums are made in plain Python (`_plain_differences`), and every map folds its pictures exactly as with Pillow. **Dev**:
 `WithoutPillow` in `test_areatiles.py`.
 
+**Grey Isles people lose their borrowed bodies' classes** (Shattered Lands, branch `claude/isles-people-check`).
+**Fixed**: Hadra, the maze's salt trader, Toma, the heir (sick and well) and the salt hauler kept the class and spell list
+of the game's body they are drawn on (a preserver's, the hauler a halfling cleric's), so attacked they could cast; the
+skimmer pilots and Garr were elves. All are now fighters, human, and the pilots and Garr the mul their figure shows;
+their levels, hit points and XP are as before.
+**Changed**: the merchants' isle's young skimmer pilot was drawn as a house guard; he is drawn as the pilot he is now,
+like the four old pilots. The house guard locked in a cell of the fear maze held a polearm; his figure has empty hands
+now (`cell-guard`).
+
 **Two faults in the area editor** (both games, branch `claude/quest-flags-empty-dismissal`, issues #1436 and #1439). **Fixed**: with a
 flag called `Hides 3` and a counter `Hides`, a visit to **Story → Quests** turned the flag into the counter at 3. The words mean the
 flag now, `Hides >= 3` the counter, and a line left alone keeps what it held. A `shifts` entry with no people in its list says

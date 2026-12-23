@@ -452,6 +452,7 @@
    "65 -20107": 20495,
    "65 -20108": 20496,
    "65 -20111": 20497,
+   "65 -20436": 20631,
    "6a 105 71 5 1": 20160,
    "6a 105 72 5 1": 20159,
    "6a 113 67 13 1": 20157,
@@ -495,7 +496,8 @@
    "talk 20106": 20124,
    "talk 20107": 20125,
    "talk 20108": 20126,
-   "talk 20111": 20131
+   "talk 20111": 20131,
+   "talk 20436": 20630
   },
   "file": "fear-maze.json",
   "item": {
@@ -506,6 +508,7 @@
    "figure agent base #2": 5094,
    "figure agent change": 5116,
    "figure agent change #2": 5142,
+   "figure cell-guard base": 5302,
    "figure daughter base": 5082,
    "figure daughter change": 5124,
    "figure doppelganger base": 5076,
@@ -544,6 +547,7 @@
    "grey-isles/agent Trader @1040,1392": 20104,
    "grey-isles/bone-heap @278,1238": 20099,
    "grey-isles/bone-heap @73,569": 20118,
+   "grey-isles/cell-guard House Guard @1152,1392": 20436,
    "grey-isles/chest @1494,870": 20119,
    "grey-isles/chest @1718,121": 20120,
    "grey-isles/daughter Daughter @1792,1216": 20117,
@@ -888,6 +892,7 @@
    "65 -20164": 20503,
    "65 -20167": 20504,
    "65 -20168": 20215,
+   "65 -20437": 20633,
    "6a 126 55 1 5": 20211,
    "6a 29 35 3 1": 20206,
    "6a 48 71 26 1": 20210,
@@ -909,7 +914,8 @@
    "talk 20162": 20196,
    "talk 20163": 20197,
    "talk 20164": 20199,
-   "talk 20167": 20200
+   "talk 20167": 20200,
+   "talk 20437": 20632
   },
   "file": "merchants-isle.json",
   "item": {
@@ -932,6 +938,7 @@
    "figure guard change #3": 5190,
    "figure relic-trader base": 5168,
    "figure salt-guard base": 5174,
+   "figure salt-guard base #2": 5304,
    "figure warrior base": 5178,
    "figure warrior base #2": 5180,
    "grey-isles/agent House agent @1152,704": 20154,
@@ -949,6 +956,7 @@
    "grey-isles/keepers-stone @536,584": 20153,
    "grey-isles/relic-trader Relic Trader @976,656": 20168,
    "grey-isles/salt-guard Old Pilot @1088,1296": 20167,
+   "grey-isles/salt-guard Skimmer Pilot @832,1312": 20437,
    "grey-isles/warrior Ssurran Raider @1008,1328": 20157,
    "grey-isles/warrior Ssurran Raider @1008,1376": 20160,
    "grey-isles/warrior Ssurran Raider @1072,1360": 20158,
