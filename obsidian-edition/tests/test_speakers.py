@@ -131,6 +131,8 @@ class OurFacesTests(unittest.TestCase):
             for name in given:
                 self.assertEqual(speakers.on_new_map(isles.face_number(name), area), name.capitalize())
         self.assertEqual(speakers.on_new_map(isles.face_number("draj-serf"), 11), "Serf")
+        # (the game's own warrior speaks here first, and the log took his face for the Serf's: played 2026-12-23)
+        self.assertEqual(speakers.on_new_map(39, 11), "Warrior")
         self.assertEqual(speakers.on_new_map(isles.face_number("jaguar-warrior"), 46), "Jaguar Warrior")
 
     def test_nobody_on_our_maps_talks_under_the_plain_emblem(self):

@@ -840,5 +840,5 @@
     "draj-pens.json",
     "draj-fields.json"
   ],
-  "speakers": {"draj-serf": "Serf"}
+  "speakers": {"39": "Warrior", "82": "Bowyer", "draj-serf": "Serf"}
 }
