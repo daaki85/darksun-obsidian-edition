@@ -34,7 +34,11 @@
     "Pen folk": "draj-villa.json",
     "Cell folk": "draj-villa.json",
     "Garden folk": "draj-villa.json",
-    "Alliance folk": "draj-villa.json"
+    "Alliance folk": "draj-villa.json",
+    "Izel has letter": "draj-villa.json",
+    "Pehtucl has letter": "draj-villa.json",
+    "Count dead": "draj-villa.json",
+    "Old master dead": "draj-market.json"
   },
   "actors": [
     {
@@ -325,6 +329,52 @@
             },
             {
               "when": {
+                "if": ["Izel has letter", "Count dead"],
+                "unless": "Old master dead",
+                "actions": [{"message": "Pehtucl sits in one of his own cells. He has counted every stone in the wall."}],
+                "else": [
+                  {
+                    "when": {
+                      "if": ["Izel has letter", "Old master dead"],
+                      "unless": "Count dead",
+                      "actions": [
+                        {
+                          "message": "Count Kalkin sits in the slave pens. Four times now he has asked for a better cell."
+                        }
+                      ],
+                      "else": [
+                        {
+                          "when": {
+                            "if": "Izel has letter",
+                            "unless": ["Count dead", "Old master dead"],
+                            "actions": [
+                              {
+                                "message": "Pehtucl and Count Kalkin share one cell and one bowl. Pehtucl hasn't slept."
+                              }
+                            ],
+                            "else": [
+                              {
+                                "when": {
+                                  "if": "Pehtucl has letter",
+                                  "unless": "Count dead",
+                                  "actions": [
+                                    {
+                                      "message": "Count Kalkin leaves Draj at night, without his ink. His wagon never reaches the trade route."
+                                    }
+                                  ]
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "when": {
                 "if": "Queen betrayed",
                 "actions": [{"message": "Queen Tionaca hasn't forgotten who sold her. She has plenty of time."}],
                 "else": [
@@ -409,7 +459,7 @@
       "gear": {},
       "talk": [
         {
-          "text": "Remember me? I was number nineteen. Here they asked me what my NAME was!",
+          "text": "Remember me? I was number nineteen. Here they asked me for my name!",
           "answers": [
             {"text": "  How did you get out of the city?", "next": "out"},
             {"text": "  What will you do now?", "next": "now"},
@@ -687,7 +737,7 @@
         },
         {
           "id": "bowl",
-          "text": "Find out how he made it. Then I'll burn it to dust! ...Or Cocoton will hit it with a hammer."
+          "text": "Find out how Tectuktitlay made it. Then I'll burn it to dust, if Cocoton's hammer doesn't get there first."
         }
       ]
     },

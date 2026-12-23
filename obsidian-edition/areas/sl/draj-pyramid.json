@@ -3754,7 +3754,7 @@
         {"id": "quiet", "text": "Thank you. I've tried to throw it away a hundred times. Tonight I will."},
         {
           "id": "shame",
-          "text": "You'd shame me in front of HER? Then go up there, and see how far you get!",
+          "text": "You'd shame me in front of Chimali? Then go up there, and see how far you get!",
           "actions": [
             {"set": "Nauhyotl shamed"},
             {
@@ -3870,7 +3870,7 @@
       "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "They've been in the garden! Nobody comes out of there! Kill them!",
+          "text": "They came down from the Crystal Garden! Kill them!",
           "actions": [{"fight": "Stair guards"}],
           "if": "Basin done"
         },
@@ -3896,7 +3896,7 @@
         },
         {
           "id": "queen",
-          "text": "The QUEEN? You'd better tell the high templar that yourselves. If you're lying, he'll kill you, not us.",
+          "text": "The queen? You'd better tell the high templar that yourselves. If you're lying, he'll kill you, not us.",
           "actions": [{"set": "Queen betrayed"}]
         },
         {"id": "fight", "text": "Kill them!", "actions": [{"fight": "Stair guards"}]}
@@ -4021,7 +4021,7 @@
       "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "They've been in the garden! Nobody comes out of there! Kill them!",
+          "text": "They came down from the Crystal Garden! Kill them!",
           "actions": [{"fight": "Garden guards"}],
           "if": "Basin done"
         },
@@ -4047,7 +4047,7 @@
         },
         {
           "id": "queen",
-          "text": "The QUEEN? You'd better tell the high templar that yourselves. If you're lying, he'll kill you, not us.",
+          "text": "The queen? You'd better tell the high templar that yourselves. If you're lying, he'll kill you, not us.",
           "actions": [{"set": "Queen betrayed"}]
         },
         {"id": "fight", "text": "Kill them!", "actions": [{"fight": "Garden guards"}]}
@@ -5066,7 +5066,7 @@
         },
         {
           "id": "what",
-          "text": "They wash us, and then they take us up to the garden. Nobody comes back from there.",
+          "text": "They wash us, and then they take us up to the garden. My sister went up yesterday. She hasn't come back.",
           "answers": [{"text": "  We'll get you out.", "next": "help"}, {"text": "Goodbye."}]
         },
         {"id": "help", "text": "Then get rid of the priests first! We can't outrun them."},
@@ -5144,7 +5144,7 @@
         },
         {
           "id": "queen",
-          "text": "All of them? She never told ME that. Fine! Less washing for us. Come on, you.",
+          "text": "All of them? She might have told me! Fine. Less washing for us. Come on, you.",
           "actions": [{"leave": "Moon priests"}]
         },
         {

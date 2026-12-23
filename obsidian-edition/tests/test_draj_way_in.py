@@ -53,8 +53,9 @@ class Maps(unittest.TestCase):
         serf, *freed = MAPS["draj-teaquetzl.json"]["encounter"]
         self.assertEqual(serf["if"], WAR_WON)
         self.assertTrue(all("Serf home" in place["if"] for place in freed))  # (told that his brother is awake)
-        self.assertTrue(all(h["if"] == WAR_WON for name in ("draj-market.json", "draj-pens.json")
-                            for h in MAPS[name]["hooks"]))
+        # (one hook only notes whether Kurzak still lives, which the game's own script lets nobody ask later)
+        hooks = [h for name in ("draj-market.json", "draj-pens.json") for h in MAPS[name]["hooks"]]
+        self.assertEqual([h["before"] for h in hooks if h.get("if") != WAR_WON], [0x498])
         self.assertTrue(all(WAR_WON in (e["if"] if isinstance(e["if"], list) else [e["if"]])
                             for e in MAPS["draj-pens.json"]["encounter"]))
         self.assertTrue(all(s["if"] == WAR_WON for s in MAPS["draj-pens.json"]["shifts"]))

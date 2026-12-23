@@ -201,6 +201,7 @@ class PackAndWorn(unittest.TestCase):
         for item_type, name, slot, key in ((96, "Wall of Fog", 0, "scroll"), (99, "Ego Whip", 0, "psionic"),
                                            (70, "Metal Detection", 0, "wand"), (60, "Llod's Rod", 0, "rod"),
                                            (60, "Metal Rod", 0, "metal rod"), (60, "Messenger's Scroll", 0, "rolled scroll"),
+                                           (96, "Messenger's Scroll", 0, "rolled scroll"), (96, "Unsent Letter", 0, "rolled scroll"),
                                            (60, "Torch", widesheet.HAND, "torch"),
                                            (60, "Eternal Light Coin", widesheet.NECK, "light coin"),
                                            (60, "Ioun Stone", widesheet.HEAD, "ioun stone"),

@@ -590,7 +590,8 @@ LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "
                   222: "Alagorn: weapons", 223: "Pehtucl's chest", 224: "Alagorn: arena weapons and missiles",
                   225: "Festivals: the arena's words",
                   **{n: "Elven evenings: the caravan by night" for n in range(226, 233)},  # (elvenevenings.SL)
-                  **{n: "The four messengers and their letters" for n in range(233, 261)}}  # (messengers.SCRIPTS)
+                  **{n: "The four messengers and their letters" for n in range(233, 261)},  # (messengers.SCRIPTS)
+                  261: "Count Kalkin's unsent letter"}
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)
 
 
@@ -627,7 +628,7 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     if ("MAS ", MASTER) not in chunks:
         return items
     field_types = next((v for k, v in chunks.items() if k[0] == "GPLX"), b"")[gpl.FIELD_TYPES_AT:]
-    out: Dict[Tuple[str, int], bytes] = {}
+    out: Dict[Tuple[str, int], bytes] = dict(items)  # (first: a part may add a name of its own, as messengers.py does)
     # The scripts the pens' commands run (Kalzith's and Semyon's talks, the chest's use) and their
     # entry points: all of them, in this order, whatever the switches. A save keeps each command by
     # its entry's number, so the numbers mustn't move as the switches change (with them added only
@@ -719,7 +720,6 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
             changed = rg.with_xp(out.get(body, chunks[body]), field_types, chunks[body])
             if changed != out.get(body, chunks[body]):
                 out[body] = changed
-    out.update(items)
     return out
 
 

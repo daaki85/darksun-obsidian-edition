@@ -3260,7 +3260,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Keep moving! Nobody stands around here.",
+          "text": "Keep moving! No standing around!",
           "if": "Guard passed",
           "answers": [
             {"text": "  Why are there so few of you?", "next": "few"},
@@ -3301,7 +3301,7 @@
         },
         {
           "id": "few",
-          "text": "The rest marched out to burn some villages. The slaves there killed them! SLAVES!",
+          "text": "The rest marched out to burn some villages. The slaves there killed most of them. Don't you get any ideas!",
           "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
         {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
@@ -3579,7 +3579,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Keep moving! Nobody stands around here.",
+          "text": "Keep moving! No standing around!",
           "if": "Guard passed",
           "answers": [
             {"text": "  Why are there so few of you?", "next": "few"},
@@ -3624,7 +3624,7 @@
         },
         {
           "id": "few",
-          "text": "The rest marched out to burn some villages. The slaves there killed them! SLAVES!",
+          "text": "The rest marched out to burn some villages. The slaves there killed most of them. Don't you get any ideas!",
           "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
         {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
@@ -3727,7 +3727,7 @@
         },
         {
           "id": "f-asked",
-          "text": "I heard about my father. I asked you not to, if you could help it. ...There's bread today. I'll try to think about that.",
+          "text": "I heard about my father. I asked you not to, if you could help it. I know there's bread today. I'm trying to think about that.",
           "if": ["Met Ylakez", "Balint dead", "Grain asked"],
           "answers": [
             {
@@ -3936,7 +3936,7 @@
         {"id": "bye", "text": "Be careful! The guards are jumpy."},
         {
           "id": "basin",
-          "text": "You took it from the sorcerer-king? ...Thank you. Now get out of Draj, before he finds out who it was!"
+          "text": "You took it from the sorcerer-king? Thank you! Now get out of Draj, before he finds out who it was!"
         }
       ]
     },
@@ -4255,13 +4255,95 @@
       "face": 97,
       "talk": [
         {
+          "text": "The pens are mine now. It's a pity you killed everybody I wanted to put in them.",
+          "if": ["Izel has letter", "Count dead", "Old master dead"],
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The pens are mine now, and Pehtucl's in one of the cells. He complains about the smell.",
+          "if": ["Izel has letter", "Count dead"],
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The pens are mine now, and that count's in one of the cells. He sent his supper back!",
+          "if": ["Izel has letter", "Old master dead"],
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The pens are mine now. Pehtucl and his count are sharing a cell. Go and look!",
+          "if": "Izel has letter",
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "The stores are mine now. You'll get no thanks for it, so don't stand there waiting.",
           "if": "Izel has tally",
-          "answers": [{"text": "  Is Tectuktitlay back?", "next": "king"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Read this letter.", "next": "read-tally", "if": {"has": 30063}},
+            {"text": "  Is Tectuktitlay back?", "next": "king"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "You're tracking sand on my floor. What do you want?",
           "answers": [
+            {"text": "  Read this letter.", "next": "read", "if": {"has": 30063}, "unless": "Izel has tally"},
+            {"text": "  Pehtucl wrote this letter.", "next": "first-letter", "if": {"has": 30058}},
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
             {"text": "  Who hands out the grain?", "next": "nobody", "if": "Balint gone"},
@@ -4276,7 +4358,7 @@
         },
         {
           "id": "nobody",
-          "text": "Nobody, now! Balint's stores are empty, and they want ME to fill them. Get out!"
+          "text": "There isn't any! Balint's stores are empty, and now I'm supposed to fill them. Get out!"
         },
         {
           "id": "like",
@@ -4299,6 +4381,58 @@
           "id": "feed",
           "text": "Some of it. The rest goes where I say. Now get out of my post!",
           "actions": [{"message": "The party gains 5,000 experience points!"}, {"xp": 5000}]
+        },
+        {
+          "id": "read-tally",
+          "text": "First the tally, and now this! So Pehtucl knew, and his friend too. I'll finish this letter myself.",
+          "actions": [
+            {"take": 30063},
+            {"set": "Izel has letter"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "read",
+          "text": "So Pehtucl knew! I've waited years for him to make a mistake like this. I'll finish the letter myself.",
+          "actions": [
+            {"take": 30063},
+            {"set": "Izel has letter"},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        },
+        {
+          "id": "first-letter",
+          "text": "Slaves get away every year. If he knew who was leading the villages, that would be different.",
+          "answers": [{"text": "We'll see what we can find. Goodbye."}]
+        },
+        {
+          "id": "keys",
+          "text": "Pehtucl swore that he did. So that was a lie, too! Kurzak can have his keys back.",
+          "actions": [{"set": "Kurzak has keys"}],
+          "answers": [
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "cell",
+          "text": "Take them. I'm not wasting bread on people who can't even stand. Here's the key.",
+          "actions": [{"set": "Pens key"}],
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {"text": "Goodbye."}
+          ]
         }
       ]
     },
@@ -4406,7 +4540,7 @@
           "text": "The man next door won't wake up. His wife won't, either. I'm going to my brother's, by the south gate.",
           "answers": [{"text": "  Why there?", "next": "why"}, {"text": "Goodbye."}]
         },
-        {"id": "why", "text": "Nobody's sick there! Isn't that enough?"},
+        {"id": "why", "text": "Everyone's still waking up there. Isn't that enough?"},
         {
           "id": "stone",
           "text": "It used to hum at night. Then the templars dug a gem out of it. It hasn't made a sound since.",
@@ -4446,7 +4580,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "You're not from here. Nobody lets us walk around with swords!",
+          "text": "You're not from here. We'd be killed for carrying swords!",
           "answers": [{"text": "  Where is everybody?", "next": "gone"}, {"text": "Goodbye."}]
         },
         {"id": "gone", "text": "Hauling stone at the temple. They come back after dark. Not all of them...."}
@@ -4548,7 +4682,7 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Pen guards"}]},
         {
-          "text": "They got out! The templars say one of us fell asleep. It wasn't ME!",
+          "text": "The captives got out! The templars say one of us fell asleep. Don't look at me!",
           "if": "Pen freed",
           "answers": [{"text": "Goodbye."}]
         },
@@ -4850,7 +4984,7 @@
         },
         {
           "id": "friend",
-          "text": "That fool! He'll get himself killed. ...Tell him I'm all right.",
+          "text": "That fool! He'll get himself killed. Tell him I'm all right. Tell him to stay home!",
           "answers": [{"text": "  How does the gate open?", "next": "gate"}, {"text": "Goodbye."}]
         },
         {
@@ -5024,7 +5158,7 @@
           ]
         },
         {
-          "text": "You have it? Good. I never saw you. I'm very drunk.",
+          "text": "You have it? Good. I slept through it all. I'm very drunk.",
           "if": ["Cuetzal told", "Tally"],
           "answers": [
             {
@@ -5078,23 +5212,17 @@
         },
         {
           "id": "jar",
-          "text": "You're all right! Nobody ever buys ME one. What do you want to know?",
+          "text": "You're all right, you know that? Good pulque, too. So what do you want to know?",
           "actions": [{"pay": 2}],
           "answers": [
             {"text": "  How much grain does your father have?", "next": "much"},
             {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Met Ylakez"},
-            {
-              "text": "  Can you get us past the gate guards?",
-              "next": "robes",
-              "if": "Sickness known",
-              "unless": ["Robes", "Basin done"]
-            },
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "much",
-          "text": "Enough for a year. A YEAR! I write it all down, and he locks it away.",
+          "text": "Enough for a year, and people line up in the street for a loaf! I write it all down, and he locks it away.",
           "answers": [{"text": "  Where is it written down?", "next": "where"}, {"text": "Goodbye."}]
         },
         {
@@ -5105,7 +5233,7 @@
         },
         {
           "id": "robes",
-          "text": "Nobody looks at your face. They look at the ROBE! Wait here. Don't touch my jar.",
+          "text": "The guards don't look at faces. They look at robes. Wait here, and don't touch my jar!",
           "actions": [{"set": "Robes"}, {"message": "Cuetzal staggers out. He comes back with an armful of old robes."}]
         }
       ]
@@ -5372,8 +5500,7 @@
         "base INT": 7,
         "race": 12,
         "name": "House Giant"
-      },
-      "gear": {}
+      }
     },
     {
       "at": [416, 928, 110],
@@ -5399,8 +5526,7 @@
         "base INT": 7,
         "race": 12,
         "name": "House Giant"
-      },
-      "gear": {}
+      }
     },
     {
       "at": [400, 960, 110],
@@ -5426,8 +5552,7 @@
         "base INT": 7,
         "race": 12,
         "name": "House Giant"
-      },
-      "gear": {}
+      }
     },
     {
       "at": [336, 928, 100],
@@ -5584,6 +5709,7 @@
         "award": 420,
         "name": "Jaguar Warrior"
       },
+      "gear": {},
       "loot": [1013, 1022, 1023, 1026]
     },
     {
@@ -5611,6 +5737,7 @@
         "award": 420,
         "name": "Jaguar Warrior"
       },
+      "gear": {},
       "loot": [1013, 1022, 1023, 1026]
     },
     {
@@ -5638,6 +5765,7 @@
         "award": 420,
         "name": "Jaguar Warrior"
       },
+      "gear": {},
       "loot": [1013, 1022, 1023, 1026]
     },
     {
@@ -5665,6 +5793,7 @@
         "award": 420,
         "name": "Jaguar Warrior"
       },
+      "gear": {},
       "loot": [1013, 1022, 1023, 1026]
     },
     {
@@ -5672,6 +5801,7 @@
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {"award": 2000, "name": "Elite Guard"},
+      "gear": {},
       "loot": [1013, 1022, 1023, 1026]
     },
     {
@@ -5696,6 +5826,7 @@
         "award": 1400,
         "name": "Moon Priest"
       },
+      "gear": {},
       "loot": [1020, 1030, 1031]
     },
     {
@@ -5863,6 +5994,10 @@
     "Knives done": "draj-villa.json",
     "Izel has tally": "draj-villa.json",
     "Tally found": "draj-villa.json",
+    "Izel has letter": "draj-villa.json",
+    "Count dead": "draj-villa.json",
+    "Kurzak has keys": "draj-villa.json",
+    "Met Kurzak": "draj-villa.json",
     "House hostile": "draj-villa.json",
     "Ydris dead": "draj-villa.json"
   },

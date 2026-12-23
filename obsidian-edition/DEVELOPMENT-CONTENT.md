@@ -2062,12 +2062,16 @@ messenger and a scroll each, with the game's own words and pictures.
 | 3 | Kalkin to Pehtucl | 7017, 30061 | area 10, (44,15) south to (32,94) | 2, and flag 278 (the council's word on the army) is 0 |
 | 4 | Pehtucl to Kalkin | 7018, 30062 | area 38, (103,69) by the drain; else area 40, (122,39) by the pool | 3 |
 
+- **A fifth paper** (30063, `UNSENT`): the letter Count Kalkin writes in Draj and doesn't dare to send. Its words are the mod's
+  own (`UNSENT_TEXT`), read by script 261 from the pack on any map. Its name is entry 395 of the NAME chunk (`NAMES`),
+  past the Loader's own and below the area builder's. A part that adds a name must find the Loader's names in the chunk
+  already, so `kalzith.script_chunks` starts with them (it put them in last once, and the letter had no name: played, 2026-12-23).
 - **Scripts** 233 to 260, seven a place (`PARTS`), entries from 19000. Each area's master script calls `ARRIVE`, which puts
   the messenger there in his time and takes a living one away after it.
 - **What the save keeps**: long number 19 (words 238 and 239 in a layout's terms). Word 238 has four bits a messenger
   (gone, sphere thrown, wounded, letter read) and bit 12, the fourth's scroll left lying. Word 239 bits 0 to 3 are letters 1
-  to 4 intercepted: the messenger killed, the scroll in the pack, or the letter read. Draj's Count Kalkin asks them.
-  A clear bit there means that the letter arrived.
+  to 4 intercepted: the messenger killed, the scroll in the pack, or the letter read. A layout asks them with
+  `{"letter": n}`, as Draj's Count Kalkin does. A clear bit there means that the letter arrived.
 - **The fourth can't be missed.** Draj is reached only by the pool in the sewers (area 40). All three holes of the fields
   run GPL 60 at 9BBh: before its question the copy calls `STOP`, which brings him to that hole if his scroll was never had. A
   box trigger across the pool's room does the same for a party already below. His scroll goes into the pack as the meeting

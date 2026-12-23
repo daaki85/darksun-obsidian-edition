@@ -322,6 +322,10 @@ ISLES = {
                "lived on tax collectors."),),
     RINGS: (("Ring of Fire Resistance",
              "A smith in Urik had the Ring of Fire Resistance made. He'd burned his beard off twice."),),
+    # (the Way at court, and a ring of mind shielding against it: The Will and the Way, PDF p. 9)
+    NECKLACES: (("Kalkin's Necklace",
+                 "A chain like Kalkin's Necklace keeps mind readers out. Nobles pay a fortune for one, and then the "
+                 "templars wonder what they're hiding."),),
     # (Master of the Two Moons is Tectuktitlay's own title: the 1991 Dark Sun set, PDF p. 168)
     SWORDS: (("Moonlight",
               "Moonlight! Tectuktitlay put his magic into it under both moons. Then he gave it to his high "
@@ -354,7 +358,7 @@ AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Grey Scale Ches
               "Grey Scale Helm": "25/helm", "Ring of Fire Resistance": "36/fire-ring",
               "Smoking Mirror": "46/smoking-mirror", "Maca": "46/maca",
               "Cloak of Arachnida": "46/arachnida-cloak", "Stoneheart": "46/stoneheart", "Moonlight": "48/moonlight",
-              "Jaguar Helm": "48/jaguar-helm", "Moonscale": "48/moonscale-chest"}
+              "Kalkin's Necklace": "47/kalkin-necklace", "Jaguar Helm": "48/jaguar-helm", "Moonscale": "48/moonscale-chest"}
 # ... and the new areas' of a kind he tells of already, there or above
 AREA_MORE = {"Cloak of Protection": ("46/protection-cloak",), "Moonscale": ("48/moonscale-arms", "48/moonscale-legs")}
 

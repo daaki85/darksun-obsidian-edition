@@ -1,8 +1,10 @@
 """Draj's old slave pens, the villa of House Tsalaxa and the king's pyramid: who stands where, and what their talk keeps."""
 import json
+import os
+import struct
 import unittest
 
-from dsloader import areasheet, areastory
+from dsloader import areasheet, areastory, dataitems, game, gff, itemtables, pickpocket
 from tests.test_draj_way_in import MAPS
 
 VILLA, PYRAMID, PENS = (MAPS[f"draj-{name}.json"] for name in ("villa", "pyramid", "pens"))
@@ -42,6 +44,31 @@ class People(unittest.TestCase):
         """The guava poisons whoever eats it (spell 98 in its item record): a mistake found by the vendors' question."""
         for actor in people():
             self.assertNotIn(GUAVA, [*actor.get("loot", []), *actor.get("shop", [])])
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs DSUN_SL (the game's folder)")
+    def test_nobody_wears_two_of_a_piece(self):
+        """Without "gear" a borrowed body keeps its own things. Kalkin had Dagolar's: Dag's Dagger and the Living Cloak, which
+        can be had once in the game. The last patrol wore scale under leather (played, 2026-12-23)."""
+        def read(name):
+            with open(os.path.join(os.environ["DSUN_SL"], name), "rb") as f:
+                return gff.read_gff(f.read())
+        objects, types = read("SEGOBJEX.GFF"), itemtables.types_chunk(read("GPLDATA.GFF")[itemtables.TYPES_CHUNK])
+
+        def items(number):
+            return [r.data for r in dataitems.records(objects["RDFF", number])[0] if r.kind == dataitems.ITEM]
+
+        def place(item):
+            kind = struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
+            return types[kind * game.ITEM_TYPE_SIZE + pickpocket.TYPE_WORN]
+        for actor in people():
+            if "loot" not in actor or "mood" not in actor:
+                continue
+            own = [] if "gear" in actor else items(actor["at"][2])
+            has = own + [items(n)[0] for n in actor["loot"] if isinstance(n, int) and ("RDFF", n) in objects]
+            worn = [place(item) for item in has if place(item) in pickpocket.ON_THE_BODY]
+            self.assertEqual(len(worn), len(set(worn)), (actor["sheet"]["name"], actor["at"]))
+            once = {30005, 30022, 31006} & {-struct.unpack_from("<h", item)[0] for item in own}  # (Dagolar's)
+            self.assertFalse(once, actor["sheet"]["name"])
 
     def test_no_chest_holds_a_thing_the_game_asks_for(self):
         """A second gem would open an obelisk far from here: two vaults held all six, one of each."""

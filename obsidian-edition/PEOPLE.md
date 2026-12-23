@@ -474,6 +474,10 @@ How it works:
   sorcerer-king raised him from the dead, and he remembers every moment of it.
 - **Ydris** looks after House Tsalaxa's villa for his brother, the patriarch of the Isles. He sits by the pool
   by day and in his study by night, with two half-giants. He has a tunnel out of the city, for a price.
+- **Count Kalkin** is a guest in the villa's north corridor, with two strong guards of his own. He wrote to Pehtucl
+  before the war, and Pehtucl to him, so what he knows of the party goes by the messengers it stopped. He is afraid
+  of Tectuktitlay, and he is writing him a letter that nobody is meant to see.
+- **Kurzak**, if the party let him live, sits in chains in his own slave pens. Pehtucl blamed him for the escape.
 - **Balint** hands out the city's grain by the fistful from stores beside the villa, and hides enough for a
   year.
 - **Tlotipec** teaches the Way, the arts of the mind, to slaves and guards in a hidden room of the villa, at
@@ -564,3 +568,17 @@ fights. Most of it can be done in any order, and only the basin has to be.
 
 **The obelisk.** The gem of the one by the market's west wall is in a chest at the templars' post. Izel watches
 it by day, so take it at night. Set it in the obelisk, and Llod's Rod can take the party to the market.
+
+**The count's letter.** Count Kalkin's room is off the villa's north corridor, near its east end. The letter he won't
+show says that Pehtucl knew of the escape all along, and that the count knew it too. A thief can take it out of his
+sleeve, and his necklace with it. Ask him to hand it over, or let him catch the thief, and he and his guards attack.
+The letter goes to one person only:
+
+- *Izel* finishes it herself (**5,000 XP**). The slave pens are hers then, with Pehtucl and Kalkin in one cell. She
+  gives the key to the captives' chains for nothing. Tell her that Kurzak didn't let anybody out, once he has told
+  you so, and he has his keys back.
+- *Pehtucl* shouts at the count for it. He gives the key for nothing, or 1,000 ceramic back if the party has it.
+
+Or leave him his secret. He pays **2,000 ceramic** if the party asks whether Pehtucl knows about the letter. Two of the
+four scrolls that messengers carry before the war are his own to Pehtucl. For either one he gives a gem or two and
+lends the room next door, which has the only bed in Draj that the party can sleep in.

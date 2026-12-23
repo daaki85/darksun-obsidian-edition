@@ -47,7 +47,7 @@ def parse_test(value):
         return arg
     if key == "has":
         return {key: parse_item(arg)}
-    if key in ("chance", "purse", "fact"):
+    if key in ("chance", "purse", "fact", "here", "letter"):
         return {key: int(arg)}
     if key == "hour":
         first, last = arg.split()
@@ -90,7 +90,7 @@ def test_text(test):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
         if key in ("flag", "has", "count", "quantity", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
-                   "skill", "hour", "fact", "festival"):
+                   "skill", "hour", "fact", "festival", "here", "letter"):
             return "flag " + test
         return test
     key, value = next(iter(test.items()))

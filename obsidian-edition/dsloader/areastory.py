@@ -989,6 +989,16 @@ class Story:
         if key == "fact":
             # One of the game's own yes/no numbers, which its scripts set: SL's 138 once the war is won.
             return [("var", 0x8D, areas.number(value, STOCK_FACTS[0], STOCK_FACTS[-1])), "==", number(1)]
+        if key == "letter":
+            # One of the messengers' four letters, 1 to 4, which the party stopped (messengers.py). Not so in
+            # Draj: it was delivered.
+            if rav:
+                raise ValueError("The messengers' letters are Shattered Lands'")
+            from . import messengers  # (it imports this module)
+            return bit_is(*messengers.intercepted(areas.number(value, 1, messengers.LETTERS)))
+        if key == "here":
+            # One of the game's own people or creatures, by object: alive and on this map. For the layout's own, "gone".
+            return ["(", *absent([areas.number(value, 1, 32767)]), ")", "==", number(0)]
         if key == "purse":
             # The party's ceramic, as a heal's price test (SL GPL 75), for a bribe or a fee.
             return [kalzith.MONEY, ">=", number(areas.number(value, 1, 32767))]
