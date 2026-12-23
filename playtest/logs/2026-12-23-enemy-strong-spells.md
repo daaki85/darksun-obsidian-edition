@@ -1,5 +1,10 @@
 # 2026-12-23: the enemies' strongest spells, with the Options tab's box off and on
 
+Two plays: [every caster on a test map](#every-caster-on-a-test-map), then [the late fights in their own places](#the-late-fights-in-their-own-places)
+when the box was made to start ticked.
+
+## Every caster on a test map
+
 Under test: branch `claude/enemy-strong-spells`, the games' own casters placed by a test layout (Shattered Lands' area 17, Wake's
 64), their sheets unchanged but for 250 hit points, the layouts removed afterwards. Saves `selling-junk-celgor` and
 `ravager-roost`, the party at 400 and 900 hit points in memory, never saved. The computer played the casters, and the party only
@@ -20,3 +25,31 @@ ended its turns. Each cast was read from the creature's own count going down (PL
 - **On Dark Sun Recompiled the same**, the box on, with no build or list of its own (the Loader writes the game's memory): Dakaren
   and the Druid cast Flame Strike on their first turns, and Wake's Lord Warrior cast Chain Lightning, Meteor Swarm, Prismatic
   Spray (Petrified on three of the party) and Incendiary Cloud within a minute.
+
+## The late fights in their own places
+
+Played before the box was made to start ticked: do the late fights get too hard? Under test: the same branch with the box
+ticked from the start, `RAV_STRONG=0` for the same fights with it off. Four Wake games side by side, each from `ravager-roost`
+with the party `ravstage.py` makes of it (levels, hit points and gear of that point in the story), never saved.
+
+**What the Lord Warrior's spells do.** The last battle, its other creatures taken out, the party standing still with its hit
+points put back after every blow:
+
+| Hit points taken from the whole party by one cast | Box on (17 turns) | Box off (16 turns) |
+|---|---|---|
+| Meteor Swarm | 75, 47 | |
+| Chain Lightning | 64, 69 | |
+| Incendiary Cloud | 22, then 3 to 8 a turn | |
+| Prismatic Spray | 3 | |
+| Fireball | 108, 103 | 43, 45 |
+| Cone of Cold | 63, 52 | 77, 63 |
+| Ice Storm | 68, 43 | 73, 30 |
+| Lightning Bolt | 35, 27 | 82, 68 |
+| Magic Missile | 19 | 17, 16 |
+| **All his turns** | 813, 48 a turn | 514, 32 a turn |
+
+None of the new spells hits harder than his Fireball. He does more with the box on because he has more big spells to go through
+before he is down to Magic Missile.
+
+- **Prismatic Spray** takes 1 to 4 hit points and petrifies for no time at all: "Petrified ends" comes a moment after it is
+  given, and everyone acts on. The record's time (spell 90, +04h) is 0d1 + 0, as Level Drain's was before it was mended.

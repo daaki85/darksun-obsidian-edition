@@ -1001,6 +1001,26 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 From ravager-roost use the Reyhan fixture with flag 478 for Volcano 1 (120,48) beside the disc or (55,74) beside the fire ring. With camera (752,1088), Look at (91,116) and press Space to finish the rest. In Volcano 2 use 442 and (111,7) for the pit. F2, slot 1 and Return reload the Roost. Locate Reyhan visually after loading as the camera can shift. [Captures and script checks](logs/2026-12-18-ravager-floor.md)
 
+### How hard is a late fight?
+
+From logs/2026-12-23-enemy-strong-spells.md:
+
+- **The party of any stage**: `ravager-roost` loaded, then `ravstage.py pyramid|volcano|crypt|end` (levels, hit points, THAC0,
+  spell slots and gear; memory only). Raenika's death gives 200,000 XP, so the tool keeps the XP low: a level-up window stops
+  a fight nobody is watching.
+- **The places**, each reached with `startat.py --rav`: Raenika's garden 0x34 49 22 (she stands in view: attack her); the
+  Volcano Core's templar 0x3F 63 14 `--long 13=14000`; Jumah in the Crypt 0x43 beside (107,65); the Lord Warrior 0x44 33 43,
+  then hold Down through the north gate until the picture of him comes. The gate's two earth elementals attack first: put
+  them at 1 hit point.
+- **The attack click**: the sword (DS:1440h = 4) lands on a figure's body, some 8 rows under its map place, not on its feet;
+  the right-clicks that bring the sword up go on bare floor away from the party.
+- **`ravplay.py`** plays it to the end and writes a line of result. Computer Control alone loses the last battle; with
+  `PLAYER=1` the two fighters go for the foe that `RAV_FIRST` names to `ravdice.py`, and `POTIONS=6` lets a member who is low
+  drink. `RAV_STRONG=0` to `ravdice.py` is the same fight with the enemies' strongest spells off.
+- **Several games at once**: a work folder, a display and a **copy of the mod's folder and the kit** for each. With one copy
+  between two, the second game's Loader makes the shared copies of the game's files again under the first, and the first one's
+  jumps then do nothing. Four at 35,000 cycles run at full speed on four processors, with little else beside them.
+
 ### Loot checks across the story
 
 From logs/2026-12-21-ravager-wardens-plate.md:

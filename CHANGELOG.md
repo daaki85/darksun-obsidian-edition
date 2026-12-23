@@ -62,7 +62,8 @@ Releases, newest first (2.20.0 and older in the archive):
 **The enemies cast their strongest spells** (both games, branch `claude/enemy-strong-spells`). **Fixed: the game**
 (`enemyspells.py`): its own enemies carry spells that they never cast:
 Flame Strike in Shattered Lands, looked up by a signed byte, and Chain Lightning, Prismatic Spray, Incendiary Cloud, Meteor
-Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. Now they do, and those fights are harder.
+Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. Now they do, and those fights are
+somewhat harder ([played](playtest/logs/2026-12-23-enemy-strong-spells.md)). **Dev**: `ravstage.py`, `ravplay.py`, `RAV_FIRST` and `RAV_STRONG` of `ravdice.py`.
 A box on the Options tab puts the old way back at once, in Dark Sun Recompiled too.
 
 **No yellow paint from bone, ring and studded armor** (both games, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
