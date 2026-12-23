@@ -1601,9 +1601,11 @@ PLAIN, RINGS, STUDS, SCALES, CHAIN, PLATE = "plain", "rings", "studs", "scales",
 # colours are moved to fixed ones at the end (steadied). Adjacent folds often
 # differ by only one shade.
 LEATHER_SHADES = (208, 174, 204, 203, 207, 195, 134, 135, 205, 132, 196, 194, 59, 206,
-                 144, 60, 197, 168, 65, 61, 169, 198, 199, 62, 155, 63)
-BONE_SHADES = (208, 129, 204, 207, 205, 196, 194, 206, 212, 60, 213, 168, 214,
-               61, 169, 198, 215, 31, 199, 66, 62, 216, 67, 217, 63, 156)
+                 144, 60, 197, 168, 168, 61, 169, 198, 199, 62, 155, 63)
+# Studs, rings and bone. A shade repeats where the only other of that brightness is a gold
+# (65-67, 168, 169): on a pale robe or a bare shin those read as yellow paint, in the sequel most.
+BONE_SHADES = (208, 129, 204, 207, 205, 196, 194, 206, 212, 60, 213, 213, 214,
+               61, 61, 198, 215, 31, 199, 199, 62, 216, 62, 217, 63, 156)
 METAL_SHADES = (208, 17, 18, 19, 48, 20, 21, 22, 49, 23, 24, 25, 50, 26, 27,
                 213, 28, 214, 29, 30, 215, 31, 216, 52, 217, 46)
 # Silvered steel over pale linen. Keep the brightest plate reflection below
