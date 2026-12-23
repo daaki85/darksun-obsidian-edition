@@ -40,7 +40,7 @@ The small figures (the inventory's party column, the creation screen's) are made
 import struct
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from . import art, classoutfits, game, gff, spriteskin
+from . import art, classoutfits, game, gff, partyarmor, spriteskin
 from .files import find_file
 
 SKIP = "class_outfits"
@@ -145,6 +145,8 @@ class Colours:
             return p
         if isinstance(p, spriteskin.Skin):
             return 254 if p.ravager == 254 else self.SKIN[p.ravager - 128]
+        if isinstance(p, partyarmor.Shade):
+            return p.wake
         if p not in self.cache:
             cycled = self.cycle(p)
             if cycled is not None:
