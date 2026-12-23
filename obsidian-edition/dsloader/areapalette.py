@@ -11,7 +11,7 @@ from typing import Callable, Iterable, List, Optional
 
 from . import gff
 
-SIZE = 768  # (256 colours of red, green and blue, 0-63 each, as the VGA's)
+SIZE = 256 * 3  # (256 colours of red, green and blue, 0-63 each, as the VGA's)
 
 
 def read(paths: Iterable[Optional[str]], region: int) -> Optional[bytes]:
