@@ -344,8 +344,8 @@ ISLES = {
               "elements into it, and they hate each other."),
              # (Draj's jaguar warriors and the last jaguars, and the great pyramid: Veiled Alliance pp. 39-41)
              ("Jaguar Helm",
-              "Draj's best warriors wear a jaguar's head into battle, like this Jaguar Helm. I hear they're "
-              "running out of jaguars."),
+              "Draj's best warriors wear a jaguar's head into battle, like this Jaguar Helm. Soon they'll have "
+              "more warriors than jaguars!"),
              ("Moonscale",
               "The Moon Priests of Draj scrub this Moonscale before every feast. I hear the last priest who "
               "scratched it went up the pyramid himself."),),
