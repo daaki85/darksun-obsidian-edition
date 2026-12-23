@@ -2794,6 +2794,7 @@
     {
       "at": [1040, 1280, {"art": "grey-isles/salt-trader", "base": 118, "stats": {"name": "Salt Trader"}}],
       "mood": "talk",
+      "face": "maze-trader",
       "group": "Real",
       "talk": [
         {
@@ -2819,6 +2820,7 @@
     {
       "at": [928, 1392, {"art": "grey-isles/survivor-well", "base": 114, "stats": {"name": "Salt Hauler"}}],
       "mood": "talk",
+      "face": "salt-hauler",
       "group": "Real",
       "talk": [
         {
@@ -2855,6 +2857,7 @@
         }
       ],
       "mood": "talk",
+      "face": "guard",
       "group": "Real",
       "talk": [
         {

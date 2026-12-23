@@ -43,8 +43,17 @@ RESTLESS = {"heir": TOSSING, "survivor": TOSSING}
 FIGURES = (*BASES, *ART_BASES)
 MORE_FACES = ("salt-trader", "salt-guard", "survivor", "shaman", "relic-trader")
 EXTRA_FACES = ("captain", "son", "giant-chief", "elder", "ruler", "watcher")
-DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay")  # (some have no figure of our own)
-FACES = EXTRA_FACES + ("dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan") + MORE_FACES + DRAJ_FACES
+DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay",  # (some have no figure of our own)
+              "ydris", "balint", "izel", "xicotencatl", "nauhyotl", "tlotipec", "cocoton",
+              "obsidian-smith", "weaver", "bartender", "dyer", "potter", "fruit-seller", "cloak-seller", "hungry-woman",
+              "deserter", "draj-serf", "sick-wizard", "kitchen-slave", "draj-cook",
+              "jaguar-warrior", "moon-priest", "villa-guard", "draj-slave", "market-captive", "pens-captive",
+              "garden-captive", "hired-knife")
+# The people of the Isles who had none: a figure among them speaks under its own, the rest are named in the layouts.
+KIND_FACES = ("gardener", "maze-trader", "guard", "skimmer-pilot", "old-pilot", "salt-hauler", "giant", "giant-herder",
+              "warrior", "female", "young")
+FACES = (*EXTRA_FACES, "dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan", *MORE_FACES, *DRAJ_FACES,
+         *KIND_FACES)
 FIRST_FACE = 180  # the number the first of FACES has in both games, past all of their own: add new faces at the end
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
           "attacks": (1, 12), "dice": (1, 20), "sides": (1, 100), "bonus": (-99, 99),
