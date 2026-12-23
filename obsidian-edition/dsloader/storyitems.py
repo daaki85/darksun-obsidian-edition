@@ -8,7 +8,7 @@ import struct
 
 from . import dataitems, game, icons, worldgear
 
-BOX, FEATHER, HELM = 1067, 1269, 2643
+ALHENA, BOX, FEATHER, HELM = 212, 1067, 1269, 2643
 PLUME = 2850
 SACKS = 5  # 100 ceramic each, as in the slave pens' hay
 
@@ -38,14 +38,14 @@ def object_chunks(chunks):
 
     # Katura (205) shares the visiting women's figure and has no equipment.
     # Preserve the game's SCMD 212 and the victory/hostility gates in GPL 28/36.
-    if available(212, 205):
+    if available(ALHENA, 205):
         rows, end = dataitems.records(chunks["RDFF", 205])
         if len(rows) == 2 and rows[0].kind == 2:
             person = bytearray(rows[0].data)
             person[game.CREATURE_NAME:game.CREATURE_NAME + 16] = b"Alhena".ljust(16, b"\0")
             rows[0] = rows[0]._replace(data=bytes(person))
-            out["RDFF", 212] = dataitems.renumbered(dataitems.chunk(rows, end), 212)
-            out["OJFF", 212] = chunks["OJFF", 205]
+            out["RDFF", ALHENA] = dataitems.renumbered(dataitems.chunk(rows, end), ALHENA)
+            out["OJFF", ALHENA] = chunks["OJFF", 205]
 
     if available(BOX, 1066, 1387) and ("BMP ", 1183) in chunks:
         # Copy only the chest itself, never its plot items. The unused large

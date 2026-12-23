@@ -6,7 +6,7 @@ from functools import cached_property, lru_cache
 from typing import NamedTuple, Optional
 from pathlib import Path
 
-from . import areaart, areamap, areanumbers, arearecast, dataitems, gff, gpl, islesart, kalzith
+from . import areaart, areamade, areamap, areanumbers, arearecast, dataitems, gff, gpl, islesart, kalzith
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
 STAGES = ("grey-isles", "draj")  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
@@ -158,6 +158,11 @@ class Stock:
         name = "OBJEX.GFF" if self.game == "wotr" else "SEGOBJEX.GFF"
         chunks = gff.read_gff(self.files[name].read_bytes())
         return {**chunks, **areaart.modded(self.game, chunks)}
+
+    @cached_property
+    def made(self):
+        """({name: item} of what the mod makes, the finished objects they are in). Takes some seconds to read."""
+        return areamade.added(self)
 
     @cached_property
     def spell_sets(self):
@@ -327,7 +332,7 @@ class Stock:
         layout = areaart.at_home(self, layout)
         if areaart.needs_other(layout, "object"):
             borrowed.fixtures = areaart.standing(self, layout)
-        if borrowed.item_ids or areaart.has_art(layout) or areaart.needs_other(layout, "object"):
+        if borrowed.item_ids or areaart.has_art(layout) or areaart.needs_other(layout, "object") or areamade.used(layout):
             layout = borrowed.resolve(layout)
         local = areaart.local_art(layout)
         if local:
@@ -637,7 +642,7 @@ def _install(folder, dos, game, other_folder, paths=None):
             # (its own actors, or the ones the builder adds for its wells and borrowed fire rings, #1329)
             acted = "actors" in areaart.at_home(stock, layout)
             if objects is None and (overhead or areaart.local_art(layout) or "rest" in layout or layout.get("rims") or
-                                    layout.get("items") or acted or areaart.has_art(layout) or
+                                    layout.get("items") or areamade.used(layout) or acted or areaart.has_art(layout) or
                                     areaart.needs_other(layout, "object")):
                 object_data = object_path.read_bytes()
                 objects = gff.read_gff(object_data)

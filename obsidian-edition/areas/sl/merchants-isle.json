@@ -5957,6 +5957,8 @@
       ],
       "mood": "talk",
       "group": "Agent",
+      "loot": [{"item": "short-sword"}, 1017, 1070, 1022],
+      "attacked": {"actions": [{"fight": "self"}]},
       "talk": [
         {
           "text": "Looking for work? House Tsalaxa pays in good ceramic. Ask for the patriarch in the hall!",
@@ -6531,6 +6533,7 @@
   },
   "items": {
     "mysk": {"base": 1502, "name": "Worn Mysk", "icon": "mysk"},
+    "short-sword": {"base": 1012, "name": "Short Sword", "type": "obsidian short sword", "value": 20},
     "fire-ring": {"base": 1509, "name": "Ring/FireResist", "icon": "fire-ring", "power": 88, "value": 15000}
   }
 }

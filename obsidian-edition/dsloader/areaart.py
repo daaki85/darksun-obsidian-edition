@@ -2,7 +2,7 @@
 import struct
 from functools import cached_property, lru_cache
 
-from . import areanumbers, art, dataitems, game, icons, isles, islesart, ravager, ravdress, ravitems, ravshine, ravtransfer, ssiart, wotrart
+from . import areamade, areanumbers, art, dataitems, game, icons, isles, islesart, ravager, ravdress, ravitems, ravshine, ravtransfer, ssiart, wotrart
 
 TITLES = {"sl": "Shattered Lands", "wotr": "Wake of the Ravager"}
 
@@ -20,17 +20,39 @@ def books(chunks):
 def modded(game_id, chunks):
     """What the mod draws anew or adds in its copy of the objects file (icons.py's and ravager.py's), so the
     editor shows, and a map of the other game borrows, what the player sees."""
-    from . import celgor, champions, elvenevenings, npcgear, ravfigures, tyrfeyrs
+    from . import celgor, champions, elvenevenings, monsters, npcgear, ravfigures, ravscripts, tyrfeyrs
     wake = game_id == "wotr"
     steps = ((ravfigures.object_chunks, lambda c: npcgear.object_chunks(c, wake=True), tyrfeyrs.object_chunks,
-              lambda c: elvenevenings.object_chunks(c, wake=True)) if wake else
-             (celgor.figure_chunks, champions.body_chunks, elvenevenings.object_chunks, npcgear.object_chunks, books))
+              lambda c: elvenevenings.object_chunks(c, wake=True), ravscripts.scenery) if wake else
+             (our_people, celgor.figure_chunks, champions.body_chunks, elvenevenings.object_chunks, npcgear.object_chunks,
+              monsters.object_chunks, books))
     made = {}
     for step in steps:
         try:
             made.update(step({**chunks, **made}))
         except (ravfigures.FigureError, KeyError, ValueError, IndexError, struct.error):
             pass  # A copy of the game without the pictures this one starts from: it keeps its own.
+    return made
+
+
+def our_people(chunks):
+    """Shattered Lands' people of the mod's with numbers of their own: Alhena and the arena's seven champions, with
+    the pictures of what they carry."""
+    from . import champions, storyitems, worldgear
+    made = {key: chunk for key, chunk in storyitems.object_chunks(chunks).items() if key[1] == storyitems.ALHENA}
+    gear = worldgear.data_chunks(chunks, {})
+    for obj in champions.OBJECTS:
+        if ("RDFF", obj) not in gear:
+            continue
+        made.update((key, gear[key]) for key in (("RDFF", obj), ("OJFF", obj)))
+        for row in dataitems.records(gear["RDFF", obj])[0]:
+            if row.kind == dataitems.ITEM:
+                item = -struct.unpack_from("<h", row.data)[0]
+                if ("OJFF", item) in gear:
+                    made["OJFF", item] = gear["OJFF", item]
+                    picture = "BMP ", struct.unpack_from("<H", gear["OJFF", item], ravitems.OJFF_ICON)[0]
+                    if picture in gear:
+                        made[picture] = gear[picture]
     return made
 
 
@@ -252,6 +274,9 @@ class Imports:
         self.ambush_rows = []
         self.largest_routine = 0
         self.item_ids = {}
+        self.installing = False
+        self.made = {}  # The mod's own items the layout names (areamade): {name: object}...
+        self.shown = {}  # ... and {object: the number the games know its item by}, its picture's.
         self.numbers = areanumbers.Numbers()  # What a save knows the map's parts by.
         self.inventory = {}
         self.types = {}
@@ -269,6 +294,8 @@ class Imports:
                 if value["item"] not in self.item_ids:
                     raise ValueError(f"Unknown area item {value['item']}")
                 return self.item_ids[value["item"]]
+            if set(value) == {"made"}:
+                return areamade.place(self, value["made"])
             if "art" in value and "tile" in value:
                 return value
             if "art" in value:
