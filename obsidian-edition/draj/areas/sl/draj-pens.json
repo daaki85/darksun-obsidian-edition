@@ -119,7 +119,7 @@
     },
     {
       "at": [960, 720, 126],
-      "mood": "peaceful",
+      "mood": "talk",
       "group": "Old captives",
       "sheet": {
         "name": "Captive",
@@ -139,11 +139,58 @@
         "CON": 14,
         "INT": 9
       },
+      "face": 98,
+      "talk": [
+        {
+          "text": "You've got the key! Me first! No, him first. He can hardly stand.",
+          "if": "Pens key",
+          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+        },
+        {
+          "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
+          "answers": [
+            {"text": "  Who has the key?", "next": "key"},
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "key",
+          "text": "The templar. He's in the guard room, on the other side of this wall.",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "others",
+          "text": "The king has them. Every day they take a dozen of us up there. We're the last four.",
+          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "since",
+          "text": "The king has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "free",
+          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "actions": [
+            {"set": "Old pens freed"},
+            {"leave": "Old captives"},
+            {"message": "The chains drop to the floor. They run for the grate."},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        }
+      ],
       "gear": {}
     },
     {
       "at": [960, 752, 190],
-      "mood": "peaceful",
+      "mood": "talk",
       "group": "Old captives",
       "sheet": {
         "name": "Captive",
@@ -163,11 +210,58 @@
         "CON": 14,
         "INT": 9
       },
+      "face": 98,
+      "talk": [
+        {
+          "text": "You've got the key! Me first! No, him first. He can hardly stand.",
+          "if": "Pens key",
+          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+        },
+        {
+          "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
+          "answers": [
+            {"text": "  Who has the key?", "next": "key"},
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "key",
+          "text": "The templar. He's in the guard room, on the other side of this wall.",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "others",
+          "text": "The king has them. Every day they take a dozen of us up there. We're the last four.",
+          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "since",
+          "text": "The king has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "free",
+          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "actions": [
+            {"set": "Old pens freed"},
+            {"leave": "Old captives"},
+            {"message": "The chains drop to the floor. They run for the grate."},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        }
+      ],
       "gear": {}
     },
     {
       "at": [928, 704, 127],
-      "mood": "peaceful",
+      "mood": "talk",
       "group": "Old captives",
       "sheet": {
         "name": "Captive",
@@ -187,6 +281,53 @@
         "CON": 14,
         "INT": 9
       },
+      "face": 98,
+      "talk": [
+        {
+          "text": "You've got the key! Me first! No, him first. He can hardly stand.",
+          "if": "Pens key",
+          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+        },
+        {
+          "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
+          "answers": [
+            {"text": "  Who has the key?", "next": "key"},
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "key",
+          "text": "The templar. He's in the guard room, on the other side of this wall.",
+          "answers": [
+            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
+            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "others",
+          "text": "The king has them. Every day they take a dozen of us up there. We're the last four.",
+          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "since",
+          "text": "The king has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "free",
+          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "actions": [
+            {"set": "Old pens freed"},
+            {"leave": "Old captives"},
+            {"message": "The chains drop to the floor. They run for the grate."},
+            {"message": "The party gains 5,000 experience points!"},
+            {"xp": 5000}
+          ]
+        }
+      ],
       "gear": {}
     },
     {
