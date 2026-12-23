@@ -333,7 +333,7 @@ class Window(unittest.TestCase):
     def test_keep_item_keeps_what_its_boxes_do_not_show(self):
         import tkinter as tk
         window = self.open("sl")
-        moonlight = {"name": "Moonlight", "base": 1033, "type": "moonlight", "shared": True}
+        moonlight = {"name": "Moonlight", "base": 1013, "icon": "moonlight", "type": "moonlight", "bonus": 2}
         window.layout["items"] = {"sword": dict(moonlight)}
         page = self.scripts(window)
         self.press(page.window, "Items")
