@@ -119,7 +119,7 @@ def parse(text, talk):
         key, _, value = row.strip().partition(" ")
         key, value = key.lower(), value.strip()
         if key in ("line", "answer") and blocks:
-            raise ValueError("Close each when with end before the next line or answer.")
+            raise ValueError("Close each when and offer with end before the next line or answer.")
         if talk and key == "line":
             node = {"text": value}
             if value.startswith("@"):
@@ -141,18 +141,24 @@ def parse(text, talk):
                 if negate.lower() not in ("if", "unless") or not rest:
                     raise ValueError("Write when if TEST, when unless TEST or when ask QUESTION.")
                 branch[negate.lower()] = parse_test(rest)
+        elif key == "offer":
+            branch = {"give": [parse_item(thing.strip()) for thing in value.split(",") if thing.strip()], "actions": []}
+            (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({"offer": branch})
+            blocks.append([branch, branch["actions"]])
         elif key == "else" and not value:
             if not blocks or "else" in blocks[-1][0]:
-                raise ValueError("Use else once, inside a when block.")
+                raise ValueError("Use else once, inside a when or offer block.")
             blocks[-1][0]["else"] = blocks[-1][1] = []
         elif key == "end" and not value:
             if not blocks:
-                raise ValueError("End closes a when block.")
+                raise ValueError("End closes a when or offer block.")
             branch = blocks.pop()[0]
             if not branch["actions"]:
                 del branch["actions"]
         elif blocks and key in ("if", "unless"):
             branch = blocks[-1][0]
+            if "give" in branch:
+                raise ValueError("An offer has no tests. Put a test on the line or the answer.")
             if "else" in branch:
                 raise ValueError("Put a when block's tests before its else.")
             test = parse_test(value)
@@ -206,7 +212,7 @@ def parse(text, talk):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
     if blocks:
-        raise ValueError("Close each when block with end.")
+        raise ValueError("Close each when and offer block with end.")
     return lines if talk else node
 
 
@@ -221,9 +227,11 @@ def instructions(node, indent=""):
 def steps(actions, indent=""):
     for action in actions:
         key, value = next(iter(action.items()))
-        if key == "when":
+        if key in ("when", "offer"):
             tests = list(areastory.conditions(value))
-            if "ask" in value:
+            if key == "offer":
+                yield indent + "offer " + ", ".join(str(item_id(thing)) for thing in value["give"])
+            elif "ask" in value:
                 yield indent + "when ask " + value["ask"]
             else:
                 negate, first = tests[0]

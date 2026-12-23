@@ -3731,51 +3731,74 @@
       "face": 57,
       "talk": [
         {
-          "text": "They're waking up! All down the street, all at once! Was that you?",
+          "text": "You're the ones who beat the army, aren't you? The whole street woke up! Was that you, too?",
+          "actions": [{"set": "Met Ylakez"}],
           "if": "Basin done",
+          "unless": "Met Ylakez",
           "answers": [
             {"text": "  A basin drank their lives. It's gone now.", "next": "basin"},
-            {
-              "text": "  Have you heard about your father?",
-              "next": "f-izel",
-              "if": ["Met Ylakez", "Balint gone", "Izel has tally"]
-            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "text": "They're waking up! All down the street, all at once! Was that you?",
+          "if": ["Basin done", "Father known", "Balint gone"],
+          "answers": [
+            {"text": "  A basin drank their lives. It's gone now.", "next": "basin"},
+            {"text": "  Have you heard about your father?", "next": "f-izel", "if": "Izel has tally"},
             {
               "text": "  Have you heard about your father?",
               "next": "f-asked",
-              "if": ["Met Ylakez", "Balint dead", "Grain asked"]
+              "if": ["Balint dead", "Spare asked"]
             },
             {
               "text": "  Have you heard about your father?",
               "next": "f-dead",
-              "if": ["Met Ylakez", "Balint dead"],
-              "unless": "Grain asked"
+              "if": "Balint dead",
+              "unless": "Spare asked"
             },
             {
               "text": "  Have you heard about your father?",
               "next": "f-ran",
-              "if": ["Met Ylakez", "Balint gone"],
               "unless": ["Balint dead", "Izel has tally"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
         {
+          "text": "They're waking up! All down the street, all at once! Was that you?",
+          "if": "Basin done",
+          "answers": [
+            {"text": "  A basin drank their lives. It's gone now.", "next": "basin"},
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
           "id": "f-izel",
           "text": "They say Izel took my father, and he's alive. That's more than he deserved! The street has bread today. Thank you.",
-          "if": ["Met Ylakez", "Balint gone", "Izel has tally"],
+          "if": ["Father known", "Balint gone", "Izel has tally"],
           "answers": [
             {
               "text": "  What's wrong in the city?",
               "next": "sick",
-              "unless": ["Basin done", "Sickness known"]
+              "unless": ["Sickness known", "Basin done"]
             },
             {"text": "  Who falls sick?", "next": "near", "unless": "Basin done", "if": "Sickness known"},
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "if": "Sickness known",
-              "unless": "Basin done"
+              "unless": "Basin done",
+              "if": "Sickness known"
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3783,19 +3806,19 @@
         {
           "id": "f-asked",
           "text": "I heard about my father. I asked you not to, if you could help it. I know there's bread today. I'm trying to think about that.",
-          "if": ["Met Ylakez", "Balint dead", "Grain asked"],
+          "if": ["Father known", "Balint dead", "Spare asked"],
           "answers": [
             {
               "text": "  What's wrong in the city?",
               "next": "sick",
-              "unless": ["Basin done", "Sickness known"]
+              "unless": ["Sickness known", "Basin done"]
             },
             {"text": "  Who falls sick?", "next": "near", "unless": "Basin done", "if": "Sickness known"},
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "if": "Sickness known",
-              "unless": "Basin done"
+              "unless": "Basin done",
+              "if": "Sickness known"
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3803,19 +3826,19 @@
         {
           "id": "f-dead",
           "text": "My father's dead, then. I don't know what to feel. There's bread in the street, at least.",
-          "if": ["Met Ylakez", "Balint dead"],
+          "if": ["Father known", "Balint dead"],
           "answers": [
             {
               "text": "  What's wrong in the city?",
               "next": "sick",
-              "unless": ["Basin done", "Sickness known"]
+              "unless": ["Sickness known", "Basin done"]
             },
             {"text": "  Who falls sick?", "next": "near", "unless": "Basin done", "if": "Sickness known"},
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "if": "Sickness known",
-              "unless": "Basin done"
+              "unless": "Basin done",
+              "if": "Sickness known"
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3823,32 +3846,59 @@
         {
           "id": "f-ran",
           "text": "I carried home a whole sack! Everybody did! My father ran, and nobody knows where.",
-          "if": ["Met Ylakez", "Balint gone"],
+          "if": ["Father known", "Balint gone"],
           "answers": [
             {
               "text": "  What's wrong in the city?",
               "next": "sick",
-              "unless": ["Basin done", "Sickness known"]
+              "unless": ["Sickness known", "Basin done"]
             },
             {"text": "  Who falls sick?", "next": "near", "unless": "Basin done", "if": "Sickness known"},
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "if": "Sickness known",
-              "unless": "Basin done"
+              "unless": "Basin done",
+              "if": "Sickness known"
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
         {
           "text": "Have you found anything?",
+          "if": ["Met Ylakez", "Sickness known"],
+          "answers": [
+            {"text": "  Who falls sick?", "next": "near"},
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": "Basin done",
+              "if": "Sickness known"
+            },
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "text": "Come in, quick! Shut the door.",
           "if": "Met Ylakez",
           "answers": [
-            {"text": "  What's wrong in the city?", "next": "sick", "unless": "Sickness known"},
-            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known"},
-            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
-            {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
-            {"text": "Not yet. Goodbye."}
+            {"text": "  What's wrong in the city?", "next": "sick"},
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
         {
@@ -3874,17 +3924,44 @@
         {
           "id": "who",
           "text": "I'm Ylakez. My father is Balint, the templar who hands out the grain. He threw me out for freeing slaves.",
+          "actions": [{"set": "Father known"}],
           "answers": [
-            {"text": "  What's wrong in the city?", "next": "sick"},
-            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Sickness known", "Basin done"]
+            },
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": "Basin done",
+              "if": "Sickness known"
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
         {
           "id": "who-was",
           "text": "I'm Ylakez. My father was Balint, the templar who handed out the grain. He threw me out for freeing slaves.",
+          "actions": [{"set": "Father known"}],
           "answers": [
-            {"text": "  What's wrong in the city?", "next": "sick"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Sickness known", "Basin done"]
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": "Basin done",
+              "if": "Sickness known"
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -3894,7 +3971,14 @@
           "answers": [
             {"text": "  Who falls sick?", "next": "near"},
             {"text": "  Is it a plague?", "next": "plague"},
-            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -3909,8 +3993,20 @@
           "actions": [{"set": "Sickness known"}],
           "answers": [
             {"text": "  What's in the pyramid?", "next": "king"},
-            {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
-            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": "Basin done",
+              "if": "Sickness known"
+            },
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -3918,8 +4014,20 @@
           "id": "king",
           "text": "The sorcerer-king. They say he came back changed. The templars won't talk about it, and they're scared to death.",
           "answers": [
-            {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
-            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": "Basin done",
+              "if": "Sickness known"
+            },
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -3927,7 +4035,14 @@
           "id": "getin",
           "text": "The gate is for templars. But there's a man who takes meat to the jaguars at night. I don't know him.",
           "answers": [
-            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -3953,13 +4068,20 @@
           "text": "Next to the villa of House Tsalaxa, down the alley on the east side. He pays them to say nothing.",
           "answers": [
             {"text": "  Can you prove it?", "next": "prove"},
-            {"text": "  We'll open his stores.", "next": "find", "unless": "Grain asked"},
+            {"text": "  We'll open his stores.", "next": "find", "unless": ["Spare asked", "Cuetzal told"]},
+            {
+              "text": "  We'll open his stores.",
+              "next": "open",
+              "unless": "Spare asked",
+              "if": "Cuetzal told"
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
         {
           "id": "prove",
           "text": "I can't. My brother Cuetzal could. He writes down every sack that comes in.",
+          "actions": [{"set": "Brother known"}],
           "answers": [
             {"text": "  Where is your brother?", "next": "brother"},
             {"text": "We must go. Goodbye.", "next": "bye"}
@@ -3969,24 +4091,25 @@
           "id": "brother",
           "text": "At the Headless Giant, every night. He'll say more once he's had a few.",
           "answers": [
-            {"text": "  We'll open his stores.", "next": "open", "unless": "Grain asked"},
+            {"text": "  We'll open his stores.", "next": "open", "unless": "Spare asked"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
         {
           "id": "find",
           "text": "You will? Then find my brother Cuetzal first. He counts the sacks, and he drinks at the Headless Giant every night.",
-          "actions": [{"set": "Grain asked"}],
+          "actions": [{"set": "Grain asked"}, {"set": "Brother known"}],
           "answers": [{"text": "  We'll talk to him.", "next": "spare"}, {"text": "We must go. Goodbye.", "next": "bye"}]
         },
         {
           "id": "spare",
-          "text": "And don't kill my father, if you can help it. I'm angry with him, that's all."
+          "text": "And don't kill my father, if you can help it. I'm angry with him, that's all.",
+          "actions": [{"set": "Spare asked"}]
         },
         {
           "id": "open",
           "text": "You will? Then don't kill him, if you can help it. He's still my father.",
-          "actions": [{"set": "Grain asked"}]
+          "actions": [{"set": "Grain asked"}, {"set": "Spare asked"}]
         },
         {"id": "bye", "text": "Be careful! The guards are jumpy."},
         {
@@ -4996,7 +5119,7 @@
         {
           "text": "Who's there? The pen's shut!",
           "answers": [
-            {"text": "  The temple sent us. We'll take them up.", "next": "sent"},
+            {"text": "  We've come for the captives.", "next": "sent"},
             {"text": "  Let them out, or you die.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
           ]
@@ -5268,7 +5391,15 @@
         {
           "text": "My father ran! In his nightshirt! I laughed so hard I fell off my stool.",
           "if": "Balint gone",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes",
+              "if": "Sickness known",
+              "unless": ["Robes", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Come by day, when my father's out in the stores. And keep your voice down!",
@@ -5300,14 +5431,22 @@
         {
           "text": "It's gone from the chest? Good. Don't tell me where. I'm very drunk.",
           "if": "Cuetzal told",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes",
+              "if": "Sickness known",
+              "unless": ["Robes", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Sit down! Nobody ever sits with me. It's the robe, isn't it?",
           "answers": [
-            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Met Ylakez"},
+            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
             {"text": "  What do you do here?", "next": "work"},
-            {"text": "  Have a jar on us. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have a jar on us. (2 ceramic)", "next": "first-jar", "if": {"purse": 2}},
             {"text": "Goodbye."}
           ]
         },
@@ -5315,7 +5454,7 @@
           "id": "work",
           "text": "Here? I drink. By day I count sacks for my father. Sack, sack, sack....",
           "answers": [
-            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Met Ylakez"},
+            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
             {"text": "  Have a jar on us. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
             {"text": "Goodbye."}
           ]
@@ -5343,7 +5482,39 @@
           "actions": [{"pay": 2}],
           "answers": [
             {"text": "  How much grain does your father have?", "next": "much"},
-            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Met Ylakez"},
+            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes",
+              "if": "Sickness known",
+              "unless": ["Robes", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "first-jar",
+          "text": "You're all right, you know that? Good pulque, too. So what do you want to know?",
+          "actions": [{"pay": 2}],
+          "answers": [
+            {"text": "  How much grain does your father have?", "next": "much", "if": "Brother known"},
+            {"text": "  What do you do here?", "next": "sacks"},
+            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes",
+              "if": "Sickness known",
+              "unless": ["Robes", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sacks",
+          "text": "Here? I drink. By day I count sacks for my father. Sack, sack, sack....",
+          "answers": [
+            {"text": "  How much grain does your father have?", "next": "much"},
+            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
             {"text": "Goodbye."}
           ]
         },
@@ -5360,7 +5531,7 @@
         },
         {
           "id": "robes",
-          "text": "The guards don't look at faces. They look at robes. Wait here, and don't touch my jar!",
+          "text": "The guards don't look at faces. They look at robes. If a priest asks, say Izel sent you. Wait here, and don't touch my jar!",
           "actions": [{"set": "Robes"}, {"message": "Cuetzal staggers out. He comes back with an armful of old robes."}]
         }
       ],
@@ -5541,7 +5712,11 @@
         {
           "id": "you",
           "text": "I feed the sorcerer-king's jaguars. People smell me coming and walk the other way.",
-          "answers": [{"text": "  People are falling asleep. We'll stop it.", "next": "stop"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
+            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "stop",
@@ -6171,6 +6346,9 @@
     "Knives done": "draj-villa.json",
     "Izel has tally": "draj-villa.json",
     "Tally found": "draj-villa.json",
+    "Father known": "draj-villa.json",
+    "Brother known": "draj-villa.json",
+    "Spare asked": "draj-villa.json",
     "Izel has letter": "draj-villa.json",
     "Izel settled": "draj-villa.json",
     "Count dead": "draj-villa.json",
