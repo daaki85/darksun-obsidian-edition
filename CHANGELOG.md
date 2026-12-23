@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Grey Isles people lose their borrowed bodies' classes** (Shattered Lands, branch `claude/isles-people-check`).
+**Fixed**: Hadra, the maze's salt trader, Toma, the heir (sick and well) and the salt hauler kept the class and spell list
+of the game's body they are drawn on (a preserver's, the hauler a halfling cleric's), so attacked they could cast; the
+skimmer pilots and Garr were elves. All are now fighters, human, and the pilots and Garr the mul their figure shows;
+their levels, hit points and XP are as before.
+
 **Flesh to Stone turns to stone** (Wake of the Ravager, branch `claude/flesh-to-stone`). **Fixed: the game**: the 6th-level wizard
 spell gave Petrified for no time at all, so a failed save did nothing, and the last layer of Prismatic Wall and Prismatic
 Sphere the same. It lasts until cured or the fight's end now (`flesh_to_stone_lasts`), and Stone to Flesh frees a member of stone.

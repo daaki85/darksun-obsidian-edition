@@ -102,6 +102,14 @@ OBSIDIAN_GOLEM = Profile(12, 96, 4, 9, 6, "L", 9000, ((1, 4, 10, 0),), race=14, 
 # Draj's jaguar: Monstrous Manual p. 36, two claws and a bite (its rake with the hind claws isn't kept).
 JAGUAR = Profile(4, 22, 6, 17, 15, "L", 420, ((2, 1, 3, 0), (1, 1, 8, 0)), abilities=(12, 12, 12, 3, 12, 12))
 
+# People drawn on a body of the game's own that kept that body's sheet: its numbers stay, but not its class,
+# race or spells (the Sage's and Linara's preserver lists, the halfling's cleric list). Fighters, as the
+# game's own merchants and guards are; the pilots and Garr are the mul the figure shows (art README).
+SALT_TRADER = Profile(6, 12, 10, 19, 12, "M", 1000, ((1, 1, 2, 0),), alignment=0, race=1)
+SURVIVOR = Profile(9, 18, 10, 18, 12, "M", 2000, ((1, 1, 2, 0),), alignment=0, race=1)
+HAULER = Profile(5, 20, 10, 18, 12, "M", 650, ((1, 1, 2, 0),), alignment=0, race=1)
+SALT_GUARD = Profile(5, 25, 10, 16, 12, "M", 270, ((1, 1, 2, 0),), alignment=0, race=7)
+
 PROFILES = {
     "doppelganger": MASK, "ruler": MASK, "dirssa": SSURRAN, "female": SSURRAN,
     "warrior": SSURRAN, "chief": CHIEF, "kivssan": RAAIG, "watcher": RAAIG, "patriarch": IBL,
@@ -109,5 +117,6 @@ PROFILES = {
     "floater": FLOATER, "giant": GIANT, "kank": KANK, "erdlu": ERDLU, "wall-walker": WALL_WALKER,
     "silt-spawn": SILT_SPAWN, "silt-runner": SILT_RUNNER, "silt-spearman": SILT_SPEARMAN,
     "silt-leader": SILT_LEADER, "captain": CAPTAIN, "wood-golem": WOOD_GOLEM, "chief-giant": GIANT,
-    "obsidian-golem": OBSIDIAN_GOLEM, "jaguar": JAGUAR,
+    "obsidian-golem": OBSIDIAN_GOLEM, "jaguar": JAGUAR, "salt-trader": SALT_TRADER, "survivor": SURVIVOR,
+    "heir": SURVIVOR, "heir-well": SURVIVOR, "survivor-well": HAULER, "salt-guard": SALT_GUARD,
 }
