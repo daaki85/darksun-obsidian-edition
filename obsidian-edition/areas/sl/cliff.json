@@ -2496,7 +2496,7 @@
       "use": {
         "actions": [
           {
-            "message": "You move the broken jars. A dead crewman lies beneath them. He's still holding a lotulis!"
+            "message": "You move the broken jars. A dead crewman lies underneath. There's a lotulis under him!"
           },
           {"give": {"gift": "Lotulis +1"}}
         ]
@@ -2665,7 +2665,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Ugh! What's in that? It... it's stopped burning. It hasn't stopped since the docks!",
+          "text": "Ugh! What's in that? It... it doesn't burn! That's the first time since the docks!",
           "answers": [{"text": "Goodbye."}]
         }
       ]
@@ -2701,7 +2701,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "He's burning up, and he won't let me near the bite. Find a cure, traveller, before it takes him!",
+          "text": "He's got a fever, and he won't let me near the bite. Find a cure, traveller, before it kills him!",
           "answers": [{"text": "  Where would we look?", "next": 4}, {"text": "Goodbye."}]
         },
         {
@@ -2828,7 +2828,7 @@
           "use": {
             "actions": [
               {
-                "message": "You move the broken jars. A dead crewman lies beneath them. He's still holding a lotulis!"
+                "message": "You move the broken jars. A dead crewman lies underneath. There's a lotulis under him!"
               },
               {"give": {"gift": "Lotulis +1"}}
             ]
@@ -2950,7 +2950,7 @@
           "group": "Sister",
           "talk": [
             {
-              "text": "He's burning up, and he won't let me near the bite. Find a cure, traveller, before it takes him!",
+              "text": "He's got a fever, and he won't let me near the bite. Find a cure, traveller, before it kills him!",
               "answers": [{"text": "  Where would we look?", "next": 2}, {"text": "Goodbye."}]
             },
             {
