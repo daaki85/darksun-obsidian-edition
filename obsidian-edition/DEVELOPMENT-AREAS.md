@@ -693,10 +693,10 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 
 The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37 and 46 to 98 in
 Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numbers past the games'
-own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take ten of the
-Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36 and 37) and edit area 20 in place
+own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take eleven of the
+Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49) and edit area 20 in place
 (`elven-pass.json`). The City of Draj takes three (46, 47 and 48) and edits areas 11, 38, 40 and 41 in place. That
-leaves 17, 23, 32 and 49 to 98.
+leaves 17, 23, 32 and 50 to 98.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
 numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
