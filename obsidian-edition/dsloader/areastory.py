@@ -440,6 +440,14 @@ def gift_owner(name):
             }[name]
 
 
+def _item_kind(record):
+    return struct.unpack_from("<H", record, game.ITEM_TYPE)[0]
+
+
+def _carries(rdff, kind):
+    return any(_item_kind(r) == kind for r in dataitems.items_of(rdff))
+
+
 def world_gift(imports, name):
     from . import npcgear, worldgear
     if imports.stock.game != "sl" or name not in GIFTS:
@@ -475,7 +483,14 @@ def world_gift(imports, name):
         if obj is None or ("OJFF", picture) not in objects:
             raise ValueError(f"No object number left for {name}")
         imports.chunks["OJFF", obj] = objects["OJFF", picture]
-    imports.chunks[owner] = dataitems.with_items_removed(base, lambda r: r == reward)
+    left = dataitems.with_items_removed(base, lambda r: r == reward)
+    if name == "Greenbright" and _carries(left, game.CAHULAKS_TYPE):
+        # Arant fights with his Cahulaks +1 now, a head in each hand: no shield (Daaki's, 2026-12-22).
+        left = dataitems.with_items_removed(left, lambda r: _item_kind(r) == worldgear.WOODEN_SHIELD_TYPE)
+    elif name == "Headsman":
+        # The Announcer's own figure holds a small blade: a dagger, so that he has what he is drawn with (Daaki's, the same day).
+        left = dataitems.with_items(left, [worldgear.weapon(worldgear.BONE_DAGGER)], worldgear.header_numbers(objects))
+    imports.chunks[owner] = left
     figure = ("OJFF", owner_object)  # (drawn with it in hand: the game's own figure again)
     record = imports.chunks.get(figure, objects.get(figure))
     if record is not None and name not in UNSEEN:
@@ -773,11 +788,23 @@ class Story:
         command(script, 0x64, ("label", top))
         script.label(end)
 
+    def flag(self, name):
+        """The saved number and the bit of the flag called NAME."""
+        if name not in self.flags:
+            raise ValueError(f'There is no flag called "{name}". Add it on the Quest flags page, or check the spelling')
+        return location(self.flags[name])
+
+    def counter(self, name):
+        """The saved number of the counter called NAME."""
+        if name not in self.counters:
+            raise ValueError(f'There is no counter called "{name}". Add it on the Quest flags page, or check the spelling')
+        return self.counters[name]
+
     def tests(self, node, trigger=False):
         tests = []
         for negate, test in conditions(node):
             if isinstance(test, str):
-                word, bit = location(self.flags[test])
+                word, bit = self.flag(test)
                 read = ("var", 0x87, word)
                 if bit is None:
                     parts = [read, "==", number(int(not negate))]
@@ -834,7 +861,7 @@ class Story:
                 name, op, target = value
             if op not in COMPARISONS:
                 raise ValueError(f"Unknown comparison {op}")
-            return [("var", 0x87, self.counters[name]), op, number(areas.number(target, 0, 32767))]
+            return [("var", 0x87, self.counter(name)), op, number(areas.number(target, 0, 32767))]
         if key == "skill":
             if trigger:
                 raise ValueError("Skill checks need a character using or talking to a thing")
@@ -923,7 +950,7 @@ class Story:
 
     def change_count(self, script, key, name, amount):
         areas.number(amount, 0, 32767)
-        word = self.counters[name]
+        word = self.counter(name)
         dest = ("var", 7, word)
         if key == "setcount":
             command(script, 0x16, amount, dest)
@@ -1026,7 +1053,7 @@ class Story:
                 raise ValueError("Each action needs one command")
             key, value = next(iter(action.items()))
             if key in ("set", "clear"):
-                word, bit = location(self.flags[value])
+                word, bit = self.flag(value)
                 setting = key == "set"
                 result = int(setting)
                 if bit is not None:

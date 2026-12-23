@@ -67,6 +67,21 @@ and hold them (`areamade.py`, `areaeditpicker.py`). Alhena, the arena's champion
 **Undo and Redo in the area editor** (both games, #1376). **New**: Ctrl+Z and Ctrl+Y for the map, the Scripts window and its
 boxes, and a copy of unsaved work, offered at the next start if the editor was cut off.
 
+**Gear for people who had none** (both games, branch `claude/bare-npc-gear`). **New** in Shattered Lands: the high
+warren's three gate guards carry a bone axe, a club and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
+Demothi a bone short sword and leather, the Trustee a club, Dinos a bone dagger; Seref, the Rogue Shaman and Merzol's three gladiators wear leather. In
+Wake of the Ravager the Pyramid garden's defilers have bone daggers and the laboratory's thief guard a bone short sword.
+People drawn with a weapon they never had now carry it: Karas and the nine captive gladiators a bone axe, the warren chief's daughter and Mow a
+club, the Druid of the Steaming Waters and Balkazar's image a quarterstaff, Jasmine, the Sage, the arena's Announcer (his Headsman is in the Isles now) and, in Wake of the Ravager, Nnamdi a bone dagger. Arant, his
+Cahulaks +1 in both hands, has no shield. The Isles' house captain is drawn with Headsman, not a spear.
+New figures show the axe and club, the polearms, the short swords, the club, the bone daggers and the bone cahulaks in hand
+(`npcgear.zip`), the axe, club and polearms taken from the game's own axe, club and staff. **Fixed**: three figures that did not show what their people
+fight with once a gift of theirs is in the Grey Isles, or at all: the Troop Leader his quarterstaff (it drew a sword), Balkazar's Guardian his gythka,
+and in Wake of the Ravager Sureshot his long sword; the final battle's Psionicist holds his dagger by the hilt in every pose, and Seref stands with his polearm upright. **Changed**: the wild muls
+fight with bone cahulaks, not two clubs; Legcrusher, the monster trainer, has a plain bone polearm, and the Cahulaks +1 he carried
+are Arant's; the wild muls, Hototo, Dagger, Draxans, a Templar and a Gladiator no longer carry spare weapons they never
+used. People already met in a saved game keep what they had.
+
 **The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
 the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
 then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.
