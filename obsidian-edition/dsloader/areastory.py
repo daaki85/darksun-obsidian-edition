@@ -528,8 +528,8 @@ def second_inixhide(imports):
 def fought_groups(node):
     """Every group a fight or an ambush anywhere in NODE turns on the party."""
     if isinstance(node, dict):
-        found = {name for k in ("fight", "ambush") if k in node
-                 for name in (node[k] if isinstance(node[k], list) else [node[k]]) if isinstance(name, str)}
+        found = {name for k in ("fight", "ambush") for name in
+                 (node[k] if isinstance(node.get(k), list) else [node.get(k)]) if isinstance(name, str)}
         for value in node.values():
             found |= fought_groups(value)
         return found
