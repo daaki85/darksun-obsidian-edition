@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Even staffs, and gear for the Isles' house agent** (both games, branch `claude/even-staffs`). **Fixed**: staffs that looked like clubs. The Druid
+of the Steaming Waters, Balkazar's image and Maris hold a staff of one width in every pose (`sl-1448-quarterstaff`, `sl-724-quarterstaff`,
+`sl-559-quarterstaff`), and the raised staff of Mikquetzl, Wyrmias, Notaku and eight people in Wake of the Ravager is even too. **New**: House
+Tsalaxa's agent in the Merchants' Isle's market has an obsidian short sword, a bow with 24 arrows and leather, and is drawn with the sword at his side and
+the bow when he shoots. He can be attacked, and drops what he has.
+
 **Lanterns of Continual Light and Continual Darkness** (both games, branch `claude/continual-lanterns`). **New**: two lanterns
 for the lantern square. One shines like the Eternal Light Coin; it is in the lamp keeper's box in the Grey Isles' Collapsed
 Tunnel and on Urik's dead in Wake of the Ravager's Crypt. The other spreads magical darkness as far, day and night: everyone in

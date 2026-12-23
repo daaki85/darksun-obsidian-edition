@@ -103,3 +103,17 @@ cahulaks. The Isles' house captain (`tsalaxa-outpost`, 44, 63) is drawn with Hea
 didn't show from 87, 74 or 82, 73. Both people talk on arrival: Goodbye is a click on its line in the game's 200 lines (22, 166 for the captain,
 22, 182 for Arant). `loadsave.sh` needs up to 80 seconds: a shorter `timeout` leaves the game at its menu. The Announcer's dagger is
 checked by a test only, and the captain's swing wasn't seen.
+
+## Even staffs and the Isles' house agent
+
+Same save. The Druid (0x21, 89, 36) and Balkazar's image (0x0D, 68, 45) hold the even staff. The house agent (`merchants-isle`, 74, 46) holds a Bone
+Short Sword and a Wooden Bow, wears leather and arrows, AC 5. `pointer.py attack`, then a click at (118, 56), starts his fight; from 79, 44 the
+red sign says he is out of reach. Side by side he swings the sword; with `placefoe.py 43` putting him five squares off each turn he shoots the bow.
+`figfilm.py check` found the sword frames and the bow's frames 26 (south) and 28 (side) pixel for pixel; 27 (north) played behind a heap of
+sacks and only its top was seen. He died and the fight ended as it should. Not seen: Maris, and the one raised swing of the eleven others (the pictures only).
+
+- `figfilm.py record` puts foes at 1 HP after a third of its time, and a foe not in a fight keeps that: load again before the next film.
+- A click can hit the party member in front of the target: `underpointer.py X Y` says who is there (the last line wins).
+
+Daaki, on the pictures: the bone blade blends into the sand. His sword is an obsidian one now, the blade in the obsidian long sword icon's greys
+(208, 210, 212). Seen on the same square.
