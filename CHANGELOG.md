@@ -110,6 +110,16 @@ Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. Now they
 somewhat harder ([played](playtest/logs/2026-12-23-enemy-strong-spells.md)). **Dev**: `ravstage.py`, `ravplay.py`, `RAV_FIRST` and `RAV_STRONG` of `ravdice.py`.
 A box on the Options tab puts the old way back at once, in Dark Sun Recompiled too.
 
+**A figure of his own for Count Kalkin** (both games, branch `claude/count-kalkin-figure`). **New**: the count who is to be a guest
+in Draj's villa has 26 poses on the game's man in a cape, and the area editor has him for any map of either game. **Dev**:
+`art/grey-isles/sl/kalkin`; no layout uses him yet.
+
+**Figures of their own for Draj's people** (both games, branch `claude/count-kalkin-figure`). **New**: Maxtlixoco, the Jaguar
+Warriors, Tionaca, Tlotipec, Cocoton and Chimali each have 26 poses of their own, and the area editor has them for any map of either
+game. **Dev**: `art/grey-isles/sl/`, `isles.MORE_FIGURES`; how the game draws a face and how a belt or a hem
+moves with the body, in the art's README. The layouts still show the
+borrowed figures.
+
 **A jaguar of its own for Draj** (both games, branch `claude/draj-jaguar`). **New**: the jaguar loose under the great pyramid was
 Wake's small brown Aurumvorax. Now it is a spotted cat, drawn from nothing in 26 poses, with the Monstrous Manual's scores,
 and the area editor has it for any map of either game. **Dev**: `art/grey-isles/sl/jaguar`, `islesrules.JAGUAR`; `figfilm.py` checks
@@ -186,6 +196,20 @@ arrow left and nobody in reach ends its turn: since the turn is kept for a dry q
 foe's turn could stop Shattered Lands for good (`FREE_LOOK` and an attack of opportunity left a number in BP, where the game's overlay
 manager looks for its way back; the sequel's attack of opportunity too). On an added map, a walk trigger that asks a question or rests
 now waits until the fight is over.
+
+**Shadows as the game draws them** (Shattered Lands' new maps, the Isles' and Draj's, and the area editor; branch `claude/map-shadow-fixes`; the user's ask of a shadow
+study drawn from scratch). **Fixed: the Grey Isles**: loose five-finger shadows with no cactus and cacti with none (Merchants' Isle, the
+tribe's village), pale and colored patches under rocks and huts (the Druid's isle, the cliff, the Far Sands), near-black shade under the
+stones, pillars and fallen columns of the Curse Ruins, the Giants' Isle and the Fear Maze, standing pillars without the foot of their
+shadow, over 200 mirrored cacti and rocks whose shadows fell the wrong way, and wall shade that was a square too short in the Fear Maze
+and too long in the tunnel. **Fixed: Draj**: wall shade that ended in steps or stopped short in the market, House Tsalaxa and the pyramid, and
+the pyramid's cut-off pillars and half-shadowed crystals made whole. **New: the area editor**: **Check area** names a shadow without its thing, a thing without its shadow and a
+piece the game never mirrors, all three learned from the game's own maps; **Scatter** sets a cactus down with its shadow. **Changed**:
+**Auto walls** follows the wall's height and where its picture ends: 72 to 95% of the shade painted on ten of the game's own maps, up
+from 41 to 93% (`areashadows.py`). A layout can say what the shade drawn into a piece becomes (`"drawn shade"`).
+**Fixed: grey-blue bars on the ground** of the tribe's village, Merchants' Isle, the Giants' Isle and the Collapsed Tunnel, seen
+late in a visit: the game has room for 240 ground pictures and these maps showed up to 255. The Loader now puts the likest
+pictures of any such map together (`areatiles.py`).
 
 **Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground

@@ -69,8 +69,10 @@ class ShatteredLands(unittest.TestCase):
         for name in ("merchants-isle", "tribe-village"):
             layout = json.loads((Path(__file__).parents[1] / "areas/sl" / (name + ".json")).read_bytes())
             layout.pop("shadows")  # A shaded square's own picture is not a design.
-            region, _ = self.stock.build(layout, borrowed=areaart.Imports(self.stock))
-            built = len(set(region["RMAP", layout["area"]]))
+            borrowed = areaart.Imports(self.stock)
+            region, _ = self.stock.build(layout, borrowed=borrowed)
+            # Past 240 the build shows the likest as one (areatiles.fold); each is still a design.
+            built = len(set(region["RMAP", layout["area"]])) + len(borrowed.folded)
             self.assertEqual(len(areapiece.designs(self.stock, layout)), built, name)
 
     def test_trimmed_keeps_the_room_and_drops_the_ground_round_it(self):
