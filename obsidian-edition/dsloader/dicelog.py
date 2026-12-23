@@ -1999,7 +1999,7 @@ class DiceLog:
                 self.journal.add(journal.CHOSEN, entry.chosen, clock, region)
             else:
                 self.journal.add(journal.TALK, entry.text, clock, region, entry.portrait,
-                                 self.speaker(entry.portrait) if entry.portrait is not None else "",
+                                 self.speaker(entry.portrait, region) if entry.portrait is not None else "",
                                  entry.replies, entry.title)
         for text in messages:
             kind = journal.kind_of_message(text)
@@ -3043,15 +3043,23 @@ class DiceLog:
             self._spell_id = spell
             self._spell_until = now + SPELL_WINDOW
 
-    def speaker(self, portrait: Optional[int]) -> str:
+    def area(self) -> Optional[int]:
+        """The map the party is on, or None while it can't be read."""
+        try:
+            return self.game.region()
+        except (struct.error, IndexError, ValueError, OSError):
+            return None
+
+    def speaker(self, portrait: Optional[int], area: Optional[int] = None) -> str:
         """Who a dialogue portrait belongs to, as far as is known, in either game (the sequel's portraits
-        speakers.RAV_PORTRAITS + its number): the name the player gave, the face's one person (speakers.named),
-        the name the Loader learned, a shared face's role (speakers.shared); else "Portrait N", the game's N."""
+        speakers.RAV_PORTRAITS + its number): the name the player gave, the one who has it on AREA if that is a
+        map of ours (speakers.on_new_map), the face's one person (speakers.named), the name the Loader learned, a
+        shared face's role (speakers.shared); else "Portrait N", the game's N."""
         if portrait is None:
             return "(no portrait)"
         if portrait == 0:
             return "Narration"  # the window shows an emblem, not a face
-        return (self.speaker_names.get(portrait) or speakers.named(portrait)
+        return (self.speaker_names.get(portrait) or speakers.on_new_map(portrait, area) or speakers.named(portrait)
                 or self.learned_speakers.get(portrait) or speakers.shared(portrait)
                 or f"Portrait {speakers.number(portrait)}")
 
@@ -3083,7 +3091,7 @@ class DiceLog:
             talk, self._talk = self._talk, None
             if len(talk["portraits"]) == 1 and talk["with"] and (talk["near"] or talk["replies"] and talk["seen"]):
                 portrait = next(iter(talk["portraits"]))
-                if speakers.named(portrait):
+                if speakers.named(portrait) or speakers.on_new_map(portrait, self.area()):
                     pass  # known already (the Announcer calls out mid-fight, "started on" a fighter)
                 elif self.learned_speakers.get(portrait) != talk["with"]:
                     self.learned_speakers[portrait] = talk["with"]

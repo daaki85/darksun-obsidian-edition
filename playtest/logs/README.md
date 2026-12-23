@@ -878,6 +878,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-draj-way-in.md) | The way into Draj after the last battle: the serf, the sewers' pipe, the exits, the quiet arena |
 | [2026-12-22](2026-12-22-draj-market.md) | Draj's market by day and by night: its people, shops, guards and their alarm |
 | [2026-12-22](2026-12-22-draj-pens-villa-pyramid.md) | Draj's old slave pens after the war, the villa of House Tsalaxa and the king's pyramid |
+| [2026-12-23](2026-12-23-draj-endings.md) | Draj's endings: the grate's three ways home, Teaquetzl after it, the templar robes, the obelisk and Llod's Rod |
 | [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
 | [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
 | [2026-12-22](2026-12-22-bare-npc-gear.md) | Gear for people who had none, both games: who holds what, and the wild muls' cahulaks |
@@ -909,5 +910,7 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-map-journal-quests.md) | A map's own quest on the Journal tab: open, counted and finished, both games |
 | [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |
 | [2026-12-23](2026-12-23-drawn-doors.md) | A door and a trigger drawn in the area editor, walked in both games |
+| [2026-12-23](2026-12-23-test-from-here-first-step.md) | Test from here starts on the first step whichever member leads, both games |
 | [2026-12-23](2026-12-23-alagorn-stories.md) | Alagorn's new stories and the named items' box texts |
 | [2026-12-23](2026-12-23-item-icons.md) | Codex's item icons in both games' packs, and Alagorn's 67 stories as reworded |
+| [2026-12-23](2026-12-23-weapons-in-hand.md) | The party's weapons in the hand while walking and fighting, before and after in both games; the walk no slower |

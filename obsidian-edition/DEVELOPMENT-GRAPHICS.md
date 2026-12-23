@@ -150,8 +150,8 @@ code that dresses the figures is below.
 How: the party's figures are objects 300 to 313 in `SEGOBJEX.GFF` (300 and the
 figure picked at character creation). The Loader's copy of the file (see
 [Icons and names](ITEMS.md#icons-and-names)) gives each its own walking and fighting
-pictures, the game's with room round them for gear (walking, 6 pixels at the
-sides and 2 above, as much as anything worn reaches; in a fight, 10), and free
+pictures, the game's with room round them for gear (frame by frame, as much as the
+longest weapon needs there: `partyweapons.room`), and free
 space after each in the file. The game draws a figure's whole picture at every
 step, so each picture is exactly as long as it needs to be. While the game
 runs, when someone's worn items change, the Loader draws their pictures anew
@@ -173,15 +173,36 @@ Real bows keep their original pictures. In Tyr the ordinary javelin (type 59)
 also needs a close attack. `ravdress.Sources.pictures` supplies it to the
 combat drawing only if neither hand has gear. It leaves the inventory alone.
 
-`spritemelee.py` uses the same hand, angle, scale and depth as the earlier
-drawing. A half-giant can still hold a long weapon in either hand. The
-weapon type selects the head even when two types share a grip. On a magical
-weapon or shield the renderer also draws the earlier picture in memory.
-It puts the same cycling colours onto the nearest new surfaces and keeps
-the earlier picture if a glint would have to move more than five pixels.
-The native spell drawings, uncostumed figures and separate thri-kreen art
-stay in place. No movement script or attack length changes.
-See the [DOSBox checks](../playtest/logs/2026-12-20-party-weapons.md).
+**The weapons in the hand** (`partyweapons.py`, its drawings in `party-weapons.txt`). The games' own
+armed people stand and strike in the party's poses, nearly to the pixel, so the party's weapons are
+lifted from theirs, frame by frame: the sword of picture 246, the axe of 239, the club of 1742, the staff
+of 1179, the gythka of the thri-kreen 2331. The kinds nobody carries (the mace, the pick, the polearm, the
+sequel's) have their heads on those hafts. Each drawing is a grid of shades round the fist, the wood apart
+from the blade or head, with what passes behind the body marked, and `paint_of` gives the shades their
+material's colours; a magic weapon's light ones shimmer. Bone is as pale as the desert's sand, so `_edged`
+gives a bone head or blade bone's own dark shade along its lower right side. The half-giants' and the
+thri-kreen's swords are drawn solid, two pixels wide and a great sword three, with one light edge and one
+gray: a one-pixel blade of the people's kind made larger breaks up into dashes. Cahulaks hang low from the
+fists while walking. Rules a change here must keep:
+
+- A weapon is held walking as well as fighting, in the hand the games' people use: the one to the right of
+  the picture (`LEFT_HANDED` lists the poses where that is the figure's left). The other hand has the shield
+  (`spriteshields.py`), the torch or a second weapon.
+- **Each frame's room is fixed** (the text file's last section), whatever is held: the games put a figure on
+  its square by the frame's size (Shattered Lands the middle of its bottom edge, Wake of the Ravager the
+  script's bytes 5 and 6, which `ravdress.standing` sets), so a frame that grew with its weapon would shift
+  the figure as its gear changes.
+- **Frame 0 is the small figure** of the inventory's party column and the creation screen, in a box 32 rows
+  high that cuts a taller one's feet off. It keeps two rows above. The figure standing toward the viewer has
+  a frame of its own, the sixteenth (`STANDING`), which the party's script shows instead
+  (`sprites.standing_script`).
+- A save made with pictures of other sizes has its party standing by those: `sprites.stood_right` puts each
+  where its next step would, outside fights.
+- `sprites.padding` pads a drawing by 10 and whole twelves, so that the weave of cloth and the sparkle of
+  magic, counted from the drawing's corner, stay where they were.
+
+The wider pictures don't slow the walk in either game: measured with the longest weapon's room on four
+members. The [DOSBox checks](../playtest/logs/2026-12-23-weapons-in-hand.md).
 
 Bare skin under an outfit (the Gladiator's arms and chest, #1226) is drawn by `spriteskin.py`.
 `spritegear` tags every skin pixel of the undressed figure with a `spriteskin.Skin`. The tag keeps the

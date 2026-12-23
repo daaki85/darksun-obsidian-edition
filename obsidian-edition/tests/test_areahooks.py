@@ -150,6 +150,28 @@ class ShatteredLands(unittest.TestCase):
         added = code[at(code, code[at(code, 1930)].args[0][1]):]
         self.assertEqual([op.code for op in added[:6]], [0x18, 0x3E, 0x16, 0x19, 0x67, 0x64])
 
+    def test_llods_rod_goes_to_a_new_obelisk(self):
+        """A seventh stop (Draj's market): its reply once the flag is set, its place in the count, and the move."""
+        spec = {"flag": "Pact", "reply": "Market of Draj.", "name": "the market of Draj", "at": [13, 85]}
+        stock, scripts = build("sl", obelisk=spec)
+        old, new = ops(stock.scripts, areahooks.ROD), ops(scripts, areahooks.ROD)
+        texts = lambda op: [str(r["text"][-1]) for r in op.args[0]["replies"]]  # noqa: E731
+        menu, = (op for op in new if op.code == 0x48 and "  Market of Draj." in texts(op))
+        texts = texts(menu)
+        self.assertEqual(texts.index("  Market of Draj.") + 1, texts.index(areahooks.ROD_STAYS))
+        chosen = new[at(new, menu.args[0]["replies"][texts.index("  Market of Draj.")]["goto"][1]):][:3]
+        self.assertEqual([op.code for op in chosen], [0x16, 0x0A, 0x15])
+        self.assertEqual(chosen[0].args, [("n", 12), areahooks.ROD_STOP])
+        self.assertEqual(chosen[1].args[1], ("str", "the market of Draj"))
+        moves = lambda code: [op.args[1:4] for op in code if op.code == 0x5E]  # noqa: E731
+        self.assertEqual([m for m in moves(new) if m not in moves(old)], [[("n", 12), ("n", 13), ("n", 85)]])
+        # One more in the count: the second half goes up by one, before the two are added.
+        more = [("expr", [("var", 0x82, 1), "+", ("n", 1)]), ("var", 2, 1)]
+        self.assertEqual(sum(op.args == more for op in new) - sum(op.args == more for op in old), 1)
+        for bad, why in (({**spec, "flag": "Nobody"}, "flag"), ({**spec, "more": 1}, "only flag")):
+            with self.assertRaisesRegex(ValueError, why):
+                build("sl", obelisk=bad)
+
     def test_a_long_scene_goes_in_a_script_of_its_own(self):
         """The arena's script (GPL 2) has almost no room left once the Loader's patches are in it."""
         hook = {"script": 2, "before": 1, "if": "Told", "instead": True, "actions": [{"message": "It is quiet."}]}

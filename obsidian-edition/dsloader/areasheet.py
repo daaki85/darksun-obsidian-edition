@@ -136,9 +136,29 @@ def spell_sets(stock):
     return lists
 
 
+def like(records, rav, changes, stock):
+    """The records with the sheet of the creature CHANGES name ("like"), and the other changes. People of
+    different figures can so share one sheet: the game has room for few (areastory.Story.share_sheet)."""
+    changes = dict(changes)
+    other = changes.pop("like", None)
+    if other is None:
+        return records, changes
+    if type(other) is not int or ("RDFF", other) not in stock.objects:
+        raise ValueError("Choose one of the game's creatures for the sheet")
+    lent, _ = dataitems.records(stock.objects["RDFF", other])
+    read(lent, rav)  # (it has a sheet)
+    return [records[0], records[1]._replace(data=lent[1].data), *records[2:]], changes
+
+
+def has_own(changes):
+    """Whether CHANGES make a character sheet of their own, not just another name or other current values."""
+    return "like" in changes or any(k != "name" and FIELDS[k].sheet for k in changes)
+
+
 def apply(records, rav, changes, stock=None):
-    if not isinstance(changes, dict) or changes.keys() - FIELDS.keys() - {"name"}:
+    if not isinstance(changes, dict) or changes.keys() - FIELDS.keys() - {"name", "like"}:
         raise ValueError("Unknown sheet field")
+    records[:], changes = like(records, rav, changes, stock)
     values = read(records, rav)
     if changes.keys() - values.keys():
         raise ValueError("Separate resistance classes are only available in Wake")
@@ -214,6 +234,8 @@ def dialog(editor, actor, chunk):
     from . import areacasts, areaeditspells, editormenu
     records, _ = dataitems.records(chunk)
     rav = editor.stock.game == "wotr"
+    lent = {k: v for k, v in actor.get("sheet", {}).items() if k == "like"}
+    records, _ = like(records, rav, lent, editor.stock)
     original = read(records, rav)
     menu = editor.menu
     window, body = menu.dialog(editor.window, "Character sheet")
@@ -336,7 +358,7 @@ def dialog(editor, actor, chunk):
             actor["gear"] = equipment
         else:
             actor.pop("gear", None)
-        actor["sheet"] = changes
+        actor["sheet"] = {**lent, **changes}
         if spells:
             actor["spells"] = spells
         else:

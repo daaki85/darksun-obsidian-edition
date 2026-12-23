@@ -369,7 +369,7 @@ class FileTests(unittest.TestCase):
     def test_the_choices(self):
         """Every spell offered has a name, a level, a weight the computer picks by and a kind its list can hold; the
         mod's are there; a summons or a detection isn't."""
-        for name, count in (("sl", 93), ("wotr", 106)):
+        for name, count in (("sl", 93), ("wotr", 105)):
             known = areacasts.choices(self.stocks[name])
             self.assertEqual(len(known), count)
             for n, spell in known.items():

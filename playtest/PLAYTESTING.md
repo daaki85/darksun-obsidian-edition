@@ -1061,9 +1061,11 @@ to check the clear approach to the seat.
   talks on arrival and night visits (Kivssan: Night and Met the Druid) roll as the party comes in. The look box's first
   icon shows the stats line first: Continue (20,157), then the talk. [Award lines](logs/2026-12-23-isles-award-lines.md)
 - **Test from here in Wake on Linux**: the stand-in `DOSBox.exe` must also swap `game.ins` for a one-track `data.cue`
-  (as `ravstart.sh` writes it) in the configs it is given. Shift skips the intro. From `ravager-fayina` the first steps
-  off the start square did nothing: walk back over the squares round it.
+  (as `ravstart.sh` writes it) in the configs it is given. Shift skips the intro.
   [Drawn doors](logs/2026-12-23-drawn-doors.md)
+- **Only the leader sets off a walk trigger** whose byte +0Ah is 0, and the leader can be any member: the word at the load
+  segment + 3781h (the sequel's 3C13h), +369h. Member 0's place is not the leader's in `ravager-fayina` (member 2 leads).
+  Keys 1 to 4 choose one. [First step](logs/2026-12-23-test-from-here-first-step.md)
 - **Test from here and nothing moves the party?** Read the end of `obsidian-edition/play.log`: "Started without the new
   areas" gives the reason the map was left out. [Drawn cliffs](logs/2026-12-22-drawn-cliffs.md)
 
@@ -1129,6 +1131,11 @@ to check the clear approach to the seat.
 - **All of a chapter's maps gone at once** ("Started without the new areas" in play.log): one of them broke the build, and `requires`
   takes the rest out with it. `areas.LEFT_OUT` after `launch.prepare_patched_game` names it: the plain game files don't
   show it, since the Loader's own patches fill the scripts first. [Draj](logs/2026-12-22-draj-pens-villa-pyramid.md)
+- **An ambush whose line shows but nobody comes, or one person of a crowd missing**: count the kinds of people on the map
+  at that hour. The game has 12 character sheets besides the party's, one for each kind (`tests/test_draj_people.py` counts
+  them for Draj). [Draj](logs/2026-12-23-draj-endings.md)
+- **Names in the talk log on a staged map** come from its layout in `areas/sl/`: leave the copies there until the play is
+  over, or the log names whoever has the face in the stock game. [Draj](logs/2026-12-23-draj-endings.md)
 - **"NOT MOVED" with nothing on the screen**: two loads ran at once and the second lost the jump script. Load once
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a

@@ -23,7 +23,7 @@ import re
 import struct
 from typing import Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
-from . import game, quests
+from . import game, quests, speakers
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FOLDER = os.path.join(HERE, "Journal")

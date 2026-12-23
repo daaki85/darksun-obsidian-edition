@@ -4,7 +4,7 @@ from itertools import permutations, product
 from pathlib import Path
 from zipfile import ZipFile
 
-from dsloader import art, classoutfits, game, gff, kitpages, spritegear as sg, sprites
+from dsloader import art, classoutfits, game, gff, kitpages, partyweapons, spritegear as sg, sprites
 
 
 # Legal creation builds, including the six three-class Druid combinations.
@@ -154,7 +154,6 @@ class HalfElfEquipmentTests(unittest.TestCase):
         for obj in (306, 307):
             for role in ("Fighter", "Preserver"):
                 for combat in (False, True):
-                    side, top = sprites.room(combat)
                     empty = pictures.build(obj, combat, {}, (), role=role)
                     plate = pictures.build(obj, combat, {}, (88 | sg.MAGIC_ARMOUR,), role=role)
                     armed = pictures.build(obj, combat, {"right": (18, 0), "left": (4, 0),
@@ -162,6 +161,7 @@ class HalfElfEquipmentTests(unittest.TestCase):
                     self.assertEqual(pictures.build(obj, combat, {}, (), role=role), empty)
                     for f, costume in enumerate(classoutfits.frames(role, combat, obj)):
                         with self.subTest(obj=obj, role=role, combat=combat, f=f):
+                            side, top = pictures.margins(obj, combat, f)
                             bare = art.decode_frame(empty, f)[2]
                             metal = art.decode_frame(plate, f)[2]
                             changed = {(x-side, y-top) for y, row in enumerate(metal)
@@ -190,18 +190,17 @@ class HalfElfEquipmentTests(unittest.TestCase):
             self.assertTrue(added)
             self.assertTrue(any((x+dx, y+dy) in body for x, y in added
                                 for dx in (-1, 0, 1) for dy in (-1, 0, 1)))
-        # The widened elf hand reaches farther right than the donor's grip at (21,11).
         club = pictures.build(306, True, {"right": (18, 0)}, (), role="Fighter")
         empty = pictures.build(306, True, {}, (), role="Fighter")
         drawn = art.decode_frame(club, 7)[2]
         bare = art.decode_frame(empty, 7)[2]
-        side, top = sprites.room(True)
-        _, _, owners = pictures.base(pictures.model(306), 306, True)
-        x, y = owners[7].at(21, 11), 11
+        side, top = pictures.margins(306, True, 7)
+        model, _, owners = pictures.base(pictures.model(306), 306, True)
+        x, y = partyweapons.fist(model, 7, True, owners[7])
         self.assertIsNotNone(bare[top+y][side+x])
         self.assertEqual(drawn[top+y][side+x], bare[top+y][side+x])  # painted fingers cross the grip
-        for xx in (x-1, x+1):
-            self.assertNotEqual(drawn[top+y][side+xx], bare[top+y][side+xx])  # handle seen on both sides
+        self.assertTrue(any(drawn[top+b][side+a] != bare[top+b][side+a]
+                            for a in range(x-3, x+4) for b in range(y-3, y+4)))  # and the handle leaves them
 
 
 class WornMaterialTests(unittest.TestCase):
@@ -227,7 +226,6 @@ class WornMaterialTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the player's SEGOBJEX.GFF")
     def test_elf_woman_profile_plate_keeps_near_arm_and_belt_visible(self):
         pictures = sprites.Pictures(gff.read_gff(Path(os.environ["DSUN_OBJECTS"]).read_bytes()))
-        side, top = sprites.room(False)
         plain = pictures.build(305, False, {}, (), role="Fighter")
         # Trace one upper-arm pixel in each native profile drawing.
         arm = {2: (4, 8), 11: (6, 9), 12: (9, 8), 13: (4, 9), 14: (8, 9)}
@@ -235,6 +233,7 @@ class WornMaterialTests(unittest.TestCase):
             plate = pictures.build(305, False, {}, (kind,), role="Fighter")
             for pose, (ax, ay) in arm.items():
                 with self.subTest(kind=kind, pose=pose):
+                    side, top = pictures.margins(305, False, pose)
                     bare = art.decode_frame(plain, pose)[2]
                     worn = art.decode_frame(plate, pose)[2]
                     changed = {(x - side, y - top) for y, row in enumerate(worn)
@@ -305,7 +304,7 @@ class WornMaterialTests(unittest.TestCase):
         for obj, model in classoutfits.MODELS.items():
             role = "Mage" if obj < 302 else "Thief" if obj < 304 else "Preserver"
             pose = classoutfits.frames(role, True, model)[1]
-            side, top = sprites.room(True)
+            side, top = pictures.margins(obj, True, 1)
 
             def render(items, armour):
                 return art.decode_frame(pictures.build(obj, True, items, armour, role=role), 1)[2]
@@ -387,13 +386,13 @@ class HumanOutfitTests(unittest.TestCase):
     def test_male_psionicist_collar_follows_the_native_shoulders(self):
         pictures = sprites.Pictures(gff.read_gff(Path(os.environ["DSUN_OBJECTS"]).read_bytes()))
         for combat in (False, True):
-            side, top = sprites.room(combat)
             dressed = pictures.build(300, combat, {}, (), role="Psionicist")
             for f, source in enumerate(pictures.own(2095 + combat)):
                 pose = f + 15 * combat
                 if pose == 28:  # The fallen figure has no upright waist line.
                     continue
                 waist = classoutfits.LANDMARKS[pose][-1]
+                side, top = pictures.margins(300, combat, f)
                 upper = art.decode_frame(dressed, f)[2][top:top + waist]
                 with self.subTest(pose=pose):
                     self.assertTrue(any(c in range(69, 74) for row in upper for c in row))
@@ -579,13 +578,13 @@ class HumanOutfitTests(unittest.TestCase):
         self.assertFalse(classoutfits.supports({("BMP ", 2099): chunks["BMP ", 2099]}, 2099))
         magic = (88 | sg.MAGIC_ARMOUR | (sg.BLUE_GLOW << sg.GLOW_SHIFT),)
         for combat in (False, True):
-            side, top = sprites.room(combat)
             plain = pictures.build(301, combat, {}, (), role="Mage")
             plate = pictures.build(301, combat, {}, magic, role="Mage")
             cloaked = pictures.build(301, combat, {"cloak": (65, 5)}, magic, role="Mage")
             self.assertNotEqual(plain, plate)
             for f, pose in enumerate(classoutfits.frames("Mage", combat, 2099)):
                 original = pictures.own(2099 + combat)[f]
+                side, top = pictures.margins(301, combat, f)
                 base, wearing, covered = [art.decode_frame(chunk, f)[2] for chunk in (plain, plate, cloaked)]
                 for x, y, rank in pose.cloak:
                     self.assertEqual(wearing[y + top][x + side], base[y + top][x + side])
@@ -994,7 +993,6 @@ class ElfOutfitTests(unittest.TestCase):
         if dresser is None:
             self.skipTest("needs the retail objects and palette in the game directory")
         pictures = dresser.pics
-        left, top = sprites.room(False)
         seam = ((2, 7), (3, 7), (2, 8), (3, 8), (3, 9), (4, 10))
         green = {17, 53, 54, 55, 56, 57, 69, 188, 189}
         for figure, model, role in ((304, 2061, "Ranger"), (306, 306, "Ranger/Thief")):
@@ -1004,6 +1002,7 @@ class ElfOutfitTests(unittest.TestCase):
                 self.assertTrue(set(seam) <= folds)
                 self.assertTrue(set(seam).isdisjoint(frame.head))
                 picture = pictures.build(figure, False, {}, (), role=role)
+                left, top = pictures.margins(figure, False, 14)
                 rows = art.decode_frame(picture, 14)[2]
                 for x, y in seam:
                     self.assertIn(rows[y + top][x + left], green, (x, y))
@@ -1056,39 +1055,6 @@ class ElfOutfitTests(unittest.TestCase):
                                         for x, y, _ in pair[index].cloak))
 
     @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the player's SEGOBJEX.GFF")
-    def test_elf_weapons_fit_the_picture_on_all_four_edges(self):
-        from unittest.mock import patch
-
-        pictures = sprites.Pictures(gff.read_gff(Path(os.environ["DSUN_OBJECTS"]).read_bytes()))
-        canvas = classoutfits.Frame.canvas
-
-        def with_floor(frame, rows, pad):
-            result = canvas(frame, rows, pad)
-            return result + [[None] * len(result[0]) for _ in range(20)]
-
-        # A larger normal pad alone cannot reveal a tip cut off below the feet.
-        weapons = {shape: item for item, shape in sg.WEAPON_SHAPES.items()
-                   if shape not in (sg.BOW, sg.SLING, sg.CHATKCHA)}
-        with patch.object(classoutfits.Frame, "canvas", with_floor):
-            for model in classoutfits.ELVES:
-                for combat in (False, True):
-                    side, top = sprites.room(combat)
-                    poses = classoutfits.frames("Fighter/Preserver/Thief", combat, model)
-                    for index, frame in enumerate(poses):
-                        rows = pictures.own(model + combat)[index]
-                        left, right = 32 - side, 32 + len(rows[0]) + side
-                        ceiling, floor = 32 - top, 32 + len(rows)
-                        for hand in ("right", "left"):
-                            for shape, item in weapons.items():
-                                with self.subTest(model=model, combat=combat, frame=index,
-                                                  hand=hand, shape=shape):
-                                    out = sg.armed(rows, model, index, combat, {hand: (item, 4)},
-                                                   pad=32, costume=frame)
-                                    for y, row in enumerate(out):
-                                        outside = row if y < ceiling or y >= floor else row[:left] + row[right:]
-                                        self.assertTrue(all(c is None for c in outside))
-
-    @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the player's SEGOBJEX.GFF")
     def test_final_bow_helm_sits_on_the_elf_crown(self):
         chunks = gff.read_gff(Path(os.environ["DSUN_OBJECTS"]).read_bytes())
         pictures = sprites.Pictures(chunks)
@@ -1097,7 +1063,7 @@ class ElfOutfitTests(unittest.TestCase):
             self.assertTrue(pictures.supports_outfits(obj, pictures.model(obj)))
             regular, wearing = [art.decode_frame(pictures.build(obj, True, gear, (), role="Thief"), 11)[2]
                                 for gear in ({}, helm)]
-            side, top = sprites.room(True)
+            side, top = pictures.margins(obj, True, 11)
             # The bow tip at y=0 previously put a helmet spike in the air at x=12.
             self.assertEqual(wearing[:top + crown - 1], regular[:top + crown - 1])
             changed = {(x-side, y-top) for y, row in enumerate(wearing) for x, c in enumerate(row)

@@ -43,7 +43,8 @@ class GripTests(unittest.TestCase):
                          {"right": (1, 10), "left": (27, 12)})
 
     def test_half_giant_stride_uses_separate_native_palms(self):
-        for model, pair in ((2072, ((3, 22), (29, 22))), (2074, ((3, 22), (27, 22)))):
+        """The weapon's hand first: facing the viewer, the one to the right of the picture."""
+        for model, pair in ((2072, ((29, 22), (3, 22))), (2074, ((27, 22), (3, 22)))):
             self.assertEqual(grips.positioned([], model, 0, False, None, {}),
                              {"right": pair[0], "left": pair[1]})
 

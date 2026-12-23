@@ -653,18 +653,24 @@ class Window(unittest.TestCase):
         self.assertFalse(window.steps.past)
 
     def test_a_trigger_is_drawn_where_it_belongs(self):
+        """Its page opens. Cancel there leaves no trigger, with no question asked, and Apply is one step for Undo."""
         from dsloader import editor
         window = self.open("sl")
-        window.draw_with(window.trips)
-        with patch.object(editor, "StoryDialog") as page:
-            self.stroke(window, (50, 40), (46, 41))
-        self.assertEqual(window.layout["triggers"][0]["rect"], [46, 40, 5, 2])
-        self.assertEqual(page.call_args.args[2:], ("Triggers", 0))
+        before, real = copy.deepcopy(window.layout), editor.StoryDialog
+        for button in ("Cancel", "Apply"):
+            pages = []
+            with patch.object(editor, "StoryDialog", side_effect=lambda *a: pages.append(real(*a))):
+                window.draw_with(window.trips)
+                self.stroke(window, (50, 40), (46, 41))
+            page, = pages
+            self.assertEqual(page.data["triggers"][0]["rect"], [46, 40, 5, 2])
+            self.assertEqual(window.layout, before)
+            self.press(page.window, button)
+            self.assertFalse(page.window.winfo_exists())
+            self.assertEqual(len(window.steps.past), button == "Apply")
+            self.assertEqual(len(window.layout.get("triggers", [])), button == "Apply")
         window.undo()
-        self.assertFalse(window.layout.get("triggers"))
-        window.redo()
-        dialog = editor.StoryDialog(window, editor.ERRORS, "Triggers", 0)
-        self.assertEqual(dialog.data["triggers"][0]["rect"], [46, 40, 5, 2])
+        self.assertEqual(window.layout, before)
 
     def test_every_menu_line_can_be_reached(self):
         for game in GAMES:

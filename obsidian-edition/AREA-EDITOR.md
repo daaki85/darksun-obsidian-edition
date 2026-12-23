@@ -411,8 +411,8 @@ you type in a box, the keys take back your typing first. Once you press
 ![Writing the druid's conversation in Shattered Lands, under Placement and Talk](docs/area-editor/talk.png)
 
 3. Press **Apply**. Choose **Story → New trigger** and drag a box over a
-   walkable stretch of the path. Its page opens. Replace the greeting with
-   these three instructions.
+   walkable stretch of the path. Its page opens. **Cancel** there leaves the
+   trigger off the map. Replace the greeting with these three instructions.
 
 ```
 if The watch
