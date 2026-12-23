@@ -21,12 +21,12 @@ def books(chunks):
 def modded(game_id, chunks):
     """What the mod draws anew or adds in its copy of the objects file (icons.py's and ravager.py's), so the
     editor shows, and a map of the other game borrows, what the player sees."""
-    from . import celgor, champions, elvenevenings, monsters, npcgear, ravfigures, ravscripts, tyrfeyrs
+    from . import celgor, champions, elvenevenings, messengers, monsters, npcgear, ravfigures, ravscripts, tyrfeyrs
     wake = game_id == "wotr"
     steps = ((ravfigures.object_chunks, lambda c: npcgear.object_chunks(c, wake=True), tyrfeyrs.object_chunks,
               lambda c: elvenevenings.object_chunks(c, wake=True), ravscripts.scenery) if wake else
              (our_people, celgor.figure_chunks, champions.body_chunks, elvenevenings.object_chunks, npcgear.object_chunks,
-              monsters.object_chunks, books))
+              monsters.object_chunks, messengers.object_chunks, books))
     made = {}
     for step in steps:
         try:
@@ -68,8 +68,11 @@ def item_names(stock, resources):
 
 def object_names(stock, resources):
     """Read just the root record. A chest's inventory is not its name."""
+    from . import messengers
     rav = stock.game == "wotr"
-    names = item_names(stock, resources)
+    names = dict(enumerate(item_names(stock, resources)))
+    if not rav:
+        names.update(messengers.NAMES)  # (the count's letter, which the editor's stock has: modded)
     creature = ravager.creature_field(game.CREATURE_NAME) if rav else game.CREATURE_NAME
     item = ravitems.ITEM_NAME if rav else game.ITEM_NAME
     result = {}
@@ -83,8 +86,7 @@ def object_names(stock, resources):
             name = data[creature:creature+16]
         elif tag == dataitems.ITEM and len(data) >= item + 2:
             index, = struct.unpack_from("<H", data, item)
-            if index < len(names):
-                name = names[index]
+            name = names.get(index, b"")
         elif rav and tag == 5:
             name = data[5:21]
         text = name.split(b"\0", 1)[0].decode("cp437").strip()

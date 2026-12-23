@@ -818,6 +818,8 @@ work the same way.
 | `if skill open locks` | Rolls the skill of the character talking or searching. |
 | `if chance 25` | True a quarter of the time. |
 | `if gone Raiders` | True when none of the group is on the map. |
+| `if here 29` | True when one of the game's own people, by object number, is alive on this map (29 is Kurzak). |
+| `if letter 3` | Shattered Lands: true when the party stopped the messengers' letter 1, 2, 3 or 4. |
 
 Every test also works with `unless`. To do some rows only when a test holds,
 put them between `when` and `end`:

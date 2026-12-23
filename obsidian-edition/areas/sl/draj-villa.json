@@ -2855,11 +2855,13 @@
     [null,[1573,1496,0,8,-9471]], [null,[1653,1506,0,8,-10438]], [null,[160,704,0,14,-100]],
     [null,[160,752,0,14,-100]], [null,[480,688,0,14,-78]], [null,[432,640,0,14,-110]],
     [null,[528,720,0,14,-110]], [null,[1264,144,0,14,-78]], [null,[1184,192,0,14,-110]],
-    [null,[1328,240,0,14,-110]], [null,[1200,656,0,14,-34]], [null,[1152,704,0,14,-213]],
-    [null,[1264,688,0,14,-213]], [null,[1248,1152,0,14,-34]], [null,[1168,1168,0,14,-213]],
-    [null,[1232,1152,0,14,-321]], [null,[1552,1376,0,14,-213]], [null,[1616,1376,0,14,-213]],
-    [null,[208,928,0,14,-190]], [null,[144,1184,0,14,-125]], [null,[848,1104,0,14,-257]],
-    [null,[800,1152,0,14,-126]], [null,[896,1152,0,14,-127]], [null,[848,1184,0,14,-190]]
+    [null,[1328,240,0,14,-110]], [null,[1856,272,0,14,{"art":"grey-isles/kalkin","base":26}]],
+    [null,[1840,320,0,14,-5]], [null,[1920,320,0,14,-5]], [null,[1200,656,0,14,-37]],
+    [null,[1152,704,0,14,-213]], [null,[1264,688,0,14,-213]], [null,[1248,1152,0,14,-37]],
+    [null,[1168,1168,0,14,-213]], [null,[1232,1152,0,14,-321]], [null,[1552,1376,0,14,-213]],
+    [null,[1616,1376,0,14,-213]], [null,[208,928,0,14,-190]], [null,[144,1184,0,14,-125]],
+    [null,[848,1104,0,14,{"art":"grey-isles/tlotipec","base":257}]], [null,[800,1152,0,14,-126]],
+    [null,[896,1152,0,14,-127]], [null,[848,1184,0,14,-190]]
   ],
   "recast": {
     "11": {
@@ -2980,6 +2982,19 @@
           }
         }
       ]
+    },
+    {
+      "rect": [95, 10, 3, 3],
+      "if": "Count helped",
+      "unless": "House hostile",
+      "actions": [
+        {
+          "when": {
+            "ask": "The bed is made, and the room is empty. Do you rest until morning?",
+            "actions": [{"rest": true}]
+          }
+        }
+      ]
     }
   ],
   "requires": [
@@ -3021,12 +3036,32 @@
     "Guards roll": {"number": 197, "bit": 15},
     "Golem broken": {"number": 195, "bit": 15},
     "Old master scared": {"number": 215, "bit": 0},
+    "Met Kalkin": {"number": 215, "bit": 1},
+    "Count paid": {"number": 215, "bit": 2},
+    "Count helped": {"number": 215, "bit": 3},
+    "Count dead": {"number": 215, "bit": 4},
+    "Count hostile": {"number": 215, "bit": 5},
+    "Count roll": {"number": 215, "bit": 6},
+    "Izel has letter": {"number": 215, "bit": 7},
+    "Pehtucl has letter": {"number": 215, "bit": 8},
+    "Kurzak asked": {"number": 215, "bit": 9},
+    "Kurzak spared": {"number": 215, "bit": 10},
+    "Kurzak has keys": {"number": 215, "bit": 11},
+    "Met Kurzak": {"number": 215, "bit": 12},
+    "Necklace missed": {"number": 215, "bit": 13},
+    "Count called brave": {"number": 215, "bit": 14},
+    "Izel settled": {"number": 215, "bit": 15},
+    "Kurzak roll": {"number": 214, "bit": 0},
+    "Keys roll": {"number": 214, "bit": 1},
+    "Cell roll": {"number": 214, "bit": 2},
+    "Count cell roll": {"number": 214, "bit": 3},
     "Pen folk": {"number": 197, "bit": 10},
     "Cell folk": {"number": 197, "bit": 11},
     "Garden folk": {"number": 197, "bit": 12},
     "Alliance folk": {"number": 197, "bit": 13}
   },
   "shared": {
+    "Old master dead": "draj-market.json",
     "Met Xicotencatl": "draj-market.json",
     "Keeper inside": "draj-market.json",
     "Met Ylakez": "draj-market.json",
@@ -3034,6 +3069,7 @@
     "Patriarch unmasked": "merchants-isle.json",
     "Basin done": "draj-pyramid.json"
   },
+  "items": {"kalkin-necklace": {"base": 30018, "name": "Kalkin's Necklace", "power": 168, "value": 30000}},
   "actors": [
     {
       "at": [160, 704, 100],
@@ -3060,7 +3096,8 @@
         "base CON": 18
       },
       "face": 47,
-      "loot": [31018],
+      "gear": {},
+      "loot": [1012, 1022, 1023, 1026, 1051, 31018],
       "killed": {"actions": [{"set": "House hostile"}]},
       "sight": {
         "range": 6,
@@ -3090,7 +3127,10 @@
           "text": "Ydris. This is his house, so wipe your feet. He's by the pool, or in his study after dark."
         }
       ],
-      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]},
+      "caught": {
+        "actions": [{"say": "In this house, we do the robbing! Get them!"}, {"fight": ["self", "Door guards"]}]
+      }
     },
     {
       "at": [160, 752, 100],
@@ -3116,8 +3156,11 @@
         "CON": 18,
         "base CON": 18
       },
+      "gear": {},
+      "loot": [1012, 1022, 1023, 1026, 1051],
       "killed": {"actions": [{"set": "House hostile"}]},
-      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Door guards"]}]},
+      "caught": {"actions": [{"say": "Ydris! One of your guests is a pickpocket!"}, {"fight": ["self", "Door guards"]}]}
     },
     {
       "at": [480, 688, 78],
@@ -3142,11 +3185,14 @@
         "base INT": 17,
         "CHA": 15,
         "base CHA": 15,
+        "sex": 1,
+        "class flags": 1024,
         "spell set": 0,
         "psionic set": 0
       },
       "face": 105,
-      "loot": [1184],
+      "gear": {},
+      "loot": [1184, 1022, 1023],
       "talk": [
         {
           "text": "You dare come back here?! Kill them!",
@@ -3333,7 +3379,10 @@
       ],
       "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
       "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]},
-      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]},
+      "caught": {
+        "actions": [{"say": "My father taught me that trick when I was six! Kill them!"}, {"fight": ["self", "Court"]}]
+      }
     },
     {
       "at": [432, 640, 110],
@@ -3358,10 +3407,12 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12
+        "race": 12,
+        "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
-      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]},
+      "caught": {"actions": [{"say": "That tickles! Hey! You're stealing!"}, {"fight": ["self", "Court"]}]}
     },
     {
       "at": [528, 720, 110],
@@ -3386,10 +3437,12 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12
+        "race": 12,
+        "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
-      "attacked": {"actions": [{"fight": ["self", "Court"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Court"]}]},
+      "caught": {"actions": [{"say": "They're robbing me! Can I hit them now?"}, {"fight": ["self", "Court"]}]}
     },
     {
       "at": [1264, 144, 78],
@@ -3414,11 +3467,14 @@
         "base INT": 17,
         "CHA": 15,
         "base CHA": 15,
+        "sex": 1,
+        "class flags": 1024,
         "spell set": 0,
         "psionic set": 0
       },
       "face": 105,
-      "loot": [1184],
+      "gear": {},
+      "loot": [1184, 1022, 1023],
       "talk": [
         {
           "text": "You dare come back here?! Kill them!",
@@ -3605,7 +3661,10 @@
       ],
       "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
       "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]},
-      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]},
+      "caught": {
+        "actions": [{"say": "My father taught me that trick when I was six! Kill them!"}, {"fight": ["self", "Study"]}]
+      }
     },
     {
       "at": [1184, 192, 110],
@@ -3630,10 +3689,12 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12
+        "race": 12,
+        "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
-      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]},
+      "caught": {"actions": [{"say": "That tickles! Hey! You're stealing!"}, {"fight": ["self", "Study"]}]}
     },
     {
       "at": [1328, 240, 110],
@@ -3658,17 +3719,509 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12
+        "race": 12,
+        "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
-      "attacked": {"actions": [{"fight": ["self", "Study"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Study"]}]},
+      "caught": {"actions": [{"say": "They're robbing me! Can I hit them now?"}, {"fight": ["self", "Study"]}]}
     },
     {
-      "at": [1200, 656, 34],
+      "at": [1856, 272, {"art": "grey-isles/kalkin", "base": 26}],
+      "mood": "talk",
+      "group": "Count",
+      "sheet": {
+        "name": "Kalkin",
+        "class 1": 12,
+        "level 1": 5,
+        "hp": 24,
+        "max hp": 24,
+        "rolled hp": 24,
+        "thac0": 18,
+        "save death": 12,
+        "save wand": 13,
+        "save petrify": 9,
+        "save breath": 15,
+        "save spell": 14,
+        "INT": 15,
+        "base INT": 15,
+        "WIS": 14,
+        "base WIS": 14,
+        "DEX": 13,
+        "base DEX": 13,
+        "CON": 11,
+        "base CON": 11,
+        "CHA": 16,
+        "base CHA": 16,
+        "spell set": 0,
+        "psionic set": 0
+      },
+      "face": 109,
+      "gear": {},
+      "loot": [{"item": "kalkin-necklace"}, 30063, 1184, 1053, 1051],
+      "killed": {"actions": [{"set": "Count hostile"}, {"set": "Count dead"}]},
+      "attacked": {"unless": "Count hostile", "actions": [{"set": "Count hostile"}, {"fight": "Count"}]},
+      "sight": {
+        "range": 6,
+        "actions": [
+          {
+            "when": {
+              "if": "Count hostile",
+              "actions": [{"talk": true}],
+              "else": [{"when": {"unless": "Met Kalkin", "actions": [{"talk": true}]}}]
+            }
+          }
+        ]
+      },
+      "talk": [
+        {
+          "text": "Guards! Keep these people away from me!",
+          "if": "Count hostile",
+          "actions": [{"fight": "Count"}]
+        },
+        {
+          "text": "My letter! It was in my sleeve! Did you take it?",
+          "if": {"has": 30063},
+          "answers": [
+            {"text": "  It wasn't us.", "next": "not-us"},
+            {"text": "  Yes, and we're keeping it.", "next": "keep"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "My letter is gone, and now Pehtucl is dead. Keep away from me!",
+          "if": ["Pehtucl has letter", "Old master dead"],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Pehtucl was here. He shouted at me for an hour. What did you give him?",
+          "if": "Pehtucl has letter",
+          "answers": [{"text": "  Your letter.", "next": "ink"}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "My necklace is gone! Tectuktitlay can hear every word I think!",
+          "if": {"has": {"item": "kalkin-necklace"}},
+          "actions": [{"set": "Necklace missed"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {"text": "  We have a letter of yours.", "next": "give3", "if": ["Met Kalkin", {"has": 30061}]},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": ["Met Kalkin", {"has": 30060}],
+              "unless": {"has": 30061}
+            },
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": ["Met Kalkin", {"has": 30058}]},
+            {
+              "text": "  Pehtucl wrote to you after the war.",
+              "next": "give4",
+              "if": ["Met Kalkin", {"has": 30062}]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "My friends! The room next door is empty. Take it, if you are tired.",
+          "if": "Count helped",
+          "answers": [
+            {"text": "  Why don't you go home?", "next": "home"},
+            {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
+            {
+              "text": "  You wanted the villages crushed.",
+              "next": "village",
+              "if": {"letter": 3},
+              "unless": {"letter": 2}
+            },
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Give us the letter you're writing.", "next": "rob"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I have paid you! Is that not enough?",
+          "if": "Count paid",
+          "answers": [
+            {"text": "  Why don't you go home?", "next": "home"},
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Give us the letter you're writing.", "next": "rob"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I heard Tectuktitlay scream, and I have not slept since. What do you want now?",
+          "if": ["Met Kalkin", "Basin done"],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You again? The servants have started to ask me who you are.",
+          "if": "Met Kalkin",
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I know who you are! Pehtucl wrote that you were heading my way. He did not say you would walk into my bedroom!",
+          "unless": {"letter": 1},
+          "actions": [{"set": "Met Kalkin"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You are not the servants. Did Tectuktitlay send you?",
+          "answers": [
+            {"text": "  No. We got out of the slave pens.", "next": "pens"},
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "not-us", "text": "Then one of the servants has it, and I am a dead man."},
+        {
+          "id": "keep",
+          "text": "Then you will die here with me!",
+          "actions": [{"set": "Count hostile"}, {"fight": "Count"}]
+        },
+        {"id": "ink", "text": "I had not even finished it! And now he has taken my ink."},
+        {
+          "id": "pens",
+          "text": "Out of the pens? Pehtucl told me about you! Do not come any closer!",
+          "actions": [{"set": "Met Kalkin"}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "who",
+          "text": "I am Count Kalkin. My lands lie on the northern trade route, a long way from here.",
+          "actions": [{"set": "Met Kalkin"}],
+          "answers": [
+            {"text": "  Why are you in Draj?", "next": "why"},
+            {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
+            {
+              "text": "  You wanted the villages crushed.",
+              "next": "village",
+              "if": {"letter": 3},
+              "unless": {"letter": 2}
+            },
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "why",
+          "text": "I came for the victory feast. There was no victory, and no feast either.",
+          "answers": [
+            {"text": "  Did you fight in the war?", "next": "war-sent", "unless": {"letter": 3}},
+            {"text": "  Did you fight in the war?", "next": "war-lost", "if": {"letter": 3}},
+            {"text": "  Why don't you go home?", "next": "home"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "war-sent",
+          "text": "My men did. Pehtucl put them in front, and eleven of them came back.",
+          "answers": [{"text": "  Why don't you go home?", "next": "home"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "war-lost",
+          "text": "I sent my men, and I wrote to Pehtucl that they were coming. Not one guide met them on the road!",
+          "answers": [
+            {
+              "text": "  We stopped your messenger.",
+              "next": "you",
+              "unless": [{"has": 30061}, "Count called brave"]
+            },
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "you",
+          "text": "That was you? Pehtucl told the whole court that I never sent a single man!",
+          "answers": [{"text": "  Why don't you go home?", "next": "home"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "home",
+          "text": "Tectuktitlay is looking for somebody to blame for the war. I will not be the first to leave!",
+          "answers": [
+            {
+              "text": "  Can't he read your mind?",
+              "next": "mind",
+              "unless": [{"has": {"item": "kalkin-necklace"}}, "Necklace missed"]
+            },
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "mind",
+          "text": "Not while I wear this necklace. I paid a whole harvest for it. Stop looking at it!",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "id": "village",
+          "text": "Of course I did! Half of those people ran away from my fields!",
+          "answers": [
+            {"text": "  We'll kill you for that.", "next": "kill"},
+            {"text": "  Did you fight in the war?", "next": "war-sent", "unless": {"letter": 3}},
+            {"text": "  Did you fight in the war?", "next": "war-lost", "if": {"letter": 3}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "kill",
+          "text": "You threaten me in front of my own guards? Kill these fools!",
+          "actions": [{"set": "Count hostile"}, {"fight": "Count"}]
+        },
+        {
+          "id": "letter",
+          "text": "Nothing! A letter. It is private.",
+          "answers": [
+            {
+              "text": "  Does Pehtucl know about it?",
+              "next": "squeeze",
+              "if": "Met Kalkin",
+              "unless": ["Count paid", "Old master dead"]
+            },
+            {"text": "  Give us the letter you're writing.", "next": "rob"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "squeeze",
+          "text": "No! Do not tell him! How much do you want?",
+          "answers": [
+            {"text": "  2,000 ceramic pieces.", "next": "pay"},
+            {"text": "  The letter.", "next": "no"},
+            {"text": "Nothing. Goodbye."}
+          ]
+        },
+        {
+          "id": "pay",
+          "text": "That is all I have for the journey home! Take it, then, and be quiet.",
+          "actions": [{"money": 2000}, {"set": "Count paid"}]
+        },
+        {
+          "id": "no",
+          "text": "I would sooner give you my hand. Ask for money.",
+          "answers": [
+            {"text": "  2,000 ceramic pieces.", "next": "pay"},
+            {"text": "  We'll take it, then.", "next": "rob"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "rob",
+          "text": "Get these people out of my room! No, kill them!",
+          "actions": [{"set": "Count hostile"}, {"fight": "Count"}]
+        },
+        {
+          "id": "give3",
+          "text": "My letter to Pehtucl! It says that my men were coming. Now the court will see that I am no coward! Take these two gems.",
+          "actions": [
+            {"take": 30061},
+            {"set": "Count called brave"},
+            {"give": 1500},
+            {"give": 1500},
+            {"set": "Count helped"}
+          ],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "id": "give2",
+          "text": "You kept this? I offered Pehtucl my men before he even asked for them. It is all here, in writing! Take this gem.",
+          "actions": [{"take": 30060}, {"give": 1500}, {"set": "Count helped"}],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "id": "give1",
+          "text": "He did write, then! He was furious that I never answered him. How could I?",
+          "actions": [{"take": 30058}],
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "give4",
+          "text": "So Tectuktitlay remembers his friends? Is that supposed to be good news?",
+          "actions": [{"take": 30062}],
+          "answers": [{"text": "  Aren't you his friend?", "next": "late"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "late",
+          "text": "I was late with the grain, and more than once. He remembers that, too.",
+          "answers": [{"text": "  Why don't you go home?", "next": "home"}, {"text": "Goodbye."}]
+        }
+      ],
+      "caught": {
+        "unless": "Count hostile",
+        "actions": [
+          {"set": "Count hostile"},
+          {"say": "That is my good cloak! You will tear it! Guards, kill them!"},
+          {"fight": "Count"}
+        ]
+      }
+    },
+    {
+      "at": [1840, 320, 5],
+      "mood": "peaceful",
+      "group": "Count",
+      "sheet": {
+        "name": "Count's Guard",
+        "like": 272,
+        "class 1": 9,
+        "level 1": 10,
+        "hp": 80,
+        "max hp": 80,
+        "rolled hp": 80,
+        "thac0": 11,
+        "save death": 8,
+        "save wand": 10,
+        "save petrify": 9,
+        "save breath": 9,
+        "save spell": 11,
+        "STR": 18,
+        "base STR": 18,
+        "DEX": 17,
+        "base DEX": 17,
+        "CON": 18,
+        "base CON": 18,
+        "class flags": 32,
+        "award": 1400
+      },
+      "gear": {},
+      "loot": [1013, 1189, 1021, 1033, 1034, 1035, 31030],
+      "attacked": {"unless": "Count hostile", "actions": [{"set": "Count hostile"}, {"fight": "Count"}]},
+      "killed": {"actions": [{"set": "Count hostile"}]},
+      "caught": {
+        "unless": "Count hostile",
+        "actions": [
+          {"set": "Count hostile"},
+          {"say": "The count pays us to watch for that! Get them!"},
+          {"fight": "Count"}
+        ]
+      }
+    },
+    {
+      "at": [1920, 320, 5],
+      "mood": "peaceful",
+      "group": "Count",
+      "sheet": {
+        "name": "Count's Guard",
+        "like": 272,
+        "class 1": 9,
+        "level 1": 10,
+        "hp": 80,
+        "max hp": 80,
+        "rolled hp": 80,
+        "thac0": 11,
+        "save death": 8,
+        "save wand": 10,
+        "save petrify": 9,
+        "save breath": 9,
+        "save spell": 11,
+        "STR": 18,
+        "base STR": 18,
+        "DEX": 17,
+        "base DEX": 17,
+        "CON": 18,
+        "base CON": 18,
+        "class flags": 32,
+        "award": 1400
+      },
+      "gear": {},
+      "loot": [1013, 1189, 1021, 1033, 1034, 1035],
+      "attacked": {"unless": "Count hostile", "actions": [{"set": "Count hostile"}, {"fight": "Count"}]},
+      "killed": {"actions": [{"set": "Count hostile"}]},
+      "caught": {
+        "unless": "Count hostile",
+        "actions": [{"set": "Count hostile"}, {"say": "Get behind me, Count! We've got thieves!"}, {"fight": "Count"}]
+      }
+    },
+    {
+      "at": [1200, 656, 37],
       "mood": "talk",
       "group": "Stores",
       "sheet": {
         "name": "Balint",
+        "like": 34,
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -3766,7 +4319,13 @@
         ]
       },
       "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]},
-      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]},
+      "caught": {
+        "actions": [
+          {"say": "You'd steal from the temple?! I'll have you whipped to death!"},
+          {"fight": ["self", "Stores"]}
+        ]
+      }
     },
     {
       "at": [1152, 704, 213],
@@ -3793,7 +4352,8 @@
         "base CON": 18
       },
       "loot": [1023, 1026],
-      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]},
+      "caught": {"actions": [{"say": "Templar! There's a hand in my purse!"}, {"fight": ["self", "Stores"]}]}
     },
     {
       "at": [1264, 688, 213],
@@ -3820,14 +4380,16 @@
         "base CON": 18
       },
       "loot": [1023, 1026, 31020],
-      "attacked": {"actions": [{"fight": ["self", "Stores"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Stores"]}]},
+      "caught": {"actions": [{"say": "Get off! That's a month's pay!"}, {"fight": ["self", "Stores"]}]}
     },
     {
-      "at": [1248, 1152, 34],
+      "at": [1248, 1152, 37],
       "mood": "talk",
       "group": "Night office",
       "sheet": {
         "name": "Balint",
+        "like": 34,
         "class 1": 19,
         "level 1": 8,
         "hp": 40,
@@ -3925,7 +4487,13 @@
         ]
       },
       "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]},
-      "attacked": {"actions": [{"fight": ["self", "Night office"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Night office"]}]},
+      "caught": {
+        "actions": [
+          {"say": "You'd steal from the temple?! I'll have you whipped to death!"},
+          {"fight": ["self", "Night office"]}
+        ]
+      }
     },
     {
       "at": [1168, 1168, 213],
@@ -3952,7 +4520,8 @@
         "base CON": 18
       },
       "loot": [1023, 1026],
-      "attacked": {"actions": [{"fight": ["self", "Night office"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Night office"]}]},
+      "caught": {"actions": [{"say": "Templar! There's a hand in my purse!"}, {"fight": ["self", "Night office"]}]}
     },
     {
       "at": [1232, 1152, 321],
@@ -4017,7 +4586,8 @@
           "answers": [{"text": "  Who is your father?", "next": "who"}, {"text": "Goodbye."}]
         },
         {"id": "who", "text": "Balint! He runs the stores, and he has people whipped for less. Go!"}
-      ]
+      ],
+      "caught": {"actions": [{"say": "I counted that this morning! Put it back!"}]}
     },
     {
       "at": [1109, 1119, 1563],
@@ -4082,7 +4652,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Nobody comes back here! Turn around!",
+          "text": "You can't come back here! Turn around!",
           "answers": [
             {"text": "  Here's 100 ceramic. Go and have a drink.", "next": "drink", "if": {"purse": 100}},
             {"text": "  Get out of our way.", "next": "fight"},
@@ -4096,7 +4666,13 @@
         },
         {"id": "fight", "text": "Wrong answer! Get them!", "actions": [{"fight": "Store watch"}]}
       ],
-      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]},
+      "caught": {
+        "actions": [
+          {"say": "You're supposed to put money in my pocket, not take it out! Get them!"},
+          {"fight": ["self", "Store watch"]}
+        ]
+      }
     },
     {
       "at": [1616, 1376, 213],
@@ -4123,7 +4699,10 @@
         "base CON": 18
       },
       "loot": [1023, 1026],
-      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Store watch"]}]},
+      "caught": {
+        "actions": [{"say": "That money's my wife's! She'll kill me if I lose it!"}, {"fight": ["self", "Store watch"]}]
+      }
     },
     {
       "at": [208, 928, 190],
@@ -4151,7 +4730,8 @@
         },
         {"id": "who", "text": "Mine! The house is Ydris's. The kitchen's mine."}
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "That hand's going in the pot, thief!"}]}
     },
     {
       "at": [144, 1184, 125],
@@ -4182,7 +4762,7 @@
         },
         {
           "id": "cup",
-          "text": "I can move a cup without touching it! ...It won't go today. But I can!",
+          "text": "I can move a cup without touching it! Watch. Watch.... It won't go today. But I can!",
           "answers": [{"text": "  Who taught you that?", "next": "who"}, {"text": "Goodbye."}]
         },
         {
@@ -4190,10 +4770,11 @@
           "text": "An old man. He comes after dark, to the room past the guards' beds. Don't tell anyone!"
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'll throw a cup at you! With my mind! You'll see!"}]}
     },
     {
-      "at": [848, 1104, 257],
+      "at": [848, 1104, {"art": "grey-isles/tlotipec", "base": 257}],
       "mood": "talk",
       "group": "School",
       "sheet": {
@@ -4220,7 +4801,10 @@
         "CON": 17,
         "base CON": 17,
         "CHA": 14,
-        "base CHA": 14
+        "base CHA": 14,
+        "alignment": 1,
+        "psp": 145,
+        "max psp": 145
       },
       "face": 43,
       "sight": {"range": 6, "unless": "Met Tlotipec", "actions": [{"talk": true}]},
@@ -4315,7 +4899,8 @@
           "actions": [{"set": "Tlotipec vouches"}, {"message": "The party gains 2,000 experience points!"}, {"xp": 2000}]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I heard you thinking about it from across the room."}]}
     },
     {
       "at": [800, 1152, 126],
@@ -4337,7 +4922,8 @@
         "save spell": 17,
         "WIS": 14
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Teacher! Somebody's going through my pockets!"}]}
     },
     {
       "at": [896, 1152, 127],
@@ -4359,7 +4945,8 @@
         "save spell": 17,
         "WIS": 14
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Tlotipec said somebody would try that tonight!"}]}
     },
     {
       "at": [848, 1184, 190],
@@ -4381,7 +4968,8 @@
         "save spell": 17,
         "WIS": 14
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I felt that with my mind! All right, I felt it with my pocket!"}]}
     },
     {"at": [226, 479, 1564], "loot": [1185, 31018]},
     {"at": [335, 1484, 1564], "loot": [1022, 1070]},
@@ -4430,6 +5018,13 @@
       "group": "Night office",
       "unless": "Balint gone"
     },
+    {
+      "visit": "Count roll",
+      "every": true,
+      "unless": ["Count dead", "Izel has letter"],
+      "chance": 100,
+      "group": "Count"
+    },
     {"visit": "Office roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Office"},
     {"visit": "School roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "School"},
     {
@@ -4444,11 +5039,24 @@
   "external": [
     "Alliance folk",
     "Cell folk",
+    "Cell roll",
+    "Count called brave",
+    "Count cell roll",
     "Cuetzal told",
     "Garden folk",
     "Golem broken",
     "Guards roll",
+    "Izel has letter",
     "Izel has tally",
+    "Izel settled",
+    "Keys roll",
+    "Kurzak asked",
+    "Kurzak has keys",
+    "Kurzak roll",
+    "Kurzak spared",
+    "Met Kurzak",
+    "Necklace missed",
+    "Pehtucl has letter",
     "Pen folk"
   ]
 }

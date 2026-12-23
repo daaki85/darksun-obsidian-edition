@@ -2742,17 +2742,25 @@
     [null,[905,1515,0,8,-10186]], [null,[1660,1516,0,8,-1213]], [null,[1568,1519,0,8,-1392]],
     [null,[1555,1524,0,8,-1392]], [null,[1692,1525,0,8,-1564]], [null,[1049,1529,0,8,-9651]],
     [null,[1536,1264,0,14,-321]], [null,[1584,1296,0,14,-321]], [null,[928,1280,0,14,-126]],
-    [null,[1248,1264,0,14,-272]], [null,[1408,1264,0,14,-272]], [null,[640,1296,0,14,-190]],
+    [null,[1248,1264,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1408,1264,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]], [null,[640,1296,0,14,-190]],
     [null,[632,1372,0,8,-9565]], [null,[1824,1008,0,14,{"art":"grey-isles/jaguar","base":166}]],
-    [null,[1888,1232,0,14,-232]], [null,[528,1472,0,14,-118]], [null,[576,1504,0,14,-181]],
-    [null,[816,1504,0,14,-104]], [null,[416,1472,0,14,-127]], [null,[448,1520,0,14,-125]],
-    [null,[1040,1040,0,14,-272]], [null,[1024,1008,0,14,-272]], [null,[1056,1008,0,14,-272]],
-    [null,[1040,1088,0,14,-272]], [null,[1424,704,0,14,-272]], [null,[1424,672,0,14,-272]],
-    [null,[1024,1136,0,14,-272]], [null,[1056,1136,0,14,-272]], [null,[1776,656,0,14,-24]],
-    [null,[992,784,0,14,-272]], [null,[1088,768,0,14,-272]], [null,[960,816,0,14,-321]],
-    [null,[1120,816,0,14,-321]], [null,[1040,784,0,14,-37]], [null,[1056,816,0,14,-37]],
-    [null,[1048,756,0,8,-1255]], [null,[1048,768,25,12,-1309]],
-    [null,[912,688,0,14,{"art":"grey-isles/obsidian-golem"}]],
+    [null,[1888,1232,0,14,-232]], [null,[528,1472,0,14,{"art":"grey-isles/chimali","base":118}]],
+    [null,[576,1504,0,14,{"art":"grey-isles/cocoton","base":181}]], [null,[816,1504,0,14,-257]],
+    [null,[416,1472,0,14,-127]], [null,[448,1520,0,14,-125]],
+    [null,[1040,1040,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1024,1008,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1056,1008,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1040,1088,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1424,704,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1424,672,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1024,1136,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1056,1136,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
+    [null,[1776,656,0,14,{"art":"grey-isles/tionaca","base":24}]], [null,[992,784,0,14,-272]],
+    [null,[1088,768,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]], [null,[960,816,0,14,-321]],
+    [null,[1120,816,0,14,-321]], [null,[1040,784,0,14,{"art":"grey-isles/maxtlixoco","base":37}]],
+    [null,[1056,816,0,14,{"art":"grey-isles/maxtlixoco","base":37}]], [null,[1048,756,0,8,-1255]],
+    [null,[1048,768,25,12,-1309]], [null,[912,688,0,14,{"art":"grey-isles/obsidian-golem"}]],
     [null,[928,720,0,14,{"art":"grey-isles/obsidian-golem"}]], [null,[880,720,0,14,-272]],
     [null,[944,736,0,14,-272]], [null,[896,752,0,14,-272]], [null,[960,688,0,14,-272]],
     [null,[176,1136,0,14,-125]], [null,[320,1104,0,14,-127]], [null,[336,1152,0,14,-126]],
@@ -2966,7 +2974,10 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {
+            "face": "tectuktitlay",
+            "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."
+          }
         }
       ]
     },
@@ -2976,7 +2987,10 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {
+            "face": "tectuktitlay",
+            "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."
+          }
         }
       ]
     },
@@ -2986,7 +3000,10 @@
       "actions": [
         {"set": "King spoke"},
         {
-          "voice": {"face": 32, "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."}
+          "voice": {
+            "face": "tectuktitlay",
+            "text": "Visitors! Come in, come in. I don't get many who walk in by themselves."
+          }
         }
       ]
     },
@@ -3119,7 +3136,6 @@
         "award": 1400
       },
       "face": 76,
-      "loot": [1020, 1030, 1031],
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
@@ -3150,8 +3166,8 @@
         {"id": "fight", "text": "You'll bleed for that, slave!", "actions": [{"fight": "Hall priests"}]},
         {"id": "izel", "text": "Her again! One day she'll ask me first. Go on, then. Stay off the big stair."}
       ],
-      "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Hall priests"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Hall priests"]}]},
+      "caught": {"actions": [{"say": "That hand goes on the altar tonight!"}, {"fight": ["self", "Hall priests"]}]}
     },
     {
       "at": [1584, 1296, 321],
@@ -3175,9 +3191,14 @@
         "spell set": 7,
         "award": 1400
       },
-      "loot": [1020, 1030, 1031, 31020],
-      "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Hall priests"]}]}
+      "loot": [31020],
+      "attacked": {"actions": [{"fight": ["self", "Hall priests"]}]},
+      "caught": {
+        "actions": [
+          {"say": "You put your hands on a priest?! Cut their hearts out!"},
+          {"fight": ["self", "Hall priests"]}
+        ]
+      }
     },
     {
       "at": [928, 1280, 126],
@@ -3234,10 +3255,11 @@
           "text": "We're all tired. They just fall down in here. I carried two of them out this morning."
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I'll hit you with this broom! I will!"}]}
     },
     {
-      "at": [1248, 1264, 272],
+      "at": [1248, 1264, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "talk",
       "group": "Hall watch",
       "sheet": {
@@ -3255,10 +3277,13 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "face": 90,
@@ -3290,10 +3315,11 @@
         {"id": "fight", "text": "Thieves! Kill them!", "actions": [{"fight": "Hall watch"}]}
       ],
       "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Hall watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Hall watch"]}]},
+      "caught": {"actions": [{"say": "Thieves in the temple! Cut them down!"}, {"fight": ["self", "Hall watch"]}]}
     },
     {
-      "at": [1408, 1264, 272],
+      "at": [1408, 1264, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Hall watch",
       "sheet": {
@@ -3311,15 +3337,19 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026],
       "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Hall watch"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Hall watch"]}]},
+      "caught": {"actions": [{"say": "I'll wear that hand on my belt, thief!"}, {"fight": ["self", "Hall watch"]}]}
     },
     {
       "at": [640, 1296, 190],
@@ -3372,7 +3402,8 @@
         },
         {"id": "shelf", "text": "Rats! Big ones. One of them sneezed last night."}
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Help! I'm being robbed, and I've only got a spoon!"}]}
     },
     {
       "at": [632, 1372, 9565],
@@ -3455,7 +3486,12 @@
         "DEX": 15,
         "base DEX": 15,
         "WIS": 14,
-        "base WIS": 14
+        "base WIS": 14,
+        "alignment": 1,
+        "class flags": 512,
+        "psionic set": 0,
+        "psp": 0,
+        "max psp": 0
       },
       "face": 117,
       "talk": [
@@ -3493,10 +3529,11 @@
           "actions": [{"set": "Passage shown"}]
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "The jaguars have better manners than you!"}]}
     },
     {
-      "at": [528, 1472, 118],
+      "at": [528, 1472, {"art": "grey-isles/chimali", "base": 118}],
       "mood": "talk",
       "sheet": {
         "name": "Chimali",
@@ -3522,9 +3559,11 @@
         "WIS": 13,
         "base WIS": 13,
         "CHA": 21,
-        "base CHA": 21
+        "base CHA": 21,
+        "sex": 2,
+        "alignment": 1
       },
-      "face": 27,
+      "face": "chimali",
       "sight": {"range": 7, "unless": "Met Chimali", "actions": [{"talk": true}]},
       "talk": [
         {
@@ -3620,10 +3659,11 @@
         }
       ],
       "gear": {},
-      "group": "Alliance"
+      "group": "Alliance",
+      "caught": {"actions": [{"say": "I could burn that hand to ash, and I think I will!"}]}
     },
     {
-      "at": [576, 1504, 181],
+      "at": [576, 1504, {"art": "grey-isles/cocoton", "base": 181}],
       "mood": "talk",
       "sheet": {
         "name": "Cocoton",
@@ -3649,7 +3689,18 @@
         "WIS": 15,
         "base WIS": 15,
         "CHA": 12,
-        "base CHA": 12
+        "base CHA": 12,
+        "race": 7,
+        "class 2": 12,
+        "level 2": 7,
+        "class flags": 288,
+        "alignment": 1,
+        "psp": 31,
+        "max psp": 31,
+        "attacks x2": 3,
+        "sides 1": 2,
+        "base ac": 8,
+        "ac": 8
       },
       "face": 37,
       "talk": [
@@ -3670,10 +3721,11 @@
         {"id": "do", "text": "I carry the ones who can't walk. There are more every day."}
       ],
       "gear": {},
-      "group": "Alliance"
+      "group": "Alliance",
+      "caught": {"actions": [{"say": "Take your hand out. Slowly."}]}
     },
     {
-      "at": [816, 1504, 104],
+      "at": [816, 1504, 257],
       "mood": "talk",
       "sheet": {
         "name": "Nauhyotl",
@@ -3700,7 +3752,15 @@
         "base WIS": 10,
         "CHA": 12,
         "base CHA": 12,
-        "race": 1
+        "race": 1,
+        "sex": 1,
+        "alignment": 2,
+        "class flags": 128,
+        "award": 270,
+        "spell set": 5,
+        "psionic set": 0,
+        "psp": 0,
+        "max psp": 0
       },
       "face": 116,
       "talk": [
@@ -3729,7 +3789,7 @@
         {"id": "quiet", "text": "Thank you. I've tried to throw it away a hundred times. Tonight I will."},
         {
           "id": "shame",
-          "text": "You'd shame me in front of HER? Then go up there, and see how far you get!",
+          "text": "You'd shame me in front of Chimali? Then go up there, and see how far you get!",
           "actions": [
             {"set": "Nauhyotl shamed"},
             {
@@ -3742,7 +3802,8 @@
         }
       ],
       "gear": {},
-      "group": "Alliance"
+      "group": "Alliance",
+      "caught": {"actions": [{"say": "Not that pocket! Leave it alone!"}]}
     },
     {
       "at": [416, 1472, 127],
@@ -3780,7 +3841,8 @@
         {"text": "I had a spell for this. I can't remember how it starts.", "answers": [{"text": "Goodbye."}]}
       ],
       "gear": {},
-      "group": "Alliance"
+      "group": "Alliance",
+      "caught": {"actions": [{"say": "I'm too tired to stop you.... No, I'm not! Thief!"}]}
     },
     {
       "at": [448, 1520, 125],
@@ -3813,10 +3875,11 @@
         "base CHA": 10
       },
       "gear": {},
-      "group": "Alliance"
+      "group": "Alliance",
+      "caught": {"actions": [{"say": "Cocoton! They're robbing the sick!"}]}
     },
     {
-      "at": [1040, 1040, 272],
+      "at": [1040, 1040, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "talk",
       "group": "Stair guards",
       "sheet": {
@@ -3834,10 +3897,13 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "face": 90,
@@ -3845,7 +3911,7 @@
       "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "They've been in the garden! Nobody comes out of there! Kill them!",
+          "text": "They came down from the Crystal Garden! Kill them!",
           "actions": [{"fight": "Stair guards"}],
           "if": "Basin done"
         },
@@ -3871,16 +3937,22 @@
         },
         {
           "id": "queen",
-          "text": "The QUEEN? You'd better tell the high templar that yourselves. If you're lying, he'll kill you, not us.",
+          "text": "The queen? You'd better tell the high templar that yourselves. If you're lying, he'll kill you, not us.",
           "actions": [{"set": "Queen betrayed"}]
         },
         {"id": "fight", "text": "Kill them!", "actions": [{"fight": "Stair guards"}]}
       ],
       "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]},
+      "caught": {
+        "actions": [
+          {"say": "You'd pick my pocket on Tectuktitlay's own stair?! Kill them!"},
+          {"fight": ["self", "Stair guards"]}
+        ]
+      }
     },
     {
-      "at": [1024, 1008, 272],
+      "at": [1024, 1008, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
       "sheet": {
@@ -3898,18 +3970,24 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026],
       "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]},
+      "caught": {
+        "actions": [{"say": "I've been so bored on this stair! Thank you, thief!"}, {"fight": ["self", "Stair guards"]}]
+      }
     },
     {
-      "at": [1056, 1008, 272],
+      "at": [1056, 1008, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
       "sheet": {
@@ -3927,18 +4005,24 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026],
       "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]},
+      "caught": {
+        "actions": [{"say": "That was clumsy. You won't get to try again!"}, {"fight": ["self", "Stair guards"]}]
+      }
     },
     {
-      "at": [1040, 1088, 272],
+      "at": [1040, 1088, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Stair guards",
       "sheet": {
@@ -3956,18 +4040,24 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026],
       "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Stair guards"]}]},
+      "caught": {
+        "actions": [{"say": "There's a whole temple to rob, and you picked me?!"}, {"fight": ["self", "Stair guards"]}]
+      }
     },
     {
-      "at": [1424, 704, 272],
+      "at": [1424, 704, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "talk",
       "group": "Garden guards",
       "sheet": {
@@ -3985,10 +4075,13 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "face": 90,
@@ -3996,7 +4089,7 @@
       "sight": {"range": 6, "unless": ["Queen betrayed", "Queen trusted"], "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "They've been in the garden! Nobody comes out of there! Kill them!",
+          "text": "They came down from the Crystal Garden! Kill them!",
           "actions": [{"fight": "Garden guards"}],
           "if": "Basin done"
         },
@@ -4022,16 +4115,17 @@
         },
         {
           "id": "queen",
-          "text": "The QUEEN? You'd better tell the high templar that yourselves. If you're lying, he'll kill you, not us.",
+          "text": "The queen? You'd better tell the high templar that yourselves. If you're lying, he'll kill you, not us.",
           "actions": [{"set": "Queen betrayed"}]
         },
         {"id": "fight", "text": "Kill them!", "actions": [{"fight": "Garden guards"}]}
       ],
       "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Garden guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Garden guards"]}]},
+      "caught": {"actions": [{"say": "I felt that, thief! Warriors, to me!"}, {"fight": ["self", "Garden guards"]}]}
     },
     {
-      "at": [1424, 672, 272],
+      "at": [1424, 672, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Garden guards",
       "sheet": {
@@ -4049,18 +4143,22 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026, 31030],
       "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Garden guards"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Garden guards"]}]},
+      "caught": {"actions": [{"say": "Get your hand off my sword! Kill them!"}, {"fight": ["self", "Garden guards"]}]}
     },
     {
-      "at": [1024, 1136, 272],
+      "at": [1024, 1136, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Warned guards",
       "sheet": {
@@ -4078,17 +4176,20 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026],
       "gear": {}
     },
     {
-      "at": [1056, 1136, 272],
+      "at": [1056, 1136, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Warned guards",
       "sheet": {
@@ -4106,17 +4207,20 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026],
       "gear": {}
     },
     {
-      "at": [1776, 656, 24],
+      "at": [1776, 656, {"art": "grey-isles/tionaca", "base": 24}],
       "mood": "talk",
       "sheet": {
         "name": "Tionaca",
@@ -4131,16 +4235,24 @@
         "save petrify": 11,
         "save breath": 13,
         "save spell": 10,
+        "STR": 10,
+        "base STR": 10,
         "DEX": 15,
         "base DEX": 15,
         "INT": 16,
         "base INT": 16,
         "CHA": 18,
         "base CHA": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class 2": 12,
+        "level 2": 8,
+        "class flags": 2304,
+        "alignment": 3,
         "spell set": 0,
         "psionic set": 0
       },
-      "face": 64,
+      "face": "tionaca",
       "sight": {"range": 8, "unless": "Met queen", "actions": [{"talk": true}]},
       "talk": [
         {
@@ -4242,14 +4354,15 @@
         },
         {"id": "niobe", "text": "I do not know that name. Do not say it here again."}
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "You may keep your hand, thief. I will take everything else."}]}
     },
     {
       "at": [992, 784, 272],
       "mood": "peaceful",
       "group": "Basin guards",
-      "sheet": {"name": "Elite Guard", "award": 2000},
-      "loot": [1013, 1022, 1023, 1026, 31030],
+      "sheet": {"name": "Elite Guard", "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "loot": [1014, 1033, 1034, 1035, 31030],
       "gear": {},
       "attacked": {
         "actions": [
@@ -4257,10 +4370,18 @@
             "fight": ["self", "Basin guards", "Basin priests", "High templar", "Stair guards", "Garden guards"]
           }
         ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "Fool! The high templar saw that!"},
+          {
+            "fight": ["self", "Basin guards", "Basin priests", "High templar", "Stair guards", "Garden guards"]
+          }
+        ]
       }
     },
     {
-      "at": [1088, 768, 272],
+      "at": [1088, 768, {"art": "grey-isles/jaguar-warrior", "base": 272}],
       "mood": "peaceful",
       "group": "Basin guards",
       "sheet": {
@@ -4278,16 +4399,27 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
+        "class flags": 32,
         "award": 420
       },
       "loot": [1013, 1022, 1023, 1026, 31020],
       "gear": {},
       "attacked": {
         "actions": [
+          {
+            "fight": ["self", "Basin guards", "Basin priests", "High templar", "Stair guards", "Garden guards"]
+          }
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "A thief got this far?! Kill them!"},
           {
             "fight": ["self", "Basin guards", "Basin priests", "High templar", "Stair guards", "Garden guards"]
           }
@@ -4316,10 +4448,16 @@
         "spell set": 7,
         "award": 1400
       },
-      "loot": [1020, 1030, 1031],
-      "gear": {},
       "attacked": {
         "actions": [
+          {
+            "fight": ["self", "Basin priests", "Basin guards", "High templar", "Stair guards", "Garden guards"]
+          }
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "The basin will drink you for that!"},
           {
             "fight": ["self", "Basin priests", "Basin guards", "High templar", "Stair guards", "Garden guards"]
           }
@@ -4348,10 +4486,16 @@
         "spell set": 7,
         "award": 1400
       },
-      "loot": [1020, 1030, 1031],
-      "gear": {},
       "attacked": {
         "actions": [
+          {
+            "fight": ["self", "Basin priests", "Basin guards", "High templar", "Stair guards", "Garden guards"]
+          }
+        ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "Don't kill the thief yet! That's for me to do!"},
           {
             "fight": ["self", "Basin priests", "Basin guards", "High templar", "Stair guards", "Garden guards"]
           }
@@ -4359,7 +4503,7 @@
       }
     },
     {
-      "at": [1040, 784, 37],
+      "at": [1040, 784, {"art": "grey-isles/maxtlixoco", "base": 37}],
       "mood": "talk",
       "group": "High templar",
       "sheet": {
@@ -4387,9 +4531,10 @@
         "base WIS": 20,
         "CHA": 16,
         "base CHA": 16,
+        "alignment": 3,
         "award": 9000
       },
-      "face": 79,
+      "face": "maxtlixoco",
       "loot": [
         {"item": "moonlight"},
         {"item": "jaguar-helm"},
@@ -4471,7 +4616,10 @@
                   {"set": "Basin done"},
                   {"message": "The bowl cracks from lip to foot. The light goes out."},
                   {
-                    "voice": {"face": 32, "text": "My own weapon! You learned something in my arena, after all."}
+                    "voice": {
+                      "face": "tectuktitlay",
+                      "text": "My own weapon! You learned something in my arena, after all."
+                    }
                   },
                   {
                     "fight": ["Drained templar", "Basin priests", "Basin guards", "Stair guards", "Garden guards"]
@@ -4489,10 +4637,18 @@
             "fight": ["self", "High templar", "Basin priests", "Basin guards", "Stair guards", "Garden guards"]
           }
         ]
+      },
+      "caught": {
+        "actions": [
+          {"say": "I eat in here, I sleep in here, and now I get robbed in here!"},
+          {
+            "fight": ["self", "High templar", "Basin priests", "Basin guards", "Stair guards", "Garden guards"]
+          }
+        ]
       }
     },
     {
-      "at": [1056, 816, 37],
+      "at": [1056, 816, {"art": "grey-isles/maxtlixoco", "base": 37}],
       "mood": "peaceful",
       "group": "Drained templar",
       "sheet": {
@@ -4520,9 +4676,10 @@
         "base WIS": 20,
         "CHA": 16,
         "base CHA": 16,
+        "alignment": 3,
         "award": 9000
       },
-      "face": 79,
+      "face": "maxtlixoco",
       "loot": [
         {"item": "moonlight"},
         {"item": "jaguar-helm"},
@@ -4565,7 +4722,7 @@
                                   {"remove": [65, 48]},
                                   {
                                     "voice": {
-                                      "face": 32,
+                                      "face": "tectuktitlay",
                                       "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                     }
                                   }
@@ -4599,7 +4756,7 @@
                                               {"remove": [65, 48]},
                                               {
                                                 "voice": {
-                                                  "face": 32,
+                                                  "face": "tectuktitlay",
                                                   "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                                 }
                                               }
@@ -4661,7 +4818,7 @@
                                   {"remove": [65, 48]},
                                   {
                                     "voice": {
-                                      "face": 32,
+                                      "face": "tectuktitlay",
                                       "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                     }
                                   }
@@ -4695,7 +4852,7 @@
                                               {"remove": [65, 48]},
                                               {
                                                 "voice": {
-                                                  "face": 32,
+                                                  "face": "tectuktitlay",
                                                   "text": "You were mine once. I fed you. I gave you an arena to die in. Is this how slaves give thanks?"
                                                 }
                                               }
@@ -4841,32 +4998,32 @@
       "at": [880, 720, 272],
       "mood": "peaceful",
       "group": "Golem",
-      "sheet": {"name": "Elite Guard", "award": 2000},
-      "loot": [1013, 1022, 1023, 1026],
+      "sheet": {"name": "Elite Guard", "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
     {
       "at": [944, 736, 272],
       "mood": "peaceful",
       "group": "Golem",
-      "sheet": {"name": "Elite Guard", "award": 2000},
-      "loot": [1013, 1022, 1023, 1026],
+      "sheet": {"name": "Elite Guard", "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
     {
       "at": [896, 752, 272],
       "mood": "peaceful",
       "group": "Golem behind",
-      "sheet": {"name": "Elite Guard", "award": 2000},
-      "loot": [1013, 1022, 1023, 1026],
+      "sheet": {"name": "Elite Guard", "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
     {
       "at": [960, 688, 272],
       "mood": "peaceful",
       "group": "Golem behind",
-      "sheet": {"name": "Elite Guard", "award": 2000},
-      "loot": [1013, 1022, 1023, 1026],
+      "sheet": {"name": "Elite Guard", "award": 2000, "class flags": 32, "ac": 10, "base ac": 10},
+      "loot": [1014, 1033, 1034, 1035],
       "gear": {}
     },
     {
@@ -4900,7 +5057,8 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "That money was for whoever got us out of here!"}]}
     },
     {
       "at": [320, 1104, 127],
@@ -4933,7 +5091,8 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Get off me! I'm still wet from the washing!"}]}
     },
     {
       "at": [336, 1152, 126],
@@ -4966,7 +5125,8 @@
         "CHA": 10,
         "base CHA": 10
       },
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "I thought you came to help us!"}]}
     },
     {
       "at": [288, 1136, 126],
@@ -5041,7 +5201,7 @@
         },
         {
           "id": "what",
-          "text": "They wash us, and then they take us up to the garden. Nobody comes back from there.",
+          "text": "They wash us, and then they take us up to the garden. My sister went up yesterday. She hasn't come back.",
           "answers": [{"text": "  We'll get you out.", "next": "help"}, {"text": "Goodbye."}]
         },
         {"id": "help", "text": "Then get rid of the priests first! We can't outrun them."},
@@ -5072,7 +5232,8 @@
           "id": "hide"
         }
       ],
-      "gear": {}
+      "gear": {},
+      "caught": {"actions": [{"say": "Can this day get any worse? Thief!"}]}
     },
     {
       "at": [400, 1344, 321],
@@ -5097,7 +5258,7 @@
         "award": 1400
       },
       "face": 76,
-      "loot": [1020, 1030, 1031, 31018],
+      "loot": [31018],
       "sight": {"range": 6, "actions": [{"talk": true}]},
       "talk": [
         {
@@ -5119,7 +5280,7 @@
         },
         {
           "id": "queen",
-          "text": "All of them? She never told ME that. Fine! Less washing for us. Come on, you.",
+          "text": "All of them? She might have told me! Fine. Less washing for us. Come on, you.",
           "actions": [{"leave": "Moon priests"}]
         },
         {
@@ -5129,8 +5290,8 @@
         },
         {"id": "fight", "text": "You can join them!", "actions": [{"fight": "Moon priests"}]}
       ],
-      "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Moon priests"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Moon priests"]}]},
+      "caught": {"actions": [{"say": "My list! Let go of my list!"}, {"fight": ["self", "Moon priests"]}]}
     },
     {
       "at": [320, 1376, 321],
@@ -5154,12 +5315,13 @@
         "spell set": 7,
         "award": 1400
       },
-      "loot": [1020, 1030, 1031],
-      "gear": {},
-      "attacked": {"actions": [{"fight": ["self", "Moon priests"]}]}
+      "attacked": {"actions": [{"fight": ["self", "Moon priests"]}]},
+      "caught": {
+        "actions": [{"say": "Thieves? I only came down here to wash people!"}, {"fight": ["self", "Moon priests"]}]
+      }
     }
   ],
-  "speakers": {"32": "Tectuktitlay"},
+  "speakers": {"tectuktitlay": "Tectuktitlay"},
   "shadows": {
     "paint": [
       [13, 23, "west"],

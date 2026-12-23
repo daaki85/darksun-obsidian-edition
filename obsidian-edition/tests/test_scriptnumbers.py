@@ -28,7 +28,8 @@ class NumbersTests(unittest.TestCase):
         self.assertEqual(festivals.WORDS_SCRIPT, 225)  # (the arena's festival words)
         self.assertEqual(sorted(elvenevenings.scripts(elvenevenings.SL)), list(range(226, 233)))
         self.assertEqual(messengers.SCRIPTS, range(233, 261))
-        self.assertEqual(sorted(kalzith.LOADER_SCRIPTS), list(range(218, 261)))
+        self.assertEqual(messengers.UNSENT_SCRIPT, 261)
+        self.assertEqual(sorted(kalzith.LOADER_SCRIPTS), list(range(218, 262)))
         self.assertTrue(set(kalzith.ENTRY_SCRIPTS) <= set(kalzith.LOADER_SCRIPTS))
 
 

@@ -387,8 +387,8 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   the Rod's. Once the flag is set its menu has the reply beside the game's six, the lit ones it senses are
   one more, and the party can be sent to `at`. `name` goes in "You are already in ...". The stone and the gem
   that lights it are a `use` node of the layout's own (Draj's market).
-* `speakers` names who speaks under one of the game's faces from nowhere (`voice`):
-  `{"32":"Tectuktitlay"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
+* `speakers` names who speaks under a face from nowhere (`voice`), one of ours by its name or the game's by
+  its number: `{"tectuktitlay":"Tectuktitlay"}`. The talk log and the Journal name the layout's own talkers by their `face` and sheet
   name without it (`speakers.new_maps`), as long as the party is on that map. Name both people for a face the
   game's own people on the map use too: `{"82":"Captive / Bowyer"}`.
 * **The game clears every local when it loads another script, and again when
@@ -1067,7 +1067,9 @@ The view reads the installed game and cannot change it.
   changes. The game must already treat the object as a container.
 - A creature who starts peaceful or talking may carry `loot` once a `fight` or an `ambush` names its group, or its own
   talk or reactions fight. The items are added to those it already has, so don't list what the game's own creature
-  carries (`playtest/npcgear.py` lists it). An empty `gear`, `{}`, takes that away: a townsman with empty hands.
+  carries (`playtest/npcgear.py` lists it). An empty `gear`, `{}`, takes that away: a townsman with empty hands. With
+  no weapon in the `loot` either, somebody on one of the game's armed bodies is drawn with empty hands too, where there is such a picture
+  ([the bodies](DEVELOPMENT-CONTENT.md#the-games-peoples-gear)).
 - `"light":"torch"` or `"light":"lantern"` on a creature with a `mood` puts that light in its hand, in both games
   (`arealights.py`). The build keeps the person's own object number with the light in the fifth place of the area's row
   in `dos/<game>-areas.json`, and the running Loader lights whoever has the number (`npclights.live_rules`), on
@@ -1110,10 +1112,12 @@ a way out when all answers are conditional.
 | `leave` | Remove the speaker from the map. `leave Young` removes everyone in the named group (the ssurran young freed from the pens). |
 | `if purse 100`, `pay 100` | Offer a reply only when the party has 100 ceramic pieces, and take them (a bribe or a fee). Without the money `pay` takes nothing and says so. |
 | `if fact 138` | True when the game's own yes/no number 138 is on (1 to 755, read with variable 8Dh). Shattered Lands turns 138 on once the war is won. A layout can only read these. |
+| `if here 29` | True when one of the game's own people or creatures, by object, is alive on this map (`{"here":29}`). For the layout's own, use `gone`. |
+| `if letter 3` | True when the party stopped letter 1 to 4 of the [four messengers](DEVELOPMENT-CONTENT.md#the-four-messengers) (`{"letter":3}`). False means that it arrived. Shattered Lands only. |
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
-| `voice 32 Visitors! Come in.` | Someone who isn't on the map speaks, under portrait 32 (Tectuktitlay, from his crystals). In JSON `{"voice":{"face":32,"text":"..."}}`. |
+| `voice tectuktitlay Visitors! Come in.` | Someone who isn't on the map speaks, under a face of ours (`isles.FACES`) or the game's, by its number: `voice 32`. In JSON `{"voice":{"face":"tectuktitlay","text":"..."}}`. |
 | `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
 | `heal 25` | In a talk: take a healer's fee and heal the party. Without the money it takes nothing and says so. |
@@ -1160,7 +1164,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | Where | Keys |
 | --- | --- |
 | An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `shop` ([a merchant's own](#merchants)), `when`. Up to 64 actions in a list. |
-| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
+| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `here`, `purse`, `fact`, `letter`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
 | A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
