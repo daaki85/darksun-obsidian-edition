@@ -9,7 +9,7 @@
   "shared": {"In the city": "draj-market.json", "Alarm": "draj-market.json", "Raised by day": "draj-market.json"},
   "triggers": [
     {
-      "rect": [122, 36, 4, 4],
+      "rect": [122, 36, 4, 2],
       "if": {"fact": 138},
       "actions": [
         {
