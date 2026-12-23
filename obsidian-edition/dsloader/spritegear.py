@@ -22,7 +22,7 @@ from bisect import bisect_right
 from functools import partial
 from typing import Callable, Dict, FrozenSet, List, NamedTuple, Optional, Set, Tuple
 
-from . import classoutfits, game, halfelf, spritebelts, spritebracers, spritegreaves, spritegrips, spritehipcover, spritehips, spritemissiles, spriteparts as sp, spriteskin
+from . import classoutfits, game, halfelf, partyarmor, spritebelts, spritebracers, spritegreaves, spritegrips, spritehipcover, spritehips, spritemissiles, spriteparts as sp, spriteskin
 
 Rows = sp.Rows
 
@@ -1210,8 +1210,15 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak, helm=None):
     """Paint the clothing and return the robe and cloak pixels needed by later layers."""
     rows, model, frame, combat, pad, own, costume, registered = pose
     robe = None
+    fitted, body = {}, None
+    if costume and model != sp.KREEN:
+        fitted = {item: PARTY_ARMOUR[item & (MAGIC_ARMOUR - 1)] for item in armour
+                  if item & (MAGIC_ARMOUR - 1) in PARTY_ARMOUR}
+        armour = tuple(item for item in armour if item not in fitted)
     if costume:
-        base_outfit = [r[:] for r in out] if armour or "cloak" in weapons else None
+        base_outfit = [r[:] for r in out] if armour or fitted or "cloak" in weapons else None
+    if fitted:
+        body = partyarmor.fit(pose, out, parts)
     if costume or any(t & MAGIC_ARMOUR and (t & (MAGIC_ARMOUR - 1)) == game.ROBE_TYPE for t in armour):
         # Chest first so a separately equipped pauldron takes precedence at the shoulder.
         armour = sorted(armour, key=lambda t: ARMOUR.get(t & (MAGIC_ARMOUR - 1), (None,))[0] != ARMOUR_CHEST)
@@ -1419,6 +1426,16 @@ def _draw_worn(pose, out, parts, weapons, armour, cloak, helm=None):
         if _magic(item):
             visible = sorted((x, y) for x, y in fabric if out[y][x] != 254)
             sparkle_cells(out, visible, _glow(item), spacing=11, sparse=True)
+    if fitted:
+        covered = set(fabric)
+        if any(item & (MAGIC_ARMOUR - 1) == game.BRACERS_TYPE for item in armour):
+            covered.update((x + pad, y + pad) for x, y in spritebracers.visible(
+                rows, model, frame, combat, own, costume, base_outfit, pad))
+        drawn = partyarmor.paint(pose, out, base_outfit, body, parts, dict(fitted.values()), covered)
+        for item, (piece, _) in fitted.items():
+            if item & MAGIC_ARMOUR:
+                glints = sorted((x, y) for x, y in drawn[piece] if out[y][x] != 254)
+                sparkle_cells(out, glints, GLOWS[(item >> GLOW_SHIFT) % len(GLOWS)], spacing=11, sparse=True)
     if "helm" in weapons and parts.facing is not None and model != sp.KREEN:
         before = [list(r) for r in out]
         head = BOW_HELM_HEADS.get((model, frame)) if combat else None
@@ -1708,6 +1725,14 @@ ARMOUR: Dict[int, Tuple[str, Tuple[int, ...], str]] = {
     game.BRACERS_TYPE: (ARMOUR_ARMS, SHIMMER_SHADES, PLAIN),  # bracers of defense: steel at the wrists
     game.ROBE_TYPE: (ARMOUR_CHEST, CHAIN_SHADES, PLAIN),  # the robes (robes.py): grey cloth
 }
+# The kinds a party member in a class's outfit wears over it (partyarmor.py); the silk, the robes and the bracers
+# stay with the clothes.
+PARTY_ARMOUR: Dict[int, Tuple[str, partyarmor.Kind]] = {
+    item: (piece, {PLAIN: partyarmor.LEATHER, STUDS: partyarmor.STUDDED, RINGS: partyarmor.RING,
+                   SCALES: partyarmor.SCALE, CHAIN: partyarmor.CHAIN, PLATE: partyarmor.PLATE}[pattern])
+    for item, (piece, _, pattern) in ARMOUR.items() if item not in (90, game.BRACERS_TYPE, game.ROBE_TYPE)}
+PARTY_ARMOUR.update({54: (ARMOUR_ARMS, partyarmor.GREY_SCALE), 24: (ARMOUR_LEGS, partyarmor.GREY_SCALE),
+                     79: (ARMOUR_CHEST, partyarmor.DRAKE), 82: (ARMOUR_CHEST, partyarmor.SHIMMER)})
 # Each model's clothing colours, dark to light (by hand: not its skin, hair, eyes or wristbands;
 # black only inside the outline). The human and half-elf woman's green cloak stays as it is.
 CLOTHES: Dict[int, Tuple[int, ...]] = {
