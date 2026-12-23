@@ -72,7 +72,8 @@ anyone in it, the caster too: damage alone now. Its description and MAGIC.md say
 ripple in grass and silt, so still ground given one of them brightens and dims all at once. **Fixed: the mod's own**: the light of the
 hour did that to the game's own sandy maps, to a third of the ground around 8 in the morning and a tenth of it around noon, and had the
 real ripples flicker (`nighttint.night_table`). **Fixed: the Grey Isles**: the silt round the tribe's village, the trodden ground at
-Merchants' Isle's market and dark ground on the Far Sands had those colors at any hour (`areaart.colours`). The sequel has no such
+Merchants' Isle's market and dark ground on the Far Sands had those colors at any hour (`areaart.colours`;
+[played](playtest/logs/2026-12-23-still-ground.md)). The sequel has no such
 colors.
 
 **A caught thief gets an answer of their own** (both games, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's

@@ -998,6 +998,10 @@ to check the clear approach to the seat.
   one after the other: two started at once can fight over one display. [The map shadows](logs/2026-12-23-map-shadows.md)
 - **Bars in the ground of a map of ours** (grey-blue or black, the lower half of a square): more than 240 ground
   pictures. `tilesheet.py` lists the page; which squares show them changes with the way walked. (Same log.)
+- **Ground that brightens and dims all at once** (Shattered Lands): still ground with one of the moving colors, 224 to 239.
+  `python3 groundfilm.py OUT [X Y]` films the view and says how many pixels change and whether they go up and down together. Look
+  at 8 in the morning as well as at noon (`gameclock.py 8`): the light of the hour gives the ground other colors.
+  [Still ground](logs/2026-12-23-still-ground.md)
 - **Region maps with no game running**: `python3 regionmap.py [--rav] [--grid] [--walls] REGION OUT.png`
   draws a whole region from the game's files in seconds (`all OUTDIR` for every region: 32 in
   Shattered Lands, 20 in the sequel): the ground, the walls and every object the region file places,
