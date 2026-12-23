@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, areacasts, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, areacasts, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -704,8 +704,10 @@ class DiceLog:
         self.squares_shown = SQUARES_SHOWN  # ... shown with R in a fight, or hidden (the settings' squares_shown)
         self._squares = squares.Squares()
         self._keys = keywatch.KeyWatch()  # the keys pressed, for R (keywatch.py)
+        self.strong_spells = False  # the games' own enemies cast their strongest spells (enemyspells.py)
         self.move_back = True  # F10 after the last step: the move taken back can be walked again (moveback.py)
         self._move_back = moveback.MoveBack()
+        self._strong = enemyspells.Switch(self.CASTS)
         self._big = cahulaks.Big()
         self._large = sizes.Large()
         self._casts = areacasts.Table(self.CASTS)
@@ -903,6 +905,7 @@ class DiceLog:
         self._night = nighttint.NightTint(floor_map=self._region_map)
         self._keys.forget()
         self._move_back = moveback.MoveBack()
+        self._strong = enemyspells.Switch(self.CASTS)
         self._usable = usable.Usable()
         self._hover = hover.Hover()
         self._aoo_count = aoo.Count()
@@ -1240,6 +1243,7 @@ class DiceLog:
         self.night_tint = settings.get("night_tint", True) is not False  # (stealth.CLOCK with it)
         self.squares_shown = settings.get("squares_shown", SQUARES_SHOWN) is True
         self.move_back = settings.get("move_back", True) is not False
+        self.strong_spells = enemyspells.chosen(settings)
         self.quicksave.keys = settings.get("quick_save", True) is not False
         self.quicksave.auto = settings.get("autosave", True) is not False
         self.hit_hover = settings.get("hit_hover", True) is not False
@@ -2329,6 +2333,11 @@ class DiceLog:
                     "Squares shown" if self.squares_shown else "Squares hidden", labels.SPELL_INK, now)
         return ["Squares in reach: shown (R hides them)" if self.squares_shown
                 else "Squares in reach: hidden (R shows them)"]
+
+    def _strong_pass(self) -> None:
+        """The strongest spells on the enemies' lists as the Options tab's box is (enemyspells.py)."""
+        if self.game is not None and self.tsr_hdr is not None:
+            self._strong.update(self.game, self.strong_spells)
 
     def _move_back_pass(self) -> List[str]:
         """Every pass: a move taken back with F10 after its last step can be walked again
@@ -5797,6 +5806,7 @@ DiceLog.PASS = (
     PassStep("hover", lambda log, now, loading: log._hover_pass(now), says=False, quiet=True),
     PassStep("squares_key", lambda log, now, loading: log._squares_key(now), quiet=True),
     PassStep("move_back", lambda log, now, loading: log._move_back_pass(), quiet=True),
+    PassStep("strong_spells", lambda log, now, loading: log._strong_pass(), says=False),  # (the enemies' strongest spells)
     PassStep("initiative", lambda log, now, loading: log._initiative_due(now)),
     PassStep("turn_lines", lambda log, now, loading: log.turn_lines()),  # (after the round's order and the last turn's XP)
     PassStep("creation_tries_moved", lambda log, now, loading: log._creation_tries_moved(now), says=False),

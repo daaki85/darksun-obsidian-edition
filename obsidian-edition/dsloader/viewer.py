@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, combatlog, dicelog, dosboxx, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, ownsaves, partyview, quests, rings, speakers, theme, values
+from . import __version__, art, combatlog, dicelog, dosboxx, enemyspells, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, ownsaves, partyview, quests, rings, speakers, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, text_bytes
 from .layout import Layout
@@ -512,6 +512,13 @@ class Viewer:
         ttk.Checkbutton(rules, text="Fuller starting gear: new characters (and the game's own party) also get a weapon "
                         "they can use, a sling, and leather armour where they may wear it",
                         variable=self.starting_gear, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+
+        # (off at first, unlike the rest: the late fights get harder with it)
+        self.strong_spells = tk.BooleanVar(value=enemyspells.chosen(settings))
+        ttk.Checkbutton(rules, text="Enemies cast their strongest spells (off at first): in Shattered Lands druids cast Flame "
+                        "Strike; in Wake of the Ravager strong wizards cast Chain Lightning, high templars Blade Barrier and "
+                        "Firestorm, and the Lord Warrior spells up to Meteor Swarm",
+                        variable=self.strong_spells, command=self._options_changed).pack(anchor="w", pady=(4, 0))
 
         self.content_vars: Dict[str, tk.BooleanVar] = {}
         for key, text in (
@@ -1061,6 +1068,7 @@ class Viewer:
                     self.sl_interface, self.recompiled_wide, self.recompiled_glide):
             var.set(True)
         self.recompiled_full_log.set(False)
+        self.strong_spells.set(False)
         self._wide_controls_state()  # (the wide view on again: its controls with it; a variable set here runs no command)
         self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
         self.recompiled_rim.set(self._labelled(RIM_CHOICES, ""))
@@ -1767,6 +1775,7 @@ class Viewer:
                 self.dice.aoo_count = self.aoo_count.get()
                 self.dice.night_tint = self.night_tint.get()
                 self.dice.move_back = self.move_back.get()
+                self.dice.strong_spells = self.strong_spells.get()
                 self.dice.quicksave.keys = self.quick_save.get()
                 self.dice.quicksave.auto = self.autosave.get()
                 self.dice.vulture_on = self.content_vars["vulture"].get()
@@ -1959,7 +1968,8 @@ class Viewer:
         values = {"monster_info": self.monster_info.get(), "floating_names": self.floating_names.get(),
                   "combat_log_level": self.combat_log_level.get(), "starting_gear": self.starting_gear.get(),
                   "rings": self.ring_mode.get(), "steady_pace": self.steady_pace.get(),
-                  "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), AOO_COUNT: self.aoo_count.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(), "quick_save": self.quick_save.get(),
+                  "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), AOO_COUNT: self.aoo_count.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(),
+                  enemyspells.SETTING: self.strong_spells.get(), "quick_save": self.quick_save.get(),
                   "autosave": self.autosave.get(), "picture": self.picture.get(), "sl_interface": self.sl_interface.get(),
                   dosboxx.SETTING: self.engine.get(),
                   launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
@@ -2012,6 +2022,7 @@ class Viewer:
             self.dice.aoo_count = self.aoo_count.get()
             self.dice.night_tint = self.night_tint.get()
             self.dice.move_back = self.move_back.get()
+            self.dice.strong_spells = self.strong_spells.get()
             self.dice.quicksave.keys = self.quick_save.get()
             self.dice.quicksave.auto = self.autosave.get()
             self.dice.vulture_on = self.content_vars["vulture"].get()
