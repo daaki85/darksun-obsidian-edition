@@ -37,6 +37,14 @@ class Recovery:
         except OSError:
             pass  # (a full disk or a read-only folder: the work itself goes on)
 
+    def adopt(self, file):
+        """Take over the copy an editor left, as this one's. It is never without a file, even on a full disk."""
+        self.forget()
+        try:
+            os.replace(file, self.file)
+        except OSError:
+            self.file = file
+
     def forget(self):
         self.stop()
         try:

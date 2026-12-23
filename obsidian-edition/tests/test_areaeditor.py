@@ -442,12 +442,13 @@ class Window(unittest.TestCase):
                 gone = Path(tmp, "area-recovery-999999999-1.json")
                 gone.write_bytes(kept)
                 window = self.open(game)
-                with patch.object(editor.messagebox, "askyesno", return_value=True) as ask:
+                with patch.object(editor.messagebox, "askyesno", return_value=True) as ask, \
+                        patch.object(areaeditrecovery.gff, "write_atomic", side_effect=OSError):  # (a full disk)
                     window.folder(folder)
                     self.assertIn("mine.json", ask.call_args.args[1])
                     self.assertEqual((window.layout, window.path), (made, path))
                     self.assertFalse(gone.exists())
-                    self.assertEqual(len(list(Path(tmp).glob("area-recovery-*"))), 1)
+                    self.assertEqual([f.read_bytes() for f in Path(tmp).glob("area-recovery-*")], [kept])
                     self.assertNotEqual(window.layout, window.saved)
                 gone.write_bytes(kept)
                 window.saved = window.layout

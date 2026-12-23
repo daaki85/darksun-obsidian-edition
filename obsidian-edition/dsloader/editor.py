@@ -956,8 +956,7 @@ class Editor:
                 return False
             self.start(self.stock, layout, path, compiled=False)
             self.saved = held["saved"]
-            self.recovery.keep(path, layout, self.saved)
-            file.unlink()
+            self.recovery.adopt(file)
             self.status.set("Your unsaved map is back. Save it to keep it.")
             return True
         return False
