@@ -237,6 +237,7 @@ Worn in a hand, in this game.
 | ![](docs/items/boots-of-speed.png) | Feet | ***Boots of Speed*** | in a fight, the wearer's movement doubled (the speed of a fast horse: Move 24 to a human's 12) and AC 2 better while it can move (not Stuck, Paralyzed or Slowed); anyone may wear them; not out of a fight (the DMG's slowing for weight, and rest after hours of running, are left out); like any boots, +10 to moving silently ([hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)) | in a trapped chest in the Grey Isles' **fear maze**, with someone's money |
 | ![](docs/items/living-cloak.png) | Cloak | Living Cloak | Inertial Barrier on its wearer while worn | Dagolar |
 | ![](docs/items/cloak-of-protection-plus1.png) | Cloak | ***Cloak of Protection +1*** | +1 AC and +1 on every saving throw, from the cloak slot | in [Pehtucl's chest](#pehtucls-chest), beside the slave pens' head templar: locked and trapped; Lowest Sun's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
+| ![](docs/items/cloak-of-displacement.png) | Cloak | ***Cloak of Displacement*** | its wearer seems to stand a little to one side: the first attack on them in a fight always misses, whatever its roll; after it AC 2 better and +2 on every saving throw; any class may wear it | worn by the **ruler** of the Grey Isles' fear maze, the last foe there: beat him and look at his body |
 | ![](docs/items/cloak-of-elvenkind.png) | Cloak | ***Cloak of Elvenkind*** | a grey cloak: [all but invisible](PLAYER-GUIDE.md#hiding-in-shadows) in a fight (hiding at 95 under the open sky, 90 under a roof, whatever the light); thieves and rangers only | the **Elven Leader**'s gift with his Gythka +2, after the fight with his men: "And take this cloak, woven by my own tribe for our best runners..." (left on the ground by him when it can't be carried, as the Gythka is); Assalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | Biofeedback on its wearer while worn | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
 | ![](docs/items/amulet-of-magic-resistance.png) | Neck | ***Amulet of Magic Resistance*** | 15% magic resistance, added to the wearer's own (as from Mind Bar); it never shatters | carried by the **greater earth elemental** in the Grey Isles' Collapsed Tunnel, dropped where it dies |
@@ -464,6 +465,7 @@ dearest, the Wand of Missiles, is 65,000):
 | Inixhide | 6,000 |
 | Ashen Robe | 6,000 |
 | Veiled Robe | 40,000 |
+| Cloak of Displacement | 17,500 |
 | Cloak of Elvenkind | 25,000 |
 | Boots of Elvenkind | 20,000 |
 | Boots of Speed | 20,000 (as the game's Serpent Boots) |
@@ -580,7 +582,7 @@ Nightsliver, Drakejaw, Headsman, the Obsidian Lotulis +1 and the Drake Armor als
 the Boots of Speed, the Sling +1, Greenbright and Ironbulwark (both of the Green Age's iron) shine green. Silk Armor, the Living Cloak
 and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
 Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
-arena's Ring of Protection +1, Stillwater and Hayneedle use water blue. Windlash, Galefang
+arena's Ring of Protection +1, Stillwater, Hayneedle and the Cloak of Displacement use water blue. Windlash, Galefang
 and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the two colours the sequel gave its own bracers: green for AC 9, AC 8, AC 6 and AC 5, water blue for AC 4 and AC 2.
 
 The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
