@@ -107,6 +107,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `messengers.py` | Shattered Lands' four messengers, each with a letter of his own, and which letters the party stopped | [CONTENT: the four messengers](DEVELOPMENT-CONTENT.md#the-four-messengers) |
 | `nighthunters.py` | Shattered Lands' wandering foes by the hour: script 98's chance doubled at night, the Rampager only then | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `areapalette.py` | an area's own palette from the game's files, for the hour's colours and the combat log while the area loads | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `moonlight.py` | Moonlight, the sword of Draj's high templar: +2 by day, +4 and a second damage die at night, kept in the game's records for the hour (both games) | [AREAS: the City of Draj](DEVELOPMENT-AREAS.md#the-city-of-draj) |
 | `lightslot.py` | the inventory's light square and the worn places that light a carrier | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |

@@ -104,6 +104,13 @@ Wake's small brown Aurumvorax. Now it is a spotted cat, drawn from nothing in 26
 and the area editor has it for any map of either game. **Dev**: `art/grey-isles/sl/jaguar`, `islesrules.JAGUAR`; `figfilm.py` checks
 Shattered Lands' figures in Wake ([played](playtest/logs/2026-12-23-draj-jaguar.md)).
 
+**No pink flash on arriving in Draj** (both games, branch `claude/draj-pink-flash`). **Fixed**: each new map came up for half a
+second or more in the last map's light. In Draj the market's sand was bright pink, by night other maps came up pale or
+off color, and the combat log's frame had pink specks. In Wake of the Ravager the mosaic museum had pink at night. The
+Loader now reads a map's own palette from its file while the map loads (`areapalette.py`), so its light is ready before it is
+drawn. DSCLOG and DSCLOG2 are unchanged. **Dev**: `playtest/arrivalfilm.py` films an arrival
+([played](playtest/logs/2026-12-23-draj-pink-flash.md)).
+
 **No yellow paint from bone, ring and studded armor** (both games, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
 turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one

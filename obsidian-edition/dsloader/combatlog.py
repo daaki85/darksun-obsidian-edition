@@ -7,7 +7,7 @@ bottom right, from the game's main loop and after each rectangle of the view the
 in a fight (TSR_PANEL_ON) and off after, when DSCLOG has the view drawn again without it.
 
 The picture is in the area's own colours: the game's stone (palette.py) matched to the nearest of
-the palette DSCLOG last read (for the shadows: shadows.Shadows.palettes), among the colours the
+the area's palette (its file's, areapalette.py, or what DSCLOG last read off the screen), among the colours the
 game doesn't animate, and drawn again when that palette changes or the log has new lines. The
 frame is the stone of the game's status box, speckled; the well, where the log's lines go,
 mottled like the game's dialogue window, in darker shades.
@@ -25,7 +25,7 @@ reports/archive/combat-log-design-handoff.md (outside the release).
 import re
 import struct
 from collections import deque
-from typing import Deque, Dict, List, NamedTuple, Optional, Sequence, Tuple
+from typing import Deque, Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
 from . import journal, ledger, palette, prismatic, smallfont
 
@@ -815,7 +815,7 @@ class Panel:
 
     def __init__(self):
         self._on: Optional[bool] = None
-        self._palettes = 0
+        self._palettes: Union[int, bytes] = 0  # (the palette its colours are for: update's SOURCE)
         self._ink: Optional[Dict[str, int]] = None
         self._backgrounds: Dict[str, bytes] = {}  # each size's frame, in the palette last read
         self._shown: Optional[tuple] = None  # what's in the picture now
@@ -972,31 +972,40 @@ class Panel:
                 pos = my - g.top - self._grab - (g.track[1] + 1)
                 self._scroll(round(max(0, min(room, pos)) * (self._rows - visible(0, g)) / room))
 
+    def stale(self, area: Optional[bytes]) -> bool:
+        """The picture DSCLOG has is in the last area's colours, AREA the palette of the one the party is on its way
+        into."""
+        return bool(area and self._palettes and area != self._palettes)
+
     def update(self, gd, tsr_hdr: int, on: bool, palettes: int, top: str = "",
                names: Optional[Dict[str, str]] = None, arena_count: Optional[int] = None,
-               in_arena: bool = False, dated: bool = False) -> None:
+               in_arena: bool = False, dated: bool = False, area: Optional[bytes] = None) -> None:
         """ON: the panel shown (once it is drawn in a palette DSCLOG has read: PALETTES counts the
         reads), with the header TOP and the log's lines, NAMES their colours' keys. IN_ARENA (between
         fights in the arena): the header the count of arena fights instead,
         ARENA_COUNT (None: not known yet, '?'), while the panel has a header of its own (not
-        collapsed)."""
+        collapsed). AREA: the area's own palette (areapalette.py), used before DSCLOG has read it off the screen:
+        the picture is drawn in a new one while the panel is hidden too (stale), since DSCLOG puts the one it has
+        back on the new area's first view if it never got to take the panel off."""
         guest = gd.guest
         seg, = struct.unpack("<H", guest.read(tsr_hdr + TSR_PANEL_SEG, 2))
         if not seg:  # (no memory for it: no panel)
             on = False
         names = names or {}
-        if on and palettes and palettes != self._palettes:
-            self._dac = tsr_dac(guest, tsr_hdr)
+        source = area or palettes  # (the palette itself, else how many DSCLOG has read)
+        stale = self.stale(area)
+        if (on or stale) and source and source != self._palettes:
+            self._dac = area or tsr_dac(guest, tsr_hdr)
             self._ink = inks(self._dac, self.ink_first)
             self._backgrounds = {}
-            self._palettes = palettes
+            self._palettes = source
             self._shown = None
         if not on:
             self._shown = None
             self.date_end = 0
             self._date_held = False
             self.first, self._grab = None, None  # (the next fight: its newest lines)
-        if on and self._ink is not None:
+        if (on or stale) and self._ink is not None:
             arena = in_arena and self.size != COLLAPSED
             if arena:
                 top = arena_line(arena_count)
@@ -1028,7 +1037,7 @@ class Panel:
                 guest.write(tsr_hdr + TSR_PANEL_TOP, struct.pack("<HH", g.top, g.height))
                 guest.write(tsr_hdr + TSR_PANEL_NEW, struct.pack("<H", 1))
                 self._shown = now[:5] + (self.first,) + now[6:]
-        want = on and self._palettes > 0
+        want = on and bool(self._palettes)
         if want != self._on:
             guest.write(tsr_hdr + TSR_PANEL_ON, struct.pack("<H", int(want)))
             self._on = want
