@@ -1,5 +1,6 @@
 """The item board's weapon rows for Recompiled (dsloader.widesheet.item_rows): each weapon in the game's
 item table by its name, its kind, the hands each party member needs and its trait."""
+import json
 import os
 import struct
 import sys
@@ -7,7 +8,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dsloader import game, itemgate, specialize, widesheet  # noqa: E402
+from dsloader import areas, game, itemgate, specialize, widesheet  # noqa: E402
 
 DS, ITEMS, TYPES = 0x1000, 0x20000, 0x30000
 CHAIN_TYPE, SILK_TYPE = 200, 201  # (made-up types: a metal chest armour, a named one of leather)
@@ -198,7 +199,9 @@ class PackAndWorn(unittest.TestCase):
                                            (60, "Ioun Stone", widesheet.HEAD, "ioun stone"),
                                            (60, "Pants", widesheet.WAIST, "clothing"),
                                            (60, "Golden Torque", widesheet.NECK, "necklace"),
-                                           (60, "Arrowbane", widesheet.HEAD, "circlet")):
+                                           (60, "Arrowbane", widesheet.HEAD, "circlet"),
+                                           (96, "Tome/Understand", 0, "tome"),
+                                           (60, "Feather", 0, "feather")):
             typ = bytearray(game.ITEM_TYPE_SIZE)
             typ[9] = slot
             self.assertEqual(widesheet._blurb_key(object(), item_type, name, bytes(typ), None), key, name)
@@ -212,3 +215,14 @@ class FullNames(unittest.TestCase):
             self.assertLess(len(full), 40, full)
             full.encode("ascii")
             self.assertNotEqual(short, full)
+
+    def test_new_areas_things(self):
+        """Every quest thing of the new areas, and the mysk, says what it is (not item_rows' fallback)."""
+        for path in sorted((areas.LAYOUTS / "sl").glob("*.json")):
+            for key, spec in json.loads(path.read_text()).get("items", {}).items():
+                if spec.get("quest") or key == "mysk":
+                    name = spec["name"]
+                    self.assertIn(widesheet._blurb_key(object(), 60, name, bytes(game.ITEM_TYPE_SIZE), None),
+                                  widesheet.BLURBS, name)
+                    if key != "skimmer-key":  # (a key, so the game's own key's picture)
+                        self.assertIn("icon", spec, f"{path.name}: {name}")
