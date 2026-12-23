@@ -125,6 +125,17 @@ meet both go out. Both have icons, notes in the wide item box and stories from A
 of stripes in DOSBox when a night's lights took long to draw (the VGA's 256-colour bit was off meanwhile). **Dev**: an
 area's `gift` knows both lanterns; `playtest/giveobj.py` gives loose items such as the lights.
 
+**Magic for the vendors of the Grey Isles and Draj** (both games, branch `claude/vendor-magic`). **New**: the relic trader of the
+merchants' isle sells a Ring of Fire Resistance (Resist Fire while worn, 15,000) and a Manual of Quickness in Action (+1 DEX
+for good, 50,000). Four more are made and wait for Draj's market, which isn't in players' games yet: the Smoking Mirror (an obsidian
+dagger +3 whose hit can frighten), a maca (a club +2), a Cloak of Arachnida (Free Action, and 4 better on saves against
+paralysis, poison and death magic) and a Cloak of Protection +2. All keep their powers in Wake of the Ravager.
+**Fixed** (Shattered Lands): anyone can read the Tome of Understanding, not only a wizard; its message fits its line.
+**Icons**: the new cloaks, the ring, the manual, the Smoking Mirror and the two continual lanterns have Codex's drawings.
+A party brought to Wake of the Ravager gets our icons as drawn for that game, not recoloured ones.
+**Dev**: a layout's item may be a `cloak of protection` by `type`; a layout's shop may sell the mod's tome or manual, with new
+items off too.
+
 **Gear for people who had none** (both games, branch `claude/bare-npc-gear`). **New** in Shattered Lands: the high
 warren's three gate guards carry a bone axe, a club and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
 Demothi a bone short sword and leather, the Trustee a club, Dinos a bone dagger; Seref, the Rogue Shaman and Merzol's three gladiators wear leather. In
@@ -143,7 +154,7 @@ used. People already met in a saved game keep what they had.
 **The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
 the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
 then AC 2 better and +2 on saves, as the *Dungeon Master's Guide* has it. It keeps its powers in Wake of the Ravager.
-Its icon is the game's cloak shape in pale sand cloth with blue glints, the wide item box names it whole with a note of its own, and
+Its icon is a cream cloak with blue glints, the wide item box names it whole with a note of its own, and
 Alagorn tells its story.
 **Changed**: strike the giants' chief and all seven other giants join him; killed, he
 drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them yet; three of the others carry a fruit. **Dev**: an area script's `fight` may name several groups at once (a

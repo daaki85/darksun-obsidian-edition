@@ -75,10 +75,13 @@ class ItemTests(unittest.TestCase):
         self.assertNotIn("Cloak of Displacement", [i for i, _ in clothes(None).items])
 
     def test_its_number_ships(self):
-        """Every item Alagorn knows by its area has a number in the shipped book, the ones he is given."""
+        """Every item Alagorn knows by its area has a number in the shipped book, the ones he is given: but
+        Draj's market's (area 17), whose shops are still to come in (vendors' magic, 2026-12-22)."""
         from dsloader import alagorn, areas
         numbers = areas.item_numbers("sl")
         for name, identity in alagorn.AREA_ITEMS.items():
+            if identity.startswith("17/") and not any(n.startswith("17/") for n in numbers):
+                continue
             self.assertIn(identity, numbers, name)
             self.assertTrue(areaitems.OBJECT_FIRST <= numbers[identity] < areaitems.OBJECT_FIRST + 300)
 
@@ -220,13 +223,18 @@ class WornTests(unittest.TestCase):
         gd.combatants.return_value = {4: 30, 6: 31}
         gd.power_effect.return_value = DISPLACED
         cloak = struct.pack("<hH", -4620, POWER) + bytes(17)
-        records = {5: cloak, 6: bytes(21)}
+        dagger = struct.pack("<hH", -4622, POWER) + bytes(6) + struct.pack("<H", 1) + bytes(9)
+        records = {5: cloak, 6: bytes(21), 7: dagger}
+        flags = {1: wornpower.restrict.MELEE}
+        gd.item_type_record.side_effect = lambda data: bytes(wornpower.restrict.TYPE_FLAGS) + bytes(
+            [flags.get(struct.unpack_from("<H", data, game.ITEM_TYPE)[0], 0)]) + bytes(8)
         with mock.patch.object(wornpower, "put_on") as put_on, mock.patch.object(wornpower.ring, "Items") as items:
             items.return_value.item.side_effect = records.get
             wornpower.wear(gd, 31, [5, 6])
             put_on.assert_called_once_with(gd, 6, DISPLACED, 152)
             put_on.reset_mock()
             wornpower.wear(gd, 31, [6])
+            wornpower.wear(gd, 31, [7])  # (a weapon's spell is for whoever it hits)
             wornpower.wear(gd, 99, [5])  # (not on the map)
             gd.sequel = True
             wornpower.wear(gd, 31, [5])

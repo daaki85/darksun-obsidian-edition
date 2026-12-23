@@ -221,6 +221,13 @@ BLURBS = {
              "beneath it.",
     "displacement cloak": "A plain-looking cloak that bends the light around it. Whoever wears it stands a step "
                           "away from where you see them.",
+    "smoking mirror": "A dagger of black obsidian, polished like a mirror. Cowards who look into it see something "
+                      "dark looking back.",
+    "arachnida cloak": "A black cloak of spider silk with a red spider on its back. No web or snare will hold to it.",
+    "manual": "A slim book of drills, each page a figure in motion. Whoever works through it moves faster, and its ink "
+              "fades.",
+    "maca": "A flat wooden club with obsidian blades set along both edges. Draj's soldiers carry it to war.",
+    "fire ring": "A gold ring with a red stone, always warm. Flames bend away from the hand that wears it.",
     "finger ring": "A ring for the finger. Most magic rings look alike: only wearing one shows what it does.",
     "necklace": "A chain of metal worn at the neck, often set with stones; on Athas any metal makes it precious.",
     "amulet": "A charm hung on a chain at the neck, or pinned to a shirt or cloak; the magic is in the charm, not "
@@ -486,7 +493,8 @@ OWN_BLURBS = {
 NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
          ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"),
-         ("Cloak/Displacmt", "displacement cloak"), ("Tome/Understand", "tome"))
+         ("Cloak/Displacmt", "displacement cloak"), ("Tome/Understand", "tome"), ("Smoking Mirror", "smoking mirror"),
+         ("Maca", "maca"), ("Ring/FireResist", "fire ring"), ("Cloak/Arachnida", "arachnida cloak"))
 ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
                 ("Chain", "chain"), ("Promere", "chain"), ("Silk", "silk"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
                 ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
@@ -549,9 +557,10 @@ FULL_NAMES = {  # (the names the games cut short to fit their small item box, wh
     "Lantern/Light": "Lantern of Continual Light", "Lantern/Dark": "Lantern of Continual Darkness",
     "Ring/Protection": "Ring of Protection", "Cloak/Protectn": "Cloak of Protection",
     "Boots/Elvenkind": "Boots of Elvenkind", "Cloak/Elvenkind": "Cloak of Elvenkind", "Cloak/Displacmt": "Cloak of Displacement",
+    "Ring/FireResist": "Ring of Fire Resistance", "Cloak/Arachnida": "Cloak of Arachnida",
     "Bracers/Defns": "Bracers of Defense", "Helm/Contempltn": "Helm of Contemplation",
     "Amulet/MagicRes": "Amulet of Magic Resistance", "Girdle/Back Def": "Girdle of Back Defense",
-    "Girdle of Urnst": "Golden Girdle of Urnst", "Tome/Understand": "Tome of Understanding",
+    "Girdle of Urnst": "Golden Girdle of Urnst", "Tome/Understand": "Tome of Understanding", "Manual/Quicknss": "Manual of Quickness in Action",
     "Metal Detection": "Wand of Metal Detection", "Brgnd. Arm Armor": "Brigandine Arm Armor",
     "Brgnd.Chst Armor": "Brigandine Chest Armor", "Brgnd.Leg Armor": "Brigandine Leg Armor",
     "Scarab/Protectn": "Scarab of Protection", "Ring/Strength": "Ring of Strength",
@@ -643,6 +652,8 @@ def _worn_key(typ: bytes, name: str) -> str:
     if slot == 0 and name in FRUIT:
         return "fruit"
 
+    if slot == 0 and name.startswith("Manual"):
+        return "manual"
     if slot == 0 and name.startswith(("Tome", "Spellbook")):
         return "tome" if name.startswith("Tome") else "spellbook"
     if slot == 0 and name not in ("Metal Rod", "Crystal Rod"):

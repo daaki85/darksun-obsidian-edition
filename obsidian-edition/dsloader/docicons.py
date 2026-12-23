@@ -34,7 +34,7 @@ ICONS: Dict[str, int] = {
     **{RENAMED.get(name, name.lower().replace("'", "").replace(" ", "-").replace("+", "plus")): number
        for name, number in LEDGER.items() if name not in UNPUBLISHED},
     "bone-scale-arm-armor": 1034, "bone-scale-leg-armor": 1035,
-    "tome-of-understanding": 1446, "celgor-scroll": 1440, "gythka-plus2": 2534,
+    "tome-of-understanding": 1446, "manual-of-quickness": 1447, "celgor-scroll": 1440, "gythka-plus2": 2534,
     # the game's magic items
     "swiftbite": 2641, "draketooth": 30002, "hornblade": 2270, "gythka-plus3": 2271, "mace-plus2": 2642,
     "polearm-plus1": 1577, "cahulaks-plus1": 30003, "cahulaks-plus2": 2672, "dragonsbane": 2605, "els-drinker": 30001,
@@ -60,7 +60,8 @@ ICONS: Dict[str, int] = {
 
 # The Grey Isles' own items (areaitems.ICONS), drawn from their pictures in art/: their objects are numbered as an
 # installation builds them.
-AREA_ICONS: Dict[str, str] = {"cloak-of-displacement": "displacement-cloak"}
+AREA_ICONS: Dict[str, str] = {"cloak-of-displacement": "displacement-cloak",
+                              "ring-of-fire-resistance": "fire-ring"}
 
 # Wake of the Ravager's items, by the sequel's object (its OJFF's picture): its magic items (their own objects,
 # 600 on and 30000 on) and its plain weapons and chest armour (the picture its items show). Five of its items have
@@ -110,6 +111,8 @@ RAV_ICONS: Dict[str, int] = {
     "wotr-bracers": 825,
     **{"wotr-" + key.replace(" +1", "-plus1").replace(" ", "-"): ravgear.picture_object(key)
        for key in ravgear.GREATER_CHITINWARD},
+    "wotr-dusk-robe": ravgear.picture_object(ravgear.ROBE),
+    "wotr-ring-of-protection-plus3": ravgear.picture_object(ravgear.RING_OF_PROTECTION),
 }
 
 

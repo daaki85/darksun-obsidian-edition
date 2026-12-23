@@ -984,7 +984,9 @@ own Polearm +1, which it never placed, can be found now.
 | Cloak of Displacement | the first attack on its wearer in a fight misses, whatever its roll; then AC 2 better, and +2 on every save |
 | Cloak of Elvenkind, Boots of Elvenkind | help a thief or ranger [hide and move silently](#hiding-in-shadows); thieves and rangers only |
 | Boots of Speed | in a fight, double movement and AC 2 better while the wearer can move (not Stuck, Paralyzed or Slowed); anyone may wear them |
-| Tome of Understanding | read from the inventory as a scroll: +1 WIS for good (at most 25) |
+| Tome of Understanding | read from the inventory as a scroll, by anyone: +1 WIS for good (at most 25) |
+| Manual of Quickness in Action | read the same way: +1 DEX for good (at most 25) |
+| Ring of Fire Resistance | Resist Fire while worn: +3 on saves against fire spells, half damage from them |
 | Celgor's six scrolls | Shield, Burning Hands, Blur, Cat's Grace (with the new spells on), Lightning Bolt and Haste, sold by Celgor in the slave pens: spells the game has no scroll of |
 | Defilers' scrolls | a scroll of any preserver spell (the game's 69, and the new ones with the new spells on), carried by a defiler 1 time in 20 and found on its body; the arena's defiler in the champions' bout always has one, of Fogbolt, Spook or Reflected Image (of the game's own spells with the new spells off) |
 | Chill, Shocking and Vampiric Arrows | made only by a [Spellarcher](CHARACTERS.md#multiclass-kits) from its own spells, one a slot; they last until shot, and only a Spellarcher carries them (their item box's INFO lists the SPELLARCHERS:) |
