@@ -118,9 +118,10 @@ LEATHER = Kind(((129, 204), (204, Shade(128, 222)), (Shade(128, 222), Shade(203,
                 (Shade(179, 219), Shade(205, 220)), (Shade(157, 218), Shade(179, 219)), (Shade(180, 217), Shade(157, 218)),
                 (Shade(168, 215), Shade(138, 216))), _plain, SMALL_GUARD)
 STUDDED = Kind(((254, 129), (129, 74, 129), (74, 129), (207, 74), (74, 205), (205, 74), (205, 207)), _studs, SMALL_GUARD)
-# (Ring mail is browner in the sequel, whose floors are the olive of this leather.)
-RING = Kind((254, (254, Shade(207, 222)), Shade(207, 222), (Shade(207, 222), Shade(205, 221)), (Shade(205, 221), Shade(194, 220)),
-             Shade(194, 220), (Shade(206, 227), Shade(211, 247)), Shade(212, 245), Shade(213, 243)), _rings, SMALL_GUARD, mail=True)
+# (In the sequel this leather's olive is the floors' and its browns are skin: there it is dark gray and brown.)
+RING = Kind((254, (254, Shade(207, 222)), (Shade(207, 222), Shade(207, 253)), (Shade(207, 253), Shade(205, 221)),
+             (Shade(205, 252), Shade(194, 220)), (Shade(194, 251), Shade(194, 219)), (Shade(206, 250), Shade(211, 219)),
+             (Shade(212, 249), Shade(212, 250)), Shade(213, 246)), _rings, SMALL_GUARD, mail=True)
 SCALE = Kind(BONE, _scales, SCALE_GUARD, off=True)
 # (Mail and plate as well in the shades of the mail the games' own people wear, picture 1484: never gray alone.)
 CHAIN = Kind(((254, 48), (48, 69, 209), (69, 209, 48), (49, 210, 129), (210, 49, 24), (211, 24, 212), (212, 25), (213, 27),
