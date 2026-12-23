@@ -54,6 +54,14 @@ put.squares, put.tiles, put.left, put.notes                    # changed squares
 - **`"recolour": {"33": [9013]}`** names the objects drawn for another area's palette. The build gives each a private
   copy in the map's colours (`Imports.shaded`). A negative area is the other game's. Doors are left out: the engine
   knows them by number (`areastory.DOOR_NUMBERS`).
+- **Colours that move** (Shattered Lands). Besides 1 to 15 and 240 to 248 the game cycles 224 to 231 and 232 to 239,
+  each area's own: the ripple in grass and silt, or lava. An area's RDAT record in RESOURCE.GFF opens with each run's
+  first number, length and pace. The game's ground shares a run out over a square, so light seems to travel. A still
+  colour mapped to one of these numbers makes the whole patch brighten and dim at once, so `areaart.colours`, the
+  Isles tiles and the shade never pick one (`ravshine.SL_CYCLED`). A ripple keeps its numbers where the two areas'
+  runs are all but the same (`areaart.ALIKE`: area 2's mauve silt glittered in the beaches' run) and stands still
+  elsewhere. `test_areacolours.py` looks for such patches on every map of ours; the game's own areas have none. The
+  light of the hour keeps a still colour still in the same way, and a run whole (`nighttint.RIPPLES`).
 - `areacheck.fixture` tells a torch, a well or a door from a loose item: the item type's flag 20h.
 
 ### The mod's own figures
@@ -200,10 +208,44 @@ ground: `SHADE_FROM` holds the first of the four for sources 7 and 9. A map
 with any other source gets these pieces without shade until it has a line there.
 Don't add them to `scenery` in `shadows`, which would shade the ground twice.
 
-In Wake, DSCLOG2 WALL_PASS already casts wall shadows. The editor
+In Wake, DSCLOG2 WALL_PASS already casts wall shadows on a map made in the editor. The editor
 previews that pass and the builder leaves its pixels for the helper
 regardless of the player's display setting. The wall switch above
 only applies to Shattered Lands. Neither DOS helper changes.
+
+### Wake of the Ravager's own areas
+
+Fifteen of the game's areas have their shade painted into the floor tiles, or have nothing a wall could shade (the
+clouds, the lava, the void). In the tents (3Bh) carpets cover most of the floor. A carpet is an
+object drawn over the floor, and Shattered Lands leaves it lit where it lies in shade (area 2Bh at 21 50, 0Eh at 9 5,
+1Ch at 10 22). So shade in the tents would show only in the gaps between carpets. `wallshade.OWN` lists these sixteen, and DSCLOG2 draws no wall shade there. Three areas get shade from us: the
+forest ruins (01h), Tyr (32h) and the ruined keep (37h). It is in a table, `dos/wall_shade.inc`, which DSCLOG2 and the editor's picture (`dsloader/wallshade.py`) both read.
+`playtest/wallshade.py` makes it from the game's files:
+
+    python3 playtest/wallshade.py /path/to/the/sequel          (--check only compares)
+
+It follows the shade the artists of Shattered Lands painted:
+
+- Shade starts at the ground a wall stands on, not at the edge of its picture. That foot slides down and to the
+  right, a pixel each way at a time, and what it passes over is shade. So every end is a slant.
+- It goes as far as the wall is tall: 32 pixels for these walls, less where one is broken down.
+- Bushes, stalls, barrels and furniture cast none. The ground in a doorway gets none either.
+- Shade has about three quarters of the ground's lightness and keeps its hue. Each color of the ground has its own
+  shade in the table. Where the palette has no fitting color, two near ones take turns, pixel by pixel, counted from
+  the map's corner so that they stay put as the view scrolls. The sequel's artists did the same (area 33h).
+- Some floors in Tyr and the keep have a thin line of shade painted along the walls, 4 to 6 pixels wide, in tiles of
+  their own. `Area.painted` lists those tiles. Our shade stops at that line and goes on from its edge in the same
+  tones, which come from comparing each such tile with the lit one. Shade laid over the line gave two darknesses side
+  by side.
+
+An area's walls are lists of object numbers in `AREAS`: faces (seen from the front) and sides (seen from above). To
+change one, edit it there, run the script and assemble DSCLOG2. `test_wallshade.py` runs DSCLOG2's pass and compares
+it with the editor's picture.
+
+A game map edited in place keeps its number, and its walls may no longer be the table's. Each row of the table has the
+mark of the walls it was made for (`wallshade.marks`, from the walk map's C0h squares). `wallshade.own_walls` compares
+them: with other walls the editor's picture shades by the walk map, and the Loader takes the area out of DSCLOG2's table
+when the game starts (`wallshade.Table`, header word +2146).
 
 ## The Grey Isles
 

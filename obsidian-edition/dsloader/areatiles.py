@@ -11,8 +11,6 @@ differ by a few pixels of sand.
 """
 from collections import Counter
 
-from PIL import Image, ImageChops
-
 from .areas import SQ
 
 ROOM = 240
@@ -20,6 +18,7 @@ ROOM = 240
 
 def _sheet(region, numbers, palette):
     """The pictures under one another, in the map's colours."""
+    from PIL import Image
     from .areashadows import pixels
     sheet = Image.new("P", (SQ, SQ * len(numbers)))
     sheet.putpalette(bytes(v * 255 // 63 for v in palette[:768]))
@@ -29,7 +28,14 @@ def _sheet(region, numbers, palette):
 
 def differences(region, numbers, palette):
     """{(a, b): how far two pictures are apart}, the mean over their pixels, 0 for the same look. A pixel counts up
-    to a quarter of full brightness, four times over, so that a few stray pixels still show in the mean."""
+    to a quarter of full brightness, four times over, so that a few stray pixels still show in the mean.
+
+    Pillow is the area editor's, not the Loader's: a player's Python may not have it, and then the same sums are
+    made without it (_plain_differences)."""
+    try:
+        from PIL import Image, ImageChops
+    except ImportError:
+        return _plain_differences(region, numbers, palette)
     sheet, count, apart = _sheet(region, numbers, palette), len(numbers), {}
     for step in range(1, count // 2 + 1):
         other = ImageChops.offset(sheet, 0, step * SQ)
@@ -37,6 +43,24 @@ def differences(region, numbers, palette):
         for i in range(count):
             a, b = numbers[i], numbers[i - step]
             apart[a, b] = apart[b, a] = sum(means[3*i:3*i+3])
+    return apart
+
+
+def _plain_differences(region, numbers, palette):
+    """differences() without Pillow: each channel's mean of min(255, 4 * |a - b|) over the picture, rounded."""
+    from .areashadows import pixels
+    rgb = [bytes(v * 255 // 63 for v in palette[i*3:i*3+3]).ljust(3, b"\0") for i in range(256)]
+    flat = [b"".join(rgb[p or 0] for row in pixels(region["TILE", n]) for p in row) for n in numbers]
+    near = [min(255, 4 * abs(d)) for d in range(-255, 256)]
+    count, area, apart = len(numbers), SQ * SQ, {}
+    for i in range(count):
+        a, pa = numbers[i], flat[i]
+        for j in range(i):
+            b, pb = numbers[j], flat[j]
+            sums = [0, 0, 0]
+            for k in range(3):
+                sums[k] = sum(near[x - y + 255] for x, y in zip(pa[k::3], pb[k::3]))
+            apart[a, b] = apart[b, a] = sum((t + area // 2) // area for t in sums)
     return apart
 
 

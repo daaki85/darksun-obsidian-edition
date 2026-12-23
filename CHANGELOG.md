@@ -59,6 +59,31 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The walls' shade redrawn** (Wake of the Ravager, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
+helper lays beside walls came from the walk map's squares: too short for these walls, stepped at its ends, over the bushes, and
+on top of the shade most of the sequel's areas have painted in. It is now drawn only in the three areas that need it (Tyr, the
+forest ruins, the ruined keep), as Shattered Lands' artists drew theirs: from the ground a wall stands on, as long as the wall
+is tall, with slanted ends and a shade chosen for each colour of the ground. Where the floor has a thin line of shade painted
+along a wall, ours goes on from it in the same tones. The other sixteen areas look as the game was sold.
+A map whose walls you change in the area editor gets its shade from the new walls.
+The table is `dos/wall_shade.inc`, made by `playtest/wallshade.py`, and the area editor shows the same picture
+([played](playtest/logs/2026-12-23-ravager-wall-shade.md)). **Dev**: `viewmatch.py` lays a picture of the game over the editor's.
+
+**The Loader starts without Pillow again** (both games, branch `claude/tiles-without-pillow`). **Fixed**: since #1430 the
+Loader needed Pillow, the area editor's picture library, to build the Grey Isles' and Draj's maps (`areatiles.py` imported it
+at the top), so on a Python without it the game didn't start. Dark Sun Recompiled's Windows check found it. Without Pillow the
+same sums are made in plain Python (`_plain_differences`), and every map folds its pictures exactly as with Pillow. **Dev**:
+`WithoutPillow` in `test_areatiles.py`.
+
+**Grey Isles people lose their borrowed bodies' classes** (Shattered Lands, branch `claude/isles-people-check`).
+**Fixed**: Hadra, the maze's salt trader, Toma, the heir (sick and well) and the salt hauler kept the class and spell list
+of the game's body they are drawn on (a preserver's, the hauler a halfling cleric's), so attacked they could cast; the
+skimmer pilots and Garr were elves. All are now fighters, human, and the pilots and Garr the mul their figure shows;
+their levels, hit points and XP are as before.
+**Changed**: the merchants' isle's young skimmer pilot was drawn as a house guard; he is drawn as the pilot he is now,
+like the four old pilots. The house guard locked in a cell of the fear maze held a polearm; his figure has empty hands
+now (`cell-guard`).
+
 **Both arms on, with a two-handed weapon** (both games, branch `claude/two-handed-arms`, the user's find). **Fixed**: with a staff, great
 axe, polearm, gythka, trikal, lotulis or great sword, the arm that held it looked cut off from the shoulder: the shaft was drawn over
 the elbow or the wrist, and on the people met one arm had been taken away to make a grip of two hands. The weapon is now held as the
@@ -86,6 +111,14 @@ Their poison layer slew a creature that saved as well as one that didn't; a save
 `prismatic_wall_saved`). Prismatic Sphere's 10d8 a round gave the same stone to
 anyone in it, the caster too: damage alone now. Its description and MAGIC.md say how both strike
 ([played](playtest/logs/2026-12-23-flesh-to-stone.md)). Bytes of the game's records and program only: DSCLOG2 is unchanged.
+
+**Ground that stands still** (Shattered Lands; branch `claude/still-ground`). The game moves colors 224 to 239 by itself for the
+ripple in grass and silt, so still ground given one of them brightens and dims all at once. **Fixed: the mod's own**: the light of the
+hour did that to the game's own sandy maps, to a third of the ground around 8 in the morning and a tenth of it around noon, and had the
+real ripples flicker (`nighttint.night_table`). **Fixed: the Grey Isles**: the silt round the tribe's village, the trodden ground at
+Merchants' Isle's market and dark ground on the Far Sands had those colors at any hour (`areaart.colours`;
+[played](playtest/logs/2026-12-23-still-ground.md)). The sequel has no such
+colors.
 
 **Portraits of their own for the people of Draj, the first five** (branch `claude/draj-portraits-wired`). **New**: Chimali, Tionaca,
 Maxtlixoco and Tectuktitlay speak under Codex's portraits (#1435) and no longer borrow the game's. Tectuktitlay's is a shadow behind a curtain.
