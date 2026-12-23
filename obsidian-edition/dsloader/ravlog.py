@@ -2733,26 +2733,26 @@ class RavDiceLog(dicelog.DiceLog):
         finally:
             itemgate.release(self.game)
 
-    _chitinward_at = None
+    _items_mended_at = None
 
-    def _mend_chitinward(self) -> None:
-        """A saved game's Chitinward pieces as they are now (ravgear.mended_shell), in every item record, under the
-        item gate: the greater set +1 (it was +2) on its own objects (before #496 the lesser set's), a transferred
-        lesser one with no plus (it was +1)."""
+    def _mend_items(self) -> None:
+        """A saved game's items as they are now (ravgear.mended), in every item record, under the item gate: the
+        greater Chitinward +1 (it was +2) on its own objects (before #496 the lesser set's), a transferred lesser
+        one with no plus (it was +1); the drawn gear (ravgear.ART) and the Fine Bow on their own objects."""
         from . import icons, ravgear
         gd = self.game
         if gd is None or self.tsr_hdr is None:
             return
         area = (self._party_changed_at, gd.region())
-        if self._chitinward_at == area:
+        if self._items_mended_at == area:
             return
         base = game.far_pointer(self.guest, gd.ds, game.ITEMS_PTR)
         if not base:
             return
         table = self.guest.read(base, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
-        if not any(ravgear.mended_shell(table[i:i + game.ITEM_SIZE])
+        if not any(ravgear.mended(table[i:i + game.ITEM_SIZE])
                    for i in range(0, len(table) - game.ITEM_SIZE + 1, game.ITEM_SIZE)):
-            self._chitinward_at = area
+            self._items_mended_at = area
             return
         # Only install picture numbers present in the running build (the SL files supply them).
         try:
@@ -2766,7 +2766,7 @@ class RavDiceLog(dicelog.DiceLog):
             # a seller's (ravgear.chunks keeps the old numbers drawable meanwhile, so nothing shows a hole).
             for index in range(itemgate.ITEM_RECORDS):
                 record = items.item(index)
-                mended = ravgear.mended_shell(record)
+                mended = ravgear.mended(record)
                 if mended is None:
                     continue
                 at = items.items + index * game.ITEM_SIZE
@@ -2781,7 +2781,7 @@ class RavDiceLog(dicelog.DiceLog):
                 with self._writable([(at + ravgear.ITEM_VALUE, 2), (at + ravgear.ITEM_PLUS, 1)]):
                     self.guest.write(at + ravgear.ITEM_VALUE, struct.pack("<H", value))
                     self.guest.write(at + ravgear.ITEM_PLUS, bytes([plus]))
-            self._chitinward_at = area
+            self._items_mended_at = area
         finally:
             itemgate.release(gd)
 
@@ -3350,7 +3350,7 @@ RavDiceLog.PASS = (
     _take("torch_fuel"),
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
-    _own("chitinward", lambda log, now, loading: log._mend_chitinward(), dicelog.LOADED, says=False),
+    _own("saved_items", lambda log, now, loading: log._mend_items(), dicelog.LOADED, says=False),
     _take("mend_saves"),  # (a loaded party's saves as the game's routine puts them: savemend)
     _take("festival"),  # (a festival's day: tyrcalendar.festival_line)
     _take("empty_lists"),  # (empty item lists an earlier Loader left: ring.mend_empty_lists)
