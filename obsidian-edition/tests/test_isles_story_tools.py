@@ -9,8 +9,9 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areaart, areacheck, areas, areastory, areaweather, dataitems, game, gpl, isles
+from dsloader import areaart, areacheck, areas, areastory, areaweather, dataitems, game, gpl, isles, worldgear
 
+MOD = Path(__file__).resolve().parents[1]
 SL = os.environ.get("DSUN_SL")
 RULER = {"level": 12, "hp": 90, "ac": -6, "thac0": 9, "dice": 2, "sides": 4, "bonus": 6, "xp": 6000}
 
@@ -108,8 +109,9 @@ class Building(unittest.TestCase):
         for art, mode, shown in (("device-stand", "use", "Stand"), ("mirror-door", "switch", "Mirrors"),
                                  ("curse-door", "switch", "Door"), ("lamp-switch-1", "switch", "Lamp"),
                                  ("lit-orb", "switch", "Lamp"),
-                                 ("skimmer", "switch", "Lever"), ("table", "use", "Junk")):
-            row = [320, 320, 0, 0, {"art": "grey-isles/" + art}]
+                                 ("skimmer", "switch", "Lever"), ("table", "use", "Junk"),
+                                 (9902, "use", "Skeleton")):
+            row = [320, 320, 0, 0, art if isinstance(art, int) else {"art": "grey-isles/" + art}]
             node = {"actions": [{"message": "Dust."}], **({"flag": "Seen"} if mode == "use" else {})}
             _, _, scripts, _ = self.compile([row], [{"at": [320, 320, row[4]], mode: node}],
                                             flags={"Seen": {"number": 175, "bit": 0}})
@@ -119,6 +121,9 @@ class Building(unittest.TestCase):
             names = {table[25 * n:25 * n + 25].split(b"\0")[0].decode() for n in
                      (int.from_bytes(d[game.ITEM_NAME:game.ITEM_NAME + 2], "little") for d in looks)}
             self.assertIn(shown, names, art)
+            # (the eye finds only a thing with 10h in its first word)
+            used = [data for (kind, n), data in self.made.items() if kind == "OJFF" and ("RDFF", n) in self.made]
+            self.assertTrue(used and all(data[0] & 0x10 for data in used), art)
 
     def test_a_find_marks_its_own_bit(self):
         chest = 1063
@@ -150,6 +155,42 @@ class Building(unittest.TestCase):
                                             flags={"Given": {"number": 189, "bit": 13}})
         self.assertNotIn(dataitems.placed(record[1]), dataitems.items_of(imports.chunks["RDFF", record[0]]))
 
+    def test_a_trapped_find_pays_the_thief_once_it_is_kept(self):
+        """The fear maze's lost pack holds the Boots of Speed: a full pack would have paid its trap's XP twice."""
+        chest = 1063
+        use = {"flag": "Taken", "trap": True, "skill_xp": 250, "closed": "Empty.",
+               "actions": [{"message": "Boots."}, {"give": 1184}, {"money": 450}]}
+        _, _, scripts, ops = self.compile([[200, 304, 0, 0, chest]], [{"at": [200, 304, chest], "use": use}],
+                                          flags={"Taken": {"number": 175, "bit": 3}})
+        code = self.script(scripts, ops, 0x6d, 1)
+        paid = [i for i, op in enumerate(code) if op.code == 0x21 and op.args[1] == ("n", 250)]
+        self.assertEqual(len(paid), 1)
+        # The find is a part of its own, called first; then the award asks whether the find's bit stayed set.
+        before = code[:paid[0]]
+        call = max(i for i, op in enumerate(before) if op.code == 0x13)
+        test = [op for op in before[call:] if op.code == 0x18]
+        self.assertEqual(len(test), 1)
+        self.assertIn("135, 175", repr(test[0]))
+
+    def test_three_gifts_leave_their_owners(self):
+        """Boots of Speed, Greenbright and Headsman (the user's picks, 2026-12-22)."""
+        for file, gift, owner in (("fear-maze", "Boots of Speed", 202), ("curse-ruins", "Greenbright", 22),
+                                  ("tsalaxa-outpost", "Headsman", 91)):
+            with self.subTest(gift):
+                layout = json.loads((MOD / "areas/sl" / f"{file}.json").read_bytes())
+                holders = [a for a in layout["actors"] if f'{{"gift": "{gift}"}}' in json.dumps(a)]
+                self.assertEqual(len(holders), 1)
+                self.assertTrue("use" in holders[0] or areastory.fought(layout, holders[0]))
+                self.assertEqual(areastory.gift_owner(gift)[0], owner)
+                record = areastory.gift_owner(gift)[1]
+                carried = dataitems.with_items(self.stock.objects["RDFF", owner], [record])
+                imports = SimpleNamespace(stock=self.stock, chunks={},
+                                          objects={**self.stock.objects, ("RDFF", owner): carried})
+                n = areastory.world_gift(imports, gift)
+                self.assertNotEqual(n, areastory.GIFTS[gift])
+                self.assertEqual(worldgear.game_object_item(imports.chunks, n), dataitems.placed(record))
+                self.assertNotIn(dataitems.placed(record), dataitems.items_of(imports.chunks["RDFF", owner]))
+
     def test_the_ruler_bound_and_unbound(self):
         rows = [person("patriarch", 78, 20, 20), person("guard", 105, 24, 20)]
         talk = [{"text": "Sit.", "answers": [
@@ -169,6 +210,21 @@ class Building(unittest.TestCase):
         # Gone asks about the disguise, the figure that changes and both true forms.
         near = self.script(scripts, ops, 0x6a, 5)
         self.assertEqual(repr(near).count("code=128"), 4)
+
+    def test_the_true_form_carries_the_loot(self):
+        """Dirssa wears Pehtucl's ring: the ssurran he passes for carries nothing, the doppelganger drops it."""
+        rows = [person("patriarch", 78, 20, 20), person("guard", 105, 24, 20)]
+        talk = [{"text": "Sit.", "answers": [{"text": "  Look.", "actions": [{"reveal": ["self", "Court"]}]}]}]
+        actors = [{"at": [320, 320, rows[0][4]], "mood": "talk", "group": "Ruler", "talk": talk,
+                   "unmasked": RULER, "loot": [1184]},
+                  {"at": [384, 320, rows[1][4]], "mood": "peaceful", "group": "Court"}]
+        _, imports, _, _ = self.compile(rows, actors)
+        carried = [n for (kind, n), data in {**self.made, **imports.chunks}.items() if kind == "RDFF"
+                   and dataitems.records(data)[0][0].kind == 2 and dataitems.items_of(data)]
+        self.assertEqual(len(carried), 1)
+        layout = json.loads((MOD / "areas/sl/tribe-village.json").read_bytes())
+        dirssa = next(a for a in layout["actors"] if "loot" in a and "unmasked" in a)
+        self.assertEqual(dirssa["loot"], [{"gift": "Ring of Protection +1"}])
 
     def test_anyone_in_the_party(self):
         triggers = [{"rect": [30, 30, 2, 1], "if": {"member": "Druid"}, "actions": [{"message": "Leaves stir."}]}]

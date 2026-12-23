@@ -361,26 +361,35 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   names them ("Cilla gains 250 experience points!"). A thief who picks
   the lock earns it once the find is kept. On a trap, a thief who opens
   it rolls their own Remove Traps and earns it; anyone else leaves the
-  trap to the party's best for no XP. A trap with `skill_xp` takes no
-  items (a full pack would pay twice). `"key_xp":N` beside `pick` is the
+  trap to the party's best for no XP. The XP comes once the find is
+  kept, so a full pack never pays twice. `"key_xp":N` beside `pick` is the
   party award (N to each member) when the key opens it.
-* The SL search instruction `gift Hooded Lantern` uses the existing
-  loose lantern. `gift Windlash` and `gift Arrowbane` move the matching
-  item from the Bowyer and Kel respectively. `gift Amulet of Magic
-  Resistance` takes Kel's amulet, `gift Great Sword +2` the Upper
+* The SL search instructions `gift Hooded Lantern` and `gift Eternal
+  Light Coin` use the existing loose lantern and coin, one more of each:
+  nobody loses theirs, and with new items off both give a torch (1233).
+* `gift Windlash` and `gift Arrowbane` move the matching item from the
+  Bowyer and Kel respectively. `gift Amulet of Magic Resistance` takes
+  Kel's amulet, `gift Great Sword +2` the Upper
   Castle body's sword and `gift Lotulis +1` the Hot Springs Guard's
   (object 2624). Each copies the entire item record to a standalone
   object and removes the original from its owner in the same build. A
   weapon shares its picture's object with its kind, so it gets an object
   of its own, counted down from 29999. If new items are off, these give
-  a torch (1233), staff sling (1016) and Arrows +2 (2274) for the rest.
+  a staff sling (1016) and Arrows +2 (2274) for the rest.
+  `gift Boots of Speed` (Dagger's), `gift Greenbright` (Arant's),
+  `gift Headsman` (the arena Announcer's) and `gift Ring of Protection +1`
+  (Pehtucl's) give a plain one of their kind
+  then. An owner drawn with the item goes back to the figure that fits
+  what is left (`npcgear`).
   Act 1 uses the first two at the camp, the circlet in the locker, the
   sword in the rubble at the fall and the lotulis under the jars by the
   wreck. Removing the campaign restores every owner in a fresh build.
 * A search's `give` goes to the one searching, and the game drops it
   without a word when that backpack is full. So a search counts the
   party's copies of each item it gives (up to 4, in script locals 4-7)
-  before and after. If any count did not rise, it takes back the rest,
+  before and after. The count is the query's second test, `(72, 3)`, as
+  the vase buyer's (GPL 71): without it the query answers only 1 or 0.
+  If any count did not rise, it takes back the rest,
   leaves the search unused and says "You can't carry any more! You put
   everything back." Its items and the messages up to the last item come
   first, in their order. Its other actions (money, XP, flags, counters,
@@ -643,7 +652,9 @@ full pack refuses it. Put the flag and the XP for a reward inside
 Two reveal actions in one script leave the first only half changed, as the game
 keeps one arrival routine. An actor's `"unmasked"` gives its true form's stats,
 for example `{"level":9,"hp":65,"ac":0,"thac0":11,"xp":3000}` for the greater
-doppelgangers behind the patriarch and Dirssa.
+doppelgangers behind the patriarch and Dirssa. The `loot` of an actor with
+`unmasked` belongs to the true form: the disguise carries nothing, so nobody can
+pick its pocket, and the body has it after the fight (Dirssa's ring).
 In a list, `reveal-ruler` gives the ruler's form to the first name only; the
 others are his court and turn into doppelgangers. `reveal-bound` is the same with
 the actor's `"bound"` stats laid over the `"unmasked"` ones (`{"ac":2}` while the
