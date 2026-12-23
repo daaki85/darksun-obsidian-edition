@@ -84,6 +84,20 @@ their levels, hit points and XP are as before.
 like the four old pilots. The house guard locked in a cell of the fear maze held a polearm; his figure has empty hands
 now (`cell-guard`).
 
+**Both arms on, with a two-handed weapon** (both games, branch `claude/two-handed-arms`, the user's find). **Fixed**: with a staff, great
+axe, polearm, gythka, trikal, lotulis or great sword, the arm that held it looked cut off from the shoulder: the shaft was drawn over
+the elbow or the wrist, and on the people met one arm had been taken away to make a grip of two hands. The weapon is now held as the
+games' own staff carriers hold theirs: upright in one closed hand, behind the whole arm. The party, 31 people of Shattered Lands, 29 of Wake
+of the Ravager and the Isles' captain ([played](playtest/logs/2026-12-23-two-handed-arms.md)). **Dev**: the "arms" section of
+`party-weapons.txt`; `test_the_arm_on_a_shaft_is_whole`, `test_two_handed_weapons_leave_the_arms`.
+**Fixed**, from a look at every frame: walking toward the viewer or away, a long weapon hopped and changed its length from step to step, and
+a sword, axe or other one-handed weapon was whole in one step and a dot or gone in the next (as the games' own swordsman has it);
+both now stay as they are in every step. In one step of the side walk the half-giants' weapons hung loose at the hip, and the dwarf woman's
+changed hands as she raised it. The 129 people with a one-handed weapon or a shield are drawn anew with the party's weapons, without the
+dots their own old weapons left. Their round shields show the rim and the boss from the front, the boards and the hand on the grip from behind
+(the face showed there too), and stand out before the chest from the side, as Wake's skeleton warriors hold theirs. **Dev**: "slide" and "small" in
+`party-weapons.txt`; `test_a_long_weapon_keeps_its_height`, `test_a_weapon_shows_in_every_step`, `test_shields_have_a_face_and_an_inside`.
+
 **Two faults in the area editor** (both games, branch `claude/quest-flags-empty-dismissal`, issues #1436 and #1439). **Fixed**: with a
 flag called `Hides 3` and a counter `Hides`, a visit to **Story → Quests** turned the flag into the counter at 3. The words mean the
 flag now, `Hides >= 3` the counter, and a line left alone keeps what it held. A `shifts` entry with no people in its list says
