@@ -1,6 +1,6 @@
 # All the portraits that are left, in one batch (2026-12-23)
 
-Daaki wants everything that is left painted in one go: **31 new talk portraits and two fixes**, for Shattered Lands. This note is complete and replaces
+Daaki wants everything that is left painted in one go: **32 new talk portraits and two fixes**, for Shattered Lands. This note is complete and replaces
 `2026-12-23-draj-portraits.md` for this work. There is no waiting for Daaki's word between groups any more. **Portraits only.** Claude does the code, maps, texts, stats and
 map figures.
 
@@ -18,7 +18,7 @@ The pictures named below are in `img-2026-12-23-draj-portraits/`, next to this n
 
 ## Keep the faces apart
 
-Thirty-one faces painted in a row drift towards one face. So:
+Thirty-two faces painted in a row drift towards one face. So:
 
 - Each table has a last column, "Face, angle and mood". Follow it: it spreads face shapes, angles and moods over the people.
 - After each group make a **second sheet, all faces together**: every new portrait so far, batches 1 and 2 too, side by side at true size and at 3 times, with no names under
@@ -26,7 +26,7 @@ Thirty-one faces painted in a row drift towards one face. So:
 - If two could be brothers and the text doesn't say they are, change the later one: the bones of the face first (width, nose, jaw, brow), then the angle. New hair or a beard is
   not enough. Try it with hair and headdress covered.
 - Compare these with extra care, since they share a map figure: the smith, bartender, dyer, potter, cook and kitchen slave; the fruit seller, cloak seller and hungry woman; the
-  serf, sick wizard, slave and three captives; the giant and the herder; the House Guard and the pilot.
+  serf, sick wizard, slave and three captives; the giant and the herder; the Skimmer Pilot and the Old Pilot.
 - Vary the backgrounds a little as well: plain dark, teal, warm brown, dusty grey.
 - Put the all-together sheet in the pull request too.
 
@@ -135,7 +135,7 @@ These have no names, and every man of the kind shows the same portrait. Give the
 
 The three captives end up living in the same village, so **they must be three clearly different men**.
 
-## Group 4: the Grey Isles people who talk without a face (8)
+## Group 4: the Grey Isles people who talk without a face, and the Old Pilot (9)
 
 Today they talk beside a plain stone emblem. One face serves each kind, as the game's own guards share one. Give a
 kind a face you can meet several times. `isles-batch-5.png` shows their map figures and the portraits they stand beside. **None may look like one of those
@@ -147,7 +147,8 @@ change nothing else in them. The other three need new folders.
 | File name | Who | Looks | How they speak | Face, angle and mood |
 | --- | --- | --- | --- | --- |
 | `guard` | The House Guards of the Isles' merchant house | Man of 35, copper-brown cap with a pale metal band, blue coat with grey metal at the shoulders, sunburnt, square and clean-shaven, a small scar on the chin. Not the Captain: no moustache, no full helmet. | Bored, then suspicious: "Halt! Nobody goes down there. House orders." | Square, short nose; three-quarter right |
-| `skimmer-pilot` | The Skimmer Pilot, who sails silt skimmers for the house | Man of 45, the same cap pushed back, a dust cloth pulled down round the neck, eyes narrowed against the glare, deep sun lines, grey silt on the skin | Gruff and quick about money | Weathered, hooked nose; three-quarter left, squinting |
+| `skimmer-pilot` | The Skimmer Pilot, who sails silt skimmers for the house | **A mul of 45** (half human, half dwarf): bald, no beard, copperish skin, a thick neck, broad cheekbones, slightly pointed ears. Dark blue-grey tattoo lines over the skull and one cheek. A dust cloth pulled down round the neck, eyes narrowed against the glare, deep sun lines, grey silt on the skin. No cap and no helmet. See `pilots.png`. | Gruff and quick about money | Weathered, broken nose; three-quarter left, squinting |
+| `old-pilot` | The Old Pilot, who takes the party from isle to isle and waits for them | **A mul of 65**, the same people as the Skimmer Pilot, but not his brother: bald, no beard, sunken cheeks, loose skin on a thick neck, white eyebrows, faded tattoo lines round one eye and temple, a small bone ring in the ear, a plain brown wrap on the shoulders. See `pilots.png`. | Dry and patient: "This is as close as I go. I've seen what they throw." | Long and gaunt, heavy eyelids; three-quarter right, calm |
 | `salt-hauler` | The Salt Hauler, a prisoner among shapechangers in a dark hall | Man of 30, reddish-brown hair to the ears, grey padded shirt, a tan strap over the shoulder, broad neck, hollow eyes, dark background. Not Toma: heavier face, darker hair, short beard. | Shaken: "One of them had my brother's face." | Broad, heavy cheekbones; faces us, haunted |
 | `giant` | The giants of the camp | Bald, copper-orange skin, heavy brow, huge neck and shoulders filling the picture, seen a little from below. No tooth crown and no tusks: those are the Chief's. | Slow and good-natured: "I nearly stepped on you." | Massive and wide, small eyes; seen from below, turned right |
 | `giant-herder` | The Giant Herder, who has lost four of his erdlus | The same people and older: bald, a short grey beard, a sagging, worried face, an erdlu feather behind one ear | Fretful, fond of his birds | As wide and longer, sagging cheeks; turned left, brows up |
