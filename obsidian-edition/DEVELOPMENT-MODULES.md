@@ -282,8 +282,10 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areanumbers.py` | the numbers saves know a map's parts by, kept from start to start (`areas/sl-numbers.json` for the maps that ship) | [AREAS: game commands and saves](DEVELOPMENT-AREAS.md#game-commands-and-saves) |
 | `areaitems.py` | an area's named items, their build numbers reserved across starts | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areamade.py`, `areaeditpicker.py` | the mod's own items for a layout, read from the finished objects file, and the editor's item list with pictures | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
-| `areaeditmedia.py`, `areasounds.py` | the editor's choosers for a talk's face and a script's sound: where the game's scripts and spells play each sound, and playing one | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
+| `areaeditmedia.py`, `areasounds.py` | the editor's choosers for a talk's face, a script's sound and a map's music: where the game's scripts and spells play each sound, and playing one | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
+| `arealights.py` | the torch or lantern in a placed person's hand: an actor's `light`, kept in the installed maps' marker for `npclights.py` | [AREAS: what goes in a layout](DEVELOPMENT-AREAS.md#what-goes-in-a-layout) |
 | `areaquests.py` | a map's own Journal quests, from its layout to `quests.py`'s table, and the maps' names for the Journal's headings | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
+| `areamusic.py` | a map's own song or CD tracks, from its layout to the copies of `RESOURCE.GFF` or `DJ.DAT`, and the songs in words for the editor | [AREAS: the maps' music](DEVELOPMENT-AREAS.md#the-maps-music) |
 | `areasheet.py` | the editable fields of a placement's own RDFF | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areapowers.py` | the NPC casting lists, read from the installed program | [AREAS: NPC spell selection](DEVELOPMENT-AREAS.md#npc-spell-selection) |
 | `areaart.py` | art references resolved against the two installations | [AREAS: borrow pictures from the other game](DEVELOPMENT-AREAS.md#borrow-pictures-from-the-other-game) |

@@ -40,6 +40,18 @@ class PreviewTests(unittest.TestCase):
                 self.assertEqual(copied.mask.tobytes(), picker.mask.tobytes())
 
 
+class NumberTests(unittest.TestCase):
+    def test_the_helpers_open_every_area(self):
+        """A region file missing from a helper's list is looked for among the game's own, and the game quits."""
+        import re
+        dos = Path(areas.__file__).parents[1] / "dos"
+        for game, helper in (("sl", "DSCLOG.EXE"), ("wotr", "DSCLOG2.EXE")):
+            with self.subTest(game):
+                data = (dos / helper).read_bytes()
+                named = {int(n, 16) for n in re.findall(rb"RGN([0-9A-F]{2,3})\.GFF", data)}
+                self.assertLessEqual(areas.SLOTS[game], named)
+
+
 class QuestWordTests(unittest.TestCase):
     def test_quest_words_exclude_loader_state(self):
         from dsloader import areastory
@@ -1733,7 +1745,8 @@ class AreaChecks:
         stock = self.stock
         for src in areas.SLOTS[self.game] - areas.FREE[self.game]:
             raw = stock.files[stock.filename(src)].read_bytes()
-            for dst in areas.FREE[self.game]:
+            past = areas.PAST[self.game]
+            for dst in areas.FREE[self.game] - past | {min(past), max(past)}:
                 with self.subTest(source=src, area=dst):
                     door = {**self.layout["door"], "from": src}
                     layout = dict(version=1, game=self.game, source=src, area=dst, door=door)
@@ -2153,6 +2166,16 @@ class AreaChecks:
                 self.assertEqual(actions, ["Close"] if source is None else ["Create", "Close"])
                 dialog.destroy()
 
+    def test_free_numbers_in_a_row_share_a_line(self):
+        editor = self.editor_window()
+        rows = [areas.Slot(n, "", Path("mine.json") if n == 48 else None, "") for n in (17, 46, 47, 48, 49, 50, 51)]
+        with patch.object(areas, "slots", return_value=rows), \
+                patch.object(editor.menu, "label", wraps=editor.menu.label) as label:
+            editor.free_areas(self.src)
+        words = [call.args[1] for call in label.call_args_list]
+        self.assertEqual([w for w in words if w[0].isdigit()], ["17", "46 to 47", "48", "49 to 51"])
+        editor.root.grab_current().destroy()
+
     def test_shadow_tiles_in_region(self):
         from dsloader import areaart, areashadows, gff
         layout = dict(self.layout, grid=[[x, y, 0] for y in range(6) for x in range(6)],
@@ -2365,7 +2388,7 @@ class AreaChecks:
             self.assertEqual(self.stock.build(window.layout)[0], window.region)
 
     def test_reject_invalid_edits(self):
-        for edit in (dict(area=46), dict(grid=[[128, 0, 1]]), dict(grid=[[0, 0, 256]]),
+        for edit in (dict(area=99), dict(grid=[[128, 0, 1]]), dict(grid=[[0, 0, 256]]),
                      dict(objects=[[-1, None]]), dict(game="unknown")):
             with self.assertRaises(ValueError):
                 self.stock.build(dict(self.layout, **edit))

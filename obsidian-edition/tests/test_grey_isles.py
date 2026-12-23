@@ -203,6 +203,37 @@ class ClockTests(unittest.TestCase):
                 areaweather.mark(gd, hour*3600 - game.CLOCK_START)
                 self.assertEqual(memory[298:306], bytes([0, 0, expected, 0, expected, 0, 0, 0]))
 
+    def test_the_sequel_keeps_the_same_flags(self):
+        """Its dice log's guest drops every write but to the numbers named (ravlog.RavDiceLog._festival_mark)."""
+        from dsloader import festivals, ravlog
+        from tests.test_nighttint import MIDNIGHT, game as fake
+        layout = {"game": "wotr", "area": 64, "sky": "open", "night flag": "Night", "starlight flag": "Stars",
+                  "flags": {"Night": 152, "Stars": 153}, "external": ["Night", "Stars"]}
+        row = areaweather.settings(layout)
+        self.assertEqual(row, ["open", 152, [], 153])
+        with self.assertRaisesRegex(ValueError, "added area"):
+            areaweather.settings({**layout, "area": 50})
+        log = ravlog.RavDiceLog(fake(MIDNIGHT).guest)
+        self.addCleanup(ravlog.restore_layout)
+        gd = log.game = ravlog.RavGameData(log.guest, 0x5000)
+        base = gd.ds * 16
+        with tempfile.TemporaryDirectory() as tmp:
+            Path(tmp, "wotr-areas.json").write_text(json.dumps({64: row, 53: ["roofed", None], 50: None}))
+            areaweather.attach(gd, tmp)
+        self.assertEqual(gd.area_sky, {64: True, 53: False})
+        for area, sky in ((64, True), (53, False)):
+            log.guest.guest.write(base + ravlog.ADDRESSES["REGION"], struct.pack("<H", area))
+            self.assertEqual((stealth.daylight(gd, 0), gd.outdoors(0)), (sky, sky))
+        numbers = 0x3000
+        with patch.object(game, "numbers_pointer", return_value=numbers):
+            for hour, night, stars in ((12, 0, 0), (18, 1, 0), (0, 1, 1), (3, 1, 0), (6, 0, 0)):
+                log._festival_mark(hour*3600 + 2*game.DAY - game.CLOCK_START)
+                self.assertEqual([log.guest.read(numbers + 2*word, 2)[0] for word in (152, 153)], [night, stars], hour)
+            # (the day's festival still marked beside them, and nothing left writable)
+            log._festival_mark(next(day*game.DAY for day in range(400) if festivals.value(day*game.DAY, True)))
+            self.assertTrue(any(log.guest.read(numbers + 2*festivals.NUMBER[True], 2)))
+        self.assertNotIn((numbers + 304, 2), log.guest.writable)
+
     def test_clock_requires_a_reserved_external_word(self):
         layout = {"game": "sl", "area": 1, "sky": "open", "night flag": "Night", "flags": {"Night": 148}}
         with self.assertRaises(ValueError):

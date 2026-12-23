@@ -6,8 +6,8 @@ import struct
 from functools import lru_cache
 from typing import NamedTuple
 
-from . import (areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal, kalzith,
-               ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+from . import (arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart, journal,
+               kalzith, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -577,6 +577,12 @@ def conditions(node):
             raise ValueError(f"Empty {key} condition")
         for test in value if isinstance(value, list) else [value]:
             yield key == "unless", test
+
+
+def stops_party(node):
+    """Whether NODE's actions ask the player something or rest, at any depth."""
+    nodes = [node, *branches(node)]
+    return any("ask" in n or any("rest" in a for a in n.get("actions", []) if isinstance(a, dict)) for n in nodes)
 
 
 def branches(node):
@@ -1343,6 +1349,20 @@ class Story:
         else:
             script.when(condition, body, failure)
 
+    def walk(self, script, trigger):
+        """A walk trigger's script. The game runs one at a step in a fight too, so one that stops the party
+        (a question, a rest) does nothing till the fight is over, as the games' own do (Wake GPL 4 at 109h)."""
+        def run():
+            self.guarded(script, trigger, lambda: self.actions(script, trigger))
+        if stops_party(trigger):
+            self.out_of_fight(script, run)
+        else:
+            run()
+
+    def out_of_fight(self, script, body):
+        """BODY, unless a fight is on."""
+        script.when(("expr", [("var", 0x89, IN_FIGHT), "==", number(0)]), body)
+
     def rest(self, script, safe=False, hours=8):
         if not safe and not self.rest_allowed:
             self.notice(script, "You cannot rest here.")
@@ -1623,8 +1643,7 @@ class Story:
         script = kalzith._Script()
         command(script, 0x1d, ("var", 0x89, 38))
         self.talk_face = self.speaker_face(actor, obj)
-        script.when(("expr", [("var", 0x89, IN_FIGHT), "==", number(0)]),
-                    lambda: self.guarded(script, node, lambda: self.actions(script, node, obj)))
+        self.out_of_fight(script, lambda: self.guarded(script, node, lambda: self.actions(script, node, obj)))
         self.talk_face = None
         self.register(script, 0x1b, -obj, areas.number(node.get("range", 5), 1, 20))
 
@@ -1942,7 +1961,8 @@ class Story:
         parts = self.numbers.moved(areanumbers.OBJECT, [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors])
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked killed")
+                        "sight attacked killed light")
+            light = arealights.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
                 raise ValueError("Only a creature sees the party or is attacked")
             if "sight" in actor and actor["mood"] == "hostile":
@@ -1978,6 +1998,8 @@ class Story:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
             if "mood" in actor:
                 self.squares[obj] = x//areas.SQ, y//areas.SQ
+            if light and self.imports:
+                self.imports.lights[obj] = light
             if "unmasked" in actor:
                 if obj not in self.figures or not isinstance(actor["unmasked"], dict):
                     raise ValueError("Give a Grey Isles disguise its unmasked stats")
@@ -2134,7 +2156,7 @@ class Story:
             areas.number(w, 1, areas.COLS-x)
             areas.number(h, 1, areas.ROWS-y)
             script = kalzith._Script()
-            self.guarded(script, trigger, lambda: self.actions(script, trigger))
+            self.walk(script, trigger)
             self.register(script, 0x6a, x, y, w, h)
         for actor, obj in events:
             if "sight" in actor:

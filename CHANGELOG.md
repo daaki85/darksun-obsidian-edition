@@ -63,6 +63,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Lights and music for the area editor, and the rest of Wake's story tools** (#1401, branch `claude/map-lights-music-sky`). **New**, both
+games: **Placement** gives a person a torch or a lantern (`arealights.py`), and **This map** picks the map's music (`areamusic.py`),
+in Wake one track for the map and one for its fights. Wake's added maps get what Shattered Lands' had: an open or roofed sky, the
+two flags that follow the night, and new questions in the game's own talks. DSCLOG2 reads a copy of `DJ.DAT` when a map has music of
+its own, so **Dark Sun Recompiled needs its lists for this DSCLOG2**.
+
+**No floating swords** (both games, #1411, branch `claude/weapons-in-the-fist`). **Fixed**: a thin gray hilt showed between the hand and the
+blade of most races, whose hands are smaller than the one the swords were drawn for, and was lost against the ground, so the sword
+seemed to float beside its owner. Each weapon now sits in the fist of every race, in every pose. A bone blade is one pale line
+where it broke into dots, and a dagger seen from the side is a blade, not a hook. **Dev**: `test_no_weapon_floats`.
+
 **Two snags in the area editor** (both games, #1402, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
 leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
 
@@ -74,9 +85,20 @@ throws; the javelin in the hand not drawn; the thri-kreen throwing from its bow 
 Ravager the party stood about ten pixels right of its squares and nine below. **Dev**: `partyweapons.py` and its drawings,
 `party-weapons.txt`, replace `spritemelee.py`; each picture frame has its own fixed room; `tests/test_partyweapons.py`.
 
+**Three ways a fight could stop** (both games, #1408, branch `claude/fight-freeze`). **Fixed**: an archer under Computer Control with no
+arrow left and nobody in reach ends its turn: since the turn is kept for a dry quiver (2026-11-14) it shot an empty bow for ever. Scrolling the view in a
+foe's turn could stop Shattered Lands for good (`FREE_LOOK` and an attack of opportunity left a number in BP, where the game's overlay
+manager looks for its way back; the sequel's attack of opportunity too). On an added map, a walk trigger that asks a question or rests
+now waits until the fight is over.
+
 **Houses and streets in the area editor** (both games, #1399, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
 and in its colours (`areahouses.py`).
+
+**Room for more maps** (both games, #1407, branch `claude/map-numbers-to-98`). **New**: the Loader builds maps on numbers past the games' own, 46
+to 98 in Shattered Lands (53 more) and 70 to 73 and 75 to 91 in Wake of the Ravager (21 more). The area editor lists a run of free
+numbers on one line and proposes the highest. A map on a new number gets its source map's music and colour cycles. Both helpers'
+lists of region files are longer, so **Dark Sun Recompiled needs its lists for this DSCLOG and DSCLOG2**.
 
 **Two faults Codex's reviews of #1395 and #1399 found** (both games, #1405, branch `claude/bundle-review-fixes`). **Fixed**: a face that is
 no number in one layout's `speakers` stopped the name of everyone who talks, on every map; now it is left out alone. In the area
@@ -221,6 +243,12 @@ quests. **Fixed: new areas** (both games): the talk log and the Journal name the
 their face in the game's own places (Draj's Chimali was "Old One-Eye"), and the Journal names the map. **New: the
 layouts**: `"like"` in a sheet lets people of different figures share one of the game's 12 free character sheets
 (Draj's market needed 13, and the last ones never came), `obelisk`, and `speakers`.
+
+**The City of Draj played from end to end by three parties** (#1410, branch `claude/draj-fights`; kept out of players' games).
+**Changed**: the end is a real fight. Maxtlixoco has two Elite Guards, two Moon Priests who cast and whoever stands near, his
+golem brings two Elite Guards and can't be poisoned or held, and more of the king's and Ydris's men wait at the grate.
+**New**: the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak Seller two magic cloaks. **Fixed**: a dozen lines and
+awards out of order, and guards who stood idle after an alarm.
 
 **Kurzak sells weapons** (Shattered Lands, #1362, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40

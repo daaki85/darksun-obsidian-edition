@@ -2936,9 +2936,12 @@
     [null,[1504,1376,0,14,-125]], [null,[1472,1392,0,14,-190]], [null,[304,496,0,14,-321]],
     [null,[1728,976,0,14,-206]], [null,[1760,1024,0,14,-206]], [null,[1728,1056,0,14,-206]],
     [null,[1216,224,0,14,-232]], [null,[1624,498,0,8,-1326]], [null,[368,912,0,14,-110]],
-    [null,[416,928,0,14,-110]], [null,[336,928,0,14,-100]], [null,[448,912,0,14,-100]],
-    [null,[352,912,0,14,-213]], [null,[384,928,0,14,-213]], [null,[416,912,0,14,-213]],
-    [null,[320,928,0,14,-272]], [null,[448,928,0,14,-272]]
+    [null,[416,928,0,14,-110]], [null,[400,960,0,14,-110]], [null,[336,928,0,14,-100]],
+    [null,[448,912,0,14,-100]], [null,[352,960,0,14,-100]], [null,[336,960,0,14,-213]],
+    [null,[432,960,0,14,-213]], [null,[320,928,0,14,-272]], [null,[352,912,0,14,-272]],
+    [null,[416,912,0,14,-272]], [null,[448,928,0,14,-272]], [null,[384,928,0,14,-272]],
+    [null,[384,976,0,14,-321]], [null,[336,896,0,14,-190]], [null,[368,912,0,14,-111]],
+    [null,[400,912,0,14,-102]], [null,[432,896,0,14,-205]], [null,[464,912,0,14,-190]]
   ],
   "recast": {
     "11": {
@@ -3051,6 +3054,13 @@
                           },
                           {
                             "message": "The dyers come out, and the potter, and children with bread in their hands. Nobody lets the guards through."
+                          },
+                          {
+                            "spawn": {
+                              "group": "Crowd",
+                              "at": [[21, 56], [23, 57], [25, 57], [27, 56], [29, 57]],
+                              "side": "ally"
+                            }
                           },
                           {"voice": {"face": 49, "text": "Go on! They'll have to climb over us first!"}},
                           {
@@ -3692,7 +3702,12 @@
           "text": "They say Izel took him, and he's alive. That's more than he deserved! The street has bread today. Thank you.",
           "if": ["Balint gone", "Izel has tally"],
           "answers": [
-            {"text": "  Who falls sick?", "next": "near", "unless": "Basin done"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Basin done", "Sickness known"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "unless": "Basin done", "if": "Sickness known"},
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
@@ -3707,7 +3722,12 @@
           "text": "I heard. I asked you not to, if you could help it. ...There's bread today. I'll try to think about that.",
           "if": ["Balint dead", "Grain asked"],
           "answers": [
-            {"text": "  Who falls sick?", "next": "near", "unless": "Basin done"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Basin done", "Sickness known"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "unless": "Basin done", "if": "Sickness known"},
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
@@ -3722,7 +3742,12 @@
           "text": "My father's dead, then. I don't know what to feel. There's bread in the street, at least.",
           "if": "Balint dead",
           "answers": [
-            {"text": "  Who falls sick?", "next": "near", "unless": "Basin done"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Basin done", "Sickness known"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "unless": "Basin done", "if": "Sickness known"},
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
@@ -3737,7 +3762,12 @@
           "text": "I carried home a whole sack! Everybody did! My father ran, and nobody knows where.",
           "if": "Balint gone",
           "answers": [
-            {"text": "  Who falls sick?", "next": "near", "unless": "Basin done"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Basin done", "Sickness known"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "unless": "Basin done", "if": "Sickness known"},
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
@@ -3751,7 +3781,8 @@
           "text": "Have you found anything?",
           "if": "Met Ylakez",
           "answers": [
-            {"text": "  Who falls sick?", "next": "near"},
+            {"text": "  What's wrong in the city?", "next": "sick", "unless": "Sickness known"},
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known"},
             {"text": "  Tell me about your father.", "next": "father"},
             {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
             {"text": "Not yet. Goodbye."}
@@ -3850,7 +3881,7 @@
           "text": "Next to the villa of House Tsalaxa, down the alley on the east side. He pays them to say nothing.",
           "answers": [
             {"text": "  Can you prove it?", "next": "prove"},
-            {"text": "  We'll open his stores.", "next": "open", "unless": "Grain asked"},
+            {"text": "  We'll open his stores.", "next": "find", "unless": "Grain asked"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -3859,7 +3890,6 @@
           "text": "I can't. My brother Cuetzal could. He writes down every sack that comes in.",
           "answers": [
             {"text": "  Where is your brother?", "next": "brother"},
-            {"text": "  We'll open his stores.", "next": "open", "unless": "Grain asked"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -3870,6 +3900,16 @@
             {"text": "  We'll open his stores.", "next": "open", "unless": "Grain asked"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
+        },
+        {
+          "id": "find",
+          "text": "You will? Then find my brother Cuetzal first. He counts the sacks, and he drinks at the Headless Giant every night.",
+          "actions": [{"set": "Grain asked"}],
+          "answers": [{"text": "  We'll talk to him.", "next": "spare"}, {"text": "We must go. Goodbye.", "next": "bye"}]
+        },
+        {
+          "id": "spare",
+          "text": "And don't kill my father, if you can help it. I'm angry with him, that's all."
         },
         {
           "id": "open",
@@ -4074,7 +4114,7 @@
         "CON": 14,
         "base CON": 14
       },
-      "shop": [1013, 1184, 1184, 1022, 1023, 1026, 1189, 1070, 1017],
+      "shop": [1013, 1184, 1184, 1022, 1023, 1026, 1189, 1070, 1017, {"item": "smoking-mirror"}, {"item": "maca"}],
       "sight": {"range": 4, "actions": [{"say": "Obsidian! It breaks, I know. That's why you buy two."}]},
       "face": 20
     },
@@ -4123,7 +4163,7 @@
         "save breath": 17,
         "save spell": 17
       },
-      "shop": [1053, 1053, 1051, 1051, 1050, 1050],
+      "shop": [1053, 1053, 1051, 1051, 1050, 1050, {"item": "arachnida-cloak"}, {"item": "protection-cloak"}],
       "sight": {
         "range": 4,
         "actions": [{"say": "These cloaks came in before the war. When they're gone, they're gone!"}]
@@ -4166,11 +4206,7 @@
           "text": "Give me that! Two thousand sacks?! He told us there were ninety!",
           "actions": [{"clear": "Tally"}, {"set": "Izel has tally"}, {"set": "Balint gone"}, {"set": "Grain opened"}],
           "answers": [
-            {
-              "text": "  Will you feed the city now?",
-              "next": "feed",
-              "actions": [{"message": "The party gains 5,000 experience points!"}, {"xp": 5000}]
-            },
+            {"text": "  Will you feed the city now?", "next": "feed"},
             {
               "text": "Goodbye.",
               "actions": [{"message": "The party gains 5,000 experience points!"}, {"xp": 5000}]
@@ -4179,7 +4215,8 @@
         },
         {
           "id": "feed",
-          "text": "Some of it. The rest goes where I say. Now leave, and forget you were ever here."
+          "text": "Some of it. The rest goes where I say. Now leave, and forget you were ever here.",
+          "actions": [{"message": "The party gains 5,000 experience points!"}, {"xp": 5000}]
         }
       ]
     },
@@ -4429,6 +4466,11 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Pen guards"}]},
         {
+          "text": "They got out in the night! The templars say one of us fell asleep. It wasn't ME!",
+          "if": "Pen freed",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "Get away from the pen! These are for the temple.",
           "answers": [
             {"text": "  What did they do?", "next": "did"},
@@ -4607,6 +4649,11 @@
       },
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Pen watch"}]},
+        {
+          "text": "The pen's empty, and they still want it guarded. From what?",
+          "if": "Pen freed",
+          "answers": [{"text": "Goodbye."}]
+        },
         {
           "text": "Who's there? The pen's shut!",
           "answers": [
@@ -4815,8 +4862,8 @@
                       {"unblock": [90, 85]},
                       {"remove": [90, 84]},
                       {"set": "Pen freed"},
-                      {"message": "They run for the dyers' alley. The last one turns and lifts a hand."},
                       {"leave": "Pen captives"},
+                      {"message": "They run for the dyers' alley. The last one turns and lifts a hand."},
                       {"message": "The party gains 5,000 experience points!"},
                       {"xp": 5000}
                     ]
@@ -4980,40 +5027,16 @@
     },
     {
       "at": [1728, 976, 206],
-      "mood": "hostile",
+      "mood": "peaceful",
       "group": "Knives",
       "sheet": {
         "name": "Hired Knife",
         "class 1": 17,
-        "level 1": 5,
-        "hp": 26,
-        "max hp": 26,
-        "rolled hp": 26,
-        "thac0": 18,
-        "save death": 12,
-        "save wand": 12,
-        "save petrify": 11,
-        "save breath": 15,
-        "save spell": 13,
-        "STR": 14,
-        "base STR": 14,
-        "DEX": 17,
-        "base DEX": 17
-      },
-      "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]}
-    },
-    {
-      "at": [1760, 1024, 206],
-      "mood": "hostile",
-      "group": "Knives",
-      "sheet": {
-        "name": "Hired Knife",
-        "class 1": 17,
-        "level 1": 5,
-        "hp": 26,
-        "max hp": 26,
-        "rolled hp": 26,
-        "thac0": 18,
+        "level 1": 7,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 17,
         "save death": 12,
         "save wand": 12,
         "save petrify": 11,
@@ -5025,20 +5048,20 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [31030]
+      "loot": [1184]
     },
     {
-      "at": [1728, 1056, 206],
-      "mood": "hostile",
+      "at": [1760, 1024, 206],
+      "mood": "talk",
       "group": "Knives",
       "sheet": {
         "name": "Hired Knife",
         "class 1": 17,
-        "level 1": 5,
-        "hp": 26,
-        "max hp": 26,
-        "rolled hp": 26,
-        "thac0": 18,
+        "level 1": 7,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 17,
         "save death": 12,
         "save wand": 12,
         "save petrify": 11,
@@ -5049,7 +5072,41 @@
         "DEX": 17,
         "base DEX": 17
       },
-      "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]}
+      "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
+      "loot": [1184, 31030],
+      "face": 62,
+      "sight": {"range": 7, "actions": [{"talk": true}]},
+      "talk": [
+        {
+          "text": "There they are! Balint wants his 2,000 ceramic back. We get to keep the rest!",
+          "actions": [{"fight": "Knives"}]
+        }
+      ]
+    },
+    {
+      "at": [1728, 1056, 206],
+      "mood": "peaceful",
+      "group": "Knives",
+      "sheet": {
+        "name": "Hired Knife",
+        "class 1": 17,
+        "level 1": 7,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 17,
+        "save death": 12,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 15,
+        "save spell": 13,
+        "STR": 14,
+        "base STR": 14,
+        "DEX": 17,
+        "base DEX": 17
+      },
+      "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
+      "loot": [1184]
     },
     {
       "at": [1216, 224, 232],
@@ -5243,6 +5300,33 @@
       "gear": {}
     },
     {
+      "at": [400, 960, 110],
+      "mood": "peaceful",
+      "group": "Ydris's men",
+      "sheet": {
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 70,
+        "max hp": 70,
+        "rolled hp": 70,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 21,
+        "base STR": 21,
+        "CON": 17,
+        "base CON": 17,
+        "INT": 7,
+        "base INT": 7,
+        "race": 12,
+        "name": "House Giant"
+      },
+      "gear": {}
+    },
+    {
       "at": [336, 928, 100],
       "mood": "peaceful",
       "group": "Ydris's men",
@@ -5295,7 +5379,33 @@
       "loot": []
     },
     {
-      "at": [352, 912, 213],
+      "at": [352, 960, 100],
+      "mood": "peaceful",
+      "group": "Ydris's men",
+      "sheet": {
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "name": "House Guard"
+      },
+      "loot": []
+    },
+    {
+      "at": [336, 960, 213],
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {
@@ -5321,33 +5431,7 @@
       "loot": [1023, 1026]
     },
     {
-      "at": [384, 928, 213],
-      "mood": "peaceful",
-      "group": "Last patrol",
-      "sheet": {
-        "class 1": 9,
-        "level 1": 4,
-        "hp": 30,
-        "max hp": 30,
-        "rolled hp": 30,
-        "thac0": 17,
-        "save death": 13,
-        "save wand": 15,
-        "save petrify": 14,
-        "save breath": 16,
-        "save spell": 16,
-        "STR": 17,
-        "base STR": 17,
-        "DEX": 18,
-        "base DEX": 18,
-        "CON": 18,
-        "base CON": 18,
-        "name": "Drajian Guard"
-      },
-      "loot": [1023, 1026]
-    },
-    {
-      "at": [416, 912, 213],
+      "at": [432, 960, 213],
       "mood": "peaceful",
       "group": "Last patrol",
       "sheet": {
@@ -5400,6 +5484,60 @@
       "loot": [1013, 1022, 1023, 1026]
     },
     {
+      "at": [352, 912, 272],
+      "mood": "peaceful",
+      "group": "Last patrol",
+      "sheet": {
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420,
+        "name": "Jaguar Warrior"
+      },
+      "loot": [1013, 1022, 1023, 1026]
+    },
+    {
+      "at": [416, 912, 272],
+      "mood": "peaceful",
+      "group": "Last patrol",
+      "sheet": {
+        "class 1": 9,
+        "level 1": 7,
+        "hp": 48,
+        "max hp": 48,
+        "rolled hp": 48,
+        "thac0": 14,
+        "save death": 10,
+        "save wand": 12,
+        "save petrify": 11,
+        "save breath": 12,
+        "save spell": 13,
+        "STR": 17,
+        "base STR": 17,
+        "DEX": 16,
+        "base DEX": 16,
+        "CON": 16,
+        "base CON": 16,
+        "award": 420,
+        "name": "Jaguar Warrior"
+      },
+      "loot": [1013, 1022, 1023, 1026]
+    },
+    {
       "at": [448, 928, 272],
       "mood": "peaceful",
       "group": "Last patrol",
@@ -5425,6 +5563,142 @@
         "name": "Jaguar Warrior"
       },
       "loot": [1013, 1022, 1023, 1026]
+    },
+    {
+      "at": [384, 928, 272],
+      "mood": "peaceful",
+      "group": "Last patrol",
+      "sheet": {"award": 2000, "name": "Elite Guard"},
+      "loot": [1013, 1022, 1023, 1026]
+    },
+    {
+      "at": [384, 976, 321],
+      "mood": "peaceful",
+      "group": "Last patrol",
+      "sheet": {
+        "class 1": 19,
+        "level 1": 8,
+        "hp": 40,
+        "max hp": 40,
+        "rolled hp": 40,
+        "thac0": 16,
+        "save death": 7,
+        "save wand": 11,
+        "save petrify": 10,
+        "save breath": 13,
+        "save spell": 12,
+        "WIS": 16,
+        "base WIS": 16,
+        "spell set": 7,
+        "award": 1400,
+        "name": "Moon Priest"
+      },
+      "loot": [1020, 1030, 1031]
+    },
+    {
+      "at": [336, 896, 190],
+      "mood": "peaceful",
+      "group": "Crowd",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "name": "Potter"
+      },
+      "gear": {}
+    },
+    {
+      "at": [368, 912, 111],
+      "mood": "peaceful",
+      "group": "Crowd",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "name": "Dyer"
+      },
+      "gear": {}
+    },
+    {
+      "at": [400, 912, 102],
+      "mood": "peaceful",
+      "group": "Crowd",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "name": "Hungry Woman"
+      },
+      "gear": {}
+    },
+    {
+      "at": [432, 896, 205],
+      "mood": "peaceful",
+      "group": "Crowd",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "name": "Weaver"
+      },
+      "gear": {}
+    },
+    {
+      "at": [464, 912, 190],
+      "mood": "peaceful",
+      "group": "Crowd",
+      "sheet": {
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17,
+        "name": "Neighbor"
+      },
+      "gear": {}
     }
   ],
   "encounter": [
@@ -5488,7 +5762,27 @@
     "House hostile": "draj-villa.json",
     "Ydris dead": "draj-villa.json"
   },
-  "items": {"obelisk-gem": {"base": 1349, "name": "Obelisk Gem", "quest": true}},
+  "items": {
+    "smoking-mirror": {
+      "base": 1184,
+      "name": "Smoking Mirror",
+      "icon": "smoking-mirror",
+      "bonus": 3,
+      "power": 79,
+      "value": 63600
+    },
+    "maca": {"base": 1185, "name": "Maca", "icon": "maca", "bonus": 2, "value": 41600},
+    "arachnida-cloak": {"base": 1053, "name": "Cloak/Arachnida", "icon": "arachnida-cloak", "power": 118, "value": 25000},
+    "protection-cloak": {
+      "base": 1053,
+      "name": "Cloak/Protectn",
+      "icon": "protection-cloak-2",
+      "type": "cloak of protection",
+      "bonus": 2,
+      "value": 30000
+    },
+    "obelisk-gem": {"base": 1349, "name": "Obelisk Gem", "quest": true}
+  },
   "obelisk": {"flag": "Obelisk lit", "reply": "Market of Draj.", "name": "the market of Draj", "at": [13, 85]},
   "speakers": {"47": "House Guard"}
 }

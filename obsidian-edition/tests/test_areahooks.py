@@ -34,6 +34,39 @@ def at(code, offset):
     return next(i for i, op in enumerate(code) if op.at == offset)
 
 
+class WalkTriggers(unittest.TestCase):
+    """The game runs a walk trigger at a party member's step in a fight too."""
+
+    def trigger(self, game, node):
+        """The code of NODE's script in GAME, and whether it is all inside "no fight is on"."""
+        _, scripts = build(game, triggers=[{"rect": [5, 5, 2, 2], **node}])
+        code = ops(scripts, max(n for kind, n in scripts if kind == "GPL "))
+        test = ("expr", [("var", 0x89, areastory.IN_FIGHT), "==", ("n", 0)])
+        return code, code[1].code == 0x18 and code[1].args[0] == test and [op.code for op in code[-2:]] == [0x67, 0x31]
+
+    def test_a_question_waits_for_the_end_of_a_fight(self):
+        ask = {"ask": "Do you go in?", "actions": [{"set": "Told"}]}
+        for game in GAMES:
+            if not GAMES[game]:
+                continue
+            for node in ({"actions": [{"when": ask}]}, {"unless": "Told", "actions": [{"set": "Pact"}, {"when": ask}]},
+                         {"actions": [{"when": {"if": "Pact", "actions": [{"xp": 5}], "else": [{"when": ask}]}}]},
+                         {"actions": [{"rest": True}]}):
+                with self.subTest(game=game, node=node):
+                    self.assertTrue(self.trigger(game, node)[1])
+
+    def test_the_others_run_in_a_fight(self):
+        for game in GAMES:
+            if not GAMES[game]:
+                continue
+            for actions in ([{"message": "Feet scrape on stone."}], [{"move": [12, 9, 9]}] if game == "sl" else [{"set": "Pact"}],
+                            [{"when": {"if": "Told", "actions": [{"set": "Pact"}]}}]):
+                with self.subTest(game=game, actions=actions):
+                    code, waits = self.trigger(game, {"actions": actions})
+                    self.assertFalse(waits)
+                    self.assertNotIn(("var", 0x89, areastory.IN_FIGHT), [v for op in code if op.code == 0x18 for v in op.args[0][1]])
+
+
 class Register(unittest.TestCase):
     def test_a_script_whose_last_byte_only_looks_like_its_end(self):
         """The Loader's addition to a map's script ends with a jump back, here to 131h: its last byte is an end's."""
@@ -287,6 +320,65 @@ class Ravager(unittest.TestCase):
         self.assertEqual([o.code for o in added[:6]], [0x18, 0x3E, 0x4F, 0x4F, 0x4F, 0x16])
         moved = code[at(code, len(stock.scripts["GPL ", n]))]
         self.assertEqual(moved.args, op.args)
+
+    def test_a_question_joins_a_sequel_menu(self):
+        """The menu command (48h) is Shattered Lands', its scripts without their table of field types."""
+        stock = areas.Stock(GAMES["wotr"], "wotr")
+        word = areastory.pool(stock)[0]
+        flags = {"Pact": {"number": word, "bit": 0}, "Told": {"number": word, "bit": 1}}
+        plain = {"menu": 140, "beside": "Tell me about your inn.", "question": "Do you know the shore?",
+                 "answer": "I have never seen it."}
+        told = {**plain, "if": "Pact", "unless": "Told", "actions": [{"set": "Told"}], "ends": True}
+        was = ops(stock.scripts, 140)
+        menu = was[at(was, 952)]
+        for question, codes in ((plain, [0x4F, 0x15]), (told, [0x4F, 0x16, 0x64])):
+            with self.subTest(question):
+                _, scripts = build("wotr", flags=flags, questions=[question])
+                self.assertEqual(scripts["GPL ", 140][:952], stock.scripts["GPL ", 140][:952])
+                code = ops(scripts, 140)
+                jump = code[at(code, 952)]
+                self.assertEqual(jump.code, 0x64)
+                new = at(code, jump.args[0][1])
+                replies = code[new].args[0]["replies"]
+                self.assertEqual(replies[1]["text"][1], "  Do you know the shore?")
+                self.assertEqual(replies[:1] + replies[2:], menu.args[0]["replies"])
+                # Back to what the game does after its menu.
+                self.assertEqual((code[new+1].code, code[new+1].args[0][1]), (0x64, was[at(was, 952) + 1].at))
+                answer = code[at(code, replies[1]["goto"][1]):][:len(codes)]
+                self.assertEqual([op.code for op in answer], codes)
+        # Past Reyhan's farewell, where the talk's own "done" is set.
+        self.assertEqual(code[at(code, answer[-1].args[0][1])].args[1], ("var", 14, 16))
+
+    def test_an_answer_too_long_for_the_window(self):
+        question = {"menu": 140, "beside": "Tell me about your inn.", "question": "Q" * 49, "answer": "A."}
+        flags = {"Pact": {"number": areastory.pool(areas.Stock(GAMES["wotr"], "wotr"))[0], "bit": 0}}
+        with self.assertRaisesRegex(ValueError, "1 to 48"):
+            build("wotr", flags=flags, questions=[question])
+
+    def test_the_window_offers_it(self):
+        import tkinter as tk
+        from dsloader import areaeditstory, editor
+        try:
+            root = tk.Tk()
+        except tk.TclError as error:
+            self.skipTest(f"No Tk display: {error}")
+        self.addCleanup(root.destroy)
+        window = editor.Editor(root)
+        window.start(areas.Stock(GAMES["wotr"], "wotr"), {"version": 1, "game": "wotr", "source": 50, "area": 64,
+                                                          "name": "Test"})
+        page = areaeditstory.StoryDialog(window, (ValueError,))
+        page.switch(lambda: page.read((140, 952)))
+
+        def widgets(kind, parent):
+            for child in parent.winfo_children():
+                if isinstance(child, kind):
+                    yield child
+                yield from widgets(kind, child)
+        text, = widgets(tk.Text, page.body)
+        text.mark_set("insert", text.search("Tell me about your inn", text.index("insert")))
+        with patch.object(areaeditstory.messagebox, "showerror", side_effect=AssertionError):
+            next(b for b in widgets(tk.Button, page.body) if b["text"] == "Add a question here").invoke()
+        self.assertEqual([(q["menu"], q["beside"]) for q in page.data["questions"]], [(140, "Tell me about your inn.")])
 
 
 if __name__ == "__main__":

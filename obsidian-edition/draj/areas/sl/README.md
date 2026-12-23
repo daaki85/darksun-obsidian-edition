@@ -20,7 +20,7 @@ Everything waits for the game's own yes/no number 138, set when the last battle 
 
 - **The news.** A serf waits in Teaquetzl (57, 86) and speaks to the party when he sees them. He walked from Draj to
   tell them that the king is back, and names the dye drain. The party needn't have met him to climb in.
-- **In.** The green pool in the sewers (122-125, 36-39) asks, then leads up the pens' old grate into the market (25, 55).
+- **In.** The green pool in the sewers (122-125, 36-37) asks, then leads up the pens' old grate into the market (25, 55).
 - **Out.** The grate leads back down. The market's north gate leads to the pyramid, the alley on its east side to the
   villa, and each leads back. The Golden Moon gate only turns the party around.
 - **The arena.** GPL 2 no longer starts bouts in the king's honor and GPL 3 lets the party out by the pens' corridor
@@ -43,14 +43,18 @@ can be passed only by night.
   have a fruit. Only they and the hired knives can be looted. The townsfolk are 1st level and unarmed.
 - **The pen** (gate at 90, 84) holds four captives. By day its guards must be fought. By night the two there wait for a
   priest: whoever says they come from the temple is let in, as Xicotencatl hints.
-- **Hired knives** wait by the villa's alley (108, 61-66) on the first night after Balint has paid the party.
+- **Hired knives** wait by the villa's alley (108, 61-66) on the first night after Balint has paid the party, and say who
+  sent them.
+- **Four magic wares** (the owner's choice, 2026-12-22): the smith sells the Smoking Mirror (a dagger +3) and the Maca (a club
+  +2), the cloak seller a Cloak of the Arachnida and a Cloak of Protection +2. They are the mod's own items under `items`.
 
 ## The old slave pens (area 41)
 
 The arena's corridor leads down to them once the war is won. The game's own prisoners and guards are gone (`shifts`) and
 GPL 137 no longer sends eighteen guards. Four captives sit chained in one cell. Pehtucl has the key, unless the party killed
 him or met him in the sewers (facts 218 and 460): then a frightened new templar does. Pehtucl sells it for 1,000 ceramic
-and calls the guards at once, and the money is in his purse when he dies. The captives leave by the grate.
+and calls the guards at once, and the money is in his purse when he dies. The captives leave by the grate. Any of the four
+can be told where to go: on a full map one of them may find no room on the first visit.
 
 ## The villa and Balint's grain
 
@@ -60,8 +64,8 @@ and calls the guards at once, and the money is in his purse when he dies. The ca
   day, once the party has had a jar with him at night). It goes to one of three people, each once: Ydris (the tunnel),
   Izel at the templars' post (Balint is taken away and she hands out some of the grain) or Balint himself (2,000 ceramic, and the
   hired knives).
-- **The stores** can also be opened by killing Balint, or at night by the back door (97-106, 90-91) past two guards, who
-  take 100 ceramic. That turns the house on the party.
+- **The stores** can also be opened by killing Balint (his award is 5,000, as much as the other ways give), or at night by
+  the back door (97-106, 90-91) past two guards, who take 100 ceramic. That turns the house on the party.
 - **The counting room's chest** (54, 8) holds the Great Sword +3, trapped. Taking it turns the house on the party too. The
   sword leaves Balkazar's chest when this layout is installed (`areastory.GIFTS`).
 - **The hidden school** is lit only by night: Tlotipec teaches the Way to slaves and guards (Will and the Way, PDF pages 13-14), and
@@ -76,9 +80,16 @@ and calls the guards at once, and the money is in his purse when he dies. The ca
   wants it gone: she sends the warriors away and says how the bowl turns. Sold to the high templar, she is shamed and every
   guard fights beside him.
 - **Maxtlixoco** can be fought as he is, or weakened by the bowl if the queen was trusted or the party has a psionicist or
-  a preserver. The bowl can then be broken (STR) or carried down to the Alliance (STR, harder).
-- **The king** only speaks (portrait 32). He sends an obsidian golem down his stair on the way out. If the captives are
-  already free the party may run instead.
+  a preserver. The bowl can then be broken (STR) or carried down to the Alliance (STR, harder). Whoever uses it is tested, so
+  the strongest should.
+- **Who stands by him**: two of the game's own Elite Guards (12th level, 90 hit points), two Moon Priests, and whoever is
+  left on the stair and at the garden's east door. The queen sends all but the priests away. He and the priests cast from
+  the game's templar list (spell set 7: Hold Person, Cause Fear, Blindness, Blood Flow). The priests are 8th level, as the
+  game's own templars are.
+- **The king** only speaks (portrait 32). He sends an obsidian golem and two Elite Guards down his stair on the way out. If
+  the captives are already free the party may run instead. The golem has the book's numbers (Terrors of the Desert, Golems,
+  Obsidian: 12 Hit Dice, AC 4, one blow of 4d10) and, by `monster kind` 23, what the books give all golems: only +1
+  weapons hurt it, and neither poison nor a charm or hold does.
 - By day two Moon Priests stand in the hall, by night two Jaguar Warriors. Both let the party by for the word "jaguars".
 
 ## The robes and the obelisk
@@ -90,11 +101,30 @@ and calls the guards at once, and the money is in his purse when he dies. The ca
   templars' post (101, 31), which Izel watches by day. With the gem in, the obelisk hums and Llod's Rod has a seventh stop
   (`"obelisk"`, `areahooks.obelisk`). The gem is an item of this layout's own, so it fits none of the game's six.
 
+## How hard it is
+
+Played by three parties with the game's Computer Control and weapons alone, their hit points full before nearly every fight
+([the log](../../../../playtest/logs/2026-12-23-draj-side-by-side.md)).
+
+Lost is the damage taken as a share of the party's hit points. A party that casts does better.
+
+| Fight | Levels 8 to 10, +1 weapons | Levels 8 to 11 | Levels 9 to 12, the best gear |
+| --- | --- | --- | --- |
+| Maxtlixoco, two Elite Guards, two Moon Priests, six Jaguar Warriors | 53% | 65%, one fell | 50%, one fell |
+| Maxtlixoco weakened by the bowl, two Moon Priests (the queen's way) | 0% | 3% | |
+| The golem and two Elite Guards | 30% | 28% | 23% |
+| The last patrol | 9% | 10% | 14% |
+| Ydris's men | 16% | | |
+
+The guards of the city and the villa are 4th to 7th level, as the books have them, and cost such a party next to nothing.
+The end is the test.
+
 ## The endings
 
 - **The grate** (25, 55) is the way home. Once the basin is dealt with, the first step onto it brings one of three things:
   Ydris's men (the house was robbed or fought, and Ydris lives), the people of the market, who stand in the guards' way
-  (Balint's grain was opened), or the king's last patrol (neither).
+  (Balint's grain was opened), or the king's last patrol (neither): an Elite Guard, four Jaguar Warriors, two archers and
+  a Moon Priest. Ydris sends three half-giants and three house guards.
 - **The serf in Teaquetzl** hears that everybody woke up and goes home. What became of the city follows, page by page:
   the crops, the bowl, the queen, the grain, the house and the captives, each as the party left it.
 - **Those who got out** live in Teaquetzl from then on: the pen's captives, the old pens', the pyramid's, and Chimali and

@@ -44,7 +44,7 @@
       "group": "Messenger",
       "talk": [
         {
-          "text": "Is it true? They say everybody woke up, all in one morning!",
+          "text": "Is it true? They say everybody woke up, all at once!",
           "if": "Basin done",
           "answers": [{"text": "  It's true. They're all awake.", "next": "home"}, {"text": "Goodbye."}]
         },

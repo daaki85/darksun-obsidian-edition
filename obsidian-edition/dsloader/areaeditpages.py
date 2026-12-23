@@ -2,7 +2,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-from . import areaquests, areas, areastory
+from . import arealights, areaquests, areas, areastory
 from .areaeditsteps import writes
 from .editormenu import GOLD, INK, NIGHT, WELL
 
@@ -97,8 +97,7 @@ def map_page(dialog):
     data = dialog.data
     whole = ["", *whole_flags(data)]
     rows = []
-    isles = data["game"] == "sl"  # (the sky and its clocks are for SL's added maps)
-    if isles:
+    if data["game"] == "sl" or data["area"] in areas.FREE["wotr"]:  # (the sky and its clocks are for added maps)
         rows.append(("Sky", lambda p: choice(p, ["", "open", "roofed"], data.get("sky", ""))))
         rows.extend((label, lambda p, key=key: choice(p, whole, data.get(key, ""))) for key, label in CLOCKS.items())
     rows += [("Arrival squares", entry(dialog, squares_text(data.get("arrivals", [])), 50)),
@@ -108,6 +107,8 @@ def map_page(dialog):
     dialog.menu.label(dialog.body, "Arrival squares are where other maps send the party: 14 94, 63 32.").pack()
     dialog.menu.label(dialog.body, "Needs these maps: their file names. All of them go in the game, or none.").pack()
 
+    from . import areaeditmedia
+    store_music = areaeditmedia.music(dialog)
     dialog.menu.label(dialog.body, "Flags kept by another map", GOLD).pack(pady=(10, 0))
     shared = data.get("shared", {})
     box = dialog.listing(dialog.row(), [f"{name}    {owner}" for name, owner in shared.items()], 56, 6)
@@ -128,6 +129,7 @@ def map_page(dialog):
         if missing:
             raise ValueError(f"No map file {', '.join(sorted(missing))}")
         put(data, "shared", shared)
+        store_music()
     dialog.flush = store
     bar = dialog.row()
     owner = choice(bar, sorted(name for name, flags in maps.items() if flags), "Choose a map")
@@ -396,6 +398,17 @@ def reveal_fields(dialog, actor):
         for key, field in fields.items():
             put(actor, key, stats(field.get()))
     return store
+
+
+def light_field(dialog, actor):
+    """What a person carries by night: nothing, or one of arealights' lights."""
+    none = "Nothing"
+    bar = dialog.row()
+    dialog.menu.label(bar, "Carries a light").pack(side="left", padx=6)
+    box = choice(bar, [none, *map(str.capitalize, arealights.KINDS)], actor.get("light", none).capitalize(), 10)
+    box.pack(side="left")
+    dialog.menu.label(bar, "Shown at night and under a roof").pack(side="left", padx=6)
+    return lambda: put(actor, "light", "" if box.get() == none else box.get().lower())
 
 
 def search_fields(dialog, node):

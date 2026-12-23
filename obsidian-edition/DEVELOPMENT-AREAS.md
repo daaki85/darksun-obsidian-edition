@@ -237,7 +237,7 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   builder translate its colours into the template palette. The Far
   Sands uses this for the ochre crossing and the tunnel uses it at
   the mouth. Older layouts keep their original colour indices.
-* An SL free slot can request `"sky":"open"` or `"sky":"roofed"`.
+* A free slot, in both games, can request `"sky":"open"` or `"sky":"roofed"`.
   The optional `night flag` names a whole-word external flag. The installed
   map marker tells the Loader's clock pass which words to refresh. From
   18:00 up to 06:00 each reads 1, otherwise 0. The sky controls tint and
@@ -247,12 +247,18 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   placements peaceful. Guard the trigger with an `unless` flag and set
   that flag before the ambush. These figures count toward Check area's
   budget even though they start off the map.
-* SL `questions` identifies a stock menu by GPL number and the text of
+* `questions` identifies a stock menu by GPL number and the text of
   one existing answer (`beside`). The chosen menu jumps to an extended
   copy. All existing replies keep their destinations. Each new reply
   returns with 15h. For the sage both menus are in 211, which calls the
   new part of 212 with 14h. The script must fit the stock buffer and
   the original answer must match exactly once.
+  * Wake's menu command is SL's (48h: file offset F1B8h, SL's CB5Bh).
+    Its scripts have no GPLX table. Every question there is built by
+    `areahooks.ask`, so `script` is refused.
+  * Both windows show ten answers at most and cut one of over 50 characters.
+    A Wake question can be 48 long, plus its two spaces. Avoid a menu that
+    can already show ten: its last answer would be lost.
 
 * A question can read and change the layout's flags. With any of `if`,
   `unless`, `actions`, `ends` and `all` it is built with the layout's story
@@ -276,6 +282,8 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   "ended", "given", "done", "steps"}`, the last three lists of flags, or `["Hides", 3]` for a counter at 3 or more.
   `quests.table` reads them from the layouts in the `areas` folder after its own table. Nothing goes in the game's files.
   A layout with a quest that can't be shown gives none, and **Check area** says why. The map still loads
+* `"music":18` gives the map a song (1 to 23) in Shattered Lands, or a CD track in Wake. Wake also takes
+  `"fight music":21`. Without them nothing is written. See [the maps' music](#the-maps-music).
 * `shifts` keep some of the game's own people to hours, in both games
   (`areahooks.shift`): `{"object":267,"area":4,"hours":[6,18],"flag":"Lazy away"}`.
   From 06:00 up to 18:00 they stand where they do now. At other hours they
@@ -318,6 +326,44 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
   refused. A `member` test and a talk's item gift use locals.
 * Nobody is acting in a stock scene: `class`, `race`, `check` and `skill` are
   refused there. Use `member`.
+
+### The maps' music
+
+`areamusic.py` puts the choice in a copy of the file each game reads. The addresses are file offsets in DSUN.EXE.
+
+**Shattered Lands: `RESOURCE.GFF`'s `RDAT` chunk, by area number.** The game reads it at 62A71h as the party arrives
+and starts the song at 62363h. The free numbers have chunks too.
+
+- +6: up to 10 words, the region's foes by object number. +26: a byte for each, how far it stirs the song up in a
+  fight. +46: the same for any other foe. +47: the song.
+- A song has its own number of steps (1 to 8). The game ignores a step the song lacks, and the fight stays calm. So the
+  copy takes +6 to +47 together from the first of the game's own maps that plays the song.
+- The start makes `RESOURCE.GFF`'s copy anew after this (`prepcache.forget`), so a map taken away leaves nothing.
+
+**Wake: `DJ.DAT`.** Read once as the game starts (1D97Bh), a track is chosen at 1D54Ch. A count byte (127 at most), the
+word 1000 (passes to wait after a failed chance), then rows of 6 bytes:
+
+| Byte | What it is |
+|---|---|
+| +0 | the area, or 255 for any. Areas 56 to 58 look for 56 |
+| +1 | the chance: 10 always, 9 always too, and N below that N + 1 in 10. Unused for kind 1 |
+| +2 | how hurt the party is, for kind 3 alone: 1, 2 or 3 |
+| +3 (a word) | the kind: 1 as the party arrives, 3 in a fight. 2 is what the game asks for after a fight, and it then plays nothing, so those rows are never used |
+| +5 | the track. The CD's own number is one more: track 1 is `Track02.ogg` |
+
+- The party's state is 10, less nine times its hit points over their full number (21784h): 1 to 3 reads the rows with
+  1, 4 to 7 those with 2, 9 and 10 those with 3. At 8 the game takes the first row with 1, whatever the area.
+- An area's own row wins. With none, the game draws one of the others, but never the last (`dec ax` at 1D6BEh and
+  1D7E0h, then a remainder by it). So it never draws tracks 5, 9, 10 and 20.
+- For kind 3 that draw takes other areas' rows too. `areamusic.fights` puts a map's rows in the last place, where
+  the draw never comes. With two such maps the game's rows stand there ten times over, so the other map's track comes
+  up in about 1 fight in 30.
+- Every map with tracks of its own takes one row to walk to and three for fights. When 127 can't hold them all, the maps with the
+  highest numbers do without their fights' tracks, and the Loader names them under **Started without**.
+- DSCLOG2 opens `D:\DJ.DAT` for the game's own, if a map with music put it there.
+
+What plays now, in memory: in Shattered Lands the byte at DS:3D75h (the driver's song, FFh for none). In Wake the word
+at 0C3Bh in the segment 96Fh below DS (the CD's own number, FFFFh for none).
 
 ### Encounters and linked rewards in the Act 1 layouts
 
@@ -496,11 +542,12 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   and the game still starts. Two layouts for one area: the mod's own map is built, or else the first in
   filename order, and the other is left out ("it repeats area N", `areas.install`).
 
-The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36 and 37 in Shattered
-Lands and 53 and 64 in Wake of the Ravager. The Grey Isles take ten of the
+The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36, 37 and 46 to 98 in
+Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numbers past the games'
+own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take ten of the
 Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36 and 37) and edit area 20 in place
-(`elven-pass.json`). That leaves 17, 23 and 32. In a source checkout Draj's staged maps hold those
-three, so the editor offers no free number there.
+(`elven-pass.json`). That leaves 17, 23, 32 and 46 to 98. In a source checkout Draj's staged maps hold
+the first three.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
 numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so
@@ -921,6 +968,13 @@ The view reads the installed game and cannot change it.
 - A creature who starts peaceful or talking may carry `loot` once a `fight` or an `ambush` names its group, or its own
   talk or reactions fight. The items are added to those it already has, so don't list what the game's own creature
   carries (`playtest/npcgear.py` lists it). An empty `gear`, `{}`, takes that away: a townsman with empty hands.
+- `"light":"torch"` or `"light":"lantern"` on a creature with a `mood` puts that light in its hand, in both games
+  (`arealights.py`). The build keeps the person's own object number with the light in the fifth place of the area's row
+  in `dos/<game>-areas.json`, and the running Loader lights whoever has the number (`npclights.live_rules`), on
+  another map too after a `send`. It behaves as the approved people's lights do
+  ([GRAPHICS](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights)): drawn at night, and by day where the sky is roofed;
+  out when they die; a foe's is a real item on the body. A new map with no `sky` counts as roofed. A
+  disguise's light goes out at its `reveal`. A layout with no `light` leaves the marker as it was.
 - **Triggers** adds entries to `triggers`. Each has a `rect` array giving
   column, row, width and height in squares and an `actions` list. Drag the
   orange marker in the area to move it. Shift-click to work underneath.
@@ -1006,7 +1060,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `when`. Up to 64 actions in a list. |
 | A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
-| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `killed`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
+| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `killed`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
@@ -1255,7 +1309,11 @@ dock raid works this way: the isle reads the outpost's `Hired`, and the
 outpost reads the isle's `Raid fought`.
 
 A walk trigger also fires during a fight, when a party member steps on
-it in combat. For words that belong after a fight (the Isles' dying
+it in combat. One that asks the player something (`when ask`, at any
+depth) or rests does nothing at all while a fight is on, and works again
+once it is over: the builder puts the games' own test (variable 89h, 32)
+round the whole script (`Story.walk`), as Wake's GPL 4 has it at 109h.
+Everything else runs, so a trigger can start or join a fight. For words that belong after a fight (the Isles' dying
 raider), test `dead` for the group as well, and put the rectangle behind
 the party, where it walks only once the fight is over.
 
@@ -1462,7 +1520,30 @@ colour for GMAP 40h squares. A dark edge runs where they meet, and the
 darkest colour fills squares with no tile. The picture goes into the
 Loader's copy of the objects file, where the game also finds pictures.
 A layout whose own art already uses that number keeps the empty map.
-Wake of the Ravager's overhead map in a free slot is not checked yet.
+In Wake of the Ravager the picture is BMP 20100 + 25 x the area + the view, and the
+Loader draws none: M opens an empty stone map on a new area (seen on 70 and 98,
+2026-12-23).
+
+### Numbers past the games' own
+
+Shattered Lands' own areas end at 45 and Wake of the Ravager's at 69. Both programs load an area's people
+and things for any number up to 98 (`cmp` with 63h: DSUN.EXE 24C80h, the sequel's 8925Dh). 99 is
+the common script and 255 the Limbo. Five things had to know the higher numbers:
+
+- **`areas.SLOTS` and `areas.FREE`**, from `PAST`.
+- **The helpers' lists of region files** (`%rep 98` in `dsclog.asm`, `%rep 42` from 50 in
+  `dsclog2.asm`). Without a name there the game looks for the file in its own folder and quits.
+  `test_areas` checks that every number of `SLOTS` is in them.
+- **Music and colour cycles** (Shattered Lands). An area's RDAT record in RESOURCE.GFF holds them, and the
+  game's file has none past 45. `areamusic.files` adds the source map's under the new number.
+- **The sequel's overhead pictures.** 25 numbers an area from 20100 run into other pictures at 74 (21950)
+  and from 92 on (22400, the mod's icons), so Wake of the Ravager has no 74 and stops at 91.
+- **The editor's lists**, which put free numbers in a row on one line.
+
+A save keeps each visited map's people and things under its number (31 to 40 KB a map). So a number can't
+change its map once players have it, and a long save takes longer: in DOSBox 2.4 seconds with 34 maps
+visited and 3.3 with 47, and in the sequel 4.0 with 21 and 7.3 with 41. Recompiled takes under half a second
+([the log](../playtest/logs/2026-12-23-map-numbers-to-98.md)).
 
 ### Local doors, water, shops and rest
 

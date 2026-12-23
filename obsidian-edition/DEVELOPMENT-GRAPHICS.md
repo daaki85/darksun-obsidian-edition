@@ -180,14 +180,18 @@ of 1179, the gythka of the thri-kreen 2331. The kinds nobody carries (the mace, 
 sequel's) have their heads on those hafts. Each drawing is a grid of shades round the fist, the wood apart
 from the blade or head, with what passes behind the body marked, and `paint_of` gives the shades their
 material's colours; a magic weapon's light ones shimmer. Bone is as pale as the desert's sand, so `_edged`
-gives a bone head or blade bone's own dark shade along its lower right side. The half-giants' and the
-thri-kreen's swords are drawn solid, two pixels wide and a great sword three, with one light edge and one
-gray: a one-pixel blade of the people's kind made larger breaks up into dashes. Cahulaks hang low from the
-fists while walking. Rules a change here must keep:
+keeps a bone blade light and unbroken from hand to tip, with bone's own dark shade along its lower right side and
+on the handle. The half-giants' and the thri-kreen's swords are drawn solid, two pixels wide and a great sword three,
+with one light edge and one gray: a one-pixel blade of the people's kind made larger breaks up into dashes.
+Cahulaks hang low from the fists while walking. Rules a change here must keep:
 
 - A weapon is held walking as well as fighting, in the hand the games' people use: the one to the right of
   the picture (`LEFT_HANDED` lists the poses where that is the figure's left). The other hand has the shield
   (`spriteshields.py`), the torch or a second weapon.
+- **No weapon floats.** The stock swords' handles are a thin gray that goes unseen on the desert's ground, and most
+  races' hands are smaller than the human man's (picture 246's body), so a fist placed at the fingertips leaves the
+  bright blade in the air. What shows of a weapon has to touch the body in the finished picture, on every figure:
+  `test_no_weapon_floats`. Judge a change on tan ground, not on white or black.
 - **Each frame's room is fixed** (the text file's last section), whatever is held: the games put a figure on
   its square by the frame's size (Shattered Lands the middle of its bottom edge, Wake of the Ravager the
   script's bytes 5 and 6, which `ravdress.standing` sets), so a frame that grew with its weapon would shift
