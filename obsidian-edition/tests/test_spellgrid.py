@@ -40,11 +40,12 @@ class SpellGridTests(unittest.TestCase):
         self.assertLessEqual(abs((left + right) / 2 - (28 + 142 + 18) / 2), 0.5)
 
     def test_no_level_offers_more(self):
-        """No wizard level has more than the grid's 18 with the new spells: the game's 12, 13, 15, 16
-        and 13 (1st to 5th), the 1st five more and the 2nd one."""
+        """The most a wizard level has with the new spells is 17, within the grid's 18: the game's 12, 13,
+        15, 16 and 13 (1st to 5th), the 1st five more and the 2nd one."""
         game_counts = {1: 12, 2: 13, 3: 15, 4: 16, 5: 13}
         for spell, level in game.NEW_SPELL_LEVELS.items():
             game_counts[level] += 1
+        self.assertEqual(game_counts, {1: 17, 2: 14, 3: 15, 4: 16, 5: 13})
         self.assertLessEqual(max(game_counts.values()), spellgrid.PLACES)
 
     @unittest.skipUnless(os.environ.get("DSUN_RESOURCE"), "needs the game's RESOURCE.GFF")
