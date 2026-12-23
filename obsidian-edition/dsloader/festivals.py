@@ -196,7 +196,7 @@ CALL, START, EXIT = 0x14, 0x19, 0x31  # (a call into another script's part: plac
 
 def words_script() -> Tuple[bytes, Dict[str, int]]:
     """Script WORDS_SCRIPT, and where each of its parts starts: a 19h, then each part and a 19h ending it
-    (a call's return, as alagorn.told's), an exit after the last. Its parts: "opening" (the festival told,
+    (a call's return, as alagorn.own_parts's), an exit after the last. Its parts: "opening" (the festival told,
     its prizes given in the first year, the king's gifts when due), "crowd" (the crowd's money, a festival's or the game's line),
     "thousand" (the 1,000th visit's speech, the gifts promised), "awed" (a festival's line after the game's
     own "The crowd is awed..." words, before their purses), "village" (Chahl's words in Teaquetzl on a festival

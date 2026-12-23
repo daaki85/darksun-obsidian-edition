@@ -29,10 +29,13 @@ which jumps back:
 - the kind's menu: a copy with the new items' replies after the game's last;
 - each of the kind's stories' test for none left: the new items counted too.
 
-The new stories are subroutines, as the game's replies are. The weapons' copy (222) would be
-longer than the scripts' buffer with its sixteen stories in it, so their lines are in a script of
-their own (TOLD_IN: 224), one part each after a 19h, and each story subroutine calls its part
-(14h, as his talk calls each of 212's and 213's parts; the 19h ending the part returns).
+The new stories are subroutines, as the game's replies are, and each story's lines are in the script
+that shows its menu: the game clears a script's locals when it comes back from another (0D0BEh), and
+with them which items the party carries.
+
+The arena's weapons and the missiles have no part in the game's scripts, and the weapons' menu has no
+room for them: two kinds of his own (OWN), whole parts of a script of the Loader's (OWN_SCRIPT), each
+a new reply of his menu of weapons and armour (script 211), after "Magic melee weapons".
 """
 
 import logging
@@ -48,7 +51,8 @@ LOCAL_READ, LOCAL_SET = 0x8E, 14
 QUERY, PARTY, HAS_PICTURE = 0x33, 32766, 72  # a query on the party's items: picture equal
 DONE = 15  # the menu loop's local in script 213 (1: leave it; script 212's is 6)
 LOCALS = 16  # (the script's locals)
-SET, SAY = 0x16, 0x4F
+SET, SAY, WHILE = 0x16, 0x4F, 0x63  # (63h: past the loop when the test before it fails)
+WHICH = "What item were you interested in? "  # (as the game's of his weapons)
 NOTHING = "  Nothing"  # each menu's last reply, leaving it
 
 
@@ -66,19 +70,23 @@ ARMOUR, CLOTHES = ("  Tanelyv's Armor", "You have no magic armor that I know any
 RINGS, OTHER = ("  Light of Dawn", "However, you have no magic rings that I know anything about. "), \
     ("  Orb of Knowledge", "You have no other magic items that I know anything about. ")
 SHIELDS = ("  El's Shield", "You have no magic shields that I know anything about. ")
+NECKLACES = ("  Silver Necklace", "You have no magic necklaces that I know anything about. ")
 OTHER_SCRIPT = 212  # (rings, armour, clothes and other items: Alagorn's other menus)
 SCRIPT_OF = {SWORDS: SCRIPT, WEAPONS: SCRIPT, RINGS: OTHER_SCRIPT, ARMOUR: OTHER_SCRIPT, SHIELDS: OTHER_SCRIPT,
-             CLOTHES: OTHER_SCRIPT, OTHER: OTHER_SCRIPT}
+             NECKLACES: OTHER_SCRIPT, CLOTHES: OTHER_SCRIPT, OTHER: OTHER_SCRIPT}
 # Scripts 212 and 213 with every story would be longer than the scripts' buffer: 212's clothes, and
-# its rings and other items, and 213's weapons are told by copies of them, each with only those
+# its rings, necklaces and other items, and 213's weapons are told by copies of them, each with only those
 # (the Loader's scripts; Kalzith's 218, Semyon's 219). His talk (script 211) calls each part by its
 # place in its script (14h): the call for those parts names the copy instead, its places the same.
 TALK = 211
-COPY_OF = {CLOTHES: 220, RINGS: 221, OTHER: 221, WEAPONS: 222}
+COPY_OF = {CLOTHES: 220, RINGS: 221, NECKLACES: 221, OTHER: 221, WEAPONS: 222}
 CALL, START = 0x14, 0x19
-# ... and the weapons' copy with all its stories in it would still be (12,405 bytes, the
-# buffer's LONGEST 11,376): their lines are in a script of their own, each story calling its part
-TOLD_IN = {222: 224}
+# The kinds of his own: (the reply his talk's menu gets, what he says when the party carries none)
+OWN_SCRIPT = 224
+ARENA = ("  Arena weapons", "I don't see any arena weapons that I know anything about. ")
+MISSILES = ("  Missile weapons", "I don't see any missile weapons that I know anything about. ")
+OWN = (ARENA, MISSILES)
+MELEE_REPLY = "  Magic melee weapons"  # (his talk's reply they come after)
 EXIT = 0x31
 # What script_chunks left out, and why (a kind's part too long, or not as expected), for the
 # Loader to tell: each run starts it afresh
@@ -120,7 +128,16 @@ MAGIC = {
               "it. It answers a trained mind better than any sword of its kind."),
              ("Stillwater",
               "Stillwater! Carved from the rib of a beast that drank at the last clear pool in the "
-              "Tablelands. Its wielder's thoughts stay calm in a fight."),),
+              "Tablelands. Its wielder's thoughts stay calm in a fight."),
+             ("Bone Great Sword +1",
+              "A great sword of bone! It takes the thigh of a mekillot to make one. The clerics of water "
+              "ask for them, since they won't fight with metal."),
+             ("Great Sword +2",
+              "This great sword is steel! A merchant house gives one only to its best guard. It's worth "
+              "more than the wagon he rides on."),
+             ("Great Sword +3",
+              "This great sword was forged when Athas was still green! There was steel for every soldier "
+              "then. Now warlords kill for a single blade."),),
     WEAPONS: (("Gutterknot",
                "Gutterknot! A knot of agafari root with an iron spike through it. Every boss of the "
                "Draj low warrens has beaten his way up with it. Churrr was the last."),
@@ -165,7 +182,52 @@ MAGIC = {
                "hiss like embers."),
               ("Ironwhirl",
                "Ironwhirl! True iron, two hooked blades on a chain, forged for the guards of a temple "
-               "now under the sand. Whirled, it is a wall no blade gets through."),),
+               "now under the sand. Whirled, it is a wall no blade gets through."),
+              ("Gythka +2",
+               "This gythka has an elf's grip! Thri-kreen hunt the elves for their meat. Some elves hunt "
+               "them back, with weapons they took from the kreen."),),
+    ARENA: (("Cahulaks +1",
+             "These cahulaks came from the arena! A mounted gladiator throws them to drag his rival out "
+             "of the saddle. The blades are mekillot bone."),
+            ("Cahulaks +2",
+             "There's a cleric's prayer in these cahulaks. Spoken one way, it closes a wound. Whoever made "
+             "these spoke it backward."),
+            ("Lotulis +1",
+             "This lotulis has a notch on its shaft for every win! Some gladiators earn their freedom. "
+             "They take their weapons with them."),
+            ("Lotulis +2",
+             "A lotulis of steel! No arena master would trust a slave with so much metal. A lord had this "
+             "one made for his own guards."),
+            ("Obsidian Lotulis +1",
+             "An obsidian lotulis! The glass came out of the pits near Urik. It should chip on the first "
+             "bone it hits, but a wizard hardened it."),
+            ("Double Spear +1",
+             "A double spear! The arena gives one to a gladiator who has to fight two foes at once. He "
+             "can stab behind him without turning around."),
+            ("Double Spear +2",
+             "This double spear is agafari wood! It comes from the forest near Nibenay, and it's almost as "
+             "hard as bronze. The Shadow King arms his half-giants with it."),
+            ("Trikal +1",
+             "A trikal! Slavers like them for catching runaways. The teeth under the blades hook a man's "
+             "leg and bring him down."),
+            ("Trikal +2",
+             "The magic in this trikal isn't in the blades. It's in the heavy end of the shaft! Once it "
+             "starts to swing, it doesn't want to stop."),),
+    MISSILES: (("Javelin +1",
+                "This javelin was made by ssurrans! Their hunters lie still in the hot sand until the "
+                "prey walks up to them. They only need one throw."),
+               ("Darts +1",
+                "Magic darts! Wizards carry them for the day their spells run out. Whoever owned these put a "
+                "spell on the darts, too."),
+               ("Chill Arrows",
+                "Chill Arrows! An archer who knows magic can put a spell into an arrow. This one carries "
+                "the cold of the grave."),
+               ("Shocking Arrows",
+                "Shocking Arrows! A wizard has to touch you to cast this spell. An archer can do it from "
+                "across the arena."),
+               ("Vampiric Arrows",
+                "Vampiric Arrows! They drink the life out of whatever they hit. The archer gets that life "
+                "for himself."),),
     # the Warden's Plate, a piece of its story each: for a save with pieces from before 2026-12-21, when the set
     # moved to Wake of the Ravager
     ARMOUR: (("Warden's Helm",
@@ -179,7 +241,16 @@ MAGIC = {
               "the wagon trains cross. His chest is there still, among the magera."),
              ("Warden's Chest",
               "The Warden's Chest! Fire flinches from it. Balkazar kept it in his school. Find "
-              "the other three pieces, and the Warden's Plate is whole again.")),
+              "the other three pieces, and the Warden's Plate is whole again."),
+             # the Chitinward
+             ("Chitinward",
+              "The Chitinward! It was made for a thri-kreen, and no one else can wear it. The plates fit "
+              "over the kreen's own shell."),
+             ("Chitinward Arms",
+              "The arms of the Chitinward! There are two pairs, because a thri-kreen has four arms."),
+             ("Chitinward Legs",
+              "The legs of the Chitinward! They're thin and light. A thri-kreen can leap over your head, "
+              "and he can still do it in these."),),
     # the magic shields
     SHIELDS: (("Gutterward",
                "Gutterward! Agafari planks sealed with sewer pitch. A warrens boss carried it until "
@@ -208,7 +279,22 @@ MAGIC = {
                "by the ash of all he drained."),
               ("Veiled Robe",
                "A robe of the Veiled Alliance! It wards its wearer, steadies the mind against magic, "
-               "and holds more of a wizard's spells ready than the wizard alone could.")),
+               "and holds more of a wizard's spells ready than the wizard alone could."),
+              ("Boots of Speed",
+               "Boots of Speed! They were made for a messenger between the city-states. He ran the whole "
+               "road on foot, because no crodlu could keep up."),
+              ("Girdle of Back Defense",
+               "A Girdle of Back Defense! A templar had it made after someone tried to stab him from "
+               "behind. The next assassin had to face him."),
+              ("Golden Girdle of Urnst",
+               "The Golden Girdle of Urnst! No one remembers who Urnst was. He must have had enemies with "
+               "swords, because that's all it guards against."),),
+    NECKLACES: (("Amulet of Magic Resistance",
+                 "An Amulet of Magic Resistance! Defilers wear them when they fight each other. Some spells "
+                 "just fade before they reach you."),
+                ("Eternal Light Coin",
+                 "An Eternal Light Coin! A cleric prayed over it, and it will never go out. People have "
+                 "found them in old tombs, still shining."),),
     OTHER: (("Tome of Understanding",
              "The Tome of Understanding! The water clerics kept such books from before the "
              "sorcerer-kings. Whoever reads it sees more clearly, for good. Then its pages fall "
@@ -222,8 +308,15 @@ ISLES = {
     CLOTHES: (("Cloak of Displacement",
                "A Cloak of Displacement! It bends the light, so you never stand quite where you seem "
                "to. An enemy's first blow cuts empty air, and the rest often go wide."),),
+    ARMOUR: (("Grey Scale Chest",
+              "That's the chest piece of the Grey Scale! The druid wore it himself. He must have given it to "
+              "you with his own hands. Fire hardly touches it."),
+             ("Grey Scale Helm",
+              "The helm is old, but the magic in it is new! I can feel earth, water, wind and fire in it. "
+              "Only the Druid of the Grey Isles could have done that."),),
 }
-AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak"}
+AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Grey Scale Chest": "25/chest",
+              "Grey Scale Helm": "25/helm"}
 
 
 def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: bool = True,
@@ -233,8 +326,8 @@ def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: boo
     numbers = area_items or {}
     pictures = {name: [-numbers[identity]] for name, identity in AREA_ITEMS.items() if identity in numbers}
     out = []
-    for kind in (SWORDS, WEAPONS, RINGS, ARMOUR, SHIELDS, CLOTHES, OTHER):
-        if SCRIPT_OF[kind] != script:
+    for kind in (SWORDS, WEAPONS, RINGS, ARMOUR, SHIELDS, NECKLACES, CLOTHES, OTHER, *OWN):
+        if SCRIPT_OF.get(kind, OWN_SCRIPT) != script:
             continue
         items = (ARMS.get(kind, ()) if arms else ()) + (PENS.get(kind, ()) if pens else ()) \
             + (MAGIC.get(kind, ()) if magic else ()) + tuple(i for i in ISLES.get(kind, ()) if i[0] in pictures)
@@ -249,14 +342,17 @@ KINDS = kinds()
 # (a menu line for items of more than one picture: icons.py's names)
 PICTURES_OF = {"Ring of Protection": ("Ring of Protection +1", "Pehtucl's Ring of Protection +1"),
                "Bracers of Defense": ("Bracers of Defense", *(f"Bracers of Defense AC {ac}" for ac in (9, 8, 5, 4, 2))),
-               "Cloak of Protection": ("Cloak of Protection +1",)}
+               "Cloak of Protection": ("Cloak of Protection +1",),
+               "Eternal Light Coin": ("Eternal Light Coin necklace",)}
+# (... and items known by their objects' pictures: the tome; the game's Gythka +1, made +2, and its
+# Cahulaks +1, with its shining icon or without: icons.SHINE)
+OBJECTS_OF = {"Tome of Understanding": (TOME_OBJECT,), "Gythka +2": (2534,), "Cahulaks +1": (2653, 30003)}
 
 
 def _pictures(name: str) -> List[int]:
-    """The item's pictures of its own, as an item has them (negative): icons.py's, or the tome's
-    object's."""
-    if name == "Tome of Understanding":
-        return [-TOME_OBJECT]
+    """The item's pictures of its own, as an item has them (negative): icons.py's, or its objects'."""
+    if name in OBJECTS_OF:
+        return [-number for number in OBJECTS_OF[name]]
     return [icons.PICTURES[n] - 0x10000 for n in PICTURES_OF.get(name, (name,))]
 
 
@@ -336,25 +432,64 @@ def _nothing(reply) -> bool:
     return reply["text"][0] == "str" and reply["text"][1].strip() == NOTHING.strip()
 
 
-def told(kinds) -> Tuple[bytes, Dict[str, int]]:
-    """A script of the kinds' new stories' lines (TOLD_IN), and where each item's part starts: a
-    19h, then each story's lines and a 19h ending it (a call's return, as each part of the
-    game's 212 and 213), and an exit after the last."""
+def own_parts(kinds) -> Tuple[bytes, Dict[str, int]]:
+    """A script of KINDS' parts, shaped as the game's of a kind, and where each starts (by its first
+    reply): a 19h, then each part and a 19h ending it (a call's return), and an exit after the last."""
     out, places = bytearray(gpl.encode_op((START, []))), {}
     for kind in kinds:
-        for item, text in kind.items:
-            places[item] = len(out)
-            s = _Script()
-            s.say(text)
-            out += s.bytes(end=False) + gpl.encode_op((START, []))
+        places[kind.first_reply] = len(out)
+        s = _Script()
+        slots = list(range(len(kind.items)))
+        for (item, _), n in zip(kind.items, slots):
+            s.op(SET, _carried(item, kind.pictures), _set(n))
+        s.when(_zero(slots), lambda: (s.say(kind.none_text), s.op(START)))
+        s.say(WHICH)
+        s.label("menu")
+        s.op(TEST, _zero([DONE]))
+        s.op(WHILE, ("label", "done"))
+        s.sub("left", lambda: s.when(_zero(slots), lambda: s.set(DONE, 1)))
+        replies = []
+        for (item, text), n in zip(kind.items, slots):
+            s.sub(item, lambda text=text, n=n: (s.say(text), s.set(n, 0), s.call("left")))
+            replies.append({"text": ("str", f"  {item}"), "goto": ("label", item), "if": _read(n),
+                            "before": [], "after": []})
+        s.sub("nothing", lambda: s.set(DONE, 1))
+        replies.append({"text": ("str", NOTHING), "goto": ("label", "nothing"), "if": ("n", 1),
+                        "before": [], "after": []})
+        s.op(MENU, {"before": [], "title": ("str", "What item do you show him?"), "replies": replies})
+        s.op(GOTO, ("label", "menu"))
+        s.label("done")
+        s.op(START)
+        out += s.bytes(base=len(out), end=False) + gpl.encode_op((START, []))
     return bytes(out + gpl.encode_op((EXIT, []))), places
 
 
-def with_items(script: bytes, field_types: bytes, kinds=KINDS, told_in: Optional[Tuple[int, Dict[str, int]]] = None,
-               why: Optional[List[str]] = None) -> bytes:
+def with_own(talk: bytes, field_types: bytes, places: Dict[str, int]) -> Optional[bytes]:
+    """TALK (his, 211) with a reply for each of own_parts' PLACES after "Magic melee weapons", calling it
+    (None: no such menu)."""
+    ops = gpl.decode(talk, field_types)
+    for op, after in zip(ops, ops[1:]):
+        if op.code != MENU:
+            continue
+        replies = list(op.args[0]["replies"])
+        at = next((i for i, r in enumerate(replies) if r["text"] == ("str", MELEE_REPLY)), None)
+        if at is None:
+            continue
+        s = _Script()
+        for i, (name, place) in enumerate(places.items(), 1):
+            s.sub(name, lambda place=place: s.op(CALL, ("n", place), ("n", OWN_SCRIPT)))
+            replies.insert(at + i, dict(replies[at], text=("str", name), goto=("label", name)))
+        s.op(MENU, dict(op.args[0], replies=replies))
+        s.op(GOTO, ("n", after.at))
+        out = bytearray(talk) + s.bytes(base=len(talk), end=False)
+        gpl.put_jumps(out, talk, field_types, [(op.at, len(talk))])
+        return bytes(out)
+    return None
+
+
+def with_items(script: bytes, field_types: bytes, kinds=KINDS, why: Optional[List[str]] = None) -> bytes:
     """SCRIPT (the game's) with each kind's new item (unchanged if it isn't as expected, or would be
-    too long: the reason in WHY). TOLD_IN: (a script, each item's place in it) whose parts say the
-    stories (told()), called from each story instead of its lines here."""
+    too long: the reason in WHY)."""
     def unchanged(reason: str) -> bytes:
         if why is not None:
             why.append(reason)
@@ -408,11 +543,7 @@ def with_items(script: bytes, field_types: bytes, kinds=KINDS, told_in: Optional
         s.sub(f"left {k}", lambda all_of=all_of, done=done: s.when(_zero(all_of), lambda: s.set(done, 1)))
         for j, ((item, text), n) in enumerate(zip(kind.items, mine)):
             story = f"story {k} {j}"
-            if told_in is not None and item in told_in[1]:
-                say = lambda item=item: s.op(CALL, ("n", told_in[1][item]), ("n", told_in[0]))
-            else:
-                say = lambda text=text: s.say(text)
-            s.sub(story, lambda say=say, n=n, k=k: (say(), s.op(SET, ("n", 0), _set(n)), s.call(f"left {k}")))
+            s.sub(story, lambda text=text, n=n, k=k: (s.say(text), s.op(SET, ("n", 0), _set(n)), s.call(f"left {k}")))
             replies.insert(at + j, {"text": ("str", f"  {item}"), "goto": ("label", story),
                                     "if": _read(n), "before": [], "after": []})
         copy = f"menu {k}"
@@ -493,18 +624,8 @@ def script_chunks(chunks, field_types: bytes, arms: bool = True, magic: bool = T
             first = (kind.first_reply, kind.none_text)
             groups.setdefault(COPY_OF.get(first, number), []).append(kind)
         for target, chosen in groups.items():
-            stories, told_in = None, None
-            if target in TOLD_IN:
-                if ("GPL ", TOLD_IN[target]) in chunks:
-                    left_out(chosen, f"script {TOLD_IN[target]} is the game's")
-                    continue
-                stories, places = told(chosen)
-                told_in = (TOLD_IN[target], places)
-                if len(stories) > LONGEST:
-                    left_out(chosen, f"its stories' script, {len(stories)} bytes, past the buffer ({LONGEST})")
-                    continue
             why: List[str] = []
-            changed = with_items(chunks[key], field_types, tuple(chosen), told_in, why)
+            changed = with_items(chunks[key], field_types, tuple(chosen), why)
             if changed == chunks[key]:
                 if why:
                     left_out(chosen, "; ".join(why))
@@ -525,8 +646,19 @@ def script_chunks(chunks, field_types: bytes, arms: bool = True, magic: bool = T
                     continue
                 out[("GPL ", TALK)] = talk
             out[("GPL ", target)] = changed
-            if stories is not None:
-                out[("GPL ", TOLD_IN[target])] = stories
+    own = kinds(arms, magic, OWN_SCRIPT, pens, area_items)
+    if own and ("GPL ", SCRIPT) in chunks:
+        parts, places = own_parts(own)
+        talk = out.get(("GPL ", TALK), chunks.get(("GPL ", TALK)))
+        talk = with_own(talk, field_types, places) if talk else None
+        if ("GPL ", OWN_SCRIPT) in chunks:
+            left_out(own, f"script {OWN_SCRIPT} is the game's")
+        elif not talk:
+            left_out(own, f"his talk ({TALK}) is missing, or has no menu of weapons")
+        elif max(len(parts), len(talk)) > LONGEST:
+            left_out(own, f"{len(parts)} bytes, past the scripts' buffer ({LONGEST})")
+        else:
+            out[("GPL ", OWN_SCRIPT)], out[("GPL ", TALK)] = parts, talk
     return out
 
 
