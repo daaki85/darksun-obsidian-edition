@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Loader starts without Pillow again** (both games, branch `claude/tiles-without-pillow`). **Fixed**: since #1430 the
+Loader needed Pillow, the area editor's picture library, to build the Grey Isles' and Draj's maps (`areatiles.py` imported it
+at the top), so on a Python without it the game didn't start. Dark Sun Recompiled's Windows check found it. Without Pillow the
+same sums are made in plain Python (`_plain_differences`), and every map folds its pictures exactly as with Pillow. **Dev**:
+`WithoutPillow` in `test_areatiles.py`.
+
 **Two faults in the area editor** (both games, branch `claude/quest-flags-empty-dismissal`, issues #1436 and #1439). **Fixed**: with a
 flag called `Hides 3` and a counter `Hides`, a visit to **Story → Quests** turned the flag into the counter at 3. The words mean the
 flag now, `Hides >= 3` the counter, and a line left alone keeps what it held. A `shifts` entry with no people in its list says
