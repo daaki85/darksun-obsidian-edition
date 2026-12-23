@@ -101,6 +101,10 @@ day and by night the market has its own crowd, with guards who ask questions and
 fight began, on two of the Grey Isles too), a shop shows its own seller's face, and a crowded map no longer leaves someone
 out. **New: the area editor**: someone who talks first and fights later can carry loot.
 
+**Replies on the new maps stand where the game's do** (branch `claude/reply-indent`). **Fixed**: a layout's replies are
+written with their two spaces, and the menu put in two more, so every question on the new maps stood four spaces in,
+the way out two. The menu now takes them as written (`kalzith.indented`).
+
 **Kurzak's door repair checks each leaf** (Shattered Lands, #1365, branch `claude/kurzak-door-leaves`). **Fixed**: the
 repair of the pens' barred doorway (`kurzakdoor.py`) counted the door's leaves together, so two open records of one leaf
 passed for both. Each leaf must now be there exactly once. No save is known to have hit it.

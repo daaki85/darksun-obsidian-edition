@@ -1648,12 +1648,14 @@ class Story:
                 if last_words:
                     part.page()  # (the fight's start wipes the box, so the words wait for a click first)
                 self.actions(part, node, obj)
-                replies = [(words(a["text"], 52), reply(a), self.condition(a))
-                           for a in node.get("answers", [])]
+                # (a layout's replies are written with their two spaces, and its ways out without: four in, seen in Draj,
+                # when the menu put in two more, 2026-12-23)
+                replies = [(kalzith.indented(words(a["text"], 52)) if "next" in a else words(a["text"], 52), reply(a),
+                            self.condition(a)) for a in node.get("answers", [])]
                 if replies:
                     if not any(test == kalzith.ALWAYS for _, _, test in replies):
                         replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))
-                    part.menu(replies)
+                    part.menu(replies, written=True)
                 elif not last_words:
                     part.page()
 
