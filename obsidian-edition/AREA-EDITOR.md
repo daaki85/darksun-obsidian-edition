@@ -25,7 +25,7 @@ layout file, and the Loader makes a playable copy when you start the game.
    game's scripts, or could not check the files. Pick another number.
 4. Close the list. Choose **File → New map**, click a map in the list to see
    its picture, and press **Choose**. Click a free number and press **Create**.
-   A line such as **46 to 98** gives its last number, and you can type any other
+   A line such as **49 to 98** gives its last number, and you can type any other
    on it. Grey numbers are taken. **Open a game map** instead keeps the original
    number, so your changes appear in the existing area when you play.
 
@@ -33,10 +33,11 @@ layout file, and the Loader makes a playable copy when you start the game.
 
 The Grey Isles come with the Loader and have eleven layouts. In Shattered
 Lands ten of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36 and 37, and
-the last changes the game's own area 20. That leaves you **17, 23, 32 and 46 to
-98**.
+the last changes the game's own area 20. The City of Draj has seven more. Three
+of them use areas 46, 47 and 48, and four change the game's own areas 11, 38, 40
+and 41. That leaves you **17, 23, 32 and 49 to 98**.
 
-![Map numbers in Shattered Lands: ten used by the Grey Isles' maps, each with Open, and 17, 23, 32 and 46 to 98 free](docs/area-editor/modal-sl-free.png)
+![Map numbers in Shattered Lands: ten used by the Grey Isles' maps and three by the City of Draj's, each with Open, and 17, 23, 32 and 49 to 98 free](docs/area-editor/modal-sl-free.png)
 
 And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
 22 more maps at **64, 70 to 73 and 75 to 91**.
@@ -572,6 +573,11 @@ Use **Apply** and save the map.
 * Keep the key stable. The layout uses **@grey** for an item keyed
   **grey**. The Loader keeps the assigned numbers in its working folder.
   Keep the layout installed when returning to a save that uses its items.
+* An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection or
+  a sword like Moonlight, which grows stronger at night. That is one word in the map's file, `type`, and it has no box
+  in this window: write it in the file, and **Keep item** leaves it as it is. The
+  [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-loaders-own-item-types)
+  lists the kinds.
 
 ### Use an item the mod or another map has
 
@@ -597,7 +603,11 @@ Select a chest and **Choose loot**, or select **Attack on sight** for
 a foe, or **Merchant** for a shop. Add the item from the list. Select a
 row in the shop and choose **Set price** to change that copy's value
 in ceramic. Zero restores the item's usual value. The game applies
-its normal trading rules to this amount. A friendly
+its normal trading rules to this amount. The shop opens as soon as the
+party speaks to the merchant. A merchant can also talk first and open the
+shop from an answer, but that talk has to be written in the map's file:
+the [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#merchants)
+shows how. A friendly
 character's **Gear** page is for appearance only. A foe drops its gear
 after a fight. A peaceful or talking character can carry loot as well,
 once a fight or an ambush names its group or its own talk says
@@ -791,6 +801,7 @@ work the same way.
 | `move 2 61 60` | Takes the party to area 2, column 61, row 60. |
 | `say Who goes there?` | The creature speaks without a talk. Only on **First sight**, **When attacked** and **When killed**. |
 | `talk` | Opens the creature's talk, as the last row of **First sight**. |
+| `shop` | Opens the merchant's shop. Only in the talk of a **Merchant**, which is written in the map's file. |
 | `sound 72` | Plays one of the game's sounds, 1 to 255. |
 | `add Blades 1`, `sub Blades 1`, `setcount Blades 0` | Changes a counter. |
 | `block 96 66`, `unblock 96 66` | Shuts or opens a square. |

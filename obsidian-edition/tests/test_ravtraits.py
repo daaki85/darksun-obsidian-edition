@@ -36,6 +36,7 @@ DIST_TABLE = 0x4000                          # (the stub's distances, a word a c
 TARGET, SEED = 0x4206, 0x384A
 RULE_HI_CAHULAKS, RULE_HI_SIZE = 0x2000, 0x4000
 LOTULIS, DOUBLE_SPEAR, TRIKAL, LONG_SWORD, POLEARM, GYTHKA = 61, 39, 100, 16, 80, 52
+TWOHAND_SWORD, DARTS, SHILLELAGH, HAMMER = 101, 38, 90, 95
 NO_ITEM = 9999
 ATTACKER, FIRST, SECOND, THIRD = 2, 20, 21, 22   # (combatants: each creature its number)
 SHEET = 1                                         # (the attacker's sheet)
@@ -128,6 +129,31 @@ class TraitsTests(unittest.TestCase):
         mu.emu_start(TSR * 16 + self.sym["sf_site"], TSR * 16 + 0xFFF0, count=100000)
         self.assertEqual(mu.reg_read(r.UC_X86_REG_AX), ax)
         return mu.reg_read(r.UC_X86_REG_EFLAGS)
+
+    def test_large_dice(self):
+        """SIZE_DICE, the call's first swing on a large target (the Loader's LARGE_BITS): a long sword's 1d8+3 its
+        1d12+3, a two-handed sword's RAV_LARGE 3d6, a dart's the same on any size, the Spiritual Hammer's 1d4+1
+        its 1d4, Moonlight's a die by day and two at night (moonlight.py: its count its own); a smaller one's as
+        they were, but Shillelagh's 2d4, 1d6+1."""
+        def dice(kind, count, sides, bonus, large=True, swing=2):
+            mu = self.machine(rules_hi=RULE_HI_SIZE)
+            paras, off = (self.header(mu, at) & 0xFFFF for at in (1836, 1842))
+            mu.mem_write((TSR + paras) * 16 + off + FIRST // 8, bytes([large << FIRST % 8]))
+            self.frame(mu, kind, swings=2, swing=swing)
+            for at, value in ((-0x0C, 2), (-0x10, count), (-0x12, sides), (-0x14, bonus)):
+                mu.mem_write(SS * 16 + BP + at, struct.pack("<h", value))
+            self.swing(mu)
+            return tuple(self.word(mu, SS * 16 + BP + at) for at in (-0x10, -0x12, -0x14))
+        for kind, small, big in ((LONG_SWORD, (1, 8, 3), (1, 12, 3)), (TWOHAND_SWORD, (1, 10, 1), (3, 6, 1)),
+                                 (DARTS, (1, 2, 0), (1, 2, 0)), (HAMMER, (1, 4, 1), (1, 4, 0)),
+                                 (ravager.MOONLIGHT_OWN, (1, 8, 2), (1, 12, 2)),
+                                 (ravager.MOONLIGHT_OWN, (2, 8, 4), (2, 12, 4))):
+            with self.subTest(kind=kind, small=small):
+                self.assertEqual(dice(kind, *small), big)
+                self.assertEqual(dice(kind, *small, large=False), small)
+                self.assertEqual(dice(kind, *small, swing=1), small)  # (set once a call)
+        self.assertEqual(dice(SHILLELAGH, 2, 4, 0), (2, 4, 0))
+        self.assertEqual(dice(SHILLELAGH, 2, 4, 0, large=False), (1, 6, 1))
 
     def test_site_table(self):
         table = self.sym["site_table"]

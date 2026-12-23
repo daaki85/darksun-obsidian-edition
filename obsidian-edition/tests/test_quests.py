@@ -108,11 +108,11 @@ class TableTests(unittest.TestCase):
         self.assertEqual(quests.status(by["isles-toma"], state(numbers={151: 0b1100})), FINISHED)
         self.assertIsNone(quests.status(by["isles-road"], state(numbers={151: 0b11})))
 
-    def named_bits(self, *folder):
-        """{(number, bit): the name FOLDER's layouts give it}."""
+    def named_bits(self, files="*.json"):
+        """{(number, bit): the name the layouts FILES give it}."""
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         named = {}
-        for path in glob.glob(os.path.join(root, *folder, "areas", "sl", "*.json")):
+        for path in glob.glob(os.path.join(root, "areas", "sl", files)):
             with open(path, encoding="utf-8") as f:
                 for name, at in json.load(f).get("flags", {}).items():
                     if isinstance(at, dict):
@@ -146,11 +146,12 @@ class TableTests(unittest.TestCase):
             "isles-ruler": (["Door opened", "Mirror passed", "Device taken"], ["Mirror passed", "Device taken"], ["Ruler fallen"]),
         })
 
-    def test_staged_draj_bits(self):
-        """Draj's quests read the flags its layouts name (draj/areas/sl, till players can go there)."""
-        self.check_bits(quests.DRAJ, self.named_bits("draj"), {
+    def test_draj_bits(self):
+        """Draj's quests read the flags its layouts name (areas/sl/draj-*.json)."""
+        self.check_bits(quests.DRAJ, self.named_bits("draj-*.json"), {
             "draj-ylakez": (["News"], [], ["Met Ylakez"]),
             "draj-basin": (["Sickness known", "Passage shown", "Met Chimali"], ["Passage shown", "Met Chimali"], ["Basin done"]),
+            "draj-golem": (["Golem broken"], [], ["Heart forged"]),
             "draj-home": (["Basin done"], [], ["Serf home"]),
             "draj-grain": (["Grain asked", "Cuetzal told", "Tally"], ["Tally"], ["Grain opened", "Balint paid"]),
             "draj-pen": (["Met Xicotencatl"], [], ["Pen freed"]),

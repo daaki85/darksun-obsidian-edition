@@ -6,15 +6,20 @@ Collapsed Tunnel (22). The route is reversible. Acts 2 to 4 go on from the
 tunnel's crawlway to the isles (36, 24, 16, 25, 37, 12 and 21):
 [the later maps](#acts-2-to-4-the-later-maps).
 
+The City of Draj, the chapter after the last battle, is beside them: seven
+files, `draj-*.json`, with [its own page](DRAJ.md).
+
 Keep the maps, stock doorway and the conversation additions together
-in this folder. The Loader builds them in every Shattered Lands game,
-and the release zip ships the eleven JSON files (this page and `trial.py`
-stay out). A later map can be staged in `grey-isles/areas/sl/` until it
+in this folder. The Loader builds the Isles and Draj in every Shattered
+Lands game. The release zip ships
+the Isles' eleven JSON files and Draj's seven (this page, `DRAJ.md` and
+`trial.py` stay out). A later map can be staged in `grey-isles/areas/sl/` until it
 is ready for play.
 
-See [The Grey Isles](../../DEVELOPMENT-AREAS.md#the-grey-isles).
+See [The Grey Isles](../../DEVELOPMENT-AREAS.md#the-grey-isles) and
+[The City of Draj](../../DEVELOPMENT-AREAS.md#the-city-of-draj).
 
-From the mod directory, check a disposable build with
+From the mod directory, check a disposable build of the Isles with
 `python areas/sl/trial.py "C:/Games/Shattered Lands"`.
 
 * Ask Laussa about the old tunnel or ask the sage about it.

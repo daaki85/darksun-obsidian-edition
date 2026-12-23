@@ -23,6 +23,7 @@ ART_BASES = {"silt-runner": (114, 432), "silt-spearman": (114, 432), "silt-leade
             "captain": (55, 54), "heir": (78, 131), "shaman": (84, 432), "young": (84, 432), "relic-trader": (284, 131)}
 OUTER_FIGURES = {"wood-golem": (35, 540), "silt-spawn": (157, 523)}
 MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-giant": (308, 370),
+                "obsidian-golem": (35, 540),  # (Draj's: the wood golem's shape in black glass)
                 "kalkin": (26, 131)}  # (Draj's Count Kalkin; the game's own 26 wears a cloak too)
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)

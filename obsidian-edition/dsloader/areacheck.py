@@ -329,7 +329,7 @@ def check(stock, layout, region):
                     effects = set(rewards(lines, node))
                     if action == "money" and effects & {"heal", "pay"}:  # (a price)
                         continue
-                    if re.search(pattern, node["text"], re.I) and action not in effects:
+                    if re.search(pattern, node.get("text", ""), re.I) and action not in effects:
                         warn(f"Warning: mentions {action} with no {action} action on any path", place)
 
     from . import areaways

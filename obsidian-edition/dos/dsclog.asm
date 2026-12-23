@@ -11967,7 +11967,8 @@ conjured_kinds db 2, 1, 5       ; (kind + 1: club, long sword, mace)
 
 ; By item type (the game's 115, then the Loader's own: 115 its short sword), the weapon kind
 ; + 1 (dsloader/specialize.py's KIND_OF_TYPE; 0 none)
-KIND_TYPES equ 159
+KIND_TYPES equ 165
+MOON_SWORD equ 164               ; (game.MOONLIGHT_TYPE: the Loader gives its type a second die at night, moonlight.py)
 kind_of_type  db 16, 14, 7, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 10, 5, 12, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0
               db 0, 3, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 11, 1, 5, 1, 13, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1
               db 15, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 9, 1, 0, 0, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0
@@ -11978,6 +11979,7 @@ kind_of_type  db 16, 14, 7, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 2, 10, 
               db 17, 18, 19, 20, 21, 22       ; (148-153: Wake of the Ravager's kinds)
               db 17, 18, 21                   ; (154-156: their metal two-handed sword, lotulis and javelin)
               db 18, 17                       ; (157, 158: the obsidian lotulis and the bone great sword)
+              db 0, 0, 0, 0, 0, 1             ; (159-163: the Chitinward, the torch, the lantern; 164 Moonlight)
 
 ; AD&D's class tables (RULE_HI_TABLES): the XP each class needs, priests' THAC0, and clerics',
 ; druids' and preservers' spell slots by level, as AD&D's Player's Handbook and Dark Sun have them
@@ -17106,28 +17108,17 @@ size_dice:                          ; (CAH_SWING's: the call's first swing with 
         mov word [bp - 0x10], 6
         inc word [bp - 0x12]
         jmp .done
-.large: cmp bx, HAMMER_TYPE
-        jne .kind
-        dec word [bp - 0x12]        ; (Spiritual Hammer: 1d4)
-        jmp .done
-.kind:  cmp bx, KIND_TYPES
-        jae .done
-        movzx si, byte [cs:bx + kind_of_type]
-        or si, si
-        jz .done
-        dec si
-        imul si, si, 3
-        push es
-        mov es, [cs:tail_seg]       ; (LARGE_DICE: the tail's)
-        movzx ax, byte [es:si + large_dice]
-        movzx cx, byte [es:si + large_dice + 1]
-        movsx dx, byte [es:si + large_dice + 2]
-        pop es
-        or ax, ax
-        jz .done
-        mov [bp - 0x0E], ax
-        mov [bp - 0x10], cx
-        add [bp - 0x12], dx
+.large: mov si, bx                  ; (its dice against the large: SL_CHANGE's, as the damage line's)
+        call sl_change
+        jc .done
+        movsx cx, dl
+        add [bp - 0x12], cx
+        or ah, ah
+        jz .done                    ; (Spiritual Hammer: 1d4, its own)
+        or al, al
+        jz .sides                   ; (Moonlight: its own count, one die by day, two at night)
+        mov [bp - 0x0E], al
+.sides: mov [bp - 0x10], ah
         call spec_of                ; (a grand master's: the next greater die, as its own dice's
                                     ;   at PROBE_SPEC_DAMAGE, which these replace)
         cmp dl, SPEC_GRAND
@@ -23502,7 +23493,7 @@ probe_names_fill:
 .out:   iret
 
 TYPE_SIZE   equ 20
-TYPES_EXTRA equ 49
+TYPES_EXTRA equ 50
 TYPES_PTR   equ 0x1669          ; DS: far pointer to the item types
 BRACERS     equ 8               ; (the bracers of defense: the ninth of them)
 ROBE        equ 25              ; (the robes: dsloader/robes.py)
@@ -31279,6 +31270,9 @@ sl_change_t:
         or al, al
         jz .none
         mov dl, [cs:bx + large_dice + 2]
+        cmp si, MOON_SWORD
+        jne .ok
+        xor al, al                      ; (Moonlight's count is the line's: one die by day, two at night)
 .ok:    pop bx
         clc
         ret

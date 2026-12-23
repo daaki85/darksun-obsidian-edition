@@ -47,7 +47,7 @@ can go on into it ([Wake of the Ravager](RAVAGER.md)).
   - [items](ITEMS.md) (spoilers): every item and where it is, and [Wake of the Ravager's items](ITEMS-RAVAGER.md)
     (spoilers), the sequel's;
   - [creatures](CREATURES.md) (spoilers): every one, its size, and whether cahulaks (two weighted heads on a rope) can tangle it;
-  - [people](PEOPLE.md) (spoilers): the mod's new people and scenes in the slave pens, the arena, on the road to the Grey Isles and on the Isles;
+  - [people](PEOPLE.md) (spoilers): the mod's new people and scenes in the slave pens, the arena, on the road to the Grey Isles, on the Isles and in the City of Draj;
   - [the game's bugs, fixed](GAME-BUGS.md) (some spoilers): every bug of the original game the mod mends;
   - [the dice log, line by line](DICE-LOG.md): how to read it, and every kind of line;
   - [how the game works, and the manual's rules](HOW-THE-GAME-WORKS.md), from its code;
@@ -95,7 +95,8 @@ them](LOADER.md#the-options-tab-at-a-glance). Most are always on.
   sold to buy back.
 - **More of Athas:** new spells, people, a quest, a last arena bout and new items ([with
   spoilers](FEATURES.md#new-content)). In Shattered Lands, a road leads from the elven slavers' camp
-  to the Grey Isles, SSI's dropped expansion, in four acts ([the Grey Isles](FEATURES.md#the-grey-isles)).
+  to the Grey Isles, SSI's dropped expansion, in four acts ([the Grey Isles](FEATURES.md#the-grey-isles)). After the last battle the party can go back to
+  the city it escaped from, for a last chapter ([the City of Draj](FEATURES.md#the-city-of-draj)).
 - **Graphics:** [class outfits](OUTFITS.md), gear on figures, shadows, dust, shining magic items, [day
   and night](FEATURES.md#day-and-night) with lights.
 - **A wide view:** both games in 16:9 on [Dark Sun Recompiled](RECOMPILED.md#the-wide-view), an alpha.
@@ -396,7 +397,9 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
      (`cliff.json`, `collapsed-tunnel.json`, `curse-ruins.json`, `druids-isle.json`, `elven-pass.json`,
      `far-sands.json`, `fear-maze.json`, `giants-isle.json`, `merchants-isle.json`, `tribe-village.json`
      and `tsalaxa-outpost.json`). The Isles use Shattered Lands' areas 1, 12, 16, 19, 20, 21, 22, 24,
-     25, 36 and 37, so a layout of yours for one of them is left out. The Loader's
+     25, 36 and 37, so a layout of yours for one of them is left out. The City of Draj has seven
+     (`draj-fields.json`, `draj-market.json`, `draj-pens.json`, `draj-pyramid.json`, `draj-sewers.json`,
+     `draj-teaquetzl.json` and `draj-villa.json`), for areas 11, 38, 40, 41, 46, 47 and 48. The Loader's
      line "Started without ..." names what it left out. Move yours to another free area.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.
@@ -417,7 +420,8 @@ fuller starting gear and much of the new content come only with a new game, and 
 areas the save hasn't been to. The road to the Grey Isles opens in an older save too. A save made on
 the elven slavers' map needs the party to leave it and come back first. You can save on the
 Grey Isles' maps as well: their people, doors and talk keep the same numbers from one release to the next, so
-the save still finds them after an update.
+the save still finds them after an update. The City of Draj opens in an older save too, once its last battle is won.
+A save made in Teaquetzl, the fields, the sewers or the slave pens needs the party to leave the map and come back first.
 
 A save made with a newer version may not load in an older one: one made with 2.18.0 or later doesn't
 load in 2.17 or earlier. Each release that changed what a save holds explains this in [its release

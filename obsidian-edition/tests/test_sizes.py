@@ -19,6 +19,7 @@ SS, BP, GAME_DS = td.SS, td.BP, td.GAME_DS
 RULE = 16384  # RULES_HI's RULE_HI_SIZE
 LONG_SWORD, MACE, AXE, STAFF = 41, 20, 22, 3  # (types of those kinds: DSCLOG's KIND_OF_TYPE)
 GYTHKA = game.GYTHKA_TYPE
+MOONLIGHT = game.MOONLIGHT_TYPE  # (moonlight.py: one die by day, two at night)
 
 
 def load_tests(loader, tests, pattern):
@@ -154,8 +155,10 @@ class SizeTests(tc.CahulaksTests):
         for change in (dict(index=1), dict(item=-1)):
             self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8, **change), (1, 8, 0), change)
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8, index=2, made=2), (1, 12, 0))
+        self.assertEqual([self.dice(MOONLIGHT, count=n, sides=8) for n in (1, 2)], [(1, 12, 0), (2, 12, 0)])
         self.large(20, False)
         self.assertEqual(self.dice(LONG_SWORD, count=1, sides=8), (1, 8, 0))
+        self.assertEqual(self.dice(MOONLIGHT, count=2, sides=8), (2, 8, 0))
         self.assertEqual(self.dice(sizes.SHILLELAGH_TYPE), (1, 6, 1))
         self.assertEqual(self.dice(sizes.HAMMER_TYPE, count=1, sides=4, bonus=1), (1, 4, 1))
 
@@ -273,6 +276,8 @@ class SizeTests(tc.CahulaksTests):
         weapon whose large dice are its own; the rule's bit clear as on."""
         box = lambda text, kind, **kw: self.pre(text, kind, box=True, x=13, **kw)[0]
         self.assertEqual(self.pre("1D8-1", LONG_SWORD, box=True, x=13), ("1D8-1/1D12-1", 0x2F, 0x1234, 0x7FE))
+        self.assertEqual(box("1D8+2", MOONLIGHT), "1D8+2/1D12+2")
+        self.assertEqual(box("2D8+4", MOONLIGHT), "2D8+4/2D12+4")
         self.assertEqual(box("1D6+1", MACE), "1D6+1/1D6")
         self.assertEqual(box("1D4+1", sizes.HAMMER_TYPE), "1D4+1/1D4")
         self.assertEqual(box("1D6+12", MACE), "1D6+12/1D6+11")

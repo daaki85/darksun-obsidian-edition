@@ -117,7 +117,7 @@ head. The number before the slash is the body's walking picture, the one after i
 | 48 / 49, Blind One | `ruler` |
 | Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
 | 563 / 564, bald man with an axe | `salt-guard` |
-| 1131 / 1132, boulder walker | `wood-golem` |
+| 1131 / 1132, boulder walker | `wood-golem`, `obsidian-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
 | 162, sick patient in his bed | `heir` |
 
@@ -126,6 +126,8 @@ warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue
 in his hand, where the game's own swordsman of this body (980 / 981) holds his. His head with its headcloth is 7 pixels wide and 7
 high, as the captain's is, and centred over the neck: a bigger one looks set on the wrong body.
 
+`obsidian-golem` (Draj's) is the wood golem in black glass: each shade of its bark and moss is one of the greys of the
+game's own obsidian weapons (208 to 217), with their blade blue (162) for the glints, and the twigs at its edge are gone.
 `kank` is drawn from nothing, as the Campaign Setting (Revised) describes it: a giant black ant with a head, a waist
 and a hanging abdomen, six long legs and pincers. Its shell has the greys of the game's spider and scorpion (1312, 2159),
 and its legs are the spider's: black, with a thin light along the top. `heir` and `survivor` toss and turn with the sick
