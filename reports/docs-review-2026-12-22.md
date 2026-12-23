@@ -69,7 +69,7 @@ Done the same way, once the Isles' four acts had merged, and brought level with 
 - **The area editor**: 38 of its 44 steps carried out in the editor, 193 labels compared (10 wrong). New: a table of every
   script instruction, one of every JSON key, and how to delete an area or keep one through an update.
 - **Developer pages**: 7,887 names, 451 layout keys and 258 modules looked up (18 wrong).
-- **Pictures**: all 143 opened, 28 out of date. 23 were retaken and two of the Isles are new.
+- **Pictures**: all 143 opened. 31 of the mod's and two of Recompiled's were retaken, and two of the Isles are new.
 - **Bugs found and fixed by their own threads**: Celgor's figure in the opening show, loot for an empty chest, a player's
   map pushing out the mod's (#1364); the heir's cure lost once the ruler was dead, the pens' key, the Isles' items in
   Wake of the Ravager (#1359).
