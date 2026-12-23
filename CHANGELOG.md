@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Quest checks read right, deleted saves stay deleted** (both games, branch `claude/quest-bits-and-deleted-saves`). **Fixed**: the area
+editor's What's here gave a script's test for every one of several bits the same words as its test for any one of them (#1468). It now
+says "every bit of 3 in saved number 56 is set", or "any bit of 3". With a data folder (RecompLauncher), a save deleted in Dark Sun
+Recompiled no longer comes back from the game's folder at the next start (its issue #343).
+
 **The walls' shade redrawn** (Wake of the Ravager, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
 helper lays beside walls came from the walk map's squares: too short for these walls, stepped at its ends, over the bushes, and
 on top of the shade most of the sequel's areas have painted in. It is now drawn only in the three areas that need it (Tyr, the

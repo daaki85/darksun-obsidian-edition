@@ -30,6 +30,21 @@ def folder(game_dir: Optional[str]) -> Optional[str]:
     return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir)])
 
 
+def gone(path: str, own: str) -> bool:
+    """Whether the player deleted the game folder's save PATH in the game: Dark Sun Recompiled leaves the file
+    there and writes a note in OWN, the saves' own folder, with the size and time of the copy it is about."""
+    note = find_file(own, os.path.basename(path) + ".deleted")
+    if note is None:
+        return False
+    try:
+        with open(note, encoding="ascii") as f:
+            size, when = map(int, f.read().split())
+        found = os.stat(path)
+    except (OSError, ValueError):
+        return False
+    return (size, when) == (found.st_size, int(found.st_mtime))
+
+
 def bring(game_dir: str) -> str:
     """Where the saves of the game in GAME_DIR are, with the game folder's saves and rosters copied there
     first if it is a folder of their own and lacks them: the Loader changes some of them before the game
@@ -42,7 +57,7 @@ def bring(game_dir: str) -> str:
     os.makedirs(own, exist_ok=True)
     for path in ravager.sheet_files(game_dir):  # (both games name their saves and rosters alike)
         name = os.path.basename(path)
-        if find_file(own, name) is None:
+        if find_file(own, name) is None and not gone(path, own):
             with open(path, "rb") as f:
                 data = f.read()
             to = os.path.join(own, name.upper())
