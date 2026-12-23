@@ -989,6 +989,21 @@ class Editor:
         box.bind("<Button-1>", edit)
         self.menu.show(window)
 
+    @staticmethod
+    def door_numbers(label, text):
+        """The numbers typed in the Doorway window's box called LABEL."""
+        name, _, wanted = label.partition(" (")
+        needs = {"": (1, "one number"), "x y)": (2, "two numbers: x and y"),
+                 "x y width height)": (4, "four numbers: x, y, width and height")}
+        count, words = needs[wanted]
+        try:
+            numbers = list(map(int, text.split()))
+        except ValueError:
+            numbers = []
+        if len(numbers) != count:
+            raise ValueError(f"{name} needs {words}")
+        return numbers
+
     def door(self):
         if not self.layout:
             return
@@ -1011,7 +1026,7 @@ class Editor:
                 self.layout.pop("door", None)
             else:
                 try:
-                    door = {k: list(map(int, v.get().split())) for k, v in inputs.items()}
+                    door = {k: self.door_numbers(fields[k], v.get()) for k, v in inputs.items()}
                     door["from"], = door["from"]
                     if door["from"] == values["from"]:  # ("cleanup", which has no box here, is for that neighbour)
                         door = {**values, **door}
