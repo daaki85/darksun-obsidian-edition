@@ -181,7 +181,7 @@ items](PLAYER-GUIDE.md#new-items) says what they are).
 |---|---|---|---|---|
 | ![](docs/items/shimmer-armor.png) | Leather | Shimmer Armor | +3, Free Action on its wearer while worn | Dakaren |
 | ![](docs/items/drake-armor.png) | Leather | Drake Armor | +1, Resist Cold on its wearer while worn | the Wyvern Master |
-| ![](docs/items/inixhide.png) | Leather | ***Inixhide*** | Leather Chest Armor +1: the leather's AC, +1 | worn by **Legcrusher**, the pens' half-giant |
+| ![](docs/items/inixhide.png) | Leather | ***Inixhide*** | Leather Chest Armor +1: the leather's AC, +1 | worn by **Legcrusher**, the pens' half-giant; a second worn by House Tsalaxa's **captain** in the Grey Isles' outpost, if his guards turn on the party |
 | ![](docs/items/tanelyvs-chest-armor.png) | Metal | Tanelyv's Armor | no plus (AC 4 better: the chain chest's is 2) | the spirit Tanelyv's gift in the Wyrm Temple (with the arm and leg pieces), once Balkazar is dead |
 | ![](docs/items/chitinward.png) | none (chitin) | ***Chitinward*** | a thri-kreen's alone: chest armour, no plus, 1 better than none; [the Chitinward](#the-chitinward) | worn by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)) |
 | ![](docs/items/silk-armor.png) | none | Silk Armor | +2 | the Outcast's gift in Undermountain, once the party has ended the curse, unless it has killed the dark spiders of Darkhold |
@@ -205,7 +205,7 @@ items](PLAYER-GUIDE.md#new-items) says what they are).
 | ![](docs/items/helm-of-might.png) | Leather | Helm of Might | STR +1 | a reward in the party's hut in Teaquetzl, once Cedrilte joins the alliance (with Arrows +3, a bracelet and a pear) |
 | ![](docs/items/leather-helm.png) | Leather | Leather Helm +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl; Dessalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/helm-of-contemplation.png) | Metal | Helm of Contemplation | Gaze Reflection on its wearer while worn | the Warren Chief |
-|  | Metal | ***Grey's Scale*** (the helm) | a metal helm, AC 1, +2: 3 better | found plain in the Grey Isles' ruins of the curse; the **Druid** enchants it with earth, water, wind and fire |
+|  | Metal | ***Grey's Scale*** (the helm) | a metal helm, AC 1, +2: 3 better | found plain in the tomb in the Grey Isles' ruins of the curse; the **Druid** enchants it with earth, water, wind and fire |
 | ![](docs/items/arrowbane.png) | none (not armour) | ***Arrowbane*** | a silver circlet: Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them); worn on the head, not armour | in the locked locker by the wreck on the Grey Isles' **Cliff** (the Skimmer Key opens it, or a thief) |
 | ![](docs/items/sunking-crown.png) | none (not armour) | ***Sunking Crown*** | a gold crown: Protection from Evil on its wearer while worn; worn on the head, not armour | worn by **Keldar**, the templar of Dagolar's tunnels |
 
@@ -293,9 +293,9 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/club.png) | club | wood | Weapon Merchant | Warren Chief, Churrr, Tari (the high warren's three gate guards' are the mod's), Skull Guardian, Worshipper, Low Warren Thug, the Trustee, the warren chief's daughter and Mow (the mod's), Guard, a dead body in the arena, a chest in the Wyrm Belly, a weapon rack in the Subterranean Temple; "Striker", a plain club, on the ground in the Lower Castle | — |
 | ![](docs/items/bone-dagger.png) | dagger | bone | Jark, Weapon Merchant | Defiler, Dinos, Jasmine, the Sage, the arena's Announcer, the arena's champions (the defiler) | **new**: 1d4: the only dagger a water cleric can use; a water cleric's starting dagger |
 | ![](docs/items/metal-dagger.png) | dagger | metal | — | Tobrian | **new**: the game's dagger, in metal |
-| ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku | — |
+| ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku, a body in the thorn maze on the Grey Isles' Druid's isle | — |
 | ![](docs/items/stone-dagger.png) | dagger | stone | Jark, Weapon Merchant | Balkazar, Dagolar, Wyrmias, Tobrian, Villager, Linara, Maris, a chest in Dagolar's tunnels, on the ground in the Wyrm School (the Hermit's is Nightsliver with the mod), the final battle's Psionicist (the mod's) | — |
-| ![](docs/items/bone-short-sword.png) | short sword | bone | Jark, Weapon Merchant | Renegade, Mirlon, Demothi, the arena's champions (the halfling) | **new**: 1d6 |
+| ![](docs/items/bone-short-sword.png) | short sword | bone | Jark, Weapon Merchant | Renegade, Mirlon, Demothi, the arena's champions (the halfling), Runner Leader (the Grey Isles) | **new**: 1d6 |
 | ![](docs/items/metal-short-sword.png) | short sword | metal | Weapon Merchant | — | **new**: 1d6: Shadowseeker without the plus |
 | ![](docs/items/obsidian-short-sword.png) | short sword | obsidian | Jark, Weapon Merchant | Chaero | **new**: 1d6 |
 | ![](docs/items/bone-mace.png) | mace | bone | Jark, Weapon Merchant | Wyvern Master, Krikor, Templar, a chest in the Wyrm Belly, a chest in Dagolar's tunnels | — |
@@ -310,7 +310,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/metal-pick.png) | pick | metal | Weapon Merchant | — | **new**: the game's pick, in metal; 1d6+1, the footman's pick (2d4 against a large target with [Creature size](FEATURES.md#creature-size)) |
 | ![](docs/items/stone-pick.png) | pick | stone | — | on the ground in the Hot Springs (two); a starting weapon | 1d6+1, the footman's pick (the game's 1d4+1); 2d4 against a large target with [Creature size](FEATURES.md#creature-size) |
 | ![](docs/items/quarterstaff.png) | quarterstaff | wood | Jark, Weapon Merchant | Mikquetzl, Troop Leader, Dakaren, Dagolar, Wyrmias, Hermit, Father Garyn, Notaku, the Druid of the Steaming Waters and Balkazar's image (the mod's), a weapon rack in the Lower Castle, a skeleton in the Undermountain, a chest, a weapon rack in the slave pens | — |
-| ![](docs/items/bone-polearm.png) | polearm | bone | Weapon Merchant | a weapon rack in the Lower Castle, a weapon rack in the slave pens, one of the arena's Silt Runners, Legcrusher in the slave pens (the mod's) | reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), held with no other weapon (a shield is fine) |
+| ![](docs/items/bone-polearm.png) | polearm | bone | Weapon Merchant | a weapon rack in the Lower Castle, a weapon rack in the slave pens, one of the arena's Silt Runners, Legcrusher in the slave pens (the mod's), House Guard and the Silt Runners with a javelin (the Grey Isles) | reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), held with no other weapon (a shield is fine) |
 | ![](docs/items/metal-polearm.png) | polearm | metal | — | Zeefram, the Subterranean Temple's gate guard | **new**: the game's polearm, in metal; an earth cleric's starting polearm; reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), as the bone one |
 | ![](docs/items/gythka.png) | gythka | bone | Jark, Weapon Merchant | Guardian, the arena's Tohr-kreen (the mod's: its picture holds one) | — |
 | ![](docs/items/cahulaks.png) | cahulaks | bone | Weapon Merchant | Wild Mul (the mod's), the dead body by the arena's stone arch, in place of the game's plain gythka (the mod's, with the champions' bout) | — |
@@ -325,7 +325,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/lotulis.png) | lotulis | stone | Weapon Merchant | Drajian Guard, a Templar in the slave pens | **new**, from Wake of the Ravager: 1d10, 1d12 against a large target; two-handed; a specialist strikes a second foe ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
 | ![](docs/items/double-spear.png) | double spear | wood | The relic trader in the market of the Grey Isles' merchants' isle | the arena's Gladiators (two of the three) | **new**, from Wake of the Ravager: 1d8; two-handed; gladiators only, as in the sequel; a specialist strikes a second foe at 1 less damage ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
 | ![](docs/items/trikal.png) | trikal | wood | The relic trader in the market of the Grey Isles' merchants' isle | one of the arena's three Gladiators | **new**, from Wake of the Ravager: 1d10; two-handed; gladiators only, as in the sequel; a specialist's hit trips ([trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)); reaches two squares as a polearm ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) |
-| ![](docs/items/javelin.png) | javelin | obsidian | Weapon Merchant, Bowyer | Village Hero, Elite Guard (in place of the bow), one of the arena's Silt Runners | **new**, from Wake of the Ravager: 1d6, thrown from the missile slot as the chatkcha |
+| ![](docs/items/javelin.png) | javelin | obsidian | Weapon Merchant, Bowyer | Village Hero, Elite Guard (in place of the bow), one of the arena's Silt Runners, some Silt Runners (the Grey Isles) | **new**, from Wake of the Ravager: 1d6, thrown from the missile slot as the chatkcha |
 | ![](docs/items/metal-great-sword.png) | two-handed sword | metal | The relic trader in the market of the Grey Isles' merchants' isle | the arena's champions (the half-giant) | **new**: the two-handed sword, in metal |
 | ![](docs/items/metal-lotulis.png) | lotulis | metal | The relic trader in the market of the Grey Isles' merchants' isle | — | **new**: the lotulis, in metal |
 | ![](docs/items/obsidian-lotulis.png) | lotulis | obsidian | Melkor (Gedron) | — | **new**: the lotulis, in obsidian: a fire cleric's too |
@@ -342,24 +342,24 @@ off AC 10 (the game's own numbers; a character's AC adds up its pieces).
 
 | Worn on | Material | Item | AC better by | Sold by | Carried by, or found in | Notes |
 |---|---|---|---|---|---|---|
-| Chest | leather | Leather Chest Armor | 1 | Jark, Armor Merchant | Warren Chief, Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Tari, Skull Guardian, Worshipper, Low Warren Thug, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Drajian Guard, Council Member, Notaku, Renegade, Wild Mul, Village Hero, Kalinin, Merzol's Gladiators, Mirlon, Demothi, Seref, the Rogue Shaman and the high warren's guards (the mod's), the arena's champions (the halfling, the elf), the White Sand Outlaws, Arant's lazy guard (the mod's) | — |
+| Chest | leather | Leather Chest Armor | 1 | Jark, Armor Merchant | Warren Chief, Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Tari, Skull Guardian, Worshipper, Low Warren Thug, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Drajian Guard, Council Member, Notaku, Renegade, Wild Mul, Village Hero, Kalinin, Merzol's Gladiators, Mirlon, Demothi, Seref, the Rogue Shaman and the high warren's guards (the mod's), the arena's champions (the halfling, the elf), the White Sand Outlaws, Arant's lazy guard (the mod's), House Guard (the Grey Isles) | — |
 | Chest | bone | Ring Chest Armor | 1 | Armor Merchant | Mikquetzl, Uzoma | — |
 | Chest | bone | Brigandine Chest Armor | 2 | Jark, Armor Merchant | Arant, Keldar, Templar, Chaya, Caravan Master, Chahl, Father Garyn, Elven Leader | — |
 | Chest | bone | Scale Chest Armor | 2 | Jark | Templar, Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | — |
 | Chest | metal | Chain Chest Armor | 2 | — | Shadow King, Army Commander, a skeleton in the Undermountain | — |
-| Arms | leather | Leather Arm Armor | 1 | Armor Merchant | Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Notaku, Village Hero, Kalinin, Seref (the mod's), the arena's champions (the halfling, the elf), Hototo, Dagger, Arant's lazy guard (the mod's) | — |
+| Arms | leather | Leather Arm Armor | 1 | Armor Merchant | Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Notaku, Village Hero, Kalinin, Seref (the mod's), the arena's champions (the halfling, the elf), Hototo, Dagger, Arant's lazy guard (the mod's), House Guard and Captain (the Grey Isles) | — |
 | Arms | bone | Ring Arm Armor | 1 | Armor Merchant | Wyvern Master, Mikquetzl | — |
 | Arms | bone | Brigandine Arm Armor | 1 | Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader, Gladiator, Uzoma | — |
 | Arms | bone | Scale Arm Armor | 1 | Jark | Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new** placement |
 | Arms | metal | Chain Arm Armor | 2 | — | Templar, Army Commander, a chest in the Undermountain | — |
-| Legs | leather | Leather Leg Armor | 1 | Armor Merchant | Warren Chief, Churrr, Ranger, Skull Guardian, Worshipper, Mayor of Gedron, Council Member, Notaku, Village Hero, a chest in the Upper Castle, the arena's champions (the halfling, the elf), Scar (the mod's) | — |
+| Legs | leather | Leather Leg Armor | 1 | Armor Merchant | Warren Chief, Churrr, Ranger, Skull Guardian, Worshipper, Mayor of Gedron, Council Member, Notaku, Village Hero, a chest in the Upper Castle, the arena's champions (the halfling, the elf), Scar (the mod's), House Guard and Captain (the Grey Isles) | — |
 | Legs | bone | Ring Leg Armor | 1 | Jark, Armor Merchant | Mikquetzl | — |
 | Legs | bone | Brigandine Leg Armor | 1 | Jark, Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader | — |
 | Legs | bone | Scale Leg Armor | 1 | Jark | Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new** placement |
 | Legs | metal | Chain Leg Armor | 1 | Armor Merchant | Army Commander, a skeleton in the Upper Castle | — |
 | Head | leather | Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | Armor Merchant, Kel (who sells it as Dapartea's Helm) | Kurzak, a chest in the Upper Castle, a chest in the slave pens, a bag in the slave pens, the arena's champions (the halfling, the elf), Scar (the mod's) | **new** placement |
 | Head | bone | Bone Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | — | a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new**: the bone scale set's helm, worn by those who can wear the armour (not thieves) |
-| Hand | wood | Shield | 1 | — | Wyvern Master, Arant, Chaya, Elven Leader, Templar, a chest in the slave pens | — |
+| Hand | wood | Shield | 1 | — | Wyvern Master, Arant, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader (the Grey Isles) | — |
 | Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf) | — |
 
 The game has the bone scale set but places only its chest piece. The mod puts
@@ -397,13 +397,13 @@ of (a two-handed sword, the lotulis, double spear and trikal, the javelin and da
 of Teaquetzl and the Grey Isles' merchants' isle, and on people of the like: the arena's gladiators, the
 Drajian Guards, a Templar in the slave pens, the Silt Runners, the White Sand Outlaws, Teaquetzl's Village Heroes and
 Elite Guards. Each has a [weapon spec](WEAPON-SPECS.md) of its own. Three come in metal too (a
-two-handed sword and a lotulis at Melkor's in Gedron, a javelin on the slave pens' weapon rack), and
-there are an obsidian lotulis for fire clerics and a bone great sword for water clerics (at Melkor's
-too). Magic ones come along the way through the game, the weaker early (where each is: [weapons](#weapons),
+two-handed sword and a lotulis at the merchants' isle, a javelin on the slave pens' weapon rack), and
+there are an obsidian lotulis for fire clerics and a bone great sword for water clerics (at Melkor's in
+Gedron). Magic ones come along the way through the game, the weaker early (where each is: [weapons](#weapons),
 [missile weapons](#missile-weapons-and-ammunition)).
 
 **What the Grey Isles' foes carry.** The people the party fights there drop what they fight with. The silt runners'
-spearmen carry an obsidian javelin (1d6, thrown, a new item) and a bone polearm. Their leaders carry a bone short sword and
+spearmen carry an obsidian javelin (1d6, thrown) and a bone polearm. Their leaders carry a bone short sword and
 a wooden shield. The outpost's house guards and the pens' guard carry bone polearms and wear leather on chest, arms and
 legs, which is all their AC; the house's captain wears a second Inixhide with leather arms and legs and swings Headsman, a great axe +2. Some runners, guards and ssurran
 raiders carry a guava or grapes, as the slave pens' templar does. The people the party only talks to carry nothing
@@ -423,8 +423,8 @@ the roll.
 
 | Item | Worn | Shattered Lands | Wake of the Ravager |
 |---|---|---|---|
-| ![](docs/items/torch.png) Torch | A hand (either) | Melkor in Gedron, the Bowyer and the Armor Merchant in Teaquetzl, 1 base coin; one in the slave pens' chest | Notaku and the Salespersons in Tyr and the mines' Receptionist, 1 base coin; one on the Urik team's dead in the Crypt |
-| ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, the Bowyer and the Armor Merchant, 10 base coins; one in the crate at the camp in the Grey Isles' Far Sands | Notaku, the Salespersons and the Receptionist, 10 base coins; one in the crate in the deepest mine |
+| ![](docs/items/torch.png) Torch | A hand (either) | Melkor in Gedron, the Bowyer and the Armor Merchant in Teaquetzl, the relic trader on the Grey Isles' merchants' isle, 1 base coin; one in the slave pens' chest, one in a crate in the Grey Isles' Collapsed Tunnel | Notaku and the Salespersons in Tyr and the mines' Receptionist, 1 base coin; one on the Urik team's dead in the Crypt |
+| ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, the Bowyer, the Armor Merchant and the relic trader, 10 base coins; one in the crate at the camp in the Grey Isles' Far Sands | Notaku, the Salespersons and the Receptionist, 10 base coins; one in the crate in the deepest mine |
 | ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)) and a skeleton in the cove on the Grey Isles' giants' isle, 500 base coins | the crate in the deepest mine, 500 base coins |
 
 People carry them too: about one in three of a band of raiders, slavers, guards or Draxans at night,
@@ -477,6 +477,7 @@ dearest, the Wand of Missiles, is 65,000):
 | Warden's Helm (the sequel's) | 30,000 |
 | Chitinward | 1,500, as plain metal chest armour (the sequel's greater, +1 with Free Action, 8,000, as the game's Drake Armor) |
 | Chitinward Arms, Chitinward Legs | 3,000 each, as plain metal arm and leg armour (the sequel's greater, +1, 6,000) |
+| Grey's Scale's chest and helm (the Druid's) | 40,000 and 30,000 |
 | Arrowbane | 30,000 |
 | Sunking Crown | 40,000 |
 | Girdle of Back Defense | 25,000 |
@@ -521,7 +522,7 @@ counts it as armour, every piece of it worn, is a thri-kreen gladiator's armour 
 The lesser set is spread over Shattered Lands' thri-kreen foes: the chest is worn by the
 champions' Tohr-kreen, so it is there only in a game where the [champions'
 bout](PEOPLE.md#the-champions-bout) happens; the arms are carried by the Guardian, the
-thri-kreen in the Wyrm School, with Ironbulwark; the legs by the Gemfields thri-kreen
+thri-kreen in the Wyrm School; the legs by the Gemfields thri-kreen
 with Skycutter. A party
 [taken to the sequel](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps
 its lesser pieces as they are, with their green shell; the sequel's greater set is a second, better
@@ -623,13 +624,13 @@ first: **Leather Inixhide**, **Metal +1 Shadowseeker** in the item box.
 tells the story of every one of the mod's magic items in [Every magic
 item](#every-magic-item) when the party carries it, but for the plain Gythka +2, the
 Cahulaks +1 and +2, [the sequel's weapon kinds](#the-mods-new-items) (great swords, lotulis,
-double spears, trikals, javelin and darts), the Chitinward, the Boots of Speed, the two girdles, the
+double spears, trikals, javelin and darts), the Druid's two pieces of Grey's Scale, the Chitinward, the Boots of Speed, the two girdles, the
 Amulet of Magic Resistance, the spell arrows and Celgor's scrolls. The story is in the
 menu the game would put the item in (swords, weapons,
 rings, armor, shields, clothes or other items), before "Nothing". As with the
 game's own, one story for each kind: the five pairs of bracers share one, and
 so do both rings of protection. The pieces of [the Warden's Plate](#the-wardens-plate) a game from
-before 2.21.8 may hold each tell a part of Haldren's, the last of the Wardens.
+before 2.22.0 may hold each tell a part of Haldren's, the last of the Wardens.
 
 Two of the game's own stories now say what the item does (always, a fix of the
 game's text): the **Quicksilver Glove** (his menus called it "Quicksilver
@@ -686,7 +687,7 @@ item of the same material and plus in these tables.
 | Tanelyv's Armor (metal, no plus) | 0% | 40% (needs 13) |
 | Silk Armor +2 (no material: cloth's) | 0% | 55% (needs 10) |
 | ***Chitinward*** (none, chitin: cloth's) | 0% | 45% (needs 12) |
-| Drake Armor +1, Shimmer Armor +3, the sequel's ***Warden's Chest*** +1 and ***Chitinward*** +1 (each with a power) | 100% | 100% (the game's) |
+| Drake Armor +1, Shimmer Armor +3, ***Grey's Scale*** +2 (the chest), the sequel's ***Warden's Chest*** +1 and ***Chitinward*** +1 (each with a power) | 100% | 100% (the game's) |
 | ***Ashen Robe*** (cloth, +1) | 0% | 50% (needs 11) |
 | ***Veiled Robe*** (cloth, +2) | 0% | 55% (needs 10) |
 
