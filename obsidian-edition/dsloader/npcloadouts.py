@@ -12,6 +12,7 @@ SL = {
     10: (("sl-1750-quarterstaff", ()),),
     14: (("sl-724-staff", ()),),
     16: (("sl-258-mace", ()),),
+    17: (("sl-1448-quarterstaff", ()),),
     18: (("sl-980-polearm", (128,)), ("sl-980-quarterstaff", (3,))),
     19: (("sl-2155-dagger", (139,)),),
     20: (("sl-724-great-sword", (158,)),),
@@ -37,6 +38,7 @@ SL = {
     63: (("sl-1742-club", ()),),
     64: (("sl-1742-club", ()),),
     65: (("sl-1712-axe-club", (119,)),),
+    72: (("sl-724-quarterstaff", ()),),  # Balkazar's image
     74: (("sl-987-long-sword-wood-shield", ()),),
     75: (("sl-559-long-sword-long-sword", ()),),
     77: (("sl-280-dagger", (136,)),),
@@ -98,6 +100,7 @@ SL = {
     216: (("sl-750-gythka-metal-shield", (44, 141)), ("sl-750-gythka", (44,))),
     220: (("sl-150-long-sword", ()),),
     223: (("sl-1118-polearm", (128,)),),
+    228: (("sl-559-quarterstaff", ()),),
     229: (("sl-239-great-axe", (137,)),),
     242: (("sl-1742-club", ()),),
     243: (("sl-1712-club-mace", (46,)),),
