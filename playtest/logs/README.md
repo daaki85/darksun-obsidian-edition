@@ -871,6 +871,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-arena-new-creatures.md) | Our creatures in the arena: the silt runner pair beaten on the second trip, a random wave with a Floater, all eight in a test fight; any visit's fight reached in under two minutes |
 | [2026-12-22](2026-12-22-draj-way-in.md) | The way into Draj after the last battle: the serf, the sewers' pipe, the exits, the quiet arena |
 | [2026-12-22](2026-12-22-draj-market.md) | Draj's market by day and by night: its people, shops, guards and their alarm |
+| [2026-12-22](2026-12-22-draj-pens-villa-pyramid.md) | Draj's old slave pens after the war, the villa of House Tsalaxa and the king's pyramid |
 | [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
 | [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
 | [2026-12-22](2026-12-22-isles-people-gear.md) | The Grey Isles foes geared: the Far Sands raid fought by Computer Control, the runners clawing and biting, the leader sword and shield, the spearmen polearms; the javelin looted |

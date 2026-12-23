@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Draj's old slave pens, House Tsalaxa's villa and the king's pyramid have their people** (City of Draj, parts 3 to 5,
+branch `claude/draj-villa`; kept out of players' games). **New**: Balint's hidden grain and three buyers for his tally, a
+tunnel out of the city, a hidden school, the pens' last captives, the Veiled Alliance under the pyramid, the queen's
+bargain and the basin that feeds the king. The Great Sword +3 moves from Balkazar's chest to the villa once the chapter
+opens. **Fixed: new areas** (both games): a scene that stands in for one of the game's ends as it did and gets a script of
+its own where there is no room, new people come to the game's own maps on every arrival, and a pen's gate is called one.
+**New: the area editor**: an encounter of several groups, a fight that calls other groups, `voice`, `hurt`, `remove`, an
+`empty` line for a searched chest, and people taken off a map for good once a test holds.
+
 **Draj's market has its people** (City of Draj, part 2, branch `claude/draj-market`; kept out of players' games). **New**: by
 day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
 **Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the

@@ -1,12 +1,15 @@
 """The way into Draj once the war is won: the game's own yes/no numbers, questions, and the staged maps that use them."""
 import json
 import os
+import shutil
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areaart, areas, areastory, areaeditstory  # noqa: E402
+from dsloader import areaart, areas, areastory, areaeditstory, launch  # noqa: E402
 from tests.test_areahooks import GAMES, build, ops  # noqa: E402
 
 DRAJ = Path(__file__).resolve().parents[1] / "draj" / "areas" / "sl"
@@ -37,15 +40,21 @@ class Editor(unittest.TestCase):
 
 
 class Maps(unittest.TestCase):
-    def test_all_five_ship_together(self):
+    def test_they_all_ship_together(self):
         for name, layout in MAPS.items():
-            self.assertEqual({name, *layout["requires"]}, set(MAPS), name)
+            # (the villa's master is the Isles patriarch's brother, and asks what the party found there)
+            isles = {"merchants-isle.json"} if name == "draj-villa.json" else set()
+            self.assertEqual({name, *layout["requires"]}, set(MAPS) | isles, name)
 
     def test_nothing_opens_before_the_war_is_won(self):
         # The maps themselves can only be reached by the pipe. What stands on the game's own maps asks first.
         self.assertTrue(all(t["if"] == WAR_WON for t in MAPS["draj-sewers.json"]["triggers"]))
         self.assertEqual(MAPS["draj-teaquetzl.json"]["encounter"]["if"], WAR_WON)
-        self.assertTrue(all(h["if"] == WAR_WON for h in MAPS["draj-market.json"]["hooks"]))
+        self.assertTrue(all(h["if"] == WAR_WON for name in ("draj-market.json", "draj-pens.json")
+                            for h in MAPS[name]["hooks"]))
+        self.assertTrue(all(WAR_WON in (e["if"] if isinstance(e["if"], list) else [e["if"]])
+                            for e in MAPS["draj-pens.json"]["encounter"]))
+        self.assertTrue(all(s["if"] == WAR_WON for s in MAPS["draj-pens.json"]["shifts"]))
 
     def test_every_way_leads_back_and_clear_of_a_trigger(self):
         by_area = {layout["area"]: layout for layout in MAPS.values()}
@@ -92,6 +101,22 @@ class Game(unittest.TestCase):
         before = stock.region(11)["ETAB", 11]
         areastory.compile_story(imports, region, dict(stock.scripts))
         self.assertEqual(len(region["ETAB", 11]), len(before))
+
+    def test_a_start_takes_them_all_in(self):
+        """The Loader's own start on the real files, with these beside the maps it ships: its patches fill the arena's
+        script (GPL 2) almost to the engine's limit, and once that left out all seven (2026-12-22)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            layouts, dos = Path(tmp, "areas"), Path(tmp, "dos")
+            shutil.copytree(areas.LAYOUTS, layouts)
+            dos.mkdir()
+            for path in DRAJ.glob("*.json"):
+                shutil.copy(path, layouts / "sl")
+            self.addCleanup(areas.LEFT_OUT.clear)
+            with mock.patch.object(areas, "LAYOUTS", layouts), mock.patch.object(launch, "DOS_DIR", str(dos)):
+                self.assertIsNone(launch.prepare_patched_game(GAMES["sl"], {}))
+            self.assertEqual(areas.LEFT_OUT, [])
+            for layout in MAPS.values():
+                self.assertTrue((dos / f"RGN{layout['area']:02X}.GFF").exists(), layout["name"])
 
 
 if __name__ == "__main__":

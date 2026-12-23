@@ -263,7 +263,10 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
 * `hooks` run actions before a command of a stock script, in both games:
   `{"script":62,"before":2647,"if":"Pact","actions":[...]}`. `before` is the
   offset **Read scripts** shows, or a line's exact words when the script says
-  it once. `"instead":true` ends the stock scene after the actions.
+  it once. `"instead":true` ends the stock scene after the actions, the way the part it stands in for ends: 31h ends
+  everything, the area's arrival too, while 19h or 15h goes back to what called it (`areahooks.ending`). When the stock
+  script has no room for such a scene (11,376 bytes is the engine's limit, and the Loader's own patches fill the arena's
+  GPL 2 to 11,302), it goes in a script of its own.
 * `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}` creates
   a group's custom figures on the map the party is on, with 25h, one square
   each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`
@@ -283,6 +286,10 @@ live in `far-sands.json`. The arch in `cliff.json` leads north into
     how many went, so those the party has killed stay dead. The rest take
     the first squares of the list. Without it the dead come back too.
     One person alone needs no counter.
+  * With no `hours` but an `if` or `unless`, a shift takes them away for good once the test holds:
+    `{"object":[29,37],"if":{"fact":138}}` empties Draj's slave pens after the war. No flag is needed, and `object` can
+    be a list. SL's creature table has 42 rows, and those of the people sent away come free only once the party is there,
+    so a full map has room for few new people on that one arrival.
   * The count is 22h action 20 (`20, area, 0, 0`): how many people are alive
     on the map, read before and after they are taken off. Hostile ones count
     too, and the dead don't (played in both games).
@@ -329,7 +336,10 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   An `"every"` group may be friendly too, with `"chance":100`: the
   Cliff's `{"visit":"Sister roll","every":true,"if":"Cord given",...}`
   puts Hadra by Toma on every visit once she has his cord. The group
-  can be the game's own creatures as well as the new figures.
+  can be the game's own creatures as well as the new figures. `"group":["Traders","Folk"]` brings
+  several groups in by one flag and one roll.
+* On the game's own maps an `"every"` encounter is tried each time the map's script runs, and its visit flag stays
+  untouched: the game's own ways out never clear it. (A saved game doesn't run that script when it loads.)
 * For scripted exits use
   `"encounter":{"visit":"Hunt roll","ready":"Hunt ready","repeat_after":"Stone","group":"Hunters","chance":35}`.
   The first entry spends the visit without rolling. Each outgoing
@@ -964,7 +974,7 @@ on `attacked` brings the neighbours into the fight: set a flag so that the cry
 comes once.
 
 A line with no answers waits for a click before its instructions run: a fight's start, someone leaving, narration
-and an award's level-up each wipe the box. A merchant's
+and an award's level-up each wipe the box. With answers it can't wait, so put `xp` on the answers. A merchant's
 `face` is shown in the shop too; without one the shop shows whoever spoke last.
 
 The game keeps one character sheet for each own word (sheet offset 16, Wake 14), and only so many: past them a creature
