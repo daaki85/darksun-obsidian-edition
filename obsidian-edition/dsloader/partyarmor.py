@@ -68,14 +68,13 @@ def _big_scales(x, y, left, top, light) -> Tone:
 
 def _chain(x, y, left, top, light) -> Tone:
     # The links catch the light where it falls and go dark on the far side, as the mail of the pens' Kurzak does.
-    link = 0 if light < .3 else .2 if (x + y) % 2 == 0 else -.14
-    return .06 + .72 * light + link + GRAIN[y % 5][x % 7] * .05, None
+    grain = GRAIN[y % 5][x % 7]
+    link = 0 if light < .3 or grain == 1 else .2 if (x + y) % 2 == 0 else -.16
+    return .06 + .72 * light + link + grain * .05, None
 
 
 def _plate(x, y, left, top, light) -> Tone:
-    # Beaten metal: one glint, dents, and a dark far side.
-    if light > .9:
-        return 1, None
+    # Beaten metal: dents and a dark far side.
     return (.8 * light + GRAIN[y % 5][x % 7] * .03 if light > .3 else .4 * light + .04), None
 
 
@@ -110,18 +109,18 @@ class Kind(NamedTuple):
     off: bool = False
 
 
-SMALL_GUARD = ((1, 3), (0, 4), (0, 4))
-SCALE_GUARD = ((1, 4), (0, 5), (0, 5), (0, 5))
+# A shoulder guard's rows, counted from its outer edge: it hangs over the shoulder, lower on the outside.
+SMALL_GUARD = ((1, 3), (0, 4), (0, 3))
+SCALE_GUARD = ((2, 4), (1, 5), (0, 5), (0, 3))
 # The shades are those of the kinds' own pictures in the pack (objects 1022-1038). Where a step names two or three,
 # they are mixed at random, as the games' artists mixed them.
 LEATHER = Kind((129, (129, 134), (134, 128), (135, 134), (136, 135), (136, 137), 138, 139), _plain, SMALL_GUARD)
 STUDDED = Kind((207, (207, 129), (205, 58), (74, 205), (205, 74), (130, 59), 130), _studs, SMALL_GUARD)
 RING = Kind((208, (207, 209), (194, 207), (58, 210), (194, 206), 206, 60), _rings, SMALL_GUARD, mail=True)
 SCALE = Kind(BONE, _scales, SCALE_GUARD, off=True)
-CHAIN = Kind((208, 209, (209, 48), 210, (211, 49), (211, 212), (212, 50), 213, (214, 51), 215), _chain,
-             SMALL_GUARD + ((0, 4),), mail=True)
-PLATE = Kind((209, (210, 48), (211, 49), (212, 50), 213, (213, 27), (214, 51), (215, 52), WHITE), _plate,
-             SCALE_GUARD + ((1, 4),), off=True)
+CHAIN = Kind((208, 209, 209, 210, (211, 210), 212, 213, (213, 214), (214, 51), 215), _chain,
+             ((1, 3), (0, 4), (0, 4), (0, 3)), mail=True)
+PLATE = Kind((209, 210, 211, (211, 49), 212, 213, (214, 51), 215), _plate, ((2, 4), (1, 5), (0, 5), (0, 5), (0, 3)), off=True)
 GREY_SCALE = SCALE._replace(shades=(17, 20, 22, 25, 28, 31, 52))
 DRAKE = SCALE._replace(shades=(208, 188, 53, 54, 55, 56, 57))
 SHIMMER = PLATE._replace(shades=(17, 20, 23, 26, 28, 31, 52, WHITE), tone=_plain)
@@ -243,37 +242,46 @@ def _hands_and_forearms(model, arm, torso, trunk, parts, pad) -> Tuple[Cells, Ce
     return hands, {p for p, n in steps.items() if n < elbow} - hands
 
 
-def _light(piece: Cells, source) -> Dict[sp.Point, float]:
-    """0 to 1 for each pixel of PIECE: the drawing's own light and shade, and an edge lit from the upper left."""
-    from .spritegear import _LIGHT
-    own = {(x, y): _LIGHT.get(int(source[y][x]), 0) for x, y in piece}
-    order = sorted(own.values())
-    light = {}
-    for (x, y), value in own.items():
-        rank = bisect_left(order, value) / max(1, len(order) - 1)
-        edge = (.5 + .25 * ((x - 1, y) not in piece) - .3 * ((x + 1, y) not in piece)
-                + .25 * ((x, y - 1) not in piece) - .25 * ((x, y + 1) not in piece))
-        light[x, y] = min(.88, max(0, .45 * rank + .55 * edge))  # (the brightest glint is the shoulder's)
-    return light
+def _runs(piece: Cells, across: bool) -> Dict[sp.Point, Tuple[int, int]]:
+    """(the place in its run, the run's length) of each pixel of PIECE, along its row (ACROSS) or its column."""
+    lines: Dict[int, List[int]] = {}
+    for x, y in piece:
+        lines.setdefault(y if across else x, []).append(x if across else y)
+    runs = {}
+    for line, places in lines.items():
+        run: List[int] = []
+        for place in sorted(places) + [None]:
+            if run and place != run[-1] + 1:
+                runs.update({((q, line) if across else (line, q)): (i, len(run)) for i, q in enumerate(run)})
+                run = []
+            run.append(place)
+    return runs
 
 
 def _round(piece: Cells) -> Dict[sp.Point, float]:
-    """The light on a sleeve or legging: a round limb lit from the left, dark along its right."""
-    rows: Dict[int, List[int]] = {}
-    for x, y in piece:
-        rows.setdefault(y, []).append(x)
-    top, light = min(rows), {}
-    for y, xs in rows.items():
-        run: List[int] = []
-        for x in sorted(xs) + [None]:
-            if run and (x is None or x != run[-1] + 1):
-                for q in run:
-                    across = (q - run[0] + .5) / len(run)
-                    light[q, y] = max(0, min(1, 1.05 - abs(across - .3) * 1.35 + (.12 if y - top < 3 else 0)))
-                run = []
-            if x is not None:
-                run.append(x)
+    """The light on a round limb, whichever way it lies: lit from the upper left, dark along its right or below."""
+    rows, columns = _runs(piece, True), _runs(piece, False)
+    light = {}
+    for p in piece:
+        (i, wide), (j, high) = rows[p], columns[p]
+        across, down = 1.05 - abs((i + .5) / wide - .3) * 1.35, 1.05 - abs((j + .5) / high - .3) * 1.35
+        part = high / (wide + high)  # (an upright limb is lit across, a level one from above)
+        light[p] = max(0, min(1, part * across + (1 - part) * down))
     return light
+
+
+def _light(piece: Cells, source) -> Dict[sp.Point, float]:
+    """_round's light with some of the drawing's own light and shade in it."""
+    return {p: min(.88, light) for p, light in _folded(_round(piece), source, .5).items()}
+
+
+def _folded(lit: Dict[sp.Point, float], source, much: float) -> Dict[sp.Point, float]:
+    """LIT with MUCH of the folds of the SOURCE under it, so no two pieces are alike."""
+    from .spritegear import _LIGHT
+    own = {(x, y): _LIGHT.get(int(source[y][x]), 0) if source[y][x] is not None else 0 for x, y in lit}
+    order = sorted(own.values())
+    return {p: max(0, min(1, light + much * (bisect_left(order, own[p]) / max(1, len(order) - 1) - .5)))
+            for p, light in lit.items()}
 
 
 def _dome(guard: Cells) -> Dict[sp.Point, float]:
@@ -282,15 +290,6 @@ def _dome(guard: Cells) -> Dict[sp.Point, float]:
     width, height = max(x for x, _ in guard) - left + 1, max(y for _, y in guard) - top + 1
     return {(x, y): max(0, 1 - 1.3 * (((x - left - .3 * (width - 1)) / width) ** 2
                                       + ((y - top - .2 * (height - 1)) / height) ** 2) ** .5) for x, y in guard}
-
-
-def _worn_dome(guard: Cells, source) -> Dict[sp.Point, float]:
-    """_dome's light with some of the folds under it, so no two guards are alike."""
-    from .spritegear import _LIGHT
-    own = {(x, y): _LIGHT.get(int(source[y][x]), 0) if source[y][x] is not None else 0 for x, y in guard}
-    order = sorted(own.values())
-    return {(x, y): max(0, min(1, light + .3 * (bisect_left(order, own[x, y]) / max(1, len(order) - 1) - .5)))
-            for (x, y), light in _dome(guard).items()}
 
 
 def _whole(cells: Cells) -> Cells:
@@ -376,8 +375,12 @@ def _guards(pose, out, body: Body, parts, kind: Kind) -> List[Cells]:
         return 0 <= y < len(out) and 0 <= x < len(out[0]) and out[y][x] is not None
 
     def guard_at(edge, top, side) -> Cells:
-        left = edge - off if side < 0 else edge - width + 1 + off if side > 0 else edge - width // 2
-        guard = {(left + x, top - off + y) for y, (start, end) in enumerate(rows) for x in range(start, end)}
+        guard = set()
+        for y, (start, end) in enumerate(rows):
+            if not side:  # (seen from the side it lies level)
+                start, end = (width - end + start) // 2, (width + end - start) // 2
+            guard |= {(edge - off + x if side < 0 else edge + off - x if side else edge - width // 2 + x, top - off + y)
+                      for x in range(start, end)}
         guard = {(x, y) for x, y in guard - kept_clear
                  if (not side or side * (x - middle) >= 1.5) and 0 <= x < len(out[0]) and 0 <= y < len(out)
                  and (drawn(x, y) or drawn(x + 1, y) or drawn(x - 1, y) or drawn(x, y + 1))}
@@ -435,7 +438,10 @@ def paint(pose, out, source, body: Body, parts, worn: Dict[str, Kind], covered: 
         drawn[ARMS] = _whole(cells - shoulders - covered)
         _lay(out, drawn[ARMS], kind, _round if kind.mail else light)
     for guard in guards:
-        _lay(out, guard, worn[CHEST], lambda piece: _worn_dome(piece, source))
+        _lay(out, guard, worn[CHEST], lambda piece: _folded(_dome(piece), source, .3))
+        if worn[CHEST].tone is _plate:  # (its one glint)
+            x, y = min(guard, key=lambda p: (-_dome(guard)[p], p))
+            out[y][x] = WHITE
     if CHEST in worn:
         drawn[CHEST] = shoulders
     return drawn
