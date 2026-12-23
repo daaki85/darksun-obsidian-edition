@@ -49,7 +49,19 @@ LATER = THICKETS + ("fallen-column", "fallen-shaft", "fallen-drum", "carved-eye"
 # earth it takes the earth's: {the file's colour: this one's}, on a map from area 6.
 EARTH = {f"fallen-{piece}-earth": f"fallen-{piece}" for piece in ("column", "shaft", "drum")}
 EARTH_SHADE = {84: 102, 85: 103, 86: 104, 87: 105}
-PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER)
+# The skimmer under way: a map of its own where the craft stands still and the silt runs past it. SL only.
+SILT_SPEED = 4  # map pixels a step of the pictures: a frame's width must divide by it
+# A stretch of silt runs through the frames of its file, starting at the first, second or third (a, b, c), so
+# stretches side by side show one sea three frames wide. Those north of the craft ("far") stand on their lower edge.
+SILT = {f"silt-{n}-{phase}{far}": (f"silt-{n}", start, bool(far))
+        for far in ("", "-far") for n in (1, 2) for start, phase in enumerate("abc")}
+# The craft's pieces: each one's anchor in its picture. The people on deck stand between the deck's and the wheels'.
+CRAFT = {"skimmer-deck": (118, 12), "skimmer-sail": (63, 111), "skimmer-wheel": (24, 47), "skimmer-dust": (80, 31)}
+CROSSING = (*SILT, *CRAFT)
+PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER + CROSSING)
+# Each piece's anchor in its picture. The people on deck stand between the deck's and the wheels'.
+CROSSING_ANCHORS = {"skimmer-deck": (118, 12), "skimmer-sail": (63, 111), "skimmer-wheel": (24, 47),
+                    "skimmer-dust": (58, 30)}
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
           "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
@@ -96,6 +108,23 @@ def toggle_script(dx, dy):
     slots[34] = 1
     hold = 2  # (byte 2: stay on this step)
     return struct.pack("<36H", *slots) + bytes([0, 0, hold, 0, 0, dx, dy, 0]) + bytes([1, 0, hold, 0, 0, dx, dy, 0])
+
+
+def crossing_script(name, width, height, frames):
+    """SCMD for a piece of the moving skimmer, played round and round from slot 0. The silt keeps each frame while
+    the anchor moves across it, so it slides west by the frame's width and the next frame follows on. The game lets go
+    of a thing whose anchor is 65 pixels outside the view, so no stretch may reach further than that from its own. It
+    also reads a picture's height as a signed byte: at 128 and up it draws only parts of what moved."""
+    if name in SILT:
+        _, start, far = SILT[name]
+        steps = [((start + n) % frames, 0, 0, 0, 0, x, height - 1 if far else 0, 0)
+                 for n in range(frames) for x in range(0, width, SILT_SPEED)]
+    else:
+        wait = {"skimmer-sail": 3, "skimmer-dust": 1}.get(name, 0)
+        steps = [(frame, wait, 0, 0, 0, *CRAFT[name], 0) for frame in range(frames)]
+    # (byte 2 as 1: never shown itself, it goes on at the step byte 0 names)
+    steps.append((0, 0, 1, 0, 0, *steps[0][5:]))
+    return struct.pack("<36H", *[0] * 36) + b"".join(struct.pack("<BBBbbBBB", *step) for step in steps)
 
 
 def variant(game):
@@ -197,7 +226,8 @@ def shaded(chunk, source):
 
 def place(chunks, game, name, obj, pic, source=None):
     toggle = game == "sl" and name in TOGGLES
-    earth, name = name in EARTH, TIMED.get(name, EARTH.get(name, name))
+    earth, piece = name in EARTH, name
+    name = SILT[name][0] if name in SILT else TIMED.get(name, EARTH.get(name, name))
     # Wake takes the Shattered Lands picture where it has none of its own. The thorns are in the greens of area 35's
     # palette, and Wake's helper draws the shade.
     borrowed = game != "sl" and not (isles.ROOT / "scenery" / "wr" / (name + ".chunk")).exists()
@@ -215,7 +245,13 @@ def place(chunks, game, name, obj, pic, source=None):
     if toggle:
         script = pic
         chunks["SCMD", script] = toggle_script(width//2, height-3)
-    chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, width//2, height-3, pic, script)
+    dx, dy = width//2, height-3
+    if piece in CROSSING:
+        dx, dy = CRAFT.get(piece, (0, 0))
+        if game == "sl":
+            script = pic
+            chunks["SCMD", script] = crossing_script(piece, width, height, struct.unpack_from("<H", data, 4)[0])
+    chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, dx, dy, pic, script)
 
 
 def build(imports, name):
@@ -237,6 +273,8 @@ def catalogue(stock):
     names = SCENERY + (ACT_TWO if stock.game == "sl" else PAIRED) + tuple(TIMED)
     # Append each generation after the preceding figures AND scenery.
     names += (*isles.OUTER_FIGURES, *OUTER, *LANDSCAPE, *isles.MORE_FIGURES, *LATER)
+    if stock.game == "sl":
+        names += CROSSING
     if stock.game == "wotr":  # what came to Wake last (2026-12-22)
         names += (*(n for n in isles.FIGURES if n not in result.ids and n not in names),
                   *(n for n in ACT_TWO if n not in PAIRED))
