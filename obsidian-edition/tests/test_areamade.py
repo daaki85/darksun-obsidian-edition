@@ -42,7 +42,7 @@ class Text(unittest.TestCase):
         self.assertEqual(set(data["items"]), {"relic", "relic-2"})
 
 
-@unittest.skipUnless(all((Path(f) / "GPLDATA.GFF").exists() for f in GAMES.values()), "needs both games")
+@unittest.skipUnless(all(f and (Path(f) / "GPLDATA.GFF").exists() for f in GAMES.values()), "needs both games")
 class Items(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
