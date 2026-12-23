@@ -25,7 +25,10 @@ follows the saved BPs down the stack when it brings an overlay in, and that chai
 which had BP at a creature's number. The others that show there reach no game code, or only code always in memory (the colour
 cycler, the text drawing).
 
-EDGE_RESULT
+Not seen again in play. `edge.py` in the trial fight below: the old helper scrolled 151 times in foes' turns in 400 s and didn't
+stop (whether it does hangs on what the junk chain meets, and on an overlay being fetched just then). The proof is the stopped
+game's own memory, whose chain leaves the stack at `FREE_LOOK`'s number, and `tests/test_overlay_frames.py`, which fails on the old
+code. The new helper scrolls the same: 44 times in 100 s, no stop.
 
 ## A question in the middle of a fight
 
