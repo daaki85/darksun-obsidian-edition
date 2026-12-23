@@ -2832,7 +2832,7 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "My purse? You're worse than they are!"}]}
+      "caught": {"actions": [{"say": "My purse? After all this, you want my purse?"}]}
     },
     {
       "at": [
