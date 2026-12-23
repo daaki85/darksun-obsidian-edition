@@ -20,7 +20,7 @@ import functools
 import struct
 from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from . import arealights, game, lightart, lightslot, rings, shadows, stealth, torchfuel, worldlights, npclights
+from . import arealights, game, lightart, lightslot, moonlight, rings, shadows, stealth, torchfuel, worldlights, npclights
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -61,13 +61,15 @@ TAIL_SPAN = 1 + 256 * (DARK_PAGE + len(DARK_BANDS))  # (NIGHT_ON to the last of 
 
 
 def continual(gd, creature: int, offset: int, packed: bool = False) -> int:
-    """The kind of the continual light or darkness CREATURE wears, 0 for none or both (they cancel). PACKED: a
-    lantern anywhere among what it carries counts as worn."""
+    """The kind of the continual light or darkness CREATURE wears or wields (Moonlight, moonlight.py), 0 for none or
+    both (they cancel). PACKED: a lantern anywhere among what it carries counts as worn."""
     found = set()
     for _, item, _ in gd._worn(creature):
         obj = -struct.unpack_from("<h", item)[0] - offset
         if obj in (*lightart.CONTINUAL, lightart.DARK_LANTERN) and (packed or item[game.ITEM_SLOT] in lightslot.SLOTS[obj]):
             found.add(worldlights.DARKNESS if obj == lightart.DARK_LANTERN else worldlights.CONTINUAL)
+        elif moonlight.wielded(item, sequel=bool(offset)):
+            found.add(worldlights.CONTINUAL)
     return found.pop() if len(found) == 1 else 0
 
 

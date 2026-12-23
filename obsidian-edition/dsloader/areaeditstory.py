@@ -124,7 +124,7 @@ def parse(text, talk):
             node = {"text": value}
             if value.startswith("@"):
                 name, _, words = value.partition(" ")
-                node = {"id": name[1:], "text": words.strip()}
+                node = {"id": name[1:]} | ({"text": words.strip()} if words.strip() else {})  # (none: only opens a shop)
             lines.append(node)
         elif node is None:
             raise ValueError("Start with Line followed by the speaker's words.")
@@ -195,7 +195,7 @@ def parse(text, talk):
             elif key in ("fight", *areastory.REVEALS) and "," in value:
                 # reveal self, Hall masks: the speaker and a group change together (or fight).
                 value = [name.strip() for name in value.split(",") if name.strip()]
-            elif key in ("rest", "leave", "talk") and not value:
+            elif key in ("rest", "leave", "talk", "shop") and not value:
                 value = True
             elif key in ("rest", "hurt"):
                 value = int(value)  # the hours, when not the usual eight, or the most points
@@ -257,7 +257,7 @@ def conversation(lines):
     rows = []
     for line in lines:
         name = f"@{line['id']} " if "id" in line else ""
-        rows.extend([f"Line {name}{line['text']}", *instructions(line)])
+        rows.extend([f"Line {name}{line.get('text', '')}".rstrip(), *instructions(line)])
         for answer in line.get("answers", []):
             target = answer.get("next", "end")
             if isinstance(target, str) and "next" in answer:
@@ -340,7 +340,7 @@ def stock_steps(stock):
     return decoded, speakers
 
 
-REACTIONS = {"sight": "First sight", "attacked": "When attacked", "killed": "When killed"}
+REACTIONS = {"sight": "First sight", "attacked": "When attacked", "caught": "Catching a thief", "killed": "When killed"}
 
 
 SAMPLE = parse("Line Can you help?\nAnswer 2 Yes.\nAnswer end No.\n\nLine Thank you!", True)
@@ -710,8 +710,9 @@ class StoryDialog:
             values = {k: c.get().strip() for k, c in controls.items()}
             key = values["key"]
             spec = dict(name=values["name"], base=int(values["base"]))
-            if definitions.get(key, {}).get("shared"):
-                spec["shared"] = True
+            for field in ("shared", "type"):  # (kept: the boxes don't show them)
+                if field in definitions.get(key, {}):
+                    spec[field] = definitions[key][field]
             for field in (*areaitems.INSTANCE, *areaitems.RULES):
                 if values[field]:
                     spec[field] = int(values[field])
@@ -1035,7 +1036,7 @@ class StoryDialog:
         self.flush = store
 
     def reaction(self, at, event):
-        """What the creature placed AT does on seeing the party, when attacked or when killed."""
+        """What the creature placed AT does on seeing the party, when attacked, on catching a thief or when killed."""
         actor = next((a for a in self.data.get("actors", []) if a["at"] == at), None)
         if actor is None:
             raise LookupError(at)

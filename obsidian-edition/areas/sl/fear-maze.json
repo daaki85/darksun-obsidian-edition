@@ -2753,7 +2753,8 @@
           ]
         }
       ],
-      "sight": {"range": 4, "unless": "Prisoner called", "actions": [{"set": "Prisoner called"}, {"talk": true}]}
+      "sight": {"range": 4, "unless": "Prisoner called", "actions": [{"set": "Prisoner called"}, {"talk": true}]},
+      "caught": {"actions": [{"say": "They took my face, and now you want my purse?!"}]}
     },
     {
       "at": [928, 1280, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
@@ -2802,7 +2803,8 @@
           ]
         },
         {"text": "Shh! Don't move. They watch for people who move.", "answers": [{"text": "Goodbye."}]}
-      ]
+      ],
+      "caught": {"actions": [{"say": "You're no better than those things!"}]}
     },
     {
       "at": [928, 1392, {"art": "grey-isles/survivor-well", "base": 114, "stats": {"name": "Salt Hauler"}}],
@@ -2829,7 +2831,8 @@
           "text": "Don't look at me. Look at the ones who aren't breathing.",
           "answers": [{"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "My purse? You're worse than they are!"}]}
     },
     {
       "at": [
@@ -2861,7 +2864,8 @@
           ]
         },
         {"text": "Go back. Please go back.", "answers": [{"text": "Goodbye."}]}
-      ]
+      ],
+      "caught": {"actions": [{"say": "Take it! Just don't touch me!"}]}
     },
     {
       "at": [1912, 728, {"art": "grey-isles/device-stand"}],
@@ -2969,7 +2973,8 @@
           ]
         }
       ],
-      "loot": [{"item": "displacement-cloak"}]
+      "loot": [{"item": "displacement-cloak"}],
+      "caught": {"actions": [{"say": "You want my purse? I want your face!"}]}
     },
     {
       "at": [1616, 1248, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],

@@ -109,19 +109,20 @@ class People:
     def __init__(self):
         self.done: Set[Tuple[int, bytes, int]] = set()  # (creature, name, object) seen to, this area
         self.tries: Dict[Tuple[int, bytes, int], int] = {}  # (passes a person was left part-dressed)
+        self.wearers: Dict[int, Tuple[int, float]] = {}  # (who has an item with a spell on: wornpower.keep)
         self._region: Optional[int] = None
 
     def reset(self) -> None:
         """Forget who was seen to (a game loaded: its people are made again)."""
         self.done.clear()
         self.tries.clear()
+        self.wearers.clear()
 
     def watch(self, gd) -> List[str]:
         region = gd.region()
         if region != self._region:  # (another area: its people made anew)
             self._region = region
-            self.done.clear()
-            self.tries.clear()
+            self.reset()
         from .champions import CREATURE_OBJECT, DEAD_STATUS, champion_of
         table = gd.creatures(SEEN)
         size = game.CREATURE_SIZE
@@ -147,8 +148,13 @@ class People:
                     tries = self.tries[key] = self.tries.get(key, 0) + 1
                     if tries < TRIES:  # (no list to be had, the game's things all in use: the rest
                         continue       # a later pass; not every pass for good, each one pausing DOSBox)
-                wornpower.wear(gd, index, [item for item, _ in moves])
+            if wornpower.worn(gd, index):
+                self.wearers[index] = wornpower.NEW
             self.done.add(key)
+        alive = {i: n for i, n in self.wearers.items() if i in on_map
+                 and struct.unpack_from("<h", table, i * size)[0] > 0
+                 and table[i * size + game.CREATURE_STATUS] not in DEAD_STATUS}
+        self.wearers = wornpower.keep(gd, alive) if alive else {}
         return []
 
     @staticmethod

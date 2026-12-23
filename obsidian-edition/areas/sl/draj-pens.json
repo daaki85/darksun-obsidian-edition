@@ -8,19 +8,19 @@
   "objects": [
     [null,[928,736,0,14,-125]], [null,[960,720,0,14,-126]], [null,[960,752,0,14,-190]],
     [null,[928,704,0,14,-127]], [null,[928,848,0,14,-90]], [null,[992,832,0,14,-90]],
-    [null,[736,608,0,14,-90]], [null,[864,608,0,14,-90]], [null,[800,560,0,14,-37]],
-    [null,[800,560,0,14,-321]]
+    [null,[736,608,0,14,-90]], [null,[864,608,0,14,-90]], [null,[800,560,0,14,-37]]
   ],
   "shared": {
     "Pens roll": "draj-market.json",
     "Old master roll": "draj-market.json",
-    "New master roll": "draj-market.json",
     "Pens key": "draj-market.json",
     "Old pens freed": "draj-market.json",
     "Old master dead": "draj-market.json",
     "Pens passed": "draj-market.json",
     "Pens seen": "draj-market.json",
-    "Basin done": "draj-pyramid.json"
+    "Basin done": "draj-pyramid.json",
+    "Guards roll": "draj-villa.json",
+    "Old master scared": "draj-villa.json"
   },
   "shifts": [
     {
@@ -73,7 +73,10 @@
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",
           "if": "Pens key",
-          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+          "answers": [
+            {"text": "  Go down the grate, into the sewers.", "next": "free"},
+            {"text": "We'll come back for you. Goodbye."}
+          ]
         },
         {
           "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
@@ -95,21 +98,23 @@
         },
         {
           "id": "others",
-          "text": "The king has them. Every day they take a dozen of us up there. We're the last four.",
+          "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
           "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
         },
         {
           "id": "since",
-          "text": "The king has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
           "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
         },
         {
           "id": "free",
-          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
-            {"message": "The chains drop to the floor. They run for the grate."},
+            {
+              "message": "The chains drop to the floor. Three of the slaves run for the grate, and they carry the fourth."
+            },
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
@@ -144,7 +149,10 @@
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",
           "if": "Pens key",
-          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+          "answers": [
+            {"text": "  Go down the grate, into the sewers.", "next": "free"},
+            {"text": "We'll come back for you. Goodbye."}
+          ]
         },
         {
           "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
@@ -166,21 +174,23 @@
         },
         {
           "id": "others",
-          "text": "The king has them. Every day they take a dozen of us up there. We're the last four.",
+          "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
           "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
         },
         {
           "id": "since",
-          "text": "The king has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
           "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
         },
         {
           "id": "free",
-          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
-            {"message": "The chains drop to the floor. They run for the grate."},
+            {
+              "message": "The chains drop to the floor. Three of the slaves run for the grate, and they carry the fourth."
+            },
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
@@ -213,9 +223,12 @@
       "face": 98,
       "talk": [
         {
-          "text": "You've got the key! Me first! No, him first. He can hardly stand.",
+          "text": "You've got the key! Do the others first. I can hardly stand.",
           "if": "Pens key",
-          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+          "answers": [
+            {"text": "  Go down the grate, into the sewers.", "next": "free"},
+            {"text": "We'll come back for you. Goodbye."}
+          ]
         },
         {
           "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
@@ -237,21 +250,23 @@
         },
         {
           "id": "others",
-          "text": "The king has them. Every day they take a dozen of us up there. We're the last four.",
+          "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
           "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
         },
         {
           "id": "since",
-          "text": "The king has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
           "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
         },
         {
           "id": "free",
-          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
-            {"message": "The chains drop to the floor. They run for the grate."},
+            {
+              "message": "The chains drop to the floor. Three of the slaves run for the grate, and they carry the fourth."
+            },
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
@@ -286,7 +301,10 @@
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",
           "if": "Pens key",
-          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+          "answers": [
+            {"text": "  Go down the grate, into the sewers.", "next": "free"},
+            {"text": "We'll come back for you. Goodbye."}
+          ]
         },
         {
           "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
@@ -308,21 +326,23 @@
         },
         {
           "id": "others",
-          "text": "The king has them. Every day they take a dozen of us up there. We're the last four.",
+          "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
           "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
         },
         {
           "id": "since",
-          "text": "The king has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
           "answers": [{"text": "  Who has the key?", "next": "key"}, {"text": "Goodbye."}]
         },
         {
           "id": "free",
-          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
-            {"message": "The chains drop to the floor. They run for the grate."},
+            {
+              "message": "The chains drop to the floor. Three of the slaves run for the grate, and they carry the fourth."
+            },
             {"message": "The party gains 5,000 experience points!"},
             {"xp": 5000}
           ]
@@ -359,16 +379,38 @@
       "sight": {"range": 6, "unless": "Pens passed", "actions": [{"talk": true}]},
       "talk": [
         {
+          "id": "again-empty",
+          "text": "You killed him AGAIN? ...I'm not dying for an empty cell. I'm going home.",
+          "actions": [{"leave": "Pens guards"}],
+          "if": ["Old master dead", "Old pens freed", {"fact": 218}]
+        },
+        {
           "id": "empty",
           "text": "You killed him? ...I'm not dying for an empty cell. I'm going home.",
           "actions": [{"leave": "Pens guards"}],
           "if": ["Old master dead", "Old pens freed"]
         },
         {
+          "id": "again",
+          "text": "You killed him AGAIN? ...Take them. Take whoever you want. I'm going home.",
+          "actions": [{"leave": "Pens guards"}],
+          "if": ["Old master dead", {"fact": 218}]
+        },
+        {
           "id": "home",
           "text": "You killed him? ...Take them. Take whoever you want. I'm going home.",
           "actions": [{"leave": "Pens guards"}],
           "if": "Old master dead"
+        },
+        {
+          "text": "Those four are gone, and he won't let me look for them. What did you SAY to him?",
+          "if": ["Old master scared", "Old pens freed"],
+          "answers": [{"text": "We talked about old times. Goodbye."}]
+        },
+        {
+          "text": "He yelled at me to let you through. What did you SAY to him?",
+          "if": "Old master scared",
+          "answers": [{"text": "We talked about old times. Goodbye."}]
         },
         {
           "text": "Still here? The templar's in the guard room.",
@@ -399,7 +441,8 @@
           "text": "I've been waiting all month for somebody to say that!",
           "actions": [{"fight": "Pens guards"}]
         }
-      ]
+      ],
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
     },
     {
       "at": [992, 832, 90],
@@ -424,7 +467,8 @@
         "base DEX": 18,
         "CON": 18,
         "base CON": 18
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
     },
     {
       "at": [736, 608, 90],
@@ -449,7 +493,8 @@
         "base DEX": 18,
         "CON": 18,
         "base CON": 18
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
     },
     {
       "at": [864, 608, 90],
@@ -474,7 +519,8 @@
         "base DEX": 18,
         "CON": 18,
         "base CON": 18
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pens guards"]}]}
     },
     {
       "at": [800, 560, 37],
@@ -502,6 +548,7 @@
       "gear": {},
       "loot": [1013, 1189, 1033, 1034, 1035],
       "sight": {"range": 6, "actions": [{"talk": true}]},
+      "attacked": {"actions": [{"fight": ["Old master", "Pens guards"]}]},
       "killed": {
         "unless": "Old master dead",
         "actions": [
@@ -509,7 +556,22 @@
           {
             "when": {
               "if": "Pens key",
-              "actions": [{"money": 1000}, {"message": "Your 1,000 ceramic is still in his purse."}],
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Old master scared",
+                    "actions": [
+                      {
+                        "when": {
+                          "if": {"fact": 218},
+                          "actions": [{"money": 2000}, {"message": "Your 2,000 ceramic is still in his purse."}],
+                          "else": [{"money": 1000}, {"message": "Your 1,000 ceramic is still in his purse."}]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
               "else": [{"set": "Pens key"}, {"message": "The key to the chains is on his belt."}]
             }
           }
@@ -517,18 +579,68 @@
       },
       "talk": [
         {
-          "text": "You came BACK?! Slaves don't come back! What do you want?",
+          "text": "If anybody asks about those four, you stole my key while I slept. All right?",
+          "if": ["Old master scared", "Old pens freed"],
+          "answers": [{"text": "All right. Goodbye."}]
+        },
+        {
+          "text": "What are you waiting for? Take them and GO!",
+          "if": "Old master scared",
+          "answers": [{"text": "We're going. Goodbye."}]
+        },
+        {
+          "text": "You! You killed me, and I remember every moment of it. What do you want now?",
+          "if": {"fact": 218},
+          "answers": [
+            {"text": "  How can you be alive?", "next": "alive"},
+            {
+              "text": "  We want the people in that cell.",
+              "next": "dear",
+              "if": {"fact": 218},
+              "unless": "Basin done"
+            },
+            {
+              "text": "  We want the people in that cell.",
+              "next": "dear-left",
+              "if": [{"fact": 218}, "Basin done"]
+            },
+            {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  We'll kill you again.", "next": "not-again"},
+            {"text": "Nothing. Goodbye."}
+          ]
+        },
+        {
+          "text": "You got out of here, and you came BACK?! What do you want?",
           "answers": [
             {"text": "  We want the people in that cell.", "next": "want", "unless": "Basin done"},
             {"text": "  We want the people in that cell.", "next": "left", "if": "Basin done"},
-            {"text": "  Where are our 5,000 ceramic pieces?", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We came to kill you.", "next": "fight"},
             {"text": "Nothing. Goodbye."}
           ]
         },
         {
+          "id": "alive",
+          "text": "Tectuktitlay raised me himself. He told me I could die when he was done with me.",
+          "answers": [
+            {
+              "text": "  We want the people in that cell.",
+              "next": "dear",
+              "if": {"fact": 218},
+              "unless": "Basin done"
+            },
+            {
+              "text": "  We want the people in that cell.",
+              "next": "dear-left",
+              "if": [{"fact": 218}, "Basin done"]
+            },
+            {"text": "  We'll kill you again.", "next": "not-again"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "want",
-          "text": "Them? They're for the king. He wants a dozen every day now. ...1,000 ceramic for the key, and you never saw me.",
+          "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. The key is 1,000 ceramic, and you never saw me.",
           "answers": [
             {"text": "  Here's 1,000 ceramic.", "next": "deal", "if": {"purse": 1000}},
             {"text": "  Give us the key, or die.", "next": "fight"},
@@ -537,7 +649,7 @@
         },
         {
           "id": "left",
-          "text": "Them? He used to want a dozen every day. Now he only screams. ...1,000 ceramic for the key, and you never saw me.",
+          "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. The key is 1,000 ceramic, and you never saw me.",
           "answers": [
             {"text": "  Here's 1,000 ceramic.", "next": "deal", "if": {"purse": 1000}},
             {"text": "  Give us the key, or die.", "next": "fight"},
@@ -545,87 +657,95 @@
           ]
         },
         {
-          "id": "tavern",
-          "text": "You really went to the tavern? You ASKED him for it? Ha ha ha!",
+          "id": "dear",
+          "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. The key is 2,000 ceramic. For anybody else it would be 1,000.",
           "answers": [
-            {"text": "  We want the people in that cell.", "next": "want", "unless": "Basin done"},
-            {"text": "  We want the people in that cell.", "next": "left", "if": "Basin done"},
-            {"text": "  We came to kill you.", "next": "fight"},
+            {"text": "  Here's 2,000 ceramic.", "next": "even", "if": {"purse": 2000}},
+            {"text": "  Don't make us kill you again.", "next": "threat"},
+            {"text": "We'll think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "dear-left",
+          "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. The key is 2,000 ceramic. For anybody else it would be 1,000.",
+          "answers": [
+            {"text": "  Here's 2,000 ceramic.", "next": "even", "if": {"purse": 2000}},
+            {"text": "  Don't make us kill you again.", "next": "threat"},
+            {"text": "We'll think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "tavern",
+          "text": "You believed that? I still owe them for nine jars! Ha ha ha!",
+          "answers": [
+            {
+              "text": "  We want the people in that cell.",
+              "next": "want",
+              "unless": ["Basin done", {"fact": 218}]
+            },
+            {
+              "text": "  We want the people in that cell.",
+              "next": "left",
+              "if": "Basin done",
+              "unless": {"fact": 218}
+            },
+            {
+              "text": "  We want the people in that cell.",
+              "next": "dear",
+              "if": {"fact": 218},
+              "unless": "Basin done"
+            },
+            {
+              "text": "  We want the people in that cell.",
+              "next": "dear-left",
+              "if": [{"fact": 218}, "Basin done"]
+            },
+            {"text": "  We came to kill you.", "next": "fight", "unless": {"fact": 218}},
+            {"text": "  We'll kill you again.", "next": "not-again", "if": {"fact": 218}},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "deal",
-          "text": "Here's the key. It's always a pleasure. ...GUARDS! They're stealing the king's slaves!",
+          "text": "Here's the key. It's always a pleasure. ...GUARDS! They're stealing Tectuktitlay's slaves!",
           "actions": [{"pay": 1000}, {"set": "Pens key"}, {"fight": ["Old master", "Pens guards"]}]
+        },
+        {
+          "id": "even",
+          "text": "Here's the key. Now we're even. ...No, we're not. GUARDS!",
+          "actions": [{"pay": 2000}, {"set": "Pens key"}, {"fight": ["Old master", "Pens guards"]}]
+        },
+        {
+          "id": "threat",
+          "text": "You'd do it, too....",
+          "actions": [
+            {
+              "when": {
+                "if": {"check": ["CHA", 0, 0]},
+                "actions": [
+                  {"set": "Old master scared"},
+                  {"set": "Pens key"},
+                  {
+                    "say": "Not again! You don't know what it's like, waking up after that. The key's on my belt. Take it!"
+                  }
+                ],
+                "else": [
+                  {"say": "But Tectuktitlay would only raise me again. So go ahead and try! Guards!"},
+                  {"fight": ["Old master", "Pens guards"]}
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "fight",
           "text": "You should have stayed in the desert! Guards!",
           "actions": [{"fight": ["Old master", "Pens guards"]}]
-        }
-      ]
-    },
-    {
-      "at": [800, 560, 321],
-      "mood": "talk",
-      "group": "New master",
-      "sheet": {
-        "name": "Templar",
-        "class 1": 19,
-        "level 1": 4,
-        "hp": 16,
-        "max hp": 16,
-        "rolled hp": 16,
-        "thac0": 18,
-        "save death": 9,
-        "save wand": 13,
-        "save petrify": 12,
-        "save breath": 15,
-        "save spell": 14,
-        "WIS": 14,
-        "base WIS": 14
-      },
-      "face": 110,
-      "sight": {"range": 6, "unless": "Pens key", "actions": [{"talk": true}]},
-      "talk": [
-        {
-          "text": "You have the key! Take them away, please. I don't want to be here when the king stops screaming.",
-          "if": ["Pens key", "Basin done"],
-          "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "You have the key! Please hurry. They'll come for them at dark.",
-          "if": "Pens key",
-          "answers": [{"text": "Goodbye."}]
-        },
-        {
-          "text": "Please don't hurt me! I've only been here nine days. You're the ones who killed Pehtucl, aren't you?",
-          "answers": [
-            {"text": "  We want the people in that cell.", "next": "want", "unless": {"gone": "Pens guards"}},
-            {"text": "  We want the people in that cell.", "next": "alone", "if": {"gone": "Pens guards"}},
-            {"text": "  What do you do here?", "next": "do"},
-            {"text": "Goodbye."}
-          ]
-        },
-        {
-          "id": "do",
-          "text": "I count them. Every morning I picked twelve, and the priests took them up to the king. Now four are left.",
-          "answers": [
-            {"text": "  We want the people in that cell.", "next": "want", "unless": {"gone": "Pens guards"}},
-            {"text": "  We want the people in that cell.", "next": "alone", "if": {"gone": "Pens guards"}},
-            {"text": "Goodbye."}
-          ]
-        },
-        {
-          "id": "want",
-          "text": "Take them! Here's the key. I'll send the guards off to eat. Just don't tell anybody I helped you.",
-          "actions": [{"set": "Pens key"}, {"leave": "Pens guards"}]
-        },
-        {
-          "id": "alone",
-          "text": "Take them! Here's the key. ...You killed ALL the guards? Oh, no. They'll say it was me.",
-          "actions": [{"set": "Pens key"}]
+          "id": "not-again",
+          "text": "Not this time! Guards!",
+          "actions": [{"fight": ["Old master", "Pens guards"]}]
         }
       ]
     }
@@ -637,23 +757,23 @@
       "if": {"fact": 138},
       "chance": 100,
       "group": "Old master",
-      "unless": [{"fact": 218}, {"fact": 460}, "Old master dead"]
-    },
-    {
-      "visit": "New master roll",
-      "every": true,
-      "if": [{"fact": 138}, {"gone": "Old master"}],
-      "chance": 100,
-      "group": "New master",
-      "unless": ["Old master dead", "Old pens freed"]
+      "unless": "Old master dead"
     },
     {
       "visit": "Pens roll",
       "every": true,
       "if": {"fact": 138},
       "chance": 100,
-      "group": ["Old captives", "Pens guards"],
+      "group": "Old captives",
       "unless": "Old pens freed"
+    },
+    {
+      "visit": "Guards roll",
+      "every": true,
+      "if": {"fact": 138},
+      "chance": 100,
+      "group": "Pens guards",
+      "unless": ["Old pens freed", "Old master dead"]
     }
   ],
   "requires": [

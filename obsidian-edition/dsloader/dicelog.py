@@ -1117,6 +1117,7 @@ class DiceLog:
         self._write_xp(result)
         if 0 < cast <= 130:  # (the USE screen's button: the map's main loop, SOUND_REQ's, waits for it to close)
             self.guest.write(self.tsr_hdr + TSR_PICK_SOUND, struct.pack("<H", cast))
+        self._mark_caught(result is not None and result.caught)
         self.guest.write(self.tsr_hdr + TSR_USE_TAKEN,
                          struct.pack("<H", PICK_CAUGHT if result is not None and result.caught else int(taken)))
         self.guest.write(self.tsr_hdr + TSR_USE_REPLY, seq)
@@ -1949,6 +1950,10 @@ class DiceLog:
         self._torch_minute = minute
         return result
 
+    def _moonlight_pass(self) -> None:
+        from . import moonlight
+        moonlight.Hours().update(self.game)
+
     def _relight_torches(self) -> List[str]:
         from . import lightart, torchfuel
         return torchfuel.relight(self.game, lightart.TORCH)
@@ -1961,6 +1966,13 @@ class DiceLog:
         if self._initiative and now - self._initiative_at >= INITIATIVE_WAIT:
             return self.initiative_lines()
         return []
+
+    def _mark_caught(self, caught: bool) -> None:
+        """pickpocket.CAUGHT_NUMBER, for the area layouts' scripts (RavDiceLog: through its read-only guest)."""
+        try:
+            pickpocket.mark_caught(self.game, caught)
+        except (struct.error, IndexError, ValueError):
+            pass  # (no place for it now: the person attacks with the words for a blow)
 
     def _creation_due(self, now: float) -> List[str]:
         """The creation screen's lines: a roll's once the die is still, else a RECALL's (_creation_recall)."""
@@ -3610,6 +3622,7 @@ class DiceLog:
         pairs, self._initiative = self._initiative, []
         if not pairs:
             return []
+        self._mark_caught(False)  # (the fight has begun: whoever caught the thief has spoken)
         unhurt = self.unhurt(0.0, force=True)  # a new round: hits not seen in HP by now never will be
         g = self.game
         combatants = g.combatants()
@@ -5812,6 +5825,7 @@ DiceLog.PASS = (
     PassStep("loading", lambda log, now, loading: None, CHECK),
     # (the committed journal head made available before a save is asked for)
     PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
+    PassStep("moonlight", lambda log, now, loading: log._moonlight_pass(), LOADED, says=False),  # (moonlight.py)
     PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED, says=False),
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
     PassStep("area_test", lambda log, now, loading: log.area_test and log.area_test.watch(log), LOADED, says=False),  # (the editor's "Test from here")

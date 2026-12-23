@@ -2785,7 +2785,8 @@
           "text": "Gladiators! They get them from the ssurrans near Gedron.",
           "answers": [{"text": "  Who are you?", "next": 4}, {"text": "Goodbye."}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "Hands off! I cut salt all day for that ceramic!"}]}
     },
     {
       "at": [544, 528, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Garr"}}],
@@ -2798,7 +2799,8 @@
         {
           "text": "Don't touch the salt. It's sold already. The runners came twice this week, and I'm in no mood for strangers."
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "The silt runners are faster than you, thief!"}]}
     },
     {
       "at": [1424, 600, {"art": "grey-isles/silt-leader", "base": 84, "stats": {"name": "Runner Leader", "hp": 26}}],

@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import (areacasts, arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
-               journal, kalzith, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+               journal, kalzith, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -16,9 +16,9 @@ from . import (areacasts, arealights, areanumbers, areas, game, celgor, dataitem
 LOADER_WORDS = {
     "sl": {scriptfixes.MIRLON_SENT, celgor.RESULT, celgor.WAITED, festivals.NUMBER[False],
            *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
-           haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, *journal.NUMBERS},
+           haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
     "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
-             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], tyrfeyrs.NUMBER, *journal.NUMBERS},
+             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
@@ -102,7 +102,7 @@ def location(value):
 
 OFF_MAP = 255  # 5Eh's area for someone taken off the map
 REVEALS = ("reveal", "reveal-ruler", "reveal-bound")
-# A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>, draj/areas/<game>).
+# A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>).
 STAGED = tuple(areas.LAYOUTS.parent / stage / "areas" for stage in areas.STAGES)
 
 
@@ -373,8 +373,8 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
             raise ValueError("Only merchants can have shop stock")
         if mood not in ("peaceful", "talk", "hostile", "merchant"):
             raise ValueError("Choose peaceful, talk or hostile for a creature")
-        if (mood == "talk") != bool(actor.get("talk")):
-            raise ValueError("Only a talking creature needs a conversation")
+        if mood == "talk" and not actor.get("talk") or actor.get("talk") and mood not in ("talk", "merchant"):
+            raise ValueError("Only a talking creature or a merchant has a conversation")
         if not custom:
             data[0x15 if rav else 0x1d] = 1 if rav else 4
     elif first.kind != dataitems.ITEM or "loot" not in actor or "talk" in actor or "mood" in actor:
@@ -606,7 +606,8 @@ def fought_groups(node):
             found |= fought_groups(value)
         return found
     if isinstance(node, list):
-        return set().union(*map(fought_groups, node)) if node else set()
+        # (a grid's numbers hold no story: a big map has tens of thousands, and every actor asks)
+        return set().union(*(fought_groups(value) for value in node if isinstance(value, (dict, list))))
     return set()
 
 
@@ -628,7 +629,7 @@ FULL_PACK = "You can't carry any more! You put everything back."
 TALK_WORDS = ("Talk: next line", "Talk: current line")
 STOCK_FACTS = range(1, 756)  # the game's own yes/no numbers, which a layout may read (the Loader's follow them)
 CLOCK = ("var", 0x89, 41)  # the game's clock in seconds, 0 at 08:00 of the first day
-EVENTS = ("sight", "attacked", "killed")
+EVENTS = ("sight", "attacked", "caught", "killed")
 IN_FIGHT = 32  # (the engine's own number: not 0 while a fight runs)
 COMPARISONS = ("==", "!=", ">=", "<=", ">", "<")
 
@@ -786,6 +787,7 @@ class Story:
         self.worn = {}
         self.watched = set()
         self.talks = {}  # each talker's routine, for a talk opened on sight
+        self.shops = set()  # the merchants, whose talk can open their shop
         # A disguise's true form when revealed: stats for the doppelganger made in its place
         # (the greater doppelgangers who play the patriarch and Dirssa).
         self.unmasked = {}
@@ -1339,6 +1341,8 @@ class Story:
                 script.page()
             elif key == "talk" and value is True and actor in self.talks:
                 command(script, 0x14, 1, self.talks[actor])
+            elif key == "shop" and value is True and actor in self.shops:
+                command(script, 0x24, kalzith.SPEAKER)
             elif key == "voice":
                 # Someone who isn't on the map speaks under their own portrait (the king, from his crystals).
                 keys(value, "face text")
@@ -1744,7 +1748,8 @@ class Story:
         script.when(self.fallen(), lambda: self.change_count(script, "add", death_counter(group), 1))
 
     def struck(self, script, actor, obj):
-        """What ACTOR does when attacked, and when killed: 65h runs for both."""
+        """What ACTOR does when attacked, on catching a thief, and when killed: 65h runs for all three. The Loader's
+        CAUGHT_NUMBER tells a caught thief from a blow; without `caught`, a thief is answered as a blow is."""
 
         def react(name):
             node = actor.get(name)
@@ -1755,11 +1760,19 @@ class Story:
                 raise ValueError(f"Give {name} an action")
             return lambda: self.guarded(script, node, lambda: self.actions(script, node, obj))
 
-        attacked, killed = react("attacked"), react("killed")
+        attacked, caught, killed = react("attacked"), react("caught"), react("killed")
+        if caught:
+            struck = attacked
+
+            def attacked():
+                def thief():
+                    command(script, 0x16, 0, ("var", NUMBER, pickpocket.CAUGHT_NUMBER))
+                    caught()
+                script.when(("expr", [("var", 0x80 | NUMBER, pickpocket.CAUGHT_NUMBER), "==", number(1)]), thief, struck)
         self.talk_face = self.speaker_face(actor, obj)
         if killed:
             script.when(self.fallen(), killed, attacked)
-        else:
+        elif attacked:
             script.when(self.fallen("<="), attacked)
         self.talk_face = None
 
@@ -1809,8 +1822,9 @@ class Story:
 
             def say():
                 command(part, 0x16, 0, ("var", 2, 3))
-                part.say(words(node["text"]))
-                if not node.get("answers"):
+                if node.get("text") or actor["mood"] != "merchant":  # (a merchant's line may only open the shop)
+                    part.say(words(node.get("text", "")))
+                if node.get("text") and not node.get("answers"):
                     # Last words wait for a click before anything is done: a fight, someone going,
                     # narration and an award's level-up each wipe the box (played, 2026-12-22).
                     part.page()
@@ -2049,7 +2063,7 @@ class Story:
         self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked killed light spells")
+                        "sight attacked caught killed light spells")
             light = arealights.check(actor)
             spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
@@ -2224,14 +2238,16 @@ class Story:
         for encounter in encounters(self.layout):
             self.encounter(encounter, actors)
         for actor, obj in routines:
-            if actor["mood"] == "merchant":
+            if "shop" in actor:
+                self.shops.add(obj)
+            if actor["mood"] == "merchant" and "talk" not in actor:
                 script = kalzith._Script()
                 face = self.speaker_face(actor, obj)
                 if face is not None:
                     command(script, 0x54, face)  # (the shop shows the last face that spoke, whoever's it was)
                 command(script, 0x24, kalzith.SPEAKER)
                 self.register(script, 0x6e, -obj)
-            elif actor["mood"] == "talk":
+            elif actor["mood"] in ("talk", "merchant"):
                 self.talk(actor, obj)
                 self.talk_face = None
             else:
@@ -2258,7 +2274,7 @@ class Story:
         # script for being struck counts its death there too.
         strikes = {}
         for actor, obj in events:
-            if actor.keys() & {"attacked", "killed"}:
+            if actor.keys() & {"attacked", "caught", "killed"}:
                 strikes[obj] = script = kalzith._Script()
                 self.struck(script, actor, obj)
         from . import areahooks
