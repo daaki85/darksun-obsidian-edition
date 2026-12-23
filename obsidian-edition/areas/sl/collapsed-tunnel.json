@@ -20,7 +20,8 @@
     "Reached the fall": {"number": 152, "bit": 7},
     "Promised": {"number": 152, "bit": 8},
     "Crawlway open": {"number": 152, "bit": 9},
-    "Crossed": {"number": 152, "bit": 10}
+    "Crossed": {"number": 152, "bit": 10},
+    "Saw the sledge": {"number": 152, "bit": 11}
   },
   "encounter": {"visit": "Hunt roll", "ready": "Hunt ready", "repeat_after": "Stone", "chance": 35, "group": "Hunters"},
   "external": ["Night"],
@@ -3353,6 +3354,7 @@
             },
             {"text": "  Is it safe to go back?", "next": 11},
             {"text": "  Someone's been bitten. Can you help?", "next": 12},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 23, "if": ["Promised", {"has": 1601}]},
             {"text": "Goodbye."}
           ],
           "if": "Stone stirred"
@@ -3401,7 +3403,9 @@
             {"text": "  Who was on that sledge?", "next": 8},
             {"text": "  Who lives on the isles?", "next": 9},
             {"text": "  Is there another way across?", "next": 15, "unless": "Promised"},
-            {"text": "  Which lamp comes first?", "next": 18, "if": "Promised"},
+            {"text": "  Which lamp comes first?", "next": 18, "if": "Promised", "unless": "Saw the sledge"},
+            {"text": "  Which lamp comes first?", "next": 26, "if": "Saw the sledge"},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 23, "if": ["Promised", {"has": 1601}]},
             {"text": "Goodbye."}
           ]
         },
@@ -3428,7 +3432,11 @@
         },
         {
           "text": "Then listen. We keepers had a way around, in case the roof fell in. Touch the five lamps in order and the stones will open.",
-          "answers": [{"text": "  In what order?", "next": 18}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  In what order?", "next": 18},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 23, "if": {"has": 1601}},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "The way the sledges went! Start at the fork and follow the road. Get one wrong and they all go dim."
@@ -3450,7 +3458,61 @@
         {
           "text": "Sledges! The deep one's from the last sledge. It had a broken runner.",
           "answers": [{"text": "  When did it reach the isle?", "next": 5}, {"text": "Goodbye."}]
-        }
+        },
+        {
+          "text": "What, that? Hold it up to my lamp.",
+          "answers": [
+            {
+              "text": "  What do you see?",
+              "next": 24,
+              "unless": "Crawlway open",
+              "actions": [
+                {"take": 1601},
+                {"message": "The Dreaming Eye floats out of your hand and hangs over the Watcher's lamp."},
+                {"set": "Saw the sledge"},
+                {"message": "The party gains 1,500 experience points!"},
+                {"xp": 1500}
+              ]
+            },
+            {
+              "text": "  What do you see?",
+              "next": 27,
+              "if": "Crawlway open",
+              "unless": "Watcher told",
+              "actions": [
+                {"take": 1601},
+                {"message": "The Dreaming Eye floats out of your hand and hangs over the Watcher's lamp."},
+                {"message": "The party gains 1,500 experience points!"},
+                {"xp": 1500}
+              ]
+            },
+            {
+              "text": "  What do you see?",
+              "next": 28,
+              "if": ["Crawlway open", "Watcher told"],
+              "actions": [
+                {"take": 1601},
+                {"message": "The Dreaming Eye floats out of your hand and hangs over the Watcher's lamp."},
+                {"message": "The party gains 1,500 experience points!"},
+                {"xp": 1500}
+              ]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The last sledge, with its lamp still lit! It passes the two lamps in the north hall, the west one first.",
+          "answers": [{"text": "  Where does it go next?", "next": 25}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "Down the road to the lamp before the bend. Then it passes the two near me, south and then north."
+        },
+        {
+          "text": "The west one in the north hall! Then the east one.",
+          "answers": [{"text": "  Where does it go next?", "next": 25}, {"text": "Goodbye."}]
+        },
+        {"text": "My brother! He's got dirt up to his elbows. What's he digging for?"},
+        {"text": "There he is, shouting at his flowers! He used to talk to me like that."}
       ],
       "caught": {"actions": [{"say": "You call that sneaking? I heard your boots, big folk!"}]}
     },

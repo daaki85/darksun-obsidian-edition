@@ -145,8 +145,11 @@ edge of an island to make it larger: its whole coast is cut afresh, and the
 crags on it stay. Draw past the edge of the map and the ground runs off it.
 **Undo** takes back one drawing at a time.
 
-High ground and rims show only where you draw over the low ground you
-chose. If nothing changes, pick the low ground again at that spot.
+High ground shows only where you draw over the low ground you chose. If
+nothing changes, pick the low ground again at that spot. A crag, a rock face
+or a rim can stand on high ground too. Nobody can cross the rock, and a rim
+closes the row of squares just south of your line, so leave a gap where
+people should get through.
 
 A map has one high ground, one low ground and one rock for all its cliffs. A
 cliff takes about 80 of the 255 tile pictures a map can hold, and the next one

@@ -156,8 +156,9 @@ def _answer(s: _Script, ask: Ask) -> None:
 
 
 def with_asks(script: bytes, field_types: bytes, first: str, asks: Sequence[Ask],
-              before: Union[str, tuple, None] = None, original: Optional[bytes] = None) -> bytes:
-    """SCRIPT with ASKS in its menu whose first question is FIRST (once; unchanged without it):
+              before: Union[str, tuple, None] = None, original: Optional[bytes] = None, holding: str = "") -> bytes:
+    """SCRIPT with ASKS in its menu whose first question is FIRST (and which has the reply HOLDING, where the script
+    has two that start alike), once; unchanged without it:
     after its last question about someone, or just before the reply BEFORE (its words, or the
     variable holding them). ORIGINAL: the game's
     script SCRIPT was made from by an earlier call (its commands are where they were, but the
@@ -167,7 +168,8 @@ def with_asks(script: bytes, field_types: bytes, first: str, asks: Sequence[Ask]
     original = original or script
     ops = gpl.decode(original, field_types)
     m = next((i for i, o in enumerate(ops) if o.code == MENU and o.args[0]["replies"]
-              and o.args[0]["replies"][0]["text"] == ("str", first)), None)
+              and o.args[0]["replies"][0]["text"] == ("str", first)
+              and (not holding or any(r["text"] == ("str", holding) for r in o.args[0]["replies"]))), None)
     if m is None or m < 2 or ops[m - 1].code != SKIP_UNLESS or ops[m - 2].code != TEST:
         return script
     test = ops[m - 2].args[0]  # (the menu's loop: while its local is 0)
