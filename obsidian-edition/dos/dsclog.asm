@@ -29637,12 +29637,11 @@ PICK_CAUGHT equ 3
 FOES_SIDE   equ 2               ; (a creature's +1Dh)
 ATTACKED_SEG equ 0x39D          ; (DSUN.EXE)
 ATTACKED_OFF equ 0x2CD
-CAUGHT_THINGS equ 0x360         ; the things table's segment (DSUN.EXE), each thing's creature at COMBATANT_CREATURE
 caught_far:
         cmp word [gs:use_taken], PICK_CAUGHT
         jne .ret
         mov ax, ds
-        sub ax, DGROUP_SEG - CAUGHT_THINGS
+        add ax, THINGS_SEG      ; (that code's 360h is the overlay manager's number for it, not a segment)
         mov es, ax
         imul bx, [gs:use_who], 3
         imul ax, [es:bx + COMBATANT_CREATURE], 0x3A

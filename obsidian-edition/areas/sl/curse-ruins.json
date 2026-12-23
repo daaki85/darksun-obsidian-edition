@@ -7096,7 +7096,7 @@
           ]
         }
       ],
-      "caught": {"actions": [{"say": "Thirty years on the silt, and nobody's robbed me before!"}]}
+      "caught": {"actions": [{"say": "Thief! Thirty years on the silt, and I still know a hand in my pocket!"}]}
     },
     {
       "at": [600, 568, {"art": "grey-isles/tomb"}],
@@ -7536,7 +7536,7 @@
         "unless": ["Obelisk fight", "Mask called"],
         "actions": [{"set": "Mask called"}, {"talk": true}]
       },
-      "caught": {"actions": [{"say": "You're robbing ME? Mother will hear about this!"}]}
+      "caught": {"actions": [{"say": "You're robbing me? Mother will hear about this!"}]}
     },
     {
       "at": [944, 608, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],

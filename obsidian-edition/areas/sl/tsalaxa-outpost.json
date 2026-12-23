@@ -2805,7 +2805,7 @@
         "actions": [{"set": "Guard called"}, {"talk": true}]
       },
       "loot": [1186, 1022, 1023, 1026, 31031, 31031],
-      "caught": {"actions": [{"say": "Thief! The captain will have your head!"}]}
+      "caught": {"actions": [{"say": "Thief! You'll never see daylight again!"}]}
     },
     {
       "at": [1520, 1136, {"art": "grey-isles/young", "base": 84, "stats": {"name": "Ssurran Young"}}],

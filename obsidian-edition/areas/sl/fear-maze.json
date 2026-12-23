@@ -2764,7 +2764,7 @@
         }
       ],
       "sight": {"range": 4, "unless": "Prisoner called", "actions": [{"set": "Prisoner called"}, {"talk": true}]},
-      "caught": {"actions": [{"say": "They took my face, and now you want my purse?!"}]}
+      "caught": {"actions": [{"say": "My face is gone, and now you want my purse?!"}]}
     },
     {
       "at": [928, 1280, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
@@ -2814,7 +2814,7 @@
         },
         {"text": "Shh! Don't move. They watch for people who move.", "answers": [{"text": "Goodbye."}]}
       ],
-      "caught": {"actions": [{"say": "You're no better than those things!"}]}
+      "caught": {"actions": [{"say": "You're no better than the things that caught us!"}]}
     },
     {
       "at": [928, 1392, {"art": "grey-isles/survivor-well", "base": 114, "stats": {"name": "Salt Hauler"}}],

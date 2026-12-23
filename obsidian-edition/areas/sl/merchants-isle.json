@@ -6059,7 +6059,7 @@
         "unless": ["Plea heard", "Daughter called"],
         "actions": [{"set": "Daughter called"}, {"talk": true}]
       },
-      "caught": {"actions": [{"say": "You're robbing ME? Mother will hear about this!"}]}
+      "caught": {"actions": [{"say": "You're robbing me? Mother will hear about this!"}]}
     },
     {
       "at": [832, 1312, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "Skimmer Pilot"}}],
@@ -6218,7 +6218,7 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "Thirty years on the silt, and nobody's robbed me before!"}]}
+      "caught": {"actions": [{"say": "Thief! Thirty years on the silt, and I still know a hand in my pocket!"}]}
     },
     {
       "at": [976, 656, {"art": "grey-isles/relic-trader", "base": 284, "stats": {"name": "Relic Trader"}}],
@@ -6247,7 +6247,7 @@
         ]
       },
       "killed": {"actions": [{"set": "Trader dead"}]},
-      "caught": {"actions": [{"say": "You can pay for it like everyone else, thief!"}]}
+      "caught": {"actions": [{"say": "You can pay like everyone else, thief!"}]}
     },
     {
       "at": [1664, 832, {"art": "grey-isles/floater", "base": 177, "stats": {"name": "Floater"}}],

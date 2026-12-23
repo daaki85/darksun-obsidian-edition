@@ -10,6 +10,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ammodump.py` | Jenna's and Ester's quiver, bow and backpack item records (item number, list, address, the record in hex: count +2, link +4, type +0Ah, name +12h, plus +14h, slot +11h). |
 | `arenatrip.sh` | from pens-after-scar, rest in the fire room till Kurzak calls, answer at once, and count the game's free things (thingsfree.py) there and on arriving in the arena. |
 | `arenawaves.sh` | with the arena's first fight on, fight every wave (fightout.sh) and click away the messages between them, until the YES/NO question ("Yell something back at the Announcer?"), which it answers N. |
+| `arrivalfilm.py OUT AREA [COL ROW] [--rav]` | film the party's coming into an area, to see a flash of wrong colours. |
 | `autoplay.py SECONDS` | the game's Computer Control for all four members, set again every half second for SECONDS (a load or Space clears it): a whole fight played by the game for a balance test (PLAYTESTING-FIGHTS.md). |
 | `award.py N` | N XP as the game's award gives it: each member's sheet XP += N / its classes (a human: N) |
 | `bashloop.sh N` | use Pehtucl's chest from beside it and answer Y to "Bash it open?" until the lock breaks (N tries) |
