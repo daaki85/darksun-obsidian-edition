@@ -117,3 +117,15 @@ sacks and only its top was seen. He died and the fight ended as it should. Not s
 
 Daaki, on the pictures: the bone blade blends into the sand. His sword is an obsidian one now, the blade in the obsidian long sword icon's greys
 (208, 210, 212). Seen on the same square.
+
+## The even staffs in Wake of the Ravager, and Maris
+
+`ravager-roost`, then `startat.py --rav 0x33 51 52`: the Veiled Alliance's rooms, five of the staff people near (objects 164, 167, 169, 170, 172).
+The sword pointer (DS:1440h is 4) and a click on the fair-haired one's chest (143, 57) started a fight with them all. Filmed for 45 seconds:
+170 (figure 2430) made the raised swing with an even staff, 167 and 169 the side one, as drawn. Maris (Shattered Lands, `startat.py 0x22 26 10`) stands with
+his even staff. Not seen: the raised swing of the ten others.
+
+- A click takes the game's 200 lines in Wake too: a point read off a 240-line picture is 1.2 times too low.
+- In a map thing's record, bank bit 4 (1Dh) is the combat picture; 39h and 31h are walking. The raised swing is combat frame 1, played only
+  toward someone to the south: put the attacker one square (16) north of a member, once, and let the turns run. A place off the 16 grid, or
+  a foe moved again every few seconds, leaves the foe's turn hanging.

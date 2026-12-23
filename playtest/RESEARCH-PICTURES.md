@@ -657,9 +657,11 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     the last session left it. Set it true before the combat log's pictures, false before `picstart.sh`'s (the panel
     sat across picture-modes' crops). `panel.sh` checks the frame's light left edge (137,150 of the window grab) since
     the log's colours changed; before 2026-12-21 it read the inside and never pressed L.
-  - `gear.png`: from `pens-after-arena`, Gerakis's hands swapped in the inventory as a new game has them (the
-    gythka (173,92), the right hand (66,92), the left (173,92)); the panel hidden first (clicks into it walk nobody);
-    76x88 at (104,70), 400%.
+  - `gear.png` (retaken 2026-12-23 with the weapons in the hand): `pens-after-arena`, the combat log panel hidden, clicks
+    (90,140), (130,165) and (150,115), 76x86 at (101,76), 400%.
+  - `magic-glint.gif` (2026-12-23): `pens-after-arena`, the Searing Blade (`setitem.py ITEM rec=`), a staff +2, a long
+    sword +2 and a gythka +3 (`itemplus.py`), clicks (90,140) and (200,150), the pointer at (200,60), 45 Ctrl+F5 captures,
+    76x76 at (162,99), 400%, 9 hundredths a frame.
   - `dust.png`: the walk starts about 12 captures after the click: frames 12, 16, 19 and 23 of a 0.06 s loop, crops at
     x 80, 92, 100, 108 (y 30).
   - `bonescale.png`: a fresh load (no Searing Blade from magic-glint's edit), then the recipe; the lantern square is

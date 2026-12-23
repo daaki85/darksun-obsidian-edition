@@ -2033,7 +2033,7 @@ class Viewer:
         if portrait is None or self.dice is None:
             messagebox.showinfo("Name speaker", "No one with a portrait has spoken yet.", parent=self.root)
             return
-        shown = self.dice.speaker(portrait)
+        shown = self.dice.speaker(portrait, self.dice.area())
         name = simpledialog.askstring(
             "Name speaker", f"Name for the speaker shown as \"{shown}\" (portrait {portrait}).\n"
             "Leave it empty to go back to the default.", initialvalue=self.dice.speaker_names.get(portrait, ""),
@@ -2143,7 +2143,7 @@ class Viewer:
     def _journal_speaker(self, entry) -> str:
         """Who said an entry: the portrait's name as known now, else as it was when said."""
         if entry.portrait and self.dice is not None:
-            name = self.dice.speaker(entry.portrait)
+            name = self.dice.speaker(entry.portrait, entry.region)
             if not name.startswith("Portrait "):
                 return name
         return entry.speaker
@@ -2316,7 +2316,8 @@ class Viewer:
             self._session_talk.append(journal.Entry(
                 kind=journal.TALK, portrait=entry.portrait, text=entry.text, replies=entry.replies,
                 title=entry.title, game=quests.GAME,
-                speaker=self.dice.speaker(entry.portrait) if entry.portrait is not None else ""))
+                region=self.dice.area(),
+                speaker=self.dice.speaker(entry.portrait, self.dice.area()) if entry.portrait is not None else ""))
 
     def _dialogue_text(self) -> str:
         """What was said since the Loader started, as text, for the freeze and crash reports."""

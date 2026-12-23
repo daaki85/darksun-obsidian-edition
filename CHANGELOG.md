@@ -64,6 +64,16 @@ games: **Placement** gives a person a torch or a lantern (`arealights.py`), and 
 in Wake one track for the map and one for its fights. Wake's added maps get what Shattered Lands' had: an open or roofed sky, the
 two flags that follow the night, and new questions in the game's own talks. DSCLOG2 reads a copy of `DJ.DAT` when a map has music of
 its own, so **Dark Sun Recompiled needs its lists for this DSCLOG2**.
+**Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
+leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
+
+**The party's weapons in the hand** (both games, branch `claude/party-weapon-art`). **Changed**: what the party holds is
+drawn from the games' own armed people, who share its poses: 17 kinds of weapon on every race, held while walking too
+(one-handed weapons hung at the belt before), a second weapon, the shield or a torch on the other arm. A magic weapon keeps its
+shape and shimmers on its blade or head. **Fixed**: weapons in the wrong fist in two swings; a hole at the waist of whoever
+throws; the javelin in the hand not drawn; the thri-kreen throwing from its bow and carrying one across its jaws; in Wake of the
+Ravager the party stood about ten pixels right of its squares and nine below. **Dev**: `partyweapons.py` and its drawings,
+`party-weapons.txt`, replace `spritemelee.py`; each picture frame has its own fixed room; `tests/test_partyweapons.py`.
 
 **Houses and streets in the area editor** (both games, branch `claude/map-town-houses`). **New**: **Draw → Walls** has a town: houses
 with their floors, inside walls, doorways, paved courts and streets of trodden earth, built as area 11's are, on any map's own ground
@@ -73,6 +83,11 @@ and in its colours (`areahouses.py`).
 to 98 in Shattered Lands (53 more) and 70 to 73 and 75 to 91 in Wake of the Ravager (21 more). The area editor lists a run of free
 numbers on one line and proposes the highest. A map on a new number gets its source map's music and colour cycles. Both helpers'
 lists of region files are longer, so **Dark Sun Recompiled needs its lists for this DSCLOG and DSCLOG2**.
+
+**Two faults Codex's reviews of #1395 and #1399 found** (both games, branch `claude/bundle-review-fixes`). **Fixed**: a face that is
+no number in one layout's `speakers` stopped the name of everyone who talks, on every map; now it is left out alone. In the area
+editor, an inside wall drawn too near another could be moved off the map or on to that wall and be lost; now it moves clear, or the
+editor says it is too close.
 
 **Journal quests for the area editor's maps** (both games, branch `claude/map-journal-quests`). **New**: **Story → Quests**
 gives a map its own quests on the Loader's Journal tab, opened, counted and finished by the map's flags (`areaquests.py`).
@@ -204,6 +219,14 @@ opens. **Fixed: new areas** (both games): a scene that stands in for one of the 
 its own where there is no room, new people come to the game's own maps on every arrival, and a pen's gate is called one.
 **New: the area editor**: an encounter of several groups, a fight that calls other groups, `voice`, `hurt`, `remove`, an
 `empty` line for a searched chest, and people taken off a map for good once a test holds.
+
+**The City of Draj's endings** (part 6, branch `claude/draj-endings`; kept out of players' games). **New**: the way home
+by the grate goes one of three ways, Teaquetzl hears what became of the city and takes in those who got out, a templar's
+robes open doors, the market's obelisk gets its gem back and gives Llod's Rod a seventh stop, and the Journal has eight
+quests. **Fixed: new areas** (both games): the talk log and the Journal name the people of a new map, not whoever has
+their face in the game's own places (Draj's Chimali was "Old One-Eye"), and the Journal names the map. **New: the
+layouts**: `"like"` in a sheet lets people of different figures share one of the game's 12 free character sheets
+(Draj's market needed 13, and the last ones never came), `obelisk`, and `speakers`.
 
 **Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
@@ -815,6 +838,10 @@ and the well apart.
 **Branch cleanup holds nothing back** (branch `claude/cleanup-keep-list`). **Dev**: `claude/map-day-night` and
 `codex/light-items` are off its keep list. It can also delete branches the user approved from a one-time list
 (`DELETE_ONCE`), each only at the commit that was checked. Eleven old ones went that way, and the list is empty again.
+
+**A test that crashed the one after it** (branch `claude/viewer-test-crash`). **Dev**: `test_viewer_options.py` before
+`test_theme.py` in one process ended in a segmentation fault: Tk keeps a pointer to a main window that shrank away from under the mouse
+and was then destroyed. The test makes its window wide again first. The Loader has one main window, so it never met this.
 
 ## Pull request #1155 ([merged 2026-12-19](https://github.com/daaki85/darksun-obsidian-edition/pull/1155))
 

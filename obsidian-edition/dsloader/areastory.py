@@ -316,7 +316,7 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
         if not creature or len(records) < 2:
             raise ValueError("Select a creature with a sheet")
         areasheet.apply(records, rav, actor["sheet"], stock)
-        if any(k != "name" and areasheet.FIELDS[k].sheet for k in actor["sheet"]):
+        if areasheet.has_own(actor["sheet"]):
             sheet = bytearray(records[1].data)
             struct.pack_into("<h", sheet, 14 if rav else 16, -number)
             records[1] = records[1]._replace(data=bytes(sheet))
@@ -1316,7 +1316,7 @@ class Story:
         have, though their pictures differ (its slaves 125 to 127 do): the engine keeps one for each own
         word, and once they run out makes nobody."""
         from . import areasheet
-        if not any(k != "name" and areasheet.FIELDS[k].sheet for k in actor["sheet"]):
+        if not areasheet.has_own(actor["sheet"]):
             return  # (the creature's own sheet, unchanged: shared already)
         records, end = dataitems.records(made["RDFF", obj])
         sheet, word = bytearray(records[1].data), 14 if self.stock.game == "wotr" else 16

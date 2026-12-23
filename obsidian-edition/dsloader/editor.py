@@ -678,9 +678,9 @@ class Editor:
             elif issue.line:
                 page.jump(issue.line)
 
-    def scripts(self, page="Placement", at=None):
+    def scripts(self, page="Placement", drawn=None):
         if self.editable():
-            StoryDialog(self, ERRORS, page, at)
+            StoryDialog(self, ERRORS, page, drawn)
         else:
             self.status.set("Open the area you want to script first.")
 
