@@ -4,7 +4,7 @@ import re
 import struct
 from dataclasses import dataclass
 
-from . import areahooks, arealights, areaquests, areas, areastory, dataitems, game, isles, islesart, ravager, usable
+from . import areacasts, areahooks, arealights, areaquests, areas, areastory, dataitems, game, isles, islesart, ravager, usable
 
 COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
            ">=": operator.ge, "<=": operator.le}
@@ -302,7 +302,7 @@ def check(stock, layout, region):
             if actor.get("mood") == "hostile":
                 note(ref, placed)
             missing(ref, (label, where))
-        for text in arealights.warnings(stock, actor):
+        for text in (*arealights.warnings(stock, actor), *areacasts.warnings(stock, actor)):
             warn(text, (label, where))
         if "lock" in actor:
             nodes.append(({"if": actor["lock"]}, (label, where)))

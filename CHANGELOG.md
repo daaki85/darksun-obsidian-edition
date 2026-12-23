@@ -59,13 +59,30 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Spells of its own for a creature of the area editor's** (both games, branch `claude/creature-spells`). **New**: **Sheet →
+Magic → Spells of its own** picks a creature's spells one by one, the mod's among them (`areacasts.py`, `areaeditspells.py`):
+up to 7 in Shattered Lands and 15 in Wake. DSCLOG and DSCLOG2 keep a table of them and the computer weighs, aims and casts
+them as the game's: touch spells at a foe beside it, healing on itself at half its hit points. **Fixed: the game**: Harm in
+Shattered Lands left its target 1d4 hit points only in the box's words. It did 3d8+3, the party's too. **Fixed**: an autosave on an
+added map in Wake carries the map's own name, not "Area 47h". **Dark Sun Recompiled needs its lists for both helpers.**
+
 **Lights and music for the area editor, and the rest of Wake's story tools** (branch `claude/map-lights-music-sky`). **New**, both
 games: **Placement** gives a person a torch or a lantern (`arealights.py`), and **This map** picks the map's music (`areamusic.py`),
 in Wake one track for the map and one for its fights. Wake's added maps get what Shattered Lands' had: an open or roofed sky, the
 two flags that follow the night, and new questions in the game's own talks. DSCLOG2 reads a copy of `DJ.DAT` when a map has music of
 its own, so **Dark Sun Recompiled needs its lists for this DSCLOG2**.
+**More story memory for added maps** (both games, branch `claude/more-story-facts`). **New**: an added map's flags and counters can
+use the free long numbers of the games' scripts too: 416 more yes/no facts in Shattered Lands (752 to 1,168) and 64 more in Wake of
+the Ravager (640 to 704). The editor fills them first, so the single numbers stay for counters, and it now counts the numbers the
+mod's own maps took for themselves. Layouts and saves made before need no change. **Dev**: `areastory.places`, `wholes` and `place`;
+numbers from 200 up in a layout; `gameflags.py n214`. No helper file changes.
 **Two snags in the area editor** (both games, branch `claude/editor-trigger-and-test`). **Fixed**: Cancel on a new trigger's page
 leaves no trigger on the map. **Test from here** starts on the party's first step whichever member leads it.
+
+**No floating swords** (both games, branch `claude/weapons-in-the-fist`). **Fixed**: a thin gray hilt showed between the hand and the
+blade of most races, whose hands are smaller than the one the swords were drawn for, and was lost against the ground, so the sword
+seemed to float beside its owner. Each weapon now sits in the fist of every race, in every pose. A bone blade is one pale line
+where it broke into dots, and a dagger seen from the side is a blade, not a hook. **Dev**: `test_no_weapon_floats`.
 
 **The party's weapons in the hand** (both games, branch `claude/party-weapon-art`). **Changed**: what the party holds is
 drawn from the games' own armed people, who share its poses: 17 kinds of weapon on every race, held while walking too

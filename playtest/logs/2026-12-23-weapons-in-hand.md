@@ -64,6 +64,12 @@ side.
 - The spell weapons' item types (28 Shillelagh, 29 Flame Blade, 30 Spiritual Hammer) have no record in SEGOBJEX, so
   `setitem.py` can't put one in a hand; `wornreview.py` draws them.
 
+- **A sword can float and pass a review.** The first film of the walk showed the elf woman's sword a few pixels from her
+  hand, side-on, and nobody saw it until the user did. The review pages showed mostly the human man, and on grounds where
+  the gray handle could be seen. Look at every race at four times the size or more, on the pens' own ground, and let the
+  test count (`test_no_weapon_floats`): of 131,000 finished pictures (every figure, class outfit, cloak, robe, shield,
+  armor and weapon) 9,202 had a gap.
+
 ## Pictures retaken
 
 - `docs/gear.png` and `docs/magic-glint.gif`, from `pens-after-arena`
