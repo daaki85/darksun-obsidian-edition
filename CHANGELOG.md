@@ -271,6 +271,13 @@ awards out of order, and guards who stood idle after an alarm.
 **Draj's three maps are 46, 47 and 48** (branch `claude/draj-map-numbers`; kept out of players' games). **Changed**: they were
 17, 23 and 32, and a player's own map on one of those would have been left out once Draj opens.
 
+**A member dropped from the party no longer takes the others' weapons along** (branch `claude/draj-casting-plays`). **Fixed** (both
+games): the game leaves a dropped member's record in its slot, and after an area change its item lists point at other people's
+items. The Loader mended those lists as if the member were there: a party member's weapons could go for good (since 2.21.6), and
+"take all" could hand loot to nobody. Such a slot counts as empty now (`GameData.in_party`), so its dances, fights and lost items
+are out of the dice log too. **Dev**: `playtest/castfight.py` plays a fight with spells by a plan file. The end of Draj played by a
+party that casts and by parties of three and two.
+
 **Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
 ceramic pieces of his flask, half on a won haggle; he takes the broken one (`kurzakweapons.py`). **Fixed**: a broken

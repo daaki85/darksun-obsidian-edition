@@ -1510,6 +1510,17 @@ class GameData:
             (self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + combatant * 3, 3))
         return index if kind == 2 and 0 <= index < 512 else None  # (as combatants(): a bad index is none)
 
+    def in_party(self, member: int) -> bool:
+        """Whether party slot MEMBER holds someone of the party now. One dropped (VIEW CHARACTER's DROP) leaves the
+        creature record whole, name and all, and only loses the figure on the map (one dead or out cold keeps it).
+        After the next area change its item lists are numbers of somebody else's items (2026-12-23: a guard's gear
+        was put right as hers). With no figure of the party's there (between areas), a name is enough."""
+        rec = self.creature(member)
+        if len(rec) < CREATURE_SIZE or not rec[CREATURE_NAME]:
+            return False
+        figures = [self.combatant_creature(slot) == slot for slot in range(PARTY_SIZE)]
+        return figures[member] or not any(figures)
+
     def combatants(self) -> Dict[int, int]:
         """{combatant: creature index} for every creature in the fight (or the area): all THINGS
         of the map's things (people put in later, such as Kalzith and Semyon, are past the 256th)."""
@@ -2560,9 +2571,9 @@ class GameData:
 
     def _worn(self, creature: int, lists: Tuple[int, ...] = CREATURE_ITEM_LISTS):
         """(item number, item record, type record) for each of a creature's items (in LISTS, the
-        record's item lists: all three by default)."""
+        record's item lists: all three by default); none of one dropped from the party (in_party)."""
         rec = self.creature(creature)
-        if len(rec) < CREATURE_SIZE:
+        if len(rec) < CREATURE_SIZE or (creature < PARTY_SIZE and not self.in_party(creature)):
             return
         things = (self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF
         items = far_pointer(self.guest, self.ds, ITEMS_PTR)

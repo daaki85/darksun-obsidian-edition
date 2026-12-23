@@ -153,7 +153,7 @@ class ItemWatch:
             if now - since < GONE_WAIT:
                 continue
             del self._missing[key]
-            if changed_in_place(was, current):
+            if changed_in_place(was, current) or left_party(data, was):
                 continue              # (made another item where it was: the Loader's starting gear)
             try:
                 record = data.item_record(was.index)
@@ -192,6 +192,7 @@ class ItemWatch:
             return []
         self._bulk = self._bulk_last = None
         self._seen, self._started = current, True
+        before = {index: was for index, was in before.items() if not left_party(data, was)}
         unmatched = renumbered(before, current)
         if len(before) - len(unmatched) < BULK_MATCH * len(before):
             return []                     # (another set of items: a game loaded)
@@ -312,6 +313,11 @@ def _read(get) -> Optional[int]:
         return get() if get is not None else None
     except Exception:
         return None
+
+
+def left_party(data, was: ItemSeen) -> bool:
+    """The item's owner dropped from the party since, with all they had: their slot empty, or another's now."""
+    return not data.in_party(was.member) or data.creature_name(was.member) != was.owner
 
 
 def outside(was: ItemSeen, record: bytes) -> bool:
