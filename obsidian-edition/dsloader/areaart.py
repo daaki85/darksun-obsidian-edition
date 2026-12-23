@@ -20,12 +20,12 @@ def books(chunks):
 def modded(game_id, chunks):
     """What the mod draws anew or adds in its copy of the objects file (icons.py's and ravager.py's), so the
     editor shows, and a map of the other game borrows, what the player sees."""
-    from . import celgor, champions, elvenevenings, monsters, npcgear, ravfigures, ravscripts, tyrfeyrs
+    from . import celgor, champions, elvenevenings, messengers, monsters, npcgear, ravfigures, ravscripts, tyrfeyrs
     wake = game_id == "wotr"
     steps = ((ravfigures.object_chunks, lambda c: npcgear.object_chunks(c, wake=True), tyrfeyrs.object_chunks,
               lambda c: elvenevenings.object_chunks(c, wake=True), ravscripts.scenery) if wake else
              (our_people, celgor.figure_chunks, champions.body_chunks, elvenevenings.object_chunks, npcgear.object_chunks,
-              monsters.object_chunks, books))
+              monsters.object_chunks, messengers.object_chunks, books))
     made = {}
     for step in steps:
         try:

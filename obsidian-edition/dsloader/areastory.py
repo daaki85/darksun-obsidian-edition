@@ -512,6 +512,9 @@ def gift_owner(name):
             }[name]
 
 
+TYPE_PLACE, IN_HAND = 9, 5  # (where in an item type its worn place is, and a hand's)
+
+
 def _item_kind(record):
     return struct.unpack_from("<H", record, game.ITEM_TYPE)[0]
 
@@ -793,6 +796,7 @@ class Story:
         self.unmasked = {}
         self.casters = {}  # ... and that form's own spells
         self.spoils = {}  # (what a disguise's true form carries)
+        self.unarmed = {}  # (a picture: its copy with empty hands, or None)
         self.bound = {}  # ... and the stats laid over those when the face-binder holds it (reveal-bound)
         self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
@@ -1405,6 +1409,25 @@ class Story:
         command(script, 0x4f, 98, kalzith.MORE)
         command(script, 0x4f, 98, kalzith.CLEAR)
         script.shown = 0
+
+    def empty_hands(self, made, objects, source, obj):
+        """Whoever has nothing to fight with isn't drawn with it: a prisoner, a townsman. A figure the Loader armed is
+        the game's own again, and one the game drew armed a copy without the blade."""
+        from . import npcgear
+        types = self.stock.scripts["IT1R", 1]
+        if any(types[_item_kind(r)*game.ITEM_TYPE_SIZE + TYPE_PLACE:][:1] == bytes([IN_HAND])
+               for r in dataitems.items_of(made["RDFF", obj])):
+            return
+        record = npcgear.stock_figure(source, made["OJFF", obj])
+        picture, = struct.unpack_from("<H", record, 12)
+        if picture not in self.unarmed:
+            copy = npcgear.unarmed(objects, picture, lambda: self.imports.allocate(f"empty hands {picture}", creature=True))
+            self.unarmed[picture] = copy and copy[1]
+            if copy:
+                self.imports.chunks.update(copy[0])
+        if self.unarmed[picture]:
+            record = record[:12] + struct.pack("<HH", *[self.unarmed[picture]]*2)
+        made["OJFF", obj] = record
 
     def own_spells(self, made, obj, spells, part, parts):
         """Give a creature SPELLS of its own: a spell set only the helpers know (areacasts), the same for all of
@@ -2170,6 +2193,8 @@ class Story:
             look = islesart.LOOKS.get(islesart.scenery(ref) or (ref if isinstance(ref, int) else source))
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
                               fought(self.layout, actor), look))
+            if self.imports and not rav and "mood" in actor and actor.get("gear") == {} and actor["mood"] != "hostile":
+                self.empty_hands(made, objects, source, obj)
             if spells and self.imports:
                 self.own_spells(made, obj, spells, part, parts)
                 if "unmasked" in actor:
