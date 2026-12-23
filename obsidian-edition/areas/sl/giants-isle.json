@@ -6009,7 +6009,7 @@
           ]
         }
       ],
-      "caught": {"actions": [{"say": "Thief! Thirty years on the silt, and I still know a hand in my pocket!"}]}
+      "caught": {"actions": [{"say": "Thirty years on the silt, and nobody's robbed me before!"}]}
     },
     {
       "at": [1096, 1304, {"art": "grey-isles/signal-pyre"}],
@@ -6201,9 +6201,9 @@
           {
             "when": {
               "if": "Giants fought",
-              "actions": [{"say": "You'd steal by my own fire?! Everybody! Squash them!"}],
+              "actions": [{"say": "You'd rob the chief?! Everybody! Squash them!"}],
               "else": [
-                {"say": "You'd steal by my own fire?! Everybody! Squash them!"},
+                {"say": "You'd rob the chief?! Everybody! Squash them!"},
                 {"spawn": {"group": "Guards", "at": [[56, 53], [61, 50], [66, 51], [71, 52]], "side": "foe"}}
               ]
             }
@@ -6251,7 +6251,7 @@
         "unless": "Camp roused",
         "actions": [
           {"set": "Camp roused"},
-          {"say": "Something bit my pocket! No, it's a thief! Squash it!"},
+          {"say": "Hey! There's a little hand in my bag! Squash the thief!"},
           {"fight": "Camp"}
         ]
       }
@@ -6288,7 +6288,7 @@
         "unless": "Camp roused",
         "actions": [
           {"set": "Camp roused"},
-          {"say": "First my erdlus, and now my pockets! Squash the thief!"},
+          {"say": "Hey! There's a little hand in my bag! Squash the thief!"},
           {"fight": "Camp"}
         ]
       }

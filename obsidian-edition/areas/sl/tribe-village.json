@@ -6368,7 +6368,7 @@
         "unless": "Village roused",
         "actions": [
           {"set": "Village roused"},
-          {"say": "Hold that hand, hunters! I will take it off the thief!"},
+          {"say": "You hunt in my pouch, unscaled?! Thief! Kill it!"},
           {"fight": "Villagers"}
         ]
       }
@@ -6405,7 +6405,7 @@
         "unless": "Village roused",
         "actions": [
           {"set": "Village roused"},
-          {"say": "You come for my hides, unscaled?! Thieves!"},
+          {"say": "Your hand is in my pouch, unscaled! Thieves!"},
           {"fight": "Villagers"}
         ]
       }

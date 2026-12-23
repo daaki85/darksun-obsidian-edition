@@ -64,6 +64,19 @@ class Tables(unittest.TestCase):
                 made[field:field + len(now)] = now
         self.assertEqual(bytes(made), SPRAY)
 
+    def test_flesh_to_stone_lasts_as_the_blue_ray(self):
+        """Flesh to Stone's record (79), which Prismatic Wall and Sphere cast too: the blue ray's effect and time."""
+        made = bytearray(bytes.fromhex("04780001100000" "3c00010000047020080200c0ff152080ffff4600000001" "00a1"))
+        spell, field, was, now = ravager.RAV_SPELL_FIXES["flesh_to_stone_lasts"]
+        self.assertEqual((spell, bytes(made[field:field + len(was)])), (79, was))
+        made[field:field + len(now)] = now
+        blue = prismatic.RAYS[4]
+        self.assertEqual((made[4], *struct.unpack_from("<Hh", made, 5), made[0x19]), (blue.time, 0, blue.unit, blue.effect))
+        self.assertEqual(made[0x1F] >> 5, 5)  # (its own save, against a spell, as the game's manual)
+        # (the wall's and the sphere's other layers, casts of their own records, turn no one to stone)
+        for name, wall in (("prismatic_wall_layers", 100), ("prismatic_sphere_layers", 109)):
+            self.assertEqual(ravager.RAV_SPELL_FIXES[name], (wall, 0x19, bytes([blue.effect]), b"\0"))
+
     @unittest.skipUnless(os.environ.get("DSUN_WOTR"), "DSUN_WOTR not set")
     def test_places(self):
         with open(os.path.join(os.environ["DSUN_WOTR"], "DSUN.EXE"), "rb") as f:
@@ -73,6 +86,12 @@ class Tables(unittest.TestCase):
         # (the loop: the call to the routine that does the spell, right before DONE's; one creature on after it)
         self.assertEqual(exe[0x7E7CE:0x7E7D6], bytes.fromhex("9a6b0098 0583c41a".replace(" ", "")))
         self.assertEqual(exe[0x7E83B:0x7E83E], bytes.fromhex("ff46e0"))
+        # (the wall's poison layer: its kinds in the call's push, and the test of its damage before the slaying)
+        poison, saved = (next(p for p in ravager.PATCHES if p.name == n) for n in ("prismatic_wall_poison", "prismatic_wall_saved"))
+        self.assertEqual(exe[0x7F4E8:0x7F4EE], bytes.fromhex("666864000100"))
+        self.assertEqual(exe[0x7F4F8:0x7F50D], bytes.fromhex("a80174116668ffffe8036aff569a7f00980583c408"))
+        self.assertEqual((poison.offset, struct.unpack("<H", poison.replacement)[0]), (0x7F4EC, 0x0801))
+        self.assertEqual((saved.offset, saved.replacement[1]), (0x7F4FA, saved.original[1]))
 
 
 class Machine:

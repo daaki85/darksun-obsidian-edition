@@ -645,7 +645,7 @@ class AreaChecks:
         # defences: the silt spawn on the Dagolar slime, the silt runners on creatures of the game's)
         self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) -
                          {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader", "wood-golem", "chief-giant",
-                          "captain", "obsidian-golem"})
+                          "captain", "obsidian-golem", "jaguar"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
             rules = isles.profile(ref)
