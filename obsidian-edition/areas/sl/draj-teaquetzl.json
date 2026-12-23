@@ -49,13 +49,13 @@
       "group": "Messenger",
       "talk": [
         {
-          "text": "Is it true? They say everybody woke up, all at once!",
+          "text": "Is it true? They say everybody in Draj woke up, all at once!",
           "if": "Basin done",
           "answers": [{"text": "  It's true. They're all awake.", "next": "home"}, {"text": "Goodbye."}]
         },
         {
           "text": "Did you find Ylakez? Is she all right?",
-          "if": "Met Ylakez",
+          "if": ["Met Ylakez", "News"],
           "answers": [{"text": "  She's fine. She's hiding with the weavers.", "next": "fine"}, {"text": "Goodbye."}]
         },
         {
@@ -89,8 +89,8 @@
           "actions": [{"set": "News"}],
           "answers": [
             {"text": "  What killed the crops?", "next": "crops"},
-            {"text": "  Who is Ylakez?", "next": "ylakez"},
-            {"text": "  How do we get into Draj?", "next": "way"},
+            {"text": "  Who is Ylakez?", "next": "ylakez", "unless": "Met Ylakez"},
+            {"text": "  How do we get into Draj?", "next": "way", "unless": "Met Ylakez"},
             {"text": "We'll go. Goodbye.", "next": "thanks"}
           ]
         },
@@ -98,8 +98,8 @@
           "id": "crops",
           "text": "I don't know! They were green when we lay down. In the morning they were gray, and they broke when you touched them.",
           "answers": [
-            {"text": "  Who is Ylakez?", "next": "ylakez"},
-            {"text": "  How do we get into Draj?", "next": "way"},
+            {"text": "  Who is Ylakez?", "next": "ylakez", "unless": "Met Ylakez"},
+            {"text": "  How do we get into Draj?", "next": "way", "unless": "Met Ylakez"},
             {"text": "We'll go. Goodbye.", "next": "thanks"}
           ]
         },
@@ -461,7 +461,7 @@
       "gear": {},
       "talk": [
         {
-          "text": "Remember me? I was number nineteen. Here they asked me for my name!",
+          "text": "Remember me? In Draj they only counted us. Here they asked me for my name!",
           "answers": [
             {"text": "  How did you get out of the city?", "next": "out"},
             {"text": "  What will you do now?", "next": "now"},

@@ -3004,6 +3004,7 @@
     "draj-pyramid.json",
     "draj-sewers.json",
     "draj-teaquetzl.json",
+    "fear-maze.json",
     "merchants-isle.json"
   ],
   "flags": {
@@ -3051,6 +3052,14 @@
     "Necklace missed": {"number": 215, "bit": 13},
     "Count called brave": {"number": 215, "bit": 14},
     "Izel settled": {"number": 215, "bit": 15},
+    "Father known": {"number": 214, "bit": 4},
+    "Brother known": {"number": 214, "bit": 5},
+    "Spare asked": {"number": 214, "bit": 6},
+    "Price known": {"number": 214, "bit": 7},
+    "Garden known": {"number": 214, "bit": 8},
+    "Queen's wish": {"number": 214, "bit": 9},
+    "Bowl known": {"number": 214, "bit": 10},
+    "Jaguars heard": {"number": 214, "bit": 11},
     "Kurzak roll": {"number": 214, "bit": 0},
     "Keys roll": {"number": 214, "bit": 1},
     "Cell roll": {"number": 214, "bit": 2},
@@ -3064,9 +3073,11 @@
     "Old master dead": "draj-market.json",
     "Met Xicotencatl": "draj-market.json",
     "Keeper inside": "draj-market.json",
+    "Pen freed": "draj-market.json",
     "Met Ylakez": "draj-market.json",
     "Sickness known": "draj-market.json",
     "Patriarch unmasked": "merchants-isle.json",
+    "True bones": "fear-maze.json",
     "Basin done": "draj-pyramid.json"
   },
   "items": {"kalkin-necklace": {"base": 30018, "name": "Kalkin's Necklace", "power": 168, "value": 30000}},
@@ -3213,8 +3224,8 @@
           "if": "Ydris refused",
           "answers": [
             {
-              "text": "  Where is your brother?",
-              "next": "bro",
+              "text": "  We met the patriarch on the Grey Isles.",
+              "next": "met",
               "if": "Patriarch unmasked",
               "unless": "Brother told"
             },
@@ -3225,13 +3236,20 @@
           "text": "You're back. I have a way out of Draj, if you can pay for it.",
           "if": "Met Ydris",
           "answers": [
-            {"text": "  What does it cost?", "next": "price"},
-            {"text": "  Here is Balint's tally.", "next": "give", "if": "Tally"},
-            {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
-            {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
+            {"text": "  What does it cost?", "next": "price", "unless": "Balint dead"},
+            {"text": "  What does it cost?", "next": "still", "if": ["Balint dead", "Tally"]},
+            {"text": "  What does it cost?", "next": "burned", "if": "Balint dead", "unless": "Tally"},
+            {"text": "  Here is Balint's tally.", "next": "give", "if": ["Price known", "Tally"]},
             {
-              "text": "  Where is your brother?",
-              "next": "bro",
+              "text": "  Balint has his tally back. He paid us.",
+              "next": "sold",
+              "if": ["Price known", "Balint paid"],
+              "unless": "Balint dead"
+            },
+            {"text": "  We gave the tally to Izel.", "next": "hers", "if": ["Price known", "Izel has tally"]},
+            {
+              "text": "  We met the patriarch on the Grey Isles.",
+              "next": "met",
               "if": "Patriarch unmasked",
               "unless": "Brother told"
             },
@@ -3271,14 +3289,33 @@
           "id": "bro",
           "text": "On the Grey Isles. He never could write a decent letter. For a year now they've been so polite!",
           "answers": [
-            {"text": "  A shapechanger took his place. He's dead.", "next": "dead"},
-            {"text": "  What do you want from us?", "next": "want"},
+            {"text": "  A shapechanger took his place. He's dead.", "next": "dead", "if": "True bones"},
+            {"text": "  A shapechanger took his place.", "next": "missing", "unless": "True bones"},
+            {"text": "  What do you want from us?", "next": "want", "unless": "Ydris refused"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "met",
+          "text": "My brother? He never could write a decent letter. For a year now they've been so polite!",
+          "answers": [
+            {"text": "  A shapechanger took his place. He's dead.", "next": "dead", "if": "True bones"},
+            {"text": "  A shapechanger took his place.", "next": "missing", "unless": "True bones"},
+            {"text": "  What do you want from us?", "next": "want", "unless": "Ydris refused"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "dead",
           "text": "Dead? And I've been writing to a monster for a year! Why didn't his wife tell me?",
+          "answers": [
+            {"text": "  We thought you should know.", "next": "free"},
+            {"text": "  That news is worth 3,000 ceramic.", "next": "sell"}
+          ]
+        },
+        {
+          "id": "missing",
+          "text": "Then where is he? I've been writing to a monster for a year! Why didn't his wife tell me?",
           "answers": [
             {"text": "  We thought you should know.", "next": "free"},
             {"text": "  That news is worth 3,000 ceramic.", "next": "sell"}
@@ -3313,22 +3350,49 @@
         {
           "id": "way",
           "text": "A tunnel, from my cellar to the far side of the wall. The templars don't know about it.",
-          "answers": [{"text": "  What does it cost?", "next": "price"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What does it cost?", "next": "price", "unless": "Balint dead"},
+            {"text": "  What does it cost?", "next": "still", "if": ["Balint dead", "Tally"]},
+            {"text": "  What does it cost?", "next": "burned", "if": "Balint dead", "unless": "Tally"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "price",
           "text": "Balint the templar keeps a tally of his grain. My name is in it. Bring it to me, and the tunnel is yours.",
+          "actions": [{"set": "Price known"}],
           "answers": [
             {"text": "  Here it is.", "next": "give", "if": "Tally"},
             {"text": "  Why is your name in it?", "next": "why"},
-            {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
-            {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
             {
-              "text": "  Where is your brother?",
-              "next": "bro",
+              "text": "  Balint has his tally back. He paid us.",
+              "next": "sold",
+              "if": ["Price known", "Balint paid"],
+              "unless": "Balint dead"
+            },
+            {"text": "  We gave the tally to Izel.", "next": "hers", "if": ["Price known", "Izel has tally"]},
+            {
+              "text": "  We met the patriarch on the Grey Isles.",
+              "next": "met",
               "if": "Patriarch unmasked",
               "unless": "Brother told"
             },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "still",
+          "text": "The tally Balint kept of his grain. My name is in it, and my men can't find it. Bring it to me, and the tunnel is yours.",
+          "actions": [{"set": "Price known"}],
+          "answers": [{"text": "  Here it is.", "next": "give"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "burned",
+          "text": "Nothing, now that Balint's dead. He kept a tally with my name in it, and I've burned it. The tunnel is yours.",
+          "actions": [{"set": "Tally found"}, {"set": "Tunnel"}],
+          "answers": [
+            {"text": "  Where is it?", "next": "find"},
+            {"text": "  Where does it come out?", "next": "out"},
             {"text": "Goodbye."}
           ]
         },
@@ -3343,8 +3407,8 @@
           "actions": [{"set": "Ydris refused"}],
           "answers": [
             {
-              "text": "  Where is your brother?",
-              "next": "bro",
+              "text": "  We met the patriarch on the Grey Isles.",
+              "next": "met",
               "if": "Patriarch unmasked",
               "unless": "Brother told"
             },
@@ -3495,8 +3559,8 @@
           "if": "Ydris refused",
           "answers": [
             {
-              "text": "  Where is your brother?",
-              "next": "bro",
+              "text": "  We met the patriarch on the Grey Isles.",
+              "next": "met",
               "if": "Patriarch unmasked",
               "unless": "Brother told"
             },
@@ -3507,13 +3571,20 @@
           "text": "You're back. I have a way out of Draj, if you can pay for it.",
           "if": "Met Ydris",
           "answers": [
-            {"text": "  What does it cost?", "next": "price"},
-            {"text": "  Here is Balint's tally.", "next": "give", "if": "Tally"},
-            {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
-            {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
+            {"text": "  What does it cost?", "next": "price", "unless": "Balint dead"},
+            {"text": "  What does it cost?", "next": "still", "if": ["Balint dead", "Tally"]},
+            {"text": "  What does it cost?", "next": "burned", "if": "Balint dead", "unless": "Tally"},
+            {"text": "  Here is Balint's tally.", "next": "give", "if": ["Price known", "Tally"]},
             {
-              "text": "  Where is your brother?",
-              "next": "bro",
+              "text": "  Balint has his tally back. He paid us.",
+              "next": "sold",
+              "if": ["Price known", "Balint paid"],
+              "unless": "Balint dead"
+            },
+            {"text": "  We gave the tally to Izel.", "next": "hers", "if": ["Price known", "Izel has tally"]},
+            {
+              "text": "  We met the patriarch on the Grey Isles.",
+              "next": "met",
               "if": "Patriarch unmasked",
               "unless": "Brother told"
             },
@@ -3553,14 +3624,33 @@
           "id": "bro",
           "text": "On the Grey Isles. He never could write a decent letter. For a year now they've been so polite!",
           "answers": [
-            {"text": "  A shapechanger took his place. He's dead.", "next": "dead"},
-            {"text": "  What do you want from us?", "next": "want"},
+            {"text": "  A shapechanger took his place. He's dead.", "next": "dead", "if": "True bones"},
+            {"text": "  A shapechanger took his place.", "next": "missing", "unless": "True bones"},
+            {"text": "  What do you want from us?", "next": "want", "unless": "Ydris refused"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "met",
+          "text": "My brother? He never could write a decent letter. For a year now they've been so polite!",
+          "answers": [
+            {"text": "  A shapechanger took his place. He's dead.", "next": "dead", "if": "True bones"},
+            {"text": "  A shapechanger took his place.", "next": "missing", "unless": "True bones"},
+            {"text": "  What do you want from us?", "next": "want", "unless": "Ydris refused"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "dead",
           "text": "Dead? And I've been writing to a monster for a year! Why didn't his wife tell me?",
+          "answers": [
+            {"text": "  We thought you should know.", "next": "free"},
+            {"text": "  That news is worth 3,000 ceramic.", "next": "sell"}
+          ]
+        },
+        {
+          "id": "missing",
+          "text": "Then where is he? I've been writing to a monster for a year! Why didn't his wife tell me?",
           "answers": [
             {"text": "  We thought you should know.", "next": "free"},
             {"text": "  That news is worth 3,000 ceramic.", "next": "sell"}
@@ -3595,22 +3685,49 @@
         {
           "id": "way",
           "text": "A tunnel, from my cellar to the far side of the wall. The templars don't know about it.",
-          "answers": [{"text": "  What does it cost?", "next": "price"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What does it cost?", "next": "price", "unless": "Balint dead"},
+            {"text": "  What does it cost?", "next": "still", "if": ["Balint dead", "Tally"]},
+            {"text": "  What does it cost?", "next": "burned", "if": "Balint dead", "unless": "Tally"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "price",
           "text": "Balint the templar keeps a tally of his grain. My name is in it. Bring it to me, and the tunnel is yours.",
+          "actions": [{"set": "Price known"}],
           "answers": [
             {"text": "  Here it is.", "next": "give", "if": "Tally"},
             {"text": "  Why is your name in it?", "next": "why"},
-            {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
-            {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
             {
-              "text": "  Where is your brother?",
-              "next": "bro",
+              "text": "  Balint has his tally back. He paid us.",
+              "next": "sold",
+              "if": ["Price known", "Balint paid"],
+              "unless": "Balint dead"
+            },
+            {"text": "  We gave the tally to Izel.", "next": "hers", "if": ["Price known", "Izel has tally"]},
+            {
+              "text": "  We met the patriarch on the Grey Isles.",
+              "next": "met",
               "if": "Patriarch unmasked",
               "unless": "Brother told"
             },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "still",
+          "text": "The tally Balint kept of his grain. My name is in it, and my men can't find it. Bring it to me, and the tunnel is yours.",
+          "actions": [{"set": "Price known"}],
+          "answers": [{"text": "  Here it is.", "next": "give"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "burned",
+          "text": "Nothing, now that Balint's dead. He kept a tally with my name in it, and I've burned it. The tunnel is yours.",
+          "actions": [{"set": "Tally found"}, {"set": "Tunnel"}],
+          "answers": [
+            {"text": "  Where is it?", "next": "find"},
+            {"text": "  Where does it come out?", "next": "out"},
             {"text": "Goodbye."}
           ]
         },
@@ -3625,8 +3742,8 @@
           "actions": [{"set": "Ydris refused"}],
           "answers": [
             {
-              "text": "  Where is your brother?",
-              "next": "bro",
+              "text": "  We met the patriarch on the Grey Isles.",
+              "next": "met",
               "if": "Patriarch unmasked",
               "unless": "Brother told"
             },
@@ -4087,18 +4204,36 @@
           "id": "give3",
           "text": "My letter to Pehtucl! It says that my men were coming. Now the court will see that I am no coward! Take these two gems.",
           "actions": [
-            {"take": 30061},
-            {"set": "Count called brave"},
-            {"give": 1500},
-            {"give": 1500},
-            {"set": "Count helped"}
+            {
+              "offer": {
+                "give": [1500, 1500],
+                "actions": [{"take": 30061}, {"set": "Count called brave"}, {"set": "Count helped"}],
+                "else": [
+                  {
+                    "say": "You cannot carry them? Then make room, and come back with my letter. I will not be called a thief, too!"
+                  }
+                ]
+              }
+            }
           ],
           "answers": [{"text": "Goodbye."}]
         },
         {
           "id": "give2",
           "text": "You kept this? I offered Pehtucl my men before he even asked for them. It is all here, in writing! Take this gem.",
-          "actions": [{"take": 30060}, {"give": 1500}, {"set": "Count helped"}],
+          "actions": [
+            {
+              "offer": {
+                "give": [1500],
+                "actions": [{"take": 30060}, {"set": "Count helped"}],
+                "else": [
+                  {
+                    "say": "Your pack is full? Then keep the letter until you have room. A count pays what he owes!"
+                  }
+                ]
+              }
+            }
+          ],
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -4253,7 +4388,7 @@
           "answers": [
             {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
             {"text": "  People are starving. Open the stores!", "next": "open"},
-            {"text": "  Your daughter sent us.", "next": "girl", "if": "Met Ylakez"},
+            {"text": "  Your daughter told us about you.", "next": "girl", "if": "Father known"},
             {"text": "We're going. Goodbye."}
           ]
         },
@@ -4421,7 +4556,7 @@
           "answers": [
             {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
             {"text": "  People are starving. Open the stores!", "next": "open"},
-            {"text": "  Your daughter sent us.", "next": "girl", "if": "Met Ylakez"},
+            {"text": "  Your daughter told us about you.", "next": "girl", "if": "Father known"},
             {"text": "We're going. Goodbye."}
           ]
         },
@@ -4549,6 +4684,7 @@
         {
           "text": "You've got it. Now go, before he comes back!",
           "if": "Tally",
+          "unless": ["Balint dead", "Balint gone"],
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -4812,6 +4948,7 @@
         {
           "text": "The man at the temple gate knows about you now. He comes after dark. Go quietly.",
           "if": "Tlotipec vouches",
+          "unless": ["Keeper inside", "Basin done"],
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -4842,7 +4979,7 @@
           "text": "Tlotipec. I was born in this house. I sold slaves for it, too. Now I teach them.",
           "answers": [
             {"text": "  What do you teach them?", "next": "school"},
-            {"text": "  Does Ydris know you're here?", "next": "own"},
+            {"text": "  Does Ydris know you're here?", "next": "own", "if": "Met Ydris"},
             {"text": "Goodbye."}
           ]
         },
@@ -4850,7 +4987,7 @@
           "id": "school",
           "text": "The Way. Nobody can put a chain on your mind.",
           "answers": [
-            {"text": "  Does Ydris know you're here?", "next": "own"},
+            {"text": "  Does Ydris know you're here?", "next": "own", "if": "Met Ydris"},
             {
               "text": "  People fall asleep and don't wake up.",
               "next": "sleep",
@@ -4883,7 +5020,7 @@
               "text": "  The man at the temple gate won't let us in.",
               "next": "known",
               "if": "Met Xicotencatl",
-              "unless": "Keeper inside"
+              "unless": ["Keeper inside", "Pen freed"]
             },
             {"text": "Goodbye."}
           ]
@@ -5048,17 +5185,22 @@
   ],
   "external": [
     "Alliance folk",
+    "Bowl known",
+    "Brother known",
     "Cell folk",
     "Cell roll",
     "Count called brave",
     "Count cell roll",
     "Cuetzal told",
+    "Father known",
     "Garden folk",
+    "Garden known",
     "Golem broken",
     "Guards roll",
     "Izel has letter",
     "Izel has tally",
     "Izel settled",
+    "Jaguars heard",
     "Keys roll",
     "Kurzak asked",
     "Kurzak has keys",
@@ -5067,6 +5209,8 @@
     "Met Kurzak",
     "Necklace missed",
     "Pehtucl has letter",
-    "Pen folk"
+    "Pen folk",
+    "Queen's wish",
+    "Spare asked"
   ]
 }
