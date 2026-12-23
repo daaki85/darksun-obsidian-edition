@@ -74,6 +74,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `givebonescale.py MEMBER` | gives party member MEMBER the bone scale set (the game's chest piece, object 1033, and the mod's arm and leg pieces and Bone Helm, bonescale.py's records) into free backpack cells, in memory, as giveitems.py gives... |
 | `giveitems.py MEMBER N [FIRST]` | gives party member MEMBER up to N items of different objects in memory (never save after). |
 | `giveobj.py MEMBER RDFF[:PLUS] ...` | gives party member MEMBER the item record of each RDFF chunk named (the Loader's copy of SEGOBJEX.GFF, obsidian-edition/dos/, so the Loader's own items too), its plus set to PLUS when given, into free backpack cells,... |
+| `dropcell.py MEMBER [CELL ...]` | takes the items in these backpack cells (14 to 25) of party member MEMBER out of the pack, in memory (never save after); without a cell it lists the pack. For a pack with one or two cells free |
 | `groundfill.sh CYCLES [FIRST_TYPE]` | fill the ground with items (2026-11-09, the picture-cache test). |
 | `groundfilm.py OUT [X Y] [SHOTS] [STEP]` | film the map view, to see whether still ground moves. |
 | `guard_start.sh` | the watchdog. Every 20 s: GONE if DOSBox has quit; |

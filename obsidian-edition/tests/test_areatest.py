@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areas, areaset, areastory, areatest, game, gpl
@@ -35,6 +36,9 @@ class Plan(unittest.TestCase):
     def setUp(self):
         self.shipped = areas.LAYOUTS
         self.folder = tempfile.TemporaryDirectory()
+        kept = mock.patch.object(areatest, "KEPT", Path(self.folder.name, "area-test-saves"))
+        kept.start()
+        self.addCleanup(kept.stop)
 
     def tearDown(self):
         areas.LAYOUTS = self.shipped
@@ -126,14 +130,67 @@ class Plan(unittest.TestCase):
             mixed = {Path(folder, "Save03.Sav"): b"three", Path(cloud, "CharSave.gff"): b"party"}
             for path, data in mixed.items():
                 path.write_bytes(data)
+            os.utime(old, (1000, 1000))
             test.keep_saves(folder)
             for path in (old, *mixed):
                 path.write_bytes(b"test")
             Path(cloud, "SAVE02.SAV").unlink()
             Path(cloud, "SAVQ01.SAV").write_bytes(b"test")
             test.restore_saves()
+            self.assertEqual(old.stat().st_mtime, 1000)  # (the quick saves go by it: #1471)
+            self.assertFalse(areatest.KEPT.exists())
             self.assertEqual({p.name: p.read_bytes() for p in areatest._saves([Path(folder), cloud])},
                              {"SAVE01.SAV": b"mine", "SAVE02.SAV": b"cloud", "Save03.Sav": b"three", "CharSave.gff": b"party"})
+
+    def test_a_test_cut_short(self):
+        """The Loader ended before it put the saves back: the next one does, once, and keeps the test's (#1469)."""
+        self.assertIsNone(areatest.recover())
+        with tempfile.TemporaryDirectory() as folder:
+            mine, new = Path(folder, "SAVE01.SAV"), Path(folder, "SAVE02.SAV")
+            mine.write_bytes(b"mine")
+            os.utime(mine, (1000, 1000))
+            areatest.Test(self.plan()).keep_saves(folder)
+            mine.write_bytes(b"the test's")
+            new.write_bytes(b"new in the test")
+            self.assertIn("Your saves from before it are back", areatest.recover())
+            self.assertEqual((mine.read_bytes(), mine.stat().st_mtime, new.exists()), (b"mine", 1000, False))
+            kept = areatest.KEPT / areatest.FROM_TEST
+            self.assertEqual({p.name: p.read_bytes() for p in kept.iterdir()},
+                             {"SAVE01.SAV": b"the test's", "SAVE02.SAV": b"new in the test"})
+            mine.write_bytes(b"played since")
+            self.assertIsNone(areatest.recover())
+            self.assertEqual(mine.read_bytes(), b"played since")
+            # a second, cut short as its copy was written: nothing is put back from a part of one
+            areatest.Test(self.plan()).keep_saves(folder)
+            (areatest.KEPT / areatest.LIST).unlink()
+            self.assertIsNone(areatest.recover())
+
+    def test_a_second_test_leaves_saves_that_wait(self):
+        """Saves that can't be put back yet (their folder away) stay kept through another test, the other game's
+        too, and come back once they can (Codex's review of #1481); the Loader starts no test until then."""
+        from dsloader import launch
+        with tempfile.TemporaryDirectory() as folder:
+            sl, away, wake = (Path(folder, name) for name in ("sl", "away", "wake"))
+            sl.mkdir()
+            wake.mkdir()
+            (sl / "SAVE01.SAV").write_bytes(b"before")
+            areatest.Test(self.plan()).keep_saves(sl)
+            (sl / "SAVE01.SAV").write_bytes(b"test")
+            sl.rename(away)
+            self.assertIn("couldn't be put back", areatest.recover())
+            with mock.patch.object(areatest, "CURRENT", areatest.Test(self.plan())), \
+                    mock.patch.multiple(launch, load_settings=mock.DEFAULT, hold_game=mock.DEFAULT, release_game=mock.DEFAULT,
+                                        running_game=lambda path: None, _launch=mock.DEFAULT) as made:
+                with self.assertRaisesRegex(launch.LaunchError, "No area test starts until they are back"):
+                    launch.launch(str(wake))
+                made["_launch"].assert_not_called()
+            second = areatest.Test(self.plan())
+            second.keep_saves(wake)
+            second.restore_saves()
+            away.rename(sl)
+            self.assertIn("are back", areatest.recover())
+            self.assertEqual((sl / "SAVE01.SAV").read_bytes(), b"before")
+            self.assertFalse(areatest.pending())
 
 
 @unittest.skipUnless(SL and WOTR, "needs both games")
@@ -200,7 +257,7 @@ class Installed(unittest.TestCase):
                 for child in widget.winfo_children():
                     yield from parts(child)
             ticks = {w["text"]: w for w in parts(dialog) if isinstance(w, tk.Checkbutton)}
-            self.assertEqual(list(ticks), ["Asked about Toma", "At the stones", "Told Hadra"])
+            self.assertEqual(list(ticks), ["Asked about Toma", "At the stones", "Told Hadra", "Toma cured"])
             ticks["Told Hadra"].invoke()
             with tempfile.TemporaryDirectory() as tmp, patch.object(editor.tempfile, "gettempdir", return_value=tmp), \
                     patch.object(editor.subprocess, "Popen") as started:

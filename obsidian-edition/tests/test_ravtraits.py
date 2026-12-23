@@ -155,6 +155,21 @@ class TraitsTests(unittest.TestCase):
         self.assertEqual(dice(SHILLELAGH, 2, 4, 0), (2, 4, 0))
         self.assertEqual(dice(SHILLELAGH, 2, 4, 0, large=False), (1, 6, 1))
 
+    def test_spiritual_hammers_level(self):
+        """SPELL_BLADES: the Hammer's bonus and THAC0 by the caster's level, a human's its class now (#1473)."""
+        def more(race, *levels):
+            mu = self.machine()
+            sheet = SHEETS * 16 + SHEET * 0x48
+            mu.mem_write(sheet + 0x12, bytes((race,)))
+            mu.mem_write(sheet + 0x1E, bytes(levels))
+            self.frame(mu, HAMMER)
+            for at, value in ((-0x0C, 1), (-0x10, 1), (-0x12, 4), (-0x14, 1), (0x0A, 15)):
+                mu.mem_write(SS * 16 + BP + at, struct.pack("<h", value))
+            self.swing(mu)
+            return self.word(mu, SS * 16 + BP - 0x14) - 1, 15 - self.word(mu, SS * 16 + BP + 0x0A)
+        for sheet, plus in (((1, 6, 7, 0), 0), ((1, 7, 6, 0), 1), ((1, 13, 14, 0), 2), ((3, 6, 7, 0), 1), ((3, 1, 2, 13), 2)):
+            self.assertEqual(more(*sheet), (plus, plus), sheet)
+
     def test_site_table(self):
         table = self.sym["site_table"]
         self.assertEqual(struct.unpack_from("<H", self.image, table + 2 * 202)[0], self.sym["sf_site"])

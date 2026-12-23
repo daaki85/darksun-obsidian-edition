@@ -1550,6 +1550,44 @@ class AreaChecks:
         self.assertEqual([op.args[0][1] for op in ops if op.code == 8], [-first, -second])
         self.assertEqual([op.args[2][1] for op in mas if op.code == 0x1b], [-first])
 
+    def test_an_offer_gives_all_of_it_or_none(self):
+        """What a talk trades for something: in a full pack nothing changes hands (#1455)."""
+        from dsloader import areastory
+        story = self.story()
+        flag, = story["flags"]
+        actor, chest, _, _ = story["actors"]
+        item, = chest["loot"]
+        offer = {"give": [item, item], "actions": [{"take": item}, {"set": flag}, {"money": 3}],
+                 "else": [{"say": "No room."}]}
+
+        def compiled(actions):
+            actor["talk"][0]["actions"] = actions
+            region, _ = self.stock.build(story)
+            chunks = dict(self.stock.scripts)
+            areas.doorway(chunks, story)
+            made = areastory.Story(self.stock, story, chunks).build(region, self.stock.objects)
+            speaker = min(n for k, n in made if k == "RDFF")
+            mas = gpl.decode(chunks["MAS ", self.dst], b"")
+            talk = next(op for op in mas if op.code == 0x6e and op.args[-1] == ("n", -speaker))
+            return list(gpl.walk(gpl.decode(chunks["GPL ", talk.args[1][1]], b"")))
+
+        ops = compiled([{"offer": offer}])
+        at = lambda code: [i for i, op in enumerate(ops) if op.code == code]
+        refused, = [i for i, op in enumerate(ops) if op.code == 0x4f and "No room." in str(op.args)]
+        gives, takes = at(0x39), at(0x5c)
+        self.assertEqual((len(gives), len(takes)), (2, 3))
+        # Both given, then on one way both put back and the refusal said, on the other the party's side and the money.
+        self.assertTrue(gives[-1] < takes[0] < takes[1] < refused < takes[2] < at(0x0c)[0], (gives, takes, refused))
+        self.assertFalse([op for op in ops if op.code == 0x4f and "carry any more" in str(op.args)])
+        for bad, message in (({"give": [item], "actions": []}, "else"), ({**offer, "give": []}, "1 to 4"),
+                             ({**offer, "give": [item] * 5}, "1 to 4"), ({**offer, "give": item}, "1 to 4")):
+            with self.assertRaisesRegex(ValueError, message):
+                compiled([{"offer": bad}])
+        actor["talk"][0]["actions"] = []
+        story["triggers"][0]["actions"] = [{"offer": offer}]
+        with self.assertRaisesRegex(ValueError, "in a talk"):
+            compiled([])
+
     def cross_story(self):
         layout = self.borrowed_layout()
         (_, npc), (_, gift), (_, chest) = layout["objects"]
@@ -2043,6 +2081,17 @@ class AreaChecks:
         self.assertEqual(obj[-1], dict(game=other, object=n))
         self.assertEqual(set(ref), {"game", "area", "tile"})
         self.assertEqual(self.stock.build(json.loads(json.dumps(window.layout)))[0], window.region)
+
+    def test_a_removed_layouts_map_goes_without_its_index(self):
+        """An earlier start's copy of a region, no layout left, and the index of them lost or cut short (#1477)."""
+        for index in (None, "[2"):
+            with self.subTest(index), tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):
+                copy = Path(tmp, areas.region_file(self.game, 2 if self.game == "sl" else 50, True))
+                copy.write_bytes(b"an earlier start's")
+                if index:
+                    Path(tmp, self.game + "-areas.json").write_text(index)
+                self.assertIsNone(areas.install(self.stock.folder, tmp, self.game))
+                self.assertEqual((areas.LEFT_OUT, list(Path(tmp).iterdir())), ([], []))
 
     def test_install_and_remove(self):
         stock, src, dst = self.stock, self.src, self.dst

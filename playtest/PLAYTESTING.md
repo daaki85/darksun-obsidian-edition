@@ -1140,6 +1140,9 @@ to check the clear approach to the seat.
 
 - **Load the save again before a walk**, if `startat.py` jumped more than once inside the area: each jump leaves its
   triggers where it started, and walking over one makes that jump again. [Druid's isle](logs/2026-12-22-druids-isle-layout.md)
+- **Answer a talk that is up before `startat.py`**: a save can load into somebody's greeting, and the jump then waits for a
+  step the leader can't take ([the changed lines](logs/2026-12-23-writing-review-lines.md)). A menu cut to nothing on a
+  full map can mean the one person who has the answers found no room: count them with `whereis.py`.
 - **A `startat.py` jump skips the map's exit**, which is what clears an `every` group's visit flag, so the group
   never rolls again: `gameflags.py nWORD=0` before the jump back (logs/2026-12-22-isles-content-additions.md).
   Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group.
@@ -1179,6 +1182,12 @@ to check the clear approach to the seat.
   more, alone, and wait for `loadsave.sh` to end before setting a flag.
 - **A map with a changed layout needs a fresh visit** ([Draj](logs/2026-12-23-draj-opens.md)): a save made on one of the chapter's
   maps with an older build names triggers that are gone ("BAD GPL EXIT" at every click), till the party leaves and comes back.
+- **A trip through a map that moves the party on** ([the skimmer](logs/2026-12-23-skimmer-trips.md)): start the film before the
+  jump, since the ride lasts about nine seconds, and read the four members' squares while it runs. A jump by `startat.py` leaves
+  the leader facing another way than a trip from the pilot's talk, and the others' places follow the way the leader faces: play both.
+  What moves at the edge of a wide view is seen only in Dark Sun Recompiled.
+- **DOSBox and Dark Sun Recompiled side by side**: both starts write `dos/GPLDATA.GFF` of their checkout, so the later one takes the
+  earlier one's jump scripts away ("no GPL 4005", "NOT MOVED"). Start one from a git worktree of its own.
 - **A jump to a square where someone speaks at once** leaves the talk open, and the next `startat.py` then says "did not step".
   Land a few squares off: in Teaquetzl (62, 20), not (62, 37). A look click on a member of the party opens the USE screen:
   its close button is at (262, 173). Rows under the combat log's panel take no click: L hides it, and a map's last rows need
@@ -1194,6 +1203,11 @@ to check the clear approach to the seat.
   one of them with a number that `areas/sl-numbers.json` doesn't have, is a leftover, and its old sight trigger prints "BAD GPL EXIT" at
   every step nearby. Take it off the map by script (5Eh, `startat.py --run`), leave and come back.
   [The count](logs/2026-12-23-draj-kalkin.md)
+- **A jump says "did not step" while the eye is up**: a look leaves it up, and it holds the game. Put the walk arrow back first
+  (`pointer.py walk 60 150`). A click to turn a page lands on the map when no page is up, and on a person it can start a fight.
+  [Another order](logs/2026-12-23-draj-story-order.md)
+- **A pack with no room, or room for one**: fill it by script, then `dropcell.py MEMBER CELL` frees cells one at a time.
+  [Another order](logs/2026-12-23-draj-story-order.md)
 - **A pick that must succeed or fail**: the roll forced in the log (`pickpocket.attempt`'s ROLL: 1 or 100). For a fight after it, look for
   the other side's names in the log's "Round 1" line, not only for the line itself.
   [The count](logs/2026-12-23-draj-kalkin.md)

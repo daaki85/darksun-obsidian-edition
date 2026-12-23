@@ -332,6 +332,8 @@ def _game_dir(args) -> str:
     given = getattr(args, "game_dir", None)
     if given and not launch.is_game_dir(given):  # (never a remembered copy, with its own saves, in its place: #712)
         raise CliError(f"{given} has no {launch.game_dir_wanted()}.")
+    if given and not launch.is_sl_dir(given):
+        raise CliError(f"{launch.why_not_sl(given)}, or start the sequel with --ravager.")
     game_dir = launch.find_game_dir(given)
     if game_dir is None:
         import tkinter
@@ -342,8 +344,8 @@ def _game_dir(args) -> str:
         root.destroy()
         if not game_dir:
             raise CliError("No game folder chosen.")
-        if not launch.is_game_dir(game_dir):
-            raise CliError(f"{game_dir} has no {launch.game_dir_wanted()}.")
+        if not launch.is_sl_dir(game_dir):
+            raise CliError(f"{launch.why_not_sl(game_dir)}.")
     _remember(args, game_dir=os.path.abspath(game_dir))
     return os.path.abspath(game_dir)
 
@@ -403,6 +405,8 @@ def cmd_launch(args) -> None:
     game_dir = ravager_dir or _game_dir(args)
     dosbox, problem = launch.launch(game_dir, "the Loader's window")
     print(launch.started_line(game_dir))
+    for line in launch.RECOVERED:
+        print(line)
     if ravager_dir:
         print(launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + ".")
     if launch.left_out_line():
@@ -430,8 +434,11 @@ def cmd_play(args) -> Optional[int]:
     log_path = os.path.join(launch.HERE, "play.log")
 
     def note(text: str) -> None:
-        with open(log_path, "a", encoding="utf-8") as f:
-            f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
+        try:
+            with open(log_path, "a", encoding="utf-8") as f:
+                f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + text + "\n")
+        except OSError:  # (read-only, or held: the game goes on without its line, #1475)
+            print(text)
 
     def tell(text: str) -> None:
         note(text)
@@ -461,6 +468,8 @@ def cmd_play(args) -> Optional[int]:
                  "The game starts without them.")
             return
         note(launch.started_line(game_dir))
+        for line in launch.RECOVERED:
+            tell(line)
         if launch.left_out_line():
             tell(launch.left_out_line())
         settings = launch.LAST_SETTINGS  # (as launch() read them, strictly: the copies' switches)

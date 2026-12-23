@@ -3330,6 +3330,10 @@
     [null,[1520,949,0,12,{"art":"grey-isles/lamp-switch-3"}]],
     [null,[1736,383,0,8,{"art":"grey-isles/crawl-seal"}]]
   ],
+  "without gifts": {
+    "Great Sword +2": {"but not his great sword!": "but not his arrows!"},
+    "Lantern of Continual Light": {"There's a lantern, too. It shines white, with no flame in it.": "There's a torch, too."}
+  },
   "actors": [
     {
       "at": [1464, 1032, {"art": "grey-isles/watcher", "base": 114, "stats": {"name": "Old Watcher"}}],
@@ -3337,7 +3341,7 @@
       "talk": [
         {
           "text": "Well? Did you find my brother, or did you just come back to stare?",
-          "if": ["Stone stirred", "Met the brother"],
+          "if": ["Stone stirred", "Brother's word"],
           "unless": "Watcher told",
           "answers": [{"text": "  He says he's growing flowers.", "next": 20}, {"text": "Goodbye."}]
         },
@@ -3348,16 +3352,16 @@
             {"text": "  Can we get to the Grey Isles?", "next": 10},
             {"text": "  Why carve a boat in the floor?", "next": 6, "if": "Paving"},
             {
-              "text": "  What did you swear to do?",
+              "text": "  Why do you stay here?",
               "next": 7,
               "if": [{"class": "Cleric"}, {"check": ["WIS", 0, 0]}]
             },
             {"text": "  Is it safe to go back?", "next": 11},
-            {"text": "  Someone's been bitten. Can you help?", "next": 12},
+            {"text": "  Someone's been bitten. Can you help?", "next": 12, "if": "Found Toma"},
             {"text": "  Would you look into the Dreaming Eye?", "next": 23, "if": ["Promised", {"has": 1601}]},
             {"text": "Goodbye."}
           ],
-          "if": "Stone stirred"
+          "if": ["Stone stirred", {"gone": "Stone"}]
         },
         {"text": "Get back! That thing will bring the roof down on us!"},
         {
@@ -3463,7 +3467,7 @@
           "text": "What, that? Hold it up to my lamp.",
           "answers": [
             {
-              "text": "  What do you see?",
+              "text": "  You can have it. What do you see?",
               "next": 24,
               "unless": "Crawlway open",
               "actions": [
@@ -3475,7 +3479,7 @@
               ]
             },
             {
-              "text": "  What do you see?",
+              "text": "  You can have it. What do you see?",
               "next": 27,
               "if": "Crawlway open",
               "unless": "Watcher told",
@@ -3487,7 +3491,7 @@
               ]
             },
             {
-              "text": "  What do you see?",
+              "text": "  You can have it. What do you see?",
               "next": 28,
               "if": ["Crawlway open", "Watcher told"],
               "actions": [
@@ -3509,10 +3513,10 @@
         },
         {
           "text": "The west one in the north hall! Then the east one.",
-          "answers": [{"text": "  Where does it go next?", "next": 25}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where does the sledge go next?", "next": 25}, {"text": "Goodbye."}]
         },
         {"text": "My brother! He's got dirt up to his elbows. What's he digging for?"},
-        {"text": "There he is, shouting at his flowers! He used to talk to me like that."}
+        {"text": "There's my brother, shouting at his flowers! He used to talk to me like that."}
       ],
       "caught": {"actions": [{"say": "You call that sneaking? I heard your boots, big folk!"}]}
     },
@@ -3670,7 +3674,7 @@
       "use": {
         "actions": [
           {
-            "message": "You lift the lid of a little stone box. A lamp keeper hid his ceramic pieces in here! There's a lantern in there, too. It shines white, with no flame in it."
+            "message": "You lift the lid of a little stone box. A lamp keeper hid 300 ceramic pieces in here! There's a lantern, too. It shines white, with no flame in it."
           },
           {"money": 300},
           {"give": {"gift": "Lantern of Continual Light"}}
@@ -3892,7 +3896,7 @@
   ],
   "remap tiles": true,
   "counters": {"Lamps": 160},
-  "shared": {"Met the brother": "giants-isle.json", "Watcher told": "giants-isle.json"},
+  "shared": {"Found Toma": "cliff.json", "Brother's word": "giants-isle.json", "Watcher told": "giants-isle.json"},
   "shadows": {
     "walls": true,
     "paint": [

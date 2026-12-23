@@ -362,6 +362,21 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(len(said), 1)
         self.assertIn("settings.json can't be read just now (in use): it may be held by a backup", said[0])
 
+    def test_play_goes_on_with_its_log_read_only(self):
+        """play.log that can't be written: what play has to say is still said, and nothing stops (#1475)."""
+        import tempfile
+        from unittest import mock
+        said = []
+
+        def refused(args):
+            raise cli.CliError("No game folder chosen.")
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
+                mock.patch.object(cli, "_game_dir", refused), mock.patch.dict(sys.modules, {"tkinter": None}), \
+                mock.patch("builtins.print", lambda *a, **k: said.append(" ".join(map(str, a)))):
+            os.mkdir(os.path.join(d, "play.log"))  # (a folder there: no one can open it to write)
+            self.assertEqual(cli.cmd_play(argparse.Namespace()), 1)
+        self.assertEqual(set(said), {"No game folder chosen."})
+
     def test_play_starts_the_sequel(self):
         """`play --ravager` (Play Wake of the Ravager (no Loader window).bat): the sequel's folder started, not
         Shattered Lands', and its dice log made by the helper the game loaded (ravlog.make) once it is there."""

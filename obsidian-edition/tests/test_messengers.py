@@ -21,7 +21,8 @@ class Table(unittest.TestCase):
         self.assertEqual(len(set(ms.OBJECTS)), len(ms.OBJECTS))
         for letter in (*(m.letter for m in ms.PEOPLE), ms.UNSENT):  # (the pack's Use button is only for these)
             self.assertIn(letter, range(30029, 31000))
-        self.assertTrue(names.OWN + names.EXTRA <= ms.UNSENT_NAME < min(islesart.NAMES))
+        self.assertTrue(names.OWN + names.EXTRA <= min(ms.UNSENT_NAME, *islesart.NAMES))  # (past the Loader's own names)
+        self.assertNotIn(ms.UNSENT_NAME, islesart.NAMES)
         self.assertEqual(ms.SEWERS._replace(area=0, post=0, way=0), ms.FIELDS._replace(area=0, post=0, way=0))
 
     def test_bits_are_each_ones_own(self):

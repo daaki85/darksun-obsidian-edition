@@ -13,7 +13,7 @@ import os
 import re
 from typing import List, Optional
 
-from .files import find_file
+from .files import find_file, names_in
 
 SAVES_ENV = "DS_LOADER_SAVES"
 CLOUD_SAVES = "cloud_saves"  # GOG's folder, which its own shortcut puts over the game's in DOSBox
@@ -30,6 +30,21 @@ def folder(game_dir: Optional[str]) -> Optional[str]:
     return os.path.join(base, NAMES[ravager.is_wotr_dir(game_dir)])
 
 
+def gone(path: str, own: str) -> bool:
+    """Whether the player deleted the game folder's save PATH in the game: Dark Sun Recompiled leaves the file
+    there and writes a note in OWN, the saves' own folder, with the size and time of the copy it is about."""
+    note = find_file(own, os.path.basename(path) + ".deleted")
+    if note is None:
+        return False
+    try:
+        with open(note, encoding="ascii") as f:
+            size, when = map(int, f.read().split())
+        found = os.stat(path)
+    except (OSError, ValueError):
+        return False
+    return (size, when) == (found.st_size, int(found.st_mtime))
+
+
 def bring(game_dir: str) -> str:
     """Where the saves of the game in GAME_DIR are, with the game folder's saves and rosters copied there
     first if it is a folder of their own and lacks them: the Loader changes some of them before the game
@@ -40,9 +55,10 @@ def bring(game_dir: str) -> str:
     if own is None:
         return game_dir
     os.makedirs(own, exist_ok=True)
+    there = names_in(own)  # (one that can't be listed stops here: every save in it looked missing, #1476)
     for path in ravager.sheet_files(game_dir):  # (both games name their saves and rosters alike)
         name = os.path.basename(path)
-        if find_file(own, name) is None:
+        if name.lower() not in there and not gone(path, own):
             with open(path, "rb") as f:
                 data = f.read()
             to = os.path.join(own, name.upper())
@@ -63,9 +79,10 @@ def bring_cloud(game_dir: str, saves: str) -> List[str]:
     copied: List[str] = []
     if cloud is None or not os.path.isdir(cloud):
         return copied
+    there = names_in(saves)
     for path in ravager.sheet_files(cloud):
         name = os.path.basename(path).upper()
-        if not SAVE_NAME.fullmatch(name) or find_file(saves, name) is not None:
+        if not SAVE_NAME.fullmatch(name) or name.lower() in there:
             continue  # (the roster and the running game's files belong with the saves already there)
         with open(path, "rb") as f:
             data = f.read()

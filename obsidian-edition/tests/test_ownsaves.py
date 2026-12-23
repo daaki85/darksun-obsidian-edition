@@ -27,7 +27,8 @@ class OwnSaves(unittest.TestCase):
         self.game.mkdir()
         self.sequel = False
         for patch in (mock.patch.dict(os.environ, {ownsaves.SAVES_ENV: str(self.root / "saves")}),
-                      mock.patch.object(ravager, "is_wotr_dir", lambda folder: self.sequel)):
+                      mock.patch.object(ravager, "is_wotr_dir", lambda folder: self.sequel),
+                      mock.patch.object(areatest, "KEPT", self.root / "area-test-saves")):
             patch.start()
             self.addCleanup(patch.stop)
 
@@ -53,6 +54,36 @@ class OwnSaves(unittest.TestCase):
             (self.own() / "SAVE01.SAV").write_bytes(b"played since")
             ownsaves.bring(str(self.game))
             self.assertEqual((self.own() / "SAVE01.SAV").read_bytes(), b"played since")
+
+    def test_saves_that_cannot_be_listed_are_not_written_over(self):
+        """The saves' folder may be written but not listed: its saves looked missing, and the game folder's older
+        ones took their place (#1476)."""
+        (self.game / "SAVE01.SAV").write_bytes(b"older")
+        self.own().mkdir(parents=True)
+        (self.own() / "SAVE01.SAV").write_bytes(b"newer")
+        listdir = os.listdir
+
+        def refused(folder):
+            if Path(folder) == self.own():
+                raise PermissionError(13, "Permission denied")
+            return listdir(folder)
+        with mock.patch.object(os, "listdir", refused), self.assertRaises(PermissionError):
+            ownsaves.bring(str(self.game))
+        self.assertEqual((self.own() / "SAVE01.SAV").read_bytes(), b"newer")
+
+    def test_a_save_deleted_in_the_game_stays_deleted(self):
+        """Dark Sun Recompiled notes a save the player deleted instead of deleting the game folder's (recompiled #343)."""
+        for self.sequel in (False, True):
+            there = self.game / "SAVE03.SAV"
+            there.write_bytes(b"deleted")
+            os.utime(there, (1000, 1000))
+            self.own().mkdir(parents=True)
+            (self.own() / "SAVE03.SAV.deleted").write_text("7 1000\n")
+            ownsaves.bring(str(self.game))
+            self.assertFalse((self.own() / "SAVE03.SAV").exists())
+            there.write_bytes(b"another save")  # (put there since: not the one deleted)
+            ownsaves.bring(str(self.game))
+            self.assertEqual((self.own() / "SAVE03.SAV").read_bytes(), b"another save")
 
     def test_wakes_saves_from_gogs_shortcut_fill_only_empty_slots(self):
         """Wake's saves in cloud_saves, where GOG's shortcut keeps them, never showed in the Loader's game: each

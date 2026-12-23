@@ -48,8 +48,9 @@ class Editor(unittest.TestCase):
 class Maps(unittest.TestCase):
     def test_they_all_ship_together(self):
         for name, layout in MAPS.items():
-            # (the villa's master is the Isles patriarch's brother, and asks what the party found there)
-            isles = {"merchants-isle.json"} if name == "draj-villa.json" else set()
+            # (the villa's master is the Isles patriarch's brother, and asks what the party found there; his bones are
+            # in the maze)
+            isles = {"merchants-isle.json", "fear-maze.json"} if name == "draj-villa.json" else set()
             self.assertEqual({name, *layout["requires"]}, set(MAPS) | isles, name)
 
     def test_nothing_opens_before_the_war_is_won(self):

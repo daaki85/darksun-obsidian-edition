@@ -518,6 +518,16 @@ GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Lantern of Continu
 UNSEEN = ("Ring of Protection +1", "Boots of Speed", "Amulet of Magic Resistance")
 
 
+def reworded(node, old, new):
+    """NODE with OLD said as NEW in every line and message in it."""
+    if isinstance(node, list):
+        return [reworded(part, old, new) for part in node]
+    if isinstance(node, dict):
+        return {key: part.replace(old, new) if key in ("text", "say", "message") and isinstance(part, str)
+                else part if key == "without gifts" else reworded(part, old, new) for key, part in node.items()}
+    return node
+
+
 def gift_owner(name):
     """(object, item record) of a moved world gift: the merchant, foe or body that loses it."""
     from . import npcitems, worldgear
@@ -687,11 +697,17 @@ def stops_party(node):
     return any("ask" in n or any("rest" in a for a in n.get("actions", []) if isinstance(a, dict)) for n in nodes)
 
 
+def branched(action):
+    """The two-way part of ACTION, a when or an offer: "actions" one way, "else" the other. None for any other action."""
+    part = (action.get("when") or action.get("offer")) if isinstance(action, dict) else None
+    return part if isinstance(part, dict) else None
+
+
 def branches(node):
-    """The when actions nested in NODE's actions, each as a node (its else as one more)."""
+    """The when and offer actions nested in NODE's actions, each as a node (its else as one more)."""
     for action in node.get("actions", []) if isinstance(node, dict) else []:
-        if isinstance(action, dict) and isinstance(action.get("when"), dict):
-            branch = action["when"]
+        branch = branched(action)
+        if branch is not None:
             yield branch
             yield from branches(branch)
             if branch.get("else"):
@@ -1117,6 +1133,23 @@ class Story:
             raise ValueError(f"Unknown group {name}")
         return self.groups[name]
 
+    def offer(self, script, value, actor, node):
+        """A bargain in a talk: everything it gives, and then its actions (what the party hands over, the flags),
+        or, when the speaker's pack can't hold it all, none of it, and its else. Kalkin took his letter from a full pack
+        and set his thanks down as given (#1455)."""
+        keys(value, "give actions else")
+        gives, otherwise = value.get("give"), value.get("else")
+        if actor is None or "rect" in node:
+            raise ValueError("Make an offer in a talk")
+        if not isinstance(gives, list) or not 1 <= len(gives) <= len(SEARCH_COUNTS):
+            raise ValueError(f"Offer a list of 1 to {len(SEARCH_COUNTS)} items")
+        if not otherwise:
+            raise ValueError("Give an offer an else, for a pack with no room")
+        self.search_gives = []
+        self.actions(script, {"actions": [{"give": thing} for thing in gives]}, actor, search=True)
+        self.keep_or_return(script, lambda: self.actions(script, {"actions": otherwise}, actor),
+                            lambda: self.actions(script, {"actions": value.get("actions", [])}, actor))
+
     def spawn(self, script, value):
         """Bring a group in on the map the party is on now, a stock one too, at the squares given."""
         keys(value, "group at side")
@@ -1376,6 +1409,8 @@ class Story:
                 script.when(test, lambda: self.actions(script, {**value, **walk}, actor, search=search),
                             (lambda: self.actions(script, {"actions": otherwise, **walk}, actor, search=search))
                             if otherwise else None)
+            elif key == "offer":
+                self.offer(script, value, actor, node)
             elif key == "say" and actor and "rect" not in node:
                 # The creature's own words outside its talk: a call, a cry, a last line.
                 if self.talk_face is not None:
@@ -1551,10 +1586,10 @@ class Story:
         query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture)), (field, 3, None)]]
         return ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
 
-    def keep_or_return(self, script, record, rest=None):
-        """After a search's items: if any stayed behind (a full pack), take back the rest and leave
-        the search unused, so nothing is lost and nothing comes twice. REST, the search's other
-        actions (money, XP, flags...), runs only once every item fits, so a retry pays them once."""
+    def keep_or_return(self, script, refused, rest=None):
+        """After a search's items, or an offer's: if any stayed behind (a full pack), take back the others and do
+        what REFUSED does, so nothing is lost and nothing comes twice. REST, the other actions (money, XP,
+        flags...), runs only once every item fits, so a retry pays them once."""
         gives, self.search_gives = self.search_gives, []
         if not gives:
             if rest:
@@ -1570,9 +1605,8 @@ class Story:
             # Last given first: with one item given twice, each copy is checked against its own count.
             for value, local in reversed(gives):
                 script.when(("expr", [*self.carried(value), ">", ("var", 0x82, local)]),
-                            lambda value=value: command(script, 0x5c, 1, -value, kalzith.ACTOR, 9999))
-            record(False)
-            self.notice(script, FULL_PACK)
+                            lambda value=value: command(script, 0x5c, 1, self.known_by(value), kalzith.ACTOR, 9999))
+            refused()
         script.when(("expr", missed), put_back, rest)
 
     def use(self, node, obj, x, y, mode="use", shared=None):
@@ -1737,7 +1771,10 @@ class Story:
             later = [a for a in actions[:last + 1] if not shown(a)] + actions[last + 1:]
             self.search_gives = []
             self.actions(script, {**node, "actions": first}, obj, search=True)
-            self.keep_or_return(script, record, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))
+            def refused():
+                record(False)
+                self.notice(script, FULL_PACK)
+            self.keep_or_return(script, refused, later and (lambda: self.actions(script, {**node, "actions": later}, obj, search=True)))
 
         def locked():
             if node.get("pick"):
@@ -1798,6 +1835,24 @@ class Story:
         self.out_of_fight(script, lambda: self.guarded(script, node, lambda: self.actions(script, node, obj)))
         self.talk_face = None
         self.register(script, 0x1b, -obj, areas.number(node.get("range", 5), 1, 20))
+
+    def arrive(self, node, obj):
+        """A creature walks from square to square once the party is here, then does the rest. Each part waits until it
+        has nothing to do: a walk that is shut off ends at once, so the next part always comes."""
+        keys(node, "walk actions")
+        if not node.get("walk"):
+            raise ValueError("Give the creature at least one square to walk to")
+        script = kalzith._Script()
+        command(script, 0x6f, 0, 0, -obj)
+        self.actions(script, {"actions": node["actions"]}, obj)
+        # Built from the last part to the first, each naming the one after it.
+        for step in range(len(node["walk"]), 0, -1):
+            index = self.routine(script, f"arrive {obj} part {step + 1}")
+            script = kalzith._Script()
+            self.actions(script, {"actions": [{"walk": node["walk"][step - 1]}]}, obj)
+            command(script, 0x6f, 1, index, -obj)
+        # The first walk waits too: an order given while the map loads is lost.
+        self.append(areas._command(0x6f, 1, self.routine(script, f"arrive {obj}"), -obj))
 
     def fallen(self, operator=">"):
         """The test in a 65h script that the one struck is out of the fight, or with "<=" still in it. 65h
@@ -2079,6 +2134,21 @@ class Story:
                 self.objects[kind, n] = self.imports.chunks[kind, n]
         return n
 
+    def found_words(self):
+        """The layout, its words telling of the plain item where a world gift is off ("without gifts": {gift: {words: words}})."""
+        layout = self.layout
+        for name, changes in layout.get("without gifts", {}).items():
+            if name not in GIFTS:
+                raise ValueError(f"Unknown world gift {name}")
+            plain = self.stock.game != "sl" or self.gift_object({"gift": name}) == GIFTS[name]
+            for old, new in changes.items():
+                changed = reworded(layout, old, new)
+                if changed == layout:
+                    raise ValueError(f"No line says {old!r} for {name}")
+                if plain:
+                    layout = changed
+        return layout
+
     def kind_of(self, n):
         """What stands somewhere, in words that stay the same from start to start: its art, or its stock number."""
         ref = self.imports.refs.get(n) if self.imports else None
@@ -2090,9 +2160,10 @@ class Story:
         if objects is None:
             objects = self.stock.objects
         self.objects = objects
+        self.layout = self.found_words()
         placements = ("ETAB", self.layout["area"])
         entries = list(areas.OBJECT.iter_unpack(region[placements]))
-        made, routines, uses, events = {}, [], [], []
+        made, routines, uses, events, arrivals = {}, [], [], [], []
         self.scenery = {}
         policy = self.layout.get("rest", {})
         keys(policy, "allowed chance group")
@@ -2125,11 +2196,13 @@ class Story:
         self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked caught killed light spells")
+                        "sight attacked caught killed light spells arrive")
             light = arealights.check(actor)
             spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
                 raise ValueError("Only a creature sees the party or is attacked")
+            if "arrive" in actor and (rav or actor.get("mood") in (None, "hostile")):
+                raise ValueError("Only a peaceful creature in Shattered Lands walks as the party arrives")
             if "sight" in actor and actor["mood"] == "hostile":
                 raise ValueError("A creature that attacks on sight cannot speak first")
             x, y, stock_id = actor["at"]
@@ -2287,6 +2360,8 @@ class Story:
                 routines.append((actor, obj))
             if actor.keys() & set(EVENTS):
                 events.append((actor, obj))
+            if "arrive" in actor:
+                arrivals.append((actor, obj))
         if self.rest_chance and self.rest_group not in self.groups:
             raise ValueError("Choose a placed group for wandering foes")
         for index, safe in camps:
@@ -2333,6 +2408,8 @@ class Story:
         for actor, obj in events:
             if "sight" in actor:
                 self.sight(actor, obj)
+        for actor, obj in arrivals:
+            self.arrive(actor["arrive"], obj)
         # One 65h script a creature: a later one would replace it, so one with its own
         # script for being struck counts its death there too.
         strikes = {}
