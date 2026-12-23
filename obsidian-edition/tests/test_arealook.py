@@ -1,4 +1,5 @@
 """The "looks like the game" check: quiet on the games' own maps, and each warning on a map made to earn it."""
+import json
 import random
 import sys
 import unittest
@@ -64,10 +65,11 @@ class OwnMaps(unittest.TestCase):
                 continue
             with self.subTest(game):
                 stock = areas.Stock(folder, game)
-                off_walls = arealook.habits(stock)
+                ways = arealook.customs(stock)
                 odd = {}
                 for n in arealook.own_maps(stock):
-                    found = arealook.look(arealook.stock_map(stock, n), off_walls)
+                    found = arealook.look(arealook.stock_map(stock, n), ways.off_walls)
+                    self.assertLessEqual(len(arealook.unlike(arealook.stock_map(stock, n), ways)), 1, n)
                     odd[n] = [name for name, over in (
                         ("rows", arealook.even_rows(arealook.stock_map(stock, n).people)),
                         ("border", max(found.borders.values()) > arealook.BORDER),
@@ -79,7 +81,7 @@ class OwnMaps(unittest.TestCase):
     @unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
     def test_warnings_reach_the_check(self):
         stock = areas.Stock(GAMES["sl"], "sl")
-        plant = min(arealook.habits(stock))
+        plant = min(arealook.customs(stock).off_walls)
         # A square hall in the middle of nothing, its plants in rows and one against the wall.
         layout = {"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "fill": 1,
                   "grid": [[x, y, 0] for x in range(40, 88) for y in range(30, 70)],
@@ -92,6 +94,34 @@ class OwnMaps(unittest.TestCase):
             self.assertTrue([text for text in found if words in text], (words, found))
         del layout["fill"]
         self.assertFalse([f for f in areacheck.check(stock, layout, stock.build(layout)[0]) if "Empty border" in f.text])
+
+    @unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
+    def test_a_shadow_goes_with_what_throws_it(self):
+        stock = areas.Stock(GAMES["sl"], "sl")
+        halves = arealook.customs(stock).halves
+        self.assertEqual(set(halves[9009]), {9010, 9013, 9021, 9039})  # four cacti of the orange sands, one shadow
+        self.assertEqual(halves[10195], {10196: (-1, 1)})  # a pillar and its foot
+        layout = {"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "fill": 1,
+                  "grid": [[x, y, 0] for x in range(20, 100) for y in range(20, 80)],
+                  "objects": [[None, [640, 640, 0, 8, -9021]], [None, [634, 641, 0, 8, -9009]],
+                              [None, [800, 640, 0, 8, -9021]], [None, [960, 640, 0, 8, -9009]],
+                              [None, [640, 800, 0, 0x88, -9014]]]}
+        layout["objects"] += [[i, None] for i in range(len(stock.region(2)["ETAB", 2]) // areas.OBJECT.size)]
+        found = dict((at, text) for text, at in arealook.warnings(stock, layout) if at)
+        self.assertIn("(object 9021) is half of a pair", found[50, 40])
+        self.assertIn("always sets object 9009 with it, 6 pixels to its left, 1 below", found[50, 40])
+        self.assertIn("(object 9009) is half of a pair", found[60, 40])
+        self.assertIn("is mirrored", found[40, 50])
+        self.assertNotIn((40, 40), found)
+
+    @unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
+    def test_our_own_maps_keep_to_it(self):
+        stock = areas.Stock(GAMES["sl"], "sl", GAMES["wotr"])
+        for path in sorted((Path(areas.__file__).resolve().parents[1] / "areas" / "sl").glob("*.json")):
+            layout = json.loads(path.read_text(encoding="utf-8"))
+            if "objects" in layout:
+                with self.subTest(path.stem):
+                    self.assertEqual(arealook.unlike(arealook.layout_map(stock, layout), arealook.customs(stock)), [])
 
 
 if __name__ == "__main__":
