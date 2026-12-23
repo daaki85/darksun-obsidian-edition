@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**What's here lists every use** (the area editor, both games, branch `claude/whats-here-ingredients`, issue #1482). **Fixed**: when
+several things used on an object run the same part of a script, all are listed: six of the seven ingredients were missing at Wake of
+the Ravager's Pot and Scale (area 60), and one door of a crowbar's. Their names stand together over the steps they share. Found beside it: things of one name are told apart by number
+("Door (object 2193)"), an event that several scripts set up names them all, and one that arriving sets up only at times also names
+the scripts that can do it later.
+
 **Nine finds of Codex's in the 2.22.0 release** (both games, branch `claude/release-review-fixes`, issues #1469 to #1477).
 **Fixed: the Loader**: a **Test from here** cut short (the Loader stopped, a power cut) lost the player's own saves; they are on the
 disk meanwhile and the next start puts them back (#1469), and after any test they keep their dates, so F9 still loads the newest (#1471).

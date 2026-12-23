@@ -682,7 +682,9 @@ steps](AREA-EDITOR.md#see-how-one-of-the-games-own-maps-works)) is three modules
 - **`areaview.Atlas(stock)`** finds what is on a map. It walks the area's master script (`MAS`) and the
   parts it calls with the tests on the way: 68h and 6Ah boxes become `Place`s, an exit when a part they can
   reach moves the party (5Eh, 7FFEh) to another area; a `Thing` takes the events of its object number. Events
-  that only a GPL script sets up are listed too, with that script's number, whichever area it is for.
+  that only a GPL script sets up are listed too, with the numbers of all such scripts, whichever area it is for. Events
+  are told apart by `Event.key`, which holds the other thing of a use (70h): one part can serve many pairs, as Wake's
+  Pot and Scale do. A setup for an object a script picks as it runs (`the one just made`) is not under any object.
   Boxes a script works out as it runs, and those a GPL script adds later, are not on the map.
 - **`areaeditview.View(editor)`** draws the marks (canvas tag `here`) and the panel. While it is on, the
   editor's clicks go to it and nothing else. It never writes to the layout.
