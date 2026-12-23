@@ -622,8 +622,8 @@ class Crossing(unittest.TestCase):
         rides = [answer["actions"] for line in pilot["talk"] for answer in line.get("answers", [])
                  if "actions" in answer]
         self.assertTrue(rides and all(r == [{"pay": 20}, {"move": [16, 23, 57]}] for r in rides))
-        messenger = {"visit": "Messenger roll", "every": True, "if": "Pens freed", "unless": "Plea heard",
-                     "chance": 100, "group": "Messenger"}
+        messenger = {"visit": "Messenger roll", "every": True, "if": "Pens freed",
+                     "unless": ["Plea heard", "Daughter dead"], "chance": 100, "group": "Messenger"}
         self.assertIn(messenger, isle["encounter"])
         # A death counter lives under counters: as a flag it crashed the village on entry.
         self.assertEqual(village["counters"], {"Deaths: Champion": 173})
@@ -664,7 +664,7 @@ class Crossing(unittest.TestCase):
             "druids-isle": ["Shore floaters"], "giants-isle": ["Shoal spawn"],
             "curse-ruins": ["Street spawn", "Night floaters"], "fear-maze": []})
         first = {n: sum("sight" in a for a in layout["actors"]) for n, layout in layouts.items()}
-        self.assertEqual(first, {"merchants-isle": 3, "tribe-village": 1, "tsalaxa-outpost": 2, "druids-isle": 0,
+        self.assertEqual(first, {"merchants-isle": 4, "tribe-village": 1, "tsalaxa-outpost": 2, "druids-isle": 0,
                                  "giants-isle": 1, "curse-ruins": 1, "fear-maze": 1})
         isle = layouts["merchants-isle"]
         trader = next(a for a in isle["actors"] if a.get("group") == "Trader")
