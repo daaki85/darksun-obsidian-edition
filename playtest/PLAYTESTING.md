@@ -1058,6 +1058,10 @@ to check the clear approach to the seat.
 - **Isles talk with flags set by hand**: set the flags (`gameflags.py nN=V`) before `startat.py`, since a sight trigger
   talks on arrival and night visits (Kivssan: Night and Met the Druid) roll as the party comes in. The look box's first
   icon shows the stats line first: Continue (20,157), then the talk. [Award lines](logs/2026-12-23-isles-award-lines.md)
+- **Test from here in Wake on Linux**: the stand-in `DOSBox.exe` must also swap `game.ins` for a one-track `data.cue`
+  (as `ravstart.sh` writes it) in the configs it is given. Shift skips the intro. From `ravager-fayina` the first steps
+  off the start square did nothing: walk back over the squares round it.
+  [Drawn doors](logs/2026-12-23-drawn-doors.md)
 - **Test from here and nothing moves the party?** Read the end of `obsidian-edition/play.log`: "Started without the new
   areas" gives the reason the map was left out. [Drawn cliffs](logs/2026-12-22-drawn-cliffs.md)
 

@@ -5,7 +5,7 @@ from tkinter import messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, arearecast, areascatter, regionmap as art
+from . import areaart, areaeditmaps, arearecast, areascatter, regionmap as art
 from .areaeditcliff import MARK, Cliffs, inside
 from .editormenu import AMBER, GOLD, NIGHT, WELL
 
@@ -36,7 +36,7 @@ class Scatter(Cliffs):
         editor.before()
         editor.layout = thrown.layout
         if editor.commit():
-            editor.status.set(f"{thrown.count} pieces set down. Draw round more ground, or Escape when done.")
+            editor.ask(f"{thrown.count} pieces set down. Draw round more ground, or Escape when done.")
 
     def offered(self, area):
         stock = self.editor.stock
@@ -79,10 +79,10 @@ class Scatter(Cliffs):
             if self.area:
                 source = stock if self.area > 0 else stock.other
                 menu.label(bar, "Area").pack(side="left", padx=(10, 6))
-                pick = ttk.Combobox(bar, values=editor.numbers(source), width=5, state="readonly", font=("Helvetica", -16))
-                pick.set(abs(self.area))
+                pick = ttk.Combobox(bar, values=editor.map_labels(source), width=22, state="readonly", font=("Helvetica", -16))
+                pick.set(areaeditmaps.label(source.game, abs(self.area)))
                 pick.pack(side="left")
-                pick.bind("<<ComboboxSelected>>", lambda e: show(int(pick.get()) * (1 if self.area > 0 else -1)))
+                pick.bind("<<ComboboxSelected>>", lambda e: show(areaeditmaps.number(pick.get()) * (1 if self.area > 0 else -1)))
 
         def guarded(sign):
             if sign < 0 and not editor.other_game():
