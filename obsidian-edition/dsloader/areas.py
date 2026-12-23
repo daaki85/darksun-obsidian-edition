@@ -34,6 +34,14 @@ def square(x, y):
     return number(y, 0, ROWS - 1) * COLS + number(x, 0, COLS - 1)
 
 
+def anchor(record, refs=None):
+    """How a layout names a placement elsewhere, as for its shadow: its pixel and its object."""
+    obj = record[4]
+    if isinstance(obj, int):
+        obj = (refs or {}).get(abs(obj), abs(obj))
+    return [record[0], record[1], obj]
+
+
 @lru_cache(maxsize=16)
 def regional_colours(source, target):
     """One mapping per pair of SL palettes, shared by the picker and map."""

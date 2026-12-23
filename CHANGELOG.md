@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Uses for four leftover items** (Shattered Lands, branch `claude/leftover-items`). **New**: items the game sells or leaves lying
+about with no use have one each (Daaki's, 2026-12-23). Kel's Dreaming Eye shows the Old Watcher the last sledge, so he tells the
+order of the five lamps, or his brother once the crawlway is open (1,500 XP). Elliam, the smith in Korbnor's palace, works the
+Sword Blank into Shadowseeker, +2 from then on, and so in Wake of the Ravager. The Guardian of the Tari's Skull Temple takes a
+skull (500 XP). Degula's Tear cleans the well in Cedrilte (1,000 XP), and the villagers thank the party (`leftovers.py`).
+
+**Two finds of Codex's in the area editor** (both games, branch `claude/paste-shadow-kept`, issues #1448 and #1461). **Fixed**: setting
+down a piece over two decorations at one pixel took away the shadow of the one that stays, too (`areapiece.cleared`). A shadow goes
+with its own decoration now. **Docs**: the guide said that a rim shows only over the low ground. The **Rim**, the **Crag** and the
+**Rock face** work on high ground as well, and a rim closes the row of squares just south of the line.
+
 **The walls' shade redrawn** (Wake of the Ravager, branch `claude/ravager-wall-shade`, the user's ask). **Changed: DSCLOG2**: the shade our
 helper lays beside walls came from the walk map's squares: too short for these walls, stepped at its ends, over the bushes, and
 on top of the shade most of the sequel's areas have painted in. It is now drawn only in the three areas that need it (Tyr, the
@@ -103,6 +114,12 @@ flag called `Hides 3` and a counter `Hides`, a visit to **Story → Quests** tur
 flag now, `Hides >= 3` the counter, and a line left alone keeps what it held. A `shifts` entry with no people in its list says
 what is missing instead of "list index out of range".
 
+**Small finds in the new areas** (Shattered Lands, branch `claude/new-area-finds`, the user's ask). **New**: 97 chests, crates,
+cupboards, jars, bags, heaps of junk and skeletons on the Grey Isles' ten maps and Draj's three can be searched, for a few ceramic pieces,
+plain gear or now and then a gem or a ring; some are empty, as the game's own are. **New, area editor** (both games): **Choose loot**
+works on crates, jars, cupboards, shelves, junk and bones too, not only on the games' chests. **Dev**: `islesart.holds` lists them;
+[how much to put where](obsidian-edition/DEVELOPMENT-AREAS.md#small-finds), counted on the games' own maps.
+
 **Flesh to Stone turns to stone** (Wake of the Ravager, branch `claude/flesh-to-stone`). **Fixed: the game**: the 6th-level wizard
 spell gave Petrified for no time at all, so a failed save did nothing, and the last layer of Prismatic Wall and Prismatic
 Sphere the same. It lasts until cured or the fight's end now (`flesh_to_stone_lasts`), and Stone to Flesh frees a member of stone.
@@ -131,6 +148,11 @@ colors.
 Maxtlixoco and Tectuktitlay speak under Codex's portraits (#1435) and no longer borrow the game's. Tectuktitlay's is a shadow behind a curtain.
 Kalkin's is ready for his arrival. **Changed**: a face of ours has the same number on every map (`isles.face_number`), so the talk log and
 the Journal name whoever speaks under one. **Fixed**: the Journal had no picture for a face of ours. The area editor's `voice` takes one by name.
+
+**Portraits of their own for everyone else in Draj and the Isles** (branch `claude/draj-isles-portraits`). **New**: 39 more portraits by Codex
+(#1442). In Draj 28 people and kinds of people no longer borrow the game's faces, and neither does Count Kalkin. On the Isles, the guards, the Salt Hauler, the
+giants and the ssurrans talked under the plain stone emblem, and the talk log called them "[Narration]": each has a face and a name now. The pilots, the Old
+Gardener and the maze's Salt Trader no longer borrow one. A test keeps anyone on our maps from talking under the emblem again.
 
 **A caught thief gets an answer of their own** (both games, branch `claude/thief-caught-reactions`, the user's ask). **New**: an area layout's
 `caught` (**Catching a thief** in the area editor) runs in place of `attacked` when a pick fails. The Loader marks the catch in the

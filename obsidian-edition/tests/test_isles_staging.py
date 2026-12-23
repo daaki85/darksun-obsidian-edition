@@ -147,7 +147,10 @@ class Staging(unittest.TestCase):
             areas.apply_art(scripts, source, extra)
             areas.doorway(scripts, source)
             edits = areastory.compile_story(imports, region, scripts)
-            return list(areas.OBJECT.iter_unpack(region["ETAB", 22])), imports, edits
+            # (the numbers of the map's own things from 20000 on are given in turn, so fewer of them move the rest)
+            rows = [(*row[:4], "own" if row[4] <= -20000 else row[4]) for row in areas.OBJECT.iter_unpack(region["ETAB", 22])]
+            self.numbered = list(areas.OBJECT.iter_unpack(region["ETAB", 22]))
+            return rows, imports, edits
 
         fitted = {tuple(row[:2]) for _, row in layout["objects"][-4:]}
         old, _, _ = build(dict(layout, objects=layout["objects"][:-4],
@@ -159,7 +162,7 @@ class Staging(unittest.TestCase):
         self.assertEqual(len(additions), 4)
         self.assertCountEqual([row[-1]["art"].split("/")[1] for _, row in layout["objects"][-4:]],
                               [*islesart.LAMP_SWITCHES, "crawl-seal"])
-        switches = {(x // 16, y // 16): -n for x, y, _, flags, n in new
+        switches = {(x // 16, y // 16): -n for x, y, _, flags, n in self.numbered
                     if ("RDFF", -n) in imports.chunks or ("RDFF", -n) in edits}
         lamps = [switches[pos] for pos in [(52, 16), (57, 20), (59, 52), (89, 68), (95, 59)]]
         self.assertEqual(len(set(lamps)), 5)
@@ -194,7 +197,7 @@ class Staging(unittest.TestCase):
             self.assertEqual(armed.strikes[1], (1, 1, 6, 0))
         sands = json.loads((STAGE / "far-sands.json").read_bytes())
         self.assertEqual(sands["items"]["javelin"]["icon"], "javelin")
-        spear = [a for a in sands["actors"] if a["at"][2].get("art") == "grey-isles/silt-spearman"]
+        spear = [a for a in sands["actors"] if isinstance(a["at"][2], dict) and a["at"][2].get("art") == "grey-isles/silt-spearman"]
         self.assertTrue(spear and all(a["loot"] == [1186, {"item": "javelin"}] for a in spear))
         house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
         guard = next(a for a in house["actors"] if a.get("group") == "Pens guard")
@@ -610,11 +613,10 @@ class Crossing(unittest.TestCase):
                 self.assertLess(codes.index(0x54), codes.index(0x4f))
         # The bell's narration clears the last talker's face (it showed the patriarch's).
         # (the house's three switches, the bell, the glyph door and the hold's bars, after 19h;
-        # talk routines start with their speaker's face instead, and the pens' guard and the eldest
-        # young, who have no portrait, with none)
+        # talk routines start with their speaker's face instead)
         firsts = [gpl.decode(data, b"")[1] for (kind, n), data in scripts.items()
                   if kind == "GPL " and ("GPL ", n) not in self.stock.scripts]
-        self.assertEqual(sum((op.code, op.args) == (0x54, [("n", 0)]) for op in firsts), 5)
+        self.assertEqual(sum((op.code, op.args) == (0x54, [("n", 0)]) for op in firsts), 3)
 
     def test_dock_raid_shares_flags_across_the_two_maps(self):
         # Slice B, part 2: the isle reads the outpost's Hired, the outpost the isle's Raid fought.

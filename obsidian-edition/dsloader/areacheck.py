@@ -32,9 +32,9 @@ def walkable(grid, x, y):
 USES = 15  # Where in an item's type its other flag byte is: what USE does (areaart.WORKS, OPENS).
 
 
-def item_flags(stock, n, byte=usable.TYPE_FLAGS):
-    """A flag byte of an item's type, by its place in Shattered Lands' types."""
-    record = dataitems.records(stock.objects["RDFF", n])[0][0]
+def item_flags(stock, n, byte=usable.TYPE_FLAGS, objects=None):
+    """A flag byte of an item's type, by its place in Shattered Lands' types. OBJECTS: the game's with an area's own."""
+    record = dataitems.records((stock.objects if objects is None else objects)["RDFF", n])[0][0]
     kind, = struct.unpack_from("<H", record.data, game.ITEM_TYPE)
     if stock.game == "wotr":  # (its 15-byte types leave out four of Shattered Lands' first eight bytes)
         table, size, flags = stock.objects[ravager.TYPES_CHUNK], ravager.TYPE_SIZE, byte - 4
@@ -232,10 +232,10 @@ def check(stock, layout, region):
     # Check new/moved creatures and containers, plus stock placements the
     # author gave a script, once per square.
     placements = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])}
-    # Scenery a party uses (a carved stone, a lamp, a seal) is used from the next square.
+    # Scenery a party uses (a carved stone, a lamp, a seal, a cupboard with something in it) is used from the next square.
     # So is a figure lying in a bed (the heir), which never walks.
     containers = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])
-                  if isinstance(a, dict) and ({"use", "switch", "water", "rest"} & a.keys()
+                  if isinstance(a, dict) and ({"use", "switch", "water", "rest"} & a.keys() or "loot" in a and "mood" not in a
                                               or isles.lying(a["at"][2]))}
     for _, record in layout.get("objects", []):
         if not record:

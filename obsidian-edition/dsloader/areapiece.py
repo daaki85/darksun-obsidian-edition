@@ -17,7 +17,7 @@ from dataclasses import dataclass, field, replace
 from PIL import Image
 
 from . import areaart, areacheck, arearecast, areas, areastory, islesart, regionmap as art
-from .areas import COLS, OBJECT, ROWS, SQ
+from .areas import COLS, OBJECT, ROWS, SQ, anchor
 
 WALL = 31  # The grid byte's low bits: which of the area's wall pictures stands there.
 MOST = 255  # Tile pictures one map can hold.
@@ -313,12 +313,19 @@ def cleared(stock, layout, squares):
         source, n = (stock.other, ref["object"]) if isinstance(ref, dict) else (stock, abs(ref))
         return not stays(source, n, source is not stock)
     rows = layout.get("objects", [])
-    gone = [record[:2] for index, record in rows if goes(index, record)]
+    kept = [row for row in rows if not goes(*row)]
+    gone = [anchor(record) for index, record in rows if goes(index, record)]
+    shadows = layout.get("shadows", {})
+    if gone and "scenery" in shadows:
+        # Another decoration may stand at the same pixel, the source map's own too. Its shadow stays with it.
+        src = layout["source"]
+        own = dict(enumerate(OBJECT.iter_unpack(stock.region(src)["ETAB", src])))
+        own.update((index, record) for index, record in kept if index is not None)
+        left = [anchor(record) for record in own.values() if record]
+        left += [anchor(record) for index, record in kept if index is None]
+        shadows["scenery"] = [at for at in shadows["scenery"] if at not in gone or at in left]
     if gone:
-        layout["objects"] = [row for row in rows if not goes(*row)]
-        shadows = layout.get("shadows", {})
-        if "scenery" in shadows:
-            shadows["scenery"] = [at for at in shadows["scenery"] if at[:2] not in gone]
+        layout["objects"] = kept
     return len(gone)
 
 

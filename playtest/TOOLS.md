@@ -266,6 +266,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `swapline.py [MATCH TEXT]` | reads DSCLOG's text swap (the arena ring's line, ring.py) in the running game, or sets it to show TEXT for the next dialogue line starting with MATCH (memory only). |
 | `symread.py` | Read DSCLOG variables by name in the running game: `python3 symread.py NAME [NAME...]` (each's first 4 bytes, hex), from a symbol map of obsidian-edition/dos/dsclog.asm as built (the tree's DSCLOG.EXE). |
 | `tabhit.sh [TABS [nohit]]` | the chance to hit before the swing against the swing itself. |
+| `talkface.sh NAME AREA X Y` | a picture of someone's talk window and what the talk log made of it: jumps the party beside the person, looks, clicks the lips wherever the Look box opened, and leaves the talk again; MISS when nobody is there (2026-12-23) |
 | `teleport.py X Y CX CY` | the party (map objects 0-3) put at map X, Y and the camera at CX, CY, in memory (DS:669Dh + 32n, DS:1178h); |
 | `thief.py MEMBER LEVEL \| MEMBER off` | a party member made a thief of LEVEL in memory (class 17 in a free class place of the sheet, its level, the thief flag 400h), or no thief (off). |
 | `thingkinds.py [--rav] [X Y RADIUS]` | the map's things drawn like figures (their draw entry's flag 4) with their kind in the game's things table (3 bytes a thing: kind, index; |

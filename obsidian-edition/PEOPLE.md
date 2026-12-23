@@ -8,7 +8,7 @@ The people and scenes the mod adds to the slave pens and the arena of Draj: Celg
 the Trustee say of them, the champions' bout, the cooked vulture, Legcrusher at the fountain and the weapons
 Kurzak sells. On the road to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma and the
 Old Watcher; past them, [the people of the Isles](#on-the-grey-isles). After the last battle come [the people of
-Draj](#the-city-of-draj). All but Legcrusher's scene, Kurzak's weapons, the Grey Isles and Draj have a switch in
+Draj](#the-city-of-draj). All but Legcrusher's scene, Kurzak's weapons, the leftover items' uses, the Grey Isles and Draj have a switch in
 the Options tab's **New content** section, on by default. People and
 the bout count from the next start, in places not yet visited; a saved game keeps what it already has.
 
@@ -28,6 +28,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
 - [The cooked vulture](#the-cooked-vulture)
 - [Legcrusher at the fountain](#legcrusher-at-the-fountain)
 - [Kurzak sells weapons](#kurzak-sells-weapons)
+- [Uses for leftover items](#uses-for-leftover-items)
 - [The Grey Isles road](#the-grey-isles-road)
   - [Hadra, Garr and Toma](#hadra-garr-and-toma)
   - [The Old Watcher](#the-old-watcher)
@@ -307,6 +308,27 @@ the party also has a stone pick, which his script can't tell from a broken weapo
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
 ("Kurzak's weapons").
 
+## Uses for leftover items
+
+Always on. The original game sells these four or leaves them lying about, and nobody in it wants them.
+
+| Item | Where it is | Who wants it | What comes of it |
+|---|---|---|---|
+| Dreaming Eye | Kel sells it, 1,500 ceramic | the [Old Watcher](#the-old-watcher), once the party has promised to take word to his brother | He sees the last sledge in it and tells which lamps it passes, in order. With the crawlway already open he sees his brother instead. He keeps the Eye; **1,500 XP** |
+| Sword Blank | on the floor of the Subterranean Temple, beside a weapon rack | **Elliam**, the smith and stable master in Korbnor's palace, if the party has Shadowseeker | He works the blank into the blade: **Shadowseeker is +2** from then on, in Wake of the Ravager too. Without the sword he asks for one and leaves the party the blank |
+| Skull | the slave pens, Undermountain, Dagolar's tunnels, the sewers' drains | a **Guardian** of the Tari's Skull Temple, who lets the party in | He puts it beside the Elders, once; **500 XP** |
+| Degula's Tear | Kel sells it, 1,000 ceramic | the **well in Cedrilte**, which the bandits spoiled | The water runs clean and the party can drink there; **1,000 XP**. The villagers stop warning about it, and the first one spoken to thanks the party |
+
+The XP is for each party member, as the game gives it (someone with two or three classes shares it among them). Elliam needs the
+Options tab's **New items** on, since the sword is one of them.
+
+![Elliam's forge: the reply about the sword blank, the question before the sword is handed over, and Shadowseeker's item box, now +2](docs/leftover-sword-blank.png)
+
+![Degula's Tear dropped down Cedrilte's well, and a villager's thanks](docs/leftover-well.png)
+
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
+("Leftover items").
+
 ## The Grey Isles road
 
 Always on, with no switch, in every Shattered Lands game started from the Loader. The road runs east
@@ -351,7 +373,8 @@ islanders, which names the Druid and his Grey Scale, gives **2,000 XP** once. He
 on (he knows one, for a promise: [the way through the Isles](#the-way-through-the-isles)) and about going
 back (wall-walkers hunt the east fork in pairs). Once the party has seen the boat carved in the floor, he
 answers about that too. Asked about a cure, he says his people's healers went over to the isle long ago. A
-cleric who passes a WIS check can ask what he swore to do.
+cleric who passes a WIS check can ask what he swore to do. He has a use for Kel's Dreaming Eye
+([leftover items](#uses-for-leftover-items)).
 
 The promise is to tell his brother that his lamp never went out. The brother is the Old Gardener on the
 giants' isle. Give him the message, then bring his answer back to the Watcher for **2,000 XP**.

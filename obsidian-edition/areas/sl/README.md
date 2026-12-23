@@ -85,7 +85,7 @@ From the mod directory, check a disposable build of the Isles with
   beyond the fall is shut. Reaching it gives 3,000 XP. Promise the Old Watcher
   to take word to his brother. Then light the five lamps in order, (52,16), (57,20),
   (59,52), (89,68) and (95,59), to open the crawlway past the fall to the merchants'
-  isle (Act 2). A lamp out of turn puts them all out. Or go back to the south
+  isle (Act 2). Kel's Dreaming Eye, shown to him after the promise, has him tell the order (1,500 XP). A lamp out of turn puts them all out. Or go back to the south
   threshold at (14,96), then west across both outdoor maps.
 
 The night messages at the stones and lamps and the sign at the fall
@@ -294,6 +294,24 @@ uses the blackwash description in *City by the Silt Sea*, p. 24.
 The ssurran reference is *Terrors Beyond Tyr*, p. 103. The trader's
 stall reserves the place for the relic from *Psionic Artifacts of
 Athas*, p. 65. All references are AD&D 2nd edition.
+
+## Small finds
+
+Things to search in the furniture and bones, as few and as plain as the games' own
+([how much](../../DEVELOPMENT-AREAS.md#small-finds)). Beside what the story puts there.
+
+| Map | Piece (column, row): what is in it |
+| --- | --- |
+| Far Sands | skeleton (98, 27): arrows, knife; skeleton (56, 86): boots, 10 ceramic; bag (38, 8): gem; crate (33, 69): club, belt; jars (35, 71): 5 ceramic |
+| Cliff | skeleton (30, 83): knife, 5 ceramic; bag (107, 39): 10 ceramic; crate (51, 56): arrows, 5 ceramic |
+| Collapsed Tunnel | skeleton (25, 25): pick, 10 ceramic; skeleton (107, 78): helm, gem; bag (78, 32): sling; jars (45, 78): 10 ceramic |
+| Merchants' Isle | jars (34, 48): 5 ceramic; jars (44, 65): 10 ceramic; jars (80, 56): knife; crate (82, 42): cloak; crate (48, 85): belt, boots; crate (55, 78): empty; crate (71, 85): arrows; crate (66, 80): torch |
+| Tsalaxa Outpost | chest (68, 42): ring, cloak; strongbox (67, 42): 50 ceramic; strongbox (70, 43): gem; chest (29, 45): club, belt; chest (37, 45): empty; chest (80, 46): cloak, 20 ceramic; chest (38, 63): boots; cabinet (56, 43): 10 ceramic; cabinet (43, 60): torch; crate (82, 58): empty; crate (94, 58): arrows, arrows; crate (83, 72): chest armor; crate (79, 74): 5 ceramic |
+| The Tribe's Village | jars (38, 31): 5 ceramic; jars (29, 54): 10 ceramic; jars (93, 55): knife; jars (42, 58): empty; jars (77, 60): 20 ceramic; jars (64, 74): gem; skeleton (20, 81): polearm, 10 ceramic |
+| Druid's Isle | bag (16, 43): grapes; bag (105, 17): gem, 5 ceramic |
+| Giants' Isle | skeleton (101, 18): shield, 10 ceramic; pile of bones (73, 31): mace, gem; skeleton (38, 48): boots, 5 ceramic |
+| Curse Ruins | skeleton (35, 57): dagger, helm; skeleton (62, 79): bow, arrows; skeleton (90, 58): club, 10 ceramic; pile of bones (100, 69): ring |
+| Fear Maze | skeleton (84, 16): helm, knife; skeleton (94, 29): 10 ceramic; skeleton (25, 34): bow, arrows; skeleton (94, 63): mace; skeleton (12, 34): shield, gem; skeleton (44, 81): 5 ceramic; cabinet (90, 11): cloak; cabinet (102, 11): torch, 10 ceramic; junk (85, 93): club; shelf (77, 30): scroll |
 
 ## Terrain references
 

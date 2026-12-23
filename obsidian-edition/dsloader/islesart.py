@@ -96,8 +96,15 @@ LOOKS = {
     "bone-heap": 282,  # Animal Bones
     9565: 297, 1343: 217, 1309: BOWL,  # (the game's own scenery, by object: Shelf, Obelisk; its bowl is the "Elder's Bowl")
     10485: GATE,  # (a length of the bone fence)
-    9902: 188,  # (the game's own bones on the ground, which it never lets anyone search: Skeleton)
+    # (the game's own pictures of things to search, which it never lets anyone search)
+    **dict.fromkeys((9559, 9560, 9561, 9902, 9232), 188), 9948: 282,  # Skeleton, Animal Bones
+    **dict.fromkeys((9428, 9552), 52), **dict.fromkeys((9539, 9541, 10432), 148),  # Chest and crate, Cabinet
+    9579: 297, 10385: 297, 9943: 179,  # Shelf (two), Junk
+    "strongbox": 52,
 }
+# Of those, what can hold things: an actor's `loot` gives it a chest's record (areastory.container).
+HOLDS = frozenset(("crate", "chest", "strongbox", "jars", "bone-heap", "tomb", 9565, 9579, 10385, 9943, 9948, 9559, 9560,
+                   9561, 9902, 9232, 9428, 9552, 9539, 9541, 10432))
 
 # Pieces whose Shattered Lands picture also holds the shade they throw. It falls south-east, past the
 # piece, so each keeps the width and height of the piece alone to stand and block by.
@@ -222,6 +229,13 @@ def scenery(ref):
         name = ref["art"].split("/", 1)[1]
         if (name in PIECES or name in TIMED) and len(ref) == 1:
             return name
+
+
+def holds(ref, game):
+    """Whether the piece at a placement's REF, a picture alone, can be given things to find."""
+    if isinstance(ref, dict) and "object" in ref:
+        game, ref = ref.get("game", game), ref["object"]
+    return (ref if isinstance(ref, int) and game == "sl" else scenery(ref)) in HOLDS
 
 
 def footprint(x, y, half):

@@ -292,6 +292,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 
 ## Water for resting (an idea for later)
 
+- [Leftover items](logs/2026-12-23-leftover-items.md), Cedrilte (31): the well at (82,83) is foul until Degula's Tear is dropped in,
+  and then the party drinks from it each time it comes by. No waterskin or jug noticed.
+
 - [The continual lanterns](logs/2026-12-22-continual-lanterns.md), El's temple (Wake's 37h) round (44,44) and the Crypt's
   north end: no water, jug or waterskin noticed.
 

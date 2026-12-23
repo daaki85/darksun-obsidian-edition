@@ -5998,7 +5998,7 @@
     {
       "at": [1008, 1376, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Old Pilot"}}],
       "mood": "talk",
-      "face": 34,
+      "face": "old-pilot",
       "talk": [
         {
           "text": "This is as close as I go. I've seen what they throw. Where to?",
@@ -6267,6 +6267,7 @@
     {
       "at": [704, 752, {"art": "grey-isles/giant", "base": 308, "stats": {"name": "Giant Herder"}}],
       "mood": "talk",
+      "face": "giant-herder",
       "talk": [
         {
           "text": "Listen! Nothing's squealing in the cove. My erdlus are lying down already, and so am I!",
@@ -6548,6 +6549,7 @@
     {
       "at": [816, 384, {"art": "grey-isles/watcher", "base": 114, "stats": {"name": "Old Gardener"}}],
       "mood": "talk",
+      "face": "gardener",
       "talk": [
         {
           "text": "You again? Go and use that flower before it wilts!",
@@ -6778,7 +6780,10 @@
       ],
       "mood": "hostile",
       "group": "Shoal spawn"
-    }
+    },
+    {"at": [1626, 289, 9232], "loot": [1189, 1384]},
+    {"at": [1180, 500, 9948], "loot": [1187, 1502]},
+    {"at": [620, 770, 9232], "loot": [1051, 1388]}
   ],
   "triggers": [
     {"rect": [57, 86, 1, 1], "actions": [{"move": [49, 66, 49]}]},

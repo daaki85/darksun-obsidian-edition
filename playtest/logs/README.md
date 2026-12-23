@@ -887,6 +887,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-item-moves.md) | Greenbright in an old grave, the Boots of Speed in the maze's trapped chest, Headsman in the house captain's hands; a find's false "You can't carry any more!" fixed |
 | [2026-12-22](2026-12-22-cloak-of-displacement.md) | The Cloak of Displacement on the party, the fear maze's ruler and in the sequel: the first attack misses, a natural 20 too; the giants' chief struck, and all seven others join him |
 | [2026-12-23](2026-12-23-isles-award-lines.md) | The Grey Isles' four award lines played with a level-up due, before and after taking off their lone "Goodbye." (PR 1378) and with the click-wait (PR 1380): the words stay up in every case |
+| [2026-12-23](2026-12-23-leftover-items.md) | Uses for the Dreaming Eye, the Sword Blank, a skull and Degula's Tear; TAKE counts an item by its +2; a layout's ninth answer leaves the map out |
 | [2026-12-22](2026-12-22-kurzak-weapons.md) | Kurzak, bribed, sells another weapon for a broken one; a talk menu shows ten replies at most |
 | [2026-12-22](2026-12-22-celgor-dagger-figure.md) | Celgor's own figure in the opening show, drawn with a dagger |
 | [2026-12-22](2026-12-22-act-2-map-relief.md) | Act 2's maps (16, 24, 36) and the tunnel (22) with shade and fuller ground |
@@ -934,7 +935,9 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-draj-opens.md) | Draj before it opens to players: Pehtucl met again, paid, refused and frightened; the walk in by the sewers and out again; the golem, the high templar's Blur, a guard struck; the same on Dark Sun Recompiled |
 | [2026-12-23](2026-12-23-draj-kalkin.md) | Count Kalkin, Kurzak and the unsent letter in Draj: each way the letter can go, thefts and failed thefts, the two men in one cell, the scrolls given back, the spare bed |
 | [2026-12-23](2026-12-23-map-shadows.md) | The shadows on ten Grey Isles maps and Draj's three, before and after, whole maps from the running game; the 240 ground pictures a map may have |
+| [2026-12-23](2026-12-23-new-area-finds.md) | The 97 small finds on the Grey Isles' and Draj's maps, each opened; a cupboard that could be carried off; a skeleton behind a wall's edge; "Failed to open window" after a jump in memory |
 | [2026-12-23](2026-12-23-draj-pink-flash.md) | The pink flash on arriving in Draj, filmed before and after in both games and Recompiled, on foot and by jumps to 16 arrivals; the museum's portal kept moving |
+| [2026-12-23](2026-12-23-portraits-draj-isles.md) | The new portraits of Draj and the Isles, seen in talks |
 | [2026-12-23](2026-12-23-ravager-wall-shade.md) | The walls' shade in Wake of the Ravager redrawn: before and after in Tyr, the ruins, the keep, the tents and the roost, the floors with a line of shade of their own, and pixel for pixel against the area editor |
 | [2026-12-23](2026-12-23-isles-cell-guard-pilot.md) | The Grey Isles' maze cell guard with empty hands and the Skimmer Pilot as a mul pilot, seen in the game (PR 1445) |
 | [2026-12-23](2026-12-23-two-handed-arms.md) | Two-handed weapons with the holding arm whole, before and after in both games: gladiators, Zeefram, Draxans, the party walking and striking, Templars with a shield |
