@@ -142,7 +142,7 @@ kind a face you can meet several times. `isles-batch-5.png` shows their map figu
 neighbours**, but a ssurran must be clearly the same people as the Shaman and Dirssa.
 
 `guard`, `giant`, `warrior`, `female` and `young` already have folders in `art/grey-isles/sl` with their map figures. Add `talk.png` and `talk.chunk` there and
-change nothing else in them. The other three need new folders.
+change nothing else in them. The other four need new folders.
 
 | File name | Who | Looks | How they speak | Face, angle and mood |
 | --- | --- | --- | --- | --- |
