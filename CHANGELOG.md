@@ -240,6 +240,9 @@ golem brings two Elite Guards and can't be poisoned or held, and more of the kin
 **New**: the Obsidian Smith sells the Smoking Mirror and the Maca, the Cloak Seller two magic cloaks. **Fixed**: a dozen lines and
 awards out of order, and guards who stood idle after an alarm.
 
+**Draj's three maps are 46, 47 and 48** (branch `claude/draj-map-numbers`; kept out of players' games). **Changed**: they were
+17, 23 and 32, and a player's own map on one of those would have been left out once Draj opens.
+
 **Kurzak sells weapons** (Shattered Lands, branch `claude/kurzak-broken-weapons`). **New**: once bribed, Kurzak sells a
 party with a Broken Weapon another plain one of any kind that can break, at twice a merchant's price and never under the 40
 ceramic pieces of his flask, half on a won haggle; he takes the broken one (`kurzakweapons.py`). **Fixed**: a broken

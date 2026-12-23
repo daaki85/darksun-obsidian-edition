@@ -547,7 +547,7 @@ Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numb
 own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take ten of the
 Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36 and 37) and edit area 20 in place
 (`elven-pass.json`). That leaves 17, 23, 32 and 46 to 98. In a source checkout Draj's staged maps hold
-the first three.
+46, 47 and 48.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
 numbers and kept objects in saves. Each part of a map keeps its own from start to start ([how](#game-commands-and-saves)), so

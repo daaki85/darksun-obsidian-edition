@@ -2,7 +2,7 @@
   "version": 1,
   "game": "sl",
   "source": 42,
-  "area": 17,
+  "area": 46,
   "name": "Market of Draj",
   "sky": "open",
   "arrivals": [[83, 90], [25, 55], [119, 63], [83, 14]],
@@ -3121,7 +3121,7 @@
                           {
                             "when": {
                               "ask": "The gate opens on the king's pyramid. Do you go in?",
-                              "actions": [{"move": [32, 83, 93]}]
+                              "actions": [{"move": [48, 83, 93]}]
                             }
                           }
                         ],
@@ -3136,7 +3136,7 @@
               {
                 "when": {
                   "ask": "The gate opens on the king's pyramid. Do you go in?",
-                  "actions": [{"move": [32, 83, 93]}]
+                  "actions": [{"move": [48, 83, 93]}]
                 }
               }
             ]
@@ -3150,7 +3150,7 @@
         {
           "when": {
             "ask": "The alley leads to the villa of House Tsalaxa. Do you go on?",
-            "actions": [{"move": [23, 4, 45]}]
+            "actions": [{"move": [47, 4, 45]}]
           }
         }
       ]
@@ -5214,7 +5214,7 @@
         {
           "id": "in",
           "text": "Keep your heads down. If anybody asks, you're helping me carry the meat.",
-          "actions": [{"set": "Keeper inside"}, {"move": [32, 115, 80]}]
+          "actions": [{"set": "Keeper inside"}, {"move": [48, 115, 80]}]
         }
       ],
       "gear": {}
