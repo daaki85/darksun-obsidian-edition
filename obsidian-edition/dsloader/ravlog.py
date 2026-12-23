@@ -1038,6 +1038,7 @@ def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List
     return short, full + said
 
 
+STONE_TO_FLESH = 78  # (its record: Petrified for no time, RavGameData.effect_records)
 # The sequel's saving throw modifiers (628h:A7h, 83606h; SL's 79D3Ch, otherwise built): the target's and
 # the caster's effects as bit sets (608h:25h, 7FE93h: effect N's bit N % 8 of byte N / 8), the spell's
 # record (its +11h category word, +1Ah kinds word) and the target's sheet; what the routine adds, in its
@@ -1290,6 +1291,12 @@ class RavGameData(game.GameData):
             return None
         nibble = (rec[0x1F] >> 1) & 0x0F
         return game.SpellRules(nibble - 16 if nibble & 8 else nibble)
+
+    def effect_records(self) -> List[Tuple[game.Effect, int, int]]:
+        """SL's, but for Stone to Flesh's: it frees by giving Petrified for no time, which puts the stone out and is gone at
+        the next beat, so the log says the stone's end and no new stone."""
+        return [found for found in super().effect_records()
+                if (found[0].id, found[1]) != (game.PETRIFIED_EFFECT, STONE_TO_FLESH)]
 
     def _effect_ids(self, combatant: Optional[int]) -> set:
         """The effects COMBATANT has (608h:25h's bit set: none for a combatant past 2Fh)."""
@@ -2594,6 +2601,7 @@ class RavDiceLog(dicelog.DiceLog):
         text = (result.text if result else "").encode("cp437", "replace")[:dicelog.PICK_SIZE - 1]
         self.guest.write(base + text_off, text + b"\0")
         caught = result is not None and result.caught
+        self._mark_caught(caught)
         self.guest.write(hdr + PP_TAKEN, struct.pack("<H", dicelog.PICK_CAUGHT if caught else int(result is not None)))
         lifted = result is not None and result.lifted
         self.guest.write(hdr + dicelog.TSR_PICK_SOUND, struct.pack("<H", sounds.PICK_SOUND if lifted else 0xFFFF))
@@ -2624,6 +2632,13 @@ class RavDiceLog(dicelog.DiceLog):
         self._arrows_objects = ravarrows.objects_ready()
         self._arrows_next = now + self.ARROWS_RECHECK
         return self._arrows_objects
+
+    def _mark_caught(self, caught: bool) -> None:
+        """SL's, with that number writable."""
+        numbers = game.numbers_pointer(self.game)
+        if numbers:
+            with self._writable([(numbers + pickpocket.CAUGHT_NUMBER * 2, 2)]):
+                super()._mark_caught(caught)
 
     def _festival_mark(self, clock: int) -> None:
         """SL's (the festival's number, the added maps' night flags) with those numbers writable (the guest drops
