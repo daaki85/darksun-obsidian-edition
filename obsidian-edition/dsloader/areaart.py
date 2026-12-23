@@ -305,6 +305,7 @@ class Imports:
         self.casts = {}  # {a spell set: the spells of the creatures with it} (areacasts).
         self.donors = {}  # Objects drawn for another map's palette (recoloured).
         self.shades = {}  # The colours their drawn shade takes here (shades).
+        self.folded = {}  # Ground pictures shown as another one, on a map with too many (areatiles.fold).
 
     def resolve(self, value):
         if isinstance(value, dict):

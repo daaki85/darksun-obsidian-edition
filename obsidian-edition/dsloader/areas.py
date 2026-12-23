@@ -473,6 +473,8 @@ class Stock:
             primary = {ground[i]: imports[key] for i, key in keys.items()
                        if key in imports and ground[i] != imports[key]}
             areashadows.apply(layout["shadows"], region, src, palette, objects, borrowed, primary, edits)
+        from . import areatiles
+        borrowed.folded = areatiles.fold(region, (self.ground, src), palette)
         return {(k, i if k in ("GFFI", "TILE") else dst): v for (k, i), v in region.items()}, art
 
 

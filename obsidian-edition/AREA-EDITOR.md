@@ -843,6 +843,8 @@ A warning about a reward won't stop you saving. To silence the warning
 that a flag is never set, select it in **Quest flags** and press
 **Suppress never-set warning**. This only marks the flag for the checker.
 The list also shows how full the map is, such as its tile numbers out of 255.
+The game can show 240 of them during one visit. On a map with more, the Loader
+puts the ones that look most alike together.
 
 A map you filled from scratch is also held against the maps the game came
 with. **Check area** warns when yours does what they hardly ever do:

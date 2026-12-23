@@ -1608,7 +1608,8 @@ An area transition resets the cache.
 Zero clears a square. Wake TILE 0 can still supply art for an
 import assigned a nonzero number. Only distinct nonzero numbers still in use count
 toward 255. Imports reuse abandoned numbers and the builder refuses
-an extra distinct tile before a byte can wrap. The trigger initialisers
+an extra distinct tile before a byte can wrap. A map can show 240 of them:
+[the ground pictures' page](#the-ground-pictures-page). The trigger initialisers
 at 1A7E9 and 1CDC6 build one common pool (SAVE 37 and 38).
 A talk, use, death or sight hook can leave no room for a rectangle.
 The global MAS 99 takes 16 slots in SL and 33 in Wake on entry.
@@ -1626,6 +1627,26 @@ That is a compiler rule. Both games ship larger scripts.
 
 See the [DOSBox measurements](../playtest/logs/2026-12-18-area-limits.md)
 and [Recompiled assessment](../reports/area-limits/README.md).
+
+### The ground pictures' page
+
+Shattered Lands draws the ground from one page of video memory (page 5 of its table at `0980:0004`, segment A7E8h,
+320 by 200). A picture goes in the next free place the first time the party's view shows it, 20 to a row, and stays till
+the party leaves the area. Twelve rows fit, so 240 pictures. The 241st on go in a 13th row. Only its first 8 lines are
+on the page, and the pages after it (ABD0h on, the pointer's and the windows') lie under the rest. Each square with
+such a picture shows a flat bar of blue grey or black across its lower half (seen in play, 2026-12-23).
+
+A map can number 255 pictures, and five of ours showed more than 240: the tribe's village (251), Merchants' Isle (250),
+the Giants' Isle (252), the Collapsed Tunnel (255) and Draj's market (244 with its new shade). The builder now ends with
+`areatiles.fold`: it puts the likest pictures together until 240 are left, those on the fewest squares first. It
+compares them in the map's own colours. On these maps most of the pairs differ by a few pixels. The layout keeps every
+picture it names. **Check area** counts them before the fold.
+
+Of the games' own maps only area 15 of Shattered Lands goes past 240 (253), and it shows the bars. The sequel's use
+207 at most. Its page hasn't been measured, and its maps are held to the same 240.
+
+`playtest/mapfast.py` takes a picture of a whole map from the running game, and `playtest/tilesheet.py` lists what the
+page holds. The editor's own picture can't show this fault.
 
 ### Use scripts and service actors
 
