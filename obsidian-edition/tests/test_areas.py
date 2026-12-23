@@ -647,7 +647,7 @@ class AreaChecks:
         self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) -
                          {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader", "wood-golem", "chief-giant",
                           "captain", "obsidian-golem", "jaguar", "salt-trader", "survivor", "heir", "heir-well",
-                          "survivor-well", "salt-guard"})
+                          "survivor-well", "salt-guard", "cell-guard"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
             rules = isles.profile(ref)

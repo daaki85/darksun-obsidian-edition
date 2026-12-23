@@ -394,6 +394,7 @@
    "65 -20107": 20495,
    "65 -20108": 20496,
    "65 -20111": 20497,
+   "65 -20404": 20521,
    "6a 105 71 5 1": 20160,
    "6a 105 72 5 1": 20159,
    "6a 113 67 13 1": 20157,
@@ -437,7 +438,8 @@
    "talk 20106": 20124,
    "talk 20107": 20125,
    "talk 20108": 20126,
-   "talk 20111": 20131
+   "talk 20111": 20131,
+   "talk 20404": 20520
   },
   "file": "fear-maze.json",
   "item": {
@@ -448,6 +450,7 @@
    "figure agent base #2": 5094,
    "figure agent change": 5116,
    "figure agent change #2": 5142,
+   "figure cell-guard base": 5278,
    "figure daughter base": 5082,
    "figure daughter change": 5124,
    "figure doppelganger base": 5076,
@@ -486,6 +489,7 @@
    "grey-isles/agent Trader @1040,1392": 20104,
    "grey-isles/bone-heap @278,1238": 20099,
    "grey-isles/bone-heap @73,569": 20118,
+   "grey-isles/cell-guard House Guard @1152,1392": 20404,
    "grey-isles/chest @1494,870": 20119,
    "grey-isles/chest @1718,121": 20120,
    "grey-isles/daughter Daughter @1792,1216": 20117,

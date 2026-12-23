@@ -24,7 +24,8 @@ ART_BASES = {"silt-runner": (114, 432), "silt-spearman": (114, 432), "silt-leade
 OUTER_FIGURES = {"wood-golem": (35, 540), "silt-spawn": (157, 523)}
 MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-giant": (308, 370),
                 "obsidian-golem": (35, 540),  # (Draj's: the wood golem's shape in black glass)
-                "jaguar": (166, 521)}  # (Draj's, on the records of SL's Sand Howler and Wake's Aurumvorax)
+                "jaguar": (166, 521),  # (Draj's, on the records of SL's Sand Howler and Wake's Aurumvorax)
+                "cell-guard": (105, 54)}  # (the house guard with empty hands: the maze's prisoner)
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
 # Figures drawn lying down: placed on a bed or the ground, talked to from beside it, no shadow thrown (no_shadow).

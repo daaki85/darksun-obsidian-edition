@@ -64,6 +64,9 @@ Releases, newest first (2.20.0 and older in the archive):
 of the game's body they are drawn on (a preserver's, the hauler a halfling cleric's), so attacked they could cast; the
 skimmer pilots and Garr were elves. All are now fighters, human, and the pilots and Garr the mul their figure shows;
 their levels, hit points and XP are as before.
+**Changed**: the merchants' isle's young skimmer pilot was drawn as a house guard; he is drawn as the pilot he is now,
+like the four old pilots. The house guard locked in a cell of the fear maze held a polearm; his figure has empty hands
+now (`cell-guard`).
 
 **Flesh to Stone turns to stone** (Wake of the Ravager, branch `claude/flesh-to-stone`). **Fixed: the game**: the 6th-level wizard
 spell gave Petrified for no time at all, so a failed save did nothing, and the last layer of Prismatic Wall and Prismatic

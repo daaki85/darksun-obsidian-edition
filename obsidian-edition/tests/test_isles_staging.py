@@ -218,7 +218,7 @@ class Staging(unittest.TestCase):
         # halfling cleric, an elf). Built, each is a human fighter (the pilots and Garr the mul the figure shows) with
         # no spell list of the donor's (2026-12-23, the gear check).
         for art, race in (("salt-trader", 1), ("survivor", 1), ("heir", 1), ("heir-well", 1), ("survivor-well", 1),
-                          ("salt-guard", 7)):
+                          ("cell-guard", 1), ("salt-guard", 7)):
             with self.subTest(art):
                 ref = {"art": "grey-isles/" + art, "base": isles.base_object(self.stock, art)}
                 data = isles.creature(self.stock, self.stock.objects, ref, 30000)

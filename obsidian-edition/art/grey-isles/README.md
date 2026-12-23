@@ -110,7 +110,7 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1563 / 1564, robed man | `patriarch` |
 | 1124 / 1125, robed woman | `matriarch`, `salt-trader` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
-| 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well` |
+| 1669 / 1670, man in a tunic | `guard`, `cell-guard`, `agent`, `survivor-well` |
 | 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid` |
 | 154 / 155, robed woman | `watcher` |
 | 2329 / 2330, bare man | `doppelganger` |
@@ -232,4 +232,5 @@ clear picture shows the floor and the party through it.
 Use `tomb` as the switch and `tomb-open` for a fixed open picture.
 Only `ember-vent` emits light. `halfling-bloom` is supplied
 as a separate inventory picture in items/sl. `heir-well`, `survivor-well` and `chief-giant`
-are separate standing figures. These art entries grant no new powers.
+are separate standing figures. `cell-guard` is `guard` with his polearm taken out of every frame, for the house
+guard locked in the fear maze. These art entries grant no new powers.
