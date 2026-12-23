@@ -80,6 +80,9 @@ turns the mod's into money bags.
   CHARTRAN does); the rest, which CHARTRAN turns into money bags, the Loader makes for the sequel,
   with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic
   items (worn as the sequel's own armour, shields, rings, necklaces and boots are), and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
+  The Grey Isles' new items come across under their own names: Grey's Scale's chest and helm as the sequel's
+  metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, and the
+  Isles' quest items as keepsakes. The sequel's names hold 15 letters, so a longer one is cut short.
   Scrolls come across as the sequel's scroll of that spell (a wizard learns a spellbook's spell from its
   box outside a fight); a spell the sequel lacks makes a keepsake.
   Weapons a spell made (Shillelagh, Flame Blade, Spiritual Hammer) stay behind. The sequel's own

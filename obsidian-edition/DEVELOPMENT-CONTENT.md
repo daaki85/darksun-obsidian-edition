@@ -1732,7 +1732,7 @@ right hand (not one that takes both hands when the left holds something already)
 left or else a second melee weapon (neither beside a two-hander), rings to the two fingers in turn,
 into slots nothing fills yet. The game itself wasn't seen to put on rings, cloaks, belts, boots or
 amulets; worn here, they count as the party's do (Pehtucl's Templar: his Ring of Protection +1 worn,
-AC 4 to the other Templar's 5 and +1 on saves; his Cloak of Protection +1 is in his chest now, as it
+AC 4 to the other Templar's 5 and +1 on saves, though with the Isles on Dirssa has the ring; his Cloak of Protection +1 is in his chest now, as it
 gave nothing under AD&D's rule with his leather shield). Keys, food and scrolls stay packed. Each
 move is `pickpocket.place` (the list for its slot found or made first, a new one from the game's
 allocator; with none to be had, or fewer than the 20 the Loader leaves the game (`ring.RESERVE`),

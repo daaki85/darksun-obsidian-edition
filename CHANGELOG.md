@@ -64,7 +64,8 @@ warren's three gate guards carry a bone axe, a club and leather, Zeefram the met
 Demothi a bone short sword and leather, the Trustee a club, Dinos a bone dagger; Seref, the Rogue Shaman and Merzol's three gladiators wear leather. In
 Wake of the Ravager the Pyramid garden's defilers have bone daggers and the laboratory's thief guard a bone short sword.
 People drawn with a weapon they never had now carry it: Karas and the nine captive gladiators a bone axe, the warren chief's daughter and Mow a
-club, the Druid of the Steaming Waters and Balkazar's image a quarterstaff, Jasmine, the Sage and, in Wake of the Ravager, Nnamdi a bone dagger.
+club, the Druid of the Steaming Waters and Balkazar's image a quarterstaff, Jasmine, the Sage, the arena's Announcer (his Headsman is in the Isles now) and, in Wake of the Ravager, Nnamdi a bone dagger. Arant, his
+Cahulaks +1 in both hands, has no shield. The Isles' house captain is drawn with Headsman, not a spear.
 New figures show the axe and club, the polearms, the short swords, the club, the bone daggers and the bone cahulaks in hand
 (`npcgear.zip`), the axe, club and polearms taken from the game's own axe, club and staff. **Fixed**: three figures that did not show what their people
 fight with once a gift of theirs is in the Grey Isles, or at all: the Troop Leader his quarterstaff (it drew a sword), Balkazar's Guardian his gythka,
@@ -93,6 +94,45 @@ mantle in the arena's opening show again (Shattered Lands; his dagger had given 
 `celgor.py`). In the area editor, "Choose loot" works on a chest that has none yet (`areaeditstory.py`). A map of a
 player's own that uses the number of one of the mod's maps is the one left out, with a line saying why; before, it
 could push out the mod's maps (`areas.py`; `areas/sl-numbers.json` names each shipped map's file). Both games.
+
+**Four magic items move to the Grey Isles** (Shattered Lands, branch `claude/isles-item-moves`). **Changed**: Greenbright
+goes from Arant to an old grave in the burial court of the ruins of the curse, the Boots of Speed from Dagger to the
+trapped chest in the fear maze, Headsman from the arena Announcer to the captain of House Tsalaxa's guards, who had no
+weapon, and Pehtucl's Ring of Protection +1 to Dirssa, the tribe's false chief, who wears it in his true shape. Without the Isles they stay with their old owners. The wizards' Bracers of Defense change: Dagolar's AC 2 pair is now AC 5, and Wyrmias's AC 5
+pair AC 4, the same as Balkazar's, as Dagolar is met much earlier. **New**: a second Eternal Light Coin, on a skeleton in the
+giants' cove. **Fixed**: a find in the new maps said "You can't carry any
+more!" when the party already had the same item, and could be taken again and again; the area builder's `quantity` condition
+counted no higher than one for the same reason. The game's plain scenery can be searched (the eye never found it).
+**Dev**: a trapped find with `skill_xp` may hold items; an actor with `unmasked` gives its `loot` to the true form; someone who loses a moved item is drawn with the weapons they have left.
+
+**The Grey Isles' items cross to Wake of the Ravager** (Wake of the Ravager, branch `claude/isles-items-to-wake`).
+**Fixed**: the party transfer didn't know the item types and names that the Isles layouts make, so Grey's Scale's chest
+and helm and the silt runners' Javelin and Short Sword came across as nameless keepsakes that couldn't be worn or
+wielded, and the Isles' quest items (the Skimmer Key, the Halfling Cure and the rest) lost their names. Now each item
+keeps its name, and a changed type takes a sequel type that fits it (material, slot, damage, AC; a weapon of the kind
+its name says): Grey's Scale's chest becomes the metal chest armour of AC 3 (plate's) and its helm the sequel's metal
+helm, both still +2. The Javelin and the Short Sword are the mod's own obsidian javelin and bone short sword (below), so they cross as those.
+Items from an earlier transfer are made again. **Dev**: `areaitems.sl_made` reads them back from the layouts, the
+slots the Loader keeps and its copy of `GPLDATA.GFF`; `tests/test_ravitems_isles.py`.
+
+**The Grey Isles' foes carry their gear** (Shattered Lands, branch `claude/isles-people-gear`). **Changed**: nobody new in
+the Isles carried anything. Now the silt runners fight as *Terrors of the Desert*'s (claws 1d3, 1d3, bite 1d6, move 48). Their
+spearmen carry a bone polearm and an obsidian javelin (a new item and picture), their leaders a bone short sword and a
+wooden shield (AC 5 with it); both strike once with the weapon and then bite. The pens' guard and the house guards carry the bone polearm they are drawn with
+and take their AC from the leather they wear (chest, arms, legs: AC 7). The house's captain wears a second Inixhide with
+leather arms and legs. The house's soldiers (the guards, the captain, the gate watch, the agent) have the arena guard's
+abilities (STR 17, DEX 18, CON 18), so the armoured guards fight at AC 3 and the captain at AC 2; the giants' chief keeps
+the book's 2d8+8 with no giant STR on top. Some runners, guards and raiders carry a guava or grapes, as the slave pens'
+templar does. **Docs**: trying an example layout moves all eleven Isles layouts out together. **Dev**: a layout's creature
+`stats` may set `abilities` (six, 3 to 25), and a profile marked `armed` strikes once by weapon. A peaceful or talking
+creature can carry loot once a fight or an ambush names its group or its own talk turns on the party
+(`areastory.fought`); the editor shows its loot list then. The Isles' item pictures gain `javelin`. A layout item may
+take one of the Loader's own weapon types (`"type": "javelin"`, `"bone short sword"`): the javelin and short sword are
+those, so weapon specialization counts them and they hit as the mod's (1d6). **Fixed** (the docs review): the matriarch
+takes the cure before her pact and ruler greetings (the cure was lost if the ruler died first); killing the pens' guard
+gives the key even after the shaman told the word; the soldier kanks, giants' herder and chief, wood golem and runner
+leaders take their right sizes; the wood golem, the giants' chief and the captain have profiles (fighters' saves, no
+donor resistance).
 
 **Our creatures in the arena** (Shattered Lands, branch `claude/arena-new-creatures`). **New**: a pair of silt runners, one
 bare-handed (claw, claw, bite) and one with a bone polearm and an obsidian javelin, joins the two muls and two halflings of the arena's second

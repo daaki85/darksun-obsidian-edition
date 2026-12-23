@@ -361,26 +361,35 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   names them ("Cilla gains 250 experience points!"). A thief who picks
   the lock earns it once the find is kept. On a trap, a thief who opens
   it rolls their own Remove Traps and earns it; anyone else leaves the
-  trap to the party's best for no XP. A trap with `skill_xp` takes no
-  items (a full pack would pay twice). `"key_xp":N` beside `pick` is the
+  trap to the party's best for no XP. The XP comes once the find is
+  kept, so a full pack never pays twice. `"key_xp":N` beside `pick` is the
   party award (N to each member) when the key opens it.
-* The SL search instruction `gift Hooded Lantern` uses the existing
-  loose lantern. `gift Windlash` and `gift Arrowbane` move the matching
-  item from the Bowyer and Kel respectively. `gift Amulet of Magic
-  Resistance` takes Kel's amulet, `gift Great Sword +2` the Upper
+* The SL search instructions `gift Hooded Lantern` and `gift Eternal
+  Light Coin` use the existing loose lantern and coin, one more of each:
+  nobody loses theirs, and with new items off both give a torch (1233).
+* `gift Windlash` and `gift Arrowbane` move the matching item from the
+  Bowyer and Kel respectively. `gift Amulet of Magic Resistance` takes
+  Kel's amulet, `gift Great Sword +2` the Upper
   Castle body's sword and `gift Lotulis +1` the Hot Springs Guard's
   (object 2624). Each copies the entire item record to a standalone
   object and removes the original from its owner in the same build. A
   weapon shares its picture's object with its kind, so it gets an object
   of its own, counted down from 29999. If new items are off, these give
-  a torch (1233), staff sling (1016) and Arrows +2 (2274) for the rest.
+  a staff sling (1016) and Arrows +2 (2274) for the rest.
+  `gift Boots of Speed` (Dagger's), `gift Greenbright` (Arant's),
+  `gift Headsman` (the arena Announcer's) and `gift Ring of Protection +1`
+  (Pehtucl's) give a plain one of their kind
+  then. An owner drawn with the item goes back to the figure that fits
+  what is left (`npcgear`).
   Act 1 uses the first two at the camp, the circlet in the locker, the
   sword in the rubble at the fall and the lotulis under the jars by the
   wreck. Removing the campaign restores every owner in a fresh build.
 * A search's `give` goes to the one searching, and the game drops it
   without a word when that backpack is full. So a search counts the
   party's copies of each item it gives (up to 4, in script locals 4-7)
-  before and after. If any count did not rise, it takes back the rest,
+  before and after. The count is the query's second test, `(72, 3)`, as
+  the vase buyer's (GPL 71): without it the query answers only 1 or 0.
+  If any count did not rise, it takes back the rest,
   leaves the search unused and says "You can't carry any more! You put
   everything back." Its items and the messages up to the last item come
   first, in their order. Its other actions (money, XP, flags, counters,
@@ -497,7 +506,8 @@ zip). Each is a copy of a stock map with a patch of different ground by the retu
 for one game into its active folder. **In Shattered Lands, `desert.json` (and its `flags/`, `imports/`,
 `isles/` and `stories/` versions) use area 1, which Act 1's `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
-`cliff.json` and the rest of Act 1 out of `areas/sl/` (the four require each other).
+all eleven Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
+need Act 1's four), and put them back together once the example is gone.
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
 | --- | --- | --- | --- |
@@ -577,6 +587,13 @@ For example, Dirssa in Shattered Lands can use
 `{"art":"grey-isles/dirssa","base":84,"stats":{"name":"Dirssa","hp":39}}`.
 A reference can omit the stats or override just some of them. The Loader
 and editor both clamp the values to the ranges beside the fields.
+A layout may also set `"abilities"`: STR, DEX, CON, INT, WIS and CHA, six
+numbers from 3 to 25 (the editor's window keeps them as they are). They work
+as on any sheet: STR to hit and damage, DEX on AC and initiative. Monsters
+stay at 12s when the book's attack already holds their strength (the giants'
+2d8+8); people who fight get scores (the house's soldiers, 17/18/18/12/16/12).
+A profile marked `armed` (the spearmen and leaders) strikes once with its
+weapon, the second set (the bite) beside it.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager, for the 19 figures with a book profile. `isles.ART_BASES` adds the figures that are
@@ -630,7 +647,9 @@ full pack refuses it. Put the flag and the XP for a reward inside
 Two reveal actions in one script leave the first only half changed, as the game
 keeps one arrival routine. An actor's `"unmasked"` gives its true form's stats,
 for example `{"level":9,"hp":65,"ac":0,"thac0":11,"xp":3000}` for the greater
-doppelgangers behind the patriarch and Dirssa.
+doppelgangers behind the patriarch and Dirssa. The `loot` of an actor with
+`unmasked` belongs to the true form: the disguise carries nothing, so nobody can
+pick its pocket, and the body has it after the fight (Dirssa's ring).
 In a list, `reveal-ruler` gives the ruler's form to the first name only; the
 others are his court and turn into doppelgangers. `reveal-bound` is the same with
 the actor's `"bound"` stats laid over the `"unmasked"` ones (`{"ac":2}` while the
@@ -1198,6 +1217,12 @@ Slots start at object and icon 4600. Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
 the transferred keepsakes. A modified type uses 170 plus its slot, below
 255. A free object number alone does not guarantee room for another type.
+The party transfer to Wake reads these back (`areaitems.sl_made`: the
+layouts and the sidecar's slots, then the Loader's copy of GPLDATA.GFF).
+Each name crosses (`ravitems.Names`). A modified type takes the first
+sequel type that fits it in material, slot, damage dice, AC and armour
+bit (`ravitems.area_type`): a weapon of the kind its name says, else its
+base's type where that fits, else one of its base's kind, else its base's.
 Neither DOS helper is changed. See [the creature survey](../reports/round-7-records.md)
 for offsets. Edit only recognised fields on a private RDFF. Scripts
 keep using their own engine's native field selectors. Wake's resistance
