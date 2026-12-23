@@ -447,6 +447,11 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   **Edit** changes height, flags and the signed object number.
 - **Colours.** Wake of the Ravager layouts can rename the map and change palette entries; a
   Shattered Lands map keeps its source's colours.
+- **Menus.** `areaeditmenus.commands()` lists every menu line once: its name, action, tip, key, tick and when it can be
+  used. The menus, the button bar (`BAR`), the keys and Help's list all come from it, so a new tool is one line there.
+- **What to click next.** A tool that waits for the map calls `Editor.ask(text)`, which also shows the line above the
+  map. The status line alone won't do: the square under the pointer takes its place at the first move.
+- **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`).
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
 - **The recovery copy** (`areaeditrecovery.py`) is `area-recovery-PID-TIME.json` beside the Loader: the layout, its

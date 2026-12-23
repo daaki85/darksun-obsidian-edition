@@ -397,7 +397,7 @@ class Editor:
         choosing = source is not None
         rows = areas.slots(self.stock)
         free = [s.number for s in rows if s.free]
-        title = f"New from area {source}" if choosing else "Free areas"
+        title = f"New from area {source}" if choosing else "Map numbers"
         window, panel = self.menu.dialog(self.root, title)
         self.menu.label(panel, "Wake of the Ravager" if self.menu.rav else "Shattered Lands", GOLD).grid(
             row=0, column=0, columnspan=3, pady=(0, 8))

@@ -16,28 +16,47 @@ layout file, and the Loader makes a playable copy when you start the game.
    minute and needs the internet. If that fails, it shows a command to run
    yourself.
 2. Choose the original game folder, the one with the files that start with
-   `RGN`. The editor opens **Free areas**. You can bring this list back from
-   the top bar, or use **Game folder** to change games.
+   `RGN`. The editor opens **Map numbers**. You can bring this list back from
+   the **File** menu. **Change game**, in the same menu, opens the other game.
 3. Look for **Free**. A row marked **Used by** names the layout that has
    that number. **Staged in** marks a work in progress. It reserves the
    number in the editor and stays out of normal play. Click **Open** on that row to carry on editing it. **Not free
    in these files** means the editor found a map or a move there in the
    game's scripts, or could not check the files. Pick another number.
-4. Close the list. Click **New from**, choose a map to copy and press
-   **Apply**. Click a free number and press **Create**. Grey numbers are
-   taken. **Open area** instead keeps the original number, so your changes
-   appear in the existing area when you play.
+4. Close the list. Choose **File → New map**, click a map in the list to see
+   its picture, and press **Choose**. Click a free number and press **Create**.
+   Grey numbers are taken. **Open a game map** instead keeps the original
+   number, so your changes appear in the existing area when you play.
 
-In the picture, a Shattered Lands folder with the Grey Isles' Act 1, which
-the Loader puts in every game. Its three new maps use areas 1, 19 and 22.
-Since the later acts shipped, the Isles use 12, 16, 21, 24, 25, 36 and 37 as well.
+![New map: the list of Shattered Lands' maps by name, and a picture of Gedron](docs/area-editor/new-map.png)
 
-![Free areas in Shattered Lands: area 1 used by cliff.json, 19 by far-sands.json and 22 by collapsed-tunnel.json, each with Open; the rest free](docs/area-editor/modal-sl-free.png)
+In the next picture, a Shattered Lands folder. The Grey Isles, which the Loader
+puts in every game, use ten of the numbers. 17, 23 and 32 are free.
 
-In the next, a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
+![Map numbers in Shattered Lands: ten used by the Grey Isles' maps, each with Open, and 17, 23 and 32 free](docs/area-editor/modal-sl-free.png)
+
+And a Wake of the Ravager folder where Tyr Gardens uses 53. There is room for
 another map at 64.
 
 ![Wake of the Ravager with 64 still free](docs/area-editor/modal-wotr-free.png)
+
+## Find your way round
+
+Every tool is in the menus at the top, and the ones you use most have a button
+beside them. Rest the pointer on a button to see what it does. While a menu is
+open, the bottom bar describes the line under the pointer. A grey line can't be
+used yet: **Mirror**, for one, needs a person or a thing chosen on the map.
+
+- **File** makes, opens and saves maps.
+- **Edit** has Undo and Redo, and changes the thing you have chosen.
+- **View** has the grid, the blocked squares and the zoom.
+- **Draw** has the ground, people and scenery, cliffs, walls and shadows.
+- **Story** has the doorway, talks, triggers, quest flags and items.
+- **Test** looks for mistakes and starts the game on your map.
+- **Help** opens this page. **Keys** lists every key, such as Ctrl+S to save.
+
+When a tool waits for you to click or draw on the map, a yellow line above the
+map says what to do next. Press Escape to put the tool down.
 
 ## Paint and place things
 
@@ -45,13 +64,13 @@ another map at 64.
   the place you want to see. To move around, point at the map and use the
   arrow keys, hold Space and drag, or use the scrollbars.
 - In **Ground**, click a tile and drag on the map. Right-click the map to
-  pick up the tile under the pointer. **Art from area** lets you borrow
+  pick up the tile under the pointer. **Art from** lets you borrow
   a tile. An amber **3/12** means tile 12 from area 3. The colours may
   change because the new area has its own palette.
 - Switch on **Grid** to see square numbers. The bottom bar gives the exact
   square under the pointer. Count from the top left, starting at zero.
 
-![A copy of Shattered Lands area 2 on area 12, borrowing ground tiles from area 3, with its door and arrival square](docs/area-editor/sl-ground-1x.png)
+![A copy of Shattered Lands area 2 on area 17, borrowing ground tiles from area 3, with its door and arrival square](docs/area-editor/sl-ground-1x.png)
 
 - In **Blocking**, paint **0** for open ground, **64** for a solid object
   or **192** to block a square. The key shows the colours. Right-click an
@@ -68,7 +87,7 @@ another map at 64.
 
 ### See how one of the game's own maps works
 
-1. Press **Open area** and pick a map, or press **View** to look at the map
+1. Choose **File → Open a game map** and pick one, or press **View** to look at the map
    at the other end of your door.
 2. Switch on **What's here** above the map. Blue boxes are the ways out, with
    the area they lead to. Dashed orange boxes are the other triggers. The
@@ -91,7 +110,7 @@ The games build every cliff from one set of rocks: a light rim along the north,
 a tall face along the south and a notched coast between. **Cliffs** lays
 that set for you, over your map's own ground.
 
-1. Press **Cliffs** and choose a shape:
+1. Choose **Draw → Cliffs** and choose a shape:
    - **High ground**: draw round an island or a plateau.
    - **Crag**: draw round a rock that stands on the ground. Nobody
      reaches its top.
@@ -122,7 +141,7 @@ that map needs both games.
 **Walls** lays two more of the games' sets over your ground: the stone
 rooms of its dungeons and the broken brick of its ruins.
 
-1. Press **Walls** and choose a shape. For a dungeon:
+1. Choose **Draw → Walls** and choose a shape. For a dungeon:
    - **Room**: drag a box for the floor. The walls go up round it.
    - **Passage**: draw a line, straight or with one corner. Its floor is
      three squares wide, and it opens the walls of the rooms it meets.
@@ -148,7 +167,7 @@ Ravager both sets come from Shattered Lands, so that map needs both games.
 
 ### Scatter plants and stones
 
-1. Press **Scatter** and choose an area. The window shows the small pieces
+1. Choose **Draw → Scatter** and choose an area. The window shows the small pieces
    that stand loose on its map. **Grey Isles** shows ours.
 2. Click the pieces you want, then **Few**, **Some** or **Many**.
 3. Press **Draw** and draw round some open ground.
@@ -158,11 +177,11 @@ in the games. They stay off walls, doorways and arrival squares. Each is an
 object of its own afterwards, to move or delete. **Undo** takes back a
 whole drawing, and drawing again gives another arrangement.
 
-![Scatter: the loose pieces of area 33, two of them chosen](docs/area-editor/scatter.png)
+![Scatter: the loose pieces of area 2, two of them chosen](docs/area-editor/scatter.png)
 
 ### Compare your map with one of the games'
 
-Press **Compare**, above the map, and choose an area. The two maps stand
+Choose **View → Compare** and choose an area. The two maps stand
 side by side, whole or at **Full size**, where dragging one moves both. Below
 them are the figures to compare: how much ground is open, how much scenery
 there is and how it stands, and how many people. Pick a place of the same
@@ -174,7 +193,7 @@ kind as yours, such as a village for a village.
 
 A house, a ruin or a stretch of cliff from any map can stand on yours.
 
-1. Press **Copy a piece** and choose the area. The button with the game's name
+1. Choose **Draw → Copy a piece** and choose the area. The button with the game's name
    switches to the other game's maps.
 2. Drag a box round the piece. **Leave out the ground round it** keeps the house
    and its floor and drops the open ground outside. The dark squares stay
@@ -654,9 +673,9 @@ back as they were. Quick saves and autosaves are off meanwhile.
    Before removing a layout, get the party
    out and save in a separate slot.
 5. To share an area, send the layout's `.json` file. It contains your choices
-   and no game files. Your friend checks **Free areas** first, then puts
+   and no game files. Your friend checks **Map numbers** first, then puts
    the file in the matching folder and starts the Loader with their own game.
-   If **Free areas** shows **needs both games**, your friend needs both
+   If **Map numbers** shows **needs both games**, your friend needs both
    games installed too.
 
 If the editor or the computer crashes, open the editor again on the same
