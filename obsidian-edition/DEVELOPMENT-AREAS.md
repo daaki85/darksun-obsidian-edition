@@ -438,6 +438,11 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   **Edit** changes height, flags and the signed object number.
 - **Colours.** Wake of the Ravager layouts can rename the map and change palette entries; a
   Shattered Lands map keeps its source's colours.
+- **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
+  after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
+- **The recovery copy** (`areaeditrecovery.py`) is `area-recovery-PID-TIME.json` beside the Loader: the layout, its
+  path and what was last saved, written a moment after each change. A save, another map or a normal close deletes it.
+  One whose editor no longer runs is offered at the next start. It lacks what is still open in the Scripts window.
 - **Saving and building.** **Save** writes the layout to `areas/sl/` or `areas/wotr/` beside the
   Loader. The Loader builds it at the next start (with Recompiled, a build made with the current DOS
   helpers). A layout it can't build is left out, with its file and reason under **Started without**,
@@ -862,9 +867,10 @@ The view reads the installed game and cannot change it.
 - **Triggers** adds entries to `triggers`. Each has a `rect` array giving
   column, row, width and height in squares and an `actions` list. Drag the
   orange marker in the area to move it. Shift-click to work underneath.
-- **Apply** checks the scripts and returns to the map. **Undo** reverses the
-  edit. **Save** writes the layout. If the Loader leaves a file out, check
-  **Started without** for the filename and reason.
+- **Undo** and **Redo** in the window go through its own steps: a new page, a button that changes something, or what
+  was typed on a page. In a text box the keys take back the typing first.
+- **Apply** checks the scripts and returns to the map, where the whole visit is one step for **Undo**. **Save** writes
+  the layout. If the Loader leaves a file out, check **Started without** for the filename and reason.
 
 ### Writing lines, replies and actions
 
