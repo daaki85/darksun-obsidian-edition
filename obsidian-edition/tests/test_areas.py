@@ -1187,6 +1187,21 @@ class AreaChecks:
         with self.assertRaisesRegex(ValueError, "creatures"):
             words([{"like": 29999}])
 
+    def test_replies_keep_their_indent(self):
+        """A layout's replies come with their two spaces. The menu put in two more, so they stood four in (Draj, 2026-12-23)."""
+        from dsloader import areastory
+        layout = self.watch()
+        layout["actors"][0]["talk"] = [{"text": "Yes?", "answers": [
+            {"text": "  Who are you?", "next": 1}, {"text": "Where are we?", "next": 1}, {"text": "Leave him be."},
+            {"text": "Not yet. Goodbye."}]}]
+        chunks = dict(self.stock.scripts)
+        areas.doorway(chunks, layout)
+        areastory.Story(self.stock, layout, chunks).talk(layout["actors"][0], 20000)
+        menu, = (op for key in chunks.keys()-self.stock.scripts.keys() if key[0] == "GPL "
+                 for op in gpl.decode(chunks[key], b"") if op.code == 0x48)
+        self.assertEqual([reply["text"][1] for reply in menu.args[0]["replies"]],
+                         ["  Who are you?", "  Where are we?", "Leave him be.", "Not yet. Goodbye."])
+
     def test_long_loop(self):
         from dsloader import areastory
         layout = self.watch()

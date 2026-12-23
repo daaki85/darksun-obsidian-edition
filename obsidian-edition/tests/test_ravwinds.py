@@ -40,7 +40,9 @@ class WindsTests(unittest.TestCase):
         struct.pack_into("<H", self.guest.mem, HDR + ravlog.RAV_RW_OFF, RW_AT)
         self.effects = {}
         self.records = {}
-        self.log.game = types.SimpleNamespace(_effect_ids=lambda c: self.effects.get(c, set()),
+        self.fighting = True
+        self.log.game = types.SimpleNamespace(fight_on=lambda: self.fighting,
+                                              _effect_ids=lambda c: self.effects.get(c, set()),
                                               _first_effect=lambda c, eid: self.records.get((c, eid)),
                                               combatant_creature=lambda c: c, dual_level=lambda c, cls: 10, rules=0)
 
@@ -55,6 +57,14 @@ class WindsTests(unittest.TestCase):
         self.assertTrue(self.log.in_winds(9))
         self.assertFalse(self.log.in_winds(0))
         self.assertFalse(self.log.in_winds(None))
+
+    def test_none_out_of_a_fight(self):
+        """The shot that starts a fight comes before its first round: the last fight's marks don't count."""
+        self.mark(21)
+        self.mark(9, last=True)
+        self.fighting = False
+        self.assertFalse(self.log.in_winds(21))
+        self.assertFalse(self.log.in_winds(9))
 
     def test_older_helper_has_no_marks(self):
         """A helper whose header ends before RW_OFF: nobody is in the winds (its words there aren't RW_OFF)."""

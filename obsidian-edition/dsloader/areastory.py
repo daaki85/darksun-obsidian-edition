@@ -407,7 +407,8 @@ def compile_story(borrowed, region, chunks, taken=None):
 
 # Optional SL world gifts, each the stock stand-in used with new items off: a torch, a staff sling, Arrows +2 or a plain
 # one of its kind.
-GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Windlash": 1016, "Arrowbane": 2274,
+GIFTS = {"Hooded Lantern": 1233, "Eternal Light Coin": 1233, "Lantern of Continual Light": 1233,
+         "Lantern of Continual Darkness": 1233, "Windlash": 1016, "Arrowbane": 2274,
          "Amulet of Magic Resistance": 2274, "Great Sword +2": 2274, "Lotulis +1": 2274,
          "Linebreaker": 1186, "Ironbulwark": 1189, "Boots of Speed": 1051, "Greenbright": 1014,
          "Headsman": 1183, "Ring of Protection +1": 2274, "Inixhide": 1022,
@@ -456,7 +457,9 @@ def world_gift(imports, name):
         raise ValueError(f"Unknown world gift {name}")
     objects = imports.objects
     # A light has no owner to leave: one more is made of the Loader's own object.
-    light = {"Hooded Lantern": worldgear.LANTERN_ITEM, "Eternal Light Coin": worldgear.LIGHT_COIN_ITEM}.get(name)
+    light = {"Hooded Lantern": worldgear.LANTERN_ITEM, "Eternal Light Coin": worldgear.LIGHT_COIN_ITEM,
+             "Lantern of Continual Light": worldgear.LIGHT_LANTERN_ITEM,
+             "Lantern of Continual Darkness": worldgear.DARK_LANTERN_ITEM}.get(name)
     if light is not None:
         lamp = -struct.unpack_from("<h", light)[0]
         if worldgear.game_object_item(objects, lamp) == dataitems.placed(light):
@@ -852,7 +855,7 @@ class Story:
                 return [*owned, op, number(areas.number(limit, 0, 32767))] if key == "quantity" else owned
             item(self.objects, value)
             items, all_items, field = (16, 18, 0) if rav else (77, 80, 72)
-            tests = [(field, 4, number(-value)), *([(field, 3, None)] if key == "quantity" else [])]  # (as carried())
+            tests = [(field, 4, number(self.known_by(value))), *([(field, 3, None)] if key == "quantity" else [])]  # (as carried())
             query = [number(gpl.PARTY), items, all_items, tests]
             result = ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
             if key == "quantity":
@@ -889,6 +892,16 @@ class Story:
             since = ["(", "(", CLOCK, "/", number(3600), ")", "+", number(24 + game.CLOCK_START//3600 - first), ")"]
             return ["(", *since, "-", "(", "(", *since, "/", number(24), ")", "*", number(24), ")", ")",
                     "<", number(lasts)]
+        if key == "festival":
+            # The day's festival of the Merchants' Calendar, as the Loader keeps it for the games' own scripts.
+            day = ("var", 0x87, festivals.NUMBER[rav])
+            if value == "any":
+                return [day, "!=", number(0)]
+            kind = next((n for name, n in festivals.KINDS.items() if name.casefold() == str(value).casefold()), None)
+            if kind is None:
+                raise ValueError("Choose any or " + ", ".join(festivals.KINDS))
+            return ["(", "(", day, "==", number(kind), ")", "or",
+                    "(", day, "==", number(kind + festivals.LATER), ")", ")"]
         if key == "fact":
             # One of the game's own yes/no numbers, which its scripts set: SL's 138 once the war is won.
             return [("var", 0x8D, areas.number(value, STOCK_FACTS[0], STOCK_FACTS[-1])), "==", number(1)]
@@ -1096,7 +1109,7 @@ class Story:
                         script.when(("expr", self.carried(value) + ["==", number(0)]),
                                     lambda: self.notice(script, "You can't carry any more!"))
                 else:
-                    command(script, 0x5c, 1, -value, gpl.PARTY, 9999)
+                    command(script, 0x5c, 1, self.known_by(value), gpl.PARTY, 9999)
             elif key == "heal" and actor:
                 price = areas.number(value, 1, 32767)
 
@@ -1257,14 +1270,14 @@ class Story:
                 self.hurt(script, areas.number(value, 1, 100))
             elif key == "message":
                 face = self.talk_face if "rect" not in node else None
-                if self.stock.game == "sl" and ("rect" in node or face is not None or actor is not None):
+                if "rect" in node or face is not None or actor is not None:
                     # Emblem: narration is nobody's line. In a talk, the speaker's face
                     # comes back for the next line (a hall scene showed the matriarch's
                     # words under the patriarch's face, 2026-12-21). What somebody seen or a thing used
                     # does is told so too (a jaguar walked off under a priest's face, 2026-12-22).
                     command(script, 0x54, 0)
                 self.notice(script, value)
-                if self.stock.game == "sl" and face is not None:
+                if face is not None:
                     command(script, 0x54, face)
             else:
                 raise ValueError(f"Unknown or misplaced action {key}")
@@ -1345,13 +1358,17 @@ class Story:
                                   "unless": {"dead": self.rest_group}},
                          lambda: self.fight(script, self.groups[self.rest_group]), sleep)
 
+    def known_by(self, value):
+        """What the games' queries know object VALUE's item by. One of the mod's own goes by its picture's object."""
+        return (self.imports.shown if self.imports else {}).get(value, -value)
+
     def carried(self, value):
         """How many of object VALUE's items the party carries: the query the "has" test uses (33h).
         It matches the item's picture, which a moved gift keeps from its stock weapon object."""
         items, all_items, field = (16, 18, 0) if self.stock.game == "wotr" else (77, 80, 72)
         from . import worldgear
         record = None if self.stock.game == "wotr" else worldgear.game_object_item(self.objects, value)
-        picture = struct.unpack_from("<h", record)[0] if record else -value
+        picture = struct.unpack_from("<h", record)[0] if record else self.known_by(value)
         # The second test makes it a count, as the vase buyer's (SL GPL 71): the first alone answers
         # only 1 or 0, so a second copy looked as if it never came (played, 2026-12-22).
         query = [number(gpl.PARTY), items, all_items, [(field, 4, number(picture)), (field, 3, None)]]
@@ -1385,10 +1402,9 @@ class Story:
         if mode != "use":
             keys(node, "if unless actions")
             script = kalzith._Script()
-            if self.stock.game == "sl":
-                # A thing used is no talk: clear the last talker's portrait, as a walk trigger
-                # does, or its narration shows under that face (the bell after the patriarch).
-                command(script, 0x54, 0)
+            # A thing used is no talk: clear the last talker's portrait, as a walk trigger
+            # does, or its narration shows under that face (the bell after the patriarch).
+            command(script, 0x54, 0)
             if mode == "water":
                 # SL 11, GPL 177. Drinking is narration. The plot-specific
                 # event at well 1332 is deliberately local to that well.
@@ -1455,8 +1471,7 @@ class Story:
             command(script, 0x21, gpl.PARTY, key_xp)
             self.notice(script, f"The party gains {key_xp:,} experience points!")
         script = kalzith._Script()
-        if self.stock.game == "sl":
-            command(script, 0x54, 0)  # (no talker's face on a search, as above)
+        command(script, 0x54, 0)  # (no talker's face on a search, as above)
         # A named flag (a bit will do) marks the find, or a whole number of its own.
         mark = node.get("flag")
         if mark is None:
@@ -1695,12 +1710,14 @@ class Story:
                     # narration and an award's level-up each wipe the box (played, 2026-12-22).
                     part.page()
                 self.actions(part, node, obj)
-                replies = [(words(a["text"], 52), reply(a), self.condition(a))
-                           for a in node.get("answers", [])]
+                # (a layout's replies are written with their two spaces, and its ways out without: four in, seen in Draj,
+                # when the menu put in two more, 2026-12-23)
+                replies = [(kalzith.indented(words(a["text"], 52)) if "next" in a else words(a["text"], 52), reply(a),
+                            self.condition(a)) for a in node.get("answers", [])]
                 if replies:
                     if not any(test == kalzith.ALWAYS for _, _, test in replies):
                         replies.append(("Goodbye.", reply({}), kalzith.ALWAYS))
-                    part.menu(replies)
+                    part.menu(replies, written=True)
 
             test = [dispatch, "==", number(i)]
             if i in starts:

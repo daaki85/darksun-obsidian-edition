@@ -885,6 +885,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-people-gear.md) | The Grey Isles foes geared: the Far Sands raid fought by Computer Control, the runners clawing and biting, the leader sword and shield, the spearmen polearms; the javelin looted |
 | [2026-12-22](2026-12-22-isles-item-moves.md) | Greenbright in an old grave, the Boots of Speed in the maze's trapped chest, Headsman in the house captain's hands; a find's false "You can't carry any more!" fixed |
 | [2026-12-22](2026-12-22-cloak-of-displacement.md) | The Cloak of Displacement on the party, the fear maze's ruler and in the sequel: the first attack misses, a natural 20 too; the giants' chief struck, and all seven others join him |
+| [2026-12-23](2026-12-23-isles-award-lines.md) | The Grey Isles' four award lines played with a level-up due, before and after taking off their lone "Goodbye." (PR 1378) and with the click-wait (PR 1380): the words stay up in every case |
 | [2026-12-22](2026-12-22-kurzak-weapons.md) | Kurzak, bribed, sells another weapon for a broken one; a talk menu shows ten replies at most |
 | [2026-12-22](2026-12-22-celgor-dagger-figure.md) | Celgor's own figure in the opening show, drawn with a dagger |
 | [2026-12-22](2026-12-22-act-2-map-relief.md) | Act 2's maps (16, 24, 36) and the tunnel (22) with shade and fuller ground |
@@ -897,5 +898,11 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-kurzak-door-leaves.md) | Kurzak's door: the repair needs each leaf once, not two of one |
 | [2026-12-22](2026-12-22-terror-blade.md) | The Terror Blade does 1d4 in both games: how an item type's shots, sides and dice are read |
 | [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
+| [2026-12-22](2026-12-22-continual-lanterns.md) | The Lanterns of Continual Light and Darkness in both games: the false patriarch's dark, Solurnis's, the keeper's box; stripes from the VGA's 256-colour bit |
 | [2026-12-22](2026-12-22-chitinward-lower-plus.md) | The Chitinward without a plus in Shattered Lands and +1 in Wake of the Ravager, old saves too |
+| [2026-12-23](2026-12-23-audit-fixes-played.md) | The code audit's last fixes in the games: an older save on a changed map, the large slig, Reverse Winds, Turn Undead's fear |
+| [2026-12-23](2026-12-23-effect-names-room.md) | The new spells' effect names in Wake, which the game wrote over with the monsters' powers left to use: the EFFECTS screen before and after |
+| [2026-12-23](2026-12-23-items-in-the-editor.md) | The mod's items and people on a map of the area editor's: given, asked for, taken, in a chest and a shop, both games |
+| [2026-12-23](2026-12-23-faces-sounds-festivals.md) | The area editor's faces, sounds, search boxes and `if festival`, both games |
 | [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |
+| [2026-12-23](2026-12-23-drawn-doors.md) | A door and a trigger drawn in the area editor, walked in both games |

@@ -386,9 +386,10 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   trap to the party's best for no XP. The XP comes once the find is
   kept, so a full pack never pays twice. `"key_xp":N` beside `pick` is the
   party award (N to each member) when the key opens it.
-* The SL search instructions `gift Hooded Lantern` and `gift Eternal
-  Light Coin` use the existing loose lantern and coin, one more of each:
-  nobody loses theirs, and with new items off both give a torch (1233).
+* The SL search instructions `gift Hooded Lantern`, `gift Eternal
+  Light Coin`, `gift Lantern of Continual Light` and `gift Lantern of
+  Continual Darkness` use the existing loose lights, one more of each:
+  nobody loses theirs, and with new items off all four give a torch (1233).
 * `gift Windlash` and `gift Arrowbane` move the matching item from the
   Bowyer and Kel respectively. `gift Amulet of Magic Resistance` takes
   Kel's amulet, `gift Great Sword +2` the Upper
@@ -472,6 +473,13 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
   **Edit** changes height, flags and the signed object number.
 - **Colours.** Wake of the Ravager layouts can rename the map and change palette entries; a
   Shattered Lands map keeps its source's colours.
+- **Menus.** `areaeditmenus.commands()` lists every menu line once: its name, action, tip, key, tick and when it can be
+  used. The menus, the button bar (`BAR`), the keys and Help's list all come from it, so a new tool is one line there.
+- **What to click next.** A tool that waits for the map calls `Editor.ask(text)`, which also shows the line above the
+  map. The status line alone won't do: the square under the pointer takes its place at the first move.
+- **A door being drawn** (`areaeditplace.DrawDoor`) keeps its marks in `found` and changes the layout once, after the
+  fourth. Meanwhile `abroad()` names the other map, which `Editor.draw()` shows without a door in the layout.
+- **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`).
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
 - **The recovery copy** (`areaeditrecovery.py`) is `area-recovery-PID-TIME.json` beside the Loader: the layout, its
@@ -549,7 +557,7 @@ need Act 1's four), and put them back together once the example is gone.
 
 The player's steps are under [Borrow pictures from the other game](AREA-EDITOR.md#borrow-pictures-from-the-other-game).
 The editor looks for the second game where the Loader does and keeps its folder in the Loader's
-settings. The game opened first decides the map format and rules. **Free areas** marks saved layouts
+settings. The game opened first decides the map format and rules. **Map numbers** marks saved layouts
 that need both games. With either source missing, the Loader names the layout under **Started
 without** and carries on with the rest.
 
@@ -983,8 +991,8 @@ The Loader refuses a key it doesn't know in most of these places.
 
 | Where | Keys |
 | --- | --- |
-| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `when`. Up to 64 actions in a list. |
-| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `class`, `race`, `member` (up to two in one condition). |
+| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `when`. Up to 64 actions in a list. |
+| A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `purse`, `fact`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
 | A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `killed`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
@@ -1108,6 +1116,7 @@ private object number as `give` and `take`.
 | if check STR 15 +2 | `{"check":["STR",15,2]}` | GPL 69 at 11D5h, random(19) + 1 against INT minus 10 | GPL 137 at 7A4h, random(19) + 3 against INT |
 | if chance 25 | `{"chance":25}` | GPL 17 at A5Eh, random(99) below 70 | GPL 9 at 197h, below 50 |
 | if hour 6 18 | `{"hour":[6,18]}` | the clock, variable 89h 41 (seconds, 0 at 08:00 of day 1) | the same variable |
+| if festival Dessalia | `{"festival":"Dessalia"}`, or `"any"` | word 140, which the Loader sets each day (`festivals.NUMBER`): the festival's `KINDS` value, `LATER` more after the first year | word 165 |
 | if class Ranger | `{"class":"Ranger"}` | GPL 69 at 115Fh, field 71 then 17 for class bits | GPL 11 at E6Fh, fields 15 and 40 |
 | if race Elf | `{"race":"Elf"}` | GPL 44 at 2F9h, fields 71 and 20 | GPL 89 at 84Eh, fields 15 and 41 |
 
@@ -1271,6 +1280,16 @@ in dos reserves slots by area and key, including removed keys, and lists
 the active names and fitted layers. Keep this sidecar with a playthrough.
 A different installation needs the same allocation order or the same
 reservations to read saves made with new items.
+
+`{"made":"Headsman +2, metal"}` (`mod/Headsman +2, metal` in the script view) is an item of the
+mod's (`areamade.py`). The names come from the objects file the Loader makes with everything on,
+read against the game's own, so a new item of the mod's is in the lists with nothing to add. The
+editor's copy of that file is in `dos/editor`, made again when the game's files or the mod change.
+In the build the item gets an object of its own, from 29999 down, whose record still names its
+picture's object: that is the number the games know an item by, so `has`, `quantity` and `take` ask
+for it (`Imports.shown`). With the item's switch off, `stand_in` gives a stock item like it. The
+lists are `areaeditpicker.py`. An item another layout defines is copied into this one as it is
+picked (`areaitems.elsewhere`, `adopt`).
 
 Slots start at object and icon 4600. Shattered Lands names start at 400.
 Wake fills the existing helper name table downwards from 399 and stops at
