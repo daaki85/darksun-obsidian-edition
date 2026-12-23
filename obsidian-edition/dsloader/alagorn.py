@@ -3,7 +3,8 @@ Deepbiter, Windlash, Greenbright and the Searing Blade, the axes, daggers, polea
 chatkcha and cahulaks, the Warden's Plate, Gutterward and Ironbulwark, the Cloak and Boots of
 Elvenkind, the Bracers of Defense, Arrowbane and the Sunking Crown (worldgear.py), and the Tome of
 Understanding (tome.py), Inixhide (npcitems.py), and the Rings and Cloak of Protection (ring.py,
-npcitems.py): one story for each kind, whichever of it the party carries, as the game's own.
+npcitems.py), and the Grey Isles' Cloak of Displacement (areas/sl): one story for each kind,
+whichever of it the party carries, as the game's own.
 
 Alagorn, the wizard wandering the Painted Badlands, identifies magic items from menus by kind:
 magic swords, magic weapons, fruit and wands (script 213); rings, armour, shields, necklaces,
@@ -52,8 +53,10 @@ NOTHING = "  Nothing"  # each menu's last reply, leaving it
 
 
 class Kind:
-    def __init__(self, first_reply: str, none_text: str, items: Tuple[Tuple[str, str], ...]):
+    def __init__(self, first_reply: str, none_text: str, items: Tuple[Tuple[str, str], ...],
+                 pictures: Optional[Dict[str, List[int]]] = None):
         self.first_reply, self.none_text, self.items = first_reply, none_text, items
+        self.pictures = pictures or {}  # (the new areas' items', by name: not in icons.py)
 
 
 SWORDS, WEAPONS = ("  Darkflame", "It's too bad that you have no magic swords I know about. "), \
@@ -213,16 +216,30 @@ MAGIC = {
 }
 
 
-def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: bool = True) -> Tuple[Kind, ...]:
-    """Each kind of the script's with the new items of the switches on."""
+# ... and the Grey Isles' (areas/sl): each with its identity in the areas' book of item numbers, its picture's
+# number known only from there (areas.item_numbers); without its area he has no line for it
+ISLES = {
+    CLOTHES: (("Cloak of Displacement",
+               "A Cloak of Displacement! It bends the light, so you never stand quite where you seem "
+               "to. An enemy's first blow cuts empty air, and the rest often go wide."),),
+}
+AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak"}
+
+
+def kinds(arms: bool = True, magic: bool = True, script: int = SCRIPT, pens: bool = True,
+          area_items: Optional[Dict[str, int]] = None) -> Tuple[Kind, ...]:
+    """Each kind of the script's with the new items of the switches on, and those of the new areas in
+    AREA_ITEMS (each identity's object number)."""
+    numbers = area_items or {}
+    pictures = {name: [-numbers[identity]] for name, identity in AREA_ITEMS.items() if identity in numbers}
     out = []
     for kind in (SWORDS, WEAPONS, RINGS, ARMOUR, SHIELDS, CLOTHES, OTHER):
         if SCRIPT_OF[kind] != script:
             continue
         items = (ARMS.get(kind, ()) if arms else ()) + (PENS.get(kind, ()) if pens else ()) \
-            + (MAGIC.get(kind, ()) if magic else ())
+            + (MAGIC.get(kind, ()) if magic else ()) + tuple(i for i in ISLES.get(kind, ()) if i[0] in pictures)
         if items:
-            out.append(Kind(kind[0], kind[1], items))
+            out.append(Kind(kind[0], kind[1], items, pictures))
     return tuple(out)
 
 
@@ -246,10 +263,11 @@ def _picture(name: str) -> int:
     return _pictures(name)[0]
 
 
-def _carried(name: str) -> tuple:
+def _carried(name: str, pictures: Optional[Dict[str, List[int]]] = None) -> tuple:
     """The party carries an item of the name's pictures (as the game's queries; of more than one,
     any of them: "or", as the game's own tests join queries)."""
-    queries = [("op", gpl.Op(0, QUERY, [("n", PARTY), 77, 80, [(HAS_PICTURE, 4, ("n", p))]])) for p in _pictures(name)]
+    queries = [("op", gpl.Op(0, QUERY, [("n", PARTY), 77, 80, [(HAS_PICTURE, 4, ("n", p))]]))
+               for p in (pictures or {}).get(name) or _pictures(name)]
     if len(queries) == 1:
         return queries[0]
     out: list = []
@@ -372,7 +390,7 @@ def with_items(script: bytes, field_types: bytes, kinds=KINDS, told_in: Optional
         entry = f"entry {k}"
         s.label(entry)
         for (item, _), n in zip(kind.items, mine):
-            s.op(SET, _carried(item), _set(n))
+            s.op(SET, _carried(item, kind.pictures), _set(n))
         # the game's tests again, each to its own place (the game keeps its ifs and elses
         # nested: skipping one, an else further on goes the wrong way), the new items in the last
         for t, (names, target) in enumerate(chain):
@@ -451,10 +469,12 @@ def _called_from(talk: bytes, field_types: bytes, entry: int, number: int, sourc
 
 
 def script_chunks(chunks, field_types: bytes, arms: bool = True, magic: bool = True,
-                  pens: bool = True) -> Dict[Tuple[str, int], bytes]:
+                  pens: bool = True,
+                  area_items: Optional[Dict[str, int]] = None) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of GPLDATA: Alagorn's talks (his two scripts, and the copies of 212:
     COPY_OF) with the magic items of the switches on (ARMS: Kreenfang and Shadowseeker; PENS:
-    Inixhide and the rings and cloak of protection; MAGIC: the world's and the tome). A kind left
+    Inixhide and the rings and cloak of protection; MAGIC: the world's and the tome; AREA_ITEMS: the
+    new areas' numbers). A kind left
     out (its script too long, or not as expected) is logged and in LEFT_OUT, with why."""
     out: Dict[Tuple[str, int], bytes] = {}
     del LEFT_OUT[:]
@@ -468,7 +488,7 @@ def script_chunks(chunks, field_types: bytes, arms: bool = True, magic: bool = T
         if key not in chunks:
             continue
         groups: Dict[int, List[Kind]] = {}
-        for kind in kinds(arms, magic, number, pens):
+        for kind in kinds(arms, magic, number, pens, area_items):
             first = (kind.first_reply, kind.none_text)
             groups.setdefault(COPY_OF.get(first, number), []).append(kind)
         for target, chosen in groups.items():

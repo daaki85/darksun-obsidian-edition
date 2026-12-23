@@ -187,8 +187,8 @@ def parse(text, talk):
                 value = parse_group(key, value)
             elif key in areastory.REVEALS and not value:
                 value = "self"
-            elif key in areastory.REVEALS and "," in value:
-                # reveal self, Hall masks: the speaker and a group change together.
+            elif key in ("fight", *areastory.REVEALS) and "," in value:
+                # reveal self, Hall masks: the speaker and a group change together; fight Camp, Guards.
                 value = [name.strip() for name in value.split(",") if name.strip()]
             elif key in ("rest", "leave", "talk") and not value:
                 value = True
@@ -238,7 +238,7 @@ def steps(actions, indent=""):
             value = " ".join(map(str, value))
         elif key in ("spawn", "send"):
             value = group_text(key, value)
-        elif key in areastory.REVEALS and isinstance(value, list):
+        elif key in ("fight", *areastory.REVEALS) and isinstance(value, list):
             value = ", ".join(value) + "," * (len(value) == 1)  # (a list still: only its first is the ruler)
         yield indent + (key if value is True else f"{key} {value}")
 

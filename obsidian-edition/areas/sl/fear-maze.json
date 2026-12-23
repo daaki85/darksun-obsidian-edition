@@ -2690,7 +2690,10 @@
     "Mirror box": {"number": 171, "bit": 3}
   },
   "requires": ["curse-ruins.json"],
-  "items": {"face-binder": {"base": 2244, "name": "Face-Binder", "quest": true, "shared": true, "icon": "device"}},
+  "items": {
+    "face-binder": {"base": 2244, "name": "Face-Binder", "quest": true, "shared": true, "icon": "device"},
+    "displacement-cloak": {"base": 1053, "name": "Cloak/Displacmt", "icon": "displacement-cloak", "power": 153, "value": 17500}
+  },
   "actors": [
     {
       "at": [240, 246, {"art": "grey-isles/doppelganger", "base": 84, "stats": {"name": "Old Pilot"}}],
@@ -2965,7 +2968,8 @@
             }
           ]
         }
-      ]
+      ],
+      "loot": [{"item": "displacement-cloak"}]
     },
     {
       "at": [1616, 1248, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],

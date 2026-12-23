@@ -64,7 +64,7 @@ class PrepareTests(unittest.TestCase):
             _mark(dest)
 
         def write_scripts(source, dest, *args, lantern_slot=True, commander=False, night=True, spear=False,
-                          elves=False, arena_foes=False):
+                          elves=False, arena_foes=False, area_items=None):
             self.calls["scripts"], self.calls["night"] = args, night
             if "scripts" in self.fail:
                 raise OSError("disk full")

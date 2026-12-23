@@ -208,7 +208,7 @@ class Staging(unittest.TestCase):
             self.assertEqual(a["at"][2]["stats"]["ac"], 10)
             self.assertEqual(a["at"][2]["stats"]["abilities"], [17, 18, 18, 12, 16, 12])
             self.assertTrue({1023, 1026} <= set(i for i in a["loot"] if isinstance(i, int)))
-        self.assertEqual(house["items"]["inixhide"], {"base": 1022, "name": "Inixhide", "bonus": 1, "value": 6000})
+        self.assertEqual(sum({"gift": "Inixhide"} in a["loot"] for a in armed), 1)
         self.stock.build(house, borrowed=areaart.Imports(self.stock))
         barracks = next(a for a in house["actors"] if a.get("group") == "Barracks")
         self.assertFalse(areastory.fought(house, barracks))
@@ -658,7 +658,7 @@ class Crossing(unittest.TestCase):
         roll = next(e for e in isle["encounter"] if e["group"] == "Trader")
         self.assertEqual((roll["unless"], trader["killed"]), (["Night", "Trader dead"], {"actions": [{"set": "Trader dead"}]}))
         for name, group, flag in (("tribe-village", "Villagers", "Village roused"), ("giants-isle", "Camp", "Camp roused")):
-            struck = [a["attacked"] for a in layouts[name]["actors"] if "attacked" in a]
+            struck = [a["attacked"] for a in layouts[name]["actors"] if "attacked" in a and a.get("group") == group]
             self.assertTrue(len(struck) >= 3 and all(
                 s["unless"] == flag and {"fight": group} in s["actions"] for s in struck))
 
