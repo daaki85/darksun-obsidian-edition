@@ -51,7 +51,7 @@
         {
           "text": "Is it true? They say everybody in Draj woke up, all at once!",
           "if": "Basin done",
-          "answers": [{"text": "  It's true. They're all awake.", "next": "home"}, {"text": "Goodbye."}]
+          "answers": [{"text": "  It's true. The sickness is over.", "next": "home"}, {"text": "Goodbye."}]
         },
         {
           "text": "Did you find Ylakez? Is she all right?",
@@ -232,7 +232,7 @@
                                                     ],
                                                     "else": [
                                                       {
-                                                        "message": "Nobody followed you out of the city. The cells are still full."
+                                                        "message": "The cells in Draj are still full. Nobody has come to let the people out."
                                                       }
                                                     ]
                                                   }

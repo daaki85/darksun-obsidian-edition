@@ -3069,6 +3069,11 @@
     "Garden folk": {"number": 197, "bit": 12},
     "Alliance folk": {"number": 197, "bit": 13}
   },
+  "without gifts": {
+    "Great Sword +3": {
+      "You lift out a great sword, wrapped in oiled silk. It doesn't have a scratch on it!": "You lift out a bundle of arrows, wrapped in oiled silk. Somebody paid a lot for these!"
+    }
+  },
   "shared": {
     "Old master dead": "draj-market.json",
     "Met Xicotencatl": "draj-market.json",
@@ -3403,7 +3408,7 @@
         },
         {
           "id": "sold",
-          "text": "And you didn't ask me first? I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "text": "You should have come to me first! I'd have paid you twice as much. Now you can find your own way out of Draj.",
           "actions": [{"set": "Ydris refused"}],
           "answers": [
             {
@@ -3738,7 +3743,7 @@
         },
         {
           "id": "sold",
-          "text": "And you didn't ask me first? I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "text": "You should have come to me first! I'd have paid you twice as much. Now you can find your own way out of Draj.",
           "actions": [{"set": "Ydris refused"}],
           "answers": [
             {
@@ -4191,7 +4196,7 @@
           "text": "I would sooner give you my hand. Ask for money.",
           "answers": [
             {"text": "  2,000 ceramic pieces.", "next": "pay"},
-            {"text": "  We'll take it, then.", "next": "rob"},
+            {"text": "  We'll take the letter, then.", "next": "rob"},
             {"text": "Goodbye."}
           ]
         },
@@ -4397,7 +4402,7 @@
           "text": "There's nothing to open! The harvest failed. Ask any templar.",
           "answers": [
             {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
-            {"text": "  Then we'll open them ourselves.", "next": "fight"},
+            {"text": "  We'll open the stores ourselves.", "next": "fight"},
             {"text": "Goodbye."}
           ]
         },
@@ -4406,7 +4411,7 @@
           "text": "I have no daughter. She gave my grain to slaves. Now she can starve with them.",
           "answers": [
             {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
-            {"text": "  Then we'll open them ourselves.", "next": "fight"},
+            {"text": "  We'll open the stores ourselves.", "next": "fight"},
             {"text": "Goodbye."}
           ]
         },
@@ -4565,7 +4570,7 @@
           "text": "There's nothing to open! The harvest failed. Ask any templar.",
           "answers": [
             {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
-            {"text": "  Then we'll open them ourselves.", "next": "fight"},
+            {"text": "  We'll open the stores ourselves.", "next": "fight"},
             {"text": "Goodbye."}
           ]
         },
@@ -4574,7 +4579,7 @@
           "text": "I have no daughter. She gave my grain to slaves. Now she can starve with them.",
           "answers": [
             {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
-            {"text": "  Then we'll open them ourselves.", "next": "fight"},
+            {"text": "  We'll open the stores ourselves.", "next": "fight"},
             {"text": "Goodbye."}
           ]
         },
@@ -4682,7 +4687,7 @@
       "sight": {"range": 5, "unless": "Tally", "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "You've got it. Now go, before he comes back!",
+          "text": "You've got the tally. Now go, before my father comes back!",
           "if": "Tally",
           "unless": ["Balint dead", "Balint gone"],
           "answers": [{"text": "Goodbye."}]
@@ -4713,7 +4718,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "You came? I thought I dreamed that! It's in the chest. I'm not looking.",
+          "text": "You came? I thought I dreamed that! The tally's in the chest. I'm not looking.",
           "if": "Cuetzal told",
           "answers": [{"text": "Goodbye."}]
         },

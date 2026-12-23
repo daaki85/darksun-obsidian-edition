@@ -3409,7 +3409,7 @@
         ]
       },
       "talk": [
-        {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Gate guards"}]},
+        {"text": "Hold the gate! Don't let them in!", "if": "Alarm", "actions": [{"fight": "Gate guards"}]},
         {
           "text": "Go in, templar. Keep your voice down. Tectuktitlay's awake.",
           "if": "Robes",
@@ -3508,7 +3508,11 @@
         ]
       },
       "talk": [
-        {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Post guards"}]},
+        {
+          "text": "Get back! You're not touching the templar!",
+          "if": "Alarm",
+          "actions": [{"fight": "Post guards"}]
+        },
         {
           "text": "Go on in. Izel's in a good mood. I've never seen that before!",
           "if": "Izel has tally",
@@ -3609,26 +3613,26 @@
         ]
       },
       "talk": [
-        {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Night watch"}]},
+        {"text": "Wake everybody! They're here!", "if": "Alarm", "actions": [{"fight": "Night watch"}]},
         {
-          "text": "Did you hear that scream? That was Tectuktitlay himself! Get inside!",
+          "text": "Everybody's awake tonight! How are the two of us supposed to send them all home?",
           "if": "Basin done",
           "actions": [{"set": "Guard passed"}],
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Everything's quiet, templar.",
+          "text": "All the doors are shut, templar.",
           "if": ["Robes", "Guard passed"],
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Halt! Who... Oh! Forgive me, templar. I didn't see the robe.",
+          "text": "Get home, you... Oh! Templar! I took you for drunks.",
           "if": "Robes",
           "actions": [{"set": "Guard passed"}],
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Keep moving! No standing around!",
+          "text": "Are you still out here? Get inside!",
           "if": "Guard passed",
           "answers": [
             {"text": "  Why are there so few of you?", "next": "few"},
@@ -3652,12 +3656,12 @@
         },
         {
           "id": "bribe",
-          "text": "Saw who? I'm looking at the wall.",
+          "text": "That's supper for both of us. Go on, get out of here!",
           "actions": [{"pay": 20}, {"set": "Guard passed"}]
         },
         {
           "id": "free",
-          "text": "You do now! Take them!",
+          "text": "Then we'll find you one! Take them!",
           "actions": [
             {"set": "Alarm"},
             {"clear": "Guard passed"},
@@ -3668,15 +3672,15 @@
         },
         {
           "id": "go",
-          "text": "Then leave! Next time I'll call a templar.",
+          "text": "Good! If I see you out here again, you'll sleep in the pens.",
           "actions": [{"set": "Guard passed"}]
         },
         {
           "id": "few",
-          "text": "The rest marched out to burn some villages. The slaves there killed most of them. Don't you get any ideas!",
+          "text": "My whole watch marched out with the army. Two of us came back, so we walk all night.",
           "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
-        {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
+        {"id": "pyramid", "text": "Don't ask me that out here! Go home, and bar your door."}
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
       "face": 90,
@@ -3736,7 +3740,7 @@
           "if": "Basin done",
           "unless": "Met Ylakez",
           "answers": [
-            {"text": "  A basin drank their lives. It's gone now.", "next": "basin"},
+            {"text": "  A basin drank their lives. We stopped it.", "next": "basin"},
             {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
             {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
             {"text": "We must go. Goodbye.", "next": "bye"}
@@ -3746,7 +3750,7 @@
           "text": "They're waking up! All down the street, all at once! Was that you?",
           "if": ["Basin done", "Father known", "Balint gone"],
           "answers": [
-            {"text": "  A basin drank their lives. It's gone now.", "next": "basin"},
+            {"text": "  A basin drank their lives. We stopped it.", "next": "basin"},
             {"text": "  Have you heard about your father?", "next": "f-izel", "if": "Izel has tally"},
             {
               "text": "  Have you heard about your father?",
@@ -3771,7 +3775,7 @@
           "text": "They're waking up! All down the street, all at once! Was that you?",
           "if": "Basin done",
           "answers": [
-            {"text": "  A basin drank their lives. It's gone now.", "next": "basin"},
+            {"text": "  A basin drank their lives. We stopped it.", "next": "basin"},
             {
               "text": "  Tell me about your father.",
               "next": "father",
@@ -4068,9 +4072,13 @@
           "text": "Next to the villa of House Tsalaxa, down the alley on the east side. He pays them to say nothing.",
           "answers": [
             {"text": "  Can you prove it?", "next": "prove"},
-            {"text": "  We'll open his stores.", "next": "find", "unless": ["Spare asked", "Cuetzal told"]},
             {
-              "text": "  We'll open his stores.",
+              "text": "  We'll open your father's stores.",
+              "next": "find",
+              "unless": ["Spare asked", "Cuetzal told"]
+            },
+            {
+              "text": "  We'll open your father's stores.",
               "next": "open",
               "unless": "Spare asked",
               "if": "Cuetzal told"
@@ -4091,7 +4099,7 @@
           "id": "brother",
           "text": "At the Headless Giant, every night. He'll say more once he's had a few.",
           "answers": [
-            {"text": "  We'll open his stores.", "next": "open", "unless": "Spare asked"},
+            {"text": "  We'll open your father's stores.", "next": "open", "unless": "Spare asked"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -4108,13 +4116,13 @@
         },
         {
           "id": "open",
-          "text": "You will? Then don't kill him, if you can help it. He's still my father.",
+          "text": "You will? My father won't just hand them over. But don't kill him, if you can help it.",
           "actions": [{"set": "Grain asked"}, {"set": "Spare asked"}]
         },
         {"id": "bye", "text": "Be careful! The guards are jumpy."},
         {
           "id": "basin",
-          "text": "You took it from the sorcerer-king? Thank you! Now get out of Draj, before he finds out who it was!"
+          "text": "You did that under Tectuktitlay's nose? Thank you! Now get out of Draj, before he finds out who it was!"
         }
       ],
       "caught": {"actions": [{"say": "If you're hungry, say so! Don't steal from me!"}]}
@@ -4140,7 +4148,7 @@
       "face": "weaver",
       "talk": [
         {
-          "text": "She's in the back. Go on, quick!",
+          "text": "Ylakez is still in the back. Go on, quick!",
           "if": "Weaver told",
           "answers": [{"text": "  Why is there no thread?", "next": "thread"}, {"text": "Goodbye."}]
         },
@@ -4192,7 +4200,7 @@
         {
           "text": "Welcome to the Headless Giant! There's pulque, and there's more pulque.",
           "answers": [
-            {"text": "  A jar of pulque. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}},
             {"text": "  Where's the giant?", "next": "giant"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
@@ -4215,7 +4223,7 @@
           "text": "Pehtucl?! He owes me for nine jars! Are you here to pay?",
           "answers": [{"text": "  He said there was money here!", "next": "five"}, {"text": "Goodbye."}]
         },
-        {"id": "five", "text": "Money?! Ha ha ha! If I had any, would I be standing here?"},
+        {"id": "five", "text": "Ha ha ha! If I had any money, would I be standing here?"},
         {
           "id": "giant",
           "text": "We only ever had the head. The rats got it.",
@@ -4326,7 +4334,7 @@
         {"id": "goods", "actions": [{"shop": true}]},
         {
           "id": "golem",
-          "text": "Out of a golem? I've cut obsidian for thirty years, and I never held a piece like this!",
+          "text": "A golem? I've cut obsidian for thirty years, and I never held a piece like this!",
           "answers": [
             {"text": "  Can you make a weapon out of it?", "next": "mace"},
             {"text": "  Show me your goods.", "next": "goods"},
@@ -4358,7 +4366,7 @@
             {"take": {"item": "golem-heart"}},
             {"set": "Heart forged"},
             {"message": "The smith goes to work. He breaks eleven chisels, and he swears at every one."},
-            {"say": "There! That's the best thing I ever made, and I can't even sell it."}
+            {"say": "There's your mace! It's the best thing I ever made, and I can't even sell it."}
           ]
         }
       ],
@@ -4768,7 +4776,7 @@
           "text": "The man next door won't wake up. His wife won't, either. I'm going to my brother's, by the south gate.",
           "answers": [{"text": "  Why there?", "next": "why"}, {"text": "Goodbye."}]
         },
-        {"id": "why", "text": "Everyone's still waking up there. Isn't that enough?"},
+        {"id": "why", "text": "People there still wake up in the morning. Isn't that enough?"},
         {
           "id": "stone",
           "text": "It used to hum at night. Then the templars dug a gem out of it. It hasn't made a sound since.",
@@ -4914,7 +4922,11 @@
         ]
       },
       "talk": [
-        {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Pen guards"}]},
+        {
+          "text": "It's the ones everybody's looking for! Cut them down!",
+          "if": "Alarm",
+          "actions": [{"fight": "Pen guards"}]
+        },
         {
           "text": "The captives got out! The templars say one of us fell asleep. Don't look at me!",
           "if": "Pen freed",
@@ -5110,7 +5122,11 @@
         ]
       },
       "talk": [
-        {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Pen watch"}]},
+        {
+          "text": "Help! Over here! There are only two of us!",
+          "if": "Alarm",
+          "actions": [{"fight": "Pen watch"}]
+        },
         {
           "text": "The pen's empty, and they still want it guarded. From what?",
           "if": "Pen freed",
@@ -5131,7 +5147,7 @@
         },
         {
           "id": "fight",
-          "text": "Ha! You want to go in there with them? Get them!",
+          "text": "The temple would kill us for it anyway! Get them!",
           "actions": [
             {"set": "Alarm"},
             {"clear": "Guard passed"},
@@ -5210,7 +5226,7 @@
       "face": "market-captive",
       "talk": [
         {
-          "text": "They're gone! Pull the pegs out. Quick!",
+          "text": "The guards are gone! Pull the pegs out. Quick!",
           "if": [{"gone": "Pen guards"}, {"gone": "Pen watch"}],
           "answers": [{"text": "Goodbye."}]
         },
@@ -5218,7 +5234,7 @@
           "text": "Don't stand there! They'll put you in here with us.",
           "answers": [
             {"text": "  Why are you in here?", "next": "why"},
-            {"text": "  Xicotencatl sent us.", "next": "friend", "if": "Met Xicotencatl"},
+            {"text": "  Your friend sent us to get you out.", "next": "friend", "if": "Met Xicotencatl"},
             {"text": "  How does the gate open?", "next": "gate"},
             {"text": "Goodbye."}
           ]
@@ -5402,7 +5418,7 @@
           ]
         },
         {
-          "text": "Come by day, when my father's out in the stores. And keep your voice down!",
+          "text": "Come to the office by day, when my father's out in the stores. And keep your voice down!",
           "if": "Cuetzal told",
           "unless": "Tally found",
           "answers": [
@@ -5416,7 +5432,7 @@
           ]
         },
         {
-          "text": "You have it? Good. I slept through it all. I'm very drunk.",
+          "text": "You've got the tally? Good. If my father asks, I slept through it.",
           "if": ["Cuetzal told", "Tally"],
           "answers": [
             {
@@ -5429,7 +5445,7 @@
           ]
         },
         {
-          "text": "It's gone from the chest? Good. Don't tell me where. I'm very drunk.",
+          "text": "The tally's gone? Good. Don't tell me where it went. I'm very drunk.",
           "if": "Cuetzal told",
           "answers": [
             {
@@ -5446,7 +5462,7 @@
           "answers": [
             {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
             {"text": "  What do you do here?", "next": "work"},
-            {"text": "  Have a jar on us. (2 ceramic)", "next": "first-jar", "if": {"purse": 2}},
+            {"text": "  Here's 2 ceramic. Have a jar on us.", "next": "first-jar", "if": {"purse": 2}},
             {"text": "Goodbye."}
           ]
         },
@@ -5455,7 +5471,7 @@
           "text": "Here? I drink. By day I count sacks for my father. Sack, sack, sack....",
           "answers": [
             {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
-            {"text": "  Have a jar on us. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Here's 2 ceramic. Have a jar on us.", "next": "jar", "if": {"purse": 2}},
             {"text": "Goodbye."}
           ]
         },
@@ -5464,7 +5480,7 @@
           "text": "Is she all right? Don't tell my father you've seen her!",
           "answers": [
             {"text": "  She says he hides grain.", "next": "grain"},
-            {"text": "  Have a jar on us. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Here's 2 ceramic. Have a jar on us.", "next": "jar", "if": {"purse": 2}},
             {"text": "Goodbye."}
           ]
         },
@@ -5472,7 +5488,7 @@
           "id": "grain",
           "text": "I can't talk about that. I'm not drunk enough.",
           "answers": [
-            {"text": "  Have a jar on us. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Here's 2 ceramic. Have a jar on us.", "next": "jar", "if": {"purse": 2}},
             {"text": "Goodbye."}
           ]
         },
