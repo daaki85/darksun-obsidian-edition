@@ -116,6 +116,26 @@ class People(unittest.TestCase):
                 sheets = {sheet(actor) for actor in layout.get("actors", []) if actor.get("group") in there and "mood" in actor}
                 self.assertLessEqual(len(sheets), 12, (name, hour, sheets))
 
+    def test_a_death_counts_once(self):
+        """The game can kill one body twice over (a blow, then the venom): Pehtucl's purse paid twice (played, 2026-12-23)."""
+        for actor in people():
+            for node in nodes(actor.get("killed", {})):
+                if {"money", "message", "xp"} & set(node):
+                    guards = [k for k in nodes(actor["killed"]) if "unless" in k]
+                    self.assertTrue(any({"set": flag} in listed(k, "actions") for k in guards for flag in listed(k, "unless")),
+                                    actor["sheet"]["name"])
+
+    def test_the_end_is_a_real_fight(self):
+        """The first play through found every fight too easy (playtest/logs/2026-12-23-draj-side-by-side.md)."""
+        for actor in people("Maxtlixoco") + people("Moon Priest"):
+            self.assertEqual(actor["sheet"]["spell set"], 7)
+        golems = people("Obsidian Golem")
+        self.assertEqual({actor["group"] for actor in golems}, {"Golem", "Golem behind"})
+        for golem in golems:
+            # Only +1 weapons hurt it, and no poison, charm or hold does (Terrors Beyond Tyr, on all golems).
+            self.assertEqual(golem["sheet"]["monster kind"], 23)
+            self.assertEqual(len(people("Elite Guard", golem["group"])), 2)
+
     def test_every_award_is_told(self):
         """Its message is what plays the fanfare, and the Journal keeps it."""
         for name, layout in MAPS.items():

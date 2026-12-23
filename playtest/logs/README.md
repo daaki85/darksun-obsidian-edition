@@ -879,6 +879,7 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-draj-market.md) | Draj's market by day and by night: its people, shops, guards and their alarm |
 | [2026-12-22](2026-12-22-draj-pens-villa-pyramid.md) | Draj's old slave pens after the war, the villa of House Tsalaxa and the king's pyramid |
 | [2026-12-23](2026-12-23-draj-endings.md) | Draj's endings: the grate's three ways home, Teaquetzl after it, the templar robes, the obelisk and Llod's Rod |
+| [2026-12-23](2026-12-23-draj-side-by-side.md) | Draj from end to end by three parties side by side: how hard each fight is before and after the change, a dozen faults, a freeze from scrolling the view |
 | [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
 | [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
 | [2026-12-22](2026-12-22-bare-npc-gear.md) | Gear for people who had none, both games: who holds what, and the wild muls' cahulaks |

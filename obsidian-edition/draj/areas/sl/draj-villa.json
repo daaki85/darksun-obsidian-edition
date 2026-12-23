@@ -2915,6 +2915,12 @@
       ]
     },
     {
+      "rect": [12, 42, 2, 7],
+      "if": "House hostile",
+      "unless": {"gone": "Door guards"},
+      "actions": [{"voice": {"face": 47, "text": "Nobody leaves! Shut that door!"}}, {"fight": "Door guards"}]
+    },
+    {
       "rect": [60, 90, 3, 2],
       "if": "Tunnel",
       "actions": [
@@ -3017,6 +3023,8 @@
     "Alliance folk": {"number": 197, "bit": 13}
   },
   "shared": {
+    "Met Xicotencatl": "draj-market.json",
+    "Keeper inside": "draj-market.json",
     "Met Ylakez": "draj-market.json",
     "Sickness known": "draj-market.json",
     "Patriarch unmasked": "merchants-isle.json"
@@ -3153,6 +3161,8 @@
           "answers": [
             {"text": "  What was it again?", "next": "price"},
             {"text": "  Here is Balint's tally.", "next": "give", "if": "Tally"},
+            {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
+            {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
             {
               "text": "  Where is your brother?",
               "next": "bro",
@@ -3245,6 +3255,8 @@
           "answers": [
             {"text": "  Here it is.", "next": "give", "if": "Tally"},
             {"text": "  Why is your name in it?", "next": "why"},
+            {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
+            {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
             {
               "text": "  Where is your brother?",
               "next": "bro",
@@ -3258,6 +3270,23 @@
           "id": "why",
           "text": "He pays me to store his sacks and keep my mouth shut. If the king hears about it, we'll both lose our hearts.",
           "answers": [{"text": "  Here is the tally.", "next": "give", "if": "Tally"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "sold",
+          "text": "You sold it back to HIM?! I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "answers": [
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "hers",
+          "text": "You gave it to a TEMPLAR? My name is in that thing! Get out of my house, before I remember that I have guards."
         },
         {
           "id": "give",
@@ -3386,6 +3415,8 @@
           "answers": [
             {"text": "  What was it again?", "next": "price"},
             {"text": "  Here is Balint's tally.", "next": "give", "if": "Tally"},
+            {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
+            {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
             {
               "text": "  Where is your brother?",
               "next": "bro",
@@ -3478,6 +3509,8 @@
           "answers": [
             {"text": "  Here it is.", "next": "give", "if": "Tally"},
             {"text": "  Why is your name in it?", "next": "why"},
+            {"text": "  Balint has his tally back. He paid us.", "next": "sold", "if": "Balint paid"},
+            {"text": "  We gave the tally to Izel.", "next": "hers", "if": "Izel has tally"},
             {
               "text": "  Where is your brother?",
               "next": "bro",
@@ -3491,6 +3524,23 @@
           "id": "why",
           "text": "He pays me to store his sacks and keep my mouth shut. If the king hears about it, we'll both lose our hearts.",
           "answers": [{"text": "  Here is the tally.", "next": "give", "if": "Tally"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "sold",
+          "text": "You sold it back to HIM?! I'd have paid you twice as much. Now you can find your own way out of Draj.",
+          "answers": [
+            {
+              "text": "  Where is your brother?",
+              "next": "bro",
+              "if": "Patriarch unmasked",
+              "unless": "Brother told"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "hers",
+          "text": "You gave it to a TEMPLAR? My name is in that thing! Get out of my house, before I remember that I have guards."
         },
         {
           "id": "give",
@@ -3590,7 +3640,8 @@
         "WIS": 16,
         "base WIS": 16,
         "INT": 14,
-        "base INT": 14
+        "base INT": 14,
+        "award": 5000
       },
       "face": 34,
       "gear": {},
@@ -3650,11 +3701,27 @@
         },
         {
           "id": "fight",
-          "text": "Guards! Kill them, and throw them in with the jaguars!",
+          "text": "Kill them! Throw them in with the jaguars!",
           "actions": [{"fight": "Stores"}]
         }
       ],
-      "killed": {"actions": [{"set": "Balint dead"}, {"set": "Balint gone"}, {"set": "Grain opened"}]},
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Balint dead",
+              "actions": [
+                {"set": "Balint dead"},
+                {"set": "Balint gone"},
+                {"set": "Grain opened"},
+                {
+                  "message": "The keys to the stores hang from his belt. You throw them to the people in the street!"
+                }
+              ]
+            }
+          }
+        ]
+      },
       "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]}
     },
     {
@@ -3729,7 +3796,8 @@
         "WIS": 16,
         "base WIS": 16,
         "INT": 14,
-        "base INT": 14
+        "base INT": 14,
+        "award": 5000
       },
       "face": 34,
       "gear": {},
@@ -3789,11 +3857,27 @@
         },
         {
           "id": "fight",
-          "text": "Guards! Kill them, and throw them in with the jaguars!",
+          "text": "Kill them! Throw them in with the jaguars!",
           "actions": [{"fight": "Night office"}]
         }
       ],
-      "killed": {"actions": [{"set": "Balint dead"}, {"set": "Balint gone"}, {"set": "Grain opened"}]},
+      "killed": {
+        "actions": [
+          {
+            "when": {
+              "unless": "Balint dead",
+              "actions": [
+                {"set": "Balint dead"},
+                {"set": "Balint gone"},
+                {"set": "Grain opened"},
+                {
+                  "message": "The keys to the stores hang from his belt. You throw them to the people in the street!"
+                }
+              ]
+            }
+          }
+        ]
+      },
       "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]}
     },
     {
@@ -4134,11 +4218,25 @@
         {
           "id": "sleep",
           "text": "I've looked into their minds. They aren't sick. Something is drinking the life out of them, and it's in the pyramid.",
-          "answers": [{"text": "  We'll stop it.", "next": "vouch"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  We'll stop it.", "next": "vouch", "unless": ["Met Xicotencatl", "Keeper inside"]},
+            {
+              "text": "  The man at the temple gate won't let us in.",
+              "next": "known",
+              "if": "Met Xicotencatl",
+              "unless": "Keeper inside"
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "vouch",
           "text": "Then go to the temple gate after dark. Look for a man who smells of meat. I'll tell him about you.",
+          "actions": [{"set": "Tlotipec vouches"}, {"message": "The party gains 2,000 experience points!"}, {"xp": 2000}]
+        },
+        {
+          "id": "known",
+          "text": "He's careful. He has to be. Go back to him after dark. I'll tell him about you.",
           "actions": [{"set": "Tlotipec vouches"}, {"message": "The party gains 2,000 experience points!"}, {"xp": 2000}]
         }
       ],
