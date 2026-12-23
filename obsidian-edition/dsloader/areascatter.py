@@ -5,7 +5,7 @@ one with small ones round it, and bare ground between.
     thrown = scatter(stock, layout, squares, picks, 4)   # 4 pieces for each 100 open squares
 
 A negative area is one of the other game's. Whether a piece blocks its square, faces both ways or lies flat is
-counted from the games' own maps. No piece shuts a way through, stands before a wall or on a person's spot.
+counted from the games' own maps, and a shadow drawn as an object of its own comes with its plant. No piece shuts a way through, stands before a wall or on a person's spot.
 """
 import copy
 import math
@@ -44,6 +44,7 @@ class Pick(NamedTuple):
     left: int  # from the picture's corner to the spot it stands on
     top: int
     habit: Habit
+    half: tuple = ()  # what the game always sets with it, its shadow as a rule: (as a layout names it, right, down)
 
     def spot(self, x, y):
         """Where the object goes for its picture's foot to stand at a point. Many hang from their top corner."""
@@ -62,7 +63,7 @@ class Thrown(NamedTuple):
 def habits(stock):
     """{object: Habit} for the pieces the game's own maps set down in the open. Seen once a game."""
     if not hasattr(stock, "loose_habits"):
-        loose = arealook.habits(stock)
+        loose = arealook.customs(stock).off_walls
         files = art.Files(chunks=[stock.objects])
         shut, turned, flags, seen = Counter(), Counter(), {}, Counter()
         stock.loose_on = {}
@@ -93,19 +94,31 @@ def cut(frame):
 
 
 def loose(stock, area):
-    """The Picks an area has standing about, the commonest first."""
+    """The Picks an area has standing about, the commonest first. A shadow the game draws as an object of its own is no
+    Pick: it comes with the plant or stone that throws it."""
     source, foreign = areapiece.donor(stock, area), area < 0
     known, files = habits(source), art.Files(chunks=[source.objects])
+    pairs, there = arealook.customs(source).halves, Counter()
+    for *_, obj in OBJECT.iter_unpack(source.region(abs(area))["ETAB", abs(area)]):
+        there[abs(obj)] += 1
     found = []
+
+    def named(obj):
+        return {"game": source.game, "object": obj} if foreign else -obj if stock.game == "sl" else obj
     for obj, _ in source.loose_on.get(abs(area), Counter()).most_common():
         if areapiece.stays(source, obj, foreign):
             continue
         dx, dy, frame = art.object_frame(files, obj)
         if cut(frame):
             continue
-        ref = {"game": source.game, "object": obj} if foreign else -obj if stock.game == "sl" else obj
+        half = ()
+        if obj in pairs:
+            other = max(pairs[obj], key=lambda n: there[n])  # A plant of two grounds has a shadow for each.
+            if art.object_frame(files, other)[2].h > frame.h:
+                continue
+            half = (named(other), *pairs[obj][other])
         habit = known[obj]
-        found.append(Pick(str(obj), ref, area, frame, dx, dy, habit._replace(flags=0) if foreign else habit))
+        found.append(Pick(str(obj), named(obj), area, frame, dx, dy, habit._replace(flags=0) if foreign else habit, half))
     return found
 
 
@@ -253,7 +266,11 @@ def put(stock, layout, placed):
     grid = stock.build(layout)[0]["GMAP", layout["area"]]
     edits = {(r[0], r[1]): r for r in layout.get("grid", [])}
     for pick, x, y, turned in placed:
-        layout.setdefault("objects", []).append([None, [*pick.spot(x, y), 0, pick.habit.flags | (0x80 if turned else 0), pick.ref]])
+        rows, flags, at = layout.setdefault("objects", []), pick.habit.flags | (0x80 if turned else 0), pick.spot(x, y)
+        rows.append([None, [*at, 0, flags, pick.ref]])
+        if pick.half:
+            ref, right, down = pick.half
+            rows.append([None, [min(COLS*SQ - 1, max(0, at[0] + right)), min(ROWS*SQ - 1, at[1] + down), 0, flags, ref]])
         for at in under(pick, x, y) if pick.habit.blocks else ():
             # The builder shuts the squares under the Isles' own, but for those the layout has a value for.
             if pick.area or at in edits:
@@ -262,5 +279,6 @@ def put(stock, layout, placed):
         layout["grid"] = list(edits.values())
     for area in {pick.area for pick, *_ in placed} - {0}:
         areapiece.recolour(stock, layout, area, {ref["object"] if isinstance(ref, dict) else abs(ref)
-                                                 for ref in (p.ref for p, *_ in placed if p.area == area)})
+                                                 for p, *_ in placed if p.area == area
+                                                 for ref in (p.ref, *p.half[:1])})
     return layout

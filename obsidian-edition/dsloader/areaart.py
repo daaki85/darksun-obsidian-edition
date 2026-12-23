@@ -174,13 +174,14 @@ def fountain_art(stock, palette, original=None):
 # On a map with another palette those numbers are green, pink or cream. Each set moves whole runs of
 # them, (first, past the last): new first, to the colours of that map's shaded ground.
 CAVE = (10149, 10158, 10159, 10160, 10162, 10165)  # Pillars and slabs of region 31.
-SAND = (9013, 9014, 9021, 9039, 9100, 9216)  # Cacti, rock and torch of the orange sands.
+# Cacti and their loose shadow (9009), tufts, rocks, broken pillars and torch of the orange sands.
+SAND = (9004, 9007, 9009, 9010, 9013, 9014, 9021, 9039, 9054, 9093, 9099, 9100, 9216, 9238)
 BRUSH = (9008,)
 DRAWN_SHADE = {
     11: {CAVE: {(80, 86): 86}},
     30: {CAVE: {(80, 86): 98}},
     35: {CAVE: {(80, 86): 98}},
-    7: {SAND: {(88, 96): 112}},
+    7: {SAND: {(88, 104): 112}},
     9: {SAND: {(88, 96): 84}, BRUSH: {(119, 123): 103}},
 }
 
@@ -237,10 +238,24 @@ def drawn_shade(source, obj):
             for (low, high), first in runs.items() for i in range(low, high)}
 
 
+def shades(layout):
+    """{object: {a colour of its picture: this map's}}, from the layout's "drawn shade".
+
+    A map can have ground the source's own palette table knows nothing of. Each row names objects, the
+    first colour of the shade in their pictures, and what that colour and the ones after it become."""
+    result = {}
+    for objects, first, new in layout.get("drawn shade", []):
+        if not objects or not 0 < first <= 256 - len(new) or not all(type(v) is int and 0 < v < 256 for v in new):
+            raise ValueError("A drawn shade needs objects, their first shade colour and the map's colours, 1 to 255")
+        for n in objects:
+            result.setdefault(n, {}).update(zip(range(first, 256), new))
+    return result
+
+
 def local_art(layout):
     """Stock scenery that needs a copy in this map's own colours."""
     placed = {row[-1] for _, row in layout.get("objects", []) if row and isinstance(row[-1], int)}
-    listed = {n for n, area in recoloured(layout).items() if area > 0}
+    listed = {n for n, area in recoloured(layout).items() if area > 0} | shades(layout).keys()
     if layout["game"] == "wotr":
         return placed & (FOUNTAINS.keys() | listed)
     # Placements are negative here, and the actors on them name the plain number.
@@ -289,6 +304,8 @@ class Imports:
         self.lights = {}  # {object: the torch or lantern that person carries} (arealights).
         self.casts = {}  # {a spell set: the spells of the creatures with it} (areacasts).
         self.donors = {}  # Objects drawn for another map's palette (recoloured).
+        self.shades = {}  # The colours their drawn shade takes here (shades).
+        self.folded = {}  # Ground pictures shown as another one, on a map with too many (areatiles.fold).
 
     def resolve(self, value):
         if isinstance(value, dict):
@@ -438,7 +455,7 @@ class Imports:
             obj = self.allocate(f"shaded {n}", shaded=True)
             oj = bytearray(self.objects["OJFF", n])
             pic, = struct.unpack_from("<H", oj, 12)
-            shade = drawn_shade(source, n)
+            shade = {**drawn_shade(source, n), **self.shades.get(n, {})}
             if donor := self.donors.get(n):
                 drawn_for = self.stock.palette(donor)
                 shade = {**colours(drawn_for, self.palette, self.reverse, same_game=True), **shade}
