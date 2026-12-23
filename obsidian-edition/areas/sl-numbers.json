@@ -811,6 +811,7 @@
    "65 -20164": 20503,
    "65 -20167": 20504,
    "65 -20168": 20215,
+   "65 -20403": 20519,
    "6a 126 55 1 5": 20211,
    "6a 29 35 3 1": 20206,
    "6a 48 71 26 1": 20210,
@@ -832,7 +833,8 @@
    "talk 20162": 20196,
    "talk 20163": 20197,
    "talk 20164": 20199,
-   "talk 20167": 20200
+   "talk 20167": 20200,
+   "talk 20403": 20518
   },
   "file": "merchants-isle.json",
   "item": {
@@ -855,6 +857,7 @@
    "figure guard change #3": 5190,
    "figure relic-trader base": 5168,
    "figure salt-guard base": 5174,
+   "figure salt-guard base #2": 5276,
    "figure warrior base": 5178,
    "figure warrior base #2": 5180,
    "grey-isles/agent House agent @1152,704": 20154,
@@ -872,6 +875,7 @@
    "grey-isles/keepers-stone @536,584": 20153,
    "grey-isles/relic-trader Relic Trader @976,656": 20168,
    "grey-isles/salt-guard Old Pilot @1088,1296": 20167,
+   "grey-isles/salt-guard Skimmer Pilot @832,1312": 20403,
    "grey-isles/warrior Ssurran Raider @1008,1328": 20157,
    "grey-isles/warrior Ssurran Raider @1008,1376": 20160,
    "grey-isles/warrior Ssurran Raider @1072,1360": 20158,
