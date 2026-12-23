@@ -3746,7 +3746,11 @@
           {
             "when": {
               "unless": "Crawlway open",
-              "actions": [{"message": "Fitted stones fill a low gap beside the fall. A lamp keeper's mark is cut into them."}]
+              "actions": [
+                {
+                  "message": "Fitted stones fill a low gap beside the fall. A lamp keeper's mark is cut into them."
+                }
+              ]
             }
           }
         ]
