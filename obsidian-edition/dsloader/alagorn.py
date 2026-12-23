@@ -255,6 +255,7 @@ KINDS = kinds()
 
 # (a menu line for items of more than one picture: icons.py's names)
 PICTURES_OF = {"Ring of Protection": ("Ring of Protection +1", "Pehtucl's Ring of Protection +1"),
+               "Bracers of Defense": ("Bracers of Defense", *(f"Bracers of Defense AC {ac}" for ac in (9, 8, 5, 4, 2))),
                "Cloak of Protection": ("Cloak of Protection +1",)}
 
 

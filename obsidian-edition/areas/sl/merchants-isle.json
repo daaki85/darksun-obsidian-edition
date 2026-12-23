@@ -6527,5 +6527,5 @@
       [102, 41, "full"]
     ]
   },
-  "items": {"mysk": {"base": 1502, "name": "Worn Mysk"}}
+  "items": {"mysk": {"base": 1502, "name": "Worn Mysk", "icon": "mysk"}}
 }

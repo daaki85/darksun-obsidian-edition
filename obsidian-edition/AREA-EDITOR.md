@@ -59,7 +59,10 @@ another map at 64.
 - In **Objects**, enter part of a name or a number and press **Find**. Click
   a picture and then click clear ground to place it. Drag a creature or
   object to move it. Select it for **Mirror**, **Edit** or **Delete**.
-  Use **Undo** or Ctrl+Z if you make a mistake.
+- Use **Undo** or Ctrl+Z if you make a mistake, and **Redo**, Ctrl+Y or
+  Ctrl+Shift+Z to put it back. Each stroke, click or window is one step, and
+  the editor remembers the last 500. The bottom bar counts them. A new
+  change clears what you could redo.
 
 ![Selecting a Preserver at double size in a copy of Tyr on area 53, Wake of the Ravager](docs/area-editor/wotr-objects-2x.png)
 
@@ -327,6 +330,10 @@ The first answer sets the flag and leads to the second **Line**. The other
 answer ends the conversation. To give the speaker an item to hand over,
 select the line or answer that gives it, find the item on the right and
 press **Give item**. **Take item** does the reverse.
+
+This window has an **Undo** and a **Redo** of its own, on the same keys. While
+you type in a box, the keys take back your typing first. Once you press
+**Apply**, the map's **Undo** takes back the whole visit.
 
 ![Writing the druid's conversation in Shattered Lands, under Placement and Talk](docs/area-editor/talk.png)
 
@@ -651,3 +658,8 @@ back as they were. Quick saves and autosaves are off meanwhile.
    the file in the matching folder and starts the Loader with their own game.
    If **Free areas** shows **needs both games**, your friend needs both
    games installed too.
+
+If the editor or the computer crashes, open the editor again on the same
+game. It offers to bring back the changes you hadn't saved. Press **Yes**, then
+**Save**. Changes in an open Scripts window are kept only once you press
+**Apply** there.
