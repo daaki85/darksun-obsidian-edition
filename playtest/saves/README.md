@@ -21,7 +21,8 @@ cannot be loaded in a fresh install (2026-11-01).
   party at his stop (1592, 520), the arena count 1. With today's Loader `kincheck.py` shows the
   clones made 229 and 181 (`worldgear.mend_kin`); `setcount.py 4` and a rest make the next trip
   Scar's ([log](../logs/2026-12-08-scar-third-henchman.md)).
-- `pens-after-arena` (2026-11-01): a new game with the ready-made party, through the arena's
+- `pens-after-arena` (2026-11-01; its pens' people are made already, with the gear of that day: for a change to
+  their gear use `arena-celgor-user`, whose pens are entered fresh): a new game with the ready-made party, through the arena's
   waves and out by the gate; in the slave pens (region 29h), Kurzak just met, party at
   (1672, 344). Cermak is a 2nd-level preserver. Nothing else done in the pens. Its
   `DARKSAVE.GFF` is a stand-in (2026-11-01): the set was taken without one (with a copy of the

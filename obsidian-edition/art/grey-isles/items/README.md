@@ -2,8 +2,8 @@
 
 Each game has its own one-frame inventory pictures in the Loader's BMP
 chunk format. The largest dimension is 16 pixels. Use the native sizes
-and centre the smaller pictures. The signet, relic, device and cure
-are quest pictures. Nothing in this folder assigns an item or a type.
+and centre the smaller pictures. The signet, relic, device, cure and
+tally cord are quest pictures; the mysk is the relic trader's. Nothing in this folder assigns an item or a type.
 
 Each `worn.zip` contains transparent equipment layers. For example,
 `300/Warrior/grey-scale-walk.chunk` uses the same frame order and padded

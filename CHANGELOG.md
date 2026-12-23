@@ -59,9 +59,20 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Last words wait for a click** (new areas, both games, branch `claude/last-words-wait`). **Fixed**: when someone's last
-line gives experience, starts narration or sends them away, a level-up or the next box wiped what they said before it
-could be read. Every line without answers now waits for a click first, as those before a fight already did.
+**Gear for people who had none** (both games, branch `claude/bare-npc-gear`). **New** in Shattered Lands: the high
+warren's three gate guards carry a bone axe, a club and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
+Demothi a bone short sword and leather, the Trustee a club, Dinos a bone dagger; Seref, the Rogue Shaman and Merzol's three gladiators wear leather. In
+Wake of the Ravager the Pyramid garden's defilers have bone daggers and the laboratory's thief guard a bone short sword.
+People drawn with a weapon they never had now carry it: Karas and the nine captive gladiators a bone axe, the warren chief's daughter and Mow a
+club, the Druid of the Steaming Waters and Balkazar's image a quarterstaff, Jasmine, the Sage, the arena's Announcer (his Headsman is in the Isles now) and, in Wake of the Ravager, Nnamdi a bone dagger. Arant, his
+Cahulaks +1 in both hands, has no shield. The Isles' house captain is drawn with Headsman, not a spear.
+New figures show the axe and club, the polearms, the short swords, the club, the bone daggers and the bone cahulaks in hand
+(`npcgear.zip`), the axe, club and polearms taken from the game's own axe, club and staff. **Fixed**: three figures that did not show what their people
+fight with once a gift of theirs is in the Grey Isles, or at all: the Troop Leader his quarterstaff (it drew a sword), Balkazar's Guardian his gythka,
+and in Wake of the Ravager Sureshot his long sword; the final battle's Psionicist holds his dagger by the hilt in every pose, and Seref stands with his polearm upright. **Changed**: the wild muls
+fight with bone cahulaks, not two clubs; Legcrusher, the monster trainer, has a plain bone polearm, and the Cahulaks +1 he carried
+are Arant's; the wild muls, Hototo, Dagger, Draxans, a Templar and a Gladiator no longer carry spare weapons they never
+used. People already met in a saved game keep what they had.
 
 **The Cloak of Displacement, and the giants' chief** (both games, branch `claude/cloak-of-displacement`). **New**: the ruler of
 the Grey Isles' fear maze wears a Cloak of Displacement: the first attack on its wearer in a fight misses, whatever its roll,
@@ -77,6 +88,10 @@ day and by night the market has its own crowd, with guards who ask questions and
 **Fixed: new areas** (both games): the last thing someone says before attacking now waits for a click (it was wiped as the
 fight began, on two of the Grey Isles too), a shop shows its own seller's face, and a crowded map no longer leaves someone
 out. **New: the area editor**: someone who talks first and fights later can carry loot.
+
+**Last words wait for a click** (new areas, both games, branch `claude/last-words-wait`). **Fixed**: when someone's last
+line gives experience, starts narration or sends them away, a level-up or the next box wiped what they said before it
+could be read. Every line without answers now waits for a click first, as those before a fight already did.
 
 **Kurzak's door repair checks each leaf** (Shattered Lands, #1365, branch `claude/kurzak-door-leaves`). **Fixed**: the
 repair of the pens' barred doorway (`kurzakdoor.py`) counted the door's leaves together, so two open records of one leaf
