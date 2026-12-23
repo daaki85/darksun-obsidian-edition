@@ -3095,7 +3095,8 @@
         "base CON": 18
       },
       "face": 47,
-      "loot": [31018],
+      "gear": {},
+      "loot": [1012, 1022, 1023, 1026, 1051, 31018],
       "killed": {"actions": [{"set": "House hostile"}]},
       "sight": {
         "range": 6,
@@ -3154,6 +3155,8 @@
         "CON": 18,
         "base CON": 18
       },
+      "gear": {},
+      "loot": [1012, 1022, 1023, 1026, 1051],
       "killed": {"actions": [{"set": "House hostile"}]},
       "attacked": {"actions": [{"fight": ["self", "Door guards"]}]},
       "caught": {"actions": [{"say": "Ydris! One of your guests is a pickpocket!"}, {"fight": ["self", "Door guards"]}]}

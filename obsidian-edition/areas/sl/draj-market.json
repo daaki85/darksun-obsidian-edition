@@ -4693,6 +4693,7 @@
       "group": "Drinkers",
       "sheet": {
         "name": "Deserter",
+        "like": 213,
         "class 1": 9,
         "level 1": 4,
         "hp": 30,
@@ -4709,7 +4710,8 @@
         "DEX": 18,
         "base DEX": 18,
         "CON": 18,
-        "base CON": 18
+        "base CON": 18,
+        "ac": 10
       },
       "face": 66,
       "talk": [
@@ -5708,7 +5710,8 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": []
+      "gear": {},
+      "loot": [1012, 1022, 1023, 1026, 1051]
     },
     {
       "at": [448, 912, 100],
@@ -5734,7 +5737,8 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": []
+      "gear": {},
+      "loot": [1012, 1022, 1023, 1026, 1051]
     },
     {
       "at": [352, 960, 100],
@@ -5760,7 +5764,8 @@
         "base CON": 18,
         "name": "House Guard"
       },
-      "loot": []
+      "gear": {},
+      "loot": [1012, 1022, 1023, 1026, 1051]
     },
     {
       "at": [336, 960, 213],
@@ -5832,10 +5837,12 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
         "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
@@ -5861,10 +5868,12 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
         "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
@@ -5890,10 +5899,12 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
         "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
@@ -5919,10 +5930,12 @@
         "save spell": 13,
         "STR": 17,
         "base STR": 17,
-        "DEX": 16,
-        "base DEX": 16,
-        "CON": 16,
-        "base CON": 16,
+        "DEX": 18,
+        "base DEX": 18,
+        "CON": 18,
+        "base CON": 18,
+        "ac": 10,
+        "base ac": 10,
         "class flags": 32,
         "award": 420,
         "name": "Jaguar Warrior"
@@ -5934,9 +5947,9 @@
       "at": [384, 928, 272],
       "mood": "peaceful",
       "group": "Last patrol",
-      "sheet": {"award": 2000, "class flags": 32, "name": "Elite Guard"},
+      "sheet": {"award": 2000, "class flags": 32, "ac": 10, "base ac": 10, "name": "Elite Guard"},
       "gear": {},
-      "loot": [1013, 1022, 1023, 1026]
+      "loot": [1014, 1033, 1034, 1035]
     },
     {
       "at": [384, 976, 321],
