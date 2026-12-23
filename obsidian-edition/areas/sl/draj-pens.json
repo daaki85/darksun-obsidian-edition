@@ -73,7 +73,10 @@
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",
           "if": "Pens key",
-          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+          "answers": [
+            {"text": "  Go down the grate, into the sewers.", "next": "free"},
+            {"text": "We'll come back for you. Goodbye."}
+          ]
         },
         {
           "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
@@ -105,7 +108,7 @@
         },
         {
           "id": "free",
-          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -146,7 +149,10 @@
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",
           "if": "Pens key",
-          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+          "answers": [
+            {"text": "  Go down the grate, into the sewers.", "next": "free"},
+            {"text": "We'll come back for you. Goodbye."}
+          ]
         },
         {
           "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
@@ -178,7 +184,7 @@
         },
         {
           "id": "free",
-          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -219,7 +225,10 @@
         {
           "text": "You've got the key! Do the others first. I can hardly stand.",
           "if": "Pens key",
-          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+          "answers": [
+            {"text": "  Go down the grate, into the sewers.", "next": "free"},
+            {"text": "We'll come back for you. Goodbye."}
+          ]
         },
         {
           "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
@@ -251,7 +260,7 @@
         },
         {
           "id": "free",
-          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -292,7 +301,10 @@
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",
           "if": "Pens key",
-          "answers": [{"text": "  Go down the grate, into the sewers.", "next": "free"}, {"text": "Wait here. Goodbye."}]
+          "answers": [
+            {"text": "  Go down the grate, into the sewers.", "next": "free"},
+            {"text": "We'll come back for you. Goodbye."}
+          ]
         },
         {
           "text": "You're the ones who got out! We thought you'd be dead by now. We're chained up, see?",
@@ -324,7 +336,7 @@
         },
         {
           "id": "free",
-          "text": "The grate? You went down THERE? ...All right. If you can do it, so can we!",
+          "text": "The grate? Down THERE? ...All right. We'd crawl through worse to get out!",
           "actions": [
             {"set": "Old pens freed"},
             {"leave": "Old captives"},
@@ -391,7 +403,12 @@
           "if": "Old master dead"
         },
         {
-          "text": "He just yelled at me to let you through. What did you SAY to him?",
+          "text": "Those four are gone, and he won't let me look for them. What did you SAY to him?",
+          "if": ["Old master scared", "Old pens freed"],
+          "answers": [{"text": "We talked about old times. Goodbye."}]
+        },
+        {
+          "text": "He yelled at me to let you through. What did you SAY to him?",
           "if": "Old master scared",
           "answers": [{"text": "We talked about old times. Goodbye."}]
         },
@@ -562,7 +579,7 @@
       },
       "talk": [
         {
-          "text": "If Tectuktitlay asks where those four went, you killed me again. All right?",
+          "text": "If anybody asks about those four, you stole my key while I slept. All right?",
           "if": ["Old master scared", "Old pens freed"],
           "answers": [{"text": "All right. Goodbye."}]
         },
@@ -587,7 +604,7 @@
               "next": "dear-left",
               "if": [{"fact": 218}, "Basin done"]
             },
-            {"text": "  You sent us to the Headless Giant.", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We'll kill you again.", "next": "not-again"},
             {"text": "Nothing. Goodbye."}
           ]
@@ -597,7 +614,7 @@
           "answers": [
             {"text": "  We want the people in that cell.", "next": "want", "unless": "Basin done"},
             {"text": "  We want the people in that cell.", "next": "left", "if": "Basin done"},
-            {"text": "  You sent us to the Headless Giant.", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We came to kill you.", "next": "fight"},
             {"text": "Nothing. Goodbye."}
           ]
@@ -623,7 +640,7 @@
         },
         {
           "id": "want",
-          "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. ...1,000 ceramic for the key, and you never saw me.",
+          "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. The key is 1,000 ceramic, and you never saw me.",
           "answers": [
             {"text": "  Here's 1,000 ceramic.", "next": "deal", "if": {"purse": 1000}},
             {"text": "  Give us the key, or die.", "next": "fight"},
@@ -632,7 +649,7 @@
         },
         {
           "id": "left",
-          "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. ...1,000 ceramic for the key, and you never saw me.",
+          "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. The key is 1,000 ceramic, and you never saw me.",
           "answers": [
             {"text": "  Here's 1,000 ceramic.", "next": "deal", "if": {"purse": 1000}},
             {"text": "  Give us the key, or die.", "next": "fight"},
@@ -641,7 +658,7 @@
         },
         {
           "id": "dear",
-          "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. ...2,000 ceramic for the key. For anybody else it would be 1,000.",
+          "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. The key is 2,000 ceramic. For anybody else it would be 1,000.",
           "answers": [
             {"text": "  Here's 2,000 ceramic.", "next": "even", "if": {"purse": 2000}},
             {"text": "  Don't make us kill you again.", "next": "threat"},
@@ -650,7 +667,7 @@
         },
         {
           "id": "dear-left",
-          "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. ...2,000 ceramic for the key. For anybody else it would be 1,000.",
+          "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. The key is 2,000 ceramic. For anybody else it would be 1,000.",
           "answers": [
             {"text": "  Here's 2,000 ceramic.", "next": "even", "if": {"purse": 2000}},
             {"text": "  Don't make us kill you again.", "next": "threat"},
@@ -659,7 +676,7 @@
         },
         {
           "id": "tavern",
-          "text": "You believed that? I owe that man for nine jars! Ha ha ha!",
+          "text": "You believed that? I still owe them for nine jars! Ha ha ha!",
           "answers": [
             {
               "text": "  We want the people in that cell.",
@@ -713,7 +730,7 @@
                   }
                 ],
                 "else": [
-                  {"say": "But Tectuktitlay would only raise me again. So go ahead! Guards!"},
+                  {"say": "But Tectuktitlay would only raise me again. So go ahead and try! Guards!"},
                   {"fight": ["Old master", "Pens guards"]}
                 ]
               }

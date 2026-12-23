@@ -16,6 +16,7 @@ with its own folder and display. Party: `pens-after-arena` raised to levels 8 to
 | The captives | Down the grate, 5,000 XP. Nobody in the pens on a second visit |
 
 Not tried: "Give us the key, or die.", and a purse with too little in it.
+The writing review reworded some of these lines after the plays (his guard has one more, for a cell that is already empty).
 
 ## The walk in
 
@@ -41,7 +42,7 @@ killed (letter 4 intercepted), and wasn't at the green pipe afterwards.
 
 ## On Dark Sun Recompiled
 
-Built with DSCLOG 2be18bf9 and DSCLOG2 6a535b2f, no function missing: Teaquetzl's talk, the jump to the pyramid, Maxtlixoco's Blur,
+Built with DSCLOG 2be18bf9 and DSCLOG2 6a535b2f (before Prismatic Spray came in), no function missing: Teaquetzl's talk, the jump to the pyramid, Maxtlixoco's Blur,
 a fight with the golem, and a rest in the pens (`rest-no-call-user`).
 
 **Water**: Teaquetzl's wells (64, 56) and (63, 79); the fields' canals and a stone well at (24, 82); foul channels in the sewers;

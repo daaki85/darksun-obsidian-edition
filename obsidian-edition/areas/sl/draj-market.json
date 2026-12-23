@@ -4032,7 +4032,7 @@
         },
         {
           "id": "money",
-          "text": "Pehtucl sent you? He owes me for nine jars! Are you here to pay?",
+          "text": "Pehtucl?! He owes me for nine jars! Are you here to pay?",
           "answers": [{"text": "  He said there was money here!", "next": "five"}, {"text": "Goodbye."}]
         },
         {"id": "five", "text": "Money?! Ha ha ha! If I had any, would I be standing here?"},
