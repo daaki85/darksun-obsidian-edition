@@ -3017,6 +3017,7 @@
     "Watch paid": {"number": 197, "bit": 7},
     "Tally found": {"number": 197, "bit": 8},
     "Sword taken": {"number": 197, "bit": 9},
+    "Golem broken": {"number": 195, "bit": 15},
     "Pen folk": {"number": 197, "bit": 10},
     "Cell folk": {"number": 197, "bit": 11},
     "Garden folk": {"number": 197, "bit": 12},
@@ -3268,7 +3269,7 @@
         },
         {
           "id": "why",
-          "text": "He pays me to store his sacks and keep my mouth shut. If the king hears about it, we'll both lose our hearts.",
+          "text": "He pays me to store his sacks and keep my mouth shut. If Tectuktitlay hears about it, we'll both lose our hearts.",
           "answers": [{"text": "  Here is the tally.", "next": "give", "if": "Tally"}, {"text": "Goodbye."}]
         },
         {
@@ -3522,7 +3523,7 @@
         },
         {
           "id": "why",
-          "text": "He pays me to store his sacks and keep my mouth shut. If the king hears about it, we'll both lose our hearts.",
+          "text": "He pays me to store his sacks and keep my mouth shut. If Tectuktitlay hears about it, we'll both lose our hearts.",
           "answers": [{"text": "  Here is the tally.", "next": "give", "if": "Tally"}, {"text": "Goodbye."}]
         },
         {
@@ -4366,5 +4367,5 @@
       "unless": "Grain opened"
     }
   ],
-  "external": ["Alliance folk", "Cell folk", "Cuetzal told", "Garden folk", "Izel has tally", "Pen folk"]
+  "external": ["Alliance folk", "Cell folk", "Cuetzal told", "Garden folk", "Golem broken", "Izel has tally", "Pen folk"]
 }

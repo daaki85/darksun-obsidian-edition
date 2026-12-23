@@ -141,7 +141,7 @@
                 "if": "Basin broken",
                 "actions": [
                   {
-                    "message": "In the king's garden, the crystals have gone dark. The priests sweep up what is left of the bowl."
+                    "message": "In the sorcerer-king's garden, the crystals have gone dark. The priests sweep up what is left of the bowl."
                   }
                 ],
                 "else": [
@@ -150,12 +150,12 @@
                       "if": "Basin carried",
                       "actions": [
                         {
-                          "message": "The king's guards turn the city upside down, looking for the bowl. It's already gone, and so are Chimali's wizards."
+                          "message": "Tectuktitlay's guards turn the city upside down, looking for the bowl. It's already gone, and so are Chimali's wizards."
                         }
                       ],
                       "else": [
                         {
-                          "message": "The bowl lies cracked in the king's garden. Nobody dares to tell him that it can't be mended."
+                          "message": "The bowl lies cracked in the Crystal Garden. Nobody dares to tell Tectuktitlay that it can't be mended."
                         }
                       ]
                     }
@@ -333,7 +333,7 @@
                       "if": "Queen trusted",
                       "actions": [
                         {
-                          "message": "Queen Tionaca tells the court that she drove the thieves out herself. The king thanks her for it."
+                          "message": "Queen Tionaca tells the court that she drove the thieves out herself. Tectuktitlay thanks her for it."
                         }
                       ],
                       "else": [
@@ -342,7 +342,7 @@
                             "if": "Met queen",
                             "actions": [
                               {
-                                "message": "Queen Tionaca says nothing to anybody. She smiles when the king isn't looking."
+                                "message": "Queen Tionaca says nothing to anybody. She smiles when Tectuktitlay isn't looking."
                               }
                             ]
                           }
@@ -353,7 +353,7 @@
                 ]
               }
             },
-            {"message": "The villages are safe tonight. The king is too weak to leave his pyramid."},
+            {"message": "The villages are safe tonight. The sorcerer-king is too weak to leave his pyramid."},
             {"message": "But he is awake, and he is hungry. And he has seen your faces."},
             {"message": "The party gains 10,000 experience points!"},
             {"xp": 10000}

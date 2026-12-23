@@ -2908,7 +2908,11 @@
     },
     {
       "rect": [61, 24, 8, 3],
-      "actions": [{"message": "Bars close the king's stair. Behind them something heavy drags itself across a floor."}]
+      "actions": [
+        {
+          "message": "Bars close the sorcerer-king's stair. Behind them something heavy drags itself across a floor."
+        }
+      ]
     },
     {
       "rect": [100, 37, 3, 10],
@@ -2985,7 +2989,7 @@
               {"xp": 10000},
               {"sound": 72},
               {
-                "message": "Something heavy is coming down the king's stair. The floor shakes with every step!"
+                "message": "Something heavy is coming down the sorcerer-king's stair. The floor shakes with every step!"
               },
               {
                 "when": {
@@ -3010,7 +3014,7 @@
                     {"xp": 10000},
                     {"sound": 72},
                     {
-                      "message": "Something heavy is coming down the king's stair. The floor shakes with every step!"
+                      "message": "Something heavy is coming down the sorcerer-king's stair. The floor shakes with every step!"
                     },
                     {"ambush": "Golem behind"}
                   ]
@@ -3051,11 +3055,27 @@
   "shared": {
     "Keeper inside": "draj-market.json",
     "Cages roll": "draj-market.json",
+    "Golem broken": "draj-villa.json",
     "Robes": "draj-market.json",
     "Hideout roll": "draj-market.json"
   },
   "external": ["Serf roll"],
-  "items": {"sword": {"base": 1013, "name": "Sword of Draj", "bonus": 2, "value": 3000}},
+  "items": {
+    "moonlight": {"base": 1013, "name": "Moonlight", "icon": "moonlight", "bonus": 3, "value": 62400},
+    "moonscale-chest": {"base": 1033, "name": "Moonscale Chest", "icon": "moonscale-chest", "bonus": 1, "value": 8000},
+    "moonscale-arms": {"base": 1034, "name": "Moonscale Arms", "icon": "moonscale-arms", "bonus": 1, "value": 4000},
+    "moonscale-legs": {"base": 1035, "name": "Moonscale Legs", "icon": "moonscale-legs", "bonus": 1, "value": 4000},
+    "jaguar-helm": {
+      "base": 1033,
+      "name": "Jaguar Helm",
+      "icon": "jaguar-helm",
+      "type": "bone helm",
+      "bonus": 2,
+      "power": 13,
+      "value": 20000
+    },
+    "golem-heart": {"base": 2244, "name": "Golem's Heart", "icon": "golem-heart", "quest": true, "shared": true}
+  },
   "encounter": [
     {"visit": "Day roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Hall priests"},
     {"visit": "Night roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "Hall watch"},
@@ -3090,7 +3110,7 @@
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "That scream was the KING! Out of my way, slave!",
+          "text": "That scream was TECTUKTITLAY! Out of my way, slave!",
           "if": "Basin done",
           "answers": [{"text": "Goodbye."}]
         },
@@ -3103,7 +3123,7 @@
           "text": "Slaves! Who let you into this hall?",
           "answers": [
             {"text": "  We bring meat for the jaguars.", "next": "meat"},
-            {"text": "  Is this where the king lives?", "next": "king"},
+            {"text": "  Is this where Tectuktitlay lives?", "next": "king"},
             {"text": "  Nobody lets us in anywhere.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
           ]
@@ -3231,7 +3251,7 @@
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "The king's screaming up there. I'm not going up. Are you?",
+          "text": "Tectuktitlay's screaming up there. I'm not going up. Are you?",
           "if": "Basin done",
           "answers": [{"text": "Goodbye."}]
         },
@@ -3525,7 +3545,7 @@
       "sight": {"range": 7, "unless": "Met Chimali", "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "We leave tonight. The king will turn the city over to get that thing back!",
+          "text": "We leave tonight. Tectuktitlay will turn the city over to get that thing back!",
           "if": "Basin carried",
           "answers": [{"text": "Goodbye."}]
         },
@@ -3561,7 +3581,7 @@
         },
         {
           "id": "ill",
-          "text": "Something above us is drinking us like water. It started the night the king came home.",
+          "text": "Something above us is drinking us like water. It started the night the sorcerer-king came home.",
           "answers": [
             {"text": "  What's above us?", "next": "above"},
             {"text": "  You're a wizard. Can't you stop it?", "next": "burn"},
@@ -3570,7 +3590,7 @@
         },
         {
           "id": "above",
-          "text": "The king's Crystal Garden. The high templar sleeps in there now! I can't tell you what he's guarding.",
+          "text": "Tectuktitlay's Crystal Garden. The high templar sleeps in there now! I can't tell you what he's guarding.",
           "answers": [
             {"text": "  How do we get up there?", "next": "up"},
             {"text": "  Could you hide it, if we took it?", "next": "hide"},
@@ -3580,7 +3600,7 @@
         },
         {
           "id": "burn",
-          "text": "I could burn that thing to dust from here. I choose not to. The king would notice.",
+          "text": "I could burn that thing to dust from here. I choose not to. Tectuktitlay would notice.",
           "answers": [
             {"text": "  How do we get up there?", "next": "up"},
             {"text": "  What's above us?", "next": "above"},
@@ -3853,9 +3873,9 @@
         },
         {"text": "Go on. He's by the basin.", "if": "Queen betrayed", "answers": [{"text": "Goodbye."}]},
         {
-          "text": "Stop! Nobody goes into the king's garden!",
+          "text": "Stop! Nobody goes into the Crystal Garden!",
           "answers": [
-            {"text": "  The queen is plotting against the king.", "next": "queen", "if": "Met queen"},
+            {"text": "  The queen is plotting against Tectuktitlay.", "next": "queen", "if": "Met queen"},
             {"text": "  Who's in there?", "next": "in"},
             {"text": "  Get out of our way.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
@@ -4000,9 +4020,9 @@
         },
         {"text": "Go on. He's by the basin.", "if": "Queen betrayed", "answers": [{"text": "Goodbye."}]},
         {
-          "text": "Stop! Nobody goes into the king's garden!",
+          "text": "Stop! Nobody goes into the Crystal Garden!",
           "answers": [
-            {"text": "  The queen is plotting against the king.", "next": "queen", "if": "Met queen"},
+            {"text": "  The queen is plotting against Tectuktitlay.", "next": "queen", "if": "Met queen"},
             {"text": "  Who's in there?", "next": "in"},
             {"text": "  Get out of our way.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
@@ -4189,7 +4209,7 @@
         },
         {
           "id": "want",
-          "text": "There is a basin in the garden. It drinks the life out of my city and feeds it to the king. I want it gone.",
+          "text": "There is a basin in the garden. It drinks the life out of my city and feeds it to my husband. I want it gone.",
           "answers": [
             {"text": "  We'll do it. Send the guards away.", "next": "deal"},
             {"text": "  Why do you want it gone?", "next": "why"},
@@ -4309,26 +4329,39 @@
         "name": "Maxtlixoco",
         "class 1": 19,
         "level 1": 15,
-        "hp": 72,
-        "max hp": 72,
-        "rolled hp": 72,
+        "hp": 100,
+        "max hp": 100,
+        "rolled hp": 100,
         "thac0": 12,
         "save death": 5,
         "save wand": 9,
         "save petrify": 8,
         "save breath": 11,
         "save spell": 10,
-        "STR": 14,
-        "base STR": 14,
-        "WIS": 18,
-        "base WIS": 18,
-        "INT": 15,
-        "base INT": 15,
-        "spell set": 7,
+        "STR": 19,
+        "base STR": 19,
+        "DEX": 20,
+        "base DEX": 20,
+        "CON": 18,
+        "base CON": 18,
+        "INT": 16,
+        "base INT": 16,
+        "WIS": 20,
+        "base WIS": 20,
+        "CHA": 16,
+        "base CHA": 16,
         "award": 9000
       },
       "face": 79,
-      "loot": [{"item": "sword"}, 1033, 1034, 1035, 1189],
+      "loot": [
+        {"item": "moonlight"},
+        {"item": "jaguar-helm"},
+        {"item": "moonscale-chest"},
+        {"item": "moonscale-arms"},
+        {"item": "moonscale-legs"},
+        1189
+      ],
+      "spells": [86, 131, 132, 127, 133, 204, 128],
       "sight": {"range": 6, "actions": [{"talk": true}]},
       "talk": [
         {
@@ -4355,7 +4388,7 @@
         },
         {
           "id": "what",
-          "text": "It drinks. The king drinks from it. Stand there a little longer, and he'll drink you, too!",
+          "text": "It drinks. Tectuktitlay drinks from it. Stand there a little longer, and he'll drink you, too!",
           "answers": [
             {
               "text": "  The queen wants your basin gone.",
@@ -4423,25 +4456,38 @@
         "class 1": 19,
         "level 1": 15,
         "hp": 24,
-        "max hp": 72,
-        "rolled hp": 72,
+        "max hp": 100,
+        "rolled hp": 100,
         "thac0": 12,
         "save death": 5,
         "save wand": 9,
         "save petrify": 8,
         "save breath": 11,
         "save spell": 10,
-        "STR": 14,
-        "base STR": 14,
-        "WIS": 18,
-        "base WIS": 18,
-        "INT": 15,
-        "base INT": 15,
-        "spell set": 7,
+        "STR": 19,
+        "base STR": 19,
+        "DEX": 20,
+        "base DEX": 20,
+        "CON": 18,
+        "base CON": 18,
+        "INT": 16,
+        "base INT": 16,
+        "WIS": 20,
+        "base WIS": 20,
+        "CHA": 16,
+        "base CHA": 16,
         "award": 9000
       },
       "face": 79,
-      "loot": [{"item": "sword"}, 1033, 1034, 1035, 1189],
+      "loot": [
+        {"item": "moonlight"},
+        {"item": "jaguar-helm"},
+        {"item": "moonscale-chest"},
+        {"item": "moonscale-arms"},
+        {"item": "moonscale-legs"},
+        1189
+      ],
+      "spells": [86, 131, 132, 127, 133, 204, 128],
       "gear": {}
     },
     {
@@ -4688,6 +4734,10 @@
         "halves 3": 0,
         "award": 9000
       },
+      "loot": [{"item": "golem-heart"}],
+      "killed": {
+        "actions": [{"set": "Golem broken"}, {"message": "The golem breaks apart. One piece of it is still warm."}]
+      },
       "gear": {}
     },
     {
@@ -4722,6 +4772,10 @@
         "halves 2": 0,
         "halves 3": 0,
         "award": 9000
+      },
+      "loot": [{"item": "golem-heart"}],
+      "killed": {
+        "actions": [{"set": "Golem broken"}, {"message": "The golem breaks apart. One piece of it is still warm."}]
       },
       "gear": {}
     },
@@ -4984,7 +5038,7 @@
       "sight": {"range": 6, "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "The king's screaming, and nobody's told us what to do. Are we still washing them?",
+          "text": "Tectuktitlay's screaming, and nobody's told us what to do. Are we still washing them?",
           "if": "Basin done",
           "answers": [
             {"text": "  Go home. It's over.", "next": "home"},
@@ -5040,5 +5094,5 @@
       "gear": {}
     }
   ],
-  "speakers": {"32": "The king"}
+  "speakers": {"32": "Tectuktitlay"}
 }

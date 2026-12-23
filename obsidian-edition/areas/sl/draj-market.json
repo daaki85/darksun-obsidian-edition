@@ -3013,7 +3013,7 @@
     "Keeper roll": {"number": 170, "bit": 3},
     "Pens roll": {"number": 170, "bit": 4},
     "Old master roll": {"number": 170, "bit": 5},
-    "New master roll": {"number": 170, "bit": 6},
+    "Heart forged": {"number": 170, "bit": 6},
     "Pens key": {"number": 170, "bit": 7},
     "Old pens freed": {"number": 170, "bit": 8},
     "Old master dead": {"number": 170, "bit": 9},
@@ -3077,7 +3077,7 @@
                               "actions": [
                                 {"set": "Grate passed"},
                                 {
-                                  "voice": {"face": 90, "text": "There they are! The king wants their hearts!"}
+                                  "voice": {"face": 90, "text": "There they are! Tectuktitlay wants their hearts!"}
                                 },
                                 {"ambush": "Last patrol"}
                               ]
@@ -3120,7 +3120,7 @@
                         "actions": [
                           {
                             "when": {
-                              "ask": "The gate opens on the king's pyramid. Do you go in?",
+                              "ask": "The gate opens on the sorcerer-king's pyramid. Do you go in?",
                               "actions": [{"move": [48, 83, 93]}]
                             }
                           }
@@ -3135,7 +3135,7 @@
             "else": [
               {
                 "when": {
-                  "ask": "The gate opens on the king's pyramid. Do you go in?",
+                  "ask": "The gate opens on the sorcerer-king's pyramid. Do you go in?",
                   "actions": [{"move": [48, 83, 93]}]
                 }
               }
@@ -3243,7 +3243,7 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Avenue guards"}]},
         {
-          "text": "Did you hear that scream? That was the KING! Get inside!",
+          "text": "Did you hear that scream? That was Tectuktitlay himself! Get inside!",
           "if": "Basin done",
           "actions": [{"set": "Guard passed"}],
           "answers": [{"text": "Goodbye."}]
@@ -3381,7 +3381,7 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Gate guards"}]},
         {
-          "text": "Go in, templar. Keep your voice down. The king's awake.",
+          "text": "Go in, templar. Keep your voice down. Tectuktitlay's awake.",
           "if": "Robes",
           "answers": [{"text": "Goodbye."}]
         },
@@ -3389,7 +3389,7 @@
           "text": "Templars only! Get away from the gate!",
           "answers": [{"text": "  What's inside?", "next": "in"}, {"text": "Goodbye."}]
         },
-        {"id": "in", "text": "The king. Do you want to meet him? The last ones didn't come out again."}
+        {"id": "in", "text": "Tectuktitlay. Do you want to meet him? The last ones didn't come out again."}
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90
@@ -3556,7 +3556,7 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Night watch"}]},
         {
-          "text": "Did you hear that scream? That was the KING! Get inside!",
+          "text": "Did you hear that scream? That was Tectuktitlay himself! Get inside!",
           "if": "Basin done",
           "actions": [{"set": "Guard passed"}],
           "answers": [{"text": "Goodbye."}]
@@ -3714,7 +3714,7 @@
               "if": "Sickness known",
               "unless": "Basin done"
             },
-            {"text": "We must go. Goodbye.", "next": "bye"}
+            {"text": "I need to think about it. Goodbye."}
           ]
         },
         {
@@ -3734,7 +3734,7 @@
               "if": "Sickness known",
               "unless": "Basin done"
             },
-            {"text": "We must go. Goodbye.", "next": "bye"}
+            {"text": "I need to think about it. Goodbye."}
           ]
         },
         {
@@ -3754,7 +3754,7 @@
               "if": "Sickness known",
               "unless": "Basin done"
             },
-            {"text": "We must go. Goodbye.", "next": "bye"}
+            {"text": "I need to think about it. Goodbye."}
           ]
         },
         {
@@ -3774,7 +3774,7 @@
               "if": "Sickness known",
               "unless": "Basin done"
             },
-            {"text": "We must go. Goodbye.", "next": "bye"}
+            {"text": "I need to think about it. Goodbye."}
           ]
         },
         {
@@ -3844,7 +3844,7 @@
         },
         {
           "id": "king",
-          "text": "The king. They say he came back changed. The templars won't talk about it, and they're scared to death.",
+          "text": "The sorcerer-king. They say he came back changed. The templars won't talk about it, and they're scared to death.",
           "answers": [
             {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
             {"text": "  Tell me about your father.", "next": "father"},
@@ -3853,7 +3853,7 @@
         },
         {
           "id": "getin",
-          "text": "The gate is for templars. But there's a man who takes meat to the king's jaguars at night. I don't know him.",
+          "text": "The gate is for templars. But there's a man who takes meat to the jaguars at night. I don't know him.",
           "answers": [
             {"text": "  Tell me about your father.", "next": "father"},
             {"text": "We must go. Goodbye.", "next": "bye"}
@@ -3919,7 +3919,7 @@
         {"id": "bye", "text": "Be careful! The guards are jumpy."},
         {
           "id": "basin",
-          "text": "You took it away from the KING? ...Thank you. Now get out of Draj, before he finds out who it was!"
+          "text": "You took it away from TECTUKTITLAY? ...Thank you. Now get out of Draj, before he finds out who it was!"
         }
       ]
     },
@@ -4114,8 +4114,68 @@
         "CON": 14,
         "base CON": 14
       },
+      "talk": [
+        {
+          "text": "Something's humming in your pack. That's obsidian, isn't it? Let me see!",
+          "if": {"has": {"item": "golem-heart"}},
+          "answers": [
+            {"text": "  It came out of a golem.", "next": "golem"},
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "goods", "actions": [{"shop": true}]},
+        {
+          "id": "golem",
+          "text": "You broke a GOLEM? I've cut obsidian for thirty years, and I never held a piece like this!",
+          "answers": [
+            {"text": "  Can you make a weapon out of it?", "next": "mace"},
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "mace",
+          "text": "Only a mace. It's too thick for a blade. But this one won't break!",
+          "answers": [
+            {"text": "  Make it.", "next": "made", "actions": [{"give": {"item": "stoneheart"}}]},
+            {"text": "  What will it cost?", "next": "cost"},
+            {"text": "I need to think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "cost",
+          "text": "Nothing! I keep the chips. People will pay for those.",
+          "answers": [
+            {"text": "  Make it.", "next": "made", "actions": [{"give": {"item": "stoneheart"}}]},
+            {"text": "I need to think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "made",
+          "text": "Then stand back. This gets loud.",
+          "if": {"has": {"item": "stoneheart"}},
+          "actions": [
+            {"take": {"item": "golem-heart"}},
+            {"set": "Heart forged"},
+            {"message": "The smith goes to work. He breaks eleven chisels, and he swears at every one."},
+            {"say": "There! For once, you don't have to buy two."}
+          ]
+        }
+      ],
       "shop": [1013, 1184, 1184, 1022, 1023, 1026, 1189, 1070, 1017, {"item": "smoking-mirror"}, {"item": "maca"}],
-      "sight": {"range": 4, "actions": [{"say": "Obsidian! It breaks, I know. That's why you buy two."}]},
+      "sight": {
+        "range": 4,
+        "actions": [
+          {
+            "when": {
+              "if": {"has": {"item": "golem-heart"}},
+              "actions": [{"say": "Wait! What's in your pack? I can hear it from here!"}],
+              "else": [{"say": "Obsidian! It breaks, I know. That's why you buy two."}]
+            }
+          }
+        ]
+      },
       "face": 20
     },
     {
@@ -4180,14 +4240,14 @@
         {
           "text": "The stores are mine now. You'll get no thanks for it, so don't stand there waiting.",
           "if": "Izel has tally",
-          "answers": [{"text": "  Is the king back?", "next": "king"}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Is Tectuktitlay back?", "next": "king"}, {"text": "Goodbye."}]
         },
         {
           "text": "You're tracking sand on my floor. What do you want?",
           "answers": [
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
             {"text": "  Who hands out the grain?", "next": "grain"},
-            {"text": "  Is the king back?", "next": "king"},
+            {"text": "  Is Tectuktitlay back?", "next": "king"},
             {"text": "Goodbye."}
           ]
         },
@@ -4481,7 +4541,7 @@
         },
         {
           "id": "did",
-          "text": "Nothing! They're slaves. The king wants them, and that's that.",
+          "text": "Nothing! They're slaves. Tectuktitlay wants them, and that's that.",
           "answers": [
             {"text": "  When do they go?", "next": "when"},
             {"text": "  Let them out, or you die.", "next": "fight"},
@@ -5183,12 +5243,12 @@
         {"text": "Don't bother me. I'm waiting for the meat cart.", "answers": [{"text": "Goodbye."}]},
         {
           "id": "whom",
-          "text": "Not out here! That wall belongs to the king.",
+          "text": "Not out here! That wall belongs to Tectuktitlay.",
           "answers": [{"text": "  Lead the way.", "next": "in"}, {"text": "Goodbye."}]
         },
         {
           "id": "you",
-          "text": "I feed the king's jaguars. Nobody ever talks to me. It's the smell.",
+          "text": "I feed the sorcerer-king's jaguars. Nobody ever talks to me. It's the smell.",
           "answers": [{"text": "  People are falling asleep. We'll stop it.", "next": "stop"}, {"text": "Goodbye."}]
         },
         {
@@ -5735,8 +5795,8 @@
   ],
   "external": [
     "Cages roll",
+    "Heart forged",
     "Hideout roll",
-    "New master roll",
     "News",
     "Old master dead",
     "Old master roll",
@@ -5781,6 +5841,8 @@
       "bonus": 2,
       "value": 30000
     },
+    "golem-heart": {"base": 2244, "name": "Golem's Heart", "icon": "golem-heart", "quest": true, "shared": true},
+    "stoneheart": {"base": 30006, "name": "Stoneheart", "icon": "stoneheart", "power": 0, "bonus": 4, "value": 65000},
     "obelisk-gem": {"base": 1349, "name": "Obelisk Gem", "quest": true}
   },
   "obelisk": {"flag": "Obelisk lit", "reply": "Market of Draj.", "name": "the market of Draj", "at": [13, 85]},
