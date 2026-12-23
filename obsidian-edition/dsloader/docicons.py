@@ -22,6 +22,7 @@ from . import art, gff, icons, ravgear, wotrart
 from .files import find_file
 
 ZOOM = 2
+AREA_ART = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "art", "grey-isles", "items", "sl")
 LEDGER = {name: number for name, _, number, _, _ in icons.ICONS}
 # a Loader item's picture under another name: the metal Short Sword, as the other metal weapons are
 RENAMED = {"Short Sword": "metal-short-sword"}
@@ -56,6 +57,10 @@ ICONS: Dict[str, int] = {
     "bone-polearm": 1186, "gythka": 1011, "cahulaks": 1188, "chatkcha": 1010, "bow": 1017, "sling": 1015,
     "staff-sling": 1016,
 }
+
+# The Grey Isles' own items (areaitems.ICONS), drawn from their pictures in art/: their objects are numbered as an
+# installation builds them.
+AREA_ICONS: Dict[str, str] = {"cloak-of-displacement": "displacement-cloak"}
 
 # Wake of the Ravager's items, by the sequel's object (its OJFF's picture): its magic items (their own objects,
 # 600 on and 30000 on) and its plain weapons and chest armour (the picture its items show). Five of its items have
@@ -144,13 +149,18 @@ def _game_file(folder: str, name: str) -> str:
 
 
 def write(game_dir: str, objects_file: str, out_dir: str) -> List[str]:
-    """Each of ICONS into OUT_DIR as NAME.png; the names it couldn't draw."""
+    """Each of ICONS and AREA_ICONS into OUT_DIR as NAME.png; the names it couldn't draw."""
     with open(objects_file, "rb") as f:
         chunks = gff.read_gff(f.read())
     with open(_game_file(game_dir, "GPLDATA.GFF"), "rb") as f:
         palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1)])
     os.makedirs(out_dir, exist_ok=True)
     missing = []
+    for name, picture in sorted(AREA_ICONS.items()):
+        with open(os.path.join(AREA_ART, picture + ".chunk"), "rb") as f:
+            rows = icons.decode(f.read())
+        with open(os.path.join(out_dir, name + ".png"), "wb") as f:
+            f.write(png(rows, palette))
     for name, obj in sorted(ICONS.items()):
         rows = rows_of(chunks, obj)
         if rows is None:

@@ -1335,6 +1335,8 @@ class RavGameData(game.GameData):
                 reach *= 2
         return reach or 1
 
+    DISPLACEMENT_POWER, DISPLACEMENT_WORD = 250, RAV_ITEM_POWER  # (SL's displaced, by the sequel's numbers)
+
     def save_protection(self, creature: int, spell: int) -> List[Tuple[int, str]]:
         """What DSCLOG2's PROT_SAVE (site 44, first in the save modifiers) adds: the better ring of
         protection's plus, a cloak of protection's without magical or metal armour or a shield in a hand,
@@ -1363,7 +1365,7 @@ class RavGameData(game.GameData):
             out.append((cloak, "Cloak of Protection"))
         if robe >= 2 or robe == 1 and spell <= RAV_SPELL_LAST:
             out.append((1, "Dusk Robe" if robe >= 3 else "Veiled Robe" if robe == 2 else "Ashen Robe"))
-        return out
+        return out + self.displaced(creature)
 
     def save_gear(self, creature: int) -> List[Tuple[int, str]]:
         """The sequel's own (save_protection, by its item numbers; SL's would find none, #545) for no
