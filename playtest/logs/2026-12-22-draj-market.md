@@ -1,6 +1,7 @@
 # Draj's market: its people, the guards and the alarm
 
-2026-12-22, Shattered Lands in DOSBox from `pens-after-arena`, `obsidian-edition/draj/areas/sl/` copied into
+2026-12-22, Shattered Lands in DOSBox from `pens-after-arena`, Draj's layouts
+([now in `areas/sl/`](../../obsidian-edition/areas/sl/DRAJ.md), then in a folder of their own) copied into
 `areas/sl/` for the play and taken out after it. The win was faked in memory (`gameflags.py 138=1`, autosave off,
 nothing saved). Fights were cut short (foes to 1 HP, the party healed), so how hard they are wasn't judged.
 

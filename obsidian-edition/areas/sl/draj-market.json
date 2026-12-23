@@ -3013,7 +3013,7 @@
     "Keeper roll": {"number": 170, "bit": 3},
     "Pens roll": {"number": 170, "bit": 4},
     "Old master roll": {"number": 170, "bit": 5},
-    "New master roll": {"number": 170, "bit": 6},
+    "Heart forged": {"number": 170, "bit": 6},
     "Pens key": {"number": 170, "bit": 7},
     "Old pens freed": {"number": 170, "bit": 8},
     "Old master dead": {"number": 170, "bit": 9},
@@ -3077,7 +3077,7 @@
                               "actions": [
                                 {"set": "Grate passed"},
                                 {
-                                  "voice": {"face": 90, "text": "There they are! The king wants their hearts!"}
+                                  "voice": {"face": 90, "text": "There they are! Tectuktitlay wants their hearts!"}
                                 },
                                 {"ambush": "Last patrol"}
                               ]
@@ -3120,7 +3120,7 @@
                         "actions": [
                           {
                             "when": {
-                              "ask": "The gate opens on the king's pyramid. Do you go in?",
+                              "ask": "The gate opens on the sorcerer-king's pyramid. Do you go in?",
                               "actions": [{"move": [48, 83, 93]}]
                             }
                           }
@@ -3135,7 +3135,7 @@
             "else": [
               {
                 "when": {
-                  "ask": "The gate opens on the king's pyramid. Do you go in?",
+                  "ask": "The gate opens on the sorcerer-king's pyramid. Do you go in?",
                   "actions": [{"move": [48, 83, 93]}]
                 }
               }
@@ -3243,7 +3243,7 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Avenue guards"}]},
         {
-          "text": "Did you hear that scream? That was the KING! Get inside!",
+          "text": "Did you hear that scream? That was Tectuktitlay himself! Get inside!",
           "if": "Basin done",
           "actions": [{"set": "Guard passed"}],
           "answers": [{"text": "Goodbye."}]
@@ -3260,11 +3260,11 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Keep moving! Nobody stands about here.",
+          "text": "Keep moving! Nobody stands around here.",
           "if": "Guard passed",
           "answers": [
             {"text": "  Why are there so few of you?", "next": "few"},
-            {"text": "  What's wrong at the pyramid?", "next": "pyramid"},
+            {"text": "  Is something wrong in the city?", "next": "pyramid"},
             {"text": "Goodbye."}
           ]
         },
@@ -3302,12 +3302,13 @@
         {
           "id": "few",
           "text": "The rest marched out to burn some villages. The slaves there killed them! SLAVES!",
-          "answers": [{"text": "  What's wrong at the pyramid?", "next": "pyramid"}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
         {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]}
     },
     {
       "at": [1232, 672, 213],
@@ -3342,7 +3343,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Avenue guards"]}]}
     },
     {
       "at": [1280, 208, 213],
@@ -3381,7 +3383,7 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Gate guards"}]},
         {
-          "text": "Go in, templar. Keep your voice down. The king's awake.",
+          "text": "Go in, templar. Keep your voice down. Tectuktitlay's awake.",
           "if": "Robes",
           "answers": [{"text": "Goodbye."}]
         },
@@ -3389,10 +3391,11 @@
           "text": "Templars only! Get away from the gate!",
           "answers": [{"text": "  What's inside?", "next": "in"}, {"text": "Goodbye."}]
         },
-        {"id": "in", "text": "The king. Do you want to meet him? The last ones didn't come out again."}
+        {"id": "in", "text": "Tectuktitlay. Do you want to meet him? The last ones didn't come out again."}
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]}
     },
     {
       "at": [1376, 208, 213],
@@ -3427,7 +3430,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Gate guards"]}]}
     },
     {
       "at": [1632, 608, 213],
@@ -3466,15 +3470,15 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Post guards"}]},
         {
-          "text": "Go on in. She's in a good mood. I've never seen that before!",
+          "text": "Go on in. Izel's in a good mood. I've never seen that before!",
           "if": "Izel has tally",
           "answers": [{"text": "Goodbye."}]
         },
         {
           "text": "Leave your trouble outside. The templar's in a foul mood today.",
           "answers": [
-            {"text": "  What is she angry about?", "next": "mood", "unless": "Grain opened"},
-            {"text": "  What is she angry about?", "next": "empty", "if": "Grain opened"},
+            {"text": "  What is the templar angry about?", "next": "mood", "unless": "Grain opened"},
+            {"text": "  What is the templar angry about?", "next": "empty", "if": "Grain opened"},
             {"text": "Goodbye."}
           ]
         },
@@ -3482,7 +3486,8 @@
         {"id": "mood", "text": "Her bread, same as me! We get half of what we got last month."}
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]}
     },
     {
       "at": [1712, 608, 213],
@@ -3517,7 +3522,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Post guards"]}]}
     },
     {
       "at": [1344, 960, 213],
@@ -3556,7 +3562,7 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Night watch"}]},
         {
-          "text": "Did you hear that scream? That was the KING! Get inside!",
+          "text": "Did you hear that scream? That was Tectuktitlay himself! Get inside!",
           "if": "Basin done",
           "actions": [{"set": "Guard passed"}],
           "answers": [{"text": "Goodbye."}]
@@ -3573,11 +3579,11 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Keep moving! Nobody stands about here.",
+          "text": "Keep moving! Nobody stands around here.",
           "if": "Guard passed",
           "answers": [
             {"text": "  Why are there so few of you?", "next": "few"},
-            {"text": "  What's wrong at the pyramid?", "next": "pyramid"},
+            {"text": "  Is something wrong in the city?", "next": "pyramid"},
             {"text": "Goodbye."}
           ]
         },
@@ -3586,7 +3592,7 @@
           "answers": [
             {"text": "  Our master wants his pulque.", "next": "bread"},
             {"text": "  Here's 20 ceramic. You never saw us.", "next": "bribe", "if": {"purse": 20}},
-            {"text": "  We don't have a master.", "next": "free"},
+            {"text": "  Whatever we like. We don't have a master.", "next": "free"},
             {"text": "We're leaving. Goodbye.", "next": "go"}
           ]
         },
@@ -3619,12 +3625,13 @@
         {
           "id": "few",
           "text": "The rest marched out to burn some villages. The slaves there killed them! SLAVES!",
-          "answers": [{"text": "  What's wrong at the pyramid?", "next": "pyramid"}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Is something wrong in the city?", "next": "pyramid"}, {"text": "Goodbye."}]
         },
         {"id": "pyramid", "text": "Nothing's wrong! Who told you that? Get back to work!"}
       ],
       "sight": {"range": 6, "unless": "Guard passed", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]}
     },
     {
       "at": [1312, 992, 213],
@@ -3659,7 +3666,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Night watch"]}]}
     },
     {
       "at": [992, 400, 208],
@@ -3668,30 +3676,30 @@
       "face": 57,
       "talk": [
         {
-          "text": "They're waking up! All down the street, all at once! What did you DO?",
+          "text": "They're waking up! All down the street, all at once! Was that you?",
           "if": "Basin done",
           "answers": [
-            {"text": "  A basin was drinking their lives. It's gone.", "next": "basin"},
+            {"text": "  A basin drank their lives. It's gone now.", "next": "basin"},
             {
               "text": "  Have you heard about your father?",
               "next": "f-izel",
-              "if": ["Balint gone", "Izel has tally"]
+              "if": ["Met Ylakez", "Balint gone", "Izel has tally"]
             },
             {
               "text": "  Have you heard about your father?",
               "next": "f-asked",
-              "if": ["Balint dead", "Grain asked"]
+              "if": ["Met Ylakez", "Balint dead", "Grain asked"]
             },
             {
               "text": "  Have you heard about your father?",
               "next": "f-dead",
-              "if": "Balint dead",
+              "if": ["Met Ylakez", "Balint dead"],
               "unless": "Grain asked"
             },
             {
               "text": "  Have you heard about your father?",
               "next": "f-ran",
-              "if": "Balint gone",
+              "if": ["Met Ylakez", "Balint gone"],
               "unless": ["Balint dead", "Izel has tally"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
@@ -3699,8 +3707,8 @@
         },
         {
           "id": "f-izel",
-          "text": "They say Izel took him, and he's alive. That's more than he deserved! The street has bread today. Thank you.",
-          "if": ["Balint gone", "Izel has tally"],
+          "text": "They say Izel took my father, and he's alive. That's more than he deserved! The street has bread today. Thank you.",
+          "if": ["Met Ylakez", "Balint gone", "Izel has tally"],
           "answers": [
             {
               "text": "  What's wrong in the city?",
@@ -3719,8 +3727,8 @@
         },
         {
           "id": "f-asked",
-          "text": "I heard. I asked you not to, if you could help it. ...There's bread today. I'll try to think about that.",
-          "if": ["Balint dead", "Grain asked"],
+          "text": "I heard about my father. I asked you not to, if you could help it. ...There's bread today. I'll try to think about that.",
+          "if": ["Met Ylakez", "Balint dead", "Grain asked"],
           "answers": [
             {
               "text": "  What's wrong in the city?",
@@ -3740,7 +3748,7 @@
         {
           "id": "f-dead",
           "text": "My father's dead, then. I don't know what to feel. There's bread in the street, at least.",
-          "if": "Balint dead",
+          "if": ["Met Ylakez", "Balint dead"],
           "answers": [
             {
               "text": "  What's wrong in the city?",
@@ -3760,7 +3768,7 @@
         {
           "id": "f-ran",
           "text": "I carried home a whole sack! Everybody did! My father ran, and nobody knows where.",
-          "if": "Balint gone",
+          "if": ["Met Ylakez", "Balint gone"],
           "answers": [
             {
               "text": "  What's wrong in the city?",
@@ -3783,7 +3791,7 @@
           "answers": [
             {"text": "  What's wrong in the city?", "next": "sick", "unless": "Sickness known"},
             {"text": "  Who falls sick?", "next": "near", "if": "Sickness known"},
-            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
             {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
             {"text": "Not yet. Goodbye."}
           ]
@@ -3802,7 +3810,8 @@
           "text": "Shut the door! You're the ones who beat the army, aren't you?",
           "actions": [{"set": "Met Ylakez"}],
           "answers": [
-            {"text": "  Yes. Who are you?", "next": "who"},
+            {"text": "  Yes. Who are you?", "next": "who", "unless": "Balint gone"},
+            {"text": "  Yes. Who are you?", "next": "who-was", "if": "Balint gone"},
             {"text": "  Your man found us. What's wrong here?", "next": "sick", "if": "News"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3812,7 +3821,15 @@
           "text": "I'm Ylakez. My father is Balint, the templar who hands out the grain. He threw me out for freeing slaves.",
           "answers": [
             {"text": "  What's wrong in the city?", "next": "sick"},
-            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "who-was",
+          "text": "I'm Ylakez. My father was Balint, the templar who handed out the grain. He threw me out for freeing slaves.",
+          "answers": [
+            {"text": "  What's wrong in the city?", "next": "sick"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -3822,13 +3839,13 @@
           "answers": [
             {"text": "  Who falls sick?", "next": "near"},
             {"text": "  Is it a plague?", "next": "plague"},
-            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
         {
           "id": "plague",
-          "text": "I thought so, too. But I've sat with them for nine days, and I'm not sick.",
+          "text": "I thought so, too. But I've sat with them since it started, and I'm not sick.",
           "answers": [{"text": "  Who falls sick?", "next": "near"}, {"text": "We must go. Goodbye.", "next": "bye"}]
         },
         {
@@ -3838,24 +3855,24 @@
           "answers": [
             {"text": "  What's in the pyramid?", "next": "king"},
             {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
-            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
         {
           "id": "king",
-          "text": "The king. They say he came back changed. The templars won't talk about it, and they're scared to death.",
+          "text": "The sorcerer-king. They say he came back changed. The templars won't talk about it, and they're scared to death.",
           "answers": [
             {"text": "  How can we get into the pyramid?", "next": "getin", "if": "Sickness known"},
-            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
         {
           "id": "getin",
-          "text": "The gate is for templars. But there's a man who takes meat to the king's jaguars at night. I don't know him.",
+          "text": "The gate is for templars. But there's a man who takes meat to the jaguars at night. I don't know him.",
           "answers": [
-            {"text": "  Tell me about your father.", "next": "father"},
+            {"text": "  Tell me about your father.", "next": "father", "unless": "Balint gone"},
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -3919,7 +3936,7 @@
         {"id": "bye", "text": "Be careful! The guards are jumpy."},
         {
           "id": "basin",
-          "text": "You took it away from the KING? ...Thank you. Now get out of Draj, before he finds out who it was!"
+          "text": "You took it from the sorcerer-king? ...Thank you. Now get out of Draj, before he finds out who it was!"
         }
       ]
     },
@@ -3996,7 +4013,7 @@
           "text": "Welcome to the Headless Giant! There's pulque, and there's more pulque.",
           "answers": [
             {"text": "  A jar of pulque. (2 ceramic)", "next": "jar", "if": {"purse": 2}},
-            {"text": "  Pehtucl sent us for some money.", "next": "money", "if": {"fact": 551}},
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}},
             {"text": "  Where's the giant?", "next": "giant"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
@@ -4015,10 +4032,10 @@
         },
         {
           "id": "money",
-          "text": "Pehtucl sent you? He owes me for nine jars! Are you here to pay?",
-          "answers": [{"text": "  He said you had 5,000 for us!", "next": "five"}, {"text": "Goodbye."}]
+          "text": "Pehtucl?! He owes me for nine jars! Are you here to pay?",
+          "answers": [{"text": "  He said there was money here!", "next": "five"}, {"text": "Goodbye."}]
         },
-        {"id": "five", "text": "5,000?! Ha ha ha! If I had that, would I be standing here?"},
+        {"id": "five", "text": "Money?! Ha ha ha! If I had any, would I be standing here?"},
         {
           "id": "giant",
           "text": "We only ever had the head. The rats got it.",
@@ -4030,12 +4047,12 @@
         },
         {
           "id": "up",
-          "text": "My cook's up! He came in shouting about the mess. I've never been so happy!",
+          "text": "My doorman's up! He came in shouting and threw out two drunks. I've never been so happy!",
           "answers": [{"text": "Goodbye."}]
         },
         {
           "id": "cook",
-          "text": "My cook. I shake him, and I shout at him, and he just lies there. Three days now!",
+          "text": "My doorman. I shake him, and I shout at him, and he just lies there. Three days now!",
           "answers": [{"text": "Goodbye."}]
         }
       ],
@@ -4086,7 +4103,7 @@
         },
         {
           "id": "sick",
-          "text": "Not here. My sister lives up by the temple wall. She fell asleep nine days ago, and she's still asleep.",
+          "text": "Not here. My sister lives up by the temple wall. She fell asleep six days ago, and she's still asleep.",
           "answers": [{"text": "Goodbye."}]
         }
       ],
@@ -4114,8 +4131,68 @@
         "CON": 14,
         "base CON": 14
       },
+      "talk": [
+        {
+          "text": "That's obsidian humming in there, isn't it? Let me see!",
+          "if": {"has": {"item": "golem-heart"}},
+          "answers": [
+            {"text": "  It came out of a golem.", "next": "golem"},
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "goods", "actions": [{"shop": true}]},
+        {
+          "id": "golem",
+          "text": "Out of a golem? I've cut obsidian for thirty years, and I never held a piece like this!",
+          "answers": [
+            {"text": "  Can you make a weapon out of it?", "next": "mace"},
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "mace",
+          "text": "Only a mace. It's too thick for a blade. But this one won't break!",
+          "answers": [
+            {"text": "  Make it.", "next": "made", "actions": [{"give": {"item": "stoneheart"}}]},
+            {"text": "  What will it cost?", "next": "cost"},
+            {"text": "I need to think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "cost",
+          "text": "Nothing! I keep the chips. People will pay for those.",
+          "answers": [
+            {"text": "  Make it.", "next": "made", "actions": [{"give": {"item": "stoneheart"}}]},
+            {"text": "I need to think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "made",
+          "text": "Then stand back. This gets loud.",
+          "if": {"has": {"item": "stoneheart"}},
+          "actions": [
+            {"take": {"item": "golem-heart"}},
+            {"set": "Heart forged"},
+            {"message": "The smith goes to work. He breaks eleven chisels, and he swears at every one."},
+            {"say": "There! That's the best thing I ever made, and I can't even sell it."}
+          ]
+        }
+      ],
       "shop": [1013, 1184, 1184, 1022, 1023, 1026, 1189, 1070, 1017, {"item": "smoking-mirror"}, {"item": "maca"}],
-      "sight": {"range": 4, "actions": [{"say": "Obsidian! It breaks, I know. That's why you buy two."}]},
+      "sight": {
+        "range": 4,
+        "actions": [
+          {
+            "when": {
+              "if": {"has": {"item": "golem-heart"}},
+              "actions": [{"say": "Wait! What's in your pack? I can hear it from here!"}],
+              "else": [{"say": "Obsidian! It breaks, I know. That's why you buy two."}]
+            }
+          }
+        ]
+      },
       "face": 20
     },
     {
@@ -4180,14 +4257,15 @@
         {
           "text": "The stores are mine now. You'll get no thanks for it, so don't stand there waiting.",
           "if": "Izel has tally",
-          "answers": [{"text": "  Is the king back?", "next": "king"}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Is Tectuktitlay back?", "next": "king"}, {"text": "Goodbye."}]
         },
         {
           "text": "You're tracking sand on my floor. What do you want?",
           "answers": [
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
-            {"text": "  Who hands out the grain?", "next": "grain"},
-            {"text": "  Is the king back?", "next": "king"},
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {"text": "  Who hands out the grain?", "next": "nobody", "if": "Balint gone"},
+            {"text": "  Is Tectuktitlay back?", "next": "king"},
             {"text": "Goodbye."}
           ]
         },
@@ -4195,6 +4273,10 @@
           "id": "grain",
           "text": "Balint. He never lets the rest of us forget it.",
           "answers": [{"text": "  You don't like him.", "next": "like"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "nobody",
+          "text": "Nobody, now! Balint's stores are empty, and they want ME to fill them. Get out!"
         },
         {
           "id": "like",
@@ -4215,7 +4297,7 @@
         },
         {
           "id": "feed",
-          "text": "Some of it. The rest goes where I say. Now leave, and forget you were ever here.",
+          "text": "Some of it. The rest goes where I say. Now get out of my post!",
           "actions": [{"message": "The party gains 5,000 experience points!"}, {"xp": 5000}]
         }
       ]
@@ -4466,7 +4548,7 @@
       "talk": [
         {"text": "There they are! Kill them!", "if": "Alarm", "actions": [{"fight": "Pen guards"}]},
         {
-          "text": "They got out in the night! The templars say one of us fell asleep. It wasn't ME!",
+          "text": "They got out! The templars say one of us fell asleep. It wasn't ME!",
           "if": "Pen freed",
           "answers": [{"text": "Goodbye."}]
         },
@@ -4481,7 +4563,7 @@
         },
         {
           "id": "did",
-          "text": "Nothing! They're slaves. The king wants them, and that's that.",
+          "text": "Nothing! They're slaves. Tectuktitlay wants them, and that's that.",
           "answers": [
             {"text": "  When do they go?", "next": "when"},
             {"text": "  Let them out, or you die.", "next": "fight"},
@@ -4506,7 +4588,8 @@
         }
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1408, 1392, 213],
@@ -4541,7 +4624,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1488, 1264, 213],
@@ -4576,7 +4660,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1488, 1456, 213],
@@ -4611,7 +4696,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pen guards"]}]}
     },
     {
       "at": [1408, 1344, 213],
@@ -4680,7 +4766,8 @@
         }
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
-      "face": 90
+      "face": 90,
+      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]}
     },
     {
       "at": [1408, 1376, 213],
@@ -4715,7 +4802,8 @@
           {"clear": "Raised by day"},
           {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
         ]
-      }
+      },
+      "attacked": {"actions": [{"fight": ["self", "Pen watch"]}]}
     },
     {
       "at": [1472, 1360, 126],
@@ -4863,7 +4951,7 @@
                       {"remove": [90, 84]},
                       {"set": "Pen freed"},
                       {"leave": "Pen captives"},
-                      {"message": "They run for the dyers' alley. The last one turns and lifts a hand."},
+                      {"message": "The captives run for the dyers' alley. The last one turns and waves."},
                       {"message": "The party gains 5,000 experience points!"},
                       {"xp": 5000}
                     ]
@@ -4917,22 +5005,14 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "He ran! In his nightshirt! I laughed so hard I fell off my stool.",
+          "text": "My father ran! In his nightshirt! I laughed so hard I fell off my stool.",
           "if": "Balint gone",
-          "answers": [
-            {
-              "text": "  Can you get us past the gate guards?",
-              "next": "robes",
-              "if": "Sickness known",
-              "unless": ["Robes", "Basin done"]
-            },
-            {"text": "Goodbye."}
-          ]
+          "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Come by day, when he's out in the stores. And keep your voice down!",
+          "text": "Come by day, when my father's out in the stores. And keep your voice down!",
           "if": "Cuetzal told",
-          "unless": "Tally",
+          "unless": "Tally found",
           "answers": [
             {
               "text": "  Can you get us past the gate guards?",
@@ -4945,7 +5025,7 @@
         },
         {
           "text": "You have it? Good. I never saw you. I'm very drunk.",
-          "if": "Cuetzal told",
+          "if": ["Cuetzal told", "Tally"],
           "answers": [
             {
               "text": "  Can you get us past the gate guards?",
@@ -4955,6 +5035,11 @@
             },
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "text": "It's gone from the chest? Good. Don't tell me where. I'm very drunk.",
+          "if": "Cuetzal told",
+          "answers": [{"text": "Goodbye."}]
         },
         {
           "text": "Sit down! Nobody ever sits with me. It's the robe, isn't it?",
@@ -5048,7 +5133,8 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [1184]
+      "loot": [1184],
+      "attacked": {"actions": [{"fight": ["self", "Knives"]}]}
     },
     {
       "at": [1760, 1024, 206],
@@ -5078,10 +5164,11 @@
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "There they are! Balint wants his 2,000 ceramic back. We get to keep the rest!",
+          "text": "Balint wants his 2,000 ceramic back! We get to keep the rest!",
           "actions": [{"fight": "Knives"}]
         }
-      ]
+      ],
+      "attacked": {"actions": [{"fight": ["self", "Knives"]}]}
     },
     {
       "at": [1728, 1056, 206],
@@ -5106,7 +5193,8 @@
         "base DEX": 17
       },
       "killed": {"unless": "Knives done", "actions": [{"set": "Knives done"}]},
-      "loot": [1184]
+      "loot": [1184],
+      "attacked": {"actions": [{"fight": ["self", "Knives"]}]}
     },
     {
       "at": [1216, 224, 232],
@@ -5163,6 +5251,11 @@
           "answers": [{"text": "  Tell me about the pen.", "next": "ask"}, {"text": "Not yet. Goodbye."}]
         },
         {
+          "text": "Everybody's awake! The jaguars, too. They've been roaring since the scream.",
+          "if": "Basin done",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "You're asking who falls asleep. Why do you care?",
           "if": "Sickness known",
           "answers": [
@@ -5175,7 +5268,7 @@
           "text": "The woman by the templars' post is eating tonight. She told me who paid. Why did you do it?",
           "if": "Fed the hungry",
           "answers": [
-            {"text": "  She was hungry.", "next": "stop"},
+            {"text": "  She was hungry.", "next": "hungry"},
             {"text": "  Who are you?", "next": "you"},
             {"text": "Goodbye."}
           ]
@@ -5183,17 +5276,27 @@
         {"text": "Don't bother me. I'm waiting for the meat cart.", "answers": [{"text": "Goodbye."}]},
         {
           "id": "whom",
-          "text": "Not out here! That wall belongs to the king.",
+          "text": "Not out here! That wall belongs to Tectuktitlay.",
           "answers": [{"text": "  Lead the way.", "next": "in"}, {"text": "Goodbye."}]
         },
         {
           "id": "you",
-          "text": "I feed the king's jaguars. Nobody ever talks to me. It's the smell.",
+          "text": "I feed the sorcerer-king's jaguars. People smell me coming and walk the other way.",
           "answers": [{"text": "  People are falling asleep. We'll stop it.", "next": "stop"}, {"text": "Goodbye."}]
         },
         {
           "id": "stop",
           "text": "Then show me. There's a pen by the south gate, full of people for the temple. One of them's my friend.",
+          "actions": [{"set": "Met Xicotencatl"}],
+          "answers": [
+            {"text": "  We'll get them out.", "next": "ask"},
+            {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "hungry",
+          "text": "Other people need help, too. There's a pen by the south gate. One of the people in it is my friend.",
           "actions": [{"set": "Met Xicotencatl"}],
           "answers": [
             {"text": "  We'll get them out.", "next": "ask"},
@@ -5735,8 +5838,8 @@
   ],
   "external": [
     "Cages roll",
+    "Heart forged",
     "Hideout roll",
-    "New master roll",
     "News",
     "Old master dead",
     "Old master roll",
@@ -5759,6 +5862,7 @@
     "Balint dead": "draj-villa.json",
     "Knives done": "draj-villa.json",
     "Izel has tally": "draj-villa.json",
+    "Tally found": "draj-villa.json",
     "House hostile": "draj-villa.json",
     "Ydris dead": "draj-villa.json"
   },
@@ -5781,6 +5885,8 @@
       "bonus": 2,
       "value": 30000
     },
+    "golem-heart": {"base": 2244, "name": "Golem's Heart", "icon": "golem-heart", "quest": true, "shared": true},
+    "stoneheart": {"base": 30006, "name": "Stoneheart", "icon": "stoneheart", "power": 0, "bonus": 4, "value": 65000},
     "obelisk-gem": {"base": 1349, "name": "Obelisk Gem", "quest": true}
   },
   "obelisk": {"flag": "Obelisk lit", "reply": "Market of Draj.", "name": "the market of Draj", "at": [13, 85]},

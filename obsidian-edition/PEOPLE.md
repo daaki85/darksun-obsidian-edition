@@ -7,8 +7,9 @@ each one's switch, without the story.*
 The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what Dinos and
 the Trustee say of them, the champions' bout, the cooked vulture, Legcrusher at the fountain and the weapons
 Kurzak sells. On the road to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma and the
-Old Watcher; past them, [the people of the Isles](#on-the-grey-isles). All but Legcrusher's scene, Kurzak's
-weapons and the Grey Isles have a switch in the Options tab's **New content** section, on by default. People and
+Old Watcher; past them, [the people of the Isles](#on-the-grey-isles). After the last battle come [the people of
+Draj](#the-city-of-draj). All but Legcrusher's scene, Kurzak's weapons, the Grey Isles and Draj have a switch in
+the Options tab's **New content** section, on by default. People and
 the bout count from the next start, in places not yet visited; a saved game keeps what it already has.
 
 *In Wake of the Ravager* (the sequel): these people and scenes are Shattered Lands' story, so it has none of
@@ -32,6 +33,9 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
   - [The Old Watcher](#the-old-watcher)
 - [On the Grey Isles](#on-the-grey-isles)
   - [The way through the Isles](#the-way-through-the-isles)
+- [The City of Draj](#the-city-of-draj)
+  - [Maxtlixoco and what he fights with](#maxtlixoco-and-what-he-fights-with)
+  - [The way through Draj](#the-way-through-draj)
 
 ## Celgor
 
@@ -330,7 +334,7 @@ at it. Hear him out and say "We'll tell Hadra you're alive." for **1,000 XP** (o
 cord**. With a full pack he can't hand it over, and offers it again the next time; he gives one cord,
 never a second.
 
-Bring the cord to Hadra ("We found Toma. He sent this.") for her salt money, **300 ceramic**, and **1,500
+Bring the cord to Hadra ("He's at the cliff. He says to stay away.") for her salt money, **300 ceramic**, and **1,500
 XP**. She leaves at once for the Cliff, whatever Toma said, and Garr keeps the camp. On the Cliff she waits
 by Toma and asks the party to find a cure for his bite from the tunnel's lamp keeper. The Journal's "Hadra's
 brother" ends on her plea. The Druid's cure, brought back to Toma, ends in the Journal's "Toma's arm" (3,000
@@ -439,3 +443,124 @@ speaks to it again.
     in a trapped chest in the same maze.
 13. **The peace.** See the matriarch again. The shaman is with her. Settle it for **10,000 XP** and
     Ironbulwark.
+
+## The City of Draj
+
+Always on, with no switch, in every Shattered Lands game started from the Loader, once the last battle is won
+([the City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj); where its items are: [Items](ITEMS.md)). The
+Journal keeps its quests under "The city of Draj".
+
+How it works:
+[the design record](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/areas/sl/DRAJ.md).
+
+- **The serf** in Teaquetzl walked five days to find the party. His brother is one of those who won't wake. He
+  names the drain in the fields, the green pipe in the sewers and Ylakez, who sent him.
+- **Ylakez** hides in the back of the weavers' house, west of the market's avenue. She is the daughter of the
+  templar Balint, who threw her out for freeing slaves, and she sits with the sleepers. She has worked out that
+  those closest to the pyramid fall asleep first.
+- **The market's traders**, by day: the **Obsidian Smith**, with obsidian arms, a bow, leather, a wooden shield,
+  the Smoking Mirror and the Maca; the **Cloak Seller**, with a Cloak of Arachnida and a Cloak of Protection +2;
+  and the **Fruit Seller**. The **potter** knows what became of the obelisk's gem.
+- **Izel** keeps the templars' post on the east side by day. She can't stand Balint, who makes her wait in line
+  for her own bread.
+- **Cuetzal**, Ylakez's brother, drinks at the **Headless Giant**, the pulque house in the north-west, by night.
+  By day he counts sacks in Balint's office. He knows how much grain his father hides, and he can lend the party
+  templars' robes.
+- **Xicotencatl** feeds the sorcerer-king's jaguars. He waits by the temple gate at night, and he can walk the
+  party in.
+- **The captives**: four in the pen by the south gate, four in the old slave pens and four in the pyramid. Each
+  four set free is worth **5,000 XP**.
+- **Pehtucl** runs the old slave pens again, whatever the party did to him. If they killed him, the
+  sorcerer-king raised him from the dead, and he remembers every moment of it.
+- **Ydris** looks after House Tsalaxa's villa for his brother, the patriarch of the Isles. He sits by the pool
+  by day and in his study by night, with two half-giants. He has a tunnel out of the city, for a price.
+- **Balint** hands out the city's grain by the fistful from stores beside the villa, and hides enough for a
+  year.
+- **Tlotipec** teaches the Way, the arts of the mind, to slaves and guards in a hidden room of the villa, at
+  night.
+- **The Veiled Alliance** hides under the pyramid's jaguar cages, behind its kitchen: **Chimali**, a wizard who
+  holds back her spells; **Cocoton**, a mul who carries the sick; and **Nauhyotl**, who has a gold coin he is
+  ashamed of.
+- **Queen Tionaca** has a room off the long passage on the pyramid's east side. She wants her husband weak.
+- **Maxtlixoco**, the high templar, eats and sleeps in the Crystal Garden and never leaves it.
+- **Tectuktitlay** himself is only heard. The bars on his stair can't be opened.
+
+### Maxtlixoco and what he fights with
+
+He is a 15th-level templar with 100 hit points, worth **9,000 XP**. He wields Moonlight, which is stronger at
+night, and wears Moonscale and the Jaguar Helm, whose Blur makes him hard to hit. His spells are Hold Person,
+Flame Strike, Insect Plague, Ironskin, Harm, and Cure and Cause Critical Wounds. An Elite Guard, a Jaguar
+Warrior and two Moon Priests, who cast too, stand by the basin with him, and the Jaguar Warriors still alive on
+the stair and at the garden's east door join in. It is the chapter's hardest fight. In test plays of an earlier
+form of it, parties of four at levels 8 to 12, with their weapons alone, lost half to two thirds of their hit
+points, and parties of two or three lost it.
+
+The basin's bowl turns on its foot, and it drinks from whoever stands under its lip. Turned on Maxtlixoco, it
+leaves him 24 hit points (and hurts the party for a few). The queen tells how. Without her it takes a psionicist
+or a preserver in the party.
+
+When the basin is dealt with and Maxtlixoco and his priests are dead, Tectuktitlay sends an **obsidian golem**
+down his stair with two Elite Guards: 96 hit points, AC 4, one blow of 4d10 a round, **9,000 XP**. Only weapons
+of +1 or better hurt it. Poison, charms and spells that hold do nothing to it.
+
+### The way through Draj
+
+**Spoilers:** the whole chapter in order, for a party that is stuck. The XP is what each deed gives, beside the
+fights. Most of it can be done in any order, and only the basin has to be.
+
+1. **In.** Hear the serf in Teaquetzl, then take the drain in the fields down to the sewers. Climb the pipe that
+   runs green, or come from the arena down to the old slave pens and through their grate. The avenue's guards
+   ask who the party belongs to: say the master sent you to buy bread, or pay 20 ceramic.
+2. **Ylakez.** Tell the weaver the party is looking for her. Ask what's wrong in the city, then who falls sick.
+   She answers about the pyramid after that.
+3. **The pen by the south gate.** Come after dark and tell its two guards that the temple sent you. They walk
+   off. Pull the pegs from the gate (**5,000 XP**). By day its four guards must be fought.
+4. **The old slave pens.** Pehtucl has the key to the captives' chains, for 1,000 ceramic, or 2,000 if the party
+   killed him before. He takes the money and calls the guards. It is in his purse when he dies. A party that
+   killed him can threaten to do it again: if a d20 rolls the speaker's Charisma or less, he hands over the key
+   for nothing, and otherwise he calls the guards. Send the captives down the grate (**5,000 XP**).
+5. **Balint's tally.** Buy Cuetzal a jar at the Headless Giant at night and ask about his father's grain. By day
+   he looks the other way while the party opens the yellow chest in Balint's office, in the villa. The tally
+   goes to one person only:
+   - *Ydris* burns it and gives the party his tunnel (**5,000 XP**);
+   - *Izel* takes Balint away and opens the stores (**5,000 XP**);
+   - *Balint* buys it back for **2,000 ceramic** (**3,000 XP**) and sends three hired knives after it, by the
+     villa's alley at night.
+6. **The grain** can go out without the tally. Kill Balint (**5,000 XP** for him, and his daughter had asked for
+   his life). Or come to the largest store after dark, pay its two guards 100 ceramic or fight them, and let the
+   people in by the back door (**5,000 XP**, and House Tsalaxa turns on the party).
+7. **The tunnel** has another price. If the party has unmasked the false patriarch on the Grey Isles, tell Ydris
+   what became of his brother (**5,000 XP**, and 3,000 ceramic if you ask for it). The tunnel starts under the
+   straw of the last cell in the villa and comes out in a ditch in the fields.
+8. **The counting room** in the north of the villa has a trapped chest with the Great Sword +3. Taking it rings
+   a bell, and the house turns on the party.
+9. **Into the pyramid.** Its gate opens to anybody at night. By day it takes the robes Cuetzal lends once the
+   party knows who falls sick. Or let Xicotencatl take you in: he trusts a party that freed the pen, or one that
+   Tlotipec speaks for (**2,000 XP**). In the hall, say you bring meat for the jaguars. Moon Priests stand there
+   by day, Jaguar Warriors by night.
+10. **The Veiled Alliance.** Ask Xicotencatl, by the cages, about the people under them. The trapdoor is under
+    the straw of the broken cage, where a jaguar is loose. Chimali says what is above them, and the shelf in the
+    kitchen opens too. Leave Nauhyotl his secret: shamed before Chimali, he warns the guards, and two more
+    warriors wait on the stair.
+11. **The queen.** Tell her "We'll do it. Send the guards away." and only the two priests stay with Maxtlixoco.
+    Ask her how the basin turns. Tell the warriors or Maxtlixoco what she wants instead, and every guard fights
+    beside him.
+12. **The captives in the pyramid** are in its west wing. Fight the two priests next door, or say the queen
+    sends for all the captives, if she trusts the party. Send them behind the kitchen to Chimali, or through the
+    hall once it is clear (**5,000 XP**). Do it before the next step, and the party may run from the golem.
+13. **The basin.** Turn the bowl on Maxtlixoco, or fight him as he is. A bowl that wasn't turned must be broken
+    afterwards or carried down to Chimali, who takes it out of the city. Both test the STR of whoever tries, and
+    carrying it takes more, so send the strongest. With the bowl out of the way and the garden quiet: **10,000
+    XP**.
+14. **The golem** comes next. Take the Golem's Heart from what is left of it to the Obsidian Smith by day. He
+    makes it into Stoneheart, a mace +4, for nothing.
+15. **Home.** The grate in the market's alley is the way out, and somebody waits by it the first time. If the
+    party robbed or fought House Tsalaxa and Ydris lives, his men do: three half-giants and three house guards.
+    If not, and the grain went out, the people of the market block the guards' way and nobody has to fight.
+    Otherwise it is the sorcerer-king's last patrol: an Elite Guard, four Jaguar Warriors, two guards and a Moon
+    Priest. The tunnel goes around them.
+16. **The serf.** Tell him that everybody is awake (**10,000 XP**). He goes home, and what became of the city
+    follows. The people the party freed live in Teaquetzl from then on.
+
+**The obelisk.** The gem of the one by the market's west wall is in a chest at the templars' post. Izel watches
+it by day, so take it at night. Set it in the obelisk, and Llod's Rod can take the party to the market.

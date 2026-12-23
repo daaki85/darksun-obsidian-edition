@@ -9,7 +9,7 @@ from pathlib import Path
 from . import areaart, areamade, areamap, areanumbers, arearecast, dataitems, gff, gpl, islesart, kalzith
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas"
-STAGES = ("grey-isles", "draj")  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
+STAGES = ("grey-isles",)  # campaigns whose unfinished maps wait in FOLDER/areas/<game>, out of the players' games
 # The numbers past the games' own areas (45 and 69). Their programs load the people and things of areas up to 98
 # (Shattered Lands 24C80h, the sequel 8925Dh), and the helpers open the Loader's copies of these (the RGN names in
 # DSCLOG's and DSCLOG2's lists). The sequel's 74 and 92 to 98 stay out: other pictures have the numbers of their
@@ -590,7 +590,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         ours = areanumbers.shipped_layouts(game)
         paths = sorted((LAYOUTS / game).glob("*.json"), key=lambda p: (p.name not in ours, p.name))
     marker = dos / (game + "-areas.json")
-    from . import areaitems, areamusic, ravitems
+    from . import areaitems, areamusic, messengers, ravitems
     item_path = dos / (game + "-area-items.json")
     book = areaitems.read(dos, game)
     before_numbers = {"reserved": book["reserved"]} if "reserved" in book else {}  # (an older Loader's: areanumbers)
@@ -681,6 +681,8 @@ def _install(folder, dos, game, other_folder, paths=None):
                 # (a layout's own art numbered there keeps it: the map stays empty, as before)
                 edits[key] = areamap.overview(region, dst, art["PAL ", dst])
             claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
+            if game == "sl":
+                messengers.readable(trial, ("MAS ", dst))
             arealimits.require_room(arealimits.measure(borrowed, region, trial, edits))
             areastory.retire_entries(borrowed.numbers, trial)
             required = layout.get("requires", [])

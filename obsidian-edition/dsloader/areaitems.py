@@ -10,7 +10,8 @@ from . import dataitems, game, isles, prices, ravager
 ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "device", "cure",
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
          "displacement-cloak", "tally-cord", "mysk", "smoking-mirror", "maca", "fire-ring", "arachnida-cloak",
-         "protection-cloak-2", "skimmer-key")
+         "protection-cloak-2", "skimmer-key", "golem-heart", "stoneheart", "moonlight", "jaguar-helm",
+         "moonscale-chest", "moonscale-arms", "moonscale-legs")
 WORN = ICONS[:4]
 PLAIN_CLOAK = 65
 # SL type offsets. Wake omits four bytes before material and uses a byte for weight.
@@ -25,12 +26,13 @@ INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127), "powe
 # item the name SL_NAME_FIRST + its slot (finish). The party transfer reads them back (sl_made).
 OBJECT_FIRST, TYPE_FIRST, SL_NAME_FIRST = 4600, 170, 400
 
-# "type": one of the Loader's own Shattered Lands types in place of the base's, so the item is that weapon or
+# "type": one of the Loader's own Shattered Lands types in place of the base's, so the item is that weapon, helm or
 # cloak (a Cloak of Protection: its plus on AC and saves) everywhere (its dice, its kind for specialization, its look in a hand, its type in Wake after a
 # transfer) and only its name and picture are the layout's.
 LOADER_TYPES = {"javelin": game.JAVELIN_TYPE, "bone short sword": game.BONE_SHORT_SWORD_TYPE,
                 "obsidian short sword": game.OBSIDIAN_SHORT_SWORD_TYPE, "metal short sword": game.METAL_SHORT_SWORD_TYPE,
-                "cloak of protection": game.CLOAK_TYPE}
+                "bone helm": game.BONE_HELM_TYPE,
+                "cloak of protection": game.CLOAK_TYPE, "moonlight": game.MOONLIGHT_TYPE}
 
 
 def limits(key, rav):

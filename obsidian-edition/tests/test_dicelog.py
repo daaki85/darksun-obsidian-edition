@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, names, wild
+from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, names, prismatic, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -2340,6 +2340,25 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertTrue(say(dicelog.MANUAL_DEVOURER, 0x29, 26, 0, 0)[0].endswith("-> no effect"))
         self.assertEqual(say(dicelog.MANUAL_BAY, 0, 0x29, 0, 0),
                          ["    Mountain Stalker can't touch Dag: Protection from Evil keeps an intellect devourer at bay"])
+
+    def test_prismatic_spray_lines(self):
+        """Wake of the Ravager's Prismatic Spray, a ray a creature (KIND_MANUAL 19: the creature, the ray, which of
+        two, its hit dice): the ray said, its saving throw's line and the damage the ray's, till the next cast."""
+        log = self.make()
+        say = lambda *frame: log.describe(entry(prismatic.MANUAL_RAY, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
+        self.assertEqual(log._save_result(prismatic.SPELL, True), "saved")
+        self.assertEqual(say(0x29, 2, 0, 9),
+                         ["Prismatic Spray strikes Mountain Stalker: 1d8 = 3, a yellow ray: 80 damage, half on a save"])
+        self.assertEqual((log.game.ray, log._last_damage, log._recent_damage[-1]), (2, (90, 80), (90, 80)))
+        self.assertEqual(log._save_result(prismatic.SPELL, True), "saved: half damage, 40")
+        self.assertEqual(log._damage_source(40)[0], prismatic.SPELL)
+        self.assertEqual(say(0x29, 4, 1, 9),
+                         ["Prismatic Spray strikes Mountain Stalker: 1d8 = 8, two rays, a blue ray: turned to stone, "
+                          "unless it saves"])
+        self.assertEqual(log._save_result(prismatic.SPELL, False), "failed: turned to stone")
+        self.assertEqual(say(0x29, 9, 0, 9), [])
+        log.describe(entry(26, frame=words(0, 0, 0, 0x29), kind=dicelog.KIND_CAST))
+        self.assertIsNone(log.game.ray)
 
     def test_attack_of_opportunity_line(self):
         """A walk out of an enemy's reach, its blow (KIND_MANUAL 17: the mover, the striker, the blows left)."""

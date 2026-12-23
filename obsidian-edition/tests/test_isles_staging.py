@@ -503,7 +503,7 @@ class Crossing(unittest.TestCase):
                          {name: value for name, value in areastory.shared_flags("sl", house).items()
                           if name not in isle["flags"]} | {name: isle["flags"][name] for name in (
                              "Raid fought", "Patriarch unmasked", "Hall called", "Signet given", "Saw a false face",
-                             "Let in")})
+                             "Let in", "Daughter called")})
         # The owner must be required (built or left out with it) and the name not one of this map's own.
         with self.assertRaisesRegex(ValueError, "required layouts"):
             areastory.shared_flags("sl", dict(isle, requires=["collapsed-tunnel.json"]))
@@ -555,7 +555,7 @@ class Crossing(unittest.TestCase):
         self.assertEqual(bribe["actions"], [{"pay": 100}, {"set": "Know the word"}, {"set": "Lock open"},
                                             {"set": "Guard bribed"}])
         # Only a bribed guard says he never saw you: the shaman's word sets Know the word too.
-        self.assertEqual(guard["talk"][1]["if"], "Guard bribed")
+        self.assertEqual(guard["talk"][2]["if"], "Guard bribed")
         # The guard keeps the steps by day; the young are gone for good once freed.
         self.assertIn({"visit": "Watch roll", "every": True, "unless": "Night", "chance": 100,
                        "group": "Pens guard"}, house["encounter"])
@@ -621,7 +621,7 @@ class Crossing(unittest.TestCase):
         plea = [answer for line in matriarch["talk"] for answer in line.get("answers", [])
                 if {"set": "Plea heard"} in answer.get("actions", [])]
         self.assertEqual(len(plea), 1)
-        self.assertEqual(matriarch["talk"][9]["if"], "Kept the secret")  # (after Acts 3 and 4's six lines)
+        self.assertEqual(matriarch["talk"][13]["if"], "Kept the secret")  # (after Acts 3 and 4's ten lines)
         region, scripts, _ = self.build(village)
         self.assertEqual(checked(self.stock, village, region), [])
         for layout in (isle, house):

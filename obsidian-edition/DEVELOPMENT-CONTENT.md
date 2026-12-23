@@ -16,6 +16,7 @@
 - **Spells, items and people:**
   - [New spells (wizard and 6th-level priest)](#new-spells-wizard-and-6th-level-priest)
   - [The sequel's own high spells](#the-sequels-own-high-spells)
+  - [Prismatic Spray's seven rays](#prismatic-sprays-seven-rays)
   - [New items](#new-items)
   - [The Chitinward](#the-chitinward)
   - [Bracers of defense](#bracers-of-defense)
@@ -32,6 +33,7 @@
   - [The cooked vulture](#the-cooked-vulture)
   - [Defilers' scrolls](#defilers-scrolls)
   - [Festivals](#festivals)
+  - [The four messengers](#the-four-messengers)
 
 ## Mirror Image
 
@@ -1129,6 +1131,48 @@ each plays, that were the bare name or another spell's (Mass Charm had Charm Per
 psionic mode's). `FIXED` mends 10 of the sequel's own slips. Each is in the game's form: the name in capitals,
 two spaces, at most about 186 letters (the USE box's seven lines).
 
+## Prismatic Spray's seven rays
+
+*Wake of the Ravager only (Shattered Lands has no such spell). The player's side is [MAGIC's list of the
+sequel's high spells](MAGIC.md#spell-lists).*
+
+The game's Prismatic Spray (wizard 7th, spell 90) did 1d4 points and gave Petrified for a time of 0. The seven rays
+are in its Prismatic Wall's routine (7F409h), which only a lasting area's spells reach, and the spell switch
+(65653h) has no case for 90. The Player's Handbook's rays are always on (the owner's choice, 2026-12-23).
+
+**How a ray is cast.** The game does a spell to its targets one at a time (the loop 7E763h-7E847h, the routine
+598h:6Bh), from one spell record in memory (DS:4277h). For spell 90 DSCLOG2 puts the ray's row in that record's fields
+(+04h-08h, +11h, +12h, +19h-1Bh, +1Fh) before each target and the spell's own back after it. The saves, the protections, the
+damage and the effects are then the game's own code. No spell number or record is added.
+
+| Site | Where | What |
+|---|---|---|
+| 207 `PR_NEXT` (`AVENGER_AREA`'s stub) | before a target | `PR_PICK` rolls the 1d8 (an 8: two rays, neither an 8), adds the blindness for one under 8 hit dice (`PR_HD`), and `PR_SET` puts the first in |
+| 130 `PR_DONE` (`prismatic_spray_next`, 7E7D6h) | after a target | `PR_BACK` puts the record back; with a ray left and the creature still standing the loop's index goes back one, so the loop comes to it again |
+| 131 `PR_LOAD` (`prismatic_spray_record`, 21834h) | where the game reads a record | a record read while a ray is at work is the spell's own, not kept as changed |
+
+The loop hands the routine the damage's kinds from a copy of the record on its own stack ([BP-12h]), so `PR_SET`
+writes them there as well: without that the green ray did 40 points and never slew. `prismatic.RAYS` is the same table for the dice log,
+whose raw entry `MN_RAY` (19) names each ray as it strikes; `tests/test_prismatic.py` runs the built helper's code
+and holds the two together.
+
+| Ray | In the game's terms |
+|---|---|
+| Red, orange, yellow | 20, 40, 80 points, half on a save against spells |
+| Green | 40 points of poison with "death on a failed save", half on one: 20 |
+| Blue | effect 70, Petrified, until cured (save against petrification) |
+| Indigo | effect 21, Confused, until cured (save against wands) |
+| Violet | 10000 points: Gone, as Disintegrate leaves a creature |
+| Under 8 hit dice | effect 10, Blinded, 2d4 rounds, no save |
+
+"Until cured" ends with the fight for the party (85DE0h takes Petrified and Confused off).
+
+**Petrified held no one.** The game gives the effect, names it on the portrait and takes it off as a fight ends, but no code
+asked for it, so a creature turned to stone went on fighting. `petrified_acts`, `petrified_turn` and `petrified_speed` (84EAFh,
+85211h, 858AEh) make three of the game's tests of Paralyzed (`test byte [bp-N],20h`) take Petrified as well (60h): a creature of
+stone does nothing and its turn is passed over. The helper keeps it from [attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity)
+(`AOO_BARRED`, `aoo.threats`). Its saves and the blows on it are as before.
+
 ## New items
 
 ([In the features page](FEATURES.md#new-items).)
@@ -2003,3 +2047,48 @@ body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
   SEGOBJEX for one that had none, and the Leather Helm +1 object 2756 with the game's leather helm's
   object and picture, 1021).
 - Tests: `test_festivals.py`.
+
+## The four messengers
+
+`messengers.py`, Shattered Lands (2026-12-23). The game has one messenger (object 194, area 9) and one scroll (30058), and
+GPL 58 at 3CBh picks the scroll's words at every reading by number 35, how the war stands (GPL 86: villages settled, 0 to
+2, and 3 once flag 138, the battle won, is set). The copy holds that switch to the first text, and gives the other three a
+messenger and a scroll each, with the game's own words and pictures.
+
+| Letter | From, to | Messenger, scroll | Where | While |
+| --- | --- | --- | --- | --- |
+| 1 | Pehtucl to Kalkin | 194, 30058 | area 9, the game's place and way | number 35 is 0 |
+| 2 | Kalkin to Pehtucl | 7016, 30060 | area 9, (86,45) east to (124,70) | 1 |
+| 3 | Kalkin to Pehtucl | 7017, 30061 | area 10, (44,15) south to (32,94) | 2, and flag 278 (the council's word on the army) is 0 |
+| 4 | Pehtucl to Kalkin | 7018, 30062 | area 38, (103,69) by the drain; else area 40, (122,39) by the pool | 3 |
+
+- **Scripts** 233 to 260, seven a place (`PARTS`), entries from 19000. Each area's master script calls `ARRIVE`, which puts
+  the messenger there in his time and takes a living one away after it.
+- **What the save keeps**: long number 19 (words 238 and 239 in a layout's terms). Word 238 has four bits a messenger
+  (gone, sphere thrown, wounded, letter read) and bit 12, the fourth's scroll left lying. Word 239 bits 0 to 3 are letters 1
+  to 4 intercepted: the messenger killed, the scroll in the pack, or the letter read. Draj's Count Kalkin asks them.
+  A clear bit there means that the letter arrived.
+- **The fourth can't be missed.** Draj is reached only by the pool in the sewers (area 40). All three holes of the fields
+  run GPL 60 at 9BBh: before its question the copy calls `STOP`, which brings him to that hole if his scroll was never had. A
+  box trigger across the pool's room does the same for a party already below. His scroll goes into the pack as the meeting
+  starts, killed or not. With full packs it falls at the party's feet, and a party that leaves it there reads it before going down.
+- **Fights**: one blue slaad comes with the first sphere and three with the wound (letter 2), two and three later. Seven in
+  all beat a party raised to the last battle's level with weapons alone.
+- **The Use button** of an item's box is only for objects 30029 to 30999 and 31017 to 31040 (8B039h, 8B06Fh), so the scrolls
+  have such numbers.
+- **MAS 99** runs only as a new game starts, and the save keeps what it registered: a use added there never reaches an
+  older save. The four letters' uses are registered by every area's own master script (`readable`, new maps' too), so an
+  older save has them from its next change of map.
+- **Older saves**: a scroll already taken is letter 1, intercepted if it is in the pack or was read (flag 247). Whether 2 and
+  3 were met can't be known, so they count as delivered if their time is past.
+- **The sequel**: `ITEMS.BIN` has no entry for the scrolls, so a transferred one becomes money, as other papers do.
+
+**Other papers, left as they are.** Shattered Lands: the heavy book in area 13 (30040) and the old diary in area 45 (30047)
+are read only on their own maps, and Llod's scroll on the psurlons (2045, area 43) too, with a number that gets no Use
+button. Wake of the Ravager: the letter to Tantris (30048, area 55), the book on the assassins (30052, area 59) and the ore
+cars' directions (30028, area 57) are read only on their own maps. Of all the papers in both
+games one more changes in the pack: the journal of names of area 39 (30046, GPL 52 at 1149h) shows the party's own names
+crossed out, and "Keld....", only while flag 241 is set (Keld's part only while 227 is 0). It reads as meant. The old
+diary's sections can be lost for good, as the game means.
+
+Tests: `tests/test_messengers.py`. Played: [log](../playtest/logs/2026-12-23-messengers.md).

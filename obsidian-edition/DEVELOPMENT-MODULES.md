@@ -104,8 +104,10 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `tyrfeyrs.py` | Wake of the Ravager: the common feyr, and its packs in three of Tyr's streets at night | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `arantnight.py` | Arant's guards by the hour: ten of the twelve off the map at night, two on watch, all back by day | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `elvenevenings.py` | both games: the elves' fire, dance, dice, moon reading and Night Trader, at the Elven Caravan and in Shadow Square from 18:00 to 06:00 | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
+| `messengers.py` | Shattered Lands' four messengers, each with a letter of his own, and which letters the party stopped | [CONTENT: the four messengers](DEVELOPMENT-CONTENT.md#the-four-messengers) |
 | `nighthunters.py` | Shattered Lands' wandering foes by the hour: script 98's chance doubled at night, the Rampager only then | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
 | `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `moonlight.py` | Moonlight, the sword of Draj's high templar: +2 by day, +4 and a second damage die at night, kept in the game's records for the hour (both games) | [AREAS: the City of Draj](DEVELOPMENT-AREAS.md#the-city-of-draj) |
 | `lightslot.py` | the inventory's light square and the worn places that light a carrier | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `lightart.py` | the carried lights' pictures (both games use Shattered Lands' drawings) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
@@ -227,6 +229,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `ravarrows.py` | the Spellarcher's spell arrows in the sequel | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
 | `ravspells.py` | the mod's six new wizard spells, Whirlwind and Restore Youth: records, icons and descriptions in RESOURC2.GFF | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `ravhigh.py` | the mod's nine 8th- and 9th-level wizard spells, the sequel's alone: records, icons and descriptions in RESOURC2.GFF (DSCLOG2's HIGH SPELLS) | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
+| `prismatic.py` | Prismatic Spray's seven rays in the sequel: the table DSCLOG2's PRISMATIC SPRAY casts by, and the dice log's lines | [CONTENT: Prismatic Spray's seven rays](DEVELOPMENT-CONTENT.md#prismatic-sprays-seven-rays) |
 | `ravfist.py` | Bigby's Clenched Fist's own figure, original pixels in the sequel's palette | [CONTENT: the sequel's own high spells](DEVELOPMENT-CONTENT.md#the-sequels-own-high-spells) |
 | `ravtexts.py` | descriptions for the sequel's own spells (SPIN, the spell + 1, in RESOURC2.GFF): Shattered Lands' mended texts where the rules were ported, and the 8th- to 10th-level spells' own | [CONTENT: the sequel's own high spells](DEVELOPMENT-CONTENT.md#the-sequels-own-high-spells) |
 | `ravquests.py` | the sequel's quests, for the Journal tab | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
@@ -279,7 +282,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaset.py` | Check all maps: the shipped and staged layouts built and checked together, with flags and moves between them | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areatest.py` | Test from here: the plan the editor writes, its script in the copy, the step that runs it, the saves put back | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `arealimits.py` | the area budgets measured on the compiled region | [AREAS: check area and DOS limits](DEVELOPMENT-AREAS.md#check-area-and-dos-limits) |
-| `areanumbers.py` | the numbers saves know a map's parts by, kept from start to start (`areas/sl-numbers.json` for the maps that ship) | [AREAS: game commands and saves](DEVELOPMENT-AREAS.md#game-commands-and-saves) |
+| `areanumbers.py` | the numbers saves know a map's parts by, kept from start to start (`areas/sl-numbers.json` for the maps that ship: the Grey Isles and Draj) | [AREAS: game commands and saves](DEVELOPMENT-AREAS.md#game-commands-and-saves) |
 | `areaitems.py` | an area's named items, their build numbers reserved across starts | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areamade.py`, `areaeditpicker.py` | the mod's own items for a layout, read from the finished objects file, and the editor's item list with pictures | [AREAS: named items and placement sheets](DEVELOPMENT-AREAS.md#named-items-and-placement-sheets) |
 | `areaeditmedia.py`, `areasounds.py` | the editor's choosers for a talk's face, a script's sound and a map's music: where the game's scripts and spells play each sound, and playing one | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |

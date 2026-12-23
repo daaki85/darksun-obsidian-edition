@@ -87,6 +87,12 @@ class ItemTests(unittest.TestCase):
         self.assertIn("-4625", carried)
         self.assertIn(str(icons.PICTURES["Cloak of Protection +1"] - 0x10000), carried)
 
+    def test_a_layouts_item_of_a_loader_type(self):
+        """The Jaguar Helm is of the mod's bone helm type, and was painted over with the Bone Helm's icon (2026-12-23)."""
+        from dsloader import bonescale, icons
+        self.assertEqual(icons.which(bonescale.HELM), "Bone Helm")
+        self.assertIsNone(icons.which(struct.pack("<h", -areaitems.OBJECT_FIRST - 34) + bonescale.HELM[2:]))
+
     def test_pictures(self):
         """One picture for each game, no larger than the game's own cloak's 21 by 16."""
         from dsloader import icons

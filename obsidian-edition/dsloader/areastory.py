@@ -23,7 +23,8 @@ LOADER_WORDS = {
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
 # The scripts' long numbers past the game's own and the Loader's (`place`)
-LOADER_LONGS = {"sl": set(), "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR}}
+MESSENGERS_LONG = 19  # (messengers.py)
+LOADER_LONGS = {"sl": {MESSENGERS_LONG}, "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR}}
 LONGS = {game: set(range(first, quests.LONG_COUNT)) - LOADER_LONGS[game] for game, first in (("sl", 7), ("wotr", 16))}
 
 
@@ -101,7 +102,7 @@ def location(value):
 
 OFF_MAP = 255  # 5Eh's area for someone taken off the map
 REVEALS = ("reveal", "reveal-ruler", "reveal-bound")
-# A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>, draj/areas/<game>).
+# A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>).
 STAGED = tuple(areas.LAYOUTS.parent / stage / "areas" for stage in areas.STAGES)
 
 
@@ -372,8 +373,8 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
             raise ValueError("Only merchants can have shop stock")
         if mood not in ("peaceful", "talk", "hostile", "merchant"):
             raise ValueError("Choose peaceful, talk or hostile for a creature")
-        if (mood == "talk") != bool(actor.get("talk")):
-            raise ValueError("Only a talking creature needs a conversation")
+        if mood == "talk" and not actor.get("talk") or actor.get("talk") and mood not in ("talk", "merchant"):
+            raise ValueError("Only a talking creature or a merchant has a conversation")
         if not custom:
             data[0x15 if rav else 0x1d] = 1 if rav else 4
     elif first.kind != dataitems.ITEM or "loot" not in actor or "talk" in actor or "mood" in actor:
@@ -605,7 +606,8 @@ def fought_groups(node):
             found |= fought_groups(value)
         return found
     if isinstance(node, list):
-        return set().union(*map(fought_groups, node)) if node else set()
+        # (a grid's numbers hold no story: a big map has tens of thousands, and every actor asks)
+        return set().union(*(fought_groups(value) for value in node if isinstance(value, (dict, list))))
     return set()
 
 
@@ -785,6 +787,7 @@ class Story:
         self.worn = {}
         self.watched = set()
         self.talks = {}  # each talker's routine, for a talk opened on sight
+        self.shops = set()  # the merchants, whose talk can open their shop
         # A disguise's true form when revealed: stats for the doppelganger made in its place
         # (the greater doppelgangers who play the patriarch and Dirssa).
         self.unmasked = {}
@@ -1338,6 +1341,8 @@ class Story:
                 script.page()
             elif key == "talk" and value is True and actor in self.talks:
                 command(script, 0x14, 1, self.talks[actor])
+            elif key == "shop" and value is True and actor in self.shops:
+                command(script, 0x24, kalzith.SPEAKER)
             elif key == "voice":
                 # Someone who isn't on the map speaks under their own portrait (the king, from his crystals).
                 keys(value, "face text")
@@ -1808,8 +1813,9 @@ class Story:
 
             def say():
                 command(part, 0x16, 0, ("var", 2, 3))
-                part.say(words(node["text"]))
-                if not node.get("answers"):
+                if node.get("text") or actor["mood"] != "merchant":  # (a merchant's line may only open the shop)
+                    part.say(words(node.get("text", "")))
+                if node.get("text") and not node.get("answers"):
                     # Last words wait for a click before anything is done: a fight, someone going,
                     # narration and an award's level-up each wipe the box (played, 2026-12-22).
                     part.page()
@@ -2223,14 +2229,16 @@ class Story:
         for encounter in encounters(self.layout):
             self.encounter(encounter, actors)
         for actor, obj in routines:
-            if actor["mood"] == "merchant":
+            if "shop" in actor:
+                self.shops.add(obj)
+            if actor["mood"] == "merchant" and "talk" not in actor:
                 script = kalzith._Script()
                 face = self.speaker_face(actor, obj)
                 if face is not None:
                     command(script, 0x54, face)  # (the shop shows the last face that spoke, whoever's it was)
                 command(script, 0x24, kalzith.SPEAKER)
                 self.register(script, 0x6e, -obj)
-            elif actor["mood"] == "talk":
+            elif actor["mood"] in ("talk", "merchant"):
                 self.talk(actor, obj)
                 self.talk_face = None
             else:

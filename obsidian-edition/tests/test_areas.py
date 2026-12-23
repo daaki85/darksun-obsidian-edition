@@ -645,7 +645,7 @@ class AreaChecks:
         # defences: the silt spawn on the Dagolar slime, the silt runners on creatures of the game's)
         self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) -
                          {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader", "wood-golem", "chief-giant",
-                          "captain"})
+                          "captain", "obsidian-golem"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
             rules = isles.profile(ref)
@@ -993,7 +993,7 @@ class AreaChecks:
         from dsloader import areastory
         first = areastory.pool(self.stock)[0]
         free = areastory.free_flags(self.stock, {})
-        self.assertEqual(len(free), 752 + 416 if self.game == "sl" else 640 + 64)
+        self.assertEqual(len(free), 752 + 384 if self.game == "sl" else 640 + 64)
         packed = {"number": first, "bit": 15}
         for a, b in ((first, first), (packed, first), (first, packed), (packed, packed)):
             with self.assertRaisesRegex(ValueError, "old"):
@@ -1021,7 +1021,7 @@ class AreaChecks:
     def test_long_numbers_hold_flags_alone(self):
         """The scripts' long numbers that no script uses: each half 16 flags, or both for one counter or whole flag."""
         from dsloader import areastory
-        free = {"sl": range(7, 20), "wotr": range(16, 18)}[self.game]
+        free = {"sl": range(7, 19), "wotr": range(16, 18)}[self.game]
         halves = [n for n in areastory.places(self.stock) if n >= 200]
         self.assertEqual(halves, [200 + 2*n + half for n in free for half in (0, 1)])
         flag = {"number": halves[1], "bit": 15}

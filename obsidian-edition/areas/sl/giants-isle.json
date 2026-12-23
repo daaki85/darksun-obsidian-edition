@@ -6067,53 +6067,59 @@
       "face": "giant-chief",
       "talk": [
         {
-          "text": "You killed four of us! If it's the flower you want, take it. I won't lose any more people. Then go!",
+          "text": "You killed my people! I won't lose any more of them. If it's the flower you want, take it and go!",
           "if": "Giants fought",
-          "answers": [{"text": "  Nobody warned us.", "next": 12}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Nobody warned us.", "next": 13, "if": "Warned"}, {"text": "Goodbye."}]
+        },
+        {
+          "if": "Camp roused",
+          "text": "I called you guests, and you killed my people! If it's the flower you want, take it and go!",
+          "actions": [{"set": "Giants fought"}],
+          "answers": [{"text": "Goodbye."}]
         },
         {
           "text": "Eat something! You're all so thin. The little gardener's up the steps.",
           "if": "Chief paid",
-          "answers": [{"text": "  Do the shapechangers ever come here?", "next": 7}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Do the shapechangers ever come here?", "next": 8}, {"text": "Goodbye."}]
         },
         {
           "text": "My cove's quiet! I heard them squealing from here. Did you leave me any?",
           "if": ["Cove fight", {"gone": "Spawn"}],
-          "answers": [{"text": "  They're all yours.", "next": 11}]
+          "answers": [{"text": "  They're all yours.", "next": 12}]
         },
         {
           "text": "Something's still eating my erdlus! The cove's to the east, past the big hut.",
           "if": "Cove asked",
-          "answers": [{"text": "  Do the shapechangers ever come here?", "next": 7}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Do the shapechangers ever come here?", "next": 8}, {"text": "Goodbye."}]
         },
         {
-          "text": "You waited! Nobody waits. Come and sit by the fire! Not there, that's a vent.",
+          "text": "There you are! Most people just walk in, and we have to throw rocks at them. Come and sit by the fire! Not there, that's a vent.",
           "answers": [
-            {"text": "  We need the healers' flower.", "next": 8},
-            {"text": "  Who are you?", "next": 6},
-            {"text": "  Do the shapechangers ever come here?", "next": 7},
+            {"text": "  We need the healers' flower.", "next": 9},
+            {"text": "  Who are you?", "next": 7},
+            {"text": "  Do the shapechangers ever come here?", "next": 8},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "I'm the chief. I'm the biggest, so nobody argued.",
-          "answers": [{"text": "  We need the healers' flower.", "next": 8}, {"text": "Goodbye."}]
+          "answers": [{"text": "  We need the healers' flower.", "next": 9}, {"text": "Goodbye."}]
         },
         {
           "text": "Here? Ha! There isn't one of them who could get this big!",
           "answers": [
-            {"text": "  We need the healers' flower.", "unless": ["Cove asked", "Chief paid"], "next": 8},
+            {"text": "  We need the healers' flower.", "unless": ["Cove asked", "Chief paid"], "next": 9},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "The little gardener has it. He's up on the terrace. I'll let you up, but I need some help first.",
-          "answers": [{"text": "  What's wrong?", "next": 9}]
+          "answers": [{"text": "  What's wrong?", "next": 10}]
         },
         {
           "text": "Something in my cove is eating my erdlus. That's four now! My people sink out there. You won't.",
           "answers": [
-            {"text": "  We'll clear it out.", "next": 10, "actions": [{"set": "Cove asked"}]},
+            {"text": "  We'll clear it out.", "next": 11, "actions": [{"set": "Cove asked"}]},
             {"text": "Goodbye."}
           ]
         },
@@ -6122,14 +6128,15 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Silt spawn for supper! Here, take this. I don't need ceramic. I can't even pick it up.",
+          "text": "Silt spawn for supper! Here, take this pouch. I can't pick up the pieces. They're too small!",
           "answers": [
             {
-              "text": "  Can we see the gardener now?",
-              "next": 13,
+              "text": "  Can we go up the steps now?",
+              "next": 14,
               "actions": [
                 {"set": "Chief paid"},
                 {"money": 800},
+                {"message": "The party receives 800 ceramic pieces!"},
                 {
                   "message": "The giants roast the spawn over the fire. They pass you a piece as long as your arm."
                 },
@@ -6140,7 +6147,10 @@
           ]
         },
         {"text": "We threw a rock at you! What did you think it was for?", "answers": [{"text": "Goodbye."}]},
-        {"text": "Go on up. Mind his flower beds, he shouts.", "answers": [{"text": "Goodbye."}]}
+        {
+          "text": "Go on up. Mind the little gardener's flower beds, or he'll shout.",
+          "answers": [{"text": "Goodbye."}]
+        }
       ],
       "sight": {
         "range": 6,
@@ -6155,7 +6165,7 @@
           {
             "when": {
               "if": "Giants fought",
-              "actions": [{"say": "Four wasn't enough for you?! Everybody! Step on them!"}],
+              "actions": [{"say": "Haven't you killed enough of us?! Everybody! Step on them!"}],
               "else": [
                 {"say": "I let you sit by my fire! Everybody! Step on them!"},
                 {"spawn": {"group": "Guards", "at": [[56, 53], [61, 50], [66, 51], [71, 52]], "side": "foe"}}
@@ -6215,7 +6225,7 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "All six slept last night. So did I! That's the first time in a month.",
+          "text": "Listen! Nothing's squealing in the cove. My erdlus are lying down already, and so am I!",
           "if": ["Cove fight", {"gone": "Spawn"}],
           "answers": [{"text": "Goodbye."}]
         },
@@ -6568,12 +6578,12 @@
           ]
         },
         {
-          "text": "The healers made something for that. Point it at a stolen face, and it can't change any more.",
+          "text": "The healers made something for that. Point it at a shapechanger, and his face comes off and stays off.",
           "answers": [{"text": "  Where is it?", "next": 10}, {"text": "Goodbye."}]
         },
         {
           "text": "The shapechangers stole it. Six healers went down under the black ruins to get it back. One came home.",
-          "answers": [{"text": "  What did she say?", "next": 11}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What did the healer say?", "next": 11}, {"text": "Goodbye."}]
         },
         {
           "text": "It's at the bottom of their maze, on a stand. They keep it where they can watch it. It scares them!",

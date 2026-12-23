@@ -37,7 +37,8 @@ can't be turned off, even by an older settings file that has it unticked.
 - [Rule changes](#rule-changes): [rules the game got wrong](#rules-the-game-got-wrong),
   [characters](#characters), [weapons and armour](#weapons-and-armour), [magic](#magic)
 - [More character customization](#more-character-customization)
-- [New content](#new-content): the new spells, people and items, the area editor and [the Grey Isles](#the-grey-isles)
+- [New content](#new-content): the new spells, people and items, the area editor, [the Grey Isles](#the-grey-isles) and
+  [the City of Draj](#the-city-of-draj)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
 - [Day and night](#day-and-night), [the Merchants' Calendar](#the-merchants-calendar)
@@ -425,9 +426,9 @@ they are.
 #### The enemies' strongest spells
 
 The games' own enemies know spells that a fault of each game kept them from ever casting. Now they cast them, and those
-fights are somewhat harder, though none of the new spells hits harder than the Fireball the Lord Warrior always had. In
-Shattered Lands two druids get Flame Strike. In Wake of the Ravager the wizards of level 14 get Chain Lightning, the templars of level 15 Blade Barrier and Firestorm, and the Lord Warrior Chain Lightning,
-Prismatic Spray, Incendiary Cloud and Meteor Swarm. A party member under Computer Control in Wake
+fights are somewhat harder. In Shattered Lands two druids get Flame Strike. In Wake of the Ravager the wizards of level 14 get Chain Lightning, the templars of level 15 Blade Barrier and Firestorm, and the Lord Warrior Chain Lightning,
+Prismatic Spray, Incendiary Cloud and Meteor Swarm. [His Prismatic Spray](MAGIC.md#spell-lists) can take a member
+out of the fight with one failed save. A party member under Computer Control in Wake
 picks from the same spells, if it knows them.
 
 **Switch** (at once; in Shattered Lands a caster that has already had a turn changes in its next fight): *Enemies cast their strongest spells*. Untick it for the fights as the games had them. How it works:
@@ -608,6 +609,19 @@ Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); its people, [People](PEOPLE.md#t
 items, [Items](ITEMS.md) (spoilers). How it works:
 [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-grey-isles). **Shattered Lands only.**
 
+### The City of Draj
+
+A last chapter after the game's last battle. Tectuktitlay is back in his city, the crops around it die in a
+night, and people there fall asleep and don't wake. The party climbs out of the sewers into Draj's market, and
+goes on to House Tsalaxa's villa and the sorcerer-king's great pyramid. It brings three new maps, more to do in
+the game's own slave pens, fields, sewers and Teaquetzl, guards by day and other people by night, Journal
+quests, one of three meetings on the way home, a fight with the high templar at the end, and new magic items:
+four on sale in the market, and Moonlight, Moonscale, the Jaguar Helm and Stoneheart to win. **Always on.** It opens
+once the last battle is won. More: [the City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj); its people,
+[People](PEOPLE.md#the-city-of-draj), and its items, [Items](ITEMS.md) (spoilers). How it works:
+[the design record](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/areas/sl/DRAJ.md). **Shattered Lands only** (its items cross into
+Wake of the Ravager with the party).
+
 ## The engine: GOG's DOSBox or DOSBox-X
 
 The game runs in [DOSBox-X](https://dosbox-x.com) (it comes with the mod on Windows; elsewhere your
@@ -629,7 +643,8 @@ measurements:
 
 ## Day and night
 
-Outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map;
+Outdoor colours follow the clock, rooms dim at night, and carried lights (Draj's sword Moonlight among them) and
+fires light the map;
 the hour changes some rules too (at night undead hit better, and under the open sky every attack is
 worse, 1 by moonlight and 3 by starlight, unless its attacker has infravision or its target stands in a
 light; by starlight such an attacker can't shoot or throw at a creature in no light). In Shattered Lands' wilderness,

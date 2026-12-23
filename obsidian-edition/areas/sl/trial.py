@@ -46,7 +46,7 @@ def trial(source):
             clean = build()
             original = ridge_copy()
             before = [(dos / f"RGN{n:02X}.GFF").exists() for n in AREAS[1:]]
-            shutil.copytree(CAMPAIGN, active)
+            shutil.copytree(CAMPAIGN, active, ignore=shutil.ignore_patterns("draj-*.json"))  # (Draj needs the sequel too)
             campaign = build()
             if set(json.loads(marker.read_bytes())) != {str(n) for n in AREAS}:
                 raise RuntimeError("Expected the pass and all ten Grey Isles areas")

@@ -918,9 +918,12 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-weapons-in-hand.md) | The party's weapons in the hand while walking and fighting, before and after in both games; the walk no slower |
 | [2026-12-23](2026-12-23-creature-spells.md) | Creatures casting spells picked in the area editor, the mod's own among them, in both games; Harm in Shattered Lands mended |
 | [2026-12-23](2026-12-23-three-original-faults.md) | A full list of timed effects, seven answering spells at once and the spell sign on an item's box, before and after in both games |
+| [2026-12-23](2026-12-23-prismatic-spray.md) | Prismatic Spray with its seven rays in Wake, cast by Ar'Anda and by the Lord Warrior; stone and insanity after the fight; the last battle played out |
 | [2026-12-23](2026-12-23-enemy-strong-spells.md) | The strongest spells of the games' own enemies, with the Options tab's box off and on, both games |
 | [2026-12-23](2026-12-23-fight-freezes.md) | A computer-run archer with no arrows, the view scrolled in a foe's turn, and questions in the middle of a fight, both games |
 | [2026-12-23](2026-12-23-more-map-numbers.md) | Map numbers up to 98 in both games, tried with a throwaway build: doors, saves, a save with all 98 maps, maps taken away, two maps on one number |
 | [2026-12-23](2026-12-23-story-memory.md) | Story flags and counters in the scripts' long numbers: 416 more facts in Shattered Lands, 64 in Wake; saves, older saves, the party's transfer |
+| [2026-12-23](2026-12-23-messengers.md) | The four messengers and their letters in Shattered Lands: each meeting, the ways past the fourth, reading from the pack |
 | [2026-12-23](2026-12-23-armor-yellow-flecks.md) | Yellow on bone, ring and studded armor, before and after in both games; a member's figure, race and class set by hand |
 | [2026-12-23](2026-12-23-caught-thief.md) | A thief caught picking a pocket is attacked, and hides in shadows first at night, both games; the Trustee's own pick, a Grey Isles village |
+| [2026-12-23](2026-12-23-draj-opens.md) | Draj before it opens to players: Pehtucl met again, paid, refused and frightened; the walk in by the sewers and out again; the golem, the high templar's Blur, a guard struck; the same on Dark Sun Recompiled |

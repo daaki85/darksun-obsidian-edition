@@ -63,6 +63,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Prismatic Spray with its seven rays** (Wake of the Ravager, #1426, branch `claude/prismatic-spray`). **Fixed: the game**: the 7th-level
+wizard spell did 1d4 damage and no more. Each creature in the cone is now struck by one of the Player's Handbook's seven rays,
+1d8 (an 8: two), and one under 8 Hit Dice is blinded as well (`prismatic.py`, DSCLOG2's PRISMATIC SPRAY). The dice log names each
+ray. The Lord Warrior casts it too ([played](playtest/logs/2026-12-23-prismatic-spray.md)). **Petrified** holds a creature as
+Paralyzed does (`petrified_acts`, `petrified_turn`, `petrified_speed`), and it strikes no one who walks past (`AOO_BARRED`): the
+game gave the effect and nothing asked for it.
+
 **Three faults in the games' own code** (both games, #1419, branch `claude/use-button-and-queues`; found by ElWardoLoco's Preserver Decomp).
 **Fixed: the game**: with 100 timed effects running, a new spell's effect never ended (`timed_events_full`: the one with the least time left
 now ends early to make room). Seven answering spells at once, as from a Fireball on seven wearers of Cloak of Fear, froze the fight
@@ -86,6 +93,12 @@ A box on the Options tab puts the old way back at once, in Dark Sun Recompiled t
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
 turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
 gold in leather. **Dev**: `BONE_SHADES`, `LEATHER_SHADES` (`spritegear.py`), `test_no_gold_in_bone_or_leather`.
+
+**Four messengers, four letters** (Shattered Lands, #1423, branch `claude/messenger-letter`). **Fixed: the game**: the messenger's scroll
+changed its words with the war, even in the pack, and could be read only on the Messenger Route. Each of the four letters now has
+its own messenger, met in his own time (Messenger Route twice, White Sands, the Fields of Draj), keeps its words, and is read
+with Use on any map. The fourth can't be missed, and the save keeps which letters the party stopped (`messengers.py`).
+**Dev**: long number 19 is the Loader's: 1,136 free flags in Shattered Lands. MAS 99 runs only at a new game's start.
 
 **Lamps shine at night again in Shattered Lands** (#1422, branch `claude/night-lights-mark`). **Fixed: DSCLOG**: the table of creatures' own
 spells (#1409) had been put between the two marks the Loader looks for, so no torch, lantern or Eternal Light Coin lit the
@@ -130,6 +143,12 @@ Ravager the party stood about ten pixels right of its squares and nine below. **
 23 lines of talk and narration, six item texts and Alagorn's story of the Grey Scale chest: "it", "he" and "they" with nobody
 named, phrases that came up in line after line (a dead man "still holding" something), flat endings. The halflings' cure no longer
 claims to be one dose when the Druid's pot holds three. The Old Watcher tells of the broken sledge only when asked about the ruts.
+
+**A second, independent read of the Isles' lines** (Shattered Lands, #1425, branch `claude/isles-second-read`). **Fixed**: people who spoke as if
+nothing had happened: the matriarch asked for the cure after her son had drunk it, her daughter treated the party she had begged for
+help as strangers, Kivssan's spirit still asked for Dirssa to be unmasked, the guard over the empty cages attacked friends of the
+house, and the giants' chief welcomed a party that had just killed his people. The party no longer names a year nobody told it of, and the
+giants' chief says how much he pays. **Changed**: about 35 more lines, replies and Journal texts, for answers that didn't answer and two people with one line.
 
 **Three ways a fight could stop** (both games, #1408, branch `claude/fight-freeze`). **Fixed**: an archer under Computer Control with no
 arrow left and nobody in reach ends its turn: since the turn is kept for a dry quiver (2026-11-14) it shot an empty bow for ever. Scrolling the view in a
@@ -258,6 +277,23 @@ with the attack pointer over a distant enemy, a bow whose arrow stack holds none
 says "Out of ammo"; it shows the melee weapon's (`quiver.loaded`). The games take an emptied stack away, so only an edited or
 damaged save has one. Wake of the Ravager still shoots from such a stack, so its label keeps the bow's chance. **Docs**
 (#1371): CHOOSE A SPELL offers at most 17 first-level wizard spells, not 18; the grid has room for 18.
+
+**The City of Draj opens to players** (Shattered Lands, #1429, branch `claude/draj-opens`). **New**: the seven layouts move from
+`draj/areas/sl/` into `areas/sl/`, so every Shattered Lands game has the chapter once its last battle is won: the market (46),
+House Tsalaxa's villa (47) and the great pyramid (48), and additions to the slave pens, sewers, fields and Teaquetzl. **New items**:
+Maxtlixoco, the high templar, drops Moonlight, the Jaguar Helm (+2, Blur) and Moonscale (three pieces, +1), and his golem's heart
+becomes Stoneheart, a mace +4, at the Obsidian Smith's. Moonlight is an obsidian long sword +2 by day, +4 with a second damage die
+at night, and in its owner's hand it shines as the Eternal Light Coin does (`moonlight.py`). All cross to Wake of the Ravager, and
+Codex drew the icons. **Changed**: Pehtucl is alive in Draj whatever the party did, and remembers it (Tectuktitlay raised him), so a
+party that killed him can threaten to do it again (a d20 against the speaker's CHA);
+Maxtlixoco has a 15th-level templar's scores, seven spells and one Elite Guard fewer at his side; twenty lines after the writing
+review; the people say "sorcerer-king" or "Tectuktitlay", never "king". Whoever is struck, or catches a hand in his pocket, fights
+with his whole post. The golem is a figure of ours in black glass, so Draj needs no file of Wake's. **New: the layouts**: a merchant
+may talk first and open the shop from an answer (`shop`), and items may be a `bone helm` or `moonlight` by `type`, which the
+editor's **Keep item** keeps. **Fixed**: a scene in place of a stock one shows its narration under the emblem, not under the last
+speaker's face; a worn item's spell stays with the one of the game's people who wears it (the Jaguar Helm's Blur went to a Jaguar
+Warrior, and on a second visit to nobody). **Docs**: the features, playing, people, items,
+patch notes and manual pages cover the chapter.
 
 **Draj's market has its people** (City of Draj, part 2, #1356, branch `claude/draj-market`; kept out of players' games). **New**: by
 day and by night the market has its own crowd, with guards who ask questions and an alarm that dies down.
