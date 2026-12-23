@@ -150,17 +150,27 @@ def fights(listed, own, times):
     return out
 
 
-def track_list(stock, wanted):
-    """DJ.DAT with the maps' own tracks: {area: (track, the fights' track)}."""
-    listed = rows(stock)
-    walks = {area: walk for area, (walk, _) in sorted(wanted.items()) if walk is not None}
-    own = {area: fight for area, (_, fight) in sorted(wanted.items()) if fight is not None}
+def fitted(listed, walks, own):
+    """The rows with the maps' WALKS and their OWN fights, or None if the game has no room for them all."""
     others = [row for row in listed if row[3] != FIGHT and (row[3] != WALK or row[0] not in walks)]
     others += [(area, ALWAYS, 1, WALK, track) for area, track in walks.items()]
     for times in range(TIMES, 0, -1):
         out = (fights(listed, own, times) if own else [row for row in listed if row[3] == FIGHT]) + others
         if len(out) <= MOST_ROWS and all(sum(row[2:4] == (hurt, FIGHT) for row in out) <= MOST_OF_ONE for hurt in HURT):
-            break
+            return out
+    return None
+
+
+def track_list(stock, wanted):
+    """DJ.DAT with the maps' own tracks: {area: (track, the fights' track)}. Where the game has no room for them
+    all, the maps with the highest numbers do without: their fights' tracks first, three rows each."""
+    listed = rows(stock)
+    walks = {area: walk for area, (walk, _) in sorted(wanted.items()) if walk is not None}
+    own = {area: fight for area, (_, fight) in sorted(wanted.items()) if fight is not None}
+    while (out := fitted(listed, walks, own)) is None:
+        tracks, what = (own, "fight music") if own else (walks, "music")
+        area, _ = tracks.popitem()
+        areas.LEFT_OUT.append(f"area {area}'s {what} (the game's list of tracks is full)")
     head = stock.files[LIST].read_bytes()[1:3]
     return bytes([len(out)]) + head + b"".join(ROW.pack(*row) for row in out)
 

@@ -358,6 +358,8 @@ word 1000 (passes to wait after a failed chance), then rows of 6 bytes:
 - For kind 3 that draw takes other areas' rows too. `areamusic.fights` puts a map's rows in the last place, where
   the draw never comes. With two such maps the game's rows stand there ten times over, so the other map's track comes
   up in about 1 fight in 30.
+- Every map with tracks of its own takes one row to walk to and three for fights. When 127 can't hold them all, the maps with the
+  highest numbers do without their fights' tracks, and the Loader names them under **Started without**.
 - DSCLOG2 opens `D:\DJ.DAT` for the game's own, if a map with music put it there.
 
 What plays now, in memory: in Shattered Lands the byte at DS:3D75h (the driver's song, FFh for none). In Wake the word

@@ -128,6 +128,25 @@ class Made(unittest.TestCase):
                 self.assertEqual(these[0], FIGHTS[2 * hurt - 2])
                 self.assertEqual(len({row[0] for row in these}), maps + 1)
 
+    def test_a_full_track_list(self):
+        """Codex's review of PR 1407: 24 maps with both tracks made 131 rows, past the 127 the game has room for."""
+        stock = self.wake()
+        maps = sorted({50, 51} | areas.FREE["wotr"])
+        full = {area: (30, 21) for area in maps}
+        for count in (len(maps), 60):
+            areas.LEFT_OUT.clear()
+            made = areamusic.track_list(stock, full if count == len(maps) else {n: (30, 21) for n in range(1, count + 1)})
+            found = list(areamusic.ROW.iter_unpack(made[3:]))
+            self.assertEqual(made[0], len(found))
+            self.assertLessEqual(made[0], 127)
+            for hurt in (1, 2, 3):
+                self.assertLessEqual(sum(row[2:4] == (hurt, 3) for row in found), 38)
+        quiet = [int(row.split()[1][:-2]) for row in areas.LEFT_OUT]
+        self.assertEqual(quiet, sorted(quiet, reverse=True))  # (the highest numbers do without)
+        self.assertEqual(areas.LEFT_OUT[0], "area 60's fight music (the game's list of tracks is full)")
+        self.assertEqual({row[0] for row in found if row[3] == 1} & set(range(1, 61)), set(range(1, 61)))  # (all keep their own to walk to)
+        areas.LEFT_OUT.clear()
+
     def test_in_words(self):
         wake, lands = self.wake(), self.lands()
         self.assertEqual([areamusic.label(wake, n) for n in (4, 2, 11, 18, 20)], [
