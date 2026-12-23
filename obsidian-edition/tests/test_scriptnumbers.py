@@ -108,7 +108,8 @@ class CopyTests(unittest.TestCase):
             starts = {o.at for i, o in enumerate(told) if i and told[i - 1].code == alagorn.START}
             calls = [o.args[0][1] for o in gpl.walk(gpl.decode(out[("GPL ", copy)], self.field_types))
                      if o.code == CALL and o.args[1] == ("n", number)]
-            self.assertEqual(len(calls), sum(len(k.items) for k in alagorn.kinds(script=alagorn.SCRIPT)
+            kinds = alagorn.kinds(script=alagorn.SCRIPT, area_items=AREA_ITEMS)
+            self.assertEqual(len(calls), sum(len(k.items) for k in kinds
                                              if alagorn.COPY_OF.get((k.first_reply, k.none_text)) == copy))
             self.assertTrue(set(calls) <= starts, sorted(set(calls) - starts))
 

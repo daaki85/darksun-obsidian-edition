@@ -58,13 +58,13 @@ def declared():
         "whirlart.chunks": {("OJFF", whirlart.OBJECT)} | _pictures(whirlart.PICTURE),
         "worldgear.object_chunks": _object(*clones),
         "worldgear.data_chunks": {("RDFF", worldgear.ELVEN_CLOAK_OBJECT), ("RDFF", worldgear.HAYNEEDLE_OBJECT),
-                                 ("RDFF", 2750), ("RDFF", 2752), ("RDFF", 2754), ("RDFF", 2758), ("RDFF", 2760)}
-        | _object(tome.MANUAL.object) | _pictures(tome.MANUAL.moved, tome.MANUAL.icon),
+                                 ("RDFF", 2750), ("RDFF", 2752), ("RDFF", 2754), ("RDFF", 2758), ("RDFF", 2760)},
         "kurzakweapons.object_chunks": {("RDFF", w.object) for _, kind in kurzakweapons.KINDS + kurzakweapons.OTHER_KINDS
                                         for w in kurzakweapons.weapons(kind)},
         "champions.object_chunks": _object(*champions.OBJECTS, champions.BODY) | _pictures(champions.BODY),
         "pehtuclchest.object_chunks": _object(pehtuclchest.TRAP_OBJECT),
-        "tome.object_chunks": _object(tome.TOME_OBJECT) | _pictures(tome.MOVED, tome.ICON),
+        "tome.object_chunks": _object(tome.TOME_OBJECT, tome.MANUAL_OBJECT)
+        | _pictures(tome.MOVED, tome.ICON, tome.MANUAL.moved, tome.MANUAL.icon),
         "festivals.object_chunks": {("RDFF", n) for n in festivals._prize_items({})}
         | {("OJFF", festivals.HELM_OBJECT)} | _pictures(festivals.HELM_OBJECT),
     }
