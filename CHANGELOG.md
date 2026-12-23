@@ -101,6 +101,16 @@ Swarm, Blade Barrier and Firestorm in Wake, which gives them no weight. Now they
 somewhat harder ([played](playtest/logs/2026-12-23-enemy-strong-spells.md)). **Dev**: `ravstage.py`, `ravplay.py`, `RAV_FIRST` and `RAV_STRONG` of `ravdice.py`.
 A box on the Options tab puts the old way back at once, in Dark Sun Recompiled too.
 
+**A figure of his own for Count Kalkin** (both games, branch `claude/count-kalkin-figure`). **New**: the count who is to be a guest
+in Draj's villa has 26 poses on the game's man in a cape, and the area editor has him for any map of either game. **Dev**:
+`art/grey-isles/sl/kalkin`; no layout uses him yet.
+
+**Figures of their own for Draj's people** (both games, branch `claude/count-kalkin-figure`). **New**: Maxtlixoco, the Jaguar
+Warriors, Tionaca, Tlotipec, Cocoton and Chimali each have 26 poses of their own, and the area editor has them for any map of either
+game. **Dev**: `art/grey-isles/sl/`, `isles.MORE_FIGURES`; how the game draws a face and how a belt or a hem
+moves with the body, in the art's README. The layouts still show the
+borrowed figures.
+
 **A jaguar of its own for Draj** (both games, branch `claude/draj-jaguar`). **New**: the jaguar loose under the great pyramid was
 Wake's small brown Aurumvorax. Now it is a spotted cat, drawn from nothing in 26 poses, with the Monstrous Manual's scores,
 and the area editor has it for any map of either game. **Dev**: `art/grey-isles/sl/jaguar`, `islesrules.JAGUAR`; `figfilm.py` checks
