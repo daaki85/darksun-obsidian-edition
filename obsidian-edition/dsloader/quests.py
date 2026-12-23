@@ -183,7 +183,8 @@ QUESTS: Tuple[Quest, ...] = (
           reward=Reward((26,), 1000, True), confidence=MEDIUM, sites=((35, 77),)),
     Quest("dispatch", "A templar's dispatch", "The messenger route",
           "A dispatch meant for Draj's templars was read.",
-          done=(F(247),), sites=((58, 2390),)),
+          done=(F(247), *(B(238, bit) for bit in (3, 7, 11))),  # (any of the four letters: messengers.READ)
+          sites=((58, 2390),)),
     Quest("freed-slave", "The drugged slave", "The messenger route",
           "A noble-born slave bound for Draj was set free and left for home.",
           reward=Reward((9,), 3000, True), confidence=MEDIUM, sites=((134, 1651),)),

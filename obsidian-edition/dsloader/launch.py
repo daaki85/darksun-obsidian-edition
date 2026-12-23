@@ -28,8 +28,8 @@ import threading
 import time
 from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
-from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, gamepatch, gff, gpl, icons, itemtables, kalzith, midiout, ownsaves,
-               scenepointer, sfxvolume, tome, worldgear)
+from . import (arenafoes, champions, dosboxx, elvenevenings, enemyspells, gamepatch, gff, gpl, icons, itemtables,
+               kalzith, messengers, midiout, ownsaves, scenepointer, sfxvolume, tome, worldgear)
 from .files import find_file
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1007,7 +1007,8 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot, commander=pair[1] if objects_ok and pair else None,
         night=chosen.get("night_tint", True) is not False,
         spear=worldgear.ARANT_SPEARMAN in new_objects,
-        elves=elvenevenings.FIRE in new_objects, arena_foes=arenafoes.FIRST in new_objects, area_items=area_items))]  # (Alagorn knows
+        elves=elvenevenings.FIRE in new_objects, arena_foes=arenafoes.FIRST in new_objects,
+        messengers=messengers.FIELDS.obj in new_objects, area_items=area_items))]  # (Alagorn knows
     # the weapons by their own pictures; the Elven Leader gives the cloak, Father Garyn the tome and
     # Merzol's hay stash Hayneedle, of its own object)
     if with_kalzith:

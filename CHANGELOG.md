@@ -71,6 +71,12 @@ shades were ordered by brightness alone, with the game's golds among them, so a 
 turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
 gold in leather. **Dev**: `BONE_SHADES`, `LEATHER_SHADES` (`spritegear.py`), `test_no_gold_in_bone_or_leather`.
 
+**Four messengers, four letters** (Shattered Lands, branch `claude/messenger-letter`). **Fixed: the game**: the messenger's scroll
+changed its words with the war, even in the pack, and could be read only on the Messenger Route. Each of the four letters now has
+its own messenger, met in his own time (Messenger Route twice, White Sands, the Fields of Draj), keeps its words, and is read
+with Use on any map. The fourth can't be missed, and the save keeps which letters the party stopped (`messengers.py`).
+**Dev**: long number 19 is the Loader's: 1,136 free flags in Shattered Lands. MAS 99 runs only at a new game's start.
+
 **Spells of its own for a creature of the area editor's** (both games, branch `claude/creature-spells`). **New**: **Sheet →
 Magic → Spells of its own** picks a creature's spells one by one, the mod's among them (`areacasts.py`, `areaeditspells.py`):
 up to 7 in Shattered Lands and 15 in Wake. DSCLOG and DSCLOG2 keep a table of them and the computer weighs, aims and casts
