@@ -111,7 +111,7 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1124 / 1125, robed woman | `matriarch`, `salt-trader` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
 | 1669 / 1670, man in a tunic | `guard`, `agent`, `survivor-well` |
-| 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid` |
+| 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin` |
 | 154 / 155, robed woman | `watcher` |
 | 2329 / 2330, bare man | `doppelganger` |
 | 48 / 49, Blind One | `ruler` |
@@ -120,6 +120,11 @@ head. The number before the slash is the body's walking picture, the one after i
 | 1131 / 1132, boulder walker | `wood-golem` |
 | 2224 / 2225, tentacled beast | `silt-spawn` |
 | 162, sick patient in his bed | `heir` |
+
+`kalkin` is Draj's: Count Kalkin, a frightened noble in a turquoise cloak, a gold headcloth with the one feather a Draji who is no
+warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue stone. His long sword hangs at his hip; in a fight it is
+in his hand, where the game's own swordsman of this body (980 / 981) holds his. His head with its headcloth is 7 pixels wide and 7
+high, as the captain's is, and centred over the neck: a bigger one looks set on the wrong body.
 
 `kank` is drawn from nothing, as the Campaign Setting (Revised) describes it: a giant black ant with a head, a waist
 and a hanging abdomen, six long legs and pincers. Its shell has the greys of the game's spider and scorpion (1312, 2159),
@@ -223,5 +228,5 @@ clear picture shows the floor and the party through it.
 
 Use `tomb` as the switch and `tomb-open` for a fixed open picture.
 Only `ember-vent` emits light. `halfling-bloom` is supplied
-as a separate inventory picture in items/sl. `heir-well`, `survivor-well` and `chief-giant`
+as a separate inventory picture in items/sl. `heir-well`, `survivor-well`, `chief-giant` and `kalkin`
 are separate standing figures. These art entries grant no new powers.

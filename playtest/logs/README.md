@@ -926,3 +926,4 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-messengers.md) | The four messengers and their letters in Shattered Lands: each meeting, the ways past the fourth, reading from the pack |
 | [2026-12-23](2026-12-23-armor-yellow-flecks.md) | Yellow on bone, ring and studded armor, before and after in both games; a member's figure, race and class set by hand |
 | [2026-12-23](2026-12-23-caught-thief.md) | A thief caught picking a pocket is attacked, and hides in shadows first at night, both games; the Trustee's own pick, a Grey Isles village |
+| [2026-12-23](2026-12-23-count-kalkin-figure.md) | Count Kalkin's figure in both games: which of his pictures the game drew, pixel by pixel |
