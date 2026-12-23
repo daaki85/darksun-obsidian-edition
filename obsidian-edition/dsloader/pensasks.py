@@ -420,10 +420,41 @@ def key_kept(script: bytes, field_types: bytes, original: Optional[bytes] = None
     return bytes(out)
 
 
+# His own pickpocket (script 146's roll at 0B37h) only said "You fail to pick the trustee's pocket." and went back
+# to his menu, to be tried again at once. The user's rule (2026-12-23): a thief who fails is attacked, him too.
+FAILED = "You fail to pick the trustee's pocket. "
+GRABBED = "He grabs your hand!"
+TRUSTEE, SIDE, FOE, HUNT, FIGHT = -89, 18, 2, 0x08, 0x35  # (22h/18: a side given, 2 the foes'; as his own script at 1 when attacked)
+
+
+def pick_caught(script: bytes, field_types: bytes, original: Optional[bytes] = None) -> bytes:
+    """SCRIPT (the Trustee's talk) with a failed pick of his pocket ending the talk in a fight with him; unchanged
+    if the line isn't there as the game has it (or already done). ORIGINAL: the game's script, as for with_asks."""
+    original = original or script
+    ops = gpl.decode(original, field_types)
+    i = next((i for i, o in enumerate(ops[:-1]) if o.code == 0x4F and o.args == [("n", NARRATES), ("str", FAILED)]), None)
+    if i is None or script[ops[i].at:ops[i + 1].at] != original[ops[i].at:ops[i + 1].at]:
+        return script
+    s = _Script()
+    s.label("caught")
+    s.say(FAILED, NARRATES)
+    s.say(GRABBED, NARRATES)
+    s.page()  # (without the click the fight waits for good behind his open menu: played, 2026-12-23)
+    s.op(0x22, ("n", SIDE), ("n", TRUSTEE), ("n", FOE), ("n", 0))
+    s.op(HUNT, ("n", TRUSTEE))
+    s.op(FIGHT)
+    s.op(END)
+    out = bytearray(script) + s.bytes(base=len(script), end=False)
+    if len(out) > LONGEST:
+        return script
+    gpl.put_jumps(out, original, field_types, [(ops[i].at, len(script))])
+    return bytes(out)
+
+
 def script_chunks(chunks, field_types: bytes, vulture: bool = True) -> dict:
     """For the Loader's copy of GPLDATA: Dinos's and the Trustee's talks with the questions (the
     vulture's only with the vulture quest on), the Trustee's busy line said once (his rounds going
-    again), and his rounds without his walk to a dropped key, their pauses at a corner of their
+    again) and a failed pick of his pocket a fight, and his rounds without his walk to a dropped key, their pauses at a corner of their
     own."""
     out = {}
     for number, first, asks, before in MENUS:
@@ -439,6 +470,7 @@ def script_chunks(chunks, field_types: bytes, vulture: bool = True) -> dict:
     if key in chunks:
         script = out.get(key, chunks[key])
         changed = key_kept(busy_once(script, field_types, chunks[key]), field_types, chunks[key])
+        changed = pick_caught(changed, field_types, chunks[key])
         if changed != script:
             out[key] = changed
     key = ("GPL ", ROUNDS_SCRIPT)

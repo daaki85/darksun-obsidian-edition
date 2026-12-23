@@ -951,7 +951,7 @@ pick_reply dw 0                 ; +2004 ... the Loader sets this to PICK_SEQ onc
 pick_who   dw 0                 ; +2006 ... the thing clicked on (the map's object: a creature's, the
                                 ;      combatants' 388h:0C33h kind 2) (USE_WHO)
 pick_thief dw 0                 ; +2008 ... the thief: the party member whose button it was
-pick_taken dw 0                 ; +2010 the Loader's: 1 it tried the pocket (PICK_TEXT shown, no talk), 0 the
+pick_taken dw 0                 ; +2010 the Loader's: 1 it tried the pocket (PICK_TEXT shown, no talk; 3 the thief caught, CAUGHT_T), 0 the
                                 ;      talk as the game has it (USE_TAKEN)
 pick_off   dw pick_text         ; +2012 offset of PICK_TEXT: what came of it, NUL-terminated, the Loader's
                                 ;      (PICK_SIZE bytes; DSCLOG's PICK_OFF, its +176)
@@ -31721,6 +31721,8 @@ pp_hand:
         push bp
         mov bp, sp
         call show_window
+        push word caught_t              ; (a thief caught: the fight)
+        call tail_call
         pop bp
         pop ax                          ; (the way back, as the overlay manager has left it)
         pop dx
@@ -31742,6 +31744,52 @@ pp_shown_member:                        ; BX: the character on show, times 2 (ES
         movzx bx, byte [es:USE_WHO_OFF]
         shl bx, 1
         ret
+
+; CAUGHT_T (the tail's): once what came of a pick is read (PP_HAND), a thief caught (PICK_TAKEN = PICK_CAUGHT) is
+; attacked. As a hostile spell does outside a fight (DSUN.EXE 7E7E6h-7E838h): the game's own routine turns the one
+; robbed (PICK_WHO) against the thief's side (18C9h:2E0Eh: the thing, the side), the fight's state is set for the map's
+; main loop to start it, and the game runs what their script does when they are attacked (0695h:02ADh: the
+; attacker, the thing). DS the game's; AX, BX, CX, DX and ES lost.
+PICK_CAUGHT  equ 3
+TURN_FOE_SEG equ 0x18C9
+TURN_FOE_OFF equ 0x2E0E
+ATTACKED_SEG equ 0x0695
+ATTACKED_OFF equ 0x02AD
+PARTY_SIDE   equ 0x15                   ; (a creature's side in its record)
+section tail
+caught_t:
+        push gs
+        call seg_gs
+        cmp word [gs:pick_taken], PICK_CAUGHT
+        jne .ret
+        mov ax, ds
+        sub ax, PP_DGROUP - TURN_FOE_SEG
+        mov [cs:caught_call + 2], ax
+        mov word [cs:caught_call], TURN_FOE_OFF
+        imul bx, [gs:pick_thief], 0x31
+        les ax, [0x19C9]                ; (the creatures, 31h bytes each: the party's first)
+        add bx, ax
+        movzx ax, byte [es:bx + PARTY_SIDE]
+        push ax
+        push word [gs:pick_who]
+        call far [cs:caught_call]
+        add sp, 4
+        call seg_gs                     ; (the game's routines may use GS)
+        mov ax, ds
+        sub ax, PP_DGROUP - QS_FIGHT_SEG
+        mov es, ax
+        mov word [es:0x19], 1
+        add ax, ATTACKED_SEG - QS_FIGHT_SEG
+        mov [cs:caught_call + 2], ax
+        mov word [cs:caught_call], ATTACKED_OFF
+        push word [gs:pick_who]
+        push word [gs:pick_thief]
+        call far [cs:caught_call]
+        add sp, 4
+.ret:   pop gs
+        ret
+caught_call dw 0, 0
+section image
 
 ; PP_FIGHTING: ZF clear in a fight (the fight's state, QS_FIGHT_SEG's +19h). DS the game's; registers kept.
 pp_fighting:

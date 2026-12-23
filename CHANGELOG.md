@@ -71,6 +71,12 @@ now ends early to make room). Seven answering spells at once, as from a Fireball
 (`spell_queue_full`). The spell sign on an item's box went by another item's plus (`use_sign_own_plus`; no item of the games' own shows it).
 **Dev**: `test_original_faults.py`, `playtest/fillevents.py`, `ravkeys.py effect` takes a spell and charges. Byte patches only: DSCLOG and DSCLOG2 are unchanged.
 
+**A caught thief is attacked, and at night hides first** (both games, branch `claude/caught-thief-fights`, the user's
+rules). **Changed: DSCLOG, DSCLOG2, the Loader**: every failed pick starts a fight, as a hostile spell outside a fight does, so
+friends, flags and an area layout's `attacked` actions follow; the move silently roll to slip away is gone. At night a
+thief no light falls on rolls hide in shadows first: hidden, +20 to the pick. The Trustee's own pick (`pensasks.pick_caught`)
+ends in a fight too. `USE_TAKEN`'s dead vulture code went ([played](playtest/logs/2026-12-23-caught-thief.md)).
+
 **The enemies cast their strongest spells** (both games, branch `claude/enemy-strong-spells`). **Fixed: the game**
 (`enemyspells.py`): its own enemies carry spells that they never cast:
 Flame Strike in Shattered Lands, looked up by a signed byte, and Chain Lightning, Prismatic Spray, Incendiary Cloud, Meteor

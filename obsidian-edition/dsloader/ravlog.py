@@ -2575,7 +2575,8 @@ class RavDiceLog(dicelog.DiceLog):
                         creatures = game.table_pointer(self.guest, self.game.ds, game.CREATURES_PTR)
                         lists = (creatures + index * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], 6)
                         self.guest.allow([lists])  # (the person's lists, emptied)
-                        result = pickpocket.attempt(self.game, self.picked, who=index, thief=thief & 0xFF)
+                        result = pickpocket.attempt(self.game, self.picked, who=index, thief=thief & 0xFF,
+                                                    bright=self._bright())
                     if result is None:
                         result = pickpocket.Attempt("There are no pockets to pick there.", [])
                 finally:
@@ -2586,7 +2587,8 @@ class RavDiceLog(dicelog.DiceLog):
             result = None
         text = (result.text if result else "").encode("cp437", "replace")[:dicelog.PICK_SIZE - 1]
         self.guest.write(base + text_off, text + b"\0")
-        self.guest.write(hdr + PP_TAKEN, struct.pack("<H", int(result is not None)))
+        caught = result is not None and result.caught
+        self.guest.write(hdr + PP_TAKEN, struct.pack("<H", dicelog.PICK_CAUGHT if caught else int(result is not None)))
         lifted = result is not None and result.lifted
         self.guest.write(hdr + dicelog.TSR_PICK_SOUND, struct.pack("<H", sounds.PICK_SOUND if lifted else 0xFFFF))
         self.guest.write(hdr + PP_REPLY, seq)

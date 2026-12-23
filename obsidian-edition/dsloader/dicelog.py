@@ -85,6 +85,7 @@ TSR_TRIES_SEQ, TSR_TRIES = 280, 282
 TSR_PICK_OFF, TSR_PICK_ON, PICK_SIZE = 176, 178, 240
 USE_ASK, PICK_BUTTON = 1, 2  # (TSR_PICK_ON: items used on the map asked about; a thief's Pick Pockets button)
 PICKED_BY = 0xFF00  # (TSR_USE_ITEM: the Pick Pockets button's pick, the thief its low byte)
+PICK_CAUGHT = 3  # (USE_TAKEN, PICK_TAKEN: the thief was caught, and is attacked once the words are read)
 TSR_USE_SEQ, TSR_USE_REPLY, TSR_USE_WHO, TSR_USE_TAKEN, TSR_USE_ITEM = 180, 182, 184, 186, 188
 TSR_SWAP_ON, TSR_SWAP_SEQ, TSR_SWAP_OFF, SWAP_SIZE, SWAP_TEXT_SIZE = 190, 192, 194, 64, 240
 RULE_HELMS = game.RULE_HELMS
@@ -1064,6 +1065,10 @@ class DiceLog:
         self.guest.write(self.tsr_hdr + TSR_XP_AMOUNT, struct.pack("<H", xp))
         self.guest.write(self.tsr_hdr + TSR_XP_WHO, struct.pack("<H", who))
 
+    def _bright(self) -> Set[int]:
+        """The map's things no thief can hide in shadows at: lit, or in magical darkness (pickpocket.attempt)."""
+        return self.night_pass.lit | self.night_pass.dark
+
     def _answer_use(self) -> List[str]:
         """An item was used on something on the map, or a thief's Pick Pockets button chose someone
         (PICKED_BY): try their pockets with that thief's hand; and have DSCLOG show what came of
@@ -1101,7 +1106,7 @@ class DiceLog:
                 if self._fighting():
                     result = pickpocket.Attempt(pickpocket.NOT_IN_A_FIGHT, [])
                 elif kind == 2:
-                    result = pickpocket.attempt(self.game, self.picked, who=index, thief=item & 0xFF)
+                    result = pickpocket.attempt(self.game, self.picked, who=index, thief=item & 0xFF, bright=self._bright())
                 if result is None:
                     result = pickpocket.Attempt("There are no pockets to pick there.", [])
         except itemgate.ItemsBusy:
@@ -1112,7 +1117,8 @@ class DiceLog:
         self._write_xp(result)
         if 0 < cast <= 130:  # (the USE screen's button: the map's main loop, SOUND_REQ's, waits for it to close)
             self.guest.write(self.tsr_hdr + TSR_PICK_SOUND, struct.pack("<H", cast))
-        self.guest.write(self.tsr_hdr + TSR_USE_TAKEN, struct.pack("<H", int(taken)))
+        self.guest.write(self.tsr_hdr + TSR_USE_TAKEN,
+                         struct.pack("<H", PICK_CAUGHT if result is not None and result.caught else int(taken)))
         self.guest.write(self.tsr_hdr + TSR_USE_REPLY, seq)
         if not result:
             return []
