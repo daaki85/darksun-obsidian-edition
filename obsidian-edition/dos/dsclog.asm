@@ -28892,9 +28892,9 @@ copies:
         COPY 'RESOURCE.GFF', resources_on
         COPY 'GPLDATA.GFF', scripts_on
         COPY 'RGN29.GFF', region_on
-        ; Every playable region can have a layout. Keep the pens' own flag above.
+        ; Every region the Loader can build a layout for (areas.SLOTS). Keep the pens' own flag above.
 %assign area_id 1
-%rep 45
+%rep 98
 %if area_id != 29h
 %substr high_digit '0123456789ABCDEF' (area_id >> 4) + 1
 %substr low_digit  '0123456789ABCDEF' (area_id & 15) + 1

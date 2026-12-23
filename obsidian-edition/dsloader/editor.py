@@ -425,10 +425,17 @@ class Editor:
         canvas.grid(row=1, column=0)
         listing = tk.Frame(canvas, bg=NIGHT)
         canvas.create_window(0, 0, anchor="nw", window=listing)
-        for i, slot in enumerate(rows, 1):
+        runs = []  # (free numbers in a row share a line: "46 to 98")
+        for slot in rows:
+            if slot.free and runs and runs[-1][-1].free and runs[-1][-1].number + 1 == slot.number:
+                runs[-1].append(slot)
+            else:
+                runs.append([slot])
+        for i, (slot, *more) in enumerate(runs, 1):
             listing.rowconfigure(i, minsize=row_height)
             colour = "#a19ab0" if choosing and not slot.free else INK
-            label = self.menu.label(listing, str(slot.number), GOLD if slot.free else colour)
+            words = f"{slot.number} to {more[-1].number}" if more else str(slot.number)
+            label = self.menu.label(listing, words, GOLD if slot.free else colour)
             label.grid(row=i, column=0, padx=14, pady=4)
             state = self.menu.shortened(listing, slot.state, colour, min(850, window.winfo_screenwidth()-235))
             state.grid(row=i, column=1, sticky="w", padx=8)

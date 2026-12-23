@@ -2305,7 +2305,7 @@ copies  db 12, 'RESOURCE.GFF'
         ; opens RGN0352.GFF if present. No furniture flag for these.
 %macro layout_regions 1
 %assign area_id 50
-%rep 20
+%rep 42                           ; (to 91, the last of areas.SLOTS)
 %if area_id != 33h && area_id != 38h && area_id != 3Ah && area_id != 3Dh && area_id != 3Eh && area_id != 45h
 %substr high_digit '0123456789ABCDEF' (area_id >> 4) + 1
 %substr low_digit  '0123456789ABCDEF' (area_id & 15) + 1
