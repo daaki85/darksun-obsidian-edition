@@ -975,6 +975,17 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   Drain) want the caster beside the target (walk first, same turn). **One summons at a time**: a second summons spell
   says "Your summoning goes unanswered" and spends the slot. **Time Stop** gives the caster more actions at once. The
   game's printing to STDOUT.TXT (`RAV_STDOUT=1`) shows why a game quit: Prismatic Sphere's "Math Err".
+- **Prismatic Spray, a ray at a time** (logs/2026-12-23-prismatic-spray.md): `LIST=90` teaches it to Ar'Anda, and her first cast needs
+  LEVEL three times (1, 2, 3, 7); after it the book stays there. `ravray.py N` makes every cast roll ray N. Put the foes back to 400
+  hit points and the party to 250 before each cast, since the cone takes friends too. A Draxan (9 hit dice) is never blinded: set
+  its three class levels (its sheet's +1Eh) under 8 for that. For a save that always fails, write 40 in the five saves at the
+  sheet's +31h. Paralyzed foes get no save, so don't hold those whose save is to be seen.
+- **Which effects the game itself acts on**: an effect on the list does nothing unless some code asks for it. The bits are read by
+  608h:25h into a frame and tested with `test byte [bp-N]`, or one effect is asked for by 608h:20h. Paralyzed (69) is asked for at
+  66DFDh and 8DF47h (saves), 84EAFh, 85035h, 85211h, 8526Bh and 858AEh (acting, the turn, the speed); Petrified (70) at none of them
+  before the mod. So a new effect's play goes on until the creature's next turn has been seen to pass.
+- **EXIT GAME? is one key from quitting**: with it up, Q is QUIT, and `ravfight.py end` presses Q. An Escape with nothing open brings
+  it, so look at the window before the next `ravfight.py` (two starts were lost to this on 2026-12-23); CANCEL is at game 145,117.
 - **A power aimed at a party member, in Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md):
   the game refuses a member as a power's target; make the target's side byte (creature +15h) 7, a
   Draxan's, for the click, and both members' if two stand on the spot; put it back after. A failed

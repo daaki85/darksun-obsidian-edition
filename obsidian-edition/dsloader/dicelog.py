@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, areacasts, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, areacasts, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -2837,6 +2837,9 @@ class DiceLog:
                 also = f" and {hit} from the hit" if hit else ""
                 spell_id, spell_name = self._damage_source(before - hp - hit, killed=hp <= 0,
                                                              target=combatant)
+                ray = g.ray if spell_id == prismatic.SPELL else None
+                if ray is not None:
+                    out_cold = ""  # (a ray's damage has no dice)
                 halved = g.damage_halved_by(combatant, spell_id) if spell_id is not None else None
                 halved = f" (halved: {halved})" if halved else ""
                 doubled = g.damage_doubled_by(combatant, spell_id) if spell_id is not None else None
@@ -2844,7 +2847,7 @@ class DiceLog:
                 rolled = self._source_rolled
                 whole = (rolled, rolled // 2, 2 * rolled) if doubled and rolled else (rolled, (rolled or 0) // 2)
                 rest = f" (all it had: {rolled} rolled)" \
-                    if hp <= 0 and rolled and before - hp - hit not in whole else ""
+                    if hp <= 0 and rolled and ray is None and before - hp - hit not in whole else ""
                 out.append(f"  {who} takes {before - hp - hit} from {spell_name}{halved}{rest}{out_cold}{also}, {left}")
             elif hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
@@ -3733,12 +3736,15 @@ class DiceLog:
             return self.flush(now, force=True) + self._turn_manual(e)
         if e.kind == KIND_SWEPT:
             return [f"    {self._name(e.raw)} is swept off its feet: loses its next turn"]
+        if e.kind == KIND_MANUAL and e.raw == prismatic.MANUAL_RAY:
+            return self.flush(now, force=True) + self._prismatic_ray(e, now)
         if e.kind == KIND_MANUAL:
             return self.flush(now, force=True) + self._manual(e)
         if e.kind == KIND_REST:
             return self.flush(now, force=True) + self._rest(e, now)
         if e.kind == KIND_CAST:
             self._cast = (e.arg(6), e.raw)  # (who cast what, for a kit's damage: DSCLOG's CAST_WHO)
+            self.game.ray = None  # (no Prismatic Spray's ray any more)
             name = self.game.spell_name(e.raw)
             self._float(e.arg(6), name, labels.SPELL_INK, now)
             self._tally.cast(self._name(e.arg(6)), name)  # (its damage the caster's: Magic Missile's)
@@ -3832,6 +3838,22 @@ class DiceLog:
             self._last_damage = None
         self._float(target, labels.MISS, labels.MISS_INK, now)
         return [f"{head} -> MISS: the spell does nothing{lost}"]
+
+    def _prismatic_ray(self, e: Entry, now: float) -> List[str]:
+        """A ray of the sequel's Prismatic Spray at a creature (DSCLOG2's MN_RAY); its save, damage and effect
+        follow, the spell's record the ray's till the next cast (game.ray)."""
+        who, number, which, dice = (e.arg(at) for at in (6, 8, 0x0A, 0x0C))
+        struck = prismatic.ray(number)
+        if who is None or struck is None:
+            return []
+        self.game.ray = number
+        self._spell_cast(prismatic.SPELL, now)
+        self._last_damage = (prismatic.SPELL, struck.damage)
+        if struck.damage:
+            self._recent_damage.append(self._last_damage)
+        why = immunity.reason(self.game, prismatic.SPELL, who)
+        return prismatic.line(self._name(who), number, which, dice) + (
+            [f"    {self._name(who)} {why} -> unaffected (no saving throw)"] if why else [])
 
     def _manual(self, e: Entry) -> List[str]:
         """What DSCLOG's group 3 of the spells as the manual has them did (KIND_MANUAL)."""
@@ -5720,6 +5742,9 @@ class DiceLog:
         """'saved' or 'failed', and what that does to the spell's damage: the amount from the
         damage roll just before (the game rolls each target's damage, then its save; resistances
         and protections can still lower it, which the HP line after shows)."""
+        spray = prismatic.result(self.game.ray, saved) if spell == prismatic.SPELL else None
+        if spray is not None:
+            return spray
         rule = self.game.spell_damage(spell)
         rolled = self._last_damage[1] if self._last_damage and self._last_damage[0] == spell else None
         if rule is None or rule.sides < 2:  # no damage dice (1d1 is the game's "none")
