@@ -5037,7 +5037,9 @@
     "Old master dead",
     "Pens passed",
     "Cages roll",
-    "Pens seen"
+    "Pens seen",
+    "News",
+    "Raised by day"
   ],
   "shared": {
     "Basin done": "draj-pyramid.json",

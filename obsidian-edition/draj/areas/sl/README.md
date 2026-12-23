@@ -121,6 +121,10 @@ where they are made ready. East, off one long passage (90-94, 20-66): the king's
 workroom, four jaguar cages (97-123, 51-60) with one burst, their keeper, and the bones of the garden's dead. The
 Veiled Alliance hides behind the kitchen (20-60, 86-95), by a gap at 38-40, 83-88 behind a shelf.
 
+The king's three rooms past the bars can't be entered, so Check area finds no path to their chests. Every other chest, and
+both coffins, in the villa and the pyramid has its own `loot`: a copy left as it is would hold the game's own armor and
+arrows again. The two weapon racks keep theirs.
+
 To try them, copy the JSON files into `areas/sl/`, start the game, and use `playtest/startat.py 17` (or 23, 32).
 For the way in, set the war as won first, once the save has loaded: `playtest/gameflags.py 138=1`.
 Take the copies out again before the tests and any commit.
