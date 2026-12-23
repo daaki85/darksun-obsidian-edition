@@ -49,7 +49,31 @@ LATER = THICKETS + ("fallen-column", "fallen-shaft", "fallen-drum", "carved-eye"
 # earth it takes the earth's: {the file's colour: this one's}, on a map from area 6.
 EARTH = {f"fallen-{piece}-earth": f"fallen-{piece}" for piece in ("column", "shaft", "drum")}
 EARTH_SHADE = {84: 102, 85: 103, 86: 104, 87: 105}
-PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER)
+# The skimmer under way: a map of its own where the craft stands still and the silt runs past it. SL only.
+SILT_SPEED = 2  # map pixels a step of the pictures; the wheels turn 4 a frame, and a frame is two steps
+# The silt is long pictures that repeat and slide west by that much, over and over. The game takes a picture's anchor
+# as a signed byte and moves only what is anchored within 64 pixels of its view, so the west edge of Dark Sun
+# Recompiled's wide view needs a picture that slides less: one that repeats every 32, or the same crests three times.
+# Each stretch: its file, how far it repeats, how far it slides in one frame, how far along it starts, how far its
+# picture reaches west of its anchor, and whether it stands north of the anchor ("-far", north of the craft).
+SILT = {f"silt-{edge}{phase}{far}": ("silt-edge" if edge else "silt", 96, 32 if edge else 96,
+                                     start + (32 if edge else 0), 96 if edge else 32, bool(far))
+        for far in ("", "-far") for edge in ("", "edge-") for phase, start in (("a", 0), ("b", 48))}
+SILT.update({f"silt-plain{side}": ("silt-plain", 32, 32, 0, west, False)
+             for side, west in (("", 0), ("-west", 96), ("-east", -32))})
+SILT_ROUND = 96 // SILT_SPEED  # steps, the same for all, so they go together
+# The craft's pieces round the boards, which are ground: each one's anchor in its picture. People on deck stand in
+# front of the far rail and behind the near side.
+CRAFT = {"skimmer-stern": (46, 68), "skimmer-bow": (40, 48), "skimmer-rail": (80, 21), "skimmer-aft": (74, 16),
+         "skimmer-fore": (70, 83), "skimmer-sail": (114, 117), "skimmer-wheel": (45, 45), "skimmer-dust": (48, 36)}
+CROSSING = (*SILT, *CRAFT)
+# The same craft at rest at the isles' shores, its sail rolled up, in colours every map has. A board leads aboard.
+PARKED = {"skimmer-parked-deck-1": (40, 21), "skimmer-parked-deck-2": (40, 16), "skimmer-parked-stern": (29, 63),
+          "skimmer-parked-bow": (44, 48), "skimmer-parked-aft-1": (33, 16), "skimmer-parked-aft-2": (33, 12),
+          "skimmer-parked-fore-1": (4, 63), "skimmer-parked-fore-2": (42, 12), "skimmer-parked-fore-3": (42, 63),
+          "skimmer-parked-mast-1": (29, 63), "skimmer-parked-mast-2": (54, 63), "skimmer-parked-wheel": (43, 44),
+          "skimmer-plank": (11, 45)}
+PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER + CROSSING + tuple(PARKED))
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
           "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
@@ -103,6 +127,27 @@ def toggle_script(dx, dy):
     slots[34] = 1
     hold = 2  # (byte 2: stay on this step)
     return struct.pack("<36H", *slots) + bytes([0, 0, hold, 0, 0, dx, dy, 0]) + bytes([1, 0, hold, 0, 0, dx, dy, 0])
+
+
+def silt_step(name, height, step=0):
+    """A stretch of silt at a step of its round: the frame, and where it hangs in the picture."""
+    _, period, slide, start, west, far = SILT[name]
+    frame, along = divmod((start + step * SILT_SPEED) % period, slide)
+    return frame, west + along, height + 1 if far else 0
+
+
+def crossing_script(name, height, frames):
+    """SCMD for a piece of the moving skimmer, played round and round from slot 0. The game reads a picture's height
+    as a signed byte: at 128 and up it draws only parts of what moved."""
+    if name in SILT:
+        steps = [(frame, 0, 0, 0, 0, x, y, 0)
+                 for frame, x, y in (silt_step(name, height, n) for n in range(SILT_ROUND))]
+    else:
+        wait = {"skimmer-sail": 6, "skimmer-dust": 1, "skimmer-wheel": 1}.get(name, 0)
+        steps = [(frame, wait, 0, 0, 0, *CRAFT[name], 0) for frame in range(frames)]
+    # (byte 2 as 1: never shown itself, it goes on at the step byte 0 names)
+    steps.append((0, 0, 1, 0, 0, *steps[0][5:]))
+    return struct.pack("<36H", *[0] * 36) + b"".join(struct.pack("<BBBbbbbB", *step) for step in steps)
 
 
 def variant(game):
@@ -216,7 +261,8 @@ def shaded(chunk, source):
 
 def place(chunks, game, name, obj, pic, source=None):
     toggle = game == "sl" and name in TOGGLES
-    earth, name = name in EARTH, TIMED.get(name, EARTH.get(name, name))
+    earth, piece = name in EARTH, name
+    name = SILT[name][0] if name in SILT else TIMED.get(name, EARTH.get(name, name))
     # Wake takes the Shattered Lands picture where it has none of its own. The thorns are in the greens of area 35's
     # palette, and Wake's helper draws the shade.
     borrowed = game != "sl" and not (isles.ROOT / "scenery" / "wr" / (name + ".chunk")).exists()
@@ -234,12 +280,23 @@ def place(chunks, game, name, obj, pic, source=None):
     if toggle:
         script = pic
         chunks["SCMD", script] = toggle_script(width//2, height-3)
-    chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, width//2, height-3, pic, script)
+    dx, dy = width//2, height-3
+    if piece in CROSSING:
+        # (the game's first drawing comes before a script's first step, so these hold for it)
+        dx, dy = silt_step(piece, height)[1:] if piece in SILT else CRAFT[piece]
+        if game == "sl":
+            script = obj  # (the stretches of silt share one picture)
+            chunks["SCMD", script] = crossing_script(piece, height, struct.unpack_from("<H", data, 4)[0])
+    dx, dy = PARKED.get(piece, (dx, dy))
+    chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, dx, dy, pic, script)
 
 
 def build(imports, name):
     obj = imports.allocate(f"scenery {name}", retrofit=name in RETROFITS)
     pic = LIGHTS.get(name, obj)
+    if name in SILT and name != (first := next(n for n, silt in SILT.items() if silt[0] == SILT[name][0])):
+        # The game's room for pictures is 60,000 bytes, so one copy serves every stretch.
+        pic = imports.resolve({"art": "grey-isles/" + first})
     place(imports.chunks, imports.stock.game, name, obj, pic, imports.source)
     if name in LAMP_SWITCHES:
         # Native switch, ready for a separate Use hook at each lamp.
@@ -256,6 +313,8 @@ def catalogue(stock):
     names = SCENERY + (ACT_TWO if stock.game == "sl" else PAIRED) + tuple(TIMED)
     # Append each generation after the preceding figures AND scenery.
     names += (*isles.OUTER_FIGURES, *OUTER, *LANDSCAPE, *isles.MORE_FIGURES, *LATER)
+    if stock.game == "sl":
+        names += CROSSING
     if stock.game == "wotr":  # what came to Wake last (2026-12-22)
         names += (*(n for n in isles.FIGURES if n not in result.ids and n not in names),
                   *(n for n in ACT_TWO if n not in PAIRED))

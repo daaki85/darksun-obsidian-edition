@@ -12,7 +12,7 @@ files, `draj-*.json`, with [its own page](DRAJ.md).
 Keep the maps, stock doorway and the conversation additions together
 in this folder. The Loader builds the Isles and Draj in every Shattered
 Lands game. The release zip ships
-the Isles' eleven JSON files and Draj's seven (this page, `DRAJ.md` and
+the Isles' twelve JSON files and Draj's seven (this page, `DRAJ.md` and
 `trial.py` stay out). A later map can be staged in `grey-isles/areas/sl/` until it
 is ready for play.
 
@@ -110,6 +110,7 @@ For the encounters and tabletop differences see the
 | 37 | `giants-isle.json` | Open |
 | 12 | `curse-ruins.json` | Open |
 | 21 | `fear-maze.json` | Indoors |
+| 49 | `skimmer-crossing.json`, [the ride](../../DEVELOPMENT-AREAS.md#the-skimmers-crossing) of every skimmer between the isles | Open |
 
 House Tsalaxa's patriarch and matriarch live on Merchants' Isle. The false
 patriarch's true form wears a Lantern of Continual Darkness: the dark falls
@@ -137,8 +138,9 @@ wall on rows 14–17 and runs through the warehouse rim on row 20.
 It meets the warehouse slope on rows 21–22. Only rows 18–19 add
 floor space between the buildings.
 The relic stall stands beside the paving. Barrels go west of the
-warehouse door and salt to the east. Leave space between the two
-wheeled skimmers for the dock encounter.
+warehouse door and salt to the east. The two skimmers lie south of
+the dock, their decks at (41,87) and (68,87), which leaves the
+planks free for the dock encounter.
 
 The west ridge carries the halfling stair. Keep the narrow path
 between the ridge and the barracks open. The cliffs fall away
@@ -204,7 +206,7 @@ layout let Check area inspect each locked room.
 
 | Area | Place | Object, square or strip |
 | --- | --- | --- |
-| 12 | Sand bar | Mooring (59,94), arrive (64,86), travel (64,87). |
+| 12 | Sand bar | Skimmer's deck (52,90), arrive (64,86), travel (64,89,2,1). |
 | 12 | Street | Center (63,70), side paths (58,59) and (69,59). South of row 65 the houses and rubble shut both sides, so everybody from the shore crosses (54,65,20,1). |
 | 12 | Silt yards | The silt spawn stand scattered: west (39,56), (36,58), (41,58), (37,60), (42,61), (39,62), east (87,56), (84,58), (89,58), (85,60), (89,60), (86,62). The floaters in the street are at (56,59), (58,62), (69,57) and (70,61). In from the street only by the gaps in the walls: (45,56,3,7), strip (44,55,1,12), and (79,56,3,7), strip (82,55,1,12). |
 | 12 | Square | Court (51,28,26,18), open except for the obelisk at (63,36). Its base straddles two columns. Approach (63,37). |
@@ -229,7 +231,7 @@ the actual placements in pixels.
 
 | Area | Place | Object, square or strip |
 | --- | --- | --- |
-| 25 | South shore | Arrive (61,79), travel (62,81), skimmer (65,88). |
+| 25 | South shore | Arrive (61,79), travel (61,84,2,1) at the board to the skimmer, deck (57,87). |
 | 25 | Thickets | Enter (58,66). Heart (57,42,13,13), fountain (63,49), golem (63,42). Into the heart from the west (56,42,2,6), out through (69,51,2,5). North exit (68,35), strip (67,35,4,1). |
 | 25 | Dead ends | (63,38), (68,58), (73,58) and (83,63). |
 | 25 | Strips | Ashore (2,76,102,1). To the grove (20,28,107,1). |
@@ -258,7 +260,7 @@ the actual placements in pixels.
 | 16 | Chief | Seat (64,40), Dirssa (64,41), who carries Pehtucl's Ring of Protection +1 in his true shape. Horn totems (60,40), (67,40), (63,37), (65,37). |
 | 16 | Shaman | Hut (83,43), shaman (83,45), fire (82,47), approach (82,48). |
 | 16 | Burial ground | Kivssan's marker (43,24), approach (43,25). |
-| 37 | Outer shoal | Arrive (57,85), travel (57,86), mooring (56,92). Pyre (68,81), light it from (68,82). |
+| 37 | Outer shoal | Arrive (60,85), travel (57,86) at the board to the skimmer, deck (51,90). Pyre (68,81), light it from (68,82). |
 | 37 | Causeway | Cross (62,66,4,1) between the markers (61,66) and (65,66). Clear ground (53,49,20,14). |
 | 37 | Camp | Huts: the chief's (67,29), west (34,38), fallen (87,37). Main fire (65,39). Seat (65,32). Five places (65,33), (61,36), (68,36), (60,42), (70,41). The vent the chief warns of (71,38). Killed, the chief drops the 800 ceramic pieces he pays for the silt spawn, if he hasn't paid them. Struck, he calls the camp's three giants and the four from the causeway, who come in at (56,53), (61,50), (66,51) and (71,52) unless they have been fought. The herder and two of the four carry a fruit. |
 | 37 | Pen | A ring of boulders. Gap (41,48,1,4), trough (32,48). Herd at (31,51), (36,50), (38,52), (33,54), (35,52), (37,54). |
@@ -287,8 +289,8 @@ The game scans the built drawing table in increasing y order.
 
 The building references are *Dune Trader*, pp. 17 and 25–27, for
 the living quarters and the house's black banner with yellow eyes.
-The wheeled skimmers follow *Dark Sun Campaign Setting*, revised,
-Silt Sea, PDF p. 34. Olom and driftweed follow *Valley of Dust and Fire*, p. 9. The sinkhole
+The skimmers follow *Dragon Kings*, pp. 33–34, *City by the Silt Sea*,
+pp. 21–22, and *Dragon Magazine* 237, pp. 23–28. Olom and driftweed follow *Valley of Dust and Fire*, p. 9. The sinkhole
 uses the blackwash description in *City by the Silt Sea*, p. 24.
 The ssurran reference is *Terrors Beyond Tyr*, p. 103. The trader's
 stall reserves the place for the relic from *Psionic Artifacts of
