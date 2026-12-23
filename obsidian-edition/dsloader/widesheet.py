@@ -223,8 +223,7 @@ BLURBS = {
                           "away from where you see them.",
     "smoking mirror": "A dagger of black obsidian, polished like a mirror. Cowards who look into it see something "
                       "dark looking back.",
-    "arachnida cloak": "A black cloak of spider silk, a web in pale thread across its back. No web or snare will hold "
-                       "to it.",
+    "arachnida cloak": "A black cloak of spider silk with a red spider on its back. No web or snare will hold to it.",
     "manual": "A slim book of drills, each page a figure in motion. Whoever works through it moves faster, and its ink "
               "fades.",
     "maca": "A flat wooden club with obsidian blades set along both edges. Draj's soldiers carry it to war.",
