@@ -88,7 +88,8 @@ class ReleaseTests(unittest.TestCase):
                           "areas/sl/draj-teaquetzl.json", "areas/sl/draj-villa.json",
                           "areas/sl/druids-isle.json", "areas/sl/elven-pass.json", "areas/sl/far-sands.json",
                           "areas/sl/fear-maze.json", "areas/sl/giants-isle.json", "areas/sl/merchants-isle.json",
-                          "areas/sl/tribe-village.json", "areas/sl/tsalaxa-outpost.json"])
+                          "areas/sl/skimmer-crossing.json", "areas/sl/tribe-village.json",
+                          "areas/sl/tsalaxa-outpost.json"])
         self.assertTrue(any(n.startswith("art/grey-isles/") for n in names))
         self.assertIn("dsloader/quests.py", names)  # (the quest table itself ships)
         self.assertEqual(importers_of("questdraft"), [])

@@ -22,3 +22,8 @@ flags by `gameflags.py` (memory edits).
 
 Traps met: a DOSBox game and a Recompiled game started from one checkout share `dos/GPLDATA.GFF`, so the second start takes the
 first one's jump scripts away ("no GPL 4005", or "NOT MOVED"). Start one of them from a git worktree of its own.
+
+**The parked craft in the wide view**: at the giants' and the merchants' isles a strip of silt lay over the deck, at `startat.py 37 60 85`
+and `36 69 82` and nowhere in DOSBox. The deck was one picture 160 wide, anchored in its middle, and the game leaves out what is
+anchored over 64 pixels from a view; the wide view joins several. The craft is cut in narrower pieces now, and all four shores show it whole.
+Rocks stood over the bow at the merchants' east dock: open silt now.
