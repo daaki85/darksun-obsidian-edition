@@ -7033,8 +7033,8 @@
   "items": {
     "plain-helm": {"base": 2244, "name": "Old Metal Helm", "quest": true, "shared": true, "icon": "grey-scale-helm"},
     "fire": {"base": 2244, "name": "Living Coal", "quest": true, "shared": true, "icon": "reagent-fire"},
-    "signet": {"base": 2244, "name": "Signet Ring", "quest": true, "shared": true},
-    "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true}
+    "signet": {"base": 2244, "name": "Signet Ring", "quest": true, "shared": true, "icon": "signet"},
+    "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true, "icon": "relic"}
   },
   "actors": [
     {
