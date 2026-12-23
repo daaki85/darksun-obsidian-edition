@@ -854,6 +854,16 @@ class Story:
             since = ["(", "(", CLOCK, "/", number(3600), ")", "+", number(24 + game.CLOCK_START//3600 - first), ")"]
             return ["(", *since, "-", "(", "(", *since, "/", number(24), ")", "*", number(24), ")", ")",
                     "<", number(lasts)]
+        if key == "festival":
+            # The day's festival of the Merchants' Calendar, as the Loader keeps it for the games' own scripts.
+            day = ("var", 0x87, festivals.NUMBER[rav])
+            if value == "any":
+                return [day, "!=", number(0)]
+            kind = next((n for name, n in festivals.KINDS.items() if name.casefold() == str(value).casefold()), None)
+            if kind is None:
+                raise ValueError("Choose any or " + ", ".join(festivals.KINDS))
+            return ["(", "(", day, "==", number(kind), ")", "or",
+                    "(", day, "==", number(kind + festivals.LATER), ")", ")"]
         if key == "fact":
             # One of the game's own yes/no numbers, which its scripts set: SL's 138 once the war is won.
             return [("var", 0x8D, areas.number(value, STOCK_FACTS[0], STOCK_FACTS[-1])), "==", number(1)]

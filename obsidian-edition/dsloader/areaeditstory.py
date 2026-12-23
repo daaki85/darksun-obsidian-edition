@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areaeditpages, areaeditpicker, areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areaeditmedia, areaeditpages, areaeditpicker, areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .areaeditsteps import Steps, keys, writes
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
 
@@ -52,7 +52,7 @@ def parse_test(value):
     if key == "hour":
         first, last = arg.split()
         return {key: [int(first), int(last)]}
-    if key in ("race", "class", "member", "dead", "gone", "skill"):
+    if key in ("race", "class", "member", "dead", "gone", "skill", "festival"):
         return {key: arg}
     if key == "check":
         ability, limit, *extra = arg.split()
@@ -90,7 +90,7 @@ def test_text(test):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
         if key in ("flag", "has", "count", "quantity", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
-                   "skill", "hour", "fact"):
+                   "skill", "hour", "fact", "festival"):
             return "flag " + test
         return test
     key, value = next(iter(test.items()))
@@ -914,6 +914,7 @@ class StoryDialog:
             if mode == "use" and not instructions_text:
                 instructions_text = "message You search."
             text = self.writer(instructions_text, False)
+            keep_search = areaeditpages.search_fields(self, actor[mode]) if mode == "use" else None
 
             def store_use():
                 edited = parse(text.get("1.0", "end"), False)
@@ -921,6 +922,8 @@ class StoryDialog:
                 for key in ("if", "unless", "actions"):
                     node.pop(key, None)
                 node.update(edited)
+                if keep_search:
+                    keep_search()
             self.flush = store_use
             return
         if not actor.get("mood"):  # (a chest, with loot or none yet)
@@ -946,6 +949,7 @@ class StoryDialog:
             face = ttk.Combobox(bar, values=choices, state="readonly", width=14)
             face.set(str(actor.get("face", "Automatic")))
             face.pack(side="left")
+            self.button(bar, "Faces", lambda: areaeditmedia.faces(self, face.set))
             text = self.writer(conversation(actor["talk"]) if "talk" in actor else
                                conversation(SAMPLE), True)
 
@@ -1061,6 +1065,13 @@ class StoryDialog:
             self.button(bar, "Give item", lambda: insert("give"))
             self.button(bar, "Take item", lambda: insert("take"))
             self.button(bar, "If held", lambda: insert("if has"))
+        else:
+            bar = self.row()
+
+        def add_sound(n):
+            text.insert("insert lineend", f"\nsound {n}")
+            text.focus_set()
+        self.button(bar, "Sounds", lambda: areaeditmedia.sounds(self, add_sound))
         writes(text, self.undo, self.redo, refresh if talk else lambda: None)
         return text
 
