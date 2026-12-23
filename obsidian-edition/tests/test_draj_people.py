@@ -127,8 +127,11 @@ class People(unittest.TestCase):
 
     def test_the_end_is_a_real_fight(self):
         """The first play through found every fight too easy (playtest/logs/2026-12-23-draj-side-by-side.md)."""
-        for actor in people("Maxtlixoco") + people("Moon Priest"):
+        for actor in people("Moon Priest"):
             self.assertEqual(actor["sheet"]["spell set"], 7)
+        for actor in people("Maxtlixoco"):  # (a high priest's own: Flame Strike and Blade Barrier among them)
+            self.assertTrue({131, 204} <= set(actor["spells"]))
+            self.assertEqual([item["item"] for item in actor["loot"][:2]], ["moonlight", "jaguar-helm"])
         golems = people("Obsidian Golem")
         self.assertEqual({actor["group"] for actor in golems}, {"Golem", "Golem behind"})
         for golem in golems:

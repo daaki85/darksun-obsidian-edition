@@ -690,7 +690,7 @@ def gythka_chunks(chunks, out: Dict[Tuple[str, int], bytes]) -> Dict[Tuple[str, 
 ELVEN_CLOAK_OBJECT = 2546  # (its picture's object: the item the Elven Leader's script makes)
 # the header numbers of the Loader's own item types: the game's item type each is made from (npcitems.TYPES),
 # whose items' header number (dataitems.numbers: the first seen) a new item of the type takes
-BASE_TYPES = {game.TORCH_TYPE: 42, game.LANTERN_TYPE: 42, game.SHORT_SWORD_TYPE: 63, game.CLOAK_TYPE: 65, game.BONE_HELM_TYPE: 5, game.BONE_SHORT_SWORD_TYPE: 81,
+BASE_TYPES = {game.MOONLIGHT_TYPE: 45, game.TORCH_TYPE: 42, game.LANTERN_TYPE: 42, game.SHORT_SWORD_TYPE: 63, game.CLOAK_TYPE: 65, game.BONE_HELM_TYPE: 5, game.BONE_SHORT_SWORD_TYPE: 81,
               game.BONE_AXE_TYPE: 22, game.OBSIDIAN_SHORT_SWORD_TYPE: 45, game.OBSIDIAN_AXE_TYPE: 22,
               game.METAL_SHORT_SWORD_TYPE: 63, game.BRACERS_TYPE: 7, game.METAL_DAGGER_TYPE: 33,
               game.METAL_MACE_TYPE: 20, game.METAL_GREAT_AXE_TYPE: 2, game.METAL_PICK_TYPE: 112,

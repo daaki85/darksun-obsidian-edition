@@ -82,7 +82,9 @@ turns the mod's into money bags.
   items (worn as the sequel's own armour, shields, rings, necklaces and boots are), and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
   The Grey Isles' new items come across under their own names: Grey's Scale's chest and helm as the sequel's
   metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, and the
-  Isles' quest items as keepsakes. The sequel's names hold 15 letters, so a longer one is cut short.
+  Isles' quest items as keepsakes. Draj's come across too, with their powers: Moonlight (stronger at night in the sequel as well, and
+  as good a light), Stoneheart, the Smoking Mirror, the Maca, Moonscale's three pieces, the Jaguar Helm, the Cloak of Arachnida and the
+  Cloak of Protection +2; the Golem's Heart is a keepsake there. The sequel's names hold 15 letters, so a longer one is cut short.
   Scrolls come across as the sequel's scroll of that spell (a wizard learns a spellbook's spell from its
   box outside a fight); a spell the sequel lacks makes a keepsake.
   Weapons a spell made (Shillelagh, Flame Blade, Spiritual Hammer) stay behind. The sequel's own
@@ -352,6 +354,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Festivals](FEATURES.md#festivals) | partly | the festival days, the dice log's line and the shops' 10% off; a shop, the Harbinger's Roost and Zhur's Tavern in Tyr greet the party; no arena and no prizes ([festivals](PLAYING-WITH-THE-MOD.md#festivals)) |
 | [Make your own area](FEATURES.md#make-your-own-area) | yes | — (the editor opens either game's maps) |
 | [The Grey Isles](FEATURES.md#the-grey-isles) | no | Shattered Lands only |
+| [The City of Draj](FEATURES.md#the-city-of-draj) | no | Shattered Lands only; its items come with a party that has them |
 | [Picture and music](FEATURES.md#picture-and-music) | the picture | the music device isn't needed: the sequel's music is its CD's audio |
 | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | Wide view, Smooth scrolling, Map zoom at the start, the map edge and Full log | the MT-32 ROMs and GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
 | [Shattered Lands' screens and icons in the sequel](FEATURES.md#shattered-lands-screens-and-icons-in-the-sequel) | the sequel's alone | [Shattered Lands' look](#shattered-lands-look-in-the-sequel) |

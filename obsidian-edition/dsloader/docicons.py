@@ -58,10 +58,15 @@ ICONS: Dict[str, int] = {
     "staff-sling": 1016,
 }
 
-# The Grey Isles' own items (areaitems.ICONS), drawn from their pictures in art/: their objects are numbered as an
+# The Grey Isles' and Draj's own items (areaitems.ICONS), drawn from their pictures in art/: their objects are numbered as an
 # installation builds them.
-AREA_ICONS: Dict[str, str] = {"cloak-of-displacement": "displacement-cloak",
-                              "ring-of-fire-resistance": "fire-ring"}
+AREA_ICONS: Dict[str, str] = {
+    "cloak-of-displacement": "displacement-cloak", "ring-of-fire-resistance": "fire-ring",
+    # Draj's
+    "smoking-mirror": "smoking-mirror", "maca": "maca", "cloak-of-the-arachnida": "arachnida-cloak",
+    "cloak-of-protection-plus2": "protection-cloak-2", "golems-heart": "golem-heart", "stoneheart": "stoneheart",
+    "moonlight": "moonlight", "jaguar-helm": "jaguar-helm", "moonscale-chest": "moonscale-chest",
+    "moonscale-arms": "moonscale-arms", "moonscale-legs": "moonscale-legs"}
 
 # Wake of the Ravager's items, by the sequel's object (its OJFF's picture): its magic items (their own objects,
 # 600 on and 30000 on) and its plain weapons and chest armour (the picture its items show). Five of its items have
