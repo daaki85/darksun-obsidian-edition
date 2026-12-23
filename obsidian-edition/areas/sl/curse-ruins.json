@@ -7058,6 +7058,7 @@
     "signet": {"base": 2244, "name": "Signet Ring", "quest": true, "shared": true, "icon": "signet"},
     "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true, "icon": "relic"}
   },
+  "without gifts": {"Greenbright": {" It's metal, and there isn't a spot of rust on it!": ""}},
   "actors": [
     {
       "at": [976, 1376, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Old Pilot"}}],

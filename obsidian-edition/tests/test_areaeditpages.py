@@ -37,6 +37,21 @@ class Text(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, message):
                 areastory.numbered(bad)
 
+    def test_an_offer_in_words(self):
+        words = ("Line My letter! Take these.\noffer 1500, @pin\ntake 30061\nset Told\nelse\n"
+                 "say Then make room.\nend\nAnswer end Goodbye.")
+        talk = areaeditstory.parse(words, True)
+        offer = {"give": [1500, {"item": "pin"}], "actions": [{"take": 30061}, {"set": "Told"}],
+                 "else": [{"say": "Then make room."}]}
+        self.assertEqual(talk[0]["actions"], [{"offer": offer}])
+        self.assertEqual(areaeditstory.parse(areaeditstory.conversation(talk), True), talk)
+        for bad in ("Line A.\noffer 1500\nif Told\nend", "Line A.\noffer 1500\ntake 5"):
+            with self.assertRaisesRegex(ValueError, "[Oo]ffer"):
+                areaeditstory.parse(bad, True)
+        # (the check counts what it takes on the way it goes through, and not on the other)
+        self.assertEqual(areacheck.paths([{"xp": 5}, {"offer": offer}]),
+                         [[{"xp": 5}, *offer["actions"]], [{"xp": 5}, *offer["else"]]])
+
     def test_one_file_format(self):
         layout = {"version": 1, "tiles": [[n, 0, 2, 2] for n in range(40)], "grid": [],
                   "actors": [{"at": [1, 2, {"art": "a"}], "talk": [{"text": "Hello. " * 20}]}]}

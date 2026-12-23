@@ -302,7 +302,7 @@ still and the silt runs past it. The pilot walks to the bow and back
 nothing waits for the player. It takes about 9 seconds and a second map load. The leader stands at (66,49) and the open
 squares are chosen so that each of the four gets one of their own whichever way the leader faced at the shore.
 
-- **Where it is bound**: a trip sets one of the merchants' isle's four `Skimmer to ...` flags (number 166, bits 6 to 9) and
+- **Where it is bound**: a trip sets one of the merchants' isle's four `Skimmer to ...` flags (number 166, bits 8 to 11) and
   moves the party to (66,49) on area 49. The ride clears the flag and lands there. With none set it lands at the
   merchants' isle. A new trip needs a flag, a branch in the pilot's `arrive` and this map in its `requires`.
 - **The look** follows the books: a wagon with one tall sail on solid wheels up to the deck, which sink about to the hub,
@@ -530,6 +530,9 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
 * `{"gone":"Spawn"}` holds when nobody in the group is on the map, in any form it
   can be revealed in. It also holds before an ambush brings the group in, so test
   the ambush's flag beside it. Use it, not `dead`, to end a story fight.
+  In the group's own `killed` handler it still fails at the last blow (the one struck is still on
+  the map then; played, 2026-12-23): there test `dead`, and keep a `gone` trigger the party must walk
+  through as well, for deaths no blow brings (the dock raid on the merchants' isle does both).
 * `{"member":"Druid"}` holds with one anywhere in the party. `class` asks about the
   character acting, or the leader in a trigger. No play has tested it yet.
 * A talk can give a world gift (`gift Linebreaker`) and test for it
@@ -568,6 +571,11 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   Act 1 uses the first two at the camp, the circlet in the locker, the
   sword in the rubble at the fall and the lotulis under the jars by the
   wreck. Removing the campaign restores every owner in a fresh build.
+* Words that describe a world gift need a plain version for new items off.
+  The layout's `"without gifts": {"Arrowbane": {"There's a silver circlet":
+  "There's a bundle of arrows"}}` puts the second words in place of the first in
+  every line and message when the gift gives its stock piece. The build
+  refuses words that no line says.
 * A search's `give` goes to the one searching, and the game drops it
   without a word when that backpack is full. So a search counts the
   party's copies of each item it gives (up to 4, in script locals 4-7)
@@ -585,6 +593,14 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   with none, says "You can't carry any more!". A talk can't take its
   other actions back, so offer the item again while the party lacks
   it (`"unless":{"has":{"item":...}}`), as Toma does on the Cliff.
+  When something changes hands for the item (a letter for a gem) or a
+  flag calls it given, use an `offer`:
+  `{"offer":{"give":[1500,1500],"actions":[{"take":30061},{"set":"Count helped"}],"else":[{"say":"Then make room."}]}}`.
+  It counts as a search does (1 to 4 items). If everything fits, its
+  `actions` run. If one item doesn't, all of them are put back and its
+  `else` runs, which it must have: the party keeps its letter and can
+  come back (Count Kalkin, issue #1455). It has no tests of its own and
+  works only in a talk.
 * A `loot` or `shop` list, and a talk's `give`, also take `{"gift": name}`. Act 1's earth elemental
   carries Kel's amulet this way and drops it where it dies. Loot needs a
   hostile creature or a chest. A peaceful one may carry it only when a
@@ -867,7 +883,8 @@ To change the speaker and a group together, name both in one action:
 `{"reveal":["self","Hall masks"]}` (`reveal self, Hall masks` in the editor).
 A `message` in a talk shows as narration, with no face, and the speaker's face
 comes back for the next line. A talk's `give` goes to the character who talks; a
-full pack refuses it. Put the flag and the XP for a reward inside
+full pack refuses it. For a trade use an `offer`, which gives everything or
+nothing. For a gift, put the flag and the XP for a reward inside
 `{"when": {"if": {"has": {"item": "relic"}}, ...}}`, so the line is offered again.
 Two reveal actions in one script leave the first only half changed, as the game
 keeps one arrival routine. An actor's `"unmasked"` gives its true form's stats,
@@ -1191,6 +1208,7 @@ a way out when all answers are conditional.
 | `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. |
 | `unblock 96 66`, `block 96 66` | Open or shut a square of this map for walking and sight. |
 | `when if Promised` ... `else` ... `end` | Run the rows inside only when the tests hold, and the rows after `else` when they don't. Indent the rows inside. Stack `if` and `unless` rows right under `when` for more tests. Blocks can nest. Give and take items outside a block. |
+| `offer 1500, 1500` ... `else` ... `end` | Only in a talk. Give all these items (up to 4) and run the rows inside, or, if the speaker's pack can't hold them all, give none and run the rows after `else`. The `else` must be there. |
 
 `toggle` and `unblock` use the game's own commands for the Sewers' secret
 door (SL GPL 137 at 19C7h: 22h with 5 for the picture, 11 and 13 to open the
@@ -1227,9 +1245,10 @@ The Loader refuses a key it doesn't know in most of these places.
 
 | Where | Keys |
 | --- | --- |
-| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `shop` ([a merchant's own](#merchants)), `when`. Up to 64 actions in a list. |
+| An action | `set`, `clear`, `add`, `sub`, `setcount`, `give`, `take`, `money`, `pay`, `heal`, `xp`, `sound`, `message`, `say`, `voice`, `hurt`, `talk`, `fight`, `ambush`, `reveal`, `reveal-ruler`, `reveal-bound`, `leave`, `send`, `spawn`, `walk`, `move`, `open`, `close`, `remove`, `toggle`, `block`, `unblock`, `rest`, `shop` ([a merchant's own](#merchants)), `when`, `offer`. Up to 64 actions in a list. |
 | A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `here`, `purse`, `fact`, `letter`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
+| An `offer` | `give` (a list of 1 to 4 items), `actions` and `else`. |
 | A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |

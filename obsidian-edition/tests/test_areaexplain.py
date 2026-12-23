@@ -49,6 +49,15 @@ class Words(unittest.TestCase):
         self.assertEqual(read.truth(check), "the active character passes an INT check (+2)")
         bit = ("expr", ["(", ("var", 0x87, 4), "&", n(8), ")", "!=", n(0)])
         self.assertEqual(read.truth(bit), "bit 8 of saved number 4 is set")
+        for mask, cases in ((8, {("!=", 0): "bit 8 of saved number 4 is set", ("==", 8): "bit 8 of saved number 4 is set",
+                                 ("==", 0): "bit 8 of saved number 4 is not set", ("!=", 8): "bit 8 of saved number 4 is not set"}),
+                            (3, {("!=", 0): "any bit of 3 in saved number 4 is set", ("==", 3): "every bit of 3 in saved number 4 is set",
+                                 ("==", 0): "no bit of 3 in saved number 4 is set",
+                                 ("!=", 3): "not every bit of 3 in saved number 4 is set"})):
+            for (operator, right), said in cases.items():  # (1 has a bit of 3, not both: #1468)
+                test = ("expr", ["(", ("var", 0x87, 4), "&", n(mask), ")", operator, n(right)])
+                self.assertEqual(read.truth(test), said)
+                self.assertEqual(read.truth(test, False), cases[{"==": "!=", "!=": "=="}[operator], right])
         cleric = ("expr", ["(", ("field", 0x8025, [71, 17]), "&", n(15), ")", ">", n(0)])
         self.assertEqual(read.truth(cleric), "the active character is a cleric")
 

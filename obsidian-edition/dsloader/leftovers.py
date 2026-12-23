@@ -37,8 +37,8 @@ SAY, YES_NO, QUERY, CALL = 0x4F, 0x38, 0x33, 0x13
 KIND, VALUE = 72, 7  # an item's fields: its +0; its price
 
 ASK_BLANK = "  Can you use this sword blank?"
-GOOD_METAL = "That's good metal! There's enough here for a short sword."
-NO_SWORD = "Bring me one worth the trouble, and I'll work it in."
+GOOD_METAL = "That's good metal! I could work it into a short sword."
+NO_SWORD = "I won't waste it on a plain blade, though. Bring me one that shows you hidden things."
 GIVE_SWORD = "Give Elliam Shadowseeker and the Sword Blank?"
 AT_WORK = "Elliam hammers the blank into Shadowseeker's blade. He lifts the sword to check the edge, sees himself in it and stops."
 DONE = "H-here's your sword. I've got work to do."
@@ -53,11 +53,11 @@ NOT_A_WORD = "Not one word. The Elders say it is a good listener."
 
 BAD_WATER = "Something dead is rotting at the bottom of the well."
 DROP_TEAR = "Drop Degula's Tear into the water?"
-CLEANED = "The gem flashes as it falls. Water roars up out of the rock and washes the carcass away! The stink is gone."
+CLEANED = "The gem flashes as it falls. Water roars up out of the rock and washes the carcass away!"
 GOOD_WATER = "You drink your fill from the well. The water is cold and clean."
 HANDHOLDS = "There are handholds carved in the walls of the well shaft. "  # the game's
 VILLAGER_BAD = "Don't drink from the well. The water's bad."  # the game's
-VILLAGER_THANKS = "You cleaned out our well! I drank until my belly hurt!"
+VILLAGER_THANKS = "The stink's gone from our well! Was that you? I'm going to drink until my belly hurts!"
 VILLAGER_GOOD = "The well's running clean. Help yourself."
 VILLAGER_GREETING, VILLAGER_LOCALS = 529, (1, 5)  # where the script greets the party; what its menu needs of it
 

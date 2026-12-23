@@ -82,20 +82,20 @@ TOGGLES = ("crawl-seal", "glyph-door", "hold-bars", "spice-stall", "silk-stall",
 # Names the game lacks, for LOOKS: entries in SL's NAME chunk past the Loader's own (names.OWN +
 # names.EXTRA) and below the area items' (areaitems.finish: 400 on). The area builder writes them
 # into the Loader's copy of GPLDATA; the game reserves as much memory as the chunk is long.
-GATE, BOWL, STAND, LAMP = 396, 397, 398, 399
-NAMES = {GATE: b"Gate", BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp"}
+GATE, BOWL, STAND, LAMP, BELL = 396, 397, 398, 399, 394  # (395: messengers.UNSENT_NAME)
+NAMES = {BELL: b"Bell", GATE: b"Gate", BOWL: b"Bowl", STAND: b"Stand", LAMP: b"Lamp"}
 # What the Look box calls scenery a script searches or works: the game's own names (SL's NAME chunk,
 # by number), or one of NAMES. Without one it shows the donor's, "Junk" or "Lever".
 LOOKS = {
     **dict.fromkeys(("lit-orb", *LAMP_SWITCHES), LAMP),  # the tunnel's five lamps
-    "crate": 52, "chest": 52, "jars": 242, "obelisk": 217, "keepers-bell": 166,  # Chest (two), Jar, Obelisk, Gong
+    "crate": 52, "chest": 52, "jars": 242, "obelisk": 217, "keepers-bell": BELL,  # Chest (two), Jar, Obelisk
     **dict.fromkeys(("standing-stones", "keepers-stone", "kivssan-stone", "collapse"), 165),  # Rock
     **dict.fromkeys(("glyph-door", "curse-door"), 234),  # Door
     "crawl-seal": 283, "hold-bars": 45,  # A Wall, Grate
     "device-stand": STAND, "mirror-door": 132, "tomb": 105,  # Mirrors, Coffin
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
     "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
-    "bone-heap": 282,  # Animal Bones
+    "bone-heap": 188,  # Skeleton
     9565: 297, 1343: 217, 1309: BOWL,  # (the game's own scenery, by object: Shelf, Obelisk; its bowl is the "Elder's Bowl")
     10485: GATE,  # (a length of the bone fence)
     # (the game's own pictures of things to search, which it never lets anyone search)

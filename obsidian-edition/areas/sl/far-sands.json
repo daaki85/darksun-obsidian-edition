@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "requires": ["cliff.json", "collapsed-tunnel.json", "elven-pass.json"],
+  "requires": ["cliff.json", "collapsed-tunnel.json", "druids-isle.json", "elven-pass.json"],
   "game": "sl",
   "source": 20,
   "area": 19,
@@ -2612,6 +2612,7 @@
     [null,[1408,680,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
     [null,[1488,688,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]]
   ],
+  "without gifts": {"Hooded Lantern": {"a hooded lantern and a key": "a torch and a key"}},
   "actors": [
     {
       "at": [368, 688, {"art": "grey-isles/standing-stones"}],
@@ -2723,9 +2724,15 @@
           "if": "Asked about Toma",
           "answers": [
             {
-              "text": "  He's at the cliff. He says to stay away.",
+              "text": "  Toma's at the cliff. He says to stay away.",
               "next": 8,
-              "if": {"has": {"item": "toma-tally"}}
+              "if": {"has": {"item": "toma-tally"}},
+              "unless": "Toma cured"
+            },
+            {
+              "text": "  He's at the cliff, and he's well.",
+              "next": 11,
+              "if": [{"has": {"item": "toma-tally"}}, "Toma cured"]
             },
             {"text": "  Who buys your salt?", "next": 5},
             {"text": "  What lives out here?", "next": 6},
@@ -2739,9 +2746,15 @@
             {"text": "  Who buys your salt?", "next": 5},
             {"text": "  What lives out here?", "next": 6},
             {
-              "text": "  He's at the cliff. He says to stay away.",
+              "text": "  Toma's at the cliff. He says to stay away.",
               "next": 8,
-              "if": {"has": {"item": "toma-tally"}}
+              "if": {"has": {"item": "toma-tally"}},
+              "unless": "Toma cured"
+            },
+            {
+              "text": "  He's at the cliff, and he's well.",
+              "next": 11,
+              "if": [{"has": {"item": "toma-tally"}}, "Toma cured"]
             },
             {"text": "Goodbye."}
           ]
@@ -2766,11 +2779,12 @@
           "text": "He took a skimmer across the silt to find a way around. That was ten days ago....",
           "answers": [
             {"text": "  We'll look for him.", "next": 9, "actions": [{"set": "Asked about Toma"}]},
+            {"text": "  What's a skimmer?", "next": 12},
             {"text": "Goodbye."}
           ]
         },
         {
-          "text": "His tally cord! He's alive.... Take our salt money. It's all we have. I'm going to him, whatever he says!",
+          "text": "His tally cord! He's alive.... Take our salt money. It's three hundred ceramic, all we've got. I'm going to him, whatever he says!",
           "actions": [
             {"take": {"item": "toma-tally"}},
             {"set": "Told Hadra"},
@@ -2784,6 +2798,24 @@
         {
           "text": "Gladiators! They get them from the ssurrans near Gedron.",
           "answers": [{"text": "  Who are you?", "next": 4}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "His tally cord! He's alive.... Take our salt money. It's three hundred ceramic, all we've got. I'm going to bring him home!",
+          "actions": [
+            {"take": {"item": "toma-tally"}},
+            {"set": "Told Hadra"},
+            {"money": 300},
+            {"message": "The party gains 1,500 experience points!"},
+            {"xp": 1500},
+            {"leave": true}
+          ]
+        },
+        {
+          "text": "It's a wagon with a sail, big enough to roll through the silt. You need a pilot who knows the way, and Toma only thinks he does!",
+          "answers": [
+            {"text": "  We'll look for him.", "next": 9, "actions": [{"set": "Asked about Toma"}]},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "caught": {"actions": [{"say": "Hands off! I cut salt all day for that ceramic!"}]}
@@ -2885,6 +2917,7 @@
     {"visit": "On watch", "every": true, "chance": 35, "group": "Soldiers"},
     {"visit": "Raid roll", "every": true, "unless": "Night", "chance": 50, "group": "Runners"}
   ],
+  "shared": {"Toma cured": "druids-isle.json"},
   "items": {
     "skimmer-key": {"base": 2244, "name": "Skimmer Key", "quest": true, "shared": true, "icon": "skimmer-key"},
     "toma-tally": {"base": 2244, "name": "Toma's Tally Cord", "quest": true, "shared": true, "icon": "tally-cord"},

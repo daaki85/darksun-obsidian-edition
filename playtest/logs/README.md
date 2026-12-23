@@ -942,3 +942,6 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-isles-cell-guard-pilot.md) | The Grey Isles' maze cell guard with empty hands and the Skimmer Pilot as a mul pilot, seen in the game (PR 1445) |
 | [2026-12-23](2026-12-23-skimmer-trips.md) | The silt skimmer's ride between the Grey Isles: a whole trip from the Old Pilot's talk, all five landings, a save on the way, the silt measured in the wide view, and its size beside the wagon train |
 | [2026-12-23](2026-12-23-two-handed-arms.md) | Two-handed weapons with the holding arm whole, before and after in both games: gladiators, Zeefram, Draxans, the party walking and striking, Templars with a shield |
+| [2026-12-23](2026-12-23-draj-story-order.md) | Draj in another order: Kalkin and a full pack, Ylakez met after the basin, talks left early; before and after (issues #1451, #1452, #1455, #1457) |
+| [2026-12-23](2026-12-23-writing-review-lines.md) | Lines whose conditions changed in Draj and the Isles, each seen with its story bits set; the captive with the answers who found no room (issues #1464, #1465) |
+| [2026-12-23](2026-12-23-isles-quest-order.md) | Five Isles quests that broke when things happened in another order (issues 1453, 1454, 1456, 1458, 1459), before and after |

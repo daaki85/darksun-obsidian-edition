@@ -6,7 +6,7 @@ flags by `gameflags.py` (memory edits).
 
 - **A whole trip from the talk**: `startat.py merchants 69 82`, `gameflags.py n164=2048`, a talk with the Old Pilot, answer 1.
   The ride came up, ran about nine seconds and landed on the Druid's isle at (61,79). Filmed at 15 pictures a second.
-- **All five landings**, by number 166 = 0, 64, 128, 256 and 512 and a jump to `skimmer 66 49`: areas 36, 25, 37, 12 and 16,
+- **All five landings**, by number 166 = 0 and its four bits and a jump to `skimmer 66 49`: areas 36, 25, 37, 12 and 16,
   the flag cleared each time.
 - **Back onto the craft**: from the giants' isle's shore at (60,85) a walk to the square by the craft started the ride and
   landed on the merchants' isle.

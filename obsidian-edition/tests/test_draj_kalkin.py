@@ -101,8 +101,8 @@ class TheCount(unittest.TestCase):
                 self.assertEqual(len(shown), len(set(shown)), line["text"])
 
     def test_his_letters_buy_his_thanks_and_nothing_else_does(self):
-        thanks = [line for line in self.count["talk"] if {"set": "Count helped"} in line.get("actions", [])]
-        self.assertEqual({action["take"] for line in thanks for action in line["actions"] if "take" in action}, {30060, 30061})
+        thanks = [node for line in self.count["talk"] for node in nodes(line) if {"set": "Count helped"} in node.get("actions", [])]
+        self.assertEqual({action["take"] for node in thanks for action in node["actions"] if "take" in action}, {30060, 30061})
         bed, = [t for t in VILLA["triggers"] if t.get("if") == "Count helped"]
         self.assertTrue(any("rest" in node for node in nodes(bed)))
 
