@@ -59,6 +59,24 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Faces, sounds, festivals and the thief's XP in the area editor** (both games, branch `claude/editor-small-gaps`). **New**:
+**Faces** shows every talk face with who has it; **Sounds** lists every sound with where the game plays it, and plays it;
+a search has boxes for its trap, its XP and what it says while locked or empty; `if festival Dessalia` tests the day.
+**Fixed** in Wake of the Ravager: a message on a new map no longer shows the last speaker's face.
+
+**The mod's items and people in the area editor** (both games, branch `claude/editor-mod-items`). **New**: the item lists show
+every item with its picture: the games' own, all the mod makes (Headsman, the bracers, the Hooded Lantern; read from the
+finished objects file, so later ones come by themselves) and those the other maps define. A map can give, take, ask for, sell
+and hold them (`areamade.py`, `areaeditpicker.py`). Alhena, the arena's champions, Danya and El's spirit can be placed.
+
+**Undo and Redo in the area editor** (both games, #1376). **New**: Ctrl+Z and Ctrl+Y for the map, the Scripts window and its
+boxes, and a copy of unsaved work, offered at the next start if the editor was cut off.
+**The Grey Isles, area editor and pictures checked** (branch `claude/docs-isles-and-editor`). **Docs**: the last part of the
+documentation review: the Isles' and the area editor's pages checked against the layouts, the code and the editor itself, about 35
+wrong statements put right; new are a way through the Isles (PEOPLE.md, spoilers), every script instruction (AREA-EDITOR.md)
+and every JSON key (DEVELOPMENT-AREAS.md). All 143 pictures opened, 31 retaken, two new. A save made on the Isles' maps carries on
+after an update (#1351), so the warning against it is gone. The next releases are named 2.22.0 and 0.3.0.
+
 **Gear for people who had none** (both games, branch `claude/bare-npc-gear`). **New** in Shattered Lands: the high
 warren's three gate guards carry a bone axe, a club and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
 Demothi a bone short sword and leather, the Trustee a club, Dinos a bone dagger; Seref, the Rogue Shaman and Merzol's three gladiators wear leather. In

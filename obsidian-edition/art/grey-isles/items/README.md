@@ -12,9 +12,9 @@ Composite the nontransparent pixels of frame *n* over the matching
 outfit frame *n*, before other equipment. Keep the original foot point.
 Use `combat` for the fighting bank. Slashes inside a class name become
 hyphens. [All 291 combinations](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-assets/roster.md)
-have walk and combat banks for these four pieces.
+have walk and combat banks for these pieces, all but the javelin.
 
-* `grey-scale` uses the metal ramp of Grey's Scale with alternating bright scales.
+* `grey-scale` uses the metal ramp of Grey's Scale with alternating bright scales. `grey-scale-helm` is its helm.
 * `floater-hide` uses warm leather and teal stitching.
 * `harpoon` uses the right-hand bone polearm grip.
 * `staff` uses the two-handed staff poses and weathered bone.

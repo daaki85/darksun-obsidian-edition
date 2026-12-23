@@ -714,7 +714,7 @@ Visit the barracks at (35,53), captain's room at (41,61), kitchen
 at (49,61), receiving desk at (77,72), strongroom at (69,46) and
 sickroom at (102,46).
 
-Check the foot of the stair on 36 from (30,39) and (21,37).
+Check the foot of the stair on 36 from (30,39) and (22,39).
 Walk south through the market and look back at the two ends of
 the harbor cliffs from (51,70) and (70,70). The light silt at
 the shore should block the party. Use the pier at (63,75) to
@@ -762,8 +762,9 @@ to check the clear approach to the seat.
   rear legs stay planted when the claws reach, then check the return
   to stance. Inspect the Watcher over the gray paving before talking.
 - **[Wash and locker route](logs/2026-12-20-isles-rewards.md)**.
-  Use a fresh save. In 19 check word 153 for an entry attempt and
-  bit 1 of word 151 for soldiers. A miss lasts until exit. Return
+  Use a fresh save. In 19 check word 153 for the entry attempt (1 once
+  rolled, hit or miss). The soldiers have no flag of their own: each visit rolls
+  again, even after a win. A miss lasts until exit. Return
   from 1 at (1,56) for a fresh attempt. Approach (71,76) from
   the east on a hit. Fight with PT_NO_EDIT=1 and KEEP_HP=1,
   leave, return and check (65,76) for duplicates. For the loot
@@ -1371,6 +1372,10 @@ to check the clear approach to the seat.
   close at once, code 65), and the dice log says "The game restarted; attaching again." the moment it happens (it
   checks the copyright there). A Loader patch's change can be left out of a test start with a scratch filter on
   `gamepatch.PATCHES` (by name) to find which one does it: halving the light patches took four starts.
+- **Testing a gift** (a script's "give"): use a save with room in the packs. `selling-junk-celgor`'s are full, so the
+  talk ends in "You can't carry any more!" and nobody has it. `pens-after-arena` has room.
+- **A chest that can be lifted**: in its Look box the middle sign takes the chest onto the pointer, the right one opens
+  it. [Items in the editor](logs/2026-12-23-items-in-the-editor.md)
 - **An item's box on the inventory screen**: a right-click on the item opens it (lower for a lower
   backpack cell), a left-click on the box closes it. Escape closes the whole inventory, and
   right-clicks after that cycle the map's pointer (`pointer.py walk` puts the arrow back). Click
@@ -1565,6 +1570,9 @@ tools, and where each is described:
 - `clockset.py SECONDS [--sequel --pid PID]` moves the clock. Day D at 00:00 is `(D - START_DAY) * 86400 - 28800`
   (START_DAY 105 in SL, 230 in the sequel: 1 Dessalia and 1 Assalia are both 1353600). Write a time a minute before,
   then a minute after: the dice log gives the festival line.
+- `festivalday.py sl|rav KIND` goes on to the next day of one festival (2 is Dessalia). Scripts see it only while a dice
+  log runs: in the sequel start `ravdice.py SECONDS` first
+  ([log](logs/2026-12-23-faces-sounds-festivals.md)).
 - In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
   few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
 - **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
@@ -1603,8 +1611,8 @@ tools, and where each is described:
   `dicelog --all` (by the low byte: a roll of 0-999 reads "0-231"). `gameclock.py 23` first makes it night.
   **To attack someone friendly**, `pointer.py attack X Y` and then `click.py` on the figure's chest starts the fight
   (logs/2026-12-22-arant-night-guards.md). An arrival near a guard opens his talk, and a jump then "did not step".
-- **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Act 1 layouts are in
-  `obsidian-edition/areas/sl/` (since #1209); `startat.py tunnel` (or `cliff`, `far-sands`) puts the party there.
+- **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the eleven layouts are in
+  `obsidian-edition/areas/sl/`; `startat.py tunnel` (or `cliff`, `far-sands`, or another's file name) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
   5Eh move (`5e7ffe`, then region, column and row each as `00` and one byte, then `8f00`: the Cliff by Toma
   `5e7ffe0001002f00398f00`; 16h is the tunnel, 1 the Cliff; a byte short stops the game at the Talk, so kalprobe.py and ravprobe.py refuse it: probecheck.py, #1234), the pens'
@@ -1662,8 +1670,8 @@ tools, and where each is described:
 - **An item on the ground in Shattered Lands** is taken with the eye from a square next to it: from further
   the eye shows the red "no" ring. `underpointer.py X Y` finds the point its box answers to; then the pointer
   holds it (mode 3) and a slot in the inventory takes it.
-- **The sequel's script numbers** (the festival's 165) are set only by a writable dice log: `ravdice.py` is read
-  only. For greetings or anything scripts test, attach `python3 -m dsloader dicelog --pid RAVPID` (from
+- **The sequel's script numbers** (the festival's 165) are set only while a dice log runs. `ravdice.py` sets the
+  festival's (2026-12-23). For greetings or anything else scripts test, attach `python3 -m dsloader dicelog --pid RAVPID` (from
   `obsidian-edition/`); `RAV_LOADER=1` on `ravload.sh`, or the game is the stock one.
 
 ## Pictures for the docs

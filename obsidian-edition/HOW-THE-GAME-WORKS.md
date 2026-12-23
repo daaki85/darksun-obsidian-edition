@@ -659,7 +659,7 @@ Kits that heal more (the Healer, Lifebinder, Rescuer) are on [the kits page](KIT
 (The mod: AD&D's table, where the undead flee or are destroyed and a failure bars another try that fight: [the
 mod's turning table](MAGIC.md#adds-turning-table).)
 
-A cleric's Turn Undead is a button on the USE screen (the spell 190), not a spell: it takes no slot.
+A cleric's Turn Undead is a button on the USE screen (the spell 190, or 306 in Wake of the Ravager), not a spell: it takes no slot.
 The button shows for a character whose sheet has a cleric's element (air, earth, fire or water); druids
 have none, so they never get it. It tries each undead creature (race 9) in its area, one at a time, in
 a fight or out of one (out of one, it starts a fight). For each the game rolls a d20 and needs
