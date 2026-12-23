@@ -124,7 +124,10 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   - Its casts are counted at its first turn, from its level and times its hit points over its most: raise a caster's
     hit points only before that. The count stands at selector 2F8h in Shattered Lands (rows of 10 bytes: the thing's
     number, then for each place of its list the casts left in the high four bits) and 320h in Wake (rows of 21h: the
-    number, then 15 words). A count going down is a cast, which is easier to watch than the dice log.
+    number, then 15 words, each 2 at most). A count going down is a cast, which is easier to watch than the dice log.
+  - In Wake give several creatures the same list: Thy'rokh paralyses or charms a lone caster before its turn.
+  - `placefoe.py` moves a creature's square, not its picture, until it next acts: to aim a touch, walk the caster
+    beside the foe instead.
   - A new map's creatures come back at full hit points on each load. Its casters won't hit a crowd of their friends, so
     stand the party apart from them.
 - **The tools count AC with the Options' rules** (`live.py` reads `settings.json`: *Helms give AC 1* and the

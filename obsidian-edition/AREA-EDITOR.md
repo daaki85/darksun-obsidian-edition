@@ -708,8 +708,9 @@ Harm. The line under it says how the creature uses the one you select.
 * The creature needs INT 10 and a wizard or priest class. The window says
   the highest level it can cast. **Check area** warns about a spell it
   can't.
-* It has as many casts of each level as its class and level allow, fewer
-  when it starts the fight wounded.
+* Its casts run out. In Shattered Lands it has as many of each level as its
+  class and level allow. In Wake it casts each spell twice at most, so give
+  it several. A creature wounded before the fight has fewer.
 * It picks a spell at random and prefers the strong ones. It won't throw a
   fireball at a crowd of its own friends.
 * It heals itself at half its hit points or less. It uses a touch spell on

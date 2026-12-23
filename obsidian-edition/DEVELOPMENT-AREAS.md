@@ -1666,7 +1666,9 @@ What the helpers do at the games' places (OWN SPELLS in `dsclog.asm` and `dsclog
 - **A level.** The game casts a spell none of the caster's classes has at level 0. For a list of ours it is the best of
   the creature's class levels.
 - **The casts** are counted at the creature's first turn in a fight, from its classes and levels, times its hit points
-  over its most. A priest hurt at 25 of 90 may have no 6th-level cast at all.
+  over its most. A priest hurt at 25 of 90 may have no 6th-level cast at all. Shattered Lands deals a level's casts out
+  over the list's spells of that level. Wake sets each spell's count to 1 before it adds 1 (62336h and 6235Dh), so
+  every spell with a cast left at its level gets two, whatever the level's number.
 - **The game's own aim** adds the foes' hit points in the area and takes off the friends'. Below 1 it doesn't cast.
 
 ### Keep the room for worn equipment

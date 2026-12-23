@@ -8,11 +8,14 @@ caster had a list picked in the editor's **Spells of its own**; the computer pla
   Cat's Grace, Erdlu Claw, Harm, Heal, Slay Living, Flame Strike, Magic Missile, Cause Light and Serious Wounds, Cause Blindness.
 - **Cast in Wake**: Blade Barrier, Wall of Thorns, Whirlwind, Sunstroke, Fire Seeds, Firestorm, Lightning Storm, Chain Lightning,
   Prismatic Spray, Meteor Swarm, Volcanic Circle, Tempest, Sunburst, Incendiary Cloud, Finger of Death, Slay Living, Harm, Heal,
-  Mystic Shield, Iron Body, Cat's Grace, Erdlu Claw. Not seen cast: Spook, Fogbolt, Reflected Image, Sunstrike, Quicksand.
+  Mystic Shield, Iron Body, Cat's Grace, Erdlu Claw, Spook, Fogbolt, Reflected Image, Sunstrike. Not seen cast: Quicksand.
 - **Touch spells** were hardly ever cast at first: the game draws a caster's target at random and has it step back first. Once a
   caster turns to the foe beside it, Harm took 397 of 400 hit points in Shattered Lands.
 - **Harm in Shattered Lands did only its dice (3d8+3), the party's own too**: the leave-1d4 rule sat in the routine for a lasting
   area's damage, which a touch never reaches. Moved to 754ECh.
+  The party's, played on the final build (`fountain-user`, Ester made an air druid 12 with `sheetbyte.py` and
+  `spellsetup.py`): 298 of a templar's 300.
+- **An autosave on a new map in Wake** (71, no foes on it): "Auto 15 Octavus Far Shore".
 - **Heal** brought a creature from 25 to 90. In the first play it was never cast: that priest came to its first turn at 25 of 90,
   and the game scales the day's casts by the hit points then.
 - **Wake's casters used none of their list at first**: the Loader's widened character sheets are 48h bytes, not 42h.

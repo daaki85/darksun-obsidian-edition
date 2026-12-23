@@ -32550,15 +32550,7 @@ own_list:
 .ret:   ret
 
 ; CT_FIND: CS:BX the row of spell set AL, CF clear; CF set if there is none. Others kept.
-ct_find:
-        mov bx, own_casts
-.each:  cmp [cs:bx], al
-        je .out                         ; (CF clear)
-        add bx, CT_ROW
-        cmp bx, own_casts + CT_ROWS * CT_ROW
-        jb .each
-        stc
-.out:   ret
+        SHARED_ct_find
 
 ; CT_SHEET: ES:BX the character sheet of thing AX, AX its hit points. DS the game's; others kept.
 ct_sheet:
@@ -32647,17 +32639,7 @@ ct_target:
         ret
 
 ; CT_BESIDE: ZF set if the one thing DX is after stands next to it. DS the game's; all kept.
-ct_beside:
-        push bx
-        push es
-        call ct_target
-        mov bx, [es:bx + CT_TARGETS]
-        test bx, bx
-        js .out                         ; (nobody: ZF clear)
-        call ct_next
-.out:   pop es
-        pop bx
-        ret
+        SHARED_ct_beside
 
 ; CT_NEXT: ZF set if things BX and DX stand a square apart at most. DS the game's; all kept.
 ct_next:
