@@ -543,6 +543,26 @@ class Window(unittest.TestCase):
                 dialog.apply()
             dialog.window.destroy()
 
+    def test_every_menu_line_can_be_reached(self):
+        for game in GAMES:
+            window = self.open(game)
+            for name, lines in window.commands.items():
+                drop = window.bar.menus[name]
+                drop.tk.call(*drop.tk.splitlist(drop["postcommand"]))  # (as opening it does)
+                for i, line in enumerate(lines):
+                    if line:
+                        self.assertTrue(line.tip)
+                        self.assertEqual(drop.entrycget(i, "label"), line.label)
+                        self.assertEqual(drop.entrycget(i, "state") == "normal", window.bar.ready(line), line.label)
+
+    def test_every_map_has_a_name(self):
+        from dsloader import areaeditmaps
+        for game in GAMES:
+            window = self.open(game)
+            for n in window.numbers():
+                self.assertTrue(areaeditmaps.name(game, n), n)
+                self.assertEqual(areaeditmaps.number(areaeditmaps.label(game, n)), n)
+
 
 if __name__ == "__main__":
     unittest.main()

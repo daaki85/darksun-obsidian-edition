@@ -12,7 +12,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, areaeditrecovery, arealimits, areapiece, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, areaeditmaps, areaeditrecovery, arealimits, areapiece, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog, anchor
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
@@ -61,6 +61,8 @@ class Editor:
         self.brush = tk.StringVar(value="0")
         self.tool = tk.StringVar(value=terrain.SINGLE)
         self.status = tk.StringVar(value="Choose a game folder to begin.")
+        self.prompt = None  # What to do on the map, shown above it while a tool waits for a click.
+        self.status.trace_add("write", self.asked)
         self.selected = self.pending = self.door_drag = None
         self.test, self.testing = {"hour": areatest.DEFAULT_HOUR, "on": []}, False  # the last test's choices
         self.testing_game = None
@@ -102,6 +104,7 @@ class Editor:
         return bool(self.layout) and not self.neighbour
 
     def workspace(self, menu):
+        self.prompt = None
         self.surface.destroy()
         self.menu = menu
         self.surface = tk.Frame(self.root, bg=WELL)
@@ -138,6 +141,7 @@ class Editor:
         view.pack(fill="both", expand=True)
         self.viewbar = tk.Frame(view, bg=NIGHT)
         self.viewbar.pack(fill="x", pady=3)
+        self.prompt = tk.Label(view, bg=WELL, fg=GOLD, font=("Helvetica", -17, "bold"), pady=5)
         self.map = self.scroller(view, True)
         self.map.bind("<Button-1>", self.press)
         self.map.bind("<B1-Motion>", self.drag)
@@ -316,6 +320,9 @@ class Editor:
         return sorted(n for n in areas.SLOTS[stock.game] - areas.FREE[stock.game]
                       if stock.filename(n) in stock.files)
 
+    def map_labels(self, stock):
+        return [areaeditmaps.label(stock.game, n) for n in self.numbers(stock)]
+
     def other_game(self):
         from . import launch
         try:
@@ -377,7 +384,9 @@ class Editor:
         if not self.stock or not self.discard():
             return
         numbers = self.numbers()
-        src = self.menu.ask(self.root, "Stock area", "Source area (decimal)", self.layout["source"], numbers)
+        src = areaeditmaps.pick(self.menu, self.root, self.stock, "New map" if new else "Open a game map",
+                                "Which map should yours start from?" if new else "Which map do you want to see?",
+                                numbers, self.layout["source"], ERRORS)
         if src is None:
             return
         if new:
@@ -461,7 +470,10 @@ class Editor:
     def load(self, path=None):
         if not self.stock or not self.discard():
             return
-        path = path or filedialog.askopenfilename(filetypes=[("Area layout", "*.json")])
+        if not path:  # (where Save puts them)
+            folder = areas.LAYOUTS / self.stock.game
+            path = filedialog.askopenfilename(initialdir=str(folder if folder.is_dir() else areas.LAYOUTS),
+                                              filetypes=[("Area layout", "*.json")])
         if path:
             try:
                 layout = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -543,7 +555,7 @@ class Editor:
         self.pieces.drop()
         self.put_down()
         self.testing = True
-        self.status.set("Click the square where the party should start.")
+        self.ask("Test from here. Click the square where the party should start. Escape to go back.")
 
     def test_page(self, col, row):
         if not areacheck.walkable(self.region["GMAP", self.layout["area"]], col, row):
@@ -656,9 +668,9 @@ class Editor:
             elif issue.line:
                 page.jump(issue.line)
 
-    def scripts(self, page="Placement"):
+    def scripts(self, page="Placement", at=None):
         if self.editable():
-            StoryDialog(self, ERRORS, page)
+            StoryDialog(self, ERRORS, page, at)
         else:
             self.status.set("Open the area you want to script first.")
 
@@ -758,6 +770,8 @@ class Editor:
             self.tools()
         self.refresh_map()
         name = self.shown.get(("RNME", n), b"").rstrip(b"\0").decode("cp437")
+        if not name and (self.neighbour or n == self.layout["source"]):
+            name = areaeditmaps.name(self.stock.game, n)
         label = "Neighbour" if self.neighbour else "Area"
         self.menu.caption(self.heading, f"{label} {n}   {name}".rstrip(), GOLD)
         self.root.title(f"Dark Sun  -  {self.stock.filename(n)}   |   From area {self.layout['source']}")
@@ -779,6 +793,7 @@ class Editor:
 
     def flip(self):
         self.testing = False
+        self.put_down()
         self.neighbour = not self.neighbour
         self.selected = None
         self.draw()
@@ -1044,10 +1059,26 @@ class Editor:
         self.put_down()
         return self.pieces.choose(ERRORS)
 
+    def ask(self, text):
+        """What the next click on the map is for. The status line soon shows the square under the pointer, so it
+        also stands above the map until that tool is put down."""
+        self.status.set(text)
+        if self.waiting():
+            self.prompt.configure(text=text)
+            self.prompt.pack(fill="x", after=self.viewbar)
+
+    def waiting(self):
+        return bool(self.testing or self.pieces.carried or self.drawing)
+
+    def asked(self, *_):
+        if self.prompt and not self.waiting():
+            self.prompt.pack_forget()
+
     @property
     def drawing(self):
-        """The one of Cliffs, Walls and Scatter that has the map's clicks."""
-        return next((tool for tool in (self.cliffs, self.walls, self.scattering) if tool.active), None)
+        """The tool that has the map's clicks."""
+        return next((tool for tool in (self.cliffs, self.walls, self.scattering)
+                     if tool.active), None)
 
     def put_down(self):
         if self.drawing:
@@ -1185,14 +1216,15 @@ class Editor:
         if mode == "Ground" or mode == "Blocking" and self.stock.game == "sl":
             row = tk.Frame(self.controls, bg=NIGHT)
             row.pack(fill="x", pady=5)
-            self.menu.label(row, "Art from area").pack(side="left")
+            self.menu.label(row, "Art from").pack(side="left")
             values = islesart.SETS if self.collection else (self.numbers(self.source) if mode == "Ground" else sorted(areas.SLOTS["sl"]))
+            called = {str(v): v if self.collection else areaeditmaps.label(self.source.game, v) for v in values}
             if self.donor.get() not in map(str, values):
                 self.donor.set(str(values[0]))
-            donor = ttk.Combobox(row, textvariable=self.donor, values=values, width=9 if self.collection else 4, state="readonly",
-                                 font=("Helvetica", -16))
+            donor = ttk.Combobox(row, values=list(called.values()), width=16, state="readonly", font=("Helvetica", -15))
+            donor.set(called[self.donor.get()])
             donor.pack(side="left", padx=10)
-            donor.bind("<<ComboboxSelected>>", lambda e: self.catalogue())
+            donor.bind("<<ComboboxSelected>>", lambda e: (self.donor.set(str(values[donor.current()])), self.catalogue()))
             self.origin = self.menu.label(row, "Local", GOLD)
             self.origin.pack(side="right")
             if self.collection:
@@ -1574,6 +1606,7 @@ class Editor:
             return
         if self.testing:
             self.testing = False
+            self.hint()
             self.test_page(x//SQ, y//SQ)
             return
         if self.view.active():

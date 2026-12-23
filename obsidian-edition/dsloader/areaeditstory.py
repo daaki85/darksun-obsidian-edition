@@ -351,7 +351,7 @@ STONE = "#6d6590"  # the other maps' part of the story memory's bar
 class StoryDialog:
     GAUGE = 760  # How wide the story memory's bar is.
 
-    def __init__(self, editor, errors, page="Placement"):
+    def __init__(self, editor, errors, page="Placement", at=None):
         self.editor, self.errors = editor, errors
         self.menu, self.stock = editor.menu, editor.stock
         self.data = copy.deepcopy(editor.layout)
@@ -389,6 +389,8 @@ class StoryDialog:
         self.tab = None
         self.put_by = {}  # {(a placement, what it did): its actor}, for changing back
         self.open_tab(named[page])
+        if at is not None:
+            self.switch(lambda: self.triggers(at))
 
     def button(self, bar, label, command):
         button = self.menu.button(bar, label, command)
