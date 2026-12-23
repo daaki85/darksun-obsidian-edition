@@ -883,3 +883,4 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
 | [2026-12-22](2026-12-22-continual-lanterns.md) | The Lanterns of Continual Light and Darkness in both games: the false patriarch's dark, Solurnis's, the keeper's box; stripes from the VGA's 256-colour bit |
 | [2026-12-22](2026-12-22-chitinward-lower-plus.md) | The Chitinward without a plus in Shattered Lands and +1 in Wake of the Ravager, old saves too |
+| [2026-12-22](2026-12-22-vendor-magic.md) | The vendors' six magic items in both games: two cloaks, a ring, a manual anyone can read, an obsidian dagger and a maca |
