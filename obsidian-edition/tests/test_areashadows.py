@@ -55,6 +55,17 @@ class Shadows(unittest.TestCase):
         ends = [max(x for x in range(1, 400) if not lit(masks, x, y)) for y in range(112, 144)]
         self.assertEqual(ends, list(range(ends[0], ends[0]-32, -1)))
 
+    def test_a_rim_across_the_map_is_no_neighbour(self):
+        """A rock on one side edge of the map keeps its shade with a rim on the other edge, a row up, level or down."""
+        for rock, rim, rows in ((0, 127, (9, 10, 11)), (127, 0, (10, 11, 12))):
+            grid = bytearray(128*98)
+            grid[10*128 + rock] = 192
+            alone = shade.walls(grid, source=30)
+            for row in rows:
+                masks = shade.walls(grid, sources={row*128 + rim: (shade.RIM[0], shade.RIM[1] + 1)}, source=30)
+                self.assertEqual({i: masks.get(i) for i in alone if i % 128 != rim},
+                                 {i: mask for i, mask in alone.items() if i % 128 != rim}, (rock, row))
+
     def test_a_tall_wall_casts_twice_as_far(self):
         """The game's area 28 has fronts three squares tall and 32 pixels of shade, area 11 two squares and 16."""
         def shaded(source, tile):

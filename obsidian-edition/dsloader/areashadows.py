@@ -184,7 +184,8 @@ def walls(grid, wake=False, sources=None, source=None):
     for i, shape in foot.items():
         art = solid.get(i, solid.get(i-1, solid.get(i+1)))
         # Rock lined by a rim shades that rim, and the rim the ground: its edge runs straight where rock goes in steps.
-        behind = any(i + step in rims for step in (1-COLS, 1, COLS-1, COLS, COLS+1))
+        behind = any(0 <= i % COLS + east < COLS and i + south*COLS + east in rims
+                     for east, south in ((1, -1), (1, 0), (-1, 1), (0, 1), (1, 1)))
         throw(i, shape, 2*SQ if art in TALL else SQ, LEAN.get(art, 0), lined if behind else slope)
         if i not in solid:
             slope[i] = slope.get(i, 0) | shape
