@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Grey Isles, area editor and pictures checked** (branch `claude/docs-isles-and-editor`). **Docs**: the last part of the
+documentation review: the Isles' and the area editor's pages checked against the layouts, the code and the editor itself, about 35
+wrong statements put right; new are a way through the Isles (PEOPLE.md, spoilers), every script instruction (AREA-EDITOR.md)
+and every JSON key (DEVELOPMENT-AREAS.md). All 143 pictures opened, 31 retaken, two new. A save made on the Isles' maps carries on
+after an update (#1351), so the warning against it is gone. The next releases are named 2.22.0 and 0.3.0.
+
 **Gear for people who had none** (both games, branch `claude/bare-npc-gear`). **New** in Shattered Lands: the high
 warren's three gate guards carry a bone axe, a club and leather, Zeefram the metal polearm one Castle Guard never used, Mirlon and
 Demothi a bone short sword and leather, the Trustee a club, Dinos a bone dagger; Seref, the Rogue Shaman and Merzol's three gladiators wear leather. In
