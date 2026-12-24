@@ -90,6 +90,17 @@ class Builder(unittest.TestCase):
             # (the turn's routine: each group placed if gone, or sent away)
             turn = [part for part in code if sum(op.code == 0x25 for op in part) == 2 and sum(op.code == 0x5E for op in part) == 2]
             self.assertTrue(turn)
+            # (a sight order given on arrival to somebody not there yet is lost: whoever the turn places gets it again)
+            foes = [dict(a, mood="hostile") if a["group"] == "Folk" else a for a in actors]
+            stock, scripts = build("sl", objects=rows, actors=foes, encounter=places, dusk=dusk)
+            orders = [op.args for kind, n in scripts if kind == "MAS " for op in test_areahooks.ops_of(scripts, (kind, n)) if op.code == 0x1B]
+            placed = [(op, after) for kind, n in scripts if kind == "GPL " and (kind, n) not in stock.scripts
+                      for code in [ops(scripts, n)] for op, after in zip(code, code[1:])
+                      if op.code == 0x25 and after.code == 0x1B]
+            self.assertEqual(len(placed), 1)
+            place, order = placed[0]
+            self.assertEqual(order.args[2], place.args[0])
+            self.assertIn(order.args, orders)
             for bad in ({"flag": "Shown", "night": "Told", "lanes": []}, {"flag": "Shown", "lanes": [[1, 1, 1, 1]]}):
                 with self.subTest(bad=bad), self.assertRaises(ValueError):
                     build("sl", objects=rows, actors=actors, encounter=places, dusk=bad)

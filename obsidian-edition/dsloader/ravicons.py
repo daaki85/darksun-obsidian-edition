@@ -76,7 +76,7 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(2242, "Axe (obsidian)", "mod:Obsidian Axe"),
     Swap(2296, "Club", 2158),
     Swap(2307, "Bow", 2121),
-    Swap(919, "Pick", 2396),
+    Swap(919, "Pick", 1494),  # (the Hot Springs' whole pick: 2396, once here, is the game's Broken Weapon, in two pieces)
     Swap(2033, "El's Drinker", 2134, FIRE),
     Swap(2041, "Flameblade (the spell's)", 2370, FIRE),  # (both burning whole, as Shattered Lands')
     Swap(2244, "Shillelagh (the spell's)", 2371, FIRE),

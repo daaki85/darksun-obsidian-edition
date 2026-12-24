@@ -92,10 +92,28 @@ the page isn't made again.
 instructions after choosing the new spells. The patch overwrote two words the game's overlay manager fills in; it now jumps past them, and
 a patch of either game that changes such a word is refused. ElWardoLoco found it too, from the bytes of 2.21.7.
 
+**Faults of the full playthrough before 2.22.0** (Shattered Lands' new maps; the way they are built is shared). **Fixed: the maps**:
+- people who come at nightfall or daybreak while the party stands on the map notice it again: the village's silt runners stood by
+  without attacking, and Draj's night watch let everybody pass;
+- the giants' chief's hut and two more, and the merchants' warehouse, are laid in parts: after a load the hut stood 256 pixels too
+  far south, and Dark Sun Recompiled's wide view cut a strip off it;
+- the Far Sands' great skull is whole; crossing the giants' cove after its fight counts as clearing it;
+- the promise to the tribe's shaman opens the quest for the caged young; she says no empty line as the tribe gathers, and at the
+  house she knows of the pact once it is made.
+
+**A necklace moved to Wake of the Ravager is one necklace** (Wake of the Ravager). **Fixed: the transfer**: a necklace with
+a spell of its own (Kalkin's Necklace, the Silver Necklace) arrived as a stack of hundreds, priced as many times over:
+the sequel counts necklaces where Shattered Lands keeps the spell.
+
+**A Grey Isles item keeps its picture in Wake of the Ravager** (Wake of the Ravager). **Fixed: the transfer**: one such as
+the Black Earth had the number of one of the inventory's own figures, so its place in the pack looked empty and its box
+drew a man. A party already moved has its pictures back at the next start.
+
 **A stone pick is no broken weapon** (both games, branch `claude/kurzak-broken-weapon`). **Fixed**: the plain stone pick the Loader
 gives had the object of the game's Broken Weapon, so Kurzak left the broken weapon with a party that also had a pick, the pick was
 drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
 of its own now, drawn as the Hot Springs' picks; picks in saved games change as the game runs or the party crosses.
+Wake of the Ravager's own Pick was drawn from the same broken picture; it is whole there too.
 
 **The first "Yes" leaves the sewers** (both games, branch `claude/sewers-drain-first-yes`). **Fixed: the game**: at the way out of
 Draj's sewers the first "Yes" did nothing, and the party had to walk out twice. The mod takes the manual's question out there,
