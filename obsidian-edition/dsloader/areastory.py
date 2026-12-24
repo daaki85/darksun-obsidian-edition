@@ -783,7 +783,7 @@ def most_shown(answers):
     """The most of a line's ANSWERS that can show at once: each flag or fact they test is either so or not."""
     tested = [[(negate, json.dumps(test, sort_keys=True)) for negate, test in conditions(answer)] for answer in answers]
     names = sorted({name for tests in tested for _, name in tests})
-    if len(names) > 10:
+    if len(names) > 12:  # (4,096 cases, a tenth of a second)
         return len(answers)
     return max(sum(all((name in true) != negate for negate, name in tests) for tests in tested)
                for n in range(len(names) + 1) for true in map(set, itertools.combinations(names, n)))

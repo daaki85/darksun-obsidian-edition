@@ -282,7 +282,9 @@ QUESTS: Tuple[Quest, ...] = (
           given=(B(151, 2), B(150, 1)), done=(B(151, 3), B(151, 9), B(151, 10)), steps=(B(150, 1),), ours=True,
           turns=((B(151, 9), "Toma is dead. You brought Hadra his tally cord."),
                  (B(151, 10), "Toma is dead at the cliff. Hadra won't believe it."),
-                 (B(150, 4), "Hadra reached Toma at the cliff, but he was killed there."))),
+                 (B(150, 4), "Hadra reached Toma at the cliff, but he was killed there."),
+                 (B(151, 12), "Hadra reached Toma at the cliff, but she was killed there.")),
+          ends=((B(151, 12), "Hadra was killed at her camp. She never learned what happened to Toma."),)),
     # ---- the City of Draj, after the war is won (its layouts name the bits: tests/test_quests.py) ----
     Quest("draj-ylakez", "Ylakez's messenger", DRAJ,
           "You found Ylakez with the weavers in Draj's market.",
@@ -341,12 +343,11 @@ QUESTS: Tuple[Quest, ...] = (
           ends=((B(164, 13), "The young ssurrans died in their cages."),)),
     Quest("isles-heir", "The matriarch's son", ISLES,
           "The boy drank the Druid's cure, and the gray on his arm stopped spreading.",
-          "Gray scales grow on the boy's arm. His mother asks you to find the Druid, and a cure.",
+          "The boy is sick, and nobody in the house can cure him. Bring him the Druid's cure.",
           given=(B(164, 11), B(189, 3), B(175, 7), B(189, 4)), done=(B(189, 5),),
           steps=(B(189, 3), B(175, 7), B(189, 4)), ours=True,
           ends=((B(165, 12), "The boy was killed before he could drink the cure."),
-                (B(180, 3), "The boy never got the cure. He needed a year in the Druid's grove after drinking it."),
-                (B(165, 11), "The matriarch died before her son could be cured."))),
+                (B(180, 3), "The boy never got the cure. He needed a year in the Druid's grove after drinking it."))),
     Quest("isles-chief", "The chief of the tribe", ISLES,
           "Something wore Dirssa's face. The tribe has seen what was under it.",
           "Dirssa killed the old chief, Kivssan. Kivssan's spirit asks you to show the tribe what Dirssa is.",
@@ -549,10 +550,9 @@ def progress(quest: Quest, state: Optional[State]) -> str:
 
 def _as_ended(quest: Quest, state: Optional[State]) -> Quest:
     """QUEST with the end it came to in STATE."""
-    for condition, text in quest.turns if state is not None else ():
-        if state.holds(condition):
-            return quest._replace(ended=text)
     other = _ending(quest, state)
+    if other is None and state is not None:
+        other = next((text for cond, text in quest.turns if state.holds(cond)), None)
     return quest._replace(ended=other) if other else quest
 
 

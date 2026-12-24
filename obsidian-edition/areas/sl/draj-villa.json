@@ -3067,7 +3067,9 @@
     "Pen folk": {"number": 197, "bit": 10},
     "Cell folk": {"number": 197, "bit": 11},
     "Garden folk": {"number": 197, "bit": 12},
-    "Alliance folk": {"number": 197, "bit": 13}
+    "Alliance folk": {"number": 197, "bit": 13},
+    "Jar bought": {"number": 214, "bit": 12},
+    "Jars threatened": {"number": 214, "bit": 13}
   },
   "without gifts": {
     "Great Sword +3": {
@@ -5264,6 +5266,8 @@
     "Izel has tally",
     "Izel settled",
     "Jaguars heard",
+    "Jar bought",
+    "Jars threatened",
     "Keys roll",
     "Kurzak asked",
     "Kurzak has keys",

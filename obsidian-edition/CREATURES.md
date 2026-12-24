@@ -8,9 +8,8 @@ each game's in its own tables, with its figure as the game draws it standing, it
 [cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it (a hit that does damage tangles a man-sized or smaller
 creature that fails a save against petrification, and it loses its next turn). The people the party meets
 in towns are here too: any of them can be fought. The mod's own people (Shattered Lands' slave pens' and
-arena's, the champions, and the people of [the Grey Isles](PEOPLE.md#on-the-grey-isles) and
-[Draj](PEOPLE.md#the-city-of-draj)) are on [their own page](PEOPLE.md). The Grey Isles' foes are in the
-[Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md).
+arena's, and the champions) are on [their own page](PEOPLE.md). Those the mod adds in its two new parts of Shattered
+Lands have tables of their own: [the Grey Isles](#the-grey-isles) and [the City of Draj](#the-city-of-draj).
 
 **Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
 one, so the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
@@ -239,6 +238,127 @@ says, in brackets, where each is met.
 | ![](docs/creatures/wyvern-monster.png) | Wyvern | L ? | no: too big | nothing |
 | ![](docs/creatures/xorn-monster.png) | Xorn | L | no: too big | nothing |
 | ![](docs/creatures/zombie-undead.png) | Zombie | M | yes | nothing |
+
+## The Grey Isles
+
+The people and creatures the mod adds on [the Grey Isles](PEOPLE.md#on-the-grey-isles) and on
+[the road there](PEOPLE.md#the-grey-isles-road). **Carries** is the most a person has at any point of the story, and
+**gives** is what they can hand the party. Some of the people here are doppelgangers in another's shape. In that
+shape they carry nothing: what they drop is in the Doppelganger's row or the Ruler's. These foes' levels, hit points
+and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md).
+
+### People of the Grey Isles
+
+| Figure | Creature | Race | Size | Cahulaks can tangle it | Carries |
+|---|---|---|---|---|---|
+| ![](docs/creatures/isles/captain-human.png) | Captain | human | M | yes | Headsman +2, Inixhide +1, Leather Armor (arms, legs); nothing until the party frees the young in his cellar |
+| ![](docs/creatures/isles/daughter-human.png) | Daughter | human | M | yes | nothing |
+| ![](docs/creatures/isles/druid-human.png) | Druid | human | M | yes | nothing; gives: Grey's Scale +2 (chest), Grey's Scale helm +2, Halfling Cure |
+| ![](docs/creatures/isles/garr-mul.png) | Garr | mul | M | yes | nothing |
+| ![](docs/creatures/isles/hadra-human.png) | Hadra | human | M | yes | nothing; gives: Linebreaker +2 |
+| ![](docs/creatures/isles/heir-human.png) | Heir | human | M | yes | nothing |
+| ![](docs/creatures/isles/house-agent-human.png) | House agent | human | M | yes | Obsidian Short Sword, Bow, Arrows ×24, Leather Armor (chest); nothing in the ruler's court |
+| ![](docs/creatures/isles/house-guard-human.png) | House Guard | human | M | yes | some: Bone Polearm, Leather Armor (chest, arms, legs), Guava ×2, Grapes |
+| ![](docs/creatures/isles/matriarch-human.png) | Matriarch | human | M | yes | nothing; gives: Ironbulwark +3, Signet Ring |
+| ![](docs/creatures/isles/old-pilot-mul.png) | Old Pilot | mul | M | yes | nothing |
+| ![](docs/creatures/isles/patriarch-human.png) | Patriarch | human | M | yes | nothing |
+| ![](docs/creatures/isles/prisoner-human.png) | Prisoner | human | M | yes | nothing |
+| ![](docs/creatures/isles/relic-trader-human.png) | Relic Trader | human | M | yes | Metal Great Sword, Metal Lotulis, Double Spear, Trikal, Veiled Robe +2, Ring of Fire Resistance, Hooded Lantern, Manual of Quickness in Action, Torch ×3, Worn Mysk |
+| ![](docs/creatures/isles/salt-hauler-human.png) | Salt Hauler | human | M | yes | nothing |
+| ![](docs/creatures/isles/salt-trader-human.png) | Salt Trader | human | M | yes | nothing |
+| ![](docs/creatures/isles/skimmer-pilot-mul.png) | Skimmer Pilot | mul | M | yes | nothing |
+| ![](docs/creatures/isles/toma-human.png) | Toma | human | M | yes | nothing; gives: Toma's Tally Cord |
+| ![](docs/creatures/isles/trader-human.png) | Trader | human | M | yes | nothing |
+
+### Monsters of the Grey Isles
+
+| Figure | Creature | Size | Cahulaks can tangle it | Carries |
+|---|---|---|---|---|
+| ![](docs/creatures/isles/champion-monster.png) | Champion | M | yes | nothing |
+| ![](docs/creatures/isles/dirssa-monster.png) | Dirssa | M | yes | nothing |
+| ![](docs/creatures/isles/doppelganger-monster.png) | Doppelganger (the lantern is the false patriarch's, the ring the false Dirssa's) | L | no: too big | some: Ring of Protection +1, Lantern of Continual Darkness |
+| ![](docs/creatures/isles/earth-elemental-monster.png) | Earth Elemental | L | no: nothing to tangle | Amulet of Magic Resistance |
+| ![](docs/creatures/isles/erdlu-monster.png) | Erdlu | M | yes | nothing |
+| ![](docs/creatures/isles/floater-monster.png) | Floater | S | yes | nothing |
+| ![](docs/creatures/isles/giant-monster.png) | Giant | H | no: too big | some: Grapes, Guava |
+| ![](docs/creatures/isles/giant-chief-monster.png) | Giant Chief | H | no: too big | nothing |
+| ![](docs/creatures/isles/giant-herder-monster.png) | Giant Herder | H | no: too big | Guava |
+| ![](docs/creatures/isles/kivssan-undead.png) | Kivssan | M | yes | nothing |
+| ![](docs/creatures/isles/matriarch-monster.png) | Matriarch (her double in the maze) | M | yes | nothing |
+| ![](docs/creatures/isles/old-gardener-undead.png) | Old Gardener | M | yes | nothing; gives: Halfling Bloom |
+| ![](docs/creatures/isles/old-pilot-monster.png) | Old Pilot (his double in the maze) | M | yes | nothing |
+| ![](docs/creatures/isles/old-watcher-undead.png) | Old Watcher | M | yes | nothing |
+| ![](docs/creatures/isles/ruler-monster.png) | Ruler | L | no: too big | Cloak of Displacement |
+| ![](docs/creatures/isles/runner-leader-monster.png) | Runner Leader | S | yes | Bone Short Sword, Wooden Shield; some also: Grapes |
+| ![](docs/creatures/isles/shaman-monster.png) | Shaman | M | yes | nothing; gives: Black Relic |
+| ![](docs/creatures/isles/silt-runner-monster.png) | Silt Runner | S | yes | some: Bone Polearm, Javelin, Guava |
+| ![](docs/creatures/isles/silt-spawn-monster.png) | Silt Spawn | M | yes | nothing |
+| ![](docs/creatures/isles/soldier-kank-monster.png) | Soldier Kank | L | no: too big | nothing |
+| ![](docs/creatures/isles/ssurran-monster.png) | Ssurran | M | yes | nothing |
+| ![](docs/creatures/isles/ssurran-raider-monster.png) | Ssurran Raider | M | yes | some: Guava, Grapes |
+| ![](docs/creatures/isles/ssurran-young-monster.png) | Ssurran Young | M | yes | nothing |
+| ![](docs/creatures/isles/wall-walker-monster.png) | Wall-Walker | M | yes | nothing |
+| ![](docs/creatures/isles/wood-golem-monster.png) | Wood Golem | L | no: too big | nothing |
+
+## The City of Draj
+
+The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), after the last battle. **Carries** and
+**gives** are as for the Grey Isles.
+
+### People of the City of Draj
+
+| Figure | Creature | Race | Size | Cahulaks can tangle it | Carries |
+|---|---|---|---|---|---|
+| ![](docs/creatures/draj/arena-guard-human.png) | Arena Guard | human | M | yes | Obsidian Long Sword, Bow, Arrows ×24, Leather Armor (chest, arms); some also: Pear |
+| ![](docs/creatures/draj/balint-human.png) | Balint | human | M | yes | Obsidian Long Sword, Wooden Shield, Scale Armor (chest, arms, legs) |
+| ![](docs/creatures/draj/bartender-human.png) | Bartender | human | M | yes | nothing |
+| ![](docs/creatures/draj/captive-human.png) | Captive | human | M | yes | nothing |
+| ![](docs/creatures/draj/chimali-human.png) | Chimali | human | M | yes | nothing |
+| ![](docs/creatures/draj/cloak-seller-human.png) | Cloak Seller | human | M | yes | Cloak ×2, Boots ×2, Belt ×2, Cloak of Arachnida, Cloak of Protection +2 |
+| ![](docs/creatures/draj/cocoton-mul.png) | Cocoton | mul | M | yes | nothing |
+| ![](docs/creatures/draj/cook-human.png) | Cook | human | M | yes | nothing |
+| ![](docs/creatures/draj/counts-guard-human.png) | Count's Guard | human | M | yes | Obsidian Long Sword, Wooden Shield, Leather Helm, Scale Armor (chest, arms, legs); some also: Pear |
+| ![](docs/creatures/draj/cuetzal-human.png) | Cuetzal | human | M | yes | Stone Lotulis, Brigandine Armor (chest, arms, legs) |
+| ![](docs/creatures/draj/deserter-human.png) | Deserter | human | M | yes | nothing |
+| ![](docs/creatures/draj/drajian-guard-human.png) | Drajian Guard | human | M | yes | Bow, Stone Lotulis, Arrows ×24, Leather Armor (chest, arms, legs); some also: Pear, Grapes |
+| ![](docs/creatures/draj/drinker-human.png) | Drinker | human | M | yes | nothing |
+| ![](docs/creatures/draj/dyer-human.png) | Dyer | human | M | yes | nothing |
+| ![](docs/creatures/draj/elite-guard-human.png) | Elite Guard | human | M | yes | Metal Long Sword, Scale Armor (chest, arms, legs); some also: Pear |
+| ![](docs/creatures/draj/fruit-seller-human.png) | Fruit Seller | human | M | yes | Pear ×3, Grapes, Lime, Corn |
+| ![](docs/creatures/draj/hired-knife-human.png) | Hired Knife | human | M | yes | Bone Long Sword, Leather Armor (chest, arms); some also: Pear |
+| ![](docs/creatures/draj/house-giant-half-giant.png) | House Giant | half-giant | L | no: too big (a half-giant) | Obsidian Long Sword ×2, Brigandine Armor (chest, arms, legs) |
+| ![](docs/creatures/draj/house-guard-human.png) | House Guard | human | M | yes | Bone Long Sword, Leather Armor (chest, arms, legs), Boots; some also: Grapes |
+| ![](docs/creatures/draj/hungry-woman-human.png) | Hungry Woman | human | M | yes | nothing |
+| ![](docs/creatures/draj/izel-human.png) | Izel | human | M | yes | Stone Lotulis, Brigandine Armor (chest, arms, legs) |
+| ![](docs/creatures/draj/jaguar-warrior-human.png) | Jaguar Warrior | human | M | yes | Obsidian Long Sword, Leather Armor (chest, arms, legs); some also: Pear, Grapes |
+| ![](docs/creatures/draj/kalkin-human.png) | Kalkin | human | M | yes | Obsidian Dagger, Kalkin's Necklace, Cloak, Boots, Unsent Letter; nothing in a cell; gives: Gem ×2 |
+| ![](docs/creatures/draj/kitchen-slave-human.png) | Kitchen Slave | human | M | yes | nothing |
+| ![](docs/creatures/draj/kurzak-human.png) | Kurzak | human | M | yes | Obsidian Long Sword, Leather Armor (chest, arms), Slave pen key; nothing in chains |
+| ![](docs/creatures/draj/maxtlixoco-human.png) | Maxtlixoco | human | M | yes | Moonlight +2, Jaguar Helm +2, Moonscale +1 (chest, arms, legs), Wooden Shield |
+| ![](docs/creatures/draj/moon-priest-human.png) | Moon Priest | human | M | yes | Stone Lotulis, Brigandine Armor (chest, arms, legs); some also: Pear, Grapes |
+| ![](docs/creatures/draj/nauhyotl-human.png) | Nauhyotl | human | M | yes | nothing |
+| ![](docs/creatures/draj/neighbor-human.png) | Neighbor | human | M | yes | nothing |
+| ![](docs/creatures/draj/obsidian-smith-human.png) | Obsidian Smith | human | M | yes | Obsidian Long Sword, Obsidian Dagger ×2, Arrows ×24, Bow, Smoking Mirror +3, Maca +2, Leather Armor (chest, arms, legs), Wooden Shield; gives: Stoneheart +4 |
+| ![](docs/creatures/draj/pehtucl-human.png) | Pehtucl | human | M | yes | Obsidian Long Sword, Wooden Shield, Scale Armor (chest, arms, legs); nothing in a cell |
+| ![](docs/creatures/draj/potter-human.png) | Potter | human | M | yes | nothing |
+| ![](docs/creatures/draj/pupil-human.png) | Pupil | human | M | yes | nothing |
+| ![](docs/creatures/draj/serf-human.png) | Serf | human | M | yes | nothing |
+| ![](docs/creatures/draj/sick-wizard-human.png) | Sick Wizard | human | M | yes | nothing |
+| ![](docs/creatures/draj/slave-human.png) | Slave | human | M | yes | nothing |
+| ![](docs/creatures/draj/temple-guard-human.png) | Temple Guard | human | M | yes | Bow, Stone Lotulis, Arrows ×24, Leather Armor (chest, arms, legs); some also: Pear |
+| ![](docs/creatures/draj/tionaca-human.png) | Tionaca | human | M | yes | nothing |
+| ![](docs/creatures/draj/tlotipec-human.png) | Tlotipec | human | M | yes | nothing |
+| ![](docs/creatures/draj/weaver-human.png) | Weaver | human | M | yes | nothing |
+| ![](docs/creatures/draj/xicotencatl-human.png) | Xicotencatl | human | M | yes | nothing |
+| ![](docs/creatures/draj/ydris-human.png) | Ydris | human | M | yes | Obsidian Dagger, Leather Armor (chest, arms) |
+| ![](docs/creatures/draj/ylakez-human.png) | Ylakez | human | M | yes | Bone Long Sword, Leather Armor (chest, arms) |
+
+### Monsters of the City of Draj
+
+| Figure | Creature | Size | Cahulaks can tangle it | Carries |
+|---|---|---|---|---|
+| ![](docs/creatures/draj/jaguar-monster.png) | Jaguar | L | no: too big | nothing |
+| ![](docs/creatures/draj/obsidian-golem-monster.png) | Obsidian Golem | L | no: too big | Golem's Heart |
 
 ## Wake of the Ravager
 

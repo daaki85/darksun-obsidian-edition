@@ -151,7 +151,7 @@ class TextTests(unittest.TestCase):
         cliff = json.loads((STAGED / "cliff.json").read_bytes())
         sister, = cliff["encounter"]
         self.assertEqual((sister["group"], sister["if"], sister["chance"]), ("Sister", "Told Hadra", 100))
-        self.assertEqual(sister["unless"], "Toma dead")  # (not the cord gone from the packs: issue 1488)
+        self.assertEqual(sister["unless"], ["Toma dead", "Hadra dead"])  # (not the cord gone from the packs: issue 1488)
         here = [a for a in cliff["actors"] if a.get("group") == "Sister"]
         self.assertEqual([a["mood"] for a in here], ["talk"])
 
