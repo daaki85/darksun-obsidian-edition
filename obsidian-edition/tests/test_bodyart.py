@@ -33,3 +33,11 @@ class BodyArtTests(unittest.TestCase):
         for area in range(1, 46):
             palette = art.palette_colours(data["PAL ", area])
             self.assertEqual([v for v in sorted(used) if palette[v] != arena[v]], [], f"PAL {area}")
+
+    def test_rubble_is_drawn_in_steady_colours(self):
+        """The golem's rubble: black (254, the same in every palette) or a colour no area changes."""
+        widths = {len(row) for row in bodyart.RUBBLE_ROWS}
+        self.assertEqual(len(widths), 1)
+        for colour in bodyart.RUBBLE_COLOURS.values():
+            self.assertTrue(colour in (None, 254) or colour in spritegear.STEADY, colour)
+        self.assertEqual(art.decode_frame(bodyart.rubble_picture(), 0)[:2], (widths.pop(), len(bodyart.RUBBLE_ROWS)))

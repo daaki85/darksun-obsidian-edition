@@ -56,6 +56,7 @@ from . import dataitems, game, gpl, itemgate, kalzith, npcitems, people, pickpoc
 TOHR_KREEN, HALF_GIANT, MUL, HALFLING, ELF, DEFILER = range(2660, 2666)
 DWARF = 2659  # (added after the six: the number below theirs, free)
 BODY = 2666  # the Tohr-kreen champion's body (its object, and its picture's number)
+RUBBLE = 4231  # a golem's (GOLEM_KIND, DSCLOG's): broken stone. BODY + 1565, so that gamepatch's bodies_cleared reaches it
 OBJECTS = (TOHR_KREEN, HALF_GIANT, MUL, HALFLING, ELF, DEFILER, DWARF)
 DEAD_BODY = 1101  # the game's Dead Body (an item, a container: what the game makes for the dead)
 NAME = "Champion"
@@ -246,15 +247,20 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
 def body_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of SEGOBJEX: a dead thri-kreen's body (BODY), a copy of the game's Dead
     Body with a picture of its own, which DSCLOG names for any thri-kreen that dies carrying
-    something (champions or not: worldgear.data_chunks adds it whatever the switches); {} if its
-    number is taken or the Dead Body is missing."""
-    if any((kind, BODY) in chunks for kind in ("OJFF", "RDFF", "BMP ")) or ("OJFF", DEAD_BODY) not in chunks:
+    something (champions or not: worldgear.data_chunks adds it whatever the switches), and the heap
+    of stone a golem breaks into (RUBBLE), made the same way; {} if a number of theirs is taken or
+    the Dead Body is missing."""
+    if (any((kind, obj) in chunks for kind in ("OJFF", "RDFF", "BMP ") for obj in (BODY, RUBBLE))
+            or ("OJFF", DEAD_BODY) not in chunks):
         return {}
-    body = bytearray(chunks[("OJFF", DEAD_BODY)])
-    struct.pack_into("<H", body, kalzith.OJFF_PICTURE, BODY)
-    return {("OJFF", BODY): bytes(body),
-            ("RDFF", BODY): dataitems.renumbered(chunks[("RDFF", DEAD_BODY)], BODY),
-            ("BMP ", BODY): body_picture(chunks)}
+    from . import bodyart
+    made = {}
+    for obj, picture in ((BODY, body_picture(chunks)), (RUBBLE, bodyart.rubble_picture())):
+        body = bytearray(chunks[("OJFF", DEAD_BODY)])
+        struct.pack_into("<H", body, kalzith.OJFF_PICTURE, obj)
+        made.update({("OJFF", obj): bytes(body), ("BMP ", obj): picture,
+                     ("RDFF", obj): dataitems.renumbered(chunks[("RDFF", DEAD_BODY)], obj)})
+    return made
 
 
 # ---------------------------------------------------------------------------------------------

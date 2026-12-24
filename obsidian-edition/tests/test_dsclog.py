@@ -1109,7 +1109,8 @@ class WornTests(unittest.TestCase):
 
     def test_champion_body(self):
         """Where the game makes a Dead Body (612E:2752h, its INT returning to 2754h): AX the body's
-        object, 1101, or a dead thri-kreen's (2666, champions.BODY) when the dying creature ([BP+6],
+        object, 1101, the rubble of a golem (4231, champions.RUBBLE: monster kind 23, sheet +16h), or a
+        dead thri-kreen's (2666, champions.BODY) when the dying creature ([BP+6],
         a map object: its creature's sheet, +18h the race) is a thri-kreen (8), any (the champions'
         Tohr-kreen only till 2026-11-11, when the arena's died as a human's body), and the game has
         the Loader's objects (OBJECTS_ON, header +218: 0, the game's own, which has no 2666)."""
@@ -1118,11 +1119,11 @@ class WornTests(unittest.TestCase):
         things = (GAME_DS - 0x9E4) * 16 + 0xC36
         SHEETS = 0xC000
         mu.mem_write(GAME_DS * 16 + 0x1661, struct.pack("<HH", 0, SHEETS))
-        for thing, creature, sheet, race in ((7, 2, 5, 8), (40, 3, 6, 1)):
+        for thing, creature, sheet, race, kind in ((7, 2, 5, 8, 0), (40, 3, 6, 1, 0), (41, 4, 7, 14, 23)):
             mu.mem_write(things + thing * 3, struct.pack("<BH", 2, creature))
             mu.mem_write(self.CREATURES * 16 + creature * 0x3A + 4, struct.pack("<H", sheet))
-            mu.mem_write(SHEETS * 16 + sheet * 0x47 + 0x18, bytes([race]))
-        for on, thing, want in ((1, 7, 2666), (1, 40, 1101), (0, 7, 1101)):
+            mu.mem_write(SHEETS * 16 + sheet * 0x47 + 0x16, bytes([kind, 0, race]))
+        for on, thing, want in ((1, 7, 2666), (1, 40, 1101), (1, 41, 4231), (0, 7, 1101), (0, 41, 1101)):
             with self.subTest(objects_on=on, thing=thing):
                 mu.mem_write(hdr + 218, struct.pack("<H", on))
                 mu.mem_write(SS * 16 + BP + 6, struct.pack("<H", thing))

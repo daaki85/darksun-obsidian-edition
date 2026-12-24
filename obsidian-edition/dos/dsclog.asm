@@ -5374,11 +5374,14 @@ nc_who  dw 0                            ; (the character the test was asked abou
 ;   59412h: "push 0FFFF044Dh", object 1101; the INT, then "push 0FFFFh / push ax"): AX the body's
 ;   object, 1101, or a dead thri-kreen's (champions.BODY) when the dying creature (its map object
 ;   [BP+6], DS the game's) is a thri-kreen, any (the user's: the arena's died as a human body; the
-;   champions' Tohr-kreen alone till 2026-11-11), and the game has the Loader's objects (OBJECTS_ON).
+;   champions' Tohr-kreen alone till 2026-11-11), or the rubble of a golem of stone (champions.RUBBLE:
+;   the user's pick, 2026-12-24), and the game has the Loader's objects (OBJECTS_ON).
 WORN_AC_RET equ 0x22C8                  ; (the AC routine's INT's return address)
 BODY_RET    equ 0x2754                  ; (the dead body's)
 DEAD_BODY   equ 1101                    ; (the game's Dead Body)
 KREEN_BODY  equ 2666                    ; (champions.BODY)
+RUBBLE      equ 4231                    ; (champions.RUBBLE)
+GOLEM_KIND  equ 23                      ; (a sheet's monster kind, +16h: the golems', Draj's alone)
 MAP_OBJECT  equ 0x66AE                  ; (a map object's object number: DS:66AEh + 32 each)
 BLAST_RET   equ 0x0B69                  ; (Psionic Blast's)
 KO_RET      equ 0x194D                  ; (the death test's)
@@ -5439,13 +5442,12 @@ probe_worn:
         push es
         mov ax, [bp+6]                  ; the dying creature's map object (the game's frame)
         call thing_sheet
-        cmp byte [es:bx + 0x18], THRI_KREEN_RACE
+        call tail_go
+        dw body_of_far
         pop es
         pop bx
-        je .kreen
-.plain: mov ax, DEAD_BODY
         iret
-.kreen: mov ax, KREEN_BODY
+.plain: mov ax, DEAD_BODY
         iret
 .ac_bp: pop bp
 .ac:    test word [es:bx+0x12], 0x40
@@ -31677,6 +31679,15 @@ aoo_square_t:
         pop dx
         pop bx
         ret
+body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the object sheet ES:BX leaves, dead
+        mov ax, KREEN_BODY
+        cmp byte [es:bx + 0x18], THRI_KREEN_RACE
+        je .out
+        mov ax, RUBBLE
+        cmp byte [es:bx + 0x16], GOLEM_KIND
+        je .out
+        mov ax, DEAD_BODY
+.out:   retf
 class_share_far:                  ; (CLASS_SHARE, through TAIL_GO)
         call class_share_t
         retf
