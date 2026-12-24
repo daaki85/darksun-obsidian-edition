@@ -667,7 +667,7 @@ class ItemTypeTests(unittest.TestCase):
             if not code.startswith("db "):
                 break
             rows += [int(n) for n in code[3:].split(",")]
-        self.assertEqual(len(rows), ravager.RAV_TYPE_COUNT)
+        self.assertEqual(len(rows), ravager.DRAKE_SHIELD_OWN)  # (the last type, no weapon, has no row)
         self.assertIn("KIND_TYPES  equ %d" % len(rows), asm)
         for sl in range(game.GAME_TYPES, game.GAME_TYPES + ravager.MOD_TYPES):
             self.assertEqual(rows[ravager.mod_type(sl)], specialize.KIND_OF_TYPE.get(sl, -1) + 1, sl)

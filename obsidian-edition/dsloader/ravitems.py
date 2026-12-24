@@ -191,13 +191,12 @@ def weapon_type(sl_type: int, types: Dict[int, int], sl_table: bytes, wotr_table
 # the Iron Necklace 31219, the Serpent Boots 31220; its CHARTRAN made them money bags), so type_map has nothing for
 # them and they came across as keepsakes, worn nowhere (2026-12-09, a transferred Drake Armor +1 with no armour's
 # box). Each takes the sequel's own type of the same thing, the one its objects of that kind and power have: the
-# leather chest armour (32: the Armor +1 of Resist Cold, 833, and +3 of Free Action, 834), the leather shield (91:
-# the Shield +1 of Resist Fire, 835), the ring (45: 31205-31208), the necklace (70: 31209) and the boots (44: the
-# Ranger Boots, 1603). And Tanelyv's chest piece (88: metal, AC 4), which SSI pairs with a Chain Armor of AC 2, the
+# leather chest armour (32: the Armor +1 of Resist Cold, 833, and +3 of Free Action, 834), the ring (45: 31205-31208), the necklace (70: 31209) and the boots (44: the
+# Ranger Boots, 1603); the Drake Shield, of AC 2, a type of its own (ravager.DRAKE_SHIELD_OWN). And Tanelyv's chest piece (88: metal, AC 4), which SSI pairs with a Chain Armor of AC 2, the
 # sequel's metal chest type of AC 4 (83). And the types whose pairs teach another thing (ravtransfer.PAIR_DROPS): the
 # Light of Dawn's (74, a ring), the hearts', Nagi's Talisman's and the Golden Pendant's (87, worn at the neck), and
 # Dagolar's Wand's (70, a keepsake as the other wands are: the sequel's Rods are wizards' alone).
-SL_WORN_TYPES = {79: 32, 82: 32, 34: 91, 76: 45, 86: 70, 88: 83, 105: 44, 74: 45, 87: 70, 70: KEEPSAKE_TYPE}
+SL_WORN_TYPES = {79: 32, 82: 32, 76: 45, 86: 70, 88: 83, 105: 44, 74: 45, 87: 70, 70: KEEPSAKE_TYPE}
 
 
 def fits(sl_record: bytes, wotr_type: int, wotr_table: bytes) -> bool:
@@ -254,7 +253,7 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
     """The sequel's type for an item of Shattered Lands' type SL_TYPE the Loader makes: a type a Grey Isles layout
     made AREA's (area_types), five plain Ravager weapons the sequel's own, the mod's types its (mod_type), SL's
     weapons one of their kind and material (weapon_type, with SL_TABLE and WOTR_TABLE), Grey's Scale's arms its own
-    (ravager.GREY_ARMS_OWN), the worn things of SL_WORN_TYPES theirs, the rest TYPES' (ITEMS.BIN's), else a keepsake."""
+    (ravager.GREY_ARMS_OWN), the Drake Shield its, the worn things of SL_WORN_TYPES theirs, the rest TYPES' (ITEMS.BIN's), else a keepsake."""
     from . import game, greyscale, ravager, ravtransfer
     if area and sl_type in area:
         return area[sl_type]
@@ -268,6 +267,8 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
         return ravager.mod_type(sl_type)
     if sl_type == greyscale.ARMS_TYPE:  # (scale's AC under its +2, as in Shattered Lands)
         return ravager.GREY_ARMS_OWN
+    if sl_type == ravager.DRAKE_SHIELD_TYPE:
+        return ravager.DRAKE_SHIELD_OWN
     if sl_table and wotr_table:
         weapon = weapon_type(sl_type, types, sl_table, wotr_table)
         if weapon is not None:
@@ -307,7 +308,7 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
         return True
     kept_type, = struct.unpack_from("<H", rec, ITEM_TYPE)
     if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (
-            *game.KREEN_TYPES, game.MOONLIGHT_TYPE, greyscale.ARMS_TYPE):
+            *game.KREEN_TYPES, game.MOONLIGHT_TYPE, greyscale.ARMS_TYPE, ravager.DRAKE_SHIELD_TYPE):
         return kept_type != sequel_type(sl_type, {})
     if sl_table and wotr_table and weapon_type(sl_type, {}, sl_table, wotr_table) is not None:
         return not same_weapon(sl_type, sl_table, kept_type, wotr_table)

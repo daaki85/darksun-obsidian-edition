@@ -2391,7 +2391,12 @@ LANTERN_TYPE = TORCH_TYPE + 1
 SL_GREY_ARMS_RECORD = bytes.fromhex("000000003200fa000403000000000080" "6f120100")
 GREY_ARMS_OWN = LANTERN_TYPE + 1
 MOONLIGHT_OWN = GREY_ARMS_OWN + 1  # (moonlight.py's sword, SL's record: DSCLOG2's MOON_SWORD)
-RAV_TYPE_COUNT = MOONLIGHT_OWN + 1  # (ALL 4's rows in the Loader's copy)
+# ... and last the Drake Shield's (Shattered Lands' type 34: leather, AC 2), which has no row in the sequel: on its leather
+# shield (91, AC 1) a party's lost a point of AC. No weapon, so DSCLOG2's KIND_OF_TYPE (KIND_TYPES rows) stops before it.
+DRAKE_SHIELD_TYPE = 34
+SL_DRAKE_SHIELD_RECORD = bytes.fromhex("040000006400fa0005050000000000806f160201")
+DRAKE_SHIELD_OWN = MOONLIGHT_OWN + 1
+RAV_TYPE_COUNT = DRAKE_SHIELD_OWN + 1  # (ALL 4's rows in the Loader's copy)
 
 
 def wotr_type(sl: bytes) -> bytes:
@@ -2816,7 +2821,8 @@ def mod_types_table(types: bytes) -> bytes:
             out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,)
                                              + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE))
-                                             + (SL_GREY_ARMS_RECORD, npcitems.TYPES[game.MOONLIGHT_TYPE - game.GAME_TYPES]))
+                                             + (SL_GREY_ARMS_RECORD, npcitems.TYPES[game.MOONLIGHT_TYPE - game.GAME_TYPES],
+                                                SL_DRAKE_SHIELD_RECORD))
 
 
 # The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a

@@ -32,3 +32,12 @@ Its main branch (fef5c14) built with this branch's mod, the same roster, a new g
   an item's power. Raise the party's hit points first.
 - **A thrower beside a foe fights bare-handed.** Walk off, then right-click for the sword pointer and click the foe.
 - Water: no new area.
+
+## The Drake Shield, afterwards
+
+Branch `claude/drake-shield-in-wake`. The same save with a Drake Shield in Lex's left hand, taken across with the code before and after.
+
+- **DOSBox, before**: "Leather Drake Shield+1, AC BONUS:2", Lex's AC 2. **After**: "AC BONUS:3", Lex's AC 1.
+- **Recompiled, after**: the same box and AC 1. Without the dice log attached the box has no name ("Leather +1"), as before for the mod's names.
+- `ravload_recomp.sh` takes the roster of the save folder it is given: use the crossed game folder's CHARSAVE.GFF, not its `.42H` backup (that is
+  the roster from before the crossing).
