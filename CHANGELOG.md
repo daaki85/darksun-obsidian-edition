@@ -87,6 +87,14 @@ as the map was read in; a game saved on the skimmer and loaded during another cr
 between the merchants' isle and the ssurrans' it is 2 hours by skimmer too, not 4. **Dev**: `camp.Ride` clears the helper's note of where the
 skimmer was boarded; no helper changed.
 
+**No item becomes another in Wake** (branch `claude/items-changed-in-wake`). **Fixed** (Daaki's: "Why would it become a rod?"): SSI's
+item pairs (ITEMS.BIN) turned about 40 of Shattered Lands' items into something else, and the Loader's transfer kept the pairs
+whose object in Wake was magic too. The Light of Dawn, a ring, was a wizard's Rod; Dagolar's Wand a thrown Chatchka; the Cahulaks +1,
+the Lime, the Banana and one bunch of Grapes had another spell and the Chatkcha +1 of Produce Fire none; the hearts and Nagi's Talisman
+were worn nowhere; named items lost their names. They cross as the Loader's own objects now (`ravtransfer.PAIR_DROPS`), the fruit under
+numbers Wake eats at once (`ravitems.FRUIT`). An item with no name no longer moves the later items' names on by one. A test goes through
+every pair. Played in both games. No helper change.
+
 **Kalkin's third gem, and any part left out of a control run** (branch `claude/creatures-gem-count`). **Docs**: the creatures' page
 counts what one person gives for two different things together: Count Kalkin hands over three gems for his two letters, not two. **Dev**:
 `playtest/ravstart.sh`'s `RAV_SKIP` takes every part the Loader can leave out of Wake of the Ravager's files; it stopped at many names.

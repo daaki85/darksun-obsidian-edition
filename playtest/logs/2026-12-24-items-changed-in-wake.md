@@ -1,0 +1,26 @@
+# 24 December 2026 · Items that became something else in Wake
+
+**Under test**: the branch `claude/items-changed-in-wake`. Every item of Shattered Lands (1,053 objects, the mod's and the areas'
+with them) was first put through the Loader's transfer by a script and compared by name, place on the body, material, power and plus.
+Then a party with eight of the changed ones (a save edited for it) was taken across twice, with the code before and after.
+
+## In DOSBox
+
+- **Before**: the ring on Lex's finger has the box "Rod", the wand in the pack is an "Obsidian Chatchka", the Lime a "Fruit", the Rope a
+  "Grappling hook", A'poss's Heart a "Gem".
+- **After**: "Light of Dawn", "Dagolar's Wand", "Lime", "Rope", "A'poss's Heart", each with its own picture, and the spell's icon in the box
+  (Dispel Magic on the Lime, Control Body on the wand, Produce Fire on the chatkcha).
+- The heart goes in the neck's slot. The Lime is eaten at a click on its icon and gone; in a fight that takes the turn.
+- Dagolar's Wand on a Draxan: "Lex gives Controlled to Draxan". The Chatkcha +1 thrown from seven squares: the hit, then Produce Fire
+  on all around it.
+
+@@REC@@
+## For the next play
+
+- **The spell icon in an item's box**: game coordinates are window pixels halved across, but divided by 2.4 down. A click beside the icon only
+  closes the box. Its place moves with the item: (160,79) for the ring's slot, (288,50) and (289,63) for the pack's third and fourth rows.
+- **A left click at (110,170)**, on the figure's parchment, closes a box; a right-click on the next item with a box open only closes it.
+- **The new game's opening fight** (tell Fayina "I'm not going anywhere with you!") is there in under a minute: four Draxans, good for trying
+  an item's power. Raise the party's hit points first.
+- **A thrower beside a foe fights bare-handed.** Walk off, then right-click for the sword pointer and click the foe.
+- Water: no new area.
