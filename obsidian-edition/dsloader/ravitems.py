@@ -325,7 +325,8 @@ def is_long(kept: Sequence[bytes], row: int) -> bool:
 
 def kept_name(kept: List[bytes], text: bytes) -> int:
     """The number of the keepsake's name TEXT, added to KEPT if it isn't there: one of over 15 letters on two rows (up
-    to 2.21.7 it had one, and was cut: that row stays, as a saved game's items name it)."""
+    to 2.21.7 it had one, and was cut: that row stays, as a saved game's items name it). With no row left it
+    takes a long name's second, whose first 15 letters stay (#1551), and with none of those left there is NO_NAME."""
     from . import ravager
     room = ravager.RAV_NAMES_FIRST - ravager.KEEPSAKE_NAMES_FIRST
     rows = [i for i, name in enumerate(kept) if name == text]
@@ -335,11 +336,14 @@ def kept_name(kept: List[bytes], text: bytes) -> int:
             if not whole:
                 kept += [text, SECOND_ROW]
             rows = whole or [len(kept) - 2]
-    if not rows:
+    if not rows and len(kept) < room:
         kept.append(text)
         rows = [len(kept) - 1]
-    # (past the keepsakes' room, before the sequel's own names RAV_NAMES: no name, as past the table)
-    return ravager.KEEPSAKE_NAMES_FIRST + rows[0] if rows[0] < room else ravager.NO_NAME
+    elif not rows and SECOND_ROW in kept[:room]:
+        rows = [max(i for i in range(room) if kept[i] == SECOND_ROW)]
+        kept[rows[0]] = text
+    # (past the keepsakes' room come the sequel's own names RAV_NAMES)
+    return ravager.KEEPSAKE_NAMES_FIRST + rows[0] if rows and rows[0] < room else ravager.NO_NAME
 
 
 def papers_moved(added: gff.Chunks) -> gff.Chunks:
@@ -484,6 +488,22 @@ def item_records(obj: int, number: int, type_record: bytes, wotr_type: int, name
     return dataitems.chunk(recs, dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0))
 
 
+NAMELESS = "no room left for its name"
+
+
+def type_name(objects: gff.Chunks, wotr_type: int) -> int:
+    """The name most of the sequel's own items of type WOTR_TYPE have (a Longsword), for one with no room for its own."""
+    from . import ravager
+    found: Dict[int, int] = {}
+    for (kind, n) in objects:
+        record = _first_record(objects, n) if kind == "RDFF" else None
+        if record and len(record) == len(ITEM_RECORD) and struct.unpack_from("<H", record, ITEM_TYPE)[0] == wotr_type:
+            name, = struct.unpack_from("<H", record, ITEM_NAME)
+            if 0 < name < ravager.NAMES_GAME:
+                found[name] = found.get(name, 0) + 1
+    return max(sorted(found), key=found.get) if found else ravager.NO_NAME
+
+
 def make(sl_items: Dict[int, bytes], sl_objects: gff.Chunks, sequel_objects: gff.Chunks, types: Dict[int, int],
          names: Names, sl_palette, stable, type_table: bytes, number: int = ITEM_NUMBER_FIRST,
          sl_table: bytes = b"", area: Optional[Dict[int, int]] = None
@@ -517,6 +537,9 @@ def make(sl_items: Dict[int, bytes], sl_objects: gff.Chunks, sequel_objects: gff
             failed.append((sl, f"no type {wotr_type}"))
             continue
         name = names.number(struct.unpack_from("<H", rec, SL_ITEM_NAME)[0])
+        if name == ravager.NO_NAME:
+            name = type_name(sequel_objects, wotr_type)
+            failed.append((sl, NAMELESS))
         record = bytearray(oj)
         struct.pack_into("<H", record, OJFF_ICON, own)
         chunks[("OJFF", own)] = bytes(record)

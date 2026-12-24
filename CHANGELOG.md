@@ -86,6 +86,12 @@ was in Shattered Lands (`brought`). **Fixed**: the messengers' letters couldn't 
 map maker had changed became the plain one, and names over 15 letters were cut. The transfer's items keep up to about 18, what
 the item box holds ([how](obsidian-edition/DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel)).
 
+**Three faults of the crossing** (Wake of the Ravager, branch `claude/crossing-faults`, found by Codex). **Fixed**: a map made for Wake can
+ask for one of the game's own items that a Shattered Lands map changed, by the map and its name (`brought 60/blade`, #1548). A game begun with an
+older transfer doesn't get the story of a later one that replaced the character in the roster (#1549). With many transfers of items with
+long names, a new name takes a long one's second row instead of being lost. Past 85 names an item has the plain name of its type, and
+the report tells it (#1551).
+
 **Three faults Codex found** (both games but where one is named, branch `claude/github-issues-1533-1538`). **Fixed: your own maps**: a talk
 that asks for, takes or gives Shadowseeker in a Wake of the Ravager map had one of the game's own items in its place, even with **New items**
 on (#1533). Creatures that share a list of spells keep its number when their order in the map changes, so a save made before still finds the
