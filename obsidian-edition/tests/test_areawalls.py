@@ -58,6 +58,25 @@ class Brick(unittest.TestCase):
             laid = arearuins.lay(left)
             self.assertTrue(all(laid.get(at, (0, 0))[0] in {0, *arearuins.OPEN} for at in way), left)
 
+    def test_a_breach_opens_whatever_it_covers(self):
+        """Any solid square of any wall, the foot of a wall down the map too, whether it stands free or meets others."""
+        shapes = {"down": [((40, 20), (40, 40))], "across": [((20, 20), (40, 20))],
+                  "house": arearuins.house((20, 20, 34, 32)),
+                  "cross": [((20, 30), (60, 30)), ((40, 15), (40, 45))],
+                  "foot on a wall": [((20, 40), (60, 40)), ((40, 20), (40, 39))]}
+        for name, lines in shapes.items():
+            for worn in arearuins.FALLEN:
+                walls = []
+                for line in lines:
+                    walls = arearuins.add(walls, line, worn)
+                for (x, y), (tile, _) in arearuins.lay(walls).items():
+                    if not tile or tile in arearuins.OPEN:
+                        continue
+                    with self.subTest(shape=name, worn=worn, at=(x, y)):
+                        left = arearuins.breach(walls, (x, y, x, y))
+                        self.assertNotEqual(left, walls)
+                        self.assertIn(arearuins.lay(left).get((x, y), (0, 0))[0], {0, *arearuins.OPEN})
+
     def test_ruined_walls_fall_the_same_way_each_time(self):
         wall = Wall(ACROSS, 10, 2, 60, 2)
         laid = arearuins.lay([wall])
