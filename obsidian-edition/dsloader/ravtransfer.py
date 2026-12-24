@@ -1032,6 +1032,7 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
             name = item_name((m.named or {}).get(old, 0)) or f"object {old}"
             kind = ("left behind (a spell made it, and the spell is over)" if new == LEFT
                     else f"a money bag ({why.get(old, 'no object for it')})" if new == MONEY_BAG
+                    else f"made for the sequel by the Loader, under a plain name ({why[old]})" if is_own(new) and old in why
                     else "made for the sequel by the Loader" if is_own(new)
                     else "the sequel's own")
             kinds.setdefault(kind, []).append(name)
@@ -1070,4 +1071,4 @@ if __name__ == "__main__":
     moved, failed = take_party(*sys.argv[1:5], months=gap)
     print(report(moved, gap))
     for obj, why in failed:
-        print(f"object {obj} couldn't be made: {why}")
+        print(f"object {obj}: {why}")

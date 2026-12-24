@@ -869,7 +869,8 @@ for Wake of the Ravager can ask for both.
 **An item** goes by its number in Shattered Lands, after the word `brought`: `if has brought 30063`, `if quantity brought 1012 >= 2`,
 `take brought 30063`. The number it has in Wake is another one, and the editor finds it. An item of your own made for a
 Shattered Lands map goes by the map's number and the item's name in **Items**: `if has brought 60/letter`. That works on the computer that has
-both maps. A scroll with a spell can't be asked for, since it becomes Wake's own scroll of that spell. Neither can `give`: give
+both maps. One of the game's own items that a map changed with **Edit stock** goes the same way, `if has brought 60/blade`: its
+number finds only the plain one, and **Check area** warns you. A scroll with a spell can't be asked for, since it becomes Wake's own scroll of that spell. Neither can `give`: give
 an item [from the other game](#use-an-item-the-mod-or-another-map-has) instead.
 
 **A deed** goes after `past`: `if past won the last battle`. It is false for a party that didn't do it, and for one made in

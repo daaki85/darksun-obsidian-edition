@@ -2168,15 +2168,20 @@ story. The Loader's (`ravtransfer.py`, `ravitems.py`) keeps more:
   3900 to 3904 (entries 19900 to 19904) say their words, copied from the player's own Shattered Lands GPL 58, and every map's master script
   registers their use (6Dh), so an older save has it from its next change of map. Up to 2.21.7 they were objects 14058 to 14063, which
   `ravgear.mended` turns into the new ones in a loaded game (`ravitems.papers_moved` makes those objects).
-- **Changed items.** A stock item whose record has another name, plus or power than the game's own (`carried.changed`) gets a
-  private number, 9900 to 9999 in the save's copy and 19100 to 19199 in Wake. `RAVITEMS.GFF`'s TEXT 2 keeps which is which, so
+- **Changed items** (`carried.changed`). A stock item that a map's layout changed (`edit`) keeps the game's object in Shattered Lands. The
+  save's copy gives it the object that a new item of its slot would have (4600 + the slot), so Wake's maps find it as `60/blade`, whatever
+  was transferred before. One whose record has another name or power for another reason (another mod) gets a private
+  number, 9900 to 9999 in the save's copy and 19100 to 19199 in Wake. `RAVITEMS.GFF`'s TEXT 2 keeps which is which, so
   another transfer gives the same item the same number.
 - **Names.** `ITEM_NAMES` has rows of 16 bytes. A name over 15 letters takes two rows (`ravitems.kept_name`), and the row
-  after is `SECOND_ROW` in the list. The item box is 92 pixels wide for a name: a wider one goes on at the screen's left edge, so
+  after is `SECOND_ROW` in the list. There are 85 rows for all transfers. With none left, a new name takes the last long name's second
+  row, whose first 15 letters stay, and the rows' numbers with them. Past that an item has the plain name of its type (`ravitems.type_name`), and
+  the transfer's report tells it. The item box is 92 pixels wide for a name: a wider one goes on at the screen's left edge, so
   `Names.fitting` cuts it, measured in the game's font.
 - **The story.** The roster keeps the save's flags, numbers and long numbers (`SAVE` 29 to 31, 581 bytes) as a chunk `TALE` beside the
   money's `CERA`. When a new game starts, the dice log sets the deeds that hold (`carried.FACTS`) in the saved words 188 to 195:
-  bit 0 of 188 says that a story came, and fact n is bit n % 16 of word 188 + n // 16. All of Shattered Lands' story doesn't fit
+  bit 0 of 188 says that a story came (only from a member whose
+  money comes in the same pass, so a game begun with an older transfer never gets a later one's), and fact n is bit n % 16 of word 188 + n // 16. All of Shattered Lands' story doesn't fit
   (Wake had 688 flags free). **Add a fact only at the end**: a saved game holds the bits.
 
 Tests: `tests/test_carried.py`. Played: [log](../playtest/logs/2026-12-24-wake-crossing.md).
