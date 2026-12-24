@@ -64,9 +64,12 @@ a preserver's first spells, what Draj's people carry, the way through the Isles 
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
 have a heading of their own in the playtest guide.
 
-**Whole edges on two Isles maps** (Shattered Lands, branch `claude/isles-ground-edges`, from the docs pass's pictures). **Fixed: the game**:
-on the Far Sands the rock rim of five plateaus stood one square too high at its west end, so the dark ground on top ended in a straight cut; on the
-merchants' isle the sand by the rocks met the silt in straight lines. The rims now join as the game's own do, and the sand has the shore's ragged edge.
+**No straight-cut rock or sand on the new maps** (Shattered Lands, branch `claude/isles-ground-edges`, the user's ask). **Fixed: the game**:
+on seven Grey Isles maps and in Draj's market, rock and ground ended in straight lines where the game's own maps end them ragged. The Cliff's coast
+and its islets are laid again as the game lays its own crags, five plateaus on the Far Sands have whole rims, and a cliff that ends in open ground has a
+crown of loose rock on the Merchants', Giants', Druids' and Tribe's isles and in the Cursed Ruins, where a rock in the silt is now a whole crag. Sand, silt,
+grass and paving meet in uneven borders. **Dev**: the crown is wall pictures 101 and 102 of the kit `cliffs`, our own drawing
+([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#what-the-layout-records)).
 
 **The new people and creatures on the creatures' page** (Shattered Lands, branch `claude/creatures-isles-draj`). **Docs**:
 the [creatures' page](obsidian-edition/CREATURES.md) has tables for [the Grey Isles](obsidian-edition/CREATURES.md#the-grey-isles)

@@ -966,6 +966,11 @@ tiles, so it may take four numbers. A map short of numbers can raise that with `
 to 256 at most. `art/grey-isles/recast/cliffs.json` holds our own stencils of
 where the ground shows and none of the game's pixels.
 
+The game only ends this rock against a rim, so it has no piece for a cliff that ends in open
+ground, and the top of such an end shows a straight cut. Wall pictures 101 and 102 are our own
+crown for it, drawn in letters under `edges` in the same file: put `[13, 5, 101]` and `[14, 5, 102]` in `walls`
+and lay 13 and 14 on the row above the end's two squares.
+
 `areacliffs.py` lays them. The game's cliffs go up or down one row at most over each
 pair of columns, and `Terrain.slab(north, south)` keeps to that. Give it the corners of
 a piece of high ground, west to east. It works out the tiles, the rims, the ends and the
