@@ -681,6 +681,9 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 ### Its loading and walking
 
+- **`startat.py --rav` wants a region with its 0x** (`0x42`): a plain 42 is read as 2Ah and the game quits to DOS
+  (logs/2026-12-24-playthrough-wake.md).
+
 (Shattered Lands' side, in the guide: [Loading and saving](PLAYTESTING.md#loading-and-saving), [A game in DOSBox-X](PLAYTESTING.md#a-game-in-dosbox-x) and
 [Walking, the view and doors](PLAYTESTING.md#walking-the-view-and-doors).)
 
