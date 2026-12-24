@@ -1920,7 +1920,7 @@ mode 1. It can leave disease in a low-level party or kill a poisoned
 member. See the play log for the party-dependent cure.
 
 The original fire rings (SL 1310, Wake 1317) invoke mode 0 on Look,
-including Wake 6951Ch. Keep their native identity for safe rest.
+including Wake 6951Ch; the patch `fire_ring` runs `camp.py`'s menu there instead. Keep their native identity for safe rest.
 Neither region format supplies an encounter list. The area policy
 applies to explicit `rest` actions. Before sleeping, roll random(99)
 against the percentage and issue the existing hunt orders to the named

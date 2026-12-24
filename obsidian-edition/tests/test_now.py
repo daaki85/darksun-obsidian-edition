@@ -404,7 +404,7 @@ class SettingsTests(unittest.TestCase):
         log.use_settings({"helm_ac": False, "new_items": False, "arena_ring": True, "spell_save": False})
         self.assertEqual((log.rules, log.arena_ring, log.monster_info),
                          (game.RULES_ALWAYS | game.RULE_NEW_SPELLS | game.RULE_HALF_GIANT | game.RULE_HP_BEST
-                          | game.RULE_KITS, False, True))
+                          | game.RULE_KITS | game.RULE_TRAVEL, False, True))
         self.assertTrue(log.rules & (game.RULE_TWO_WEAPONS | game.RULE_SPELL_SAVE | game.RULE_STEALTH
                                      | game.RULE_STINKPOTS | game.RULE_HELD))
         self.assertFalse(log.rules & game.RULE_HELMS)

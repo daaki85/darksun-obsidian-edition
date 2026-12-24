@@ -475,7 +475,8 @@ counts): [day and night](PLAYING-WITH-THE-MOD.md#day-and-night).
 
 With **Day and night** on, a held torch burns for an hour of game time; stowed, or with the switch
 off, it keeps the fuel it has. After a completed rest the party relights every torch it still has,
-in hand or pack, with an hour's fuel; an interrupted rest gives none, and a torch that burns out is
+in hand or pack, with an hour's fuel (the hours of a rest, a [wait or a long way](PLAYING-WITH-THE-MOD.md#travel-and-waiting)
+don't burn it); an interrupted rest gives none, and a torch that burns out is
 gone. Other people's torches never burn down. The lanterns (the hooded one's oil included) and the
 coin, a magic necklace, never run out.
 
