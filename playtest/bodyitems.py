@@ -1,4 +1,4 @@
-# bodyitems.py: each Dead Body on the map (object 1101 or the thri-kreen's 2666), its things: item, name,
+# bodyitems.py: each Dead Body on the map (object 1101 or the thri-kreen's 2666, the golem's rubble 4231), its things: item, name,
 # type, plus, power, value, name number and +02h, and the type's worn place, weight and flags.
 import os, struct; HERE = os.path.dirname(os.path.abspath(__file__))
 exec(open(os.path.join(HERE, 'live.py')).read())
@@ -7,7 +7,7 @@ it = ring.Items(gd)
 cx, cy = struct.unpack('<HH', g.read(ds*16 + 0x1178, 4))
 for t in range(520):
     obj, = struct.unpack('<h', g.read(ds*16 + 0x66AE + t*32, 2))
-    if abs(obj) not in (1101, 2666):
+    if abs(obj) not in (1101, 2666, 4231):
         continue
     x, y = struct.unpack('<HH', g.read(ds*16 + 0x669D + t*32, 4))
     kind, item = it.thing(t)
