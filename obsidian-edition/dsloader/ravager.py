@@ -643,7 +643,11 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("monster_count", 0x8D3FB),  # random monsters: the next slot's strength, a divide by 0
     _sl("thief_slots", 0x49C90),    # thief skills' equipment penalty for anything in the hands
     _sl("dam_half", 0x7B1E8),       # a slowed character's DAM line on the inventory
+    _sl("page_edge", 0x283F9),      # a rectangle of the view at the screen's right edge never shown, and the
+    _sl("page_edge_word", 0x28409),  # ... pointer left on the hidden page
     _sl("page_free", 0x28412),      # the view's second page freed unset: "Null pointer assignment"
+    _sl("page_free_second", 0x2842C),
+    _sl("page_free_none", 0x28453),
     # the effects' AC limit read unset without its effect (SL's ac_limit_unset): the sequel's at 85BE6h, its
     # effect bit 1, its effect 68h, its own far call and SI for DI, so its own bytes, made as SL's
     Patch("ac_limit_unset", 0x85BE6, bytes.fromhex(AC_LIMIT_WOTR), gamepatch.ac_limit_fixed(bytes.fromhex(AC_LIMIT_WOTR))),
