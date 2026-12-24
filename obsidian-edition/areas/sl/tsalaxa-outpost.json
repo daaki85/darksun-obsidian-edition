@@ -2287,8 +2287,7 @@
           "unless": "Paid for the raid",
           "actions": [
             {"set": "Paid for the raid"},
-            {"money": 650},
-            {"message": "The party receives 650 ceramic pieces!"}
+            {"money": 650}
           ],
           "answers": [
             {"text": "  What did they want here?", "next": 37, "unless": "Heard his offer"},
@@ -2326,8 +2325,7 @@
           "unless": "Paid for the raid",
           "actions": [
             {"set": "Paid for the raid"},
-            {"money": 500},
-            {"message": "The party receives 500 ceramic pieces!"}
+            {"money": 500}
           ],
           "answers": [
             {"text": "  What did they want here?", "next": 37, "unless": "Heard his offer"},

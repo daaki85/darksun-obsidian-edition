@@ -948,6 +948,16 @@ class Crossing(unittest.TestCase):
         envoy, = [a for a in layout["actors"] if a.get("group") == "Envoy"]
         self.assertEqual([n.get("if") for n in envoy["talk"]], ["Pact", None])
 
+    def test_no_answers_come_after_a_message(self):
+        # The message takes the line's place, and the answers then come up with no line over them, only the
+        # speaker's name in the log (the patriarch paying for the raid, 2026-12-24).
+        for path in sorted((MOD / "areas").glob("*/*.json")):
+            for actor in json.loads(path.read_bytes()).get("actors", []):
+                for node in actor.get("talk", []):
+                    shown = [a for n in [node, *areastory.branches(node)] for a in n.get("actions", [])
+                             if a.keys() & {"message", "xp"}]
+                    self.assertFalse(shown and node.get("answers"), (path.name, node.get("text")))
+
     def test_no_two_triggers_share_a_rectangle(self):
         # The game keeps one box trigger a rectangle, so the other would never run (the giants' cove, 2026-12-24).
         for path in sorted((MOD / "areas").glob("*/*.json")):
