@@ -121,7 +121,7 @@ class MaterialTests(unittest.TestCase):
     def test_worn_things_without_a_pair(self):
         """SL's worn things whose ITEMS.BIN pairs name objects the sequel lacks take the sequel's own type of the
         same thing (SL_WORN_TYPES), not a keepsake's (2026-12-09: the Drake Armor +1 was a keepsake)."""
-        for sl_type, want in ((79, 32), (82, 32), (34, 91), (76, 45), (86, 70), (105, 44)):
+        for sl_type, want in ((79, 32), (82, 32), (76, 45), (86, 70), (105, 44)):
             self.assertEqual(ravitems.sequel_type(sl_type, {}), want, sl_type)
         self.assertEqual(ravitems.sequel_type(88, {88: 31}), 83)  # (before a pair of another AC: Tanelyv's chest piece)
         kept = {("RDFF", 14013): record(14013, ravitems.KEEPSAKE_TYPE)}
@@ -333,16 +333,20 @@ class GameTests(unittest.TestCase):
             became[key[1]] = wotr
             if row[5] != typ[9] or row[14] < typ[18]:
                 wrong.append(key[1])
-        # (the Drake Shield of AC 2 a leather shield of 1: the sequel has no other)
-        self.assertEqual(wrong, [30016])
-        self.assertEqual({o: became[o] for o in (1020, 1064, 1362, 1363, 1600, 2004, 2008)},
-                         {1020: 91, 1064: 62, 1362: 2, 1363: 63, 1600: 28, 2004: 83, 2008: 32})
+        self.assertEqual(wrong, [])
+        shield = ravager.DRAKE_SHIELD_TYPE * 20
+        self.assertEqual(sl_table[shield:shield + 20], ravager.SL_DRAKE_SHIELD_RECORD)
+        self.assertEqual(table[became[30016] * ravager.TYPE_SIZE + 14], 2)
+        self.assertEqual({o: became[o] for o in (1020, 1064, 1362, 1363, 1600, 2004, 2008, 30016)},
+                         {1020: 91, 1064: 62, 1362: 2, 1363: 63, 1600: 28, 2004: 83, 2008: 32,
+                          30016: ravager.DRAKE_SHIELD_OWN})
         # an earlier transfer's own objects of the wrong type are made anew
-        for obj, was in ((1362, 63), (1363, 2), (2008, 30)):
+        for obj, was in ((1362, 63), (1363, 2), (2008, 30), (30016, 91)):
             rec = ravitems._first_record(sl_objects, obj)
             for wotr, old in ((was, True), (became[obj], False)):
-                kept = {("RDFF", 20000 + obj): ravitems.item_records(20000 + obj, 2000, bytes(15), wotr, 0, 0)}
-                self.assertEqual(ravitems.stale(kept, 20000 + obj, rec, sl_table, table, types=types), old, obj)
+                own = 20000 + obj % 10000
+                kept = {("RDFF", own): ravitems.item_records(own, 2000, bytes(15), wotr, 0, 0)}
+                self.assertEqual(ravitems.stale(kept, own, rec, sl_table, table, types=types), old, obj)
 
     # Plain things the sequel only calls something else: all of Shattered Lands' names an ITEMS.BIN pair may change
     RENAMED = {"Chatkcha": "Chatchka", "Long Sword": "Longsword", "Arrows": "Arrow", "Gythka +3": "Gythka",

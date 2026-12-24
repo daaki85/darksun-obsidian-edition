@@ -821,6 +821,215 @@ map_key:
         ret
 %endmacro
 
+; PICK_MOUSE: (MOUSE_EVENT's) a press of the left or right button beside a pick window (CHOOSE A SPELL, the
+; psionicists' pop-up, the weapon window: WIN_ID) isn't the game's: AL without it, and later without its release. The screen under the window
+; took it: a second click on the creation screen's DONE began the picks again inside the first ones, and its
+; EXIT left without the new character. The windows are the game's list (WIN_LIST: the top one's far address,
+; their count in the word before it; WIN_NEXT the one under), so a question over the window counts with it.
+; The release has to go too: over DONE, still held down in its own books, it counted as another click.
+; With none there while a new character's picks are asked (PICK_HELD: between two windows) no press is the
+; game's. Others kept.
+; (PICK_MOUSE itself is each helper's own: how it gets to the tail differs)
+
+WIN_ID     equ 0x08
+WIN_X      equ 0x96
+WIN_Y      equ 0x98
+WIN_W      equ 0xBE
+WIN_H      equ 0xC0
+WIN_NEXT   equ 0xEE
+WIN_MOST   equ 16
+PICK_IDS   equ 17500            ; (17500 to 17502: spells, powers)
+PICK_KINDS equ 3021             ; (weapon kinds)
+PM_PRESSES equ 0x0A             ; (the driver's events: left and right pressed; each one's release twice it)
+; SHARED_PICK_MOUSE_FAR: the segment's bytes set while picks are asked (CAP, and the helper's own if it has
+; one), and the game's event queue (QUEUE: its size, the bytes free, where it is read and written, the far
+; address of its bytes, and 12 past it 1 once it is there).
+QUEUE_FREE   equ 2
+QUEUE_READ   equ 4
+QUEUE_BYTES  equ 8
+QUEUE_THERE  equ 12
+EVENT_LEN    equ 2                      ; (an event: its kind, its length; KEY's code, MOUSE's driver events)
+EVENT_KEY    equ 1
+EVENT_MOUSE  equ 2
+EVENT_CODE   equ 6
+EVENT_PRESS  equ 12
+%macro SHARED_pick_mouse_far 2-3
+pick_mouse_far:                         ; (PICK_MOUSE, through TAIL_GO)
+        test al, PM_PRESSES | PM_PRESSES * 2
+        jz .ret
+        push bx
+        test al, PM_PRESSES
+        jz .up
+        push si
+        push di
+        push ds
+        call pick_window
+        jc .none
+        mov si, cx
+        sub si, [bx + WIN_X]
+        cmp si, [bx + WIN_W]
+        jae .take
+        mov si, dx
+        sub si, [bx + WIN_Y]
+        cmp si, [bx + WIN_H]
+        jb .out
+        jmp .take
+.none:  call pick_held
+        jz .out
+.take:  call pick_take
+        jmp .done
+.out:   mov bl, al                      ; (the game's: so is its release)
+        and bl, PM_PRESSES
+        shl bl, 1
+        not bl
+        and [cs:pick_took], bl
+.done:  pop ds
+        pop di
+        pop si
+.up:    call pick_release
+        pop bx
+.ret:   retf
+
+; PICK_TAKE: the presses out of the driver's events AL, their releases to come noted (PICK_TOOK). BL not kept.
+; PICK_RELEASE: the releases noted out of AL. BL not kept.
+pick_took db 0
+pick_take:
+        mov bl, al
+        and bl, PM_PRESSES
+        xor al, bl
+        shl bl, 1
+        or [cs:pick_took], bl
+        ret
+pick_release:
+        mov bl, [cs:pick_took]
+        and bl, al
+        xor al, bl
+        xor [cs:pick_took], bl
+        ret
+
+; PICK_KEY: (OUR_KEY's) CF set for a key while a pick window is up or picks are asked (PICK_HELD): none is the
+; game's. Escape left the screens under the window with its caller not done (the new character lost, and the
+; window left in the game's list), and E put the EFFECTS page in it. All registers kept.
+pick_key:
+        push bx
+        push si
+        push di
+        push ds
+        call pick_window
+        cmc
+        jc .out
+        call pick_held
+        clc
+        jz .out
+        stc
+.out:   pop ds
+        pop di
+        pop si
+        pop bx
+        ret
+
+; PICK_HELD: ZF clear while a new character's picks are asked. Registers kept.
+pick_hold db 0                          ; (from the screen kept, SCR_KEEP, till it is put back)
+pick_held:
+        cmp byte [cs:pick_hold], 0
+        jne .ret
+        cmp byte [gs:%1], 0
+%if %0 > 2
+        jne .ret
+        cmp byte [gs:%3], 0
+%endif
+.ret:   ret
+
+; PICK_PURGE: (SCR_KEEP's, before the picks) the keys and presses still waiting in the game's event queue made
+; nothing: a quick second click on DONE came before the first window, waited there, and the window's own loop
+; gave it to DONE, which began the picks again. The events stay, with the release of a press the game has seen.
+; DS the game's; all registers and the flags kept.
+pick_purge:
+        pushf
+        pusha
+        push es
+        cli
+        cmp word [%2 + QUEUE_THERE], 1
+        jne .out
+        mov cx, [%2]
+        sub cx, [%2 + QUEUE_FREE]       ; (CX the bytes waiting, BX the event's place)
+        mov bx, [%2 + QUEUE_READ]
+        les di, [%2 + QUEUE_BYTES]
+.each:  or cx, cx
+        jle .out
+        mov si, EVENT_LEN
+        call .at
+        movzx dx, byte [es:si]
+        or dx, dx
+        jz .out
+        xor si, si
+        call .at
+        mov al, [es:si]
+        mov si, EVENT_PRESS
+        cmp al, EVENT_MOUSE
+        je .press
+        cmp al, EVENT_KEY
+        jne .next
+        mov si, EVENT_CODE
+        call .at
+        mov byte [es:si], 0
+        mov si, EVENT_CODE + 1
+        call .at
+        mov byte [es:si], 0
+        jmp .next
+.press: call .at
+        mov al, [es:si]
+        push bx
+        call pick_take
+        call pick_release
+        pop bx
+        mov [es:si], al
+.next:  sub cx, dx
+        add bx, dx
+        cmp bx, [%2]
+        jb .each
+        sub bx, [%2]
+        jmp .each
+.out:   pop es
+        popa
+        popf
+        ret
+.at:    add si, bx                      ; (ES:SI the event's byte SI: the queue goes round)
+        cmp si, [%2]
+        jb .in
+        sub si, [%2]
+.in:    add si, di
+        ret
+
+; PICK_WINDOW: DS:BX the pick window in the game's list, CF clear; CF set if there is none. GS the segment.
+; SI, DI not kept.
+pick_window:
+        mov si, [gs:pointer_ds]
+        or si, si
+        jz .none
+        mov ds, si
+        mov di, [WIN_LIST - 2]
+        cmp di, WIN_MOST
+        ja .none
+        lds bx, [WIN_LIST]
+.each:  dec di
+        js .none
+        mov si, ds
+        or si, si
+        jz .none
+        mov si, [bx + WIN_ID]
+        cmp si, PICK_KINDS
+        je .ret                         ; (CF clear)
+        sub si, PICK_IDS
+        cmp si, 3
+        cmc
+        jnc .ret
+        lds bx, [bx + WIN_NEXT]
+        jmp .each
+.none:  stc
+.ret:   ret
+%endmacro
+
 %macro SHARED_multi_group 0
 multi_group:
         push si

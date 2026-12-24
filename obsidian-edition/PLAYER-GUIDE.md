@@ -357,8 +357,8 @@ What changes the chance:
   it goes by the floor under the hider: in a building it is out of the sun, in
   a roofless ruin it isn't.
 - **A lit light gives a hider away at night**: a held torch with fuel left, a
-  lantern (not one of Continual Darkness) or the Eternal Light Coin halves its bearer's hiding, under a roof
-  too (by day it makes no difference).
+  lantern (not one of Continual Darkness), the Eternal Light Coin or [magic gear that gives
+  light](ITEMS.md#carried-lights) halves its bearer's hiding, under a roof too (by day it makes no difference).
 - **Out of a fight**, Merzol, the named gladiator in the slave pens, warns
   the party off his haystack. The party's best thief (or ranger) tries to hide and then move
   silently past him first, with the same chances (at night Merzol is drowsy:
@@ -942,7 +942,7 @@ chosen type, often one of these.
 | Smoking Mirror | obsidian dagger +3 whose hit can frighten: it casts Cause Fear |
 | Maca | club +2, edged with obsidian blades |
 | Greenbright | metal short sword +2 |
-| Searing Blade | obsidian short sword +2 whose blade burns what it hits: 2d6 fire damage, a save for half |
+| Searing Blade | obsidian short sword +2 whose blade burns what it hits: 2d6 fire damage, a save for half; in a hand it gives a torch's light |
 | Shadowseeker | metal short sword +1 (+2 once [Elliam](PEOPLE.md#uses-for-leftover-items) has worked on it): its wielder sees the invisible |
 | Mindshard | obsidian short sword +1 |
 | Stillwater | bone short sword +1 |

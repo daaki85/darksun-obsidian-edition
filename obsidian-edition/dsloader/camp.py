@@ -19,7 +19,7 @@ room, which counts the nights paid): a look there spends the night, so the party
 import struct
 from typing import Dict, Optional, Tuple
 
-from . import gpl, kalzith, stealth
+from . import gpl, kalzith, quicksave, stealth
 
 SCRIPT = {"sl": 262, "wotr": 3880}  # (in the patches' bytes too)
 NARRATOR = 98
@@ -118,13 +118,16 @@ class Ride:
 
     The helper notes it as the party boards and reads it as they land. Loading a game runs neither, so a ride loaded during
     another one, or after one left by a load, was counted from the other's isle (#1562). It is forgotten, and the ride then
-    has its own row of ROADS, on any map but the ride's, and on the ride when the clock jumps, as only a load does there."""
+    has its own row of ROADS, on any map but the ride's, and on the ride when the clock jumps or its map, once up, is read in and
+    up again: only a load does either there. (Boarding reads it once; landing starts reading with the ride's number still
+    there for a moment, then the isle's: so it is told only when the map is up again.)"""
     JUMP = 60  # game seconds between two looks
 
     def __init__(self) -> None:
         self._hdr: Optional[int] = None
         self._at: Optional[int] = None  # (BOARDED_AT's linear address)
         self._clock: Optional[int] = None  # (the last look's, on the ride)
+        self._up = self._again = False  # (the ride's map seen up; and read in after that)
 
     def _find(self, guest, hdr: int) -> Optional[int]:
         """BOARDED_AT: the word before TRIP_MAGIC in the helper's tail."""
@@ -135,6 +138,7 @@ class Ride:
     def look(self, guest, hdr: int, gd) -> None:
         if hdr != self._hdr:
             self._at, self._clock = self._find(guest, hdr), None
+            self._up = self._again = False
             self._hdr = hdr
         if self._at is None:
             return
@@ -143,6 +147,13 @@ class Ride:
         riding = gd.region() == RIDE  # (after BOARDED_AT: boarding between the two reads is no stale note)
         self._clock = clock if riding else None
         loaded = riding and None not in (clock, last) and not 0 <= clock - last <= self.JUMP
+        if not riding:
+            self._up = self._again = False
+        elif gd._word(quicksave.SCREEN_IS) == quicksave.MAP_LOADS:
+            self._again = self._up
+        else:
+            loaded = loaded or self._again
+            self._up, self._again = True, False
         if boarded != RIDE and (loaded or not riding):
             guest.write(self._at, struct.pack("<H", RIDE))
 

@@ -23,16 +23,20 @@ LIGHT_REACH equ 60                      ; (the widest radius: the coin's; a cent
 %macro LIGHT_SIZE_TABLES 0
 light_radius db LIGHT_TORCH, LIGHT_LANTERN, LIGHT_COIN, LIGHT_WICK, LIGHT_COAL
 light_level  db LEVEL_TORCH, LEVEL_LANTERN, LEVEL_COIN, LEVEL_WICK, LEVEL_COAL
+; Kinds 7 and 8, the coin's blue-white light as small as a torch's and a lantern's (the Crystal Sword's, the Light
+; of Dawn's: Daaki's 2026-12-24): kind 1's and 2's radii with kind 3's tables (carrier_light.inc's light_row). An
+; ordinary light: magical darkness puts it out. COOL marks a helper that has them.
 ; Kind 6, a continual darkness lantern's: as wide as the coin (Daaki's 2026-12-22), its bands drawn over
 ; every other light with DARK_TABLES, the Loader's three (edge to core); where it meets kind 3, continual
 ; light, both cancel to the ambient table (carrier_light.inc's dark_row). DARK marks a helper that has it.
 dark_mark    db 'DARK'
 dark_radius  db LIGHT_COIN
+cool_mark    db 'COOL'
              times DARK_PAGE*256 - ($ - night_tab) db 0
 dark_tables  times 3*256 db 0
 %endmacro
 KIND_COIN equ 3
-KIND_DARK equ 6
+KIND_DARK equ 6                         ; (past it, KIND_DARK + 1 and 2: the sizes of kinds 1 and 2 in blue-white)
 DARK_PAGE equ 9                         ; (DARK_TABLES' place in 256-byte tables from NIGHT_TAB: a light_mask value)
 LIT_BITS  equ 0xC0                      ; (a WORLD_PROFILES kind byte's: 80h in a light, 40h in magical darkness)
 IN_DARK   equ 0x40

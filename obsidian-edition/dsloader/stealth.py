@@ -100,8 +100,9 @@ DROWSY = 10  # at night, out of a fight: moving silently past drowsy guards, pic
 
 def carried_light(gd: GameData, creature: int) -> Optional[str]:
     """The lit light a party member carries, its name ("torch", "lantern", "Eternal Light coin"), or None: a
-    torch held with fuel left, a lantern in its square or at the waist, the coin at the neck (nighttint.carriers)."""
-    from . import lightart, lightslot, moonlight, torchfuel
+    torch held with fuel left, a lantern in its square or at the waist, the coin at the neck (nighttint.carriers), or
+    a magic weapon or worn item that shines (Moonlight; "fire weapon", "Fire Ruby": gearlight.py)."""
+    from . import gearlight, lightart, lightslot, moonlight, torchfuel
     found = None
     for _, item, _ in gd._worn(creature):
         obj = -struct.unpack_from("<h", item)[0] - LIGHT_OFFSET
@@ -117,6 +118,9 @@ def carried_light(gd: GameData, creature: int) -> Optional[str]:
         elif obj == lightart.TORCH and slot in lightslot.SLOTS[lightart.TORCH] and item[torchfuel.CHARGES] \
                 and found is None:
             found = "torch"
+    if found is None:
+        fire = gearlight.shed(gd, creature, sequel=bool(LIGHT_OFFSET))
+        found = fire[1] if fire else None
     return found
 
 

@@ -54,3 +54,11 @@ Ravager from `ravager-roost`), the jumps by `startat.py`, the clock read by `clo
 - LESSON: read the value back from the game some seconds after a line says it changed; the line alone proves nothing.
 - LESSON: with `quick_save` off F9's page opens on the ordinary saves, so Return loads SAVE01, not the newest quick save.
 - LESSON: a game loaded on the skimmer lands by itself after some 8 seconds.
+
+## A save with nearly the same clock (#1562 again, 19:36 to 19:42)
+
+- Shattered Lands, watched without a pause: the skimmer boarded at the merchants' isle, then the save made aboard loaded, its clock 2 seconds
+  ahead: no jump to see, so the note stayed at 36 and the landing took no time (08:22).
+- What tells a load: DS:0BC9h (4 while a map is read in) goes 4, 1 as the party boards, and 4, 1 again on area 49 only for a load. A landing
+  has 4 with the region still 49 for 0.09 s, then the isle's number, so the note is cleared only when the map is up again.
+- With the fix, the save's clock 5 seconds ahead: the note cleared 0.16 s after the map was up, 0.9 s before the pilot landed; 12:22, 4 hours.

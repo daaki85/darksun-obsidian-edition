@@ -97,7 +97,9 @@ class HelperTests(unittest.TestCase):
         from types import SimpleNamespace
         t = Trips(False)
         guest = SimpleNamespace(read=lambda at, n: bytes(t.cpu.mem_read(at, n)), write=lambda at, b: t.cpu.mem_write(at, bytes(b)))
-        gd = SimpleNamespace(game_time=t.clock, region=lambda: t.read(t.ds * 16 + t.region_at))
+        gd = SimpleNamespace(game_time=t.clock, region=lambda: t.read(t.ds * 16 + t.region_at),
+                             _word=lambda at: screen[0])
+        screen = [1]  # (4: a map being read in)
         ride, hdr = camp.Ride(), IMAGE + t.sym["hdr"]
         look = lambda: ride.look(guest, hdr, gd)
         look()
@@ -116,6 +118,25 @@ class HelperTests(unittest.TestCase):
         t.word(t.ds * 16 + t.region_at, 22)  # (a save on another map, then one aboard)
         look()
         self.assertEqual(t.trip(49, 36, 69, 82), 4)
+
+        def looks(*seen):
+            for screen[0] in seen:
+                look()
+        looks(1)
+        t.trip(36, 49, 66, 49)
+        looks(4, 4, 1, 2, 1)  # (boarding, a talk aboard)
+        self.assertEqual(t.read(t.at("boarded_at")), 36)
+        for ahead in (0, 1, 60):  # (a ride's save loaded, its clock this near: the map read in again, #1577)
+            with self.subTest(ahead=ahead):
+                t.clock(t.clock() + ahead)
+                looks(2, 4, 4, 1)
+                self.assertEqual(t.read(t.at("boarded_at")), camp.RIDE)
+                self.assertEqual(t.trip(49, 36, 69, 82), 4)
+                looks(4, 1)
+                t.trip(36, 49, 66, 49)
+                looks(4, 1)
+        looks(4)  # (landing: the new map read in, the ride's number there for a moment)
+        self.assertEqual(t.read(t.at("boarded_at")), 36)
 
     def test_magic_takes_no_time(self):
         trips = Trips(False)

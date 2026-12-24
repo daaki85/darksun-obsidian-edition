@@ -621,6 +621,11 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   top 34 rows), so they match the old ones to the pixel. The dice log must be running for the log panel to show: a 4:3
   grab after it died had none. Both clocks read 15 Macro, 08:21 (SL) and 15 Octavus, 08:04 (the sequel) when grabbed
   within 20 s of the load. Pointer: SL 4:3 picture (700,416), wide (1400,370); the sequel 4:3 (305,232), wide (900,182).
+  `wide-map-ravager.png` retaken 2026-12-24 with no ages rolled in its log (the default party's are no longer told).
+  A checkout with no `obsidian-edition/settings.json` gives a log panel with no words, buttons or date, and a party
+  without outfits and weapons: `ravload.sh` and `ravload_recomp.sh` don't write the file as `start.sh` does, so save
+  `game_dir` in it first (`launch.save_settings`). Make the row's PNG8 with Pillow (`quantize(256, kmeans=3,
+  dither=NONE)`): ImageMagick's `PNG8:` turned its browns green and its greys blue.
 - **The manual's wide creation pictures** (`wide-creation-sl.png`; written 2026-12-21, logs/2026-12-21-wide-pictures-retake.md;
   `wide-creation-ravager.png` and `wide-creation-panels.png` were made the same way on 2026-12-15): the same 1692x574 row
   as the map pictures. Start with `PT_TARGET=recomp SDL_RENDER_DRIVER=software start_recomp.sh` and

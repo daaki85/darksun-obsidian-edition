@@ -283,7 +283,8 @@ limits:
   ```
   Gerakis hits Screamer Beetle for 21: 1d8 = [4] -1 bone +2 specialized +3 Wild Fighting +12 STR 24 +1 Enlarge (the dice 4 x110% = 5, level 1)
   ```
-- Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. A weapon
+- Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. The Flame Blade lights
+  the night as a torch does while it lasts. A weapon
   spec counts with them as with a club, a long sword and a mace. Flame Blade
   does 2 more to an undead target, and Spiritual Hammer is +1 to hit and damage
   at caster levels 1-6, +2 at 7-12 and +3 from 13th ([as the books](#spells-and-psionics-as-the-manual-describes-them)); the dice log names

@@ -450,7 +450,7 @@ base starting age, plus 1; 0 none yet, a thri-kreen's 6 being its base), the
 byte the packed weapon specs leave free ([weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)). A member
 with none gets its starting age (`give_ages`, Table 7's dice rolled: the game's own party, one
 from before ages; the dice seeded with its name, race and scores, `starting_rng`, so a save with
-none loaded again gives the same age, as it didn't up to 2.21.5; in the dice log's item pass, not
+none loaded again gives the same age, as it didn't up to 2.21.5; no line in the log since 2.22.0, but for a made character's, `made_age`; in the dice log's item pass, not
 while DSCLOG's weapon window is up: its trial puts the four bytes back as they
 were). `age_by` moves an age (Haste, Restore Youth): the categories reached or
 left change the sheet's scores and the creature's (`changes`, Table 8, the
@@ -1413,7 +1413,7 @@ Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026
   (69588h, 71043h): `trip_taken` looks the two up in the tail's `roads`, either way round, and leaves out arrivals on
   `trip_magic`'s squares. The skimmer's ride is an area of its own (49): boarding costs nothing, `boarded_at` keeps from
   where, and a save made aboard goes by the ride's own rows. Loading runs no helper code, so the Loader forgets an earlier
-  ride's `boarded_at` (`camp.Ride`: on any map but 49, and on 49 when the clock jumps). A new area on the map needs a row there, or its way takes no
+  ride's `boarded_at` (`camp.Ride`: on any map but 49, and on 49 when the clock jumps or its map is read in again). A new area on the map needs a row there, or its way takes no
   time. The switch is `RULE_TRAVEL` (game.py), `RULE_HI_TRAVEL` in the helpers.
 - **A fire ring** (SL 1310, Wake 1317) was rested at by the program itself, with no script: 62C2Ch (69514h), "push dword
   80000h / call the rest". Patch `fire_ring` makes it "run GPL script 262 (3880) from its first byte": `camp.py`'s menu,
