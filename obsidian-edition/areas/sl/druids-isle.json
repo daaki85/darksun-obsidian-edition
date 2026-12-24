@@ -5613,7 +5613,6 @@
     "Second body": {"number": 179, "bit": 3},
     "Earth taken": {"number": 179, "bit": 4},
     "Water taken": {"number": 179, "bit": 5},
-    "Gate shown": {"number": 179, "bit": 6},
     "Boy seen": {"number": 179, "bit": 7},
     "Reached the grove": {"number": 179, "bit": 8},
     "Boy roll": {"number": 180, "bit": 0},
@@ -5685,17 +5684,14 @@
             {
               "text": "  The giants' isle.",
               "if": "Flower wanted",
-              "actions": [{"clear": "Gate shown"}, {"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
+              "actions": [{"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
             },
             {
               "text": "  The black ruins.",
               "if": ["Signet given", "Relic given"],
-              "actions": [{"clear": "Gate shown"}, {"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
+              "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
             },
-            {
-              "text": "  Back to the merchants' isle.",
-              "actions": [{"clear": "Gate shown"}, {"move": [49, 66, 49]}]
-            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
             {"text": "  What brought the lady here?", "next": 2},
             {"text": "Goodbye."}
           ]
@@ -5898,7 +5894,6 @@
                     "unless": "Gate open",
                     "actions": [
                       {"set": "Gate open"},
-                      {"set": "Gate shown"},
                       {"toggle": [88, 58]},
                       {"unblock": [87, 58]},
                       {"unblock": [88, 58]},
@@ -6164,19 +6159,7 @@
     {"at": [1684, 274, 1060], "loot": [1502, 1388]}
   ],
   "triggers": [
-    {"rect": [61, 84, 2, 1], "actions": [{"clear": "Gate shown"}, {"move": [49, 66, 49]}]},
-    {
-      "rect": [2, 76, 102, 1],
-      "if": "Gate open",
-      "unless": "Gate shown",
-      "actions": [
-        {"set": "Gate shown"},
-        {"toggle": [88, 58]},
-        {"unblock": [87, 58]},
-        {"unblock": [88, 58]},
-        {"unblock": [89, 58]}
-      ]
-    },
+    {"rect": [61, 84, 2, 1], "actions": [{"move": [49, 66, 49]}]},
     {
       "rect": [56, 42, 2, 6],
       "if": {"member": "Ranger"},
@@ -6196,7 +6179,7 @@
       ]
     },
     {
-      "rect": [58, 43, 11, 10],
+      "rect": [57, 42, 13, 13],
       "unless": "Golem stirred",
       "actions": [
         {"set": "Golem stirred"},
