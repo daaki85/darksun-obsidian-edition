@@ -904,6 +904,11 @@ class Crossing(unittest.TestCase):
         node, = [n for a in layout["actors"] for n in a.get("talk", []) if {"set": "Tribe gathered"} in n.get("actions", [])]
         self.assertNotIn("answers", node)
 
+    def test_the_envoy_knows_of_the_pact(self):
+        layout = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        envoy, = [a for a in layout["actors"] if a.get("group") == "Envoy"]
+        self.assertEqual([n.get("if") for n in envoy["talk"]], ["Pact", None])
+
     def test_no_two_triggers_share_a_rectangle(self):
         # The game keeps one box trigger a rectangle, so the other would never run (the giants' cove, 2026-12-24).
         for path in sorted((MOD / "areas").glob("*/*.json")):
