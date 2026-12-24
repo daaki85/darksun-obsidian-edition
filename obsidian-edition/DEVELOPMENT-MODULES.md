@@ -313,4 +313,5 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `pagefonts.py` | the web pages' fonts, inside the pages | [Build](DEVELOPMENT.md#build) |
 | `docoutfits.py` | generates the outfit and portrait galleries (not in the release zip) | [Generated pages](DEVELOPMENT.md#generated-pages) |
 | `docicons.py` | the items' icons for ITEMS.md | [Generated pages](DEVELOPMENT.md#generated-pages) |
+| `doccarried.py` | what each creature in the creatures' table carries | [Generated pages](DEVELOPMENT.md#generated-pages) |
 | `doccreatures.py` | the creatures' table, CREATURES.md | [Generated pages](DEVELOPMENT.md#generated-pages) |

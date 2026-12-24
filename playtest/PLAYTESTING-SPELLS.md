@@ -239,6 +239,9 @@ file, one spell a turn, and Computer Control does the rest.
 
 ### Rests for a test
 
+- **Press the ring's stones, not its middle** (2026-12-24, [log](logs/2026-12-24-draj-rest-and-drain.md)): over the hole the
+  eye is red and the press does nothing. Any ring: `pointer.py look`, a slow press (button down 0.15 s) on the stones, about
+  2 s after a teleport, once the view stands still; "THE PARTY RESTS" and 8 hours on `gameclock.py`.
 - `pens-fire-count4`, `ringrest.sh`; each rest test from a fresh load (two rests bring Kurzak's
   call, and his patience runs out). `setmem.py` sets HP (negative too, with status 3 for Out Cold),
   PSP, a power known (`power=1:13`, K'ratchek's Cell Adjustment) and DSCLOG's rules; K'ratchek (a
