@@ -141,6 +141,35 @@ class GameFiles(unittest.TestCase):
     def setUpClass(cls):
         cls.stock = {wake: areas.Stock(folder, "wotr" if wake else "sl") for wake, folder in FILES.items()}
 
+    def test_late_failures_and_collisions(self):
+        for place, wake in PLACES:
+            with self.subTest(area=place.area):
+                files = self.stock[wake].files
+                scripts = self.stock[wake].scripts.copy()
+                objects = gff.read_gff(files["OBJEX.GFF" if wake else "SEGOBJEX.GFF"].read_bytes())
+                self.assertIn(("MAS ", place.area), ee.script_chunks(scripts, None, wake))
+                self.assertIn(("RDFF", ee.GAMBLER), ee.object_chunks(objects, wake))
+
+                # The overlay invalidates the arrival hook after entries have been built.
+                before = scripts.copy()
+                overlay = {("MAS ", place.area): b""}
+                self.assertEqual(ee.script_chunks(scripts, overlay, wake), {})
+                self.assertEqual(scripts, before)
+                self.assertEqual(overlay, {("MAS ", place.area): b""})
+
+                for kind in ("OJFF", "RDFF", "BMP "):
+                    with self.subTest(kind=kind):
+                        occupied = {**objects, (kind, ee.GAMBLER): b"taken"}
+                        before = occupied.copy()
+                        self.assertEqual(ee.object_chunks(occupied, wake), {})
+                        self.assertEqual(occupied, before)
+
+                # The fire and dancers are built before the last figure needs its look.
+                del objects["OJFF", place.people[1][-1]]
+                before = objects.copy()
+                self.assertEqual(ee.object_chunks(objects, wake), {})
+                self.assertEqual(objects, before)
+
     def test_the_scripts(self):
         for place, wake in PLACES:
             stock = self.stock[wake].scripts
