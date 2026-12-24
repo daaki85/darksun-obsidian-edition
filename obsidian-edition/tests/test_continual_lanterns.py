@@ -19,7 +19,10 @@ import test_unseen_helpers as helpers
 
 DARK, CONTINUAL = worldlights.DARKNESS, worldlights.CONTINUAL
 AREAS = os.path.join(os.path.dirname(TESTS), "areas", "sl")
-COIN_BANDS, TORCH_BANDS = (60, 42, 22), (30, 20, 9)
+COOL_TORCH, COOL_LANTERN = worldlights.COOL_TORCH, worldlights.COOL_LANTERN
+COIN_BANDS, TORCH_BANDS, LANTERN_BANDS = (60, 42, 22), (30, 20, 9), (44, 29, 14)
+BANDS = {1: TORCH_BANDS, 2: LANTERN_BANDS, CONTINUAL: COIN_BANDS, DARK: COIN_BANDS, COOL_TORCH: TORCH_BANDS,
+         COOL_LANTERN: LANTERN_BANDS}
 
 
 def shade(lights, x, y):
@@ -28,9 +31,10 @@ def shade(lights, x, y):
     out = 0
     for band in range(3):
         for kind, cx, cy in lights:
-            if kind != DARK and inside(kind, cx, cy, (COIN_BANDS if kind == 3 else TORCH_BANDS)[band]):
-                out = ((1, 4, 5) if kind == 3 else (1, 2, 3))[band]
-    dark = [band for band in range(3) for kind, cx, cy in lights if kind == DARK and inside(kind, cx, cy, COIN_BANDS[band])]
+            if kind != DARK and inside(kind, cx, cy, BANDS[kind][band]):
+                out = ((1, 2, 3) if kind in (1, 2) else (1, 4, 5))[band]
+    dark = [band for band in range(3) for kind, cx, cy in lights
+            if kind == DARK and inside(kind, cx, cy, BANDS[kind][band])]
     if not dark:
         return out
     if any(kind == 3 and inside(kind, cx, cy, 60) for kind, cx, cy in lights):
@@ -71,7 +75,11 @@ class DrawnTests(unittest.TestCase):
         for case in (test_nighttint.NightPassTests, test_nighttint.RavNightPassTests):
             for lights in ([(DARK, 160, 100)], [(DARK, 5, 190)], [(DARK, 161, 99), (1, 190, 100)],
                            [(DARK, 150, 100), (CONTINUAL, 213, 113)],
-                           [(CONTINUAL, 90, 80), (DARK, 131, 60), (DARK, 200, 90), (1, 140, 60)]):
+                           [(CONTINUAL, 90, 80), (DARK, 131, 60), (DARK, 200, 90), (1, 140, 60)],
+                           # the small blue-white lights (gearlight.py)
+                           [(COOL_TORCH, 160, 100)], [(COOL_LANTERN, 161, 99)],
+                           [(COOL_LANTERN, 100, 100), (COOL_TORCH, 130, 110), (2, 150, 90), (1, 200, 100)],
+                           [(COOL_LANTERN, 120, 100), (DARK, 160, 110), (CONTINUAL, 60, 90)]):
                 with self.subTest(case=case.__name__, lights=lights):
                     self.check(case, lights)
 

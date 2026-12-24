@@ -124,11 +124,18 @@ light_row:
         mov byte [dark_seen], 1
         jmp .skip
 .shines:
-        dec bx
+        mov di, bx
+        jb .sized                       ; (KIND_DARK's compare: a kind past it, the size of the one 6 below)
+        sub bx, KIND_DARK
+.sized: dec bx
         imul bx, 3
         add bx, bp
         movzx ax, byte [light_radius + bx]
-        push dx
+        mov bl, [light_level + bx]      ; (BL the band's table)
+        cmp di, KIND_DARK
+        jb .warm
+        mov bl, [ds:light_level + 3 * (KIND_COIN - 1) + bp]
+.warm:  push dx
         call light_span
         jc .past
         push cx
@@ -136,7 +143,7 @@ light_row:
         sub cx, di
         inc cx
         add di, light_mask
-        mov al, [light_level + bx]
+        mov al, bl
         rep stosb
         pop cx
 .past:  pop dx

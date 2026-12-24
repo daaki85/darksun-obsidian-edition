@@ -633,6 +633,12 @@ the same pools over the whole wider map. The sequel's one-light stamp
 covers the torch and the lantern (`STAMP_KINDS`, sized by the lantern's radius); a lone coin goes the way of two
 lights, `light_row`.
 
+**Gear that gives light** (`gearlight.py`). Weapons with a fire spell (`SL_FIRE`, `RAV_FIRE`) and the spells' blades are
+kind 1, the sequel's Fire Ruby kind 2. Kinds 7 and 8 (`COOL_TORCH`, `COOL_LANTERN`) have the coin's tables at a torch's
+and a lantern's size, for the Crystal Sword and the Light of Dawn: `light_row` takes the radius of the kind less 6. A
+helper without the mark `COOL` in `light_sizes.inc` gets the warm kinds in their place. `carriers` asks for the party,
+`bearers` for a foe, `stealth.carried_light` for a hider.
+
 **Continual light and darkness.** The Lantern of Continual Light is the coin's kind (3). Continual darkness is kind 6:
 its radii are the coin's (`dark_radius`, after the mark `DARK` in `light_sizes.inc`; a helper without the mark gets no
 dark), its tables the ninth to eleventh pages (`DARK_PAGE`; `nighttint.DARK_BANDS`: 0.6, 0.46 and 0.36 of the hour's
