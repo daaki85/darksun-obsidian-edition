@@ -25230,8 +25230,7 @@ mouse_event:                            ; AX = events, BX = buttons held, CX, DX
         mov [cs:mp_x], cx
         mov [cs:mp_y], dx
         call panel_mouse
-        cmp word [cs:scroll_on], 0
-        je .pass
+        call pick_mouse
         test byte [cs:scroll_on], SCROLL_MIDDLE
         jz .pass
         test al, EVENT_MID_PRESS        ; the wheel pressed: a drag at once (the game has no use
@@ -25251,7 +25250,6 @@ mouse_event:                            ; AX = events, BX = buttons held, CX, DX
         mov byte [cs:drag], 0
         mov byte [cs:drag_mid], 0
 .mdone: and al, ~(EVENT_MID_PRESS | EVENT_MID_LEAVE)
-        jmp .pass
 .pass:  call .give
         retf
 .give:  and ax, [cs:game_mask]          ; the events the game asked for, to its handler
@@ -26440,6 +26438,8 @@ panel_mouse:
         and bx, ~LEFT
 .ret:   ret
 
+        SHARED_pick_mouse
+
 ; PANEL_DRAW: the picture into the page on show, a plane at a time (registers kept)
 panel_draw:
         cmp word [cs:panel_seg], 0
@@ -27182,7 +27182,7 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         call fl_space
         jc .took
         call loot_key
-        cmp ax, KEY_NONE                ; (MAP_KEY's O, or any key LOOT_KEY takes while PICK_SPELLS picks)
+        cmp ax, KEY_NONE                ; (MAP_KEY's O, or any key while a pick window is up: PICK_KEY)
         je .took
         call sell_key
         call qs_key
@@ -29859,10 +29859,13 @@ kit_psp_of_far:                     ; (KIT_PSP_OF, through TAIL_GO)
         mov ax, 1
 .out:   pop dx
 .ret:   retf
+WIN_LIST     equ 0xA12F             ; (the game's DS) its open windows: the top one (far), how many before it
+KEYS_QUEUE   equ 0x3CDA             ; (the game's DS) its keys and clicks waiting (3164:023Ah puts them)
+        SHARED_pick_mouse_far pick_cap, KEYS_QUEUE, lv_creating
 loot_key_far:                     ; (LOOT_KEY, through TAIL_GO)
-        cmp byte [gs:pick_cap], 0       ; (PICK_SPELLS' CHOOSE A SPELL up, at DONE or DUAL: every key is
-        je .loot                        ;   taken by OUR_KEY, else Escape left the screens under it with
-        mov ax, KEY_NONE                ;   the window's caller not done, and the new character was lost)
+        call pick_key                   ; (a pick window up: every key is taken by OUR_KEY)
+        jnc .loot
+        mov ax, KEY_NONE
         retf
 .loot:  cmp ax, KEY_T
         je .t
@@ -30060,9 +30063,12 @@ spans_flush_far:                     ; (SPANS_FLUSH, through TAIL_GO)
 SCR_SIZE  equ 63
 SCR_PLANE equ 16000                     ; (mode X: a screen's plane, 80 by 200)
 scr_keep_far:
+        mov byte [cs:pick_hold], 1      ; (no click or key is the game's from here: PICK_HELD)
+        call pick_purge
         mov si, scr_to
         jmp scr_far
 scr_back_far:
+        mov byte [cs:pick_hold], 0
         mov si, scr_from
 scr_far:
         push ds

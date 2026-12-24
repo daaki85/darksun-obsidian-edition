@@ -387,6 +387,7 @@ class HelperTests(HelperRig):
         mu.mem_write(0x46C, struct.pack("<H", 500))
         self.word("map_tick", 500 - age)
         self.word("stats_stamp", 500 - loader)
+        self.word("tail_seg", self.TSR + self.sym["TAIL_PARAS"])  # (as installed: OUR_KEY asks PICK_KEY there)
         self.word("pointer_ds", self.GAME_DS)
         mu.mem_write(self.GAME_DS * 16 + 0x0DAB, struct.pack("<H", screen))
         self.go("our_key", eax=key)
