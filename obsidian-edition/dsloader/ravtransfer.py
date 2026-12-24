@@ -39,7 +39,7 @@ import os
 import struct
 from typing import Callable, Dict, List, Mapping, NamedTuple, Optional, Tuple
 
-from . import dataitems, game, ownsaves, ravager
+from . import dataitems, game, icons, ownsaves, ravager
 from .gff import Chunks, GffError
 from .files import find_file
 from .savefile import in_party
@@ -200,7 +200,9 @@ SL_SCORE_POWERS, WOTR_SCORE_POWER = range(250, 256), 0x140
 # leg armour and the leg piece arm armour (824 and 819, here the other way round), Koeatl's Cloak a Robe (1612: the
 # Cloak 1615, see PAIR_DROPS), the Silk Armor bone brigandine, which fewer classes wear (811: 810, of its AC and
 # classes).
-PAIR_FIXES = {1020: 840, 1064: 821, 1362: 819, 1363: 824, 1519: 844, 1600: 1615, 2008: 810, 30017: 836, 30019: 837}
+# The Loader's plain stone pick is the sequel's, as ITEMS.BIN has the game's own picks (1381, 1382).
+PAIR_FIXES = {1020: 840, 1064: 821, 1362: 819, 1363: 824, 1519: 844, 1600: 1615, 2008: 810, 30017: 836, 30019: 837,
+              icons.STONE_PICK: 628}
 # SSI's pairs the Loader makes an object of its own for instead (as for an item the sequel lacks), so the item
 # keeps its own picture and shine (2026-11-29): Soulcrusher, which ITEMS.BIN gives the sequel's Axe +1, as it
 # does Shattered Lands' Axe +1 (one picture can't shine in both their colours); Koeatl's Cloak and Tanelyv's chest
@@ -692,6 +694,16 @@ def load_sequel(folder: str) -> Sequel:
     return Sequel(pairs, objects)
 
 
+def own_picks(items: bytes) -> bytes:
+    """A save's ITEMS with the Loader's stone picks of up to 2.21.7, which had the Broken Weapon's object, given
+    their own (as icons.repaint does in the game): one object can't become both in the sequel."""
+    out = bytearray(items)
+    for at in range(0, len(items) - SL_ITEM + 1, SL_ITEM):
+        if icons.is_loader_pick(items[at:at + SL_ITEM]):
+            struct.pack_into("<h", out, at, -icons.STONE_PICK)
+    return bytes(out)
+
+
 def lacking(save: Chunks, sequel: Sequel) -> Dict[int, bytes]:
     """The party's items with no object in the sequel (CHARTRAN's money bags; with SEQUEL's scrolls,
     the scrolls of a spell it lacks instead of all scrolls without a pair): each SL object, the
@@ -936,6 +948,7 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     if sl_dir and dos_dir:
         import random
         place_of = places(save, current, replace)
+        save[("SAVE", ITEMS)] = own_picks(_chunk(save, ITEMS))
         sequel, failed = with_added(save, sequel, sl_dir, folder, dos_dir)
         if months:
             years = gap_years(party_names(save), months, rng or random.Random())

@@ -300,8 +300,8 @@ wants twice what a merchant asks, and never under the 40 ceramic pieces of his e
 | Short sword, dagger, axe, mace, pick, polearm, gythka, cahulaks | 40 |
 
 He can be talked down to half as for the flask: a d20 under the speaker's CHA. If it fails, he is done
-selling until the party talks to him again. He takes the broken weapon away with the deal, unless
-the party also has a stone pick, which his script can't tell from a broken weapon.
+selling until the party talks to him again. He takes the broken weapon away with the deal, and leaves
+the party's good weapons alone.
 
 ![Kurzak asks what the party wants, over a list of weapons, then names his price: "That'll cost you 90 ceramic pieces."](docs/kurzak-weapons.png)
 

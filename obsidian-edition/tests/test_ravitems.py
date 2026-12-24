@@ -138,6 +138,12 @@ class MaterialTests(unittest.TestCase):
         kept = {("RDFF", 21012): record(21012, 61)}
         self.assertTrue(ravitems.stale(kept, 21012, sl_item(1012, game.OBSIDIAN_LOTULIS_TYPE, 1)))
 
+    def test_a_broken_weapon_once_a_pick(self):
+        """An earlier transfer's object for the Broken Weapon that came out a stone pick (both had 1210) is made anew."""
+        broken = sl_item(1210, game.BROKEN_ITEM_TYPE, 1)
+        self.assertTrue(ravitems.stale({("RDFF", 21210): record(21210, 79)}, 21210, broken))
+        self.assertFalse(ravitems.stale({("RDFF", 21210): record(21210, ravitems.KEEPSAKE_TYPE)}, 21210, broken))
+
 
 class NamesTests(unittest.TestCase):
     def test_names(self):
