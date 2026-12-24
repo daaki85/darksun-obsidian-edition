@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Kalkin's third gem, and any part left out of a control run** (branch `claude/creatures-gem-count`). **Docs**: the creatures' page
+counts what one person gives for two different things together: Count Kalkin hands over three gems for his two letters, not two. **Dev**:
+`playtest/ravstart.sh`'s `RAV_SKIP` takes every part the Loader can leave out of Wake of the Ravager's files; it stopped at many names.
+
 **The view after a fight, and a new level's hit points** (both games but where one is named, branch `claude/after-fight-view`). **Fixed: DSCLOG,
 DSCLOG2**: after a fight the view could stay where the last one had acted, or where it had been dragged, with the party off the screen, and it kept
 that distance as they walked: once the party has spread out again, the view goes to the leader if they can't be seen (Shattered Lands; Wake of the

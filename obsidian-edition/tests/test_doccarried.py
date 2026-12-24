@@ -53,6 +53,23 @@ class CellTests(unittest.TestCase):
                          "Bone Long Sword; nothing in chains; gives: Pear ×2")
 
 
+class GivenTests(unittest.TestCase):
+    def given(self, *offers):
+        carried = doccarried.Carried.__new__(doccarried.Carried)
+        with mock.patch.object(carried, "_named", side_effect=lambda ref, items: ref, create=True):
+            return carried._given({"talk": [{"actions": [{"offer": offer}]} for offer in offers]}, {})
+
+    def test_gifts_for_two_things_add_up(self):
+        """Count Kalkin gives two gems for one letter and one for another: three in all."""
+        self.assertEqual(self.given({"give": [PEAR, PEAR], "actions": [{"take": 1}]},
+                                    {"give": [PEAR], "actions": [{"take": 2}]}), {PEAR: 3})
+
+    def test_one_gift_in_two_replies(self):
+        """The same gift behind two replies is given once."""
+        self.assertEqual(self.given({"give": SWORD}, {"give": [SWORD]}), {SWORD: 1})
+        self.assertEqual(self.given({"give": PEAR, "actions": [{"take": 1}]}, {"give": PEAR, "actions": [{"take": 1}]}), {PEAR: 1})
+
+
 class PlacedTests(unittest.TestCase):
     def test_a_folder_with_brackets(self):
         """A game folder named "Dark Sun [GOG]" has its maps read as any other's."""
