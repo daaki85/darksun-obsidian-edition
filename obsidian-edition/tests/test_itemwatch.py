@@ -336,6 +336,22 @@ class AreaChangeTest(ItemWatchTest):
         self.assertIn("before the change of area", text)
         self.assertNotIn("(unreadable)", text)
 
+    def test_looked_at_while_the_old_area_goes(self):
+        """A look as the game frees the old area's items (one's +0 word already zeroed, still in its owner's list)
+        spoils no match: Gerakis's armour was once reported gone while on him, 2026-12-24."""
+        def live(i):  # (an item in use: its +0 word set)
+            return i._replace(record=struct.pack("<H", 0xFCD5) + i.record[2:])
+        self.data.items = [live(i) for i in self.data.items]
+        self.watch.check(self.data, 0.0)
+        whole, half = self.data.items, list(self.data.items)
+        half[0] = half[0]._replace(record=bytes(2) + half[0].record[2:])
+        self.data.items = half
+        self.assertEqual(self.watch.check(self.data, 1.0), [])
+        self.data.items = [i._replace(index=i.index + 100) for i in whole]
+        out = [line for t in range(2, 12) for line in self.watch.check(self.data, float(t))]
+        self.assertEqual(out, [])
+        self.assertEqual(self.watch.reports, [])
+
     def test_watching_goes_on_after(self):
         """After an area change the new numbers are watched as before."""
         self.data.items = self.party(10)
