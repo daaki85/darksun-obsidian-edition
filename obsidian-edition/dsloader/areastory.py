@@ -395,7 +395,7 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
         mood = actor.get("mood", "peaceful")
         # A waiting guardian is peaceful, and a guard who can be talked to talks, until a fight or an
         # ambush names its group or the talk turns on the party ("fight": "self").
-        if "loot" in actor and mood != "hostile" and not (foe and mood in ("peaceful", "talk")):
+        if actor.get("loot") and mood != "hostile" and not (foe and mood in ("peaceful", "talk")):
             raise ValueError("Friendly creatures cannot carry loot. Choose a hostile foe or a chest.")
         if ("shop" in actor) != (mood == "merchant"):
             raise ValueError("Only merchants can have shop stock")
@@ -654,10 +654,11 @@ def fought_groups(node):
     return set()
 
 
-def fought(layout, actor):
+def fought(layout, actor, groups=None):
     """Whether ACTOR, peaceful or talking for now, is fought: a fight or an ambush names its group, or
-    its own talk or reactions turn it on the party ("fight": "self")."""
-    return (actor.get("group") in fought_groups(layout)
+    its own talk or reactions turn it on the party ("fight": "self"). GROUPS: LAYOUT's fought_groups, for
+    a caller asking about all of a map's people (each search of the layout walks the whole of it)."""
+    return (actor.get("group") in (fought_groups(layout) if groups is None else groups)
             or "self" in fought_groups({k: actor.get(k) for k in ("talk", *EVENTS)}))
 
 
@@ -826,6 +827,12 @@ def encounters(layout):
         raise ValueError("Give each encounter its own visit flag")
     return found
 
+
+# Tests open at once in a script: at 32, those of the scripts that call it among them, both games stop with
+# BAD GPL EXIT.
+DEEPEST = 28
+
+
 class Story:
     def __init__(self, stock, layout, chunks, imports=None, taken=None):
         self.imports = imports
@@ -856,6 +863,7 @@ class Story:
         self.bound = {}  # ... and the stats laid over those when the face-binder holds it (reveal-bound)
         self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
+        self.dying = None  # whose "killed" is being built: a fight it starts is the others'
         self.members = []  # member tests waiting for condition() to walk the party
         self.search_gives = []
         self.gifts = {}
@@ -899,7 +907,12 @@ class Story:
             raise ValueError(f"Area script too large ({len(data)} / 8192 bytes)")
         if index > 32767:
             raise ValueError("Area script too large")
-        gpl.decode(data, b"")
+        depth = 0
+        for op in gpl.decode(data, b""):
+            depth += (op.code == 0x3E) - (op.code == 0x67)
+            if depth > DEEPEST:
+                raise ValueError(f"Too many tests inside one another (more than {DEEPEST}): an else that holds the "
+                                 "next test counts as one. Use a counter or several triggers")
         self.chunks["GPL ", index] = data
         self.chunks[kalzith.ENTRIES] = kalzith.with_entry(self.chunks[kalzith.ENTRIES], index, number=entry_number(
             self.numbers, self.chunks, part))
@@ -1128,16 +1141,23 @@ class Story:
 
     def fight(self, script, group, called=()):
         """Everyone of GROUP turns on the party, and whoever of CALLED is still here with them. All of
-        them in one go: 35h starts the fight, and a second one after it calls nobody (played, 2026-12-22)."""
+        them in one go: 35h starts the fight, and a second one after it calls nobody (played, 2026-12-22).
+        Without a GROUP the fight starts only if somebody CALLED is here."""
         def turn(obj):
             command(script, 0x22, 18, -obj, self.foe, 0)
             command(script, 0x08, -obj)
 
         for obj in group:
             turn(obj)
+        def here(objects):
+            return "expr", ["(", *absent(objects), ")", "==", number(0)]
+
         for obj in called:
-            script.when(("expr", ["(", *absent([obj]), ")", "==", number(0)]), lambda obj=obj: turn(obj))
-        command(script, 0x35)
+            script.when(here([obj]), lambda obj=obj: turn(obj))
+        if group:
+            command(script, 0x35)
+        else:
+            script.when(here(called), lambda: command(script, 0x35))
 
     def members_of(self, name):
         if name not in self.groups:
@@ -1363,7 +1383,13 @@ class Story:
                 else:
                     if not group:
                         raise ValueError("Name who fights")
-                    self.fight(script, sides[0], [obj for side in sides[1:] for obj in side])
+                    if self.dying:  # (the one just killed doesn't fight, nor do those who died before)
+                        others = [obj for obj in group if obj != self.dying]
+                        if not others:
+                            raise ValueError("Name others to fight once this one is killed")
+                        self.fight(script, [], others)
+                    else:
+                        self.fight(script, sides[0], [obj for side in sides[1:] for obj in side])
             elif key in ("unblock", "block"):
                 # Open or shut a square for walking and sight, as the Sewers' secret door
                 # (SL GPL 137: 11 and 13 open, 10 and 12 shut). The save keeps the change.
@@ -1886,7 +1912,12 @@ class Story:
             keys(node, "if unless actions")
             if not node.get("actions"):
                 raise ValueError(f"Give {name} an action")
-            return lambda: self.guarded(script, node, lambda: self.actions(script, node, obj))
+
+            def run():
+                self.dying = obj if name == "killed" else None
+                self.guarded(script, node, lambda: self.actions(script, node, obj))
+                self.dying = None
+            return run
 
         attacked, caught, killed = react("attacked"), react("caught"), react("killed")
         if caught:
@@ -1918,7 +1949,8 @@ class Story:
                 keys(answer, "text next if unless actions")
                 if "next" in answer:
                     areas.number(answer["next"], 1, len(lines))
-            if most_shown(answers) > 8:
+            # (the "Goodbye." a line gets when all its answers have a test is one of the eight, #1496)
+            if most_shown(answers) + (answers != [] and all(list(conditions(a)) for a in answers)) > 8:
                 raise ValueError(f"Line {i} can show more than eight answers at once")
         missing = set(range(1, len(lines)+1)) - reachable(lines)
         if missing:
@@ -2207,6 +2239,7 @@ class Story:
         places = [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors]
         parts = self.numbers.moved(areanumbers.OBJECT, places)
         self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
+        fights = fought_groups(self.layout)
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
                         "sight attacked caught killed light spells arrive")
@@ -2303,7 +2336,7 @@ class Story:
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
-                              fought(self.layout, actor), look))
+                              fought(self.layout, actor, fights), look))
             if self.imports and not rav and "mood" in actor and actor.get("gear") == {} and actor["mood"] != "hostile":
                 self.empty_hands(made, objects, source, obj)
             if spells and self.imports:

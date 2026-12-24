@@ -522,7 +522,7 @@ def doorway(chunks, layout, numbers=None):
         chunks["MAS ", dst] = setup + b"\x31"
     if "door" not in layout:
         return
-    from . import areastory  # (it imports this module)
+    from . import areahooks, areastory  # (they import this module)
     door = layout["door"]
     other = number(door["from"], 1, 255)
     if other == dst or other not in SLOTS[layout["game"]] - FREE[layout["game"]]:
@@ -539,17 +539,10 @@ def doorway(chunks, layout, numbers=None):
         leave_x, leave_y = door["leave" if side == "outside" else "enter"]
         if x <= leave_x < x + width and y <= leave_y < y + height:
             raise ValueError("Choose an arrival square outside the doorway")
-        master = chunks["MAS ", area]
         body = chunks["GPL ", script]
         offset = number(len(body), 1, 32767)
         trigger = x, y, width, height, offset, script, 0
-        if master.endswith(b"\x31"):
-            chunks["MAS ", area] = master[:-1] + _command(0x6A, *trigger) + master[-1:]
-        else:  # (the Loader's own scenes on that map run from past its end: the doorway is set first instead)
-            from . import areahooks  # (it imports this module)
-            hook = kalzith._Script()
-            areastory.command(hook, 0x6A, *trigger)
-            areahooks.insert(chunks, ("MAS ", area), gpl.decode(master, areahooks.fields(chunks)), 0, hook)
+        areahooks.register(chunks, ("MAS ", area), _command(0x6A, *trigger))
         # A save stores the GPLI entry number, not the script offset.
         entries = chunks[kalzith.ENTRIES]
         entry = areastory.entry_number(numbers or areanumbers.Numbers(), chunks, f"door {side}")

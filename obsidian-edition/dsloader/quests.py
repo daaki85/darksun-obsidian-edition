@@ -78,7 +78,12 @@ class Quest(NamedTuple):
     confidence: str = HIGH
     sites: Tuple[Tuple[int, int], ...] = ()  # the rewards it was read from: (GPL script, offset)
     ours: bool = False  # the Loader's own content (its flags: DEVELOPMENT.md's The Loader's game flags)
-    turns: Tuple[Tuple[Cond, str], ...] = ()  # its other ends: the first whose condition holds is shown for `ended`
+    # Other ways it can end, each (condition, what is shown then): the first that holds, when no done condition
+    # does. A quest whose giver or whose subject was killed ends so, and says what became of it.
+    ends: Tuple[Tuple[Cond, str], ...] = ()
+    # The ways a done quest can turn out, each (condition, what is shown then): the first that holds is shown
+    # for `ended` (one of its done conditions, or a fact that changes it after).
+    turns: Tuple[Tuple[Cond, str], ...] = ()
 
 
 ARENA, PENS, SEWERS = "The arena", "The slave pens", "The sewers of Draj"
@@ -282,7 +287,8 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("draj-ylakez", "Ylakez's messenger", DRAJ,
           "You found Ylakez with the weavers in Draj's market.",
           "Something kills the crops around Draj, and people fall asleep and don't wake. Ylakez, in the city, sent for you.",
-          given=(B(168, 0),), done=(B(168, 6),), ours=True),
+          given=(B(168, 0),), done=(B(168, 6),), ours=True,
+          ends=((B(218, 0), "Ylakez was killed in Draj before she could tell you what she knew."),)),
     Quest("draj-basin", "The sleepers of Draj", DRAJ,
           "The basin in the sorcerer-king's garden was stopped, and the people of Draj woke up.",
           "People in Draj fall asleep and don't wake. Most of them live or work close to the pyramid.",
@@ -290,23 +296,27 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("draj-golem", "The golem's heart", DRAJ,
           "The Obsidian Smith in Draj's market made a mace out of the golem's heart.",
           "One piece of Tectuktitlay's golem is still warm. The Obsidian Smith in Draj's market might want to see it.",
-          given=(B(195, 15),), done=(B(170, 6),), ours=True),
+          given=(B(195, 15),), done=(B(170, 6),), ours=True,
+          ends=((B(218, 8), "The Obsidian Smith in Draj's market is dead. Nobody else there can work the golem's heart."),)),
     Quest("draj-home", "Home to Teaquetzl", DRAJ,
           "The serf in Teaquetzl has gone home to feed his brother.",
           "The people of Draj are awake. There is a serf in Teaquetzl who will want to hear about it.",
-          given=(B(169, 10),), done=(B(168, 14),), ours=True),
+          given=(B(169, 10),), done=(B(168, 14),), ours=True,
+          ends=((B(218, 6), "The serf in Teaquetzl is dead. He never got home to his brother."),)),
     Quest("draj-grain", "Balint's grain", DRAJ,
           "The people of Draj got grain out of Balint's stores.",
           "Balint the templar hides grain while Draj goes hungry. His stores stand beside House Tsalaxa's villa.",
-          given=(B(168, 8), B(195, 0), B(195, 1)), done=(B(195, 4), B(195, 3)), steps=(B(195, 1),), ours=True),
+          given=(B(168, 8), B(195, 1)), done=(B(195, 4), B(195, 3)), steps=(B(195, 1),), ours=True),
     Quest("draj-pen", "The pen by the south gate", DRAJ,
           "The people in the pen by the south gate were set free.",
           "There's a pen by the south gate, full of people for the temple. One of them is Xicotencatl's friend.",
-          given=(B(168, 12),), done=(B(168, 11),), ours=True),
+          given=(B(168, 12),), done=(B(168, 11),), ours=True,
+          ends=((B(218, 12), "One of the captives by the south gate was killed. None of them got out."),)),
     Quest("draj-old-pens", "The last four in the pens", DRAJ,
           "The last slaves in the arena's pens got out through the sewers.",
-          "Four slaves are still chained up in the arena's old pens.",
-          given=(B(170, 10), B(170, 7)), done=(B(170, 8),), steps=(B(170, 7),), ours=True),
+          "Four slaves are chained up in the pens under Draj's arena.",
+          given=(B(170, 10), B(170, 7)), done=(B(170, 8),), steps=(B(170, 7),), ours=True,
+          ends=((B(218, 14), "The last slaves in the pens never got out. One of them was killed in his chains."),)),
     Quest("draj-captives", "The captives in the pyramid", DRAJ,
           "The captives in the pyramid were set free.",
           done=(B(169, 2),), ours=True),
@@ -326,12 +336,16 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("isles-pens", "The cages under the warehouse", ISLES,
           "The young ssurrans were let out of their cages.",
           "House Tsalaxa keeps young ssurrans in cages under its warehouse.",
-          given=(B(166, 1), B(164, 9)), done=(B(164, 7),), ours=True),
+          given=(B(166, 1), B(164, 9)), done=(B(164, 7),), ours=True,
+          ends=((B(164, 13), "The young ssurrans died in their cages."),)),
     Quest("isles-heir", "The matriarch's son", ISLES,
           "The boy drank the Druid's cure, and the gray on his arm stopped spreading.",
           "Gray scales grow on the boy's arm. His mother asks you to find the Druid, and a cure.",
           given=(B(164, 11), B(189, 3), B(175, 7), B(189, 4)), done=(B(189, 5),),
-          steps=(B(189, 3), B(175, 7), B(189, 4)), ours=True),
+          steps=(B(189, 3), B(175, 7), B(189, 4)), ours=True,
+          ends=((B(165, 12), "The boy was killed before he could drink the cure."),
+                (B(180, 3), "The boy never got the cure. He needed a year in the Druid's grove after drinking it."),
+                (B(165, 11), "The matriarch died before her son could be cured."))),
     Quest("isles-chief", "The chief of the tribe", ISLES,
           "Something wore Dirssa's face. The tribe has seen what was under it.",
           "Dirssa killed the old chief, Kivssan. Kivssan's spirit asks you to show the tribe what Dirssa is.",
@@ -347,16 +361,20 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("isles-flower", "The healers' flower", ISLES,
           "The old gardener cut the flower and wrapped it in wet moss.",
           "The Druid needs a flower for the cure. Light the pyre on the shoal, and wait for the giants to call.",
-          given=(B(189, 3),), done=(B(175, 7),), ours=True),
+          given=(B(189, 3),), done=(B(175, 7),), ours=True,
+          ends=((B(187, 5), "The old gardener died, so you cut the healers' flower yourselves."),
+                (B(180, 3), "The Druid died before the flower was cut. Nobody else on the isles knew the brew."))),
     Quest("isles-cove", "The giants' cove", ISLES,
           "The spawn in the giants' cove are dead.",
           "Something in the giants' cove is eating their erdlus. The chief wants it gone.",
-          given=(B(175, 4),), done=(B(175, 5),), ours=True),
+          given=(B(175, 4),), done=(B(175, 5), B(187, 6)), ours=True),
     Quest("isles-helm", "The Druid's helm", ISLES,
           "The stone hummed under the helm until the sun came up. The Druid's magic is in it now.",
           "The Druid wants the helm he made for his son. He also needs earth, water, wind and fire.",
           given=(B(189, 10), B(179, 4), B(179, 5), B(175, 12), B(176, 5)), done=(B(189, 11),),
-          steps=(B(179, 4), B(179, 5), B(175, 12), B(176, 5)), ours=True),
+          steps=(B(179, 4), B(179, 5), B(175, 12), B(176, 5)), ours=True,
+          ends=((B(180, 3), "The helm never got its magic. The Druid died first."),
+                (B(180, 2), "The boy is dead, and the Druid will do nothing more for you."))),
     Quest("isles-toma-cure", "Toma's arm", ISLES,
           "Toma drank the cure. The gray on his arm cracked, and there's pink skin under it.",
           done=(B(189, 7),), ours=True),
@@ -498,10 +516,23 @@ def _rewarded(quest: Quest, rewards: Sequence[Tuple[Optional[int], int, bool]]) 
                                       for region, xp, party in rewards)
 
 
+def _ending(quest: Quest, state: Optional[State]) -> Optional[str]:
+    """The text of the other ending (Quest.ends) that holds, when no done condition does; None otherwise."""
+    if state is None or any(state.holds(c) for c in quest.done):
+        return None
+    return next((text for cond, text in quest.ends if state.holds(cond)), None)
+
+
+def ended(quest: Quest, state: Optional[State]) -> str:
+    """What a finished quest shows: its ending, or the other ending that finished it."""
+    return _as_ended(quest, state).ended
+
+
 def status(quest: Quest, state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = ()) -> Optional[str]:
     """FINISHED, OPEN, or None for a quest the player doesn't know of. STATE None (no reading
     of the game): only what the journal's rewards say."""
-    if _rewarded(quest, rewards) or (state is not None and any(state.holds(c) for c in quest.done)):
+    if (_rewarded(quest, rewards) or (state is not None and any(state.holds(c) for c in quest.done))
+            or _ending(quest, state) is not None):
         return FINISHED
     if state is not None and any(state.holds(c) for c in quest.given):
         return OPEN
@@ -520,7 +551,8 @@ def _as_ended(quest: Quest, state: Optional[State]) -> Quest:
     for condition, text in quest.turns if state is not None else ():
         if state.holds(condition):
             return quest._replace(ended=text)
-    return quest
+    other = _ending(quest, state)
+    return quest._replace(ended=other) if other else quest
 
 
 def listing(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = (),
@@ -536,12 +568,12 @@ def progress_line(quest: Quest, state: Optional[State]) -> str:
     return f"Done so far: {steps}" if steps else ""
 
 
-def matches(quest: Quest, wanted: str, finished: bool, shown: str = "") -> bool:
+def matches(quest: Quest, wanted: str, finished: bool, shown: str = "", state: Optional[State] = None) -> bool:
     """WANTED (any case) is in what is shown of the quest: SHOWN, an open quest's progress line
-    (progress_line), with the rest (#916)."""
+    (progress_line), with the rest (#916). STATE: the reading, for the ending a finished one shows."""
     wanted = wanted.casefold()
     return any(wanted in part.casefold()
-               for part in (quest.name, quest.area, quest.ended if finished else quest.told, shown))
+               for part in (quest.name, quest.area, ended(quest, state) if finished else quest.told, shown))
 
 
 def rows(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = (), wanted: str = "",
@@ -552,7 +584,7 @@ def rows(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, boo
     whose table (table)."""
     open_, finished = listing(state, rewards, game)
     open_ = [q for q in open_ if not wanted or matches(q, wanted, False, progress_line(q, state))]
-    finished = [q for q in finished if not wanted or matches(q, wanted, True)]
+    finished = [q for q in finished if not wanted or matches(q, wanted, True, state=state)]
     out: List[Tuple[str, str]] = []
     if note:
         out += [("note", note), ("gap", "")]
@@ -569,7 +601,7 @@ def rows(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, boo
         out += [("day", f"Finished ({len(finished)})"), ("gap", "")]
         for quest in finished:
             out.append(("speaker", f"{quest.name} - {quest.area}"))
-            out.append(("reward", quest.ended))
+            out.append(("reward", ended(quest, state)))
             out.append(("gap", ""))
     return out, len(open_), len(finished)
 

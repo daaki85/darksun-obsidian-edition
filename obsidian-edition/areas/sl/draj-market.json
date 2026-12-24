@@ -3022,6 +3022,32 @@
     "Pens passed": {"number": 170, "bit": 10},
     "Cages roll": {"number": 170, "bit": 11},
     "Pens seen": {"number": 170, "bit": 12},
+    "Ylakez dead": {"number": 218, "bit": 0},
+    "Cuetzal dead": {"number": 218, "bit": 1},
+    "Izel dead": {"number": 218, "bit": 2},
+    "Xicotencatl dead": {"number": 218, "bit": 3},
+    "Tlotipec dead": {"number": 218, "bit": 4},
+    "Alliance gone": {"number": 218, "bit": 5},
+    "Serf dead": {"number": 218, "bit": 6},
+    "Queen dead": {"number": 218, "bit": 7},
+    "Smith dead": {"number": 218, "bit": 8},
+    "Fruit seller dead": {"number": 218, "bit": 9},
+    "Cloak seller dead": {"number": 218, "bit": 10},
+    "Death told": {"number": 218, "bit": 11},
+    "Pen hurt": {"number": 218, "bit": 12},
+    "Cell seen": {"number": 218, "bit": 13},
+    "Cell hurt": {"number": 218, "bit": 14},
+    "Four got out": {"number": 218, "bit": 15},
+    "Izel roll": {"number": 219, "bit": 0},
+    "Smith roll": {"number": 219, "bit": 1},
+    "Fruit roll": {"number": 219, "bit": 2},
+    "Cloak roll": {"number": 219, "bit": 3},
+    "Tavern roll": {"number": 219, "bit": 4},
+    "Captives hurt": {"number": 219, "bit": 5},
+    "Pen folk hurt": {"number": 219, "bit": 6},
+    "Cell folk hurt": {"number": 219, "bit": 7},
+    "Garden folk hurt": {"number": 219, "bit": 8},
+    "Folk come": {"number": 219, "bit": 9},
     "Obelisk lit": {"number": 168, "bit": 15},
     "Robes": {"number": 170, "bit": 13},
     "Grate passed": {"number": 170, "bit": 14},
@@ -3509,9 +3535,19 @@
       },
       "talk": [
         {
+          "text": "That's them! They killed the templar!",
+          "if": ["Alarm", "Izel dead"],
+          "actions": [{"fight": "Post guards"}]
+        },
+        {
           "text": "Get back! You're not touching the templar!",
           "if": "Alarm",
           "actions": [{"fight": "Post guards"}]
+        },
+        {
+          "text": "Don't go in there! Somebody killed the templar, and we were standing right here!",
+          "if": "Izel dead",
+          "answers": [{"text": "Goodbye."}]
         },
         {
           "text": "Go on in. Izel's in a good mood. I've never seen that before!",
@@ -3733,6 +3769,7 @@
       "mood": "talk",
       "sheet": {"name": "Ylakez"},
       "face": 57,
+      "killed": {"actions": [{"set": "Ylakez dead"}]},
       "talk": [
         {
           "text": "You're the ones who beat the army, aren't you? The whole street woke up! Was that you, too?",
@@ -4071,7 +4108,7 @@
           "id": "where",
           "text": "Next to the villa of House Tsalaxa, down the alley on the east side. He pays them to say nothing.",
           "answers": [
-            {"text": "  Can you prove it?", "next": "prove"},
+            {"text": "  Can you prove it?", "next": "prove", "unless": "Cuetzal dead"},
             {
               "text": "  We'll open your father's stores.",
               "next": "find",
@@ -4147,6 +4184,11 @@
       },
       "face": "weaver",
       "talk": [
+        {
+          "text": "Ylakez fed half this street, and you killed her! Get out!",
+          "if": "Ylakez dead",
+          "answers": [{"text": "Goodbye."}]
+        },
         {
           "text": "Ylakez is still in the back. Go on, quick!",
           "if": "Weaver told",
@@ -4302,7 +4344,7 @@
     {
       "at": [592, 1152, 284],
       "mood": "merchant",
-      "group": "Traders",
+      "group": "Smith",
       "sheet": {
         "name": "Obsidian Smith",
         "class 1": 9,
@@ -4321,6 +4363,7 @@
         "CON": 14,
         "base CON": 14
       },
+      "killed": {"actions": [{"set": "Smith dead"}]},
       "talk": [
         {
           "text": "That's obsidian humming in there, isn't it? Let me see!",
@@ -4389,7 +4432,7 @@
     {
       "at": [976, 624, 107],
       "mood": "merchant",
-      "group": "Traders",
+      "group": "Fruit seller",
       "sheet": {
         "name": "Fruit Seller",
         "like": 190,
@@ -4405,6 +4448,7 @@
         "save breath": 17,
         "save spell": 17
       },
+      "killed": {"actions": [{"set": "Fruit seller dead"}]},
       "shop": [31030, 31030, 31018, 31020, 31022, 31017],
       "sight": {
         "range": 4,
@@ -4416,7 +4460,7 @@
     {
       "at": [1024, 752, 106],
       "mood": "merchant",
-      "group": "Traders",
+      "group": "Cloak seller",
       "sheet": {
         "name": "Cloak Seller",
         "like": 190,
@@ -4432,6 +4476,7 @@
         "save breath": 17,
         "save spell": 17
       },
+      "killed": {"actions": [{"set": "Cloak seller dead"}]},
       "shop": [1053, 1053, 1051, 1051, 1050, 1050, {"item": "arachnida-cloak"}, {"item": "protection-cloak"}],
       "sight": {
         "range": 4,
@@ -4443,8 +4488,34 @@
     {
       "at": [1664, 432, 321],
       "mood": "talk",
-      "group": "Folk",
+      "group": "Izel",
       "sheet": {"name": "Izel", "sex": 2, "WIS": 15, "base WIS": 15, "CHA": 14, "base CHA": 14},
+      "killed": {
+        "actions": [
+          {"set": "Izel dead"},
+          {
+            "when": {
+              "unless": "Alarm",
+              "actions": [
+                {"set": "Alarm"},
+                {"clear": "Guard passed"},
+                {"clear": "Raised by day"},
+                {"when": {"if": {"hour": [6, 18]}, "actions": [{"set": "Raised by day"}]}}
+              ]
+            }
+          },
+          {
+            "when": {
+              "if": "Izel has letter",
+              "unless": ["Pens key", "Old pens freed"],
+              "actions": [
+                {"set": "Pens key"},
+                {"message": "The key to the slaves' chains hangs on Izel's belt. You take it."}
+              ]
+            }
+          }
+        ]
+      },
       "face": "izel",
       "talk": [
         {
@@ -4693,6 +4764,7 @@
         "CON": 7
       },
       "face": "hungry-woman",
+      "killed": {"actions": [{"clear": "Fed the hungry"}]},
       "talk": [
         {
           "text": "There's bread! Real bread! I didn't even have to kneel!",
@@ -5224,7 +5296,13 @@
         "INT": 9
       },
       "face": "market-captive",
+      "killed": {"actions": [{"set": "Pen hurt"}]},
       "talk": [
+        {
+          "text": "The guards only yelled at us. You killed one of us! Get back from the gate!",
+          "if": "Pen hurt",
+          "answers": [{"text": "Goodbye."}]
+        },
         {
           "text": "The guards are gone! Pull the pegs out. Quick!",
           "if": [{"gone": "Pen guards"}, {"gone": "Pen watch"}],
@@ -5234,7 +5312,12 @@
           "text": "Don't stand there! They'll put you in here with us.",
           "answers": [
             {"text": "  Why are you in here?", "next": "why"},
-            {"text": "  Your friend sent us to get you out.", "next": "friend", "if": "Met Xicotencatl"},
+            {
+              "text": "  Your friend sent us to get you out.",
+              "next": "friend",
+              "if": "Met Xicotencatl",
+              "unless": "Xicotencatl dead"
+            },
             {"text": "  How does the gate open?", "next": "gate"},
             {"text": "Goodbye."}
           ]
@@ -5280,6 +5363,7 @@
         "CON": 14,
         "INT": 9
       },
+      "killed": {"actions": [{"set": "Pen hurt"}]},
       "gear": {},
       "caught": {"actions": [{"say": "The guards already took everything! Let go!"}]}
     },
@@ -5305,6 +5389,7 @@
         "CON": 14,
         "INT": 9
       },
+      "killed": {"actions": [{"set": "Pen hurt"}]},
       "gear": {},
       "caught": {"actions": [{"say": "You're robbing the pen? They only put poor people in here!"}]}
     },
@@ -5330,6 +5415,7 @@
         "CON": 14,
         "INT": 9
       },
+      "killed": {"actions": [{"set": "Pen hurt"}]},
       "gear": {},
       "caught": {"actions": [{"say": "I'll bite that hand off!"}]}
     },
@@ -5339,26 +5425,44 @@
         "actions": [
           {
             "when": {
-              "if": [{"gone": "Pen guards"}, {"gone": "Pen watch"}],
+              "if": "Pen hurt",
               "actions": [
                 {
                   "when": {
-                    "ask": "Wooden pegs hold the gate shut. Do you pull them out?",
-                    "actions": [
-                      {"unblock": [90, 83]},
-                      {"unblock": [90, 84]},
-                      {"unblock": [90, 85]},
-                      {"remove": [90, 84]},
-                      {"set": "Pen freed"},
-                      {"leave": "Pen captives"},
-                      {"message": "The captives run for the dyers' alley. The last one turns and waves."},
-                      {"message": "The party gains 5,000 experience points!"},
-                      {"xp": 5000}
-                    ]
+                    "if": {"gone": "Pen captives"},
+                    "actions": [{"message": "Everyone in the pen is dead."}],
+                    "else": [{"message": "The captives back away from the gate. They won't come out to you."}]
                   }
                 }
               ],
-              "else": [{"message": "The guards are watching. You wouldn't get one peg out."}]
+              "else": [
+                {
+                  "when": {
+                    "if": [{"gone": "Pen guards"}, {"gone": "Pen watch"}],
+                    "actions": [
+                      {
+                        "when": {
+                          "ask": "Wooden pegs hold the gate shut. Do you pull them out?",
+                          "actions": [
+                            {"unblock": [90, 83]},
+                            {"unblock": [90, 84]},
+                            {"unblock": [90, 85]},
+                            {"remove": [90, 84]},
+                            {"set": "Pen freed"},
+                            {"leave": "Pen captives"},
+                            {
+                              "message": "The captives run for the dyers' alley. The last one turns and waves."
+                            },
+                            {"message": "The party gains 5,000 experience points!"},
+                            {"xp": 5000}
+                          ]
+                        }
+                      }
+                    ],
+                    "else": [{"message": "The guards are watching. You wouldn't get one peg out."}]
+                  }
+                }
+              ]
             }
           }
         ]
@@ -5384,6 +5488,7 @@
         "WIS": 13,
         "base WIS": 13
       },
+      "killed": {"actions": [{"set": "Cuetzal dead"}, {"set": "Cuetzal told"}]},
       "face": 89,
       "talk": [
         {
@@ -5394,6 +5499,12 @@
               "text": "  Can you get us past the gate guards?",
               "next": "robes",
               "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
               "unless": ["Robes", "Basin done"]
             },
             {"text": "Goodbye."}
@@ -5412,6 +5523,12 @@
               "text": "  Can you get us past the gate guards?",
               "next": "robes",
               "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
               "unless": ["Robes", "Basin done"]
             },
             {"text": "Goodbye."}
@@ -5426,6 +5543,12 @@
               "text": "  Can you get us past the gate guards?",
               "next": "robes",
               "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
               "unless": ["Robes", "Basin done"]
             },
             {"text": "Goodbye."}
@@ -5439,6 +5562,12 @@
               "text": "  Can you get us past the gate guards?",
               "next": "robes",
               "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
               "unless": ["Robes", "Basin done"]
             },
             {"text": "Goodbye."}
@@ -5452,6 +5581,12 @@
               "text": "  Can you get us past the gate guards?",
               "next": "robes",
               "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
               "unless": ["Robes", "Basin done"]
             },
             {"text": "Goodbye."}
@@ -5460,7 +5595,12 @@
         {
           "text": "Sit down! Nobody ever sits with me. It's the robe, isn't it?",
           "answers": [
-            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
+            {
+              "text": "  You're Ylakez's brother.",
+              "next": "sister",
+              "if": "Brother known",
+              "unless": "Ylakez dead"
+            },
             {"text": "  What do you do here?", "next": "work"},
             {"text": "  Here's 2 ceramic. Have a jar on us.", "next": "first-jar", "if": {"purse": 2}},
             {"text": "Goodbye."}
@@ -5470,7 +5610,12 @@
           "id": "work",
           "text": "Here? I drink. By day I count sacks for my father. Sack, sack, sack....",
           "answers": [
-            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
+            {
+              "text": "  You're Ylakez's brother.",
+              "next": "sister",
+              "if": "Brother known",
+              "unless": "Ylakez dead"
+            },
             {"text": "  Here's 2 ceramic. Have a jar on us.", "next": "jar", "if": {"purse": 2}},
             {"text": "Goodbye."}
           ]
@@ -5498,11 +5643,22 @@
           "actions": [{"pay": 2}],
           "answers": [
             {"text": "  How much grain does your father have?", "next": "much"},
-            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
+            {
+              "text": "  You're Ylakez's brother.",
+              "next": "sister",
+              "if": "Brother known",
+              "unless": "Ylakez dead"
+            },
             {
               "text": "  Can you get us past the gate guards?",
               "next": "robes",
               "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
               "unless": ["Robes", "Basin done"]
             },
             {"text": "Goodbye."}
@@ -5515,11 +5671,22 @@
           "answers": [
             {"text": "  How much grain does your father have?", "next": "much", "if": "Brother known"},
             {"text": "  What do you do here?", "next": "sacks"},
-            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
+            {
+              "text": "  You're Ylakez's brother.",
+              "next": "sister",
+              "if": "Brother known",
+              "unless": "Ylakez dead"
+            },
             {
               "text": "  Can you get us past the gate guards?",
               "next": "robes",
               "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
               "unless": ["Robes", "Basin done"]
             },
             {"text": "Goodbye."}
@@ -5530,7 +5697,12 @@
           "text": "Here? I drink. By day I count sacks for my father. Sack, sack, sack....",
           "answers": [
             {"text": "  How much grain does your father have?", "next": "much"},
-            {"text": "  You're Ylakez's brother.", "next": "sister", "if": "Brother known"},
+            {
+              "text": "  You're Ylakez's brother.",
+              "next": "sister",
+              "if": "Brother known",
+              "unless": "Ylakez dead"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -5542,12 +5714,17 @@
         {
           "id": "where",
           "text": "In the tally. It's in the yellow chest in his office. By day it's just me in there, and I might look the other way.",
-          "actions": [{"set": "Cuetzal told"}],
+          "actions": [{"set": "Cuetzal told"}, {"set": "Grain asked"}],
           "answers": [{"text": "Thanks, Cuetzal. Goodbye."}]
         },
         {
           "id": "robes",
           "text": "The guards don't look at faces. They look at robes. If a priest asks, say Izel sent you. Wait here, and don't touch my jar!",
+          "actions": [{"set": "Robes"}, {"message": "Cuetzal staggers out. He comes back with an armful of old robes."}]
+        },
+        {
+          "id": "robes-dead",
+          "text": "The guards don't look at faces. They look at robes. Wait here, and don't touch my jar!",
           "actions": [{"set": "Robes"}, {"message": "Cuetzal staggers out. He comes back with an armful of old robes."}]
         }
       ],
@@ -5666,6 +5843,7 @@
         "psp": 0,
         "max psp": 0
       },
+      "killed": {"actions": [{"set": "Xicotencatl dead"}]},
       "face": "xicotencatl",
       "sight": {
         "range": 6,
@@ -5685,11 +5863,17 @@
         {
           "text": "Tlotipec told me about you. Come inside. There are people you should meet.",
           "if": "Tlotipec vouches",
+          "unless": "Tlotipec dead",
           "answers": [
             {"text": "  Lead the way.", "next": "in"},
             {"text": "  Who are they?", "next": "whom"},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "text": "They say you killed somebody in the pen by the south gate. Was it my friend? No, don't tell me!",
+          "if": ["Pen hurt", "Met Xicotencatl"],
+          "answers": [{"text": "Goodbye."}]
         },
         {
           "text": "Did you find the pen? It's by the south gate.",
@@ -5794,7 +5978,7 @@
     {
       "at": [1624, 498, 1326],
       "use": {
-        "if": {"hour": [18, 6]},
+        "if": {"gone": "Izel"},
         "closed": "Izel looks up. 'Touch that, and you'll be in the pens by noon!'",
         "empty": "There is nothing else in the chest.",
         "actions": [
@@ -5825,7 +6009,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32,
         "name": "House Giant"
       }
@@ -5852,7 +6036,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32,
         "name": "House Giant"
       }
@@ -5879,7 +6063,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32,
         "name": "House Giant"
       }
@@ -6309,14 +6493,46 @@
       "every": true,
       "if": {"hour": [6, 18]},
       "chance": 100,
-      "group": ["Avenue guards", "Gate guards", "Post guards", "Pen guards", "Traders", "Folk"]
+      "group": ["Avenue guards", "Gate guards", "Post guards", "Pen guards", "Folk"]
+    },
+    {
+      "visit": "Izel roll",
+      "every": true,
+      "if": {"hour": [6, 18]},
+      "chance": 100,
+      "group": "Izel",
+      "unless": "Izel dead"
+    },
+    {
+      "visit": "Smith roll",
+      "every": true,
+      "if": {"hour": [6, 18]},
+      "chance": 100,
+      "group": "Smith",
+      "unless": "Smith dead"
+    },
+    {
+      "visit": "Fruit roll",
+      "every": true,
+      "if": {"hour": [6, 18]},
+      "chance": 100,
+      "group": "Fruit seller",
+      "unless": "Fruit seller dead"
+    },
+    {
+      "visit": "Cloak roll",
+      "every": true,
+      "if": {"hour": [6, 18]},
+      "chance": 100,
+      "group": "Cloak seller",
+      "unless": "Cloak seller dead"
     },
     {
       "visit": "Night roll",
       "every": true,
       "if": {"hour": [18, 6]},
       "chance": 100,
-      "group": ["Night watch", "Pen watch", "Drinkers", "Tavern"]
+      "group": ["Night watch", "Pen watch", "Drinkers"]
     },
     {
       "visit": "Knives roll",
@@ -6324,7 +6540,7 @@
       "if": ["Balint paid", {"hour": [18, 6]}],
       "chance": 100,
       "group": "Knives",
-      "unless": "Knives done"
+      "unless": ["Knives done", "Balint dead"]
     },
     {
       "visit": "Keeper roll",
@@ -6332,23 +6548,44 @@
       "if": {"hour": [18, 6]},
       "chance": 100,
       "group": "Keeper",
-      "unless": "Keeper inside"
+      "unless": ["Keeper inside", "Xicotencatl dead"]
+    },
+    {
+      "visit": "Tavern roll",
+      "every": true,
+      "if": {"hour": [18, 6]},
+      "chance": 100,
+      "group": "Tavern",
+      "unless": "Cuetzal dead"
     }
   ],
   "external": [
+    "Alliance gone",
     "Cages roll",
+    "Captives hurt",
+    "Cell folk hurt",
+    "Cell hurt",
+    "Cell seen",
+    "Death told",
+    "Folk come",
+    "Four got out",
+    "Garden folk hurt",
     "Heart forged",
     "Hideout roll",
     "News",
     "Old master dead",
     "Old master roll",
     "Old pens freed",
+    "Pen folk hurt",
     "Pens key",
     "Pens passed",
     "Pens roll",
     "Pens seen",
+    "Queen dead",
     "Raised by day",
-    "Serf home"
+    "Serf dead",
+    "Serf home",
+    "Tlotipec dead"
   ],
   "shared": {
     "Basin done": "draj-pyramid.json",

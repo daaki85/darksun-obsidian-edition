@@ -123,7 +123,7 @@ class MaterialTests(unittest.TestCase):
         same thing (SL_WORN_TYPES), not a keepsake's (2026-12-09: the Drake Armor +1 was a keepsake)."""
         for sl_type, want in ((79, 32), (82, 32), (34, 91), (76, 45), (86, 70), (105, 44)):
             self.assertEqual(ravitems.sequel_type(sl_type, {}), want, sl_type)
-        self.assertEqual(ravitems.sequel_type(79, {79: 33}), 33)  # (a pair's type first)
+        self.assertEqual(ravitems.sequel_type(88, {88: 31}), 83)  # (before a pair of another AC: Tanelyv's chest piece)
         kept = {("RDFF", 14013): record(14013, ravitems.KEEPSAKE_TYPE)}
         self.assertTrue(ravitems.stale(kept, 14013, sl_item(30013, 79, 1)))  # (an earlier transfer's keepsake)
         kept = {("RDFF", 14013): record(14013, 32)}
@@ -285,6 +285,47 @@ class GameTests(unittest.TestCase):
                 self.assertEqual(table[wotr * ravager.TYPE_SIZE + 5], typ[9], (key[1], sl_type, wotr))
             made.append(key[1])
         self.assertTrue({30013, 30014, 30016, 31010, 31012, 31013} <= set(made), made)
+
+    def test_every_pair_worn_where_it_was(self):
+        """What a party wears in Shattered Lands (armour, shields, cloaks and the rest) is worn in the same place in
+        the sequel with the same AC or better, by ITEMS.BIN's pair or the Loader's own (before 2026-12-24 a plain
+        Shield became an Armor, the brigandine leg piece a Chest, Tanelyv's arm piece leg armour and the leg piece arm
+        armour, his chest piece of AC 4 a Chain Armor of AC 2, Koeatl's Cloak a Robe)."""
+        from dsloader import icons, itemtables, ravtransfer
+        sl_objects = gff.read_gff(open(os.path.join(SL, "SEGOBJEX.GFF"), "rb").read())
+        sl_objects.update(icons.new_chunks(sl_objects))
+        gpl = gff.read_gff(open(os.path.join(SL, "GPLDATA.GFF"), "rb").read())
+        sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
+        sequel = rt.load_sequel(WOTR)
+        table = ravager.mod_types_table(ravager.materialled_table(sequel.objects[ravager.TYPES_CHUNK]))
+        pairs, typed = rt.loader_pairs(sequel, sl_objects, sl_table, table)
+        types = ravitems.type_map(typed, sl_objects, sequel.objects)
+        kinds, wrong, became = ravitems.sl_kinds(), [], {}
+        for key in sorted(sl_objects):
+            rec = ravitems._first_record(sl_objects, key[1]) if key[0] == "RDFF" else None
+            if rec is None or len(rec) != ravtransfer.SL_ITEM:
+                continue
+            sl_type, = struct.unpack_from("<H", rec, 0x0A)
+            typ = sl_table[sl_type * 20:(sl_type + 1) * 20]
+            if len(typ) != 20 or sl_type in kinds or not (typ[9] not in (0, 5) or typ[0x0F] & 0x80):
+                continue
+            pair = ravitems._first_record(sequel.objects, pairs.get(key[1], -1))
+            wotr = struct.unpack_from("<H", pair, 0x0A)[0] if pair else ravitems.sequel_type(sl_type, types, sl_table, table)
+            row = table[wotr * ravager.TYPE_SIZE:(wotr + 1) * ravager.TYPE_SIZE]
+            became[key[1]] = wotr
+            if row[5] != typ[9] or row[14] < typ[18]:
+                wrong.append(key[1])
+        # (the story's hearts and talisman gems there, worn nowhere; the Light of Dawn a Rod; the Drake Shield of AC 2
+        # a leather shield of 1: the sequel has no other)
+        self.assertEqual(wrong, [1094, 30008, 30016, 30030, 30031, 30050])
+        self.assertEqual({o: became[o] for o in (1020, 1064, 1362, 1363, 1600, 2004, 2008)},
+                         {1020: 91, 1064: 62, 1362: 2, 1363: 63, 1600: 28, 2004: 83, 2008: 32})
+        # an earlier transfer's own objects of the wrong type are made anew
+        for obj, was in ((1362, 63), (1363, 2), (2008, 30)):
+            rec = ravitems._first_record(sl_objects, obj)
+            for wotr, old in ((was, True), (became[obj], False)):
+                kept = {("RDFF", 20000 + obj): ravitems.item_records(20000 + obj, 2000, bytes(15), wotr, 0, 0)}
+                self.assertEqual(ravitems.stale(kept, 20000 + obj, rec, sl_table, table, types=types), old, obj)
 
 
 if __name__ == "__main__":

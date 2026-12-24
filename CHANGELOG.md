@@ -63,6 +63,22 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**A bug hunt before 2.22.0** (both games but where one is named, #1499, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
+of the new code each). **Fixed: the Loader**: every start of Shattered Lands built all the new maps again, half a minute with nothing changed; a
+second start takes a moment again. The chance to hit shown left out the night's dark (5% too high by moonlight, 15% by starlight) and a
+Spiritual Hammer's bonus from 7th and 13th level, which the THAC0 on the inventory and in the combat log name now, too; no chance is shown for a shot
+that starlight forbids. House Tsalaxa's half-giants in Draj count as large. Dark Sun Recompiled started with a data folder, as RecompLauncher does,
+shows its first build in the Loader, and a crash report has its log.
+**Fixed: the party's transfer to Wake of the Ravager**: a Shield stays a Shield, and brigandine leg armor, Tanelyv's armor, Koeatl's Cloak and the
+Silk Armor stay what they were (SSI's own pairs). A member dropped from the party no longer comes along with somebody else's gear and a share of the
+ceramic; **Show Save** leaves them out as well.
+**Fixed: the area editor**: a door to a player's map from a map whose arrival can end early (Wake's Under Tyr, the mines, the volcano; Shattered
+Lands' Upper castle, Elven Caravan and Teaquetzl) did nothing, nor did people and scenes added there. A map made with 2.21.7 whose numbers the Isles or Draj
+have since taken is offered free ones as it is opened. A guard no longer named in a fight can be saved. **Sheet** leaves empty hands empty.
+**Compare** waits for your own map. More than 28 tests inside one another, which stop the game, and a hook between a test and the step that turns it
+around are refused. The "Goodbye." a line gets by itself is one of its eight answers (#1496). **Check area** warns of a reply the games cut, and knows the
+flags an encounter sets. **What's here** puts a sum inside a sum in brackets.
+
 **What's here lists every use** (the area editor, both games, #1494, branch `claude/whats-here-ingredients`, issue #1482). **Fixed**: when
 several things used on an object run the same part of a script, all are listed: six of the seven ingredients were missing at Wake of
 the Ravager's Pot and Scale (area 60), and one door of a crowbar's. Their names stand together over the steps they share. Found beside it: things of one name are told apart by number
@@ -453,6 +469,27 @@ by an empty bed; now she hears that he is dead, or won't believe it without his 
 Toma and the Cliff took it for delivered; they go by what Hadra was told now. Toma, once
 he has said his name, isn't asked for it again. **Dev**: a line of a talk can hold 20
 answers, eight showing at once (`areastory.most_shown`); a quest's `turns` says how else it ended (`quests.py`).
+
+**The dead of Draj stay dead** (Shattered Lands, #1497, branch `claude/draj-deaths`, issues #1489 and #1490). **Fixed**: whoever the party
+killed in Draj was back on the next visit, and others spoke of them as alive: Ylakez's messenger asked after her and the party could
+say that she was fine, and Tlotipec wondered whether a slain Ydris knew where he was. Fifteen people and three pens of captives are
+remembered now, with lines for it (Daaki's yes), and a quest that hung on one of them closes in the Journal with a word on why. The
+Alliance's wizards fight back when one of them falls at the first blow. The four captives in the old pens no longer remember the
+party's escape: the Trustee says that everybody else there was killed. **New: the layouts**: `fight` in `killed` calls only those still
+here ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
+**Dev**: `test_draj_deaths.py`.
+
+**Two more who spoke of Draj's dead** (Shattered Lands, #1500, branch `claude/draj-names-the-dead`). **Fixed**: with Tlotipec killed,
+Xicotencatl still said "Tlotipec told me about you."; he wants proof from the party then, as from anybody else. With Xicotencatl
+killed, Chimali still said that he trusts the party; she has another greeting for it. **Dev**: `test_quest_deaths.py` reads every line of
+Draj that names somebody the party can kill, by name or as "your father" and the like, and lists the ones that stay true with the reason.
+
+**Three small faults in Draj** (Shattered Lands, #1500, branch `claude/draj-names-the-dead`, from the bug hunt before 2.22.0). **Fixed**:
+Pehtucl, killed after he gave the key for Count Kalkin's letter, had "Your 1,000 ceramic" in his purse, though the party never paid
+him. The villa's back door asked twice whether to let the people in, when its watch had been paid and then killed. House Tsalaxa's
+half-giants had a monster's race on their sheets, and so counted as man-sized: weapons rolled their small dice against them, and
+cahulaks could tangle them.
+**Dev**: `SmallThings` in `test_draj_deaths.py`.
 
 **The Isles' quests close in any order** (Shattered Lands, branch `claude/isles-quest-order`, issues #1453, #1454, #1456, #1458 and
 #1459). **Fixed**: the matriarch's daughter, killed at the outpost, came back as the messenger; a house guard brings the plea then.

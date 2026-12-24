@@ -2719,12 +2719,11 @@
             {
               "text": "  Thank you.",
               "actions": [
-                {"give": {"gift": "Linebreaker"}},
                 {
-                  "when": {
-                    "if": {"has": {"gift": "Linebreaker"}},
-                    "unless": "Linebreaker given",
-                    "actions": [{"set": "Linebreaker given"}]
+                  "offer": {
+                    "give": [{"gift": "Linebreaker"}],
+                    "actions": [{"set": "Linebreaker given"}],
+                    "else": [{"message": "You can't carry any more!"}]
                   }
                 }
               ]

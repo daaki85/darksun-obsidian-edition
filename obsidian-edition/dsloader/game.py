@@ -2777,6 +2777,9 @@ class GameData:
                 parts.append(("fine", FINE_TO_HIT))
             if elf_weapon(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):  # (ELF_HIT)
                 parts.append(("elf", 1))
+            from . import sizes
+            blade, blade_name = sizes.blade_bonus(struct.unpack_from("<H", item, ITEM_TYPE)[0], self.sheet(creature), b"")
+            parts.append((blade_name, blade))  # (the Spiritual Hammer's level: DSCLOG's SPELL_BLADES)
             from . import specialize  # (weapon specialization: DSCLOG's PROBE_ATTACKS)
             item_type = struct.unpack_from("<H", item, ITEM_TYPE)[0]  # (KIND stays the weapon kind)
             skill = specialize.skill(self.sheet(creature), item_type)

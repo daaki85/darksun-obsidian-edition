@@ -12,7 +12,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import combatlog, dicelog, game, hitchance, kits, launch, stealth, targeting
+from dsloader import combatlog, daynight, dicelog, game, hitchance, kits, launch, sizes, stealth, targeting
 from test_combatlog import FakeFont
 from test_dicelog import CREATURES, DS, HDR, ITEM_TYPES, ITEMS, KIND_AC, LOAD_SEG, SHEETS, STALKER, entry, set_effects, words
 from test_now import THINGS, dag
@@ -72,6 +72,35 @@ class PredictTests(unittest.TestCase):
         self.assertEqual((swing.thac0, swing.ac, swing.missile), (9, 2, False))
         self.assertEqual(hitchance.line([swing]), "needs 7+ (70%)")
         self.assertEqual(hitchance.brief([swing]), "Needs 7+ (70%)")
+
+    def test_the_spiritual_hammers_level(self):
+        """A Spiritual Hammer hits 1 better from 7th level and 2 from 13th (the helpers' SPELL_BLADES): in the
+        chance shown, too."""
+        for level, need in ((1, 7), (6, 7), (7, 6), (12, 6), (13, 5), (20, 5)):
+            log = fight()
+            m = log.guest.mem
+            m[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((level, 0, 0))
+            with mock.patch.object(sizes, "HAMMER_TYPE", SWORD):  # (his long sword +1 as the spell's hammer)
+                self.assertEqual([s.need for s in hitchance.predict(log.game, 0, FOE)], [need], level)
+
+    def test_at_night(self):
+        """The night's own part, as the attack's line has it (DiceLog._attack): a human 1 worse by moonlight and 3 by
+        starlight, with no shot then (the helpers' UNSEEN); none by day, at a target in a light or for an elf; an
+        undead 1 better; and magical darkness in the penalty's place, not besides it."""
+        night, moon = daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK
+        star = moon | daynight.DN_STARLIGHT
+        for race, bits, lit, want in ((1, 0, False, [7, 16]), (1, night, False, [7, 16]), (1, moon, False, [8, 17]),
+                                      (1, star, False, [10]), (1, moon, True, [7, 16]), (1, star, True, [7, 16]),
+                                      (game.ELF_RACE, star, False, [7, 16]), (game.UNDEAD, star, False, [6, 15])):
+            log = fight(near=False)
+            log.guest.mem[SHEETS + game.SHEET_RACE] = race
+            log.day_night = bits
+            log.night_pass.lit = {FOE} if lit else set()
+            self.assertEqual([s.need for s in log._predict(0, FOE)], want, (race, bits, lit))
+        log = fight()
+        log.guest.mem[SHEETS + game.SHEET_RACE] = 1
+        log.day_night, log.night_pass.dark = star, {FOE}
+        self.assertEqual([s.need for s in log._predict(0, FOE)], [3])  # (4 easier to hit, no 3 worse besides)
 
     def test_farther_off_the_shot_too(self):
         """Five squares off: the sword (Enter walks up) and the bow (the attack pointer shoots), each

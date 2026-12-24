@@ -78,7 +78,8 @@ TABLE = NAMES  # (the names' table in force: RAV_NAMES while the sequel's dice l
 ISLES = {name.replace("-", " ").title(): rules.size for name, rules in islesrules.PROFILES.items()}
 # (the names the Isles' layouts give these figures)
 ISLES.update({"Soldier Kank": islesrules.KANK.size, "Giant Herder": islesrules.GIANT.size,
-              "Giant Chief": islesrules.GIANT.size, "Runner Leader": islesrules.SILT_LEADER.size})
+              "Giant Chief": islesrules.GIANT.size, "Runner Leader": islesrules.SILT_LEADER.size,
+              "House Giant": RACES[5]})  # (House Tsalaxa's half-giants in Draj, whose sheets say race 12)
 
 
 def size(name: str, race: int) -> str:

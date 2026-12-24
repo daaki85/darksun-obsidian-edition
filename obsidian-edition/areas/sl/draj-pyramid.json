@@ -3093,12 +3093,17 @@
   "shared": {
     "Keeper inside": "draj-market.json",
     "Cages roll": "draj-market.json",
+    "Xicotencatl dead": "draj-market.json",
+    "Alliance gone": "draj-market.json",
+    "Queen dead": "draj-market.json",
+    "Captives hurt": "draj-market.json",
     "Golem broken": "draj-villa.json",
     "Garden known": "draj-villa.json",
     "Queen's wish": "draj-villa.json",
     "Bowl known": "draj-villa.json",
     "Jaguars heard": "draj-villa.json",
     "Robes": "draj-market.json",
+    "Izel dead": "draj-market.json",
     "Hideout roll": "draj-market.json"
   },
   "external": ["Serf roll"],
@@ -3121,8 +3126,21 @@
   "encounter": [
     {"visit": "Day roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Hall priests"},
     {"visit": "Night roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "Hall watch"},
-    {"visit": "Cages roll", "every": true, "if": "Keeper inside", "chance": 100, "group": "Cage keeper"},
-    {"visit": "Hideout roll", "every": true, "chance": 100, "group": "Alliance", "unless": "Basin carried"}
+    {
+      "visit": "Cages roll",
+      "every": true,
+      "if": "Keeper inside",
+      "chance": 100,
+      "group": "Cage keeper",
+      "unless": "Xicotencatl dead"
+    },
+    {
+      "visit": "Hideout roll",
+      "every": true,
+      "chance": 100,
+      "group": ["Alliance", "Sick"],
+      "unless": ["Basin carried", "Alliance gone"]
+    }
   ],
   "actors": [
     {
@@ -3158,7 +3176,11 @@
         {
           "text": "New faces, and no names. Who sent you?",
           "if": "Robes",
-          "answers": [{"text": "  Izel did.", "next": "izel"}, {"text": "We're leaving. Goodbye."}]
+          "answers": [
+            {"text": "  Izel did.", "next": "izel", "unless": "Izel dead"},
+            {"text": "  Izel did.", "next": "izel-dead", "if": "Izel dead"},
+            {"text": "We're leaving. Goodbye."}
+          ]
         },
         {
           "text": "Slaves! Who let you into this hall?",
@@ -3176,7 +3198,12 @@
           "answers": [{"text": "  We bring meat for the jaguars.", "next": "meat"}, {"text": "We're going. Goodbye."}]
         },
         {"id": "fight", "text": "You'll bleed for that, slave!", "actions": [{"fight": "Hall priests"}]},
-        {"id": "izel", "text": "Her again! One day she'll ask me first. Go on, then. Stay off the big stair."}
+        {"id": "izel", "text": "Her again! One day she'll ask me first. Go on, then. Stay off the big stair."},
+        {
+          "id": "izel-dead",
+          "text": "Izel? Somebody killed Izel! Who are you?!",
+          "actions": [{"fight": "Hall priests"}]
+        }
       ],
       "attacked": {"actions": [{"fight": ["self", "Hall priests"]}]},
       "caught": {"actions": [{"say": "That hand goes on the altar tonight!"}, {"fight": ["self", "Hall priests"]}]}
@@ -3505,8 +3532,14 @@
         "psp": 0,
         "max psp": 0
       },
+      "killed": {"actions": [{"set": "Xicotencatl dead"}]},
       "face": "xicotencatl",
       "talk": [
+        {
+          "text": "I sent you to Chimali, and now there's blood on her floor! Go, or I'll let the jaguars out!",
+          "if": "Alliance gone",
+          "answers": [{"text": "Goodbye."}]
+        },
         {
           "text": "The sick are waking up! I can hear them shouting under the floor. That was you, wasn't it?",
           "if": "Basin done",
@@ -3575,6 +3608,7 @@
         "sex": 2,
         "alignment": 1
       },
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "face": "chimali",
       "sight": {"range": 7, "unless": "Met Chimali", "actions": [{"talk": true}]},
       "talk": [
@@ -3615,6 +3649,16 @@
           ]
         },
         {
+          "text": "Somebody trusts you, or you wouldn't have found us. I'm Chimali.",
+          "actions": [{"set": "Met Chimali"}],
+          "if": "Xicotencatl dead",
+          "answers": [
+            {"text": "  What made them sick?", "next": "ill"},
+            {"text": "  You're a wizard. Can't you stop it?", "next": "burn"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "So Xicotencatl trusts you. Then I will, too. I'm Chimali.",
           "actions": [{"set": "Met Chimali"}],
           "answers": [
@@ -3634,7 +3678,7 @@
         },
         {
           "id": "above",
-          "text": "Tectuktitlay's Crystal Garden. The high templar sleeps in there now! I wish I knew what he's guarding.",
+          "text": "Tectuktitlay's Crystal Garden. The high templar moved his bed in there! I wish I knew why.",
           "actions": [{"set": "Garden known"}],
           "answers": [
             {"text": "  How do we get up there?", "next": "up", "if": "Garden known"},
@@ -3683,7 +3727,10 @@
       ],
       "gear": {},
       "group": "Alliance",
-      "caught": {"actions": [{"say": "I could burn that hand to ash, and I think I will!"}]}
+      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
+      "caught": {
+        "actions": [{"say": "I could burn that hand to ash, and I think I will!"}, {"fight": ["self", "Alliance"]}]
+      }
     },
     {
       "at": [576, 1504, {"art": "grey-isles/cocoton", "base": 181}],
@@ -3725,6 +3772,7 @@
         "base ac": 8,
         "ac": 8
       },
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "face": "cocoton",
       "talk": [
         {
@@ -3745,7 +3793,8 @@
       ],
       "gear": {},
       "group": "Alliance",
-      "caught": {"actions": [{"say": "Take your hand out. Slowly."}]}
+      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
+      "caught": {"actions": [{"say": "Take your hand out. Slowly."}, {"fight": ["self", "Alliance"]}]}
     },
     {
       "at": [816, 1504, 257],
@@ -3785,6 +3834,7 @@
         "psp": 0,
         "max psp": 0
       },
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "face": "nauhyotl",
       "talk": [
         {"text": "I have nothing to say to you.", "if": "Nauhyotl shamed", "answers": [{"text": "Goodbye."}]},
@@ -3826,7 +3876,8 @@
       ],
       "gear": {},
       "group": "Alliance",
-      "caught": {"actions": [{"say": "Not that pocket! Leave it alone!"}]}
+      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
+      "caught": {"actions": [{"say": "Not that pocket! Leave it alone!"}, {"fight": ["self", "Alliance"]}]}
     },
     {
       "at": [416, 1472, 127],
@@ -3858,14 +3909,18 @@
         "CHA": 10,
         "base CHA": 10
       },
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "face": "sick-wizard",
       "talk": [
         {"text": "What day is it? Is there any soup?", "if": "Basin done", "answers": [{"text": "Goodbye."}]},
         {"text": "I had a spell for this. I can't remember how it starts.", "answers": [{"text": "Goodbye."}]}
       ],
       "gear": {},
-      "group": "Alliance",
-      "caught": {"actions": [{"say": "I'm too tired to stop you.... No, I'm not! Thief!"}]}
+      "group": "Sick",
+      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
+      "caught": {
+        "actions": [{"say": "I'm too tired to stop you.... No, I'm not! Thief!"}, {"fight": ["self", "Alliance"]}]
+      }
     },
     {
       "at": [448, 1520, 125],
@@ -3897,9 +3952,11 @@
         "CHA": 10,
         "base CHA": 10
       },
+      "killed": {"actions": [{"set": "Alliance gone"}, {"fight": "Alliance"}]},
       "gear": {},
-      "group": "Alliance",
-      "caught": {"actions": [{"say": "Cocoton! They're robbing the sick!"}]}
+      "group": "Sick",
+      "attacked": {"actions": [{"fight": ["self", "Alliance"]}]},
+      "caught": {"actions": [{"say": "Cocoton! They're robbing the sick!"}, {"fight": ["self", "Alliance"]}]}
     },
     {
       "at": [1040, 1040, {"art": "grey-isles/jaguar-warrior", "base": 272}],
@@ -3951,7 +4008,12 @@
         {
           "text": "Stop! Nobody goes into the Crystal Garden!",
           "answers": [
-            {"text": "  The queen is plotting against Tectuktitlay.", "next": "queen", "if": "Queen's wish"},
+            {
+              "text": "  The queen is plotting against Tectuktitlay.",
+              "next": "queen",
+              "if": "Queen's wish",
+              "unless": "Queen dead"
+            },
             {"text": "  Who's in there?", "next": "in"},
             {"text": "  Get out of our way.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
@@ -4133,7 +4195,12 @@
         {
           "text": "Who let you into this passage? The garden's shut!",
           "answers": [
-            {"text": "  The queen is plotting against Tectuktitlay.", "next": "queen", "if": "Queen's wish"},
+            {
+              "text": "  The queen is plotting against Tectuktitlay.",
+              "next": "queen",
+              "if": "Queen's wish",
+              "unless": "Queen dead"
+            },
             {"text": "  Who's in there?", "next": "in"},
             {"text": "  Get out of our way.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
@@ -4287,6 +4354,7 @@
         "spell set": 0,
         "psionic set": 0
       },
+      "killed": {"actions": [{"set": "Queen dead"}, {"clear": "Queen trusted"}]},
       "face": "tionaca",
       "sight": {"range": 8, "unless": "Met queen", "actions": [{"talk": true}]},
       "talk": [
@@ -4612,7 +4680,7 @@
               "text": "  The queen wants your basin gone.",
               "next": "tell",
               "if": "Queen's wish",
-              "unless": ["Queen betrayed", "Queen trusted"]
+              "unless": ["Queen betrayed", "Queen trusted", "Queen dead"]
             },
             {"text": "  Turn the bowl on him!", "next": "turn", "if": "Bowl known"},
             {"text": "  Get away from that thing!", "next": "fight"}
@@ -4626,7 +4694,7 @@
               "text": "  The queen wants your basin gone.",
               "next": "tell",
               "if": "Queen's wish",
-              "unless": ["Queen betrayed", "Queen trusted"]
+              "unless": ["Queen betrayed", "Queen trusted", "Queen dead"]
             },
             {"text": "  Turn the bowl on him!", "next": "turn"},
             {"text": "  Get away from that thing!", "next": "fight"}
@@ -4651,7 +4719,7 @@
           "actions": [
             {
               "when": {
-                "unless": ["Queen trusted", {"member": "Psionicist"}, {"member": "Preserver"}],
+                "unless": ["Queen trusted", "Bowl known", {"member": "Psionicist"}, {"member": "Preserver"}],
                 "actions": [
                   {"message": "You pull at the bowl, but it won't turn. There must be a trick to it!"},
                   {
@@ -4789,6 +4857,7 @@
                             {
                               "when": {
                                 "if": "Met Chimali",
+                                "unless": "Alliance gone",
                                 "actions": [
                                   {
                                     "when": {
@@ -4885,6 +4954,7 @@
                             {
                               "when": {
                                 "if": "Met Chimali",
+                                "unless": "Alliance gone",
                                 "actions": [
                                   {
                                     "when": {
@@ -5107,6 +5177,7 @@
         "CHA": 10,
         "base CHA": 10
       },
+      "killed": {"actions": [{"set": "Captives hurt"}]},
       "gear": {},
       "caught": {"actions": [{"say": "That money was for whoever got us out of here!"}]}
     },
@@ -5141,6 +5212,7 @@
         "CHA": 10,
         "base CHA": 10
       },
+      "killed": {"actions": [{"set": "Captives hurt"}]},
       "gear": {},
       "caught": {"actions": [{"say": "Get off me! I'm still wet from the washing!"}]}
     },
@@ -5175,6 +5247,7 @@
         "CHA": 10,
         "base CHA": 10
       },
+      "killed": {"actions": [{"set": "Captives hurt"}]},
       "gear": {},
       "caught": {"actions": [{"say": "I thought you came to help us!"}]}
     },
@@ -5210,8 +5283,14 @@
         "base CHA": 10
       },
       "face": "garden-captive",
+      "killed": {"actions": [{"set": "Captives hurt"}]},
       "sight": {"range": 7, "actions": [{"talk": true}]},
       "talk": [
+        {
+          "text": "You're no better than the priests! Stay back!",
+          "if": "Captives hurt",
+          "answers": [{"text": "Goodbye."}]
+        },
         {
           "text": "Are the priests gone? Both of them? Then we're going! Which way?",
           "if": {"gone": "Moon priests"},
@@ -5236,7 +5315,7 @@
               "text": "  Behind the kitchen. Friends will hide you.",
               "next": "hide",
               "if": "Met Chimali",
-              "unless": "Basin carried"
+              "unless": ["Basin carried", "Alliance gone"]
             },
             {"text": "Wait here. Goodbye."}
           ]

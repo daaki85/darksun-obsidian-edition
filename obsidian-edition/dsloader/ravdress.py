@@ -325,7 +325,7 @@ def small_chunks(sources: Sources) -> gff.Chunks:
 # Sequel types no pair gives a Shattered Lands type, by hand: its bracers (the Loader's Bracers of Defense picture,
 # ravicons), its belt, its helms, the spells' weapons (spritegear.SPELL_WEAPONS': Shillelagh 28, Spiritual Hammer 30;
 # Flame Blade 29)
-GEAR_FIXES = {20: game.BRACERS_TYPE, 15: 42, 56: 109, 62: 14, 90: 28, 95: 30, 47: 29}  # (62: the brigandine legs, as
+GEAR_FIXES = {20: game.BRACERS_TYPE, 15: 42, 56: 109, 62: 14, 83: 88, 90: 28, 95: 30, 47: 29}  # (83: Tanelyv's chest; 62: the brigandine legs, as
 # the sequel's 1-5 are SL's arm pieces, 30-34 its chest pieces and 63-66 its leg pieces by the pairs)
 GLOW_OF = {"fire": 0, "green": 1, "violet": 2, "blue": 3}  # (ravshine.COLOUR's names: spritegear's *_GLOW)
 

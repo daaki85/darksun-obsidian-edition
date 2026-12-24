@@ -14,6 +14,10 @@ The key (`key`) is made from:
   roster and saves left out, which the game writes as it is played and no copy is made from);
 - whatever else the caller gives (the switches, the copy's name, the other game's folder).
 
+Shattered Lands' new areas are built into its finished copies (areas.install), so none of them is as its own
+record says at the next start: that start's copies are kept together (`all_kept`, `note_all`), by one record of
+every one of them.
+
 A copy whose record is wrong or missing, or a record file that can't be read, is simply built again."""
 
 import hashlib
@@ -174,3 +178,22 @@ def built(dest: str, made_from: str, build: Callable[[], Any]) -> Any:
     result = build()
     note(dest, made_from, result)
     return result
+
+
+def all_kept(folder: str, name: str, made_from: str, copies: Iterable[str]) -> Tuple[bool, Any]:
+    """Whether FOLDER's COPIES are all as the start recorded under NAME left them, built from key MADE_FROM
+    (one it had not made still not there), and the result recorded with them."""
+    record = _read(folder).get(name)
+    if not isinstance(record, dict) or record.get("key") != made_from or "result" not in record:
+        return False, None
+    if record.get("stamps") != {c: file_stamp(os.path.join(folder, c)) for c in copies}:
+        return False, None
+    return True, record["result"]
+
+
+def note_all(folder: str, name: str, made_from: str, copies: Iterable[str], result: Any) -> None:
+    """FOLDER's COPIES as they are now recorded under NAME as built from key MADE_FROM, with RESULT."""
+    records = _read(folder)
+    records[name] = {"key": made_from, "result": _plain(result),
+                     "stamps": {c: file_stamp(os.path.join(folder, c)) for c in copies}}
+    _write(folder, records)
