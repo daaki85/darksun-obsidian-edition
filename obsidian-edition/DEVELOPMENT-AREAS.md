@@ -1208,7 +1208,7 @@ a way out when all answers are conditional.
 | `walk 61 60` | The creature walks to that square. Only in its own talk or scripts. |
 | `if quantity 1011 >= 3` | True when the party carries that many of the item. `count` is for the layout's own counters. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
-| `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. |
+| `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. The game keeps the frame shown, and squares unblocked, across other maps and through a save and load, so toggle once when the thing opens, never again on arrival (four doors on the Isles shut themselves on every second visit until the bug hunt of 2026-12-24). |
 | `unblock 96 66`, `block 96 66` | Open or shut a square of this map for walking and sight. |
 | `when if Promised` ... `else` ... `end` | Run the rows inside only when the tests hold, and the rows after `else` when they don't. Indent the rows inside. Stack `if` and `unless` rows right under `when` for more tests. Blocks can nest. Give and take items outside a block. |
 | `offer 1500, 1500` ... `else` ... `end` | Only in a talk. Give all these items (up to 4) and run the rows inside, or, if the speaker's pack can't hold them all, give none and run the rows after `else`. The `else` must be there. |

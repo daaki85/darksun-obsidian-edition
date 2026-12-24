@@ -2690,7 +2690,6 @@
     "Face one": {"number": 177, "bit": 8},
     "Face two": {"number": 177, "bit": 9},
     "Scratches": {"number": 177, "bit": 10},
-    "Mirror shown": {"number": 177, "bit": 11},
     "Ruler fight": {"number": 177, "bit": 12},
     "Felt it": {"number": 177, "bit": 13},
     "Saw the glass": {"number": 177, "bit": 14},
@@ -3018,7 +3017,6 @@
               "actions": [{"message": "The glass is as clear as air now."}],
               "else": [
                 {"set": "Mirror passed"},
-                {"set": "Mirror shown"},
                 {"toggle": [119, 64]},
                 {"unblock": [118, 64]},
                 {"unblock": [119, 64]},
@@ -3190,7 +3188,7 @@
     {"at": [1244, 485, 9579], "loot": [1404]}
   ],
   "triggers": [
-    {"rect": [117, 5, 4, 1], "actions": [{"clear": "Mirror shown"}, {"move": [12, 64, 24]}]},
+    {"rect": [117, 5, 4, 1], "actions": [{"move": [12, 64, 24]}]},
     {
       "rect": [116, 16, 5, 1],
       "unless": "Scratches",
@@ -3343,18 +3341,6 @@
       ]
     },
     {
-      "rect": [117, 61, 5, 1],
-      "if": "Mirror passed",
-      "unless": "Mirror shown",
-      "actions": [
-        {"set": "Mirror shown"},
-        {"toggle": [119, 64]},
-        {"unblock": [118, 64]},
-        {"unblock": [119, 64]},
-        {"unblock": [120, 64]}
-      ]
-    },
-    {
       "rect": [113, 67, 13, 1],
       "if": "Caught out",
       "unless": "Ruler fight",
@@ -3390,7 +3376,7 @@
         {
           "when": {
             "if": "Ruler fallen",
-            "actions": [{"clear": "Mirror shown"}, {"move": [12, 64, 24]}],
+            "actions": [{"move": [12, 64, 24]}],
             "else": [
               {"message": "'Leaving?' a voice says behind you. 'You came all this way to see me.'"},
               {"move": [21, 107, 81]}

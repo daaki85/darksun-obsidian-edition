@@ -6083,6 +6083,18 @@
           ]
         },
         {
+          "text": "Our young came home over the silt. They say unscaled ones opened the cages. Was it you?",
+          "if": "Pens freed",
+          "unless": "Young home",
+          "answers": [
+            {
+              "text": "  It was us.",
+              "next": 14,
+              "actions": [{"set": "Young home"}, {"message": "The party gains 1,000 experience points!"}, {"xp": 1000}]
+            }
+          ]
+        },
+        {
           "text": "The tribe is mine to guide now. The spirits are quiet.",
           "if": "Relic given",
           "answers": [
@@ -6125,24 +6137,12 @@
             {
               "text": "  Your lane guard is sitting by your fire.",
               "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
-              "unless": "Two warriors",
+              "unless": ["Two warriors", {"gone": "Fire mask"}],
               "next": 16
             },
             {"text": "Goodbye."}
           ],
           "unless": ["Dirssa unmasked", "Pens freed", "Young dead"]
-        },
-        {
-          "text": "Our young came home over the silt. They say unscaled ones opened the cages. Was it you?",
-          "if": "Pens freed",
-          "unless": "Young home",
-          "answers": [
-            {
-              "text": "  It was us.",
-              "next": 14,
-              "actions": [{"set": "Young home"}, {"message": "The party gains 1,000 experience points!"}, {"xp": 1000}]
-            }
-          ]
         },
         {
           "text": "Sit at the fire, friends. What do you need?",
@@ -6158,7 +6158,7 @@
             {
               "text": "  Your lane guard is sitting by your fire.",
               "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
-              "unless": "Two warriors",
+              "unless": ["Two warriors", {"gone": "Fire mask"}],
               "next": 16
             },
             {
@@ -6190,7 +6190,7 @@
             {
               "text": "  Your lane guard is sitting by your fire.",
               "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
-              "unless": "Two warriors",
+              "unless": ["Two warriors", {"gone": "Fire mask"}],
               "next": 16
             },
             {"text": "Goodbye."}
