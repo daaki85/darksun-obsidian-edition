@@ -3540,7 +3540,7 @@
               "unless": "Crawlway open",
               "actions": [
                 {
-                  "message": "The old ghost's lamp goes out. Down the tunnel, five others flicker, as if waiting to be touched."
+                  "message": "The old ghost's lamp goes out. Five others still glow along the tunnel, as if waiting to be touched."
                 }
               ]
             }

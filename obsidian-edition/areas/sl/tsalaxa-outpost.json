@@ -3929,7 +3929,7 @@
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
-              "text": "  The Druid's dead. The cure needs him, too.",
+              "text": "  The Druid's dead. The cure won't last.",
               "next": 66,
               "if": [{"has": {"item": "cure"}}, "Druid dead"]
             },
@@ -4541,7 +4541,7 @@
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
-              "text": "  The Druid's dead. The cure needs him, too.",
+              "text": "  The Druid's dead. The cure won't last.",
               "next": 66,
               "if": [{"has": {"item": "cure"}}, "Druid dead"]
             },
@@ -5445,7 +5445,7 @@
           ]
         },
         {
-          "text": "That thing is dead, and I pay what I owe. My husband kept this iron shield over his bed. Take it.",
+          "text": "Take my husband's iron shield. He kept it over his bed. You killed the thing that took him, and I pay what I owe.",
           "actions": [
             {
               "offer": {

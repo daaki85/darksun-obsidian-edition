@@ -294,7 +294,8 @@ the living quarters and the house's black banner with yellow eyes.
 The skimmers follow *Dragon Kings*, pp. 33–34, *City by the Silt Sea*,
 pp. 21–22, and *Dragon Magazine* 237, pp. 23–28. Olom and driftweed follow *Valley of Dust and Fire*, p. 9. The sinkhole
 uses the blackwash description in *City by the Silt Sea*, p. 24.
-The ssurran reference is *Terrors Beyond Tyr*, p. 103. The trader's
+The ssurran reference is *Terrors Beyond Tyr*, p. 103, and the belgoi that the house's guard would sooner let in is
+in the *Dark Sun Boxed Set* (1991), *Rules Book*, p. 87. The trader's
 stall reserves the place for the relic from *Psionic Artifacts of
 Athas*, p. 65. All references are AD&D 2nd edition.
 

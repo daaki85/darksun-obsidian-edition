@@ -6028,7 +6028,7 @@
           ]
         },
         {
-          "text": "The giants' isle, if your business there is worth a rock through my sail. And the black ruins, but I never liked the look of them.",
+          "text": "There's the giants' isle, but you'd have to talk me into it. And the black ruins. I never liked the look of them.",
           "answers": [
             {"text": "  How do we get to the Druid?", "unless": "Reached the grove", "next": 15},
             {"text": "  What brought the lady here?", "unless": "Heir home", "next": 16},
@@ -6531,7 +6531,7 @@
           ]
         },
         {
-          "text": "Alive.... Don't mind me, it's only the smoke. If his mother needs me, no healer could cure him. So a shapechanger bit him! There's one in that house!",
+          "text": "Alive.... Don't mind me, it's only the smoke. His mother would never need me for a fever. It has to be a shapechanger's bite! Then there's one in that house!",
           "actions": [{"set": "Told about the boy"}],
           "answers": [
             {
@@ -6563,7 +6563,7 @@
           ]
         },
         {
-          "text": "Dead.... A shapechanger bit him, then! I know the cure for that. And I was here all this time, talking to the trees.",
+          "text": "Dead.... That sounds like a shapechanger's bite. I know the cure for that! And I was here all this time, talking to the trees.",
           "actions": [{"set": "Told about the boy"}, {"set": "Told the boy died"}],
           "answers": [
             {
@@ -6959,7 +6959,7 @@
           ]
         },
         {
-          "text": "By skimmer, the same way you came. Your pilot won't like it. The giants throw rocks at every sail.",
+          "text": "By skimmer, the same way you came. Expect a few holes in your sail. The giants throw rocks at every one they see.",
           "answers": [
             {
               "text": "  What if the giants don't call us?",
@@ -7695,7 +7695,7 @@
       "group": "Boy",
       "talk": [
         {
-          "text": "I'd only just found my father, and you killed him!",
+          "text": "All my father ever did was grow thorns, and you killed him!",
           "if": "Druid dead",
           "answers": [{"text": "Goodbye."}]
         },

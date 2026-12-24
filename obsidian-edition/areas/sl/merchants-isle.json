@@ -6267,7 +6267,7 @@
           ]
         },
         {
-          "text": "I know what you did to the lady's family. Get away from my skimmer.",
+          "text": "I sail for the big house, and I know who you killed. Get away from my skimmer.",
           "unless": ["Plea heard", "Signet given"]
         },
         {
@@ -6304,7 +6304,7 @@
           ]
         },
         {
-          "text": "We left the boy on the Druid's isle, and I don't like it. The lady's going to ask me if he's met his father.",
+          "text": "We left the boy on the Druid's isle, and I don't like it. The lady's going to ask me who's looking after him.",
           "if": "Boy ashore",
           "unless": "Heir home",
           "answers": [
@@ -6426,7 +6426,7 @@
           ]
         },
         {
-          "text": "He took a skimmer out, and his sail went toward the black ruins. I've seen a ssurran go that way, too. His tribe should know why.",
+          "text": "The last I saw of him, his sail was going toward the black ruins. A ssurran went that way once, on foot. His tribe would know why.",
           "answers": [
             {"text": "  What are the black ruins?", "unless": "Relic given", "next": 20},
             {"text": "  Tell us about the isles.", "next": 16},
@@ -6646,7 +6646,7 @@
                               "unless": "Night",
                               "actions": [
                                 {
-                                  "message": "The gate hangs open. Half the guards have left since the lady died, and nobody asks who comes in."
+                                  "message": "The lady's death has the whole house in an uproar. The gate hangs open, and nobody asks who comes in."
                                 },
                                 {"set": "Let in"},
                                 {"move": [24, 63, 61]}

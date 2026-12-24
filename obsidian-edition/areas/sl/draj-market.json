@@ -4442,7 +4442,7 @@
           ]
         },
         {
-          "text": "Cuetzal's dead, and he never missed a night at the Headless Giant! Do you know how many jars that is, at two ceramic each?",
+          "text": "Cuetzal's dead, and he never missed a night here! Do you know how many jars that is, at two ceramic each?",
           "if": "Cuetzal dead",
           "answers": [
             {"text": "  How many?", "next": "how-many"},
