@@ -1266,7 +1266,7 @@ to check the clear approach to the seat.
 - **Talk menus** (WHAT DO YOU SAY?): click the line, or press a number key: 1-5 choose the line at
   once, as the manual says (`xdotool key --window $W 2` chose Kurzak's second line, 5 his Goodbye).
   **A menu shows ten replies at most**; the eleventh on can't be reached ([log](logs/2026-12-22-kurzak-weapons.md), with
-  where to click Kurzak from `pens-kurzak-door`). **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a
+  where to click Kurzak from `pens-kurzak-door`; no line of sight: [from 1560, 472](logs/2026-12-24-kurzak-stone-pick.md#learned)). **6 does nothing**: Kurzak's Goodbye, his sixth line, takes the down arrow at 311,187 and then a
   click on it at 30,189. The game's talk key table, DSUN.EXE 7DDB0h: 1-5, Y, N, Up, PgUp, Down,
   PgDn; the Loader takes none of them ([an earlier note said they did
   nothing](HISTORY.md#message-boxes-and-yesno-questions)). The list scrolls: its down arrow is at
