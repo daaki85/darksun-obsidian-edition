@@ -897,3 +897,11 @@ class Crossing(unittest.TestCase):
         # doesn't fire on the square a party arrives on.
         crawl = self.staged["triggers"][-1]
         self.assertEqual(crawl["actions"][-1], {"move": [36] + layout["arrivals"][0]})
+
+    def test_no_two_triggers_share_a_rectangle(self):
+        # The game keeps one box trigger a rectangle, so the other would never run (the giants' cove, 2026-12-24).
+        for path in sorted((MOD / "areas").glob("*/*.json")):
+            layout = json.loads(path.read_bytes())
+            rects = collections.Counter(tuple(t["rect"]) for t in layout.get("triggers", []) if "rect" in t)
+            with self.subTest(area=path.name):
+                self.assertEqual([r for r, n in rects.items() if n > 1], [])
