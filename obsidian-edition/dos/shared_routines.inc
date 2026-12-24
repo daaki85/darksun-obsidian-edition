@@ -829,12 +829,7 @@ map_key:
 ; The release has to go too: over DONE, still held down in its own books, it counted as another click.
 ; With none there while a new character's picks are asked (PICK_HELD: between two windows) no press is the
 ; game's. Others kept.
-%macro SHARED_pick_mouse 0
-pick_mouse:
-        call tail_go            ; (the tail's: PICK_MOUSE_FAR)
-        dw pick_mouse_far
-        ret
-%endmacro
+; (PICK_MOUSE itself is each helper's own: how it gets to the tail differs)
 
 WIN_ID     equ 0x08
 WIN_X      equ 0x96

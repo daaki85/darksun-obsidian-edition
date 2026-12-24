@@ -26438,7 +26438,11 @@ panel_mouse:
         and bx, ~LEFT
 .ret:   ret
 
-        SHARED_pick_mouse
+; PICK_MOUSE: a press beside a pick window isn't the game's (its words are in shared_routines.inc)
+pick_mouse:
+        call tail_go            ; (the tail's: PICK_MOUSE_FAR)
+        dw pick_mouse_far
+        ret
 
 ; PANEL_DRAW: the picture into the page on show, a plane at a time (registers kept)
 panel_draw:
