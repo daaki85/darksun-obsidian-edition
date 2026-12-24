@@ -70,3 +70,16 @@ SL, DOSBox, save `temple-saved` (Cromwell, Balthbeorn, Finster, Cenna). Times UT
 - 13:03 New build: 'hall-ruler' over the Druid's isle, then row 8 (later clock, 20,318 XP more for Gerakis) over it: not a line in the log, XP on the sheets as saved (no bonus).
 - 13:05 Row 8, the old pilot's ride ruins to giants, as at 12:33: record 33 is Celgor's again, not on the map; no line about his gear or Cermak's, no level told again, Cermak's armor in the worn list, staff and sling held.
 - Not played: the matriarch after the giants were fought; "Caught out" roads.
+
+## A bed at the shaman's fire (true UTC times)
+
+- 15:29 SAVQ04-village-arrival loaded: village by day, none of the trust flags.
+- 15:31 SAVQ03, on foot from the merchants' isle (36, 119,58) over the shallows into the village by night (real exit): fire hunter at 83,48, lane watch. Fire used: 'The hunters keep their eyes on you...', twice; Look says 'Fire equipment' (as every fire).
+- 15:36 'Pens freed' by hand (n164 bit 7), the rest real: the shaman's 'Was it you?', 'It was us.', 1,000, 'Then the tribe owes you. Eat with us, and sleep by my fire.' The fire asks; No: clock 299800 as before; Yes: 328600 (8 hours), 'Script: the party rests', +8 to +9 HP each.
+- 15:38 A second rest at once: 357400, 11:17 by day, HP full. Colours go to day a tick later; the fire hunter still sits there by day and lane watch 14,57 stands (they go when the party crosses the dusk lanes, row 37 or column 38).
+- 15:39 'Fire mask' talked to ('Leave me. I am watching the fire.'), slept beside him 19:17 to 03:17: he stays, and the shaman's 'Your lane guard is sitting by your fire.' is there after the rest; he runs at her, a doppelganger, dead in a round, 100 XP each.
+- 15:42 Shaman struck by the party (HP 600 by edit) with trust won: in the fight, on a member's own turn, the fire still asks; Yes: 'NO RESTING DURING COMBAT', clock unchanged. With Computer Control on, the eye opens nothing.
+- 15:46 Only 'Relic given' (n178 bit 11, by hand): asks. Only 'Pact' (n189 bit 12, by hand): asks. 'Village roused' with 'Pact': 'You can't rest here, after what you did to the tribe.'
+- 15:48 Words: by day nobody but the shaman is at the fire, so 'The hunters make room for you' isn't true; and with the cages opened but the shaman not told, 'The hunters keep their eyes on you' goes against a hunter's 'I know your smell now, and I will not hunt you.' Both rewritten.
+- 15:48 New words (82bdcb83), game rebuilt, village save of 15:33 again: refusal, ask, two sleeps to 11:17, HP full, the light day. On foot over column 38: hunter and lane watch gone. Slept 11:18 to 19:18: night, nobody new; over column 38 again: both there.
+- 15:56 A villager really struck ('Hunters! The unscaled are killing us!', n172 bit 7), the fight won (foes 1 HP by edit), 'Pact' set by hand: the fire says 'You can't rest here, after what you did to the tribe.'. SAVQ09 is now the village by night (before any flag); round 5's own is in old/r5saves.

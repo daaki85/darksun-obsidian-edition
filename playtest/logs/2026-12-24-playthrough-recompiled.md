@@ -78,3 +78,15 @@ not played: Chatkcha fire kill, caught pickpocket, Draj golem, Isles casters, wi
 an empty file named 83h 'X' 14h appears in the game folder 2 s after each startat --rav jump on Recompiled (14:13, 14:22, 14:27); none in the DOSBox players' folders
 startat --rav: the dragon picture stays; Escape, then CANCEL, shows the map
 - 14:35 end; no pickpocket, Chatkcha, Wake creation or rest, wide creation
+
+## Round 5 (box-E-5)
+
+- 14:44 Shapechangers' ruler (A's save before the ruler, Recompiled 4:3): his talk, 'We've heard enough.', ruler and five doppelgangers; party at 250 HP by edit, Computer Control: beaten in 10 rounds, title menu; no missing function
+- 15:00 15:01 same fight, party's casters: Hold Person refused on a Doppelganger ('a creature, not a person'), Entangle by K'ratchek over the hall, Ruler and three Doppelgangers stuck, saves told: good
+- 15:04 15:05 Ruler killed (foes 1 HP by edit), 8 rounds 6 kills; no missing function
+- 15:07 15:08 golem (C's bowl-ready save, Basin done by flag): 10,000 XP, the stair message, golem and two guards walk up and stand 3 squares off, no fight begins (fight_on 0)
+- 15:12 15:12 the same steps on DOSBox: no fight either
+- 15:14 golem third load: the sword on the golem gives the red sign, no fight can be started by hand; under the pointer his whole figure goes flat black (seen once). Heart not reached
+- Wake (14:42 to 15:11, dsun wide 1290x753): half-elf Fighter/Preserver Kornec (9 spells, P-Kinesis power, pick) and human Gladiator Hamonde (4 powers, pick / long sword / axe) made; both in the roster after a defeat and after the program was started again, added, START GAME
+- Wake: maximum PSP rises in play: Kornec 0 to 24, Hamonde 24 to 52, Borzak 30 to 58, in the second fight, again after a restart; not again in a third jump. 'Ring Armor is left behind' told three times at DONE
+- Wake: party beaten once in the street fight (defeat window, title menu); my click hit QUIT once; rest not reached (Reyhan not in his room after the Draxans' fight there)

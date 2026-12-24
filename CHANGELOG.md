@@ -82,6 +82,13 @@ on (#1533). Creatures that share a list of spells keep its number when their ord
 list (#1535). **Fixed: the Loader** (Shattered Lands): a villagers' script of somebody else's that ends right after the warning about the
 well is left alone; it stopped the script patches with an error (#1538).
 
+**A bed at the shaman's fire, and a golem that breaks into stone** (Shattered Lands, branch `claude/golem-rubble-shaman-fire`, the user's picks).
+**New: Grey Isles**: once the ssurran tribe trusts the party (its young brought home, its relic taken or the pact made), it can sleep eight hours at
+the shaman's fire. **Changed: City of Draj**: the obsidian golem falls to a heap of black stone that holds its heart, and no longer leaves the
+game's red body (object 4231, `champions.RUBBLE`; DSCLOG names it, and it goes with the bodies as the party leaves). **Fixed: City of Draj**: the
+Jaguar Warriors who step in front of the party say so once, not again in the middle of the fight. **Fixed: the Loader**: the item watch no
+longer reports an item gone while the game frees the area just left.
+
 **Both games played through before 2.22.0** (both games but where one is named, branches `claude/playthrough-fixes` and
 `claude/playthrough-round-two`; the first part is pull request #1536). **Fixed: the Loader**: a person gone from the map kept a record whose
 item lists the game had given to somebody else, and the Loader moved that gear as theirs: an Arena Guard's loot could then go round without end,
