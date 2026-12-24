@@ -3135,11 +3135,27 @@
             "else": [
               {
                 "when": {
-                  "ask": "The grate leads down to the sewers. Do you climb down?",
-                  "actions": [
-                    {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
-                    {"when": {"unless": {"gone": "Crowd"}, "actions": [{"leave": "Crowd"}]}},
-                    {"move": [40, 121, 41]}
+                  "unless": {"gone": "Ydris's men"},
+                  "actions": [{"fight": "Ydris's men"}],
+                  "else": [
+                    {
+                      "when": {
+                        "unless": {"gone": "Last patrol"},
+                        "actions": [{"fight": "Last patrol"}],
+                        "else": [
+                          {
+                            "when": {
+                              "ask": "The grate leads down to the sewers. Do you climb down?",
+                              "actions": [
+                                {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                                {"when": {"unless": {"gone": "Crowd"}, "actions": [{"leave": "Crowd"}]}},
+                                {"move": [40, 121, 41]}
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
                   ]
                 }
               }
