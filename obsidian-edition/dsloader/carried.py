@@ -207,10 +207,11 @@ def edited(obj: int, dos: Optional[str] = None) -> List[str]:
     from . import areaitems, areanumbers, launch
     dos = dos or launch.DOS_DIR
     item = areaitems.read(dos, "sl").get("active", {}).get(str(obj))
-    if not isinstance(item, dict) or obj >= areaitems.OBJECT_FIRST:
+    slot = item.get("slot") if isinstance(item, dict) else None
+    if slot is None or obj == areaitems.OBJECT_FIRST + slot:  # (a new item: the game has some past it, the Light of Dawn 30008)
         return []
     return [f"{area}/{key}" for area, kinds in areanumbers.load(dos, "sl").maps.items()
-            for key, slot in kinds.get(areanumbers.ITEM, {}).items() if slot == item.get("slot")]
+            for key, n in kinds.get(areanumbers.ITEM, {}).items() if n == slot]
 
 
 def _item(objects, n) -> Optional[bytes]:

@@ -79,6 +79,11 @@ sequel's leather shield, of AC 1, so its wearer lost a point of AC. It has an it
 last row of the Loader's table), and a party taken across again has its shield made anew. Every worn item now keeps its AC. Seen in both games. No
 helper change.
 
+**Check area knows every changed item** (area editor, branch `claude/edited-item-conditions`, issue #1576)
+
+- A Wake map that asks for a Shattered Lands item by its number is warned when a map of yours changed that item. The
+  warning never came for items with high numbers, such as the Light of Dawn.
+
 **A map left out keeps no shared item** (your own maps, both games, branch `claude/rejected-map-item-slot`, issue #1572)
 
 - A map that couldn't be built kept the number of each quest item it shares with other maps. With all 300 given out,
