@@ -6462,7 +6462,7 @@
     {
       "rect": [58, 74, 6, 1],
       "if": ["Hired", "Night"],
-      "unless": ["Raid started", "Raid fought"],
+      "unless": ["Raid started", "Raid fought", "Pens freed"],
       "actions": [
         {"set": "Raid started"},
         {"sound": 26},

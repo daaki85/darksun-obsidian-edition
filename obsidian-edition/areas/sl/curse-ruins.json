@@ -7027,7 +7027,6 @@
     "Obelisk fight": {"number": 176, "bit": 1},
     "Tomb opened": {"number": 176, "bit": 2},
     "Door opened": {"number": 176, "bit": 3},
-    "Door shown": {"number": 176, "bit": 4},
     "Fire taken": {"number": 176, "bit": 5},
     "West yard": {"number": 176, "bit": 6},
     "East yard": {"number": 176, "bit": 7},
@@ -7071,17 +7070,14 @@
           "answers": [
             {
               "text": "  The Druid's isle.",
-              "actions": [{"clear": "Door shown"}, {"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
             },
             {
               "text": "  The giants' isle.",
               "if": "Flower wanted",
-              "actions": [{"clear": "Door shown"}, {"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
+              "actions": [{"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
             },
-            {
-              "text": "  Back to the merchants' isle.",
-              "actions": [{"clear": "Door shown"}, {"move": [49, 66, 49]}]
-            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
             {"text": "Goodbye."}
           ]
         },
@@ -7090,17 +7086,14 @@
           "answers": [
             {
               "text": "  The Druid's isle.",
-              "actions": [{"clear": "Door shown"}, {"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
             },
             {
               "text": "  The giants' isle.",
               "if": "Flower wanted",
-              "actions": [{"clear": "Door shown"}, {"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
+              "actions": [{"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
             },
-            {
-              "text": "  Back to the merchants' isle.",
-              "actions": [{"clear": "Door shown"}, {"move": [49, 66, 49]}]
-            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
             {
               "text": "  We'll wait here a while.",
               "unless": "Ruler fallen",
@@ -7182,7 +7175,6 @@
                           "if": "Starlight",
                           "actions": [
                             {"set": "Door opened"},
-                            {"set": "Door shown"},
                             {"toggle": [64, 20]},
                             {"unblock": [63, 20]},
                             {"unblock": [64, 20]},
@@ -7697,7 +7689,7 @@
     {"at": [1600, 1113, 9948], "loot": [1510]}
   ],
   "triggers": [
-    {"rect": [64, 89, 2, 1], "actions": [{"clear": "Door shown"}, {"move": [49, 66, 49]}]},
+    {"rect": [64, 89, 2, 1], "actions": [{"move": [49, 66, 49]}]},
     {
       "rect": [52, 83, 22, 1],
       "unless": "Landed",
@@ -7756,23 +7748,7 @@
         {"reveal": ["Daughter", "Masks"]}
       ]
     },
-    {
-      "rect": [60, 23, 9, 1],
-      "if": "Door opened",
-      "unless": "Door shown",
-      "actions": [
-        {"set": "Door shown"},
-        {"toggle": [64, 20]},
-        {"unblock": [63, 20]},
-        {"unblock": [64, 20]},
-        {"unblock": [65, 20]}
-      ]
-    },
-    {
-      "rect": [63, 20, 3, 1],
-      "if": "Door opened",
-      "actions": [{"clear": "Door shown"}, {"move": [21, 118, 12]}]
-    }
+    {"rect": [63, 20, 3, 1], "if": "Door opened", "actions": [{"move": [21, 118, 12]}]}
   ],
   "encounter": [
     {"visit": "Street roll", "every": true, "unless": "Night", "chance": 35, "group": "Street spawn"},
