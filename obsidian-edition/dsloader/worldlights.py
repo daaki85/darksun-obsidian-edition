@@ -1,7 +1,7 @@
 """Light profiles for live map things, indexed by the picture the game is drawing, and which things stand
 in a light (LIT: the profile byte's top bit, the helpers' NIGHT_HIT reads it)."""
 import struct
-from typing import Set, Tuple
+from typing import Dict, Set, Tuple
 from . import game, npclights, rings, ssiart
 
 # A profile and the distance below the top of the sprite to its flame, wick or coals.
@@ -114,10 +114,11 @@ def profiles(gd, ravager, *, daytime_sky=None):
     return bytes(lights)
 
 
-LIT = 0x80  # (a profile's kind byte: the thing stands in a light; the kinds are 1-5)
+LIT = 0x80  # (a profile's kind byte: the thing stands in a light; the kinds are 1-8)
 DARKNESS = 6  # (a continual darkness lantern's kind)
 IN_DARK = 0x40  # (... the thing stands in magical darkness: the helpers' IN_THE_DARK)
 CONTINUAL = 3  # (continual light: the coin's, the lantern's, the psionic orb's)
+COOL_TORCH, COOL_LANTERN = 7, 8  # (kinds 1 and 2 in the coin's blue-white: gearlight.py's)
 DARK_RADIUS = 60  # (the coin's: Daaki's, 2026-12-22)
 RADII = (30, 44, 60, 18, 24)  # (each kind's outer radius: dos/light_sizes.inc's, read from the helper when it has them)
 
@@ -140,6 +141,14 @@ def reaches(centre_, point) -> bool:
     return dy < r and abs(x - cx) <= min(r - dy // 2, 2 * (r - dy))
 
 
+CARRIED = (1, 2, CONTINUAL, DARKNESS, COOL_TORCH, COOL_LANTERN)  # (the kinds a party member can carry)
+
+
+def reach(radii=RADII) -> Dict[int, int]:
+    """{each kind: its outer radius}, RADII those of kinds 1 to 5."""
+    return {**dict(enumerate(radii, 1)), DARKNESS: DARK_RADIUS, COOL_TORCH: radii[0], COOL_LANTERN: radii[1]}
+
+
 def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii):
     """(the lights' [(kind, (x, y, radius))], a map thing's point): a party member's light at its feet 8 above,
     as the helpers centre it, a map light's or a bearer's own."""
@@ -150,11 +159,11 @@ def _scene(gd, ravager: bool, world: bytes, equipped: bytes, radii):
     def place(thing):
         x, y = struct.unpack_from("<hh", data, thing * size + layout.feet)
         return x, y - 8
-    sizes = {**dict(enumerate(radii, 1)), DARKNESS: DARK_RADIUS}
-    out = [(equipped[t], place(t) + (sizes[equipped[t]],)) for t in range(4) if equipped[t] in (1, 2, 3, DARKNESS)]
+    sizes = reach(radii)
+    out = [(equipped[t], place(t) + (sizes[equipped[t]],)) for t in range(4) if equipped[t] in CARRIED]
     for t in range(COUNT):
         kind = world[2 * t] & ~(LIT | IN_DARK)
-        if 1 <= kind <= DARKNESS:
+        if kind in sizes:
             out.append((kind, centre(data, t, (kind, world[2 * t + 1]), ravager) + (sizes[kind],)))
     return out, place
 

@@ -75,11 +75,14 @@ class Town:
         self.walls -= found
 
     def opening(self, edges):
-        """The wall squares a doorway drawn as this box takes out. The box may lie on the wall's face."""
+        """The wall squares a doorway drawn as this box takes out. The box may lie on the wall's face or its side."""
         west, north, east, south = edges
         across = {(x, y) for x, y in self.walls if west <= x <= east and north - HEIGHT <= y <= south
                   and ((x-1, y) in self.walls or (x+1, y) in self.walls)}
         down = {(x, y) for x, y in self.walls if west <= x <= east and north <= y <= south} - across
+        if not across and not down:  # only the foot or a side of a wall down the map
+            down = {(x, y) for x, y in self.walls if west - 1 <= x <= east + 1 and north - HEIGHT <= y <= south
+                    and (x-1, y) not in self.walls and (x+1, y) not in self.walls}
         found = set()
         if across and not (down and south - north > east - west):
             for y in {y for _, y in across}:

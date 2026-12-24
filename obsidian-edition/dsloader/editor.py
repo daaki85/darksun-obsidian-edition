@@ -581,8 +581,7 @@ class Editor:
         if not self.layout or self.neighbour:
             self.status.set("Open the area you want to test first.")
             return
-        self.pieces.drop()
-        self.put_down()
+        self.let_go()
         self.testing = True
         self.ask("Test from here. Click the square where the party should start. Escape to go back.")
 
@@ -824,8 +823,7 @@ class Editor:
         return ("outside", "leave") if self.neighbour else ("inside", "enter")
 
     def flip(self):
-        self.testing = False
-        self.put_down()
+        self.let_go()
         self.neighbour = not self.neighbour
         self.selected = None
         self.draw()
@@ -1086,6 +1084,7 @@ class Editor:
         inputs["from"].focus_set()
 
     def switch(self, mode):
+        self.let_go()
         self.mode.set(mode)
         self.tools()
 
@@ -1124,15 +1123,20 @@ class Editor:
         if self.drawing:
             self.drawing.stop()
 
+    def let_go(self):
+        """Another tool was chosen: the next click on the map is no longer for the one that had it."""
+        self.testing = False
+        if self.pieces.carried:
+            self.pieces.drop()
+        self.put_down()
+
     def draw_with(self, tool):
         if not self.layout or self.neighbour:
             self.status.set("Open the area you want to draw on first.")
             return
         if self.view.on:
             self.view.toggle()
-        self.testing = False
-        self.pieces.drop()
-        self.put_down()
+        self.let_go()
         try:
             return tool.choose(ERRORS)
         except ERRORS as error:
@@ -1502,6 +1506,7 @@ class Editor:
     def choose(self, event):
         index = self.item_index(event)
         if index is not None:
+            self.let_go()
             if self.mode.get() == "Ground" and self.tile_sources[index] != self.art_area():
                 tile = self.items[index]
                 self.sample(self.tile_sources[index])

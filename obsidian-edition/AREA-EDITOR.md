@@ -66,7 +66,8 @@ used yet: **Mirror**, for one, needs a person or a thing chosen on the map.
 - **Help** opens this page. **Keys** lists every key, such as Ctrl+S to save.
 
 When a tool waits for you to click or draw on the map, a yellow line above the
-map says what to do next. Press Escape to put the tool down.
+map says what to do next. Press Escape to put the tool down. Choosing another
+tool, a tile or **What's here** puts it down too.
 
 ## Paint and place things
 

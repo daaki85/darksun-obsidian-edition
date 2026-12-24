@@ -79,11 +79,11 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/great-sword-plus2.png) | Metal | ***Great Sword +2*** | +2 (Wake of the Ravager's kind) | under the rubble at the fall in the Grey Isles' **Collapsed Tunnel**, on a crushed sledge guard; Highest Sun's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/lotulis-plus2.png) | Metal | ***Lotulis +2*** | +2 (Wake of the Ravager's kind); a specialist strikes a second foe ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by one of the **Guards** of the Lower Castle (a +2 weapon before the vrocks that need one) |
 | ![](docs/items/obsidian-lotulis-plus1.png) | Obsidian | ***Obsidian Lotulis +1*** | +1 (Wake of the Ravager's kind, in obsidian): a fire or earth cleric can wield it; a specialist strikes a second foe ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | carried by **Dagger**, chief of the White Sand Outlaws (fought if the party keeps the blank-eyed slave from him) |
-| ![](docs/items/dark-flame.png) | Obsidian | Dark Flame | +2, Burning Hands | the Lower Castle's chest |
+| ![](docs/items/dark-flame.png) | Obsidian | Dark Flame | +2, Burning Hands; lights the night as a torch does while in a hand ([carried lights](#carried-lights)) | the Lower Castle's chest |
 | ![](docs/items/bloodwrath.png) | Obsidian | Bloodwrath | +1 | Pehtucl, the pens' templar |
 | ![](docs/items/terror-blade.png) | Obsidian | Terror Blade | +2, poison | made in the Wyrm School: pour the terror blossom extract into the mixing bowl, then dip a stone dagger in it (the clue book says obsidian; the game takes stone) |
 | ![](docs/items/nightsliver.png) | Obsidian | ***Nightsliver*** | an obsidian dagger +2: a fire or earth cleric can wield it | carried by the **Hermit** of the Lava Rift, in place of his stone dagger |
-| ![](docs/items/searing-blade.png) | Obsidian | ***Searing Blade*** | an obsidian short sword +2 (1d6+2) whose blade burns what it hits: the fire clerics' Focus Heat, 2d6 fire damage to the creature hit (a save for half), as the game's Dark Flame casts Burning Hands. Obsidian, so a fire or earth cleric can wield it, and a short sword, so a psionicist or a thief too (an older save's Flame Blade becomes the Searing Blade) | carried by the **Templar** of the Hot Springs (the one with the Drake Shield) |
+| ![](docs/items/searing-blade.png) | Obsidian | ***Searing Blade*** | an obsidian short sword +2 (1d6+2) whose blade burns what it hits: the fire clerics' Focus Heat, 2d6 fire damage to the creature hit (a save for half), as the game's Dark Flame casts Burning Hands. In a hand it gives a torch's light ([carried lights](#carried-lights)). Obsidian, so a fire or earth cleric can wield it, and a short sword, so a psionicist or a thief too (an older save's Flame Blade becomes the Searing Blade) | carried by the **Templar** of the Hot Springs (the one with the Drake Shield) |
 | ![](docs/items/mindshard.png) | Obsidian | ***Mindshard*** | an obsidian short sword +1: a **psionicist** can wield it, alone or with a fire or earth cleric | carried by **Maris**; a thief can lift it (200 XP, once a game) |
 | ![](docs/items/blackmace.png) | Obsidian | Blackmace | +1, Shocking Grasp | the Shadow King |
 | ![](docs/items/glasshewer.png) | Obsidian | ***Glasshewer*** | an obsidian axe +2 (1d8+2): a fire or earth cleric can wield it | carried by the **Templar** of the elven slavers' camp (the one with the Chain Arm Armor) |
@@ -112,7 +112,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/windlash.png) | Leather | ***Windlash*** | a staff sling +1 (the game has no magic staff sling); its stinkpots as any staff sling's ([stinkpots](PLAYER-GUIDE.md#stinkpots)) | in the crate at the camp in the Grey Isles' **Far Sands**, with the Skimmer Key and a Hooded Lantern |
 | ![](docs/items/skycutter.png) | Obsidian | ***Skycutter*** | a chatkcha +2 | carried by one of the **thri-kreen** hunting the Gemfields, with the Chitinward Legs |
 | ![](docs/items/javelin-plus1.png) | Obsidian | ***Javelin +1*** | +1 (Wake of the Ravager's kind) | carried by one of the four **Ssurrans** of the Silt Sea Ssurans with the statue piece (theirs if they are killed, not paid) |
-| ![](docs/items/chatkcha-plus1.png) | Obsidian | Chatkcha +1 | +1, Produce Fire | the Guardian |
+| ![](docs/items/chatkcha-plus1.png) | Obsidian | Chatkcha +1 | +1, Produce Fire; a torch's light while readied ([carried lights](#carried-lights)) | the Guardian |
 | ![](docs/items/darts-plus1.png) | Wooden | ***Darts +1*** | +1 (Wake of the Ravager's kind) | carried by the **defiler** among the arena's champions, who throws them |
 | ![](docs/items/bow-plus2.png) | Wooden | Bow +2 | +2 | a skeleton in the Upper Castle |
 | ![](docs/items/phrains-bow.png) | Wooden | Phrain's Bow | +1, Acid Arrow | a reward in the party's hut in Teaquetzl, once Gedron joins the alliance (with Arrows +2, a scroll and an orange) |
@@ -259,7 +259,7 @@ Worn in a hand, in this game.
 | ![](docs/items/obsidian-necklace.png) | Neck | Obsidian Necklace | Disintegrate, cast from the USE screen (7 charges) | the Troop Leader |
 | ![](docs/items/iron-necklace.png) | Neck | Iron Necklace | Fireball, cast from the USE screen (12 charges) | the Hermit |
 | ![](docs/items/golden-torque.png) | Neck | Golden Torque | none in the data (no spell or plus): metal, so the Wand of Metal Detection points to whoever carries it; Alagorn's story says its wearer takes on its maker's morals | — (no script gives it) |
-| ![](docs/items/light-of-dawn.png) | Finger | Light of Dawn | Dismissal, cast from the USE screen (no charges in its data) | on the ground, in Balkazar's region |
+| ![](docs/items/light-of-dawn.png) | Finger | Light of Dawn | Dismissal, cast from the USE screen (no charges in its data); on a finger it shines blue-white, as far as a lantern ([carried lights](#carried-lights)) | on the ground, in Balkazar's region |
 | ![](docs/items/steadfast-ring.png) | Finger | Steadfast Ring | CON +3 | Laussa's gift, once the party has found her a new tribe (Ssovan's) and isn't greedy: she gives it in the Nazca Lines, after moving there |
 | ![](docs/items/ring-of-insight.png) | Finger | Ring of Insight | WIS +2 | the spirit Tanelyv's gift in the Wyrm Temple, once the Blind One and the slaves he offered to heal are healed (or with his armour, if Balkazar dies first) |
 | ![](docs/items/els-ring.png) | Finger | El's Ring | DEX +3 | on the ground in the Ssurran Ruins |
@@ -489,6 +489,20 @@ does in a fight: [magical darkness](PLAYER-GUIDE.md#magical-darkness).
 **Moonlight**, the high templar's sword, is a light too. While its owner wields it, it shines as far as the coin does,
 with the same light, so its owner needs no lamp. In a pack it is dark. Where it meets magical darkness both go out.
 With **Day and night** off it stays at +2 around the clock.
+
+**Other magic gear that gives light**, while it is worn or readied:
+
+| Item | Worn | Its light | Game |
+|---|---|---|---|
+| Dark Flame, ***Searing Blade*** | A hand | a torch's, 30 pixels | both |
+| Chatkcha +1 (the one that burns what it hits) | Missile slot or a hand | a torch's, 30 pixels | both |
+| The blade of the Flame Blade spell, and in the sequel of Magma Blade | A hand | a torch's, 30 pixels, until the spell ends | both |
+| Light of Dawn | A finger | blue-white, 44 pixels, as far as a lantern | both |
+| Crystal Sword | A hand | blue-white, 30 pixels, as far as a torch | Wake of the Ravager |
+| Fire Ruby | Neck | a lantern's, 44 pixels | Wake of the Ravager |
+
+In a pack each is dark, and none burns down. Like a torch, they halve their bearer's hiding at night, and magical
+darkness puts them out.
 
 The lantern's own square, below the waist, leaves the girdle free for a belt. The square stays with
 **Day and night** off, and switching it moves nothing worn. A lantern worn on the girdle in an older

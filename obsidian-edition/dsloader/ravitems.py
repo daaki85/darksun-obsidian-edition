@@ -56,6 +56,13 @@ PICTURE_OF = {30003: 686, 30004: 687, 30044: 632}
 # Shattered Lands' numbers (none of its items has one) for the items a map or another mod changed (carried.changed), and
 # the sequel's for them: no picture of its own or the Loader's is there
 CHANGED, OWN_CHANGED = range(9900, 10000), 19100
+# The game's own items that Wake or the mod knows by their number: the fruit, the Messenger's Scroll and the Light of Dawn
+# (gearlight). One that a map or another mod changed has its second number here, not OWN_CHANGED's or its map slot's:
+# among the fruit's or the papers', or one that plain() knows. EDITED: their numbers as if in Shattered Lands. All free
+# as above. (The mod's own lights and letters can't be a map's to change: the area editor offers the game's items.)
+KNOWN = {**dict(zip(FRUIT, (*range(31943, 31950), *range(31953, 31960), 31963))), 30058: 30985, 30008: 19010}
+EDITED = {sl: 9850 + i for i, sl in enumerate(KNOWN)}
+_EDITED_OWN = {EDITED[sl]: own for sl, own in KNOWN.items()}
 OBJECT_KINDS = ("OJFF", "RDFF", "BMP ")
 OJFF_ICON = 0x0C
 SL_ITEM_TYPE, SL_ITEM_NAME = 0x0A, 0x12
@@ -74,6 +81,8 @@ def own_object(sl_object: int) -> Optional[int]:
         return PAPERS[sl_object]
     if sl_object in FRUIT:
         return FRUIT[sl_object]
+    if sl_object in _EDITED_OWN:
+        return _EDITED_OWN[sl_object]
     if sl_object in CHANGED:
         return OWN_CHANGED + sl_object - CHANGED[0]
     if 0 < sl_object < 10000:
@@ -81,6 +90,14 @@ def own_object(sl_object: int) -> Optional[int]:
     if SL_HIGH <= sl_object < SL_HIGH + (OWN_FIRST - OWN_HIGH):
         return OWN_HIGH + sl_object - SL_HIGH
     return None
+
+
+PLAIN = {own: own_object(sl) for sl, own in KNOWN.items()}
+
+
+def plain(obj: int) -> int:
+    """The sequel's object OBJ, or, of a changed item with a number of KNOWN's, the unchanged item's."""
+    return PLAIN.get(obj, obj)
 
 
 def clear_of_figures(added: gff.Chunks) -> gff.Chunks:
@@ -191,13 +208,12 @@ def weapon_type(sl_type: int, types: Dict[int, int], sl_table: bytes, wotr_table
 # the Iron Necklace 31219, the Serpent Boots 31220; its CHARTRAN made them money bags), so type_map has nothing for
 # them and they came across as keepsakes, worn nowhere (2026-12-09, a transferred Drake Armor +1 with no armour's
 # box). Each takes the sequel's own type of the same thing, the one its objects of that kind and power have: the
-# leather chest armour (32: the Armor +1 of Resist Cold, 833, and +3 of Free Action, 834), the leather shield (91:
-# the Shield +1 of Resist Fire, 835), the ring (45: 31205-31208), the necklace (70: 31209) and the boots (44: the
-# Ranger Boots, 1603). And Tanelyv's chest piece (88: metal, AC 4), which SSI pairs with a Chain Armor of AC 2, the
+# leather chest armour (32: the Armor +1 of Resist Cold, 833, and +3 of Free Action, 834), the ring (45: 31205-31208), the necklace (70: 31209) and the boots (44: the
+# Ranger Boots, 1603); the Drake Shield, of AC 2, a type of its own (ravager.DRAKE_SHIELD_OWN). And Tanelyv's chest piece (88: metal, AC 4), which SSI pairs with a Chain Armor of AC 2, the
 # sequel's metal chest type of AC 4 (83). And the types whose pairs teach another thing (ravtransfer.PAIR_DROPS): the
 # Light of Dawn's (74, a ring), the hearts', Nagi's Talisman's and the Golden Pendant's (87, worn at the neck), and
 # Dagolar's Wand's (70, a keepsake as the other wands are: the sequel's Rods are wizards' alone).
-SL_WORN_TYPES = {79: 32, 82: 32, 34: 91, 76: 45, 86: 70, 88: 83, 105: 44, 74: 45, 87: 70, 70: KEEPSAKE_TYPE}
+SL_WORN_TYPES = {79: 32, 82: 32, 76: 45, 86: 70, 88: 83, 105: 44, 74: 45, 87: 70, 70: KEEPSAKE_TYPE}
 
 
 def fits(sl_record: bytes, wotr_type: int, wotr_table: bytes) -> bool:
@@ -254,7 +270,7 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
     """The sequel's type for an item of Shattered Lands' type SL_TYPE the Loader makes: a type a Grey Isles layout
     made AREA's (area_types), five plain Ravager weapons the sequel's own, the mod's types its (mod_type), SL's
     weapons one of their kind and material (weapon_type, with SL_TABLE and WOTR_TABLE), Grey's Scale's arms its own
-    (ravager.GREY_ARMS_OWN), the worn things of SL_WORN_TYPES theirs, the rest TYPES' (ITEMS.BIN's), else a keepsake."""
+    (ravager.GREY_ARMS_OWN), the Drake Shield its, the worn things of SL_WORN_TYPES theirs, the rest TYPES' (ITEMS.BIN's), else a keepsake."""
     from . import game, greyscale, ravager, ravtransfer
     if area and sl_type in area:
         return area[sl_type]
@@ -268,6 +284,8 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
         return ravager.mod_type(sl_type)
     if sl_type == greyscale.ARMS_TYPE:  # (scale's AC under its +2, as in Shattered Lands)
         return ravager.GREY_ARMS_OWN
+    if sl_type == ravager.DRAKE_SHIELD_TYPE:
+        return ravager.DRAKE_SHIELD_OWN
     if sl_table and wotr_table:
         weapon = weapon_type(sl_type, types, sl_table, wotr_table)
         if weapon is not None:
@@ -297,6 +315,8 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
     the types of what is worn (before 2026-12-24 Tanelyv's arm piece was leg armour); a save already in
     the sequel keeps its own item records."""
     from . import game, greyscale, ravager
+    if own in PLAIN:  # (its picture and name are the map's that changed it last)
+        return True
     sl_type, = struct.unpack_from("<H", sl_record, SL_ITEM_TYPE)
     if sl_type in (area or {}) or struct.unpack_from("<H", sl_record, SL_ITEM_NAME)[0] in area_names:
         return True
@@ -307,7 +327,7 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
         return True
     kept_type, = struct.unpack_from("<H", rec, ITEM_TYPE)
     if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (
-            *game.KREEN_TYPES, game.MOONLIGHT_TYPE, greyscale.ARMS_TYPE):
+            *game.KREEN_TYPES, game.MOONLIGHT_TYPE, greyscale.ARMS_TYPE, ravager.DRAKE_SHIELD_TYPE):
         return kept_type != sequel_type(sl_type, {})
     if sl_table and wotr_table and weapon_type(sl_type, {}, sl_table, wotr_table) is not None:
         return not same_weapon(sl_type, sl_table, kept_type, wotr_table)
