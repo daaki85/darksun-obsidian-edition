@@ -3905,12 +3905,6 @@
         {
           "text": "Hadra's out looking for me?! Don't tell her where I am. Not until you've heard what they did to me!",
           "answers": [
-            {
-              "text": "  Hadra sent us to look for you.",
-              "next": 12,
-              "if": ["Asked about Toma", "Met Toma"],
-              "unless": ["Saw the bite", "Found Toma", "Hadra dead"]
-            },
             {"text": "  Who weren't real?", "next": 13, "unless": "Heard of the docks"},
             {
               "text": "  What did those guards do?",
@@ -4075,7 +4069,6 @@
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
-            {"text": "  How do you know it wasn't them?", "next": 16, "if": "Heard of the docks"},
             {
               "text": "  Come with us. We'll get you home.",
               "next": 19,
@@ -4103,12 +4096,6 @@
               "actions": [{"give": {"item": "toma-tally"}}]
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
-            {
-              "text": "  Does it hurt?",
-              "next": 17,
-              "if": "Saw the bite",
-              "unless": [{"class": "Cleric"}, {"class": "Druid"}]
-            },
             {"text": "  How do you know it wasn't them?", "next": 16, "if": "Heard of the docks"},
             {
               "text": "  Come with us. We'll get you home.",
@@ -4137,13 +4124,6 @@
               "actions": [{"give": {"item": "toma-tally"}}]
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
-            {
-              "text": "  Let me look at that bite.",
-              "next": 18,
-              "if": ["Saw the bite", {"class": "Druid"}],
-              "unless": {"class": "Cleric"}
-            },
             {"text": "  How do you know it wasn't them?", "next": 16, "if": "Heard of the docks"},
             {
               "text": "  Come with us. We'll get you home.",
@@ -4186,12 +4166,6 @@
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {"text": "  How do you know it wasn't them?", "next": 16, "if": "Heard of the docks"},
-            {
-              "text": "  Come with us. We'll get you home.",
-              "next": 19,
-              "if": "Saw the bite",
-              "unless": "Told Hadra"
-            },
             {"text": "Goodbye."}
           ]
         },
@@ -4245,7 +4219,6 @@
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {"text": "  How do you know it wasn't them?", "next": 16, "if": "Heard of the docks"},
-            {"text": "  We're looking for a cure.", "next": 20, "if": "Told Hadra"},
             {"text": "Goodbye."}
           ]
         },
@@ -4344,7 +4317,6 @@
               "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead"],
               "actions": [{"give": {"item": "toma-tally"}}]
             },
-            {"text": "  What will you do now?", "next": 27},
             {"text": "Goodbye."}
           ]
         },

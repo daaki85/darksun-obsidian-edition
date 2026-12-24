@@ -6708,7 +6708,6 @@
               "if": {"has": {"item": "cure"}},
               "unless": "Third measure"
             },
-            {"text": "  We told Laussa about Dirssa.", "next": 29, "if": "Told Laussa of Kivssan"},
             {"text": "  What happened to the real Dirssa?", "next": 30},
             {"text": "Goodbye."}
           ]
@@ -6723,7 +6722,6 @@
               "unless": "Third measure"
             },
             {"text": "  We told Laussa about Dirssa.", "next": 29, "if": "Told Laussa of Kivssan"},
-            {"text": "  What happened to the real Dirssa?", "next": 30},
             {"text": "Goodbye."}
           ]
         }

@@ -3701,8 +3701,6 @@
               "if": "Found Toma",
               "unless": "Toma cured"
             },
-            {"text": "  Is it safe to go back?", "next": 22, "unless": "Promised"},
-            {"text": "  Is it safe to go back?", "next": 22, "if": ["Promised", "Crawlway open"]},
             {"text": "Goodbye."}
           ]
         },
@@ -3725,12 +3723,6 @@
             {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
             {"text": "  What do you do down here?", "next": 9},
             {"text": "  Who lives on the isles?", "next": 17},
-            {
-              "text": "  Someone's been bitten. Can you help?",
-              "next": 23,
-              "if": "Found Toma",
-              "unless": "Toma cured"
-            },
             {"text": "  Is it safe to go back?", "next": 22, "unless": "Promised"},
             {"text": "  Is it safe to go back?", "next": 22, "if": ["Promised", "Crawlway open"]},
             {"text": "Goodbye."}
