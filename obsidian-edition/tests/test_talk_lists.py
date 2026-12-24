@@ -186,6 +186,26 @@ class Lists(unittest.TestCase):
             if "Izel has letter" in party.flags:
                 self.assertNotIn("Pehtucl wrote this letter.", replies)
 
+    def test_kalkin_asks_about_his_letter_once(self):
+        """Denied, he meets the party as usual, and nobody asks for a letter that is in the pack."""
+        for at in (("Count denied", "Met Kalkin"), ("Count denied", "Met Kalkin", "Count helped"), ("Count denied", "Met Kalkin", "Count paid")):
+            lines, replies = self.said("Kalkin", at, (30063,))
+            with self.subTest(at=at):
+                self.assertFalse([line for line in lines if line.startswith("My letter!")])
+                self.assertFalse(replies & {"What are you writing?", "Give us the letter you're writing."})
+        flags = [party.flags for party, line, _ in self.screens(self.key("Kalkin"), ((), (30063,), ())) if line["text"].startswith("Then one of the servants")]
+        self.assertTrue(flags and all({"Count denied", "Met Kalkin"} <= set(f) for f in flags))
+
+    def test_kalkin_takes_his_second_letter_with_the_first_refused(self):
+        """No room for two gems: letter 3 stays in the pack, and letter 2 can still be handed over."""
+        talk = self.talks[self.key("Kalkin")]
+        line = next(i for i, line in enumerate(talk) if line["text"].startswith("My letter to Pehtucl!"))
+        self.assertIn("We have a letter of yours.", Party({"Met Kalkin"}, {30060, 30061}, ()).replies(talk, line))
+
+    def test_the_shaman_knows_the_party_after_the_secret(self):
+        met = [party.flags for party, line, _ in self.screens(self.key("Shaman"), (("Kept the secret",), (), ())) if line["text"].startswith("Our hunters saw you go")]
+        self.assertTrue(met and all("Met the shaman" in flags for flags in met))
+
 
 if __name__ == "__main__":
     unittest.main()

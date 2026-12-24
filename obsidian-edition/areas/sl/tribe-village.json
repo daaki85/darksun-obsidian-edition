@@ -6402,7 +6402,7 @@
           "text": "Our hunters saw you go into the warehouse and come out alone. Our young are still in there. I have nothing to say to you.",
           "if": "Kept the secret",
           "unless": ["Dirssa unmasked", "Pens freed", "Young dead"],
-          "actions": [{"set": "Heard of the stolen young"}],
+          "actions": [{"set": "Heard of the stolen young"}, {"set": "Met the shaman"}],
           "answers": [
             {
               "text": "  Kivssan says your chief isn't Dirssa.",

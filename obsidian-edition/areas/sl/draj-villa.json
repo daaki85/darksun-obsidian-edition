@@ -3068,7 +3068,8 @@
     "Alliance folk": {"number": 197, "bit": 13},
     "Jar bought": {"number": 214, "bit": 12},
     "Jars threatened": {"number": 214, "bit": 13},
-    "Count named": {"number": 214, "bit": 14}
+    "Count named": {"number": 214, "bit": 14},
+    "Count denied": {"number": 214, "bit": 15}
   },
   "without gifts": {
     "Great Sword +3": {
@@ -3914,7 +3915,8 @@
             {"text": "  It wasn't us.", "next": "not-us"},
             {"text": "  Yes, and we're keeping it.", "next": "keep"},
             {"text": "Goodbye."}
-          ]
+          ],
+          "unless": "Count denied"
         },
         {
           "text": "My letter is gone, and now Pehtucl is dead. Keep away from me!",
@@ -3954,7 +3956,11 @@
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
             {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
@@ -3991,7 +3997,7 @@
               "if": {"has": 30062},
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
-            {"text": "  Give us the letter you're writing.", "next": "rob"},
+            {"text": "  Give us the letter you're writing.", "next": "rob", "unless": {"has": 30063}},
             {"text": "Goodbye."}
           ]
         },
@@ -4026,7 +4032,7 @@
               "if": {"has": 30062},
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
-            {"text": "  Give us the letter you're writing.", "next": "rob"},
+            {"text": "  Give us the letter you're writing.", "next": "rob", "unless": {"has": 30063}},
             {"text": "Goodbye."}
           ]
         },
@@ -4057,7 +4063,11 @@
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
             {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
@@ -4090,7 +4100,11 @@
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
             {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
@@ -4124,7 +4138,11 @@
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
             {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
@@ -4135,12 +4153,20 @@
           "answers": [
             {"text": "  No. We got out of the slave pens.", "next": "pens"},
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
             {"text": "Goodbye."}
           ],
           "actions": [{"set": "Met Kalkin"}]
         },
-        {"id": "not-us", "text": "Then one of the servants has it, and I am a dead man."},
+        {
+          "id": "not-us",
+          "text": "Then one of the servants has it, and I am a dead man.",
+          "actions": [{"set": "Count denied"}, {"set": "Met Kalkin"}]
+        },
         {
           "id": "keep",
           "text": "Then you will die here with me!",
@@ -4175,7 +4201,11 @@
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
             {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
@@ -4209,7 +4239,11 @@
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
@@ -4241,7 +4275,11 @@
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
             {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
@@ -4384,7 +4422,7 @@
               "if": "Met Kalkin",
               "unless": ["Count paid", "Old master dead"]
             },
-            {"text": "  Give us the letter you're writing.", "next": "rob"},
+            {"text": "  Give us the letter you're writing.", "next": "rob", "unless": {"has": 30063}},
             {"text": "  Let's talk about something else.", "next": "other"},
             {"text": "Goodbye."}
           ]
@@ -4451,12 +4489,7 @@
             }
           ],
           "answers": [
-            {
-              "text": "  We have a letter of yours.",
-              "next": "give2",
-              "if": {"has": 30060},
-              "unless": {"has": 30061}
-            },
+            {"text": "  We have a letter of yours.", "next": "give2", "if": {"has": 30060}},
             {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
             {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
             {"text": "  Let's talk about something else.", "next": "other"},
