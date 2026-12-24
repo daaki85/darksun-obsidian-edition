@@ -1413,7 +1413,7 @@ Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026
   (69588h, 71043h): `trip_taken` looks the two up in the tail's `roads`, either way round, and leaves out arrivals on
   `trip_magic`'s squares. The skimmer's ride is an area of its own (49): boarding costs nothing, `boarded_at` keeps from
   where, and a save made aboard goes by the ride's own rows. Loading runs no helper code, so the Loader forgets an earlier
-  ride's `boarded_at` (`camp.Ride`: on any map but 49, and on 49 when the clock jumps). A new area on the map needs a row there, or its way takes no
+  ride's `boarded_at` (`camp.Ride`: on any map but 49, and on 49 when the clock jumps or its map is read in again). A new area on the map needs a row there, or its way takes no
   time. The switch is `RULE_TRAVEL` (game.py), `RULE_HI_TRAVEL` in the helpers.
 - **A fire ring** (SL 1310, Wake 1317) was rested at by the program itself, with no script: 62C2Ch (69514h), "push dword
   80000h / call the rest". Patch `fire_ring` makes it "run GPL script 262 (3880) from its first byte": `camp.py`'s menu,
