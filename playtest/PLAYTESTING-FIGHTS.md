@@ -273,8 +273,9 @@ pixels up) the first blow; then let the game play the fight. Read the flag with 
 - Ask everybody else who speaks of that person, before and after, and look at the Journal.
 - A friendly person's death line is narration, and `fightout.sh` clicks it away at once: keep a frame loop
   (`import -window root -crop 320x240+0+0` every half second) running to catch it ([Isles deaths](logs/2026-12-24-isles-quest-deaths.md)).
-- A person with AC 0 (the old gardener on the giants' isle) takes many rounds at 25%, and `fightout.sh` may report
-  STUCK with Tab + Return doing nothing: click the person with the attack pointer on each party turn instead.
+- A person with AC 0 (the old gardener, a raaig hurt only by +1 weapons) takes many rounds, and `fightout.sh` may report
+  STUCK with Tab + Return doing nothing: give a member a magic weapon (`itemplus.py ITEM 3`, never save) and click the
+  person with the attack pointer on each party turn (`foepos.py`'s screen x and y are its last two fields).
 - Attacking Dirssa turns the whole ssurran village on the party; the shaman stays friendly.
 
 ### A whole fight played by the game
