@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Two small area editor faults Codex found** (both games, branch `claude/area-editor-reports`). **Fixed**: **Check all maps** stopped with an error,
+its findings lost, when a map moved the party to an area number past the games' own, or had flags or counters that aren't a table; both are now
+told among the findings (#1558). In **Copy a piece**, the count of what was marked stayed when another map was chosen (#1554).
+
 **The view after a fight, and a new level's hit points** (both games but where one is named, branch `claude/after-fight-view`). **Fixed: DSCLOG,
 DSCLOG2**: after a fight the view could stay where the last one had acted, or where it had been dragged, with the party off the screen, and it kept
 that distance as they walked: once the party has spread out again, the view goes to the leader if they can't be seen (Shattered Lands; Wake of the
