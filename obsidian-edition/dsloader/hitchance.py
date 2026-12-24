@@ -105,14 +105,16 @@ def pierced_ac(ac: int, wounds: int) -> int:
 
 
 def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 0, wounds: int = 0,
-            piercing: bool = False, dark: Tuple[bool, bool] = (False, False)) -> List[Swing]:
+            piercing: bool = False, dark: Tuple[bool, bool] = (False, False),
+            night: int = 0) -> List[Swing]:
     """What combatant ATTACKER (a party member) needs to hit combatant TARGET with each weapon it
     would swing, as things stand, with the rules always on (game.RULES_ALWAYS: Thieves as in AD&D,
     the held target). HIDDEN the attacker hidden in shadows (its next attack from behind), AC_GAP what the game's AC for the target was above
     GameData.attack_ac's the last time it was attacked (0 for one not attacked yet), WOUNDS the
     target's from the gythka's piercing hits this fight, PIERCING the Weapon traits rule on (the
     round's first gythka swing 4 worse), DARK whether the attacker and the target stand in magical darkness
-    (daynight.dark_to_hit: no backstab and no shot then). [] when either isn't a creature."""
+    (daynight.dark_to_hit: no backstab and no shot then), NIGHT what the night adds to hit
+    (daynight.night_to_hit: starlight's leaves no shot, the helpers' UNSEEN). [] when either isn't a creature."""
     me, it = gd.combatant_creature(attacker), gd.combatant_creature(target)
     if me is None or it is None:
         return []
@@ -129,7 +131,7 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     # the right hand's swung first from the left)
     swings = sorted((h for h in hits if h.slot != game.MISSILE_SLOT),
                     key=lambda h: (h.slot != game.WEAPON_HANDS[0], h.order))
-    if not near and not any(dark):
+    if not near and not any(dark) and night != -daynight.STARLIGHT:
         swings += [h for h in hits if h.slot == game.MISSILE_SLOT and h.range >= far]
     sheet = gd.sheet(me)
     thief = len(sheet) >= game.SHEET_SIZE and struct.unpack_from("<H", sheet, game.SHEET_FLAGS)[0] & THIEF_FLAG
@@ -138,7 +140,7 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     guarded = gd.wears_type(it, game.BACK_GIRDLE_TYPE, WAIST_SLOT)  # (a Girdle of Back Defense)
     facing = gd.facing(it)
     held = gd.helpless(target)
-    blind = -sum(n for _, n in daynight.dark_to_hit(*dark))
+    blind = -night - sum(n for _, n in daynight.dark_to_hit(*dark))
     out = []
     for n, h in enumerate(swings):
         missile = h.slot == game.MISSILE_SLOT

@@ -1331,7 +1331,9 @@ class DiceLog:
             gap = self.ac_gap.get(index, 0) if index is not None and self.monster_ac(index) is not None else 0
             return hitchance.predict(self.game, attacker, target, bool(hidden), gap, self.pierced.get(target, 0),
                                      bool(self.game.rules & game.RULE_WEAPON_TRAITS),
-                                     (attacker in self.night_pass.dark, target in self.night_pass.dark))
+                                     (attacker in self.night_pass.dark, target in self.night_pass.dark),
+                                     (self._night_hit(self.game.combatant_creature(attacker), attacker, target)
+                                      or ("", 0))[1])
         except (struct.error, IndexError, ValueError):
             return []
 
@@ -4174,12 +4176,8 @@ class DiceLog:
         if weapon:  # (the Spiritual Hammer's level: DSCLOG's SPELL_BLADES)
             blade, blade_name = sizes.blade_bonus(item_type, g.sheet(attacker), b"")
             kit_parts += [(blade_name, blade)] if blade else []
-        shroud = daynight.dark_to_hit(attacker_combatant in self.night_pass.dark, target_combatant in self.night_pass.dark)
-        night = daynight.night_to_hit(g.sheet(attacker), self.day_night,
-                                      target_combatant in self.night_pass.lit) if attacker is not None else None
-        if night and shroud and night[1] < 0:
-            night = None
-        kit_parts += shroud
+        kit_parts += daynight.dark_to_hit(attacker_combatant in self.night_pass.dark, target_combatant in self.night_pass.dark)
+        night = self._night_hit(attacker, attacker_combatant, target_combatant)
         if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
             kit_parts.append(night)
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,
@@ -4191,6 +4189,15 @@ class DiceLog:
         elif held:
             out.append(f"    {held}: hit automatically, for normal damage (AD&D's held target)")
         return out
+
+    def _night_hit(self, attacker: Optional[int], attacker_combatant: Optional[int],
+                   target_combatant: Optional[int]) -> Optional[Tuple[str, int]]:
+        """What the night itself adds to creature ATTACKER's to hit (daynight.night_to_hit); its penalty not
+        besides magical darkness (DARK_HIT)."""
+        night = daynight.night_to_hit(self.game.sheet(attacker), self.day_night,
+                                      target_combatant in self.night_pass.lit) if attacker is not None else None
+        dark = self.night_pass.dark
+        return None if night and night[1] < 0 and (attacker_combatant in dark or target_combatant in dark) else night
 
     def weapon_skill(self, attacker: Optional[int], item_type: Optional[int]) -> int:
         """A creature's weapon specialization skill with a weapon (specialize.skill), with the rule in
