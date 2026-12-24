@@ -149,7 +149,7 @@ grey streets). DSCLOG2 with dust: 55,072 bytes, 54,544 of upper memory, 100,912 
 **Comparing two dice logs on the sequel** (2026-11-27, the pass as named steps): a second `ravdice.py` on
 the same running game says nothing of the stock, the own party or the ages, which the first wrote into the
 game (once a game). To compare two builds of the Loader, start the game afresh from the save for each
-(`ravload.sh`, then `ravdice.py --all 25 OUT`): only the age rolls differ between runs.
+(`ravload.sh`, then `ravdice.py --all 25 OUT`): the runs then say the same (the starting ages, once different, are steady and no longer told).
 
 **DSCLOG2's upper memory, measured for the audit's R3** (2026-11-27, claude/combined-playtest at 9c8dc0b3,
 `ravload.sh ravager-after-ambush` with and without `RAV_SOUND=1`, the same both ways; the chain walked from 9FFFh):

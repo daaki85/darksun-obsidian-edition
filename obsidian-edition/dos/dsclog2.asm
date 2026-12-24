@@ -2916,11 +2916,18 @@ seg_gs:
 ; at the first keep and kept; no XMS, or none to give, and nothing is kept or put back. All registers kept.
 SCR_SIZE  equ 63
 SCR_PLANE equ 16000                     ; (mode X: a screen's plane, 80 by 200)
+PICKS_SPELLS equ 1                      ; (PICK_HOLD: CR_PICKS', put down by SCR_BACK)
+PICKS_MORE   equ 2                      ; (CR_WEAPONS': by SCR_LAST)
 scr_keep_t:                             ; (CR_PICKS': before CHOOSE A SPELL, the creation screen whole)
         mov byte [cs:scr_kept], 1
+        mov byte [cs:pick_hold], PICKS_SPELLS   ; (no click or key is the game's from here: PICK_HELD)
+        call pick_purge
         jmp scr_keep_now
 scr_once_t:                             ; (CR_WEAPONS': unless CR_PICKS kept it, the sequel's DONE having
-        cmp byte [cs:scr_kept], 0       ;   left CHOOSE A SPELL's ends on the screen once it was put back)
+                                        ;   left CHOOSE A SPELL's ends on the screen once it was put back)
+        mov byte [cs:pick_hold], PICKS_MORE
+        call pick_purge
+        cmp byte [cs:scr_kept], 0
         jne scr_ret
 scr_keep_now:
         push si
@@ -2928,7 +2935,9 @@ scr_keep_now:
         jmp scr_move
 scr_last_t:                             ; (CR_WEAPONS' end: put back, the next DONE keeps it again)
         mov byte [cs:scr_kept], 0
+        mov byte [cs:pick_hold], 0
 scr_back_t:
+        and byte [cs:pick_hold], PICKS_MORE     ; (CR_WEAPONS' till its end)
         push si
         mov si, scr_from
 scr_move:
@@ -23818,6 +23827,7 @@ mouse_event:                            ; AX = events, BX = buttons held, CX, DX
         mov byte [cs:msg_ended], 1
         and al, ~EVENT_PRESSES
 .drag:  call panel_event               ; (a left press on the combat log's panel: not the game's)
+        call pick_mouse                 ; (nor a press beside a pick window)
         test byte [cs:scroll_on], SCROLL_MIDDLE
         jz .pass
         test al, EVENT_MID_PRESS        ; the wheel pressed: a drag at once
@@ -23845,6 +23855,28 @@ mouse_event:                            ; AX = events, BX = buttons held, CX, DX
         pop ds
         popa
 .none:  retf
+
+; PICK_MOUSE: DSCLOG's (its words are in shared_routines.inc), run in the tail.
+pick_mouse:
+        push gs
+        push cs
+        pop gs
+        push cs
+        push word .back
+        push word [cs:tail_seg]
+        push word pick_mouse_far
+        retf
+.back:  pop gs
+        ret
+pick_keys:                              ; (PICK_KEY, in the tail)
+        push gs
+        push cs
+        pop gs
+        push cs
+        push word pick_mouse.back
+        push word [cs:tail_seg]
+        push word pick_key_far
+        retf
 
 ; DRAG_MOUSE: after the main loop's call for the pointer (AX the buttons; the far pointers to x and y at
 ; [SP+2], [SP+6] past this call's return; DS the game's): while dragging, on the map, the view centred
@@ -25521,6 +25553,8 @@ int16:
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
         cmp ax, KEY_NONE                ; (MAP_KEY's O)
         je .took
+        call pick_keys                  ; (a pick window up: every key taken, PICK_KEY)
+        jc .took
         call fl_space                   ; (Space in a foe's turn, the view moved: FREE_LOOK)
         jc .took
         call loot_key                   ; (T and S made Escape: LOOT AND SELL KEYS)
@@ -26503,6 +26537,13 @@ pl_feet_far:
         retf
 pl_runs_far:
         call pl_runs
+        retf
+
+WIN_LIST     equ 0xA105             ; (the game's DS) its open windows: the top one (far), how many before it
+KEYS_QUEUE   equ 0x33C0             ; (the game's DS) its keys and clicks waiting
+        SHARED_pick_mouse_far cr_cap, KEYS_QUEUE
+pick_key_far:
+        call pick_key
         retf
 
 ; PL_START: the codes of planar frame ES:SI read from the first (PL_CODE). AX, CX not kept.

@@ -33,9 +33,11 @@ class View:
         return self.on and self.offered()
 
     def toggle(self):
-        self.on = not self.on
-        if not self.on:
+        if self.on:
             self.close()
+        else:
+            self.editor.let_go()  # (a door's other end closes with it: the map may be one with no marks now)
+        self.on = not self.on and self.offered()
         self.editor.select(None)
         self.editor.refresh_map()
         self.editor.view_controls()

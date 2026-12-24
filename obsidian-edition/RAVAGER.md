@@ -89,7 +89,8 @@ turns the mod's into money bags.
   Chatchka and a Lime of Dispel Magic a Fruit of Cure Critical Wounds, and left Blackmace or the Serpent Ring no name of
   their own; with the Loader each crosses as itself ([the list](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel)).
   **Letters can be read there**: the messengers' scrolls and the Count's unsent letter have the USE button in their box, and
-  their words are Shattered Lands' own. **An item a map maker changed** (a stock sword with a name, a bonus or a spell of its
+  their words are Shattered Lands' own. **Dark Flame, the Searing Blade, the Chatkcha +1 and the Light of Dawn** give the same
+  [light](ITEMS.md#carried-lights) there. **An item a map maker changed** (a stock sword with a name, a bonus or a spell of its
   own) crosses as it was changed, not as the plain one.
   Scrolls come across as the sequel's scroll of that spell (a wizard learns a spellbook's spell from its
   box outside a fight); a spell the sequel lacks makes a keepsake.

@@ -387,6 +387,7 @@ class HelperTests(HelperRig):
         mu.mem_write(0x46C, struct.pack("<H", 500))
         self.word("map_tick", 500 - age)
         self.word("stats_stamp", 500 - loader)
+        self.word("tail_seg", self.TSR + self.sym["TAIL_PARAS"])  # (as installed: OUR_KEY asks PICK_KEY there)
         self.word("pointer_ds", self.GAME_DS)
         mu.mem_write(self.GAME_DS * 16 + 0x0DAB, struct.pack("<H", screen))
         self.go("our_key", eax=key)
@@ -633,7 +634,7 @@ class PatchTests(unittest.TestCase):
         self.assertIn("call save_tick", scroll[:scroll.index("iret")])
         self.assertIn("inc word [cs:main_ticks]", scroll[:scroll.index("iret")])
         ours = src[src.index("\nour_key:"):]
-        self.assertIn("call qs_key", ours[:500])
+        self.assertIn("call qs_key", ours[:ours.index(".tabs:")])
 
     def test_page_sites(self):
         """MORE SAVES' sites in the window's overlay: none on a far call's fixed-up segment."""

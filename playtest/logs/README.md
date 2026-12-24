@@ -792,6 +792,7 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-docs-pictures-retake.md) | The docs' pictures retaken before 2.22.0, both games and Dark Sun Recompiled; new ones of Draj, the skimmer and the Lantern of Continual Light |
 | [2026-12-24](2026-12-24-left-defilers.md) | Defilers left behind in an earlier area and their scrolls (#1550), before and after, both games |
 | [2026-12-24](2026-12-24-docs-pass-faults.md) | Weapon names piling up, a kit click wiping THAC0 and age, an hourglass left on the ground by a map's right edge, a bone sword's glint |
+| [2026-12-24](2026-12-24-magic-gear-lights.md) | Magic gear that gives light: fire weapons, the Fire Ruby, the Light of Dawn, the Crystal Sword, both games and Recompiled |
 | [2026-12-24](2026-12-24-isles-draj-songs.md) | Thirteen maps' new songs, their fight music, and the music calm again after a fight |
 
 ## files/

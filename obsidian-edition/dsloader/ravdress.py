@@ -361,6 +361,8 @@ def gear_types(sl_objects: gff.Chunks, objects: gff.Chunks, sl_table: bytes, pai
             sl = ravager.SL_GLOVES_TYPE
         elif w == ravager.GREY_ARMS_OWN:
             sl = greyscale.ARMS_TYPE
+        elif w == ravager.DRAKE_SHIELD_OWN:
+            sl = ravager.DRAKE_SHIELD_TYPE
         elif ravager.KREEN_OWN <= w < ravager.KREEN_OWN + len(game.KREEN_TYPES):
             sl = game.KREEN_TYPES[w - ravager.KREEN_OWN]
         elif w in kinds:

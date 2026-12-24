@@ -32,3 +32,33 @@ Its main branch (fef5c14) built with this branch's mod, the same roster, a new g
   an item's power. Raise the party's hit points first.
 - **A thrower beside a foe fights bare-handed.** Walk off, then right-click for the sword pointer and click the foe.
 - Water: no new area.
+
+## The Drake Shield, afterwards
+
+Branch `claude/drake-shield-in-wake`. The same save with a Drake Shield in Lex's left hand, taken across with the code before and after.
+
+- **DOSBox, before**: "Leather Drake Shield+1, AC BONUS:2", Lex's AC 2. **After**: "AC BONUS:3", Lex's AC 1.
+- **Recompiled, after**: the same box and AC 1. Without the dice log attached the box has no name ("Leather +1"), as before for the mod's names.
+- `ravload_recomp.sh` takes the roster of the save folder it is given: use the crossed game folder's CHARSAVE.GFF, not its `.42H` backup (that is
+  the roster from before the crossing).
+
+## Items renamed with Edit stock (#1574, #1575)
+
+Branch `claude/edited-items-in-wake`, helpers unchanged. A scratch map gave five stock items new names; Lex had them all, and the party was taken
+across. The same in both games:
+
+- **Lemon ("Isle Lemon")**: the box has its icon again. With Lex's PSP set to 5, a click on it gave 21 in DOSBox and 25 (the most Lex has) in
+  Recompiled, and the Lemon was gone.
+- **Light of Dawn ("Isle Dawn")**: at 23:00 the blue-white light is around Lex.
+- **Messenger's Scroll ("Isle Scroll")**: USE opens the letter to Count Kalkin.
+- **Arrows ("Isle Arrows")**: the box says 24, not one.
+- **Lime ("Isle Lime")**: keeps its place and icon. Not eaten in this play.
+
+For the next play:
+
+- **`killfoes.py` is for Shattered Lands only.** Run on Wake it writes in the wrong places, and the game has to be started again.
+- **In Recompiled the opening talk starts by itself** soon after the map appears, so the inventory can't be opened first. Win the fight: party hit
+  points up, the foes' down to 1, then `ravfight.py tabfight`.
+- **After that fight a level-up can ask for a spell.** EXIT there asks "You haven't chosen"; its first line leaves. Until then `i` does nothing.
+- **In Recompiled a click at the panel's bottom left doesn't close an item's box.** A right-click on the next item with no box open does show it.
+- Water: no new area.
