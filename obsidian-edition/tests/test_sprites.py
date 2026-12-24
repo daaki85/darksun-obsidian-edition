@@ -83,6 +83,16 @@ class WornTests(unittest.TestCase):
         self.assertEqual(sg.glow_for([[12, 12, 13, 18]]), sg.BLUE_GLOW)  # (the water's shine)
         self.assertEqual(sg.glow_for([[242, 243, 244, 18]]), sg.FIRE_GLOW)
 
+    def test_a_bone_sword_glows_blue(self):
+        """The bone Long Sword's whites (icons.SWORD_BONE) are near orange in the palette: a plus on one put fire
+        on its edge, though nothing about it burns (the docs' pictures, 2026-12-24)."""
+        from dsloader import icons
+        colours = [(0, 0, 0)] * 256
+        colours[146], colours[148], colours[152] = (198, 105, 93), (234, 129, 97), (255, 182, 137)
+        colours[156] = (255, 246, 234)
+        blade = [[p] * 4 for p in icons.SWORD_BONE]
+        self.assertEqual(sg.glow_for(blade, colours), sg.BLUE_GLOW)
+
     def test_magic_glint(self):
         """Some of a magic weapon's light pixels are drawn in the fire colours the game cycles; a plain
         one's all in its material's."""

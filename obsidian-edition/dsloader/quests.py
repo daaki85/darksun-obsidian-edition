@@ -542,8 +542,9 @@ def status(quest: Quest, state: Optional[State], rewards: Sequence[Tuple[Optiona
 
 
 def progress(quest: Quest, state: Optional[State]) -> str:
-    """An open quest's steps done, "2 of 3"; "" for a quest without steps."""
-    if not quest.steps or state is None:
+    """An open quest's steps done, "2 of 3"; "" for a quest without steps, or with one ("0 of 1" says no
+    more than that it is open)."""
+    if len(quest.steps) < 2 or state is None:
         return ""
     return f"{sum(state.holds(c) for c in quest.steps)} of {len(quest.steps)}"
 

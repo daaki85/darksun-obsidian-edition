@@ -448,7 +448,10 @@ up the frame if loading the other overlay moves the panel's. 655D6h copies
 the sheet being made to the party's sheet (66AC4h) before its rolls, so the
 kit byte goes with it; a kit left from the classes before a click on a class
 (`PROBE_WP_CLASS` clears it only after the click's rolls) is cleared first
-(`KIT_STALE`), so the class's own die is rolled.
+(`KIT_STALE`), so the class's own die is rolled. The backdrop put
+back under the hit points takes the THAC0 and the age beside them too, so both are
+drawn again after it (SL's `KIT_REDRAW`; in the sequel `KIT_ROW` through
+`CR_THAC0_DRAW`).
 
 The Elementalist's second sphere is the sheet's `+45h` (`SPHERE2`: 0 none,
 else the sphere + 1), free since the Arcanist's CON change went. The game

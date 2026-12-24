@@ -64,6 +64,14 @@ a preserver's first spells, what Draj's people carry, the way through the Isles 
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
 have a heading of their own in the playtest guide.
 
+**Faults from the docs pass's pictures** (both games but where one is named, branch `claude/docs-pass-faults`). **Fixed: the
+game**: an hourglass or pointer stayed on the ground after a door by a map's right edge, until the view scrolled: a rectangle of the view reaching the
+screen's right edge was one column too wide, so it was never shown and the pointer never taken off it (the game's own; `page_edge`, `page_free`).
+**Fixed: DSCLOG, DSCLOG2**: in creation's weapon window a weapon's name stayed under the next one's (faint in Wake of the Ravager). In
+Wake, choosing the Battle Mage, Mind Warrior or Arcanist kit wiped the THAC0 and the age off the sheet until something else was clicked.
+**Fixed: the Loader**: the Journal's quest count was cut off in a narrow window, and a quest of one step no longer says "Done so far: 0 of 1". A
+magic bone sword glints blue in the hand, not in fire's colours. **Dev**: both helpers changed, so Dark Sun Recompiled needs new entry lists.
+
 **The new people and creatures on the creatures' page** (Shattered Lands, branch `claude/creatures-isles-draj`). **Docs**:
 the [creatures' page](obsidian-edition/CREATURES.md) has tables for [the Grey Isles](obsidian-edition/CREATURES.md#the-grey-isles)
 and [the City of Draj](obsidian-edition/CREATURES.md#the-city-of-draj): each one's figure, size and what they carry at any point
@@ -146,7 +154,7 @@ without the Old Watcher, come back into the house after the Matriarch's or her s
 their young are free. Hadra, Garr and Toma know who was killed. A party that came to
 the Druid for the ring alone is sent back to ask how his son is, where it used to describe an illness nobody had told it of (#1525). He is told
 that the boy's mother is dead when he sends the party to her for its pay (#1526), the Patriarch leaves a dead Druid out of it (#1527), and the
-quest list keeps the boy's cure open after his mother's death (#1528).
+quest list keeps the boy's cure open after his mother's death (#1528). The Druid's "I can't brew another pot" is Codex's wording (Daaki's pick).
 
 **A fire weapon's last kill counts** (both games, branch `claude/fire-weapon-deaths`, found in Draj). **Fixed: DSCLOG, DSCLOG2**: when a weapon
 that casts a spell on a hit (the Obsidian Chatkcha +1, the Searing Blade) killed the last foe, its spell cleared the dead away before the creature's own

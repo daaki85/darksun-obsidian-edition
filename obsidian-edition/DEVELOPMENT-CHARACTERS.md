@@ -126,7 +126,9 @@ weaponpages'), and when it changes draws **SPECIALIZE IN** (or **EXPERT IN**:
 `PK_WORD` puts the type in the sheet's first empty slot for a moment and asks
 `SPEC_OF_SHEET`, as `weaponchoice.pick_word`) and the type's name with the
 routine the powers' handler names a power with (85CC9h, which rubs out the
-lines it drew before), or the title again off the slots. A missile weapon's
+lines it drew before by drawing them again from the addresses it was given: so it
+gets a kind's name where it stands in the tail, `EF_KIND_AT`, never a buffer the
+next name goes into), or the title again off the slots. A missile weapon's
 attacks a round are its item type's (+0Bh, in halves: a bow and darts 4, the rest 2),
 not the character's (sheet +2Ah) as in melee; `INT D1h` raises them to a
 specialist's (`MISSILE_RATE`, by the fighter, gladiator or ranger level, by kind:
