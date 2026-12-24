@@ -33,6 +33,17 @@ def lines(rows):
 
 
 class Words(unittest.TestCase):
+    def test_a_sum_in_a_sum_has_its_brackets(self):
+        a, b = ("var", 0x82, 0), ("var", 0x82, 1)
+        for tokens, said in ((["(", n(60), "/", n(12), ")", "/", a], "(60 divided by 12) divided by number 0"),
+                             ([a, "/", "(", n(60), "/", n(12), ")"], "number 0 divided by (60 divided by 12)"),
+                             ([n(1000), "*", "(", a, "-", b, "+", n(1), ")"], "1000 times (number 0 minus number 1 plus 1)"),
+                             ([a, "+", b, "*", n(2)], "(number 0 plus number 1) times 2"),
+                             ([a, "-", "(", b, "-", n(2), ")"], "number 0 minus (number 1 minus 2)"),
+                             ([a, "*", b, "+", n(2)], "number 0 times number 1 plus 2")):
+            with self.subTest(said=said):
+                self.assertEqual(reader().value(("expr", tokens)), said)
+
     def test_tests(self):
         read = reader()
         both = ("expr", ["(", FLAG, "==", n(1), ")", "and", "(", NOTE, "==", n(0), ")"])
