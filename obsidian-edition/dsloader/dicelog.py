@@ -791,6 +791,7 @@ class DiceLog:
         self._defence_rolls: Dict[Tuple[int, int], int] = {}  # (SS, defence BP) -> a psionic defence's first roll
         self._errors_said: set = set()  # (the kinds of error a pass has written once: _error_once)
         self._effects: Optional[Counter] = None
+        self._effects_map = False  # (a map was read in since the last look at the effects)
         self._effect_deadlines: Dict[Tuple[game.Effect, int, int], int] = {}
         self._party: Optional[bytes] = None
         self.journal: Optional[journal.Journal] = None  # (the Loader's journal, if it keeps one: journal.py)
@@ -3435,9 +3436,17 @@ class DiceLog:
             if deadline is not None:
                 deadlines[record] = deadline
         loading = self._party_check(now)
-        if self._effects is None or loading:
-            self._effects, self._effect_deadlines = current, deadlines
+        if self._map_loads():  # (the party's old copy, and somebody else under each number past it)
+            self._effects_map = True
             return []
+        if self._effects is None or loading:
+            self._effects, self._effect_deadlines, self._effects_map = current, deadlines, False
+            return []
+        if self._effects_map:  # another map: what the last one's people had ended with it, no news
+            self._effects_map = False
+            theirs = lambda record: record[0].owner < game.PARTY_SIZE
+            self._effects = Counter({r: n for r, n in self._effects.items() if theirs(r)})
+            self._effect_deadlines = {r: d for r, d in self._effect_deadlines.items() if theirs(r)}
         started = [eff for eff, _, _ in (current - self._effects).elements()]
         ended = [eff for eff, _, _ in (self._effects - current).elements()]
         refreshed = []

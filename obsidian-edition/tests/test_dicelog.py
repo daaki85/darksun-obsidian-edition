@@ -1114,6 +1114,24 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", log.guest.mem, stalker, 13 - 1000)
         self.assertEqual(log.hp_changes(2.5), ["  Mountain Stalker is destroyed by Turn Undead"])
 
+    def test_effects_of_the_last_map_s_people(self):
+        """A way out: what the last map's people had is no news, and the party's own still is
+        ("Mind Bar ends on Drajian Guard" on leaving the villa in Draj, 2026-12-24)."""
+        log = make_game()
+        screen = DS * 16 + dicelog.quicksave.SCREEN_IS
+        set_effects(log, [])
+        log.effect_changes(10.0)
+        set_effects(log, [(0x29, 0x29, game.AFRAID_EFFECT), (0, 0, game.AFRAID_EFFECT)])
+        log.effect_changes(11.0)
+        struct.pack_into("<H", log.guest.mem, screen, dicelog.quicksave.MAP_LOADS)
+        set_effects(log, [])
+        self.assertEqual(log.effect_changes(12.0), [])
+        struct.pack_into("<H", log.guest.mem, screen, dicelog.quicksave.ON_MAP)
+        out = log.effect_changes(18.0)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].startswith("Afraid ends on "), out)
+        self.assertNotIn("Stalker", out[0])
+
     def test_turned_undead_flee(self):
         """Afraid on an undead (TURN_SITE's turning, Chill Touch's) is said as fleeing, not with fear's immunity."""
         log = make_game()
