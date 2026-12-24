@@ -6822,7 +6822,8 @@
           "text": "Stop staring. The lamp keeper's my twin, you big fools! Did he send you?",
           "answers": [
             {"text": "  His lamp never went out.", "if": "Promised", "unless": "Watcher dead", "next": 5},
-            {"text": "  Maybe you're a shapechanger.", "next": 4},
+            {"text": "  Maybe you're a shapechanger.", "next": 4, "unless": "Giants fought"},
+            {"text": "  Maybe you're a shapechanger.", "next": 12, "if": "Giants fought"},
             {"text": "  A boy's been bitten. We need the flower.", "next": 8},
             {"text": "Goodbye."}
           ]
@@ -6897,6 +6898,19 @@
         {
           "text": "It's at the bottom of their maze, on a stand. They keep it where they can watch it. It scares them!",
           "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "Do they pull weeds all day? I had this face before your grandfathers were born!",
+          "answers": [
+            {
+              "text": "  Your brother says his lamp is still lit.",
+              "if": "Promised",
+              "unless": "Watcher dead",
+              "next": 5
+            },
+            {"text": "  A boy's been bitten. We need the flower.", "next": 8},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "caught": {"actions": [{"say": "There's nothing in there but thorns, you big fool!"}]},

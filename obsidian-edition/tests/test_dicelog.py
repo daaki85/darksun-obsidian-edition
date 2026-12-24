@@ -1114,6 +1114,24 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", log.guest.mem, stalker, 13 - 1000)
         self.assertEqual(log.hp_changes(2.5), ["  Mountain Stalker is destroyed by Turn Undead"])
 
+    def test_effects_of_the_last_map_s_people(self):
+        """A way out: what the last map's people had is no news, and the party's own still is
+        ("Mind Bar ends on Drajian Guard" on leaving the villa in Draj, 2026-12-24)."""
+        log = make_game()
+        screen = DS * 16 + dicelog.quicksave.SCREEN_IS
+        set_effects(log, [])
+        log.effect_changes(10.0)
+        set_effects(log, [(0x29, 0x29, game.AFRAID_EFFECT), (0, 0, game.AFRAID_EFFECT)])
+        log.effect_changes(11.0)
+        struct.pack_into("<H", log.guest.mem, screen, dicelog.quicksave.MAP_LOADS)
+        set_effects(log, [])
+        self.assertEqual(log.effect_changes(12.0), [])
+        struct.pack_into("<H", log.guest.mem, screen, dicelog.quicksave.ON_MAP)
+        out = log.effect_changes(18.0)
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].startswith("Afraid ends on "), out)
+        self.assertNotIn("Stalker", out[0])
+
     def test_turned_undead_flee(self):
         """Afraid on an undead (TURN_SITE's turning, Chill Touch's) is said as fleeing, not with fear's immunity."""
         log = make_game()
@@ -1525,9 +1543,32 @@ class SaveTests(unittest.TestCase):
             log._hit(STALKER, 6, t)
             log.describe(e, now=t + 0.05)
         self.assertEqual(log._hits[STALKER]["hits"], [10])
+        log.game.whose_turn = lambda: STALKER
         out = log.unhurt(dicelog.HIT_WAIT + 0.01)
         self.assertEqual(len(out), 1)
         self.assertIn("takes none of the 10 damage", out[0])
+
+    def test_a_hits_hp_taken_late(self):
+        """A busy machine: the game takes a hit's HP off later than HIT_WAIT, the turn still the
+        attacker's. No "takes none of the 17 damage" before its "(-17)" (seen twice, 2026-12-24). One
+        that never takes any is said once the turn has passed, or after HIT_WAIT_MOST."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        turn = [1]
+        log.game.whose_turn = lambda: turn[0]
+        struct.pack_into("<h", m, stalker, 100)
+        log.hp_changes(0.5)
+        log._hit(STALKER, 17, 1.0)
+        self.assertEqual(log.hp_changes(2.0 + dicelog.HIT_WAIT), [])
+        struct.pack_into("<h", m, stalker, 83)
+        self.assertEqual(log.hp_changes(2.5 + dicelog.HIT_WAIT), ["  Mountain Stalker now 83 HP (-17)"])
+        turn[0] = 2
+        self.assertEqual(log.hp_changes(60.0), [])
+        none = ["  Mountain Stalker takes none of the 9 damage: a protection or resistance took it"]
+        log._hit(STALKER, 9, 70.0)
+        self.assertEqual(log.hp_changes(69.9 + dicelog.HIT_WAIT_MOST), [])
+        self.assertEqual(log.hp_changes(70.0 + dicelog.HIT_WAIT_MOST), none)
 
     def test_charges(self):
         """A negative duration unit: the effect lasts that many uses (Stoneskin: 1 a level + 1d4)."""
@@ -1747,6 +1788,25 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 7)
         self.assertEqual(log.hp_changes(2.0), ["  Mountain Stalker now 7 HP (-5)"])
 
+    def test_a_weapons_power_before_the_other_hands_hit(self):
+        """Seen in Wake of the Ravager (2026-12-24): a sword's hit, its Shocking Grasp, then the other hand's hit."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)
+        log._hit(STALKER, 11, 1.0)
+        struct.pack_into("<h", m, stalker, 19)
+        self.assertEqual(log.hp_changes(1.1), ["  Mountain Stalker now 19 HP (-11)"])
+        log._spell_cast(FIREBALL, 1.2)
+        log._last_damage = (FIREBALL, 5)
+        log._recent_damage.append(log._last_damage)
+        log._hit(STALKER, 12, 1.3)
+        struct.pack_into("<h", m, stalker, 14)
+        self.assertEqual(log.hp_changes(1.4), ["  Mountain Stalker takes 5 from Fireball, now 14 HP"])
+        struct.pack_into("<h", m, stalker, 2)
+        self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker now 2 HP (-12)"])
+
     def test_a_hit_that_takes_no_hp(self):
         """A weapon hit whose target loses no HP (HIT_WAIT on, or at the next round): said so;
         one that takes less than was rolled: how much."""
@@ -1757,6 +1817,8 @@ class SaveTests(unittest.TestCase):
         log.hp_changes(0.5)
         log._hit(STALKER, 9, 1.0)
         self.assertEqual(log.hp_changes(2.0), [])  # (not yet: the game may not have taken it off)
+        self.assertEqual(log.hp_changes(1.0 + dicelog.HIT_WAIT), [])  # (nor now, the same one's turn still)
+        log.game.whose_turn = lambda: STALKER
         self.assertEqual(log.hp_changes(1.0 + dicelog.HIT_WAIT),
                          ["  Mountain Stalker takes none of the 9 damage: a protection or resistance took it"])
         log._hit(STALKER, 10, 5.0)
@@ -3963,6 +4025,76 @@ class LoadSeenTests(unittest.TestCase):
             log._forget_undone_picks()  # (as in a pass: it reads the clock first)
             self.assertTrue(log._party_check(now=300.0))
             self.assertIsNone(log.game._light_region)
+
+    def _xp(self, log, xp, level, max_hp):
+        m = log.guest.mem
+        struct.pack_into("<I", m, SHEETS, xp)
+        m[SHEETS + game.SHEET_CLASSES], m[SHEETS + game.SHEET_LEVELS] = 10, level
+        struct.pack_into("<h", m, SHEETS + game.SHEET_MAX_HP, max_hp)
+
+    def _watched(self, log, clock):
+        """A look at the party and its tracker, as a pass does it."""
+        from unittest import mock
+        at = [100.0]
+
+        def look(seconds, screen):
+            struct.pack_into("<H", log.guest.mem, DS * 16 + dicelog.quicksave.SCREEN_IS, screen)
+            out = []
+            for _ in range(int(seconds * 4)):
+                at[0] += 0.25
+                with mock.patch.object(log.game, "game_time", side_effect=lambda: clock[0]):
+                    if not log._party_check(now=at[0]):
+                        out += log.tracker.check(at[0])
+            return out
+        return look
+
+    def test_levels_not_told_again_after_a_way_out(self):
+        """While a map is read (DS:0BC9h 4, some 6 s) the party's sheets are an older copy: neither its
+        lower level nor the party's own coming back is news (2026-12-24: "Gerakis is now a 7th level
+        Gladiator" after every way out). An award of the click that took the way out is still told."""
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        self._xp(log, 80486, 7, 138)
+        self.assertEqual(look(5, 1), [])
+        self._xp(log, 53863, 6, 120)
+        self.assertEqual(look(6, 4), [])
+        self._xp(log, 80486, 7, 138)
+        clock[0] = 5010
+        self.assertEqual(look(70, 1), [])
+        self._xp(log, 53863, 6, 120)
+        self.assertEqual(look(6, 4), [])
+        self._xp(log, 80586, 7, 138)
+        self.assertEqual(look(5, 1), ["XP: Dag +100"])
+
+    def test_a_later_save_of_the_same_party(self):
+        """The same party's save with a later clock loaded: its XP and levels are the save's, no gain (with
+        a prime requisites' bonus written on the sheet) nor a loss told with the next kill
+        (2026-12-24: "XP: Gerakis -39542 ... (for Druid 2000)")."""
+        for xp, level in ((39878, 6), (91000, 8)):
+            log, clock = make_game(), [5000]
+            log.guest.mem[SHEETS + game.SHEET_ABILITIES] = 18
+            look = self._watched(log, clock)
+            self._xp(log, 80486, 7, 138)
+            self.assertEqual(look(5, 1) + look(2, dicelog.quicksave.WINDOW_UP), [])
+            self._xp(log, xp, level, 120)
+            self.assertEqual(look(6, 4), [])
+            clock[0] = 9000
+            self.assertEqual(look(70, 1), [])
+            self.assertEqual(struct.unpack_from("<I", log.guest.mem, SHEETS)[0], xp)
+            self._xp(log, xp + 500, level, 120)
+            self.assertEqual(look(2, 1), ["XP: Dag +550 (+50 for Gladiator, STR 18)"])
+
+    def test_an_earlier_save_loads_longer_than_it_settles(self):
+        """An earlier save, known by its clock as its map begins to be read: still a load once the map is
+        there, LOAD_SETTLE past."""
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        self._xp(log, 39878, 6, 120)
+        look(5, 1), look(2, dicelog.quicksave.WINDOW_UP)
+        clock[0] = 3000
+        self.assertEqual(look(7, 4), [])
+        self._xp(log, 80486, 7, 138)
+        self.assertEqual(look(70, 1), [])
 
     def test_default_party_again_in_a_new_game(self):
         """The game's own party's changes, once a session, are made again once the clock goes back

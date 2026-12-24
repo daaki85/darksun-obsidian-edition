@@ -763,6 +763,11 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-release-review-fixes.md) | A party moved to Wake of the Ravager, Spiritual Hammer for a dual-classed human, an area test cut short |
 | [2026-12-23](2026-12-23-hadra-talk-shape.md) | Hadra's new talk on every road: the job refused and taken up again, news without proof, her money taken or left, Toma killed (issues 1488, 1491) |
 | [2026-12-23](2026-12-23-night-lights.md) | Lamps, torches and carried lights at night in Shattered Lands, dark since the creatures' own spells came in and lit again |
+| [2026-12-24](2026-12-24-playthrough-isles.md) | The playthrough before 2.22.0: Acts 1 and 2 as a story, then the other roads, the giants fought, false experience and level lines in the log |
+| [2026-12-24](2026-12-24-playthrough-isles-draj.md) | The same: Acts 3 and 4 on one road; Draj's bargains, killings and small parties, the guards who stood by a dead Kalkin |
+| [2026-12-24](2026-12-24-playthrough-draj.md) | The same: the whole chapter, its three endings, gear, school, obelisk and Llod's Rod, the bowl carried and broken, the queen sold |
+| [2026-12-24](2026-12-24-playthrough-wake.md) | The same: a party moved over with a stone pick, the later areas and high spells, the pointer pictures left on the map traced |
+| [2026-12-24](2026-12-24-playthrough-recompiled.md) | The same: spells, shop, creation and fights in both games, a frozen fight traced to the Loader's item lists, a turn that waits for the walk arrow |
 | [2026-12-24](2026-12-24-draj-deaths.md) | Draj's people killed one by one: who comes back, who speaks of them, which deaths the game notices (issues #1489, #1490) |
 | [2026-12-24](2026-12-24-isles-quest-deaths.md) | Isles people a quest needs, killed: Dirssa and the relic, the Ruler in disguise, the old gardener killed, the bloom cut and the cure brewed (issues 1483, 1484, 1492) |
 | [2026-12-24](2026-12-24-fire-weapon-deaths.md) | A last foe killed by a weapon that casts Produce Fire, in both games: its death counts for quests, its experience comes once |

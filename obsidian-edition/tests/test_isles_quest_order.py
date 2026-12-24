@@ -406,5 +406,19 @@ class Hadra(unittest.TestCase):
                 self.assertIn(wages, garr[world.greeting(garr)]["text"])
 
 
+
+class GardenerAfterTheGiants(unittest.TestCase):
+    def test_he_names_no_witness_the_party_has_killed(self):
+        """"Ask the chief who I am.", with the chief dead by the party's hand (2026-12-24)."""
+        talk = person(layout("giants-isle.json"), "Old Gardener")["talk"]
+        for flags, chief in ((set(), True), ({"Giants fought"}, False)):
+            world = World(flags)
+            at = world.greeting(talk)
+            self.assertEqual(world.replies(talk, at).count("Maybe you're a shapechanger."), 1)
+            answer = world.answer(talk, at, "Maybe you're a shapechanger.")
+            self.assertEqual("Ask the chief" in talk[answer]["text"], chief)
+            self.assertIn("A boy's been bitten. We need the flower.", world.replies(talk, answer))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,61 @@
+# 24 December 2026 · Playthrough before 2.22.0: the City of Draj
+
+**Under test**: `obsidian-edition` at f2316707, then with the playthrough's own fixes (pull request 1536 and the second round). One of five
+plays side by side, in three rounds. Times are UTC. Notes as they were written; `/tmp/play` paths and `keep-` pictures were on the machine
+and are gone. 
+
+Build f2316707, SL DOSBox, SAVQ01 (war-won A, raised party of four).
+- 07:41 News from the serf, real talk, every answer; n168=1. (Save's own leftover second serf 20336 taken off by script; "BAD GPL EXIT" from it, known.)
+- 07:46 Fields: jump to (33,88), walked to big drain; messenger 4 met there with 2 slaads, letter 4; fight 4 rounds, 6 kills, took 96.
+- 07:59 Sewers: guards (stock) 12 killed; ring at (90,46) rested for real, healed; then jump to (121,41)
+- 08:05 (test artefact: jump.sh doesn't clear n219 bits 0-4: Cuetzal by day, no Izel. Own copy fixed.)
+- 07:55-08:12 Market by day (11:00): Dyer, Potter, Weaver (n168 1027), Ylakez (1475, n214 112), Izel, Hungry Woman (10 ceramic), Slave, Bartender (jar 2, Pehtucl's jars, sleepers) by real talk. All lines in order, right faces.
+- 08:15 FAULT 1 (seen twice): night falls with the party in the market, the lane at (40,57) brings the night's people, but the night watch lets the party walk right up (no "Get home"/"Stop!"). A real arrival by night speaks. Cause: areastory.dusk places people but their sight orders (1Bh) were given by the map's script on arrival, while they were away.
+- 08:19 Fixed (areastory.py, orders given again after 25h). Same steps on the rebuilt game: the watch spoke at (78,60).
+- 08:27 Pen by the south gate freed at night by 'We've come for the captives', pegs (USE by look), 5,000 XP. Xicotencatl by night: jaguars, pen (n168 8163)
+- 08:32 Dawn: gameclock +7 to day, lane (40,87): day people back; the smith called out at (40,70) on foot (his sight order given again: fix works both ways).
+- 08:40 Villa by day: door guard, Ydris (all but the deal), Kalkin by real talk (knew the party, letter 4 given, 2,000 squeezed), robbed: 3 rounds 193/48; letter and necklace looted
+- 08:47 Cuetzal in the office lets the party take the tally (n195=35)
+- 09:00 Izel: tally (5,000), letter (5,000), pens' key; old pens: guard's new line, Pehtucl in his cell, Kurzak in chains, four captives freed (5,000)
+- 09:15 Night: Xicotencatl leads in; cages, trapdoor, Chimali all by real talk; Niobe told
+- 09:22 Alliance's ring rested (by its lower stones; Cocoton stands beside it)
+- 09:30 Queen's bargain by real talk; warriors of stair, garden, basin left once back in the passage; wash priests sent away in her name; captives behind the kitchen (5,000)
+- 09:40 Bowl turned on Maxtlixoco (Known from the queen): 24 HP, fight 3 rounds, 192/102; Moonlight, helm, moonscale looted; golem + 2 Elite Guards at once: 3 rounds 308/101
+- 09:52 Smith: full pack: 'You can't carry any more!', heart kept
+- 10:05 Stoneheart forged (Heart forged set). Grate: the crowd scene, then down. Sewers: way out, first Yes left for the fields. Teaquetzl: serf, 7 pages, 10,000 XP; pen, cell and garden folk there on the next visit. Journal: 8 of 10 finished; golem's heart shown open only because jump.sh cleared n170 bit 6 (test artefact); House Tsalaxa's bargain stays open (never told Ydris).
+- 09:21 Other choice, from quick save 08 by jump into the villa: Balint's tally given to Ydris by real talk: 5,000 XP, tunnel promised, House Tsalaxa's quest finished in the Journal. Tunnel not walked.
+NOTE on times: labels after 08:20 were guessed and run ahead of the clock. True: pen 08:20, Izel 08:37, pyramid 08:42, golem 08:57, grate 09:09, home 09:11. "8 of 10 finished" above should read 9 of 10.
+
+## Round 2 (true UTC times)
+- 10:55 Quick save 10: Moonlight and Moonscale chest on Cromwell, Stoneheart on Balthbeorn, Jaguar Helm on Finster by real clicks; Moonlight reads THAC0 11 by day, Stoneheart 1.5x1d6+13, THAC0 6; the helm gives Blur (Effects page). Cromwell (Fighter/Preserver) and Balthbeorn (Fighter/Druid) get CANNOT USE THIS ITEM for the helm.
+- 11:05 Market by day, after the crowd scene: a second Potter, Dyer, Weaver, Hungry Woman and a Neighbor stand by the grate for good and join the party's fights. Two guards struck: Moonlight d20 19, 1d8+2, hit for 5 = 2+2+1; Stoneheart 4+5+3+8 = 20.
+- 11:17 Crowd leaves as the party climbs down; proven from quick save 7 (scene, down, up again: one of each). Commit a4d54a7e
+- 11:27 Tally to Ydris by real talk, 5,000 XP; tunnel walked: straw (60,90) -> fields (87,67) and back in by (84,68)
+- 11:38 Old pens: Pehtucl who was killed before: scared (CHA d20 14 under 20): key free, guards still; paid 2,000 (3,986 -> 1,986), key given, he and four guards fight. Without the money no pay row. (My teleport put the party in the wall: fight not finished.)
+- 11:19 After the basin stops (quick save 7): Bartender, Weaver, Dyer, Potter first lines; the Dyer's sister and the Potter's pot asked further. Bartender's and Weaver's later answers not opened.
+- 11:44 Pyramid, quick save 9 (queen trusted): Maxtlixoco fought as he is by Computer Control, healed first by the save: 4 rounds, 3 kills, 175 dealt, 122 taken. Insect Plague lies on the garden after the fight and still hurts and frightens whoever stands in it (the spell's own time).
+- 11:49 Bowl carried (No to breaking, Yes to Chimali; STR made at once): flag Basin carried, mul's line, Tectuktitlay's line; bowl gone from its foot.
+- 11:51 Golem and two Elite Guards straight after, no healing: 3 rounds, 297 dealt, 67 taken, nobody died (Cromwell at 1 HP). The golem leaves the flesh body again.
+
+## Round 3 (true UTC times), branch box-C-3
+- 12:20 start
+- 12:22 Hidden school (save 08's party, 20:00 by gameclock, jump to (53,77), walked up): Tlotipec speaks first, every question, Goodbye; with 'never met Xicotencatl' set by flag: "We'll stop it.", 2,000 XP told and given once.
+- 12:23 test_draj_way_in.py: 10 passed in 72 s.
+- 12:24 Tlotipec killed by a blow (1 round, Psychic Crush tried): n218 bit 4; his three pupils stand where they were; the villa's Slave: 'He used to come after dark ... I'm still waiting for him.'
+- 12:27 Pyramid by night in robes from the gate on foot: roar, hall watch, garden guards, Tionaca speaks first; every question; trusted, then (flag put back) refused: "The warriors on the stair will not trust you, either." Quick save 5 = queen's wish known, neither trusted nor sold.
+- 12:34 Queen sold to the stair guards: n169 bit 8, they let the party up; Tectuktitlay; Maxtlixoco 'So the queen's been plotting?' and all fight. Quick save 6 = just before him.
+- 12:38 That fight at full HP by Computer Control, no spells prepared by hand: LOST in round 7 (7 of 11 killed, 365 dealt, 401 taken), the title screen came.
+- 12:47 From quick save 6 again with fightout.sh (memory edits): won. Bowl: used from (68,48) (from (65,51) NO LINE OF SIGHT), first try "It needs stronger arms!", second breaks it; n169 bits 10, 11.
+- 12:52 10,000 XP told and given, golem and two Elite Guards (fightout.sh). Quick save 4 = after it, queen sold, bowl broken, captives still in their cells.
+- 12:56 Queen sold, basin broken: 'You sold me to Maxtlixoco, and then you stopped his basin? I do not understand you. Go!'; killed by a blow, n218 bit 7.
+- 12:58 Ending 1 (bowl broken, queen sold and dead) from Teaquetzl's serf (jump): pages in order, 10,000 XP once; Journal agrees.
+- 13:01 Ending 2 (bowl broken, queen sold, alive): 'Queen Tionaca hasn't forgotten who sold her. She has plenty of time.' Serf walked up to; the double opening of his talk in ending 1 was my say.sh over his own greeting.
+- 13:03 Gem's chest by night (Izel away), leader's pack full: 'You can't carry any more! You put everything back.', chest still there.
+- 13:10 One cell freed (dropcell.py): gem taken, clicked into the obelisk (11,83), picture lit, hums on a second use; n168 bit 15.
+- 13:17 Llod's Rod (put in the pack by script) used in the hideout: I wish for travel, Market of Draj.
+- 13:14 Set down beside the lit obelisk in the market.
+- 13:20 Chimali struck: he, Cocoton and Nauhyotl fight together, all three killed (fightout.sh), n218 bit 5 (Alliance gone).
+- 13:22 Casting party B: a talk left with 'We're leaving' halfway up the stair, a step on: the Jaguar Warriors attack (4). castfight.py with plans/max.txt, nobody protected.
+- 13:27 Won in 4 rounds, 4 kills, 244 dealt, 29 taken, nobody down: one Fireball (4 hit, own party clear), Hold Person twice, Hold Monster twice; Cilla once crossed out by a hit. The stair's Jaguar Warriors stand 2x4 in the passage, so nearly only Gerakis strikes.
+- 13:28 Not reached: Maxtlixoco with the casting party, Maxtlixoco before Chimali's part, Xicotencatl after Chimali's death, the grate's last patrol, the ending with the queen neither trusted nor sold.
+Quick saves kept as /tmp/play/C/r3-*.SAV: obelisk lit (3), bowl broken and queen sold (4), queen's wish known (5), queen sold before Maxtlixoco (6). Rows 2 to 6 have their old saves again.
