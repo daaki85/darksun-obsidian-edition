@@ -750,8 +750,9 @@ fall asleep and don't wake. He says how to get in. The party can also go without
   has been out by the sewers.
 - **Day and night** matter. By day (06:00 to 18:00) the shops are open and the streets are guarded. By night the
   watch is thin, other people are about, and the temple's gate can be passed.
-- **Resting**: there is no safe fire in the market, the villa or the pyramid, so rest before you climb up. Somebody in
-  the villa has a spare bed, but only for his friends.
+- **Resting**: the sewers have a fire ring north of the Warren Chief (a wheel or the Tari guard opens a gate that is
+  shut), and the great pyramid has two: in the jaguar keeper's room, and with the people who hide behind the kitchen. The market and the villa have none, though somebody
+  in the villa has a spare bed for his friends.
 - **Shops**: the Obsidian Smith, the Fruit Seller and the Cloak Seller, all in the market by day. The smith and
   the Cloak Seller each have two magic items.
 - **An obelisk** by the market's west wall has lost its gem. With the gem back, Llod's Rod travels there too.

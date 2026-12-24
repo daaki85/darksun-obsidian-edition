@@ -1601,14 +1601,15 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(exe[0x62038:0x6204B], exe[0x93DA6:0x93DB3] + bytes.fromhex("7c03") + exe[0x93DB5:0x93DB9])
 
     def test_manual_check_decodes(self):
-        """The copy's GPL 331 still decodes whole, and starts with the right answer's settings."""
+        """The copy's GPL 331 still decodes whole, starts with the right answer's settings and goes back to
+        the script that called it (19h; after 15h, a return within a script, the caller doesn't go on)."""
         from dsloader import gpl
         data, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
         scripts, types = gpl.load_scripts(data)
         ops = gpl.decode(scripts[("GPL ", 331)], types)
         self.assertEqual([(o.code, o.args) for o in ops[1:5]],
                          [(0x16, [("n", 0), ("var", 14, 0)]), (0x16, [("n", 255), ("var", 7, 32)]),
-                          (0x16, [("n", 7), ("var", 7, 29)]), (0x15, [])])
+                          (0x16, [("n", 7), ("var", 7, 29)]), (0x19, [])])
 
     def test_spells_manual_always_in(self):
         """The spells as the manual has them have no switch (game.ALWAYS_ON): with an older settings

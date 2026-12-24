@@ -1,8 +1,8 @@
 """The creatures' table (CREATURES.md): every creature the game defines (its objects' records, RDFF,
 with a creature record and a sheet: monsters.RDFF_SIZES), one row a name and race, the default party
 left out, each with its figure as the game draws it standing (the object's picture, OJFF +0Ch: its
-first frame) and whether the cahulaks can tangle it (cahulaks.why_not). `python -m
-dsloader.doccreatures GAME_FOLDER` writes docs/creatures/*.png (twice their size, the rest
+first frame), whether the cahulaks can tangle it (cahulaks.why_not) and what it carries (doccarried).
+`python -m dsloader.doccreatures GAME_FOLDER [WOTR_FOLDER]` writes docs/creatures/*.png (twice their size, the rest
 transparent, as docicons' items) and CREATURES.md, from the game's SEGOBJEX.GFF and palette."""
 
 import os
@@ -11,7 +11,7 @@ import struct
 import sys
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
-from . import art, cahulaks, docicons, game, gff, monsters, sizes
+from . import art, cahulaks, doccarried, docicons, game, gff, monsters, sizes
 
 PICTURE = 0x0C          # an object's picture (OJFF +0Ch, as sprites.OJFF_PICTURE)
 PARTY = frozenset(("Gerakis", "Cermak", "Cilla", "K'ratchek"))  # (the default party: not foes)
@@ -111,11 +111,12 @@ INTRO = """# Creatures
 those met late in the story too.*
 
 Every creature [Shattered Lands](#shattered-lands) and [Wake of the Ravager](#wake-of-the-ravager) define,
-each game's in its own tables, with its figure as the game draws it standing, its size, and whether
+each game's in its own tables, with its figure as the game draws it standing, its size, what it carries, and whether
 [cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it (a hit that does damage tangles a man-sized or smaller
 creature that fails a save against petrification, and it loses its next turn). The people the party meets
 in towns are here too: any of them can be fought. The mod's own people (Shattered Lands' slave pens' and
-arena's, and the champions) are on [their own page](PEOPLE.md). The Grey Isles' foes are in the
+arena's, the champions, and the people of [the Grey Isles](PEOPLE.md#on-the-grey-isles) and
+[Draj](PEOPLE.md#the-city-of-draj)) are on [their own page](PEOPLE.md). The Grey Isles' foes are in the
 [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md).
 
 **Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
@@ -127,6 +128,13 @@ no book describes. [Creature size](PLAYER-GUIDE.md#size) matters in a fight: a l
 bigger) takes AD&D's large weapon dice, and Hold Person and Charm Person don't hold or charm it (nor, in
 Shattered Lands, does Charm Person or Mammal cast on a person). Check the Size column before you try
 Hold Person on a big foe.
+
+**Carries** is what each has in a new game with the mod's switches as they come, the mod's own items among them.
+A merchant's list is what they sell. Where several people share a name (the Guards, the Templars), the list
+starts with what all of them carry. After **some** comes what only one or a few of them do. A number after × is how many,
+arrows counted one by one. Two things the list leaves out: [a scroll a defiler may have](FEATURES.md#defilers-scrolls) in a fight, and
+the [torches and lanterns](ITEMS.md#carried-lights) some carry at night. The magic items are explained in
+[Shattered Lands' items](ITEMS.md) and [the sequel's](ITEMS-RAVAGER.md).
 
 ## Shattered Lands
 
@@ -142,16 +150,16 @@ says, in brackets, where each is met.
 """
 
 
-def table(rows: List[Creature]) -> str:
+def table(rows: List[Creature], carried: doccarried.Carried) -> str:
     out = [INTRO.rstrip("\n")]
     for title, people in (("People", True), ("Monsters", False)):
         race = "Race | " if people else ""  # (a monster's race is the figure's name's last word: monster, undead...)
-        out += ["", f"### {title} in Shattered Lands", "", f"| Figure | Creature | {race}Size | Cahulaks can tangle it |",
-                "|---" * (5 if people else 4) + "|"]
+        out += ["", f"### {title} in Shattered Lands", "", f"| Figure | Creature | {race}Size | Cahulaks can tangle it | Carries |",
+                "|---" * (6 if people else 5) + "|"]
         for c in rows:
             if (1 <= c.race <= 8) == people:
                 cells = [f"![](docs/creatures/{slug(c)}.png)", name_text(c)] + ([race_name(c.race)] if people else [])
-                out.append("| " + " | ".join(cells + [size_text(c), tangle(c)]) + " |")
+                out.append("| " + " | ".join(cells + [size_text(c), tangle(c), carried.text((c.name, c.race))]) + " |")
     return "\n".join(out) + "\n"
 
 
@@ -347,22 +355,23 @@ def rav_drawn(c: RavCreature, chunks, mod, data: Optional[dict] = None) -> str:
     return "the game's (kept)" if c.picture in RAV_KEPT else "the game's"
 
 
-def rav_table(rows: List[RavCreature], chunks, mod, drawn: frozenset, data: Optional[dict] = None) -> str:
+def rav_table(rows: List[RavCreature], chunks, mod, drawn: frozenset, carried: doccarried.Carried,
+              data: Optional[dict] = None) -> str:
     """The sequel's part of CREATURES.md: ROWS, a figure for each object in DRAWN (its PNG written)."""
     out = [RAV_INTRO.rstrip("\n")]
     slugs = rav_slugs(rows)
     for title, people in (("People", True), ("Monsters", False)):
         race = "Race | " if people else ""
         out += ["", f"### {title} in Wake of the Ravager", "",
-                f"| Figure | Creature | {race}Size | Cahulaks can tangle it | Drawn |",
-                "|---" * (6 if people else 5) + "|"]
+                f"| Figure | Creature | {race}Size | Cahulaks can tangle it | Drawn | Carries |",
+                "|---" * (7 if people else 6) + "|"]
         for c in rows:
             if (1 <= c.race <= 8) != people:
                 continue
             figure = f"![](docs/creatures/{RAV_FOLDER}/{slugs[c.obj]}.png)" if c.obj in drawn else "no figure"
             cells = [figure, c.name] + ([rav_race_name(c.race)] if people else [])
-            out.append("| " + " | ".join(cells + [rav_size_text(c), rav_tangle(c), rav_drawn(c, chunks, mod, data)])
-                       + " |")
+            out.append("| " + " | ".join(cells + [rav_size_text(c), rav_tangle(c), rav_drawn(c, chunks, mod, data),
+                                                    carried.text((c.name, c.race))]) + " |")
     return "\n".join(out) + "\n"
 
 
@@ -377,7 +386,7 @@ def rav_mod_chunks(rav_dir: str):
     return chunks, mod
 
 
-def write_ravager(rav_dir: str, root: str) -> Tuple[str, int]:
+def write_ravager(rav_dir: str, root: str, game_dir: str) -> Tuple[str, int]:
     """docs/creatures/ravager/*.png under ROOT, and the sequel's part of CREATURES.md (returned)."""
     chunks, mod = rav_mod_chunks(rav_dir)
     name, key = RAV_PALETTE
@@ -403,7 +412,7 @@ def write_ravager(rav_dir: str, root: str) -> Tuple[str, int]:
         with open(os.path.join(out_dir, slugs[c.obj] + ".png"), "wb") as f:
             f.write(docicons.png(figure, palette, zoom))
         drawn.add(c.obj)
-    return rav_table(rows, chunks, mod, frozenset(drawn), data), len(rows)
+    return rav_table(rows, chunks, mod, frozenset(drawn), doccarried.wake(rav_dir, game_dir), data), len(rows)
 
 
 def write(game_dir: str, root: str, rav_dir: Optional[str] = None) -> int:
@@ -421,9 +430,9 @@ def write(game_dir: str, root: str, rav_dir: Optional[str] = None) -> int:
         zoom = 1 if max((len(r) for r in figure), default=0) > BIG else docicons.ZOOM
         with open(os.path.join(out_dir, slug(c) + ".png"), "wb") as f:
             f.write(docicons.png(figure, palette, zoom))
-    text, count = table(rows), len(rows)
+    text, count = table(rows, doccarried.shattered_lands(game_dir)), len(rows)
     if rav_dir:
-        rav_text, rav_count = write_ravager(rav_dir, root)
+        rav_text, rav_count = write_ravager(rav_dir, root, game_dir)
         text, count = text + "\n" + rav_text, count + rav_count
     with open(os.path.join(root, "CREATURES.md"), "w", encoding="utf-8") as f:
         f.write(text)
