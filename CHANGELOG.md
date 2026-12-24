@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**A long talk menu** (both games, #1529, branch `claude/long-talk-menus`, found by ElWardoLoco of the Preserver Engine). **Fixed: the
+game**: a talk menu that showed 14 lines or more wrote over the place a running script goes back to; Alagorn, with 21 magic weapons in the
+packs to tell of, stopped with BAD GPL EXIT over and over. A place past the 12th is no longer written (`menu_places`); the window shows ten
+lines at most and answers only those. **Dev**: `test_menu_paging.py` runs both games' bytes for every line count from 1 to 25.
+
 **The night's people come with the party on the map** (Shattered Lands, #1520 and #1522, branches `claude/isles-codex-four` and
 `claude/night-folk-arrive`, Codex's issues #1512-#1515). **Fixed**: waiting in the tribe's village until night brought nobody, and Draj's
 market kept its day people all night: the game places people only as the party walks onto a map. Now the party's next step over a lane after

@@ -182,6 +182,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | The **EXP line** on View Character | The label lost its last letter, the space: "EXP:1234" | "EXP: 1234" (found by Shattered Lands Enhanced) | Fixed |
 | The **six recent spells' panel** | A psionic power in it was greyed out, or not, by whether some other power could be used | Goes by the power itself (found by Shattered Lands Enhanced) | Not needed: the sequel goes by the power |
 | A **talk menu of more than one page** | Paged on from where the last long menu's paging stopped, so its first page down could skip lines or not move | Each new menu pages from its top (found by Shattered Lands Enhanced; seen in Kurzak's talk) | Fixed: each page up or down starts from the menu's first line shown |
+| A **talk menu of 14 lines or more** | The 14th line on was written over the places the running talk goes back to. Alagorn, shown 21 magic weapons, stopped with BAD GPL EXIT over and over (found by ElWardoLoco, Preserver Engine) | The menu opens and the talk goes on. It still shows ten lines at most, and the rest come up as those above are asked about | Fixed (seen with a test talk) |
 
 ### Pictures and memory
 
