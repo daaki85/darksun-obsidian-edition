@@ -1,6 +1,13 @@
 {
   "version": 1,
-  "requires": ["cliff.json", "elven-pass.json", "far-sands.json", "merchants-isle.json", "giants-isle.json"],
+  "requires": [
+    "cliff.json",
+    "elven-pass.json",
+    "far-sands.json",
+    "merchants-isle.json",
+    "giants-isle.json",
+    "druids-isle.json"
+  ],
   "game": "sl",
   "source": 30,
   "area": 22,
