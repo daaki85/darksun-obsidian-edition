@@ -59,10 +59,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**What each creature carries** (both games, branch `claude/creatures-carried-items`, the user's ask). **Docs**: the
+[creatures' page](obsidian-edition/CREATURES.md) has a **Carries** column: what each person and creature has in a new game with the mod, or a
+merchant sells. **Dev**: `doccarried.py` reads it from the copies a start makes, and `test_doccarried.py` fails when somebody's pack changes and
+the page isn't made again.
+
+**Fixed: the game** (Shattered Lands; in #1347, its line left out then): a human changing class to preserver ran two stray
+instructions after choosing the new spells. The patch overwrote two words the game's overlay manager fills in; it now jumps past them, and
+a patch of either game that changes such a word is refused. ElWardoLoco found it too, from the bytes of 2.21.7.
+
 **A stone pick is no broken weapon** (both games, branch `claude/kurzak-broken-weapon`). **Fixed**: the plain stone pick the Loader
 gives had the object of the game's Broken Weapon, so Kurzak left the broken weapon with a party that also had a pick, the pick was
 drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
 of its own now, drawn as the Hot Springs' picks; picks in saved games change as the game runs or the party crosses.
+
+**The first "Yes" leaves the sewers** (both games, branch `claude/sewers-drain-first-yes`). **Fixed: the game**: at the way out of
+Draj's sewers the first "Yes" did nothing, and the party had to walk out twice. The mod takes the manual's question out there,
+and what it put in ended the way out as well (`manualcheck.py`: 19h, a return from another script, for 31h). Wake of the Ravager's
+had the wrong return too (15h), at a question no party has been seen to reach.
+**Docs**: where to rest in Draj; the manual said the pyramid has no fire, and it has two.
 
 **A bug hunt before 2.22.0** (both games but where one is named, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
 of the new code each). **Fixed: the Loader**: every start of Shattered Lands built all the new maps again, half a minute with nothing changed; a

@@ -340,6 +340,13 @@ where they are made ready. East, off one long passage (90-94, 20-66): the royal 
 workroom, four jaguar cages (97-123, 51-60) with one burst, their keeper, and the bones of the garden's dead. The
 Veiled Alliance hides behind the kitchen (20-60, 86-95), by a gap at 38-40, 83-88 behind a shelf.
 
+**Resting.** Fire rings (object 1310) are at (117, 73) in the jaguar keeper's room and at (36, 93) with the Veiled Alliance,
+both in the pyramid; Count Kalkin's friends have his guest bed in the villa. The market has none. The game's own ring in
+the sewers is at (90, 46), north of the Warren Chief, put there once the ratmen's toll is met. After the war a party still
+gets to it: with Mikquetzl's temple lost, the way out opens the Skull Temple's gate and the guard room's north gate, and the
+wheel by (45, 42) the third; with it saved, the wheel in the guard room opens both its gates, and the guard at the south
+one opens it when asked. The old pens' ring goes at the escape (GPL 137).
+
 Tectuktitlay's three rooms past the bars can't be entered, so Check area finds no path to their chests. Every other chest, and
 both coffins, in the villa and the pyramid has its own `loot`: a copy left as it is would hold the game's own armor and
 arrows again. The two weapon racks keep theirs.
