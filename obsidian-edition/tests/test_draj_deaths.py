@@ -185,6 +185,13 @@ class Told(unittest.TestCase):
             for group in groups:
                 self.assertIn({"fight": group}, one(name, group)["killed"]["actions"], (name, group))
 
+    def test_nobody_in_the_crowd_may_be_dead(self):
+        """The dyer and the weaver stay dead when killed, so nobody by those names stands at the grate."""
+        here = {actor["sheet"]["name"] for actor in MARKET["actors"] if "talk" in actor and "group" not in actor}
+        crowd = {actor["sheet"]["name"] for actor in MARKET["actors"] if actor.get("group") == "Crowd"}
+        self.assertTrue(crowd)
+        self.assertFalse(here & crowd)
+
     def test_the_wizards_leave_when_one_is_killed(self):
         self.assertTrue(greets(one("Xicotencatl", "Cage keeper"), "Alliance gone", "Passage shown").startswith("I sent you to Chimali"))
         carry = [node["when"] for node in nodes(PYRAMID["actors"]) if "Met Chimali" in listed(node.get("when", {}))

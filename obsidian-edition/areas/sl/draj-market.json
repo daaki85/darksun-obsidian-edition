@@ -7848,10 +7848,10 @@
         "save petrify": 15,
         "save breath": 17,
         "save spell": 17,
-        "name": "Dyer"
+        "name": "Neighbor"
       },
       "gear": {},
-      "caught": {"actions": [{"say": "There's wet dye in that pocket! Now everybody can see you're a thief!"}]}
+      "caught": {"actions": [{"say": "We came out here to help you, and you rob me?!"}]}
     },
     {
       "at": [400, 912, 102],
@@ -7894,10 +7894,10 @@
         "save petrify": 15,
         "save breath": 17,
         "save spell": 17,
-        "name": "Weaver"
+        "name": "Neighbor"
       },
       "gear": {},
-      "caught": {"actions": [{"say": "I've got a needle, thief, and I know where to stick it!"}]}
+      "caught": {"actions": [{"say": "Get out of my apron! There's only bread in there."}]}
     },
     {
       "at": [464, 912, 190],
