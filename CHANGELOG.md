@@ -457,6 +457,11 @@ party's escape: the Trustee says that everybody else there was killed. **New: th
 here ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
 **Dev**: `test_draj_deaths.py`.
 
+**Two more who spoke of Draj's dead** (Shattered Lands, branch `claude/draj-names-the-dead`). **Fixed**: with Tlotipec killed,
+Xicotencatl still said "Tlotipec told me about you."; he wants proof from the party then, as from anybody else. With Xicotencatl
+killed, Chimali still said that he trusts the party; she has another greeting for it. **Dev**: `test_quest_deaths.py` reads every line of
+Draj that names somebody the party can kill, by name or as "your father" and the like, and lists the ones that stay true with the reason.
+
 **The Isles' quests close in any order** (Shattered Lands, branch `claude/isles-quest-order`, issues #1453, #1454, #1456, #1458 and
 #1459). **Fixed**: the matriarch's daughter, killed at the outpost, came back as the messenger; a house guard brings the plea then.
 The sister heard her brother's message from a party that had never spoken to him. With the bloom taken first, the Old Gardener could

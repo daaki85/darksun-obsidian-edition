@@ -17,7 +17,7 @@ import json
 import unittest
 from pathlib import Path
 
-from dsloader import quests
+from dsloader import areastory, quests
 
 LAYOUTS = Path(__file__).resolve().parents[1] / "areas/sl"
 
@@ -92,6 +92,18 @@ COMMON_NAMES = {"druid", "matriarch", "patriarch", "shaman", "heir", "boy", "dau
                 "bartender", "dyer", "captain", "prisoner", "envoy", "cook"}
 # What else a person is called, and where (a file, or None for every file).
 CALLED = {
+    ("draj-market.json", "Ylakez"): [("draj-market.json", r"(?:my|your) (?:sister|daughter)")],
+    ("draj-market.json", "Cuetzal"): [("draj-market.json", r"(?:my|your) (?:brother|son)"),
+                                      ("draj-villa.json", r"(?:my|your) son")],
+    ("draj-market.json", "Izel"): [(None, r"new templar")],
+    ("draj-market.json", "Obsidian Smith"): [(None, r"smith")],
+    ("draj-villa.json", "Balint"): [("draj-market.json", r"(?:my|your|her) father")],
+    ("draj-villa.json", "Ydris"): [("draj-villa.json", r"the master")],
+    ("draj-villa.json", "Kalkin"): [("draj-market.json", r"(?:the|that|this|his) count"), ("draj-pens.json", r"(?:the|that|this|his) count")],
+    ("draj-pens.json", "Kalkin"): [("draj-market.json", r"(?:the|that|this|his) count"), ("draj-pens.json", r"(?:the|that|this|his) count")],
+    ("draj-pyramid.json", "Tionaca"): [("draj-market.json", r"queen"), ("draj-pyramid.json", r"queen"),
+                                       ("draj-teaquetzl.json", r"queen")],
+    ("draj-pyramid.json", "Maxtlixoco"): [("draj-pyramid.json", r"high templar"), ("draj-pens.json", r"high templar")],
     ("collapsed-tunnel.json", "Old Watcher"): [(None, r"Watcher|lamp keeper")],
     ("giants-isle.json", "Old Gardener"): [(None, r"gardener")],
 }
@@ -101,12 +113,20 @@ STILL_TRUE = {
         "the gardener on his twin: still his twin, and a dead Watcher may have sent the party before he died",
     "Kivssan. I was chief of this tribe, until Dirssa gutted me.": "Kivssan's ghost tells the past",
     "Every hatchling knows them.": "Kivssan's ghost tells the past",
+    "Balint wants his 2,000 ceramic back!": "his hired knives don't come once he is dead (their encounter)",
+    "Here is Balint's tally.": "the tally is his, dead or alive",
+    "They say Izel took my father": "she did, whatever came of her since",
+    "We gave the tally to Izel.": "the party did",
+    "Read this letter. Count Kalkin wrote it.": "he did",
+    "Chimali talks. I listen.": "an Alliance attacked is gone from its rooms, all of it",
+    "You'd shame me in front of Chimali?": "an Alliance attacked is gone from its rooms, all of it",
+    "What do you know about the queen?": "the party can ask who she was, and her parents' story is the same",
+    "So the queen's been plotting?": "the high templar has just been told what she did",
+    "The queen sends for all the captives.": "only with her trust, which her death clears",
+    "My sister woke up!": "the dyer's own sister, not Ylakez",
+    "Not here. My sister lives up by the temple wall.": "the dyer's own sister, not Ylakez",
+    "The man next door won't wake up.": "the potter's own brother, not Cuetzal",
 }
-# The Draj thread's own: the names a line says in Draj, triaged there (claude/draj-deaths).
-NAMES_LEFT_TO_DRAJ = {f for f in ELSEWHERE} | {"draj-market.json", "draj-villa.json", "draj-pyramid.json",
-                                                "draj-teaquetzl.json", "draj-fields.json", "draj-sewers.json",
-                                                "draj-pens.json"}
-
 MAIN = ("Dirssa unmasked", "Patriarch unmasked", "Signet given", "Relic given", "Ruler fight")
 
 
@@ -255,8 +275,7 @@ class Deaths(unittest.TestCase):
         node it hangs from, on every reply that leads to it, or behind an earlier greeting that the death
         brings on (Codex's review of PR 1497: the gardener's word for a dead Watcher, the shaman's chief)."""
         import re
-        people = [u for u in UNITS if u.kind == "actor" and u.deaths and checked(u)
-                  and u.file not in NAMES_LEFT_TO_DRAJ]
+        people = [u for u in UNITS if u.kind == "actor" and u.deaths and checked(u)]
         wrong = []
         for person in people:
             calls = [(None, re.escape(person.name))] if (" " not in person.name
@@ -265,14 +284,13 @@ class Deaths(unittest.TestCase):
             if not calls:
                 continue
             for unit in UNITS:
-                if (not unit.talk or unit.name == person.name or unit.file in NAMES_LEFT_TO_DRAJ
-                        or unit.key in ELSEWHERE_PEOPLE):
+                if not unit.talk or unit.name == person.name or unit.key in ELSEWHERE_PEOPLE:
                     continue
                 words = [w for where, w in calls if where in (None, unit.file)]
                 if not words:
                     continue
                 said = re.compile(r"\b(" + "|".join(words) + r")\b", re.I)
-                talk = unit.talk
+                talk = areastory.numbered(unit.talk)  # (Draj's talks name their lines)
                 into = {}
                 for parent in talk:
                     for answer in parent.get("answers", []):
@@ -288,10 +306,14 @@ class Deaths(unittest.TestCase):
                     if tests(node):
                         return True
                     if index in into:
-                        return all(tests(a, p) or (talk.index(p) not in seen and node_safe(talk.index(p), seen + (index,)))
+                        seen += (index,)  # (a way round to a line already being looked at is no new way in)
+                        return all(tests(a, p) or talk.index(p) in seen or node_safe(talk.index(p), seen)
                                    for a, p in into[index])
-                    # a greeting: an earlier one that the death itself brings on is shown instead
-                    return any(as_list(g.get("if")) and all(isinstance(t, str) and t in set_by_death for t in as_list(g.get("if")))
+                    # a greeting: an earlier one that asks only for the death, and what this one asks for, is shown instead
+                    asked = [t for t in as_list(node.get("if")) if isinstance(t, str)]
+                    return any(set_by_death & named_in({"if": g.get("if")})
+                               and all(t in set_by_death or t in asked for t in as_list(g.get("if")) if isinstance(t, str))
+                               and all(isinstance(t, str) for t in as_list(g.get("if")))
                                for g in talk[:index] if talk.index(g) not in into)
 
                 for index, node in enumerate(talk):

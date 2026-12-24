@@ -5863,6 +5863,7 @@
         {
           "text": "Tlotipec told me about you. Come inside. There are people you should meet.",
           "if": "Tlotipec vouches",
+          "unless": "Tlotipec dead",
           "answers": [
             {"text": "  Lead the way.", "next": "in"},
             {"text": "  Who are they?", "next": "whom"},

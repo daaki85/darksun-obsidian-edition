@@ -25,6 +25,14 @@
 The four in the old pens were also met in peace, on a first and a later visit, with every question asked: none of them has seen the
 party before.
 
+A check of every line that names somebody who can be killed (`test_nobody_names_the_dead_as_alive`) then found two more, both played
+on `claude/draj-names-the-dead`:
+
+| Killed | Before | After |
+| --- | --- | --- |
+| Tlotipec, once he had promised to speak for the party | Xicotencatl by night: "Tlotipec told me about you." | "You're asking who falls asleep. Why do you care?" With Tlotipec alive he still says the first |
+| Xicotencatl, once he had opened the way | Chimali: "So Xicotencatl trusts you." | "Somebody trusts you, or you wouldn't have found us. I'm Chimali." |
+
 Not played, only tested: the smith, the two sellers and Xicotencatl killed, the freed people in Teaquetzl hurt, and the Journal's endings.
 
 ## Learned

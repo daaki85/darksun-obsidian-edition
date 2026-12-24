@@ -278,14 +278,15 @@ granted gets its test there.
 
 An `every` encounter puts back whoever is missing, the killed too, so everybody with a name and a part in the story has a
 flag that their `killed` sets and their encounter's `unless` reads. Guards, patrols, knives and beasts come back.
-`tests/test_quest_deaths.py` kills everybody a quest needs, and `tests/test_draj_deaths.py` checks the talks.
+`tests/test_quest_deaths.py` kills everybody a quest needs and finds every line that names one of them (a line that stays true
+is listed there with the reason), and `tests/test_draj_deaths.py` checks the talks.
 
 | Killed | What changes |
 | --- | --- |
 | Ylakez | The weaver throws the party out. The serf hears it once ("She's dead.") and says no more of her, and the Journal's quest ends. |
 | Cuetzal | Nobody sends the party to him, and the tally's chest is left open by day. |
 | Izel | Her guards fight for her, her keys to the pens lie there if she had them, her chest is open, and her name opens no door. |
-| Ydris, Tlotipec, Xicotencatl | The others say so, or don't bring them up. |
+| Ydris, Tlotipec, Xicotencatl | The others say so, or don't bring them up. With Tlotipec dead his word to Xicotencatl never came, so the pen's captives have to be freed first. With Xicotencatl dead Chimali greets the party without his name. |
 | Anybody of the Alliance | The others fight. Whoever is left has gone by the next visit, and Xicotencatl won't help again. |
 | Tionaca | No help at the bowl, and the guards don't believe that she is plotting. |
 | The serf | The freed people still come to Teaquetzl. The Journal's last quest ends. |

@@ -121,6 +121,10 @@ class Told(unittest.TestCase):
                    worlds=(("Sickness known",), ("Sickness known", "Met Xicotencatl"), ("Met Tlotipec", "Tlotipec vouches")))
         self.check({"Captive": one("Captive", "Pen captives")}, ["Xicotencatl dead"],
                    ["Your friend sent us to get you out."], worlds=(("Met Xicotencatl",),))
+        self.check({"Xicotencatl": one("Xicotencatl", "Keeper")}, ["Tlotipec dead"], ["Tlotipec told me about you."],
+                   ["You're asking who falls asleep."], worlds=(("Sickness known", "Tlotipec vouches"),))
+        self.check({"Chimali": one("Chimali", "Alliance")}, ["Xicotencatl dead"], ["So Xicotencatl trusts you."],
+                   ["Somebody trusts you, or you wouldn't have found us."])
 
     def test_izel(self):
         """The robes, the hall, the pens and her own chest go by her."""
