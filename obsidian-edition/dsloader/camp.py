@@ -27,15 +27,16 @@ REST, PARTY = 4, 0x7FFE
 IN_FIGHT, AREA = ("var", 137, 32), ("var", 137, 36)
 OWN_RINGS = {"sl": (), "wotr": (50, 52, 67)}  # the areas whose master script gives the ring one (66h, 6Dh on 1317)
 
-PROMPT = "You can rest here. What do you do?"
-WAITS = (("Wait one hour.", WAIT_HOURS | 1), ("Wait two hours.", WAIT_HOURS | 2),
-         ("Wait four hours.", WAIT_HOURS | 4), ("Wait eight hours.", WAIT_HOURS | 8),
-         ("Wait until dusk.", WAIT_UNTIL | stealth.NIGHT_FROM), ("Wait until dawn.", WAIT_UNTIL | stealth.NIGHT_UNTIL))
+PROMPT = "You can rest here."
+TITLE, WAIT_TITLE = "What do you do?", "How long do you wait?"
+WAITS = (("  One hour.", WAIT_HOURS | 1), ("  Two hours.", WAIT_HOURS | 2),
+         ("  Four hours.", WAIT_HOURS | 4), ("  Eight hours.", WAIT_HOURS | 8))
+DUSK, DAWN = WAIT_UNTIL | stealth.NIGHT_FROM, WAIT_UNTIL | stealth.NIGHT_UNTIL
+
 
 def script(game: str) -> bytes:
     """The menu GAME's fire rings show."""
-    s = kalzith._Script()
-    s.op(kalzith.BEGIN)
+    s = kalzith._Script()  # (no kalzith.BEGIN: it ends a script run from its first byte, and the patches run this one from there)
 
     def rest(hours):
         s.op(gpl.DO_ACTION, ("n", REST), ("n", PARTY), ("n", hours), ("n", 0))
@@ -48,12 +49,18 @@ def script(game: str) -> bytes:
         body.leaves = True
         return body
 
+    def lines(rows, out, title):  # (five at most: all of them on the screen at once, the way out flush left as the game's)
+        s.say(PROMPT, NARRATOR)
+        s.menu([(text, body, kalzith.ALWAYS) for text, body in rows] + [(out, reply(0), away)], True, ("str", title))
+
+    def wait():
+        lines([(text, reply(hours)) for text, hours in WAITS], "Never mind.", WAIT_TITLE)
+    wait.leaves = True  # (its replies leave both menus)
+
     def ask():
         s.op(0x54, ("n", 0))  # (the window's emblem, not the face of the last talk)
-        s.say(PROMPT, NARRATOR)
-        s.menu([("Rest for eight hours.", reply(HOURS), kalzith.ALWAYS),
-                *((text, reply(hours), kalzith.ALWAYS) for text, hours in WAITS),
-                ("Move on.", reply(0), away)])
+        lines([("  Rest for eight hours.", reply(HOURS)), ("  Wait until dusk.", reply(DUSK)),
+               ("  Wait until dawn.", reply(DAWN)), ("  Wait a few hours.", wait)], "Move on.", TITLE)
 
     away = kalzith.ALWAYS
     if OWN_RINGS[game]:
@@ -95,7 +102,7 @@ def travelled(seconds: int, left: int, entered: int, sequel: bool = False) -> st
 
 
 def waited(seconds: int, asked: int) -> str:
-    until = {WAIT_UNTIL | stealth.NIGHT_FROM: ", until dusk", WAIT_UNTIL | stealth.NIGHT_UNTIL: ", until dawn"}
+    until = {DUSK: ", until dusk", DAWN: ", until dawn"}
     return f"The party waited {span(seconds)}{until.get(asked, '')}."
 
 

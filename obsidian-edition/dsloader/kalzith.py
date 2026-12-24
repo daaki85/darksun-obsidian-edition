@@ -277,10 +277,11 @@ class _Script:
         self.op(0x13, ("label", name))
         self.shown = 0
 
-    def menu(self, replies: List[Tuple[str, Callable[[], None], object]], written: bool = False) -> None:
+    def menu(self, replies: List[Tuple[str, Callable[[], None], object]], written: bool = False, title=TITLE) -> None:
         """A menu, shown again until a reply leaves it (leave()). Each reply (REPLIES: text, body,
         shown when) is a subroutine doing its own part (calling the rest of the talk, as the
-        game's replies do), so nothing branches after the menu. WRITTEN: the texts have their indents."""
+        game's replies do), so nothing branches after the menu. WRITTEN: the texts have their indents. TITLE: the line
+        over them."""
         loop, out = self._new("menu"), self._new("menu out")
         names, conditions, asked = [], [], []
         for text, body, shown in replies:
@@ -308,7 +309,7 @@ class _Script:
         self.label(loop)
         self.op(0x18, ("expr", [("var", 0x8E, DONE), "==", ("n", 0)]))
         self.op(0x63, ("label", out))
-        self.op(0x48, {"before": [], "title": TITLE, "replies": [
+        self.op(0x48, {"before": [], "title": title, "replies": [
             {"text": ("str", text if written else indented(text)), "goto": ("label", name), "if": shown, "before": [], "after": []}
             for (text, _, _), shown, name in zip(replies, conditions, names)]})
         self.op(0x64, ("label", loop))

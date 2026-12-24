@@ -358,7 +358,7 @@ AIM_REASONS = {-1: "no creature there", -2: "not a creature that spell can be ca
 # the requests worth a line of their own (the others only with "Show unlabelled rolls"; skill
 # checks and traps have their rolls' lines; a creature changing sides, 18, comes in runs of a
 # dozen as a fight's scripts set up)
-REQUESTS_SHOWN = frozenset((1, 4, 6, 8, 9, 14, 17, 19))
+REQUESTS_SHOWN = frozenset((1, 6, 8, 9, 14, 17, 19))
 FIGHT_LINES_AFTER = 5.0  # seconds after a fight its lines still go into the combat log's panel (XP, the last kill)
 REGENERATES = 20  # CON from which a creature regains a hit point now and then by itself
 
@@ -4074,7 +4074,7 @@ class DiceLog:
             return [f"At rest: {self._name(caster)} casts {name} on {self._name(target)} ({what})"]
         if e.raw == REST_TIME:
             waited, low, high, left, entered, asked = args
-            seconds = low | (high or 0) << 16
+            seconds = low & 0xFFFF | (high or 0) << 16  # (each half read as a signed word)
             return [camp.waited(seconds, asked or 0) if waited else camp.travelled(seconds, left, entered, getattr(self.game, "sequel", False))]
         if e.raw == REST_HEAL:
             self._rest_from = self._rest_from if self._rest_from is not None else self._clock_seen
