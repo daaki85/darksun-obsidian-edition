@@ -179,6 +179,11 @@ switching windows can't leave them up.
   again as before; your party's next turn does the same. *Without the mod:* the map stayed locked
   while enemies acted (the drag and the screen's edge did nothing until your next turn), and the view
   went to each enemy in turn.
+- **After a fight** the view goes back to the leader if the party is off the screen. *Without the mod:* it
+  stayed where the last one had acted.
+- **Computer Control and the pointer.** A turn the computer plays puts the walk arrow back by itself when
+  the eye or the sword is on the pointer. With an item held on the pointer it waits until you put the
+  item down. *Without the mod:* it waited for the walk arrow each time.
 - **The view in fights** moves only once a walking figure has gone off the screen, to bring it back
   (not at all in an enemy's turn once you have moved the view: above).
   *Without the mod:* it moved after a figure as soon as it came near the screen's edge, a step at a

@@ -1,5 +1,6 @@
-"""Both helpers' SPREAD_TICK's view and DSCLOG2's ROLL_MAX_HP, run in an emulated CPU. A fight over (or a game
-loaded): the view goes to the leader when they are off the screen, and stays when they are on it. A level gained in
+"""Both helpers' SPREAD_TICK (the view, the walk arrow) and DSCLOG2's ROLL_MAX_HP, run in an emulated CPU. A fight over (or a game
+loaded): the view goes to the leader when they are off the screen, and stays when they are on it. A
+member the computer plays, with the eye or the sword on the pointer: the walk arrow put back. A level gained in
 Wake of the Ravager: the most hit points are worked out with the new level among the levels ever had, which are
 then put back, as the game compares the two for the spell pick. Needs nasm and unicorn, else skipped."""
 
@@ -108,16 +109,53 @@ class ViewAfterAFight:
         """Whoever's turn it was is not of the party: the view left alone."""
         self.assertIsNone(self.view((888, 1316), (1728, 1368), leader=9))
 
+    def arrow(self, mode, member=1, computer=True, fight=1):
+        """The pointer's modes asked for in MEMBER's turn, the pointer's being MODE."""
+        h, ds = Helper(self.ASM), GAME_DS * 16
+        h.word(TSR * 16 + h.sym["pointer_ds"], GAME_DS)
+        h.word(ds + self.SCREEN, 1)
+        h.word(ds + self.TURN, member)
+        h.word(ds + self.MODE, mode)
+        h.word((GAME_DS - self.FIGHT) * 16 + 0x19, fight)
+        h.mu.mem_write(ds + self.CREATURES_AT, struct.pack("<2H", 0x10, CREATURES))
+        size, flags = self.CREATURE
+        for one in range(6):  # (every other creature with every other flag)
+            on = 0x20 if computer else 0
+            h.mu.mem_write(CREATURES * 16 + 0x10 + one * size + flags, bytes((on if one == member else 0x20 - on or 0xDF,)))
+        gap, off = self.WALK
+        made = h.run("spread_tick", (BACK,), {(GAME_DS - gap) * 16 + off: lambda: None})
+        self.assertEqual(h.reg("sp"), SP + 2)
+        return [words[0] for _, words in made]
+
+    def test_the_computers_turn_gets_the_walk_arrow(self):
+        for mode in (2, 4):  # (the eye, the sword)
+            for member in range(4):
+                with self.subTest(mode=mode, member=member):
+                    self.assertEqual(self.arrow(mode, member), [1])
+
+    def test_an_item_held_or_an_aim_stays(self):
+        for mode in (0, 1, 3, 5):
+            with self.subTest(mode):
+                self.assertEqual(self.arrow(mode), [])
+
+    def test_the_players_turn_keeps_the_pointer(self):
+        self.assertEqual(self.arrow(4, computer=False), [])
+        self.assertEqual(self.arrow(2, computer=False), [])
+        self.assertEqual(self.arrow(4, member=5), [])  # (an enemy's)
+        self.assertEqual(self.arrow(4, fight=0), [])
+
 
 class ShatteredLands(ViewAfterAFight, unittest.TestCase):
     ASM, SCREEN, TURN, CAMERA = "dsclog.asm", 0x0BC9, 0x4979, 0x1178
     THINGS, STRIDE, X, FIGHT = 0x6694, 0x20, 9, 0x4356 - 0x377E
+    MODE, CREATURES_AT, CREATURE, WALK = 0x11B8, 0x1665, (0x3A, 0x21), (0x4356 - 0x0AC0, 0xD597)
     CENTRE, SPREAD = (0x4356 - 0x191F, 0x0281), (0x4356 - 0x1587, 0x3109)
 
 
 class WakeOfTheRavager(ViewAfterAFight, unittest.TestCase):
     ASM, SCREEN, TURN, CAMERA = "dsclog2.asm", 0x0DAB, 0x426D, 0x1408
     THINGS, STRIDE, X, FIGHT = 0x67BB, 0x25, 0x0A, 0x47E0 - 0x3C10
+    MODE, CREATURES_AT, CREATURE, WALK = 0x1440, 0x19C9, (0x31, 0x18), (0x47E0 - 0x18C9, 0x2535)
     CENTRE, SPREAD = (0x47E0 - 0x1C5F, 0x01F3), (0x47E0 - 0x46BD, 0x002A)
 
     def test_the_most_hit_points_of_a_new_level(self):
