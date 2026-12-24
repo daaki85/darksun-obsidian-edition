@@ -2811,7 +2811,8 @@ trip_taken:                             ; the party leaves for area [BP+6]; CF s
         ret
 .none:  clc
         ret
-wait_taken:                             ; the wait in [BP+8]
+wait_taken:                             ; the wait in [BP+8]; CF clear: it is REST_LEAST or more and has a rest in it (the
+                                        ;   hours before the rest's gone by here, [BP+8] the rest's own)
         mov ax, [bp + 8]
         mov [cs:time_frame + 10], ax
         mov word [cs:time_frame], RS_WAIT
@@ -2831,7 +2832,19 @@ wait_taken:                             ; the wait in [BP+8]
         add eax, ecx                    ; (tomorrow's)
 .set:   mov [cs:wait_to], eax
 .on:    mov eax, [cs:wait_to]
-        jmp clock_on
+        cmp eax, REST_LEAST * 3600
+        jae .rest
+        call clock_on
+        stc
+        ret
+.rest:  mov word [cs:time_frame], RS_WAIT_REST
+        mov word [bp + 8], REST_LEAST
+        push eax
+        sub eax, REST_LEAST * 3600
+        call clock_on
+        pop dword [cs:time_frame + 2]
+        clc
+        ret
 time_frame times 6 dw 0
 wait_to    dd 0
 boarded_at dw SKIMMER_RIDE

@@ -2562,7 +2562,10 @@ RS_TIME      equ 3
 RS_TRIP      equ 0
 RS_WAIT      equ 1
 WAIT_UNTIL   equ 2                      ; (the hours' high byte: 1 so many hours, 2 until that hour of the day)
-REST_OVER    equ 0x8D070 - 0x8CA87      ; (from past REST_PRE's site to the rest's way out)
+RS_WAIT_REST equ 2                      ; (a wait of REST_LEAST hours or more, that gave a rest)
+REST_LEAST   equ 8
+REST_OVER    equ 0x8D070 - 0x8CA85      ; (from the way back, past REST_PRE's INT and its number, to the rest's way out)
+REST_AGAIN   equ -3                     ;   (... to the INT once more, for the rest itself)
 trip_far:
         pushad
         push es
@@ -2576,15 +2579,16 @@ trip_far:
         mov ax, [bp + 6]
         iret
 wait_far:
-        push bx
-        mov bx, sp
-        add word [ss:bx + 2], REST_OVER
-        pop bx
         pushad
         push es
         push gs
+        mov di, sp
         call seg_gs
         call wait_taken
+        mov ax, REST_OVER
+        jc .way
+        mov ax, REST_AGAIN
+.way:   add [ss:di + 36], ax            ; (IP, past GS, ES and PUSHAD's 32)
         stc
         call time_rec
         pop gs

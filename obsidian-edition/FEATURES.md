@@ -671,8 +671,8 @@ Grey Isles' skimmer, and in Wake of the Ravager 2 between Tyr and the forest and
 The clock moves while the next map loads, and the combat log says how long it was. Doors, stairs, caves and cities
 take no time. **Switch:** *Travel time* (Rule changes, at once).
 
-A fire ring asks whether to **rest for eight hours** or only to **wait**: one, two, four or eight hours, until dusk
-or until dawn. Waiting heals nobody and brings no spell back. Always on. More: [travel and
+A fire ring asks whether to **rest for eight hours** or to **wait**: one, two or four hours, until dusk or until
+dawn. A wait of eight hours or more counts as a rest; a shorter one heals nobody and brings no spell back. Always on. More: [travel and
 waiting](PLAYING-WITH-THE-MOD.md#travel-and-waiting), [resting](MAGIC.md#resting). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#travel-time-and-waiting). **Both games.**
 

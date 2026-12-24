@@ -1420,6 +1420,9 @@ Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026
   rests at once. The sequel's volcano ring (object 3119) is a script's (GPL 218), and rests for no hours.
 - **A wait** is the scripts' own rest (22h, action 4) with 1 (so many hours) or 2 (until that hour of the day) in the
   high byte of its hours: REST_PRE goes to `wait_taken` before the rest has touched anything and leaves by its way out.
+  From eight hours on (`REST_LEAST`) it puts only the hours past eight on the clock, gives the rest its 8 and goes back to the
+  site's INT, so the game's own rest follows once and ends the wait on the hour. The way back from a site is the byte past its
+  INT and number, not past its NOPs: counted from there first, the wait came out two bytes early in the rest's end.
 - **The log**: `KIND_REST` with `RS_TIME`: a trip or a wait, its seconds, the two areas, the wait asked for. A rest's own
   hours are read off the clock once its members' lines are told (`DiceLog._rest_pass`).
 - **Not done**: the drugged wine at the elven caravan (GPL 29) passes no hours, and two days with Tyr's caravan are no

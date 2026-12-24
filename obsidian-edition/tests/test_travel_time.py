@@ -65,8 +65,15 @@ class Trips(Game):
 
     def wait(self, asked):
         before = self.clock()
-        self.run("wait_taken", 0, asked)
-        return (self.clock() - before) / HOUR
+        only = self.run("wait_taken", 0, asked)
+        gone = self.clock() - before
+        frame = struct.unpack("<HiHHH", self.cpu.mem_read(self.at("time_frame"), 12))
+        assert frame[0] == (1 if only else 2) and frame[4] == asked, frame
+        if not only:  # (the game's own rest puts on the last eight hours, one rest however long the wait)
+            assert self.read(STACK * 16 + 0x808) == 8
+            gone += 8 * HOUR
+        assert only == (gone < 8 * HOUR) and frame[1] == gone, (frame, gone)
+        return gone / HOUR
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
@@ -104,8 +111,9 @@ class HelperTests(unittest.TestCase):
         for sequel in (False, True):
             trips = Trips(sequel)
             trips.travel(False)  # (no part of the switch)
-            self.assertEqual([trips.wait(camp.WAIT_HOURS | n) for n in (1, 2, 4, 8)], [1, 2, 4, 8])
-            for hour, asked, gone in ((8, DUSK, 10), (17.5, DUSK, 0.5), (18, DUSK, 24), (2, DAWN, 4), (6, DAWN, 24), (23, DAWN, 7)):
+            self.assertEqual([trips.wait(camp.WAIT_HOURS | n) for n in (1, 2, 4)], [1, 2, 4])
+            for hour, asked, gone in ((8, DUSK, 10), (17.5, DUSK, 0.5), (18, DUSK, 24), (2, DAWN, 4), (6, DAWN, 24), (23, DAWN, 7), (22, DAWN, 8),
+                                      (22.01, DAWN, 7.99)):
                 trips.clock(int((3 * 24 + hour - 8) * HOUR))
                 self.assertEqual(trips.wait(asked), gone, (hour, asked))
 
@@ -123,12 +131,12 @@ class MenuTests(unittest.TestCase):
             self.assertNotEqual(code[0], 0x19)  # (run from its first byte, where the games' scripts have an end)
             ops = list(gpl.walk(gpl.decode(code, b"")))
             asked = [op.args[2][1] for op in ops if op.code == gpl.DO_ACTION]
-            self.assertEqual(sorted(asked), sorted([8, 8, DUSK, DAWN, 0x101, 0x102, 0x104, 0x108]))
+            self.assertEqual(sorted(asked), sorted([8, 8, DUSK, DAWN, 0x101, 0x102, 0x104]))
             menus = [op.args[0] for op in ops if op.code == 0x48]
             self.assertEqual([m["title"][1] for m in menus], [camp.TITLE, camp.WAIT_TITLE])
             for menu in menus:
                 texts = [r["text"][1] for r in menu["replies"]]
-                self.assertEqual(len(texts), 5)  # (what the window shows at once)
+                self.assertLessEqual(len(texts), 5)  # (what the window shows at once)
                 self.assertTrue(all(t.startswith("  ") for t in texts[:-1]) and not texts[-1].startswith(" "), texts)
 
     def test_the_switch(self):
@@ -141,11 +149,12 @@ class LineTests(unittest.TestCase):
     def test_lines(self):
         said = (camp.travelled(4 * HOUR, 10, 11), camp.travelled(4 * HOUR, 36, 25), camp.travelled(4 * HOUR, RIDE, 36),
                 camp.travelled(2 * HOUR, 22, 36), camp.travelled(48 * HOUR, 50, 59, True), camp.travelled(2 * HOUR, 1, 50, True),
-                camp.waited(HOUR, 0x101), camp.waited(int(7.6 * HOUR), DUSK), camp.waited(600, DAWN), camp.rested(8 * HOUR + 40))
+                camp.waited(HOUR, 0x101), camp.waited(int(7.6 * HOUR), DUSK), camp.waited(600, DAWN), camp.waited(12 * HOUR, DAWN, True), camp.rested(8 * HOUR + 40))
         self.assertEqual(said, (
             "The party traveled 4 hours.", "The party traveled 4 hours by skimmer.", "The party traveled 4 hours by skimmer.",
             "The party traveled 2 hours.", "The party traveled 2 days with the caravan.", "The party traveled 2 hours.",
-            "The party waited 1 hour.", "The party waited 8 hours, until dusk.", "The party waited 10 minutes, until dawn.",
+            "The party waited 1 hour.", "The party waited 7 hours, until dusk.", "The party waited 10 minutes, until dawn.",
+            "The party waited 12 hours, until dawn, and rested.",
             "The party rested 8 hours."))
         for line in said:
             self.assertTrue(combatlog.HOURS.match(line), line)
@@ -173,11 +182,15 @@ class LineTests(unittest.TestCase):
         self.assertEqual(passes(1002 + 8 * HOUR, heal), [])
         self.assertEqual(passes(1004 + 8 * HOUR), ["The party rested 8 hours."])
         self.assertEqual(passes(1005 + 8 * HOUR), [])
+        # A wait long enough to be a rest: one line, after its members'.
+        self.assertEqual(log._rest(self.entry(dicelog.REST_TIME, 2, low, 0, 0, 0, DAWN), 0), [])
+        self.assertEqual(passes(1010 + 20 * HOUR, heal), [])
+        self.assertEqual(passes(1011 + 20 * HOUR), ["The party waited 12 hours, until dawn, and rested."])
         # A rest of no hours (the sequel's volcano), then hours of play and a wait: no rest told.
-        self.assertEqual(passes(40000) + passes(40001, heal) + passes(40002) + passes(40500), [])
-        self.assertEqual(passes(40501 + HOUR, self.entry(dicelog.REST_TIME, 1, HOUR, 0, 0, 0, 0x101)), [])
+        self.assertEqual(passes(80000) + passes(80001, heal) + passes(80002) + passes(80500), [])
+        self.assertEqual(passes(80501 + HOUR, self.entry(dicelog.REST_TIME, 1, HOUR, 0, 0, 0, 0x101)), [])
         # A game loaded in between.
-        self.assertEqual(passes(50000) + passes(50001, heal) + passes(90000, loading=True) + passes(90001), [])
+        self.assertEqual(passes(90000) + passes(90001, heal) + passes(130000, loading=True) + passes(130001), [])
 
 
 if __name__ == "__main__":

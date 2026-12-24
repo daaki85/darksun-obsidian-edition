@@ -2,13 +2,14 @@
 
 The games rest eight hours as soon as a fire ring (Shattered Lands' object 1310, Wake of the Ravager's
 1317) is looked at. Their program does it, with no script, so the patch there ("fire_ring", gamepatch.PATCHES and ravager.PATCHES) runs one of the
-Loader's instead: a menu with the rest the ring gave before, a wait of one, two, four or eight hours, and
+Loader's instead: a menu with the rest the ring gave before, a wait of one, two or four hours, and
 one until dusk or dawn (stealth's hours of night).
 
 A wait is the scripts' own order to rest (command 22h, action 4) with WAIT_HOURS or WAIT_UNTIL in the high
 byte of its hours. DSCLOG's and DSCLOG2's REST_PRE takes it before the rest has done anything (WAIT_FAR):
 the clock moves on, and nothing is healed and no spell comes back. What runs out meanwhile ends as the game
-next looks at its events, as after a rest.
+next looks at its events, as after a rest. A wait of eight hours or more counts as a rest (Daaki, 2026-12-24):
+WAIT_FAR puts the hours past eight on the clock and sends the game back into its own rest for the last eight, once.
 
 In a fight the script goes straight to the rest, which says that there is none during combat. So it does
 where the ring has a script of its own that runs once the program is done with it (OWN_RINGS: the inn's
@@ -29,8 +30,7 @@ OWN_RINGS = {"sl": (), "wotr": (50, 52, 67)}  # the areas whose master script gi
 
 PROMPT = "You can rest here."
 TITLE, WAIT_TITLE = "What do you do?", "How long do you wait?"
-WAITS = (("  One hour.", WAIT_HOURS | 1), ("  Two hours.", WAIT_HOURS | 2),
-         ("  Four hours.", WAIT_HOURS | 4), ("  Eight hours.", WAIT_HOURS | 8))
+WAITS = (("  One hour.", WAIT_HOURS | 1), ("  Two hours.", WAIT_HOURS | 2), ("  Four hours.", WAIT_HOURS | 4))
 DUSK, DAWN = WAIT_UNTIL | stealth.NIGHT_FROM, WAIT_UNTIL | stealth.NIGHT_UNTIL
 
 
@@ -98,9 +98,12 @@ def travelled(seconds: int, left: int, entered: int, sequel: bool = False) -> st
     return f"The party traveled {span(seconds)}{how}."
 
 
-def waited(seconds: int, asked: int) -> str:
+def waited(seconds: int, asked: int, rested: bool = False) -> str:
+    """The log's line for a wait; RESTED: long enough to be a rest as well."""
+    if not rested and seconds >= HOUR:  # (whole hours: 7 and a half are no 8, which would have been a rest)
+        seconds -= seconds % HOUR
     until = {DUSK: ", until dusk", DAWN: ", until dawn"}
-    return f"The party waited {span(seconds)}{until.get(asked, '')}."
+    return f"The party waited {span(seconds)}{until.get(asked, '')}{', and rested' if rested else ''}."
 
 
 def rested(seconds: int) -> str:

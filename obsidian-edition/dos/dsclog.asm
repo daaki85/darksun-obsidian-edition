@@ -32220,7 +32220,10 @@ SKIMMER_RIDE equ 49
 RS_TRIP      equ 0
 RS_WAIT      equ 1
 WAIT_UNTIL   equ 2                      ; (the hours' high byte: 1 so many hours, 2 until that hour of the day)
-REST_OVER    equ 0x8099E - 0x8067A      ; (from past REST_PRE's site to the rest's way out)
+RS_WAIT_REST equ 2                      ; (a wait of REST_LEAST hours or more, that gave a rest)
+REST_LEAST   equ 8
+REST_OVER    equ 0x8099E - 0x80678      ; (from the way back, past REST_PRE's INT and its number, to the rest's way out)
+REST_AGAIN   equ -3                     ;   (... to the INT once more, for the rest itself)
 trip_far:
         pushad
         push es
@@ -32235,8 +32238,11 @@ wait_far:
         push es
         push ds
         mov di, sp
-        add word [ss:di + CT_IP], REST_OVER
         call wait_taken
+        mov ax, REST_OVER
+        jc .way
+        mov ax, REST_AGAIN
+.way:   add [ss:di + CT_IP], ax
         stc
         call time_copy
         pop ds

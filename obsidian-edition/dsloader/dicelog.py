@@ -344,7 +344,8 @@ STINK_SAVES, STINK_UNDEAD, STINK_IMMUNE = 0, 1, 2
 # +8 its HP before, +0Ah CON's part, +0Ch its HP after, +0Eh the most, +10h its CON
 KIND_REST = 15
 REST_CAST, REST_HEAL, REST_TIME = 1, 2, 3
-# (REST_TIME: hours gone by without a rest: +6 0 for a trip, 1 for a wait (camp.py), +8 the seconds, a dword, +0Ch the
+WAITED_REST = 2
+# (REST_TIME: hours gone by: +6 0 for a trip, 1 for a wait (camp.py), WAITED_REST for one long enough to be a rest, +8 the seconds, a dword, +0Ch the
 # area left, +0Eh the one entered, +10h the wait asked for)
 KIND_WALL = 9  # DSCLOG's THORNS_DAMAGE: Wall of Thorns' damage on a creature in it, taken instead of
 # its record's dice: raw = the damage | the spell << 8, extra the creature
@@ -1938,6 +1939,7 @@ class DiceLog:
 
     _torch_rest_pending = False
     _rest_from: Optional[int] = None  # (the clock before a rest whose hours aren't told yet)
+    _rest_says: Optional[str] = None  # (its line, when it was a long wait's)
     _rest_goes_on = False  # (a member's healing read since the last pass)
     _clock_seen: Optional[int] = None  # (at the last pass)
     _torch_minute: Optional[int] = None
@@ -1970,11 +1972,13 @@ class DiceLog:
         since, self._clock_seen = self._rest_from, clock
         if loading or clock is None or since is None or clock < since:
             self._rest_from = None
+            if loading:
+                self._rest_says = None
         elif self._rest_goes_on:  # (a member's line in this pass: another's may come in the next)
             self._rest_goes_on = False
         elif clock - since >= camp.HOUR // 2:
-            self._rest_from = None
-            return [camp.rested(clock - since)]
+            said, self._rest_from, self._rest_says = self._rest_says or camp.rested(clock - since), None, None
+            return [said]
         else:  # (still to jump, or a rest of no hours, as the sequel's volcano has: only a jump counts, not the time that passes)
             self._rest_from = clock
         return []
@@ -4081,6 +4085,9 @@ class DiceLog:
             self._rest_from = None
             waited, low, high, left, entered, asked = args
             seconds = low & 0xFFFF | (high or 0) << 16  # (each half read as a signed word)
+            if waited == WAITED_REST:  # (told once its members' healing is)
+                self._rest_says = camp.waited(seconds, asked or 0, True)
+                return []
             return [camp.waited(seconds, asked or 0) if waited else camp.travelled(seconds, left, entered, getattr(self.game, "sequel", False))]
         if e.raw == REST_HEAL:
             self._rest_goes_on = True

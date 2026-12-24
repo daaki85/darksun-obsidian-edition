@@ -61,7 +61,7 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Travel time and waiting** (both games, branch `claude/travel-time-and-waiting`; Daaki's picks, 2026-12-24). **New**: a way between two regions
 takes hours of the game's clock (2 to 6; 2 days with Tyr's caravan), with a line in the combat log; the switch **Travel time**, on by default. A fire
-ring opens a menu: rest for eight hours, wait until dusk or dawn, or wait one to eight hours, which heals nobody. A line after every rest and wait says
+ring opens a menu: rest for eight hours, wait until dusk or dawn, or wait one, two or four hours. A wait of eight hours or more counts as a rest, once; a shorter one heals nobody. A line after every rest and wait says
 how long it was. **Changed**: the log no longer says "Script: the party rests". **Dev**: `camp.py` (the menu, the lines), `SHARED_time_passes` in the
 helpers (TRIPS AND WAITS), `tests/test_travel_time.py`; a patch may now put another of the program's own selectors in a word the overlay manager fixes
 up. Both helpers changed, so Dark Sun Recompiled needs new entry lists.

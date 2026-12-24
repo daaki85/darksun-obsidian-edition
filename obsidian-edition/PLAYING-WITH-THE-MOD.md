@@ -562,10 +562,13 @@ before setting out. Set out in the afternoon and it can be night on arrival.
 A **fire ring** (the Look pointer on it, out of a fight) asks what to do:
 
 - **Rest for eight hours**, the [rest](MAGIC.md#resting) as before.
-- **Wait until dusk** (18:00) or **until dawn** (06:00), or **a few hours**: one, two, four or eight. Only the clock
-  moves: no one is healed by it (CON 20 or more still regenerates) and no spells or PSP come back.
+- **Wait until dusk** (18:00) or **until dawn** (06:00). When that is **eight hours or more it counts as a rest**: one
+  rest, however long the wait, and the clock stops at dusk or dawn.
+- **Wait a few hours**: one, two or four.
 
-The combat log says how long each took. A room paid for at an inn in Wake of the Ravager gives the night's rest at once, with no
+A wait of less than eight hours only moves the clock: no one is healed by it (CON 20 or more still regenerates) and no
+spells or PSP come back. The combat log says how long each took, and when a wait was a rest too ("The party waited 12
+hours, until dawn, and rested."). A room paid for at an inn in Wake of the Ravager gives the night's rest at once, with no
 question, and the ring in the volcano has a rest of its own.
 
 ## Game speed
