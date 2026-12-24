@@ -147,29 +147,51 @@ def names(stock, spells):
     return [known[n].name if n in known else f"spell {n}" for n in spells]
 
 
-def namers(numbers, actors):
-    """{spells: the part their spell set is kept under} for ACTORS, (an actor, its part) each. Creatures with the same
-    spells share a set, and the first of them that has one from before names it, wherever it stands in the list (#1535)."""
-    kept, found = numbers.parts[areanumbers.LIST], {}
+def had(kept):
+    """{spell set: the spells it was last built with}, from a map's kept numbers: "42: 8,200,12,71" beside the creatures'."""
+    return {n: tuple(map(int, name.partition(": ")[2].split(","))) for name, n in kept.items() if name.startswith(f"{n}: ")}
+
+
+def spell_sets(game_name, numbers, actors):
+    """{part: its spell set} for ACTORS, (an actor, its part) each, those with spells of their own. A save holds the sheet
+    with its set, so each creature keeps its number for good, whatever is done to the others (#1535, #1552): the number
+    is kept under every creature that has it. New creatures with the same spells share one. Where creatures that shared a
+    number no longer have the same spells, it stays with those whose spells it had. The numbers of creatures no longer on
+    the map are given again only when there is no other left."""
+    kept, wanted = numbers.parts[areanumbers.LIST], {}
     for actor, part in actors:
-        spells = tuple(check(actor))
-        if spells and (spells not in found or found[spells] not in kept and part in kept):
-            found[spells] = part
-    return found
+        if spells := tuple(check(actor)):
+            wanted[part] = spells
+    before, sets = had(kept), {}
+    for part, spells in wanted.items():
+        n = kept.get(part)
+        if n is not None and n not in numbers.others[areanumbers.LIST] and (n not in sets or before.get(n) == spells):
+            sets[n] = spells
+    shared = {spells: n for n, spells in reversed(sets.items())}
+    for part, spells in wanted.items():
+        if sets.get(kept.get(part)) != spells:
+            if spells not in shared:
+                n = shared[spells] = _unused(game_name, numbers, sets)
+                sets[n] = spells
+            kept[part] = shared[spells]
+    for name in [name for name, n in kept.items() if n in sets and name.startswith(f"{n}: ")]:
+        del kept[name]
+    kept.update({f"{n}: {','.join(map(str, spells))}": n for n, spells in sets.items()})
+    return {part: kept[part] for part in wanted}
 
 
-def number(game_name, numbers, part, parts):
-    """The spell set of the list of PART, one of the map's PARTS. The number of one no longer on the map is given
-    again only when there is no other left."""
+def _unused(game_name, numbers, sets):
     first, last = FIRST[game_name], LAST[game_name] + 1
     middle = first if numbers.ships else first + ROWS  # (the maps that ship keep the first ones to themselves)
-    n = numbers.take(areanumbers.LIST, part, [*range(middle, last), *range(first, middle)])
-    kept = numbers.parts[areanumbers.LIST]
-    gone = [name for name in kept if name not in parts and name not in numbers.used[areanumbers.LIST]]
-    if n is None and gone:
-        n = kept[part] = kept.pop(gone[0])
+    kept, others = numbers.parts[areanumbers.LIST], numbers.others[areanumbers.LIST]
+    given = others | set(kept.values())
+    n = next((n for n in (*range(middle, last), *range(first, middle)) if n not in given), None)
     if n is None:
-        raise ValueError("No numbers left for another creature's own spells")
+        n = next((n for n in kept.values() if n not in others and n not in sets), None)
+        if n is None:
+            raise ValueError("No numbers left for another creature's own spells")
+        for name in [name for name, old in kept.items() if old == n]:
+            del kept[name]
     return n
 
 
