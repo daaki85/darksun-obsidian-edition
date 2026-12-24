@@ -50,7 +50,7 @@ set of the others (`REST_OFFSETS` for its size plus the combinatorial number sys
 Mage's), the others read back in order (`SPEC_UNPACK`), at most 124,572 in 17 bits; bits 17-21 the
 starting roll (Table 7's dice less their count, 0 to 20; 31, `ROLL_UNKNOWN`,
 none kept: `game.sheet_roll`), and +17h is the character's age (`SHEET_AGE`,
-years past its race's base starting age, plus 1: see Ages above). A sheet keeps
+years past its race's base starting age, plus 1: [ages](DEVELOPMENT-RULES.md#ages-and-magical-aging)). A sheet keeps
 its layout until something writes to it, and everything reads all three: DSCLOG
 through `SPEC_GET` (v2 through `SPEC_UNPACK` into `spec_digits`), `SPEC_FIND`,
 `SPEC_ANY` (and writes through `SPEC_SET`, which makes an older sheet v2 first,
@@ -183,7 +183,8 @@ kinds (148-152) go across as the sequel's own (`ravager.sequel_weapon_type`;
 their places 135-139 kept unused), SL's darts (153, wood: the sequel's are
 stone or of no material) as the mod's own (140), their metal, obsidian and bone ones (154-158)
 as the mod's own (141-145), their material kept; after them SL's bone long sword
-(146, `ravager.SL_EXTRA_TYPES`), and `KIND_TYPES` is 147. With them: `MISSILE_RATE` has
+(146, `ravager.SL_EXTRA_TYPES`), SL's Chameleon Gloves (147), the Chitinward's three (148-150), the
+torch (151), the lantern (152), Grey's Scale's arm piece (153) and Moonlight (154), so `KIND_TYPES` is 155. With them: `MISSILE_RATE` has
 DSCLOG's `MISSILE_RAV` (the javelin's and darts' rates of fire), `LARGE_DICE`
 SL's 22 rows (the sequel's own weapons go by `RAV_LARGE` first, the Darts 38's
 1d2 kept there), the Effects screen's `EF_KINDS` the six names, `PSI_KINDS`
@@ -514,6 +515,12 @@ gear alone. The handshake, DSCLOG's header fields with the Loader's names:
   copy with or without the Loader.
 
 Verified: [log](../playtest/logs/2026-11-15-kit-rebalance-checks.md) (part 7), [log](../playtest/logs/2026-11-16-roster-gear.md).
+
+**A member dropped** (VIEW CHARACTER's DROP, both games) keeps its creature record in its slot, name and all, and only
+loses its figure on the map. After the next area change the record's item lists are numbers of other people's items.
+So the item lists, the item watch, loot, picked pockets, dances, wild fights and spell arrows ask `GameData.in_party`:
+a slot with a name but no figure is empty, unless nobody of the party has one (between areas).
+One dead or knocked out keeps the figure. `savefile.in_party` is the same for a save (**Show Save**, the transfer to Wake of the Ravager). Tests: `tests/test_dropped_member.py`.
 
 ## Fuller starting gear
 
@@ -876,7 +883,7 @@ member under the sky or on such a map. The low four bits stay each member's open
   to-hit, shots and backstabs): `SHARED_in_the_dark` reads the thing's `IN_DARK` bit (40h), day and night;
   `SHARED_dark_hit` makes the attacker's THAC0 4 worse in it and 4 better at a target in it, `SHARED_dark_rear` drops the
   backstab and its 2 to hit when either is in it, and `UNSEEN` stops a shot with either in it. The Loader's
-  chance to hit counts the same (`hitchance.predict`'s `dark`).
+  chance to hit counts the same (`hitchance.predict`'s `dark`, and `night` for the night's part above).
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
   cell, the record's HD word's high byte 1 so the dice log reports the extra hit die.
 - A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in

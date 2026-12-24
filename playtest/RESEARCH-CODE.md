@@ -341,6 +341,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
 - **An arena fight on it** (logs/2026-12-22-arena-new-creatures.md): export `DS_WIDE=0`, then [the route's steps](ROUTE.md#into-the-arena-from-the-pens).
   With the wide view on, `walkto.py` misses the bone wall's gap in the kit's small window. `loadsave.sh` keeps its first clicks
   off the title's menu there (they started a new game until then).
+- **A build that never ends** (2026-12-22 and 23, logs/2026-12-22-cloak-of-displacement.md, logs/2026-12-23-effect-names-room.md): without a
+  new helper's own entry lists two of the generated files took over 25 minutes at -O3. For a test compile them at -O0 (seconds).
 - **Two games at once** (2026-12-22, logs/2026-12-22-continual-lanterns.md): one checkout allows one dice log, so the
   second game runs from a git worktree, with its own `PLAYTEST_WORK` and `PT_DISPLAY`. Put `game_dir` in that worktree's
   `obsidian-edition/settings.json`: without it the log panel comes up with no letters, date or buttons.

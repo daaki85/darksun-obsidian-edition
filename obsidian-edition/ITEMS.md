@@ -303,18 +303,18 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 
 | Icon | Type | Material | Sold by | Carried by, or found in | Notes |
 |---|---|---|---|---|---|
-| ![](docs/items/bone-long-sword.png) | long sword | bone | Jark, Weapon Merchant | Ranger, Templar, Chaero, Castle Guard, Arant's Guard, Warrior, Dagolar Guard, Caravan Guard, Guard, Lt. Kwerin, Slaver Guard, Messenger, Visitor, Renegade, Silt Runner, the White Sand Outlaws (Slave Hunters) and Arant's lazy guard (the mod's) | House Guard and Hired Knife (Draj) |
+| ![](docs/items/bone-long-sword.png) | long sword | bone | Jark, Weapon Merchant | Ranger, Templar, Chaero, Castle Guard, Arant's Guard, Warrior, Dagolar Guard, Caravan Guard, Guard, Lt. Kwerin, Slaver Guard, Messenger, Visitor, Renegade, Silt Runner, the White Sand Outlaws (Slave Hunters) and Arant's lazy guard (the mod's), House Guard, Hired Knife and Ylakez (Draj) | — |
 | ![](docs/items/metal-long-sword.png) | long sword | metal | Weapon Merchant | Uskuye, Elven Leader, Elite Guard (Draj's too), Village Hero, a chest in the warrens | — |
-| ![](docs/items/obsidian-long-sword.png) | long sword | obsidian | Jark, Weapon Merchant | Wyvern Master, Arant, Keldar, Kurzak, Guard, Chaya, Uskuye, Arena Guard, Caravan Master, Chahl, Mayor of Gedron, Merzol, Council Member, the arena's champions (the elf), the Obsidian Smith (Draj) | Jaguar Warrior, Count's Guard, Kurzak, Pehtucl, Balint and House Giant (Draj) |
-| ![](docs/items/club.png) | club | wood | Weapon Merchant | Warren Chief, Churrr, Tari (the high warren's three gate guards' are the mod's), Skull Guardian, Worshipper, Low Warren Thug, the Trustee, the warren chief's daughter and Mow (the mod's), Guard, a dead body in the arena, a chest in the Wyrm Belly, a weapon rack in the Subterranean Temple; "Striker", a plain club, on the ground in the Lower Castle | a chest in House Tsalaxa's villa (Draj) |
+| ![](docs/items/obsidian-long-sword.png) | long sword | obsidian | Jark, Weapon Merchant | Wyvern Master, Arant, Keldar, Kurzak, Guard, Chaya, Uskuye, Arena Guard, Caravan Master, Chahl, Mayor of Gedron, Merzol, Council Member, the arena's champions (the elf), the Obsidian Smith, Jaguar Warrior, Count's Guard, Kurzak, Pehtucl, Balint and House Giant (Draj) | — |
+| ![](docs/items/club.png) | club | wood | Weapon Merchant | Warren Chief, Churrr, Tari (the high warren's three gate guards' are the mod's), Skull Guardian, Worshipper, Low Warren Thug, the Trustee, the warren chief's daughter and Mow (the mod's), Guard, a dead body in the arena, a chest in the Wyrm Belly, a weapon rack in the Subterranean Temple; "Striker", a plain club, on the ground in the Lower Castle, a chest in House Tsalaxa's villa (Draj) | — |
 | ![](docs/items/bone-dagger.png) | dagger | bone | Jark, Weapon Merchant | Defiler, Dinos, Jasmine, the Sage, the arena's Announcer, the arena's champions (the defiler) | **new**: 1d4: the only dagger a water cleric can use; a water cleric's starting dagger |
 | ![](docs/items/metal-dagger.png) | dagger | metal | — | Tobrian | **new**: the game's dagger, in metal |
-| ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku, a body in the thorn maze on the Grey Isles' Druid's isle, the Obsidian Smith (Draj) | Ydris and Count Kalkin (Draj) |
-| ![](docs/items/stone-dagger.png) | dagger | stone | Jark, Weapon Merchant | Balkazar, Dagolar, Wyrmias, Tobrian, Villager, Linara, Maris, a chest in Dagolar's tunnels, on the ground in the Wyrm School (the Hermit's is Nightsliver with the mod), the final battle's Psionicist (the mod's) | a chest in House Tsalaxa's villa (Draj) |
+| ![](docs/items/obsidian-dagger.png) | dagger | obsidian | — | Defiler, Notaku, a body in the thorn maze on the Grey Isles' Druid's isle, the Obsidian Smith, Ydris and Count Kalkin (Draj) | — |
+| ![](docs/items/stone-dagger.png) | dagger | stone | Jark, Weapon Merchant | Balkazar, Dagolar, Wyrmias, Tobrian, Villager, Linara, Maris, a chest in Dagolar's tunnels, on the ground in the Wyrm School (the Hermit's is Nightsliver with the mod), the final battle's Psionicist (the mod's), a chest in House Tsalaxa's villa (Draj) | — |
 | ![](docs/items/bone-short-sword.png) | short sword | bone | Jark, Weapon Merchant | Renegade, Mirlon, Demothi, the arena's champions (the halfling), Runner Leader (the Grey Isles) | **new**: 1d6 |
 | ![](docs/items/metal-short-sword.png) | short sword | metal | Weapon Merchant | — | **new**: 1d6: Shadowseeker without the plus |
-| ![](docs/items/obsidian-short-sword.png) | short sword | obsidian | Jark, Weapon Merchant | Chaero | **new**: 1d6 |
-| ![](docs/items/bone-mace.png) | mace | bone | Jark, Weapon Merchant | Wyvern Master, Krikor, Templar, a chest in the Wyrm Belly, a chest in Dagolar's tunnels | — |
+| ![](docs/items/obsidian-short-sword.png) | short sword | obsidian | Jark, Weapon Merchant | Chaero, House Tsalaxa's agent (the Grey Isles) | **new**: 1d6 |
+| ![](docs/items/bone-mace.png) | mace | bone | Jark, Weapon Merchant | Krikor, Templar, a chest in the Wyrm Belly, a chest in Dagolar's tunnels | — |
 | ![](docs/items/metal-mace.png) | mace | metal | — | Templar | **new**: the game's mace, in metal |
 | ![](docs/items/obsidian-mace.png) | mace | obsidian | Jark, Weapon Merchant | Tari | **new**: the game's Mace (1d6+1), in obsidian (its only obsidian mace is Blackmace) |
 | ![](docs/items/bone-axe.png) | axe | bone | Jark, Weapon Merchant | the high warren's Tari guards, Karas and the captive gladiators | **new**: 1d8; weighs 3 lb, so not HEAVY (over 3 lb): it goes in either hand with another weapon, and [backstabs](HOW-THE-GAME-WORKS.md#attacks-from-behind-and-backstabs) |
@@ -327,18 +327,18 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/stone-pick.png) | pick | stone | — | on the ground in the Hot Springs (two); a starting weapon | 1d6+1, the footman's pick (the game's 1d4+1); 2d4 against a large target with [Creature size](FEATURES.md#creature-size) |
 | ![](docs/items/quarterstaff.png) | quarterstaff | wood | Jark, Weapon Merchant | Mikquetzl, Troop Leader, Dakaren, Dagolar, Wyrmias, Hermit, Father Garyn, Notaku, the Druid of the Steaming Waters and Balkazar's image (the mod's), a weapon rack in the Lower Castle, a skeleton in the Undermountain, a chest, a weapon rack in the slave pens | — |
 | ![](docs/items/bone-polearm.png) | polearm | bone | Weapon Merchant | a weapon rack in the Lower Castle, a weapon rack in the slave pens, one of the arena's Silt Runners, Legcrusher in the slave pens (the mod's), House Guard and the Silt Runners with a javelin (the Grey Isles) | reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), held with no other weapon (a shield is fine) |
-| ![](docs/items/metal-polearm.png) | polearm | metal | — | Zeefram, the Subterranean Temple's gate guard | **new**: the game's polearm, in metal; an earth cleric's starting polearm; reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), as the bone one |
+| ![](docs/items/metal-polearm.png) | polearm | metal | — | Zeefram (the Subterranean Temple's gate guard) | **new**: the game's polearm, in metal; an earth cleric's starting polearm; reaches two squares ([polearm reach](PLAYER-GUIDE.md#polearm-reach)), as the bone one |
 | ![](docs/items/gythka.png) | gythka | bone | Jark, Weapon Merchant | Guardian, the arena's Tohr-kreen (the mod's: its picture holds one) | — |
 | ![](docs/items/cahulaks.png) | cahulaks | bone | Weapon Merchant | Wild Mul (the mod's), the dead body by the arena's stone arch, in place of the game's plain gythka (the mod's, with the champions' bout) | — |
 | ![](docs/items/metal-cahulaks.png) | cahulaks | metal | Weapon Merchant | the arena's champions (the mul) | **new**: the game's cahulaks, in metal; earth and air clerics may use them |
 | ![](docs/items/obsidian-cahulaks.png) | cahulaks | obsidian | Jark | Scar | **new**: the game's cahulaks, in obsidian: earth, fire and air clerics may use them; an earth or fire cleric-warrior's starting cahulaks |
 | ![](docs/items/chatkcha.png) | chatkcha | obsidian | Jark, Bowyer | the arena's champions (the Tohr-kreen) | — |
-| ![](docs/items/bow.png) | bow | wood | Jark, Kel, Bowyer | Wyvern Master, Ranger, Arant, Castle Guard, Guard, Arant's Guard, Arena Guard, Caravan Guard, Slaver Guard, Elven Leader, Uzoma, Drajian Guard, Army Commander, a chest in the Upper Castle, a chest in the Wyrm Belly, a chest in Dagolar's tunnels, Arant's lazy guard (the mod's), the Obsidian Smith (Draj) | — |
+| ![](docs/items/bow.png) | bow | wood | Jark, Kel, Bowyer | Wyvern Master, Ranger, Arant, Castle Guard, Guard, Arant's Guard, Arena Guard, Caravan Guard, Slaver Guard, Elven Leader, Uzoma, Drajian Guard, Army Commander, a chest in the Upper Castle, a chest in the Wyrm Belly, a chest in Dagolar's tunnels, Arant's lazy guard (the mod's), House Tsalaxa's agent (the Grey Isles), the Obsidian Smith and Temple Guard (Draj) | — |
 | ![](docs/items/fine-bow.png) | bow (***Fine Bow***) | wood | — | a [Spellarcher](KITS.md#spellarcher), as it is made, and the elf champion in the arena's bout ([the champions' bout](PEOPLE.md#the-champions-bout)) | **new**: a bow of fine make, +1 to hit, not magic (The Complete Fighter's Handbook's fine quality; its item box's "Hit +1") |
 | ![](docs/items/sling.png) | sling | leather | Bowyer | Mehtar, Renegade, a chest in the slave pens, a bag in the slave pens | — |
 | ![](docs/items/staff-sling.png) | staff sling | leather | Jark, Bowyer | the arena's champions (the halfling) | throws stinkpots ([stinkpots](PLAYER-GUIDE.md#stinkpots)): 1d3 (the game's 1d4), and a target hit saves against poison or is nauseated, −2 to hit for 1d3+1 rounds |
 | ![](docs/items/great-sword.png) | two-handed sword | obsidian | Weapon Merchant | — | **new**, from Wake of the Ravager: 1d10, 3d6 against a large target; two-handed |
-| ![](docs/items/lotulis.png) | lotulis | stone | Weapon Merchant | Drajian Guard, a Templar in the slave pens, Temple Guard and Moon Priest (Draj) | **new**, from Wake of the Ravager: 1d10, 1d12 against a large target; two-handed; a specialist strikes a second foe ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
+| ![](docs/items/lotulis.png) | lotulis | stone | Weapon Merchant | Drajian Guard, a Templar in the slave pens, Temple Guard, Moon Priest, Izel and Cuetzal (Draj) | **new**, from Wake of the Ravager: 1d10, 1d12 against a large target; two-handed; a specialist strikes a second foe ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
 | ![](docs/items/double-spear.png) | double spear | wood | The relic trader in the market of the Grey Isles' merchants' isle | the arena's Gladiators (two of the three) | **new**, from Wake of the Ravager: 1d8; two-handed; gladiators only, as in the sequel; a specialist strikes a second foe at 1 less damage ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) |
 | ![](docs/items/trikal.png) | trikal | wood | The relic trader in the market of the Grey Isles' merchants' isle | one of the arena's three Gladiators | **new**, from Wake of the Ravager: 1d10; two-handed; gladiators only, as in the sequel; a specialist's hit trips ([trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)); reaches two squares as a polearm ([polearm reach](PLAYER-GUIDE.md#polearm-reach)) |
 | ![](docs/items/javelin.png) | javelin | obsidian | Weapon Merchant, Bowyer | Village Hero, Elite Guard (in place of the bow), one of the arena's Silt Runners, some Silt Runners (the Grey Isles) | **new**, from Wake of the Ravager: 1d6, thrown from the missile slot as the chatkcha |
@@ -358,24 +358,24 @@ off AC 10 (the game's own numbers; a character's AC adds up its pieces).
 
 | Worn on | Material | Item | AC better by | Sold by | Carried by, or found in | Notes |
 |---|---|---|---|---|---|---|
-| Chest | leather | Leather Chest Armor | 1 | Jark, Armor Merchant, the Obsidian Smith (Draj) | Warren Chief, Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Tari, Skull Guardian, Worshipper, Low Warren Thug, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Drajian Guard, Council Member, Notaku, Renegade, Wild Mul, Village Hero, Kalinin, Merzol's Gladiators, Mirlon, Demothi, Seref, the Rogue Shaman and the high warren's guards (the mod's), the arena's champions (the halfling, the elf), the White Sand Outlaws, Arant's lazy guard (the mod's), House Guard (the Grey Isles), Jaguar Warrior, House Guard, Hired Knife, Ydris and Kurzak (Draj), a chest in House Tsalaxa's villa (Draj) | — |
+| Chest | leather | Leather Chest Armor | 1 | Jark, Armor Merchant, the Obsidian Smith (Draj) | Warren Chief, Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Tari, Skull Guardian, Worshipper, Low Warren Thug, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Drajian Guard, Council Member, Notaku, Renegade, Wild Mul, Village Hero, Kalinin, Merzol's Gladiators, Mirlon, Demothi, Seref, the Rogue Shaman and the high warren's guards (the mod's), the arena's champions (the halfling, the elf), the White Sand Outlaws, Arant's lazy guard (the mod's), House Guard and House Tsalaxa's agent (the Grey Isles), Temple Guard, Jaguar Warrior, House Guard, Hired Knife, Ydris, Ylakez and Kurzak (Draj), a chest in House Tsalaxa's villa (Draj) | — |
 | Chest | bone | Ring Chest Armor | 1 | Armor Merchant | Mikquetzl, Uzoma | — |
-| Chest | bone | Brigandine Chest Armor | 2 | Jark, Armor Merchant | Arant, Keldar, Templar, Chaya, Caravan Master, Chahl, Father Garyn, Elven Leader, Moon Priest and House Giant (Draj) | — |
-| Chest | bone | Scale Chest Armor | 2 | Jark | Templar, Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Elite Guard, Count's Guard, Pehtucl and Balint (Draj) | — |
+| Chest | bone | Brigandine Chest Armor | 2 | Jark, Armor Merchant | Arant, Keldar, Templar, Chaya, Caravan Master, Chahl, Father Garyn, Elven Leader, Moon Priest, Izel, Cuetzal and House Giant (Draj) | — |
+| Chest | bone | Scale Chest Armor | 2 | Jark | Templar, Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | — |
 | Chest | metal | Chain Chest Armor | 2 | — | Shadow King, Army Commander, a skeleton in the Undermountain | — |
-| Arms | leather | Leather Arm Armor | 1 | Armor Merchant, the Obsidian Smith (Draj) | Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Notaku, Village Hero, Kalinin, Seref (the mod's), the arena's champions (the halfling, the elf), Hototo, Dagger, Arant's lazy guard (the mod's), House Guard and Captain (the Grey Isles), Drajian Guard, Temple Guard, Jaguar Warrior, House Guard, Hired Knife, Ydris and Kurzak (Draj) | — |
+| Arms | leather | Leather Arm Armor | 1 | Armor Merchant, the Obsidian Smith (Draj) | Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Notaku, Village Hero, Kalinin, Seref (the mod's), the arena's champions (the halfling, the elf), Hototo, Dagger, Arant's lazy guard (the mod's), House Guard and Captain (the Grey Isles), Drajian Guard, Temple Guard, Jaguar Warrior, House Guard, Hired Knife, Ydris, Ylakez and Kurzak (Draj) | — |
 | Arms | bone | Ring Arm Armor | 1 | Armor Merchant | Wyvern Master, Mikquetzl | — |
-| Arms | bone | Brigandine Arm Armor | 1 | Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader, Gladiator, Uzoma, Moon Priest and House Giant (Draj) | — |
-| Arms | bone | Scale Arm Armor | 1 | Jark | Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Elite Guard, Count's Guard, Pehtucl and Balint (Draj) | **new** placement |
+| Arms | bone | Brigandine Arm Armor | 1 | Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader, Gladiator, Uzoma, Moon Priest, Izel, Cuetzal and House Giant (Draj) | — |
+| Arms | bone | Scale Arm Armor | 1 | Jark | Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | **new** placement |
 | Arms | metal | Chain Arm Armor | 2 | — | Templar, Army Commander, a chest in the Undermountain | — |
 | Legs | leather | Leather Leg Armor | 1 | Armor Merchant, the Obsidian Smith (Draj) | Warren Chief, Churrr, Ranger, Skull Guardian, Worshipper, Mayor of Gedron, Council Member, Notaku, Village Hero, a chest in the Upper Castle, the arena's champions (the halfling, the elf), Scar (the mod's), House Guard and Captain (the Grey Isles), Drajian Guard, Temple Guard, Jaguar Warrior and House Guard (Draj) | — |
 | Legs | bone | Ring Leg Armor | 1 | Jark, Armor Merchant | Mikquetzl | — |
-| Legs | bone | Brigandine Leg Armor | 1 | Jark, Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader, Moon Priest and House Giant (Draj) | — |
-| Legs | bone | Scale Leg Armor | 1 | Jark | Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Elite Guard, Count's Guard, Pehtucl and Balint (Draj) | **new** placement |
+| Legs | bone | Brigandine Leg Armor | 1 | Jark, Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader, Moon Priest, Izel, Cuetzal and House Giant (Draj) | — |
+| Legs | bone | Scale Leg Armor | 1 | Jark | Uskuye, Elite Guard (Draj's too), a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf), Count's Guard, Pehtucl and Balint (Draj) | **new** placement |
 | Legs | metal | Chain Leg Armor | 1 | Armor Merchant | Army Commander, a skeleton in the Upper Castle | — |
 | Head | leather | Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | Armor Merchant, Kel (who sells it as Dapartea's Helm) | Kurzak, a chest in the Upper Castle, a chest in the slave pens, a bag in the slave pens, the arena's champions (the halfling, the elf), Scar (the mod's), Count's Guard, a chest in House Tsalaxa's villa and one in the great pyramid (Draj) | **new** placement |
 | Head | bone | Bone Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | — | a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new**: the bone scale set's helm, worn by those who can wear the armour (not thieves) |
-| Hand | wood | Shield | 1 | the Obsidian Smith (Draj) | Wyvern Master, Arant, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader (the Grey Isles), Count's Guard, Pehtucl, Balint and Maxtlixoco (Draj) | — |
+| Hand | wood | Shield | 1 | the Obsidian Smith (Draj) | Wyvern Master, Chaya, Elven Leader, Templar, a chest in the slave pens, Runner Leader (the Grey Isles), Count's Guard, Pehtucl, Balint and Maxtlixoco (Draj) | — |
 | Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf) | — |
 
 The game has the bone scale set but places only its chest piece. The mod puts
@@ -426,16 +426,21 @@ house's agent in the market has an obsidian short sword, a bow with 24 arrows an
 raiders carry a guava or grapes, as the slave pens' templar does. The people the party only talks to carry nothing
 worth taking.
 
-**What Draj's foes carry.** The guards of the market and of Balint's stores carry what the game's Drajian Guards do,
-with leather on arms and legs as well, and some have a piece of fruit. The Jaguar Warriors and Elite Guards of
-the pyramid have an obsidian long sword and leather on chest, arms and legs. The Moon Priests there carry a
-leather shield and wear brigandine on chest and arms. (Those of the last patrol have the gear of the game's
-Elite Guards and templars too.) Pehtucl and Balint each have an obsidian long sword, a wooden shield and a set
-of bone scale. House Tsalaxa's guards and the hired knives have bone long swords and leather, the villa's
-half-giants obsidian long swords and brigandine, and Ydris and the knives an obsidian dagger each. The best is
+**What Draj's foes carry.** The Drajian Guards of the market and of Balint's stores, and the Temple Guards, carry a
+lotulis, a bow and 24 arrows, and wear leather on chest, arms and legs. The Jaguar Warriors have an obsidian long
+sword and the same leather. The Elite Guards have a metal long sword and bone scale on chest, arms and legs, and the Moon
+Priests a lotulis and brigandine on chest, arms and legs. Pehtucl and Balint each have an obsidian long sword, a wooden
+shield and a set of bone scale, and Count Kalkin's two guards the same with a leather helm. House Tsalaxa's guards and the hired
+knives have bone long swords and leather, the villa's half-giants two obsidian long swords each and brigandine, and Ydris an
+obsidian dagger and leather. Some of them have a piece of fruit. The best is
 on Maxtlixoco: Moonlight, the Jaguar Helm, Moonscale's three pieces and a wooden shield. The golem leaves only
 its heart. The chests of the villa and the pyramid hold gems, rings, clothes and plain gear, and one in the
 pyramid's archive has two scrolls.
+
+**Small finds.** On the Grey Isles' maps and Draj's, 97 chests, crates, cabinets, jars, bags, heaps of junk and skeletons
+can be searched too. They hold a few ceramic pieces or plain gear (daggers, clubs, bone maces, a pick, bows and arrows, helms, wooden
+shields, clothes, torches), and now and then a gem or a ring. Some are empty, and nobody minds the search. The
+tables above leave them out.
 
 **Scrolls on defilers.** With [defilers' scrolls](FEATURES.md#defilers-scrolls) on, each defiler in a
 fight has a 1 in 20 chance of carrying a scroll of a random preserver spell (the game's 69, and the
@@ -534,6 +539,7 @@ dearest, the Wand of Missiles, is 65,000):
 | Tome of Understanding | 43,500 (AD&D's) |
 | Manual of Quickness in Action | 50,000 |
 | Ring of Fire Resistance | 15,000 |
+| Kalkin's Necklace | 30,000 |
 
 ![The Tome of Understanding's box in the game: a night-steel book with a fiery emblem, 43500, Tome/Understand, and the icon to click](docs/tome.png)
 

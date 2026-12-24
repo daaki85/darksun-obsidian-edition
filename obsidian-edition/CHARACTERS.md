@@ -372,14 +372,14 @@ below. In the game's own 4:3 view, the picks come after DONE.
 one shows over the creation screen. *Without the mod:* a closed window's picture stayed on the
 screen, and the next was drawn over it.
 
-1. **A preserver's first spells**, on the game's **CHOOSE A SPELL** window: two 1st-level spells at
-   1st level, four at 2nd, four 1st-level and two 2nd-level at 3rd. A multiclass preserver picks
-   too, and a [Scholar](KITS.md#preserver-kits) one more each level. A human who becomes a preserver
-   picks its first two the same way. *Without the mod:* the game handed out Grease and Magic Missile
+1. **A preserver's first spells**, on the game's **CHOOSE A SPELL** window: four 1st-level and two
+   2nd-level spells, or four 1st-level ones for a multiclass preserver, who starts at 2nd level (in Wake
+   of the Ravager, [ten or nine](#preserver)). A [Scholar](KITS.md#preserver-kits) picks one more for
+   each level. A human who becomes a preserver picks its first two the same way. *Without the mod:* the game handed out Grease and Magic Missile
    (and more at higher starting levels).
 2. **Psionic powers**, on the game's **PICK A PSIONIC POWER** window: anyone not a psionicist picks
    **four** of its chosen discipline's; a psionicist as many as the game gives for its starting level
-   (4 at 1st, 5 at 2nd, 10 at 3rd, more than rising to 3rd brings), from all three. Everyone still knows **Mind Blank**. **EDIT** on
+   (5 at 2nd, 10 at 3rd, more than rising to 3rd brings; 16 at 7th in Wake of the Ravager), from all three. Everyone still knows **Mind Blank**. **EDIT** on
    a member that keeps its classes, race, kit and discipline keeps its powers. *Without the mod:* the
    game always handed out the same ones.
 3. **Weapon specs**, for a warrior and a few kits ([choosing at
@@ -802,7 +802,9 @@ strike and last as a preserver's a level beyond them.
 Each kit's gains, costs and starting gear:
 [Preserver kits](KITS.md#preserver-kits) on the Kits page.
 
-**Starting gear.** Quarterstaff, sling; two 1st-level spells of its choice.
+**Starting gear.** Quarterstaff, sling; and the spells it chooses: four of 1st level and two of 2nd, or
+with another class four of 1st ([after DONE](#on-the-creation-screen)). *In Wake of the Ravager:* four of 1st level, three
+of 2nd, two of 3rd and one of 4th, or with another class the same but the 4th-level one.
 
 **Dual class.** With INT 15 and [17 in the new class's scores](#more-than-one-class), a human preserver can become a cleric, druid, fighter, gladiator,
 psionicist, ranger or thief. A human who becomes a preserver chooses its first two spells.

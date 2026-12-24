@@ -712,8 +712,8 @@ about the old tunnel there.
 - **When to go**: the way in is open as soon as the party can reach the Elven Slavers' area, but the fights are
   set for a party of about levels 7 to 10. Bring a good weapon of +2 or better: lesser ones can't hurt the foe
   that bars the tunnel.
-- **What is there**: new people, foes, treasure, and a set of armour to finish. Deeds earn experience as
-  well as fights. Some foes come back on a later visit, even after a win.
+- **What is there**: new people, foes, treasure, and a set of armour to finish. Chests, crates, jars, heaps of junk
+  and skeletons can be searched. Deeds earn experience as well as fights. Some foes come back on a later visit, even after a win.
 - **Day and night** matter there. The outpost's gate and the market keep to the day; other people and foes come
   only after dark (18:00 to 06:00).
 - **Resting**: there are safe fires at the camp in the Far Sands, by the lamp keeper in the tunnel (with jars
@@ -753,6 +753,7 @@ fall asleep and don't wake. He says how to get in. The party can also go without
 - **Resting**: the sewers have a fire ring north of the Warren Chief (a wheel or the Tari guard opens a gate that is
   shut), and the great pyramid has two: in the jaguar keeper's room, and with the people who hide behind the kitchen. The market and the villa have none, though somebody
   in the villa has a spare bed for his friends.
+- **Searching**: as on the Isles, chests, jars and the like can hold a little something.
 - **Shops**: the Obsidian Smith, the Fruit Seller and the Cloak Seller, all in the market by day. The smith and
   the Cloak Seller each have two magic items.
 - **An obelisk** by the market's west wall has lost its gem. With the gem back, Llod's Rod travels there too.

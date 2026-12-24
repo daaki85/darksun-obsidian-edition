@@ -304,7 +304,7 @@ only. A merchant still needs a script to stop trading.
 ### Place a Grey Isles creature
 
 1. Choose **Objects**, then **Isles art**. Choose a figure from the list
-   for your game. Both games have the same 35
+   for your game. Both games have the same 46
    figures. You only need the game you are editing.
 2. Find **Dirssa** and click on open ground. Leave a clear square to the
    south for his change of shape.
@@ -505,7 +505,7 @@ In **Scripts**:
 
 ### Give someone a torch or a lantern
 
-Choose **Story → Placement** with a person selected and pick **Torch** or
+Choose **Story → Person or thing** with a person selected and pick **Torch** or
 **Lantern** beside **Carries a light**. The light goes where they go. It
 shines from 18:00 to 06:00, and by day too where there is a roof. Set the
 map's sky to **open** on **This map**, or it counts as roofed.
@@ -933,7 +933,7 @@ in `area-test-saves/made-in-test`, beside the Loader.
 
 1. Press **Save**. Keep the suggested folder beside the Loader, `areas/sl`
    or `areas/wotr`. Use **Save as** and a different folder for work you want
-   to set aside, and **Open JSON** to go back to it.
+   to set aside, and **File → Open my map** to go back to it.
 2. Start your game through [the Loader](LOADER.md). If **Started without**
    names your layout, open that file, fix the problem it lists, save it and
    restart.
@@ -951,11 +951,10 @@ in `area-test-saves/made-in-test`, beside the Loader.
    If **Map numbers** shows **needs both games**, your friend needs both
    games installed too.
 6. When you update the mod, copy your own `.json` files into the new Loader's
-   folder ([how to update](README.md#updating)), then open **Map numbers**. If
-   the new release uses your number, open your file in a text editor, change
-   the number after `"area"` to a free one, and rename the file to match. Do
-   this before you play: two layouts on one number can stop the Grey Isles
-   from loading.
+   folder ([how to update](README.md#updating)), then open each with **File → Open my map**. If
+   the new release uses its number or its quest flags, the editor offers free
+   ones: press **Yes**, then **Save**. If another map of yours leads to it, make that one lead to
+   the new number. Do this before you play: until then the Loader leaves your map out.
 
 If the editor or the computer crashes, open the editor again on the same
 game. It offers to bring back the changes you hadn't saved. Press **Yes**, then

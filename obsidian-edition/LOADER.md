@@ -171,7 +171,7 @@ back when you load an older one.
 - **Only entries with:** narrows the list to the quests whose name, place, words or progress ("2 of
   3") hold what you type.
 - The list covers the quests the game rewards with experience and the mod could tell apart for
-  certain (49 so far, the mod's own among them; 43 in Wake of the Ravager). It doesn't cover every
+  certain (72 so far, the mod's own among them; 43 in Wake of the Ravager). It doesn't cover every
   errand in the game. A few leave no mark in the game but their reward's message: those are finished when
   the journal holds that message, so they need the journal kept while you play.
 - **Without the game running**, the tab shows the quests as the Loader last read them, and says
@@ -217,7 +217,7 @@ The game's save files have numbers, not names: only its own list says which file
 while the Loader's window is open, the Loader keeps **one copy of each manual save slot** (the mod's save window has [four pages of
 ten](PLAYING-WITH-THE-MOD.md#saving-and-loading)), under the name you typed for it, in its **Named saves** folder (`Page 2 slot 05 - Before Scar's battle.SAV`).
 When you save over a slot, the new copy replaces that slot's old one: the folder is not an archive of
-every save. The QUICK page's quick saves and autosaves are not copied ([saving and
+every save. If you delete a save file, its named copy stays until that slot is saved again. The QUICK page's quick saves and autosaves are not copied ([saving and
 loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)), and nor is anything saved in a game started by
 the `.bat` files that run it without the Loader's window. Wake of the Ravager's copies go into a
 folder of their own ([saves in the sequel](RAVAGER.md#saves-in-the-sequel)).

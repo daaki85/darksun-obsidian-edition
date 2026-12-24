@@ -99,8 +99,8 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   to the steeper view); the icons of the mod's named magic items, the Bracers of
   Defense, the Chitinward, the torch, the Hooded Lantern and the Eternal Light
   Coin, and, with Claude, of the sequel's own items redrawn; the sequel's talk
-  faces touched up; the weapon specialty window's crossed swords; Celgor's
-  figure and face; the Merchants' Calendar's picture; and the Loader's carved stone
+  faces touched up; the talk portraits of the Grey Isles' and Draj's people; the
+  weapon specialty window's crossed swords; Celgor's figure and face; the Merchants' Calendar's picture; and the Loader's carved stone
   look (its controls, borders, silver name plates and connection light).
 - **Reviews and bug reports:** Codex also reviews the pull requests and files
   issues: dozens of the Loader's and the dice log's fixes come from its

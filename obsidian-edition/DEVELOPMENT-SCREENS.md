@@ -193,7 +193,7 @@ are open and finished.
 **What the game keeps.** No quest log: its scripts keep the story in 808
 global flags (a bit each at the far pointer `game.flags_pointer` reads, `SAVE` chunk 29: read
 in a script with variable 8Dh, set with destination 13) and 200 global numbers
-(`game.numbers_pointer`, `SAVE` chunk 30). A deed is rewarded in one of two ways:
+(`game.numbers_pointer`, `SAVE` chunk 30), and 20 long numbers of 32 bits (`game.longs_pointer`, chunk 31). A deed is rewarded in one of two ways:
 
 - script 74's routines, at 135 for each party member and at 171 for one
   person, the amount put in number 16 first: 57 calls in 40 scripts, 78,510 XP
@@ -205,9 +205,10 @@ in a script with variable 8Dh, set with destination 13) and 200 global numbers
 
 **The table.** `QUESTS`, each a `Quest`: a name, the area or person it
 belongs to, `told` (shown while it is open: only what the party was told
-when it was given), `ended` (shown once finished; a quest that can end in other
-ways has them in `turns`, a condition and its words each, the first that holds), its `given` and `done`
-conditions (`F(n)`: flag n set; `N(n, v)`: number n at v or more), `steps`
+when it was given), `ended` (shown once finished), `turns` (how a finished quest turned out: a condition and its
+words each, the first that holds, in place of `ended`), `ends` (other endings, a condition and its words each, that
+finish it with no `done`: its giver killed, say), its `given` and `done`
+conditions (`F(n)`: flag n set; `N(n, v)`: number n at v or more; `B(n, b)`: bit b of number n), `steps`
 (an open quest's progress, "2 of 3"), a `reward` (the regions, the amount,
 each party member or one) for a quest finished when the journal holds that
 message, the rewards it was read from (`sites`: script and offset), and how
@@ -220,15 +221,15 @@ sure it is:
   but further off (a comment says where), or the quest is finished by its
   reward's message alone.
 
-`quests.status`: finished when any `done` holds or the reward is among the
+`quests.status`: finished when any `done` or `ends` holds or the reward is among the
 journal's reward entries of the chain shown (so it goes back with a load, as
 the chain does). Open when not finished and any `given` holds; else not known
-and not listed. A quest with no `given` shows only once finished. Of the 49
+and not listed. A quest with no `given` shows only once finished. Of the 72
 quests, 41 come from the rewards of the game's routine (51 of the 57 calls)
-and 2 from scripts' own awards (two more such awards end quests of the 39: the
+and 2 from scripts' own awards (two more such awards end quests of the 41: the
 chief's daughter and the alliance). The mod has 4 of its own (Semyon's shipment,
 the champions' bout, the cooked vulture, the arena's ring: the modules' own
-flags), and the Grey Isles road 2 (the road itself and Hadra's brother: the
+flags), and the maps built for the mod 25 (the Grey Isles road 2, the Grey Isles 13, the City of Draj 10: the
 area layouts' own flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
 for a cause not known. The
 words are the project's own: with the game's scripts at hand,
@@ -251,8 +252,8 @@ for its own passing state (317 and 318 are set beside two rewards). Flags
 script 62.
 
 **Reading the game.** With the journal's look, every quarter second and not
-while a game is loading, `DiceLog._quest_look` reads the 101 bytes of flags
-and the 400 of numbers (`quests.read_state`) and keeps the reading
+while a game is loading, `DiceLog._quest_look` reads the 101 bytes of flags,
+the 400 of numbers and the 80 of long numbers (`quests.read_state`) and keeps the reading
 (`quest_state`); while the flags' pointer is null the last one stays, until the game is gone or started again
 (`DiceLog.detach` forgets it: the next game's is read afresh). The tab asks
 for it at each pass.
@@ -288,10 +289,10 @@ file, the last game read.
    where the entry claims; a reward told by its message needs its script in
    `SCRIPT_REGIONS`.
 
-**A quest of a built area** (the Grey Isles) has `ours=True` and tests its
+**A quest of a built area** (the Grey Isles, Draj) has `ours=True` and tests its
 layout's own flags. A layout packs its flags as bits of the free numbers,
 so its conditions are `B(number, bit)` (`("bit", n, bit)`), read from the
-same numbers as `N`. Keep the numbers and bits the same as the layout's
+same numbers as `N`; a number from 200 on is half of a long number. Keep the numbers and bits the same as the layout's
 `flags` (`test_layout_bits` checks them by name).
 
 Tests: `tests/test_quests.py` (the table's shape; open and finished from flags, numbers, steps
@@ -304,8 +305,8 @@ in its region, the draft tool's output, and no line of the table one of the game
 
 Not done yet: the other 29 of the scripts' own awards (allies joining, the
 strongholds' ends), and "given" flags for most quests (of the game's, only
-Gilal, the chief's daughter, the temple, Notaku's three errands and the
-alliance have one): the rest show under Finished only.
+Gilal, the chief's daughter, the temple, Notaku's three errands,
+Semyon and the alliance have one): the rest show under Finished only.
 
 **Wake of the Ravager.** `dsloader/ravquests.py` is the sequel's table, put in
 `quests.QUESTS` (with `BY_KEY` and the saves' chunks) by `ravlog.apply_layout`
@@ -1941,8 +1942,8 @@ card's registers set four times for a figure, not four times for each of its
 rows), and a dust puff's pixels are worked out a row at a time, only within
 its outline and the part of the view being drawn again. The pictures the
 Loader draws the party's gear on are each exactly as long as their outfit,
-with only the room gear needs round the figure while walking (6 pixels at the
-sides, 2 above; 10 in a fight), since the game draws a walking figure's whole
+with only the room round the figure that the party's longest weapon needs in
+that frame (`partyweapons.room`), since the game draws a walking figure's whole
 picture at every step.
 
 The drawing's savings, with the same picture

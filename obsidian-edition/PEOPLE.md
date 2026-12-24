@@ -356,7 +356,7 @@ Toma lies hurt by his wrecked skimmer on the Cliff ("Stay back! Show me your han
 Good. The last ones weren't."). He reached the isle, but the house's guards at the dock, old friends,
 didn't know his name, and one bit him. On the way back his skimmer ran aground and the floaters
 stung his crewman to death. The bite burns at night and won't heal; a cleric or druid in the party can look
-at it. Hear him out and say "We'll tell Hadra you're alive." for **1,000 XP** (once) and his **tally
+at it. Hear him out and say "We'll tell your people you're alive." for **1,000 XP** (once) and his **tally
 cord**. With a full pack he can't hand it over, and offers it again the next time; he gives one cord,
 never a second.
 
@@ -397,7 +397,8 @@ them have a secret that comes out later in the story, so this list keeps to who 
   ssurran raiders; the **matriarch**, cold to strangers; their **daughter**; their sick son, the **heir**,
   kept from view; the **captain** of the guards; and the **house agent** in the market, who sends fighters
   to the hall by day. A **relic trader** in the market, by day, sells four of the mod's plainer weapons, the
-  Veiled Robe, a lantern, torches and a relic dug from under the isle. **House guards** watch the gate after
+  Veiled Robe, a Ring of Fire Resistance, a Manual of Quickness in Action, a lantern, torches and a relic dug from
+  under the isle. **House guards** watch the gate after
   dark and the warehouse's cellar by day, and **ssurran young** are caged below it.
 - **The ssurran village** across the silt: **Dirssa**, chief since he killed the old chief, Kivssan; the
   **shaman**, loyal to Kivssan's memory; and Kivssan's **spirit** by his grave, after dark, once the party has
@@ -413,7 +414,8 @@ them have a secret that comes out later in the story, so this list keeps to who 
   **herder**, short of four erdlus; and the **Old Gardener**, the Old Watcher's twin, in the halflings' garden
   on the giants' isle.
 - **A prisoner** in the cells of the maze below the ruins of the curse, and three living people among the
-  still figures in its hall of pillars. Send them up the stair for **1,000 XP**.
+  still figures in its hall of pillars. Send them up the stair for **1,000 XP** (700 with one of them
+  dead, 350 with two).
 
 At the end the house and the tribe can make peace. If they do, two ssurran warriors (level 9, 46 hit
 points, as the game's own Village Hero) join the party at Shattered Lands' last battle.
@@ -447,8 +449,8 @@ speaks to it again.
      prays at his stone.
    - *Tell him and turn the money down.* She hears of it, and sees the party just the same. The thousand stays on offer.
 5. **The Druid.** The old pilot sails there. The grove is north through the thorns (**3,000 XP**). A golem
-   in the middle attacks, but bows to a party with a druid (**3,000 XP**). Ask about the bite, then the
-   cure: it needs a flower.
+   in the middle attacks, but bows to a party with a druid (**3,000 XP**). Tell him that his son is
+   sick, then ask for the cure: it needs a flower.
 6. **The giants.** Light the pyre on the shoal and wait to be called *before* going up. Clear the chief's
    cove (**4,000 XP**, **800 ceramic**), then ask the Old Gardener for the flower (**2,000 XP**). Go up
    uninvited a second time and four giants attack. The party can still have the flower then, but not the
@@ -485,6 +487,10 @@ speaks to it again.
 - *The old pilot*: his skimmer stays at the pier. Walk up to its deck, and the party can sail by his chart to every isle he would
   have sailed to. On the other isles, walk back to the skimmer to go home.
 - *The matriarch, or her son*, with the cages open and the gate shut: nobody brings her plea. Go to the gate by day, and the party gets in.
+- *The daughter*: a house guard brings the plea to the halfling stair instead.
+- *The shaman*: the black relic lies by the chief's seat once Dirssa has shown his true shape.
+- *The matriarch*, with the patriarch unmasked: his signet ring lies on the floor of the hall. Neither gives the XP.
+- *The Old Gardener*: cut the flower from its bed.
 - *The matriarch*, with her son still ill: give him the cure at his bed (**6,000 XP**). There is no reward to choose then.
 
 ## The City of Draj
@@ -561,7 +567,7 @@ fights. Most of it can be done in any order, and only the basin has to be.
    ask who the party belongs to: say the master sent you to buy bread, or pay 20 ceramic.
 2. **Ylakez.** Tell the weaver the party is looking for her. Ask what's wrong in the city, then who falls sick.
    She answers about the pyramid after that.
-3. **The pen by the south gate.** Come after dark and tell its two guards that the temple sent you. They walk
+3. **The pen by the south gate.** Come after dark and tell its two guards "We've come for the captives." They walk
    off. Pull the pegs from the gate (**5,000 XP**). By day its four guards must be fought.
 4. **The old slave pens.** Pehtucl has the key to the captives' chains, for 1,000 ceramic, or 2,000 if the party
    killed him before. He takes the money and calls the guards. It is in his purse when he dies. A party that
@@ -627,3 +633,13 @@ The letter goes to one person only:
 Or leave him his secret. He pays **2,000 ceramic** if the party asks whether Pehtucl knows about the letter. Two of the
 four scrolls that messengers carry before the war are his own to Pehtucl. For either one he gives a gem or two and
 lends the room next door, which has the only bed in Draj that the party can sleep in.
+
+**When somebody is dead** in Draj, most of the chapter goes on:
+
+- *Ylakez*: the weaver won't help any more. The way into the pyramid is still open.
+- *Cuetzal*: the yellow chest with the tally is left open by day.
+- *Izel*: her keys lie where she fell, if she had them, and her chest can be opened.
+- *Tlotipec*: his word never reaches Xicotencatl. Free the pen by the south gate first.
+- *The queen*: nobody tells how the bowl turns, and the guards stay with Maxtlixoco.
+- *The Obsidian Smith*: nobody can work the Golem's Heart.
+- *One of the captives*: the others in the same pen want nothing more from the party. In the pyramid they still run.

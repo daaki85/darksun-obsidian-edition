@@ -442,7 +442,7 @@ answer water and a barred sphere's class no change (948AAh). Tests: `tests/test_
 How: the Loader (`aging.py`, with `RULE_AGING`, RULES_HI's 256) keeps each
 party member's age in the sheet's +17h (`SHEET_AGE`: the age less the race's
 base starting age, plus 1; 0 none yet, a thri-kreen's 6 being its base), the
-byte the packed weapon specs leave free (Weapon specialization, below). A member
+byte the packed weapon specs leave free ([weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)). A member
 with none gets its starting age (`give_ages`, Table 7's dice rolled: the game's own party, one
 from before ages; the dice seeded with its name, race and scores, `starting_rng`, so a save with
 none loaded again gives the same age, as it didn't up to 2.21.5; in the dice log's item pass, not
@@ -547,7 +547,7 @@ again as the game draws it (centred on its x, 6 pixels a character: its own
 routine, 538h:43h, is an overlay stub, not for calling from an interrupt) and
 the age (`CR_NAME`). STORE and RECALL keep `CR_ROLL` and `CR_RACE` with the rest
 (`rs_xfer`). DONE puts the roll and the age in the new member's sheet
-(`AGE_PUT`, in `CR_WEAPONS`: the v2 layout, Weapon specialization below; no race
+(`AGE_PUT`, in `CR_WEAPONS`: the v2 layout of the [weapon specs](DEVELOPMENT-CHARACTERS.md#weapon-specialization); no race
 known, `ROLL_UNKNOWN` and no age), so the Loader's `give_ages` leaves it be.
 EDIT on a party member (the portrait's menu) opens the same screen on a copy of
 its sheet, which the game tells from a new member by DS:0E9Ch (-1 new, else the
@@ -770,7 +770,7 @@ THAC0 is 4 over the set-up's. Tests: `test_piercing_attack` (`test_cahulaks`, `t
 
 Where the traits come from: [the Dark Sun weapons guide](https://www.geocities.ws/danach.geo/guide_1.html)'s
 entries for Wake of the Ravager's weapons, for a specialist (`SPEC_OF` at `SPEC_SPECIAL` or above:
-its weapon spec chosen, specialized or a master). The types (148-153, the last six of `npcitems.TYPES`, in the Loader's copy of GPLDATA, `game.RAVAGER_TYPES`) and their kinds (16-21, `KIND_OF_TYPE`) are the Loader's; the sequel's
+its weapon spec chosen, specialized or a master). The types (148-153, in `npcitems.TYPES`, in the Loader's copy of GPLDATA, `game.RAVAGER_TYPES`) and their kinds (16-21, `KIND_OF_TYPE`) are the Loader's; the sequel's
 net isn't brought over (it does no damage, so it is no weapon spec in either game: the user's call, 2026-11-23). Both traits ride the cahulaks' sites, with the same rule:
 
 - **The trikal** (type 151): `CAH_HIT` takes it as the cahulaks, a man-sized or smaller target not
@@ -821,6 +821,11 @@ Loader's `RULE_SIZE`), `IS_LARGE` counts a combatant large when it is Enlarged
   large dice are the small), the Spiritual Hammer (type 30) 1 off its bonus;
   against a smaller one, Shillelagh (type 28) 1d6+1 for its 2d4. The dice log
   reads the dice from its roll and notes the change (`sizes.dice_change`).
+- `SPELL_BLADES`, from `CAH_SWING` too, at the same first swing, in both helpers: the *Player's Handbook*'s
+  spells' weapons. The Flame Blade (type 29, the sequel's 47) does 2 more to an undead target. The
+  Spiritual Hammer (30, the sequel's 95), +1 in the game, is 1 better to hit and damage from its wielder's
+  7th level and 2 from 13th. The level is the best class's, a human's its class now. `sizes.blade_bonus`
+  is the Loader's twin, for the dice log, the chance to hit and the THAC0 shown.
 - `SIZE_SPARED`, from `SAVE_SUM` (79B97h, the save routine 79A71h: [BP+6] the
   target, [BP+0Ah] the spell): Charm Person (2), Hold Person (30, 86) and Charm
   Person or Mammal (82, only on a person: race 1-8) on a large target give the sum
@@ -876,7 +881,7 @@ DSCLOG2's `SIZE_PRE` (site 250 at 7B1B2h, the "push word [bp+14h]" in the line r
 "size_pre") makes Shillelagh's line 1D6+1 everywhere and adds an item box's dice against a large target
 (`SZ_CHANGE`: `RAV_LARGE` first, then `LARGE_DICE` by kind), and the same `BOX_FIT`
 (`dos/shared_routines.inc`; the sequel's helper runs it from its tail) cuts a line that would reach the
-box's INFO button to its first dice. Site 249, once `SIZE_LINE`'s, is kept free. Tests:
+box's INFO button to its first dice. Tests:
 `tests/test_ravsizeline.py` (emulated); played with the box's pictures
 ([log](../playtest/logs/2026-11-29-item-box-dice.md)).
 
@@ -1114,6 +1119,9 @@ How: DSCLOG sets the helm types' AC as the game's AC routine reads it
 BONUS:" (`INT 88h`, at 8C15Ah), so a helm not worn yet shows its 1 too. (An
 earlier rule gave boots a move in a fight; it is gone, and the boots' names it
 changed go back to the game's.)
+
+In Wake of the Ravager DSCLOG2's `helm_named` gives the 1 to every item of the leather helm's type (55)
+but a hat, which shares it (`HAT_NAME`), and to the mod's Bone Helm (`BONE_HELM_TYPE`, 104).
 
 ## Items saving against acid
 
@@ -1385,7 +1393,7 @@ spells](DEVELOPMENT-AREAS.md#a-creatures-own-spells) has the choice). Two faults
 casts are counted at a creature's first turn in a fight, so in Shattered Lands one that has had its turn takes the change in
 its next fight. Dark Sun Recompiled reads both tables from memory and needs no build for the switch.
 
-Tests: `tests/test_enemyspells.py`. [Played in both games](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-12-23-enemy-strong-spells.md).
+Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026-12-23-enemy-strong-spells.md).
 
 ## Resting as in AD&D
 
@@ -1617,10 +1625,10 @@ creature and three words; dicelog's `_manual`).
   Site 14 does `hold_undead_level` at the sequel's own immunity routine's common way out (84A65h;
   the undead the sheet's race 9) ([played](../playtest/logs/2026-11-21-ravager-hold-undead.md)).
   Site 15 does `turn_undead_manual` (97C9Ch, `mov al,[es:bx+1Eh]`, the sequel's turning of one
-  undead at 97C50h, SL's 7ADB7h with the same frame; called from the case 310, Turn Undead's, of the
+  undead at 97C50h, SL's 7ADB7h with the same frame; called from the case 306, Turn Undead's, of the
   handler for spells with rules of their own): DSCLOG2's `TU_SITE`, SL's `tu_site` with the
   sequel's places (the destroy 97CFCh, the failure 97D12h, the end 97D1Bh), Afraid its 35 through
-  608h:3Eh (7F9E6h) for spell 310, the d20 and the 3d4 from `GAME_DIE`, the failures a byte a target
+  608h:3Eh (7F9E6h) for spell 306, the d20 and the 3d4 from `GAME_DIE`, the failures a byte a target
   in the helper (`TU_FAILED`, cleared with the tangles at a fight's first round and by a turning out
   of a fight), a D\*'s more cleared by `CAST_START`
   ([played](../playtest/logs/2026-11-21-ravager-turn-undead.md); the destroy's way read, not played).
@@ -1630,8 +1638,8 @@ creature and three words; dicelog's `_manual`).
   7F2FEh in the image, `spell_hit_immune`,
   [played](../playtest/logs/2026-11-25-ravager-illegal-op.md)): the sequel has no always-hit stub or missile
   table (SL's 78BA0h, 7A1A7h), so DSCLOG2's `TH_SITE` answers 1 ("immune") on a miss, and the damage
-  and effect routine (651A0h) skips both, as SL's. `PROBE_CAST` (80585h) arms it (`TH_CAST`) unless the
-  cast routine returns to the weapon's spell on a hit (5D2D1h's bytes). The spells by the sequel's
+  and effect routine (651A0h) skips both, as SL's. `PROBE_CAST` (80585h) arms it (`TH_CAST`) unless
+  `WEAPON_CAST` (site 46, 5D2C2h, SL's `ARROW_LEVEL`) has just marked the cast a weapon's spell on a hit. The spells by the sequel's
   numbers (Magic Stone 121, Condense 169, Vampiric Touch 38, the Cause spells 118, 149, 171, 195,
   Poison 179; no record for SL's spines); THAC0 creature +16h, side +15h; the adjustments 628h:66h,
   STR's and DEX's part 98h:2C0h and 2D9h, the AC 4671h:7Ah (5D520h), the difficulty DS:143Ah; the

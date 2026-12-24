@@ -17,7 +17,7 @@ for all 454; its finds are leads to read by hand).
 **Shattered Lands' figures in the sequel** (2026-11-20, logs/2026-11-20-ravager-sl-figures.md):
 `darksun-recompiled/tools/sl_figures.py build SL_DIR WR_DIR OUT.GFF` writes the sequel's `OBJEX.GFF`
 with the party's 14 figures taken from SL (the walking `BMP n`, the combat `CBMP n`, the script `SCMD
-n`; the study is that repository's `docs/FIGURES.md`). To play it, **copy the install for real**
+n`; the study is that repository's `docs/research/FIGURES.md`). To play it, **copy the install for real**
 (`cp -a $WORK/rav $WORK/ravsl`, 287 MB): with hard links the game's writes (DARKRUN.GFF, saves)
 would change the original too. Put the built file in the copy and `sh ravstart.sh $WORK/ravsl`.
 Seen working: standing, walking, the swing, hits and deaths, the anchors right. **`sh ravburst.sh

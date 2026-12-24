@@ -301,8 +301,8 @@ Justifier's, a Myrmidon's second kind).
 **A new character made in the sequel** picks its weapon specs as in Shattered Lands. After DONE (and
 its first spells and psionic powers), a fighter, gladiator or ranger (or a Battle Mage, Crusader, Mind
 Warrior or Swashbuckler) gets the weapon window, in the sequel's own colours and with its own weapons'
-pictures, and picks what it is due. The sequel's new characters start at 6th to 8th level, so a
-gladiator picks three. At creation, **EXIT fills the picks left** with the defaults (the kit's weapon
+pictures, and picks what it is due. The sequel's new characters start at 6th or 7th level (a
+gladiator at 7th), so a gladiator picks three. At creation, **EXIT fills the picks left** with the defaults (the kit's weapon
 first), and EDIT asks only for picks still due.
 
 **At a level up**, the same window asks for the picks the level brings, as in Shattered Lands (a
