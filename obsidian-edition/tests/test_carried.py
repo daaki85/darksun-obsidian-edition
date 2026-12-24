@@ -118,7 +118,7 @@ class PaperTests(unittest.TestCase):
         self.assertEqual({ravitems.own_object(sl): new for sl, new in ravitems.PAPERS.items()},
                          {new: new for new in ravitems.PAPERS.values()})
         self.assertTrue(all(rt.is_own(n) for n in (*ravitems.PAPERS.values(), 19100, 20001)))
-        self.assertEqual([ravitems.own_object(n) for n in (9899, 9900, 9999)], [29899, 19100, 19199])
+        self.assertEqual([ravitems.own_object(n) for n in (9849, 9900, 9999)], [29849, 19100, 19199])
 
     def test_an_older_transfers_letter(self):
         old, new = 14058, ravitems.PAPERS[30058]
@@ -177,6 +177,8 @@ class GameTests(unittest.TestCase):
         for key in maps:
             uses = {op.args[2][1]: op.args[1][1] for op in gpl.decode(made[key], b"") if op.code == 0x6D}
             self.assertLessEqual({-obj: n for obj, n in carried.SCRIPTS.items()}.items(), uses.items(), key)
+            # (the game's letter, renamed by a map, still opens)
+            self.assertEqual(uses[-ravitems.KNOWN[messengers.STOCK_LETTER]], uses[-ravitems.PAPERS[messengers.STOCK_LETTER]])
         entries = made[kalzith.ENTRIES]
         for n in carried.SCRIPTS.values():
             self.assertIn(kalzith.ENTRY.pack(carried.ENTRY + n - carried.SCRIPT, kalzith.START, n), entries)
@@ -297,6 +299,53 @@ class MapItemTests(unittest.TestCase):
             self.assertEqual({r[ravitems.ITEM_PLUS] for r in records}, {2})
         self.assertEqual(carried.edited(1013), ["60/blade"])
         self.assertEqual((carried.edited(1012), carried.edited(new)), ([], []))
+
+    def shown(self, record):
+        name, = struct.unpack_from("<H", record, ravitems.ITEM_NAME)
+        table = ravager.item_names(ravager.read_added(str(self.dos))[ravitems.NAMES_CHUNK].splitlines())
+        return table[(name - ravager.NAMES_GAME) * 16:].split(b"\0")[0].decode()
+
+    def test_a_renamed_item_wake_knows_by_its_number(self):
+        """A map's renamed Lemon, letter or ring is still eaten, read or lit in Wake (#1574, #1575)."""
+        held = list(ravitems.KNOWN)
+        self.start({f"item{sl}": {"base": sl, "edit": True, "name": f"Isle {sl}"} for sl in held})
+        stock = areas.Stock(WOTR, "wotr", SL)
+        for _ in range(2):  # (the same in every transfer)
+            records, failed = self.cross(*held)
+            self.assertEqual(failed, [])
+            for sl, record in zip(held, records):
+                got = -struct.unpack_from("<h", record)[0]
+                with self.subTest(item=sl):
+                    self.assertEqual(got, ravitems.KNOWN[sl])
+                    self.assertEqual(got, carried.brought({"area": 60, "item": f"item{sl}"}, stock))
+                    self.assertEqual(ravitems.plain(got), ravitems.own_object(sl))
+                    self.assertTrue(sl not in ravitems.FRUIT or 31900 <= got <= 31999)
+                    self.assertTrue(sl not in ravitems.PAPERS or 30000 <= got <= 30999)
+                    self.assertEqual(self.shown(record), f"Isle {sl}")
+
+    def test_a_renamed_stack_keeps_its_count(self):
+        self.start({"arrows": {"base": 1070, "edit": True, "name": "Isle Arrows"}})
+        records, failed = self.cross(1070)
+        self.assertEqual((failed, struct.unpack_from("<H", records[0], 2)[0]), ([], 24))
+
+    def test_two_renamed_lemons_at_once(self):
+        """Only one of two can have the Lemon's number. The other keeps its name, and its map's number."""
+        objects = gff.read_gff(Path(SL, "SEGOBJEX.GFF").read_bytes())
+        lemon, items = bytearray(dataitems.records(objects["RDFF", 31028])[0][0].data), b""
+        for entry in (440, 441, 440):
+            struct.pack_into("<H", lemon, ravitems.SL_ITEM_NAME, entry)
+            items += lemon
+        names = ravitems.Names(bytes(25 * 400), b"", area={440: b"Isle Lemon", 441: b"Draj Lemon"})
+        out = carried.changed(items, {0, 1, 2}, objects, names, [])
+        first, other = ravitems.EDITED[31028], areaitems.OBJECT_FIRST + 441 - areaitems.SL_NAME_FIRST
+        self.assertEqual([rt.sl_object(out[i * rt.SL_ITEM:]) for i in range(3)], [first, other, first])
+
+    def test_the_known_numbers_are_free(self):
+        for name in ("OBJEX.GFF", "RESOURCE.GFF"):
+            taken = {n for _, n in gff.read_gff(Path(WOTR, name).read_bytes())}
+            self.assertFalse(taken & set(ravitems.KNOWN.values()), name)
+        self.assertEqual(len({*ravitems.KNOWN.values(), *ravitems.FRUIT.values(), *ravitems.PAPERS.values()}),
+                         len(ravitems.KNOWN) + len(ravitems.FRUIT) + len(ravitems.PAPERS))
 
     def test_more_long_names_than_rows(self):
         """A new name takes a long one's second row when none is left. Past the last an item has the plain name of its
