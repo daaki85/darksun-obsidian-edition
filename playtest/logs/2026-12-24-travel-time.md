@@ -40,3 +40,5 @@ Ravager from `ravager-roost`), the jumps by `startat.py`, the clock read by `clo
   Raenika's garden under Computer Control with the right-clicks. No missing function in any log.
 - LESSON: `loadsave.sh`'s two clicks at 15,255 fall outside the wide program's picture and may not skip Shattered Lands' opening:
   click inside it (150,150) until the title's menu is up, then load.
+- 18:06 Shattered Lands in DOSBox, everybody at 1 PSP: a four-hour wait gave K'ratchek 48 (the others up to their most). PSP comes back
+  with the clock, 1 for each 300 seconds, in a wait or a trip too: the game's own rule, found by the docs check.
