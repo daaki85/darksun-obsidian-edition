@@ -2101,6 +2101,8 @@ class Viewer:
             side="right")
         pick = ttk.Frame(page)
         pick.pack(fill="x", pady=(4, 0))
+        self.journal_count = tk.StringVar()  # (packed first: in a narrow window the entry gives way)
+        ttk.Label(pick, textvariable=self.journal_count).pack(side="right", padx=(8, 0))
         ttk.Label(pick, text="Show:").pack(side="left")
         self.journal_kind = tk.StringVar(value=JOURNAL_SHOWS[0][0])
         kinds = ttk.Combobox(pick, textvariable=self.journal_kind, state="readonly", width=22,
@@ -2108,8 +2110,6 @@ class Viewer:
         kinds.pack(side="left", padx=(4, 12))
         kinds.bind("<<ComboboxSelected>>", lambda _e: self._journal_tick())
         ttk.Label(pick, text="Only entries with:").pack(side="left")
-        self.journal_count = tk.StringVar()  # (packed before the entry, which then gives way in a narrow window)
-        ttk.Label(pick, textvariable=self.journal_count).pack(side="right", padx=(8, 0))
         self.journal_wanted = tk.StringVar()
         ttk.Entry(pick, textvariable=self.journal_wanted, width=18).pack(side="left", padx=(4, 0), fill="x", expand=True)
         self.journal_wanted.trace_add("write", lambda *_a: self._journal_tick())
