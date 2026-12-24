@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Check area knows every changed item** (area editor, branch `claude/edited-item-conditions`, issue #1576)
+
+- A Wake map that asks for a Shattered Lands item by its number is warned when a map of yours changed that item. The
+  warning never came for items with high numbers, such as the Light of Dawn.
+
 **A map left out keeps no shared item** (your own maps, both games, branch `claude/rejected-map-item-slot`, issue #1572)
 
 - A map that couldn't be built kept the number of each quest item it shares with other maps. With all 300 given out,

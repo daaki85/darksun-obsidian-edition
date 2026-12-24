@@ -284,7 +284,7 @@ class MapItemTests(unittest.TestCase):
     def test_an_edited_stock_item(self):
         """"Edit stock" keeps the game's number in Shattered Lands. Wake's maps find it by its map and name."""
         blade = {"base": 1013, "name": "Night of Raam", "bonus": 2, "power": 11}
-        self.start({"blade": {**blade, "edit": True}, "other": blade})
+        self.start({"blade": {**blade, "edit": True}, "other": blade, "dawn": {"base": 30008, "name": "Isle Dawn", "edit": True}})
         stock = areas.Stock(WOTR, "wotr", SL)
         ref = {"area": 60, "item": "blade"}
         new = areaitems.OBJECT_FIRST + areanumbers.load(self.dos, "sl").maps["60"][areanumbers.ITEM]["other"]
@@ -296,6 +296,7 @@ class MapItemTests(unittest.TestCase):
             self.assertNotEqual(got[0], got[3])
             self.assertEqual({r[ravitems.ITEM_PLUS] for r in records}, {2})
         self.assertEqual(carried.edited(1013), ["60/blade"])
+        self.assertEqual(carried.edited(30008), ["60/dawn"])  # (past the new items' numbers, #1576)
         self.assertEqual((carried.edited(1012), carried.edited(new)), ([], []))
 
     def test_more_long_names_than_rows(self):
