@@ -34,6 +34,7 @@
   - [Defilers' scrolls](#defilers-scrolls)
   - [Festivals](#festivals)
   - [The four messengers](#the-four-messengers)
+  - [What a party brings into the sequel](#what-a-party-brings-into-the-sequel)
 
 ## Mirror Image
 
@@ -2144,7 +2145,8 @@ messenger and a scroll each, with the game's own words and pictures.
   older save has them from its next change of map.
 - **Older saves**: a scroll already taken is letter 1, intercepted if it is in the pack or was read (flag 247). Whether 2 and
   3 were met can't be known, so they count as delivered if their time is past.
-- **The sequel**: `ITEMS.BIN` has no entry for the scrolls, so a transferred one becomes money, as other papers do.
+- **The sequel**: `ITEMS.BIN` has no entry for the scrolls, so SSI's CHARTRAN turns one into money. The Loader's transfer makes
+  them papers that can be read there ([below](#what-a-party-brings-into-the-sequel)).
 
 **Other papers, left as they are.** Shattered Lands: the heavy book in area 13 (30040) and the old diary in area 45 (30047)
 are read only on their own maps, and Llod's scroll on the psurlons (2045, area 43) too, with a number that gets no Use
@@ -2155,3 +2157,26 @@ crossed out, and "Keld....", only while flag 241 is set (Keld's part only while 
 diary's sections can be lost for good, as the game means.
 
 Tests: `tests/test_messengers.py`. Played: [log](../playtest/logs/2026-12-23-messengers.md).
+
+## What a party brings into the sequel
+
+`carried.py`, Wake of the Ravager (2026-12-24). SSI's transfer keeps an item by its object number alone and nothing of the
+story. The Loader's (`ravtransfer.py`, `ravitems.py`) keeps more:
+
+- **Letters.** Wake shows the USE button only for the objects 30000 to 30999 (file 996ABh, 99760h, 998B3h, 9A819h), so the five
+  papers (`ravitems.PAPERS`) are 30073 to 30077: clear of the game's objects and of `ravdress.SMALL_BASE`'s pictures, from 30080. Scripts
+  3900 to 3904 (entries 19900 to 19904) say their words, copied from the player's own Shattered Lands GPL 58, and every map's master script
+  registers their use (6Dh), so an older save has it from its next change of map. Up to 2.21.7 they were objects 14058 to 14063, which
+  `ravgear.mended` turns into the new ones in a loaded game (`ravitems.papers_moved` makes those objects).
+- **Changed items.** A stock item whose record has another name, plus or power than the game's own (`carried.changed`) gets a
+  private number, 9900 to 9999 in the save's copy and 19100 to 19199 in Wake. `RAVITEMS.GFF`'s TEXT 2 keeps which is which, so
+  another transfer gives the same item the same number.
+- **Names.** `ITEM_NAMES` has rows of 16 bytes. A name over 15 letters takes two rows (`ravitems.kept_name`), and the row
+  after is `SECOND_ROW` in the list. The item box is 92 pixels wide for a name: a wider one goes on at the screen's left edge, so
+  `Names.fitting` cuts it, measured in the game's font.
+- **The story.** The roster keeps the save's flags, numbers and long numbers (`SAVE` 29 to 31, 581 bytes) as a chunk `TALE` beside the
+  money's `CERA`. When a new game starts, the dice log sets the deeds that hold (`carried.FACTS`) in the saved words 188 to 195:
+  bit 0 of 188 says that a story came, and fact n is bit n % 16 of word 188 + n // 16. All of Shattered Lands' story doesn't fit
+  (Wake had 688 flags free). **Add a fact only at the end**: a saved game holds the bits.
+
+Tests: `tests/test_carried.py`. Played: [log](../playtest/logs/2026-12-24-wake-crossing.md).

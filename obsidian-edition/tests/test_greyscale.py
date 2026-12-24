@@ -136,6 +136,7 @@ class GreyScaleTests(unittest.TestCase):
                                         (3, (greyscale.LEGS_OBJECT, greyscale.LEGS_TYPE))):
                     rec = bytearray(sl_item(obj, nxt=3 if at == 2 else rt.NONE, slot=4, plus=plus))
                     struct.pack_into("<H", rec, rt.SL_TYPE, kind)
+                    struct.pack_into("<H", rec, ravitems.SL_ITEM_NAME, 72)  # (the game's name for both)
                     items[at * rt.SL_ITEM:(at + 1) * rt.SL_ITEM] = rec
                 save[("SAVE", rt.ITEMS)] = bytes(items)
                 with tempfile.TemporaryDirectory() as dos:

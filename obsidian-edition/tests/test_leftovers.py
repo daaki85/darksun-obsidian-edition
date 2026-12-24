@@ -88,6 +88,17 @@ class SwordTests(unittest.TestCase):
         self.assertTrue(all(word == messengers.WORD + 1 and 8 <= bit < 16 for word, bit in bits))
 
 
+class ReplacedScriptTests(unittest.TestCase):
+    def test_a_script_that_ends_there_is_left_alone(self):
+        """#1538: the villagers' script replaced by one with nothing after the warning, or only a way out."""
+        warning = gpl.encode_op((l.SAY, [("n", 98), ("str", l.VILLAGER_BAD)]))
+        for after in (b"", b"\x19"):
+            with self.subTest(after=after):
+                script = warning + after
+                self.assertEqual([op.code for op in gpl.decode(script, b"")], [l.SAY, *after])
+                self.assertEqual(l.script_chunks({("GPL ", l.VILLAGER_SCRIPT): script}, b"", {}, False), {})
+
+
 @unittest.skipUnless(os.path.isfile(os.path.join(SL, "GPLDATA.GFF")), "needs the game (DSUN_SL)")
 class GameFileTests(unittest.TestCase):
     @classmethod
