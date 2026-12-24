@@ -661,6 +661,39 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 0)
         self.assertEqual(struct.unpack("<HH", self.field(q.TSR_QS_SEQ, 4)), (1, 0))
 
+    def test_our_key_takes_all_while_spells_are_picked(self):
+        """The mod's CHOOSE A SPELL at DONE (PICK_CAP set): Escape lost the new character."""
+        scene = self.scene
+        for cap in (1, 2, 0):
+            scene.put("pick_cap", bytes((cap,)))
+            for key in (0x011B, 0x1265, 0x1E61, 0x1474):  # Escape, e, a, t
+                scene.call("our_key", eax=key)
+                self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 1 if cap else 0, (cap, hex(key)))
+        from test_ravloot import window_list
+        scene.word("pointer_ds", GAME_DS)
+        listed = window_list(scene.mu, GAME_DS * 16 + 0xA12F)
+        def pressed(x, y, events=2):
+            scene.call("pick_mouse", eax=events, ecx=x, edx=y)
+            return scene.mu.reg_read(r.UC_X86_REG_AX)
+        for ids, up in (((), 0), ((3011,), 0), ((17500, 3011), 1), ((9, 17501, 3011), 1), ((3021,), 1), ((17503,), 0)):
+            listed(*ids)
+            scene.call("our_key", eax=0x011B)
+            self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, up, ids)
+            self.assertEqual([pressed(294, 183), pressed(294, 161, 8), pressed(82, 42), pressed(238, 100)],
+                             [0, 0, 0, 0] if up else [2, 8, 2, 2], ids)
+            self.assertEqual([pressed(294, 183, 5), pressed(294, 183, 5)], [1 if up else 5, 5], ids)  # (its release)
+            self.assertEqual([pressed(82, 43), pressed(237, 154, 8), pressed(294, 183, 0x14)], [2, 8, 0x14], ids)
+        listed()
+        scene.call("our_key", eax=0xFFFF)  # (MAP_KEY's dropped O)
+        self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 1)
+
+    def test_a_click_waiting_before_the_picks_is_dropped(self):
+        """PICK_PURGE: a quick second click on DONE, waiting in the game's queue, and a key made nothing."""
+        from test_ravloot import purged_queue
+        sym = self.scene.sym
+        self.assertEqual(purged_queue(self.scene.mu, TSR + sym["TAIL_PARAS"],
+                                      sym["pick_purge"] - sym["TAIL_PARAS"] * 16, GAME_DS, 0x3CDA), [4, 1, 0, 0, 0])
+
 
 if __name__ == "__main__":
     unittest.main()

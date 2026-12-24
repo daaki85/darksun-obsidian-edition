@@ -65,6 +65,34 @@ Releases, newest first (2.20.0 and older in the archive):
   **Scatter**, a trigger being drawn and **Test from here** kept the clicks the same way, also after a choice of another
   tab or tile. Now the last choice has the clicks.
 
+**The new character's pick windows keep to themselves** (both games). **Fixed**: a new preserver was lost if Escape was pressed in the spells window that opens after DONE, and in Wake of
+the Ravager E spoilt that window. Keys do nothing there now; its EXIT button closes it, as before. The original games have
+no such window. A click beside a window where spells, psionic powers or weapons are picked does nothing either: DONE clicked again (a
+double click was enough) began the picks a second time and gave extra spells, and the screen's EXIT left without the character. **Dev**:
+`PICK_MOUSE` and `PICK_KEY` find the pick windows in the game's own list of open windows, and `PICK_PURGE` takes a click or key that
+is still waiting in the game's queue when the picks begin (`shared_routines.inc`, both helpers, in their tails).
+
+**Magic gear that gives light** (both games, branch `claude/fire-weapon-lights`; Daaki's picks, 2026-12-24). **New**: Dark Flame, the Searing
+Blade, the Chatkcha +1 and the blades of Flame Blade and the sequel's Magma Blade give a torch's light while readied; the sequel's Fire Ruby a
+lantern's; the Light of Dawn a lantern's reach and the sequel's Crystal Sword a torch's, both in the coin's blue-white. Packed they are dark, and a
+lit one halves its bearer's hiding, as any light. **Dev**: `gearlight.py`; two light kinds, 7 and 8, blue-white at a torch's and a lantern's size
+(the mark `COOL` in `light_sizes.inc`). Both helpers changed, so Dark Sun Recompiled needs new entry lists.
+
+**A renamed item does what it did in Wake too** (branch `claude/edited-items-in-wake`; Codex's #1574 and #1575). **Fixed: the Loader**: some of the
+game's items work by their number, and one that an own map had changed with **Edit stock** crossed into Wake under another: a renamed fruit was no longer
+eaten at once (a Lemon gave no PSP back), the Light of Dawn gave no light and the Messenger's Scroll couldn't be read. Each has a second number that
+Wake or the mod knows it by (`ravitems.KNOWN`). A renamed stack of arrows crossed with its count lost; it keeps it. No helper change.
+
+**The Drake Shield as good in Wake** (branch `claude/drake-shield-in-wake`). **Fixed: the Loader**: the shield (AC 2, +1) crossed on the
+sequel's leather shield, of AC 1, so its wearer lost a point of AC. It has an item type of its own there now (`ravager.DRAKE_SHIELD_OWN`, the
+last row of the Loader's table), and a party taken across again has its shield made anew. Every worn item now keeps its AC. Seen in both games. No
+helper change.
+
+**Check area knows every changed item** (area editor, branch `claude/edited-item-conditions`, issue #1576)
+
+- A Wake map that asks for a Shattered Lands item by its number is warned when a map of yours changed that item. The
+  warning never came for items with high numbers, such as the Light of Dawn.
+
 **A map left out keeps no shared item** (your own maps, both games, branch `claude/rejected-map-item-slot`, issue #1572)
 
 - A map that couldn't be built kept the number of each quest item it shares with other maps. With all 300 given out,
@@ -97,6 +125,14 @@ with Tyr's caravan could be missed for good (Wake of the Ravager), and in both g
 as the map was read in; a game saved on the skimmer and loaded during another crossing could land with no time passed (Shattered Lands). **Docs**:
 between the merchants' isle and the ssurrans' it is 2 hours by skimmer too, not 4. **Dev**: `camp.Ride` clears the helper's note of where the
 skimmer was boarded; no helper changed.
+
+**No age rolls for the game's own party in the combat log** (both games, branch `claude/hide-starting-ages`; Daaki's pick, 2026-12-24). **Changed**: a new
+game's log no longer opens with the starting age rolled for each ready-made character (nor does an older save's): the inventory and the Characters tab
+show it. The age is rolled as before, and the log still tells the age of a character you make, birthdays, magical aging and the changes of old age.
+
+**A skimmer save with nearly the same clock** (Shattered Lands, branch `claude/skimmer-load-departure`; the rest of #1562). **Fixed**: a game saved
+on the skimmer and loaded during another crossing still landed with no time passed when its clock was less than a minute ahead. **Dev**: `camp.Ride`
+tells a load by the ride's map read in again; no helper changed.
 
 **No item becomes another in Wake** (branch `claude/items-changed-in-wake`). **Fixed** (Daaki's: "Why would it become a rod?"): SSI's
 item pairs (ITEMS.BIN) turned about 40 of Shattered Lands' items into something else, and the Loader's transfer kept the pairs

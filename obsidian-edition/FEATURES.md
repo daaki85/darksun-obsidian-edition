@@ -651,8 +651,8 @@ measurements:
 
 ## Day and night
 
-Outdoor colours follow the clock, rooms dim at night, and carried lights (Draj's sword Moonlight among them) and
-fires light the map;
+Outdoor colours follow the clock, rooms dim at night, and carried lights (Draj's sword Moonlight and weapons of fire
+among them) and fires light the map;
 the hour changes some rules too (at night undead hit better, and under the open sky every attack is
 worse, 1 by moonlight and 3 by starlight, unless its attacker has infravision or its target stands in a
 light; by starlight such an attacker can't shoot or throw at a creature in no light). In Shattered Lands' wilderness,

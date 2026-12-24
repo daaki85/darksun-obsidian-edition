@@ -437,7 +437,8 @@ class HelperMarkTests(unittest.TestCase):
     def test_the_marks_where_the_loader_looks(self):
         """Both helpers as they ship have every mark the Loader asks for before it writes a light: the lanterns'
         and torches' right before the night's (2026-12-23: a table put between the two left every lamp of
-        Shattered Lands dark), the world's lights' and the darkness lantern's behind them."""
+        Shattered Lands dark), the world's lights', the darkness lantern's and the small
+        lights' (gearlight.py) behind them."""
         for name in ("DSCLOG.EXE", "DSCLOG2.EXE"):
             with self.subTest(helper=name), open(os.path.join(drawing.DOS, name), "rb") as f:
                 data = f.read()
@@ -445,6 +446,7 @@ class HelperMarkTests(unittest.TestCase):
                 self.assertGreaterEqual(at, 10, "no LIGHTNIGHT")
                 self.assertEqual(data[at + nighttint.LIGHT_BYTES:][:4], b"WLD1")
                 self.assertEqual(data[at + nighttint.DARK_AT:][:4], b"DARK")
+                self.assertEqual(data[at + nighttint.COOL_AT:][:4], b"COOL")
 
 
 class LoaderTests(unittest.TestCase):

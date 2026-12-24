@@ -88,14 +88,15 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-polearm-plus3.png) | Bone | Polearm +3 | +3 | on the dead team from Urik in the Crypt (the mod: no one had it) |
 | ![](docs/items/wotr-toothed-club.png) | Wooden | Toothed Club | +2, Shocking Grasp | carried by **Kalaobuta** in Tyr |
 | ![](docs/items/wotr-beast-club.png) | Wooden | Beast Club | +2, Charm Mammal on what it hits (12 charges in its data, which the sequel spent a hit) | carried by **Ptar** in Humbleton forest |
-| ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword | +3, Cause Blindness | the volcano's temple *(story)* |
+| ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword | +3, Cause Blindness; shines blue-white in the hand, as far as a torch ([carried lights](ITEMS.md#carried-lights)) | the volcano's temple *(story)* |
 | ![](docs/items/wotr-promere-hammer.png) | Metal | Promere Hammer | +3, Strength of One | the Underdark *(story)* |
 | ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | +1, Detect Invisibility on its wielder while it is readied | **Ar'Anda**'s from the start, in a game begun without a party from Shattered Lands, in place of her Longsword +1 (the mod: [the sequel's own party](RAVAGER.md#the-sequels-own-party)); a party that comes from Shattered Lands with it keeps it, +2 if [Elliam](PEOPLE.md#uses-for-leftover-items) worked on it |
 | ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4; cursed: its wielder's AC 4 worse while it is in a hand (no worse than 10), as the clue book has it (the mod) | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
 | ***[Short Sword +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** to ***+3***, ***Pick +1*** to ***+3***, ***Great Axe +1*** and ***+2***, ***Cahulaks +1*** and ***+2***, ***Polearm +1*** and ***+2*** | | | +1 to +3 | the mod's: [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) has each one's place |
 
 The sequel's priest spells make five more: Shillelagh (+1), the Bramble Staff (+2), the Magma Blade (+3),
-the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the spell.
+the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the spell. The Magma Blade gives
+a torch's light, as the Flame Blade does ([carried lights](ITEMS.md#carried-lights)).
 
 ### Missile weapons and ammunition in the sequel
 
@@ -232,7 +233,7 @@ Worn in a hand, as in Shattered Lands.
 | ![](docs/items/cloak-of-protection-plus2.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw, as Shattered Lands' Cloak of Protection +1 with a bigger plus (only without magical or metal armour and without a shield) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
 | ![](docs/items/wotr-dusk-robe.png) | Chest | ***Dusk Robe***, a Robe +3 | +3 AC; +1 on every save; a wizard slot more at spell levels 1-3, as the [Veiled Robe](ITEMS.md#robes) (for those who go without armour) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Fermin**, the old defiler at the Crypt's door in Tyr |
 | ![](docs/items/wotr-scarab.png) | Neck | ***Scarab/Protectn***, the Scarab of Protection (the game's "Amulet": the mod's) | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
-| ![](docs/items/wotr-fire-ruby.png) | Neck | Fire Ruby | +1, Protection from Fire on its wearer while worn | the volcano: the story's key to its core *(story)* |
+| ![](docs/items/wotr-fire-ruby.png) | Neck | Fire Ruby | +1, Protection from Fire on its wearer while worn; gives a lantern's light at the neck ([carried lights](ITEMS.md#carried-lights)) | the volcano: the story's key to its core *(story)* |
 | ![](docs/items/wotr-ring.png) | Finger | ***Ring/Strength***, the clue book's Ring of Strength (the game's "Ring": the mod's) | STR +1 while worn. Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)), with the Loader their Shattered Lands names: the Steadfast Ring (CON +3), Ring of Insight (WIS +2), El's Ring (DEX +3) and Wind Ring (Protection from Normal Missiles) | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
 | ![](docs/items/wotr-ring-of-protection-plus3.png) | Finger | ***Ring of Protection +3*** | +3 AC and +3 on every saving throw, as Shattered Lands' Ring of Protection +1 with a bigger plus (AC only without magical armour; of two rings the better) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Raenika** in Kalak's pyramid |
 
@@ -352,8 +353,8 @@ Loader these cross as themselves, with their own name, picture, power and place 
 | Dreaming Eye, Degula's Tear, Mirlon's Gem | "Gem" |
 
 Plain things keep the sequel's own word (a Long Sword is a Longsword there, Leather Chest Armor an Armor, a scroll a
-Spellbook or a One-use Scroll, a psionic scroll a Bracelet of the same power). The Drake Shield is AC 1 there, not 2,
-beside its +1. A party taken across before 2.22.0 keeps the items it has; take it across again to have these.
+Spellbook or a One-use Scroll, a psionic scroll a Bracelet of the same power). The Drake Shield keeps its
+AC of 2 beside its +1, where the sequel's own leather shields have 1. A party taken across before 2.22.0 keeps the items it has; take it across again to have these.
 
 Some of the sequel's objects are in no person, body or chest of it, and come only by the transfer: El's Shield,
 a Leather El's Shield +2; the Steadfast Ring, the Ring of Insight, the Wind Ring and El's Ring, four Rings. The four Rings do what Shattered
