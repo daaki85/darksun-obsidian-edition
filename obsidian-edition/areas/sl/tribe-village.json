@@ -5948,7 +5948,8 @@
     "Told Laussa of the young": {"number": 172, "bit": 3},
     "Told Laussa of Kivssan": {"number": 172, "bit": 4},
     "Laussa cold": {"number": 172, "bit": 5},
-    "Shaman dead": {"number": 172, "bit": 8}
+    "Shaman dead": {"number": 172, "bit": 8},
+    "Promised the shaman": {"number": 172, "bit": 9}
   },
   "counters": {"Deaths: Champion": 173},
   "requires": ["merchants-isle.json", "tsalaxa-outpost.json", "druids-isle.json"],
@@ -6223,7 +6224,7 @@
         },
         {
           "text": "There is a warding mark on the door. Our hunters heard the guards say 'salt road' to pass it.",
-          "actions": [{"set": "Know the word"}],
+          "actions": [{"set": "Know the word"}, {"set": "Promised the shaman"}],
           "answers": [{"text": "Goodbye."}]
         },
         {
