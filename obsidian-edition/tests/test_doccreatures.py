@@ -99,6 +99,21 @@ class CreaturesTableTests(unittest.TestCase):
         self.assertFalse({name for _, name, _, _, _ in rows()} & doccreatures.PARTY)
 
 
+class PlaceTests(unittest.TestCase):
+    """The Grey Isles' and Draj's parts of the page (doccreatures.place_table)."""
+
+    def test_rows_and_figures(self):
+        lines = page()
+        self.assertEqual(set(doccreatures.PLACES), {line[3:] for line in lines if line.startswith("## ")} - {"Shattered Lands"})
+        for place in doccreatures.PLACES.values():
+            figures = [m[1] for m in (re.match(rf"^\| !\[\]\(docs/creatures/{place.folder}([a-z0-9-]+)\.png\) \| ", line)
+                                      for line in lines) if m]
+            self.assertGreater(len(figures), 30)
+            self.assertEqual(len(set(figures)), len(figures))
+            folder = os.path.join(ROOT, "docs", "creatures", place.folder)
+            self.assertEqual({f[:-4] for f in os.listdir(folder)}, set(figures))  # (none missing, none unused)
+
+
 class RavagerCreaturesTests(unittest.TestCase):
     """The sequel's part of the page (doccreatures.write_ravager)."""
 

@@ -258,7 +258,10 @@ palette, and takes each creature's size from `sizes.py`, whether it can be tangl
 `cahulaks.why_not`, what it carries from the copies a start with every switch at its default makes
 (`doccarried`, which makes both games' in a folder of its own), and where a name more than one kind of creature has is met from
 `doccreatures.NOTES` (found from the regions' ETAB and named as the clue book names the regions): run
-it again after changing any of them, or anybody's pack (`tests/test_doccarried.py` holds the page to the games' files). Give it the sequel's folder too: it writes the whole page, and without
+it again after changing any of them, or anybody's pack (`tests/test_doccarried.py` holds the page to the games' files).
+The Grey Isles' and Draj's tables come from the layouts in `areas/sl` and the objects a start builds from them
+(`doccarried.Carried.places`): run it again after changing anyone in a layout, their loot, stock or what their talk
+gives. A person placed twice, with a pack in one place alone, needs a line in `doccarried.WITHOUT`. Give it the sequel's folder too: it writes the whole page, and without
 that folder the page loses Wake of the Ravager's tables (its `OBJEX.GFF`, drawn with the mod's redrawn
 figures, `ravfigures`; the Tarrasque's fight figure is two map things, so the page shows its front half:
 `RAV_FIGHT_DRAWN`). (CREATURES.md itself says nothing of how it is made.) `docoutfits` reads the game's
