@@ -1793,6 +1793,17 @@ class AreaChecks:
         self.assertNotIn("Finds 0", counters)
         self.assertEqual([w for ws in written.values() for w in ws], [("n", 1)])
 
+    def test_check_area_knows_an_encounters_flags(self):
+        """The flag an encounter sets when its people appear was called never set."""
+        from dsloader import areacheck, areastory
+        layout = self.watch()
+        layout["encounter"] = {"visit": "Come", "appeared": "Seen", "chance": 50, "group": "Raiders"}
+        layout["flags"].update(zip(("Come", "Seen"), areastory.wholes(self.stock)[-2:]))
+        layout["triggers"][0]["if"] = ["Seen", "Come"]
+        region, _ = self.stock.build(layout)
+        found = [f.text for f in areacheck.check(self.stock, layout, region)]
+        self.assertFalse([t for t in found if "never set" in t], found)
+
     def test_check_area_counts_group_deaths(self):
         """Issue #1189: a dead test registers a death count that other tests may read."""
         from dsloader import areacheck

@@ -397,6 +397,9 @@ def check(stock, layout, region):
     totals = {name: counts(actions) for name, actions in changes.items()}
     # (set somewhere else: by the Loader, or in the layout that owns a shared flag)
     elsewhere = set(layout.get("external", [])) | set(layout.get("shared", {}))
+    # (or by an encounter, as its visit is spent, its people appear or its guards fall)
+    elsewhere |= {encounter[k] for encounter in areastory.encounters(layout)
+                  for k in ("visit", "appeared", "ready") if k in encounter}
     for node, place in nodes:
         required = {}
         allowed = {}
