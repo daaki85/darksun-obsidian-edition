@@ -136,7 +136,8 @@ Run these in order, from `playtest/`, at the start of every test and again after
      of them (`types_first` 115). Compare code, not the whole image: the variables in it differ once
      the game runs (the dust renderer is `puff_draw_far`, in the tail: the short `puff_draw` stub is
      followed by live dust state). A lone DIFFERS with the EXE the same as nasm's build: [see
-     HISTORY](HISTORY.md#builds-and-tests). To do it by hand, take the offsets from [the helper's
+     HISTORY](HISTORY.md#builds-and-tests). With the Isles' and Draj's maps installed it ends "NOT THE BUILD" on a
+     good build: it doesn't count the maps' own item types and names. To do it by hand, take the offsets from [the helper's
      segment](../obsidian-edition/DEVELOPMENT-INTERNALS.md#dsclogs-segment) and [the far
      block](../obsidian-edition/DEVELOPMENT-INTERNALS.md#the-far-block): a tool reading the far
      block's data at the helper's segment reads stale bytes. `ghostchk.py` shows the see-through
