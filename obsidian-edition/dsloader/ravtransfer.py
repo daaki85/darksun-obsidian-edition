@@ -37,7 +37,7 @@ What it writes, for party member M, in the sequel's CHARSAVE.GFF under number 35
 
 import os
 import struct
-from typing import Callable, Dict, List, Mapping, NamedTuple, Optional, Tuple
+from typing import Callable, Dict, FrozenSet, List, Mapping, NamedTuple, Optional, Tuple
 
 from . import dataitems, game, icons, ownsaves, ravager
 from .gff import Chunks, GffError
@@ -184,8 +184,8 @@ def spell_map(sl_resources: Chunks, sequel_names: List[str]) -> Dict[int, int]:
 
 def is_own(obj: int) -> bool:
     """One of the Loader's own objects (ravitems: OWN_HIGH on, below SL_HIGH, and the letters')."""
-    from .ravitems import OWN_HIGH, PAPERS, SL_HIGH
-    return OWN_HIGH <= obj < SL_HIGH or obj in PAPERS.values()
+    from .ravitems import FRUIT, OWN_HIGH, PAPERS, SL_HIGH
+    return OWN_HIGH <= obj < SL_HIGH or obj in PAPERS.values() or obj in FRUIT.values()
 
 
 # Shattered Lands' item powers that raise an ability score (STR, DEX, CON, INT, WIS, CHA by the item's +0Eh:
@@ -193,6 +193,7 @@ def is_own(obj: int) -> bool:
 # same by the same +0Eh, read by its ability routine (628h:39h; ravager's held_scores): SL's 250-255, the
 # sequel's 140h-145h.
 SL_SCORE_POWERS, WOTR_SCORE_POWER = range(250, 256), 0x140
+SL_PSIONIC_RESTORE, WOTR_PSIONIC_RESTORE = 249, 0x146  # (the Lemon's, a power that is no spell in either game)
 # SSI's pairs (ITEMS.BIN) that lose an item's power: the Helm of Might (STR +1) given the sequel's plain Helm +1
 # (831) and the Belt of Might (STR at least 24) a leather chest piece (810). The Loader's transfer gives them
 # the sequel's Helm +1 of STR +1 (844, its plus the save's: none) and its Belt of STR 24 (836), the save's +0Eh
@@ -210,16 +211,31 @@ PAIR_FIXES = {1020: 840, 1064: 821, 1362: 819, 1363: 824, 1519: 844, 1600: 1615,
 # keeps its own picture and shine (2026-11-29): Soulcrusher, which ITEMS.BIN gives the sequel's Axe +1, as it
 # does Shattered Lands' Axe +1 (one picture can't shine in both their colours); Koeatl's Cloak and Tanelyv's chest
 # piece (AC 4, SSI's pair a plain Chain Armor of AC 2; ravitems.SL_WORN_TYPES), their names too; and see loader_pairs.
-PAIR_DROPS = frozenset((1600, 1607, 2004))
+PICTURE_DROPS = frozenset((1600, 1607, 2004))
+# And those that turn the item into something else (Daaki's, 2026-12-24: the Light of Dawn, a ring, was a wizard's Rod):
+# Dagolar's Wand a thrown Chatchka of Focus Heat, the Cahulaks +1 of Cause Light Wounds ones of Poison, the Chatkcha
+# +1 of Produce Fire one of no power, the hearts, the pendant's kind, worn nowhere, the Shovel a stone Pick, the Ropes
+# a Grappling hook, Seeker a plain Bow; the rest of the named items their kind with its name lost ("Ring", "Gem").
+FRUIT_PAIRS = frozenset(range(31017, 31031))  # (all "Fruit", the Lime, the Banana and one bunch of Grapes of another spell)
+PAIR_DROPS = PICTURE_DROPS | FRUIT_PAIRS | {
+    1081, 1380, 1601, 1602, 1603, 1604, 1605, 1606, 2646,  # Mirlon's Gem, the Shovel, the Dreaming Eye, Serpent Ring,
+    #   Degula's Tear, Seeker, Talisman Venom, Dapartea's Helm, the Chatkcha +1
+    30003, 30004, 30006, 30007, 30008, 30018, 30020, 30021, 30022,  # the Cahulaks +1, Balk's Staff, Blackmace, Phrain's
+    #   Bow, the Light of Dawn, Silver Necklace, Chameleon Gloves, Quicksilver Glove, Living Cloak
+    30030, 30031, 30035, 30044, 30050, 30052,  # Tynan's Heart, Tristram-heart, Golden Pendant, Parting Staff, A'poss's
+    #   Heart, Golden Torque
+    30106, 30121, 31006}  # the Ropes, Dagolar's Wand
 
 
 def item_spell(rec: bytes, spells: Mapping[int, int]) -> int:
     """The sequel's power (a spell one past its number; 0: none) for SL's item REC: its +0Fh, or a spell
-    arrow's by its name; an ability score's the sequel's own (SL_SCORE_POWERS); 0 for a spell the sequel
+    arrow's by its name; an ability score's and the Lemon's the sequel's own (SL_SCORE_POWERS); 0 for a spell the sequel
     lacks."""
     from .spellarrows import ARROWS
     if rec[SL_ITEM_SPELL] in SL_SCORE_POWERS:
         return WOTR_SCORE_POWER + rec[SL_ITEM_SPELL] - SL_SCORE_POWERS[0]
+    if rec[SL_ITEM_SPELL] == SL_PSIONIC_RESTORE:
+        return WOTR_PSIONIC_RESTORE
     spell = rec[SL_ITEM_SPELL] - 1
     if spell < 0:
         name, = struct.unpack_from("<H", rec, SL_ITEM_NAME)  # (SL's own offset: the sequel's layout rebinds game.ITEM_NAME, #756)
@@ -761,9 +777,10 @@ def weapon_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: byt
     return out
 
 
-def loader_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: bytes) -> Tuple[Dict[int, int], Dict[int, int]]:
+def loader_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: bytes,
+                 drops: FrozenSet[int] = PAIR_DROPS) -> Tuple[Dict[int, int], Dict[int, int]]:
     """The pairs the transfer gives: SEQUEL's weapon_pairs and PAIR_FIXES, but those it makes its own object for:
-    PAIR_DROPS, and a Shattered Lands magic item whose sequel object is plain (no plus, no power: SL's Bow +2
+    DROPS, and a Shattered Lands magic item whose sequel object is plain (no plus, no power: SL's Bow +2
     a plain Bow, Tanelyv's arm and leg pieces plain Chain Armor, the Silk Armor +2 a plain Brigandine Armor),
     so the item crosses in its own picture, shining as it does in Shattered Lands (the user's: the same
     item glows alike in both games, 2026-11-29). And all of them, the dropped too, for the made items'
@@ -774,7 +791,7 @@ def loader_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: byt
     pairs = {}
     for sl, w in typed.items():
         a, b = ravitems._first_record(sl_objects, sl), ravitems._first_record(sequel.objects, w)
-        if sl in PAIR_DROPS or (a is not None and b is not None and ravitems.sl_magic(a)
+        if sl in drops or (a is not None and b is not None and ravitems.sl_magic(a)
                                 and not ravitems.sequel_magic(b)):
             continue
         pairs[sl] = w
