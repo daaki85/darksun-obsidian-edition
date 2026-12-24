@@ -1406,7 +1406,8 @@ Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026
 
 - **The clock** is a dword of game seconds from 08:00 of the first day times the byte at DS:9B70h (Wake of the Ravager
   9C0Ah), at the far pointer DS:9B72h (9C0Ch). The game's rest only adds to it, and the main loop's look at the event
-  queue (0D0h:348h) ends what has run out, so a trip or a wait adds to it and does nothing else (`clock_on`).
+  queue (0D0h:348h) ends what has run out, so a trip or a wait adds to it and does nothing else (`clock_on`). The
+  regeneration (227E5h) then catches up too: 1 PSP for each 300 seconds gone by, and CON 20's hit points.
 - **The way between areas**: every move of the party to another area (a script's 5Eh, a door, the wilderness's edge)
   goes through 69487h (70F62h; region, column, row); a loaded save doesn't. Patch `trip` takes its "the region is now"
   (69588h, 71043h): `trip_taken` looks the two up in the tail's `roads`, either way round, and leaves out arrivals on

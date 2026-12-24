@@ -541,7 +541,7 @@ With **Day and night** off, every hour is day. Both games, but for the hunters, 
 
 ## Travel and waiting
 
-With **Travel time** on (the Options tab's **Rule changes**, on by default, at once), a way between two regions
+With **Travel time** on (the Options tab's **Rules and characters** section, on by default, at once), a way between two regions
 takes hours of the game's day. They pass while the next map loads, and the combat log tells them ("The party traveled
 4 hours."):
 
@@ -557,9 +557,12 @@ takes hours of the game's day. They pass while the next map loads, and the comba
 
 Doors, stairs, caves, cities and roads of magic (Llod's Rod, the tapestry) take none. What is timed runs on during a trip, as it
 does during a rest: **a spell with minutes left ends on the way, and anyone Poisoned dies of it**, so cure poison
-before setting out. Set out in the afternoon and it can be night on arrival.
+before setting out. PSP comes back meanwhile, 1 every 5 minutes. Held torches don't burn down on the way, or in a
+wait. Set out in the afternoon and it can be night on arrival.
 
 A **fire ring** (the Look pointer on it, out of a fight) asks what to do:
+
+![A fire ring in the slave pens looked at: "You can rest here." at the top, and under WHAT DO YOU DO? the choices to rest for eight hours, wait until dusk, wait until dawn, wait a few hours or move on](docs/fire-ring-menu.png)
 
 - **Rest for eight hours**, the [rest](MAGIC.md#resting) as before.
 - **Wait until dusk** (18:00) or **until dawn** (06:00). When that is **eight hours or more it counts as a rest**: one
@@ -567,7 +570,7 @@ A **fire ring** (the Look pointer on it, out of a fight) asks what to do:
 - **Wait a few hours**: one, two or four.
 
 A wait of less than eight hours only moves the clock: no one is healed by it (CON 20 or more still regenerates) and no
-spells or PSP come back. The combat log says how long each took, and when a wait was a rest too ("The party waited 12
+spells come back. PSP does, 1 every 5 minutes as at any time: 12 an hour. The combat log says how long each took, and when a wait was a rest too ("The party waited 12
 hours, until dawn, and rested."). A room paid for at an inn in Wake of the Ravager gives the night's rest at once, with no
 question, and the ring in the volcano has a rest of its own.
 

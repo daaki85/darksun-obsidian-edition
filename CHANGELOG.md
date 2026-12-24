@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Travel time and waiting in the rest of the docs** (branch `claude/docs-travel-time`). **Docs**: PSP comes back in a wait and on a trip, held
+torches don't burn down, poison kills on a long way, and what a fire ring on a map of your own does; the Options tab's picture retaken, one of
+the fire ring's menu new.
+
 **Travel time and waiting** (both games, branch `claude/travel-time-and-waiting`; Daaki's picks, 2026-12-24). **New**: a way between two regions
 takes hours of the game's clock (2 to 6; 2 days with Tyr's caravan), with a line in the combat log; the switch **Travel time**, on by default. A fire
 ring opens a menu: rest for eight hours, wait until dusk or dawn, or wait one, two or four hours. A wait of eight hours or more counts as a rest, once; a shorter one heals nobody. A line after every rest and wait says

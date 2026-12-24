@@ -669,7 +669,7 @@ lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How
 Going from one region to another takes hours of the game's day: 2 to 6 across Shattered Lands' desert and by the
 Grey Isles' skimmer, and in Wake of the Ravager 2 between Tyr and the forest and 2 days with the caravan to the Jann.
 The clock moves while the next map loads, and the combat log says how long it was. Doors, stairs, caves and cities
-take no time. **Switch:** *Travel time* (Rule changes, at once).
+take no time. **Switch:** *Travel time* (Rules and characters, at once).
 
 A fire ring asks whether to **rest for eight hours** or to **wait**: one, two or four hours, until dusk or until
 dawn. A wait of eight hours or more counts as a rest; a shorter one heals nobody and brings no spell back. Always on. More: [travel and
