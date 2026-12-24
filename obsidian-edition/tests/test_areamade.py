@@ -22,6 +22,7 @@ def closed(root):
 
 
 ITEM = {"sl": "Headsman +2, metal", "wotr": "Cloud Helm +3"}
+GIVEN = "Shadowseeker +1, metal"  # (Wake's: given as the game is played, so in no pack of the finished objects, #1533)
 
 
 class Text(unittest.TestCase):
@@ -59,12 +60,12 @@ class Items(unittest.TestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def layout(self, game):
+    def layout(self, game, label=None):
         stock = self.stocks[game]
         people = {"sl": (2, 12, 1), "wotr": (50, 64, 1)}[game]
         npc = next(n for (kind, n), chunk in sorted(stock.objects.items())
                    if kind == "RDFF" and dataitems.records(chunk)[0][0].kind == 2 and ("OJFF", n) in stock.objects)
-        item = {"made": ITEM[game]}
+        item = {"made": label or ITEM[game]}
         row = [160, 160, 0, 0, npc]
         return {"version": 1, "game": game, "source": people[0], "area": people[1], "name": "Test",
                 "objects": [[None, row]], "flags": {},
@@ -104,14 +105,14 @@ class Items(unittest.TestCase):
 
     def test_installed(self):
         """The item in play is the mod's own while the new items are on, and a plain one like it while they are off."""
-        for game, stock in self.stocks.items():
-            rav = game == "wotr"
+        for game, label in (*ITEM.items(), ("wotr", GIVEN)):
+            stock, rav = self.stocks[game], game == "wotr"
             for on in (True, False):
-                with self.subTest(game, on=on), tempfile.TemporaryDirectory() as tmp, \
+                with self.subTest(game, label=label, on=on), tempfile.TemporaryDirectory() as tmp, \
                         patch.object(areas, "LAYOUTS", Path(tmp)):
                     dos = Path(tmp)
                     (dos / game).mkdir()
-                    (dos / game / "test.json").write_text(json.dumps(self.layout(game)))
+                    (dos / game / "test.json").write_text(json.dumps(self.layout(game, label)))
                     scripts = dos / (ravager.SCRIPT_COPY if rav else "GPLDATA.GFF")
                     objects = dos / (ravager.OBJECTS_COPY if rav else icons.OBJECTS_FILE)
                     source = stock.files[areamade.OBJECTS[game]].read_bytes()
@@ -126,7 +127,7 @@ class Items(unittest.TestCase):
                             ("GPL ", n) not in stock.scripts for op in gpl.decode(data, b"")]
                     given, = [-op.args[1][1] for op in talk if op.code == 0x39]
                     taken, = [-op.args[1][1] for op in talk if op.code == 0x5c]
-                    item = stock.made[0][ITEM[game]]
+                    item = stock.made[0][label]
                     if on:
                         self.assertEqual((given, taken), (29999, item.picture))
                         record = dataitems.records(made["RDFF", given])[0][0].data
@@ -134,6 +135,16 @@ class Items(unittest.TestCase):
                     else:
                         self.assertEqual(given, taken)
                         self.assertIn(("RDFF", given), stock.objects)
+
+    def test_given_only_with_the_new_items(self):
+        """A party's own Shadowseeker, brought across with the new items off, brings its picture alone."""
+        stock = self.stocks["wotr"]
+        _, objects = stock.made
+        types, names = areamade.tables(stock, objects)
+        self.assertEqual(list(areamade.given(stock, objects, types, names)), [GIVEN])
+        picture = stock.made[0][GIVEN].picture
+        brought = {**stock.objects, **{(kind, picture): objects[kind, picture] for kind in ("OJFF", "RDFF")}}
+        self.assertEqual(areamade.given(stock, brought, types, names), {})
 
     def test_list(self):
         """Every row has its name and picture, and another map's item becomes this map's as it is taken."""

@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Three faults Codex found** (both games but where one is named, branch `claude/github-issues-1533-1538`). **Fixed: your own maps**: a talk
+that asks for, takes or gives Shadowseeker in a Wake of the Ravager map had one of the game's own items in its place, even with **New items**
+on (#1533). Creatures that share a list of spells keep its number when their order in the map changes, so a save made before still finds the
+list (#1535). **Fixed: the Loader** (Shattered Lands): a villagers' script of somebody else's that ends right after the warning about the
+well is left alone; it stopped the script patches with an error (#1538).
+
 **The docs read in full before 2.22.0** (branch `claude/docs-review-2026-12-24`). **Docs**: every page read and every picture opened:
 a preserver's first spells, what Draj's people carry, the way through the Isles and Draj after the reshaped talks, and other facts put right; twelve changes
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
