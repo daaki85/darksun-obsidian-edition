@@ -12,7 +12,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import combatlog, dicelog, game, hitchance, kits, launch, stealth, targeting
+from dsloader import combatlog, dicelog, game, hitchance, kits, launch, sizes, stealth, targeting
 from test_combatlog import FakeFont
 from test_dicelog import CREATURES, DS, HDR, ITEM_TYPES, ITEMS, KIND_AC, LOAD_SEG, SHEETS, STALKER, entry, set_effects, words
 from test_now import THINGS, dag
@@ -72,6 +72,16 @@ class PredictTests(unittest.TestCase):
         self.assertEqual((swing.thac0, swing.ac, swing.missile), (9, 2, False))
         self.assertEqual(hitchance.line([swing]), "needs 7+ (70%)")
         self.assertEqual(hitchance.brief([swing]), "Needs 7+ (70%)")
+
+    def test_the_spiritual_hammers_level(self):
+        """A Spiritual Hammer hits 1 better from 7th level and 2 from 13th (the helpers' SPELL_BLADES): in the
+        chance shown, too."""
+        for level, need in ((1, 7), (6, 7), (7, 6), (12, 6), (13, 5), (20, 5)):
+            log = fight()
+            m = log.guest.mem
+            m[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((level, 0, 0))
+            with mock.patch.object(sizes, "HAMMER_TYPE", SWORD):  # (his long sword +1 as the spell's hammer)
+                self.assertEqual([s.need for s in hitchance.predict(log.game, 0, FOE)], [need], level)
 
     def test_farther_off_the_shot_too(self):
         """Five squares off: the sword (Enter walks up) and the bow (the attack pointer shoots), each

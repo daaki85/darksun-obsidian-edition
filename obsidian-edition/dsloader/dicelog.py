@@ -4171,6 +4171,9 @@ class DiceLog:
             kit_parts.append(("fine", game.FINE_TO_HIT))
         if weapon and self._elf_weapon(attacker, item, item_type):  # (an elf's +1: DSCLOG's ELF_HIT, with the kits')
             kit_parts.append(("elf", 1))
+        if weapon:  # (the Spiritual Hammer's level: DSCLOG's SPELL_BLADES)
+            blade, blade_name = sizes.blade_bonus(item_type, g.sheet(attacker), b"")
+            kit_parts += [(blade_name, blade)] if blade else []
         shroud = daynight.dark_to_hit(attacker_combatant in self.night_pass.dark, target_combatant in self.night_pass.dark)
         night = daynight.night_to_hit(g.sheet(attacker), self.day_night,
                                       target_combatant in self.night_pass.lit) if attacker is not None else None
