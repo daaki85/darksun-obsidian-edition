@@ -300,6 +300,45 @@ class Window(unittest.TestCase):
                     window.save()
                 self.assertEqual(json.loads(path.read_text()), window.layout)
 
+    def test_a_map_whose_numbers_were_taken_gets_free_ones(self):
+        """A map from 2.21.7, on an area number and quest flags that maps which ship have now."""
+        from dsloader import areastory, arearenumber, editor
+        window = self.open("sl")
+        stock = window.stock
+        taken = areastory.reservations("sl")
+        word = next(n for n in areastory.places(stock) if n in taken)
+        count = next(n for n in areastory.wholes(stock) if n in taken)
+        mine = {"game": "sl", "source": 2, "area": 12, "version": 1,
+                "flags": {"Told": {"number": word, "bit": 0}, "Seen": {"number": word, "bit": 1}, "Visit": count},
+                "counters": {"Hides": count + 1},
+                "triggers": [{"rect": [5, 5, 2, 2], "unless": "Told", "actions": [
+                    {"set": "Told"}, {"set": "Seen"}, {"add": ["Hides", 1]}, {"message": "Hello."},
+                    {"when": {"if": "Seen", "actions": [{"move": [12, 9, 9]}, {"move": [2, 9, 9]}]}}]}]}
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder, "mine.json")
+            path.write_text(json.dumps(mine), encoding="utf-8")
+            window.saved = window.layout
+            with patch.object(editor.messagebox, "askyesno", return_value=False) as asked:
+                window.load(path)
+                self.assertEqual(asked.call_count, 1)
+                self.assertEqual(window.layout, mine)
+            with patch.object(editor.messagebox, "askyesno", return_value=True):
+                window.load(path)
+            made = window.layout
+            self.assertEqual(arearenumber.clashes(stock, made, path), (None, []))
+            self.assertIn(made["area"], areas.PAST["sl"])
+            self.assertEqual(made["triggers"][0]["actions"][-1]["when"]["actions"], [{"move": [made["area"], 9, 9]}, {"move": [2, 9, 9]}])
+            window.save()  # (its errors fail here)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), window.layout)
+            window.undo()
+            self.assertEqual(window.layout, mine)
+            with patch.object(editor.messagebox, "askyesno", side_effect=AssertionError):  # (nothing of it clashes now)
+                window.saved = window.layout
+                window.load(path)
+                for shipped in sorted((areas.LAYOUTS / "sl").glob("*.json")):
+                    layout = json.loads(shipped.read_text(encoding="utf-8"))
+                    self.assertEqual(arearenumber.clashes(stock, layout, shipped), (None, []), shipped.name)
+
     def test_a_test_not_started_is_forgotten(self):
         window = self.open("sl")
         with patch.object(window, "test_page") as page:
@@ -682,6 +721,20 @@ class Window(unittest.TestCase):
         window.escape()
         window.escape()
         self.assertFalse(window.prompt.winfo_manager())  # (and the line over the map goes with the tool)
+
+    def test_compare_waits_for_the_map_being_made(self):
+        """With the other end of the door up, Compare showed that map's picture as "This map"."""
+        for game in GAMES:
+            with self.subTest(game):
+                stock = self.stocks[game]
+                there = next(n for n in sorted(areas.SLOTS[game] - areas.FREE[game]) if n not in COPY[game] and
+                             stock.filename(n) in stock.files)
+                window = self.open(game, door={"from": there, "outside": [10, 10, 2, 2], "enter": [20, 20],
+                                               "inside": [24, 24, 2, 2], "leave": [14, 14]})
+                compare = next(c for lines in window.commands.values() for c in lines if c and c.label == "Compare")
+                self.assertTrue(window.bar.ready(compare))
+                window.flip()
+                self.assertFalse(window.bar.ready(compare))
 
     def test_escape_leaves_a_half_drawn_door(self):
         from dsloader import areaeditmaps
