@@ -2856,7 +2856,8 @@ class DiceLog:
                 also = f" and {hit} from the hit" if hit else ""
                 out.append(f"  {who} takes {poison} from {g.spell_name(kits.POISON_POWER)}{also}, {left}")
                 continue
-            hit, resisted, unhurt = self._hits_seen(index, max(before - hp, 0), hp)
+            hit, resisted, unhurt = (0, "", []) if spell_on and hp > 0 and self._power_first(index, before - hp) \
+                else self._hits_seen(index, max(before - hp, 0), hp)
             for rolled in unhurt:
                 reason = self._weapon_reason(index) or "a protection or resistance took it"
                 out.append(f"  {who} takes none of the {rolled} damage: {reason}")
@@ -2957,6 +2958,14 @@ class DiceLog:
             del self._hits[target]
         elif entry.get("times"):
             entry["at"] = entry["times"][-1]  # (the wait runs from the newest hit left, not the dodged one: #706)
+
+    def _power_first(self, index: int, lost: int) -> bool:
+        """Whether a fall of LOST HP is the last spell damage rolled and not the weapon hits still waiting: a weapon's
+        own power (Shocking Grasp's 8) comes off after its blow, when the other hand's hit may be rolled already. That
+        hit of 17 read "(-8: 8 of the 17 rolled)", and its own 17 "from Poison" (2026-12-24)."""
+        hits = self._hits.get(index, {}).get("hits", [])
+        return bool(hits and self._recent_damage and 0 < lost == self._recent_damage[-1][1]
+                    and lost < min(hits) and not self._weapon_reason(index))
 
     def _hits_seen(self, index: int, lost: int, hp: int) -> Tuple[int, str, List[int]]:
         """The weapon hits a fall of LOST HP (to HP) took in, in the order they landed: (their

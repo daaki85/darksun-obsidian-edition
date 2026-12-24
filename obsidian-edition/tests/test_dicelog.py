@@ -1788,6 +1788,25 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", m, stalker, 7)
         self.assertEqual(log.hp_changes(2.0), ["  Mountain Stalker now 7 HP (-5)"])
 
+    def test_a_weapons_power_before_the_other_hands_hit(self):
+        """Seen in Wake of the Ravager (2026-12-24): a sword's hit, its Shocking Grasp, then the other hand's hit."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)
+        log._hit(STALKER, 11, 1.0)
+        struct.pack_into("<h", m, stalker, 19)
+        self.assertEqual(log.hp_changes(1.1), ["  Mountain Stalker now 19 HP (-11)"])
+        log._spell_cast(FIREBALL, 1.2)
+        log._last_damage = (FIREBALL, 5)
+        log._recent_damage.append(log._last_damage)
+        log._hit(STALKER, 12, 1.3)
+        struct.pack_into("<h", m, stalker, 14)
+        self.assertEqual(log.hp_changes(1.4), ["  Mountain Stalker takes 5 from Fireball, now 14 HP"])
+        struct.pack_into("<h", m, stalker, 2)
+        self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker now 2 HP (-12)"])
+
     def test_a_hit_that_takes_no_hp(self):
         """A weapon hit whose target loses no HP (HIT_WAIT on, or at the next round): said so;
         one that takes less than was rolled: how much."""
