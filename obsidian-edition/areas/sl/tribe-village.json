@@ -5942,6 +5942,7 @@
     "Lane roll": {"number": 184, "bit": 1},
     "Spirit roll": {"number": 184, "bit": 2},
     "Raiders roll": {"number": 184, "bit": 3},
+    "Night rolled": {"number": 184, "bit": 4},
     "Shaman called": {"number": 172, "bit": 6},
     "Village roused": {"number": 172, "bit": 7},
     "Told Laussa of the young": {"number": 172, "bit": 3},
@@ -6708,6 +6709,7 @@
     },
     {"visit": "Raiders roll", "every": true, "unless": "Night", "chance": 35, "group": "Lane runners"}
   ],
+  "dusk": {"flag": "Night rolled", "night": "Night", "lanes": [[36, 37, 72, 1], [38, 38, 1, 43]]},
   "items": {
     "relic": {"base": 2244, "name": "Black Relic", "quest": true, "shared": true, "icon": "relic"},
     "cure": {"base": 2244, "name": "Halfling Cure", "quest": true, "shared": true, "icon": "cure"},
