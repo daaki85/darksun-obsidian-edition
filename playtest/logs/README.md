@@ -959,6 +959,7 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-druid-talk.md) | The Druid of the isles lets himself be questioned: the news of his son told, hidden or sold, the flower refused and taken up again, the boy home, and the boy killed |
 | [2026-12-24](2026-12-24-bartender-talk.md) | The bartender of Draj's new talk on every road: rumors, a name for a jar or a threat, his way back, Cuetzal by night without Ylakez |
 | [2026-12-24](2026-12-24-craftsmen-talk.md) | The Weaver, the Dyer and the Potter of Draj asked about their trades, in every state of the story |
+| [2026-12-24](2026-12-24-six-talks-third-look.md) | The Druid sends a party that knows nothing of his son back to ask, and hears that the boy's mother is dead; the patriarch with the Druid dead |
 | [2026-12-24](2026-12-24-six-talks-second-play.md) | The six new talks in one build, played a second time: the people killed in every order, the dead pilot's chart, the lamps without the Watcher, the gate |
 | [2026-12-24](2026-12-24-cloak-opening-blow.md) | The Cloak of Displacement when a blow opens the fight, both games; a shop's prices over 32,767 (issues #1510, #1511) |
 | [2026-12-24](2026-12-24-night-folk-arrive.md) | Night falls and day breaks with the party in the tribe's village and Draj's market: the night's people come on the lanes, the day's go (issue 1512) |
