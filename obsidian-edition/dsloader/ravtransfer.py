@@ -42,6 +42,7 @@ from typing import Callable, Dict, List, Mapping, NamedTuple, Optional, Tuple
 from . import dataitems, game, ownsaves, ravager
 from .gff import Chunks, GffError
 from .files import find_file
+from .savefile import in_party
 
 SL_SHEET_AGE = game.SHEET_AGE
 
@@ -517,12 +518,12 @@ def aged(cre: bytes, sh: bytes, name: str, years: int) -> Tuple[bytes, bytes, st
 
 
 def party_names(save: Chunks) -> Dict[int, bytes]:
-    """The save's party members (their places 0-3) and names."""
+    """The save's party members (their places 0-3) and names; not one dropped from the party (savefile.in_party)."""
     creatures = _chunk(save, CREATURES)
     out = {}
     for m in range(PARTY):
         rec = creatures[m * SL_CREATURE:(m + 1) * SL_CREATURE]
-        if len(rec) == SL_CREATURE and rec[SL_NAME]:
+        if len(rec) == SL_CREATURE and rec[SL_NAME] and in_party(save, m):
             out[m] = rec[SL_NAME:SL_CREATURE].split(b"\0")[0][:NAME_LENGTH]
     return out
 
@@ -583,11 +584,10 @@ def roster(save: Chunks, sequel: Sequel, place_of: Optional[Mapping[int, int]] =
     spells, powers = _chunk(save, SPELLS), _chunk(save, POWERS)
     out: Dict[Tuple[str, int], bytes] = {}
     moved: List[Moved] = []
-    shares = ceramic_shares(party_money(save), sorted(party_names(save))) if sequel.loader else {}
-    for m in range(PARTY):
+    party = sorted(party_names(save))
+    shares = ceramic_shares(party_money(save), party) if sequel.loader else {}
+    for m in party:
         rec = creatures[m * SL_CREATURE:(m + 1) * SL_CREATURE]
-        if len(rec) < SL_CREATURE or not rec[SL_NAME]:
-            continue
         index, = struct.unpack_from("<H", rec, SL_SHEET_INDEX)
         sh = sheets[index * SL_SHEET:(index + 1) * SL_SHEET]
         if len(sh) < SL_SHEET:
