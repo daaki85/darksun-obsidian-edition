@@ -68,7 +68,7 @@ have a heading of their own in the playtest guide.
 on seven Grey Isles maps and in Draj's market, rock and ground ended in straight lines where the game's own maps end them ragged. The Cliff's coast
 and its islets are laid again as the game lays its own crags, five plateaus on the Far Sands have whole rims, and a cliff that ends in open ground has a
 crown of loose rock on the Merchants', Giants', Druids' and Tribe's isles and in the Curse Ruins, where a rock in the silt is now a whole crag. Sand, silt,
-grass and paving meet in uneven borders. **Dev**: the crown is wall pictures 101 and 102 of the kit `cliffs`, our own drawing
+grass and paving meet in uneven borders, and dust trails no longer run in straight lines. **Dev**: the crown is wall pictures 101 and 102 of the kit `cliffs`, our own drawing
 ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#what-the-layout-records)).
 
 **The new people and creatures on the creatures' page** (Shattered Lands, branch `claude/creatures-isles-draj`). **Docs**:
