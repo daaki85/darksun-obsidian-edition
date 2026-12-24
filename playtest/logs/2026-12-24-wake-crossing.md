@@ -19,7 +19,20 @@ first, then Dark Sun Recompiled.
 - **An older crossing** (a roster and RAVITEMS.GFF made with the code before): its letters, 14058 and 14063, became 30073 and 30077 as the
   game loaded, with whole names, and the scroll opens.
 
+## In Dark Sun Recompiled
+
+Its main branch (ccc7c46) built with this branch's mod, `ravload_recomp.sh`:
+
+- A new game: the shares, then "Lex brings the story so far from Shattered Lands".
+- The save made in DOSBox, loaded: the man in area 53 knows the letter and the battle and takes the letter. The other scroll opens. The
+  wide box shows "MESSENGER'S SCROLL" and "BLOODWRATH", +2, with its spell's picture.
+- Not tried here: a hit with the sword.
+
 ## For the next play
+
+- **Recompiled's pointer sticks after a run of `ravclick.py` clicks** (the X pointer had left the window): two `xdotool mousemove`s inside the
+  window, a pixel apart, free it. Clicks by window pixel worked throughout, and a number key picks a reply.
+- **Transferred items have no name in Recompiled without the dice log** (the Loader writes the names): attach `ravdice.py` first.
 
 - **Don't jump maps with a memory-writing helper running.** With the HP helper of the study on, or before Fayina's scene was over,
   `startat.py --rav` stuck at the dragon picture for good. With both out of the way the same jump worked every time, the dice log on.
