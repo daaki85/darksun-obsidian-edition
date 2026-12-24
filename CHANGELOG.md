@@ -64,6 +64,12 @@ gives had the object of the game's Broken Weapon, so Kurzak left the broken weap
 drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
 of its own now, drawn as the Hot Springs' picks; picks in saved games change as the game runs or the party crosses.
 
+**The first "Yes" leaves the sewers** (both games, branch `claude/sewers-drain-first-yes`). **Fixed: the game**: at the way out of
+Draj's sewers the first "Yes" did nothing, and the party had to walk out twice. The mod takes the manual's question out there,
+and what it put in ended the way out as well (`manualcheck.py`: 19h, a return from another script, for 31h). Wake of the Ravager's
+had the wrong return too (15h), at a question no party has been seen to reach.
+**Docs**: where to rest in Draj; the manual said the pyramid has no fire, and it has two.
+
 **A bug hunt before 2.22.0** (both games but where one is named, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
 of the new code each). **Fixed: the Loader**: every start of Shattered Lands built all the new maps again, half a minute with nothing changed; a
 second start takes a moment again. The chance to hit shown left out the night's dark (5% too high by moonlight, 15% by starlight) and a
