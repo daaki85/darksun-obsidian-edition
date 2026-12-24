@@ -938,7 +938,7 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-new-area-finds.md) | The 97 small finds on the Grey Isles' and Draj's maps, each opened; a cupboard that could be carried off; a skeleton behind a wall's edge; "Failed to open window" after a jump in memory |
 | [2026-12-23](2026-12-23-draj-pink-flash.md) | The pink flash on arriving in Draj, filmed before and after in both games and Recompiled, on foot and by jumps to 16 arrivals; the museum's portal kept moving |
 | [2026-12-24](2026-12-24-draj-deaths.md) | Draj's people killed one by one: who comes back, who speaks of them, which deaths the game notices (issues #1489, #1490) |
-| [2026-12-24](2026-12-24-isles-quest-deaths.md) | Isles people a quest needs, killed: Dirssa and the relic, the Ruler in disguise, the old gardener's AC 0 fight left at 1 HP (issues 1483, 1484, 1492) |
+| [2026-12-24](2026-12-24-isles-quest-deaths.md) | Isles people a quest needs, killed: Dirssa and the relic, the Ruler in disguise, the old gardener killed, the bloom cut and the cure brewed (issues 1483, 1484, 1492) |
 | [2026-12-23](2026-12-23-portraits-draj-isles.md) | The new portraits of Draj and the Isles, seen in talks |
 | [2026-12-23](2026-12-23-ravager-wall-shade.md) | The walls' shade in Wake of the Ravager redrawn: before and after in Tyr, the ruins, the keep, the tents and the roost, the floors with a line of shade of their own, and pixel for pixel against the area editor |
 | [2026-12-23](2026-12-23-isles-cell-guard-pilot.md) | The Grey Isles' maze cell guard with empty hands and the Skimmer Pilot as a mul pilot, seen in the game (PR 1445) |
