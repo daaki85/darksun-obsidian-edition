@@ -439,6 +439,15 @@ Pilot how one crosses the silt. **Fixed**: only one captive in Draj's old pens a
 there; all four do. With new items off, nine lines no longer name an item that isn't given. **New: the layouts**: `without gifts`,
 the words for a gift that is off ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)). **Dev**: `test_lines_fit.py`.
 
+**Hadra's talk in the shape of the games' own** (Shattered Lands, branch `claude/hadra-talk-shape`, issues #1488 and #1491), a
+trial for the other talks. **Changed**: Hadra's questions stay open, as at the games' own quest givers. The party can ask
+what the job pays, refuse politely or rudely and come back to it, tell her about Toma without proof, and take her last 300 ceramic
+or leave it with her; Garr remembers which. **Fixed**: with Toma killed (#1488) she still paid for a brother alive, and stood
+by an empty bed; now she hears that he is dead, or won't believe it without his cord. With the cord dropped on the ground (#1491)
+Toma and the Cliff took it for delivered; they go by what Hadra was told now. Toma, once
+he has said his name, isn't asked for it again. **Dev**: a line of a talk can hold 20
+answers, eight showing at once (`areastory.most_shown`); a quest's `turns` says how else it ended (`quests.py`).
+
 **The dead of Draj stay dead** (Shattered Lands, branch `claude/draj-deaths`, issues #1489 and #1490). **Fixed**: whoever the party
 killed in Draj was back on the next visit, and others spoke of them as alive: Ylakez's messenger asked after her and the party could
 say that she was fine, and Tlotipec wondered whether a slain Ydris knew where he was. Fifteen people and three pens of captives are

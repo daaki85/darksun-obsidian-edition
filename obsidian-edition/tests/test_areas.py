@@ -1305,6 +1305,33 @@ class AreaChecks:
         self.assertEqual([reply["text"][1] for reply in menu.args[0]["replies"]],
                          ["  Who are you?", "  Where are we?", "Leave him be.", "Not yet. Goodbye."])
 
+    def test_eight_answers_show_at_once(self):
+        """A line can hold more answers than the menu shows, as long as their tests keep them apart."""
+        from dsloader import areastory
+        met, item = {"if": "Met"}, {"has": {"item": "cord"}}
+        always = [{"text": f"  Ask {i}"} for i in range(6)]
+        apart = [{"text": "  Who are you?", "unless": "Met"}, {"text": "  How are you?", **met, "unless": item},
+                 {"text": "  Here's your cord.", "if": [item]}]
+        self.assertEqual(areastory.most_shown([]), 0)
+        self.assertEqual(areastory.most_shown(always + apart), 8)  # (the first and the last of the three)
+        self.assertEqual(areastory.most_shown(always + apart[:2]), 7)
+        many = [{"text": "  Ask", "if": str(i)} for i in range(11)]
+        self.assertEqual(areastory.most_shown(many), 11)  # (too many tests to try)
+        layout = self.watch()
+        layout["flags"] = {**layout.get("flags", {}), "Met": 24}
+
+        def build(answers):
+            layout["actors"][0]["talk"] = [{"text": "Yes?", "answers": answers}]
+            chunks = dict(self.stock.scripts)
+            areas.doorway(chunks, layout)
+            areastory.Story(self.stock, layout, chunks).talk(layout["actors"][0], 20000)
+            menu, = (op for key in chunks.keys()-self.stock.scripts.keys() if key[0] == "GPL "
+                     for op in gpl.decode(chunks[key], b"") if op.code == 0x48)
+            return len(menu.args[0]["replies"])
+        self.assertEqual(build([*always, {"text": "Goodbye."}, *apart[:1], {"text": "  Well?", **met}]), 9)
+        with self.assertRaisesRegex(ValueError, "more than eight"):
+            build([*always, *always[:3]])
+
     def test_long_loop(self):
         from dsloader import areastory
         layout = self.watch()

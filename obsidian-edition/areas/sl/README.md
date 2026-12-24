@@ -37,8 +37,10 @@ From the mod directory, check a disposable build of the Isles with
   Rest at the fire at (38,72).
   Salt traders camp by their sledge at (29,33). Hadra asks after her
   brother Toma, who crossed the silt and never came back. Bring his
-  tally cord back from the Cliff for her salt money (300) and 1,500 XP.
-  Then she leaves for the Cliff, and Garr keeps the camp.
+  tally cord back from the Cliff for 1,500 XP and her salt money (300),
+  which the party can take or leave with her; Garr is paid only if she
+  keeps it. Then she leaves for the Cliff, and Garr keeps the camp.
+  With Toma dead she takes the cord and stays, with no reward.
   By day silt runners raid the east of the map on half the visits,
   a leader, three spearmen and four runners. They come back on later
   days, even after a win. They never come at night. Runners claw twice
@@ -55,7 +57,7 @@ From the mod directory, check a disposable build of the Isles with
   Toma lies hurt by the wreck at (49,55). Hear his tale for 1,000 XP
   and take his tally cord to Hadra. With a full pack he says so and
   offers the cord again, but never once the party has it.
-  Once Hadra has the cord she waits by him and asks the party to find
+  Once Hadra knows where he is she waits by him and asks the party to find
   a cure for his bite (the halflings' road, for a later act).
   Slot 1 keeps its shore music. Eight floaters hunt in the narrows
   (columns 64–73, rows 38–63) on a crossing after dark. They come

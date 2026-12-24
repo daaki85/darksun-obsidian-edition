@@ -1,6 +1,7 @@
 """Compile editor descriptions, without depending on Tk or Pillow at game start."""
 import json
 import collections
+import itertools
 import re
 import struct
 from functools import lru_cache
@@ -768,6 +769,16 @@ def numbered(lines):
         return {**node, "next": names[node["next"]]}
     return [{key: [answer(a) for a in value] if key == "answers" else value
              for key, value in line.items() if key != "id"} for line in lines]
+
+
+def most_shown(answers):
+    """The most of a line's ANSWERS that can show at once: each flag or fact they test is either so or not."""
+    tested = [[(negate, json.dumps(test, sort_keys=True)) for negate, test in conditions(answer)] for answer in answers]
+    names = sorted({name for tests in tested for _, name in tests})
+    if len(names) > 10:
+        return len(answers)
+    return max(sum(all((name in true) != negate for negate, name in tests) for tests in tested)
+               for n in range(len(names) + 1) for true in map(set, itertools.combinations(names, n)))
 
 
 def greetings(lines):
@@ -1920,12 +1931,14 @@ class Story:
         for i, node in enumerate(lines, 1):
             keys(node, "text answers if unless actions")
             answers = node.get("answers", [])
-            if not isinstance(answers, list) or len(answers) > 8:
-                raise ValueError(f"Line {i} needs a list of up to eight answers")
+            if not isinstance(answers, list) or len(answers) > 20:
+                raise ValueError(f"Line {i} needs a list of up to 20 answers")
             for answer in answers:
                 keys(answer, "text next if unless actions")
                 if "next" in answer:
                     areas.number(answer["next"], 1, len(lines))
+            if most_shown(answers) > 8:
+                raise ValueError(f"Line {i} can show more than eight answers at once")
         missing = set(range(1, len(lines)+1)) - reachable(lines)
         if missing:
             raise ValueError(f"No route to line {min(missing)} from the greetings")
