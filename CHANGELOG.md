@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**What each creature carries** (both games, branch `claude/creatures-carried-items`, the user's ask). **Docs**: the
+[creatures' page](obsidian-edition/CREATURES.md) has a **Carries** column: what each person and creature has in a new game with the mod, or a
+merchant sells. **Dev**: `doccarried.py` reads it from the copies a start makes, and `test_doccarried.py` fails when somebody's pack changes and
+the page isn't made again.
+
 **A stone pick is no broken weapon** (both games, branch `claude/kurzak-broken-weapon`). **Fixed**: the plain stone pick the Loader
 gives had the object of the game's Broken Weapon, so Kurzak left the broken weapon with a party that also had a pick, the pick was
 drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
