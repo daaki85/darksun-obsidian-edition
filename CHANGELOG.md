@@ -128,7 +128,7 @@ without the Old Watcher, come back into the house after the Matriarch's or her s
 their young are free. Hadra, Garr and Toma know who was killed. A party that came to
 the Druid for the ring alone is sent back to ask how his son is, where it used to describe an illness nobody had told it of (#1525). He is told
 that the boy's mother is dead when he sends the party to her for its pay (#1526), the Patriarch leaves a dead Druid out of it (#1527), and the
-quest list keeps the boy's cure open after his mother's death (#1528).
+quest list keeps the boy's cure open after his mother's death (#1528). The Druid's "I can't brew another pot" is Codex's wording (Daaki's pick).
 
 **A fire weapon's last kill counts** (both games, branch `claude/fire-weapon-deaths`, found in Draj). **Fixed: DSCLOG, DSCLOG2**: when a weapon
 that casts a spell on a hit (the Obsidian Chatkcha +1, the Searing Blade) killed the last foe, its spell cleared the dead away before the creature's own
