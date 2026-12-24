@@ -277,10 +277,11 @@ class _Script:
         self.op(0x13, ("label", name))
         self.shown = 0
 
-    def menu(self, replies: List[Tuple[str, Callable[[], None], object]], written: bool = False) -> None:
+    def menu(self, replies: List[Tuple[str, Callable[[], None], object]], written: bool = False, title=TITLE) -> None:
         """A menu, shown again until a reply leaves it (leave()). Each reply (REPLIES: text, body,
         shown when) is a subroutine doing its own part (calling the rest of the talk, as the
-        game's replies do), so nothing branches after the menu. WRITTEN: the texts have their indents."""
+        game's replies do), so nothing branches after the menu. WRITTEN: the texts have their indents. TITLE: the line
+        over them."""
         loop, out = self._new("menu"), self._new("menu out")
         names, conditions, asked = [], [], []
         for text, body, shown in replies:
@@ -308,7 +309,7 @@ class _Script:
         self.label(loop)
         self.op(0x18, ("expr", [("var", 0x8E, DONE), "==", ("n", 0)]))
         self.op(0x63, ("label", out))
-        self.op(0x48, {"before": [], "title": TITLE, "replies": [
+        self.op(0x48, {"before": [], "title": title, "replies": [
             {"text": ("str", text if written else indented(text)), "goto": ("label", name), "if": shown, "before": [], "after": []}
             for (text, _, _), shown, name in zip(replies, conditions, names)]})
         self.op(0x64, ("label", loop))
@@ -591,7 +592,8 @@ LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "
                   225: "Festivals: the arena's words",
                   **{n: "Elven evenings: the caravan by night" for n in range(226, 233)},  # (elvenevenings.SL)
                   **{n: "The four messengers and their letters" for n in range(233, 261)},  # (messengers.SCRIPTS)
-                  261: "Count Kalkin's unsent letter"}
+                  261: "Count Kalkin's unsent letter",
+                  262: "A fire ring: rest or wait"}  # (camp.SCRIPT)
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)
 
 
@@ -687,6 +689,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     out.update(manualcheck.script_chunks(chunks, field_types))
     from . import scriptfixes  # the game's own script bugs mended (scriptfixes.py): always
     out.update(scriptfixes.script_chunks(chunks, out))
+    from . import camp  # a fire ring asks: the rest, or only a wait (camp.py; the program runs it): always
+    out.update(camp.script_chunks("sl"))
     if elves:  # the Elven Caravan after dark (elvenevenings.py; its people and fire in the objects' copy).
         # After scriptfixes, which mends Madame Larissa's menu by its place in the script
         from . import elvenevenings

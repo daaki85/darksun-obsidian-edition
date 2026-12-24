@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Travel time and waiting in the rest of the docs** (branch `claude/docs-travel-time`). **Docs**: PSP comes back in a wait and on a trip, held
+torches don't burn down, poison kills on a long way, and what a fire ring on a map of your own does; the Options tab's picture retaken, one of
+the fire ring's menu new.
+
+**Travel time and waiting** (both games, branch `claude/travel-time-and-waiting`; Daaki's picks, 2026-12-24). **New**: a way between two regions
+takes hours of the game's clock (2 to 6; 2 days with Tyr's caravan), with a line in the combat log; the switch **Travel time**, on by default. A fire
+ring opens a menu: rest for eight hours, wait until dusk or dawn, or wait one, two or four hours. A wait of eight hours or more counts as a rest, once; a shorter one heals nobody. A line after every rest and wait says
+how long it was. **Changed**: the log no longer says "Script: the party rests". **Dev**: `camp.py` (the menu, the lines), `SHARED_time_passes` in the
+helpers (TRIPS AND WAITS), `tests/test_travel_time.py`; a patch may now put another of the program's own selectors in a word the overlay manager fixes
+up. Both helpers changed, so Dark Sun Recompiled needs new entry lists.
+
 **Kalkin's third gem, and any part left out of a control run** (branch `claude/creatures-gem-count`). **Docs**: the creatures' page
 counts what one person gives for two different things together: Count Kalkin hands over three gems for his two letters, not two. **Dev**:
 `playtest/ravstart.sh`'s `RAV_SKIP` takes every part the Loader can leave out of Wake of the Ravager's files; it stopped at many names.
@@ -75,9 +86,10 @@ helpers changed, so Dark Sun Recompiled needs new entry lists.
 **A short inside wall across another stays** (area editor, branch `claude/inside-wall-crossing`). **Fixed**: an **Inside wall** of seven squares
 or fewer drawn across another wall vanished: both its ends were cut back to the wall between them (#1547).
 
-**Two faults Codex found in a review** (both games, branch `claude/defiler-loot-and-shared-spells`). **Fixed: defilers' scrolls**: a defiler left
-behind in an earlier area could still be rolled for in a fight, and the scroll landed in the pack of somebody on this map; now only those on the
-map are rolled for (#1550). **Fixed: your own maps**: with creatures that shared a list of spells, taking the spells of one away or changing them
+**Two faults Codex found in a review** (both games, branch `claude/defiler-loot-and-shared-spells`). **Fixed: defilers' scrolls**: the
+record a defiler leaves behind in an earlier area could be rolled for in a fight, its scroll put in the pack of somebody on this map; now only
+those on the map are rolled for (#1550). In play both games blank such a record's object number, so it wasn't taken for a defiler: a guard, not a
+fault anybody met ([log](playtest/logs/2026-12-24-left-defilers.md)). **Fixed: your own maps**: with creatures that shared a list of spells, taking the spells of one away or changing them
 could leave the others without theirs in a save made before; each now keeps its number, whatever is done to the others (#1552).
 
 **Letters, changed items and the story cross into Wake** (Wake of the Ravager, branch `claude/carry-into-wake`). **New**: a party taken across

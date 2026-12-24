@@ -143,6 +143,7 @@ NOT_THE_FIGHT = ("Message: ", "Dice: ", "Look: ", "Chosen with Tab", "(")
 A_ROLL = re.compile(r"\bd\d+ = |\b\d+d\d+\b")  # (a line with a die cast in it)
 BIRTHDAY = re.compile(r"\d+ \w+ is .+'s birthday: ")  # (aging.birthdays: kept out of a fight too, with no roll)
 FESTIVAL = re.compile(r"Today is .+, the (?:\w+ day of the festival|first day of the Year of .+|middle of the Year of .+)\.$")  # (tyrcalendar.festival_line: kept too)
+HOURS = re.compile(r"The party (?:traveled|waited|rested) \d+ (?:minute|hour|day)s?\b.*\.$")  # (camp.py: kept too)
 NOT_A_FIGHT_ROLL = ("Character creation",)  # (rolls out of the game: not the panel's)
 
 
@@ -237,7 +238,7 @@ class Log:
                 continue
             if rolls_only:
                 if not line.startswith(" "):
-                    keep = bool(A_ROLL.search(line) or BIRTHDAY.match(line) or FESTIVAL.match(line)) and not line.startswith(NOT_A_FIGHT_ROLL)
+                    keep = bool(A_ROLL.search(line) or BIRTHDAY.match(line) or FESTIVAL.match(line) or HOURS.match(line)) and not line.startswith(NOT_A_FIGHT_ROLL)
                 if not keep:
                     continue
             if len(self.lines) == self.lines.maxlen:

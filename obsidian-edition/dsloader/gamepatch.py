@@ -304,6 +304,7 @@ FL_WAIT_SITE = NS_IMAGE + 152  # (a foe's turn's wait for an event: the map drag
 FL_THING_SITE = NS_IMAGE + 153  # (the view centred on a thing: held while the player looks round, DSCLOG's FL_HOLD)
 FL_STEP_SITE = NS_IMAGE + 154  # (the view stepped toward a spot: the same)
 FL_VIEW_SITE = NS_IMAGE + 155  # (the game's test of a thing in the view: "in it" while held)
+TRIP_SITE = NS_IMAGE + 160  # (the party's way to another area: its hours, DSCLOG's TRIP_FAR)
 DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE + 158, NS_IMAGE + 159  # (a weapon's spell takes no body off the map before its script has run: DSCLOG's DEAD_HELD)
 ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
@@ -1182,6 +1183,14 @@ PATCHES = (
     # manual gives the class, 15 or more for the old, 17 or more for the new
     Patch("dual_old_prime", 0x86EFC, bytes.fromhex("26807f220f"), _site(DUAL_OLD_SITE, 5)),
     Patch("dual_new_prime", 0x86F31, bytes.fromhex("26807f2211"), _site(DUAL_NEW_SITE, 5)),
+    # The party's way to another area, the region set ("mov ax,[bp+6] / mov [117Ch],ax", as the new map loads): the
+    # hours between the two on the game's clock (DSCLOG's TRIP_FAR, RULE_TRAVEL)
+    Patch("trip", 0x69588, bytes.fromhex("8b4606a37c11"), _site(TRIP_SITE, 6)),
+    # A fire ring looked at: "push dword 80000h / call the rest / add sp,4" (its mode 0 and 8 hours) made "run script 262
+    # from its start / add sp,6", the Loader's menu (camp.py: the rest, or only a wait). The call stays where it was: its
+    # segment word is one the overlay manager fills in. AX is 0 there, the answer of the test for a door just before
+    Patch("fire_ring", 0x62C2C, bytes.fromhex("6668000008009a2000e80583c404"),
+          bytes.fromhex("6a01506806019a0100100083c406")),
     # a script's REQUEST (command 22h), its number read: recorded for the dice log (DSCLOG's REQ_SITE)
     Patch("script_request", 0x7FF42, bytes.fromhex("8b5e064b"), _site(REQ_SITE, 4)),
     # a click taking a readied spell's target, the aim check's answer: a refusal recorded (DSCLOG's AIM_SITE)
@@ -1989,7 +1998,7 @@ def overlay_fixed(data: bytes) -> set:
 def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZE) -> bytes:
     """DSUN.EXE's bytes with the dice log patches applied (but those named in SKIP). A patch
     must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh"), and those
-    the overlay manager fixes up (OVERLAY_FIXED), and put as many bytes as it takes out (a longer or shorter one would move the program after it).
+    the overlay manager fixes up (OVERLAY_FIXED) as they were or as another of its selectors (fire_ring's call), and put as many bytes as it takes out (a longer or shorter one would move the program after it).
     PATCHES and SIZE: another game's table and GOG size (Wake of the Ravager's: ravager.py);
     Shattered Lands' by default."""
     patches = PATCHES if patches is None else patches
@@ -2004,8 +2013,10 @@ def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZ
             raise PatchError(f"DSUN.EXE is not the version the dice log knows ({p.name} differs)")
         if p.name not in skip:
             data[p.offset:p.offset + len(p.original)] = p.replacement
+    fixed = overlay_fixed(original)
+    selectors = {bytes(original[at:at + 2]) for at in fixed}  # (one the program itself has it fix up: another routine's far call)
     moved = {**dict.fromkeys(relocated(original), "DOS relocates"),
-             **dict.fromkeys(overlay_fixed(original), "the overlay manager fixes up")}
+             **{at: "the overlay manager fixes up" for at in fixed if bytes(data[at:at + 2]) not in selectors}}
     for p in patches:
         for at in range(p.offset - 1, p.offset + len(p.original)):
             if at in moved and data[at:at + 2] != original[at:at + 2]:
