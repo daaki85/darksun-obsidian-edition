@@ -698,12 +698,21 @@ def stops_party(node):
     A once-only fight asked for in a fight (the dock raid's ambush, crossed while the masks fought: Codex's
     1515) spent its flag and placed its foes mid-fight, so a walk trigger like that waits till the fight is
     over. One that brings people already there, tested by `gone` (the villa's door guards), still joins in:
-    it spends nothing, so it comes again at the next step if the game didn't take it."""
+    it spends nothing, so it comes again at the next step if the game didn't take it. A flag that only a line
+    beside the fight spends (the pyramid's Jaguar Warriors, whose line comes once) doesn't make it once-only."""
     nodes = [node, *branches(node)]
     acts = [a for n in nodes for a in n.get("actions", []) if isinstance(a, dict)]
-    once = any("ambush" in a or any(k in a for k in REVEALS) for a in acts) or (
-        any("fight" in a for a in acts) and any("set" in a for a in acts))
+    once = any("ambush" in a or any(k in a for k in REVEALS) for a in acts) or spends_fight(node)
     return once or any("ask" in n or any("rest" in a for a in n.get("actions", []) if isinstance(a, dict)) for n in nodes)
+
+
+def spends_fight(node, spent=False):
+    """Whether NODE starts a fight on a way through it that sets a flag."""
+    acts = [a for a in node.get("actions", []) if isinstance(a, dict)]
+    spent = spent or any("set" in a for a in acts)
+    parts = [part for part in map(branched, acts) if part is not None]
+    ways = [*parts, *({"actions": part["else"]} for part in parts if part.get("else"))]
+    return spent and any("fight" in a for a in acts) or any(spends_fight(way, spent) for way in ways)
 
 
 def branched(action):
