@@ -1,8 +1,11 @@
 """Draj after a killing: the dead stay dead, nobody speaks of them as alive, and a quest that hung on them ends
 (issues #1489 and #1490, and what a walk through everybody who can be killed found, 2026-12-23)."""
+import itertools
+import json
 import unittest
 
-from tests.test_draj_kalkin import greets, replies, there
+from dsloader import sizes
+from tests.test_draj_kalkin import SLAIN, greets, holds, replies, there
 from tests.test_draj_people import MAPS, listed, nodes, people
 from tests.test_draj_told import one, walk
 
@@ -15,6 +18,18 @@ SERF = HOME["actors"][0]
 def said(names, dead, *worlds, later=()):
     """Every word the party can come upon in the talks of NAMES ({name: actor}) with DEAD holding."""
     return {words for world in worlds or ((),) for _, words, _ in walk(names, (*dead, *world), frozenset(), later)}
+
+
+def done(actions, true):
+    """The plain actions of ACTIONS that run while only the tests in TRUE hold; a question ("ask") counts as one, not answered."""
+    for action in actions:
+        when = action.get("when")
+        if when is None:
+            yield action
+        elif "ask" in when:
+            yield {"ask": when["ask"]}
+        else:
+            yield from done(when["actions"] if holds(when, true) else when.get("else", []), true)
 
 
 def starts(words, line):
@@ -214,6 +229,38 @@ class TheFourInThePens(unittest.TestCase):
         self.assertEqual(greets(second, "Four got out"), "You know the way out. All we need is the key.")
         for actor in (first, second):
             self.assertEqual(len({greets(actor, "Pens key", *more) for more in ((), ("Cell seen", "Four got out"))}), 1)
+
+
+class SmallThings(unittest.TestCase):
+    """What the bug hunt before 2.22.0 found in Draj (2026-12-24)."""
+
+    def test_pehtucls_purse_holds_only_what_he_was_paid(self):
+        """The letter buys the key as well as money does, and he had "Your 1,000 ceramic" in his purse all the same."""
+        master = one("Pehtucl", "Old master")
+        for true, ceramic in (((), []), (("Pens key",), [1000]), (("Pens key", SLAIN), [2000]),
+                              (("Pens key", "Pehtucl has letter"), []), (("Pens key", "Pehtucl has letter", SLAIN), []),
+                              (("Pens key", "Old master scared", SLAIN), [])):
+            killed = list(done([{"when": master["killed"]}], true))
+            self.assertEqual([action["money"] for action in killed if "money" in action], ceramic, true)
+            self.assertEqual(any("in his purse" in action.get("message", "") for action in killed), bool(ceramic), true)
+
+    def test_no_question_comes_twice(self):
+        """The villa's back door asked "Do you let them in?" again at a no, with its watch first paid and then killed."""
+        for name, layout in MAPS.items():
+            for trigger in layout.get("triggers", []):
+                tests = {json.dumps(test, sort_keys=True): test for node in nodes(trigger["actions"])
+                         for test in listed(node) + listed(node, "unless")}
+                for size in range(len(tests) + 1):
+                    for true in itertools.combinations(tests.values(), size):
+                        asked = [action["ask"] for action in done(trigger["actions"], true) if "ask" in action]
+                        self.assertEqual(len(asked), len(set(asked)), (name, trigger["rect"], true))
+
+    def test_the_houses_giants_are_half_giants(self):
+        """Their sheets had the monsters' race (12), so they counted as man-sized against weapons and cahulaks."""
+        giants = people("House Giant")
+        self.assertEqual(len(giants), 7)
+        self.assertEqual({sizes.size("House Giant", giant["sheet"]["race"]) for giant in giants}, {"L"})
+        self.assertEqual({giant["sheet"]["race"] for giant in giants}, {5})
 
 
 if __name__ == "__main__":

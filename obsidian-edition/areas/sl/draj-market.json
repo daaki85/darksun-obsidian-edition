@@ -6009,7 +6009,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32,
         "name": "House Giant"
       }
@@ -6036,7 +6036,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32,
         "name": "House Giant"
       }
@@ -6063,7 +6063,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32,
         "name": "House Giant"
       }

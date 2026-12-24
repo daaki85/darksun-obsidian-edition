@@ -462,6 +462,13 @@ Xicotencatl still said "Tlotipec told me about you."; he wants proof from the pa
 killed, Chimali still said that he trusts the party; she has another greeting for it. **Dev**: `test_quest_deaths.py` reads every line of
 Draj that names somebody the party can kill, by name or as "your father" and the like, and lists the ones that stay true with the reason.
 
+**Three small faults in Draj** (Shattered Lands, branch `claude/draj-names-the-dead`, from the bug hunt before 2.22.0). **Fixed**:
+Pehtucl, killed after he gave the key for Count Kalkin's letter, had "Your 1,000 ceramic" in his purse, though the party never paid
+him. The villa's back door asked twice whether to let the people in, when its watch had been paid and then killed. House Tsalaxa's
+half-giants had a monster's race on their sheets, and so counted as man-sized: weapons rolled their small dice against them, and
+cahulaks could tangle them.
+**Dev**: `SmallThings` in `test_draj_deaths.py`.
+
 **The Isles' quests close in any order** (Shattered Lands, branch `claude/isles-quest-order`, issues #1453, #1454, #1456, #1458 and
 #1459). **Fixed**: the matriarch's daughter, killed at the outpost, came back as the messenger; a house guard brings the plea then.
 The sister heard her brother's message from a party that had never spoken to him. With the bloom taken first, the Old Gardener could

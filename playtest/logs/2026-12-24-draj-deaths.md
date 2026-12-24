@@ -33,6 +33,14 @@ on `claude/draj-names-the-dead`:
 | Tlotipec, once he had promised to speak for the party | Xicotencatl by night: "Tlotipec told me about you." | "You're asking who falls asleep. Why do you care?" With Tlotipec alive he still says the first |
 | Xicotencatl, once he had opened the way | Chimali: "So Xicotencatl trusts you." | "Somebody trusts you, or you wouldn't have found us. I'm Chimali." |
 
+Three small faults that the bug hunt found, played on the same branch:
+
+| What | Seen on the fix |
+| --- | --- |
+| Pehtucl gives the key for the count's letter, and is killed | No word of a purse, and no money. "Old master dead" is set |
+| The villa's back door by night, its watch marked as paid and then killed | "Do you let them in?" comes once on a square. At a no it comes again only when the party walks on to another square of the threshold, as every question of a walk trigger does |
+| Ydris's two guards by day | Race 5 in the running game, a half-giant's |
+
 Not played, only tested: the smith, the two sellers and Xicotencatl killed, the freed people in Teaquetzl hurt, and the Journal's endings.
 
 ## Learned
@@ -46,4 +54,6 @@ Not played, only tested: the smith, the two sellers and Xicotencatl killed, the 
 - **Produce Fire cast on the ground beside peaceful people starts no fight**, and hurts them.
 - **A jump inside the same map keeps its people**: go to another map first, and clear the visits' bits (word 219 bits 0 to 4 too), or the dead's
   places aren't filled again and nothing is proved.
+- **Don't poke a game that is still starting**: `gameclock.py` and a jump sent before the save was loaded stopped two games with an error.
+  Wait till `gameflags.py n138` gives a number and not None.
 - **A talk that opened by itself on arrival holds the next jump** ("did not step"). Leave it by its last reply first.
