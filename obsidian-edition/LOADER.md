@@ -42,7 +42,7 @@ a glance](#the-options-tab-at-a-glance), below, lists every switch with its defa
 takes effect. **Restore defaults**, at the bottom of the tab, asks first, then sets every switch back
 but those under **For developers**.
 
-![The Options tab with every section open: In fights (the combat log's level, the Look box, names over figures, the red ring, the two chances to hit, the attacks of opportunity before a walk, F10's move back), On the map (day and night, steady pace), Rules and characters (hit dice, half-giants' two-handed weapons, helms, kits, fuller starting gear, the enemies' strongest spells), New content, DOSBox (the engine with DOSBox-X found and chosen, the game speed, the picture and the music), Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
+![The Options tab with every section open: In fights (the combat log's level, the Look box, names over figures, the red ring, the two chances to hit, the attacks of opportunity before a walk, F10's move back), On the map (day and night, steady pace), Rules and characters (hit dice, half-giants' two-handed weapons, helms, kits, travel time, fuller starting gear, the enemies' strongest spells), New content, DOSBox (the engine with DOSBox-X found and chosen, the game speed, the picture and the music), Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
 
 *An example. The paths, the DOSBox-X version and what the tab says it found are those of the PC it
 was taken on, and differ on yours. The defaults are in the table below.*

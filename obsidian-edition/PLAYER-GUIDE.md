@@ -69,7 +69,8 @@ pages have their numbers.
 Installing and starting the game, and carrying on a saved game, are in the
 [README](README.md#running-it-windows); before the first fight, skim [Worth knowing](#worth-knowing).
 
-**Poison kills at a rest.** A character still Poisoned when time passes out of a fight dies. Cure it
+**Poison kills at a rest.** A character still Poisoned when time passes out of a fight dies, on a [long
+way](PLAYING-WITH-THE-MOD.md#travel-and-waiting) between two regions too. Cure it
 first with **Neutralize Poison**, a 4th-level spell of druids (from 7th level) and of clerics with the
 [Healer](KITS.md#healer) kit; no other cleric has it ([resting](MAGIC.md#resting)).
 
@@ -675,7 +676,8 @@ Thought Shield never helped, and the others only at WIS 10 or less.
 Every character has psionic powers: a psionicist from all three disciplines, anyone else four
 from its one discipline, used as a 1st-level psionicist. All know Mind Blank.
 
-Powers cost PSP. A rest fills it, and between rests 1 PSP comes back every 5 minutes of game time.
+Powers cost PSP. A rest fills it, and between rests 1 PSP comes back every 5 minutes of game time,
+in a [wait or on a long way](PLAYING-WITH-THE-MOD.md#travel-and-waiting) too.
 
 *Psychokinesis.* Mind over matter: force thrown at a foe, things hurled or torn apart, a body
 held still, a barrier against blows.
@@ -1014,7 +1016,7 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
 
 ## Worth knowing
 
-- **Cure poison before resting.** A character still Poisoned when time passes
+- **Cure poison before resting or travelling far.** A character still Poisoned when time passes
   out of a fight dies (with Resting as in AD&D, a priest's Neutralize Poison left
   unspent is cast at the rest: [resting](MAGIC.md#resting)).
 - **Area spells catch the caster and the party.** Aim fireballs and clouds
