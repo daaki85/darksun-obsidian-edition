@@ -476,6 +476,12 @@ class SkimmerRide(unittest.TestCase):
             _, width, height = self.size(name)
             self.assertLessEqual(max(x, y, width - x, height - y), 64, name)
 
+    def test_the_great_skull_is_whole(self):
+        # The game's skull is two pictures side by side, 9402 the right one, always at this step from 9403.
+        objects = [row for _, row in json.loads((LIVE / "far-sands.json").read_bytes())["objects"] if row]
+        for (x, y, *_), in ([r] for r in objects if r[-1] == -9402):
+            self.assertIn([x - 41, y + 17, 0, 13, -9403], objects)
+
     def test_a_large_piece_is_laid_in_parts_the_game_keeps(self):
         # A save made by the giants' chief's hut came back with the hut 256 pixels too far south (2026-12-24).
         class Imports:
