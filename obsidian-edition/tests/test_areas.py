@@ -1331,6 +1331,11 @@ class AreaChecks:
         self.assertEqual(build([*always, {"text": "Goodbye."}, *apart[:1], {"text": "  Well?", **met}]), 9)
         with self.assertRaisesRegex(ValueError, "more than eight"):
             build([*always, *always[:3]])
+        # every answer with a test: the way out the menu gets by itself is one of the eight (#1496)
+        ask = [{"text": f"  Ask {i}", **met} for i in range(8)]
+        self.assertEqual(build([*ask[:7], {"text": "  Who are you?", "unless": "Met"}]), 9)
+        with self.assertRaisesRegex(ValueError, "more than eight"):
+            build([*ask, {"text": "  Who are you?", "unless": "Met"}])
 
     def test_long_loop(self):
         from dsloader import areastory

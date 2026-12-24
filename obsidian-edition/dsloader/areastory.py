@@ -826,6 +826,8 @@ def encounters(layout):
     if len(set(visits)) != len(visits):
         raise ValueError("Give each encounter its own visit flag")
     return found
+
+
 # Tests open at once in a script: at 32, those of the scripts that call it among them, both games stop with
 # BAD GPL EXIT.
 DEEPEST = 28
@@ -1928,7 +1930,8 @@ class Story:
                 keys(answer, "text next if unless actions")
                 if "next" in answer:
                     areas.number(answer["next"], 1, len(lines))
-            if most_shown(answers) > 8:
+            # (the "Goodbye." a line gets when all its answers have a test is one of the eight, #1496)
+            if most_shown(answers) + (answers != [] and all(list(conditions(a)) for a in answers)) > 8:
                 raise ValueError(f"Line {i} can show more than eight answers at once")
         missing = set(range(1, len(lines)+1)) - reachable(lines)
         if missing:
