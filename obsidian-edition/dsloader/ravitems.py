@@ -257,6 +257,8 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
         return not same_weapon(sl_type, sl_table, kept_type, wotr_table)
     if sl_type in SL_WORN_TYPES:  # (before 2026-12-09 these were keepsakes, KEEPSAKE_TYPE: made anew)
         return kept_type == KEEPSAKE_TYPE
+    if sl_type == game.BROKEN_ITEM_TYPE:  # (up to 2.21.7 the mod's stone pick had its object: one made a pick)
+        return kept_type != sequel_type(sl_type, {})
     if types and sl_table[sl_type * SL_TYPE_SIZE:][SL_TYPE_SLOT:SL_TYPE_SLOT + 1].strip(b"\0"):
         return kept_type != sequel_type(sl_type, types, sl_table, wotr_table)
     return False

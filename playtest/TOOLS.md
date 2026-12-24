@@ -18,7 +18,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `bodyitems.py` | each Dead Body on the map (object 1101 or the thri-kreen's 2666), its things: item, name, type, plus, power, value, name number and +02h, and the type's worn place, weight and flags. |
 | `bodywatch.py` | polls the map's things for bodies (objects 1101 and the thri-kreen's 2666) every 0.3 s and appends each change to $WORK/bodywatch.log with the dice log's line count and whether a fight is on, and the changed records'... |
 | `boxclick.sh` | click a waiting message away by clicking ON it (160, 20, the speech box at the top): a click wherever the pointer happens to be (after a drag, say) didn't always count (2026-11-01) |
-| `breakitem.py ITEM ... [money=N]` | breaks each item (its number in the item table, itemlists.py's) as the game does when a weapon breaks in a fight (DSUN.EXE 59E96h: type 107, "Broken Weapon", picture 1210, no value), and sets the party's money. |
+| `breakitem.py ITEM ... [money=N]` | breaks each item (its number in the item table, itemlists.py's) as the game does when a weapon breaks in a fight (DSUN.EXE 59E96h: type 107, "Broken Weapon", object 1210, no value), and sets the party's money. |
 | `buildcheck.py [NAME...]` | checks the DSCLOG running in DOSBox is the build in obsidian-edition/dos. |
 | `buildcheck_syms.py` | read NASM symbol maps for the two DOS helpers (the tests' build_map, one reader for the tests and the playtest tools; |
 | `cachelist.py [all]` | the game's picture cache: the slots taken, the STALE ones, and with "all" every slot. |
@@ -47,6 +47,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `dosmem.py [PID]` | DOS memory in any running DOSBox, no helper needed (so either game, modded or not, or Wake of the Ravager): every block of the conventional chain and the upper memory chain (owner's name, size), the largest free... |
 | `drawlights.py [--watch SECONDS]` | which map lights the Loader counts (worldlights.profiles) against the game's draw list, in either game (issue 1162: a fixture the helpers don't draw must not light a target for NIGHT_HIT). |
 | `drawlist.py [all]` | the game's draw list (far pointer DS:6690h, count DS:1F72h; |
+| `dropcell.py MEMBER [CELL ...]` | takes party member MEMBER's items in these backpack cells (14 to 25) out of the pack, in memory, as the Loader takes one out (ring.unlink); |
 | `dsword.py ADDR [VALUE]` | the game's DS word at ADDR (hex), or set it (memory only). |
 | `dustpuffs.py [SECONDS] [--sl] [--pid PID]` | DUST's live puffs in the running game, each quarter second for SECONDS (5): the BIOS tick, how many puffs are live and their ages in ticks (a puff lives DUST_LIFE, 18). |
 | `effects.py` | every active effect (owner, caster, effect id), its charges and game seconds left (60 a round), as the Loader reads them. |
@@ -74,7 +75,6 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `givebonescale.py MEMBER` | gives party member MEMBER the bone scale set (the game's chest piece, object 1033, and the mod's arm and leg pieces and Bone Helm, bonescale.py's records) into free backpack cells, in memory, as giveitems.py gives... |
 | `giveitems.py MEMBER N [FIRST]` | gives party member MEMBER up to N items of different objects in memory (never save after). |
 | `giveobj.py MEMBER RDFF[:PLUS] ...` | gives party member MEMBER the item record of each RDFF chunk named (the Loader's copy of SEGOBJEX.GFF, obsidian-edition/dos/, so the Loader's own items too), its plus set to PLUS when given, into free backpack cells,... |
-| `dropcell.py MEMBER [CELL ...]` | takes the items in these backpack cells (14 to 25) of party member MEMBER out of the pack, in memory (never save after); without a cell it lists the pack. For a pack with one or two cells free |
 | `groundfill.sh CYCLES [FIRST_TYPE]` | fill the ground with items (2026-11-09, the picture-cache test). |
 | `groundfilm.py OUT [X Y] [SHOTS] [STEP]` | film the map view, to see whether still ground moves. |
 | `guard_start.sh` | the watchdog. Every 20 s: GONE if DOSBox has quit; |
@@ -267,7 +267,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `swapline.py [MATCH TEXT]` | reads DSCLOG's text swap (the arena ring's line, ring.py) in the running game, or sets it to show TEXT for the next dialogue line starting with MATCH (memory only). |
 | `symread.py` | Read DSCLOG variables by name in the running game: `python3 symread.py NAME [NAME...]` (each's first 4 bytes, hex), from a symbol map of obsidian-edition/dos/dsclog.asm as built (the tree's DSCLOG.EXE). |
 | `tabhit.sh [TABS [nohit]]` | the chance to hit before the swing against the swing itself. |
-| `talkface.sh NAME AREA X Y` | a picture of someone's talk window and what the talk log made of it: jumps the party beside the person, looks, clicks the lips wherever the Look box opened, and leaves the talk again; MISS when nobody is there (2026-12-23) |
+| `talkface.sh NAME AREA X Y` | someone's talk window as a picture, and what the talk log made of it: the party put two squares from the person at map X, Y (the layout's "at"), the look pointer on them, the lips clicked, $WORK/talk-NAME.png, and... |
 | `teleport.py X Y CX CY` | the party (map objects 0-3) put at map X, Y and the camera at CX, CY, in memory (DS:669Dh + 32n, DS:1178h); |
 | `thief.py MEMBER LEVEL \| MEMBER off` | a party member made a thief of LEVEL in memory (class 17 in a free class place of the sheet, its level, the thief flag 400h), or no thief (off). |
 | `thingkinds.py [--rav] [X Y RADIUS]` | the map's things drawn like figures (their draw entry's flag 4) with their kind in the game's things table (3 bytes a thing: kind, index; |

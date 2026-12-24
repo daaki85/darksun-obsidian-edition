@@ -576,7 +576,7 @@ class DataTests(unittest.TestCase):
         its switch. What Kurzak sells is made whatever is on."""
         from dsloader import bonescale, dataitems as d, kurzakweapons
         kurzaks = set(kurzakweapons.object_chunks(self.chunks, {}))
-        self.assertIn(("RDFF", kurzakweapons.PICK), kurzaks)
+        self.assertIn(("RDFF", icons.STONE_PICK), kurzaks)
         none = worldgear.data_chunks(self.chunks, {"world_gear": False, "world_magic": False, "pens_gear": False})
         self.assertEqual(set(none), kurzaks)
         pens = worldgear.data_chunks(self.chunks, {"world_gear": False, "world_magic": False})

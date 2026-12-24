@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gff, gpl, itemwatch, kurzakweapons as k, specialize
+from dsloader import dataitems, game, gff, gpl, icons, itemwatch, kurzakweapons as k, specialize, weaponchoice
 from dsloader.kalzith import BEGIN, _Script
 
 FIELDS = bytes(7) + b"\x13" + bytes(64) + b"\x12" + bytes(16)  # (an item's value and picture take a value)
@@ -93,9 +93,10 @@ class SaleTests(unittest.TestCase):
         self.assertEqual(price("lotulis"), [40, 60])
 
     def test_the_broken_one_told_from_a_stone_pick(self):
-        """Both have object 1210's picture: he takes the broken one only with no stone pick about, and the
-        pick he sells is an object of its own."""
-        self.assertEqual([w.object for w in k.weapons("pick")], [k.PICK])
+        """The pick he sells is the Loader's own object, not the broken weapon's; with a pick about that still has
+        that one (a saved game's), he leaves the broken one."""
+        self.assertEqual([w.object for w in k.weapons("pick")], [icons.STONE_PICK])
+        self.assertNotIn(k.BROKEN, [w.object for _, name in k.KINDS + k.OTHER_KINDS for w in k.weapons(name)])
         self.assertGreater(k.PICK_VALUE, 0)
         self.assertIn(str((k.VALUE, 4, ("n", k.PICK_VALUE))), str(k.NO_PICK))
 
@@ -128,12 +129,21 @@ class GameFileTests(unittest.TestCase):
                 self.assertNotIn(str(("var", 14, local)), str(op))
 
     def test_the_pick_is_the_loaders(self):
-        self.assertNotIn(("RDFF", k.PICK), self.objects)
+        self.assertFalse([key for key in self.objects if key[1] == icons.STONE_PICK])
         made = k.object_chunks(self.objects, {})
-        self.assertIn(("RDFF", k.PICK), made)
+        self.assertIn(("RDFF", icons.STONE_PICK), made)
+        rec = dataitems.records(made["RDFF", icons.STONE_PICK])[0][0].data
+        self.assertEqual(struct.unpack_from("<h", rec)[0], -icons.STONE_PICK)
         for _, name in k.KINDS + k.OTHER_KINDS:
             for w in k.weapons(name):
                 self.assertTrue(("RDFF", w.object) in made or ("RDFF", w.object) in self.objects, name)
+
+    def test_the_broken_weapons_object_is_the_games(self):
+        """Object 1210 is the game's Broken Weapon and no weapon of the Loader's has it."""
+        rec = dataitems.records(self.objects["RDFF", k.BROKEN])[0][0].data
+        self.assertEqual(struct.unpack_from("<H", rec, game.ITEM_TYPE)[0], game.BROKEN_ITEM_TYPE)
+        plain = list(weaponchoice.PLAIN) + [w for others in weaponchoice.OTHERS.values() for w in others]
+        self.assertNotIn(0x10000 - k.BROKEN, [w[2] for w in plain])
 
 
 if __name__ == "__main__":

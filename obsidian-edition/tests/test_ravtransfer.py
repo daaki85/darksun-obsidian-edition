@@ -677,6 +677,41 @@ class SequelTests(unittest.TestCase):
                 recs, _ = dataitems.records(out[("CHAR", 35 - m.member)])
                 self.assertEqual(len(recs) - 2, len(m.items), name)
 
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs both games")
+    def test_a_stone_pick_and_a_broken_weapon(self):
+        """Carried together, whichever comes first, each stays what it is: the pick (a saved game's, with the Broken
+        Weapon's object, or one as it is now) the sequel's stone pick, the broken weapon no weapon."""
+        from dsloader import game, icons, ravitems
+        for first, pick in ((0, icons.BROKEN_WEAPON), (1, icons.BROKEN_WEAPON), (0, icons.STONE_PICK)):
+            save = made_save()
+            items = bytearray(save["SAVE", rt.ITEMS])
+            # (Lex's two, one after the other: the first at 1 worn, the second at 2 with nothing in it)
+            for number, (obj, kind, value) in zip((1 + first, 2 - first), (
+                    (pick, icons.PICK_TYPE, 8), (icons.BROKEN_WEAPON, game.BROKEN_ITEM_TYPE, 0))):
+                rec = bytearray(sl_item(obj, nxt=2 if number == 1 else rt.NONE))
+                struct.pack_into("<H", rec, 6, value)
+                struct.pack_into("<H", rec, rt.SL_TYPE, kind)
+                struct.pack_into("<H", rec, rt.SL_ITEM_NAME, 0xAD if value else 0xCB)
+                items[number * rt.SL_ITEM:(number + 1) * rt.SL_ITEM] = rec
+            save["SAVE", rt.ITEMS] = bytes(items)
+            with self.subTest(first=first, pick=pick), tempfile.TemporaryDirectory() as folder, \
+                    tempfile.TemporaryDirectory() as dos:
+                for name in os.listdir(WOTR):
+                    if name.upper() in ("ITEMS.BIN", "OBJEX.GFF", "RESOURCE.GFF") or name.upper().startswith("RGN"):
+                        os.symlink(os.path.join(WOTR, name), os.path.join(folder, name))
+                with open(os.path.join(folder, rt.ROSTER), "wb") as f:
+                    f.write(_gff({("CHAR", 40): b"other"}))
+                path = os.path.join(folder, "PARTY.SAV")
+                with open(path, "wb") as f:
+                    f.write(_gff(save))
+                moved, failed = rt.take_party(path, folder, os.environ["DSUN_SL"], dos)
+                self.assertEqual(failed, [])
+                with open(os.path.join(folder, rt.ROSTER), "rb") as f:
+                    recs, _ = dataitems.records(gff.read_gff(f.read())["CHAR", moved[0].place])
+                kinds = {r.number: struct.unpack_from("<hxxxxxxxxH", r.data) for r in recs if r.kind == dataitems.ITEM}
+                self.assertEqual(kinds[1 + first], (-628, 79))  # (the sequel's stone pick)
+                self.assertEqual(kinds[2 - first], (-ravitems.own_object(icons.BROKEN_WEAPON), ravitems.KEEPSAKE_TYPE))
+
 
 if __name__ == "__main__":
     unittest.main()

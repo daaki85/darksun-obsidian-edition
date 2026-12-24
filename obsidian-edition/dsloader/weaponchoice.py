@@ -50,7 +50,7 @@ PLAIN: Tuple[Tuple[int, int, int, int], ...] = (
     (20, 0x13, 0xFB5D, 8),     # mace (bone)
     (game.BONE_AXE_TYPE, 0x1A, 0x10000 - 2421, 8),  # axe (the Loader's, of bone: the game's is metal)
     (game.BONE_GREAT_AXE_TYPE, 0x03, 0x10000 - 2574, 12),  # great axe (the Loader's, of bone: the game's only one is +3)
-    (112, 0xAD, 0xFB46, 8),    # pick (stone)
+    (112, 0xAD, 0x10000 - 2746, 8),  # pick (stone; icons.STONE_PICK, not the game's own two, which its scripts dig with)
     (3, 0x04, 0xFC05, 1),      # quarterstaff
     (19, 0x12, 0xFB5E, 7),     # polearm (bone)
     (44, 0x3A, 0xFC0D, 6),     # gythka (bone)

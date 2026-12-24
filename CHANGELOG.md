@@ -63,6 +63,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Six Grey Isles faults from the bug hunt** (Shattered Lands, #1502, branch `claude/isles-bug-hunt-fixes`). **Fixed**: an opened door
+(the curse ruins' black door, the Druid's brambles, the fear maze's glyph door, the black glass) was drawn shut again on every second
+visit, though still walkable. The Druid's golem can no longer be walked round. The ssurran raiders stop coming to the merchants' docks
+once their young are free, and the quest ends in the Journal. The shaman's thanks for the young come after the pact. "Your lane guard
+is sitting by your fire" needs him to be there. A lit pyre used again says that it is still burning.
+
+**A stone pick is no broken weapon** (both games, #1503, branch `claude/kurzak-broken-weapon`). **Fixed**: the plain stone pick the Loader
+gives had the object of the game's Broken Weapon, so Kurzak left the broken weapon with a party that also had a pick, the pick was
+drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
+of its own now, drawn as the Hot Springs' picks; picks in saved games change as the game runs or the party crosses.
+
 **A bug hunt before 2.22.0** (both games but where one is named, #1499, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
 of the new code each). **Fixed: the Loader**: every start of Shattered Lands built all the new maps again, half a minute with nothing changed; a
 second start takes a moment again. The chance to hit shown left out the night's dark (5% too high by moonlight, 15% by starlight) and a

@@ -155,7 +155,7 @@ class TableTests(unittest.TestCase):
         # The other endings: a quest whose giver or subject was killed (issues 1485, 1492, 1493).
         named = self.named_bits()
         ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.ISLES and q.ends}
-        self.assertEqual(ends, {"isles-pens": ["Young dead"], "isles-heir": ["Heir dead", "Druid dead", "Matriarch dead"],
+        self.assertEqual(ends, {"isles-raiders": ["Pens freed"], "isles-pens": ["Young dead"], "isles-heir": ["Heir dead", "Druid dead", "Matriarch dead"],
                                 "isles-flower": ["Bloom taken", "Druid dead"],
                                 "isles-helm": ["Druid dead", "Boy dead"]})
 
