@@ -39,6 +39,12 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   Flameblade). Tests: `tests/test_icons.py` (`test_glow_sparks`, and every Loader magic icon at 4 to its
   `glint_budget` with the game's files).
 
+- **Icons drawn as pictures** (`itemart.py`, by Codex): some items have a picture for each game,
+  `art/item-icons/sl/NAME.chunk` and `wr/NAME.chunk`, in that game's colours. `icons.py` gives a Shattered Lands item its
+  own with `itemart.drawing`. When a party takes the item into the sequel, it shows the `wr` picture
+  (`itemart.sequel_pictures`), not the other one in the nearest colours. The sequel's own gear with such a picture is in
+  `ravgear.ART`.
+
 - **A shop's magic items shine.** The colour cycler (22F8h; its table at
   CS:6, 16 x 8 bytes, set up by the region's load at 1CECFh: colours 1-5,
   6-10, 11-15 and 240-248) turns only from the map's main loop (1A935h:
@@ -666,7 +672,7 @@ ones, from the block after the mark `WLD1` in the tail (a helper without it gets
 top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot rule `NIGHT_HIT`
 ([CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)); `lit_things` sets it and the light code masks it off.
 
-**People's lights** (`npclights.py`). 48 placements (29 in SL, 19 in the sequel), keyed by the region, the
+**People's lights** (`npclights.py`). 49 placements (30 in SL, 19 in the sequel), keyed by the region, the
 placement's number in the region's `ETAB` and its stock object, with the light's profile and its square; read from
 the region copy the game opens (`region_homes`), and matched to the living creature by its slot
 (`_CREATURE_ROSTERS` for the scripted reinforcements). A friendly bearer's light is drawn only; a foe's is a real

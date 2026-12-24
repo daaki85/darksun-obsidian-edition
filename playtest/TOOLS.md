@@ -207,7 +207,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravtab.py` | the state of choosing an enemy with Tab in the running sequel ($WORK/rav.pid; |
 | `ravtail.py` | DSCLOG2's parts in the running sequel ($WORK/rav.pid): its segment (the INT F5h vector's), the tail's segment the helper set at its header's +1834 (it must be the segment + TAIL_PARAS, +1836) and the tail's signature... |
 | `ravtext.py [N]` | Wake of the Ravager's text buffer (DSCLOG2's TEXT, sites 93 and 94): the last N records (default 40) the dialogue window's input and the message box left in it (kind 0 a reply, 1 a portrait and its number, 2 text, 3... |
-| `ravthief.py [MEMBER] [PID]` | Wake of the Ravager's own thief-skill routine (its DSUN.EXE 8C647h, SL's 80240h) run in an emulator (unicorn) on the running game's memory, for party member MEMBER (default 0), once with the game's list of slots that... |
+| `ravthief.py [MEMBER] [PID]` | Wake of the Ravager's own thief-skill routine (its DSUN.EXE 8C647h, SL's 8023Bh) run in an emulator (unicorn) on the running game's memory, for party member MEMBER (default 0), once with the game's list of slots that... |
 | `ravtone.py [warm\|neutral\|show] [FLAG]` | Wake of the Ravager wall shadows' tone (DSCLOG2's WS_GAIN, header + 5F8Bh) swapped in guest memory, DARK made again; |
 | `ravtypes.py TYPE...` | the running sequel's ($WORK/rav.pid) item type records, raw and read: the flags (+0, kits.py's bits: 01h melee, 02h missile, 04h a shield, 10h thrown; |
 | `ravweights.py [N...] [--str N=S]` | Wake of the Ravager's item weights as the running game has them: the type table's +2 byte (DS:19CDh, 15 bytes a type) for each item combatant N carries (default 0-3), their total, the creature's STR (+19h, the index... |

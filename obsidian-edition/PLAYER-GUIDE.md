@@ -129,7 +129,7 @@ walk is over.
     on an enemy's figure is still an attack, not a walk.
   - **A red cross** is a square a walk to would draw attacks of opportunity (below).
 
-  ![Seneca's turn, most of her movement spent: light crosses on the squares she can still reach, red ones where the walk would draw attacks of opportunity from the Arena Guards; the guard chosen with Tab stands in his red ring](docs/squares-in-reach.png)
+  ![Seneca's turn, her whole movement left: light crosses on the squares she can still reach, red ones where the walk would draw attacks of opportunity from the Arena Guards; the guard chosen with Tab stands in his red ring](docs/squares-in-reach.png)
 - Nobody walks through anybody, allies included; corners can be cut.
 - **Attacks of opportunity** (*Player's Option: Combat & Tactics*' threatened squares, for the
   party and its foes alike): an enemy beside a creature (one square, diagonals too) gets a free blow
@@ -194,8 +194,8 @@ To-hit changes with:
   dark doesn't count. If both are no:
   - by moonlight (18:00 to midnight and 03:00 to 06:00), every attack, melee or shot, is **1 worse**;
   - by starlight (midnight to 03:00, Athas's moons down), every attack is **3 worse**, and the
-    attacker **can't shoot or throw at all**. Clicking the target does nothing, even though the chance
-    under the pointer shows one. A creature beside it, it can still strike (at −3); a polearm's reach
+    attacker **can't shoot or throw at all**. Clicking the target does nothing, and no chance to hit
+    is shown for the shot. A creature beside it, it can still strike (at −3); a polearm's reach
     of two squares counts as a shot. The computer's foes and party members pick another target or
     walk up.
 
@@ -208,6 +208,14 @@ To-hit changes with:
   ```
 
   (A `+` is a bonus and lowers THAC0; a `-` is a penalty and raises it.)
+
+Damage is the weapon's dice, its plus, specialization's bonus and, in melee,
+STR's bonus; at least 1.
+
+A **held** (Paralyzed) or **Out Cold** target is hit automatically, a 1 too,
+for normal damage, as in AD&D; a held party member too. A Mirror Image can still take the
+blow. *Without the mod:* the
+d20 was rolled as ever, and a hit did double damage.
 
 #### Magical darkness
 
@@ -226,14 +234,6 @@ The chance under the pointer and the dice log count all of it:
 Thy'rokh attacks Solurnis with Bone Gythka +1 (2d4+1): d20 = 19, needs 7+ (70%), hits AC -11, target AC 1 -> HIT
     THAC0 15, +3 STR, +1 weapon, +3 mastery, -4 in magical darkness, +4 target in magical darkness = 8
 ```
-
-Damage is the weapon's dice, its plus, specialization's bonus and, in melee,
-STR's bonus; at least 1.
-
-A **held** (Paralyzed) or **Out Cold** target is hit automatically, a 1 too,
-for normal damage, as in AD&D; a held party member too. A Mirror Image can still take the
-blow. *Without the mod:* the
-d20 was rolled as ever, and a hit did double damage.
 
 ### Two weapons
 
@@ -285,7 +285,7 @@ dice log shows for the attack itself, worked out the way the game does: THAC0 wi
 the enemy's AC as it counts against this attacker. A 20 always hits and a 1 always misses, so the
 chance is never above 95% or below 5%. Each has its switch on the Options tab.
 
-![Jenna's turn in round 2 of the ambush, the pointer on an Arena Guard beside the party: "6+ (75%)" floats over him](docs/hit-chance-hover.png)
+![Seneca's turn in round 3 of the ambush, the pointer on an Arena Guard beside the party: "11+ (50%)" floats over him](docs/hit-chance-hover.png)
 
 | | With Tab (the dice log and the header) | Under the pointer |
 |---|---|---|
@@ -495,6 +495,8 @@ poison or the powers of the mind, some can't be charmed or held. **Look** at
 one in a fight for its hit points, AC and chief defence (`NEEDS +1 WEAPON`), and close
 the box for the rest ([looking at a monster](PLAYING-WITH-THE-MOD.md#looking-at-a-monster)). Undead take
 nothing from poison or draining, and mind-affecting spells don't work on them.
+A few enemy casters know spells that the games kept them from casting. With the mod they [cast
+them](FEATURES.md#the-enemies-strongest-spells), unless you untick *Enemies cast their strongest spells*.
 
 ## Thieves' skills and picking pockets
 

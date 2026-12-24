@@ -128,8 +128,8 @@ playtest tools that index sheets (ravhold.sh, ravscare.sh, ravknow.py) take 48h 
 at far DS:19C5h in steps of 48h. On CREATE CHARACTERS the creation sheet (far DS:1429h) is table slot 0 until
 NEW, then the template (360h:29h, its "+42h" the creature's bytes). Bytes put in a slot's +42h..+47h
 before NEW were 0 after it, and an EDIT kept them. The dice log reads the transferred specs, rolls and ages
-through `ravlog.apply_layout()` (`game.spec_kinds`, `game.sheet_roll`, `aging.age_of`). No spec bonus shows
-in an attack: weapon specialization isn't a ported rule (`RULE_SPECIALIZE` not in `RULES_PORTED`). The
+through `ravlog.apply_layout()` (`game.spec_kinds`, `game.sheet_roll`, `aging.age_of`). (Weapon specialization
+was ported after this play, so no spec bonus showed in it.) The
 game writes DARKRUN.GFF as it plays, with the region's sheets in it (48h, so `narrow` changes it too).
 **The TOC the Loader writes**: SSI's GFF TOC is the type table, then a word count of free holes where its
 second dword says, then 8 bytes a hole (the TOC's length = that place + 2 + 8 x holes). `icons.with_chunks`
@@ -158,7 +158,7 @@ ambush was the spell immunity routine's "immune" exit (7F362h in the image) jump
 `spell_hit` (84AAFh) had made its site number; the fault's CS:IP was SI:DI (0083:0001, SI the spell).
 `tests/test_ravager.py`'s `JumpIntoSiteTests` scans for such jumps; a byte scan's calls and short
 jumps were all data or mid-instruction (check against a disassembly). SL's `window` patch (2BBA9h)
-has one (from 264FCh in SL's image), not yet mended.
+had one too (from 264FCh in SL's image), mended by `window_fail` in both games.
 
 **Weapons across, kind and material** (2026-11-27, logs/2026-11-27-ravager-weapon-materials.md): to test what an SL weapon
 becomes, write it into a party member's backpack item in a copy of an SL save (SAVE 7, 15h bytes an item: +0 the object
@@ -493,7 +493,8 @@ casts preserver spells by thief level (its slots: SHINOBI_MAGE, site 190, the ki
 - **More save pages** (2026-11-28, logs/2026-11-28-ravager-save-pages.md): the keys' default jump 7DABCh
   (`jmp 7E00Fh`, site 238; SL's save_page 74901h) and, as the window opens, the `add sp,4` at 7D691h after its
   opening routine (7D54Bh) draws it (site 216). The sequel's RESOURCE.GFF has no WIND 3009 and no ICON/BUTN 80Ah
-  (SL's page buttons), so there are no buttons, only the keys and a label. What play showed:
+  (SL's page buttons), so this first version had only the keys and a label; the buttons came the next day (the entry
+  below). What play showed:
   - **The way back of a 3-byte site is the site + 3** (7DABFh): offsets reckoned from +2 called a byte into
     each routine and the game shut on the first PgDn.
   - **The window's routine sees only buttons (message 2) and keys (6)**: nothing else comes to its way out
@@ -506,7 +507,7 @@ casts preserver spells by thief level (its slots: SHINOBI_MAGE, site 190, the ki
   - **A key for the window from a click**: the game's keyboard handler (39E35h, from the keyboard's interrupt)
     reads INT 16h and posts each key as an event (1, 0Ah, 0, the key, the shift keys) through 3464:0230. A key
     written into the BIOS's buffer waits there until a key is pressed; posted through 3464:0230 from the mouse's
-    handler, the window takes it at once (PAGE_MOUSE).
+    handler, the window takes it at once (the label's clicks were made so, before the buttons).
   - The window keeps its chosen row (load+3C4Ch) when it shuts: the page-back sets it to 0 with the letter, or
     the window opens on page 1 with an empty row chosen.
 - **The page buttons, as Shattered Lands'** (2026-11-29, logs/2026-11-29-ravager-page-buttons.md): the sequel's
@@ -663,7 +664,7 @@ member's turn opens USE or View Character (whichever the menu last had); the USE
 (75,171) is the inventory, whose Computer Control icons are the lower small ones left of the portraits (6,17 /
 6,65 / 6,113 / 6,161), View Character's 47,53 / 98,53 / 47,113 / 98,113.
 
-**Where DSCLOG2's far block goes** (2026-11-26, logs/2026-11-26-ravager-hma.md; it reaches FD00h since the
+**Where DSCLOG2's far block goes** (2026-11-26, logs/2026-11-26-ravager-hma.md; it reaches FE00h since the
 see-through tables moved in). FAR_INIT asks XMS for the HMA (01h): GOG's DOSBox 0.74 always answers 90h (no
 HMA: its 01h/02h are stubs) though A20 and 100000h work, so the HMA is used when FAR_RING-FAR_TOP is all zero;
 91h (DOS=HIGH, DOSBox-X's default `dos=high`) goes straight to upper memory (strategy 42h: the top of it), then
@@ -679,7 +680,7 @@ emulator tests: `tests/test_far_init.py` (XMS and DOS played by the test). A sec
 
 **Picking pockets in the sequel** (2026-11-26, logs/2026-11-26-ravager-pick-pockets.md): DSCLOG2's PICK POCKETS
 (sites 180-186) puts SL's purse in the place of the sequel's Turn Undead button. What it needed from the sequel:
-- **Turn Undead's button**: the routine that shows the USE screen's buttons (97AC8h) tests the element word DS:9C1Ch
+- **Turn Undead's button**: the routine that shows the USE screen's buttons (97ACDh) tests the element word DS:9C1Ch
   at 97AF4h (pp_show: a thief out of a fight gets element 9 and icon 3048 in DS:9D77h); the handler 9756Eh (end
   9772Bh): its pressed byte DS:9D76h tested at 97623h (pp_click), the icon read at 9767Bh (pp_lit) and 97716h
   (pp_info, the right click's box skipped to 97726h), "push dword 132FFFFh" at 97699h (pp_arm: the purse arms the
@@ -696,8 +697,7 @@ emulator tests: `tests/test_far_init.py` (XMS and DOS played by the test). A sec
   word +4, is 0 for its dagger, long sword, shield and armour): without it a long sword came out of a pocket.
 - **Testing it**: `RAV_PICK_ROLL=N` on `ravdice.py` fixes every pick's d100 (1 a success, 100 caught). The header's
   words from +2000 (on, seq, reply, who, thief, taken, text offset, shown, armed, late): late counts picks the Loader
-  didn't answer in time (0 in the play). The purse is ICON 3048 in the Loader's RESOURCE copy (`RAV_SKIP=pick_icon`
-  leaves it out).
+  didn't answer in time (0 in the play). The purse is ICON 3048 in the Loader's RESOURCE copy.
 - **The Caravan Master from the street** (2026-12-16): the sequel now answers `NO LINE OF SIGHT` (he is inside the
   stall; the pick pointer shows the ringed face). Notaku is the person to try: `ravgo.py y 1224 x 296 y 936` from
   `ravager-after-ambush`, then U, Ar'Anda's portrait 67,56, the purse 156,145, Notaku at game 159,17; he carries the
@@ -713,7 +713,7 @@ it needed from the sequel:
   3E71h (the frame; USE_WHO at :0B44h), 5B0h 46BDh (the button register stub, entry 4Dh), 128h 28FFh (the chunk
   load, :4ABh), 698h 47C1h (the USE overlay's stub: the handler entry 66h, 9756Eh; the draw entry 6Bh, 97743h), 1D0h
   344Ch (the free, :92h). An overlay stub is `CD 3F` then 5-byte entries (`CD 3F` + offset).
-- **Closing**: site 240 at 9659Eh (`cmp word [2B9Ah],0`, the button cache's test as the screen closes) lets the
+- **Closing**: site 240 at 9659Eh (`cmp dword [2B9Ah],0`, the button cache's test as the screen closes) lets the
   extra buttons' icons go.
 - **The known spells**: selector 320h (load + 3D62h):39Ch + 15 x member, bit n for spell n (Chill Touch 3, Shocking
   Grasp 10, Vampiric Touch 38); wizard slots left at DS:4469h + 22h a member (ravlog's SLOTS_LEFT).
@@ -766,7 +766,8 @@ so the weapon in hand is first, as the inventory's equip leaves it. A double spe
 so (the same after a hand equip). The sequel's type records (15 bytes: flags +0, material +4, two-handed +0Bh 40h,
 classes +0Ch: air 1, earth 2, fire 4, water 8, druid 10h, fighter 20h, gladiator 40h, preserver 80h, psionicist 100h,
 ranger 200h, thief 400h): its daggers (37, 72) lacked the air cleric's bit (ravager.mod_types_table adds it), and its
-club (29) has no material (40h), so the sphere rule refuses it to earth and water clerics too (open). The creation
+club (29) had no material (40h), so the sphere rule refused it to earth and water clerics too (wood, as SL's, since
+2026-11-29: `ravager.RAV_MATERIALS`). The creation
 screen: the sphere's AIR clicked off at 240,106, then EARTH 114, FIRE 122, WATER 130; a gladiator needs FIGHTER
 (255,29) clicked off first; the weapon window's slots at x 75, 109, 143, 177, 211, 245 and y 32, 66, 100, 134 in
 specialize.KINDS' order. A ranger can't pick the bow (greyed). The roster's ADD (a right click on an empty party slot)

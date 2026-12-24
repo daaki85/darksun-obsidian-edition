@@ -49,7 +49,9 @@ commands are typed the same way.)
 **Without installing the mod first.** From Dark Sun Recompiled 0.3.0 its download brings the mod too, in an
 `obsidian-edition` folder of its own, with a Python that runs the Loader. So on a computer with neither, Dark Sun
 Recompiled alone is enough, and there is no Python to install. A copy of the mod you put beside it, or unzip it
-into, is used before the one that came with it. RecompLauncher, a launcher for programs like this one, can
+into, is used before the one that came with it. That `obsidian-edition` folder is then the Loader's own: your options,
+**Named saves** and **Journal** are in it. Before you delete an old Dark Sun Recompiled folder, copy them into the new
+one ([Updating](README.md#updating), step 3). This copy comes without DOSBox-X. RecompLauncher, a launcher for programs like this one, can
 install it as well, and shows each game twice: with the mod and without.
 
 **The first start builds the game.** Its release carries none of the game: the first time it starts
@@ -68,7 +70,9 @@ not in GOG's `cloud_saves` folder, which DOSBox reads first. A game saved in DOS
 
 From 0.3.0, a game started by RecompLauncher (or with `--data`, which names a data folder) keeps the mod's saves in
 that data folder instead: `saves/shatteredlands-obsidian`, and `saves/wakeofravager-obsidian` for the sequel. When the
-mod starts, a save that only the game folder has is copied there. The game folder itself is not changed.
+mod starts, a save that only the game folder has is copied there. The game folder itself is not changed. The mod then
+runs from a copy in `obsidian-edition` in the data folder, with your options, **Named saves** and **Journal**, and an
+update keeps them.
 
 **What applies.** DOSBox's settings (the speed, the picture, the music device) don't; the **Game
 window** choice does ([16:9 sizes](LOADER.md#settings-restore-defaults-leaves-alone) in its wide view), and so do [its own
@@ -159,7 +163,7 @@ places to click:
 - **Under the message bar**, each member's classes in white (a priest's in the colour of the
   sphere) and kits in gold, which the game's own screen has no room for.
 - **On a shop's shelf**, the good under the mouse shows its name, as the game's own screen does (from Dark
-  Sun Recompiled 0.3.0, its next release).
+  Sun Recompiled 0.3.0).
 - Windows opened over it (the portrait's menu, a spell's text, INFO's list, a shop's question) open
   at the size of the game's windows where they would on the game's screen.
 

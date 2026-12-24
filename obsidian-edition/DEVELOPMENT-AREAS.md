@@ -285,7 +285,7 @@ directory even if a check fails. It never launches the game or opens a save.
 python areas/sl/trial.py "C:/Games/Shattered Lands"
 ```
 
-It leaves Draj's layouts out, which need the sequel's files as well.
+It leaves Draj's layouts out.
 
 The [Act 1 route](areas/sl/README.md) starts west of the ridge
 in area 20. `elven-pass.json` edits the existing area in place in the
@@ -390,7 +390,7 @@ further than that from its view, and Dark Sun Recompiled joins its wide view fro
 * `quests` are the map's rows of the Loader's Journal tab, in both games (`areaquests.py`): `{"name", "place", "told",
   "ended", "given", "done", "steps"}`, the last three lists of flags, or `["Hides", 3]` for a counter at 3 or more.
   `quests.table` reads them from the layouts in the `areas` folder after its own table. Nothing goes in the game's files.
-  A layout with a quest that can't be shown gives none, and **Check area** says why. The map still loads
+  A layout with a quest that can't be shown gives none, and **Check area** says why. The map still loads.
 * `"music":18` gives the map a song (1 to 23) in Shattered Lands, or a CD track in Wake. Wake also takes
   `"fight music":21`. Without them nothing is written. See [the maps' music](#the-maps-music).
 * `shifts` keep some of the game's own people to hours, in both games
@@ -543,7 +543,7 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   the map then; played, 2026-12-23): there test `dead`, and keep a `gone` trigger the party must walk
   through as well, for deaths no blow brings (the dock raid on the merchants' isle does both).
 * `{"member":"Druid"}` holds with one anywhere in the party. `class` asks about the
-  character acting, or the leader in a trigger. No play has tested it yet.
+  character acting, or the leader in a trigger.
 * A talk can give a world gift (`gift Linebreaker`) and test for it
   (`has gift Linebreaker`). `{"rest":2}` rests two hours.
 * `"starlight flag"` names a whole external flag that the Loader sets from 00:00
@@ -569,16 +569,18 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   weapon shares its picture's object with its kind, so it gets an object
   of its own, counted down from 29999. If new items are off, these give
   a staff sling (1016) and Arrows +2 (2274) for the rest.
-  The market trader's seven gifts are Linebreaker (from the Troop Leader),
-  Ironbulwark (the Guardian), the Veiled Robe (Kel), the Metal Great Sword
-  and Metal Lotulis (Melkor), and the Double Spear and Trikal (Jark). The
-  ruins, the maze and the house use `gift Boots of Speed` (Dagger's),
-  `gift Greenbright` (Arant's), `gift Headsman` (the arena Announcer's) and
-  `gift Ring of Protection +1` (Pehtucl's). Each has a stock piece of its
+  The relic trader sells the Veiled Robe (from Kel), the Metal Great Sword
+  and Metal Lotulis (Melkor), and the Double Spear and Trikal (Jark). Hadra
+  gives Linebreaker (the Troop Leader's) and the matriarch Ironbulwark (the
+  Guardian's). The ruins, the maze, the house and Dirssa use `gift Greenbright`
+  (Arant's), `gift Boots of Speed` (Dagger's), `gift Headsman` (the arena
+  Announcer's), `gift Inixhide` (one more: Legcrusher keeps his) and
+  `gift Ring of Protection +1` (Pehtucl's), and Draj's villa `gift Great Sword +3`
+  (Balkazar's treasure chest's). Each has a stock piece of its
   kind instead, the ring Arrows +2 (`areastory.GIFTS`). An owner drawn with
   the item goes back to the figure that fits what is left (`npcgear`).
-  Act 1 uses the first two at the camp, the circlet in the locker, the
-  sword in the rubble at the fall and the lotulis under the jars by the
+  Act 1 uses Windlash at the camp, Arrowbane in the locker, the amulet on the
+  tunnel's earth elemental, the sword in the rubble at the fall and the lotulis under the jars by the
   wreck. Removing the campaign restores every owner in a fresh build.
 * Words that describe a world gift need a plain version for new items off.
   The layout's `"without gifts": {"Arrowbane": {"There's a silver circlet":
@@ -650,7 +652,8 @@ hard the fights are.
 - **All seven or none.** Each `requires` the other six, so if one can't be built all seven are left out and named under
   **Started without**. None borrows from Wake of the Ravager: the jaguar and the golem are ours (`grey-isles/jaguar`,
   `grey-isles/obsidian-golem`), so the chapter is in a game without the sequel's files too.
-  `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother.
+  `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother, and `fear-maze.json`, where his
+  bones lie.
 - **After the war.** Saved number 138 opens it: `if` on the sewers' trigger, `shifts` for the old pens' people, and `hooks` on GPL 2
   and 3 (the arena) and 137 (the pens).
 - **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival,
@@ -689,6 +692,8 @@ and [connecting the two maps](AREA-EDITOR.md#connect-the-two-maps). What a devel
 - **A door being drawn** (`areaeditplace.DrawDoor`) keeps its marks in `found` and changes the layout once, after the
   fourth. Meanwhile `abroad()` names the other map, which `Editor.draw()` shows without a door in the layout.
 - **A trigger just drawn** goes to its Scripts page (`StoryDialog`'s `drawn`), whose Apply puts it on the map.
+- **A map whose numbers another has taken since** (`arearenumber.py`): opening it offers it a free area number, and free
+  places for the flags and counters that clash. The moves and sends inside it follow.
 - **Map names** are in `areaeditmaps.py` (Shattered Lands' by hand, the sequel's from `ravlog.REGIONS`).
 - **Undo and Redo** keep whole layouts, packed (`areaeditsteps.py`). Call `before()` ahead of a change and `commit()`
   after it. `commit()` takes back what can't be drawn and drops a step that changed nothing.
@@ -850,8 +855,8 @@ weapon, the second set (the bite) beside it.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager, for 19 figures with a book profile. `isles.ART_BASES` holds the other figures (listed in the
-[art README](art/grey-isles/README.md#act-1-additions)). Four of them, the silt runner, spearman,
-leader and spawn, have a profile too (`islesrules.PROFILES`). The rest, such as the salt traders' people,
+[art README](art/grey-isles/README.md#act-1-additions)). Sixteen of them, such as the silt runner, the captain
+and the jaguar, have a profile too (`islesrules.PROFILES`). The rest, such as the shaman and the relic trader,
 are art alone. They take the stock record's rules, so give them `stats`. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant
 uses a half-giant. The floater, kank and erdlu use an elemental, a dune reaper
@@ -870,7 +875,8 @@ Ravager the combat bank is CBMP at the base number. The two versions
 of the pictures already use their own palette indices. Dirssa, the three
 merchant family members, the druid and Kivssan have talk portraits.
 `isles.EXTRA_FACES` adds the captain, son, giant chief, elder, ruler and the
-Old Watcher, and `isles.MORE_FACES` the salt trader, salt guard, survivor, shaman and relic trader.
+Old Watcher, `isles.MORE_FACES` the salt trader, salt guard, survivor, shaman and relic trader, `isles.DRAJ_FACES` Draj's
+people and `isles.KIND_FACES` the rest of the Isles'.
 
 The ruler has a figure of its own. Use `reveal-ruler self` or
 `reveal-ruler groupname` to end a change in that form. An actor's optional
@@ -1253,7 +1259,8 @@ In JSON, a flag condition uses its name as the value of `if` or `unless`.
 Actions run in order. Each is an object with one key, such as
 `{"set":"The watch"}`, `{"leave":true}` or `{"move":[2,61,60]}`.
 A branch is `{"when":{"if":"Promised","actions":[...],"else":[...]}}`, with
-`unless` beside or instead of `if`.
+`unless` beside or instead of `if`. The build refuses more than 28 tests inside one another (`areastory.DEEPEST`): at 32
+both games stop.
 
 ### Every key in JSON
 
@@ -1265,7 +1272,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `here`, `purse`, `fact`, `letter`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
 | An `offer` | `give` (a list of 1 to 4 items), `actions` and `else`. |
-| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
+| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `arrive`, `spells`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |

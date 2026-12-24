@@ -19,7 +19,8 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 2. **Never `killfoes.py` in a fight a script waits on.** Kills made in memory bypass the scripts'
    reactions to them (in the arena, none of the Announcer's lines about the kills). It is only for
    fights no story depends on, and the fight still needs its turn ended. To kill one foe in memory
-   by name where the story doesn't matter: `aging.kill` (never save).
+   by name where the story doesn't matter: `aging.kill` (never save). `killfoes.py` kills friendly
+   people and those the scripts wait on too (2026-12-22: [the maze](logs/2026-12-22-isles-helm-and-talks.md)).
 3. **The arena sends waves.** After one fight ends, messages, then another fight: run
    `fightout.sh` again until the wave messages stop (a YES/NO question ends them).
 4. **Whose turn**: `state.py`'s `turn` (0-3 the party); never guess from sleeps. Act only on party
@@ -267,7 +268,7 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 `whereis.py NAME` gives the person's place, `pointer.py attack 60 150` the attack pointer, and `click.py` at their chest (place less camera, 14
 pixels up) the first blow; then let the game play the fight. Read the flag with `gameflags.py nWORD` before leaving.
 
-- Nobody may hold the Obsidian Chatkcha +1 for it: a last foe killed with it isn't noticed ([why](../obsidian-edition/DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
+- A kill with the Obsidian Chatkcha +1 counts since 2026-12-24; on an older build nobody may hold it for this ([why](../obsidian-edition/DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
 - Then leave for another map and come back, with the visits' bits cleared as a real exit clears them: an `every` encounter puts back
   the dead unless a flag keeps them away ([Draj's people killed](logs/2026-12-24-draj-deaths.md)).
 - Ask everybody else who speaks of that person, before and after, and look at the Journal.

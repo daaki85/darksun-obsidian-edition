@@ -232,8 +232,8 @@ with fuller starting gear, a cloak. Can't dual to preserver.
 
 ## Preserver kits
 
-A preserver starts with a quarterstaff and sling, and picks two 1st-level
-spells.
+A preserver starts with a quarterstaff and sling, and [the spells it
+picks](CHARACTERS.md#preserver).
 
 | Kit | Gives | Costs |
 |---|---|---|
@@ -244,7 +244,7 @@ spells.
 #### Scholar
 
 **More spells learnt**: one more on CHOOSE A SPELL for each level it starts at (3
-at 1st level, a preserver's 2), one more at each level up (2, a preserver's 1),
+at 3rd level), one more at each level up (2, a preserver's 1),
 and one more on changing class to preserver; its slots are any preserver's. It
 learns from scrolls as any preserver (INT's chance and most a level).
 

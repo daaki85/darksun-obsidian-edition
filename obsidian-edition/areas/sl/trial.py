@@ -46,7 +46,7 @@ def trial(source):
             clean = build()
             original = ridge_copy()
             before = [(dos / f"RGN{n:02X}.GFF").exists() for n in AREAS[1:]]
-            shutil.copytree(CAMPAIGN, active, ignore=shutil.ignore_patterns("draj-*.json"))  # (Draj needs the sequel too)
+            shutil.copytree(CAMPAIGN, active, ignore=shutil.ignore_patterns("draj-*.json"))  # (this trial is the Isles' alone)
             campaign = build()
             if set(json.loads(marker.read_bytes())) != {str(n) for n in AREAS}:
                 raise RuntimeError("Expected the pass and all eleven Grey Isles areas")
@@ -63,7 +63,7 @@ def trial(source):
             if (build() != clean or ridge_copy() != original or marker.exists()
                     or any(p.exists() != was for p, was in zip(regions, before))):
                 raise RuntimeError("Removing the campaign did not restore the clean build")
-    print("Built the Grey Isles' ten areas. Restored area 20, Laussa and the sage. Removed temporary files.")
+    print("Built the pass and the Grey Isles' eleven areas. Restored area 20, Laussa and the sage. Removed temporary files.")
 
 
 if __name__ == "__main__":

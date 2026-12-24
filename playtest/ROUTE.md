@@ -298,6 +298,9 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 - [The continual lanterns](logs/2026-12-22-continual-lanterns.md), El's temple (Wake's 37h) round (44,44) and the Crypt's
   north end: no water, jug or waterskin noticed.
 
+- [Item moves](logs/2026-12-22-isles-item-moves.md), the curse ruins (12): a small dark pot in the rubble of the burial court, not
+  tried.
+
 - [The code audit's look](logs/2026-12-22-code-audit-colours.md), Wake's area 36h: two basins and a jug by (85,21),
   not tried.
 

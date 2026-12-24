@@ -74,11 +74,11 @@ left it.
   when the map is. A window the game opens over the map hides it until it closes. Expanded, it covers
   the game's damage numbers there.
 
-![The combat log in short as an ambush at the slave pens' fountain is played with Tab and Enter: Ester's dance and her two hits on the Templar, Lex's miss, the Templar's miss on Ester, the Arena Guards' arrows at Lex and Seneca, Seneca hidden and unheard, her backstab with the Shadowseeker and the poison that kills the Templar, and the experience shared out, each line as it happens](docs/combat-log-live.gif)
+![The combat log in short as an ambush at the slave pens' fountain is played with Tab and Enter: Seneca hidden and unheard, her backstab on the Templar with the Shadowseeker, a second hit and the poison, the Arena Guards' arrows missing Jenna, Jenna hidden in her turn, her two misses from behind and the hit that kills the Templar, the experience shared out, and the guards' arrows missing Seneca and Ester, each line as it happens](docs/combat-log-live.gif)
 
-![The combat log in detail, expanded, in round 2 of the ambush: Ester's hit on an Arena Guard with the THAC0's make-up (+3 STR, -1 bone, +1 specialized, +1 Battle Dancer, +1 elf = 14) and the damage's (1d8 = 7, -1 bone, +2 specialized, +1 Battle Dancer, +8 STR 20 = 17), then Jenna's turn: she can't hide in shadows with a Guard right beside her](docs/combat-log-detail.png)
+![The combat log in detail, expanded, in round 4 of the ambush: Lex's hit on an Arena Guard with the THAC0's make-up (18, +3 STR, -1 bone = 16) and the damage's (1d6 = 1, -1 bone, raised to the minimum of 1, +8 STR 20 = 9), the guard at 21 of 30 hit points, then Jenna's turn: she can't hide in shadows with an Arena Guard right beside her](docs/combat-log-detail.png)
 
-![The combat log expanded in round 2 of the ambush, in short: its small font under the All, Party, Damage and Saves filters: the end of round 1, Ester's two hits on an Arena Guard, his hit points after each, and Jenna's turn, when she can't hide with a Guard beside her](docs/combat-log-expanded.png)
+![The combat log expanded in round 4 of the ambush, in short: its small font under the All, Party, Damage and Saves filters: an attack of opportunity on Lex as he walks out of a guard's reach, its miss, Lex's hit for 9, the guard's hit points, and Jenna's turn, when she can't hide with a guard beside her](docs/combat-log-expanded.png)
 
 ## Looking at a monster
 
@@ -118,9 +118,9 @@ In fights and out, for the party and the monsters, in the game's lettering:
 Up to four show at once. Long names are shortened ("Lesser Water Elem."). Near the top of the screen
 a name goes under the figure's feet.
 
-![Two misses in the ambush at the slave pens' fountain: "Miss" over Seneca, in her thief's hood, and over a second figure as the blows go wide](docs/floating-names.png)
+![Two misses in the ambush at the slave pens' fountain: "Miss" over an Arena Guard and over Ester as the blows go wide](docs/floating-names.png)
 
-![An arena fight with Sligs: "Armor: 5 left" in light blue over Gerakis as a Slig's blow uses one of Armor's charges](docs/floating-charges.png)
+![An arena fight with Sligs: "Armor: 8 left" in light blue over Gerakis as a Slig's blow uses one of Armor's charges](docs/floating-charges.png)
 
 ## Choosing an enemy: Tab and Enter
 
@@ -574,8 +574,8 @@ requirements](README.md#suggested-system-requirements).
 ![The whole party, in its class outfits, walking east in the slave pens, the same click on both sides, at 20,000 cycles: steady pace off on the left, on on the right](docs/steady-pace.gif)
 
 *The same save and the same clicks at 20,000 cycles, recorded at 70 frames a second and played here
-at half speed, every frame kept: on the right, with steady pace, the party walks about a tenth
-quicker.*
+at half speed, every frame kept: on the right, with steady pace, the party gets there in
+about a third less time.*
 
 ## How the party looks
 
@@ -660,7 +660,7 @@ items](PLAYER-GUIDE.md#new-items)). *Without the mod:* the game draws the invisi
 them harder to hit (4 worse) and better at saving against a spell aimed at them, for whoever can't
 detect invisibility.
 
-![Cenna, a fighter-thief, in a fight in a temple: she hides in shadows and goes see-through, the floor showing through her; the label over a worshipper reads Backstab 2+ (95%), she backstabs him for 23 and turns solid again](docs/backstab-see-through.gif)
+![Cenna, a fighter-thief, in a fight in a temple: she hides in shadows and goes see-through, the floor showing through her; the label over a worshipper reads Backstab 2+ (95%), she backstabs him for 26 and turns solid again](docs/backstab-see-through.gif)
 
 *A backstab from hiding: Cenna goes see-through as she hides, and solid
 with the stab that gives her away.*
@@ -709,11 +709,15 @@ about the old tunnel there.
 
 ![The ssurran tribe's village by day: the party among the villagers, a hut and two tall bone totems beside them](docs/isles-village.png)
 
+- **The silt skimmer**: past the tunnel, a skimmer carries the party from isle to isle, and the trip is shown.
+
+![The silt skimmer on its way between the isles: the party and the Old Pilot on the deck under the sail, the tall wheels half sunk in the silt](docs/skimmer.png)
+
 - **When to go**: the way in is open as soon as the party can reach the Elven Slavers' area, but the fights are
   set for a party of about levels 7 to 10. Bring a good weapon of +2 or better: lesser ones can't hurt the foe
   that bars the tunnel.
-- **What is there**: new people, foes, treasure, and a set of armour to finish. Deeds earn experience as
-  well as fights. Some foes come back on a later visit, even after a win.
+- **What is there**: new people, foes, treasure, and a set of armour to finish. Chests, crates, jars, heaps of junk
+  and skeletons can be searched. Deeds earn experience as well as fights. Some foes come back on a later visit, even after a win.
 - **Day and night** matter there. The outpost's gate and the market keep to the day; other people and foes come
   only after dark (18:00 to 06:00).
 - **Resting**: there are safe fires at the camp in the Far Sands, by the lamp keeper in the tunnel (with jars
@@ -735,6 +739,8 @@ last chapter, and it opens once the party has won the game's last battle. A serf
 the sorcerer-king Tectuktitlay is back in his city, the crops around it have died in a night, and people there
 fall asleep and don't wake. He says how to get in. The party can also go without hearing him out.
 
+![The market of Draj by day: the party between rows of stalls with striped, green and purple awnings, two of the sellers standing beside them](docs/draj-market.png)
+
 - **The way in** is from below. In the sewers of Draj, look for a broken pipe that runs green with dye, and
   climb it to the market. The drain in the fields outside the city leads to the sewers, as it did when the party
   broke out. The arena, empty now, has a corridor down to the old slave pens.
@@ -753,6 +759,7 @@ fall asleep and don't wake. He says how to get in. The party can also go without
 - **Resting**: the sewers have a fire ring north of the Warren Chief (a wheel or the Tari guard opens a gate that is
   shut), and the great pyramid has two: in the jaguar keeper's room, and with the people who hide behind the kitchen. The market and the villa have none, though somebody
   in the villa has a spare bed for his friends.
+- **Searching**: as on the Isles, chests, jars and the like can hold a little something.
 - **Shops**: the Obsidian Smith, the Fruit Seller and the Cloak Seller, all in the market by day. The smith and
   the Cloak Seller each have two magic items.
 - **An obelisk** by the market's west wall has lost its gem. With the gem back, Llod's Rod travels there too.
