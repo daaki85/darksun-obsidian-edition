@@ -3081,6 +3081,11 @@
     "Pen freed": "draj-market.json",
     "Met Ylakez": "draj-market.json",
     "Sickness known": "draj-market.json",
+    "Ylakez dead": "draj-market.json",
+    "Cuetzal dead": "draj-market.json",
+    "Tlotipec dead": "draj-market.json",
+    "Xicotencatl dead": "draj-market.json",
+    "Grain asked": "draj-market.json",
     "Patriarch unmasked": "merchants-isle.json",
     "True bones": "fear-maze.json",
     "Basin done": "draj-pyramid.json"
@@ -4393,7 +4398,12 @@
           "answers": [
             {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
             {"text": "  People are starving. Open the stores!", "next": "open"},
-            {"text": "  Your daughter told us about you.", "next": "girl", "if": "Father known"},
+            {
+              "text": "  Your daughter told us about you.",
+              "next": "girl",
+              "if": "Father known",
+              "unless": "Ylakez dead"
+            },
             {"text": "We're going. Goodbye."}
           ]
         },
@@ -4561,7 +4571,12 @@
           "answers": [
             {"text": "  We have your tally.", "next": "tally", "if": "Tally"},
             {"text": "  People are starving. Open the stores!", "next": "open"},
-            {"text": "  Your daughter told us about you.", "next": "girl", "if": "Father known"},
+            {
+              "text": "  Your daughter told us about you.",
+              "next": "girl",
+              "if": "Father known",
+              "unless": "Ylakez dead"
+            },
             {"text": "We're going. Goodbye."}
           ]
         },
@@ -4683,6 +4698,7 @@
         "WIS": 13,
         "base WIS": 13
       },
+      "killed": {"actions": [{"set": "Cuetzal dead"}, {"set": "Cuetzal told"}]},
       "face": 89,
       "sight": {"range": 5, "unless": "Tally", "actions": [{"talk": true}]},
       "talk": [
@@ -4867,9 +4883,14 @@
       "talk": [
         {
           "text": "Out of my kitchen! Unless you can peel.",
-          "answers": [{"text": "  Whose kitchen is this?", "next": "who"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Whose kitchen is this?", "next": "who", "unless": "Ydris dead"},
+            {"text": "  Whose kitchen is this?", "next": "who-was", "if": "Ydris dead"},
+            {"text": "Goodbye."}
+          ]
         },
-        {"id": "who", "text": "Mine! The house is Ydris's. The kitchen's mine."}
+        {"id": "who", "text": "Mine! The house is Ydris's. The kitchen's mine."},
+        {"id": "who-was", "text": "Mine! The house was Ydris's. The kitchen was always mine."}
       ],
       "gear": {},
       "caught": {"actions": [{"say": "That hand's going in the pot, thief!"}]}
@@ -4904,11 +4925,19 @@
         {
           "id": "cup",
           "text": "I can move a cup without touching it! Watch. Watch.... It won't go today. But I can!",
-          "answers": [{"text": "  Who taught you that?", "next": "who"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who taught you that?", "next": "who", "unless": "Tlotipec dead"},
+            {"text": "  Who taught you that?", "next": "who-was", "if": "Tlotipec dead"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "who",
           "text": "An old man. He comes after dark, to the room past the guards' beds. Don't tell anyone!"
+        },
+        {
+          "id": "who-was",
+          "text": "An old man. He used to come after dark, to the room past the guards' beds. I'm still waiting for him."
         }
       ],
       "gear": {},
@@ -4947,13 +4976,14 @@
         "psp": 145,
         "max psp": 145
       },
+      "killed": {"actions": [{"set": "Tlotipec dead"}]},
       "face": "tlotipec",
       "sight": {"range": 6, "unless": "Met Tlotipec", "actions": [{"talk": true}]},
       "talk": [
         {
           "text": "The man at the temple gate knows about you now. He comes after dark. Go quietly.",
           "if": "Tlotipec vouches",
-          "unless": ["Keeper inside", "Basin done"],
+          "unless": ["Keeper inside", "Basin done", "Xicotencatl dead"],
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -4984,7 +5014,12 @@
           "text": "Tlotipec. I was born in this house. I sold slaves for it, too. Now I teach them.",
           "answers": [
             {"text": "  What do you teach them?", "next": "school"},
-            {"text": "  Does Ydris know you're here?", "next": "own", "if": "Met Ydris"},
+            {
+              "text": "  Does Ydris know you're here?",
+              "next": "own",
+              "if": "Met Ydris",
+              "unless": "Ydris dead"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -4992,7 +5027,12 @@
           "id": "school",
           "text": "The Way. Nobody can put a chain on your mind.",
           "answers": [
-            {"text": "  Does Ydris know you're here?", "next": "own", "if": "Met Ydris"},
+            {
+              "text": "  Does Ydris know you're here?",
+              "next": "own",
+              "if": "Met Ydris",
+              "unless": "Ydris dead"
+            },
             {
               "text": "  People fall asleep and don't wake up.",
               "next": "sleep",
@@ -5020,12 +5060,16 @@
           "id": "sleep",
           "text": "I've looked into their minds. They aren't sick. Something is emptying them, and it's in the pyramid.",
           "answers": [
-            {"text": "  We'll stop it.", "next": "vouch", "unless": ["Met Xicotencatl", "Keeper inside"]},
+            {
+              "text": "  We'll stop it.",
+              "next": "vouch",
+              "unless": ["Met Xicotencatl", "Keeper inside", "Xicotencatl dead"]
+            },
             {
               "text": "  The man at the temple gate won't let us in.",
               "next": "known",
               "if": "Met Xicotencatl",
-              "unless": ["Keeper inside", "Pen freed"]
+              "unless": ["Keeper inside", "Pen freed", "Xicotencatl dead"]
             },
             {"text": "Goodbye."}
           ]
@@ -5177,8 +5221,22 @@
       "chance": 100,
       "group": "Count"
     },
-    {"visit": "Office roll", "every": true, "if": {"hour": [6, 18]}, "chance": 100, "group": "Office"},
-    {"visit": "School roll", "every": true, "if": {"hour": [18, 6]}, "chance": 100, "group": "School"},
+    {
+      "visit": "Office roll",
+      "every": true,
+      "if": {"hour": [6, 18]},
+      "chance": 100,
+      "group": "Office",
+      "unless": "Cuetzal dead"
+    },
+    {
+      "visit": "School roll",
+      "every": true,
+      "if": {"hour": [18, 6]},
+      "chance": 100,
+      "group": "School",
+      "unless": "Tlotipec dead"
+    },
     {
       "visit": "Watch roll 2",
       "every": true,

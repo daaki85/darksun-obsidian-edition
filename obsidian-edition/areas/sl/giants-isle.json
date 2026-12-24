@@ -5984,12 +5984,16 @@
     "Shoal roll": {"number": 187, "bit": 0},
     "Chief called": {"number": 187, "bit": 1},
     "Camp roused": {"number": 187, "bit": 2},
-    "Chief struck": {"number": 187, "bit": 3}
+    "Chief struck": {"number": 187, "bit": 3},
+    "Gardener dead": {"number": 187, "bit": 4},
+    "Bloom taken": {"number": 187, "bit": 5},
+    "Cove cleared": {"number": 187, "bit": 6}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
     "Relic given": "merchants-isle.json",
     "Flower wanted": "druids-isle.json",
+    "Watcher dead": "collapsed-tunnel.json",
     "Helm asked": "druids-isle.json",
     "Promised": "collapsed-tunnel.json",
     "Skimmer to the Druid": "merchants-isle.json",
@@ -6208,6 +6212,13 @@
                 },
                 {"money": 800}
               ]
+            }
+          },
+          {
+            "when": {
+              "if": ["Cove fight", {"gone": "Spawn"}],
+              "unless": "Cove cleared",
+              "actions": [{"set": "Cove cleared"}]
             }
           }
         ]
@@ -6566,9 +6577,19 @@
           "text": "You again? Mind your feet! That stem has to grow back.",
           "if": "Flower cut",
           "answers": [
-            {"text": "  His lamp never went out.", "if": "Promised", "unless": "Met the brother", "next": 5},
+            {
+              "text": "  His lamp never went out.",
+              "if": "Promised",
+              "unless": ["Met the brother", "Watcher dead"],
+              "next": 5
+            },
             {"text": "  How do we stop the shapechangers?", "next": 9},
-            {"text": "  Any word for your brother?", "if": "Met the brother", "next": 7},
+            {
+              "text": "  Any word for your brother?",
+              "if": "Met the brother",
+              "next": 7,
+              "unless": "Watcher dead"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -6578,14 +6599,14 @@
           "answers": [
             {"text": "  A boy's been bitten. We need the flower.", "next": 8},
             {"text": "  What happened to your bell?", "next": 6},
-            {"text": "  Any word for your brother?", "next": 7},
+            {"text": "  Any word for your brother?", "next": 7, "unless": "Watcher dead"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Stop staring. The lamp keeper's my twin, you big fools! Did he send you?",
           "answers": [
-            {"text": "  His lamp never went out.", "if": "Promised", "next": 5},
+            {"text": "  His lamp never went out.", "if": "Promised", "unless": "Watcher dead", "next": 5},
             {"text": "  Maybe you're a shapechanger.", "next": 4},
             {"text": "  A boy's been bitten. We need the flower.", "next": 8},
             {"text": "Goodbye."}
@@ -6594,7 +6615,12 @@
         {
           "text": "Do they pull weeds all day? Ask the chief who I am. He's known me since he was only as big as a hut.",
           "answers": [
-            {"text": "  Your brother says his lamp is still lit.", "if": "Promised", "next": 5},
+            {
+              "text": "  Your brother says his lamp is still lit.",
+              "if": "Promised",
+              "unless": "Watcher dead",
+              "next": 5
+            },
             {"text": "  A boy's been bitten. We need the flower.", "next": 8},
             {"text": "Goodbye."}
           ]
@@ -6604,7 +6630,7 @@
           "actions": [{"set": "Met the brother"}],
           "answers": [
             {"text": "  A boy's been bitten. We need the flower.", "unless": "Flower cut", "next": 8},
-            {"text": "  Any word for him?", "next": 7},
+            {"text": "  Any word for him?", "next": 7, "unless": "Watcher dead"},
             {"text": "Goodbye."}
           ]
         },
@@ -6658,7 +6684,8 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "There's nothing in there but thorns, you big fool!"}]}
+      "caught": {"actions": [{"say": "There's nothing in there but thorns, you big fool!"}]},
+      "killed": {"actions": [{"set": "Gardener dead"}, {"set": "Camp roused"}]}
     },
     {
       "at": [808, 360, {"art": "grey-isles/halfling-bloom"}],
@@ -6668,7 +6695,15 @@
             "when": {
               "if": "Flower cut",
               "actions": [{"message": "A new bud is showing on the cut stem."}],
-              "else": [{"message": "One small flower grows here, with a bed all to itself."}]
+              "else": [
+                {
+                  "when": {
+                    "if": "Bloom taken",
+                    "actions": [{"message": "A new bud is showing on the cut stem."}],
+                    "else": [{"message": "One small flower grows here, with a bed all to itself."}]
+                  }
+                }
+              ]
             }
           }
         ]
@@ -6822,6 +6857,30 @@
         {"message": "The ground shakes. Four giants come down on you with their clubs up!"},
         {"ambush": "Guards"}
       ]
+    },
+    {
+      "rect": [47, 21, 7, 5],
+      "if": "Gardener dead",
+      "unless": ["Flower cut", "Bloom taken"],
+      "actions": [
+        {"give": {"item": "bloom"}},
+        {
+          "when": {
+            "if": {"has": {"item": "bloom"}},
+            "actions": [
+              {"set": "Bloom taken"},
+              {"toggle": [50, 22]},
+              {"message": "You cut the stem gently and pack the flower in moss from the bed."}
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [103, 36, 1, 8],
+      "if": ["Cove fight", {"gone": "Spawn"}],
+      "unless": "Cove cleared",
+      "actions": [{"set": "Cove cleared"}]
     },
     {
       "rect": [103, 36, 1, 8],

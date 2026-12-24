@@ -856,6 +856,7 @@ class Story:
         self.bound = {}  # ... and the stats laid over those when the face-binder holds it (reveal-bound)
         self.forms = {}  # (figure or form, disguise) -> the object made for it, shared by every reveal
         self.talk_face = None  # the speaker's portrait while a talk is built (messages restore it)
+        self.dying = None  # whose "killed" is being built: a fight it starts is the others'
         self.members = []  # member tests waiting for condition() to walk the party
         self.search_gives = []
         self.gifts = {}
@@ -1128,16 +1129,23 @@ class Story:
 
     def fight(self, script, group, called=()):
         """Everyone of GROUP turns on the party, and whoever of CALLED is still here with them. All of
-        them in one go: 35h starts the fight, and a second one after it calls nobody (played, 2026-12-22)."""
+        them in one go: 35h starts the fight, and a second one after it calls nobody (played, 2026-12-22).
+        Without a GROUP the fight starts only if somebody CALLED is here."""
         def turn(obj):
             command(script, 0x22, 18, -obj, self.foe, 0)
             command(script, 0x08, -obj)
 
         for obj in group:
             turn(obj)
+        def here(objects):
+            return "expr", ["(", *absent(objects), ")", "==", number(0)]
+
         for obj in called:
-            script.when(("expr", ["(", *absent([obj]), ")", "==", number(0)]), lambda obj=obj: turn(obj))
-        command(script, 0x35)
+            script.when(here([obj]), lambda obj=obj: turn(obj))
+        if group:
+            command(script, 0x35)
+        else:
+            script.when(here(called), lambda: command(script, 0x35))
 
     def members_of(self, name):
         if name not in self.groups:
@@ -1363,7 +1371,13 @@ class Story:
                 else:
                     if not group:
                         raise ValueError("Name who fights")
-                    self.fight(script, sides[0], [obj for side in sides[1:] for obj in side])
+                    if self.dying:  # (the one just killed doesn't fight, nor do those who died before)
+                        others = [obj for obj in group if obj != self.dying]
+                        if not others:
+                            raise ValueError("Name others to fight once this one is killed")
+                        self.fight(script, [], others)
+                    else:
+                        self.fight(script, sides[0], [obj for side in sides[1:] for obj in side])
             elif key in ("unblock", "block"):
                 # Open or shut a square for walking and sight, as the Sewers' secret door
                 # (SL GPL 137: 11 and 13 open, 10 and 12 shut). The save keeps the change.
@@ -1886,7 +1900,12 @@ class Story:
             keys(node, "if unless actions")
             if not node.get("actions"):
                 raise ValueError(f"Give {name} an action")
-            return lambda: self.guarded(script, node, lambda: self.actions(script, node, obj))
+
+            def run():
+                self.dying = obj if name == "killed" else None
+                self.guarded(script, node, lambda: self.actions(script, node, obj))
+                self.dying = None
+            return run
 
         attacked, caught, killed = react("attacked"), react("caught"), react("killed")
         if caught:

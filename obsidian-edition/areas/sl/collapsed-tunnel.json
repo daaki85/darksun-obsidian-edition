@@ -10,6 +10,7 @@
   "flags": {
     "Night": 149,
     "At the lamps": {"number": 152, "bit": 0},
+    "Watcher dead": {"number": 152, "bit": 12},
     "At the sign": {"number": 152, "bit": 1},
     "Paving": {"number": 152, "bit": 2},
     "Stone stirred": {"number": 152, "bit": 3},
@@ -24,7 +25,7 @@
     "Saw the sledge": {"number": 152, "bit": 11}
   },
   "encounter": {"visit": "Hunt roll", "ready": "Hunt ready", "repeat_after": "Stone", "chance": 35, "group": "Hunters"},
-  "external": ["Night"],
+  "external": ["Night", "Watcher dead"],
   "night flag": "Night",
   "arrivals": [[14, 94], [108, 27]],
   "tiles": [
@@ -3342,7 +3343,7 @@
         {
           "text": "Well? Did you find my brother, or did you just come back to stare?",
           "if": ["Stone stirred", "Brother's word"],
-          "unless": "Watcher told",
+          "unless": ["Watcher told", "Gardener dead"],
           "answers": [{"text": "  He says he's growing flowers.", "next": 20}, {"text": "Goodbye."}]
         },
         {
@@ -3482,7 +3483,7 @@
               "text": "  You can have it. What do you see?",
               "next": 27,
               "if": "Crawlway open",
-              "unless": "Watcher told",
+              "unless": ["Watcher told", "Gardener dead"],
               "actions": [
                 {"take": 1601},
                 {"message": "The Dreaming Eye floats out of your hand and hangs over the Watcher's lamp."},
@@ -3494,6 +3495,18 @@
               "text": "  You can have it. What do you see?",
               "next": 28,
               "if": ["Crawlway open", "Watcher told"],
+              "unless": "Gardener dead",
+              "actions": [
+                {"take": 1601},
+                {"message": "The Dreaming Eye floats out of your hand and hangs over the Watcher's lamp."},
+                {"message": "The party gains 1,500 experience points!"},
+                {"xp": 1500}
+              ]
+            },
+            {
+              "text": "  You can have it. What do you see?",
+              "next": 24,
+              "if": ["Crawlway open", "Gardener dead"],
               "actions": [
                 {"take": 1601},
                 {"message": "The Dreaming Eye floats out of your hand and hangs over the Watcher's lamp."},
@@ -3518,7 +3531,8 @@
         {"text": "My brother! He's got dirt up to his elbows. What's he digging for?"},
         {"text": "There's my brother, shouting at his flowers! He used to talk to me like that."}
       ],
-      "caught": {"actions": [{"say": "You call that sneaking? I heard your boots, big folk!"}]}
+      "caught": {"actions": [{"say": "You call that sneaking? I heard your boots, big folk!"}]},
+      "killed": {"actions": [{"set": "Watcher dead"}]}
     },
     {
       "at": [752, 1264, {"art": "grey-isles/crate"}],
@@ -3896,7 +3910,12 @@
   ],
   "remap tiles": true,
   "counters": {"Lamps": 160},
-  "shared": {"Found Toma": "cliff.json", "Brother's word": "giants-isle.json", "Watcher told": "giants-isle.json"},
+  "shared": {
+    "Found Toma": "cliff.json",
+    "Brother's word": "giants-isle.json",
+    "Watcher told": "giants-isle.json",
+    "Gardener dead": "giants-isle.json"
+  },
   "shadows": {
     "walls": true,
     "paint": [

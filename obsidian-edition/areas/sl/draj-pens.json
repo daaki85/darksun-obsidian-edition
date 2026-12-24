@@ -13,6 +13,10 @@
     [null,[704,720,0,14,-29]], [null,[800,560,0,14,-90]]
   ],
   "shared": {
+    "Izel dead": "draj-market.json",
+    "Cell seen": "draj-market.json",
+    "Four got out": "draj-market.json",
+    "Cell hurt": "draj-market.json",
     "Pens roll": "draj-market.json",
     "Old master roll": "draj-market.json",
     "Pens key": "draj-market.json",
@@ -95,8 +99,14 @@
         "INT": 9
       },
       "face": "pens-captive",
+      "killed": {"actions": [{"set": "Cell hurt"}]},
       "sight": {"range": 4, "actions": [{"talk": true}]},
       "talk": [
+        {
+          "text": "Guards! Help! I never thought I'd yell that!",
+          "if": "Cell hurt",
+          "answers": [{"text": "Goodbye."}]
+        },
         {
           "text": "You've got the key! Me first! No, him first. He can hardly stand.",
           "if": "Pens key",
@@ -106,7 +116,8 @@
           ]
         },
         {
-          "text": "It's you! You got out! We thought you'd be dead by now. We're chained up, see?",
+          "text": "Well? Did you get the key?",
+          "if": "Cell seen",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -120,8 +131,29 @@
               "next": "new-key-dead",
               "if": ["Izel has letter", "Old master dead"]
             },
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You're not guards! Can you get us out? We're chained up, see?",
+          "actions": [{"set": "Cell seen"}],
+          "answers": [
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -129,8 +161,8 @@
           "id": "key",
           "text": "The templar. He's in the guard room, on the other side of this wall.",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -138,8 +170,8 @@
           "id": "new-key",
           "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -147,14 +179,14 @@
           "id": "new-key-dead",
           "text": "The new templar has it. You'll find her at her post, up by the temple.",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "others",
-          "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
+          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -173,7 +205,7 @@
         },
         {
           "id": "since",
-          "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "text": "We're the last four. A dozen went up to the pyramid every day, until we all heard that scream.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -205,7 +237,7 @@
         }
       ],
       "gear": {},
-      "caught": {"actions": [{"say": "I shared my water with you! I should've let you go thirsty!"}]}
+      "caught": {"actions": [{"say": "I'm in chains, and you're robbing me?! I thought you came to help!"}]}
     },
     {
       "at": [960, 720, 126],
@@ -230,7 +262,13 @@
         "INT": 9
       },
       "face": "pens-captive",
+      "killed": {"actions": [{"set": "Cell hurt"}]},
       "talk": [
+        {
+          "text": "We're chained up! What did you think we were going to do to you?!",
+          "if": "Cell hurt",
+          "answers": [{"text": "Goodbye."}]
+        },
         {
           "text": "Is that the key? Quick, before anybody comes!",
           "if": "Pens key",
@@ -240,7 +278,8 @@
           ]
         },
         {
-          "text": "You're the ones who got out! They whipped every guard in here for it. We cheered, very quietly.",
+          "text": "You know the way out. All we need is the key.",
+          "if": "Four got out",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -254,8 +293,29 @@
               "next": "new-key-dead",
               "if": ["Izel has letter", "Old master dead"]
             },
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Don't get us killed! The guards say some slaves got out before we came. Everybody else died for it.",
+          "answers": [
+            {"text": "  That was us.", "next": "us"},
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -263,8 +323,8 @@
           "id": "key",
           "text": "The templar. He's in the guard room, on the other side of this wall.",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -272,8 +332,8 @@
           "id": "new-key",
           "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -281,14 +341,14 @@
           "id": "new-key-dead",
           "text": "The new templar has it. You'll find her at her post, up by the temple.",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "others",
-          "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
+          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -307,7 +367,7 @@
         },
         {
           "id": "since",
-          "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "text": "We're the last four. A dozen went up to the pyramid every day, until we all heard that scream.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -321,6 +381,28 @@
               "next": "new-key-dead",
               "if": ["Izel has letter", "Old master dead"]
             },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "us",
+          "text": "Then you know the way out! Take us with you!",
+          "actions": [{"set": "Four got out"}],
+          "answers": [
+            {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
+            {
+              "text": "  Who has the key?",
+              "next": "new-key",
+              "unless": "Old master dead",
+              "if": "Izel has letter"
+            },
+            {
+              "text": "  Who has the key?",
+              "next": "new-key-dead",
+              "if": ["Izel has letter", "Old master dead"]
+            },
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -339,7 +421,7 @@
         }
       ],
       "gear": {},
-      "caught": {"actions": [{"say": "We thought you were dead! Now you come back, and you rob us?!"}]}
+      "caught": {"actions": [{"say": "The guards got here before you! They took my sandals the first day!"}]}
     },
     {
       "at": [960, 752, 190],
@@ -364,7 +446,9 @@
         "INT": 9
       },
       "face": "pens-captive",
+      "killed": {"actions": [{"set": "Cell hurt"}]},
       "talk": [
+        {"text": "Am I next? I can't even run.", "if": "Cell hurt", "answers": [{"text": "Goodbye."}]},
         {
           "text": "Do the others first. I can't even stand.",
           "if": "Pens key",
@@ -388,8 +472,8 @@
               "next": "new-key-dead",
               "if": ["Izel has letter", "Old master dead"]
             },
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -397,8 +481,8 @@
           "id": "key",
           "text": "The templar. He's in the guard room, on the other side of this wall.",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -406,8 +490,8 @@
           "id": "new-key",
           "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -415,14 +499,14 @@
           "id": "new-key-dead",
           "text": "The new templar has it. You'll find her at her post, up by the temple.",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "others",
-          "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
+          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -441,7 +525,7 @@
         },
         {
           "id": "since",
-          "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "text": "We're the last four. A dozen went up to the pyramid every day, until we all heard that scream.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -473,7 +557,7 @@
         }
       ],
       "gear": {},
-      "caught": {"actions": [{"say": "I've been in chains since you left! What could I have?"}]}
+      "caught": {"actions": [{"say": "Is that a hand in my shirt? If you find any bread in there, we'll split it."}]}
     },
     {
       "at": [928, 704, 127],
@@ -498,7 +582,13 @@
         "INT": 9
       },
       "face": "pens-captive",
+      "killed": {"actions": [{"set": "Cell hurt"}]},
       "talk": [
+        {
+          "text": "Keep your hands off my lock! I'll get it open myself!",
+          "if": "Cell hurt",
+          "answers": [{"text": "Goodbye."}]
+        },
         {
           "text": "Here! This foot! Get the chain off!",
           "if": "Pens key",
@@ -508,7 +598,7 @@
           ]
         },
         {
-          "text": "The guards put a new lock on my foot after you left. It's a good one, too.",
+          "text": "This is a good lock. I've tried it with a bone, a spoon and my teeth.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -522,8 +612,8 @@
               "next": "new-key-dead",
               "if": ["Izel has letter", "Old master dead"]
             },
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -531,8 +621,8 @@
           "id": "key",
           "text": "The templar. He's in the guard room, on the other side of this wall.",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -540,8 +630,8 @@
           "id": "new-key",
           "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -549,14 +639,14 @@
           "id": "new-key-dead",
           "text": "The new templar has it. You'll find her at her post, up by the temple.",
           "answers": [
-            {"text": "  Where are all the others?", "next": "others", "unless": "Basin done"},
-            {"text": "  Where are all the others?", "next": "since", "if": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
+            {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "others",
-          "text": "Tectuktitlay has them. Every day they take a dozen of us up to the pyramid. We're the last four.",
+          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -575,7 +665,7 @@
         },
         {
           "id": "since",
-          "text": "Tectuktitlay has them. They took a dozen of us every day, until that scream. We're the last four.",
+          "text": "We're the last four. A dozen went up to the pyramid every day, until we all heard that scream.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -660,6 +750,12 @@
           "text": "You killed the templar? Take the four in the cell. Take whoever you want. I'm going home.",
           "actions": [{"leave": "Pens guards"}],
           "if": "Old master dead"
+        },
+        {
+          "text": "The new templar's dead, and nobody tells us anything. Go on through.",
+          "if": ["Izel has letter", "Izel dead"],
+          "actions": [{"set": "Pens passed"}],
+          "answers": [{"text": "Goodbye."}]
         },
         {
           "text": "The new templar told us to let you through. She never yells. That's worse.",
@@ -1312,6 +1408,7 @@
         {"id": "next", "text": "I know! He asked me for my blanket. Me!", "answers": [{"text": "Goodbye."}]}
       ],
       "face": 5,
+      "killed": {"actions": [{"clear": "Kurzak spared"}, {"clear": "Kurzak has keys"}, {"clear": "Met Kurzak"}]},
       "caught": {"actions": [{"say": "Come closer. My teeth aren't in chains!"}]}
     },
     {
@@ -1350,6 +1447,7 @@
         }
       ],
       "face": 5,
+      "killed": {"actions": [{"clear": "Kurzak spared"}, {"clear": "Kurzak has keys"}, {"clear": "Met Kurzak"}]},
       "caught": {"actions": [{"say": "After my keys, are you? Come here!"}, {"fight": ["Kurzak", "Pens guards"]}]}
     }
   ],
@@ -1399,7 +1497,7 @@
       "if": {"fact": 138},
       "chance": 100,
       "group": "Old captives",
-      "unless": "Old pens freed"
+      "unless": ["Old pens freed", "Cell hurt"]
     },
     {
       "visit": "Guards roll",

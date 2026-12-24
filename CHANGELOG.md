@@ -448,6 +448,15 @@ Toma and the Cliff took it for delivered; they go by what Hadra was told now. To
 he has said his name, isn't asked for it again. **Dev**: a line of a talk can hold 20
 answers, eight showing at once (`areastory.most_shown`); a quest's `turns` says how else it ended (`quests.py`).
 
+**The dead of Draj stay dead** (Shattered Lands, branch `claude/draj-deaths`, issues #1489 and #1490). **Fixed**: whoever the party
+killed in Draj was back on the next visit, and others spoke of them as alive: Ylakez's messenger asked after her and the party could
+say that she was fine, and Tlotipec wondered whether a slain Ydris knew where he was. Fifteen people and three pens of captives are
+remembered now, with lines for it (Daaki's yes), and a quest that hung on one of them closes in the Journal with a word on why. The
+Alliance's wizards fight back when one of them falls at the first blow. The four captives in the old pens no longer remember the
+party's escape: the Trustee says that everybody else there was killed. **New: the layouts**: `fight` in `killed` calls only those still
+here ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
+**Dev**: `test_draj_deaths.py`.
+
 **The Isles' quests close in any order** (Shattered Lands, branch `claude/isles-quest-order`, issues #1453, #1454, #1456, #1458 and
 #1459). **Fixed**: the matriarch's daughter, killed at the outpost, came back as the messenger; a house guard brings the plea then.
 The sister heard her brother's message from a party that had never spoken to him. With the bloom taken first, the Old Gardener could

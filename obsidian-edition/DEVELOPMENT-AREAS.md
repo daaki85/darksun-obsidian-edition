@@ -1269,7 +1269,19 @@ and `actions`.
 | **First sight** | `"sight":{"range":7,"unless":"Hailed","actions":[...]}` | Once a visit, when the party comes within `range` squares (1 to 20, 5 if omitted). Not during a fight. A creature that attacks on sight cannot have it. |
 | **When attacked** | `"attacked":{...}` | At each blow aimed at the creature, a miss too, that leaves it standing (played, 2026-12-22). |
 | **Catching a thief** | `"caught":{...}` | When a pick of its pockets fails, in place of `attacked`. The fight starts by itself. Without this key, `attacked` runs. |
-| **When killed** | `"killed":{...}` | When a blow takes it out of the fight. |
+| **When killed** | `"killed":{...}` | When a blow or a spell aimed at it takes it out of the fight. |
+
+The game runs the script at the end of an attack (Shattered Lands' file 58550h) and after each target of a hostile spell or
+power (755A2h). Nothing else runs it: not a cloud, a wall of fire or poison. A fight that ends inside the attack is
+missed too: when the Obsidian Chatkcha +1 kills the last foe, its Produce Fire ends the fight and clears the dead away before the script's turn (played
+three times, 2026-12-24).
+
+A `fight` in `killed` calls everybody else in its groups who is still here, never the one killed, and starts nothing when
+nobody is left. A creature that falls at the first blow never runs `attacked`, so give a group that should fight for its weakest
+both (Draj's sick wizards). `killed` with nobody else named to fight is refused.
+
+An `every` encounter puts back the dead as well. To keep somebody dead, set a flag in `killed` and name it in the
+encounter's `unless`.
 
 `{"unless":"Hailed","actions":[{"set":"Hailed"},{"say":"You there!"},{"talk":true}]}`
 on `sight` makes a guard call the party over once and for all.
@@ -1445,7 +1457,7 @@ using a save.
 
 Until 2026-12-22 the counter rose at every blow (seen in the [tunnel
 playtest](../playtest/logs/2026-12-20-isles-review.md#why-the-crossing-has-its-own-flag)).
-A death that no blow brings may still go uncounted, so end a story fight with
+A death that neither a blow nor an aimed spell brings [goes uncounted](#creatures-that-see-are-attacked-catch-a-thief-or-are-killed), so end a story fight with
 `gone`. For a fight that should start once, set a flag on the walk trigger
 before `fight` and guard the trigger with `unless` that flag.
 

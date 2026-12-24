@@ -2795,7 +2795,7 @@
       "at": [1040, 1280, {"art": "grey-isles/salt-trader", "base": 118, "stats": {"name": "Salt Trader"}}],
       "mood": "talk",
       "face": "maze-trader",
-      "group": "Real",
+      "group": "Real trader",
       "talk": [
         {
           "text": "Those things in the hall, are they dead? We thought you were more of them.",
@@ -2804,10 +2804,48 @@
             {
               "text": "  Up the stair! Quick!",
               "actions": [
-                {"message": "Three people run for the stair. None of them looks back."},
-                {"message": "The party gains 1,000 experience points!"},
-                {"xp": 1000},
-                {"leave": "Real"}
+                {
+                  "when": {
+                    "if": {"gone": "Real hauler"},
+                    "actions": [
+                      {
+                        "when": {
+                          "if": {"gone": "Real guard"},
+                          "actions": [
+                            {"message": "The salt trader runs for the stair alone and doesn't look back."},
+                            {"message": "The party gains 350 experience points!"},
+                            {"xp": 350}
+                          ],
+                          "else": [
+                            {"message": "The two prisoners run for the stair. Neither of them looks back."},
+                            {"message": "The party gains 700 experience points!"},
+                            {"xp": 700}
+                          ]
+                        }
+                      }
+                    ],
+                    "else": [
+                      {
+                        "when": {
+                          "if": {"gone": "Real guard"},
+                          "actions": [
+                            {"message": "The two prisoners run for the stair. Neither of them looks back."},
+                            {"message": "The party gains 700 experience points!"},
+                            {"xp": 700}
+                          ],
+                          "else": [
+                            {"message": "Three people run for the stair. None of them looks back."},
+                            {"message": "The party gains 1,000 experience points!"},
+                            {"xp": 1000}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {"leave": "Real trader"},
+                {"leave": "Real hauler"},
+                {"leave": "Real guard"}
               ]
             },
             {"text": "Goodbye."}
@@ -2821,7 +2859,7 @@
       "at": [928, 1392, {"art": "grey-isles/survivor-well", "base": 114, "stats": {"name": "Salt Hauler"}}],
       "mood": "talk",
       "face": "salt-hauler",
-      "group": "Real",
+      "group": "Real hauler",
       "talk": [
         {
           "text": "Are the shapechangers dead? One of them had my brother's face.",
@@ -2830,10 +2868,48 @@
             {
               "text": "  Up the stair! Quick!",
               "actions": [
-                {"message": "Three people run for the stair. None of them looks back."},
-                {"message": "The party gains 1,000 experience points!"},
-                {"xp": 1000},
-                {"leave": "Real"}
+                {
+                  "when": {
+                    "if": {"gone": "Real trader"},
+                    "actions": [
+                      {
+                        "when": {
+                          "if": {"gone": "Real guard"},
+                          "actions": [
+                            {"message": "The salt hauler runs for the stair alone and doesn't look back."},
+                            {"message": "The party gains 350 experience points!"},
+                            {"xp": 350}
+                          ],
+                          "else": [
+                            {"message": "The two prisoners run for the stair. Neither of them looks back."},
+                            {"message": "The party gains 700 experience points!"},
+                            {"xp": 700}
+                          ]
+                        }
+                      }
+                    ],
+                    "else": [
+                      {
+                        "when": {
+                          "if": {"gone": "Real guard"},
+                          "actions": [
+                            {"message": "The two prisoners run for the stair. Neither of them looks back."},
+                            {"message": "The party gains 700 experience points!"},
+                            {"xp": 700}
+                          ],
+                          "else": [
+                            {"message": "Three people run for the stair. None of them looks back."},
+                            {"message": "The party gains 1,000 experience points!"},
+                            {"xp": 1000}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {"leave": "Real trader"},
+                {"leave": "Real hauler"},
+                {"leave": "Real guard"}
               ]
             },
             {"text": "Goodbye."}
@@ -2858,7 +2934,7 @@
       ],
       "mood": "talk",
       "face": "guard",
-      "group": "Real",
+      "group": "Real guard",
       "talk": [
         {
           "text": "Is it over? I can walk. I can run, if you want me to!",
@@ -2867,10 +2943,48 @@
             {
               "text": "  Up the stair! Quick!",
               "actions": [
-                {"message": "Three people run for the stair. None of them looks back."},
-                {"message": "The party gains 1,000 experience points!"},
-                {"xp": 1000},
-                {"leave": "Real"}
+                {
+                  "when": {
+                    "if": {"gone": "Real trader"},
+                    "actions": [
+                      {
+                        "when": {
+                          "if": {"gone": "Real hauler"},
+                          "actions": [
+                            {"message": "The guard runs for the stair alone and doesn't look back."},
+                            {"message": "The party gains 350 experience points!"},
+                            {"xp": 350}
+                          ],
+                          "else": [
+                            {"message": "The two prisoners run for the stair. Neither of them looks back."},
+                            {"message": "The party gains 700 experience points!"},
+                            {"xp": 700}
+                          ]
+                        }
+                      }
+                    ],
+                    "else": [
+                      {
+                        "when": {
+                          "if": {"gone": "Real hauler"},
+                          "actions": [
+                            {"message": "The two prisoners run for the stair. Neither of them looks back."},
+                            {"message": "The party gains 700 experience points!"},
+                            {"xp": 700}
+                          ],
+                          "else": [
+                            {"message": "Three people run for the stair. None of them looks back."},
+                            {"message": "The party gains 1,000 experience points!"},
+                            {"xp": 1000}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {"leave": "Real trader"},
+                {"leave": "Real hauler"},
+                {"leave": "Real guard"}
               ]
             },
             {"text": "Goodbye."}
@@ -2987,7 +3101,8 @@
         }
       ],
       "loot": [{"item": "displacement-cloak"}],
-      "caught": {"actions": [{"say": "You want my purse? I want your face!"}]}
+      "caught": {"actions": [{"say": "You want my purse? I want your face!"}]},
+      "killed": {"unless": "Ruler fight", "actions": [{"set": "Ruler fight"}]}
     },
     {
       "at": [1616, 1248, {"art": "grey-isles/guard", "base": 105, "stats": {"name": "House Guard"}}],
