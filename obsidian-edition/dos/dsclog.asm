@@ -6205,7 +6205,7 @@ PK_UNDRAWN    equ 0xFE              ; (LV_HOVERED: neither a slot's lines nor th
 PK_PICK_TOP   equ (200 - 182) / 2   ;   weaponpages.PICK_HEIGHT 182)
 PK_GAME_SECOND equ 0xD0
 PK_GAME_INK   equ 0xD3              ; (dark grey)
-PK_PICK_SECOND equ 0xD0             ; (as the game has it)
+PK_PICK_SECOND equ 0xFE             ; (black, as most of the backdrop there; the game's D0h, dark grey, showed on it)
 PK_PICK_INK   equ 0xD9              ; (near-white: 234, 234, 234)
 probe_pk_count:
         mov dx, ax
@@ -8859,13 +8859,17 @@ pk_hover:
         call lv_title_of
         push ax
         jmp .draw
-.slot:  push cs
-        xor ah, ah
+.slot:  xor ah, ah
         call pk_word
         mov si, ax
-        call ef_kind_text
-        lea ax, [si + 2]        ; (the kinds' names begin with two spaces)
+        push es
+        call ef_kind_at         ; (where it stands, not a copy: the game rubs a name out by drawing
+        mov ax, es              ;   it again from its address, so a copy the next name had
+        pop es                  ;   overwritten left the old one on the screen)
         push ax
+        inc si                  ; (the kinds' names begin with two spaces)
+        inc si
+        push si
         push cs
         push dx
 .draw:  push dword (PK_PICK_SECOND << 16) | 0xFE
@@ -10444,8 +10448,8 @@ ef_skills    dw .s0, .s1, .s2, lv_expert
 .s0     db 'SPECIALIZED IN', 0
 .s1     db 'MASTER OF', 0
 .s2     db 'GRAND MASTER OF', 0
-; EF_KIND_TEXT: CS:SI the name of kind SI (EF_KINDS', one after another, the tail's: copied to
-; EF_KIND_NAME, at most EF_KIND_ROOM - 1 letters, the longest 16). Others kept.
+; EF_KIND_TEXT: CS:SI the name of kind SI (EF_KIND_AT's, copied to EF_KIND_NAME, at most
+; EF_KIND_ROOM - 1 letters, the longest 16). Others kept.
 EF_KIND_ROOM equ 18
 ef_kind_name times EF_KIND_ROOM db 0
 ef_kind_text:
@@ -10453,15 +10457,8 @@ ef_kind_text:
         push cx
         push di
         push es
-        mov cx, si
-        mov es, [cs:tail_seg]
-        mov si, ef_kinds
-        jcxz .copy
-.z:     inc si
-        cmp byte [es:si - 1], 0
-        jne .z
-        loop .z
-.copy:  mov di, ef_kind_name
+        call ef_kind_at
+        mov di, ef_kind_name
         mov cx, EF_KIND_ROOM - 1
 .c:     mov al, [es:si]
         mov [cs:di], al
@@ -10476,6 +10473,19 @@ ef_kind_text:
         pop cx
         pop ax
         ret
+
+; EF_KIND_AT: ES:SI the name of kind SI where it stands (the tail's EF_KINDS, one after another).
+; Changes CX.
+ef_kind_at:
+        mov cx, si
+        mov es, [cs:tail_seg]
+        mov si, ef_kinds
+        jcxz .ret
+.z:     inc si
+        cmp byte [es:si - 1], 0
+        jne .z
+        loop .z
+.ret:   ret
 
 ; PLAIN_TYPE: SI an item type of kind SI (from 0): the first KIND_OF_TYPE has of it, as good as any
 ; for SPEC_OF_SHEET, which goes by its kind (SPEC_KIND). Others kept.

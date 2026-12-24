@@ -5,7 +5,7 @@ import struct
 import unittest
 
 from test_dsclog_drawing import ASM, TSR, SS, Uc, build
-from dsloader import weaponpages as wp
+from dsloader import specialize, weaponpages as wp
 
 
 @unittest.skipUnless(Uc and shutil.which("nasm"), "needs nasm and unicorn")
@@ -20,8 +20,8 @@ class WeaponGridTests(unittest.TestCase):
                 mu.mem_map(0, 0x100000)
                 base = TSR * 16
                 mu.mem_write(base, exe[struct.unpack_from("<H", exe, 8)[0] * 16:])
-                def run(name, stop=0xfff0):
-                    for reg, val in dict(cs=TSR, ds=SS, es=SS, ss=SS, esp=0x800, ebp=0x900, ebx=0x200, eax=0).items():
+                def run(name, stop=0xfff0, eax=0):
+                    for reg, val in dict(cs=TSR, ds=SS, es=SS, ss=SS, esp=0x800, ebp=0x900, ebx=0x200, eax=eax).items():
                         mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), val)
                     mu.mem_write(SS * 16 + 0x800, struct.pack("<HHH", stop, TSR, 2))
                     mu.emu_start(base + sym[name], base + stop, count=5000)
@@ -75,6 +75,18 @@ class WeaponGridTests(unittest.TestCase):
                     self.assertEqual(mu.mem_read(base + sym["lv_hovered"], 1)[0], choices[1])
                     picked = run("pk_click" if rav else "probe_pk_click", sym["wp_take" if rav else "pk_take"])
                     self.assertEqual(picked, choices.pop(1))
+                # The name under the slots goes to the game's line routine where it stands: the routine rubs the last
+                # name out by drawing it again from its address, so each kind's must keep its own (2026-12-24).
+                mu.mem_write(base + sym["tail_seg"], struct.pack("<H", TSR + sym["TAIL_PARAS"]))
+                shown = {}
+                for kind in (2, 11, 20):
+                    run("pk_hover.slot", sym["pk_hover.draw"], kind)
+                    sp = SS * 16 + mu.reg_read(r.UC_X86_REG_SP)
+                    shown[kind] = struct.unpack("<HH", mu.mem_read(sp + 4, 4))
+                self.assertEqual(len(set(shown.values())), 3)
+                for kind, (offset, segment) in shown.items():
+                    name = bytes(mu.mem_read(segment * 16 + offset, 20)).split(b"\0")[0].decode()
+                    self.assertEqual(name.upper(), specialize.KINDS[kind].upper())
                 run("pk_pack")
                 self.assertEqual(run("pk_icon"), 101)  # disabled frame belongs to the physical position
                 self.assertFalse(paints)
