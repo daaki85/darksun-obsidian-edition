@@ -55,14 +55,16 @@ show the game's own behaviour beside the mod's. The names are read once, all tog
 | An object part | `mod_types`, `new_items`, `new_spells` (the spellbooks only, `ravgear.BOOKS`: the spells stay), `item_shine`, `weights`, `spell_arrows`, `melee_range`, `materials` (the club's, bow's and sling's SL materials), `object_types` (Dragonsbane SL's metal: `ravager.RAV_OBJECT_TYPES`) | that part of the objects, all the named parts in one write of the copy | `OBJEX2.GFF` | e.g. `weights`: the sequel's items weigh 0 again |
 | `spell_arrows`, also | the same name | the arrows' icons and names too | `RESOURC2.GFF` as well | no arrow buttons, no arrow objects |
 | The redrawn figures | `figures` | Codex's redraws (`ravfigures`): the pictures, the moved objects, the Tarrasque and drakes, the dining room | `OBJEX2.GFF`, `RESOURC2.GFF`, and no Forest, Alliance or Mines 3 region copies | the sequel's own figures. DSCLOG2's COPIED word (header +146) uses bits 16, 32 and 8 for the Forest, Alliance and Mines 3 region copies respectively |
+| An object part, also | `dart_rate`, `bracers_of_defense`, `sword_attacks`, `item_icons`, `shine_match`, `transfer_items`, any name in `ravobjects.OBJECT_MENDS` | the same | `OBJEX2.GFF` | the game's own objects and pictures |
+| A resource part | any key of `ravager.SPELL_FIXES` and `RAV_SPELL_FIXES`, `dodge`, `slay_text`, `spell_texts`, `spell_grid`, `spell_immunity_icon`, `sunstroke`, `weapon_window`, `kit_pages`, `roll_buttons`, `pick_icon`, `pick_pointer`, `mod_sounds`, `inventory_art`, `save_pages` | that spell fix, window, icon or sound; `sunstroke` and `pick_pointer` take their patches of the program out too | `RESOURC2.GFF` (and `DSUNLOG2.EXE`) | the game's own |
+| The lantern slot | `light_slot` | its icons, the lantern's own slot and its patches | `DSUNLOG2.EXE`, `OBJEX2.GFF`, `RESOURC2.GFF` | lanterns worn at the waist |
 | A region's mend | `sorrows_bags` (`ravobjects.REGION_MENDS`) | Under Tyr's three "Bag" things (object 3229) made coin bags (910) | no `RGN0452.GFF` (when the figures leave it as it is too) | the game's "Bag", worth nothing. `ravcopied.py` names every COPIED bit (RGN045's is 512) |
 | Shattered Lands' interface | `sl_interface` | its 45 screen pictures and 221 icons (`ravui`) | `RESOURC2.GFF` | the sequel's own screens and icons: `BMP 10000` in the copy is the game's |
 | The class outfits | `class_outfits` | the party's pictures made from the Loader's Shattered Lands figures with room for an outfit (`ravdress.copy_chunks`); the running dresser then finds no room and writes nothing | `OBJEX2.GFF` | the shipped figures' plain Shattered Lands party (`ravfigures`), no outfits |
 | The talk portraits' size | `small_portraits` | the five `small_portraits_*` patches, the smaller faces, the talk window and the empty frame (`ravportraits`) | `DSUNLOG2.EXE`, `GPLDAT2.GFF`, `RESOURC2.GFF` | the sequel's 72 by 72 faces, the talk box 72 high, its text from x 75 |
 
-`item_icons`, `pick_icon` and `sorrows_bags` are names only the Loader's own functions take: ravstart.sh doesn't pass them on
-(2026-12-24), so `sorrows_bags` above needs `ravager.write_regions` called by hand. Any other name, those three
-among them, stops the script with `RAV_SKIP: no such patch NAME`; `$WORK/rav.conf` starts with
+Any other name stops the script with `RAV_SKIP: no such patch NAME`. Up to 2026-12-24 it also stopped at the
+second object row's names, the resource parts, `light_slot` and `sorrows_bags`. `$WORK/rav.conf` starts with
 `# left out: ...` when the run went ahead. Prerequisite: `RAV_LOADER=1` (without it nothing is copied,
 so nothing is left out); the new items' pictures come from `$GAME`'s Shattered Lands (`RAV_SL=` for
 none, which also leaves out the new items and the spell arrows' objects). To check a run, look at the

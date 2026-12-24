@@ -331,7 +331,7 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/hungry-woman-human.png) | Hungry Woman | human | M | yes | nothing |
 | ![](docs/creatures/draj/izel-human.png) | Izel | human | M | yes | Stone Lotulis, Brigandine Armor (chest, arms, legs) |
 | ![](docs/creatures/draj/jaguar-warrior-human.png) | Jaguar Warrior | human | M | yes | Obsidian Long Sword, Leather Armor (chest, arms, legs); some also: Pear, Grapes |
-| ![](docs/creatures/draj/kalkin-human.png) | Kalkin | human | M | yes | Obsidian Dagger, Kalkin's Necklace, Cloak, Boots, Unsent Letter; nothing in a cell; gives: Gem ×2 |
+| ![](docs/creatures/draj/kalkin-human.png) | Kalkin | human | M | yes | Obsidian Dagger, Kalkin's Necklace, Cloak, Boots, Unsent Letter; nothing in a cell; gives: Gem ×3 |
 | ![](docs/creatures/draj/kitchen-slave-human.png) | Kitchen Slave | human | M | yes | nothing |
 | ![](docs/creatures/draj/kurzak-human.png) | Kurzak | human | M | yes | Obsidian Long Sword, Leather Armor (chest, arms), Slave pen key; nothing in chains |
 | ![](docs/creatures/draj/maxtlixoco-human.png) | Maxtlixoco | human | M | yes | Moonlight +2, Jaguar Helm +2, Moonscale +1 (chest, arms, legs), Wooden Shield |
