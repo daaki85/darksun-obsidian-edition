@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areanumbers, areas, gff, gpl, icons, kalzith, launch
-from dsloader.areanumbers import ENTRY, FIND, ITEM, KINDS, OBJECT, WORD, Book
+from dsloader.areanumbers import ENTRY, FIND, ITEM, KINDS, LIST, OBJECT, WORD, Book
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 
@@ -148,7 +148,9 @@ class ShippedNumbers(unittest.TestCase):
             for kind in KINDS:
                 given = [(area, part, n) for area, kinds in maps.items() for part, n in kinds[kind].items()]
                 for area in {area for area, _, _ in given} if kind == FIND else [None]:  # (a find is its own map's)
-                    counts = Counter(n for where, _, n in given if area in (None, where))
+                    # (a map's creatures with the same spells share a number, and the spells are kept beside it)
+                    counts = Counter(n for _, n in {(where, n) for where, _, n in given}) if kind == LIST else \
+                        Counter(n for where, _, n in given if area in (None, where))
                     self.assertEqual([one for one in given if counts[one[2]] > 1 and area in (None, one[0])], [], kind)
 
 

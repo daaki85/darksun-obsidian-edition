@@ -245,7 +245,8 @@ def fitted(strokes, name, kind, edges):
 
 
 def joined(walls, line):
-    """A line run on to the walls its two ends nearly meet."""
+    """A line run on to the walls its two ends nearly meet, or cut back to one they just pass. A short line across a wall
+    would be cut back to that wall from both ends: it stays as drawn (#1547)."""
     west, north, east, south = line
 
     def reach(x, y, u, v):
@@ -254,5 +255,7 @@ def joined(walls, line):
                 return x + u*k, y + v*k
         return next(((x - u*k, y - v*k) for k in range(1, NEAR + 1) if (x - u*k, y - v*k) in walls), (x, y))
     if north == south:
-        return reach(west, north, -1, 0)[0], north, reach(east, north, 1, 0)[0], south
-    return west, reach(west, north, 0, -1)[1], east, reach(east, south, 0, 1)[1]
+        run = reach(west, north, -1, 0)[0], north, reach(east, north, 1, 0)[0], south
+    else:
+        run = west, reach(west, north, 0, -1)[1], east, reach(east, south, 0, 1)[1]
+    return line if run[:2] == run[2:] else run

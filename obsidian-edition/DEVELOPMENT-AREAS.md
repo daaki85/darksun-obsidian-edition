@@ -329,6 +329,12 @@ The same craft stands at the shores at full size with its sail rolled up: the `s
 further than that from its view, and Dark Sun Recompiled joins its wide view from several such views: a deck in one piece
 160 wide lost a strip where two of them met. They block no squares of their own.
 
+The Loader cuts any other scenery that is too large by itself (`islesart.cut`): a piece over 64 pixels to either side of
+its anchor into columns, one with its anchor over 127 pixels down into an upper and a lower half as well. The giants' three
+huts and the merchants' warehouse are laid so. The anchor's rows are a signed byte when a save loads, and before the cut
+the chief's hut then stood 256 pixels too far south. A piece with a script can't be cut, and the build stops there. Each
+part has its own number in `sl-numbers.json` ("scenery chief-hut from 98 90": the part that starts 98 pixels across and 90 down).
+
 ### Linked maps and the clock
 
 * A layout's optional `requires` lists sibling JSON filenames. Names must
@@ -1428,7 +1434,8 @@ itself, from the last: its number is the low half's (even), and the other half i
 (below) is one half. The quests read both kinds (`quests.State`: numbers 0 to 239).
 Until 2026-12-23 only the words were used. No layout or save needs a change: an older save has zeros in the long
 numbers, and a new game clears them with the flags and the words.
-Nothing of the story goes from Shattered Lands to Ravager with a party, in the Loader's transfer or in SSI's own.
+None of these flags goes from Shattered Lands to Ravager with a party. The Loader's transfer carries 47 deeds of the story instead,
+which a Ravager map asks for with `past` ([what a party brings](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel)); SSI's carries none.
 
 Here is part of the [SL test layout](../playtest/areas/flags/desert.json).
 
@@ -1628,7 +1635,7 @@ the party, where it walks only once the fight is over.
 | 6A | Register a rectangle for travel or a walk-in trigger. |
 | 1B | Register a sight event with its range in squares: 5 for a foe, 1 to 20 for **First sight**. |
 | 22 | Action 18 changes sides for a fight. Ravager map setup also uses 33, 34 and 37 for view bounds and transition. |
-| 08, 35 | Give hunt orders and start the fight. |
+| 08, 35 | Give hunt orders and start the fight. The game starts none unless a foe within 24 squares is in sight of the party's side: a cloud between them leaves an ambush standing, so an ambush where spells may lie calls its `fight` again at later steps (`draj-pyramid.json`). |
 | 39, 5C | Give or take one item, using the negative stock number and 9999. |
 | 0C, 21 | Award money or party experience. |
 | 5E | Move the party (7FFEh) or send a departing creature to area 255. |
@@ -1979,8 +1986,9 @@ The programs' lists hold the games' own spells only, and the computer gives the 
 (`areacasts.py`; the editor's window is `areaeditspells.py`) get a list of their own:
 
 - The creature's sheet gets a spell set past the program's: 10 to 127 in Shattered Lands, 13 to 126 in Wake. The number
-  is kept from start to start (`areanumbers.py`), because a save holds the sheet. Actors with the same spells share it, kept under the first of them that had a
-  number before (`namers`), so their order in the layout can change (#1535).
+  is kept from start to start (`areanumbers.py`), because a save holds the sheet. Actors with the same spells share one,
+  and it is kept under every one of them, with the spells beside it (`spell_sets`). So their order in the layout can
+  change (#1535), and a change to one actor's spells leaves the others' number as it is (#1552).
 - The lists travel in the sixth place of the area's row in `dos/<game>-areas.json`. `areacasts.Table` writes them to the
   helper's table, `OWN_CASTS`: 32 lists, all the installed maps' together. With the mod's new spells switched off, their
   places stay empty.

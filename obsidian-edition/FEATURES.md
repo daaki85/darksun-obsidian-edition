@@ -696,7 +696,7 @@ The Options tab's **Wake of the Ravager (optional)** section says where the sequ
 **Choose its folder...** points the Loader to it (from the next start). Its icons and pictures serve
 the new priest spells and weapons ([requirements](README.md#requirements)). The sequel itself starts
 from the Loader, with most of the mod, its saves converted, and **Take the party to Wake of the
-Ravager...** carries a party across, its items and ceramic pieces too: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
+Ravager...** carries a party across, its items, ceramic pieces and story too: [Wake of the Ravager](RAVAGER.md), [your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted), [taking the
 party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
 
@@ -887,7 +887,8 @@ pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it works
 
 ### The whole party in view
 
-A game starts and loads with the whole party on the map, and stays so after a fight. **Always on.**
+A game starts and loads with the whole party on the map, and stays so after a fight, when
+the view goes back to the leader if they are out of sight. **Always on.**
 More: [the map, the view and the pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it
 works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-whole-party-in-view). **Both games.**

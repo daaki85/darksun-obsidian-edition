@@ -1988,9 +1988,15 @@ area is kept (DSUN.EXE 69DA2h, called from the area change at 694B2h): it delete
 object -1101 among the first 320 whose +0 & 7 is below 6. A thri-kreen's body (2666) is not a 1101, so
 it was kept for good: the arena's from one visit lay there at the next (the user's find, 2026-12-04).
 `gamepatch`'s `bodies_cleared`, `bodies_search` and `bodies_round` rewrite that routine in its own
-bytes to go round twice, -1101 and then -2666 (the object a local, [BP-4]; the far calls' bytes left
+bytes to go round three times, -1101, -2666 and -4231 (the object a local, [BP-4]; the far calls' bytes left
 where they are), so a kreen body goes with the others. Tested in an emulator
 (`tests/test_bodies_cleared.py`) and in play ([log](../playtest/logs/2026-12-04-kreen-bodies-cleared.md)).
+
+Draj's obsidian golem leaves a heap of black stone, object 4231 (`champions.RUBBLE`), the same copy of 1101 with a picture drawn
+in the golem's colours (`bodyart.RUBBLE_ROWS`) and the game's name Rock. DSCLOG names it (`body_of_far`, in the tail) for a dying creature whose record's
+monster kind (+16h) is 23 and whose sheet's base INT (+1Eh) is 3: the game's four psurlons are of kind 23 too, and leave a body. The
+number is 2666 + 1565, so the clearing routine reaches it by going round once more
+([log](../playtest/logs/2026-12-24-playthrough-draj.md)).
 
 ## Our creatures in the arena
 

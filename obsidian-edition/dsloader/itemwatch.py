@@ -107,7 +107,10 @@ class ItemWatch:
             items = data.party_items()
         except Exception:                 # (a half-loaded game: try again next time)
             return []
-        current = {i.index: i for i in items}
+        # (one the game is freeing this instant, its +0 word zeroed while it is still in its owner's list, as an
+        # area is left: taken as last seen, or the change of area below would find no match for it, 2026-12-24)
+        current = {i.index: self._seen[i.index] if i.index in self._seen and _being_freed(self._seen[i.index], i) else i
+                   for i in items}
         clock, money = _read(data.game_time), _read(getattr(data, "money", None))
         place = (_read(data.region), _read(getattr(data, "party_position", None)))
         if clock is not None and self._clock is not None:
@@ -241,6 +244,11 @@ def freed(was: ItemSeen, record: bytes) -> bool:
     """The item's record freed since it was seen: its +0 word zeroed (the rest may be unchanged)."""
     return len(record) >= game_mod.ITEM_SIZE and not struct.unpack_from("<H", record, ITEM_ID)[0] \
         and bool(struct.unpack_from("<H", was.record, ITEM_ID)[0])
+
+
+def _being_freed(was: ItemSeen, now: ItemSeen) -> bool:
+    """The same member's same item, freed (its +0 word zeroed) but not yet out of their list."""
+    return now.member == was.member and freed(was, now.record) and _same(now.record)[1:] == _same(was.record)[1:]
 
 
 def sale_prices(record: bytes) -> set:

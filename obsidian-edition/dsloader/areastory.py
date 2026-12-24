@@ -698,12 +698,34 @@ def stops_party(node):
     A once-only fight asked for in a fight (the dock raid's ambush, crossed while the masks fought: Codex's
     1515) spent its flag and placed its foes mid-fight, so a walk trigger like that waits till the fight is
     over. One that brings people already there, tested by `gone` (the villa's door guards), still joins in:
-    it spends nothing, so it comes again at the next step if the game didn't take it."""
+    it spends nothing, so it comes again at the next step if the game didn't take it. A flag that stops only
+    a line beside the fight (the pyramid's Jaguar Warriors, whose line comes once) doesn't make it once-only."""
     nodes = [node, *branches(node)]
     acts = [a for n in nodes for a in n.get("actions", []) if isinstance(a, dict)]
-    once = any("ambush" in a or any(k in a for k in REVEALS) for a in acts) or (
-        any("fight" in a for a in acts) and any("set" in a for a in acts))
+    once = any("ambush" in a or any(k in a for k in REVEALS) for a in acts) or spends_fight(node)
     return once or any("ask" in n or any("rest" in a for a in n.get("actions", []) if isinstance(a, dict)) for n in nodes)
+
+
+def spends_fight(node):
+    """Whether NODE starts a fight on a way through it that sets a flag, or one that a flag set anywhere in it stops the next time."""
+    acts = [a for n in (node, *branches(node)) for a in n.get("actions", []) if isinstance(a, dict)]
+    flags = {a["set"] for a in acts if isinstance(a.get("set"), str)}
+
+    def spends(node, spent, stops=()):
+        acts = [a for a in node.get("actions", []) if isinstance(a, dict)]
+        stops = {*stops, *(test for blocks, test in conditions(node) if blocks and isinstance(test, str))}
+        spent = spent or any("set" in a for a in acts)
+        if any("fight" in a for a in acts) and (spent or stops & flags):
+            return True
+        for part in map(branched, acts):
+            if part is None:
+                continue
+            otherwise = {test for blocks, test in conditions(part) if not blocks and isinstance(test, str)}
+            if spends(part, spent, stops) or part.get("else") and spends({"actions": part["else"]}, spent, stops | otherwise):
+                return True
+        return False
+
+    return spends(node, False)
 
 
 def branched(action):
@@ -848,7 +870,6 @@ class Story:
         self.editing = not getattr(imports, "installing", False)
         self.figures = {}
         self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
-        self.lists = {}  # {spells of a creature's own: their spell set} (areacasts)
         self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
@@ -1547,18 +1568,14 @@ class Story:
             record = record[:12] + struct.pack("<HH", *[self.unarmed[picture]]*2)
         made["OJFF", obj] = record
 
-    def own_spells(self, made, obj, spells, part, parts):
-        """Give a creature SPELLS of its own: a spell set only the helpers know (areacasts), the same for all of
-        the map's with the same spells."""
+    def own_spells(self, made, obj, spells, n):
+        """Give a creature SPELLS of its own under spell set N, which only the helpers know (areacasts)."""
         from . import areasheet
         variant = self.stock.game
-        if tuple(spells) not in self.lists:
-            rows = areacasts.rows(self.stock, spells)
-            n = self.lists[tuple(spells)] = areacasts.number(variant, self.numbers, part, parts)
-            self.imports.casts[n] = rows
+        self.imports.casts[n] = areacasts.rows(self.stock, spells)
         records, end = dataitems.records(made["RDFF", obj])
         sheet = bytearray(records[1].data)
-        sheet[areasheet.FIELDS["spell set"].address(variant == "wotr")] = self.lists[tuple(spells)]
+        sheet[areasheet.FIELDS["spell set"].address(variant == "wotr")] = n
         struct.pack_into("<h", sheet, 14 if variant == "wotr" else 16, -obj)  # (a character sheet of its own)
         records[1] = records[1]._replace(data=bytes(sheet))
         made["RDFF", obj] = dataitems.chunk(records, end)
@@ -2315,7 +2332,7 @@ class Story:
         places = [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors]
         parts = self.numbers.moved(areanumbers.OBJECT, places)
         self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
-        namers = areacasts.namers(self.numbers, zip(actors, parts))
+        sets = areacasts.spell_sets(self.stock.game, self.numbers, zip(actors, parts))
         fights = fought_groups(self.layout)
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
@@ -2417,9 +2434,9 @@ class Story:
             if self.imports and not rav and "mood" in actor and actor.get("gear") == {} and actor["mood"] != "hostile":
                 self.empty_hands(made, objects, source, obj)
             if spells and self.imports:
-                self.own_spells(made, obj, spells, namers[tuple(spells)], parts)
+                self.own_spells(made, obj, spells, sets[part])
                 if "unmasked" in actor:
-                    self.casters[obj] = spells, namers[tuple(spells)], parts
+                    self.casters[obj] = spells, sets[part]
             if (spells or "sheet" in actor) and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
