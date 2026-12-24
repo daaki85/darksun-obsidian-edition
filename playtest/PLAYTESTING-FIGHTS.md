@@ -262,6 +262,16 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   any out of place: Kalzith's robe, cloak and quarterstaff were, 2026-12-14. The game caps no AC (a Look
   box read -11).
 
+### Killing somebody to see what the story makes of it
+
+`whereis.py NAME` gives the person's place, `pointer.py attack 60 150` the attack pointer, and `click.py` at their chest (place less camera, 14
+pixels up) the first blow; then let the game play the fight. Read the flag with `gameflags.py nWORD` before leaving.
+
+- Nobody may hold the Obsidian Chatkcha +1 for it: a last foe killed with it isn't noticed ([why](../obsidian-edition/DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
+- Then leave for another map and come back, with the visits' bits cleared as a real exit clears them: an `every` encounter puts back
+  the dead unless a flag keeps them away ([Draj's people killed](logs/2026-12-24-draj-deaths.md)).
+- Ask everybody else who speaks of that person, before and after, and look at the Journal.
+
 ### A whole fight played by the game
 
 For a balance test, let the game's Computer Control play the party, with no foe or member edited, so many fights can

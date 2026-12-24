@@ -439,6 +439,15 @@ Pilot how one crosses the silt. **Fixed**: only one captive in Draj's old pens a
 there; all four do. With new items off, nine lines no longer name an item that isn't given. **New: the layouts**: `without gifts`,
 the words for a gift that is off ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)). **Dev**: `test_lines_fit.py`.
 
+**The dead of Draj stay dead** (Shattered Lands, branch `claude/draj-deaths`, issues #1489 and #1490). **Fixed**: whoever the party
+killed in Draj was back on the next visit, and others spoke of them as alive: Ylakez's messenger asked after her and the party could
+say that she was fine, and Tlotipec wondered whether a slain Ydris knew where he was. Fifteen people and three pens of captives are
+remembered now, with lines for it (Daaki's yes), and a quest that hung on one of them closes in the Journal with a word on why. The
+Alliance's wizards fight back when one of them falls at the first blow. The four captives in the old pens no longer remember the
+party's escape: the Trustee says that everybody else there was killed. **New: the layouts**: `fight` in `killed` calls only those still
+here ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
+**Dev**: `test_draj_deaths.py`.
+
 **The Isles' quests close in any order** (Shattered Lands, branch `claude/isles-quest-order`, issues #1453, #1454, #1456, #1458 and
 #1459). **Fixed**: the matriarch's daughter, killed at the outpost, came back as the messenger; a house guard brings the plea then.
 The sister heard her brother's message from a party that had never spoken to him. With the bloom taken first, the Old Gardener could

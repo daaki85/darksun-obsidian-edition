@@ -254,7 +254,7 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
 - **The serf in Teaquetzl** hears that everybody woke up and goes home. What became of the city follows, page by page:
   the bowl, the captives, the grain, the count's letter, the house and the queen, each as the party left it. The party has 10,000 experience
   points.
-- **Those who got out** live in Teaquetzl from then on: the pen's captives, the old pens', the pyramid's, and Chimali and
+- **Those who got out** live in Teaquetzl from then on (or once the serf is dead): the pen's captives, the old pens', the pyramid's, and Chimali and
   Cocoton if they have the bowl. Behind the pyramid's kitchen the Alliance's rooms are then empty.
 - **The Journal** has ten quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
   messenger, The sleepers of Draj, The golem's heart, Home to Teaquetzl, Balint's grain, The pen by the south gate, The
@@ -274,6 +274,30 @@ something asks whether it was said (`tests/test_draj_told.py` plays the talks in
 A first meeting with Ylakez counts whenever it comes, also after the basin has stopped. A new line that takes something for
 granted gets its test there.
 
+### When somebody is killed
+
+An `every` encounter puts back whoever is missing, the killed too, so everybody with a name and a part in the story has a
+flag that their `killed` sets and their encounter's `unless` reads. Guards, patrols, knives and beasts come back.
+`tests/test_quest_deaths.py` kills everybody a quest needs, and `tests/test_draj_deaths.py` checks the talks.
+
+| Killed | What changes |
+| --- | --- |
+| Ylakez | The weaver throws the party out. The serf hears it once ("She's dead.") and says no more of her, and the Journal's quest ends. |
+| Cuetzal | Nobody sends the party to him, and the tally's chest is left open by day. |
+| Izel | Her guards fight for her, her keys to the pens lie there if she had them, her chest is open, and her name opens no door. |
+| Ydris, Tlotipec, Xicotencatl | The others say so, or don't bring them up. |
+| Anybody of the Alliance | The others fight. Whoever is left has gone by the next visit, and Xicotencatl won't help again. |
+| Tionaca | No help at the bowl, and the guards don't believe that she is plotting. |
+| The serf | The freed people still come to Teaquetzl. The Journal's last quest ends. |
+| The smith | Nobody can work the golem's heart, and that quest ends. |
+| A captive | The others in the same pen want nothing more from the party, and that quest ends. In the pyramid they still run. |
+
+**The four in the old pens never saw the party's escape.** "They killed everybody except for myself.", says the Trustee on the rack
+(GPL 147), so these four were bought later (Daaki, 2026-12-23).
+
+A last foe finished by the fire of the Obsidian Chatkcha +1 goes unnoticed: a fault of the game's own
+([what 65h sees](../../DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
+
 ## Saved numbers
 
 | Number | File | Bits |
@@ -285,8 +309,10 @@ granted gets its test there.
 | 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
 | 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's), 4 Father known, 5 Brother known, 6 Spare asked, 7 Price known, 8 Garden known, 9 Queen's wish, 10 Bowl known, 11 Jaguars heard |
 | 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
+| 218 | market | Killed: 0 Ylakez, 1 Cuetzal, 2 Izel, 3 Xicotencatl, 4 Tlotipec, 6 the serf, 7 the queen, 8 the smith, 9 the fruit seller, 10 the cloak seller. 5 Alliance gone, 11 Death told (the serf knows about Ylakez), 12 Pen hurt and 14 Cell hurt (one of the captives by the south gate, or in the old pens, killed), 13 Cell seen (the four have met the party), 15 Four got out |
+| 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on) |
 
-Free: 214 bits 12 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
+218 and 219 are one long number (the area's ninth). Free: 214 bits 14 and 15 (12 and 13 are kept for the bartender), 219 bits 10 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
 `fear-maze.json`, so the Loader takes all or none.
 
 ## Where things are (columns, rows)
