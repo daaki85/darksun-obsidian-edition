@@ -180,7 +180,7 @@ def _people(objects: gff.Chunks, sequel: bool) -> Iterator[Tuple[Key, List[Tuple
 def _placed(folder: str) -> set:
     """The objects that stand on the maps of the game in FOLDER."""
     out = set()
-    for path in glob.glob(os.path.join(folder, "RGN*.GFF")):
+    for path in glob.glob(os.path.join(glob.escape(folder), "RGN*.GFF")):
         with open(path, "rb") as f:
             for (tag, _), data in gff.read_gff(f.read()).items():
                 if tag == "ETAB":
@@ -192,7 +192,7 @@ def _placed(folder: str) -> set:
 def _copies(names: Tuple[str, ...], make: Callable[[str], Optional[str]]) -> List[gff.Chunks]:
     """Files NAMES of what the start MAKE writes into a folder of its own."""
     with tempfile.TemporaryDirectory() as dos:
-        for program in glob.glob(os.path.join(launch.DOS_DIR, "*")):
+        for program in glob.glob(os.path.join(glob.escape(launch.DOS_DIR), "*")):
             if program.upper().endswith((".EXE", ".COM")) and os.path.basename(program).upper() != launch.PATCHED_EXE:
                 shutil.copy(program, dos)
         with mock.patch.object(launch, "DOS_DIR", dos):

@@ -2,11 +2,13 @@
 import os
 import re
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from dsloader import doccarried, doccreatures, gff  # noqa: E402
+from dsloader import dataitems, doccarried, doccreatures, gff  # noqa: E402
 from dsloader.doccarried import ARMOUR, OTHER, WEAPON, Item  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -38,6 +40,19 @@ class CellTests(unittest.TestCase):
                          "Leather Armor (chest); some also: Bone Long Sword, Bow, Leather Armor (arms)")
         self.assertEqual(text([], [SWORD]), "some: Bone Long Sword")
         self.assertEqual(text([PEAR], [PEAR, PEAR]), "Pear; some also: another Pear")
+
+
+class PlacedTests(unittest.TestCase):
+    def test_a_folder_with_brackets(self):
+        """A game folder named "Dark Sun [GOG]" has its maps read as any other's."""
+        entry = dataitems.ENTITY.pack(*[0] * (len(dataitems.ENTITY.unpack(bytes(dataitems.ENTITY.size))) - 1), -7)
+        with tempfile.TemporaryDirectory() as parent:
+            folder = os.path.join(parent, "Dark Sun [GOG]")
+            os.mkdir(folder)
+            with open(os.path.join(folder, "RGN01.GFF"), "wb") as f:
+                f.write(b"map")
+            with mock.patch.object(gff, "read_gff", return_value={("ETAB", 1): entry}):
+                self.assertEqual(doccarried._placed(folder), {7})
 
 
 @unittest.skipUnless(SL and WOTR, "needs DSUN_SL and DSUN_WOTR (both games' folders)")
