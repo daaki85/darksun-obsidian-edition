@@ -32,7 +32,7 @@ Everything waits for the game's own yes/no number 138, set when the last battle 
   the green pipe. The party needn't have met him to climb in.
 - **In.** The green pool in the sewers (122-125, 36-37) asks, then leads up the pens' old grate into the market (25, 55).
 - **Out.** The grate leads back down. The market's north gate leads to the pyramid, the alley on its east side to the
-  villa, and each leads back. The Golden Moon gate only turns the party around.
+  villa, and each leads back. The Golden Moon Gate only turns the party around.
 - **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honor and GPL 3 lets the party out by the pens' corridor
   (hooks in `draj-market.json`).
 
@@ -319,7 +319,7 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 
 ## Where things are (columns, rows)
 
-**Market.** The Golden Moon gate is in the south wall (79-87, 94) and the way to the temple precinct in the north
+**Market.** The Golden Moon Gate is in the south wall (79-87, 94) and the way to the temple precinct in the north
 (82-83, 9-11), with a broad avenue between them and a blue stone seal in its middle (80-86, 49-55), where captives are
 shown. West side: the pulque house (8-34, 15-33), the weavers (42-66, 14-30), a potter (7-20, 40-52), the dyers (28-50,
 39-54), a big household (6-25, 58-74), the obsidian smith (32-50, 68-84), the
