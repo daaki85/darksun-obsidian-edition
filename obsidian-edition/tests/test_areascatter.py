@@ -135,6 +135,31 @@ class Games(unittest.TestCase):
             new = stock.build(areascatter.scatter(stock, layout, near, picks, 60, seed=1).layout)[0]["GMAP", layout["area"]]
             self.assertFalse([one for one in at if old[square(*one)] < 64 <= new[square(*one)]])
 
+    def test_a_piece_whose_own_point_is_past_the_edge(self):
+        """Object 3550 of the sequel hangs from a point 15 below its foot: on the last row the map couldn't be
+        built (#1530)."""
+        stock = self.stocks[1]
+        layout = field(stock)
+        pick = next(p for p in areascatter.loose(stock, 54) if p.ref == 3550)
+        ground = areascatter.Ground(stock, layout, [(40, 97)])
+        self.assertTrue(ground.takes(pick, 40*SQ + 8, 1552))
+        self.assertFalse(ground.takes(pick, 40*SQ + 8, 1553))
+        for seed in range(5):
+            try:
+                stock.build(areascatter.scatter(stock, layout, [(40, 97)], [pick], 4, seed=seed).layout)
+            except ValueError as e:
+                self.assertIn("Nothing fits there", str(e))
+
+    def test_every_piece_along_the_edges(self):
+        for stock in self.stocks:
+            layout = field(stock)
+            edge = [(x, y) for x in range(areas.COLS) for y in range(areas.ROWS)
+                    if x in (0, areas.COLS - 1) or y in (0, 1, 2, areas.ROWS - 1)]
+            for area in (HOME[stock.game], 54 if stock.game == "wotr" else 41):
+                picks = areascatter.loose(stock, area)
+                for seed in range(3):
+                    stock.build(areascatter.scatter(stock, layout, edge, picks, 60, seed=seed).layout)
+
     def test_a_way_through_a_marked_square_stays(self):
         stock = self.stocks[0]
         layout = field(stock)

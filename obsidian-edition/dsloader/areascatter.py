@@ -206,6 +206,9 @@ class Ground:
         left, top = x - pick.frame.w//2, y - pick.frame.h + FOOT
         if left < 0 or top < 0 or left + pick.frame.w > COLS*SQ or top + pick.frame.h > ROWS*SQ:
             return False
+        spot = pick.spot(x, y)  # (what the layout keeps, which can lie outside a picture that fits: #1530)
+        if not (0 <= spot[0] < COLS*SQ and 0 <= spot[1] < ROWS*SQ):
+            return False
         if any(abs(x-u) < (pick.frame.w + w) * .45 and abs(y-v) < 9 for u, v, w in self.standing):
             return False
         over = sum(max(0, min(left+pick.frame.w, (c+1)*SQ) - max(left, c*SQ)) *
@@ -270,7 +273,7 @@ def put(stock, layout, placed):
         rows.append([None, [*at, 0, flags, pick.ref]])
         if pick.half:
             ref, right, down = pick.half
-            rows.append([None, [min(COLS*SQ - 1, max(0, at[0] + right)), min(ROWS*SQ - 1, at[1] + down), 0, flags, ref]])
+            rows.append([None, [min(COLS*SQ - 1, max(0, at[0] + right)), min(ROWS*SQ - 1, max(0, at[1] + down)), 0, flags, ref]])
         for at in under(pick, x, y) if pick.habit.blocks else ():
             # The builder shuts the squares under the Isles' own, but for those the layout has a value for.
             if pick.area or at in edits:

@@ -92,6 +92,9 @@ folder can't mix them up (#1517). A damaged `sl-area-items.json` is put aside as
 that was cut short and whose list names a save that isn't there now says so (#1519). **Check area** names every object that can set a
 trigger's answer, not the first alone (#1506), and no longer calls a gate shut that some script the party can reach opens (#1521).
 
+**Scatter keeps on the map** (area editor, #1531, branch `claude/scatter-south-edge`). **Fixed**: along the map's edge, **Scatter** could set down a piece whose
+own point lay past the edge though its picture didn't (Wake of the Ravager's object 3550 on the last row), and the map couldn't be built (#1530).
+
 **What each creature carries** (both games, #1505, branch `claude/creatures-carried-items`, the user's ask). **Docs**: the
 [creatures' page](obsidian-edition/CREATURES.md) has a **Carries** column: what each person and creature has in a new game with the mod, or a
 merchant sells. **Dev**: `doccarried.py` reads it from the copies a start makes, and `test_doccarried.py` fails when somebody's pack changes and
