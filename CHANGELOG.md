@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The new people and creatures on the creatures' page** (Shattered Lands, branch `claude/creatures-isles-draj`). **Docs**:
+the [creatures' page](obsidian-edition/CREATURES.md) has tables for [the Grey Isles](obsidian-edition/CREATURES.md#the-grey-isles)
+and [the City of Draj](obsidian-edition/CREATURES.md#the-city-of-draj): each one's figure, size and what they carry at any point
+of the story, and what they give the party. **Dev**: they are made from the layouts, and `tests/test_doccarried.py` compares them.
+
 **Eight faults Codex proved** (both games but where one is named, branch `claude/codex-leads-fixes`). **Fixed: the
 game**: the Cloak of Displacement made two attacks miss when a blow opened the fight, the opening one and the first of round 1; now only the
 opening one (#1510). Shattered Lands' shop list took a price over 32,767 for one the party can afford; nothing on the screen or in what is charged

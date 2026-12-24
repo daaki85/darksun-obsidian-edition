@@ -3,10 +3,13 @@ the mod has it: read from the copies a start of the Loader makes, every switch a
 a rule moves from one person to another is with the one who has it now.
 
 People of one name and race are often several objects with packs of their own (thirteen kinds of Guard,
-Tyr's Salespersons): a row has what all of them carry, then what only some do. Left out: an object that
-stands on no map, and those the area layouts add (the Grey Isles' and Draj's people, areaitems.OBJECT_FIRST on)."""
+Tyr's Salespersons): a row has what all of them carry, then what only some do. An object that stands on no map
+is left out. The people and creatures the area layouts add (areas/sl: the Grey Isles and Draj) have packs of
+their own (`Carried.places`), with what they turn out to carry later in the story and what they give."""
 
+import copy
 import glob
+import json
 import os
 import re
 import shutil
@@ -16,7 +19,7 @@ from collections import Counter, defaultdict
 from typing import Callable, Dict, Iterator, List, NamedTuple, Optional, Tuple
 from unittest import mock
 
-from . import areaitems, areamade, areapowers, areas, dataitems, game, gff, itemtables, launch, ravager, ravgear, ravitems
+from . import areaitems, areamade, areanumbers, areapowers, areas, areastory, dataitems, game, gff, itemtables, launch, ravager, ravgear, ravitems
 
 Key = Tuple[str, int]  # (a creature's name and race)
 HAND, HEAD, SLOT_AMMO, SLOT_MISSILE = 5, 6, 11, 12  # (item types' slots: an arrow's word at +2 is how many, not a power)
@@ -36,9 +39,18 @@ FULL = {"Cloak/Protectn": "Cloak of Protection", "Ring/Protection": "Ring of Pro
         "Arrow of binding": "Arrows of Binding", "Arrow of harm": "Arrows of Harm", "StalkerCloak": "Stalkercloak",
         "Beast club": "Beast Club", "Chatchka": "Chatkcha", "Crystal rod": "Crystal Rod", "Ioun stone": "Ioun Stone",
         "Grappling hook": "Grappling Hook", "Fountain": "Coins"}  # (the sequel names one heap of coins, object 908, so)
+FULL.update({"Ring/FireResist": "Ring of Fire Resistance", "Manual/Quicknss": "Manual of Quickness in Action",
+             "Cloak/Arachnida": "Cloak of Arachnida", "Cloak/Displacmt": "Cloak of Displacement",
+             "Amulet/MagicRes": "Amulet of Magic Resistance"})  # (the layouts' own)
 UNNAMED = {("sl", 1505): "Gem"}  # (the Announcer's green one: it has no name entry)
 SUITS = ("Brigandine Armor", "Grey's Scale")  # (pieces that share one name, besides the plain armour)
+HELMED = "Grey's Scale"  # (its helm has the suit's name too)
 SPELLS = ("Scroll", "One-use Scroll", "Spellbook", "Bracelet", "Potion", "Fruit")  # named with their spell
+ISLES, DRAJ = "The Grey Isles", "The City of Draj"
+TRUE_FORMS = ("figure doppelganger base", "figure ruler base")  # (a mask's own shape, once the story shows it)
+# one person the layouts place more than once, with a pack in one of the places alone: where they have nothing
+WITHOUT = {(ISLES, "Captain"): "until the party frees the young in his cellar", (ISLES, "House agent"): "in the ruler's court",
+           (DRAJ, "Pehtucl"): "in a cell", (DRAJ, "Kurzak"): "in chains", (DRAJ, "Kalkin"): "in a cell"}
 
 
 class Item(NamedTuple):
@@ -54,7 +66,10 @@ class Carried:
     def __init__(self, folder: str, sequel: bool, objects: gff.Chunks, types: bytes, names: List[str],
                  spell: Callable[[int, int], str]):
         self.sequel, self.types, self.names, self.spell = sequel, types, names, spell
+        self.objects, self.place = objects, ""
         self.packs: Dict[Key, List[List[Item]]] = {}
+        self.gifts: Dict[Key, Counter] = {}  # (what they hand the party in the layouts' talk)
+        self.figures: Dict[Key, int] = {}  # (the layouts' people: the object each is drawn from)
         raw = {key: found for key, found in _people(objects, sequel)}
         self.materials = self._materials(r for found in raw.values() for _, records in found for r in records)
         stands = _placed(folder)
@@ -97,6 +112,8 @@ class Carried:
             group = OTHER
         else:
             group = ARMOUR if slot in (HAND, HEAD, *ARMOUR_PARTS) else WORN
+        if raw == HELMED and slot == HEAD:
+            return Item(f"{raw} helm {plus:+}", ARMOUR)
         if raw == "Bracers/Defns":
             return Item(f"Bracers of Defense (AC {10 - plus})", ARMOUR)
         suit = re.fullmatch(r"(?:(Brgnd|Ring|Scale|Chain)\.? ?)?(?:Chst|Chest|Arm|Leg)? ?Armor", raw)
@@ -104,7 +121,8 @@ class Carried:
             kind_of = {"Brgnd": "Brigandine"}.get(suit[1], suit[1])
             return Item(f"{kind_of or made_of.strip()} Armor" + (f" {plus:+}" if plus else ""), ARMOUR, ARMOUR_PARTS[slot])
         name = UNNAMED.get(("wotr" if self.sequel else "sl", picture)) or FULL.get(raw, raw)
-        whole = "Warden's Plate" if raw.startswith("Warden's ") else name if raw in SUITS else None
+        whole = "Warden's Plate" if raw.startswith("Warden's ") else "Moonscale" if raw.startswith("Moonscale ") \
+            else name if raw in SUITS else None
         if whole and slot in ARMOUR_PARTS:
             return Item(whole + (f" {plus:+}" if plus else ""), ARMOUR, ARMOUR_PARTS[slot])
         if raw in SPELLS and power:
@@ -118,26 +136,88 @@ class Carried:
         many = word if slot in (SLOT_AMMO, SLOT_MISSILE) and not power and word else 1
         return Item(name, group, many=many)
 
+    def places(self) -> Dict[str, "Carried"]:
+        """{place: this game's packs of the people and creatures the shipped layouts put there}."""
+        book = areanumbers.read(areanumbers.shipped_file("sl"))
+        shared = book[str(areanumbers.SHARED)][areanumbers.ITEM]
+        people = {obj: (key, records) for key, found in _people(self.objects, False, layouts=True)
+                  for obj, records in found}
+        out = {}
+        for place in (ISLES, DRAJ):
+            there = out[place] = copy.copy(self)
+            there.place, there.packs, there.gifts, there.figures = place, {}, {}, {}
+        for path in sorted((areas.LAYOUTS / "sl").glob("*.json")):
+            layout = json.loads(path.read_text(encoding="utf-8"))
+            if str(layout.get("area")) not in book:  # (the numbers' own file)
+                continue
+            there, numbers = out[DRAJ if path.name.startswith("draj-") else ISLES], book[str(layout["area"])]
+            objects, items = numbers[areanumbers.OBJECT], {**shared, **numbers[areanumbers.ITEM]}
+            found = [(obj, {}) for part, obj in objects.items() if part.partition(" #")[0] in TRUE_FORMS]
+            for actor in layout.get("actors", []):
+                x, y, what = actor["at"]
+                if isinstance(what, dict):
+                    what = " ".join(filter(None, (what.get("art"), what.get("stats", {}).get("name"))))
+                found.append((objects.get(f"{what} @{x},{y}"), actor))
+            for obj, actor in found:
+                if obj in people:
+                    key, records = people[obj]
+                    there.packs.setdefault(key, []).append([self.item(r) for r in records])
+                    if key not in there.figures or records and not people[there.figures[key]][1]:
+                        there.figures[key] = obj  # (the first with a pack, drawn with what it holds)
+                    there.gifts[key] = there.gifts.get(key, Counter()) | self._given(actor, items)
+        return out
+
+    def _given(self, actor: dict, items: Dict[str, int]) -> Counter:
+        """What ACTOR, a person of a layout, hands the party in talk (ITEMS: the layout's own items' slots)."""
+        out: Counter = Counter()
+
+        def walk(node):
+            if isinstance(node, dict):
+                refs = node.get("give", [])
+                out.__ior__(Counter(self._named(ref, items) for ref in (refs if isinstance(refs, list) else [refs])))
+            for value in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
+                walk(value)
+        walk(actor)
+        return out
+
+    def _named(self, ref, items: Dict[str, int]) -> Item:
+        """A layout's item REF (an object, one of its own items or a world gift)."""
+        if isinstance(ref, dict) and "gift" in ref:
+            return self.item(areastory.gift_owner(ref["gift"])[1])
+        return self.item(areastory.item(self.objects, areaitems.OBJECT_FIRST + items[ref["item"]]
+                                        if isinstance(ref, dict) else ref))
+
     def text(self, key: Key) -> str:
-        """The Carries cell: what everyone of that name and race has, then what only some of them do."""
-        counts = []
-        for pack in self.packs[key]:
-            count: Counter = Counter()
-            for item in pack:
-                count[item._replace(many=1)] += item.many
-            counts.append(count)
-        everyone = counts[0].copy()
-        some: Counter = Counter()  # (the most any one of them has past what all do)
-        for count in counts[1:]:
-            everyone &= count
-        for count in counts:
-            some |= count - everyone
-        parts = [", ".join(_listed(everyone))] if everyone else []
-        if some:
-            more = {(item._replace(name=f"another {item.name}") if item in everyone else item): n
-                    for item, n in some.items()}
-            parts.append(("some also: " if everyone else "some: ") + ", ".join(_listed(more)))
-        return "; ".join(parts) or "nothing"
+        """The Carries cell: what everyone of that name and race has, then what only some of them do, then what
+        they give."""
+        without = WITHOUT.get((self.place, key[0]))
+        cell = _packs_text([p for p in self.packs[key] if p or not without])
+        if without:
+            cell += f"; nothing {without}"
+        gifts = self.gifts.get(key)
+        return cell + (f"; gives: {', '.join(_listed(gifts))}" if gifts else "")
+
+
+def _packs_text(packs: List[List[Item]]) -> str:
+    """What each of PACKS has, then what only some of them do."""
+    counts = []
+    for pack in packs:
+        count: Counter = Counter()
+        for item in pack:
+            count[item._replace(many=1)] += item.many
+        counts.append(count)
+    everyone = counts[0].copy()
+    some: Counter = Counter()  # (the most any one of them has past what all do)
+    for count in counts[1:]:
+        everyone &= count
+    for count in counts:
+        some |= count - everyone
+    parts = [", ".join(_listed(everyone))] if everyone else []
+    if some:
+        more = {(item._replace(name=f"another {item.name}") if item in everyone else item): n
+                for item, n in some.items()}
+        parts.append(("some also: " if everyone else "some: ") + ", ".join(_listed(more)))
+    return "; ".join(parts) or "nothing"
 
 
 def _listed(count: Dict[Item, int]) -> List[str]:
@@ -158,14 +238,15 @@ def _listed(count: Dict[Item, int]) -> List[str]:
     return out
 
 
-def _people(objects: gff.Chunks, sequel: bool) -> Iterator[Tuple[Key, List[Tuple[int, List[bytes]]]]]:
-    """(name and race, [(object, its items' records)]) of every person and creature in OBJECTS but the layouts'."""
+def _people(objects: gff.Chunks, sequel: bool, layouts: bool = False) -> Iterator[Tuple[Key, List[Tuple[int, List[bytes]]]]]:
+    """(name and race, [(object, its items' records)]) of every person and creature in OBJECTS: the game's own, or
+    those the LAYOUTS add."""
     size, name_at, race_at = (ravager.CREATURE_SIZE, ravager.creature_field(game.CREATURE_NAME),
                               ravager.sheet_field(game.SHEET_RACE)) if sequel else \
         (game.CREATURE_SIZE, game.CREATURE_NAME, game.SHEET_RACE)
     found: Dict[Key, List[Tuple[int, List[bytes]]]] = defaultdict(list)
     for (tag, obj), data in sorted(objects.items()):
-        if tag != "RDFF" or obj >= areaitems.OBJECT_FIRST:
+        if tag != "RDFF" or (obj >= areaitems.OBJECT_FIRST) != layouts:
             continue
         recs, _ = dataitems.records(data)
         creature = next((r.data for r in recs if r.kind == 2 and len(r.data) == size), None)
