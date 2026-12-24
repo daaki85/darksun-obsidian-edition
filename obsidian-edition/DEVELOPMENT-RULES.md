@@ -176,6 +176,11 @@ sheet 42h bytes (levels +1Eh, before any were lost +39h), CON the creature's +1B
 SL's own bytes at the load + 45BEh. DSCLOG2's MC_CON (site 25 at 95208h) and MC_UNCON (site 26 at
 954BDh) put in the same CON_SHARE, with the rule (RULE_MULTI_HP). The sequel works the most out only
 at a level up (957E2h) and when a character is made from a script (6E8CEh, the reverse).
+`ROLL_MAX_HP` (over 9506Ch) works it out as SL's does, right after each die. The sequel's level-up counts the
+new level in +1Eh before the die and in +39h only after it (9577Dh), where SL raises both before, so the total
+was scaled up by one level: the most hit points stood too high (82 for 80, a fighter 9/preserver 11) while
+CHOOSE A SPELL and the weapon window were open. `ROLL_MAX_HP` now holds +39h at least at +1Eh for its
+working out and puts it back, since the game picks the spells by the difference (2026-12-24).
 
 ## Hit dice: the better of two
 

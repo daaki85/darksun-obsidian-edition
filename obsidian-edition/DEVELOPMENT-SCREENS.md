@@ -1466,7 +1466,10 @@ Loading a game (69218h, reading `DARKRUN.GFF`) sets it from the members' 80h.
 and `SPREAD_GATHER` (`NS_IMAGE+55`, over the gathering's, 1DFE8h, only when its
 way back is a fight's end, not 6's 0CE2h) set `SPREAD_DUE`; `SPREAD_TICK`, in
 `PANEL_TICK`, then calls 3109h itself on the map out of a fight, if the party is
-still one figure. (A 5 put in the BIOS's buffer waits there: the game reads
+still one figure. Then, spread or not, it centres the view on the leader (`DS:4979h` out of a fight) when
+the leader's feet are off the screen or in its top 24 lines (`SPREAD_VIEW_FAR`, through `191F:0281h`): nothing
+of the game's does so at a fight's end, which left the view where the last one acted or the player had dragged
+it, and the map's walking keeps that distance, so the party walked on out of sight (2026-12-24). (A 5 put in the BIOS's buffer waits there: the game reads
 keys only in its keyboard interrupt.) Switch: `gamepatch.PARTY_SPREAD`
 (`party_spread`, always on: [the switches always on](DEVELOPMENT-RULES.md#the-switches-always-on)).
 
@@ -1474,7 +1477,8 @@ keys only in its keyboard interrupt.) Switch: `gamepatch.PARTY_SPREAD`
 same store, `mov byte [13FAh],0`, where a load finds the party in the leader's figure (70DA6h) and in the
 gathering routine (6A823h, overlay stub 46BD:0025); its caller ([BP+2], [BP+4]) tells a fight's end
 (18C9:21C6h and 18C9:31A9h) from the 6 key (18C9:0ED6h). SPREAD_TICK calls the 5 key's routine through its
-stub, 46BD:002Ah, with the fight state's +19h (segment 3C10h) 0.
+stub, 46BD:002Ah, with the fight state's +19h (segment 3C10h) 0, and centres the view as SL's does (`1C5F:01F3h`).
+There the game often centres by itself, as the next turn or a walker's first step comes.
 
 **Members kept off a creature's feet** (both games; [the bug](GAME-BUGS.md#pictures-and-memory)). Out of a
 fight the routine moving the map's creatures (in SL's DSUN.EXE file, 206C5h and 20CDFh: its start's

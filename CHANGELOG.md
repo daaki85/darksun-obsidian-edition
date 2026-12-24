@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The view after a fight, and a new level's hit points** (both games but where one is named, branch `claude/after-fight-view`). **Fixed: DSCLOG,
+DSCLOG2**: after a fight the view could stay where the last one had acted, or where it had been dragged, with the party off the screen, and it kept
+that distance as they walked: once the party has spread out again, the view goes to the leader if they can't be seen (Shattered Lands; Wake of the
+Ravager mostly does so by itself). In Wake of the Ravager the most hit points stood too high by a level's share (82 for 80) while a new level's
+spells and weapons were picked. **Dev**: both helpers changed, so Dark Sun Recompiled needs new entry lists.
+
 **Letters, changed items and the story cross into Wake** (Wake of the Ravager, branch `claude/carry-into-wake`). **New**: a party taken across
 brings its story: a new game keeps 47 of its deeds, and a map made for Wake can ask for one (`past`) or for an item by what it
 was in Shattered Lands (`brought`). **Fixed**: the messengers' letters couldn't be read there (an older crossing's can too, once loaded), an item a

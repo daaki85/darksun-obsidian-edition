@@ -13414,17 +13414,18 @@ spread_gather:
 ; SPREAD_TICK (the map's main loop run, DS the game's): after SPREAD_LOAD, the first time, on the map
 ; out of a fight with the party still in one figure (DS:1168h 0), the routine the game's 5 key runs
 ; for the whole party in view (1587h:3109h, its argument 1: the view drawn again) called. (A key put
-; in the BIOS's buffer waits: the game reads keys only in its own keyboard interrupt.) All registers
-; kept.
+; in the BIOS's buffer waits: the game reads keys only in its own keyboard interrupt.) Then, the leader
+; (WHOSE_TURN's figure, out of a fight) off the screen or in its first SPREAD_TOP lines (the feet), the
+; view centred on it: a fight's end leaves the view where the last one acted (camera_still, a drag), and
+; the game's following of a walker keeps that distance, so the party walked on unseen. All registers kept.
 SPREAD_FROM_DS equ 0x4356 - 0x1587
+SPREAD_TOP     equ 24
 spread_tick:
         cmp byte [cs:spread_due], 0
         je .ret
         call on_map
         jne .ret
         mov byte [cs:spread_due], 0
-        cmp word [0x1168], 0
-        jne .ret
         pusha
         push ds
         push es
@@ -13433,9 +13434,15 @@ spread_tick:
         mov es, ax
         cmp word [es:0x19], 0
         jne .out
+        cmp word [0x1168], 0
+        jne .view
         push word 1
         game_far -SPREAD_FROM_DS, 0x3109
         add sp, 2
+.view:  call tail_go
+        dw spread_view_far
+        jcxz .out
+        call pan_to
 .out:   pop es
         pop ds
         popa
@@ -30763,6 +30770,28 @@ dust_build_far:
         SHARED_dust_build dust_build_t, gs, cs
 
 %include "inventory_light.inc"
+
+spread_view_far:                        ; (SPREAD_TICK's, through TAIL_GO; DS the game's) CX 0: the leader is
+        mov bx, [WHOSE_TURN]            ;   on the screen; else the view to (AX, SI), on the leader. Changes
+        xor cx, cx                      ;   BX, DX.
+        cmp bx, 3
+        ja .on                          ; (nobody of the party's)
+        shl bx, 5
+        mov ax, [bx + FR_THINGS + FR_X]
+        mov si, [bx + FR_THINGS + FR_X + 2]
+        mov dx, ax
+        sub dx, [CAM_X]
+        cmp dx, 320
+        jae .off
+        mov dx, si
+        sub dx, [CAM_Y]
+        sub dx, SPREAD_TOP
+        cmp dx, 200 - SPREAD_TOP
+        jb .on
+.off:   sub ax, 160
+        sub si, 100
+        inc cx
+.on:    retf
 
 fl_plan_far:                            ; (FREE_LOOK's, through TAIL_GO; DS the game's) CX 0: nothing
         push es                         ;   to do; 1: Space, the view to (AX, SI), on whoever acts,

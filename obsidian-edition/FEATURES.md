@@ -887,7 +887,8 @@ pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it works
 
 ### The whole party in view
 
-A game starts and loads with the whole party on the map, and stays so after a fight. **Always on.**
+A game starts and loads with the whole party on the map, and stays so after a fight, when
+the view goes back to the leader if they are out of sight. **Always on.**
 More: [the map, the view and the pointer](PLAYING-WITH-THE-MOD.md#the-map-the-view-and-the-pointer). How it
 works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-whole-party-in-view). **Both games.**
