@@ -946,7 +946,9 @@ class StoryDialog:
                                             "Answer end Yes.\nheal 25\nAnswer end No.", True)
                     for key in ("group", "sheet", "gear", "light", "unmasked", "bound", *areastory.EVENTS) if actor else ():
                         if key != "sight" or "hostile" not in (value, actor.get("mood")):
-                            areaeditpages.put(new, key, actor.get(key))
+                            new.pop(key, None)
+                            if key in actor:  # (an empty gear says something too: empty hands)
+                                new[key] = actor[key]
                 actors.append(new)
             self.flush = None
             self.switch(self.placement)

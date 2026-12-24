@@ -354,7 +354,7 @@ def dialog(editor, actor, chunk):
         except ValueError as error:
             messagebox.showerror("Check sheet", str(error), parent=window)
             return
-        if equipment:
+        if equipment or actor.get("gear") == {}:  # (an empty one, as opposed to none, is empty hands)
             actor["gear"] = equipment
         else:
             actor.pop("gear", None)

@@ -136,6 +136,22 @@ class Window(unittest.TestCase):
                 self.press(sheet, "Keep changes")
                 self.assertNotIn("spells", actor)
 
+    def test_empty_hands_stay_empty(self):
+        """An empty gear is a townsman with nothing in his hands. Sheet, and another mood, left it out."""
+        from tkinter import ttk
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game)
+                self.person(window)
+                window.layout["actors"] = [{"at": areas.anchor(window.placed[window.selected]), "mood": "peaceful", "gear": {}}]
+                page = self.scripts(window)
+                self.press(page.body, "Sheet")
+                sheet, = {w.winfo_toplevel() for w in self.widgets(page.window) if isinstance(w, ttk.Notebook)}
+                self.press(sheet, "Keep changes")
+                self.assertEqual(page.data["actors"][0].get("gear"), {})
+                self.press(page.body, "Talk")
+                self.assertEqual((page.data["actors"][0]["mood"], page.data["actors"][0].get("gear")), ("talk", {}))
+
     def test_the_map_waits_while_a_dialog_is_up(self):
         import tkinter as tk
         for game in GAMES:
