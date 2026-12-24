@@ -296,9 +296,6 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 **The four in the old pens never saw the party's escape.** "They killed everybody except for myself.", says the Trustee on the rack
 (GPL 147), so these four were bought later (Daaki, 2026-12-23).
 
-A last foe finished by the fire of the Obsidian Chatkcha +1 goes unnoticed: a fault of the game's own
-([what 65h sees](../../DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
-
 ## Saved numbers
 
 | Number | File | Bits |
