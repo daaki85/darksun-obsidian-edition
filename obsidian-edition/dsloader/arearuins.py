@@ -9,6 +9,7 @@ import random
 from typing import NamedTuple
 
 ACROSS, DOWN = "across", "down"
+FOOT = 2  # rows a wall down the map runs on past its last
 OPEN = {60, 90, 91, 95, 104, 116, 117}  # ground with rubble or shade on it
 MEET = 3  # A wall that ends this near another runs on to it.
 LEAST = {ACROSS: 3, DOWN: 4}
@@ -80,16 +81,16 @@ def breach(walls, box):
     west, north, east, south = box
     found = []
     for wall in walls:
+        foot = FOOT if wall.way == DOWN else 0
         if wall.way == ACROSS:
             hit, start, end = north <= wall.line + 1 and south >= wall.line - 1, west, east
         else:
             hit, start, end = west <= wall.line + 1 and east >= wall.line - 1, north, south
-        if not hit or end < wall.first or start > wall.last:
+        if not hit or end < wall.first or start > wall.last + foot:
             found.append(wall)
             continue
         end = max(end, start + GAP - 1)
-        if wall.way == DOWN:
-            start -= 2  # a wall down the map ends in two more rows of its own
+        start -= foot
         for first, last in ((wall.first, min(wall.last, start - 1)), (max(wall.first, end + 1), wall.last)):
             if last - first + 1 >= LEAST[wall.way]:
                 found.append(wall._replace(first=first, last=last))
