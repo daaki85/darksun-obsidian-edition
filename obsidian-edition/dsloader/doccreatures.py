@@ -9,7 +9,7 @@ import os
 import re
 import struct
 import sys
-from typing import Dict, List, NamedTuple, Optional, Tuple
+from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
 
 from . import art, cahulaks, doccarried, docicons, game, gff, monsters, sizes
 
@@ -48,7 +48,11 @@ def creatures(chunks) -> List[Creature]:
         if not name or name in PARTY or (name, race) in seen or rows_of(chunks, obj) is None:
             continue
         seen[(name, race)] = Creature(obj, name, race)
-    return sorted(seen.values(), key=lambda c: (not 1 <= c.race <= 8, c.name.lower(), c.race))
+    return _sorted(seen.values())
+
+
+def _sorted(rows: Iterable[Creature]) -> List[Creature]:
+    return sorted(rows, key=lambda c: (not 1 <= c.race <= 8, c.name.lower(), c.race))
 
 
 def _first(chunks, number: int) -> Optional[List[List[Optional[int]]]]:
@@ -94,9 +98,9 @@ def size_text(c: Creature) -> str:
     return f"{letter}{' ?' if unsure else ''}"
 
 
-def name_text(c: Creature) -> str:
+def name_text(c: Creature, notes: Dict[Tuple[str, int], str] = NOTES) -> str:
     """The creature's name, and where it is met (NOTES) in brackets after it."""
-    note = NOTES.get((c.name, c.race))
+    note = notes.get((c.name, c.race))
     return f"{c.name} ({note})" if note else c.name
 
 
@@ -115,9 +119,8 @@ each game's in its own tables, with its figure as the game draws it standing, it
 [cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it (a hit that does damage tangles a man-sized or smaller
 creature that fails a save against petrification, and it loses its next turn). The people the party meets
 in towns are here too: any of them can be fought. The mod's own people (Shattered Lands' slave pens' and
-arena's, the champions, and the people of [the Grey Isles](PEOPLE.md#on-the-grey-isles) and
-[Draj](PEOPLE.md#the-city-of-draj)) are on [their own page](PEOPLE.md). The Grey Isles' foes are in the
-[Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md).
+arena's, and the champions) are on [their own page](PEOPLE.md). Those the mod adds in its two new parts of Shattered
+Lands have tables of their own: [the Grey Isles](#the-grey-isles) and [the City of Draj](#the-city-of-draj).
 
 **Size** is AD&D's: T tiny, S small, M man-sized, L large, H huge, G gargantuan. Neither game keeps
 one, so the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
@@ -150,17 +153,58 @@ says, in brackets, where each is met.
 """
 
 
-def table(rows: List[Creature], carried: doccarried.Carried) -> str:
-    out = [INTRO.rstrip("\n")]
+def tables(rows: List[Creature], carried: doccarried.Carried, where: str, folder: str = "",
+           notes: Dict[Tuple[str, int], str] = NOTES) -> List[str]:
+    """ROWS' two tables, the people's and the monsters' of WHERE, their figures in docs/creatures/FOLDER, their
+    names with NOTES."""
+    out = []
     for title, people in (("People", True), ("Monsters", False)):
         race = "Race | " if people else ""  # (a monster's race is the figure's name's last word: monster, undead...)
-        out += ["", f"### {title} in Shattered Lands", "", f"| Figure | Creature | {race}Size | Cahulaks can tangle it | Carries |",
+        out += ["", f"### {title} {where}", "", f"| Figure | Creature | {race}Size | Cahulaks can tangle it | Carries |",
                 "|---" * (6 if people else 5) + "|"]
         for c in rows:
             if (1 <= c.race <= 8) == people:
-                cells = [f"![](docs/creatures/{slug(c)}.png)", name_text(c)] + ([race_name(c.race)] if people else [])
+                cells = [f"![](docs/creatures/{folder}{slug(c)}.png)", name_text(c, notes)] + ([race_name(c.race)] if people else [])
                 out.append("| " + " | ".join(cells + [size_text(c), tangle(c), carried.text((c.name, c.race))]) + " |")
-    return "\n".join(out) + "\n"
+    return out
+
+
+def table(rows: List[Creature], carried: doccarried.Carried) -> str:
+    return "\n".join([INTRO.rstrip("\n")] + tables(rows, carried, "in Shattered Lands")) + "\n"
+
+
+# --- the Grey Isles' and Draj's people and creatures (areas/sl) ---
+
+class Place(NamedTuple):
+    folder: str  # (their figures': docs/creatures/FOLDER)
+    where: str   # (the tables' headings')
+    intro: str
+
+
+PLACES = {
+    doccarried.ISLES: Place("isles/", "of the Grey Isles", """The people and creatures the mod adds on [the Grey Isles](PEOPLE.md#on-the-grey-isles) and on
+[the road there](PEOPLE.md#the-grey-isles-road). **Carries** is the most a person has at any point of the story, and
+**gives** is what they can hand the party. Some of the people here are doppelgangers in another's shape. In that
+shape they carry nothing: what they drop is in the Doppelganger's row or the Ruler's. These foes' levels, hit points
+and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/grey-isles-stats/README.md)."""),
+    doccarried.DRAJ: Place("draj/", "of the City of Draj", """The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), after the last battle. **Carries** and
+**gives** are as for the Grey Isles."""),
+}
+
+
+ISLES_NOTES = {("Doppelganger", 12): "the lantern is the false patriarch's, the ring the false Dirssa's",
+               ("Matriarch", 12): "her double in the maze", ("Old Pilot", 12): "his double in the maze"}
+
+
+def place_creatures(carried: doccarried.Carried) -> List[Creature]:
+    """One for each name and race the layouts of CARRIED's place put there, in the page's order."""
+    return _sorted(Creature(obj, name, race) for (name, race), obj in carried.figures.items())
+
+
+def place_table(place: str, carried: doccarried.Carried) -> str:
+    folder, where, intro = PLACES[place]
+    return "\n".join([f"## {place}", "", intro] + tables(place_creatures(carried), carried, where, folder,
+                                                          ISLES_NOTES if place == doccarried.ISLES else {})) + "\n"
 
 
 # --- Wake of the Ravager: its creatures (OBJEX.GFF), drawn as the mod draws them ---
@@ -415,6 +459,18 @@ def write_ravager(rav_dir: str, root: str, game_dir: str) -> Tuple[str, int]:
     return rav_table(rows, chunks, mod, frozenset(drawn), doccarried.wake(rav_dir, game_dir), data), len(rows)
 
 
+def draw(rows: List[Creature], chunks, palette, folder: str, clean: bool = False) -> None:
+    """ROWS' figures from CHUNKS as FOLDER's PNGs (CLEAN: the ones there before taken out)."""
+    os.makedirs(folder, exist_ok=True)
+    for old in os.listdir(folder) if clean else ():
+        os.remove(os.path.join(folder, old))
+    for c in rows:
+        figure = rows_of(chunks, c.obj, c.name)
+        zoom = 1 if max((len(r) for r in figure), default=0) > BIG else docicons.ZOOM
+        with open(os.path.join(folder, slug(c) + ".png"), "wb") as f:
+            f.write(docicons.png(figure, palette, zoom))
+
+
 def write(game_dir: str, root: str, rav_dir: Optional[str] = None) -> int:
     """docs/creatures/*.png and CREATURES.md under ROOT (with RAV_DIR, the sequel's folder, its part too:
     write_ravager); how many creatures."""
@@ -422,15 +478,14 @@ def write(game_dir: str, root: str, rav_dir: Optional[str] = None) -> int:
         chunks = gff.read_gff(f.read())
     with open(os.path.join(game_dir, "GPLDATA.GFF"), "rb") as f:
         palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1)])
-    rows = creatures(chunks)
-    out_dir = os.path.join(root, "docs", "creatures")
-    os.makedirs(out_dir, exist_ok=True)
-    for c in rows:
-        figure = rows_of(chunks, c.obj, c.name)
-        zoom = 1 if max((len(r) for r in figure), default=0) > BIG else docicons.ZOOM
-        with open(os.path.join(out_dir, slug(c) + ".png"), "wb") as f:
-            f.write(docicons.png(figure, palette, zoom))
-    text, count = table(rows, doccarried.shattered_lands(game_dir)), len(rows)
+    rows, folder = creatures(chunks), os.path.join(root, "docs", "creatures")
+    draw(rows, chunks, palette, folder)
+    carried = doccarried.shattered_lands(game_dir)
+    text, count = table(rows, carried), len(rows)
+    for place, there in carried.places().items():
+        rows = place_creatures(there)
+        draw(rows, there.objects, palette, os.path.join(folder, PLACES[place].folder), clean=True)
+        text, count = text + "\n" + place_table(place, there), count + len(rows)
     if rav_dir:
         rav_text, rav_count = write_ravager(rav_dir, root, game_dir)
         text, count = text + "\n" + rav_text, count + rav_count
