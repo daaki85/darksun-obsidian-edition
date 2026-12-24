@@ -7817,8 +7817,9 @@ class KitTests(unittest.TestCase):
         on), then CS pushed as the code did."""
         from dsloader import kits
         from dsloader.gamepatch import VEC_CURE
-        at = self.image.find(bytes.fromhex("83ec025589e560"))
+        at = self.image.find(bytes.fromhex("5589e5608b46048946088b7e00")) - 3  # (after "call frame_down")
         self.assertGreater(at, 0)
+        self.assertEqual(self.image[at], 0xE8)
         self.mu.mem_write(VEC_CURE * 4, struct.pack("<HH", at, TSR))
         self.mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
         site = 0x480
