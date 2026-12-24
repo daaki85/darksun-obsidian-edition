@@ -13,7 +13,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import gamepatch
+from dsloader import champions, gamepatch
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, UC_HOOK_CODE
@@ -110,6 +110,11 @@ class BodiesClearedTests(unittest.TestCase):
     def test_patched_with_no_bodies(self):
         self.assertEqual(run(routine(True), {50: (0, -292)}), [])
         self.assertEqual(run(routine(True), {9: (0, -2666)}), [9])
+
+    def test_patched_clears_a_golems_rubble(self):
+        """The third round's object is champions.RUBBLE; a kept one (its +0 & 7 is 6) stays."""
+        self.assertEqual(run(routine(True), {**self.THINGS, 60: (2, -champions.RUBBLE), 61: (6, -champions.RUBBLE)}),
+                         [5, 30, 319, 9, 20, 60])
 
 
 if __name__ == "__main__":

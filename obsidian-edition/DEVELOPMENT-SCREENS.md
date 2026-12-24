@@ -35,6 +35,7 @@
 - [The whole party in view](#the-whole-party-in-view)
 - [The view in fights](#the-view-in-fights)
 - [Looking round in the enemies' turns](#looking-round-in-the-enemies-turns)
+- [The computer's turn and the pointer](#the-computers-turn-and-the-pointer)
 - [The pointer in scenes, and where it starts](#the-pointer-in-scenes-and-where-it-starts)
 - [Spells on the Effects screen](#spells-on-the-effects-screen)
 - [CHOOSE A SPELL's grid](#choose-a-spells-grid)
@@ -1356,7 +1357,7 @@ isn't 0, whatever the thing is and however many) and the four floating labels
     else a foe if its side (`+1Dh`) is neither the party's nor 4 (neutral), else
     nothing (in the pens Legcrusher and the Arena Guards are on side 2 and have
     talk triggers, so the side alone doesn't tell);
-  - an item: a body (objects 1101 and 2666); a door (item types 17h and 72h,
+  - an item: a body (objects 1101, 2666 and 4231); a door (item types 17h and 72h,
     the only two the game's objects use for doors, unless named a wall: the two
     "Brick Wall" doors are secret); a container (its `+8` a list); anything a
     use, look or use-with trigger names; anything that can be picked up (its
@@ -1466,7 +1467,10 @@ Loading a game (69218h, reading `DARKRUN.GFF`) sets it from the members' 80h.
 and `SPREAD_GATHER` (`NS_IMAGE+55`, over the gathering's, 1DFE8h, only when its
 way back is a fight's end, not 6's 0CE2h) set `SPREAD_DUE`; `SPREAD_TICK`, in
 `PANEL_TICK`, then calls 3109h itself on the map out of a fight, if the party is
-still one figure. (A 5 put in the BIOS's buffer waits there: the game reads
+still one figure. Then, spread or not, it centres the view on the leader (`DS:4979h` out of a fight) when
+the leader's feet are off the screen or in its top 24 lines (`SPREAD_VIEW_FAR`, through `191F:0281h`): nothing
+of the game's does so at a fight's end, which left the view where the last one acted or the player had dragged
+it, and the map's walking keeps that distance, so the party walked on out of sight (2026-12-24). (A 5 put in the BIOS's buffer waits there: the game reads
 keys only in its keyboard interrupt.) Switch: `gamepatch.PARTY_SPREAD`
 (`party_spread`, always on: [the switches always on](DEVELOPMENT-RULES.md#the-switches-always-on)).
 
@@ -1474,7 +1478,8 @@ keys only in its keyboard interrupt.) Switch: `gamepatch.PARTY_SPREAD`
 same store, `mov byte [13FAh],0`, where a load finds the party in the leader's figure (70DA6h) and in the
 gathering routine (6A823h, overlay stub 46BD:0025); its caller ([BP+2], [BP+4]) tells a fight's end
 (18C9:21C6h and 18C9:31A9h) from the 6 key (18C9:0ED6h). SPREAD_TICK calls the 5 key's routine through its
-stub, 46BD:002Ah, with the fight state's +19h (segment 3C10h) 0.
+stub, 46BD:002Ah, with the fight state's +19h (segment 3C10h) 0, and centres the view as SL's does (`1C5F:01F3h`).
+There the game often centres by itself, as the next turn or a walker's first step comes.
 
 **Members kept off a creature's feet** (both games; [the bug](GAME-BUGS.md#pictures-and-memory)). Out of a
 fight the routine moving the map's creatures (in SL's DSUN.EXE file, 206C5h and 20CDFh: its start's
@@ -1587,6 +1592,14 @@ foe's turn a party member's guard blow sets whose turn it is for a moment.
 far pointer at SL's `3F8Ch:0000h`, the sequel's `4499h:0000h` (`FL_WINDOW_SEG`, `FL_WINDOW_GAP`; found
 through the overlays' segment table, SL's at file `46770h`, the sequel's at `4B080h`), and nothing is
 moved while it is not 0: a drag there drew the map over the window (2026-12-17).
+
+## The computer's turn and the pointer
+
+A member under Computer Control (the creature's `+21h` bit 20h, the sequel's `+18h`) plays only while the
+pointer is the walk arrow (`DS:11B8h` 1, the sequel's `1440h`): with the eye (2) or the sword (4) on it the turn
+stood still until the player put the arrow back. `MAP_TURN_FAR` (DSCLOG's tail, from `SPREAD_TICK` in the map's main
+loop) and DSCLOG2's `SPREAD_CALL` put it back in such a turn by the game's own routine (`0AC0:D597h`; `18C9:2535h`,
+1 the mode asked). An item held (3) or an aim (5) is left, and the turn waits for it (Daaki's pick, 2026-12-24).
 
 ## The pointer in scenes, and where it starts
 

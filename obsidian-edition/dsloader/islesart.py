@@ -96,7 +96,7 @@ LOOKS = {
     "crawl-seal": 283, "hold-bars": 45,  # A Wall, Grate
     "device-stand": STAND, "mirror-door": 132, "tomb": 105,  # Mirrors, Coffin
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
-    "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
+    "signal-pyre": 161, "lit-fire-pit": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
     "bone-heap": 188,  # Skeleton
     9565: 297, 1343: 217, 1309: BOWL,  # (the game's own scenery, by object: Shelf, Obelisk; its bowl is the "Elder's Bowl")
     10485: GATE,  # (a length of the bone fence)
@@ -299,7 +299,7 @@ def cut(imports, rows):
     so an anchor over ANCHOR rows down puts the piece 256 pixels too far south. The extra pictures come last."""
     first, extra = [], []
     for row in rows:
-        parts = cuts(imports, abs(row[4]))
+        parts = cuts(imports, abs(row[4]), mirrored=row[3] & 0x80)
         for i, (obj, dx, dy) in enumerate(parts):
             (extra if i else first).append((row[0] + dx, row[1] + dy, *row[2:4], obj if row[4] > 0 else -obj))
         if not parts:
@@ -307,8 +307,9 @@ def cut(imports, rows):
     return first + extra
 
 
-def cuts(imports, obj):
-    """[(object, across, down)] for a piece laid as several pictures, each one's place from the piece's; else []."""
+def cuts(imports, obj, mirrored=False):
+    """[(object, across, down)] for a piece laid as several pictures, each one's place from the piece's; else [].
+    The game turns a MIRRORED picture about in its own place, so the parts change sides."""
     name = scenery(imports.refs.get(obj))
     if not name or name in CROSSING or name in PARKED:
         return []
@@ -330,7 +331,8 @@ def cuts(imports, obj):
                 part = imports.cut_parts[obj, top, left] = imports.allocate(f"scenery {name} from {left} {top}")
                 imports.chunks["BMP ", part] = icons.encode([line[left:right] for line in picture[top:bottom]])
                 imports.chunks["OJFF", part] = struct.pack("<Hhh6xHH", flags, (right - left) // 2, stand - top, part, 0)
-            out.append((part, left + (right - left) // 2 - half, stand - foot))
+            side = width - right if mirrored else left
+            out.append((part, side + (right - left) // 2 - half, stand - foot))
     return out
 
 

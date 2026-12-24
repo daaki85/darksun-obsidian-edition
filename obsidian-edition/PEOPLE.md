@@ -403,6 +403,9 @@ them have a secret that comes out later in the story, so this list keeps to who 
 - **The ssurran village** across the silt: **Dirssa**, chief since he killed the old chief, Kivssan; the
   **shaman**, loyal to Kivssan's memory; and Kivssan's **spirit** by his grave, after dark, once the party has
   met the Druid. A few of the tribe talk by the huts. Attack one, and the hunters join the fight.
+  The party can sleep eight hours at the fire by the shaman's hut once it has done one of three things: opened the
+  outpost's pens and told her "It was us.", given her the black relic after Dirssa has shown his true shape, or made
+  the pact with the house. A party that has attacked or robbed the tribe can't.
 - **The skimmer pilot** on the dock takes the party to the ssurran village for 20 ceramic, one way. The way back
   is on foot over the shallows.
 - **The old pilot**, the matriarch's own, waits at the same pier. Once she trusts the party he sails it to the
@@ -607,7 +610,8 @@ fights. Most of it can be done in any order, and only the basin has to be.
     afterwards or carried down to Chimali, who takes it out of the city. Both test the STR of whoever tries, and
     carrying it takes more, so send the strongest. With the bowl out of the way and the garden quiet: **10,000
     XP**.
-14. **The golem** comes next. Take the Golem's Heart from what is left of it to the Obsidian Smith by day. He
+14. **The golem** comes next. It breaks into a heap of black stone. Search the heap for the
+    Golem's Heart before you leave the pyramid, and take it to the Obsidian Smith by day. He
     makes it into Stoneheart, a mace +4, for nothing.
 15. **Home.** The grate in the market's alley is the way out, and somebody waits by it the first time. If the
     party robbed or fought House Tsalaxa and Ydris lives, his men do: three half-giants and three house guards.

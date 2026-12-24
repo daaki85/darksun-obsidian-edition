@@ -157,7 +157,7 @@ class TableTests(unittest.TestCase):
         named = self.named_bits()
         ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.ISLES and q.ends}
         self.assertEqual(ends, {"isles-raiders": ["Pens freed"], "isles-pens": ["Young dead"], "isles-heir": ["Heir dead", "Druid dead"],
-                                "isles-flower": ["Bloom taken", "Druid dead"],
+                                "isles-flower": ["Bloom taken", "Druid dead"], "isles-cove": ["Giants fought"],
                                 "isles-helm": ["Druid dead", "Boy dead"]})
 
     def test_the_boy_can_be_cured_after_his_mother_dies(self):
@@ -180,6 +180,15 @@ class TableTests(unittest.TestCase):
         rows, _, finished = quests.rows(taken, wanted="gardener died")
         self.assertEqual(finished, 1)
         self.assertIn(("reward", quests.ended(flower, taken)), rows)
+
+    def test_the_cove_once_the_giants_are_fought(self):
+        """Nobody pays for the cove, or asks for it, once the party fights the giants (the chief killed first,
+        2026-12-24: the quest stayed open for ever); a cove cleared before or after still counts."""
+        cove = next(q for q in quests.SL_QUESTS if q.key == "isles-cove")
+        fought = state(numbers={175: 1 << 4 | 1 << 3})
+        self.assertEqual(quests.status(cove, state(numbers={175: 1 << 4})), OPEN)
+        self.assertEqual((quests.status(cove, fought), quests.ended(cove, fought)), (FINISHED, cove.ends[0][1]))
+        self.assertEqual(quests.ended(cove, state(numbers={175: 1 << 4 | 1 << 3, 187: 1 << 6})), cove.ended)
 
     def test_draj_bits(self):
         """Draj's quests read the flags its layouts name (areas/sl/draj-*.json)."""
