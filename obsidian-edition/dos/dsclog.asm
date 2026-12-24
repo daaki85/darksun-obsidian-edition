@@ -5382,7 +5382,8 @@ DEAD_BODY   equ 1101                    ; (the game's Dead Body)
 KREEN_BODY  equ 2666                    ; (champions.BODY)
 RUBBLE      equ 4231                    ; (champions.RUBBLE)
 CREATURE_KIND equ 0x16                  ; (a creature record's monster kind)
-GOLEM_KIND  equ 23                      ; (the golems', Draj's alone)
+GOLEM_KIND  equ 23                      ; (the golems' and the game's psurlons')
+GOLEM_INT   equ 3                       ; (a golem's INT, no psurlon's)
 MAP_OBJECT  equ 0x66AE                  ; (a map object's object number: DS:66AEh + 32 each)
 BLAST_RET   equ 0x0B69                  ; (Psionic Blast's)
 KO_RET      equ 0x194D                  ; (the death test's)
@@ -31683,6 +31684,8 @@ aoo_square_t:
 body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the object map object AX, sheet ES:BX, leaves, dead
         cmp byte [es:bx + 0x18], THRI_KREEN_RACE
         je .kreen
+        cmp byte [es:bx + 0x1E], GOLEM_INT ; (its base INT: the psurlons are of the golem's kind too)
+        jne .plain
         mov bx, ds                      ; (its creature's record: THING_SHEET's way, which this segment can't call)
         add bx, THINGS_SEG
         mov es, bx
@@ -31694,7 +31697,7 @@ body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the
         cmp byte [es:bx + CREATURE_KIND], GOLEM_KIND
         mov ax, RUBBLE
         je .out
-        mov ax, DEAD_BODY
+.plain: mov ax, DEAD_BODY
         retf
 .kreen: mov ax, KREEN_BODY
 .out:   retf
