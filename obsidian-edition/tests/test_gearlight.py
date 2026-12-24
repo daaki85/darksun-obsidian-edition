@@ -61,6 +61,9 @@ class KindTests(unittest.TestCase):
                 with self.subTest(sequel=sequel, slot=slot):
                     self.assertEqual(self.kind(item(slot, obj=obj), SHIELD, sequel), want)
             self.assertEqual(self.kind(item(game.FINGERS[0], obj=obj + 1), SHIELD, sequel), 0)
+        # (one that a map of Shattered Lands renamed keeps its number there and has one of its own in the sequel, #1575)
+        renamed = item(game.FINGERS[0], obj=ravitems.KNOWN[30008])
+        self.assertEqual([self.kind(renamed, SHIELD, sequel) for sequel in (True, False)], [8, 0])
 
     def test_the_crystal_sword(self):
         for sequel, slot, want in ((True, HAND, 7), (True, OFF_HAND, 7), (True, PACK, 0), (False, HAND, 0)):
