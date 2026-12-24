@@ -92,6 +92,31 @@ class HelperTests(unittest.TestCase):
         self.assertEqual((trips.trip(36, RIDE), trips.trip(RIDE, 36)), (0, 0))  # (back where it began)
         self.assertEqual((trips.trip(RIDE, 25), trips.trip(RIDE, 12)), (4, 6))  # (a save made on it)
 
+    def test_a_ride_loaded_during_another(self):
+        """The Loader forgets where the ride before a load was boarded, and only that one's (camp.Ride, #1562)."""
+        from types import SimpleNamespace
+        t = Trips(False)
+        guest = SimpleNamespace(read=lambda at, n: bytes(t.cpu.mem_read(at, n)), write=lambda at, b: t.cpu.mem_write(at, bytes(b)))
+        gd = SimpleNamespace(game_time=t.clock, region=lambda: t.read(t.ds * 16 + t.region_at))
+        ride, hdr = camp.Ride(), IMAGE + t.sym["hdr"]
+        look = lambda: ride.look(guest, hdr, gd)
+        look()
+        t.trip(20, 36)
+        look()
+        self.assertEqual(t.trip(36, 49, 66, 49), 0)
+        for _ in range(3):  # (a ride left alone keeps it)
+            t.clock(t.clock() + 1)
+            look()
+        self.assertEqual(t.read(t.at("boarded_at")), 36)
+        t.clock(t.clock() - 5000)  # (another ride's save loaded, bound for 36)
+        look()
+        self.assertEqual(t.trip(49, 36, 69, 82), 4)
+        t.trip(36, 49, 66, 49)
+        look()
+        t.word(t.ds * 16 + t.region_at, 22)  # (a save on another map, then one aboard)
+        look()
+        self.assertEqual(t.trip(49, 36, 69, 82), 4)
+
     def test_magic_takes_no_time(self):
         trips = Trips(False)
         self.assertEqual((trips.trip(20, 26, 73, 80), trips.trip(20, 26, 73, 81)), (0, 4))

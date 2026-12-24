@@ -124,7 +124,9 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   Bow, Tanelyv's arm and leg pieces plain chain, the Silk Armor +2 a plain Brigandine Armor) and Soulcrusher
   (into the Axe +1, as SL's Axe +1) are made as the Loader's own objects instead (`ravtransfer.loader_pairs`,
   `PAIR_DROPS`), their type still the pair's (a wearable chain arm piece); the Helm of Contemplation, which
-  ITEMS.BIN made a Brigandine chest piece, is the sequel's Helm of its power (837, `PAIR_FIXES`). (4) Magic items
+  ITEMS.BIN made a Brigandine chest piece, is the sequel's Helm of its power (837, `PAIR_FIXES`). Since 2026-12-24 the
+  items SSI's pairs turn into something else are too (`PAIR_DROPS`, the Light of Dawn's Rod among them), but the
+  sequel's objects they were keep the colour given here (`PICTURE_DROPS`), as older crossings have them. (4) Magic items
   with a glint of one or two cycled pixels, too small to see, shine as the rest, in their own colour: in SL
   twelve (`icons.SHINE`'s last: the Helm of Might, Soulcrusher, the magic arrows, El's Drinker, Balk's Staff,
   El's Shield, the Helm of Contemplation, the Quicksilver Glove, three wands' and necklaces'), in the sequel

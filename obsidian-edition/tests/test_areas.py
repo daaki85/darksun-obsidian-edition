@@ -2222,6 +2222,14 @@ class AreaChecks:
                                  actors=[dict(at=[200, 300, npc], mood="peaceful", sheet=sheet)]))
         self.assertIn("kit 2 is unavailable", areas.LEFT_OUT[0])
 
+    def test_a_layout_left_out_keeps_no_shared_item(self):
+        rav = self.game == "wotr"
+        key = {"base": 950 if rav else 2244, "name": "Skimmer Key", "quest": True, "shared": True}
+        with patch.object(areas.areanumbers, "save") as save:
+            self.check_left_out(dict(self.layout, area=64 if rav else 12, items={"key": key}, requires=3))
+        self.assertIn("required layout filenames", areas.LEFT_OUT[0])
+        self.assertNotIn("-1", save.call_args.args[0].own())
+
     def check_left_out(self, broken):
         stock, dst = self.stock, self.dst
         with tempfile.TemporaryDirectory() as tmp, patch.object(areas, "LAYOUTS", Path(tmp)):

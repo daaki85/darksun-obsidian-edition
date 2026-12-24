@@ -4,6 +4,7 @@
   "source": 42,
   "area": 48,
   "name": "The Pyramid",
+  "music": 20,
   "sky": "roofed",
   "arrivals": [[83, 95], [83, 93], [112, 64], [113, 60], [25, 95], [115, 80]],
   "fill": 1,

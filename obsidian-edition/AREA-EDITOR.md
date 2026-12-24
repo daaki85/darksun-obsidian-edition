@@ -136,7 +136,8 @@ that set for you, over your map's own ground.
    - **Rim**: draw a line. The high ground is south of it.
 2. Check the two grounds. **Pick on the map** changes one: click a square of
    the ground you want.
-3. Choose the rock's colours and press **Draw**.
+3. Choose the rock's colours and press **Draw**. A map made from Shattered
+   Lands' area 5, where these cliffs come from, keeps the colours it has.
 4. Drag on the map. For the first two shapes, the outline closes itself when
    you let go. Draw as many as you like and press Escape when you have enough.
 

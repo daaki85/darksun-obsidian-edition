@@ -117,6 +117,7 @@ class Pieces:
                 return
             self.last = state["area"] = area
             state["piece"] = state["whole"] = None
+            menu.caption(note, HELP, GOLD)  # (what was marked on the map before no longer is)
             window.photo = ImageTk.PhotoImage(state["picture"])
             canvas.delete("all")
             canvas.create_image(0, 0, anchor="nw", image=window.photo)

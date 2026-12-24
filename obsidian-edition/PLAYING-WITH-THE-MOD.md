@@ -553,7 +553,8 @@ takes hours of the game's day. They pass while the next map loads, and the comba
 | across the open desert, one map to the next | 4 |
 | over the plateau and through the badlands | 6 |
 | the Grey Isles on foot | 2 or 4 |
-| the skimmer: between the isles, and to the ruins | 4, and 6 |
+| the merchants' isle and the ssurrans', on foot or by skimmer | 2 |
+| the skimmer: between the other isles, and to the ruins | 4, and 6 |
 | Wake of the Ravager: Tyr and the forest | 2 |
 | the caravan between Tyr and the Jann | 2 days |
 
