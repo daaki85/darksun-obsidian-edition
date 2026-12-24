@@ -159,7 +159,8 @@ NOBODYS = ravitems.OWN_HIGH  # (Shattered Lands' 30000, which is no item: a test
 
 
 def slot(dos: Optional[str], area: int, item: str) -> Optional[int]:
-    """The object that map AREA's ITEM has in Shattered Lands, None if this Loader hasn't given it one."""
+    """The object that map AREA's ITEM has in Shattered Lands, None if this Loader hasn't given it one. One of the game's
+    own that the map changed has it in a transfer alone (changed)."""
     from . import areaitems, areanumbers, launch
     maps = areanumbers.load(dos or launch.DOS_DIR, "sl").maps
     for a in (area, areanumbers.SHARED, areanumbers.OWN_SHARED):
@@ -196,6 +197,17 @@ def brought(ref, stock=None, dos: Optional[str] = None) -> int:
     return _pairs(stock).get(ref, own)
 
 
+def edited(obj: int, dos: Optional[str] = None) -> List[str]:
+    """The maps' items that are Shattered Lands' own OBJ changed ("edit"), as a test names them: "60/blade"."""
+    from . import areaitems, areanumbers, launch
+    dos = dos or launch.DOS_DIR
+    item = areaitems.read(dos, "sl").get("active", {}).get(str(obj))
+    if not isinstance(item, dict) or obj >= areaitems.OBJECT_FIRST:
+        return []
+    return [f"{area}/{key}" for area, kinds in areanumbers.load(dos, "sl").maps.items()
+            for key, slot in kinds.get(areanumbers.ITEM, {}).items() if slot == item.get("slot")]
+
+
 def _item(objects, n) -> Optional[bytes]:
     from . import ravtransfer
     try:
@@ -221,9 +233,9 @@ CHANGED = ravitems.CHANGED  # (their numbers, as if they were objects of Shatter
 
 
 def changed(items: bytes, party: set, objects: gff.Chunks, names: "ravitems.Names", book: List[bytes]) -> bytes:
-    """A save's ITEMS with a number of its own (CHANGED) for each of the PARTY's (their places) that a map maker, or
-    another mod, gave another name or spell than its object has in Shattered Lands. By the object's number alone it
-    would cross as the plain item. OBJECTS gets the new numbers' (the plain object's, whose picture it has), BOOK
+    """A save's ITEMS with a number of its own for each of the PARTY's (their places) that a map maker (its slot's), or
+    another mod (CHANGED), gave another name or spell than its object has in Shattered Lands. By the object's number
+    alone it would cross as the plain item. OBJECTS gets the new numbers' (the plain object's, whose picture it has), BOOK
     their identities, which the Loader keeps: the same item has the same number in every transfer."""
     from . import areaitems, names as own_names, ravtransfer
     out = bytearray(items)
@@ -237,10 +249,14 @@ def changed(items: bytes, party: set, objects: gff.Chunks, names: "ravitems.Name
         entry, plain = (struct.unpack_from("<H", r, ravitems.SL_ITEM_NAME)[0] for r in (record, stock))
         power = record[ravitems.SL_ITEM_POWER]
         if entry in names.area:
-            # (a map's own item: a new object, which is no other item, or the game's own changed for good)
-            if obj in range(areaitems.OBJECT_FIRST, areaitems.OBJECT_FIRST + 300):
-                continue
-        elif entry >= own_names.OWN or entry == plain and power in (0, stock[ravitems.SL_ITEM_POWER]):
+            # (a map's item: a new one's object is no other item's. The game's own changed for good, with "edit", gets
+            # the object that a new one of its slot would have, by which Wake's maps ask for it: slot)
+            own = areaitems.OBJECT_FIRST + entry - areaitems.SL_NAME_FIRST
+            if obj != own:
+                objects["OJFF", own] = objects["OJFF", obj]
+                struct.pack_into("<h", out, n * size, -own)
+            continue
+        if entry >= own_names.OWN or entry == plain and power in (0, stock[ravitems.SL_ITEM_POWER]):
             continue
         identity = b"%d %d %s" % (obj, power, names.sl_name(entry))
         if identity not in book:

@@ -169,16 +169,18 @@ class Carried:
 
     def _given(self, actor: dict, items: Dict[str, int]) -> Counter:
         """What ACTOR, a person of a layout, hands the party in talk (ITEMS: the layout's own items' slots)."""
-        out: Counter = Counter()
+        paid: Dict[str, Counter] = {}  # (by what they take for it: gifts for two different things can both be had)
 
         def walk(node):
             if isinstance(node, dict):
                 refs = node.get("give", [])
-                out.__ior__(Counter(self._named(ref, items) for ref in (refs if isinstance(refs, list) else [refs])))
+                taken = [a["take"] for a in node.get("actions", []) if isinstance(a, dict) and "take" in a]
+                paid.setdefault(repr(taken), Counter()).__ior__(
+                    Counter(self._named(ref, items) for ref in (refs if isinstance(refs, list) else [refs])))
             for value in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
                 walk(value)
         walk(actor)
-        return out
+        return sum(paid.values(), Counter())
 
     def _named(self, ref, items: Dict[str, int]) -> Item:
         """A layout's item REF (an object, one of its own items or a world gift)."""
