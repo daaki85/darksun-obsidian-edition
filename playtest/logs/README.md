@@ -946,3 +946,4 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-writing-review-lines.md) | Lines whose conditions changed in Draj and the Isles, each seen with its story bits set; the captive with the answers who found no room (issues #1464, #1465) |
 | [2026-12-23](2026-12-23-isles-quest-order.md) | Five Isles quests that broke when things happened in another order (issues 1453, 1454, 1456, 1458, 1459), before and after |
 | [2026-12-23](2026-12-23-release-review-fixes.md) | A party moved to Wake of the Ravager, Spiritual Hammer for a dual-classed human, an area test cut short |
+| [2026-12-23](2026-12-23-hadra-talk-shape.md) | Hadra's new talk on every road: the job refused and taken up again, news without proof, her money taken or left, Toma killed (issues 1488, 1491) |
