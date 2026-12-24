@@ -179,6 +179,12 @@ class Told(unittest.TestCase):
             for actor in (actor for actor in layout["actors"] if actor.get("group") == group):
                 self.assertIn({"fight": "Alliance folk" if layout is HOME else "Alliance"}, actor["killed"]["actions"])
 
+    def test_the_villas_guards_fight_for_the_dead(self):
+        """Kalkin fell to the arrows that opened the fight, and his guards stood by his body (played, 2026-12-24)."""
+        for name, groups in (("Kalkin", ("Count",)), ("Ydris", ("Court", "Study")), ("Balint", ("Stores", "Night office"))):
+            for group in groups:
+                self.assertIn({"fight": group}, one(name, group)["killed"]["actions"], (name, group))
+
     def test_the_wizards_leave_when_one_is_killed(self):
         self.assertTrue(greets(one("Xicotencatl", "Cage keeper"), "Alliance gone", "Passage shown").startswith("I sent you to Chimali"))
         carry = [node["when"] for node in nodes(PYRAMID["actors"]) if "Met Chimali" in listed(node.get("when", {}))
