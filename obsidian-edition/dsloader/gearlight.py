@@ -33,7 +33,7 @@ def light(item: bytes, typ: Optional[bytes], sequel: bool) -> Optional[Tuple[int
     slot = item[game.ITEM_SLOT]
     if sequel and slot == NECK and struct.unpack_from("<h", item)[0] == -FIRE_RUBY:
         return LANTERN, "Fire Ruby"
-    if slot in game.FINGERS and struct.unpack_from("<h", item)[0] == -number(LIGHT_OF_DAWN, sequel):
+    if slot in game.FINGERS and is_light_of_dawn(-struct.unpack_from("<h", item)[0], sequel):
         return worldlights.COOL_LANTERN, "Light of Dawn"
     if slot not in READIED:
         return None
@@ -54,7 +54,7 @@ def shed(gd, creature: int, sequel: bool) -> Optional[Tuple[int, str]]:
     return max(filter(None, found), key=lambda one: (reach[one[0]], one[0]), default=None)
 
 
-def number(sl_object: int, sequel: bool) -> int:
-    """Shattered Lands' SL_OBJECT's number in the game at hand: in the sequel, the Loader's own object of it."""
-    from .ravitems import own_object
-    return own_object(sl_object) if sequel else sl_object
+def is_light_of_dawn(obj: int, sequel: bool) -> bool:
+    """Whether object OBJ is the ring: in the sequel the Loader's own of it, or the one for a ring that a map renamed."""
+    from . import ravitems
+    return ravitems.plain(obj) == ravitems.own_object(LIGHT_OF_DAWN) if sequel else obj == LIGHT_OF_DAWN

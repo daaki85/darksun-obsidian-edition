@@ -56,6 +56,13 @@ PICTURE_OF = {30003: 686, 30004: 687, 30044: 632}
 # Shattered Lands' numbers (none of its items has one) for the items a map or another mod changed (carried.changed), and
 # the sequel's for them: no picture of its own or the Loader's is there
 CHANGED, OWN_CHANGED = range(9900, 10000), 19100
+# The game's own items that Wake or the mod knows by their number: the fruit, the Messenger's Scroll and the Light of Dawn
+# (gearlight). One that a map or another mod changed has its second number here, not OWN_CHANGED's or its map slot's:
+# among the fruit's or the papers', or one that plain() knows. EDITED: their numbers as if in Shattered Lands. All free
+# as above. (The mod's own lights and letters can't be a map's to change: the area editor offers the game's items.)
+KNOWN = {**dict(zip(FRUIT, (*range(31943, 31950), *range(31953, 31960), 31963))), 30058: 30985, 30008: 19010}
+EDITED = {sl: 9850 + i for i, sl in enumerate(KNOWN)}
+_EDITED_OWN = {EDITED[sl]: own for sl, own in KNOWN.items()}
 OBJECT_KINDS = ("OJFF", "RDFF", "BMP ")
 OJFF_ICON = 0x0C
 SL_ITEM_TYPE, SL_ITEM_NAME = 0x0A, 0x12
@@ -74,6 +81,8 @@ def own_object(sl_object: int) -> Optional[int]:
         return PAPERS[sl_object]
     if sl_object in FRUIT:
         return FRUIT[sl_object]
+    if sl_object in _EDITED_OWN:
+        return _EDITED_OWN[sl_object]
     if sl_object in CHANGED:
         return OWN_CHANGED + sl_object - CHANGED[0]
     if 0 < sl_object < 10000:
@@ -81,6 +90,14 @@ def own_object(sl_object: int) -> Optional[int]:
     if SL_HIGH <= sl_object < SL_HIGH + (OWN_FIRST - OWN_HIGH):
         return OWN_HIGH + sl_object - SL_HIGH
     return None
+
+
+PLAIN = {own: own_object(sl) for sl, own in KNOWN.items()}
+
+
+def plain(obj: int) -> int:
+    """The sequel's object OBJ, or, of a changed item with a number of KNOWN's, the unchanged item's."""
+    return PLAIN.get(obj, obj)
 
 
 def clear_of_figures(added: gff.Chunks) -> gff.Chunks:
@@ -298,6 +315,8 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
     the types of what is worn (before 2026-12-24 Tanelyv's arm piece was leg armour); a save already in
     the sequel keeps its own item records."""
     from . import game, greyscale, ravager
+    if own in PLAIN:  # (its picture and name are the map's that changed it last)
+        return True
     sl_type, = struct.unpack_from("<H", sl_record, SL_ITEM_TYPE)
     if sl_type in (area or {}) or struct.unpack_from("<H", sl_record, SL_ITEM_NAME)[0] in area_names:
         return True

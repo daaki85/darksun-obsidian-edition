@@ -69,6 +69,11 @@ lantern's; the Light of Dawn a lantern's reach and the sequel's Crystal Sword a 
 lit one halves its bearer's hiding, as any light. **Dev**: `gearlight.py`; two light kinds, 7 and 8, blue-white at a torch's and a lantern's size
 (the mark `COOL` in `light_sizes.inc`). Both helpers changed, so Dark Sun Recompiled needs new entry lists.
 
+**A renamed item does what it did in Wake too** (branch `claude/edited-items-in-wake`; Codex's #1574 and #1575). **Fixed: the Loader**: some of the
+game's items work by their number, and one that an own map had changed with **Edit stock** crossed into Wake under another: a renamed fruit was no longer
+eaten at once (a Lemon gave no PSP back), the Light of Dawn gave no light and the Messenger's Scroll couldn't be read. Each has a second number that
+Wake or the mod knows it by (`ravitems.KNOWN`). A renamed stack of arrows crossed with its count lost; it keeps it. No helper change.
+
 **The Drake Shield as good in Wake** (branch `claude/drake-shield-in-wake`). **Fixed: the Loader**: the shield (AC 2, +1) crossed on the
 sequel's leather shield, of AC 1, so its wearer lost a point of AC. It has an item type of its own there now (`ravager.DRAKE_SHIELD_OWN`, the
 last row of the Loader's table), and a party taken across again has its shield made anew. Every worn item now keeps its AC. Seen in both games. No

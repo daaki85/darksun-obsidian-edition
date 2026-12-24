@@ -148,7 +148,8 @@ def readable(chunks: gff.Chunks, key) -> None:
     from . import areahooks
     if ("GPL ", SCRIPT) not in chunks:
         return
-    commands = b"".join(gpl.encode_op((0x6D, [("n", kalzith.START), ("n", n), ("n", -obj)])) for obj, n in SCRIPTS.items())
+    papers = [(obj, SCRIPTS[own]) for sl, own in ravitems.PAPERS.items() for obj in (own, ravitems.KNOWN.get(sl)) if obj]
+    commands = b"".join(gpl.encode_op((0x6D, [("n", kalzith.START), ("n", n), ("n", -obj)])) for obj, n in papers)
     if commands not in chunks[key]:
         areahooks.register(chunks, key, commands)
 
@@ -162,11 +163,15 @@ def slot(dos: Optional[str], area: int, item: str) -> Optional[int]:
     """The object that map AREA's ITEM has in Shattered Lands, None if this Loader hasn't given it one. One of the game's
     own that the map changed has it in a transfer alone (changed)."""
     from . import areaitems, areanumbers, launch
-    maps = areanumbers.load(dos or launch.DOS_DIR, "sl").maps
+    dos = dos or launch.DOS_DIR
+    maps = areanumbers.load(dos, "sl").maps
     for a in (area, areanumbers.SHARED, areanumbers.OWN_SHARED):
         n = maps.get(str(a), {}).get(areanumbers.ITEM, {}).get(item)
         if n is not None:
-            return areaitems.OBJECT_FIRST + n
+            built = areaitems.read(dos, "sl").get("active", {})
+            known = (number for obj, number in ravitems.EDITED.items()
+                     if isinstance(built.get(str(obj)), dict) and built[str(obj)].get("slot") == n)
+            return next(known, areaitems.OBJECT_FIRST + n)
     return None
 
 
@@ -236,10 +241,16 @@ def changed(items: bytes, party: set, objects: gff.Chunks, names: "ravitems.Name
     """A save's ITEMS with a number of its own for each of the PARTY's (their places) that a map maker (its slot's), or
     another mod (CHANGED), gave another name or spell than its object has in Shattered Lands. By the object's number
     alone it would cross as the plain item. OBJECTS gets the new numbers' (the plain object's, whose picture it has), BOOK
-    their identities, which the Loader keeps: the same item has the same number in every transfer."""
+    their identities, which the Loader keeps: the same item has the same number in every transfer. The first of an item that
+    goes by its number in Wake (ravitems.KNOWN) has the number that Wake or the mod knows it by."""
     from . import areaitems, names as own_names, ravtransfer
     out = bytearray(items)
     size = ravtransfer.SL_ITEM
+    known: Dict[int, object] = {}  # (each number of ravitems.EDITED's, whose it is in this transfer)
+
+    def numbered(obj, identity, other):
+        number = ravitems.EDITED.get(obj)
+        return other if number is None or known.setdefault(number, identity) != identity else number
     for n in sorted(party):
         record = items[n * size:(n + 1) * size]
         obj = ravtransfer.sl_object(record)
@@ -253,6 +264,7 @@ def changed(items: bytes, party: set, objects: gff.Chunks, names: "ravitems.Name
             # the object that a new one of its slot would have, by which Wake's maps ask for it: slot)
             own = areaitems.OBJECT_FIRST + entry - areaitems.SL_NAME_FIRST
             if obj != own:
+                own = numbered(obj, entry, own)
                 objects["OJFF", own] = objects["OJFF", obj]
                 struct.pack_into("<h", out, n * size, -own)
             continue
@@ -263,7 +275,7 @@ def changed(items: bytes, party: set, objects: gff.Chunks, names: "ravitems.Name
             if len(book) == len(CHANGED):
                 continue
             book.append(identity)
-        number = CHANGED[book.index(identity)]
+        number = numbered(obj, identity, CHANGED[book.index(identity)])
         objects["OJFF", number] = objects["OJFF", obj]
         struct.pack_into("<h", out, n * size, -number)
     return bytes(out)
