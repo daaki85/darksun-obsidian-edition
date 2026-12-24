@@ -329,6 +329,12 @@ The same craft stands at the shores at full size with its sail rolled up: the `s
 further than that from its view, and Dark Sun Recompiled joins its wide view from several such views: a deck in one piece
 160 wide lost a strip where two of them met. They block no squares of their own.
 
+The Loader cuts any other scenery that is too large by itself (`islesart.cut`): a piece over 64 pixels to either side of
+its anchor into columns, one with its anchor over 127 pixels down into an upper and a lower half as well. The giants' three
+huts and the merchants' warehouse are laid so. The anchor's rows are a signed byte when a save loads, and before the cut
+the chief's hut then stood 256 pixels too far south. A piece with a script can't be cut, and the build stops there. Each
+part has its own number in `sl-numbers.json` ("scenery chief-hut from 98 90": the part that starts 98 pixels across and 90 down).
+
 ### Linked maps and the clock
 
 * A layout's optional `requires` lists sibling JSON filenames. Names must
