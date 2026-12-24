@@ -14,7 +14,15 @@ Then a party with eight of the changed ones (a save edited for it) was taken acr
 - Dagolar's Wand on a Draxan: "Lex gives Controlled to Draxan". The Chatkcha +1 thrown from seven squares: the hit, then Produce Fire
   on all around it.
 
-@@REC@@
+## In Dark Sun Recompiled
+
+Its main branch (fef5c14) built with this branch's mod, the same roster, a new game:
+
+- The seven boxes as in DOSBox, and the wide one in the fight: "LIGHT OF DAWN", 30,000 ceramic pieces, Dismissal's icon.
+- A'poss's Heart worn at the neck. The Chatkcha +1 thrown at a Draxan: 4 points, then Produce Fire on all around.
+- The ring's icon puts Dismissal on the pointer, and a click on a member's portrait takes it off again. Nobody here is from another plane, so
+  what it does was not seen. In a fight, leaving the inventory with it on the pointer only drops it.
+
 ## For the next play
 
 - **The spell icon in an item's box**: game coordinates are window pixels halved across, but divided by 2.4 down. A click beside the icon only
