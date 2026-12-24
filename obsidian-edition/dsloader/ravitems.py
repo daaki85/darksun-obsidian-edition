@@ -44,6 +44,15 @@ SECOND_ROW = b" "  # (in NAMES_CHUNK: the line above goes on here, a name of ove
 # figures' pictures too (ravdress.SMALL_BASE: 30080 on). Up to 2.21.7 they had OLD_PAPERS' (read_added, ravgear.mended).
 PAPERS = {30058: 30073, 30060: 30074, 30061: 30075, 30062: 30076, 30063: 30077}
 OLD_PAPERS = {OWN_HIGH + sl - SL_HIGH: new for sl, new in PAPERS.items()}
+# Shattered Lands' fruit, each with its object among the numbers the sequel's own fruit and potions have, 31900 to 31999:
+# one of those is eaten at once by whoever uses it, whatever its spell (DSUN.EXE file 99C3Bh). Free in OBJEX.GFF and
+# RESOURCE.GFF both.
+FRUIT_TYPE = 60  # (Shattered Lands' type of its fruit, and of its gems and tools, which have no power)
+FRUIT = {sl: 31982 + i if i < 8 else 31991 + i - 8 for i, sl in enumerate(range(31017, 31032))}
+# The weapons whose own picture is taller than the item box has room for beside INFO (ravager.BOX_TALL, whose numbers
+# DSCLOG2 knows): the Cahulaks +1, Balk's Staff and Parting Staff have the picture of SSI's object for them, the same
+# thing's, which the box has a small copy of. Any other tall one is drawn 16 high at most.
+PICTURE_OF = {30003: 686, 30004: 687, 30044: 632}
 # Shattered Lands' numbers (none of its items has one) for the items a map or another mod changed (carried.changed), and
 # the sequel's for them: no picture of its own or the Loader's is there
 CHANGED, OWN_CHANGED = range(9900, 10000), 19100
@@ -63,6 +72,8 @@ def own_object(sl_object: int) -> Optional[int]:
     """The Loader's sequel object for Shattered Lands' SL_OBJECT (None for one it can't number)."""
     if sl_object in PAPERS:
         return PAPERS[sl_object]
+    if sl_object in FRUIT:
+        return FRUIT[sl_object]
     if sl_object in CHANGED:
         return OWN_CHANGED + sl_object - CHANGED[0]
     if 0 < sl_object < 10000:
@@ -180,11 +191,12 @@ def weapon_type(sl_type: int, types: Dict[int, int], sl_table: bytes, wotr_table
 # the Iron Necklace 31219, the Serpent Boots 31220; its CHARTRAN made them money bags), so type_map has nothing for
 # them and they came across as keepsakes, worn nowhere (2026-12-09, a transferred Drake Armor +1 with no armour's
 # box). Each takes the sequel's own type of the same thing, the one its objects of that kind and power have: the
-# leather chest armour (32: the Armor +1 of Resist Cold, 833, and +3 of Free Action, 834), the leather shield (91:
-# the Shield +1 of Resist Fire, 835), the ring (45: 31205-31208), the necklace (70: 31209) and the boots (44: the
-# Ranger Boots, 1603). And Tanelyv's chest piece (88: metal, AC 4), which SSI pairs with a Chain Armor of AC 2, the
-# sequel's metal chest type of AC 4 (83).
-SL_WORN_TYPES = {79: 32, 82: 32, 34: 91, 76: 45, 86: 70, 88: 83, 105: 44}
+# leather chest armour (32: the Armor +1 of Resist Cold, 833, and +3 of Free Action, 834), the ring (45: 31205-31208), the necklace (70: 31209) and the boots (44: the
+# Ranger Boots, 1603); the Drake Shield, of AC 2, a type of its own (ravager.DRAKE_SHIELD_OWN). And Tanelyv's chest piece (88: metal, AC 4), which SSI pairs with a Chain Armor of AC 2, the
+# sequel's metal chest type of AC 4 (83). And the types whose pairs teach another thing (ravtransfer.PAIR_DROPS): the
+# Light of Dawn's (74, a ring), the hearts', Nagi's Talisman's and the Golden Pendant's (87, worn at the neck), and
+# Dagolar's Wand's (70, a keepsake as the other wands are: the sequel's Rods are wizards' alone).
+SL_WORN_TYPES = {79: 32, 82: 32, 76: 45, 86: 70, 88: 83, 105: 44, 74: 45, 87: 70, 70: KEEPSAKE_TYPE}
 
 
 def fits(sl_record: bytes, wotr_type: int, wotr_table: bytes) -> bool:
@@ -241,7 +253,7 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
     """The sequel's type for an item of Shattered Lands' type SL_TYPE the Loader makes: a type a Grey Isles layout
     made AREA's (area_types), five plain Ravager weapons the sequel's own, the mod's types its (mod_type), SL's
     weapons one of their kind and material (weapon_type, with SL_TABLE and WOTR_TABLE), Grey's Scale's arms its own
-    (ravager.GREY_ARMS_OWN), the worn things of SL_WORN_TYPES theirs, the rest TYPES' (ITEMS.BIN's), else a keepsake."""
+    (ravager.GREY_ARMS_OWN), the Drake Shield its, the worn things of SL_WORN_TYPES theirs, the rest TYPES' (ITEMS.BIN's), else a keepsake."""
     from . import game, greyscale, ravager, ravtransfer
     if area and sl_type in area:
         return area[sl_type]
@@ -255,6 +267,8 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
         return ravager.mod_type(sl_type)
     if sl_type == greyscale.ARMS_TYPE:  # (scale's AC under its +2, as in Shattered Lands)
         return ravager.GREY_ARMS_OWN
+    if sl_type == ravager.DRAKE_SHIELD_TYPE:
+        return ravager.DRAKE_SHIELD_OWN
     if sl_table and wotr_table:
         weapon = weapon_type(sl_type, types, sl_table, wotr_table)
         if weapon is not None:
@@ -294,7 +308,7 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
         return True
     kept_type, = struct.unpack_from("<H", rec, ITEM_TYPE)
     if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (
-            *game.KREEN_TYPES, game.MOONLIGHT_TYPE, greyscale.ARMS_TYPE):
+            *game.KREEN_TYPES, game.MOONLIGHT_TYPE, greyscale.ARMS_TYPE, ravager.DRAKE_SHIELD_TYPE):
         return kept_type != sequel_type(sl_type, {})
     if sl_table and wotr_table and weapon_type(sl_type, {}, sl_table, wotr_table) is not None:
         return not same_weapon(sl_type, sl_table, kept_type, wotr_table)
@@ -394,6 +408,8 @@ class Names:
         if entry in names.NAMES:
             return ravager.mod_name(entry)
         text = self.sl_name(entry)
+        if not text:  # (an empty row isn't read back: every later name would be the one after its own)
+            return ravager.NO_NAME
         if text.upper() in self.sequel:
             return self.sequel[text.upper()]
         if entry in self.area:  # (a Grey Isles item named as one of the mod's, the Inixhide: the mod's name)
@@ -476,6 +492,13 @@ def picture(sl_picture: bytes, sl_palette, stable) -> bytes:
     return icons.encode([[nearest(p) for p in row] for row in icons.decode(sl_picture)])
 
 
+def boxed(chunk: bytes) -> bytes:
+    """A picture's CHUNK, drawn smaller if it is taller than the item box has room for (icons.fit_box)."""
+    from . import icons
+    rows = icons.decode(chunk)
+    return icons.encode(icons.fit_box(rows)) if len(rows) > icons.BOX_PICTURE else chunk
+
+
 def item_records(obj: int, number: int, type_record: bytes, wotr_type: int, name: int, power: int) -> bytes:
     """An added object's RDFF chunk: its item record and its type's, as the sequel's objects have them."""
     item = bytearray(ITEM_RECORD)
@@ -527,7 +550,10 @@ def make(sl_items: Dict[int, bytes], sl_objects: gff.Chunks, sequel_objects: gff
         if pic is None:
             failed.append((sl, "no picture"))
             continue
-        wotr_type = sequel_type(struct.unpack_from("<H", rec, SL_ITEM_TYPE)[0], types, sl_table, type_table, area)
+        sl_type, = struct.unpack_from("<H", rec, SL_ITEM_TYPE)
+        # (a fruit's uses are counted where the keepsakes' are, not the gems', whose type its own teaches)
+        wotr_type = KEEPSAKE_TYPE if sl_type == FRUIT_TYPE and rec[SL_ITEM_POWER] else \
+            sequel_type(sl_type, types, sl_table, type_table, area)
         book = ravtransfer.book_spell(rec)
         if book:  # (the Tome of Understanding, the Manual of Quickness: a scroll of the sequel's, read through DSCLOG2's TOME)
             wotr_type = ravtransfer.WIZARD_SCROLL
@@ -536,14 +562,17 @@ def make(sl_items: Dict[int, bytes], sl_objects: gff.Chunks, sequel_objects: gff
         if len(t) != ravager.TYPE_SIZE:
             failed.append((sl, f"no type {wotr_type}"))
             continue
-        name = names.number(struct.unpack_from("<H", rec, SL_ITEM_NAME)[0])
+        entry, = struct.unpack_from("<H", rec, SL_ITEM_NAME)
+        name = names.number(entry)
         if name == ravager.NO_NAME:
             name = type_name(sequel_objects, wotr_type)
-            failed.append((sl, NAMELESS))
-        record = bytearray(oj)
-        struct.pack_into("<H", record, OJFF_ICON, own)
+            if names.sl_name(entry):  # (not one that has no name in Shattered Lands either)
+                failed.append((sl, NAMELESS))
+        record, drawn_as = bytearray(oj), picture(pic, sl_palette, stable)
+        like = sequel_objects.get(("OJFF", PICTURE_OF.get(sl, -1)))
+        struct.pack_into("<H", record, OJFF_ICON, own if like is None else struct.unpack_from("<H", like, OJFF_ICON)[0])
         chunks[("OJFF", own)] = bytes(record)
-        chunks[("BMP ", own)] = picture(pic, sl_palette, stable)
+        chunks[("BMP ", own)] = drawn_as if own in ravager.BOX_TALL else boxed(drawn_as)
         chunks[("RDFF", own)] = item_records(own, number, t, wotr_type, name,
                                              book + 1 if book else 0)
         pairs[sl] = own

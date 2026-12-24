@@ -85,6 +85,9 @@ turns the mod's into money bags.
   Isles' quest items as keepsakes. Draj's come across too, with their powers: Moonlight (stronger at night in the sequel as well, and
   as good a light), Stoneheart, the Smoking Mirror, the Maca, Moonscale's three pieces, the Jaguar Helm, the Cloak of Arachnida, the
   Cloak of Protection +2 and Kalkin's Necklace; the Golem's Heart is a keepsake there. A name keeps up to about 18 letters, what the sequel's item box has room for.
+  **Nothing becomes another thing**: SSI's pairs made the Light of Dawn, a ring, a wizard's Rod, Dagolar's Wand a thrown
+  Chatchka and a Lime of Dispel Magic a Fruit of Cure Critical Wounds, and left Blackmace or the Serpent Ring no name of
+  their own; with the Loader each crosses as itself ([the list](ITEMS-RAVAGER.md#shattered-lands-items-in-the-sequel)).
   **Letters can be read there**: the messengers' scrolls and the Count's unsent letter have the USE button in their box, and
   their words are Shattered Lands' own. **Dark Flame, the Searing Blade, the Chatkcha +1 and the Light of Dawn** give the same
   [light](ITEMS.md#carried-lights) there. **An item a map maker changed** (a stock sword with a name, a bonus or a spell of its

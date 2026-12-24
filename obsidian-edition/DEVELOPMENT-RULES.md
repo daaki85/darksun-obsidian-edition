@@ -450,7 +450,7 @@ base starting age, plus 1; 0 none yet, a thri-kreen's 6 being its base), the
 byte the packed weapon specs leave free ([weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization)). A member
 with none gets its starting age (`give_ages`, Table 7's dice rolled: the game's own party, one
 from before ages; the dice seeded with its name, race and scores, `starting_rng`, so a save with
-none loaded again gives the same age, as it didn't up to 2.21.5; in the dice log's item pass, not
+none loaded again gives the same age, as it didn't up to 2.21.5; no line in the log since 2.22.0, but for a made character's, `made_age`; in the dice log's item pass, not
 while DSCLOG's weapon window is up: its trial puts the four bytes back as they
 were). `age_by` moves an age (Haste, Restore Youth): the categories reached or
 left change the sheet's scores and the creature's (`changes`, Table 8, the
@@ -503,7 +503,7 @@ born is the present year less the age, less one more while this year's birthday 
 Characters tab shows).
 
 The dice log's `_natural_aging`, after `give_ages`, looks only when the look is steady (the same party as the
-last, the clock on by no more than 2 days, `NATURAL_JUMP`, and the year count as the last look found it: a game
+last, the clock on by no more than 49 hours, `NATURAL_JUMP`, and the year count as the last look found it: a game
 being loaded may have its flags before its clock, or its clock before its sheets, for a moment) and the flags
 have a place in memory (`flags_ready`: their far pointer not null); then `aging.birthdays` gives each living
 member a year for each of their birthdays the clock passed since the last look (`birthdays_passed`), the stored
@@ -611,7 +611,7 @@ The age is kept alone in the sheet's +41h (`SHEET_AGE` there, `AGE_PLAIN`: no ro
 beside it), a byte no instruction of the sequel's touches; the only other such bytes, +3Dh and +3Fh,
 hold CHARTRAN's kit and second sphere. The sequel's flags have no place for SL's count of the years,
 so only the birthdays the clock passes while the Loader watches count (as in SL now): one crossed with the
-Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (2 days), is lost.
+Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (49 hours: the caravan's two days and one more), is lost.
 None is counted twice: the age is saved with the sheet (seen: saved and loaded again, the four ages
 came back the same, and the dice log gave none again), and a load's first look only records. Dead is the sequel's status 7 (`RAV_DEAD_STATUS`, bound to `kalzith.DEAD_STATUS`
 by `apply_layout`). DSCLOG2's `PROBE_CHAR` writes `AGE: 23` between SP and STR (`AGE_Y` 2Bh, SL's `AGE_INV_Y`: the sequel draws
@@ -1412,7 +1412,8 @@ Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026
   goes through 69487h (70F62h; region, column, row); a loaded save doesn't. Patch `trip` takes its "the region is now"
   (69588h, 71043h): `trip_taken` looks the two up in the tail's `roads`, either way round, and leaves out arrivals on
   `trip_magic`'s squares. The skimmer's ride is an area of its own (49): boarding costs nothing, `boarded_at` keeps from
-  where, and a save made aboard goes by the ride's own rows. A new area on the map needs a row there, or its way takes no
+  where, and a save made aboard goes by the ride's own rows. Loading runs no helper code, so the Loader forgets an earlier
+  ride's `boarded_at` (`camp.Ride`: on any map but 49, and on 49 when the clock jumps or its map is read in again). A new area on the map needs a row there, or its way takes no
   time. The switch is `RULE_TRAVEL` (game.py), `RULE_HI_TRAVEL` in the helpers.
 - **A fire ring** (SL 1310, Wake 1317) was rested at by the program itself, with no script: 62C2Ch (69514h), "push dword
   80000h / call the rest". Patch `fire_ring` makes it "run GPL script 262 (3880) from its first byte": `camp.py`'s menu,

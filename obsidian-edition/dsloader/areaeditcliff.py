@@ -17,6 +17,7 @@ SHAPES = (
     ("Rock face", "front", "Draw a line from side to side. The high ground is north of it."),
     ("Rim", "back", "Draw a line from side to side. The high ground is south of it."),
 )
+OWN = "This map has these cliffs already, so new ones match them."
 SIZE = 4  # How large the window shows the four tiles of a ground.
 
 
@@ -164,10 +165,13 @@ class Cliffs:
                 self.hint()
             menu.button(grounds, "Pick on the map", sample).grid(row=2, column=column, padx=24)
         menu.label(panel, "The rock's colours", AMBER).pack(pady=(12, 4))
-        ramps = areacoast.ramps(editor.stock, editor.layout)
-        self.swatches(panel, ramps, self.use.ramp, lambda ramp: setattr(self, "use", self.use._replace(ramp=ramp)))
-        if "recast" in editor.layout:
-            menu.label(panel, "Every cliff on the map takes these grounds and colours.", GOLD).pack(pady=(8, 0))
+        if areacoast.own(editor.layout):
+            menu.label(panel, OWN, GOLD).pack()
+        else:
+            ramps = areacoast.ramps(editor.stock, editor.layout)
+            self.swatches(panel, ramps, self.use.ramp, lambda ramp: setattr(self, "use", self.use._replace(ramp=ramp)))
+            if "recast" in editor.layout:
+                menu.label(panel, "Every cliff on the map takes these grounds and colours.", GOLD).pack(pady=(8, 0))
         window.start = self.foot(window, panel)
         row()
         window.pick = pick

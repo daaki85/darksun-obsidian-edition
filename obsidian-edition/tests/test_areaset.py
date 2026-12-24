@@ -79,6 +79,27 @@ class Sets(unittest.TestCase):
                 self.assertTrue(self.rows(game, layouts))
                 self.assertEqual(areaset.words(self.stocks[game], layouts)[0], 2)
 
+    def test_flags_or_counters_that_are_no_table_keep_the_report(self):
+        """#1558: the tally stopped on them, so the window with the findings never opened."""
+        for game in self.stocks:
+            for table in ("flags", "counters"):
+                with self.subTest(game, table=table):
+                    layouts = self.pair(game)
+                    layouts["two.json"]["counters"] = {"Tally": areastory.pool(self.stocks[game])[0]}
+                    layouts["one.json" if table == "flags" else "two.json"][table] = []
+                    self.assertTrue(any("Expected named flags and counters" in row for row in self.rows(game, layouts)))
+                    self.assertEqual(areaset.words(self.stocks[game], layouts)[0], 1)
+
+    def test_a_move_past_the_games_own_areas(self):
+        """#1558: a number no map can have stopped the whole check."""
+        for game in self.stocks:
+            with self.subTest(game):
+                layouts = self.pair(game)
+                layouts["one.json"]["triggers"][0]["actions"][1]["move"][0] = 99
+                rows = self.rows(game, layouts)
+                self.assertEqual(sum("No map has this area number" in row for row in rows), 1, rows)
+                self.assertEqual(sum("arrives on blocked ground" in row for row in rows), 2, rows)
+
     def test_a_map_left_out_and_a_move_to_nowhere(self):
         layouts = self.pair("sl")
         layouts["one.json"]["requires"] = []

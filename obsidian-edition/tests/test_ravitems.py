@@ -121,7 +121,7 @@ class MaterialTests(unittest.TestCase):
     def test_worn_things_without_a_pair(self):
         """SL's worn things whose ITEMS.BIN pairs name objects the sequel lacks take the sequel's own type of the
         same thing (SL_WORN_TYPES), not a keepsake's (2026-12-09: the Drake Armor +1 was a keepsake)."""
-        for sl_type, want in ((79, 32), (82, 32), (34, 91), (76, 45), (86, 70), (105, 44)):
+        for sl_type, want in ((79, 32), (82, 32), (76, 45), (86, 70), (105, 44)):
             self.assertEqual(ravitems.sequel_type(sl_type, {}), want, sl_type)
         self.assertEqual(ravitems.sequel_type(88, {88: 31}), 83)  # (before a pair of another AC: Tanelyv's chest piece)
         kept = {("RDFF", 14013): record(14013, ravitems.KEEPSAKE_TYPE)}
@@ -333,17 +333,106 @@ class GameTests(unittest.TestCase):
             became[key[1]] = wotr
             if row[5] != typ[9] or row[14] < typ[18]:
                 wrong.append(key[1])
-        # (the story's hearts and talisman gems there, worn nowhere; the Light of Dawn a Rod; the Drake Shield of AC 2
-        # a leather shield of 1: the sequel has no other)
-        self.assertEqual(wrong, [1094, 30008, 30016, 30030, 30031, 30050])
-        self.assertEqual({o: became[o] for o in (1020, 1064, 1362, 1363, 1600, 2004, 2008)},
-                         {1020: 91, 1064: 62, 1362: 2, 1363: 63, 1600: 28, 2004: 83, 2008: 32})
+        self.assertEqual(wrong, [])
+        shield = ravager.DRAKE_SHIELD_TYPE * 20
+        self.assertEqual(sl_table[shield:shield + 20], ravager.SL_DRAKE_SHIELD_RECORD)
+        self.assertEqual(table[became[30016] * ravager.TYPE_SIZE + 14], 2)
+        self.assertEqual({o: became[o] for o in (1020, 1064, 1362, 1363, 1600, 2004, 2008, 30016)},
+                         {1020: 91, 1064: 62, 1362: 2, 1363: 63, 1600: 28, 2004: 83, 2008: 32,
+                          30016: ravager.DRAKE_SHIELD_OWN})
         # an earlier transfer's own objects of the wrong type are made anew
-        for obj, was in ((1362, 63), (1363, 2), (2008, 30)):
+        for obj, was in ((1362, 63), (1363, 2), (2008, 30), (30016, 91)):
             rec = ravitems._first_record(sl_objects, obj)
             for wotr, old in ((was, True), (became[obj], False)):
-                kept = {("RDFF", 20000 + obj): ravitems.item_records(20000 + obj, 2000, bytes(15), wotr, 0, 0)}
-                self.assertEqual(ravitems.stale(kept, 20000 + obj, rec, sl_table, table, types=types), old, obj)
+                own = 20000 + obj % 10000
+                kept = {("RDFF", own): ravitems.item_records(own, 2000, bytes(15), wotr, 0, 0)}
+                self.assertEqual(ravitems.stale(kept, own, rec, sl_table, table, types=types), old, obj)
+
+    # Plain things the sequel only calls something else: all of Shattered Lands' names an ITEMS.BIN pair may change
+    RENAMED = {"Chatkcha": "Chatchka", "Long Sword": "Longsword", "Arrows": "Arrow", "Gythka +3": "Gythka",
+               "pick": "Pick", "": "Gem", "Chest Armor": "Armor", "Arm Armor": "Armor", "Leg Armor": "Armor",
+               "Ring Chest Armor": "Ring Armor", "Ring Arm Armor": "Ring Armor", "Ring Leg Armor": "Ring Armor",
+               "Brgnd.Chst Armor": "Brigandine Armor", "Brgnd. Arm Armor": "Brigandine Armor",
+               "Brgnd.Leg Armor": "Brigandine Armor", "Scale Chest Armor": "Scale Armor",
+               "Scale Arm Armor": "Scale Armor", "Scale Leg Armor": "Ring Armor", "Chain Chest Armor": "Chain Armor",
+               "Chain Arm Armor": "Chain Armor", "Chain Leg Armor": "Chain Armor"}
+    SCROLL_TYPES = (96, 97, 99)  # (scrolls and the psionic ones: the sequel's of the same spell, Spellbooks and Bracelets)
+
+    def test_no_item_becomes_another(self):
+        """Every pair of ITEMS.BIN's the Loader keeps gives the same thing: its name or the sequel's word for a plain
+        one (RENAMED) and its spell (Daaki's, 2026-12-24: the Light of Dawn, a ring, became a Rod; Dagolar's Wand a
+        Chatchka, the Lime of Dispel Magic a Fruit of Cure Critical Wounds, a Rope a Grappling hook)."""
+        from dsloader import greyscale, itemtables, ravlog, ravobjects
+
+        def read(folder, name):
+            with open(os.path.join(folder, name), "rb") as f:
+                return f.read()
+        sl_objects = gff.read_gff(read(SL, "SEGOBJEX.GFF"))
+        sl_objects.update(greyscale.object_chunks(sl_objects, {}))
+        gpl = gff.read_gff(read(SL, "GPLDATA.GFF"))
+        sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
+        sequel = rt.load_sequel(WOTR)
+        table = ravager.mod_types_table(ravager.materialled_table(sequel.objects[ravager.TYPES_CHUNK]))
+        pairs, _ = rt.loader_pairs(sequel, sl_objects, sl_table, table)
+        resources = read(WOTR, "RESOURCE.GFF")
+        text = [n.strip().decode("latin1") for n in gff.read_gff(resources)[("TEXT", 1000)].split(b"\n")]
+        spells = rt.spell_map(gff.read_gff(read(SL, "RESOURCE.GFF")), ravlog.spell_table(resources)[1])
+        sl_names = ravitems.Names(next(v for k, v in sorted(gpl.items()) if k[0] == "NAME"), b"")
+        wrong, seen = [], 0
+        for sl, wotr in sorted(pairs.items()):
+            a, b = ravitems._first_record(sl_objects, sl), ravitems._first_record(sequel.objects, wotr)
+            if a is None or b is None or struct.unpack_from("<H", a, 0x0A)[0] in self.SCROLL_TYPES:
+                continue
+            seen += 1
+            entry, = struct.unpack_from("<H", ravobjects.named(b), ravitems.ITEM_NAME)
+            theirs = ravager.RAV_NAMES[entry - ravager.RAV_NAMES_FIRST].decode() if entry >= ravager.RAV_NAMES_FIRST \
+                else text[entry - 1]
+            ours = sl_names.sl_name(struct.unpack_from("<H", a, 0x12)[0]).decode("latin1")
+            power, = struct.unpack_from("<H", b, ravitems.ITEM_POWER)
+            if theirs != self.RENAMED.get(ours, ours) or a[0x0F] and power != rt.item_spell(a, spells):
+                wrong.append((sl, ours, wotr, theirs, power))
+        self.assertGreater(seen, 60)
+        self.assertEqual(wrong, [])
+
+    def test_what_was_something_else(self):
+        """The Light of Dawn crosses as a ring, the Dagolar's Wand as itself with Control Body, a Lime as a fruit eaten
+        for its own spell, Tynan's Heart worn at the neck, the Chatkcha +1 with its Produce Fire, Balk's Staff in the
+        sequel's picture of it, whose small copy the item box has."""
+        import test_carried
+        with open(os.path.join(SL, "SEGOBJEX.GFF"), "rb") as f:
+            sl_objects = gff.read_gff(f.read())
+        want = {30008: (14008, 45, 61, b"Light of Dawn"), 31006: (15006, 9, 240, b"Dagolar's Wand"),
+                31022: (31987, 9, 151, b"Lime"), 31028: (31994, 9, 0x146, b"Lemon"), 30030: (14030, 70, 0, b"Tynan's Heart"),
+                2646: (22646, 25, 181, b"Chatkcha"), 30004: (14004, 85, None, b"Balk's Staff"),
+                30106: (14106, 14, 0, b"Rope"), 1384: (21384, 14, 0, b"")}
+        recs = {sl: ravitems._first_record(sl_objects, sl) for sl in want}
+        with tempfile.TemporaryDirectory() as dos:
+            sequel, failed = rt.with_added(test_carried.party(list(recs.values())), rt.load_sequel(WOTR), SL, WOTR, dos)
+            kept = ravager.read_added(dos)
+        self.assertEqual(failed, [])
+        with open(os.path.join(WOTR, "RESOURCE.GFF"), "rb") as f:
+            text = gff.read_gff(f.read())[("TEXT", 1000)].split(b"\n")
+        names_kept = kept[ravitems.NAMES_CHUNK].split(b"\n")
+        for sl, (own, kind, power, name) in want.items():
+            out, new = rt.item(recs[sl], sequel)
+            entry, = struct.unpack_from("<H", out, ravitems.ITEM_NAME)
+            self.assertEqual((new, struct.unpack_from("<H", out, ravitems.ITEM_TYPE)[0]), (own, kind), sl)
+            if power is not None:
+                self.assertEqual(struct.unpack_from("<H", out, ravitems.ITEM_POWER)[0], power, sl)
+            if name:
+                said = text[entry - 1].strip() if entry < ravager.NAMES_GAME else names_kept[entry - ravager.KEEPSAKE_NAMES_FIRST]
+                self.assertEqual(said, name, sl)
+        icon = lambda obj: sequel.objects[("OJFF", obj)][ravitems.OJFF_ICON:][:2]  # noqa: E731
+        self.assertEqual(icon(14004), icon(687))
+        self.assertTrue(all(len(icons.decode(v)) <= 16 for k, v in kept.items() if k[0] == "BMP " and k[1] != 14004))
+
+    def test_the_fruits_numbers_are_free(self):
+        """No object or picture of the sequel's has the numbers of Shattered Lands' fruit."""
+        for name in ("OBJEX.GFF", "RESOURCE.GFF"):
+            with open(os.path.join(WOTR, name), "rb") as f:
+                taken = {k[1] for k in gff.read_gff(f.read()) if k[0] in ravitems.OBJECT_KINDS}
+            self.assertFalse(taken & set(ravitems.FRUIT.values()), name)
+        self.assertTrue(all(31900 <= n <= 31999 and rt.is_own(n) for n in ravitems.FRUIT.values()))
 
 
 if __name__ == "__main__":

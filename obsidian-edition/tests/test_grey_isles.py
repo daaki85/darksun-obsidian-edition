@@ -513,9 +513,12 @@ class CampaignTests(unittest.TestCase):
         layout = json.loads((STAGED / "collapsed-tunnel.json").read_bytes())
         imports = areaart.Imports(stock)
         region, art = stock.build(layout, borrowed=imports)
-        crossing, = [t for t in layout["triggers"] if {"fight": "Stone"} in t["actions"]]
-        guard = crossing["unless"]
-        self.assertEqual(crossing["actions"], [{"set": guard}, {"sound": 67}, {"fight": "Stone"}])
+        crossing, = [t for t in layout["triggers"] if '{"fight": "Stone"}' in json.dumps(t)]
+        first, again = [a["when"] for a in crossing["actions"]]
+        guard = first["unless"]
+        self.assertEqual(first["actions"], [{"set": guard}, {"sound": 67}])
+        # The fight is called again while it stands there: a cloud can hide it at the first step (issue 1564).
+        self.assertEqual(again, {"unless": {"gone": "Stone"}, "actions": [{"set": guard}, {"fight": "Stone"}]})
         watcher, = [a for a in layout["actors"] if "talk" in a]
         # (Act 3's line for the Watcher's brother goes first, behind the same guard.)
         self.assertIn(guard, watcher["talk"][0]["if"])
@@ -644,10 +647,10 @@ class CampaignTests(unittest.TestCase):
             self.assertNotIn(abs(row[-1]), created)
         ops = [op for (kind, n), data in chunks.items() if kind == "GPL " and (kind, n) not in stock.scripts
                for op in gpl.decode(data, b"")]
-        self.assertEqual([op.code for op in ops].count(0x35), 1)
+        self.assertEqual([op.code for op in ops].count(0x35), 2)  # (as they come, and again while a cloud hid them)
         self.assertEqual({abs(op.args[0][1]) for op in ops if op.code == 0x25}, created)
-        trigger = next(t for t in layout["triggers"] if "unless" in t)
-        trigger["actions"].reverse()
+        coming, = [a["when"] for t in layout["triggers"] for a in t["actions"] if {"ambush": "Drifters"} in a.get("when", {}).get("actions", [])]
+        coming["actions"].reverse()
         with self.assertRaisesRegex(ValueError, "Guard the ambush"):
             arealimits.preview(stock, layout)
 

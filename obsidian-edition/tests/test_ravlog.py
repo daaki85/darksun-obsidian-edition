@@ -744,17 +744,31 @@ class AgingTests(unittest.TestCase):
         log.game = Game(log.guest, self.DS, rules)
         return g, log
 
+    def test_a_birthday_on_the_caravan(self):
+        """The caravan's two days, with some seconds of play between the looks (#1561)."""
+        for extra in (0, 1, 600):
+            with self.subTest(extra=extra):
+                g, log = self.make()
+                log._aging_pass(), log._aging_pass()
+                log.game.clock = tyrcalendar.birthday_clock(tyrcalendar.birthday("Gerakis", 5), True) - 3600
+                log._aging_pass()
+                before = g.mem[self.SHEETS + game.SHEET_AGE]
+                log.game.clock += 48 * 3600 + extra
+                self.assertIn("Gerakis's birthday", log._aging_pass()[0])
+                self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
+                self.assertEqual(log._aging_pass(), [])
+
     def test_ages_given_alone_in_their_byte(self):
         g, log = self.make()
         self.assertEqual(log._aging_pass(), [])  # (the first look only records)
-        lines = log._aging_pass()
-        self.assertTrue(lines[0].startswith("Gerakis is "), lines)
-        self.assertTrue(lines[1].startswith("Ar'Anda is "), lines)
+        self.assertEqual(log._aging_pass(), [])  # (given, and not told: Daaki's pick, 2026-12-24)
         age = g.mem[self.SHEETS + game.SHEET_AGE]
         self.assertTrue(6 <= age <= 21, age)  # (a half-giant: 20 + 5d4, the byte the age less 19)
         self.assertEqual(game.SHEET_AGE, 0x41)
         self.assertEqual(log.guest.dropped, 0)
-        self.assertEqual(log._aging_pass(), [])  # (given once)
+        self.assertNotEqual(age, 0)
+        self.assertEqual(log._aging_pass(), [])
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], age)  # (given once)
 
     def test_a_birthday(self):
         """Gerakis a year older on his birthday (16 Fortuary, tyrcalendar.birthday), as the clock passes
@@ -825,6 +839,23 @@ class AgingTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<h", g.mem, at)[0], festivals.value(log.game.clock, True))
         self.assertNotEqual(struct.unpack_from("<h", g.mem, at)[0], 0)
         self.assertEqual(log.guest.dropped, 0)
+
+    def test_a_birthday_waits_for_the_new_map(self):
+        """A trip's hours pass as the new map is read in, and the game puts the sheets back after them: the
+        birthday on the way waits for the map (seen in the game, 2026-12-24)."""
+        g, log = self.make()
+        log._aging_pass(), log._aging_pass()
+        birthday = tyrcalendar.birthday_clock(tyrcalendar.birthday("Gerakis", 5), True)
+        log.game.clock = birthday - 10
+        log._aging_pass()
+        before = g.mem[self.SHEETS + game.SHEET_AGE]
+        log.game.clock = birthday + 2 * 86400
+        with mock.patch.object(log, "_map_loads", return_value=True):
+            self.assertEqual([log._aging_pass() for _ in range(3)], [[], [], []])
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before)
+        self.assertTrue(any("Gerakis's birthday" in line for line in log._aging_pass()))
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
+        self.assertEqual(log._aging_pass(), [])
 
     def test_a_short_read_loses_no_birthday(self):
         """Codex's review of #945: Gerakis's sheet read short in the pass that crosses his birthday: that

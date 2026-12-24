@@ -134,10 +134,6 @@ def most_age(name: str, race: int) -> int:
     return ages.most + sum(rng.randint(1, sides) for _ in range(count))
 
 
-def dice_text(count: int, sides: int, faces: List[int]) -> str:
-    return f"{count}d{sides} = [{' + '.join(map(str, faces))}]" if count else ""
-
-
 def sheet_address(gd: "game.GameData", member: int) -> int:
     index = struct.unpack_from("<H", gd.creature(member), game.CREATURE_SHEET_INDEX)[0]
     return game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR) + index * game.SHEET_SIZE
@@ -180,7 +176,8 @@ def starting_rng(name: str, sheet: bytes) -> random.Random:
 def give_ages(gd: "game.GameData", rng: Optional[random.Random] = None) -> List[str]:
     """A starting age for each party member who has none, Table 7's dice rolled (the game's own
     party; one from before ages; RNG, else each member's starting_rng: the same age at every load
-    until a save keeps it): lines for the dice log. One with an age but no roll kept (made
+    until a save keeps it), not told: it was the first thing a new game's log showed (Daaki's pick,
+    2026-12-24). The lines are a made character's alone. One with an age but no roll kept (made
     before 2.13.2) has its roll put in from natural_start, the start its age was given from.
     Nothing while the creation screen is up (gd.creating): the party's first slot is the screen's
     stand-in for the character being made, whose age is DSCLOG's (CR_AGE's roll, shown as AGE and
@@ -215,11 +212,6 @@ def give_ages(gd: "game.GameData", rng: Optional[random.Random] = None) -> List[
             gd.guest.write(sheet_address(gd, member) + game.SHEET_AGE, specs[3:])
         else:
             gd.guest.write(sheet_address(gd, member) + game.SPEC_SLOTS, specs)
-        ages = RACES[race]
-        roll = f": {ages.start} + {dice_text(*ages.start_dice, faces)}" if faces else ""
-        nxt = next_category(race, age)
-        later = f"; {CATEGORY_NAMES[nxt[0]]} at {nxt[1]}" if nxt else ""
-        out.append(f"{gd.creature_name(member)} is {age} ({_a(race)}{roll}){later}.")
     return out
 
 
