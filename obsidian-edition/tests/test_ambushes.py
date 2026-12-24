@@ -44,9 +44,26 @@ def in_game(triggers):
     return order
 
 
+def blocks(node):
+    tests = node.get("unless", [])
+    return tests if isinstance(tests, list) else [tests]
+
+
+def ways(node, group, stops=(), spent=()):
+    """Each way through NODE to a fight with GROUP: (what stops it, the flags set on it)."""
+    stops = [*stops, *blocks(node)]
+    spent = {*spent, *(a["set"] for a in node.get("actions", []) if isinstance(a.get("set"), str))}
+    if {"fight": group} in node.get("actions", []):
+        yield stops, spent
+    for part in [a["when"] for a in node.get("actions", []) if "when" in a]:
+        yield from ways(part, group, stops, spent)
+        yield from ways({"actions": part.get("else", [])}, group, stops, spent)
+
+
 def again(trigger, group):
-    """Whether TRIGGER calls GROUP's fight again while the group is on the map."""
-    return any(node.get("unless") == {"gone": group} and {"fight": group} in node.get("actions", []) for node in nodes(trigger))
+    """Whether TRIGGER calls GROUP's fight again while the group is on the map: on a way that nothing set on it closes."""
+    return any({"gone": group} in stops and not any(isinstance(test, str) and test in spent for test in stops)
+               for stops, spent in ways(trigger, group))
 
 
 class Ambushes(unittest.TestCase):
@@ -69,6 +86,19 @@ class Ambushes(unittest.TestCase):
                             near = {(c + i, r + j) for c, r in squares(trigger) for i in range(-2, 3) for j in range(-2, 3)}
                             self.assertTrue(called & near)
         self.assertGreaterEqual(seen, 15)
+
+    def test_a_trigger_s_other_fights_are_called_again_too(self):
+        """Foes who stood there all along: the tunnel's living stone, the druid's golem (issues 1564 and 1565)."""
+        seen = 0
+        for path in sorted(glob.glob(os.path.join(HERE, "areas", "*", "*.json"))):
+            with open(path, encoding="utf-8") as file:
+                layout = json.load(file)
+            for triggers in trigger_lists(layout):
+                for group in {node["fight"] for node in nodes(triggers) if isinstance(node.get("fight"), str)}:
+                    seen += 1
+                    with self.subTest(map=os.path.basename(path), group=group):
+                        self.assertTrue(any(again(trigger, group) for trigger in triggers))
+        self.assertGreaterEqual(seen, 18)
 
     def test_no_walk_trigger_hides_another(self):
         """The game runs one box a step, the first of its list that holds the square: a box with its corner up and left of
