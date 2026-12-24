@@ -405,7 +405,8 @@ them have a secret that comes out later in the story, so this list keeps to who 
 - **The skimmer pilot** on the dock takes the party to the ssurran village for 20 ceramic, one way. The way back
   is on foot over the shallows.
 - **The old pilot**, the matriarch's own, waits at the same pier. Once she trusts the party he sails it to the
-  outer isles for nothing, and waits there to sail it on or back.
+  outer isles for nothing, and waits there to sail it on or back. He answers questions about the isles, the
+  house and the lady, and each shore brings new ones. Insult him, and he sulks until somebody says sorry.
 - **The Druid** on his own isle, who made the Grey's Scale; he gives its chest piece to those who bring
   him his son, and enchants its helm. The heir talks there too, once he is home.
 - **The giants' chief**, who welcomes guests who signal from the shoal and wants his cove cleared; his
@@ -429,9 +430,10 @@ speaks to it again.
    another way across, and promise him. Touch the five lamps in the order the road passes them: the two in
    the northern hall (west, then east), the one before the elemental's bend, then the two by the Watcher
    (south-west of him, then north-east). A wrong one puts them all out: begin again. A crawlway opens beside
-   the fall.
+   the fall. A party that destroys him before it has promised can light them all the same.
 2. **The house.** The outpost's gate opens by day. Take the patriarch's work, then walk onto the pier after
-   dark for the raid. He pays **500 ceramic** by day. The nearest fire to wait for night by is the tunnel's.
+   dark for the raid. He pays **500 ceramic** by day, or **650** if the party tells him what a lost skimmer costs him.
+   Ask for more than that, and it is 500 again. The nearest fire to wait for night by is the tunnel's.
 3. **The cages.** They are under the warehouse. Its own doors are barred, so go through the house: east
    along the family's gallery, then south. By day a guard sells the word and the open lock for 100 ceramic;
    dead, he leaves the key. The shaman also knows the word. Then a thief can pick the lock, or the party can
@@ -443,6 +445,7 @@ speaks to it again.
    - *Tell the patriarch and take his **1,000 ceramic***, then see the matriarch in her rooms. The tribe
      turns cold until the young are free. Kivssan's spirit won't talk before then either, unless a cleric
      prays at his stone.
+   - *Tell him and turn the money down.* She hears of it, and sees the party just the same. The thousand stays on offer.
 5. **The Druid.** The old pilot sails there. The grove is north through the thorns (**3,000 XP**). A golem
    in the middle attacks, but bows to a party with a druid (**3,000 XP**). Ask about the bite, then the
    cure: it needs a flower.
@@ -454,7 +457,8 @@ speaks to it again.
 7. **The cure.** The Druid brews three drinks in a night. One is for the heir.
    The other two are for Toma and for the tribe's bitten hunter (ask the shaman, once the young are home or
    Dirssa is dead: **2,000 XP**). The heir's cure gives **6,000 XP** and a choice of reward: the slaves'
-   freedom, 2,000 ceramic or nothing. Bring him to the Druid for **4,000 XP** and the chest piece.
+   freedom, 2,000 ceramic or nothing. Bring him to the Druid for **4,000 XP** and the chest piece. The Druid asks after his
+   son at the first meeting: the party can tell him, keep it from him or name a price.
 8. **The helm.** Ask the Druid what else he made. The plain helm is in the tomb west of the ruins' square.
    He also needs earth from the jars in his grove, water from the spring in the thorns, wind from the
    giants' highest ledge and a coal from the crack east of the ruins' square. None of the four can be taken
@@ -475,6 +479,13 @@ speaks to it again.
     in a trapped chest in the same maze.
 13. **The peace.** See the matriarch again. The shaman is with her. Settle it for **10,000 XP** and
     Ironbulwark.
+
+**When somebody is dead**, there is still a way on:
+
+- *The old pilot*: his skimmer stays at the pier. Walk up to its deck, and the party can sail by his chart to every isle he would
+  have sailed to. On the other isles, walk back to the skimmer to go home.
+- *The matriarch, or her son*, with the cages open and the gate shut: nobody brings her plea. Go to the gate by day, and the party gets in.
+- *The matriarch*, with her son still ill: give him the cure at his bed (**6,000 XP**). There is no reward to choose then.
 
 ## The City of Draj
 
@@ -556,7 +567,8 @@ fights. Most of it can be done in any order, and only the basin has to be.
    killed him before. He takes the money and calls the guards. It is in his purse when he dies. A party that
    killed him can threaten to do it again: if a d20 rolls the speaker's Charisma or less, he hands over the key
    for nothing, and otherwise he calls the guards. Send the captives down the grate (**5,000 XP**).
-5. **Balint's tally.** Buy Cuetzal a jar at the Headless Giant at night and ask about his father's grain. By day
+5. **Balint's tally.** Buy Cuetzal a jar at the Headless Giant at night and ask about his father's grain. A party that doesn't know
+   Cuetzal can buy his name from the bartender: ask for rumors, then about the hungry. By day
    he looks the other way while the party opens the yellow chest in Balint's office, in the villa. The tally
    goes to one person only:
    - *Ydris* burns it and gives the party his tunnel (**5,000 XP**);

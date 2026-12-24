@@ -1074,6 +1074,19 @@ to check the clear approach to the seat.
 
 - **Use on the map**: an orange ring round the look pointer's eye means that the thing has no use. In Wake that is also
   what a thing of the mod's own with a number from 12000 on shows (2026-12-22). `ravclick.py`, not `click.py`, in Wake.
+- **Work a talk by its words**: `talkpick.py "Tell us about the isles." @isles "Goodbye."` picks each reply by its text on
+  whatever page it stands, takes the pictures with the pointer off the words, and prints what the talk log says. Five replies
+  show at once, and one click on MORE goes to the last five, not a row on. [Six talks](logs/2026-12-24-six-talks-second-play.md)
+- **An item of a layout, for a talk that wants it**: object 4600 plus its number in `areas/sl-numbers.json` ("bloom": 7 is 4607),
+  so `giveobj.py 0 4607`. Free a cell first (`dropcell.py`); its list shows what a talk gave or took.
+- **Don't jump by way of Draj's sewers (40)**: the Drajian messenger can come there with his slaads. The pens (41 99 57) are
+  quiet. [Craftsmen](logs/2026-12-24-craftsmen-talk.md)
+- **Someone lying down** (Toma, the matriarch's son): look about 7 below his `at`, not above it, from beside him. A jump onto him
+  puts a member in front, and the USE screen opens.
+- **The camera set in memory** (`camera.py`, `teleport.py`) is drawn only after the pointer has moved a few times: `click.py 60
+  150 none` two or three times, read the camera again, then work out the click.
+- **A second try at a pocket**: one pick is allowed for each person, kept by the first member's name. `foeset.py 0 name=X` gives
+  another (put the name back).
 - **Isles talk with flags set by hand**: set the flags (`gameflags.py nN=V`) before `startat.py`, since a sight trigger
   talks on arrival and night visits (Kivssan: Night and Met the Druid) roll as the party comes in. The look box's first
   icon shows the stats line first: Continue (20,157), then the talk. [Award lines](logs/2026-12-23-isles-award-lines.md)
@@ -1101,6 +1114,9 @@ to check the clear approach to the seat.
 - **Someone a script places, for a test** ([the lanterns](logs/2026-12-22-continual-lanterns.md)): `startat.py --run HEX`
   runs a script's commands where the party stands (25h: object, count, column, row, 6, 0). It says ARRIVED at once; the
   person comes a step or two later. Read the creatures before you grab.
+- **Does a death count for its quest?** ([the fire weapons](logs/2026-12-24-fire-weapon-deaths.md)): one foe alone at 1 hit point
+  (`foeset.py N hp=1`; in the sequel one made by `startat.py --run`, 40 squares from the others), a missile with a big plus, and
+  `gameflags.py` for the number its script sets. Click a level-up window away before reading it: the script waits behind it.
 - **A frame that shows only now and then**: grab the window 100 times or more and count the grabs with few colours
   (a normal map has hundreds). One bad picture among good ones is a fault to count, not a bad grab. Compare with the
   feature off.
@@ -1129,6 +1145,11 @@ to check the clear approach to the seat.
 - **Do the people here move?** Put the walk arrow up and run `whereis.py` every 3 seconds, five times: a
   figure whose place never changes stands still. Most do in stock towns too
   ([the counts](logs/2026-12-22-isles-content-check.md)).
+- **Who comes at night, and goes at dawn, with the party on the map** (a map's `dusk` lanes): `startat.py` at
+  one hour (`gameclock.py 12` first), `gameclock.py 20` (nobody changes yet), then `route.py` over a lane and
+  `whereis.py` against a list taken before; `gameflags.py` shows the lanes' flag (the village's n184 bit 4, the
+  market's n219 bit 10). A gate on a story flag can be met for the test with `gameflags.py nN=V` (never save
+  after). [The village and the market](logs/2026-12-24-night-folk-arrive.md).
 - **A Look box click a pixel off the lips** prints the creature's whole stats line with PRESS CONTINUE
   instead of opening its talk. Click Continue (30,157) and click the lips again, a pixel lower or to the
   left. The dice log can name the speaker of a first line after an older portrait ("[Matriarch]" over
@@ -1145,7 +1166,9 @@ to check the clear approach to the seat.
   full map can mean the one person who has the answers found no room: count them with `whereis.py`.
 - **A `startat.py` jump skips the map's exit**, which is what clears an `every` group's visit flag, so the group
   never rolls again: `gameflags.py nWORD=0` before the jump back (logs/2026-12-22-isles-content-additions.md).
-  Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group.
+  Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group. The same leftover keeps the
+  hour's people, and one who was killed elsewhere, standing there: zero the word on another map first (n162 the merchants' isle,
+  n165 the house, n170 Draj's market, n180 the Druid's isle; read it first, the story's bits share it).
 - **A trigger fires on walking into it**, not when a move sets the party down inside it, so a line for an arrival goes
   before the move. The party stops a row or two short of a map's edge: an exit strip on the last row is never
   reached. To walk to a map's foot use `click.py 160 175` (`walkto.py` aims too high there), and answer a yes/no box
@@ -1197,6 +1220,8 @@ to check the clear approach to the seat.
   [Draj](logs/2026-12-23-draj-opens.md)
 - **On Dark Sun Recompiled `click.py`'s pointer doesn't move in a talk box**: use `xdotool` on the window itself, with the picture's
   corner at about (5, 58) in the wide view. Its start scripts want `DSUN` exported. [Draj](logs/2026-12-23-draj-opens.md)
+- **On Dark Sun Recompiled, "the game exited (code 1)" right after "DSCLOG2 loaded"**: the `dsun` is a copy made before
+  `build_mod.sh` built the sequel. Use the newest `build/cmake/dsun`. [Fire weapon](logs/2026-12-24-fire-weapon-deaths.md)
 - **Who is he in the talk log?** Pehtucl is "Templar" at (136, 1416) in the stock pens, and fact 218 (he is dead) is set only
   as the party leaves by the grate. [Draj](logs/2026-12-23-draj-opens.md)
 - **A save made on a chapter's own map keeps the people of the build that made it.** `whereis.py` prints object numbers: one name twice,

@@ -32,7 +32,7 @@ Everything waits for the game's own yes/no number 138, set when the last battle 
   the green pipe. The party needn't have met him to climb in.
 - **In.** The green pool in the sewers (122-125, 36-37) asks, then leads up the pens' old grate into the market (25, 55).
 - **Out.** The grate leads back down. The market's north gate leads to the pyramid, the alley on its east side to the
-  villa, and each leads back. The Golden Moon gate only turns the party around.
+  villa, and each leads back. The Golden Moon Gate only turns the party around.
 - **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honor and GPL 3 lets the party out by the pens' corridor
   (hooks in `draj-market.json`).
 
@@ -46,6 +46,9 @@ can be passed only by night, or by day in robes.
 
 - **The guards** ask once who the party belongs to. A good lie, 20 ceramic or going away lets them by. "We don't have
   a master." starts a fight.
+- **The bartender** has rumors of the rich, the hungry and the pens, true as the story stands, and is a way into two quests without
+  Ylakez: Balint's grain and the pen by the south gate. Cuetzal's name costs a jar (2 ceramic) or a threat. After a threat a jar costs 5,
+  till it is paid or the party washes his jars. He doesn't know where Ylakez hides, what the basin does, or of the tally.
 - **The alarm.** That answer, or a dead guard, sets it, and every guard then attacks on sight. It dies down once night
   falls or morning comes, seen to on the way up the pipe.
 - **Gear and stats.** The guards are 4th-level warriors (Veiled Alliance, PDF page 44) with the abilities of the pens'
@@ -270,6 +273,7 @@ something asks whether it was said (`tests/test_draj_told.py` plays the talks in
 - **Garden known:** Chimali has named the Crystal Garden.
 - **Queen's wish, Bowl known:** Tionaca has said what she wants gone, and how the bowl turns.
 - **Jaguars heard:** the roar in the hall (79-87, 88), so the party can say it feeds them.
+- **Jar bought, Jars threatened:** how the party has treated the bartender.
 
 A first meeting with Ylakez counts whenever it comes, also after the basin has stopped. A new line that takes something for
 granted gets its test there.
@@ -296,9 +300,6 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 **The four in the old pens never saw the party's escape.** "They killed everybody except for myself.", says the Trustee on the rack
 (GPL 147), so these four were bought later (Daaki, 2026-12-23).
 
-A last foe finished by the fire of the Obsidian Chatkcha +1 goes unnoticed: a fault of the game's own
-([what 65h sees](../../DEVELOPMENT-AREAS.md#creatures-that-see-are-attacked-catch-a-thief-or-are-killed)).
-
 ## Saved numbers
 
 | Number | File | Bits |
@@ -308,17 +309,17 @@ A last foe finished by the fire of the Obsidian Chatkcha +1 goes unnoticed: a fa
 | 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 Tectuktitlay spoke (`King spoke`), 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
 | 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
 | 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
-| 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's), 4 Father known, 5 Brother known, 6 Spare asked, 7 Price known, 8 Garden known, 9 Queen's wish, 10 Bowl known, 11 Jaguars heard |
+| 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's), 4 Father known, 5 Brother known, 6 Spare asked, 7 Price known, 8 Garden known, 9 Queen's wish, 10 Bowl known, 11 Jaguars heard, 12 Jar bought, 13 Jars threatened |
 | 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
 | 218 | market | Killed: 0 Ylakez, 1 Cuetzal, 2 Izel, 3 Xicotencatl, 4 Tlotipec, 6 the serf, 7 the queen, 8 the smith, 9 the fruit seller, 10 the cloak seller. 5 Alliance gone, 11 Death told (the serf knows about Ylakez), 12 Pen hurt and 14 Cell hurt (one of the captives by the south gate, or in the old pens, killed), 13 Cell seen (the four have met the party), 15 Four got out |
-| 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on) |
+| 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on), 10 Night rolled (the `dusk` lanes: which half of the day the market was last rolled for) |
 
-218 and 219 are one long number (the area's ninth). Free: 214 bits 14 and 15 (12 and 13 are kept for the bartender), 219 bits 10 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
+218 and 219 are one long number (the area's ninth). Free: 214 bits 14 and 15, 219 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
 `fear-maze.json`, so the Loader takes all or none.
 
 ## Where things are (columns, rows)
 
-**Market.** The Golden Moon gate is in the south wall (79-87, 94) and the way to the temple precinct in the north
+**Market.** The Golden Moon Gate is in the south wall (79-87, 94) and the way to the temple precinct in the north
 (82-83, 9-11), with a broad avenue between them and a blue stone seal in its middle (80-86, 49-55), where captives are
 shown. West side: the pulque house (8-34, 15-33), the weavers (42-66, 14-30), a potter (7-20, 40-52), the dyers (28-50,
 39-54), a big household (6-25, 58-74), the obsidian smith (32-50, 68-84), the
@@ -342,6 +343,13 @@ of the Two Moons (8-32, 4-30), the regalia, the vestry, three priests' cells, th
 where they are made ready. East, off one long passage (90-94, 20-66): the royal guard, the archive and vault, his
 workroom, four jaguar cages (97-123, 51-60) with one burst, their keeper, and the bones of the garden's dead. The
 Veiled Alliance hides behind the kitchen (20-60, 86-95), by a gap at 38-40, 83-88 behind a shelf.
+
+**Resting.** Fire rings (object 1310) are at (117, 73) in the jaguar keeper's room and at (36, 93) with the Veiled Alliance,
+both in the pyramid; Count Kalkin's friends have his guest bed in the villa. The market has none. The game's own ring in
+the sewers is at (90, 46), north of the Warren Chief, put there once the ratmen's toll is met. After the war a party still
+gets to it: with Mikquetzl's temple lost, the way out opens the Skull Temple's gate and the guard room's north gate, and the
+wheel by (45, 42) the third; with it saved, the wheel in the guard room opens both its gates, and the guard at the south
+one opens it when asked. The old pens' ring goes at the escape (GPL 137).
 
 Tectuktitlay's three rooms past the bars can't be entered, so Check area finds no path to their chests. Every other chest, and
 both coffins, in the villa and the pyramid has its own `loot`: a copy left as it is would hold the game's own armor and

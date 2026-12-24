@@ -378,7 +378,8 @@ further than that from its view, and Dark Sun Recompiled joins its wide view fro
   `{"script":62,"before":2647,"if":"Pact","actions":[...]}`. `before` is the
   offset **Read scripts** shows, or a line's exact words when the script says
   it once. `"instead":true` ends the stock scene after the actions, the way the part it stands in for ends: 31h ends
-  everything, the area's arrival too, while 19h or 15h goes back to what called it (`areahooks.ending`). When the stock
+  everything, the area's arrival too, while 19h goes back to the script that called it (14h) and 15h to a call within the script (13h) (`areahooks.ending`).
+  A part called from another script that ends with 15h leaves its caller unfinished, silently. When the stock
   script has no room for such a scene (11,376 bytes is the engine's limit, and the Loader's own patches fill the arena's
   GPL 2 to 11,302), it goes in a script of its own.
 * `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}` creates
@@ -505,6 +506,14 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   puts Hadra by Toma on every visit once she knows where he is. The group
   can be the game's own creatures as well as the new figures. `"group":["Traders","Folk"]` brings
   several groups in by one flag and one roll.
+* The game places people only when the party walks onto a map, so night falling or day breaking with the party
+  still there changes nobody by itself. `"dusk":{"flag":"Night rolled","night":"Night","lanes":[[36,37,72,1],...]}`
+  rolls every such encounter that has an `if` or `unless` again at the party's next step on one of the lanes
+  (walk-in strips), out of a fight: the night's people come and the day's go. FLAG, a free bit, keeps which half
+  of the day the map was last rolled for (arrival sets it); NIGHT is the test, a flag or `{"hour":[18,6]}`. Put
+  the lanes where the party passes but none of those people can be seen from them (12 squares across or 9 down,
+  `tests/test_dusk.py`), and apart from other triggers. The tribe's village and Draj's market have them (Codex's
+  issue 1512). Someone killed comes back at the next turn of the day, as on the next visit.
 * On the game's own maps an `"every"` encounter is tried each time the map's script runs, and its visit flag stays
   untouched: the game's own ways out never clear it. (A saved game doesn't run that script when it loads.)
 * For scripted exits use
@@ -644,7 +653,8 @@ hard the fights are.
   `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother.
 - **After the war.** Saved number 138 opens it: `if` on the sewers' trigger, `shifts` for the old pens' people, and `hooks` on GPL 2
   and 3 (the arena) and 137 (the pens).
-- **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival.
+- **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival,
+  and `dusk` lanes change them over when the hour turns with the party in the market.
 - **Its items**: seven from the pyramid and the smith, and four that the market sells
   ([the list](areas/sl/DRAJ.md#the-new-things)). Moonlight is an item type of its own (`moonlight.py`): the Loader keeps the
   hour's plus in its item records and the hour's dice in its type's record, so the game's own item box, rolls and log have them,
@@ -1108,7 +1118,8 @@ The view reads the installed game and cannot change it.
   answers waits for a click and ends. Use printable English keyboard characters,
   up to 240 characters in a line and 50 in an answer, or 48 in one that leads to another
   line: the games cut the rest. Use up to 128 lines. A line
-  can hold 20 answers, of which eight can show at once: the builder tries the `if` and `unless` of all of them.
+  can hold 20 answers, of which eight can show at once: the builder tries the `if` and `unless` of all of them. With more than
+  12 different flags and facts among them it doesn't try, and counts every answer as showing.
   When every answer has a condition, the builder adds "Goodbye.", which is one of the eight.
   Answers can return to earlier lines.
 - A chest, body or other container has a `loot` list of stock item numbers.
@@ -1274,9 +1285,9 @@ and `actions`.
 | **When killed** | `"killed":{...}` | When a blow or a spell aimed at it takes it out of the fight. |
 
 The game runs the script at the end of an attack (Shattered Lands' file 58550h) and after each target of a hostile spell or
-power (755A2h). Nothing else runs it: not a cloud, a wall of fire or poison. A fight that ends inside the attack is
-missed too: when the Obsidian Chatkcha +1 kills the last foe, its Produce Fire ends the fight and clears the dead away before the script's turn (played
-three times, 2026-12-24).
+power (755A2h). Nothing else runs it: not a cloud, a wall of fire or poison. A blow of a weapon that casts a spell on a hit
+(the Obsidian Chatkcha +1's Produce Fire) counts since 2026-12-24, in both games: the game's own spell cleared the dead away before
+the script's turn, and the helpers keep them until the attack is over (`DEAD_HELD` in `dos/shared_routines.inc`).
 
 A `fight` in `killed` calls everybody else in its groups who is still here, never the one killed, and starts nothing when
 nobody is left. A creature that falls at the first blow never runs `attacked`, so give a group that should fight for its weakest
@@ -1369,7 +1380,10 @@ python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER
 ```
 
 A player's own maps have theirs in `dos/sl-area-numbers.json` (`wotr` for
-Wake of the Ravager), in ranges of their own. A number is never given to
+Wake of the Ravager), in ranges of their own. Each start copies that file beside the game's
+saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
+in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.
+A number is never given to
 another part. A talk or trigger taken away leaves a row that runs nothing.
 Someone moved keeps their number. Someone taken away doesn't leave an object:
 a save made beside them may show a gap or worse, so hide a person of a shipped
@@ -1572,7 +1586,10 @@ it in combat. One that asks the player something (`when ask`, at any
 depth) or rests does nothing at all while a fight is on, and works again
 once it is over: the builder puts the games' own test (variable 89h, 32)
 round the whole script (`Story.walk`), as Wake's GPL 4 has it at 109h.
-Everything else runs, so a trigger can start or join a fight. For words that belong after a fight (the Isles' dying
+So does one that starts a fight only once (an `ambush`, a reveal, or a `fight` with a `set` beside it): run in
+a fight it spent its flag and placed its foes mid-fight (the Isles' dock raid crossed while the masks fought,
+Codex's issue 1515). Everything else runs, so a trigger can bring people already there into a fight (Draj's villa
+door guards, tested by `gone`, come again at the next step). For words that belong after a fight (the Isles' dying
 raider), test `dead` for the group as well, and put the rectangle behind
 the party, where it walks only once the fight is over.
 

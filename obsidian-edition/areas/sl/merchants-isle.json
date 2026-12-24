@@ -6091,6 +6091,7 @@
         },
         {
           "text": "It's my brother. There are gray scales growing on his arm. He's burning up every night!",
+          "actions": [{"set": "Heard he is sick"}],
           "answers": [{"text": "  Go on.", "next": 3}]
         },
         {
@@ -6257,30 +6258,84 @@
       "face": "old-pilot",
       "talk": [
         {
-          "text": "The boy's asleep under the sail. Shall we go to his father?",
+          "text": "This is the lady's own skimmer. It isn't for hire. Try the man down the dock.",
+          "unless": ["Plea heard", "Signet given", "Matriarch dead", "Heir dead", "Daughter dead"],
+          "answers": [
+            {"text": "  Who's the lady?", "next": 11},
+            {"text": "  What if we paid you?", "next": 12},
+            {"text": "  What if we just took the skimmer?", "next": 13},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I sail for the big house, and I've heard who you killed. Get away from my skimmer.",
+          "unless": ["Plea heard", "Signet given"]
+        },
+        {
+          "text": "The lady's dead, and they say it was you. I've got nobody else to sail for, so I'll steer. But I don't have to like it.",
+          "if": "Matriarch dead",
+          "actions": [{"set": "Pilot won't talk"}],
+          "answers": [{"text": "  We're ready to sail.", "next": 15}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "The lady's boy couldn't even get out of bed. I'll sail, but don't talk to me.",
+          "if": "Heir dead",
+          "actions": [{"set": "Pilot won't talk"}],
+          "answers": [{"text": "  We're ready to sail.", "next": 15}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "Sooner or later the lady will ask me how her boy is. I don't know what to tell her, and I'm not asking you.",
+          "if": "Boy dead",
+          "actions": [{"set": "Pilot won't talk"}],
+          "answers": [{"text": "  We're ready to sail.", "next": 15}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "The lady's daughter used to bring me my supper down here. And you killed her.",
+          "if": "Daughter dead",
+          "actions": [{"set": "Pilot won't talk"}],
+          "answers": [{"text": "  We're ready to sail.", "next": 15}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "So you want the baby thief to steer for you again?",
+          "if": "Pilot insulted",
+          "answers": [
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "  We're sorry we called you a thief.", "if": "Pilot insulted", "next": 14},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "We left the boy on the Druid's isle, and I don't like it. The lady's going to ask me who's looking after him.",
+          "if": "Boy ashore",
+          "unless": "Heir home",
+          "answers": [
+            {"text": "  We're ready to sail.", "next": 15},
+            {
+              "text": "  What happened to her husband, a year ago?",
+              "if": "Signet given",
+              "unless": "Told of the ruler",
+              "next": 17
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The boy's asleep under the sail. He asked me what his father's like. I said there were a lot of thorns.",
           "if": "Heir cured",
           "unless": ["Heir home", "Druid dead"],
           "answers": [
+            {"text": "  We're ready to sail.", "next": 15},
             {
-              "text": "  The Druid's isle.",
-              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
-            },
-            {
-              "text": "  The giants' isle.",
-              "if": "Flower wanted",
-              "actions": [{"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
-            },
-            {
-              "text": "  The black ruins.",
-              "if": ["Signet given", "Relic given"],
-              "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
+              "text": "  What happened to her husband, a year ago?",
+              "if": "Signet given",
+              "unless": "Told of the ruler",
+              "next": 17
             },
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "The lady told me to take you anywhere you ask. Where to?",
-          "if": "Plea heard",
           "answers": [
             {
               "text": "  The Druid's isle.",
@@ -6296,20 +6351,171 @@
               "if": ["Signet given", "Relic given"],
               "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
             },
-            {"text": "  Who are you?", "next": 4},
+            {
+              "text": "  What happened to her husband, a year ago?",
+              "if": "Signet given",
+              "unless": "Told of the ruler",
+              "next": 17
+            },
+            {"text": "  Tell us about the isles.", "next": 16},
             {"text": "Goodbye."}
           ]
         },
         {
-          "text": "This is the lady's own skimmer. It isn't for hire. Try the man down the dock.",
-          "answers": [{"text": "Goodbye."}]
+          "text": "She's the mistress of the big house. She doesn't talk to strangers, and she'd rather I didn't either.",
+          "answers": [
+            {"text": "  What if we paid you?", "next": 12},
+            {"text": "  What if we just took the skimmer?", "next": 13},
+            {"text": "Goodbye."}
+          ]
         },
         {
-          "text": "I've sailed for the lady since she was a girl in Draj. I work for her, not her husband.",
-          "answers": [{"text": "Goodbye."}]
+          "text": "How much? No, don't tell me. I'd lie awake all night, and the answer would still be no.",
+          "answers": [
+            {"text": "  Who's the lady?", "next": 11},
+            {"text": "  What if we just took the skimmer?", "next": 13},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The last thieves took my old one. When the wind drops, you can still see the mast.",
+          "answers": [
+            {"text": "  Who's the lady?", "next": 11},
+            {"text": "  What if we paid you?", "next": 12},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You weren't far off. I've been sorry since the day we took that baby away.",
+          "actions": [{"clear": "Pilot insulted"}, {"set": "Pilot forgave"}],
+          "answers": [
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Where to, then?",
+          "answers": [
+            {
+              "text": "  The Druid's isle.",
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The giants' isle.",
+              "if": "Flower wanted",
+              "actions": [{"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The black ruins.",
+              "if": ["Signet given", "Relic given"],
+              "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The Druid's isle, the giants' isle and the black ruins. I know them from the deck, and that's close enough.",
+          "answers": [
+            {"text": "  What's on the Druid's isle?", "unless": ["Met the Druid", "Druid dead"], "next": 18},
+            {"text": "  What's on the giants' isle?", "unless": "Flower wanted", "next": 19},
+            {"text": "  What are the black ruins?", "unless": "Relic given", "next": 20},
+            {"text": "  What about this isle?", "unless": "Patriarch unmasked", "next": 21},
+            {"text": "  Do you work for the house?", "if": "Patriarch unmasked", "next": 23},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The last I saw of him, his sail was going toward the black ruins.",
+          "answers": [
+            {"text": "  What are the black ruins?", "unless": "Relic given", "next": 20},
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The Druid, if the thorns haven't grown over him. The other pilots say he hasn't come out in years.",
+          "answers": [
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Giants. They've put so many rocks through my sail that it's mostly patches. Give me one good reason to go back.",
+          "answers": [
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Black walls, under the silt, and a locked door, they say. I won't sail there just so you can knock. A ssurran went there once. Ask his tribe what happened to him.",
+          "answers": [
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "This one's the worst. Out there, if they don't like you, they throw a rock. Here they offer you work.",
+          "answers": [
+            {"text": "  Did you know about the cages?", "if": "Saw the pens", "next": 22},
+            {"text": "  Do you work for the house?", "next": 23},
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I knew. I wouldn't carry the young to Draj, so the captain found a pilot who would. That's all I did.",
+          "answers": [
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I've sailed for the lady since she was a girl in Draj. I never worked for her husband.",
+          "answers": [
+            {"text": "  What's her husband like?", "unless": "Patriarch unmasked", "next": 24},
+            {"text": "  Did you know about her husband?", "if": "Patriarch unmasked", "next": 25},
+            {"text": "  What was the lady like as a girl?", "next": 26},
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "He used to shout at me every morning. Now he wishes me a good day, and I liked the shouting better.",
+          "answers": [
+            {"text": "  What was the lady like as a girl?", "next": 26},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "No. The real one used to shout at me. That thing wished me a good day, and I thought he was getting old.",
+          "answers": [
+            {"text": "  What was the lady like as a girl?", "next": 26},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "She wanted to steer, so I let her. We sat on a sandbank for two days. She told her father I was drunk, and by then I was.",
+          "answers": [
+            {"text": "  Tell us about the isles.", "next": 16},
+            {"text": "  We're ready to sail.", "next": 15},
+            {"text": "Goodbye."}
+          ]
         }
       ],
-      "caught": {"actions": [{"say": "Thief! Thirty years on the silt, and I still know a hand in my pocket!"}]}
+      "caught": {"actions": [{"say": "Thief! Thirty years on the silt, and I still know a hand in my pocket!"}]},
+      "group": "Pilot",
+      "killed": {"actions": [{"set": "Pilot dead"}]}
     },
     {
       "at": [976, 656, {"art": "grey-isles/relic-trader", "base": 284, "stats": {"name": "Relic Trader"}}],
@@ -6387,6 +6593,7 @@
         },
         {
           "text": "She wants you to find the Druid of the isles. Her boy's sick, and nobody here can cure him.",
+          "actions": [{"set": "Heard he is sick"}],
           "answers": [{"text": "  Why send us?", "next": 3}, {"text": "Goodbye."}]
         },
         {
@@ -6436,7 +6643,53 @@
                         "actions": [{"message": "The gate is barred for the night."}],
                         "else": [
                           {
-                            "message": "The gate is barred. A guard on the wall shouts, 'No thieves in this house!'"
+                            "when": {
+                              "if": "Matriarch dead",
+                              "unless": "Night",
+                              "actions": [
+                                {
+                                  "message": "The lady's death has the whole house in an uproar. The gate hangs open, and nobody asks who comes in."
+                                },
+                                {"set": "Let in"},
+                                {"move": [24, 63, 61]}
+                              ],
+                              "else": [
+                                {
+                                  "when": {
+                                    "if": ["Matriarch dead", "Night"],
+                                    "actions": [{"message": "The gate is barred for the night."}],
+                                    "else": [
+                                      {
+                                        "when": {
+                                          "if": "Heir dead",
+                                          "unless": ["Night", "Matriarch dead"],
+                                          "actions": [
+                                            {
+                                              "message": "'The lady says to let you in,' a guard calls down from the wall. 'I'd sooner let in a belgoi!'"
+                                            },
+                                            {"set": "Let in"},
+                                            {"move": [24, 63, 61]}
+                                          ],
+                                          "else": [
+                                            {
+                                              "when": {
+                                                "if": ["Heir dead", "Night"],
+                                                "actions": [{"message": "The gate is barred for the night."}],
+                                                "else": [
+                                                  {
+                                                    "message": "The gate is barred. A guard on the wall shouts, 'No thieves in this house!'"
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
                           }
                         ]
                       }
@@ -6468,6 +6721,168 @@
         {"sound": 26},
         {"message": "Shapes climb out of the silt onto the pier. Ssurrans!"},
         {"ambush": "Raiders"}
+      ]
+    },
+    {
+      "rect": [68, 86, 6, 1],
+      "if": "Pilot dead",
+      "actions": [
+        {
+          "when": {
+            "if": "Plea heard",
+            "actions": [
+              {
+                "when": {
+                  "ask": "The old pilot's chart is still nailed up by the tiller. Sail to the Druid's isle?",
+                  "actions": [
+                    {"message": "You take the tiller, and follow the old pilot's chart across the silt."},
+                    {"move": [25, 61, 79]}
+                  ],
+                  "else": [
+                    {
+                      "when": {
+                        "if": "Flower wanted",
+                        "actions": [
+                          {
+                            "when": {
+                              "ask": "Sail to the giants' isle?",
+                              "actions": [
+                                {
+                                  "message": "You take the tiller, and follow the old pilot's chart across the silt."
+                                },
+                                {"move": [37, 60, 85]}
+                              ],
+                              "else": [
+                                {
+                                  "when": {
+                                    "if": ["Signet given", "Relic given"],
+                                    "actions": [
+                                      {
+                                        "when": {
+                                          "ask": "Sail to the black ruins?",
+                                          "actions": [
+                                            {
+                                              "message": "You take the tiller, and follow the old pilot's chart across the silt."
+                                            },
+                                            {"move": [12, 64, 86]}
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ],
+                        "else": [
+                          {
+                            "when": {
+                              "if": ["Signet given", "Relic given"],
+                              "actions": [
+                                {
+                                  "when": {
+                                    "ask": "Sail to the black ruins?",
+                                    "actions": [
+                                      {
+                                        "message": "You take the tiller, and follow the old pilot's chart across the silt."
+                                      },
+                                      {"move": [12, 64, 86]}
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "else": [
+              {
+                "when": {
+                  "if": "Signet given",
+                  "actions": [
+                    {
+                      "when": {
+                        "ask": "The old pilot's chart is still nailed up by the tiller. Sail to the Druid's isle?",
+                        "actions": [
+                          {
+                            "message": "You take the tiller, and follow the old pilot's chart across the silt."
+                          },
+                          {"move": [25, 61, 79]}
+                        ],
+                        "else": [
+                          {
+                            "when": {
+                              "if": "Flower wanted",
+                              "actions": [
+                                {
+                                  "when": {
+                                    "ask": "Sail to the giants' isle?",
+                                    "actions": [
+                                      {
+                                        "message": "You take the tiller, and follow the old pilot's chart across the silt."
+                                      },
+                                      {"move": [37, 60, 85]}
+                                    ],
+                                    "else": [
+                                      {
+                                        "when": {
+                                          "if": ["Signet given", "Relic given"],
+                                          "actions": [
+                                            {
+                                              "when": {
+                                                "ask": "Sail to the black ruins?",
+                                                "actions": [
+                                                  {
+                                                    "message": "You take the tiller, and follow the old pilot's chart across the silt."
+                                                  },
+                                                  {"move": [12, 64, 86]}
+                                                ]
+                                              }
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ],
+                              "else": [
+                                {
+                                  "when": {
+                                    "if": ["Signet given", "Relic given"],
+                                    "actions": [
+                                      {
+                                        "when": {
+                                          "ask": "Sail to the black ruins?",
+                                          "actions": [
+                                            {
+                                              "message": "You take the tiller, and follow the old pilot's chart across the silt."
+                                            },
+                                            {"move": [12, 64, 86]}
+                                          ]
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       ]
     },
     {
@@ -6525,7 +6940,17 @@
     "Skimmer to the Druid": {"number": 166, "bit": 8},
     "Skimmer to the giants": {"number": 166, "bit": 9},
     "Skimmer to the ruins": {"number": 166, "bit": 10},
-    "Skimmer to the village": {"number": 166, "bit": 11}
+    "Skimmer to the village": {"number": 166, "bit": 11},
+    "Pilot roll": {"number": 162, "bit": 7},
+    "Pilot insulted": {"number": 166, "bit": 12},
+    "Pilot won't talk": {"number": 166, "bit": 13},
+    "Pilot dead": {"number": 166, "bit": 14},
+    "Pilot forgave": {"number": 166, "bit": 15},
+    "Asked too much": {"number": 162, "bit": 8},
+    "Caught him out": {"number": 162, "bit": 9},
+    "Dared": {"number": 162, "bit": 10},
+    "Mourned her son": {"number": 162, "bit": 11},
+    "Told her he is dead": {"number": 162, "bit": 12}
   },
   "external": [
     "Night",
@@ -6536,7 +6961,16 @@
     "Skimmer to the Druid",
     "Skimmer to the giants",
     "Skimmer to the ruins",
-    "Skimmer to the village"
+    "Skimmer to the village",
+    "Pilot insulted",
+    "Pilot won't talk",
+    "Pilot dead",
+    "Pilot forgave",
+    "Asked too much",
+    "Caught him out",
+    "Dared",
+    "Mourned her son",
+    "Told her he is dead"
   ],
   "night flag": "Night",
   "encounter": [
@@ -6545,7 +6979,7 @@
       "visit": "Messenger roll",
       "every": true,
       "if": "Pens freed",
-      "unless": ["Plea heard", "Daughter dead"],
+      "unless": ["Plea heard", "Daughter dead", "Heir dead", "Matriarch dead"],
       "chance": 100,
       "group": "Messenger"
     },
@@ -6553,7 +6987,7 @@
       "visit": "Guard roll",
       "every": true,
       "if": ["Pens freed", "Daughter dead"],
-      "unless": "Plea heard",
+      "unless": ["Plea heard", "Heir dead", "Matriarch dead"],
       "chance": 100,
       "group": "Sent guard"
     },
@@ -6573,7 +7007,8 @@
       "chance": 100,
       "group": "Trader"
     },
-    {"visit": "Shore roll", "every": true, "if": "Night", "chance": 35, "group": "Shore floaters"}
+    {"visit": "Shore roll", "every": true, "if": "Night", "chance": 35, "group": "Shore floaters"},
+    {"visit": "Pilot roll", "every": true, "unless": "Pilot dead", "chance": 100, "group": "Pilot"}
   ],
   "shared": {
     "Druid dead": "druids-isle.json",
@@ -6584,7 +7019,15 @@
     "Flower wanted": "druids-isle.json",
     "Heir cured": "druids-isle.json",
     "Heir home": "druids-isle.json",
-    "Pact": "druids-isle.json"
+    "Pact": "druids-isle.json",
+    "Matriarch dead": "tsalaxa-outpost.json",
+    "Saw the pens": "tsalaxa-outpost.json",
+    "Told of the ruler": "tsalaxa-outpost.json",
+    "Heir dead": "tsalaxa-outpost.json",
+    "Boy dead": "druids-isle.json",
+    "Met the Druid": "druids-isle.json",
+    "Boy ashore": "druids-isle.json",
+    "Heard he is sick": "druids-isle.json"
   },
   "counters": {"Deaths: Raiders": 167},
   "shadows": {

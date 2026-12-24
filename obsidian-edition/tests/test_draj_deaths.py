@@ -92,7 +92,7 @@ class Told(unittest.TestCase):
                    ["She's dead.", "Ylakez is dead.", "Dead? Then the templars caught her!", "Please, go back to Draj!"],
                    later=("Met Ylakez",))
         self.check({"Weaver": one("Weaver")}, ["Ylakez dead"],
-                   ["Not so loud! She's in the back", "Ylakez is still in the back.", "We're looking for Ylakez."],
+                   ["Not so loud! She asks me about", "My guest is still in the back.", "We're looking for Ylakez."],
                    ["Ylakez fed half this street"], (("News",),))
         self.check({"Cuetzal": one("Cuetzal", "Tavern"), "Balint": one("Balint", "Stores")}, ["Ylakez dead"],
                    ["You're Ylakez's brother.", "Your daughter told us about you."],

@@ -60,11 +60,12 @@ class TableTests(unittest.TestCase):
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
+                               "dead_leave", "dead_listed", *(f"attack_over_{at:x}" for at in (0x5C0E9, 0x20F9C, 0x239DE, 0x24266)),
                                "path", "slots_tenth", "winds_every_element", "save_signed", "rand", "race_save", "race_poison", "remove_curse_ends_curse_rav", "dispel_skips_curse_count_rav", "dispel_skips_curse_jump_rav", "dispel_skips_curse_key_rav", "bless_keeps_curse_rav", "ac", "save_natural", "save_sum", "save_nat",
                                "ammo_cap", "least_scores", "ammo_turn", "aoo_test", "aoo_post", "aoo_kept", "aoo_round", "aoo_guard_mark", "aoo_shot", "ammo_okay_1", "ammo_okay_2", "ammo_okay_3",
                                *(f"new_okay_{at:x}" for at, _ in ravager.NEW_AS_OKAY), "power_end_live", "power_end_handle",
                                "power_end_owner", "power_end_count",  # (Share Strength's: the sequel's fields)
-                               "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
+                               "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "menu_places", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
                                *(f"night_pass_{n}" for n in range(6)),  # (DSCLOG2's own site number)
                                "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_page_open", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
                                "two_handed_other", "held_step_drawn", "two_handed_new", "cahulaks_two", "cahulaks_swing",
@@ -1600,14 +1601,15 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(exe[0x62038:0x6204B], exe[0x93DA6:0x93DB3] + bytes.fromhex("7c03") + exe[0x93DB5:0x93DB9])
 
     def test_manual_check_decodes(self):
-        """The copy's GPL 331 still decodes whole, and starts with the right answer's settings."""
+        """The copy's GPL 331 still decodes whole, starts with the right answer's settings and goes back to
+        the script that called it (19h; after 15h, a return within a script, the caller doesn't go on)."""
         from dsloader import gpl
         data, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
         scripts, types = gpl.load_scripts(data)
         ops = gpl.decode(scripts[("GPL ", 331)], types)
         self.assertEqual([(o.code, o.args) for o in ops[1:5]],
                          [(0x16, [("n", 0), ("var", 14, 0)]), (0x16, [("n", 255), ("var", 7, 32)]),
-                          (0x16, [("n", 7), ("var", 7, 29)]), (0x15, [])])
+                          (0x16, [("n", 7), ("var", 7, 29)]), (0x19, [])])
 
     def test_spells_manual_always_in(self):
         """The spells as the manual has them have no switch (game.ALWAYS_ON): with an older settings

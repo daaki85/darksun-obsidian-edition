@@ -486,7 +486,7 @@ Every module opens with a docstring saying what it does. A new module gets a row
 2. In `dos/dsclog.asm`: a new vector's handler in `ALL_VECTORS` (`vector VEC_X, probe_x`), or a
    site's routine in `site_tab` (`site X_SITE, x_site`, in number order: the build fails
    otherwise), with the number as an `equ` beside the Python constant of the same name. A new
-   site takes the next number (`NS_IMAGE + 156` and on). The numbers from `gamepatch.LIGHT_SITE`
+   site takes the next number (`NS_IMAGE + 160` and on). The numbers from `gamepatch.LIGHT_SITE`
    (244) up are the lantern square's, which `RL_SITES` sends past the table; the build fails if
    the table reaches them. Say in the
    routine's comment what it replaces, at which address, and what it keeps. Code in overlays that

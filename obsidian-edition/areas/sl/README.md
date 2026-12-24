@@ -88,7 +88,8 @@ From the mod directory, check a disposable build of the Isles with
   to take word to his brother. Then light the five lamps in order, (52,16), (57,20),
   (59,52), (89,68) and (95,59), to open the crawlway past the fall to the merchants'
   isle (Act 2). After the promise, give him Kel's Dreaming Eye (1,500 XP): he sees the last sledge
-  and tells the order, or, once the crawlway is open, sees his brother instead. A lamp out of turn puts them all out. Or go back to the south
+  and tells the order, or, once the crawlway is open, sees his brother instead. A lamp out of turn puts them all out. With the Watcher
+  destroyed before the promise, the lamps answer all the same. Or go back to the south
   threshold at (14,96), then west across both outdoor maps.
 
 The night messages at the stones and lamps and the sign at the fall
@@ -245,7 +246,7 @@ the actual placements in pixels.
 | 36 | Market | Spice (42,41), (71,39), (54,53). Silk (49,36), (46,49), (70,49). Relics (59,38), trader by day (61,41), house agent by day (72,44). |
 | 36 | Camp | Fire (41,65), stand at (41,66). |
 | 36 | Dock | Pier (58,68,6,20), decks (54,76,10,6) and (58,78,10,4), arms (47,82,11,5) and (64,81,10,6). Strip (58,74,6,1), and across the whole shore (48,71,26,1). |
-| 36 | Skimmers | Moorings (49,80) and (70,80). Board from (51,83) and (69,83). |
+| 36 | Skimmers | Moorings (49,80) and (70,80). Board from (51,83) and (69,83). With the old pilot dead, the pier's end (68,86,6,1) asks where to sail by his chart. One square deep: a strip asks again on every row. |
 | 36 | Outpost | Gate (63,29), entry (62,30,3,1), return (63,32). |
 | 36 | Warehouse | (88,40), entrance (87,41,3,1), return (88,43). |
 | 36 | East shallows | Close (107,55,21,5) in wind. Cross (126,55,1,5), return (121,57). |
@@ -294,7 +295,8 @@ the living quarters and the house's black banner with yellow eyes.
 The skimmers follow *Dragon Kings*, pp. 33–34, *City by the Silt Sea*,
 pp. 21–22, and *Dragon Magazine* 237, pp. 23–28. Olom and driftweed follow *Valley of Dust and Fire*, p. 9. The sinkhole
 uses the blackwash description in *City by the Silt Sea*, p. 24.
-The ssurran reference is *Terrors Beyond Tyr*, p. 103. The trader's
+The ssurran reference is *Terrors Beyond Tyr*, p. 103, and the belgoi that the house's guard would sooner let in is
+in the *Dark Sun Boxed Set* (1991), *Rules Book*, p. 87. The trader's
 stall reserves the place for the relic from *Psionic Artifacts of
 Athas*, p. 65. All references are AD&D 2nd edition.
 

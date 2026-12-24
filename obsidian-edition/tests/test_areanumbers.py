@@ -61,6 +61,83 @@ class Numbers(unittest.TestCase):
             self.assertEqual(areanumbers.read(path)["5"][OBJECT], {"a": 3})
 
 
+class BesideTheSaves(unittest.TestCase):
+    """A new version of the Loader is a new folder: the numbers its saves know a player's maps by came anew (#1517)."""
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.game, self.old, self.new = (Path(folder.name, name) for name in ("game", "old", "new"))
+        for path in (self.game, self.old, self.new):
+            path.mkdir()
+
+    def give(self, dos, *parts):
+        """What a start in DOS gives each (area, part): its row and its item's slot."""
+        areanumbers.fetch(str(self.game), dos, "sl")
+        book = areanumbers.load(dos, "sl")
+        given = {}
+        for area, part in parts:
+            numbers = book.of(area)
+            given[part] = numbers.take(ENTRY, part, numbers.entries()), numbers.item(part)
+            numbers.keep()
+        areanumbers.save(book, dos, "sl")
+        areanumbers.leave(str(self.game), dos, "sl")
+        return given
+
+    def test_a_new_folder_has_them(self):
+        ruby = self.give(self.old, (98, "ruby"))
+        both = self.give(self.old, (97, "amber"), (98, "ruby"))
+        self.assertEqual(both["ruby"], ruby["ruby"])
+        self.assertEqual(self.give(self.new, (97, "amber"), (98, "ruby")), both)
+
+    def test_two_folders_on_one_game(self):
+        """The saves' numbers stay. The other folder's map had the same: it gets others, and keeps them."""
+        with patch.object(areanumbers, "leave"), patch.object(areanumbers, "fetch"):
+            amber = self.give(self.new, (97, "amber"))
+        ruby = self.give(self.old, (98, "ruby"))
+        self.assertEqual(ruby["ruby"], amber["amber"])
+        both = self.give(self.new, (97, "amber"), (98, "ruby"))
+        self.assertEqual(both["ruby"], ruby["ruby"])
+        self.assertFalse(set(both["amber"]) & set(ruby["ruby"]))
+        self.assertEqual(self.give(self.old, (98, "ruby"), (97, "amber")), both)
+
+    def test_a_map_the_game_ships_now_brings_none(self):
+        """Its numbers came in and were left out again at every start, so each built all the maps."""
+        area = next(area for area in areanumbers.read(areanumbers.shipped_file("sl")) if area != areanumbers.SHARED)
+        areanumbers.beside(str(self.game), "sl").write_text(areanumbers.text({area: {ENTRY: {"door inside": 26001}}}))
+        areanumbers.fetch(str(self.game), self.new, "sl")
+        self.assertFalse(areanumbers.own_file(self.new, "sl").exists())
+
+    def test_nothing_of_the_players_leaves_no_file(self):
+        self.give(self.old)
+        self.assertEqual(list(self.game.iterdir()), [])
+
+
+class ItemsBook(unittest.TestCase):
+    def test_a_cut_short_one_is_made_again(self):
+        """It stopped every map from being built (#1518). With no numbers file it can be an older Loader's, the only
+        place that has the slots of the player's items: then it stays, and the start says so."""
+        from dsloader import areaitems
+        with tempfile.TemporaryDirectory() as dos:
+            book, mine = Path(dos, "sl-area-items.json"), Path(dos, "aaa.json")
+            areaitems.mend(dos, "sl", [mine])  # (no book: nothing to do)
+            mine.write_text('{"items": {}}')
+            for cut in ("{", "[]", '{"active": 3}'):
+                book.write_text(cut)
+                self.assertEqual(areaitems.read(dos, "sl"), {})
+                with self.assertRaisesRegex(ValueError, "Put it back from a backup"):
+                    areaitems.mend(dos, "sl", [mine])
+                self.assertEqual(book.read_text(), cut)
+                mine.write_text("{}")
+                areaitems.mend(dos, "sl", [mine])  # (no items of the player's)
+                self.assertFalse(book.exists())
+                book.write_text(cut)
+                mine.write_text('{"items": {}}')
+                areanumbers.own_file(dos, "sl").write_text("{}")
+                areaitems.mend(dos, "sl", [mine])
+                self.assertEqual((book.exists(), Path(dos, "sl-area-items.json.bad").read_text()), (False, cut))
+                areanumbers.own_file(dos, "sl").unlink()
+
+
 class ShippedNumbers(unittest.TestCase):
     def test_no_number_is_given_twice(self):
         """Two branches can each give the next number to a map of theirs, and git merges the file without a word: take
@@ -85,7 +162,7 @@ class ShippedMaps(unittest.TestCase):
                 self.assertEqual(areanumbers.record(game, folder, other), path.read_text(encoding="utf-8"))
 
     def start(self, dos):
-        with patch.object(launch, "DOS_DIR", str(dos)):
+        with patch.object(launch, "DOS_DIR", str(dos)), patch.object(areanumbers, "leave"):
             problem = launch.prepare_patched_game(SL, {})
         self.assertFalse(problem or areas.LEFT_OUT, problem or areas.LEFT_OUT)
         scripts = gff.read_gff((dos / kalzith.SCRIPTS_FILE).read_bytes())

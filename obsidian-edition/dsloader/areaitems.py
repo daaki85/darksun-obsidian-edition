@@ -57,9 +57,39 @@ def checked(key, value, rav):
     return value
 
 
+def read_book(path):
+    """The items' book in PATH, {} if there is none. A ValueError if it can't be read."""
+    try:
+        data = json.loads(path.read_text())
+    except FileNotFoundError:
+        return {}
+    if not isinstance(data, dict) or not all(isinstance(data.get(key, {}), dict) for key in ("active", "reserved")):
+        raise ValueError(f"{path.name} isn't the Loader's")
+    return data
+
+
 def read(root, game):
+    """The items the last start built. A file cut short: none, as areanumbers.read (each start makes them again)."""
+    try:
+        return read_book(Path(root) / (game + "-area-items.json"))
+    except ValueError:
+        return {}
+
+
+def mend(root, game, layouts):
+    """An unreadable book put aside as FILE.bad, for the start to make a new one: the items' numbers are areanumbers'
+    (#1518). An older Loader kept them in this book alone, so with items of the player's in LAYOUTS and no numbers
+    file it is a ValueError, that no saved item becomes another."""
+    from . import areanumbers
     path = Path(root) / (game + "-area-items.json")
-    return json.loads(path.read_text()) if path.exists() else {}
+    try:
+        read_book(path)
+    except ValueError:
+        own = [layout for layout in layouts if layout.name not in areanumbers.shipped_layouts(game)]
+        if not areanumbers.own_file(root, game).exists() and any(b'"items"' in layout.read_bytes() for layout in own):
+            raise ValueError(f"{path} can't be read, and your saved games may need it for your own maps' items. Put it "
+                             "back from a backup, or delete it if no save has such an item") from None
+        path.replace(path.with_name(path.name + ".bad"))
 
 
 def drawn(game, name):

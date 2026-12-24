@@ -165,6 +165,21 @@ class Plan(unittest.TestCase):
             (areatest.KEPT / areatest.LIST).unlink()
             self.assertIsNone(areatest.recover())
 
+    def test_a_kept_save_gone_is_said(self):
+        """One of the listed saves missing looked like no test to put back: the test's saves stayed, untold (#1519)."""
+        with tempfile.TemporaryDirectory() as folder:
+            mine = Path(folder, "SAVE01.SAV")
+            mine.write_bytes(b"mine")
+            areatest.Test(self.plan()).keep_saves(folder)
+            mine.write_bytes(b"the test's")
+            kept, away = areatest.KEPT / "0.sav", Path(folder, "away")
+            kept.rename(away)
+            self.assertIn("can't be read", areatest.recover())
+            self.assertEqual(mine.read_bytes(), b"the test's")
+            away.rename(kept)
+            self.assertIn("Your saves from before it are back", areatest.recover())
+            self.assertEqual(mine.read_bytes(), b"mine")
+
     def test_a_second_test_leaves_saves_that_wait(self):
         """Saves that can't be put back yet (their folder away) stay kept through another test, the other game's
         too, and come back once they can (Codex's review of #1481); the Loader starts no test until then."""
@@ -257,7 +272,7 @@ class Installed(unittest.TestCase):
                 for child in widget.winfo_children():
                     yield from parts(child)
             ticks = {w["text"]: w for w in parts(dialog) if isinstance(w, tk.Checkbutton)}
-            self.assertEqual(list(ticks), ["Asked about Toma", "At the stones", "Garr paid", "Heard about Toma",
+            self.assertEqual(list(ticks), ["Asked about Toma", "At the stones", "Garr paid", "Hadra dead", "Heard about Toma",
                                            "Knows he's dead", "Met Hadra", "Met Toma", "Saw the cord",
                                            "Snubbed Hadra", "Told Hadra",
                                            "Toma cured", "Toma dead", "Wants proof", "Won't believe it"])

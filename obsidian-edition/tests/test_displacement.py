@@ -25,6 +25,7 @@ except ImportError:  # pragma: no cover
 
 GAME_DS, SS, BP, TSR = td.GAME_DS, td.SS, td.BP, td.TSR
 BACK, NONE = 12, 9999
+FIGHT, FIGHT_2 = 0x4356 - 0x377E, 0x47E0 - 0x3C10  # (from the game's DS: the segment whose word 19h is not 0 in a fight)
 DISPLACED, DISPLACED_2, PARALYZED = 58, 29, 34
 POWER, POWER_2 = 153, 250
 WEARER, CREATURE, OTHER = 20, 9, 21
@@ -105,6 +106,8 @@ class CloakTests(tc.CahulaksTests):
         item[0x11] = slot
         self.mu.mem_write(tc.ITEMS * 16 + 5 * 21, bytes(item))
         self.mu.mem_write(TSR * 16 + self.sym["displaced_used"], bytes(66))
+        self.mu.mem_write(TSR * 16 + self.sym["displaced_open"], bytes(2))
+        self.fighting(1)
 
     def attack(self, d20):
         """HELD_HIT with the d20 rolled: the d20 the game goes on with, and whether its JE goes to the hit."""
@@ -138,11 +141,31 @@ class CloakTests(tc.CahulaksTests):
     def test_each_fight_anew(self):
         self.wear()
         self.attack(12)
+        self.first_round()
+        self.assertEqual(self.attack(12), (1, False))
+
+    def fighting(self, on):
+        self.mu.mem_write((GAME_DS - FIGHT) * 16 + 0x19, struct.pack("<H", on))
+
+    def first_round(self):
         self.mu.mem_write(SS * 16 + 0x7FE, struct.pack("<H", 0xFFF0))
         for name, value in dict(cs=TSR, ds=GAME_DS, ss=SS, esp=0x7FE, eflags=2).items():
             self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
         self.mu.emu_start(TSR * 16 + self.sym["displaced_clear"], TSR * 16 + 0xFFF0)
-        self.assertEqual(self.attack(12), (1, False))
+
+    def test_the_attack_that_starts_the_fight(self):
+        """It comes before the first round, which gave a second sure miss (#1510); and the last fight's mark doesn't
+        cost it its own."""
+        self.wear()
+        for _ in range(2):  # (two fights)
+            self.fighting(0)
+            self.assertEqual(self.attack(20), (1, False))
+            self.assertEqual(self.attack(20), (20, True))  # (its second blow)
+            self.first_round()
+            self.fighting(1)
+            self.assertEqual(self.attack(20), (20, True))
+        self.first_round()  # (a third, started another way)
+        self.assertEqual(self.attack(20), (1, False))
 
     def test_saves(self):
         """CLOAK_SAVE: SI 2 more for the wearer, every other register kept."""
@@ -165,6 +188,7 @@ class SequelCloakTests(tr.ProtectionTests):
         mu.mem_write(tr.GAME_DS * 16 + 0x2100, struct.pack("<H", 1))
         mu.mem_write((tr.GAME_DS - (0x47E0 - 0x3E71)) * 16 + 0x24D, struct.pack("<HHHB", tr.COMBATANT, 0, 0, effect))
         mu.mem_write(tr.GAME_DS * 16 + 0x4206, struct.pack("<H", tr.COMBATANT))
+        mu.mem_write((tr.GAME_DS - FIGHT_2) * 16 + 0x19, struct.pack("<H", 1))
         return mu
 
     def attack(self, mu, d20):
@@ -180,6 +204,20 @@ class SequelCloakTests(tr.ProtectionTests):
         for change in (dict(slot=0xFF), dict(power=14), dict(effect=13)):
             with self.subTest(**change):
                 self.assertEqual(self.attack(self.wearing(**change), 12), (12, False))
+
+    def test_the_attack_that_starts_the_fight(self):
+        """#1510, as Shattered Lands'."""
+        mu = self.wearing()
+        fighting = lambda on: mu.mem_write((tr.GAME_DS - FIGHT_2) * 16 + 0x19, struct.pack("<H", on))
+        for _ in range(2):
+            fighting(0)
+            self.assertEqual(self.attack(mu, 20), (1, False))
+            self.assertEqual(self.attack(mu, 20), (20, True))
+            self.call(mu, "displaced_clear")
+            fighting(1)
+            self.assertEqual(self.attack(mu, 20), (20, True))
+        self.call(mu, "displaced_clear")
+        self.assertEqual(self.attack(mu, 20), (1, False))
 
     def test_saves(self):
         self.assertEqual(self.save(self.wearing(), 5)[0], 2)

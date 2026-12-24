@@ -620,6 +620,9 @@ PATCHES: Tuple[Patch, ...] = (
           bytes.fromhex("a02163b4002d05007d0233c0a34c04a22163909090909090")),
     Patch("menu_page_down", 0x88C30, bytes.fromhex("83064c0405a02263b40005fbff3b064c047d18a02263b40005fbffa34c04833e4c04007d06c7064c040000a04c04a22163"),
           bytes.fromhex("a02163b4000505008a0e2263b50083e9053bc17e028bc185c07d0233c0a34c04a221639090909090909090909090909090")),
+    # A talk menu of 14 lines or more wrote over the running scripts' own return places: SL's menu_places
+    # (gamepatch's comment), the sequel's menu command at F1B8h
+    gamepatch.menu_places(0xF1EC, bytes.fromhex("133c")),
     # The spell sign on an item's box by the item's own plus, the seventh waiting spell left out and a full list of
     # timed events: SL's use_sign_own_plus, spell_queue_full and timed_events_full (gamepatch's comments), the
     # sequel's code at 9943Fh, 65591h (the jump to 655E2h; its stand-in spell is 307) and 2C5C9h (the same routine at other
@@ -1486,6 +1489,13 @@ PATCHES: Tuple[Patch, ...] = (
     # makes the cast's pushes of its level and spell ("push 6 / push word [bp-18h]", 5D2C2h, SL's
     # 58BE6h) and marks the cast a weapon's for TH_CAST
     Patch("weapon_cast", 0x5D2C2, bytes.fromhex("6a06ff76e8"), _site(46, 5)),
+    # the dead leave the map only once the attack is over, not from inside its weapon's spell (SL's dead_leave:
+    # DSCLOG2's DEAD_HELD)
+    Patch("dead_leave", 0x5CDE7, bytes.fromhex("558bec"), _site(203, 3)),
+    *(Patch(f"attack_over_{at:x}", at, bytes.fromhex("83c40a"), _site(204, 3))
+      for at in (0x5C0E9, 0x20F9C, 0x239DE, 0x24266)),  # (after each call of the attack routine, 5C5E1h)
+    # (... and a body the fire hurts gives the kill's experience no second time: SL's dead_listed)
+    Patch("dead_listed", 0x5CD2C, bytes.fromhex("26807f1402"), _site(189, 5)),
     # a spell arrow shot by a party member with no preserver class: a plain arrow (DSCLOG2's PLAIN_ARROW)
     Patch("plain_arrow", 0x5D248, bytes.fromhex("8946e8ff4ee8"), _site(49, 6)),
     # A worn item's spell never ended when the item was taken off (SL's does: its 6F8B9h): the unready

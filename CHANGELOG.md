@@ -64,15 +64,36 @@ the [creatures' page](obsidian-edition/CREATURES.md) has tables for [the Grey Is
 and [the City of Draj](obsidian-edition/CREATURES.md#the-city-of-draj): each one's figure, size and what they carry at any point
 of the story, and what they give the party. **Dev**: they are made from the layouts, and `tests/test_doccarried.py` compares them.
 
+**Eight faults Codex proved** (both games but where one is named, branch `claude/codex-leads-fixes`). **Fixed: the
+game**: the Cloak of Displacement made two attacks miss when a blow opened the fight, the opening one and the first of round 1; now only the
+opening one (#1510). Shattered Lands' shop list took a price over 32,767 for one the party can afford; nothing on the screen or in what is charged
+was wrong (#1511).
+**Fixed: the Loader**: a Wake of the Ravager save copied from GOG's `cloud_saves` and then deleted came back at the next start. Now it
+comes back only if GOG's game saves in that slot again; `cloud_saves` itself is never touched (#1516).
+**Fixed: your own maps**: the numbers saves know their people, triggers and things by are kept beside the saves too, so a new version in a new
+folder can't mix them up (#1517). A damaged `sl-area-items.json` is put aside as `.bad` and made again, where it stopped every map (#1518). An area test
+that was cut short and whose list names a save that isn't there now says so (#1519). **Check area** names every object that can set a
+trigger's answer, not the first alone (#1506), and no longer calls a gate shut that some script the party can reach opens (#1521).
+
 **What each creature carries** (both games, branch `claude/creatures-carried-items`, the user's ask). **Docs**: the
 [creatures' page](obsidian-edition/CREATURES.md) has a **Carries** column: what each person and creature has in a new game with the mod, or a
 merchant sells. **Dev**: `doccarried.py` reads it from the copies a start makes, and `test_doccarried.py` fails when somebody's pack changes and
 the page isn't made again.
 
+**Fixed: the game** (Shattered Lands; in #1347, its line left out then): a human changing class to preserver ran two stray
+instructions after choosing the new spells. The patch overwrote two words the game's overlay manager fills in; it now jumps past them, and
+a patch of either game that changes such a word is refused. ElWardoLoco found it too, from the bytes of 2.21.7.
+
 **A stone pick is no broken weapon** (both games, branch `claude/kurzak-broken-weapon`). **Fixed**: the plain stone pick the Loader
 gives had the object of the game's Broken Weapon, so Kurzak left the broken weapon with a party that also had a pick, the pick was
 drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
 of its own now, drawn as the Hot Springs' picks; picks in saved games change as the game runs or the party crosses.
+
+**The first "Yes" leaves the sewers** (both games, branch `claude/sewers-drain-first-yes`). **Fixed: the game**: at the way out of
+Draj's sewers the first "Yes" did nothing, and the party had to walk out twice. The mod takes the manual's question out there,
+and what it put in ended the way out as well (`manualcheck.py`: 19h, a return from another script, for 31h). Wake of the Ravager's
+had the wrong return too (15h), at a question no party has been seen to reach.
+**Docs**: where to rest in Draj; the manual said the pyramid has no fire, and it has two.
 
 **A bug hunt before 2.22.0** (both games but where one is named, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
 of the new code each). **Fixed: the Loader**: every start of Shattered Lands built all the new maps again, half a minute with nothing changed; a
@@ -89,6 +110,23 @@ have since taken is offered free ones as it is opened. A guard no longer named i
 **Compare** waits for your own map. More than 28 tests inside one another, which stop the game, and a hook between a test and the step that turns it
 around are refused. The "Goodbye." a line gets by itself is one of its eight answers (#1496). **Check area** warns of a reply the games cut, and knows the
 flags an encounter sets. **What's here** puts a sum inside a sum in brackets.
+
+**Eight more people to question** (Shattered Lands, branch `claude/six-reshaped-talks`, Daaki's ask, after Hadra's). **Changed**: the Patriarch
+and the Matriarch of House Tsalaxa, the Old Pilot, the Druid of the isles, and Draj's bartender, Weaver, Dyer and Potter answer questions in any
+order, and a no leaves the job open. **New**: the Patriarch can be bargained up to 650 ceramic, refused or threatened; the Matriarch doubted, or
+asked what she'll pay; the Pilot asked about every isle; the Druid told that his son lives or is dead; the bartender sells a name, so Balint's grain
+and the pen can be found without Ylakez. **Fixed**: a death no longer ends the Isles' story: the party can sail by the dead pilot's chart, light the lamps
+without the Old Watcher, come back into the house after the Matriarch's or her son's death and cure the boy at his bed. No ssurran raid comes once
+their young are free. Hadra, Garr and Toma know who was killed. A party that came to
+the Druid for the ring alone is sent back to ask how his son is, where it used to describe an illness nobody had told it of (#1525). He is told
+that the boy's mother is dead when he sends the party to her for its pay (#1526), the Patriarch leaves a dead Druid out of it (#1527), and the
+quest list keeps the boy's cure open after his mother's death (#1528).
+
+**A fire weapon's last kill counts** (both games, branch `claude/fire-weapon-deaths`, found in Draj). **Fixed: DSCLOG, DSCLOG2**: when a weapon
+that casts a spell on a hit (the Obsidian Chatkcha +1, the Searing Blade) killed the last foe, its spell cleared the dead away before the creature's own
+script ran, so the death counted for no quest; and the fire on the body gave the kill's experience again. The dead now wait for the
+attack's end (`DEAD_HELD`), and no one dies twice. **Dev**: several of DSCLOG's sites share `FRAME_DOWN` and `FRAME_UP`, which pays for most of it (the segment
+is 48 bytes longer).
 
 **What's here lists every use** (the area editor, both games, branch `claude/whats-here-ingredients`, issue #1482). **Fixed**: when
 several things used on an object run the same part of a script, all are listed: six of the seven ingredients were missing at Wake of

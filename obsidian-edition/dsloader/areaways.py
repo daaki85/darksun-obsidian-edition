@@ -152,12 +152,13 @@ def plan(layout, grid):
 
 
 def shut_in(layout, grid):
-    """Squares that a script opens and the party needs open first to reach that script."""
+    """Squares that scripts open, when the party needs them open first to reach any of those scripts."""
     ground, starts, gates = plan(layout, grid)
     if not starts:
         return []
     got = set().union(*(reach(ground, start, gates)[0] for start in starts))
-    return sorted(at for where, opened in gates if where is not None and not where & got for at in opened)
+    opened = set().union(*(squares for where, squares in gates if where is None or where & got))
+    return sorted(set().union(*(squares for _, squares in gates)) - opened)
 
 
 def needed(layout, node):
