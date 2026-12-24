@@ -232,11 +232,10 @@ A new character's gear as the mod fits it to its weapon specs, class and kit (`X
 
 ## Ages
 
-With [ages](FEATURES.md#ages-and-magical-aging):
+With [ages](FEATURES.md#ages-and-magical-aging) (the ages rolled for the game's own party are not told here: the inventory and the Characters tab show them):
 
 | Line | Meaning |
 |---|---|
-| `Cyrus the Great is 21 (a human: 15 + 1d8 = [6]); middle-aged at 40.` | A character's starting age: the race's base and dice (Table 7), the first time the Loader sees a character with none (the game's own party, an older save). |
 | `Cyrus the Great is 21 (a human: 15 + 1d8 = 6, as the creation screen rolled); middle-aged at 40.` | A character just made: the age the creation screen showed as AGE, given at DONE. |
 | `16 Fortuary is Gerakis's birthday: Gerakis is 60, middle-aged: STR -1, CON -1, INT +1, WIS +1.` | A party member's birthday on the Merchants' Calendar (Athas's year of 375 days): a year older, with the score changes of an age category reached. At the most the race lives, the line ends `; that is the most a human lives: Gerakis dies of old age.` |
 | `Today is 1 Dessalia, the first day of the festival.` | A festival's day on the Merchants' Calendar, once, as it begins (or a game loaded on it): each day of the three five-day festivals (Dessalia, Assalia, Zenalia), and Highest Sun and Lowest Sun, the year's first day and its middle (`Today is Highest Sun, the first day of the Year of Wind's Reverence.`). The combat log keeps it out of a fight too. |

@@ -216,8 +216,7 @@ the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
 - **The starting age.** *Making a character:* each roll of the die and each change of race, sex or
   class rolls a new starting age, and DONE keeps it. *A character who has none yet* (one of the game's
   own party, or one made with an older mod that had no ages): the Loader rolls the age the first time
-  it sees them, and the dice log shows the roll (`Cermak is 22 (a human: 15 + 1d8 = [7]); middle-aged
-  at 40.`). The dice go by the character's name, race and scores, so the roll comes out the same each
+  it sees them; the inventory and the Characters tab show it. The dice go by the character's name, race and scores, so the roll comes out the same each
   time until a save keeps it; loading that save again doesn't change it.
 - **Each character has a birthday** on the Merchants' Calendar (Athas's year of 375 days: twelve months of 30
   days and three festivals of 5), the same day every time for the same name and race, and is a year older
