@@ -1971,7 +1971,8 @@ The programs' lists hold the games' own spells only, and the computer gives the 
 (`areacasts.py`; the editor's window is `areaeditspells.py`) get a list of their own:
 
 - The creature's sheet gets a spell set past the program's: 10 to 127 in Shattered Lands, 13 to 126 in Wake. The number
-  is kept from start to start (`areanumbers.py`), because a save holds the sheet. Actors with the same spells share it.
+  is kept from start to start (`areanumbers.py`), because a save holds the sheet. Actors with the same spells share it, kept under the first of them that had a
+  number before (`namers`), so their order in the layout can change (#1535).
 - The lists travel in the sixth place of the area's row in `dos/<game>-areas.json`. `areacasts.Table` writes them to the
   helper's table, `OWN_CASTS`: 32 lists, all the installed maps' together. With the mod's new spells switched off, their
   places stay empty.

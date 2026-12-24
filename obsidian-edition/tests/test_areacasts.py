@@ -301,6 +301,16 @@ class RuleTests(unittest.TestCase):
             again.moved(areanumbers.LIST, [("orc", "3,3"), ("orc", "2,2")])
             self.assertEqual([areacasts.number(variant, again, p, parts) for p in ("orc @3,3", "orc @2,2")], [first, first + 1])
 
+    def test_who_names_a_shared_list(self):
+        """The first of its creatures with a number from before, else the first."""
+        numbers = areanumbers.Book().of(17)
+        numbers.parts[areanumbers.LIST] = {"orc @2,2": 42, "orc @4,4": 43}
+        def caster(*spells):
+            return {"mood": "hostile", "spells": list(spells)}
+        actors = [(caster(8), "orc @1,1"), ({"loot": []}, "chest @9,9"), (caster(8), "orc @2,2"), (caster(27), "orc @3,3"),
+                  (caster(8), "orc @4,4"), (caster(27), "orc @5,5")]
+        self.assertEqual(areacasts.namers(numbers, actors), {(8,): "orc @2,2", (27,): "orc @3,3"})
+
     def test_a_number_is_given_again_when_none_is_left(self):
         """A map whose casters were changed over and over: the gone ones' numbers go round."""
         numbers = areanumbers.Book().of(17)
@@ -383,15 +393,20 @@ class FileTests(unittest.TestCase):
         self.assertEqual(areacasts.choices(self.stocks["sl"])[200][:3], ("Spook", "wizard", 1))
         self.assertEqual(areacasts.choices(self.stocks["wotr"])[69][:4], ("Chain Lightning", "wizard", 6, 60))
 
+    def compiled(self, name, one, borrowed):
+        """(the region of layout ONE built, every chunk with it)."""
+        stock = self.stocks[name]
+        scripts = dict(stock.scripts)
+        region, art = stock.build(one, borrowed=borrowed)
+        areas.apply_art(scripts, one, art)
+        areas.doorway(scripts, one)
+        return region, {**stock.objects, **borrowed.chunks, **areastory.compile_story(borrowed, region, scripts)}
+
     def built(self, name, *actors):
         """(the built map, {place: its sheet's (spell set, own word)}, the lists)."""
         stock = self.stocks[name]
         borrowed = areaart.Imports(stock, stock.objects)
-        one, scripts = layout(name, *actors), dict(stock.scripts)
-        region, art = stock.build(one, borrowed=borrowed)
-        areas.apply_art(scripts, one, art)
-        areas.doorway(scripts, one)
-        chunks = {**stock.objects, **borrowed.chunks, **areastory.compile_story(borrowed, region, scripts)}
+        region, chunks = self.compiled(name, layout(name, *actors), borrowed)
         found = {}
         for x, y, _, _, obj in areas.OBJECT.iter_unpack(region["ETAB", AREA[name]]):
             if x == AT[name][0] and y >= AT[name][1] and ("RDFF", abs(obj)) in chunks and abs(obj) not in stock.names:
@@ -415,6 +430,23 @@ class FileTests(unittest.TestCase):
                 self.assertGreater(casts[first][2][2], 0)
                 self.assertEqual(found[0][1], found[2][1])  # (the same sheet: one kept for both)
                 self.assertNotEqual(found[0][1], found[3][1])
+
+    def test_a_shared_list_keeps_its_number_in_any_order(self):
+        """#1535: the creatures changed over in the layout, the spells and places as they were."""
+        for name, spells in SPELLS.items():
+            with self.subTest(name):
+                book, casts = areanumbers.Book(), []
+                pair = [(CASTER[name], {"spells": spells})] * 2
+                for order in (1, -1):
+                    one = layout(name, *pair)
+                    one["actors"] = one["actors"][::order]
+                    borrowed = areaart.Imports(self.stocks[name], self.stocks[name].objects)
+                    borrowed.numbers = book.of(AREA[name])
+                    self.compiled(name, one, borrowed)
+                    borrowed.numbers.keep()
+                    casts.append(borrowed.casts)
+                self.assertEqual(len(casts[0]), 1)
+                self.assertEqual(*casts)
 
     def test_other_classes_with_a_list_of_its_own(self):
         """The stock creature's list needn't suit the new classes, as it isn't used."""
