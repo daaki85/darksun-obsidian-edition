@@ -767,6 +767,7 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-isles-quest-deaths.md) | Isles people a quest needs, killed: Dirssa and the relic, the Ruler in disguise, the old gardener killed, the bloom cut and the cure brewed (issues 1483, 1484, 1492) |
 | [2026-12-24](2026-12-24-fire-weapon-deaths.md) | A last foe killed by a weapon that casts Produce Fire, in both games: its death counts for quests, its experience comes once |
 | [2026-12-24](2026-12-24-kurzak-stone-pick.md) | Kurzak takes the broken weapon from a party that also has stone picks; the two sent into Wake of the Ravager |
+| [2026-12-24](2026-12-24-wake-crossing.md) | Letters, changed items and the story taken into Wake of the Ravager: read, handed over, a hit with the changed sword, an older crossing mended |
 | [2026-12-24](2026-12-24-wake-crossing-study.md) | What the transfer to Wake of the Ravager loses (letters, long names, changed stock items, the story), and a trial of carrying it |
 | [2026-12-24](2026-12-24-draj-rest-and-drain.md) | Every place to rest in Draj; the first "Yes" at the way out of the sewers; Wake of the Ravager's manual question |
 | [2026-12-24](2026-12-24-dual-class-fixups.md) | A human changes class to preserver: the overlay manager's fixups, 2.21.7 beside the new build |

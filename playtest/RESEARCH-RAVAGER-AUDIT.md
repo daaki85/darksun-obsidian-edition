@@ -315,6 +315,10 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   icon by each portrait and click again.
 - **A new object number has a picture number too** (logs/2026-12-24-wake-crossing-study.md): 30100 is free in
   OBJEX.GFF but is a figure's BMP in RESOURCE.GFF, so an item given it shows a person. Check both files.
+- **The dragon picture that never leaves** (logs/2026-12-24-wake-crossing.md): a `startat.py --rav` jump hangs there if a helper of yours
+  is writing creatures' HP in memory, or if the opening talk in Tyr isn't over. Stop the helper and finish the scene first.
+- **Swap a weapon in the inventory, not in memory**: the game works out the attack as the item is put in the hand.
+- **`import -window` with an empty window number waits for a click and holds the pointer**: every later click hangs. Run it under `timeout`.
 - **`ravload.sh` doesn't stop an older DOSBox**: two `ravload.sh` runs leave two (the tools take the
   newest). Kill the old one by pid before a second load.
 - **A level up for a test in the sequel** (logs/2026-11-21-ravager-int-levelup.md): in `ravhold.sh`'s

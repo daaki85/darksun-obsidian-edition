@@ -257,9 +257,13 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
         if len(name) >= width:
             raise ValueError(f"item name exceeds its storage: {name!r}")
         out[at:at + width] = name.ljust(width, b"\0")
-    for i, name in enumerate(kept[:RAV_NAMES_FIRST - KEEPSAKE_NAMES_FIRST]):
+    from . import ravitems
+    kept = kept[:RAV_NAMES_FIRST - KEEPSAKE_NAMES_FIRST]
+    for i, name in enumerate(kept):
         at = (KEEPSAKE_NAMES_FIRST - NAMES_GAME + i) * NAME_KEPT
-        out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
+        width = 2 * NAME_KEPT if ravitems.is_long(kept, i) else NAME_KEPT
+        if name != ravitems.SECOND_ROW:
+            out[at:at + width] = name[:width - 1].ljust(width, b"\0")
     for i, name in enumerate(RAV_NAMES):  # (the sequel's items' own names: the last places)
         at = (RAV_NAMES_FIRST - NAMES_GAME + i) * NAME_KEPT
         out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
@@ -3130,7 +3134,7 @@ def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
     path = os.path.join(dos_dir, ravitems.ADDED_FILE)
     try:
         with open(path, "rb") as f:
-            return gff.read_gff(f.read())
+            return ravitems.papers_moved(gff.read_gff(f.read()))
     except FileNotFoundError:
         return {}
     except (OSError, gff.GffError, struct.error) as e:
@@ -3186,10 +3190,11 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
                        skip)
 
 
-def write_scripts(game_dir: str, dest: str, skip=frozenset()) -> List[str]:
+def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[str] = None) -> List[str]:
     """GPLDATA.GFF's copy with the script fixes and the smaller portraits (script_fixed, their colours from
-    the game's RESOURCE.GFF), written to DEST unless already so; the fixes applied."""
-    from . import ravscripts
+    the game's RESOURCE.GFF) and the words of the letters a party brings from Shattered Lands in SL_DIR
+    (carried.script_chunks), written to DEST unless already so; the fixes applied."""
+    from . import carried, icons, ravscripts
     palette = None
     source = find_file(game_dir, RESOURCE_FILE)
     if source:
@@ -3199,7 +3204,17 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset()) -> List[str]:
                 palette = art.palette_colours(gff.read_gff(f.read())[("PAL ", 1000)])
         except (OSError, KeyError, gff.GffError, struct.error, IndexError):
             palette = None
-    return _write_copy(game_dir, SCRIPT_FILE, dest, lambda d, s: ravscripts.script_fixed(d, s, palette), skip)
+
+    def fixed(data: bytes, skip) -> Tuple[bytes, List[str]]:
+        data, done = ravscripts.script_fixed(data, skip, palette)
+        path = find_file(sl_dir, SCRIPT_FILE) if sl_dir else None
+        try:
+            with open(path or "", "rb") as f:
+                letters = carried.script_chunks(gff.read_gff(data), gff.read_gff(f.read()))
+        except (OSError, gff.GffError, struct.error):
+            letters = {}  # (Shattered Lands' scripts missing or unreadable: the letters stay shut)
+        return (icons.with_chunks(data, letters), [*done, "letters"]) if letters else (data, done)
+    return _write_copy(game_dir, SCRIPT_FILE, dest, fixed, skip)
 
 
 def region_copies() -> Dict[str, str]:
@@ -3314,7 +3329,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
                          prepcache.file_stamp(os.path.join(dos_dir, ravitems.ADDED_FILE)))
         # (no scripts for the people the objects' copy has no room for: a number taken, a source missing)
         skip |= {tyrfeyrs.SKIP, elvenevenings.SKIP} - set(objects)
-        cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
+        cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip, sl_dir))
         write_regions(game_dir, dos_dir, skip)
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:
         return str(e)

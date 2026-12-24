@@ -36,6 +36,17 @@ OWN_FIRST, OWN_HIGH, SL_HIGH = 20000, 14000, 30000
 KEEPSAKE_TYPE = 9  # (the sequel's type of its money bag, its fruit and its plain things)
 ADDED_FILE = "RAVITEMS.GFF"  # (in the mod's dos folder)
 NAMES_CHUNK = ("TEXT", 1)  # (in ADDED_FILE: the keepsakes' names, a line each)
+CHANGED_CHUNK = ("TEXT", 2)  # (... and what each of CHANGED is, a line each: carried.changed)
+NAME_WIDTH = 92  # the pixels a name has in the sequel's item box (seen in play: "Messenger's Scroll" just fits)
+SECOND_ROW = b" "  # (in NAMES_CHUNK: the line above goes on here, a name of over 15 letters)
+# Shattered Lands' papers that are read from the pack, each with its object in the sequel, whose pack shows its USE button
+# only for the objects 30000 to 30999 (DSUN.EXE file 996ABh, 99760h, 998B3h, 9A819h). Clear of the redrawn small
+# figures' pictures too (ravdress.SMALL_BASE: 30080 on). Up to 2.21.7 they had OLD_PAPERS' (read_added, ravgear.mended).
+PAPERS = {30058: 30073, 30060: 30074, 30061: 30075, 30062: 30076, 30063: 30077}
+OLD_PAPERS = {OWN_HIGH + sl - SL_HIGH: new for sl, new in PAPERS.items()}
+# Shattered Lands' numbers (none of its items has one) for the items a map or another mod changed (carried.changed), and
+# the sequel's for them: no picture of its own or the Loader's is there
+CHANGED, OWN_CHANGED = range(9900, 10000), 19100
 OBJECT_KINDS = ("OJFF", "RDFF", "BMP ")
 OJFF_ICON = 0x0C
 SL_ITEM_TYPE, SL_ITEM_NAME = 0x0A, 0x12
@@ -50,6 +61,10 @@ ITEM_NUMBER_FIRST = 2000  # (the RDFF item records' numbers: the sequel's go to 
 
 def own_object(sl_object: int) -> Optional[int]:
     """The Loader's sequel object for Shattered Lands' SL_OBJECT (None for one it can't number)."""
+    if sl_object in PAPERS:
+        return PAPERS[sl_object]
+    if sl_object in CHANGED:
+        return OWN_CHANGED + sl_object - CHANGED[0]
     if 0 < sl_object < 10000:
         return OWN_FIRST + sl_object
     if SL_HIGH <= sl_object < SL_HIGH + (OWN_FIRST - OWN_HIGH):
@@ -247,6 +262,15 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
     return SL_WORN_TYPES.get(sl_type, types.get(sl_type, KEEPSAKE_TYPE))
 
 
+def cut_name(kept: gff.Chunks, record: bytes) -> bool:
+    """Whether the sequel's item RECORD has a name on one row that is too long for it, with room for a second."""
+    from . import ravager
+    names = [n for n in kept.get(NAMES_CHUNK, b"").split(b"\n") if n]
+    row = struct.unpack_from("<H", record, ITEM_NAME)[0] - ravager.KEEPSAKE_NAMES_FIRST
+    return 0 <= row < len(names) and len(names[row]) >= ravager.NAME_KEPT and not is_long(names, row) \
+        and (len(names) + 2 <= ravager.RAV_NAMES_FIRST - ravager.KEEPSAKE_NAMES_FIRST)
+
+
 def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", wotr_table: bytes = b"",
           area: Optional[Dict[int, int]] = None, area_names: Iterable[int] = (),
           types: Optional[Dict[int, int]] = None) -> bool:
@@ -266,6 +290,8 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
     rec = _first_record(kept, own)
     if rec is None:
         return False
+    if cut_name(kept, rec):
+        return True
     kept_type, = struct.unpack_from("<H", rec, ITEM_TYPE)
     if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (
             *game.KREEN_TYPES, game.MOONLIGHT_TYPE, greyscale.ARMS_TYPE):
@@ -292,13 +318,61 @@ def sequel_names(text: bytes) -> Dict[bytes, int]:
     return out
 
 
+def is_long(kept: Sequence[bytes], row: int) -> bool:
+    """Whether the name at ROW of the keepsakes' KEPT has the row after it too."""
+    return row + 1 < len(kept) and kept[row + 1] == SECOND_ROW != kept[row]
+
+
+def kept_name(kept: List[bytes], text: bytes) -> int:
+    """The number of the keepsake's name TEXT, added to KEPT if it isn't there: one of over 15 letters on two rows (up
+    to 2.21.7 it had one, and was cut: that row stays, as a saved game's items name it)."""
+    from . import ravager
+    room = ravager.RAV_NAMES_FIRST - ravager.KEEPSAKE_NAMES_FIRST
+    rows = [i for i, name in enumerate(kept) if name == text]
+    if len(text) >= ravager.NAME_KEPT:
+        whole = [i for i in rows if is_long(kept, i)]
+        if whole or len(kept) + 2 <= room:
+            if not whole:
+                kept += [text, SECOND_ROW]
+            rows = whole or [len(kept) - 2]
+    if not rows:
+        kept.append(text)
+        rows = [len(kept) - 1]
+    # (past the keepsakes' room, before the sequel's own names RAV_NAMES: no name, as past the table)
+    return ravager.KEEPSAKE_NAMES_FIRST + rows[0] if rows[0] < room else ravager.NO_NAME
+
+
+def papers_moved(added: gff.Chunks) -> gff.Chunks:
+    """An earlier transfer's objects ADDED with those of its papers under OLD_PAPERS' numbers given PAPERS' too, for the
+    items a saved game has (ravgear.mended). The old ones stay for a game not mended yet."""
+    out = dict(added)
+    kept = [n for n in out.get(NAMES_CHUNK, b"").split(b"\n") if n]
+    for old, new in OLD_PAPERS.items():
+        if any((kind, old) not in out for kind in OBJECT_KINDS) or ("RDFF", new) in out:
+            continue
+        from . import ravager
+        recs, end = dataitems.records(out[("RDFF", old)])
+        item = bytearray(recs[0].data)
+        row = struct.unpack_from("<H", item, ITEM_NAME)[0] - ravager.KEEPSAKE_NAMES_FIRST
+        if 0 <= row < len(kept):
+            struct.pack_into("<H", item, ITEM_NAME, kept_name(kept, kept[row]))
+        struct.pack_into("<h", item, 0, -new)
+        record = bytearray(out[("OJFF", old)])
+        struct.pack_into("<H", record, OJFF_ICON, new)
+        out[("OJFF", new)], out[("BMP ", new)] = bytes(record), out[("BMP ", old)]
+        out[("RDFF", new)] = dataitems.chunk([recs[0]._replace(data=bytes(item)), *recs[1:]], end)
+        out[NAMES_CHUNK] = b"".join(n + b"\n" for n in kept)
+    return out
+
+
 class Names:
     """Names for the added items: the mod's, the sequel's own, or keepsakes' (KEPT, added in turn). AREA holds the
     names the Grey Isles layouts gave their items (areaitems.sl_made: the Skimmer Key, Grey's Scale), which
-    Shattered Lands' table SL_NAMES lacks."""
+    Shattered Lands' table SL_NAMES lacks. FONT, the game's (art.Font), cuts a name to the sequel's item box."""
 
     def __init__(self, sl_names: bytes, sequel_text: bytes, kept: Sequence[bytes] = (),
-                 area: Optional[Dict[int, bytes]] = None):
+                 area: Optional[Dict[int, bytes]] = None, font=None):
+        self.font = font
         self.sl_names, self.sequel = sl_names, sequel_names(sequel_text)
         self.kept: List[bytes] = list(kept)
         self.area = dict(area or {})
@@ -322,11 +396,14 @@ class Names:
             mod = [e for e, n in sorted(names.NAMES.items()) if n.upper() == text.upper()]
             if mod:
                 return ravager.mod_name(mod[0])
-        if text not in self.kept:
-            self.kept.append(text)
-        number = ravager.KEEPSAKE_NAMES_FIRST + self.kept.index(text)
-        # (past the keepsakes' room, before the sequel's own names RAV_NAMES: no name, as past the table)
-        return number if number < ravager.RAV_NAMES_FIRST else ravager.NO_NAME
+        return kept_name(self.kept, self.fitting(text))
+
+    def fitting(self, text: bytes) -> bytes:
+        """TEXT, a map maker's of up to 24 letters, as far as it fits the sequel's item box (NAME_WIDTH): the game goes on
+        at the screen's left edge with the rest. Every name of the game's and the mod's fits whole."""
+        while self.font and sum(self.font.glyph(ch)[0] for ch in text.decode("cp437")) > NAME_WIDTH:
+            text = text[:-1].rstrip(b" '-.,")
+        return text
 
 
 SCREEN_OWN = range(1, 16)  # (palette numbers the sequel's screens set for themselves)
