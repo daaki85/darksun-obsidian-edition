@@ -7951,7 +7951,43 @@
         {"reveal": ["Daughter", "Masks"]}
       ]
     },
-    {"rect": [63, 20, 3, 1], "if": "Door opened", "actions": [{"move": [21, 118, 12]}]}
+    {"rect": [63, 20, 3, 1], "if": "Door opened", "actions": [{"move": [21, 118, 12]}]},
+    {
+      "rect": [34, 54, 10, 14],
+      "if": "West yard",
+      "unless": {"gone": "West spawn"},
+      "actions": [{"set": "West yard"}, {"fight": "West spawn"}]
+    },
+    {
+      "rect": [45, 54, 2, 14],
+      "if": "West yard",
+      "unless": {"gone": "West spawn"},
+      "actions": [{"set": "West yard"}, {"fight": "West spawn"}]
+    },
+    {
+      "rect": [80, 54, 2, 14],
+      "if": "East yard",
+      "unless": {"gone": "East spawn"},
+      "actions": [{"set": "East yard"}, {"fight": "East spawn"}]
+    },
+    {
+      "rect": [83, 54, 10, 14],
+      "if": "East yard",
+      "unless": {"gone": "East spawn"},
+      "actions": [{"set": "East yard"}, {"fight": "East spawn"}]
+    },
+    {
+      "rect": [54, 56, 20, 9],
+      "if": "Floaters",
+      "unless": {"gone": "Floaters"},
+      "actions": [{"set": "Floaters"}, {"fight": "Floaters"}]
+    },
+    {
+      "rect": [54, 66, 20, 2],
+      "if": "Floaters",
+      "unless": {"gone": "Floaters"},
+      "actions": [{"set": "Floaters"}, {"fight": "Floaters"}]
+    }
   ],
   "encounter": [
     {"visit": "Street roll", "every": true, "unless": "Night", "chance": 35, "group": "Street spawn"},

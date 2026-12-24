@@ -3384,6 +3384,44 @@
           }
         }
       ]
+    },
+    {
+      "rect": [8, 13, 16, 4],
+      "actions": [
+        {
+          "when": {
+            "if": "Face one",
+            "unless": {"gone": "Face one"},
+            "actions": [{"set": "Face one"}, {"fight": "Face one"}]
+          }
+        },
+        {
+          "when": {
+            "if": "Face two",
+            "unless": {"gone": "Face two"},
+            "actions": [{"set": "Face two"}, {"fight": "Face two"}]
+          }
+        }
+      ]
+    },
+    {
+      "rect": [8, 20, 16, 1],
+      "actions": [
+        {
+          "when": {
+            "if": "Face one",
+            "unless": {"gone": "Face one"},
+            "actions": [{"set": "Face one"}, {"fight": "Face one"}]
+          }
+        },
+        {
+          "when": {
+            "if": "Face two",
+            "unless": {"gone": "Face two"},
+            "actions": [{"set": "Face two"}, {"fight": "Face two"}]
+          }
+        }
+      ]
     }
   ],
   "drawn shade": [[[10158, 10159, 10165], 80, [84, 84, 85, 85, 86, 86]], [[10130], 80, [210, 210, 86, 86]]]

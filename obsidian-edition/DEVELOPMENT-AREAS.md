@@ -1635,7 +1635,7 @@ the party, where it walks only once the fight is over.
 | 6A | Register a rectangle for travel or a walk-in trigger. |
 | 1B | Register a sight event with its range in squares: 5 for a foe, 1 to 20 for **First sight**. |
 | 22 | Action 18 changes sides for a fight. Ravager map setup also uses 33, 34 and 37 for view bounds and transition. |
-| 08, 35 | Give hunt orders and start the fight. The game starts none unless a foe within 24 squares is in sight of the party's side: a cloud between them leaves an ambush standing, so an ambush where spells may lie calls its `fight` again at later steps (`draj-pyramid.json`). |
+| 08, 35 | Give hunt orders and start the fight. The game starts none unless a foe within 24 squares is in sight of the party's side: a cloud between them leaves an ambush standing, so each ambush has a trigger over the ground between the party and its foes that calls their `fight` again (`if` the ambush's flag, `unless` they are `gone`; it sets the flag once more, so that it waits while a fight is on). No such rectangle may cover the ambush's own: a step runs only the first in the game's list that holds its square, and the list puts one ahead of any whose column and row are both the same or higher, whatever the layout's order. Lay them beside it, or put both in one trigger (the cliff). `test_ambushes.py` holds every layout to both. |
 | 39, 5C | Give or take one item, using the negative stock number and 9999. |
 | 0C, 21 | Award money or party experience. |
 | 5E | Move the party (7FFEh) or send a departing creature to area 255. |

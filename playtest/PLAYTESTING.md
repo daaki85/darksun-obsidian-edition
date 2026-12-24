@@ -1019,6 +1019,10 @@ who stands there, the ground and the doors.
 - **A scripted fight that doesn't start** (`fight_on 0` with the foes standing there): the game starts one only if somebody of the party's side
   sees a foe within 24 squares, and a spell cloud blocks sight. Read `state.py` twice first, since a fight can be a second late. A bowl or a lever under a cloud
   answers NO LINE OF SIGHT: put the clock on 3 hours.
+  One Dust Cloud (about 6 squares each way) hides an ambush; a second one can't be cast from inside it. [Isles](logs/2026-12-24-playthrough-isles.md)
+- **A walk trigger that never fires**: the game runs one box a step, the first of its own list that holds the square, whether or not its `if` is met, and the
+  list isn't in the layout's order (`test_ambushes.py` sorts as the game does). Never lay one box over another.
+- **A fight can be over in a second** at high levels: read `dice.txt` before you call it no fight, or raise the foes' hit points in memory for the test.
 - **A quick load does nothing while a talk is open**, without a word: check a flag after it. The eye doesn't open a heap or body the party stands on.
 - **A quick save as a test's starting point**: `qsave.py load`, then the QUICK row, puts the party back in 20 seconds. A roll
   against a score can be forced in memory for a test's other half: the leader's CHA set to 1, say, never saved.

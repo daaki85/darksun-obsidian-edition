@@ -83,3 +83,40 @@ SL, DOSBox, save `temple-saved` (Cromwell, Balthbeorn, Finster, Cenna). Times UT
 - 15:48 Words: by day nobody but the shaman is at the fire, so 'The hunters make room for you' isn't true; and with the cages opened but the shaman not told, 'The hunters keep their eyes on you' goes against a hunter's 'I know your smell now, and I will not hunt you.' Both rewritten.
 - 15:48 New words (82bdcb83), game rebuilt, village save of 15:33 again: refusal, ask, two sleeps to 11:17, HP full, the light day. On foot over column 38: hunter and lane watch gone. Slept 11:18 to 19:18: night, nobody new; over column 38 again: both there.
 - 15:56 A villager really struck ('Hunters! The unscaled are killing us!', n172 bit 7), the fight won (foes 1 HP by edit), 'Pact' set by hand: the fire says 'You can't rest here, after what you did to the tribe.'. SAVQ09 is now the village by night (before any flag); round 5's own is in old/r5saves.
+
+## Round 8: the Isles' ambushes, plainly and behind clouds
+
+Two players, side by side. Their first build laid the second triggers over the ambushes' own squares, which kept every ambush from coming; both found it, and
+the rest was played on the repaired triggers.
+
+### Without clouds
+
+- 17:19 FAULT, seen: cliff, 22:00, in from 58,50 on foot to 70,50, 71,53, 67,46: no message, no floater, n150 14 (Flock never set). With the new first trigger (63,38,12,26) taken out of the game's list in memory and the same walk again: the message, eight floaters, the fight, n150 15. The big box over the ambush's own swallows it.
+- 17:18 Cause: DSUN.EXE 9400h walks the box list and stops at the first box that holds the square (one-square triggers have a list of their own, asked first). The new boxes stood first in "triggers", over every ambush's own. Mended: last in the list; the cliff's two and the maze's two in one box. A test for boxes hidden whole.
+- 17:21 New build, cliff 22:00, the same walk: message none (the cliff has none), 8 floaters, fight at once, n150 15; members moved about in the fight, won in 2 rounds.
+- 17:25 Second cause, found on the ruins: the game's list has its own order (insert at DSUN.EXE CEC0h: a new box goes in ahead of the first with column and row both the same or higher), so "last in the layout" still put the yards' boxes first. Laid in pieces beside the ambushes' lines; the test sorts as the game does (the same 11 boxes in the same order as memory).
+- 17:28 West spawn 12:00 from 50,60 to 42,60: message once, 5 spawn and more, fight at once, over in a round, 6 kills. 17:32 East spawn from 77,60: the same with foes at 40 HP (edit), members stepped over 83: no message again, 2 rounds, 6 kills; walked about after: nothing.
+- 17:35 Floaters 22:00 from 64,69 north: message once, 4 floaters, fight at once (foes 40 HP), 3 rounds; walked on over 54-60: nothing.
+- 17:39 House guards ('Pens freed' by hand, n164 128): from 96,64 to row 61: Torches line once, captain and 4 guards, fight at once (40 HP by edit), 6 rounds, party walked 88,62 to 90,70 in the fight: no line again; after it nothing (n164 1176). The key line first is the jump's: the lock had not been opened.
+- 17:43 Cove 12:00 from 98,40 to column 103: message once, 6 spawn and 2 erdlu-side kills (8), fight at once (30 HP), 2 rounds; west over 102: n187 129 to 193 (Cove cleared); back in: nothing.
+- 17:47 Dock raid (Hired by hand, 22:00) from 60,70 south over row 74: message once, six raiders, fight at once, 3 rounds, no message again; row 71 back: 'One raider still breathes...' once, n166 67; row 71 again and 78: nothing.
+- 17:39 Maze: Lost once by hand, from 14,22 north: the pilot's line once, one foe (27 HP) killed by the first member before a look; Lost twice by hand, south again: the matriarch's line once, 2 rounds; n177 771.
+- 17:41 Ruins by night, Floaters come (60 HP by edit), the party jumped off the map with two of four alive (the log called the fight over), back at 64,69: the two still stand there and fight at the first steps, no line again; killed.
+- 17:42 The herder after the cove: "Listen! Nothing's squealing in the cove..." Not played: the camp's four giants (Warned), and any of these with a cloud on the new layouts.
+
+### With Dust Clouds
+
+- 17:12 start (17:12), hard stop 17:47
+- 17:18 giants' isle BEFORE (new trigger out; checked in the game's own trigger list): real Dust Cloud (Balthbeorn) rows 60-73, on foot up to row 65: 'The ground shakes...', the four giants stand on row 62, three squares off, fight_on 0 for 8 s.
+- 17:24 curse ruins BEFORE, by day (10): one real Dust Cloud in the west gap (cols 36-50): 'The sand in the yard...', six Silt Spawn stand 2-4 squares off, no fight, not on five more steps either (keep-r8-west-spawn-before.png; keep-r8-giants-before.png).
+- 17:26 FAULT: giants' isle AFTER: with the new trigger first in the list the ambush NEVER COMES: up the strip twice (with the cloud), rows 66 to 62, no words, no giants, n175 still 4 (Warned).
+- 17:27 the same with no cloud at all (fresh arrival): no ambush. The game runs only the first trigger of its list that holds the square, whether or not its 'if' is met. So all ten ambushes of the commit are dead.
+- 17:29 repair: the new triggers moved to the end of each list; the cliff's and the maze's joined into one trigger (whens). Loader restarted.
+- 17:32 moved to the end: STILL no ambush. The game's own list (read in memory) isn't in the layout's order: the big rect stands before the strip again. So order can't cure it: the new rects must not overlap any other trigger. Cut up so.
+- 17:35 rects cut up: the ambush comes again (words, giants on row 62, cloud, no fight yet).
+- 17:36 AFTER, giants' isle: the 2nd step on starts the fight, all 4 giants in round 1 (keep-r8-giants-after.png).
+- 17:37 giants: all 4 killed under Computer Control in 2 rounds (one 'Round 1' only); 11 steps over the ground and the strip after: no words, no fight. Curse ruins, fresh arrival by day.
+- 17:41 AFTER, curse ruins by day, one Dust Cloud: words, six Spawn, the fight on within one step (leader 45 to 43) (keep-r8-west-spawn-after.png). Commit caae634a.
+- 17:42 that fight ended with one Spawn left in the cloud; two steps on, the new trigger started a second fight with it (2 rounds, killed); four steps more: nothing.
+- 17:43 the cliff by night (its joined trigger), one Dust Cloud: eight Floaters, the fight on within one step of the strip (keep-r8-cliff-after.png).
+- 17:45 Stopped. The dock raid, the cove, the maze's faces, the house guards, East spawn and the ruins' floaters not played. No water met.
