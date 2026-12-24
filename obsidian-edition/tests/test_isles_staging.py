@@ -898,6 +898,12 @@ class Crossing(unittest.TestCase):
         crawl = self.staged["triggers"][-1]
         self.assertEqual(crawl["actions"][-1], {"move": [36] + layout["arrivals"][0]})
 
+    def test_the_tribe_gathers_and_the_talk_ends(self):
+        # Answers after a message come under a box with only the speaker's name in it.
+        layout = json.loads((STAGE / "tribe-village.json").read_bytes())
+        node, = [n for a in layout["actors"] for n in a.get("talk", []) if {"set": "Tribe gathered"} in n.get("actions", [])]
+        self.assertNotIn("answers", node)
+
     def test_no_two_triggers_share_a_rectangle(self):
         # The game keeps one box trigger a rectangle, so the other would never run (the giants' cove, 2026-12-24).
         for path in sorted((MOD / "areas").glob("*/*.json")):
