@@ -694,9 +694,16 @@ def conditions(node):
 
 
 def stops_party(node):
-    """Whether NODE's actions ask the player something or rest, at any depth."""
+    """Whether NODE's actions ask the player something or rest, at any depth, or start a fight only once.
+    A once-only fight asked for in a fight (the dock raid's ambush, crossed while the masks fought: Codex's
+    1515) spent its flag and placed its foes mid-fight, so a walk trigger like that waits till the fight is
+    over. One that brings people already there, tested by `gone` (the villa's door guards), still joins in:
+    it spends nothing, so it comes again at the next step if the game didn't take it."""
     nodes = [node, *branches(node)]
-    return any("ask" in n or any("rest" in a for a in n.get("actions", []) if isinstance(a, dict)) for n in nodes)
+    acts = [a for n in nodes for a in n.get("actions", []) if isinstance(a, dict)]
+    once = any("ambush" in a or any(k in a for k in REVEALS) for a in acts) or (
+        any("fight" in a for a in acts) and any("set" in a for a in acts))
+    return once or any("ask" in n or any("rest" in a for a in n.get("actions", []) if isinstance(a, dict)) for n in nodes)
 
 
 def branched(action):
@@ -1580,7 +1587,7 @@ class Story:
 
     def walk(self, script, trigger):
         """A walk trigger's script. The game runs one at a step in a fight too, so one that stops the party
-        (a question, a rest) does nothing till the fight is over, as the games' own do (Wake GPL 4 at 109h)."""
+        (a question, a rest, a fight that comes only once) does nothing till the fight is over, as the games' own do (Wake GPL 4 at 109h)."""
         def run():
             self.guarded(script, trigger, lambda: self.actions(script, trigger))
         if stops_party(trigger):
