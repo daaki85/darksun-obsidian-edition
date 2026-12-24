@@ -21,8 +21,8 @@ import functools
 import struct
 from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from . import (arealights, areapalette, combatlog, game, lightart, lightslot, moonlight, npclights, ravshine, rings, shadows,
-               stealth, torchfuel, worldlights)
+from . import (arealights, areapalette, combatlog, gearlight, game, lightart, lightslot, moonlight, npclights,
+               ravshine, rings, shadows, stealth, torchfuel, worldlights)
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -62,6 +62,9 @@ LIGHT_BYTES = 1 + 256 * (1 + LIGHT_TABLES) + 4
 # Magical darkness (dos/light_sizes.inc: kind 6): DARK marks a helper that draws it, DARK_TABLES' three past it,
 # DARK_PAGE tables on from NIGHT_TAB; how much of the hour's light each band keeps, edge to core.
 DARK_AT = LIGHT_BYTES + 5 + 2 * worldlights.COUNT + 30
+COOL_AT = DARK_AT + 7  # (COOL marks a helper with the small blue-white lights, past the dark's three radii)
+BY_DAY = (worldlights.DARKNESS, worldlights.CONTINUAL)  # (... the continual light that cancels it)
+WARM = {worldlights.COOL_TORCH: 1, worldlights.COOL_LANTERN: 2}  # (what one without them draws instead)
 DARK_PAGE = 9
 DARK_BANDS = (0.6, 0.46, 0.36)
 TAIL_SPAN = 1 + 256 * (DARK_PAGE + len(DARK_BANDS))  # (NIGHT_ON to the last of them)
@@ -82,8 +85,9 @@ def continual(gd, creature: int, offset: int, packed: bool = False) -> int:
 
 def bearers(gd, ravager: bool, offset: int) -> Dict[int, Tuple[int, int]]:
     """{map thing: (kind, its flame's depth below the picture's top)} for each of the party's living foes on the
-    map that wears a continual lantern: the false patriarch's true form, from its first pass. In the sequel, whose
-    people the Loader doesn't dress (people.py), a foe that carries one wears it: Solurnis. Not a neutral, such as a
+    map that wears a continual lantern (the false patriarch's true form, from its first pass) or wields a weapon that
+    gives light (gearlight.py: the Hot Springs' Templar's Searing Blade). In the sequel, whose
+    people the Loader doesn't dress (people.py), a foe that carries a lantern wears it: Solurnis. Not a neutral, such as a
     merchant with a lantern the party sold."""
     layout = npclights.RAV_THING if ravager else npclights.SL_THING
     out = {}
@@ -100,7 +104,8 @@ def bearers(gd, ravager: bool, offset: int) -> Dict[int, Tuple[int, int]]:
                 or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, STATUS_GONE)
                 or rec[game.CREATURE_SIDE] & 7 in (ours, NEUTRAL)):
             continue
-        kind = continual(gd, creature, offset, packed=ravager)
+        fire = gearlight.shed(gd, creature, ravager)
+        kind = continual(gd, creature, offset, packed=ravager) or (fire[0] if fire else 0)
         if kind:
             at = gd.ds * 16 + layout.things + thing * layout.size
             out[thing] = kind, gd.guest.read(at + layout.height, 1)[0] * 2 // 3
@@ -108,8 +113,8 @@ def bearers(gd, ravager: bool, offset: int) -> Dict[int, Tuple[int, int]]:
 
 
 def carriers(gd, offset):
-    """The strongest worn source for each map thing, in native radius order."""
-    result = bytearray(4)
+    """The widest worn source for each map thing, of two as wide the blue-white one."""
+    result, reach = bytearray(4), worldlights.reach()
     for thing in range(4):
         member = gd.combatant_creature(thing)
         if member is None or not 0 <= member < game.PARTY_SIZE:
@@ -117,15 +122,16 @@ def carriers(gd, offset):
         rec = gd.creature(member)
         if len(rec) <= game.CREATURE_STATUS or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, STATUS_GONE):
             continue
-        found = 0
+        fire = gearlight.shed(gd, member, sequel=bool(offset))
+        kinds = [fire[0]] if fire else []
         for _, item, _ in gd._worn(member):
             obj = -struct.unpack_from("<h", item)[0] - offset
             slot = item[game.ITEM_SLOT]
             if obj == lightart.TORCH and slot in lightslot.SLOTS[lightart.TORCH] and item[torchfuel.CHARGES]:
-                found = max(found, 1)
+                kinds.append(1)
             if obj == lightart.LANTERN and slot in lightslot.SLOTS[lightart.LANTERN]:
-                found = max(found, 2)
-        result[thing] = continual(gd, member, offset) or found
+                kinds.append(2)
+        result[thing] = continual(gd, member, offset) or max(kinds, key=lambda k: (reach[k], k), default=0)
     return bytes(result)
 
 
@@ -231,6 +237,7 @@ class NightTint:
         self.lit = set()  # the map things standing in a light at night (worldlights.lit_things)
         self.dark = set()  # ... and in magical darkness, at any hour (worldlights.dark_things)
         self.dark_capable = False
+        self.cool_capable = False
         self._worn_kinds = bytes(4)  # (carriers', as last read)
         self._bearers: Dict[int, Tuple[int, int]] = {}  # (bearers')
         self._dark_table: Optional[bytes] = None
@@ -328,6 +335,9 @@ class NightTint:
             if due:
                 self._worn_kinds = carriers(gd, self.picture_offset)
                 self._bearers = bearers(gd, rv, self.picture_offset) if self.dark_capable else {}
+                if not self.cool_capable:
+                    self._worn_kinds = bytes(WARM.get(k, k) for k in self._worn_kinds)
+                    self._bearers = {t: (WARM.get(k, k), depth) for t, (k, depth) in self._bearers.items()}
             shroud = worldlights.DARKNESS in (*self._worn_kinds, *(kind for kind, _ in self._bearers.values()))
             if shroud and not self.dark_capable:  # (a helper from before the darkness lantern)
                 self._worn_kinds, shroud = self._worn_kinds.replace(bytes([worldlights.DARKNESS]), b"\0"), False
@@ -338,7 +348,7 @@ class NightTint:
                 if due or scene != self._world_region:
                     # (by day only the dark, and the continual light that cancels it)
                     equipped = self._worn_kinds if night or not shroud else bytes(
-                        k if k in (worldlights.DARKNESS, 3) else 0 for k in self._worn_kinds)
+                        k if k in BY_DAY else 0 for k in self._worn_kinds)
                     if not night and not shroud:
                         equipped = bytes(4)
                     if self.world_capable:
@@ -347,7 +357,8 @@ class NightTint:
                         if self._bearers and (night or shroud):
                             borne = bytearray(world)
                             for thing, light in self._bearers.items():
-                                borne[2 * thing:2 * thing + 2] = bytes(light)
+                                if night or light[0] in BY_DAY:
+                                    borne[2 * thing:2 * thing + 2] = bytes(light)
                             world = bytes(borne)
                         self._world_region = scene
                         # (who stands in a light, for NIGHT_HIT's shot in the dark: at night only)
@@ -445,6 +456,7 @@ class NightTint:
                 self._extended = guest.read(at - 10, 10) == b"LIGHTNIGHT"
                 self.world_capable = self._extended and guest.read(at + LIGHT_BYTES, 4) == b"WLD1"
                 self.dark_capable = self.world_capable and guest.read(at + DARK_AT, 4) == b"DARK"
+                self.cool_capable = self.dark_capable and guest.read(at + COOL_AT, 4) == b"COOL"
                 self._at = at if guest.read(at - len(MARK), len(MARK)) == MARK else -1
             except Exception:  # (an address past the guest's memory: not this helper's)
                 self._at = -1

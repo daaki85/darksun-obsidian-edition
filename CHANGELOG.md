@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A renamed item does what it did in Wake too** (branch `claude/edited-items-in-wake`; Codex's #1574 and #1575). **Fixed: the Loader**: some of the
+game's items work by their number, and one that an own map had changed with **Edit stock** crossed into Wake under another: a renamed fruit was no longer
+eaten at once (a Lemon gave no PSP back), the Light of Dawn gave no light and the Messenger's Scroll couldn't be read. Each has a second number that
+Wake or the mod knows it by (`ravitems.KNOWN`). A renamed stack of arrows crossed with its count lost; it keeps it. No helper change.
+
 **The Drake Shield as good in Wake** (branch `claude/drake-shield-in-wake`). **Fixed: the Loader**: the shield (AC 2, +1) crossed on the
 sequel's leather shield, of AC 1, so its wearer lost a point of AC. It has an item type of its own there now (`ravager.DRAKE_SHIELD_OWN`, the
 last row of the Loader's table), and a party taken across again has its shield made anew. Every worn item now keeps its AC. Seen in both games. No
@@ -79,6 +84,12 @@ told among the findings (#1558). In **Copy a piece**, the count of what was mark
   nothing. It now says that new cliffs match the map's own.
 - In Wake of the Ravager, maps made from areas 61, 62, 63, 67 and 69 offered the last of the moving water colours for
   rock, which would have shimmered.
+
+**Magic gear that gives light** (both games, branch `claude/fire-weapon-lights`; Daaki's picks, 2026-12-24). **New**: Dark Flame, the Searing
+Blade, the Chatkcha +1 and the blades of Flame Blade and the sequel's Magma Blade give a torch's light while readied; the sequel's Fire Ruby a
+lantern's; the Light of Dawn a lantern's reach and the sequel's Crystal Sword a torch's, both in the coin's blue-white. Packed they are dark, and a
+lit one halves its bearer's hiding, as any light. **Dev**: `gearlight.py`; two light kinds, 7 and 8, blue-white at a torch's and a lantern's size
+(the mark `COOL` in `light_sizes.inc`). Both helpers changed, so Dark Sun Recompiled needs new entry lists.
 
 **Travel time and waiting in the rest of the docs** (branch `claude/docs-travel-time`). **Docs**: PSP comes back in a wait and on a trip, held
 torches don't burn down, poison kills on a long way, and what a fire ring on a map of your own does; the Options tab's picture retaken, one of

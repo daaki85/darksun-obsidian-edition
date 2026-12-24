@@ -324,7 +324,7 @@ BLURBS = {
     "crystal rod": "A rod of clear crystal, its power unknown.",
     "cup of life": "A drinking cup with a handle; this one, the Cup of Life, is the relic of Water, one of the four "
                    "elemental relics.",
-    "fire ruby": "The Fire Ruby, relic of Fire, worn at the neck: one of the four elemental relics.",
+    "fire ruby": "The Fire Ruby, relic of Fire. The fire of the volcano where it lay buried still burns inside it.",
     "drake claws": "The claws of a drake, long and wickedly hooked.",
     "mirror shard": "A shard of a broken mirror, its edge as sharp as obsidian.",
     "grappling hook": "A hooked iron grapple on a rope, for climbing where no path goes.",
@@ -418,7 +418,7 @@ OWN_BLURBS = {
     "Ironwhirl": "Two hooked iron blades on a chain. A dead guard in a buried temple wouldn't let go of it.",
     "Nightsliver": "A sliver of black glass from the lava rifts. It cut the assassin who hid it up his "
                    "sleeve.",
-    "Searing Blade": "A blade of volcanic glass. The clerics of fire sang over it, and it has been hot ever since.",
+    "Searing Blade": "A blade of volcanic glass. The clerics of fire sang over it, and it has glowed like a coal ever since.",
     "Mindshard": "A psionicist shaped this obsidian blade with her mind alone. There isn't a tool mark on it.",
     "Glasshewer": "An axe with a head chipped from one block of obsidian. A slaver earned it by bringing "
                   "back forty runaways.",
