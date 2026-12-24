@@ -756,7 +756,7 @@ class Crossing(unittest.TestCase):
         plea = [answer for line in matriarch["talk"] for answer in line.get("answers", [])
                 if {"set": "Plea heard"} in answer.get("actions", [])]
         self.assertEqual(len(plea), 1)
-        self.assertEqual(matriarch["talk"][13]["if"], "Kept the secret")  # (after Acts 3 and 4's ten lines)
+        self.assertEqual(matriarch["talk"][14]["if"], "Kept the secret")  # (after Acts 3 and 4's ten lines and her dead son's)
         region, scripts, _ = self.build(village)
         self.assertEqual(checked(self.stock, village, region), [])
         for layout in (isle, house):

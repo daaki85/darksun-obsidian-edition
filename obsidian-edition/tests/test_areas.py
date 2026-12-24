@@ -1331,6 +1331,11 @@ class AreaChecks:
         self.assertEqual(build([*always, {"text": "Goodbye."}, *apart[:1], {"text": "  Well?", **met}]), 9)
         with self.assertRaisesRegex(ValueError, "more than eight"):
             build([*always, *always[:3]])
+        # every answer with a test: the way out the menu gets by itself is one of the eight (#1496)
+        ask = [{"text": f"  Ask {i}", **met} for i in range(8)]
+        self.assertEqual(build([*ask[:7], {"text": "  Who are you?", "unless": "Met"}]), 9)
+        with self.assertRaisesRegex(ValueError, "more than eight"):
+            build([*ask, {"text": "  Who are you?", "unless": "Met"}])
 
     def test_long_loop(self):
         from dsloader import areastory
@@ -1459,6 +1464,34 @@ class AreaChecks:
             self.assertEqual(ops[2].code, 0x3E)  # past the counting unless it holds
             self.assertTrue(counts)
             self.assertTrue(all(ops[2].at < at < ops[2].args[0][1] for at in counts))
+
+    def test_a_death_calls_only_those_still_here(self):
+        """A fight begun by a killing leaves out the one killed, and asks whether each of the others is still there."""
+        from dsloader import areastory
+        story = self.story()
+        _, _, guard, other = story["actors"]
+        for creature in (guard, other):
+            creature["group"] = "Kin"
+        guard["killed"] = {"actions": [{"fight": "Kin"}]}
+        region, _ = self.stock.build(story)
+        chunks = dict(self.stock.scripts)
+        areas.doorway(chunks, story)
+        kin = areastory.Story(self.stock, story, chunks)
+        kin.build(region, self.stock.objects)
+        dead, left = kin.groups["Kin"]
+        hook, = [op for op in gpl.decode(chunks["MAS ", self.dst], b"") if op.code == 0x65]
+        ops = gpl.decode(chunks["GPL ", hook.args[1][1]], b"")
+        self.assertEqual([op.args[1] for op in ops if op.code == 0x22], [("n", -left)])
+        turned = next(i for i, op in enumerate(ops) if op.code == 0x22)
+        self.assertIn(repr(("n", -left)), repr([op.args for op in ops[:turned]]))
+        self.assertEqual(sum(op.code == 0x35 for op in ops), 1)
+        story = self.story()
+        story["actors"][2]["killed"] = {"actions": [{"fight": "self"}]}
+        region, _ = self.stock.build(story)
+        chunks = dict(self.stock.scripts)
+        areas.doorway(chunks, story)
+        with self.assertRaisesRegex(ValueError, "Name others to fight"):
+            areastory.Story(self.stock, story, chunks).build(region, self.stock.objects)
 
     def test_check_area(self):
         from dsloader import areacheck
@@ -1792,6 +1825,28 @@ class AreaChecks:
                                   counters={"Used 200 300": 175})
         self.assertNotIn("Finds 0", counters)
         self.assertEqual([w for ws in written.values() for w in ws], [("n", 1)])
+
+    def test_check_area_knows_an_encounters_flags(self):
+        """The flag an encounter sets when its people appear was called never set."""
+        from dsloader import areacheck, areastory
+        layout = self.watch()
+        layout["encounter"] = {"visit": "Come", "appeared": "Seen", "chance": 50, "group": "Raiders"}
+        layout["flags"].update(zip(("Come", "Seen"), areastory.wholes(self.stock)[-2:]))
+        layout["triggers"][0]["if"] = ["Seen", "Come"]
+        region, _ = self.stock.build(layout)
+        found = [f.text for f in areacheck.check(self.stock, layout, region)]
+        self.assertFalse([t for t in found if "never set" in t], found)
+
+    def test_check_area_tells_of_a_reply_the_game_cuts(self):
+        """Both games cut a reply over 50 characters to 49, two spaces before a question among them."""
+        from dsloader import areacheck
+        for extra, long, short in (({"next": 1}, 49, 48), ({}, 51, 50)):
+            for length in (long, short):
+                layout = self.watch()
+                layout["actors"][0]["talk"][0]["answers"].append({"text": "W" * length, **extra})
+                region, _ = self.stock.build(layout)
+                found = [f.text for f in areacheck.check(self.stock, layout, region)]
+                self.assertEqual(any("cuts this reply" in t for t in found), length == long, (length, found))
 
     def test_check_area_counts_group_deaths(self):
         """Issue #1189: a dead test registers a death count that other tests may read."""

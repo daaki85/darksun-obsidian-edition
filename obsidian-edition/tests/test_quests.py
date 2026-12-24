@@ -144,7 +144,7 @@ class TableTests(unittest.TestCase):
             "isles-patriarch": (["Hall called"], [], ["Patriarch unmasked"]),
             "isles-faces": (["Signet given", "Relic given"], ["Signet given", "Relic given"], ["Door opened"]),
             "isles-flower": (["Flower wanted"], [], ["Flower cut"]),
-            "isles-cove": (["Cove asked"], [], ["Chief paid"]),
+            "isles-cove": (["Cove asked"], [], ["Chief paid", "Cove cleared"]),
             "isles-helm": (["Helm asked", "Earth taken", "Water taken", "Wind taken", "Fire taken"],
                            ["Earth taken", "Water taken", "Wind taken", "Fire taken"], ["Helm enchanted"]),
             "isles-toma-cure": ([], [], ["Toma cured"]),
@@ -152,6 +152,25 @@ class TableTests(unittest.TestCase):
             "isles-peace": ([], [], ["Pact"]),
             "isles-ruler": (["Door opened", "Mirror passed", "Device taken"], ["Mirror passed", "Device taken"], ["Ruler fallen"]),
         })
+        # The other endings: a quest whose giver or subject was killed (issues 1485, 1492, 1493).
+        named = self.named_bits()
+        ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.ISLES and q.ends}
+        self.assertEqual(ends, {"isles-pens": ["Young dead"], "isles-heir": ["Heir dead", "Druid dead", "Matriarch dead"],
+                                "isles-flower": ["Bloom taken", "Druid dead"],
+                                "isles-helm": ["Druid dead", "Boy dead"]})
+
+    def test_other_endings(self):
+        """A killed giver finishes the quest with its own words; a done condition still wins (issue 1492)."""
+        by = {q.key: q for q in quests.SL_QUESTS}
+        flower = by["isles-flower"]
+        taken = state(numbers={187: 1 << 5, 189: 1 << 3})
+        self.assertEqual(quests.status(flower, taken), FINISHED)
+        self.assertEqual(quests.ended(flower, taken), "The old gardener died, so you cut the healers' flower yourselves.")
+        cut = state(numbers={175: 1 << 7, 180: 1 << 3, 189: 1 << 3})  # cut by the gardener, then the Druid killed
+        self.assertEqual(quests.ended(flower, cut), flower.ended)
+        rows, _, finished = quests.rows(taken, wanted="gardener died")
+        self.assertEqual(finished, 1)
+        self.assertIn(("reward", quests.ended(flower, taken)), rows)
 
     def test_draj_bits(self):
         """Draj's quests read the flags its layouts name (areas/sl/draj-*.json)."""
@@ -160,13 +179,18 @@ class TableTests(unittest.TestCase):
             "draj-basin": (["Sickness known", "Passage shown", "Met Chimali"], ["Passage shown", "Met Chimali"], ["Basin done"]),
             "draj-golem": (["Golem broken"], [], ["Heart forged"]),
             "draj-home": (["Basin done"], [], ["Serf home"]),
-            "draj-grain": (["Grain asked", "Cuetzal told", "Tally"], ["Tally"], ["Grain opened", "Balint paid"]),
+            "draj-grain": (["Grain asked", "Tally"], ["Tally"], ["Grain opened", "Balint paid"]),
             "draj-pen": (["Met Xicotencatl"], [], ["Pen freed"]),
             "draj-old-pens": (["Pens passed", "Pens key"], ["Pens key"], ["Old pens freed"]),
             "draj-captives": ([], [], ["Captives freed"]),
             "draj-tsalaxa": (["Met Ydris"], [], ["Tunnel", "House hostile", "Ydris dead", "Ydris refused"]),
             "draj-count": (["Met Kalkin"], [], ["Izel has letter", "Pehtucl has letter", "Count dead"]),
         })
+        # The other endings: whoever the quest hangs on was killed (issue 1489).
+        named = self.named_bits("draj-*.json")
+        ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.DRAJ and q.ends}
+        self.assertEqual(ends, {"draj-ylakez": ["Ylakez dead"], "draj-golem": ["Smith dead"], "draj-home": ["Serf dead"],
+                                "draj-pen": ["Pen hurt"], "draj-old-pens": ["Cell hurt"]})
 
     def test_our_quests_use_the_modules_flags(self):
         by = quests.BY_KEY
