@@ -1441,6 +1441,20 @@ class CeramicsPassTests(unittest.TestCase):
         self.assertFalse([line for line in self.run_pass() if "story" in line])
         self.assertEqual(self.words(), bytes(16))
 
+    def test_no_later_story(self):
+        """A game begun with an older transfer doesn't get the story of a later one in the same roster place (#1549).
+        One who joins it now brings theirs."""
+        self.names = [b"Lex", b"", b"", b""]
+        self.run_pass()
+        before = self.words()
+        won = bytearray(95)
+        won[138 // 8] |= 1 << 138 % 8
+        self.bring(Lex=won, Jenna=won)
+        self.assertEqual(self.run_pass(), [])
+        self.assertEqual(self.words(), before)
+        self.names[1] = b"Jenna"
+        self.assertEqual(self.run_pass()[-1], "Jenna brings the story so far from Shattered Lands")
+
     def test_paid_once(self):
         self.addCleanup(self.dir.cleanup)
         out = self.run_pass()

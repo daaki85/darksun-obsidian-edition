@@ -2916,6 +2916,7 @@ class RavDiceLog(dicelog.DiceLog):
             money = 0
             out.append(f"The new game's {RAV_START_MONEY:,} ceramic pieces left out: the party brings its own")
         met: Dict[bytes, int] = {}
+        joined: List[Tuple[bytes, int]] = []  # (the members paid now, and their roster places)
         for name in self._party_names(gd):
             # (the name's Nth member in the party is its Nth place in the roster, paid or not: two members of
             # one name each bring their own share, and one of them alone after a load is not paid the other's,
@@ -2929,6 +2930,7 @@ class RavDiceLog(dicelog.DiceLog):
             if paid & bit:
                 continue
             paid |= bit
+            joined.append((name, place))
             money = min(money + share, 0xFFFFFFFF)
             out.append(f"{name.decode('cp437', 'replace')} brings {share:,} ceramic pieces from Shattered Lands "
                        f"(the party's money: {money:,})")
@@ -2936,21 +2938,22 @@ class RavDiceLog(dicelog.DiceLog):
             with self._writable([(money_at, 4), (at, 2)]):
                 self.guest.write(money_at, struct.pack("<I", money))
                 self.guest.write(at, struct.pack("<H", paid))
-        return out + self._story_so_far(gd, numbers, roster, shares)
+        return out + self._story_so_far(numbers, roster, joined)
 
-    def _story_so_far(self, gd, numbers: int, roster, shares) -> List[str]:
-        """The story a transferred party brings (Daaki, 2026-12-24), once in a new game: the first of its members with
-        one in the ROSTER tells it, for a party of several saves' members can only have one (carried.WORDS)."""
+    def _story_so_far(self, numbers: int, roster, joined: List[Tuple[bytes, int]]) -> List[str]:
+        """The story a transferred party brings (Daaki, 2026-12-24), once in a new game: the first of the members who
+        JOINED it now (their names and places in the ROSTER) with one tells it, for a party of several saves' members
+        can only have one (carried.WORDS). One paid before is no news: a game begun with an older transfer would get
+        the story of a later one in the same place (#1549)."""
         at, size = numbers + carried.WORDS[0] * 2, len(carried.WORDS) * 2
         if self.guest.read(at, 1)[0] >> carried.CAME & 1:
             return []
-        for name in self._party_names(gd):
-            for place, _ in shares.get(name, ()):
-                story = roster.get((ravtransfer.STORY_CHUNK, place), b"")
-                if len(story) == carried.STORY_SIZE:
-                    with self._writable([(at, size)]):
-                        self.guest.write(at, carried.words(story))
-                    return [f"{name.decode('cp437', 'replace')} brings the story so far from Shattered Lands"]
+        for name, place in joined:
+            story = roster.get((ravtransfer.STORY_CHUNK, place), b"")
+            if len(story) == carried.STORY_SIZE:
+                with self._writable([(at, size)]):
+                    self.guest.write(at, carried.words(story))
+                return [f"{name.decode('cp437', 'replace')} brings the story so far from Shattered Lands"]
         return []
 
     @staticmethod
@@ -3415,6 +3418,7 @@ RavDiceLog.PASS = (
     _own("memory", lambda log, now, loading: log._memory_pass(), dicelog.EFFECTS, quiet=True),  # (heapcheck)
     _take("loading"),
     _take("torch_fuel"),
+    _take("rest_time"),
     _take("moonlight"),  # (the sword's plus and dice by the hour)
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)

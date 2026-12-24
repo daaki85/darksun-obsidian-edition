@@ -356,7 +356,7 @@ lists too.
 
 Things work as they do at home. Torches, candles and braziers light the
 ground at night, and Use puts them out. Wells and fountains give a drink. Fire rings
-give a rest, shutters and wardrobes open, and chests open empty. Doors
+[ask whether to rest or wait](PLAYING-WITH-THE-MOD.md#travel-and-waiting), shutters and wardrobes open, and chests open empty. Doors
 work only in their own game. Lifts, levers and other machines need a
 switch or a search of your own under **Placement**.
 
@@ -697,7 +697,8 @@ it. Choose one and **Play** to hear it, or **Add to the script**.
   100 percent starts the encounter until the group is defeated. **Safe camp** skips the roll.
   Use **rest** in a trigger or a conversation for the same roll as an
   exposed camp. Fire pits and campfires keep their picture. Other safe camps become
-  a fire ring. Walk up to a ring and Look at it.
+  a fire ring. Walk up to a ring and Look at it: it asks whether to rest or wait. The other
+  camps and **rest** give the eight hours at once. A way to or from your map takes no **Travel time**.
 
 In a conversation **walk 53 50** sends the speaker to column 53,
 row 50. Leave Look mode to let them walk.
@@ -869,7 +870,8 @@ for Wake of the Ravager can ask for both.
 **An item** goes by its number in Shattered Lands, after the word `brought`: `if has brought 30063`, `if quantity brought 1012 >= 2`,
 `take brought 30063`. The number it has in Wake is another one, and the editor finds it. An item of your own made for a
 Shattered Lands map goes by the map's number and the item's name in **Items**: `if has brought 60/letter`. That works on the computer that has
-both maps. A scroll with a spell can't be asked for, since it becomes Wake's own scroll of that spell. Neither can `give`: give
+both maps. One of the game's own items that a map changed with **Edit stock** goes the same way, `if has brought 60/blade`: its
+number finds only the plain one, and **Check area** warns you. A scroll with a spell can't be asked for, since it becomes Wake's own scroll of that spell. Neither can `give`: give
 an item [from the other game](#use-an-item-the-mod-or-another-map-has) instead.
 
 **A deed** goes after `past`: `if past won the last battle`. It is false for a party that didn't do it, and for one made in

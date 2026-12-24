@@ -894,7 +894,8 @@ thief's chances as they stand.)
 
 A rest (at a fire ring, or one a script gives) passes 8 hours and fills hit
 points, PSP and spell slots (the mod's [Resting as in AD&D](FEATURES.md#resting-as-in-add)
-heals by the priests' spells and a night's natural healing instead), and the
+heals by the priests' spells and a night's natural healing instead; its fire rings
+[ask first](FEATURES.md#travel-time-and-waiting)), and the
 party's priests tend everyone: if the best cleric among those
 Okay is 5th level or more, it casts Cure Disease, Remove Curse (which ends a
 curse, with the manual's spells) and Remove Paralysis on each party member, and so does the best druid; a druid of 7th
