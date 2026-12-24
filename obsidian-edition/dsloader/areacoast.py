@@ -84,7 +84,7 @@ def ramps(stock, layout, least=8):
     for c in range(25, 241):
         way = light[c] - light[c-1]
         run = light[c-1] - light[start]
-        if c == 240 or c in cycling or abs(way) > 24 or way == 0 or (run and (way > 0) != (run > 0)):
+        if c == 240 or cycling & {c-1, c} or abs(way) > 24 or way == 0 or (run and (way > 0) != (run > 0)):
             if c - start >= least and abs(run) >= 45:
                 line = list(range(start, c))
                 found.append(line if run > 0 else line[::-1])

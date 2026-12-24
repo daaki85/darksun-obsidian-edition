@@ -63,6 +63,13 @@ Releases, newest first (2.20.0 and older in the archive):
 its findings lost, when a map moved the party to an area number past the games' own, or had flags or counters that aren't a table; both are now
 told among the findings (#1558). In **Copy a piece**, the count of what was marked stayed when another map was chosen (#1554).
 
+**The rock's colours in Draw Cliffs** (area editor, branch `claude/area-editor-reports`, issues #1569 and #1570)
+
+- On a map made from Shattered Lands' area 5, where the cliffs come from, the window offered colours that changed
+  nothing. It now says that new cliffs match the map's own.
+- In Wake of the Ravager, maps made from areas 61, 62, 63, 67 and 69 offered the last of the moving water colours for
+  rock, which would have shimmered.
+
 **Travel time and waiting in the rest of the docs** (branch `claude/docs-travel-time`). **Docs**: PSP comes back in a wait and on a trip, held
 torches don't burn down, poison kills on a long way, and what a fire ring on a map of your own does; the Options tab's picture retaken, one of
 the fire ring's menu new.

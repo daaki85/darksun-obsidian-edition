@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areacoast, areas, regionmap
+from dsloader import areacoast, areas, ravshine, regionmap
 from dsloader.areacliffs import FACE, LAND, Terrain
 from dsloader.areas import COLS, ROWS
 
@@ -259,6 +259,35 @@ class Maps(unittest.TestCase):
                 self.assertIsNone(areas.install(stock.folder, dos, stock.game, stock.other_folder))
                 self.assertFalse(areas.LEFT_OUT)
                 self.assertTrue((dos / stock.filename(layout["area"], True)).exists())
+
+    def test_the_rock_is_offered_no_moving_colour(self):
+        for stock in self.stocks:
+            cycling = ravshine.CYCLED if stock.game == "wotr" else ravshine.SL_CYCLED
+            for source in [n for n in range(1, 100) if stock.filename(n) in stock.files]:
+                for ramp in areacoast.ramps(stock, {"game": stock.game, "source": source}):
+                    self.assertFalse(cycling & set(ramp), (stock.game, source))
+
+    def test_a_map_of_the_cliffs_own_area_offers_no_colours(self):
+        try:
+            import tkinter as tk
+            root = tk.Tk()
+        except (ImportError, RuntimeError) as error:
+            self.skipTest(f"No Tk: {error}")
+        except tk.TclError as error:
+            self.skipTest(f"No Tk display: {error}")
+        self.addCleanup(root.destroy)
+        from dsloader.areaeditcliff import OWN
+        from dsloader.editor import Editor
+        editor = Editor(root)
+        for source in (5, 33):
+            layout = dict(silt(self.stocks[0])[0], source=source, fill=GROUND["sl"][2][0], tiles=[], objects=[])
+            editor.start(self.stocks[0], layout)
+            with patch.object(editor.menu, "label", wraps=editor.menu.label) as label, \
+                 patch.object(editor.cliffs, "swatches", wraps=editor.cliffs.swatches) as bars:
+                window = editor.draw_with(editor.cliffs)
+            self.assertEqual(OWN in [call.args[1] for call in label.call_args_list], source == 5)
+            self.assertEqual(bars.called, source != 5)
+            window.destroy()
 
     def test_window(self):
         try:
