@@ -4,6 +4,9 @@ Made from the game's own pictures, in the palette they share: the Tohr-kreen's (
 picture), a frame of it turned on its side, squashed to lie on the ground as the game's Dead Body
 does (object 1101: about half as tall as it is long) and darkened, over the pool of blood from
 under the Dead Body's own figure.
+
+And what Draj's golem leaves (champions.RUBBLE): a heap of broken obsidian, drawn here (RUBBLE_ROWS)
+in the golem's own colours, which no area's palette changes.
 """
 
 import struct
@@ -17,6 +20,29 @@ FRAME = 8  # the Tohr-kreen's frame laid down (one standing side on, its legs sp
 SQUASH = 0.75  # the height it keeps, lying
 DARKEN = 0.7  # (a dead thing's colours)
 OJFF_PICTURE = 0x0C
+
+# (black, four greys up to the glints, the pale blue the golem's stone shines with)
+RUBBLE_COLOURS = {".": None, "#": 254, "k": 208, "d": 209, "g": 210, "G": 211, "l": 212, "L": 213, "w": 215, "b": 162}
+RUBBLE_ROWS = (
+    ".................##...................",
+    "...............##Ld#..................",
+    "..............#dwdgd##................",
+    "..............#Lgggdgd#..#............",
+    ".............#dggggddd#.#k##..........",
+    "..........##.#dggg###k#.#lkk#.........",
+    "........##lk#dg###bwk###klgG#.........",
+    ".......#klkdk#g#kbgggk#kkggkk##.......",
+    ".......#ldLdkg##kggggkk#ggggk#LL#.....",
+    ".......#ddddkk##kgggkkk#gggg#dGwd##...",
+    ".....####ddd##kb#gggk###kkk#dGGGGk#...",
+    "....#dLLg###kkwgk#g##dLL####dG##Gk#...",
+    "....#Lgggdd#kbggkk##dLGwd#.###lk#d#...",
+    "...#dggggkd#kgggdk##dGGGdd##kldd#d#.l.",
+    "...#dggggd#kggggkk#dGGGGdk##kdGdk###dk",
+    "dG..####gd#kggggk###dddGd##kdddk#..k#.",
+    "#k#.....####kkkkk#..#######kkkdk#.....",
+    "......G#k...######..gk#....#####..g#..",
+)
 
 
 def _picture_of(chunks, obj: int) -> bytes:
@@ -111,3 +137,9 @@ def picture(chunks) -> bytes:
     """The picture's chunk (one frame, as the game's pictures are)."""
     from . import sprites
     return sprites.encode_frames([rows(chunks)])
+
+
+def rubble_picture() -> bytes:
+    """The golem's rubble, one frame."""
+    from . import sprites
+    return sprites.encode_frames([[[RUBBLE_COLOURS[c] for c in row] for row in RUBBLE_ROWS]])

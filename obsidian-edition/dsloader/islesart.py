@@ -96,7 +96,7 @@ LOOKS = {
     "crawl-seal": 283, "hold-bars": 45,  # A Wall, Grate
     "device-stand": STAND, "mirror-door": 132, "tomb": 105,  # Mirrors, Coffin
     "bramble-gate": 320, "halfling-bloom": 311,  # Rope-like Plant, New Plant
-    "signal-pyre": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
+    "signal-pyre": 161, "lit-fire-pit": 161, "ember-vent": 169, "spring-fountain": 200,  # Fire equipment, Hole, Fountain
     "bone-heap": 188,  # Skeleton
     9565: 297, 1343: 217, 1309: BOWL,  # (the game's own scenery, by object: Shelf, Obelisk; its bowl is the "Elder's Bowl")
     10485: GATE,  # (a length of the bone fence)

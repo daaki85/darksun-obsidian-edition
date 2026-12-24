@@ -42,8 +42,9 @@ games; every person, find and saved flag of the 19 added maps; the Options table
 ## Left open
 
 - Dark Sun Recompiled's install pictures 1, 3, 11 and 12 are of Windows and wait for the 0.3.0 download. Pictures 6 and 9 are ready for it.
-- Faults seen while taking the pictures went to the bug hunt before 2.22.0: weapon names that pile up in the weapon window, Wake's creation screen losing
-  THAC0 and AGE at a kit's click, an hourglass left on a map after an arrival, and smaller ones.
+- Faults seen while taking the pictures (weapon names that piled up in the weapon window, Wake's creation screen losing THAC0 and AGE at a
+  kit's click, an hourglass left on a map after an arrival) are fixed in #1539, and the straight ground edges in #1537. Six pictures were
+  retaken on the new ground, and the pages checked against #1536, #1539, #1541, #1543 and #1544.
 - Read in part only: the figure catalogue in `reports/ravager-figure-redraws/`, and the older play logs (a sample).
 - Not checked: Windows and macOS (read, not run), book pages, the player's guide's THAC0 and thief tables, and the developer pages' older
   addresses beyond the values the code names.

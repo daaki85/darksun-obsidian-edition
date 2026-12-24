@@ -549,7 +549,7 @@ them. Choose **Story → Quests** to add your own.
    these is set** takes `Ring back`. Put commas between several.
 5. **Steps to count** is for progress. With `Ring found, Hides 3` the
    Journal says "Done so far: 1 of 2" once one of them holds. `Hides 3`
-   means the counter Hides is at 3 or more. If you also have a flag called
+   means the counter Hides is at 3 or more. With one step the Journal shows no count. If you also have a flag called
    `Hides 3`, that name means the flag, and `Hides >= 3` means the counter.
 
 A quest with nothing to open it stays hidden until it is finished. The

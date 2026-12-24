@@ -59,3 +59,34 @@ NOTE on times: labels after 08:20 were guessed and run ahead of the clock. True:
 - 13:27 Won in 4 rounds, 4 kills, 244 dealt, 29 taken, nobody down: one Fireball (4 hit, own party clear), Hold Person twice, Hold Monster twice; Cilla once crossed out by a hit. The stair's Jaguar Warriors stand 2x4 in the passage, so nearly only Gerakis strikes.
 - 13:28 Not reached: Maxtlixoco with the casting party, Maxtlixoco before Chimali's part, Xicotencatl after Chimali's death, the grate's last patrol, the ending with the queen neither trusted nor sold.
 Quick saves kept as /tmp/play/C/r3-*.SAV: obelisk lit (3), bowl broken and queen sold (4), queen's wish known (5), queen sold before Maxtlixoco (6). Rows 2 to 6 have their old saves again.
+
+## Round 5: the queen neither trusted nor sold (true UTC times)
+
+- 14:43 Quick save 5 (r3-queen-wish), healed by healparty.py. Tionaca by real talk: 'You again...', why, 'We don't trust you.' -> 'The warriors on the stair will not trust you, either.' Neither trusted nor sold.
+- 14:44 Garden's east door on foot: the two Jaguar Warriors (Computer Control, 2 rounds, won). SMALL FAULT: 'The Jaguar Warriors step in front of you' comes again in mid-fight when a member's path crosses the trigger's squares (Finster, one warrior still up).
+- 14:47 Maxtlixoco spoke at (71,50) on foot; 'What does that basin do?', then 'Get away from that thing!': fought as he is with the queen untrusted: he, 1 Elite Guard, 2 Moon Priests, basin's and stair's 5 Jaguar Warriors. Computer Control, full HP, no preparation: WON, 6+1 rounds, 9 kills, 567 dealt, 172 taken (of 368, 47%), nobody down.
+- 14:48 The bowl can't be used while the high templar's Insect Plague and the party's own Blade Barrier lie on it: 'NO LINE OF SIGHT' (a cloud blocks sight, known); an hour or two later (gameclock) it can.
+- 14:54 Bowl used from (68,48), two failed tries ('It needs stronger arms!'), third breaks it; Tectuktitlay's line.
+- 14:56 A step on: 10,000 XP told and given (each member 10,000, halved over two classes), the stair shakes, golem and two Elite Guards: Computer Control, healed first: 3 rounds, 3 kills, 351 dealt, 110 taken.
+- 14:58 Tionaca met again on foot, neither trusted nor sold: 'You broke his golem, too? I begin to like you. Go, before he finds another one.'
+- 15:02 Out by the stair and the pyramid's gate on foot, 23:00, into the market.
+- 15:04 Grate: a step on it at (24,51): Jaguar Warrior 'There they are! Tectuktitlay wants their hearts!'; Elite Guard, 4 Jaguar Warriors, 2 Drajian Guards, Moon Priest: 4 rounds, 8 kills, 417 dealt, 69 taken.
+- 15:10 Down the grate (Yes) to the sewers, on foot west to the wrong end (28,93), slimes and a slaad on the way (2 fights). The way out is (120, 91-93).
+- 15:12 (120,92) 'Do you want to leave the sewers?' Yes leads up to the old pens (4,9), 'The pens are quiet...'. The fields are the north pipes (67/86/96,1). Back to quick save 6.
+- 15:15 Quick save 6 (drain), east again over the crossing (116,22) on foot, 3 more small fights; stopped at (103,25), short of the north pipe (87,1). Time nearly up: jump to Teaquetzl (11).
+- 15:17 Serf (jump, say.sh): 'It's true...' -> 'My brother!...', six pages: bowl, pen, Balint's grain, 'Queen Tionaca says nothing to anybody. She smiles when Tectuktitlay isn't looking.', villages, 'he has seen your faces'; 10,000 XP once. Journal: sleepers and Home finished; heart, grain, Tsalaxa open (rightly), old pens and pyramid captives never opened.
+
+## The golem's black rubble (true UTC times)
+
+- 15:33 r5-maxt: with the Insect Plague and Blade Barrier lying on it the bowl can't be used at all from any side tried (NO LINE OF SIGHT, 8 tries); clock put 3 h on: broken at the first try from (68,48).
+- 15:34 A step on: 10,000 XP, the message, golem and two Elite Guards, the fight starts at once; Computer Control 3 rounds, 3 kills, 308 dealt, 150 taken. 'The golem breaks apart...' shown when it falls; but the heart lies in object 1101, the RED BODY as before (picture).
+- 15:38 FAULT: golem left the red body (1101): body_of_far read the monster kind from the sheet's +16h; it is the creature record's +16h (in memory: record 17h=23, sheet 0). Repaired in dsclog.asm, built.
+- 15:53 After the repair (three fights): black heap (4231) where the golem fell; the eye opens it, the heart taken with Shift+T ('Cromwell takes Golem's Heart'), guards' bodies as before; name was 'Dead Body', now Rock (to be seen in play).
+- 15:56 Quick save and load with the heap: still there. Out by the pyramid's gate on foot (Yes), into the market, back in by the gate: the heap and all bodies gone.
+- 16:02 r5-maxt with flags Basin done/broken set by hand and the plague lying there: the step brings the golem and two Elite Guards and the fight STARTS (the first state read said fight_on 0, a few seconds later 1). Healed by healparty.py, Computer Control: won, golem dead, heap named 'Rock' (usable.py), heart in it.
+- Unit-tested, not played: the Jaguar Warriors' line said once (flags 219 bits 11 to 13).
+- 16:10 The golem without a fight, on the older save (bowl whole, basin flags set by hand, the Insect Plague between the stair and the
+  party): golem and two guards stand there, `fight_on 0` after two more steps. Cause, read in DSUN.EXE: command 35h (5DF:152Bh) starts a fight only
+  if somebody of the party's side has a foe within 24 squares **in sight** (the overlay's 281Fh, the sight test 20:0A4h), and a cloud blocks sight.
+- 16:16 Repaired in the map (each step in the garden calls the fight again while the golem stands there): the same save and steps, and the
+  fight is on at the next step, the golem struck in the plague.

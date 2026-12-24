@@ -5374,11 +5374,16 @@ nc_who  dw 0                            ; (the character the test was asked abou
 ;   59412h: "push 0FFFF044Dh", object 1101; the INT, then "push 0FFFFh / push ax"): AX the body's
 ;   object, 1101, or a dead thri-kreen's (champions.BODY) when the dying creature (its map object
 ;   [BP+6], DS the game's) is a thri-kreen, any (the user's: the arena's died as a human body; the
-;   champions' Tohr-kreen alone till 2026-11-11), and the game has the Loader's objects (OBJECTS_ON).
+;   champions' Tohr-kreen alone till 2026-11-11), or the rubble of a golem of stone (champions.RUBBLE:
+;   the user's pick, 2026-12-24), and the game has the Loader's objects (OBJECTS_ON).
 WORN_AC_RET equ 0x22C8                  ; (the AC routine's INT's return address)
 BODY_RET    equ 0x2754                  ; (the dead body's)
 DEAD_BODY   equ 1101                    ; (the game's Dead Body)
 KREEN_BODY  equ 2666                    ; (champions.BODY)
+RUBBLE      equ 4231                    ; (champions.RUBBLE)
+CREATURE_KIND equ 0x16                  ; (a creature record's monster kind)
+GOLEM_KIND  equ 23                      ; (the golems' and the game's psurlons')
+GOLEM_INT   equ 3                       ; (a golem's INT, no psurlon's)
 MAP_OBJECT  equ 0x66AE                  ; (a map object's object number: DS:66AEh + 32 each)
 BLAST_RET   equ 0x0B69                  ; (Psionic Blast's)
 KO_RET      equ 0x194D                  ; (the death test's)
@@ -5439,13 +5444,12 @@ probe_worn:
         push es
         mov ax, [bp+6]                  ; the dying creature's map object (the game's frame)
         call thing_sheet
-        cmp byte [es:bx + 0x18], THRI_KREEN_RACE
+        call tail_go
+        dw body_of_far
         pop es
         pop bx
-        je .kreen
-.plain: mov ax, DEAD_BODY
         iret
-.kreen: mov ax, KREEN_BODY
+.plain: mov ax, DEAD_BODY
         iret
 .ac_bp: pop bp
 .ac:    test word [es:bx+0x12], 0x40
@@ -13414,30 +13418,30 @@ spread_gather:
 ; SPREAD_TICK (the map's main loop run, DS the game's): after SPREAD_LOAD, the first time, on the map
 ; out of a fight with the party still in one figure (DS:1168h 0), the routine the game's 5 key runs
 ; for the whole party in view (1587h:3109h, its argument 1: the view drawn again) called. (A key put
-; in the BIOS's buffer waits: the game reads keys only in its own keyboard interrupt.) All registers
-; kept.
+; in the BIOS's buffer waits: the game reads keys only in its own keyboard interrupt.) Then, the leader
+; (WHOSE_TURN's figure, out of a fight) off the screen or in its first SPREAD_TOP lines (the feet), the
+; view centred on it: a fight's end leaves the view where the last one acted (camera_still, a drag), and
+; the game's following of a walker keeps that distance, so the party walked on unseen. MAP_TURN_FAR (the tail's)
+; says what is due, and puts the walk arrow back in the computer's turns. All registers kept.
 SPREAD_FROM_DS equ 0x4356 - 0x1587
+SPREAD_TOP     equ 24
 spread_tick:
-        cmp byte [cs:spread_due], 0
-        je .ret
         call on_map
         jne .ret
-        mov byte [cs:spread_due], 0
-        cmp word [0x1168], 0
-        jne .ret
         pusha
-        push ds
         push es
-        mov ax, ds
-        sub ax, FIGHT_FROM_DS
-        mov es, ax
-        cmp word [es:0x19], 0
-        jne .out
+        call tail_go
+        dw map_turn_far                 ; (the computer's turn: the walk arrow; and what is due: CX)
+        jcxz .out
+        loop .view
         push word 1
         game_far -SPREAD_FROM_DS, 0x3109
         add sp, 2
+.view:  call tail_go
+        dw spread_view_far
+        jcxz .out
+        call pan_to
 .out:   pop es
-        pop ds
         popa
 .ret:   ret
 spread_due db 0
@@ -21878,6 +21882,7 @@ TU_PRESSED  equ 0x9CDC          ; DS: a button pressed
 TU_CACHE    equ 0x30F4          ; DS: the icon loaded (far)
 TU_SHEET    equ 0x119C          ; DS: the sheet of the character on show (far)
 POINTER_MODE equ 0x11B8         ; DS: the pointer's mode: 1 walk, 2 talk, 4 attack
+SWORD_MODE   equ 4
 TALK_MODE   equ 2
 FIGHT_FROM_DS equ 0x4356 - 0x377E ; (the fight's state's segment, its +19h not 0 in a fight)
 FREE_SEG    equ 0x2FAB          ; (DSUN.EXE, less the load segment) 1A8h:8Ch, which lets go of
@@ -30764,6 +30769,70 @@ dust_build_far:
 
 %include "inventory_light.inc"
 
+; MAP_TURN_FAR (SPREAD_TICK's, through TAIL_GO, each pass of the map's main loop; DS the game's): CX 0 nothing
+; due, 1 the party to spread out and the view to look at, 2 the view alone. In a fight, a member the computer
+; plays (Computer Control) with the eye or the sword on the pointer: the walk arrow put back by the game's own
+; routine (0AC0:D597h), since the computer does nothing till it is (Daaki's pick, 2026-12-24). An item held or
+; an aim (3, 5) stays, and the turn waits for it. Changes AX, BX, DX, ES.
+WALK_FROM_DS equ 0x4356 - 0x0AC0
+map_turn_far:
+        mov ax, ds
+        sub ax, FIGHT_FROM_DS
+        mov es, ax
+        xor cx, cx
+        cmp word [es:0x19], cx
+        jne .fight
+        cmp [gs:spread_due], cl
+        je .ret
+        mov [gs:spread_due], cl
+        inc cx
+        cmp word [0x1168], 0
+        je .ret
+        inc cx
+.ret:   retf
+.fight: cmp word [POINTER_MODE], TALK_MODE
+        je .who
+        cmp word [POINTER_MODE], SWORD_MODE
+        jne .ret
+.who:   imul bx, [WHOSE_TURN], CREATURE_SIZE
+        cmp word [WHOSE_TURN], 3
+        ja .ret
+        add bx, [CREATURES]
+        mov es, [CREATURES + 2]
+        test byte [es:bx + CREATURE_FLAGS], BY_COMPUTER
+        jz .ret
+        mov ax, ds
+        sub ax, WALK_FROM_DS
+        mov [cs:walk_far + 2], ax
+        push word 1
+        call far [cs:walk_far]
+        pop cx
+        xor cx, cx
+        retf
+walk_far dw 0xD597, 0
+
+spread_view_far:                        ; (SPREAD_TICK's, through TAIL_GO; DS the game's) CX 0: the leader is
+        mov bx, [WHOSE_TURN]            ;   on the screen; else the view to (AX, SI), on the leader. Changes
+        xor cx, cx                      ;   BX, DX.
+        cmp bx, 3
+        ja .on                          ; (nobody of the party's)
+        shl bx, 5
+        mov ax, [bx + FR_THINGS + FR_X]
+        mov si, [bx + FR_THINGS + FR_X + 2]
+        mov dx, ax
+        sub dx, [CAM_X]
+        cmp dx, 320
+        jae .off
+        mov dx, si
+        sub dx, [CAM_Y]
+        sub dx, SPREAD_TOP
+        cmp dx, 200 - SPREAD_TOP
+        jb .on
+.off:   sub ax, 160
+        sub si, 100
+        inc cx
+.on:    retf
+
 fl_plan_far:                            ; (FREE_LOOK's, through TAIL_GO; DS the game's) CX 0: nothing
         push es                         ;   to do; 1: Space, the view to (AX, SI), on whoever acts,
         push bx                         ;   FL_FREE to end; 2: the view to (AX, SI). Keeps the rest.
@@ -31648,6 +31717,26 @@ aoo_square_t:
         pop dx
         pop bx
         ret
+body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the object map object AX, sheet ES:BX, leaves, dead
+        cmp byte [es:bx + 0x18], THRI_KREEN_RACE
+        je .kreen
+        cmp byte [es:bx + 0x1E], GOLEM_INT ; (its base INT: the psurlons are of the golem's kind too)
+        jne .plain
+        mov bx, ds                      ; (its creature's record: THING_SHEET's way, which this segment can't call)
+        add bx, THINGS_SEG
+        mov es, bx
+        imul bx, ax, 3
+        mov ax, [es:bx + THINGS + 1]
+        les bx, [CREATURES]
+        imul ax, ax, CREATURE_SIZE
+        add bx, ax
+        cmp byte [es:bx + CREATURE_KIND], GOLEM_KIND
+        mov ax, RUBBLE
+        je .out
+.plain: mov ax, DEAD_BODY
+        retf
+.kreen: mov ax, KREEN_BODY
+.out:   retf
 class_share_far:                  ; (CLASS_SHARE, through TAIL_GO)
         call class_share_t
         retf
