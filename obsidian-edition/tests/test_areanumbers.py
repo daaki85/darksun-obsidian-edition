@@ -100,6 +100,13 @@ class BesideTheSaves(unittest.TestCase):
         self.assertFalse(set(both["amber"]) & set(ruby["ruby"]))
         self.assertEqual(self.give(self.old, (98, "ruby"), (97, "amber")), both)
 
+    def test_a_map_the_game_ships_now_brings_none(self):
+        """Its numbers came in and were left out again at every start, so each built all the maps."""
+        area = next(area for area in areanumbers.read(areanumbers.shipped_file("sl")) if area != areanumbers.SHARED)
+        areanumbers.beside(str(self.game), "sl").write_text(areanumbers.text({area: {ENTRY: {"door inside": 26001}}}))
+        areanumbers.fetch(str(self.game), self.new, "sl")
+        self.assertFalse(areanumbers.own_file(self.new, "sl").exists())
+
     def test_nothing_of_the_players_leaves_no_file(self):
         self.give(self.old)
         self.assertEqual(list(self.game.iterdir()), [])

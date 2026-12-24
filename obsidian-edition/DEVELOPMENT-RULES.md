@@ -916,12 +916,14 @@ Both helpers do the rest, always on:
   the sequel's 250 at +10h) and the effect is on.
 - `HELD_HIT` first asks `DISPLACED_FIRST` (`shared_routines.inc`). For the first attack of the fight on the
   wearer it sets the wearer's bit in `displaced_used` and makes the d20 a 1, so the game's own compare misses,
-  a natural 20 too. A fight's first round clears the bits.
+  a natural 20 too. A fight's first round clears the bits, except after an attack made before the fight (the
+  blow that opens it): that one clears them itself and sets `displaced_open`, so the first round keeps them once.
 - The ring entry keeps state 3 at +188 for that attack (8003h in the sequel), read by `Entry.displaced`,
   and the log writes "Cloak of Displacement: the first attack on its wearer in a fight misses".
 - `CLOAK_SAVE` adds 2 to a saving throw's modifiers.
 
-Tests: `tests/test_displacement.py`. Verified: [log](../playtest/logs/2026-12-22-cloak-of-displacement.md).
+Tests: `tests/test_displacement.py`. Verified: [log](../playtest/logs/2026-12-22-cloak-of-displacement.md),
+[the opening blow](../playtest/logs/2026-12-24-cloak-opening-blow.md).
 
 ## The Cloak of Arachnida
 

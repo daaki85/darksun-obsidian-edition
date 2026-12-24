@@ -195,7 +195,9 @@ def fetch(game_dir, dos, game):
     """Before the maps are built: the numbers kept beside the saves brought into DOS, the Loader's folder. They go
     first, as the saves were made with them (#1517). Another Loader folder can have given one of them to another
     part: that part gets a new one."""
-    maps, here = read(beside(game_dir, game)), read(own_file(dos, game))
+    ships = read(shipped_file(game))  # (a map number the game has a map of its own for now: nothing of the player's)
+    maps = {area: kinds for area, kinds in read(beside(game_dir, game)).items() if area not in ships}
+    here = read(own_file(dos, game))
     if not maps:
         return
     given = {kind: {n for kinds in maps.values() for n in kinds[kind].values()} for kind in KINDS}

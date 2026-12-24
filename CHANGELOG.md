@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Eight faults Codex proved** (both games but where one is named, branch `claude/codex-leads-fixes`). **Fixed: the
+game**: the Cloak of Displacement made two attacks miss when a blow opened the fight, the opening one and the first of round 1; now only the
+opening one (#1510). Shattered Lands' shop list took a price over 32,767 for one the party can afford; nothing on the screen or in what is charged
+was wrong (#1511).
+**Fixed: the Loader**: a Wake of the Ravager save copied from GOG's `cloud_saves` and then deleted came back at the next start. Now it
+comes back only if GOG's game saves in that slot again; `cloud_saves` itself is never touched (#1516).
+**Fixed: your own maps**: the numbers saves know their people, triggers and things by are kept beside the saves too, so a new version in a new
+folder can't mix them up (#1517). A damaged `sl-area-items.json` is put aside as `.bad` and made again, where it stopped every map (#1518). An area test
+that was cut short and whose list names a save that isn't there now says so (#1519). **Check area** names every object that can set a
+trigger's answer, not the first alone (#1506), and no longer calls a gate shut that some script the party can reach opens (#1521).
+
 **What each creature carries** (both games, branch `claude/creatures-carried-items`, the user's ask). **Docs**: the
 [creatures' page](obsidian-edition/CREATURES.md) has a **Carries** column: what each person and creature has in a new game with the mod, or a
 merchant sells. **Dev**: `doccarried.py` reads it from the copies a start makes, and `test_doccarried.py` fails when somebody's pack changes and
