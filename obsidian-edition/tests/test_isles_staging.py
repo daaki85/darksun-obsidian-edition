@@ -593,8 +593,8 @@ class Crossing(unittest.TestCase):
         branch = barred["else"][0]["when"]
         self.assertEqual((branch["if"], branch["else"]), ("Night", [{"move": [24] + house["arrivals"][0]}]))
         exits = {tuple(t["rect"]): t["actions"] for t in house["triggers"] if "move" in t["actions"][-1]}
-        self.assertEqual(exits, {(62, 65, 3, 1): [{"clear": "Glyph shown"}, {"move": [36] + isle["arrivals"][1]}],
-                                 (87, 76, 3, 1): [{"clear": "Glyph shown"}, {"move": [36] + isle["arrivals"][2]}]})
+        self.assertEqual(exits, {(62, 65, 3, 1): [{"move": [36] + isle["arrivals"][1]}],
+                                 (87, 76, 3, 1): [{"move": [36] + isle["arrivals"][2]}]})
         # The patriarch receives visitors by day; any yes to his offer hires the party.
         patriarch = next(a for a in house["actors"] if a.get("group") == "Audience")
         # (not once he is unmasked: Acts 3 and 4's drafts, 2026-12-22)
@@ -644,12 +644,13 @@ class Crossing(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not one of"):
             areastory.shared_flags("sl", dict(isle, shared={"Paid": "tsalaxa-outpost.json"}))
         # Six raiders come up at night once hired, a fight started once; the raid is fought only once
-        # they are gone (issue 1458: tests/test_isles_quest_order.py); the dying raider speaks only
+        # they are gone (issue 1458: tests/test_isles_quest_order.py), and not once the young are free (their
+        # tribe has no reason to raid: the bug hunt of 2026-12-24); the dying raider speaks only
         # after the kills, behind the party (a walk trigger fires in a fight too: played).
         raid = next(t for t in isle["triggers"] if any("ambush" in a for a in t["actions"]))
         hiss = next(t for t in isle["triggers"] if t.get("unless") == "Heard the raider")
         self.assertEqual((raid["if"], raid["unless"], raid["actions"][0], raid["actions"][-1]),
-                         (["Hired", "Night"], ["Raid started", "Raid fought"], {"set": "Raid started"},
+                         (["Hired", "Night"], ["Raid started", "Raid fought", "Pens freed"], {"set": "Raid started"},
                           {"ambush": "Raiders"}))
         self.assertEqual(hiss["if"], ["Raid started", {"gone": "Raiders"}])
         self.assertLess(hiss["rect"][1], raid["rect"][1])
@@ -719,12 +720,13 @@ class Crossing(unittest.TestCase):
         # The bribe costs 100 ceramic (0Ch with -100), only after a test of the purse.
         self.assertIn([("n", -100)], [op.args for op in added if op.code == 0x0c])
         # The lever donor plays a toggle picture's script on every Use, so each such switch plays
-        # it once more first: the door flips on its two openings and the steps' re-show only,
-        # the hold bars never (both flipped at every look in play, 2026-12-21).
+        # it once more first: the door flips on its two openings only (its re-show on arrival is gone: the
+        # game keeps a flipped picture across maps and saves, bug hunt 2026-12-24), the hold bars never (both
+        # flipped at every look in play, 2026-12-21).
         at = {(x, y): -n for x, y, _, _, n in areas.OBJECT.iter_unpack(region["ETAB", 24])}
         flips = collections.Counter(op.args[1][1] for op in added
                                     if op.code == 0x22 and op.args[0] == ("n", 5))
-        self.assertEqual(flips[-at[1544, 1080]], 4)
+        self.assertEqual(flips[-at[1544, 1080]], 3)
         self.assertEqual(flips[-at[1304, 1096]], 1)
 
     def test_village_trial_shaman_and_the_plea(self):

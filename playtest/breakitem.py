@@ -1,5 +1,5 @@
 # breakitem.py ITEM ... [money=N]: breaks each item (its number in the item table, itemlists.py's) as the game
-# does when a weapon breaks in a fight (DSUN.EXE 59E96h: type 107, "Broken Weapon", picture 1210, no value), and
+# does when a weapon breaks in a fight (DSUN.EXE 59E96h: type 107, "Broken Weapon", object 1210, no value), and
 # sets the party's money. Memory only: never save after (logs/2026-12-22-kurzak-weapons.md).
 import os, sys, struct
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live.py')).read())
