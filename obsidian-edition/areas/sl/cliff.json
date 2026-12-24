@@ -3812,9 +3812,16 @@
     {"rect": [101, 21, 5, 1], "actions": [{"clear": "Flock"}, {"move": [22, 14, 94]}]},
     {
       "rect": [64, 38, 10, 26],
-      "if": "Night",
-      "unless": "Flock",
-      "actions": [{"set": "Flock"}, {"ambush": "Drifters"}],
+      "actions": [
+        {
+          "when": {
+            "if": "Flock",
+            "unless": {"gone": "Drifters"},
+            "actions": [{"set": "Flock"}, {"fight": "Drifters"}]
+          }
+        },
+        {"when": {"if": "Night", "unless": "Flock", "actions": [{"set": "Flock"}, {"ambush": "Drifters"}]}}
+      ],
       "missable": true
     }
   ],
@@ -4061,9 +4068,18 @@
         {"rect": [101, 21, 5, 1], "actions": [{"clear": "Flock"}, {"move": [22, 14, 94]}]},
         {
           "rect": [64, 38, 10, 26],
-          "if": "Night",
-          "unless": "Flock",
-          "actions": [{"set": "Flock"}, {"ambush": "Drifters"}]
+          "actions": [
+            {
+              "when": {
+                "if": "Flock",
+                "unless": {"gone": "Drifters"},
+                "actions": [{"set": "Flock"}, {"fight": "Drifters"}]
+              }
+            },
+            {
+              "when": {"if": "Night", "unless": "Flock", "actions": [{"set": "Flock"}, {"ambush": "Drifters"}]}
+            }
+          ]
         }
       ],
       "encounter": [

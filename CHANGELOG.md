@@ -63,6 +63,22 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**A map left out keeps no shared item** (your own maps, both games, #1568, branch `claude/rejected-map-item-slot`, issue #1572)
+
+- A map that couldn't be built kept the number of each quest item it shares with other maps. With all 300 given out,
+  the next map that could be built was left out too.
+
+**Two small area editor faults Codex found** (both games, #1568, branch `claude/area-editor-reports`). **Fixed**: **Check all maps** stopped with an error,
+its findings lost, when a map moved the party to an area number past the games' own, or had flags or counters that aren't a table; both are now
+told among the findings (#1558). In **Copy a piece**, the count of what was marked stayed when another map was chosen (#1554).
+
+**The rock's colours in Draw Cliffs** (area editor, #1568, branch `claude/area-editor-reports`, issues #1569 and #1570)
+
+- On a map made from Shattered Lands' area 5, where the cliffs come from, the window offered colours that changed
+  nothing. It now says that new cliffs match the map's own.
+- In Wake of the Ravager, maps made from areas 61, 62, 63, 67 and 69 offered the last of the moving water colours for
+  rock, which would have shimmered.
+
 **Travel time and waiting in the rest of the docs** (#1559, branch `claude/docs-travel-time`). **Docs**: PSP comes back in a wait and on a trip, held
 torches don't burn down, poison kills on a long way, and what a fire ring on a map of your own does; the Options tab's picture retaken, one of
 the fire ring's menu new.
@@ -74,9 +90,30 @@ how long it was. **Changed**: the log no longer says "Script: the party rests". 
 helpers (TRIPS AND WAITS), `tests/test_travel_time.py`; a patch may now put another of the program's own selectors in a word the overlay manager fixes
 up. Both helpers changed, so Dark Sun Recompiled needs new entry lists.
 
+**Birthdays and saved games on the way** (#1568, branch `claude/travel-time-faults`; Codex's #1561, #1562, #1566). **Fixed**: a birthday during the two days
+with Tyr's caravan could be missed for good (Wake of the Ravager), and in both games one on any trip was told in the log, then the new age was lost
+as the map was read in; a game saved on the skimmer and loaded during another crossing could land with no time passed (Shattered Lands). **Docs**:
+between the merchants' isle and the ssurrans' it is 2 hours by skimmer too, not 4. **Dev**: `camp.Ride` clears the helper's note of where the
+skimmer was boarded; no helper changed.
+
+**No item becomes another in Wake** (#1568, branch `claude/items-changed-in-wake`). **Fixed** (Daaki's: "Why would it become a rod?"): SSI's
+item pairs (ITEMS.BIN) turned about 40 of Shattered Lands' items into something else, and the Loader's transfer kept the pairs
+whose object in Wake was magic too. The Light of Dawn, a ring, was a wizard's Rod; Dagolar's Wand a thrown Chatchka; the Cahulaks +1,
+the Lime, the Banana and one bunch of Grapes had another spell and the Chatkcha +1 of Produce Fire none; the hearts and Nagi's Talisman
+were worn nowhere; named items lost their names. They cross as the Loader's own objects now (`ravtransfer.PAIR_DROPS`), the fruit under
+numbers Wake eats at once (`ravitems.FRUIT`). An item with no name no longer moves the later items' names on by one. A test goes through
+every pair. Played in both games. No helper change.
+
 **Kalkin's third gem, and any part left out of a control run** (#1560, branch `claude/creatures-gem-count`). **Docs**: the creatures' page
 counts what one person gives for two different things together: Count Kalkin hands over three gems for his two letters, not two. **Dev**:
 `playtest/ravstart.sh`'s `RAV_SKIP` takes every part the Loader can leave out of Wake of the Ravager's files; it stopped at many names.
+
+**Songs that suit the new maps** (Shattered Lands, #1568, branch `claude/isles-draj-songs`). **Changed**: thirteen maps of the Grey Isles and
+Draj play the song of a like place in the game: the ssurrans' in the Tribe's Village, the caravan's on the Merchants' Isle, Korbnor's
+in the Curse Ruins ([all of them](obsidian-edition/DEVELOPMENT-AREAS.md#the-maps-music)). **Fixed: Grey Isles**: on seven of the maps the
+music stayed calm in a fight, as the map asked for a part its song hasn't got. **Fixed: the game**: the fight's music went on after a
+fight that no script had given its music; now it calms down when the fight ends (`fight_music_ends`). Not needed in Wake of the Ravager:
+its music is the CD's.
 
 **The view after a fight, and a new level's hit points** (both games but where one is named, #1553, branch `claude/after-fight-view`). **Fixed: DSCLOG,
 DSCLOG2**: after a fight the view could stay where the last one had acted, or where it had been dragged, with the party off the screen, and it kept
@@ -117,6 +154,12 @@ well is left alone; it stopped the script patches with an error (#1538).
 **The last patrol fights from behind a cloud** (Shattered Lands, #1556, branch `claude/draj-grate-patrol`). **Fixed: City of Draj**: with several Dust Clouds
 between the party and the grate's last patrol (or Ydris's men), the game started no fight, and the grate offered the way down past them. The next step on
 the grate now starts it. **Dev**: a seventh round of play, Draj's people killed out of order, and its lessons in the guide.
+
+**The Isles' ambushes fight from behind a cloud** (Shattered Lands, #1568, branch `claude/isles-ambushes-clouds`). **Fixed: Grey Isles**: the same for the ten
+ambushes of the Isles (the cliff's floaters, the ruins' silt spawn and floaters, the maze's two faces, the giants and their cove, the dock raid, the
+house's guards): foes that came behind a spell cloud stood there without a fight. The collapsed tunnel's living stone and the druid's golem get the
+same, and the druid no longer speaks of a golem that still stands as lost (issues #1564 and #1565). **Dev**: `test_ambushes.py` holds every map to it, and to no walk trigger
+hiding another; an eighth round of play and its lessons in the guide.
 
 **A bed at the shaman's fire, and a golem that breaks into stone** (Shattered Lands, #1553, branch `claude/golem-rubble-shaman-fire`, the user's picks).
 **New: Grey Isles**: once the ssurran tribe trusts the party (its young brought home, its relic taken or the pact made), it can sleep eight hours at

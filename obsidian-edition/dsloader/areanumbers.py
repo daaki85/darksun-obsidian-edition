@@ -97,6 +97,7 @@ class Numbers:
         kinds = self.book.maps.get(area, {})
         self.parts = {kind: dict(kinds.get(kind, {})) for kind in KINDS}
         self.used = {kind: set() for kind in KINDS}
+        self.shared = {}  # {SHARED or OWN_SHARED: {item: slot}} of what it gave out for several maps, until keep()
         self.others = {kind: {n for other, theirs in self.book.maps.items() if other != area
                               for n in theirs.get(kind, {}).values()} if kind != FIND else set() for kind in KINDS}
         # (a find is a bit in its own map's words)
@@ -131,6 +132,8 @@ class Numbers:
         so that a later version's items don't meet them (a slot is also a name's and a type's number, so they
         can't start far up)."""
         apart = [self.book.of(SHARED), self.book.of(OWN_SHARED)]
+        for numbers in apart:
+            numbers.parts[ITEM].update(self.shared.get(numbers.area, {}))
         mine = self
         if shared:
             mine = apart[0] if self.ships or name in apart[0].parts[ITEM] else apart[1]
@@ -138,8 +141,8 @@ class Numbers:
         first = 0 if self.ships or not self.book.shipped else OWN_ITEMS
         order = [*range(first, 300), *range(first)]
         slot = mine.take(ITEM, name, order, lambda n: n not in given)
-        if shared:
-            mine.keep()
+        if shared and slot is not None:
+            self.shared.setdefault(mine.area, {})[name] = slot
         return slot
 
     def moved(self, kind, places):
@@ -164,6 +167,8 @@ class Numbers:
 
     def keep(self):
         self.book.maps[self.area] = self.parts
+        for area, items in self.shared.items():
+            self.book.maps.setdefault(area, {}).setdefault(ITEM, {}).update(items)
 
 
 def load(dos, game):

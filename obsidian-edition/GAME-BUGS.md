@@ -127,6 +127,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | A creature **sent to someone** (to fetch, follow or attack them) | Measured how far it had to go to the wrong square: both numbers taken from where the other stood north to south, so one more than 24 squares off that way could skip its walk, or go on when it should have waited | Measured to where the other stands (found by Shattered Lands Enhanced) | Fixed |
 | A fight's **music** | An attack that starts a fight asks for the music level the region gives its creature, but read it wrongly, so every creature but the region's first got another's level | The creature's own level (found by yuan-ti) | Not needed: its music is the CD's |
 | The **music's volume after a fight** | A fight's start raised the music by 15 and its end lowered it by 15, but the raise stopped at the top (100, where the game starts it), so each fight left the music 15 quieter than the game menu's setting, until a load | Back at the game menu's MUSIC volume when the fight ends (found by the Preserver Engine) | Not needed: its music is the CD's, and no fight changes its volume |
+| A **fight's music after the fight** | A fight's end brought the walking music back only if a script had asked for the fight's music: when only the foe's own music level had, the fight's music went on until the next map | The walking music comes back when the fight ends | Not needed: its music is the CD's |
 
 ### Resting
 

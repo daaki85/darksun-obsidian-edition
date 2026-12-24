@@ -4,7 +4,7 @@ shining as Shattered Lands' do, and an item both games have shining in the same 
 After ravshine's and ravicons' steps, in the Loader's copy of OBJEX.GFF:
 
 - MATCHED: the sequel's objects Shattered Lands' magic items cross into (ITEMS.BIN's pairs as the transfer
-  gives them: ravtransfer.loader_pairs) shine in the colour the Shattered Lands item does (ravshine.COLOUR:
+  gave them up to 2.21.7: ravtransfer.loader_pairs) shine in the colour the Shattered Lands item does (ravshine.COLOUR:
   the sequel's two blues are one), their cycled pixels moved to that colour's run at the same place along it
   (ravshine.rerun), and given a shine (ravicons.shine) if they have fewer than SHINE_LEAST. Most are the
   sequel's own items too (its Mace +2, Gythka +3, Dragonsbane, Chatchka +1, the magic arrows, Sling +2,
@@ -156,5 +156,7 @@ def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> g
         counterparts = ravtransfer.counterparts(f.read())
     sequel = ravtransfer.Sequel(counterparts, objects)
     table = ravager.mod_types_table(ravager.materialled_table(objects[ravager.TYPES_CHUNK]))
-    pairs, _ = ravtransfer.loader_pairs(sequel, sl_objects, sl_table, table)
+    # (with the named items' and the fruit's pairs, which the transfer no longer gives: the sequel's objects for them
+    # keep the shine they had, for a party taken across before 2026-12-24)
+    pairs, _ = ravtransfer.loader_pairs(sequel, sl_objects, sl_table, table, ravtransfer.PICTURE_DROPS)
     return chunks(objects, palette, sl_runs(sl_objects, pairs))
