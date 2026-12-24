@@ -10,9 +10,9 @@ byte of its hours. DSCLOG's and DSCLOG2's REST_PRE takes it before the rest has 
 the clock moves on, and nothing is healed and no spell comes back. What runs out meanwhile ends as the game
 next looks at its events, as after a rest.
 
-In a fight the script goes straight to the rest, which says that there is none during combat. The menu has
-no way out where the ring has a script of its own that runs once the program is done with it (OWN_RINGS:
-the inn's room, which counts the nights paid): the ring took the night there at once before, too.
+In a fight the script goes straight to the rest, which says that there is none during combat. So it does
+where the ring has a script of its own that runs once the program is done with it (OWN_RINGS: the inn's
+room, which counts the nights paid): a look there spends the night, so the party must get it.
 """
 
 from typing import Dict, Tuple
@@ -51,7 +51,7 @@ def script(game: str) -> bytes:
 
     def lines(rows, out, title):  # (five at most: all of them on the screen at once, the way out flush left as the game's)
         s.say(PROMPT, NARRATOR)
-        s.menu([(text, body, kalzith.ALWAYS) for text, body in rows] + [(out, reply(0), away)], True, ("str", title))
+        s.menu([(text, body, kalzith.ALWAYS) for text, body in rows] + [(out, reply(0), kalzith.ALWAYS)], True, ("str", title))
 
     def wait():
         lines([(text, reply(hours)) for text, hours in WAITS], "Never mind.", WAIT_TITLE)
@@ -62,13 +62,10 @@ def script(game: str) -> bytes:
         lines([("  Rest for eight hours.", reply(HOURS)), ("  Wait until dusk.", reply(DUSK)),
                ("  Wait until dawn.", reply(DAWN)), ("  Wait a few hours.", wait)], "Move on.", TITLE)
 
-    away = kalzith.ALWAYS
-    if OWN_RINGS[game]:
-        test = []
-        for area in OWN_RINGS[game]:
-            test += ["and"] * bool(test) + ["(", AREA, "!=", ("n", area), ")"]
-        away = ("expr", test)
-    s.when(("expr", [IN_FIGHT, "!=", ("n", 0)]), lambda: rest(HOURS), ask)
+    test = ["(", IN_FIGHT, "!=", ("n", 0), ")"]
+    for area in OWN_RINGS[game]:
+        test += ["or", "(", AREA, "==", ("n", area), ")"]
+    s.when(("expr", test), lambda: rest(HOURS), ask)
     return s.bytes()
 
 

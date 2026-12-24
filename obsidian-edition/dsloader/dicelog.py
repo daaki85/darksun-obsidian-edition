@@ -1938,6 +1938,7 @@ class DiceLog:
 
     _torch_rest_pending = False
     _rest_from: Optional[int] = None  # (the clock before a rest whose hours aren't told yet)
+    _rest_goes_on = False  # (a member's healing read since the last pass)
     _clock_seen: Optional[int] = None  # (at the last pass)
     _torch_minute: Optional[int] = None
 
@@ -1969,9 +1970,13 @@ class DiceLog:
         since, self._clock_seen = self._rest_from, clock
         if loading or clock is None or since is None or clock < since:
             self._rest_from = None
+        elif self._rest_goes_on:  # (a member's line in this pass: another's may come in the next)
+            self._rest_goes_on = False
         elif clock - since >= camp.HOUR // 2:
             self._rest_from = None
             return [camp.rested(clock - since)]
+        else:  # (still to jump, or a rest of no hours, as the sequel's volcano has: only a jump counts, not the time that passes)
+            self._rest_from = clock
         return []
 
     def _moonlight_pass(self) -> None:
@@ -4073,10 +4078,12 @@ class DiceLog:
                 what = f"{left} PSP left"
             return [f"At rest: {self._name(caster)} casts {name} on {self._name(target)} ({what})"]
         if e.raw == REST_TIME:
+            self._rest_from = None
             waited, low, high, left, entered, asked = args
             seconds = low & 0xFFFF | (high or 0) << 16  # (each half read as a signed word)
             return [camp.waited(seconds, asked or 0) if waited else camp.travelled(seconds, left, entered, getattr(self.game, "sequel", False))]
         if e.raw == REST_HEAL:
+            self._rest_goes_on = True
             self._rest_from = self._rest_from if self._rest_from is not None else self._clock_seen
             # Both helpers emit this in the normal rest recovery pass, even at full HP.
             self._torch_rest_pending = True

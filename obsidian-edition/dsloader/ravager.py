@@ -116,7 +116,7 @@ RULES_PORTED = (game.RULE_HP_BEST | game.RULE_HELMS | game.RULE_HELD | game.RULE
                 | game.RULE_ITEM_SAVES | game.RULE_MULTI_HP | game.RULE_ROLLED | game.RULE_ADND_TABLES
                 | game.RULE_CON | game.RULE_DUAL_CLASS | game.RULE_AGING | game.RULE_STEALTH
                 | game.RULE_SPECIALIZE | game.RULE_KITS | game.RULE_THIEF_TABLE | game.RULE_CHA_PRICES
-                | game.RULE_LEVEL_10 | game.RULE_NEW_SPELLS)
+                | game.RULE_LEVEL_10 | game.RULE_NEW_SPELLS | game.RULE_TRAVEL)
 # Helms: the sequel's two helm types, 55 (AC 0, the hat too: any item of it but one named a hat, name 27h, counts
 # AC 1 with RULE_HELMS: DSCLOG2's PROBE_HELM_AC; the Cloud Helm and the Helm of Might, RAV_NAMED, among them) and 56 (a Helm and the Helm of Domination: AC 1 of its own)
 HELM_TYPE, HAT_NAME, ITEM_NAME = 55, 0x27, 0x14
