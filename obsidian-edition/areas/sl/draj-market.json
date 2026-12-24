@@ -4190,28 +4190,221 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Ylakez is still in the back. Go on, quick!",
+          "text": "The street's awake, and there's a face at every window! Go on through to my guest, and no names.",
+          "if": ["Weaver told", "Basin done"],
+          "answers": [
+            {"text": "  Why do you hide her?", "next": "why", "if": "Weaver told"},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "  What do you weave here?", "next": "robes"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "My guest is still in the back. Go on through, and don't say any names!",
           "if": "Weaver told",
-          "answers": [{"text": "  Why is there no thread?", "next": "thread"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Why do you hide her?", "next": "why", "if": "Weaver told"},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "  What do you weave here?", "next": "robes"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Half the street slept in their clothes for days! They all need new ones, and I haven't got any thread.",
+          "if": "Basin done",
+          "answers": [
+            {
+              "text": "  We're looking for Ylakez.",
+              "next": "denied",
+              "if": "News",
+              "unless": ["Weaver told", "Met Ylakez"]
+            },
+            {
+              "text": "  We've met the woman in the back.",
+              "next": "known",
+              "if": "Met Ylakez",
+              "unless": ["Weaver told", "Ylakez dead"]
+            },
+            {"text": "  What's in the back?", "next": "back", "unless": ["Weaver told", "Met Ylakez"]},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "  What do you weave here?", "next": "robes"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "We have nothing to sell. There's no thread!",
           "answers": [
-            {"text": "  We're looking for Ylakez.", "next": "her", "if": "News"},
+            {
+              "text": "  We're looking for Ylakez.",
+              "next": "denied",
+              "if": "News",
+              "unless": ["Weaver told", "Met Ylakez"]
+            },
+            {
+              "text": "  We've met the woman in the back.",
+              "next": "known",
+              "if": "Met Ylakez",
+              "unless": ["Weaver told", "Ylakez dead"]
+            },
+            {"text": "  What's in the back?", "next": "back", "unless": ["Weaver told", "Met Ylakez"]},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "  What do you weave here?", "next": "robes"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "denied",
+          "text": "Never heard of her! Who's asking?",
+          "answers": [
+            {"text": "  She sent a man to find us.", "next": "her"},
+            {"text": "  What's in the back?", "next": "back", "unless": ["Weaver told", "Met Ylakez"]},
             {"text": "  Why is there no thread?", "next": "thread"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "her",
-          "text": "Not so loud! She's in the back, past the tables.",
-          "actions": [{"set": "Weaver told"}]
+          "text": "Not so loud! She asks me about that man every day. Go on, she's in the back, past the tables.",
+          "actions": [{"set": "Weaver told"}],
+          "answers": [
+            {"text": "  Why do you hide her?", "next": "why", "if": "Weaver told"},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "  What do you weave here?", "next": "robes"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "known",
+          "text": "Don't go telling the whole street! She trusts everybody, so I have to be the careful one.",
+          "actions": [{"set": "Weaver told"}],
+          "answers": [
+            {"text": "  Why do you hide her?", "next": "why", "if": "Weaver told"},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "  What do you weave here?", "next": "robes"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "why",
+          "text": "My children were hungry, and she knocked on my door with bread under her cloak. I'm not going to forget that!",
+          "answers": [
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "  What do you weave here?", "next": "robes"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "thread",
-          "text": "The caravans stopped when the army marched. Nobody has come up the road since.",
+          "text": "The caravans stopped when the army marched. I've unpicked my own blanket, and that thread's gone, too!",
           "answers": [
-            {"text": "  We're looking for Ylakez.", "next": "her", "if": "News", "unless": "Weaver told"},
+            {
+              "text": "  We're looking for Ylakez.",
+              "next": "denied",
+              "if": "News",
+              "unless": ["Weaver told", "Met Ylakez"]
+            },
+            {
+              "text": "  We've met the woman in the back.",
+              "next": "known",
+              "if": "Met Ylakez",
+              "unless": ["Weaver told", "Ylakez dead"]
+            },
+            {"text": "  Why do you hide her?", "next": "why", "if": "Weaver told"},
+            {"text": "  What's in the back?", "next": "back", "unless": ["Weaver told", "Met Ylakez"]},
+            {"text": "  What do you weave here?", "next": "robes"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "robes",
+          "text": "Robes for the templars. They want forty, and I can't even finish a sleeve!",
+          "answers": [
+            {"text": "  What if you can't finish them?", "next": "late"},
+            {
+              "text": "  We're looking for Ylakez.",
+              "next": "denied",
+              "if": "News",
+              "unless": ["Weaver told", "Met Ylakez"]
+            },
+            {
+              "text": "  We've met the woman in the back.",
+              "next": "known",
+              "if": "Met Ylakez",
+              "unless": ["Weaver told", "Ylakez dead"]
+            },
+            {"text": "  Why do you hide her?", "next": "why", "if": "Weaver told"},
+            {"text": "  What's in the back?", "next": "back", "unless": ["Weaver told", "Met Ylakez"]},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "late",
+          "text": "The templars will come here to ask why, and they'll open every door!",
+          "answers": [
+            {
+              "text": "  We're looking for Ylakez.",
+              "next": "denied",
+              "if": "News",
+              "unless": ["Weaver told", "Met Ylakez"]
+            },
+            {
+              "text": "  We've met the woman in the back.",
+              "next": "known",
+              "if": "Met Ylakez",
+              "unless": ["Weaver told", "Ylakez dead"]
+            },
+            {"text": "  Why do you hide her?", "next": "why", "if": "Weaver told"},
+            {"text": "  What's in the back?", "next": "back", "unless": ["Weaver told", "Met Ylakez"]},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "back",
+          "text": "Old mats, and they're full of fleas! You'd be scratching for a week.",
+          "answers": [
+            {
+              "text": "  We're looking for Ylakez.",
+              "next": "denied",
+              "if": "News",
+              "unless": ["Weaver told", "Met Ylakez"]
+            },
+            {"text": "  You're hiding something.", "next": "hiding"},
+            {"text": "  We can keep a secret.", "next": "secret"},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "hiding",
+          "text": "Of course I am! Do you know what fleas do to a weaver's good name?",
+          "answers": [
+            {
+              "text": "  We're looking for Ylakez.",
+              "next": "denied",
+              "if": "News",
+              "unless": ["Weaver told", "Met Ylakez"]
+            },
+            {"text": "  We can keep a secret.", "next": "secret"},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "  What do you weave here?", "next": "robes"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "secret",
+          "text": "So can I! Now move over, you're standing in my light.",
+          "answers": [
+            {
+              "text": "  We're looking for Ylakez.",
+              "next": "denied",
+              "if": "News",
+              "unless": ["Weaver told", "Met Ylakez"]
+            },
+            {"text": "  You're hiding something.", "next": "hiding"},
+            {"text": "  Why is there no thread?", "next": "thread"},
+            {"text": "  What do you weave here?", "next": "robes"},
             {"text": "Goodbye."}
           ]
         }
@@ -4240,10 +4433,22 @@
       "face": "bartender",
       "talk": [
         {
-          "text": "Welcome to the Headless Giant! There's pulque, and there's more pulque.",
+          "text": "You again! Keep away from my jars! They're five ceramic each for you now, and you pay first.",
+          "if": "Jars threatened",
           "answers": [
+            {"text": "  Here's 5 ceramic. No hard feelings.", "next": "forgiven", "if": {"purse": 5}},
+            {"text": "  We'll wash your jars instead.", "next": "wash"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Cuetzal's dead! He never missed a night at the Headless Giant. Do you know how many jars that is?",
+          "if": "Cuetzal dead",
+          "answers": [
+            {"text": "  How many?", "next": "how-many"},
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
-            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
             {"text": "  Where's the giant?", "next": "giant"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
@@ -4251,10 +4456,154 @@
           ]
         },
         {
+          "text": "You're back! I've had worse customers, and they all sang! What'll it be?",
+          "if": "Jar bought",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Welcome to the Headless Giant! There's pulque for two ceramic, and there's more pulque for two ceramic.",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "how-many",
+          "text": "Four a night, and he didn't ask what was in them!",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "forgiven",
+          "text": "Here's your jar. For five ceramic, I don't even remember what you did!",
+          "actions": [{"pay": 5}, {"set": "Jar bought"}, {"clear": "Jars threatened"}],
+          "answers": [
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "wash",
+          "text": "All of them? Then start with the big ones!",
+          "actions": [
+            {"clear": "Jars threatened"},
+            {"set": "Jar bought"},
+            {"message": "You wash jars until your hands smell of pulque."},
+            {"say": "That'll do. It's two ceramic a jar again, same as for everybody."}
+          ]
+        },
+        {
           "id": "jar",
           "text": "There you go! Don't smell it first.",
-          "actions": [{"pay": 2}],
+          "actions": [{"pay": 2}, {"set": "Jar bought"}],
           "answers": [
+            {"text": "  This tastes like sewer water!", "next": "taste"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "taste",
+          "text": "You'd know! I could smell you coming down the street.",
+          "answers": [
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "giant",
+          "text": "We only ever had the head. The rats got it.",
+          "answers": [
+            {"text": "  Rats ate a giant's head?", "next": "rats"},
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "rats",
+          "text": "It took them a month. I charged people a chip each to watch.",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4263,13 +4612,676 @@
         {
           "id": "money",
           "text": "Pehtucl?! He owes me for nine jars! Are you here to pay?",
-          "answers": [{"text": "  He said there was money here!", "next": "five"}, {"text": "Goodbye."}]
-        },
-        {"id": "five", "text": "Ha ha ha! If I had any money, would I be standing here?"},
-        {
-          "id": "giant",
-          "text": "We only ever had the head. The rats got it.",
           "answers": [
+            {"text": "  He said there was money here!", "next": "five"},
+            {"text": "  Not for him.", "next": "own"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "five",
+          "text": "Ha ha ha! If I had any money, would I be standing here?",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "own",
+          "text": "Then you can pay for your own! It's two ceramic a jar.",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "news",
+          "text": "I've got more rumors than customers! Do you want to hear about the rich, the hungry or the pens?",
+          "answers": [
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "hungry",
+          "text": "That's the whole city! The templars tell us the harvest failed. So what are my rats eating? They're fatter than I am!",
+          "answers": [
+            {
+              "text": "  Is somebody hiding grain?",
+              "next": "gate",
+              "unless": ["Jar bought", "Brother known", "Cuetzal told", "Balint gone"]
+            },
+            {
+              "text": "  Is somebody hiding grain?",
+              "next": "name",
+              "if": "Jar bought",
+              "unless": ["Brother known", "Cuetzal told", "Balint gone"]
+            },
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Who's in charge of the grain?", "next": "charge", "unless": "Brother known"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "charge",
+          "text": "Balint the templar. I don't have opinions about templars -- I'd like to keep my tavern!",
+          "answers": [
+            {
+              "text": "  Is somebody hiding grain?",
+              "next": "gate",
+              "unless": ["Jar bought", "Brother known", "Cuetzal told", "Balint gone"]
+            },
+            {
+              "text": "  Is somebody hiding grain?",
+              "next": "name",
+              "if": "Jar bought",
+              "unless": ["Brother known", "Cuetzal told", "Balint gone"]
+            },
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "gate",
+          "text": "Did I say that? I've got a customer who'd know, though. Buy a jar, and I'll tell you who.",
+          "answers": [
+            {
+              "text": "  Here's 2 ceramic. Who is it?",
+              "next": "name-sold",
+              "if": {"purse": 2},
+              "actions": [{"pay": 2}, {"set": "Jar bought"}]
+            },
+            {"text": "  We'll give you 1 ceramic.", "next": "smell", "if": {"purse": 1}},
+            {"text": "  Talk, or we'll break your jars!", "next": "threat"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "smell",
+          "text": "For one, I'll let you smell a jar. It's two to drink it!",
+          "answers": [
+            {
+              "text": "  Here's 2 ceramic. Who is it?",
+              "next": "name-sold",
+              "if": {"purse": 2},
+              "actions": [{"pay": 2}, {"set": "Jar bought"}]
+            },
+            {"text": "  Talk, or we'll break your jars!", "next": "threat"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "name",
+          "text": "Talk to Cuetzal. He sits over there every night, in his templar's robe, and grumbles about sacks. Buy him a jar!",
+          "answers": [
+            {"text": "  What does he say about the sacks?", "next": "sacks"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "name-sold",
+          "text": "Here's your jar, and it's Cuetzal! He sits over there every night, in his templar's robe, grumbling about sacks. Buy him one, too!",
+          "answers": [
+            {"text": "  What does he say about the sacks?", "next": "sacks"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "here",
+          "text": "Every night! Look for the templar's robe with empty seats all around it. You'd drink alone, too, if you only talked about sacks!",
+          "answers": [
+            {"text": "  What does he say about the sacks?", "next": "sacks"},
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sacks",
+          "text": "Ask him, and you'll be here till morning! I stopped listening long ago.",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "threat",
+          "text": "Not the jars! All right, it's Cuetzal! He's in here every night, grumbling about sacks. Now get out!",
+          "actions": [{"set": "Jars threatened"}]
+        },
+        {
+          "id": "fed",
+          "text": "They're eating! Good for them. But now they all stay home with their bread, and who's buying pulque?",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Do people know who opened the stores?", "next": "who-fed"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "who-fed",
+          "text": "I've heard five stories about that. The best one has ten half-giants in it!",
+          "answers": [
+            {"text": "  That was us.", "next": "secret"},
+            {"text": "  You're making that up.", "next": "price"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "price",
+          "text": "Me? The only thing I make up is the price.",
+          "answers": [
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "rich",
+          "text": "There's a rich stranger staying at House Tsalaxa's villa. He's been there since the war, and he hasn't bought one jar!",
+          "answers": [
+            {"text": "  Who's the stranger?", "next": "rich-who"},
+            {"text": "  Where's the villa?", "next": "rich-where"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "rich-who",
+          "text": "I gave one of their slaves a free jar to find out. A free jar! All she told me was that he won't leave his room.",
+          "answers": [
+            {"text": "  You're making that up.", "next": "price"},
+            {"text": "  Where's the villa?", "next": "rich-where"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "rich-where",
+          "text": "Across the avenue, then down the alley by the slaves' quarters. I took a cart of pulque there once. The guards drank it and sent me home!",
+          "answers": [
+            {"text": "  Who's the stranger?", "next": "rich-who"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "rich-pens",
+          "text": "The templars dragged a rich stranger from House Tsalaxa's villa to the old pens. Everybody came out to watch, and I sold fifteen jars!",
+          "answers": [
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "rich-dead",
+          "text": "House Tsalaxa had a rich guest, and now he's dead. The house won't talk about it. I blame the food.",
+          "answers": [
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "pen",
+          "text": "There's a new one by the south gate. The guards filled it in one morning! Two of the people in it owe me money.",
+          "answers": [
+            {"text": "  We could get them out.", "next": "out"},
+            {"text": "  What did those people do?", "next": "did"},
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old",
+              "unless": ["Old master dead", "Izel settled", {"fact": 218}]
+            },
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old-again",
+              "if": {"fact": 218},
+              "unless": ["Old master dead", "Izel settled"]
+            },
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old-izel",
+              "if": "Izel settled",
+              "unless": "Old master dead"
+            },
+            {"text": "  What about the old slave pens?", "next": "old-dead", "if": "Old master dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "did",
+          "text": "They opened the door when the guards knocked. I've stopped doing that.",
+          "answers": [
+            {"text": "  We could get them out.", "next": "out"},
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old",
+              "unless": ["Old master dead", "Izel settled", {"fact": 218}]
+            },
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old-again",
+              "if": {"fact": 218},
+              "unless": ["Old master dead", "Izel settled"]
+            },
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old-izel",
+              "if": "Izel settled",
+              "unless": "Old master dead"
+            },
+            {"text": "  What about the old slave pens?", "next": "old-dead", "if": "Old master dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "out",
+          "text": "At night, maybe! There are four guards by day, but only two after dark. I count the jars they send for!",
+          "answers": [
+            {"text": "  What did those people do?", "next": "did"},
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old",
+              "unless": ["Old master dead", "Izel settled", {"fact": 218}]
+            },
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old-again",
+              "if": {"fact": 218},
+              "unless": ["Old master dead", "Izel settled"]
+            },
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old-izel",
+              "if": "Izel settled",
+              "unless": "Old master dead"
+            },
+            {"text": "  What about the old slave pens?", "next": "old-dead", "if": "Old master dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "freed",
+          "text": "Everybody got out of the new pen by the south gate! Two of them owe me money, and I waited up all night for nothing!",
+          "answers": [
+            {"text": "  We let them out.", "next": "secret"},
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old",
+              "unless": ["Old master dead", "Izel settled", {"fact": 218}]
+            },
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old-again",
+              "if": {"fact": 218},
+              "unless": ["Old master dead", "Izel settled"]
+            },
+            {
+              "text": "  What about the old slave pens?",
+              "next": "old-izel",
+              "if": "Izel settled",
+              "unless": "Old master dead"
+            },
+            {"text": "  What about the old slave pens?", "next": "old-dead", "if": "Old master dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "old",
+          "text": "Pehtucl still runs them. He told me once that I'd make a good slave. I told him how much I eat!",
+          "answers": [
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak",
+              "if": "Kurzak spared",
+              "unless": ["Met Kurzak", "Kurzak has keys"]
+            },
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "old-again",
+          "text": "Pehtucl's running them again. The guards swear he was dead. But he won't pay for his nine jars, so it must be him.",
+          "answers": [
+            {"text": "  He was dead. We killed him!", "next": "secret"},
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak",
+              "if": "Kurzak spared",
+              "unless": ["Met Kurzak", "Kurzak has keys"]
+            },
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "old-izel",
+          "text": "Izel the templar took them over and locked up Pehtucl. I sent her his bill, and she charged me a fee for it!",
+          "answers": [
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak",
+              "if": "Kurzak spared",
+              "unless": ["Met Kurzak", "Kurzak has keys"]
+            },
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "old-dead",
+          "text": "Somebody killed Pehtucl! He had it coming, but they could have let him pay his bill first!",
+          "answers": [
+            {"text": "  That was us.", "next": "bill"},
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak",
+              "if": "Kurzak spared",
+              "unless": ["Met Kurzak", "Kurzak has keys"]
+            },
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "kurzak",
+          "text": "Down in the pens, in chains! The templars blamed him for that big escape. He always paid for his jars, and I never asked whose money it was.",
+          "answers": [
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "secret",
+          "text": "Don't tell me that! I've never kept a secret in my life.",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "bill",
+          "text": "And you didn't bring me his purse? He owed me for nine jars!",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4277,13 +5289,102 @@
         },
         {
           "id": "up",
-          "text": "My doorman's up! He came in shouting and threw out two drunks. I've never been so happy!",
-          "answers": [{"text": "Goodbye."}]
+          "text": "My doorman's up! He came in shouting, threw out two drunks and went home to eat. I've never been so happy!",
+          "answers": [
+            {"text": "  We woke him up.", "next": "month"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "month",
+          "text": "Then my doorman owes you a jar! Don't look at me. I owe him a month's pay.",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {
+              "text": "  Does Cuetzal drink here?",
+              "next": "here",
+              "if": "Brother known",
+              "unless": ["Cuetzal told", "Balint gone"]
+            },
+            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "cook",
-          "text": "My doorman. I shake him, and I shout at him, and he just lies there. Three days now!",
-          "answers": [{"text": "Goodbye."}]
+          "text": "My doorman is! I go and shake him every morning. I shout, too, and he just lies there!",
+          "answers": [
+            {"text": "  Is he the only one?", "next": "others"},
+            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  It's the ones closest to the pyramid.", "next": "close", "if": "Sickness known"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "others",
+          "text": "I wish he was! People keep falling asleep up by the pyramid, and they don't wake up. They were good customers, too.",
+          "answers": [
+            {"text": "  What do people say it is?", "next": "say"},
+            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "say",
+          "text": "Some say it's bad water. That's why you should drink pulque!",
+          "answers": [
+            {"text": "  Didn't your doorman drink pulque?", "next": "drank"},
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "drank",
+          "text": "He drank water, too. I caught him at it!",
+          "answers": [
+            {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
+            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "kind",
+          "text": "Would you? My doorman's cheaper asleep, but I miss the shouting.",
+          "answers": [
+            {"text": "  Is he the only one?", "next": "others"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "close",
+          "text": "How close? I can see it from my door!",
+          "answers": [
+            {"text": "  Then go and live by the south gate.", "next": "south"},
+            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "south",
+          "text": "They built a slave pen down there! I'd rather fall asleep.",
+          "answers": [
+            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  Have you heard any rumors?", "next": "news"},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "gear": {},
@@ -4310,11 +5411,25 @@
       "face": "dyer",
       "talk": [
         {
+          "text": "My sister's awake, and talking! I ran all the way back and stepped right in the yellow vat.",
+          "if": "Basin done",
+          "answers": [
+            {"text": "  What did she say?", "next": "said"},
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "Mind the vats! That green never comes off.",
           "answers": [
+            {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
             {"text": "  Your dye runs into the sewers.", "next": "sewer"},
-            {"text": "  Is anyone here sick?", "next": "sick", "unless": "Basin done"},
-            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -4322,20 +5437,130 @@
           "id": "sewer",
           "text": "Where else would it go? In the well?",
           "answers": [
-            {"text": "  Is anyone here sick?", "next": "sick", "unless": "Basin done"},
-            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "  We had to climb up through it.", "next": "climbed"},
+            {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
+            {"text": "  What did your sister say?", "next": "said", "if": "Basin done"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
         {
-          "id": "up",
-          "text": "My sister woke up! She's already telling me what to do.",
-          "answers": [{"text": "Goodbye."}]
+          "id": "climbed",
+          "text": "Then I hope you like green!",
+          "answers": [
+            {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
+            {"text": "  What did your sister say?", "next": "said", "if": "Basin done"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "army",
+          "text": "The army did, for flags. They marched off with two hundred of them, and I didn't get a single chip!",
+          "answers": [
+            {"text": "  We beat that army.", "next": "beat"},
+            {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
+            {"text": "  What did your sister say?", "next": "said", "if": "Basin done"},
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "beat",
+          "text": "Did you? And who's going to pay me for my flags? You?",
+          "answers": [
+            {"text": "  We don't owe you a thing.", "next": "no"},
+            {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
+            {"text": "  What did your sister say?", "next": "said", "if": "Basin done"},
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "no",
+          "text": "That's what the army said, too!",
+          "answers": [
+            {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
+            {"text": "  What did your sister say?", "next": "said", "if": "Basin done"},
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "stink",
+          "text": "That's only the green. You should smell the yellow!",
+          "answers": [
+            {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "yellow",
+          "text": "That's my foot! The yellow stinks worse than all the green put together.",
+          "answers": [
+            {"text": "  What did your sister say?", "next": "said", "if": "Basin done"},
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "said",
+          "text": "She opened one eye and said, 'You've got green on your face.' That's my sister!",
+          "answers": [
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "sick",
-          "text": "Not here. My sister lives up by the temple wall. She fell asleep six days ago, and she's still asleep.",
-          "answers": [{"text": "Goodbye."}]
+          "text": "I do now. My sister lives up by the temple wall. She lay down to sleep, and I can't wake her.",
+          "answers": [
+            {"text": "  Who looks after her?", "next": "care"},
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "care",
+          "text": "I do, whenever the vats can wait. I talk to her, and I keep hoping she'll tell me to shut up.",
+          "answers": [
+            {"text": "  We hope she wakes up.", "next": "hope"},
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "hope",
+          "text": "So do I! She still owes me a day at the vats.",
+          "answers": [
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "gear": {},
@@ -4828,33 +6053,258 @@
       "face": "potter",
       "talk": [
         {
-          "text": "The man next door woke up! Now he wants his pot back, and I've already sold it.",
+          "text": "The man next door and his wife woke up! Now he wants his pot back, and I've already sold it.",
           "if": "Basin done",
           "answers": [
+            {"text": "  You sold your neighbor's pot?", "next": "sold", "if": "Basin done"},
             {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "  Your pots look cheap.", "next": "cheap"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Pots! Good pots! No? Nobody wants pots.",
           "answers": [
-            {"text": "  What's happening in the city?", "next": "city"},
+            {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
             {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "  Your pots look cheap.", "next": "cheap"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "city",
-          "text": "The man next door won't wake up. His wife won't, either. I'm going to my brother's, by the south gate.",
-          "answers": [{"text": "  Why there?", "next": "why"}, {"text": "Goodbye."}]
+          "text": "The man next door won't wake up, and neither will his wife. I'm moving to my brother's, by the south gate.",
+          "answers": [
+            {"text": "  Why there?", "next": "why"},
+            {"text": "  Then why are you still here?", "next": "stay"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "Goodbye."}
+          ]
         },
-        {"id": "why", "text": "People there still wake up in the morning. Isn't that enough?"},
+        {
+          "id": "why",
+          "text": "People there still wake up in the morning. Isn't that enough?",
+          "answers": [
+            {"text": "  Then why are you still here?", "next": "stay"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "stay",
+          "text": "Because of the pots! I can only carry four at a time, and I've got a hundred.",
+          "answers": [
+            {"text": "  Why go to your brother's?", "next": "why"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "want",
+          "text": "A day's grain fits in your fist now. Who needs a pot for that?",
+          "answers": [
+            {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sacks",
+          "text": "People have grain again, and they keep it in sacks! Wait till they find the first beetle. Then they'll want pots.",
+          "answers": [
+            {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "cheap",
+          "text": "They're cheap, and they hold water! Try that with a sack!",
+          "answers": [
+            {"text": "  You sold your neighbor's pot?", "next": "sold", "if": "Basin done"},
+            {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sold",
+          "text": "He wasn't using it! And it's the only pot I've sold since the war.",
+          "answers": [
+            {"text": "  Give him a new one.", "next": "new"},
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "new",
+          "text": "I offered him three! He says his mother cooked in the old one.",
+          "answers": [
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
         {
           "id": "stone",
-          "text": "It used to hum at night. Then the templars dug a gem out of it. It hasn't made a sound since.",
-          "answers": [{"text": "  Where did they take the gem?", "next": "gem"}, {"text": "Goodbye."}]
+          "text": "It used to hum, and I'd hum along at my wheel. Then the templars dug a gem out of it.",
+          "answers": [
+            {
+              "text": "  Where did they take the gem?",
+              "next": "gem",
+              "unless": {"has": {"item": "obelisk-gem"}}
+            },
+            {"text": "  We've got that gem.", "next": "put-back", "if": {"has": {"item": "obelisk-gem"}}},
+            {"text": "  You sold your neighbor's pot?", "next": "sold", "if": "Basin done"},
+            {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
         },
-        {"id": "gem", "text": "To their post, up by the temple. To keep it safe, they said. Safe from who?"}
+        {
+          "id": "gem",
+          "text": "To their post, up by the temple. To keep it safe, they said. Safe from who?",
+          "answers": [
+            {"text": "  You sold your neighbor's pot?", "next": "sold", "if": "Basin done"},
+            {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "put-back",
+          "text": "Then put it back! I'm tired of humming alone.",
+          "answers": [
+            {"text": "  You sold your neighbor's pot?", "next": "sold", "if": "Basin done"},
+            {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "hums",
+          "text": "You hear it, too? Then it's not my ears! If the templars ask me about it, I'm deaf.",
+          "answers": [
+            {"text": "  You sold your neighbor's pot?", "next": "sold", "if": "Basin done"},
+            {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        }
       ],
       "gear": {},
       "caught": {"actions": [{"say": "A customer, at last! Oh. A thief!"}]}
@@ -6607,7 +8057,10 @@
     "Kurzak has keys": "draj-villa.json",
     "Met Kurzak": "draj-villa.json",
     "House hostile": "draj-villa.json",
-    "Ydris dead": "draj-villa.json"
+    "Ydris dead": "draj-villa.json",
+    "Kurzak spared": "draj-villa.json",
+    "Jar bought": "draj-villa.json",
+    "Jars threatened": "draj-villa.json"
   },
   "items": {
     "smoking-mirror": {

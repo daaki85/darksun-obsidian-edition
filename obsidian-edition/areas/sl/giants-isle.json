@@ -5987,7 +5987,8 @@
     "Chief struck": {"number": 187, "bit": 3},
     "Gardener dead": {"number": 187, "bit": 4},
     "Bloom taken": {"number": 187, "bit": 5},
-    "Cove cleared": {"number": 187, "bit": 6}
+    "Cove cleared": {"number": 187, "bit": 6},
+    "Pilot roll": {"number": 187, "bit": 7}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
@@ -5997,7 +5998,11 @@
     "Helm asked": "druids-isle.json",
     "Promised": "collapsed-tunnel.json",
     "Skimmer to the Druid": "merchants-isle.json",
-    "Skimmer to the ruins": "merchants-isle.json"
+    "Skimmer to the ruins": "merchants-isle.json",
+    "Pilot insulted": "merchants-isle.json",
+    "Pilot won't talk": "merchants-isle.json",
+    "Pilot dead": "merchants-isle.json",
+    "Pilot forgave": "merchants-isle.json"
   },
   "requires": ["druids-isle.json", "merchants-isle.json", "collapsed-tunnel.json", "skimmer-crossing.json"],
   "items": {
@@ -6016,7 +6021,8 @@
       "face": "old-pilot",
       "talk": [
         {
-          "text": "This is as close as I go. I've seen what they throw. Where to?",
+          "text": "I'm only here to steer. Where to?",
+          "if": "Pilot won't talk",
           "answers": [
             {
               "text": "  The Druid's isle.",
@@ -6030,9 +6036,178 @@
             {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "text": "The baby thief's ready to sail. Where to?",
+          "if": "Pilot insulted",
+          "answers": [
+            {
+              "text": "  The Druid's isle.",
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The black ruins.",
+              "if": ["Signet given", "Relic given"],
+              "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
+            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
+            {"text": "  We're sorry we called you a thief.", "if": "Pilot insulted", "next": 6},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I sat here through that whole fight, and I didn't sail off without you. Remember that. Where to?",
+          "if": "Giants fought",
+          "answers": [
+            {
+              "text": "  The Druid's isle.",
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The black ruins.",
+              "if": ["Signet given", "Relic given"],
+              "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
+            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
+            {"text": "  What do you know about the giants?", "next": 8},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "So the giants asked you in. I've been coming here for years, and all I get is rocks. Where to?",
+          "if": "Welcomed",
+          "answers": [
+            {
+              "text": "  The Druid's isle.",
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The black ruins.",
+              "if": ["Signet given", "Relic given"],
+              "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
+            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
+            {"text": "  What do you know about the giants?", "next": 8},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "This is as close as I go. I've seen what the giants throw. Where to?",
+          "answers": [
+            {
+              "text": "  The Druid's isle.",
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The black ruins.",
+              "if": ["Signet given", "Relic given"],
+              "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
+            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
+            {"text": "  What do you know about the giants?", "next": 8},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You weren't far off. I've been sorry since the day we took that baby away.",
+          "actions": [{"clear": "Pilot insulted"}, {"set": "Pilot forgave"}],
+          "answers": [
+            {"text": "  What do you know about the giants?", "next": 8},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Where to, then?",
+          "answers": [
+            {
+              "text": "  The Druid's isle.",
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The black ruins.",
+              "if": ["Signet given", "Relic given"],
+              "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
+            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "They can throw a rock from their camp to this shoal. So I've never gone up to say hello.",
+          "answers": [
+            {"text": "  How do we get past the giants?", "unless": ["Welcomed", "Giants fought"], "next": 9},
+            {"text": "  Who else have you brought here?", "next": 10},
+            {"text": "  What other isles are there?", "unless": "Relic given", "next": 12},
+            {
+              "text": "  What other isles are there?",
+              "if": "Relic given",
+              "unless": "Signet given",
+              "next": 12
+            },
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Didn't the Druid tell you? Do what he said, and if it goes wrong, duck.",
+          "answers": [
+            {"text": "  Who else have you brought here?", "next": 10},
+            {"text": "  What other isles are there?", "unless": "Relic given", "next": 12},
+            {
+              "text": "  What other isles are there?",
+              "if": "Relic given",
+              "unless": "Signet given",
+              "next": 12
+            },
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "A man from the house, with silk to sell. They threw the silk back first.",
+          "answers": [
+            {"text": "  What happened to the man?", "next": 11},
+            {"text": "  How do we get past the giants?", "unless": ["Welcomed", "Giants fought"], "next": 9},
+            {"text": "  What other isles are there?", "unless": "Relic given", "next": 12},
+            {
+              "text": "  What other isles are there?",
+              "if": "Relic given",
+              "unless": "Signet given",
+              "next": 12
+            },
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "He came down in soft silt. He works indoors now, and he won't stand near a window.",
+          "answers": [
+            {"text": "  How do we get past the giants?", "unless": ["Welcomed", "Giants fought"], "next": 9},
+            {"text": "  What other isles are there?", "unless": "Relic given", "next": 12},
+            {
+              "text": "  What other isles are there?",
+              "if": "Relic given",
+              "unless": "Signet given",
+              "next": 12
+            },
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The black ruins. One pilot says they're older than the silt, and another says they move. I say, go around.",
+          "answers": [
+            {"text": "  How do we get past the giants?", "unless": ["Welcomed", "Giants fought"], "next": 9},
+            {"text": "  Who else have you brought here?", "next": 10},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
         }
       ],
-      "caught": {"actions": [{"say": "Thirty years on the silt, and nobody's robbed me before!"}]}
+      "caught": {"actions": [{"say": "Get your hand out of there, or I sail without you!"}]},
+      "group": "Pilot",
+      "killed": {"actions": [{"set": "Pilot dead"}]}
     },
     {
       "at": [1096, 1304, {"art": "grey-isles/signal-pyre"}],
@@ -6835,7 +7010,21 @@
     {"at": [620, 770, 9232], "loot": [1051, 1388]}
   ],
   "triggers": [
-    {"rect": [57, 86, 1, 1], "actions": [{"move": [49, 66, 49]}]},
+    {
+      "rect": [57, 86, 1, 1],
+      "actions": [
+        {
+          "when": {
+            "if": "Pilot dead",
+            "actions": [
+              {"message": "You take the tiller, and follow the old pilot's chart across the silt."},
+              {"move": [36, 69, 82]}
+            ],
+            "else": [{"move": [49, 66, 49]}]
+          }
+        }
+      ]
+    },
     {
       "rect": [62, 66, 4, 1],
       "unless": ["Warned", "Welcomed", "Giants fought"],
@@ -6911,7 +7100,10 @@
       ]
     }
   ],
-  "encounter": [{"visit": "Shoal roll", "every": true, "chance": 35, "group": "Shoal spawn"}],
+  "encounter": [
+    {"visit": "Shoal roll", "every": true, "chance": 35, "group": "Shoal spawn"},
+    {"visit": "Pilot roll", "every": true, "unless": "Pilot dead", "chance": 100, "group": "Pilot"}
+  ],
   "drawn shade": [
     [[10160, 10162], 80, [96, 96, 97, 97, 98, 98]],
     [[9100, 9238], 88, [80, 80, 80, 208, 208, 208, 82, 82, 82, 82]],

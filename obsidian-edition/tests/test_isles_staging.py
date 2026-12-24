@@ -531,9 +531,11 @@ class SkimmerTrip(unittest.TestCase):
         for name in bound:
             self.assertEqual(read.count(f'"if": "{name}"'), 1)
             self.assertIn(f'{{"clear": "{name}"}}, {{"move"', read)
-        for isle, trips in (("merchants-isle", 10), ("druids-isle", 4), ("giants-isle", 4), ("curse-ruins", 7)):
-            text = (LIVE / f"{isle}.json").read_text("utf-8")
-            self.assertEqual(json.dumps(json.loads(text)).count(json.dumps({"move": [49, *aboard]})), trips, isle)
+        for isle, trips in (("merchants-isle", 11), ("druids-isle", 31), ("giants-isle", 19), ("curse-ruins", 16)):
+            text = json.dumps(json.loads((LIVE / f"{isle}.json").read_bytes()))
+            self.assertEqual(text.count(json.dumps({"move": [49, *aboard]})), trips, isle)
+            # (with the old pilot dead the party sails by his chart, and straight there: tests/test_isles_way_on.py)
+            text = re.sub(r'the way the chart shows it."}, {"move": [^}]*}', "", text)
             for landing in ([25, 61, 79], [37, 60, 85], [12, 64, 86], [16, 23, 57], [36, 69, 82]):
                 self.assertNotIn(f'"move": {json.dumps(landing)}', text)
 
@@ -601,9 +603,11 @@ class Crossing(unittest.TestCase):
         self.assertEqual(house["encounter"][0], {"visit": "Audience roll", "every": True,
                                                  "unless": ["Night", "Patriarch unmasked"],
                                                  "chance": 100, "group": "Audience"})
-        hires = [answer for line in patriarch["talk"] for answer in line.get("answers", [])
-                 if answer.get("actions") == [{"set": "Hired"}]]
-        self.assertEqual(len(hires), 3)
+        hired = next(i for i, line in enumerate(patriarch["talk"], 1) if line["text"].startswith("Good! My captain"))
+        said_yes = [answer for line in patriarch["talk"] for answer in line.get("answers", []) if answer.get("next") == hired]
+        self.assertGreaterEqual(len(said_yes), 3)
+        self.assertTrue(all(answer["actions"][-1] == {"set": "Hired"} for answer in said_yes))
+        self.assertEqual(json.dumps(patriarch["talk"]).count('{"set": "Hired"}'), len(said_yes))
         from dsloader import gpl
         for layout in (isle, house):
             region, scripts, _ = self.build(layout)
@@ -628,14 +632,15 @@ class Crossing(unittest.TestCase):
         # Slice B, part 2: the isle reads the outpost's Hired, the outpost the isle's Raid fought.
         isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
         house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
+        # (the old pilot goes by who of the family is dead: tests/test_talk_pilot.py)
         self.assertEqual({k: v for k, v in areastory.shared_flags("sl", isle).items() if k in house["flags"]},
-                         {"Hired": house["flags"]["Hired"], "Pens freed": house["flags"]["Pens freed"],
-                          "Plea heard": house["flags"]["Plea heard"], "Daughter dead": house["flags"]["Daughter dead"]})
+                         {name: house["flags"][name] for name in (
+                             "Hired", "Pens freed", "Plea heard", "Daughter dead", "Matriarch dead", "Heir dead", "Told of the ruler", "Saw the pens")})
         self.assertEqual(areastory.shared_flags("sl", house),
                          {name: value for name, value in areastory.shared_flags("sl", house).items()
                           if name not in isle["flags"]} | {name: isle["flags"][name] for name in (
-                             "Raid fought", "Patriarch unmasked", "Hall called", "Signet given", "Saw a false face",
-                             "Let in", "Daughter called")})
+                             "Raid fought", "Heard the raider", "Patriarch unmasked", "Hall called", "Signet given",
+                             "Saw a false face", "Let in", "Daughter called", "Pilot dead")})
         # The owner must be required (built or left out with it) and the name not one of this map's own.
         with self.assertRaisesRegex(ValueError, "required layouts"):
             areastory.shared_flags("sl", dict(isle, requires=["collapsed-tunnel.json"]))
@@ -665,7 +670,7 @@ class Crossing(unittest.TestCase):
         # A shared flag set here and read only on its owner's map is no "never tested" (Codex's
         # review of PR 1250); a local flag set and never read still is.
         writer = json.loads(json.dumps(isle))
-        writer["flags"]["Unread"] = {"number": 166, "bit": 5}
+        writer["flags"]["Unread"] = {"number": 166, "bit": 15}
         trigger = writer["triggers"][-2]
         trigger["if"] = "Night"
         trigger["actions"][1:1] = [{"set": "Hired"}, {"set": "Unread"}]
@@ -742,7 +747,7 @@ class Crossing(unittest.TestCase):
         self.assertTrue(rides and all(
             r == [{"pay": 20}, {"set": "Skimmer to the village"}, {"move": [49, 66, 49]}] for r in rides))
         messenger = {"visit": "Messenger roll", "every": True, "if": "Pens freed",
-                     "unless": ["Plea heard", "Daughter dead"], "chance": 100, "group": "Messenger"}
+                     "unless": ["Plea heard", "Daughter dead", "Heir dead", "Matriarch dead"], "chance": 100, "group": "Messenger"}
         self.assertIn(messenger, isle["encounter"])
         # A death counter lives under counters: as a flag it crashed the village on entry.
         self.assertEqual(village["counters"], {"Deaths: Champion": 173})
@@ -753,10 +758,14 @@ class Crossing(unittest.TestCase):
         shaman = next(a for a in village["actors"] if a["at"][2]["art"] == "grey-isles/shaman")
         self.assertTrue(any({"set": "Know the word"} in line.get("actions", []) for line in shaman["talk"]))
         matriarch = next(a for a in house["actors"] if a["at"][2]["art"] == "grey-isles/matriarch")
-        plea = [answer for line in matriarch["talk"] for answer in line.get("answers", [])
-                if {"set": "Plea heard"} in answer.get("actions", [])]
-        self.assertEqual(len(plea), 1)
-        self.assertEqual(matriarch["talk"][14]["if"], "Kept the secret")  # (after Acts 3 and 4's ten lines and her dead son's)
+        plea = [i for i, line in enumerate(matriarch["talk"], 1) for node in (line, *line.get("answers", []))
+                if {"set": "Plea heard"} in node.get("actions", [])]
+        self.assertEqual(len(plea), 2)  # (on her pilot, alive or dead, whichever yes leads to it)
+        self.assertEqual({answer["text"].strip() for line in matriarch["talk"] for answer in line.get("answers", [])
+                          if answer.get("next") == plea[0]},
+                         {"We'll find the Druid.", "Where is the Druid?", "Where is your old pilot?"})
+        door = next(line for line in matriarch["talk"] if line["text"].startswith("Come in, and close the door"))
+        self.assertEqual(door["if"], "Kept the secret")
         region, scripts, _ = self.build(village)
         self.assertEqual(checked(self.stock, village, region), [])
         for layout in (isle, house):

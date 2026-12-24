@@ -282,7 +282,9 @@ QUESTS: Tuple[Quest, ...] = (
           given=(B(151, 2), B(150, 1)), done=(B(151, 3), B(151, 9), B(151, 10)), steps=(B(150, 1),), ours=True,
           turns=((B(151, 9), "Toma is dead. You brought Hadra his tally cord."),
                  (B(151, 10), "Toma is dead at the cliff. Hadra won't believe it."),
-                 (B(150, 4), "Hadra reached Toma at the cliff, but he was killed there."))),
+                 (B(150, 4), "Hadra reached Toma at the cliff, but he was killed there."),
+                 (B(151, 12), "Hadra reached Toma at the cliff, but she was killed there.")),
+          ends=((B(151, 12), "Hadra was killed at her camp. She never learned what happened to Toma."),)),
     # ---- the City of Draj, after the war is won (its layouts name the bits: tests/test_quests.py) ----
     Quest("draj-ylakez", "Ylakez's messenger", DRAJ,
           "You found Ylakez with the weavers in Draj's market.",
@@ -332,7 +334,8 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("isles-raiders", "Raiders at the docks", ISLES,
           "The raiders were driven off House Tsalaxa's docks.",
           "Raiders come to the docks after dark. House Tsalaxa will pay you to stop them.",
-          given=(B(164, 1),), done=(B(166, 0),), ours=True),
+          given=(B(164, 1),), done=(B(166, 0),), ours=True,
+          ends=((B(164, 7), "The ssurrans only raided the docks to get their young back. Now they have them."),)),
     Quest("isles-pens", "The cages under the warehouse", ISLES,
           "The young ssurrans were let out of their cages.",
           "House Tsalaxa keeps young ssurrans in cages under its warehouse.",
@@ -548,10 +551,9 @@ def progress(quest: Quest, state: Optional[State]) -> str:
 
 def _as_ended(quest: Quest, state: Optional[State]) -> Quest:
     """QUEST with the end it came to in STATE."""
-    for condition, text in quest.turns if state is not None else ():
-        if state.holds(condition):
-            return quest._replace(ended=text)
     other = _ending(quest, state)
+    if other is None and state is not None:
+        other = next((text for cond, text in quest.turns if state.holds(cond)), None)
     return quest._replace(ended=other) if other else quest
 
 

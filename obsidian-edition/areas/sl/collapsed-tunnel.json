@@ -3532,7 +3532,21 @@
         {"text": "There's my brother, shouting at his flowers! He used to talk to me like that."}
       ],
       "caught": {"actions": [{"say": "You call that sneaking? I heard your boots, big folk!"}]},
-      "killed": {"actions": [{"set": "Watcher dead"}]}
+      "killed": {
+        "actions": [
+          {"set": "Watcher dead"},
+          {
+            "when": {
+              "unless": "Crawlway open",
+              "actions": [
+                {
+                  "message": "The old ghost's lamp goes out. Down the tunnel, five others flicker, as if they were waiting for a hand."
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     {
       "at": [752, 1264, {"art": "grey-isles/crate"}],
@@ -3582,6 +3596,38 @@
                     ]
                   }
                 }
+              ],
+              "else": [
+                {
+                  "when": {
+                    "if": "Watcher dead",
+                    "unless": ["Promised", "Crawlway open"],
+                    "actions": [
+                      {
+                        "when": {
+                          "if": {"count": ["Lamps", ">=", 1]},
+                          "actions": [{"message": "This lamp already burns bright."}],
+                          "else": [
+                            {
+                              "when": {
+                                "if": {"count": ["Lamps", "==", 0]},
+                                "actions": [
+                                  {"setcount": ["Lamps", 1]},
+                                  {"sound": 78},
+                                  {"message": "The lamp flares and burns bright!"}
+                                ],
+                                "else": [
+                                  {"setcount": ["Lamps", 0]},
+                                  {"message": "The light falters, and the lamps go dim."}
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
               ]
             }
           }
@@ -3619,6 +3665,38 @@
                           "else": [
                             {"setcount": ["Lamps", 0]},
                             {"message": "The light falters, and the lamps go dim."}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "when": {
+                    "if": "Watcher dead",
+                    "unless": ["Promised", "Crawlway open"],
+                    "actions": [
+                      {
+                        "when": {
+                          "if": {"count": ["Lamps", ">=", 3]},
+                          "actions": [{"message": "This lamp already burns bright."}],
+                          "else": [
+                            {
+                              "when": {
+                                "if": {"count": ["Lamps", "==", 2]},
+                                "actions": [
+                                  {"setcount": ["Lamps", 3]},
+                                  {"sound": 78},
+                                  {"message": "The lamp flares and burns bright!"}
+                                ],
+                                "else": [
+                                  {"setcount": ["Lamps", 0]},
+                                  {"message": "The light falters, and the lamps go dim."}
+                                ]
+                              }
+                            }
                           ]
                         }
                       }
@@ -3738,6 +3816,38 @@
                     ]
                   }
                 }
+              ],
+              "else": [
+                {
+                  "when": {
+                    "if": "Watcher dead",
+                    "unless": ["Promised", "Crawlway open"],
+                    "actions": [
+                      {
+                        "when": {
+                          "if": {"count": ["Lamps", ">=", 2]},
+                          "actions": [{"message": "This lamp already burns bright."}],
+                          "else": [
+                            {
+                              "when": {
+                                "if": {"count": ["Lamps", "==", 1]},
+                                "actions": [
+                                  {"setcount": ["Lamps", 2]},
+                                  {"sound": 78},
+                                  {"message": "The lamp flares and burns bright!"}
+                                ],
+                                "else": [
+                                  {"setcount": ["Lamps", 0]},
+                                  {"message": "The light falters, and the lamps go dim."}
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
               ]
             }
           }
@@ -3769,6 +3879,38 @@
                           "else": [
                             {"setcount": ["Lamps", 0]},
                             {"message": "The light falters, and the lamps go dim."}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "when": {
+                    "if": "Watcher dead",
+                    "unless": ["Promised", "Crawlway open"],
+                    "actions": [
+                      {
+                        "when": {
+                          "if": {"count": ["Lamps", ">=", 4]},
+                          "actions": [{"message": "This lamp already burns bright."}],
+                          "else": [
+                            {
+                              "when": {
+                                "if": {"count": ["Lamps", "==", 3]},
+                                "actions": [
+                                  {"setcount": ["Lamps", 4]},
+                                  {"sound": 78},
+                                  {"message": "The lamp flares and burns bright!"}
+                                ],
+                                "else": [
+                                  {"setcount": ["Lamps", 0]},
+                                  {"message": "The light falters, and the lamps go dim."}
+                                ]
+                              }
+                            }
                           ]
                         }
                       }
@@ -3810,6 +3952,42 @@
                           "else": [
                             {"setcount": ["Lamps", 0]},
                             {"message": "The light falters, and the lamps go dim."}
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ],
+              "else": [
+                {
+                  "when": {
+                    "if": "Watcher dead",
+                    "unless": ["Promised", "Crawlway open"],
+                    "actions": [
+                      {
+                        "when": {
+                          "if": {"count": ["Lamps", ">=", 5]},
+                          "actions": [{"message": "This lamp already burns bright."}],
+                          "else": [
+                            {
+                              "when": {
+                                "if": {"count": ["Lamps", "==", 4]},
+                                "actions": [
+                                  {"setcount": ["Lamps", 5]},
+                                  {"set": "Crawlway open"},
+                                  {"toggle": [108, 23]},
+                                  {"sound": 72},
+                                  {
+                                    "message": "All five lamps blaze at once! Beside the fall, fitted stones grind open."
+                                  }
+                                ],
+                                "else": [
+                                  {"setcount": ["Lamps", 0]},
+                                  {"message": "The light falters, and the lamps go dim."}
+                                ]
+                              }
+                            }
                           ]
                         }
                       }
