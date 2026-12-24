@@ -621,11 +621,15 @@ ends (31h); elsewhere the game's two lines, then back to 374h. Verified: [log](.
 **Kurzak's weapons** (`dsloader/kurzakweapons.py`, always; the user's design, 2026-12-22): his menu (script 141 at
 A98h, copied after the script's end by `pensasks.with_asks`) has one more reply while flag 535 (he has been bribed)
 is set and the party carries a broken weapon. The sale follows the flask's (1765h): the price, a haggle on a d20 under
-CHA, "Give him the money?". A break (DSUN.EXE 59E96h) makes the record type 6Bh with object 1210's picture and no value,
-keeping nothing of the weapon, so the party names a kind; the kinds are those `Game.item_breaks` lets break. The plain
-stone pick has the same picture and a value of 8: the query (33h) tells them apart by value, but TAKE (5Ch) can't, so he
-takes the broken one only with no stone pick carried, and the pick he sells is made from an object of the Loader's own,
-2746. Local 13 (the game uses 0 to 12) ends the offer for that talk after a lost haggle. The missing-item watch takes a
+CHA, "Give him the money?". A break (DSUN.EXE 59E96h) makes the record type 6Bh, object 1210 (the game's Broken Weapon) and no value,
+keeping nothing of the weapon, so the party names a kind; the kinds are those `Game.item_breaks` lets break. **The stone
+pick's object**: up to 2.21.7 the Loader's plain pick (a new character's) had 1210 too, a mistake of ours: TAKE (5Ch) and the
+transfer to Wake of the Ravager go by the object alone, so he couldn't take the broken one from a party with a pick, and carried
+together the two crossed as two picks or two broken weapons. It is 2746 now (`icons.STONE_PICK`), with the picture of the Hot
+Springs' picks; those, the game's own (1381, 1382), are what its scripts dig with (MAS 6 and 35), so the Loader's isn't one of
+them. `icons.repaint` gives a saved game's pick the new number as the game runs, and `ravtransfer.own_picks` one in a save sent
+to the sequel, where it is the sequel's stone pick (628). While the game hasn't the Loader's objects open a pick has 1210, so the
+script still looks for one by its value of 8 (the query, 33h, can) and then leaves the broken weapon. Local 13 (the game uses 0 to 12) ends the offer for that talk after a lost haggle. The missing-item watch takes a
 broken weapon's going as ordinary (`itemwatch.ordinary_loss`). **A talk's menu shows ten replies at most**: the
 eleventh on can't be reached, so his kinds are two lists. **A query answers yes or no, not a count**, and its last value
 runs on to the next bracket (`value == 0 > 0`), so close the bracket right after it. The script is 9,479 bytes with every

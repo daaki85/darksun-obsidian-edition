@@ -289,8 +289,12 @@ OBSIDIAN_MACE_TYPE, MACE_NAME = 46, 0x13  # (the Mace's name: Blackmace has its 
 # in their middle shades (the mace's, polearm's), the great axe's teal head too
 STONE_TO_METAL = {208: 211, 209: 212, 210: 213, 211: 161, 212: 214, 213: 215, 214: 216, 215: 217}
 # The picks' icons are drawn from the Hot Springs' stone pick (object 1381: a whole head, slate
-# blue-grey, gold fittings), not the pick's own object (1210: a near-black head in two pieces)
-PICK_PICTURE_FROM = {"Deepbiter": 1381, "Metal Pick": 1381}
+# blue-grey, gold fittings), not from object 1210, the game's Broken Weapon (a near-black head in two pieces),
+# which the Loader took for the pick's own
+PICK_PICTURE_FROM = {"Deepbiter": 1381, "Metal Pick": 1381, "Stone Pick": 1381}
+# The Loader's plain stone pick (weaponchoice.PLAIN): its object, and what it was up to 2.21.7, the Broken
+# Weapon's, so that Kurzak's script and the transfer couldn't tell the two apart
+PICK_TYPE, STONE_PICK, BROKEN_WEAPON = 112, 2746, 1210
 PICK_HEAD = (48, 49, 50, 51, 24)
 PICK_TO_METAL = {48: 211, 49: 212, 24: 213, 50: 214, 51: 216}
 LIGHT_TO_METAL = {210: 209, 211: 210, 212: 160, 213: 161, 214: 213, 215: 215}
@@ -665,6 +669,7 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Metal Dagger", 0xFB5A, 2504, 2505, lambda r: recolour(r, STONE_TO_METAL)),
     ("Metal Mace", 0xFB5D, 2506, 2507, lambda r: recolour(r, LIGHT_TO_METAL)),
     ("Metal Great Axe", 0xFC06, 2508, 2509, lambda r: recolour(r, {1: 58, 2: 59, **TEAL_TO_METAL})),
+    ("Stone Pick", 0x10000 - BROKEN_WEAPON, STONE_PICK, 1494, lambda r: r),  # (its picture the Hot Springs' pick's own, as it is)
     ("Metal Pick", 0xFB46, 2510, 2511, lambda r: recolour(r, PICK_TO_METAL)),
     ("Metal Polearm", 0xFB5E, 2512, 2513, lambda r: recolour(r, LIGHT_TO_METAL)),
     ("Metal Cahulaks", 0xFB5C, 2670, 2671, lambda r: recolour(r, LIGHT_TO_METAL)),  # (the champions' mul's)
@@ -1630,6 +1635,16 @@ def bracers_name(ac: int) -> str:
     return f"Bracers of Defense AC {ac}" if ac in (9, 8, 5, 4, 2) else "Bracers of Defense"
 
 
+def is_loader_pick(rec: bytes) -> bool:
+    """Whether Shattered Lands' item record REC is the Loader's plain stone pick, as it is now or with the Broken
+    Weapon's object (a saved game's); not the game's own picks. By that game's own offsets: the party transfer
+    asks with the sequel's layout attached too."""
+    from . import greyscale
+    return len(rec) >= greyscale.SL_ITEM_SIZE \
+        and struct.unpack_from("<H", rec, greyscale.SL_ITEM_TYPE)[0] == PICK_TYPE \
+        and rec[greyscale.SL_ITEM_PLUS] == 0 and -struct.unpack_from("<h", rec, 0)[0] in (STONE_PICK, BROKEN_WEAPON)
+
+
 def which(rec: bytes) -> Optional[str]:
     """Which of the Loader's items an item record is, if one: the Short Sword (Shadowseeker once
     magic: Elliam makes it +2, leftovers.py) and the Cloak by their types, the rings by their names and plus, Inixhide (Leather Chest Armor +1) by its type and plus,
@@ -1722,6 +1737,8 @@ def which(rec: bytes) -> Optional[str]:
         return "Emberlash"
     if kind == game.METAL_CAHULAKS_TYPE and plus == 2:
         return "Ironwhirl"
+    if is_loader_pick(rec):
+        return "Stone Pick"
     if kind in METAL_TYPES and plus == 0:
         return METAL_TYPES[kind]
     if kind == game.DARTS_TYPE and plus == 1:

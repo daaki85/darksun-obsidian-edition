@@ -69,6 +69,11 @@ of the story, and what they give the party. **Dev**: they are made from the layo
 merchant sells. **Dev**: `doccarried.py` reads it from the copies a start makes, and `test_doccarried.py` fails when somebody's pack changes and
 the page isn't made again.
 
+**A stone pick is no broken weapon** (both games, branch `claude/kurzak-broken-weapon`). **Fixed**: the plain stone pick the Loader
+gives had the object of the game's Broken Weapon, so Kurzak left the broken weapon with a party that also had a pick, the pick was
+drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
+of its own now, drawn as the Hot Springs' picks; picks in saved games change as the game runs or the party crosses.
+
 **A bug hunt before 2.22.0** (both games but where one is named, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
 of the new code each). **Fixed: the Loader**: every start of Shattered Lands built all the new maps again, half a minute with nothing changed; a
 second start takes a moment again. The chance to hit shown left out the night's dark (5% too high by moonlight, 15% by starlight) and a
