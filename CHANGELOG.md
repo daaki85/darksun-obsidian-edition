@@ -445,7 +445,7 @@ Pilot how one crosses the silt. **Fixed**: only one captive in Draj's old pens a
 there; all four do. With new items off, nine lines no longer name an item that isn't given. **New: the layouts**: `without gifts`,
 the words for a gift that is off ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)). **Dev**: `test_lines_fit.py`.
 
-**Hadra's talk in the shape of the games' own** (Shattered Lands, branch `claude/hadra-talk-shape`, issues #1488 and #1491), a
+**Hadra's talk in the shape of the games' own** (Shattered Lands, #1495, branch `claude/hadra-talk-shape`, issues #1488 and #1491), a
 trial for the other talks. **Changed**: Hadra's questions stay open, as at the games' own quest givers. The party can ask
 what the job pays, refuse politely or rudely and come back to it, tell her about Toma without proof, and take her last 300 ceramic
 or leave it with her; Garr remembers which. **Fixed**: with Toma killed (#1488) she still paid for a brother alive, and stood
