@@ -6245,7 +6245,7 @@
             {"text": "Goodbye."}
           ]
         },
-        {"text": "Go and bleed on the house's floor, unscaled, and not on mine."},
+        {"text": "Go and bleed on the house's floor, unscaled, not in my dust."},
         {
           "text": "Kivssan is bones. Bones will tell you anything, unscaled.",
           "answers": [
@@ -6323,7 +6323,7 @@
           ]
         },
         {
-          "text": "The false chief is dead, but the house still has our young under its warehouse. The spirits give me no rest.",
+          "text": "The false chief is dead, but the house still has our young. Our hunters say they are under its warehouse. The spirits give me no rest.",
           "if": "Relic given",
           "unless": ["Pens freed", "Young dead"],
           "actions": [{"set": "Heard of the stolen young"}],

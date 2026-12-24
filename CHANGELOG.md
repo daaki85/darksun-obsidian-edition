@@ -65,6 +65,13 @@ Releases, newest first (2.20.0 and older in the archive):
   corner or on a wall across, it opened one wall and left the other in the way. Now a breach opens every square it covers.
 - **Doorway** missed the foot and the sides of a house wall down the map in the same way.
 
+**Eleven more talks in the shape of the games' own** (Shattered Lands, branch `claude/eleven-talks`, issue #1580). **Changed**: Toma, the Old Watcher, the
+shaman, Kivssan's spirit, Dirssa, the merchant's daughter at the pier, the captain of the barracks and the Giant Chief in the Isles, and Izel, Count Kalkin and
+Kurzak in chains in Draj, are lists of questions now: ask one, hear the answer, and the rest are still there. The party can doubt or refuse them and
+come back. Story, quests and rewards are as they were. Hadra's, the patriarch's, the matriarch's, the Druid's and the bartender's menus never show more
+than six replies. **Dev**: the long talks of every map share one pair of saved numbers (`areanumbers.py`; a pair for each map had used them up);
+`test_talk_lists.py` walks every road of the eleven.
+
 **Another choice puts the tool down** (area editor, both games, branch `claude/editor-tool-in-hand`, issue #1578)
 
 - With a copied piece in hand, a click with **What's here** on set the piece down on the map. **Cliffs**, **Walls**,

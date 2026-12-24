@@ -3564,7 +3564,7 @@
           ]
         },
         {
-          "text": "Look, I can move my fingers! Wait till Hadra sees!",
+          "text": "Look, I can move my fingers! Wait till my sister sees!",
           "if": "Toma cured",
           "unless": "Told Hadra",
           "answers": [
@@ -3731,7 +3731,7 @@
               "unless": ["Heard of the bite", "Saw the bite"]
             },
             {
-              "text": "  How did you get away from them?",
+              "text": "  How did you get away from the guards?",
               "next": 16,
               "if": "Saw the bite",
               "unless": "Heard of the bite"
@@ -3803,7 +3803,7 @@
               "actions": [{"give": {"item": "toma-tally"}}]
             },
             {
-              "text": "  How did you get away from them?",
+              "text": "  How did you get away from the guards?",
               "next": 16,
               "if": "Saw the bite",
               "unless": "Heard of the bite"
@@ -3865,7 +3865,7 @@
               "unless": ["Heard of the bite", "Saw the bite"]
             },
             {
-              "text": "  How did you get away from them?",
+              "text": "  How did you get away from the guards?",
               "next": 16,
               "if": "Saw the bite",
               "unless": "Heard of the bite"
@@ -3921,7 +3921,7 @@
               "unless": ["Heard of the bite", "Saw the bite"]
             },
             {
-              "text": "  How did you get away from them?",
+              "text": "  How did you get away from the guards?",
               "next": 16,
               "if": "Saw the bite",
               "unless": "Heard of the bite"
@@ -3988,7 +3988,7 @@
               "unless": ["Heard of the bite", "Saw the bite"]
             },
             {
-              "text": "  How did you get away from them?",
+              "text": "  How did you get away from the guards?",
               "next": 16,
               "if": "Saw the bite",
               "unless": "Heard of the bite"
@@ -4228,7 +4228,7 @@
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
             {
-              "text": "  How did you get away from them?",
+              "text": "  How did you get away from the guards?",
               "next": 16,
               "if": "Saw the bite",
               "unless": "Heard of the bite"
@@ -4328,7 +4328,7 @@
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
             {
-              "text": "  How did you get away from them?",
+              "text": "  How did you get away from the guards?",
               "next": 16,
               "if": "Saw the bite",
               "unless": "Heard of the bite"
@@ -4376,7 +4376,7 @@
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
             {
-              "text": "  How did you get away from them?",
+              "text": "  How did you get away from the guards?",
               "next": 16,
               "if": "Saw the bite",
               "unless": "Heard of the bite"
@@ -4476,7 +4476,7 @@
               "unless": ["Heard of the bite", "Saw the bite"]
             },
             {
-              "text": "  How did you get away from them?",
+              "text": "  How did you get away from the guards?",
               "next": 16,
               "if": "Saw the bite",
               "unless": "Heard of the bite"
@@ -4608,7 +4608,7 @@
               "if": ["Saw the bite", {"has": {"item": "cure"}}]
             },
             {
-              "text": "  How did you get away from them?",
+              "text": "  How did you get away from the guards?",
               "next": 16,
               "if": "Saw the bite",
               "unless": "Heard of the bite"
@@ -4743,7 +4743,7 @@
           "answers": [{"text": "  What will you do now?", "next": 31}, {"text": "Goodbye."}]
         },
         {
-          "text": "Sleep all night, for once! And Hadra can find us another buyer. I'm never going near that dock again.",
+          "text": "Sleep all night, for once! And my sister can find us another buyer for the salt. I'm never going near that dock again.",
           "answers": [
             {
               "text": "  We'll tell Hadra you're alive.",

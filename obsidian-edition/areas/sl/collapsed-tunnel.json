@@ -4026,7 +4026,10 @@
         },
         {
           "text": "And what did he say? Don't tell me you walked off without asking!",
-          "answers": [{"text": "  Let's talk about something else.", "next": 8}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Let's talk about something else.", "next": 8},
+            {"text": "We'll go back and ask him. Goodbye."}
+          ]
         },
         {"text": "Gone? He'd never leave without ringing that bell! You can't have looked very hard."},
         {
