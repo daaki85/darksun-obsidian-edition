@@ -96,6 +96,7 @@ a patch of either game that changes such a word is refused. ElWardoLoco found it
 gives had the object of the game's Broken Weapon, so Kurzak left the broken weapon with a party that also had a pick, the pick was
 drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
 of its own now, drawn as the Hot Springs' picks; picks in saved games change as the game runs or the party crosses.
+Wake of the Ravager's own Pick was drawn from the same broken picture; it is whole there too.
 
 **The first "Yes" leaves the sewers** (both games, branch `claude/sewers-drain-first-yes`). **Fixed: the game**: at the way out of
 Draj's sewers the first "Yes" did nothing, and the party had to walk out twice. The mod takes the manual's question out there,
