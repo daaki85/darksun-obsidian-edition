@@ -110,3 +110,10 @@ startat --rav: the dragon picture stays; Escape, then CANCEL, shows the map
 - Fixed in both helpers and played in DOSBox, a preserver made after a quick double click on DONE: clicks on EXIT, DONE, STORE, the lists and
   the parchment, a right click, and A, E, Escape and Return do nothing in the spells window, the powers window and its question. The picks come once.
 - The weapons window and its question, a gladiator in both games: the same. Up to four characters made one after another, each with its picks once.
+
+## Round 9: the Chatkcha +1's fire on the final lists (Recompiled d282dcf, DSCLOG d1ce379f)
+
+- Shattered Lands, `pens-after-arena`, `DS_WIDE=0`, the Cliff. Toma at 1 hit point and an Obsidian Chatkcha +1 for each member, both memory edits. Gerakis throws it: hit for 6, Toma is killed, Produce Fire burns where he lay,
+  his death counts (n150 = 16) and the XP comes once. No "no function" line, and nothing new in `misses.txt` or `inside.txt`. Wake's throw wasn't played again on these lists.
+- In the wide view `click.py` stops short of its point and the view scrolls: set `DS_WIDE=0` before `start_recomp.sh` for any play that clicks on the map.
+- A click that leaves the pointer at (160, 3) on the title menu: click once inside the picture, (165, 150) on the screen, and it follows again.
