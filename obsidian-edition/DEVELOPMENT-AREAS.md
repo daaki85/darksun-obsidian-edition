@@ -1275,9 +1275,9 @@ and `actions`.
 | **When killed** | `"killed":{...}` | When a blow or a spell aimed at it takes it out of the fight. |
 
 The game runs the script at the end of an attack (Shattered Lands' file 58550h) and after each target of a hostile spell or
-power (755A2h). Nothing else runs it: not a cloud, a wall of fire or poison. A fight that ends inside the attack is
-missed too: when the Obsidian Chatkcha +1 kills the last foe, its Produce Fire ends the fight and clears the dead away before the script's turn (played
-three times, 2026-12-24).
+power (755A2h). Nothing else runs it: not a cloud, a wall of fire or poison. A blow of a weapon that casts a spell on a hit
+(the Obsidian Chatkcha +1's Produce Fire) counts since 2026-12-24, in both games: the game's own spell cleared the dead away before
+the script's turn, and the helpers keep them until the attack is over (`DEAD_HELD` in `dos/shared_routines.inc`).
 
 A `fight` in `killed` calls everybody else in its groups who is still here, never the one killed, and starts nothing when
 nobody is left. A creature that falls at the first blow never runs `attacked`, so give a group that should fight for its weakest

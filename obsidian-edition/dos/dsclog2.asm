@@ -6876,7 +6876,7 @@ site_table:
         dw pp_hand                          ; 186 SITE_PP_HAND (630F8h: a click on the map with the talk pointer: the pick)
         dw fl_view                          ; 187 SITE_FL_VIEW (1DE9Dh: a creature in the middle of the view: "in it" while FL_HOLD)
         dw own_spells                       ; 188 SITE_OWN_SPELLS (twelve places of the computer's casting: OWN SPELLS)
-        dw site_none                        ; 189 (none here)
+        dw dead_listed                      ; 189 SITE_DEAD_LISTED (5CD2Ch: a creature hurt, put out or not: one already listed not again)
         dw shinobi_mage                     ; 190 SITE_SHINOBI_MAGE (627D6h: the slot routine's "casts wizard spells": a Shinobi's thief class)
         dw psp_use                          ; 191 SITE_PSP_USE (6178Eh: a power's cost used: the kits', KIT_PSP)
         dw psp_table                        ; 192 SITE_PSP_TABLE (6162Dh, 6183Dh: a power's cost checked, half taken when it fails)
@@ -6890,8 +6890,8 @@ site_table:
         dw cr_die                           ; 200 SITE_CR_DIE (6D28Fh: the creation hit points' most, a level's die: a Battle Mage's d6, an Arcanist's d3)
         dw cr_psp                           ; 201 SITE_CR_PSP (6D85Eh: the creation PSP's end: a Mind Warrior's a fifth fewer)
         dw sf_site                          ; 202 SITE_SF_BACK (5D308h: the swing loop's "cmp ax,[bp-0Ah]": a second foe's swing over, the first target back)
-        dw site_none                        ; 203 (none here: held for other work)
-        dw site_none                        ; 204 (none here: held for other work)
+        dw dead_leave                       ; 203 SITE_DEAD_LEAVE (5CDE7h: the dead taken off the map: not between a weapon's spell and the attack's end)
+        dw attack_over                      ; 204 SITE_ATTACK_OVER (5C0E9h and 3 more: that attack over)
         dw kit_cast_level                   ; 205 SITE_KIT_CAST_LEVEL (629FEh: a spell's level for its duration and damage: an Arcanist's, a Spirit Caller's, a Wasteland Seer's)
         dw kit_cure                         ; 206 SITE_KIT_CURE (66545h: a cure's healing: a Healer's, Lifebinder's, Rescuer's more)
         dw avenger_area                     ; 207 SITE_AVENGER_AREA (7E7A6h: a spell's damage rolled: a Wilderness Avenger's Cause Wounds)
@@ -11206,8 +11206,8 @@ th_site:
         add sp, 2
         iret
 ; TH_CAST: PROBE_CAST's for TH_SITE: the cast's caster ([BP+6]), target ([BP+8]), spell ([BP+0Ah]) and
-; level ([BP+0Ch]) kept, the cast armed for one roll unless it is a weapon's spell on a hit (the cast
-; routine's way back followed by WEAPON_BACK's bytes, 5D2D1h's: the call at 5D2CCh, level 6). All kept.
+; level ([BP+0Ch]) kept, the cast armed for one roll unless it is a weapon's spell on a hit
+; (WEAPON_CAST's mark). All kept.
 th_cast:
         push ax
         push bx
@@ -11222,22 +11222,13 @@ th_cast:
         mov [cs:th_level], al
         mov byte [cs:th_armed], 1
         cmp byte [cs:th_weapon], 0      ; (WEAPON_CAST's: a weapon's spell on a hit, no roll)
-        je .back
+        je .out
         mov byte [cs:th_weapon], 0
-        mov byte [cs:th_armed], 0
-        jmp .out
-.back:  les bx, [bp + 2]                ; (the caller's way back)
-        cmp dword [es:bx], WEAPON_BACK
-        jne .out
-        cmp byte [es:bx + 4], WEAPON_BACK4
-        jne .out
         mov byte [cs:th_armed], 0
 .out:   pop es
         pop bx
         pop ax
         ret
-WEAPON_BACK  equ 0x6A18C483           ; ("add sp,18h / push 2": 83 C4 18 6A 02)
-WEAPON_BACK4 equ 0x02
 th_missiles db 18, 53, 121, 169, 33              ; Acid Arrow, Pebble to Boulder, Magic Stone, Condense, Minute Meteors
 th_touches  db 3, 10, 38, 118, 149, 171, 179, 195 ; Chill Touch, Shocking Grasp, Vampiric Touch, Cause Light
 TH_SPELLS equ $ - th_missiles                     ;   Wounds, Cause Disease, Cause Serious, Poison, Cause Critical
@@ -11285,10 +11276,35 @@ weapon_cast:
         mov ax, [cs:wc_level]
         mov [ss:bx + 12], ax
         mov byte [cs:th_weapon], 1
+        mov byte [cs:dead_held], 1      ; (DEAD_HELD)
         inc word [cs:weapon_casts]
         pop ax
         pop bx
         iret
+; DEAD_HELD: a creature killed by a weapon that casts a spell on a hit (the Chatkcha +1's Produce Fire) counts as killed.
+; The game puts the dead in a list, runs the script of the one struck (its 65h) at the end of the attack and then takes
+; the listed off the map (5CDE7h; SL's 587A1h). A spell that hurts someone out of the fight empties the list at once: the weapon's
+; spell, or the fire it leaves, took the body away before its script ran, so a last foe's death counted for no quest.
+; Once a weapon has cast (WEAPON_CAST sets DEAD_HELD) the list waits for the attack's own end: DEAD_LEAVE (site 203, the list's routine)
+; returns at once, but for the attack's own call (back to 5CBB3h). ATTACK_OVER (site 204, the attack routine's callers)
+; ends the wait for an attack that stops before that call. The fire hurts the dead too, and each time gave the party
+; the kill's experience again: DEAD_LISTED (site 189, 5CD2Ch; DI the thing hurt), where the game asks if this hurt
+; put a creature out, answers no for one in the list. All registers kept.
+        SHARED_dead_held 0x2293, -INIT_FROM_DS, 0x0A, 0x14
+; NS_FLAGS_IRET: a site's way back with the flags of the jump to it in its frame (PUSHAD, then ES; DI the frame), as
+; DSCLOG's.
+ns_flags_iret:
+        pushf
+        pop ax
+        and ax, FLAGS_MASK
+        and word [ss:di + 38], ~FLAGS_MASK
+        or [ss:di + 38], ax
+        pop es
+        popad
+        iret
+; FRAME_UP and FRAME_DOWN: an interrupt's frame a word up (a word dropped) or down (room for one), as DSCLOG's.
+        SHARED_frame_up
+        SHARED_frame_down
 ; PLAIN_ARROW (site 49, "plain_arrow"): "mov [bp-18h],ax / dec word [bp-18h]" (5D248h; 6 bytes), where
 ; the attack takes the spell + 1 of the hit (AX: the ammunition's for a shot, else the weapon's). Made;
 ; then for a spell arrow (WC_ARCHER's carry: a party archer with no preserver class) the spell put past
@@ -31234,27 +31250,9 @@ spec_set:
         ret
         SHARED_spec_repack
 
-; PK_FRAME_DOWN: the interrupt frame a word down (DSCLOG's FRAME_DOWN), its last word free.
-pk_frame_down:
-        push ax                 ; (room for the way back, a word below)
-        push bp
-        mov bp, sp              ; [bp+4] the way back, [bp+6] IP, [bp+8] CS, [bp+10] flags
-        push ax
-        mov ax, [bp + 4]
-        mov [bp + 2], ax
-        mov ax, [bp + 6]
-        mov [bp + 4], ax
-        mov ax, [bp + 8]
-        mov [bp + 6], ax
-        mov ax, [bp + 10]
-        mov [bp + 8], ax
-        pop ax
-        pop bp
-        ret
-
 ; PK_WIN (site 121): the window's id pushed: the game's, or the weapon window, centred.
 pk_win:
-        call pk_frame_down
+        call frame_down
         push bp
         mov bp, sp
         mov word [bp + 8], 0x445D
@@ -31269,8 +31267,8 @@ pk_win:
 ; PK_TITLE (site 122): the title's far text pushed: the game's (its colours, width and place put back in the
 ; pushes after), or in weapon mode none and none for the name pushed before (the place past a byte's reach).
 pk_title:
-        call pk_frame_down
-        call pk_frame_down
+        call frame_down
+        call frame_down
         push bp
         mov bp, sp
         mov [bp + 10], ds
@@ -31757,8 +31755,8 @@ pp_lit:
 pp_arm:
         cmp byte [cs:pp_arming], 0
         jne .pick
-        call pk_frame_down              ; the game's push: the INT's frame moved down over it
-        call pk_frame_down
+        call frame_down                 ; the game's push: the INT's frame moved down over it
+        call frame_down
         push bp
         mov bp, sp
         mov word [bp + 8], 0xFFFF
@@ -31788,8 +31786,8 @@ pp_arm:
         iret
 
 pp_text:
-        call pk_frame_down              ; the game's two pushes: the INT's frame moved down over them
-        call pk_frame_down
+        call frame_down                 ; the game's two pushes: the INT's frame moved down over them
+        call frame_down
         push bp
         mov bp, sp
         push ax
