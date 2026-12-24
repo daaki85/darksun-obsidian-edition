@@ -15472,6 +15472,8 @@ djinn_turn:
 KIND_REST  equ 15
 RS_CAST    equ 1                ; (RS_FRAME: +6 the caster, +8 the target, +0Ah the spell, +0Ch its slot's
                                 ;   level (0: a psionic power), +0Eh the slots of that level left (PSP))
+RS_TIME    equ 3                ; (TIME_FRAME: +6 RS_TRIP or RS_WAIT, +8 the seconds gone by, a dword, +0Ch the
+                                ;   area left, +0Eh the one entered, +10h the wait asked for)
 RS_HEAL    equ 2                ; (+6 the member, +8 its HP before, +0Ah CON's part, +0Ch HP after, +0Eh
                                 ;   the most, +10h its CON)
 REST_NATURAL equ 3              ; (a night's natural healing, CON's bonus added: REST_CON)
@@ -15518,6 +15520,8 @@ rest_pre:
         mov word [bp - 0x10], 0         ; (the move replaced)
         cmp word [bp + 6], 0
         jne .iret
+        cmp byte [bp + 9], 0            ; (no rest but a wait: WAIT_FAR)
+        jne wait_site
         call pp_fighting
         jnz .iret
         sti
@@ -15528,6 +15532,23 @@ rest_pre:
         call rp_pass
         mov sp, bp
         jmp ovr_back
+.iret:  iret
+
+; TRIP_SITE (69588h; 6 bytes): the party's way to another area, the region set (TRIP_FAR, the tail's).
+; WAIT_SITE: a rest that is only a wait. TIME_REC: the entry of either (CF set; SI its words copied to RS_FRAME).
+trip_site:
+        call tail_go
+        dw trip_far
+        jmp time_rec
+wait_site:
+        call tail_go
+        dw wait_far
+time_rec:
+        jnc .iret
+        pusha
+        mov ax, RS_TIME
+        call rs_rec
+        popa
 .iret:  iret
 
 ; RP_PASS: each member's priest level (5B8:B1h, 5B8:B6h: the rest's own; a ranger's its casting level,
@@ -16974,6 +16995,7 @@ FL_STEP_SITE equ NS_IMAGE + 154  ; 278FBh: the view stepped toward a spot (FL_HO
 FL_VIEW_SITE equ NS_IMAGE + 155  ; 1AC7Dh: the game's test of a thing in the view (FL_HOLD)
 DEAD_LEAVE_SITE equ NS_IMAGE + 157 ; 587A1h: the dead taken off the map (DEAD_HELD)
 ATTACK_OVER_SITE equ NS_IMAGE + 158 ; 57CD6h and 3 more: an attack command over (DEAD_HELD)
+TRIP_SITE    equ NS_IMAGE + 160  ; 69588h: the party's way to another area, the region set (TRIP_FAR)
 DEAD_LISTED_SITE equ NS_IMAGE + 159 ; 586E4h: a creature hurt, put out of the fight or not (DEAD_HELD)
 CAST_LIST_SITE equ NS_IMAGE + 156 ; six places of the computer's casting, told apart by a byte after the site's (OWN SPELLS)
 CT_ROWS      equ 32             ; (... OWN_CASTS' rows, each its number, CT_MOST spells, their weights and kinds)
@@ -18552,7 +18574,7 @@ RULE_HI_ROLLED equ 32           ; (RULES_HI) creation's scores and hit points as
 RULE_HI_TABLES equ 8            ; (RULES_HI) AD&D's class tables: XP, priests' THAC0, spell slots (XP_NEED, PROBE_*)
 RULE_HI_INT    equ 4            ; (RULES_HI) INT's chance to learn a scroll's spell and most spells a level (INT_LEARN)
 RULE_HI_RANGER equ 2            ; (RULES_HI) a ranger's spells' durations and damage at its level less 7 (PROBE_RANGER_LEVEL)
-; (RULES_HI 64: once the buyback's own, now part of Shops as in AD&D, always on: free)
+RULE_HI_TRAVEL equ 64           ; (RULES_HI) the way between two areas takes hours (TRIP_SITE)
 ; (RULES_HI 128: once the backstab dice's own, now part of Thieves as in AD&D, always on: free)
 RULE_HI_AGING equ 256           ; (RULES_HI) ages, and Haste's magical aging: the Loader's (aging.py; no
                                 ;   STATS age without it, so AGE_TEXT needs no test of its own)
@@ -21059,6 +21081,7 @@ site_tab:
         site DEAD_LEAVE_SITE, dead_leave
         site ATTACK_OVER_SITE, attack_over
         site DEAD_LISTED_SITE, dead_listed
+        site TRIP_SITE, trip_site
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
@@ -32186,6 +32209,61 @@ ct_spell:
         pop bx
         pop dx
         ret
+
+; TRIPS AND WAITS (shared_routines.inc): ROADS the hours between two areas (GPL 80's desert exits and the few
+; others; the Grey Isles'). None: Draj and its pens, sewers and arena, caves, castles, stairs. TIME_COPY: their
+; entry's words to the segment's RS_FRAME.
+CLOCK_AT     equ 0x9B72                 ; DS: a far pointer to the game's clock, a dword of seconds x ...
+CLOCK_SCALE  equ 0x9B70                 ;   ... this byte
+REGION_AT    equ LOCK_REGION
+SKIMMER_RIDE equ 49
+RS_TRIP      equ 0
+RS_WAIT      equ 1
+WAIT_UNTIL   equ 2                      ; (the hours' high byte: 1 so many hours, 2 until that hour of the day)
+REST_OVER    equ 0x8099E - 0x8067A      ; (from past REST_PRE's site to the rest's way out)
+trip_far:
+        pushad
+        push es
+        call trip_taken
+        call time_copy
+        pop es
+        popad
+        mov ax, [bp + 6]
+        retf
+wait_far:
+        pushad
+        push es
+        push ds
+        mov di, sp
+        add word [ss:di + CT_IP], REST_OVER
+        call wait_taken
+        stc
+        call time_copy
+        pop ds
+        pop es
+        popad
+        retf
+time_copy:                              ; (CF kept)
+        mov si, 10
+.word:  mov ax, [cs:time_frame + si]
+        mov [gs:rs_frame + si], ax
+        dec si
+        dec si
+        jns .word
+        ret
+        SHARED_time_passes
+trip_magic:                             ; (Llod's Rod and the tapestry, GPL 82; the last battle's field, GPL 62)
+        db 26, 73, 80, 3, 112, 11, 31, 78, 57, 7, 78, 37, 11, 62, 88, 38, 26, 85, 10, 85, 20, 0
+roads:  db 38, 10, 2, 38, 8, 2, 8, 10, 2, 8, 7, 6
+        db 10, 11, 4, 10, 34, 4, 10, 7, 6, 34, 31, 4, 34, 33, 4, 34, 27, 6, 27, 6, 6
+        db 33, 35, 4, 35, 3, 4, 35, 9, 4, 9, 5, 4, 9, 20, 4
+        db 3, 4, 4, 3, 5, 4, 2, 4, 4, 2, 5, 4, 20, 26, 4, 20, 18, 4, 18, 7, 6, 7, 15, 6
+        db 45, 3, 2, 45, 11, 2, 45, 31, 2, 45, 8, 2, 11, 43, 4
+        db 20, 19, 4, 19, 1, 4, 22, 36, 2, 36, 16, 2      ; (the Grey Isles: on foot ...
+        db 36, 25, 4, 36, 37, 4, 36, 12, 6, 25, 37, 4     ;   ... and by skimmer)
+        db 25, 12, 6, 37, 12, 6, 16, 25, 4, 16, 37, 4, 16, 12, 6
+        db 49, 25, 4, 49, 37, 4, 49, 12, 6, 49, 16, 2, 49, 36, 4
+        db 0, 0
 
         align 16, db 0          ; (KEPT_PARAS counts whole paragraphs)
 tail_end:

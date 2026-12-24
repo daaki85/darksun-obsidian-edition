@@ -2547,7 +2547,70 @@ formation_in_s:
 formation_out_s:
         push word formation_out
         jmp tail_site
+trip_s:                                 ; (the party's way to another area, 71043h: TRIP_FAR, the tail's)
+        push word trip_far
+        jmp tail_site
 section tail
+; TRIPS AND WAITS (shared_routines.inc): ROADS, the forest and the Jann's camp from Tyr; every other way is a door,
+; a stair or a street. TIME_REC: their entry (KIND_REST, RS_TIME: SL's words), if CF is set; CF kept.
+RULE_HI_TRAVEL equ 64                   ; (RULES_HI) the way between two areas takes hours
+CLOCK_AT     equ 0x9C0C                 ; DS: a far pointer to the game's clock, a dword of seconds x ...
+CLOCK_SCALE  equ 0x9C0A                 ;   ... this byte
+REGION_AT    equ LOCK_REGION
+SKIMMER_RIDE equ 0xFFFF                 ; (none here)
+RS_TIME      equ 3
+RS_TRIP      equ 0
+RS_WAIT      equ 1
+WAIT_UNTIL   equ 2                      ; (the hours' high byte: 1 so many hours, 2 until that hour of the day)
+REST_OVER    equ 0x8D070 - 0x8CA87      ; (from past REST_PRE's site to the rest's way out)
+trip_far:
+        pushad
+        push es
+        push gs
+        call seg_gs
+        call trip_taken
+        call time_rec
+        pop gs
+        pop es
+        popad
+        mov ax, [bp + 6]
+        iret
+wait_far:
+        push bx
+        mov bx, sp
+        add word [ss:bx + 2], REST_OVER
+        pop bx
+        pushad
+        push es
+        push gs
+        call seg_gs
+        call wait_taken
+        stc
+        call time_rec
+        pop gs
+        pop es
+        popad
+        iret
+time_rec:
+        jnc .ret
+        mov si, 10
+.word:  mov ax, [cs:time_frame + si]
+        mov [gs:rs_frame + si], ax
+        dec si
+        dec si
+        jns .word
+        mov si, rs_frame
+        mov cx, 6
+        mov word [gs:kind], KIND_REST
+        mov ax, RS_TIME
+        push word rec_frame
+        call seg_call
+.ret:   ret
+        SHARED_time_passes
+trip_magic:
+        db 0
+roads:  db 1, 50, 2, 50, 59, 48, 0, 0
+
 ; Draw one dust puff using resident view state and a row buffer in the tail.
 puff_draw_far:                          ; FS:SI is the puff, GS is the resident segment
         push gs
@@ -6822,7 +6885,7 @@ site_table:
         dw psi_defend                       ; 129 SITE_PSI_DEFEND (61EE0h: a psionic defence: a party member's defence modes)
         dw pr_done_s                        ; 130 SITE_PR_DONE (7E7D6h: a spell done to one creature of its area: PRISMATIC SPRAY's next ray)
         dw pr_load_s                        ; 131 SITE_PR_LOAD (21834h: a spell's record read in: PRISMATIC SPRAY's ray put in it again)
-        dw site_none                        ; 132 (another's)
+        dw trip_s                           ; 132 SITE_TRIP
         dw site_none                        ; 133 (another's)
         dw site_none                        ; 134 (another's)
         dw site_none                        ; 135 (another's)
@@ -11883,7 +11946,11 @@ rest_pre:
         mov word [bp - 6], 0            ; (the move replaced)
         cmp word [bp + 6], 0
         jne .iret
-        test word [cs:rules_hi], RULE_HI_REST
+        cmp byte [bp + 9], 0            ; (no rest but a wait: WAIT_FAR)
+        je .rest
+        push word wait_far
+        jmp tail_site
+.rest:  test word [cs:rules_hi], RULE_HI_REST
         jz .iret
         call pp_fighting
         jne .iret

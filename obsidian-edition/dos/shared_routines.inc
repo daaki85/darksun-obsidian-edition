@@ -2737,3 +2737,102 @@ ct_beside:
         pop bx
         ret
 %endmacro
+
+; TRIPS AND WAITS (both helpers' tails; DS the game's, BP the game's frame). TRIP_FAR: "mov ax,[bp+6] / mov
+; [REGION],ax" where the party's way to another area takes (its arguments the area and the square): done, and with
+; RULE_HI_TRAVEL the hours between the two areas (ROADS) added to the game's clock while the map loads. An area pair
+; stands once for both ways. SKIMMER_RIDE (0: none) is the area of a ride: its way out counts from where it was
+; boarded (itself, for a game loaded on the ride). TRIP_MAGIC: squares no road leads to (a spell's, a dream's): no hours. WAIT_FAR: a rest asked for with a
+; wait (WAIT_HOURS or WAIT_UNTIL in its hours' high byte): the clock moved on, nothing healed, no slot filled. The
+; game's own next look at its events ends what ran out meanwhile, as after a rest.
+; Both give SI, a RS_TIME entry's words (RS_TRIP or RS_WAIT, the seconds, the two areas, the wait), CF set for one.
+%macro SHARED_time_passes 0
+clock_now:                              ; EAX the game's clock, seconds; BX, ECX, EDX, ES lost
+        les bx, [CLOCK_AT]
+        mov eax, [es:bx]
+        movzx ecx, byte [CLOCK_SCALE]
+        jcxz .ret
+        cdq
+        idiv ecx
+.ret:   ret
+clock_on:                               ; EAX seconds more on it; BX, ECX, ES lost
+        mov [cs:time_frame + 2], eax
+        les bx, [CLOCK_AT]
+        movzx ecx, byte [CLOCK_SCALE]
+        jcxz .add
+        imul eax, ecx
+.add:   add [es:bx], eax
+        ret
+trip_taken:                             ; the party leaves for area [BP+6]; CF set: hours went by (TIME_FRAME)
+        mov ax, [bp + 6]
+        mov dx, [REGION_AT]
+        mov [REGION_AT], ax
+        test word [gs:rules_hi], RULE_HI_TRAVEL
+        jz .none
+        cmp ax, SKIMMER_RIDE
+        jne .way
+        mov [cs:boarded_at], dx
+        jmp .none
+.way:   mov [cs:time_frame + 6], dx
+        mov [cs:time_frame + 8], ax
+        cmp dx, SKIMMER_RIDE
+        jne .from
+        xchg dx, [cs:boarded_at]
+.from:  mov si, trip_magic
+.magic: mov cl, [cs:si]
+        test cl, cl
+        jz .road
+        cmp al, cl
+        jne .other
+        mov cx, [cs:si + 1]
+        cmp cl, [bp + 8]
+        jne .other
+        cmp ch, [bp + 10]
+        je .none
+.other: add si, 3
+        jmp .magic
+.road:  mov ah, dl
+        mov si, roads
+.each:  mov dx, [cs:si]
+        test dx, dx
+        jz .none
+        cmp ax, dx
+        je .found
+        xchg dl, dh
+        cmp ax, dx
+        je .found
+        add si, 3
+        jmp .each
+.found: movzx eax, byte [cs:si + 2]
+        imul eax, eax, 3600
+        mov word [cs:time_frame], RS_TRIP
+        call clock_on
+        stc
+        ret
+.none:  clc
+        ret
+wait_taken:                             ; the wait in [BP+8]
+        mov ax, [bp + 8]
+        mov [cs:time_frame + 10], ax
+        mov word [cs:time_frame], RS_WAIT
+        movzx ecx, al
+        imul ecx, ecx, 3600
+        mov [cs:wait_to], ecx
+        cmp ah, WAIT_UNTIL
+        jne .on
+        call clock_now
+        add eax, 8 * 3600               ; (its 0 is 08:00)
+        mov ecx, 24 * 3600
+        cdq
+        idiv ecx
+        mov eax, [cs:wait_to]
+        sub eax, edx
+        jg .set
+        add eax, ecx                    ; (tomorrow's)
+.set:   mov [cs:wait_to], eax
+.on:    mov eax, [cs:wait_to]
+        jmp clock_on
+time_frame times 6 dw 0
+wait_to    dd 0
+boarded_at dw SKIMMER_RIDE
+%endmacro
