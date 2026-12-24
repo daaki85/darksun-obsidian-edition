@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**The docs read in full before 2.22.0** (#1534, branch `claude/docs-review-2026-12-24`). **Docs**: every page read and every picture opened:
+a preserver's first spells, what Draj's people carry, the way through the Isles and Draj after the reshaped talks, and other facts put right; twelve changes
+added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
+have a heading of their own in the playtest guide.
+
 **The new people and creatures on the creatures' page** (Shattered Lands, #1507, branch `claude/creatures-isles-draj`). **Docs**:
 the [creatures' page](obsidian-edition/CREATURES.md) has tables for [the Grey Isles](obsidian-edition/CREATURES.md#the-grey-isles)
 and [the City of Draj](obsidian-edition/CREATURES.md#the-city-of-draj): each one's figure, size and what they carry at any point

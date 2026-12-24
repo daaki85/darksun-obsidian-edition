@@ -300,6 +300,14 @@ after the `ns_list_` patches):
   depth 0's, which nothing reads, and the 14th's over the outermost script's. The window takes ten lines at most and
   answers only those, so a place past the 12th is no longer written. Found by ElWardoLoco (Preserver Engine)
   ([log](../playtest/logs/2026-12-24-long-talk-menus.md)). Test: `tests/test_menu_paging.py`.
+- **A last foe killed by a weapon that casts a spell** (the Obsidian Chatkcha +1's Produce Fire, both games). The
+  spell ended with the game's clearing of the dead, before the attack's own end ran their scripts, so the death counted
+  for no quest, and the fire's damage gave the kill's experience again. Once a weapon has cast, `dead_held` is set
+  (`SHARED_dead_held` in `dos/shared_routines.inc`) and three patches keep the list of the dead for the attack:
+  `dead_leave` (587A1h, the sequel's 5CDE7h) takes nobody off the map before the attack's end, `dead_listed` (586E4h,
+  5CD2Ch) gives no second kill for one already on the list, and `attack_over_*` (57CD6h, 1E069h, 20175h and 2099Eh;
+  5C0E9h, 20F9Ch, 239DEh and 24266h) ends the wait. A foe the fire kills on a later turn still counts for nothing, as
+  with any cloud or wall. [Log](../playtest/logs/2026-12-24-fire-weapon-deaths.md). Test: `tests/test_dead_held.py`.
 - **Nine more of the program's bugs**, found from Shattered Lands Enhanced's list of the bugs it keeps and
   read again in DSUN.EXE ([the report](../reports/enhanced-kept-bugs-2026-11-29.md) has each one's place,
   both games' patches and how it was checked; the comments in `gamepatch.PATCHES` and `ravager.PATCHES` say
@@ -638,7 +646,7 @@ to the sequel, where it is the sequel's stone pick (628). While the game hasn't 
 script still looks for one by its value of 8 (the query, 33h, can) and then leaves the broken weapon. Local 13 (the game uses 0 to 12) ends the offer for that talk after a lost haggle. The missing-item watch takes a
 broken weapon's going as ordinary (`itemwatch.ordinary_loss`). **A talk's menu shows ten replies at most**: the
 eleventh on can't be reached, so his kinds are two lists. **A query answers yes or no, not a count**, and its last value
-runs on to the next bracket (`value == 0 > 0`), so close the bracket right after it. The script is 9,479 bytes with every
+runs on to the next bracket (`value == 0 > 0`), so close the bracket right after it. The script is 10,369 bytes with every
 change of ours. Verified: [log](../playtest/logs/2026-12-22-kurzak-weapons.md). Tests: `test_kurzakweapons`.
 
 **Leftover items** (`dsloader/leftovers.py`, always; the user's picks, 2026-12-23): items no script of the game asks for. The
@@ -1293,7 +1301,7 @@ THIS ITEM" and keep the scroll (from 196 on, the icon can't be clicked). There
 DSCLOG (`INT B9h`) raises the reader's WIS, in the sheet and the creature
 record, writes its message in the game's buffer, and goes on as for a power
 taught: the game uses the tome up and shows it. The short sword, the cloak whose
-plus counts, the bone helm and the rest (49 in all, `len(npcitems.TYPES)`: [the
+plus counts, the bone helm and the rest (50 in all, `len(npcitems.TYPES)`: [the
 limits](DEVELOPMENT-INTERNALS.md#the-limits); among them Galefang's, a metal dagger whose
 class list has the air cleric's bit, which none of the game's daggers had when
 it was made (now every dagger type has it: below); then the bone and obsidian
@@ -1324,7 +1332,7 @@ the same (99F3Ah), and its gythkas (23), two-handed weapons and the like put a w
 damage line on the row its INFO button shares, where the line ran into it (2026-11-29):
 DSCLOG2's `BOX_PICS` (site 255, both places: 9A6A4h and 9A6E6h) loads the copies the
 Loader adds to its OBJEX.GFF (`ravager.BOX_TALL`, every carried item's picture taller than 16,
-a type whose flags have no 20h; `BOX_SMALL` on, 4100-4162:
+a type whose flags have no 20h; `BOX_SMALL` on, 4100-4200:
 `ravager.box_copies`, from the sequel's PLNR pictures too). The inventory and the
 ground draw the game's own (a dropped item lies there with its icon; the weapon
 specs' picker draws the Polearm 22 pixels, `weaponpages.POLEARM_FIT`). Its icons of the game's
@@ -1374,7 +1382,7 @@ Alagorn's new menu lines are in the Loader's copy of his scripts
   game's script lists (seen in play: Kreenfang told, Gutterknot and Deepbiter gone).
 - The arena's weapons and the missiles are whole parts of a script of the Loader's (224, `alagorn.OWN_SCRIPT`,
   `own_parts`), each with its own test, loop, menu and stories; `with_own` puts their two replies into his menu of
-  weapons and armor (211). With every switch on: 222 is 10,772 bytes, 220 9,995, 221 8,396, 224 2,929, all under the
+  weapons and armor (211). With every switch on: 222 is 10,751 bytes, 220 10,755, 221 9,829, 224 3,398, all under the
   limit (`pensasks.LONGEST`, 11,376). A kind whose copy is too long (or not as expected) is left out with its reason in
   `alagorn.LEFT_OUT` and the log, not silently.
 - The added "none carried" check replays the game's own tests with their own
@@ -1431,8 +1439,8 @@ of the objects under the name `OBJEX.GFF` (`dos/OBJEX2.GFF`, made at a start of 
 Lands' folder set; a link will do) beside the sequel's `RESOURCE.GFF`: the page shows the pictures the mod
 shows, and from the sequel's own file the 65 swapped and 12 redrawn pictures come out as the sequel's and
 the five it has no picture of (the four above and the crystal rod) not at all, nor the three greater
-Chitinward pieces (`wotr-chitinward-arms-plus1`, `-chest-plus1`, `-legs-plus1`), objects only the mod adds:
-eight names missing, 109 of the 117 pictures, is the sign of the sequel's own file given. The pictures are PLNR
+Chitinward pieces (`wotr-chitinward-arms-plus1`, `-chest-plus1`, `-legs-plus1`), `wotr-dusk-robe` and
+`wotr-ring-of-protection-plus3`, objects only the mod adds: ten names missing, 109 of the 119 pictures, is the sign of the sequel's own file given. The pictures are PLNR
 (`wotrart.decode_plnr`) or PLAN, the same header and colour map with every pixel's code unpacked
 (`docicons.decode_plan`), or, for one taken from Shattered Lands, its own form (`icons.decode`). No test
 compares the committed pictures with a fresh run: after a change to an icon the mod draws (`icons.py`,
@@ -2000,7 +2008,7 @@ each) and the stats the Isles' maps give them (`test_arenafoes` compares the two
   but the giant, the second the Wall-Walker or the giant) and takes one pick in five for it, while fewer than
   seven kinds are in. It counts as one kind (local flag 28), so a wave's size and picture memory stay the game's.
 
-The script is 11,302 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 74 left. The
+The script is 11,335 bytes with every change of ours, of the 11,376 it may have (`pensasks.LONGEST`): 41 left. The
 objects' copy is made again when `art/grey-isles` changes (`prepcache.key`). Wake of the Ravager has no such arena.
 Verified: [log](../playtest/logs/2026-12-22-arena-new-creatures.md).
 

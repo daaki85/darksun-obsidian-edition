@@ -12,10 +12,10 @@ of the number it will occupy in the built region.
 | market | Streets, docks and compound | 36 |
 | house | Outpost interior | 24 |
 | tribe | Huts and bone fences | 16 |
-| druid | Grass and stone ring | 24 |
-| ruins | Curse and lair | 37, 12 |
-| maze | Fear maze | 12 |
-| giants | Megaliths | 25 |
+| druid | Grass and stone ring | 25 |
+| ruins | Curse and lair | 12 |
+| maze | Fear maze | 21 |
+| giants | Megaliths | 37 |
 
 Both games offer the same numbers. Wake has its own drawing of the first 20 in each set, and of more
 in `shore` and `tunnel`. The rest are Shattered Lands' in the nearest colors of the Wake map.
@@ -24,7 +24,7 @@ The template supplies the palette. A free destination alone does not select
 the terrain. Paint collision separately with the editor's grid tools.
 
 Use source 2 for the shore, 31 for the tunnel, 9 for the trading isle,
-35 for the house bank, 7 for the tribe, 35 for the Druid and giants, and 6 for the ruins
+35 for the house bank, 7 for the tribe, 35 for the Druid, and 6 for the giants, ruins
 and maze. These palettes match the suggested slots exactly. Source 15
 also matches 22 but uses 253 tile numbers before edits. The finished
 house on 24 uses source 11, the desert town, whose colours match the
@@ -138,7 +138,7 @@ Old numbers stay unchanged.
 
 ## Floor shadows
 
-Choose **Shadows** on the button bar. **Preview** lets you compare the
+Choose **Draw → Shadows**. **Preview** lets you compare the
 same spot with the added shade on or off. It doesn't change the layout.
 
 * In Shattered Lands, try **Auto walls** in a room with plain flooring.
