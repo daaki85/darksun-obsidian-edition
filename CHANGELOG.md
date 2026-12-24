@@ -95,7 +95,6 @@ have since taken is offered free ones as it is opened. A guard no longer named i
 around are refused. The "Goodbye." a line gets by itself is one of its eight answers (#1496). **Check area** warns of a reply the games cut, and knows the
 flags an encounter sets. **What's here** puts a sum inside a sum in brackets.
 
-<<<<<<< HEAD
 **Eight more people to question** (Shattered Lands, branch `claude/six-reshaped-talks`, Daaki's ask, after Hadra's). **Changed**: the Patriarch
 and the Matriarch of House Tsalaxa, the Old Pilot, the Druid of the isles, and Draj's bartender, Weaver, Dyer and Potter answer questions in any
 order, and a no leaves the job open. **New**: the Patriarch can be bargained up to 650 ceramic, refused or threatened; the Matriarch doubted, or
@@ -103,13 +102,12 @@ asked what she'll pay; the Pilot asked about every isle; the Druid told that his
 and the pen can be found without Ylakez. **Fixed**: a death no longer ends the Isles' story: the party can sail by the dead pilot's chart, light the lamps
 without the Old Watcher, come back into the house after the Matriarch's or her son's death and cure the boy at his bed. No ssurran raid comes once
 their young are free. Hadra, Garr and Toma know who was killed.
-=======
+
 **A fire weapon's last kill counts** (both games, branch `claude/fire-weapon-deaths`, found in Draj). **Fixed: DSCLOG, DSCLOG2**: when a weapon
 that casts a spell on a hit (the Obsidian Chatkcha +1, the Searing Blade) killed the last foe, its spell cleared the dead away before the creature's own
 script ran, so the death counted for no quest; and the fire on the body gave the kill's experience again. The dead now wait for the
 attack's end (`DEAD_HELD`), and no one dies twice. **Dev**: several of DSCLOG's sites share `FRAME_DOWN` and `FRAME_UP`, which pays for most of it (the segment
 is 48 bytes longer).
->>>>>>> origin/obsidian-edition
 
 **What's here lists every use** (the area editor, both games, branch `claude/whats-here-ingredients`, issue #1482). **Fixed**: when
 several things used on an object run the same part of a script, all are listed: six of the seven ingredients were missing at Wake of
