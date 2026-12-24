@@ -65,6 +65,9 @@ that distance as they walked: once the party has spread out again, the view goes
 Ravager mostly does so by itself). In Wake of the Ravager the most hit points stood too high by a level's share (82 for 80) while a new level's
 spells and weapons were picked. **Dev**: both helpers changed, so Dark Sun Recompiled needs new entry lists.
 
+**A short inside wall across another stays** (area editor, branch `claude/inside-wall-crossing`). **Fixed**: an **Inside wall** of seven squares
+or fewer drawn across another wall vanished: both its ends were cut back to the wall between them (#1547).
+
 **Letters, changed items and the story cross into Wake** (Wake of the Ravager, branch `claude/carry-into-wake`). **New**: a party taken across
 brings its story: a new game keeps 47 of its deeds, and a map made for Wake can ask for one (`past`) or for an item by what it
 was in Shattered Lands (`brought`). **Fixed**: the messengers' letters couldn't be read there (an older crossing's can too, once loaded), an item a
