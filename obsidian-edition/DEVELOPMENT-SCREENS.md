@@ -1890,14 +1890,16 @@ A New character counts as Okay wherever the game tests for Okay: a jump each
 
 Measured in the slave pens with the whole party walking and everything on
 (`playtest/framerate.py`, which counts DSCLOG's page flips, the steps run and
-lost, and the leader's map units while walking; playtest/logs/2026-11-08-drawing-savings.md; the features
-page's [steady pace GIF](FEATURES.md#game-speed) is from the same save):
+lost, and the leader's map units while walking; playtest/logs/2026-11-08-drawing-savings.md):
 
 | Slave pens, whole party walking, everything on | Pictures a second | Steps lost a second (of 96) | Walking, map units a second |
 |---|---|---|---|
 | 20,000 cycles, steady pace off | 18.9 | | 103 |
 | 20,000 cycles, steady pace on | 15.5 | 25 | 112 |
 | 35,000 cycles, steady pace on | 18.9 | 14 | 141 |
+
+The [steady pace GIF](PLAYING-WITH-THE-MOD.md#steady-pace), from the same save at 20,000 cycles, was filmed again on 2026-12-24.
+Its short walk took 1.33 s with steady pace off and 0.93 s with it on, more of a gain than the table's.
 
 A fixed schedule of 70 frames a second on the clock (a tick 70 units, a frame
 96) doesn't suit the game: the map draws only when something moved, about 17

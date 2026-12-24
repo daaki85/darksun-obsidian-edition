@@ -7,7 +7,7 @@
 # full) to $WORK/picpattern/WHERE-SCALE-PICTURE.png.
 # It can't disturb a play: its own display (:57, 1920x1080, so the 1280x960 window and full screen
 # fit), its own folder as C:, and DOSBox run under another name (a copy called dbpat), so the
-# kit's tools (live.py takes the newest process named dosbox; start.sh's pkill -x dosbox) and
+# kit's tools (live.py, with no $WORK/dsun.pid, takes the newest process named dosbox) and
 # other agents' never see it. Its window's class is then dbpat too.
 . "$(dirname "$0")/env.sh"
 D=$WORK/picpattern; mkdir -p "$D/c"; export DISPLAY=:57

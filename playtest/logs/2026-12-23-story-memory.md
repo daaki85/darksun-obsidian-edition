@@ -30,7 +30,7 @@ Recompiled's logs had no "no function" line.
   flag, number and long number of the game is as saved (`oldsave.py`). In Shattered Lands the Loader sets words 138 and
   190 to 193 and two bytes of its own flags on each load, as before.
 - **A new game** has all twenty long numbers clear: both programs clear them wherever they clear the flags and the words
-  (Shattered Lands 15B21h and C505Dh, Wake 181D4h and CAEEBh).
+  (Shattered Lands 1A521h and 5343Ah, Wake 1C9D4h and 57AD3h).
 - **From Shattered Lands to Wake.** The Loader's transfer of a party with the new facts set, and of one with counters, writes
   what SSI's CHARTRAN.EXE writes (`ravxfer_check.py`: 4 members, 20 chunks, the same). Neither takes any story fact along,
   old or new: Wake starts with its own story.

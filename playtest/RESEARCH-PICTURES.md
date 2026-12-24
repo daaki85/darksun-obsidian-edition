@@ -256,9 +256,10 @@ The Loader's **Picture** (plain, scanlines, tv, sharp: `launch.display_lines`) a
   window's size and any complaint of DOSBox's, and grabs the window (the whole screen for `full`)
   to `$WORK/picpattern/`. It runs on its own display (`:57`, 1920x1080, so the 1280x960 window and
   full screen fit, which `:55`'s 1024x768 can't show) and under another process name (a copy of
-  the program called `dbpat`), so it never disturbs a play: `live.py` attaches to the newest process
-  named dosbox, and `start.sh` kills every one. **A second DOSBox under its own name would be taken
-  for the game by every tool of every agent.** Its window's class is the program's name (`xdotool
+  the program called `dbpat`), so it never disturbs a play: `live.py` reads the game recorded in
+  `$WORK/dsun.pid`, but with none recorded it takes the newest process named dosbox, as some older
+  tools always do, and `picstart.sh` kills every one. **A second DOSBox still named dosbox can be
+  taken for the game.** Its window's class is the program's name (`xdotool
   search --class dbpat`).
 - **In the game: `sh picstart.sh PICTURE [SCALE] [OUT_DIR]`**, under the lock. A start of its own
   (not the kit's 320x240): `pens-after-arena` loaded with `click.py` alone, which works at any
@@ -918,8 +919,8 @@ In the final battle start grabbing the window **before** dismissing
   program ("[Errno 13] Permission denied", a message box: OK at 1000,470). A game it was attached
   to that is killed is seen within a few seconds (`Disconnected (process N has ended). Waiting for
   the game...`; logs/2026-11-19-older-loader-bugs.md).
-- **The window across a kit reload** (logs/2026-11-19-final-audit-fixes.md): `loadsave.sh` is a new DOSBox (start.sh's
-  `pkill -9 -x dosbox`; the game has no load without a restart here), so the window shows
+- **The window across a kit reload** (logs/2026-11-19-final-audit-fixes.md): `loadsave.sh` is a new DOSBox (start.sh
+  stops the one in `$WORK/dsun.pid`; the game has no load without a restart here), so the window shows
   `Disconnected (process N has ended)` for a few seconds, then attaches to the new one by itself,
   through the title and the load: no Reconnect needed (still kill start.sh's text dice log by pid,
   or two Loaders follow the game when the window's folder isn't the kit's).

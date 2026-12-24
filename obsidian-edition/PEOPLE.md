@@ -544,7 +544,7 @@ He is a 15th-level templar with 100 hit points, worth **9,000 XP**. He wields Mo
 night, and wears Moonscale and the Jaguar Helm, whose Blur makes him hard to hit. His spells are Hold Person,
 Flame Strike, Insect Plague, Ironskin, Harm, and Cure and Cause Critical Wounds. An Elite Guard, a Jaguar
 Warrior and two Moon Priests, who cast too, stand by the basin with him, and the Jaguar Warriors still alive on
-the stair and at the garden's east door join in. The Elite Guard has a steel sword and scale armor, the warriors
+the stair and at the garden's east door join in. The Elite Guard has a steel sword and scale armour, the warriors
 obsidian and leather. It is the chapter's hardest fight. In test plays of an earlier
 form of it, parties of four at levels 8 to 12, with their weapons alone, lost half to two thirds of their hit
 points, and parties of two or three lost it.
@@ -638,8 +638,9 @@ lends the room next door, which has the only bed in Draj that the party can slee
 
 - *Ylakez*: the weaver won't help any more. The way into the pyramid is still open.
 - *Cuetzal*: the yellow chest with the tally is left open by day.
-- *Izel*: her keys lie where she fell, if she had them, and her chest can be opened.
+- *Izel*: if she had the key to the captives' chains, the party takes it from her belt. Her chest can be opened by day too.
 - *Tlotipec*: his word never reaches Xicotencatl. Free the pen by the south gate first.
-- *The queen*: nobody tells how the bowl turns, and the guards stay with Maxtlixoco.
+- *The queen*: the guards stay with Maxtlixoco, and only a party with a psionicist or a preserver can turn the bowl on him,
+  unless she has already said how.
 - *The Obsidian Smith*: nobody can work the Golem's Heart.
 - *One of the captives*: the others in the same pen want nothing more from the party. In the pyramid they still run.

@@ -253,7 +253,7 @@ Worn in a hand, in this game.
 | ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | Biofeedback on its wearer while worn | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
 | ![](docs/items/silver-necklace.png) | Neck | ***Kalkin's Necklace*** | Mind Bar on its wearer while worn: 75% magic resistance against charms, holds, fear, confusion and other spells on the mind | worn by **Count Kalkin**, the guest in House Tsalaxa's villa in Draj: a thief can take it, and so can a fight ([his letter](PEOPLE.md#the-way-through-draj)) |
 | ![](docs/items/amulet-of-magic-resistance.png) | Neck | ***Amulet of Magic Resistance*** | 15% magic resistance, added to the wearer's own (as from Mind Bar); it never shatters | carried by the **greater earth elemental** in the Grey Isles' Collapsed Tunnel, dropped where it dies |
-| ![](docs/items/eternal-light-coin-necklace.png) | Neck | Eternal Light Coin (two) | a light that never runs out ([carried lights](#carried-lights)) | one in Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)); one on a skeleton half sunk in the silt of the cove on the Grey Isles' **giants' isle** |
+| ![](docs/items/eternal-light-coin-necklace.png) | Neck | ***Eternal Light Coin*** (two) | a light that never runs out ([carried lights](#carried-lights)) | one in Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)); one on a skeleton half sunk in the silt of the cove on the Grey Isles' **giants' isle** |
 | ![](docs/items/lantern-of-continual-light.png) | Lantern | ***Lantern of Continual Light*** | the coin's light, worn below the waist, so the neck stays free ([carried lights](#carried-lights)) | in the lamp keeper's trapped box near the way into the Grey Isles' **Collapsed Tunnel** |
 | ![](docs/items/lantern-of-continual-darkness.png) | Lantern | ***Lantern of Continual Darkness*** | [magical darkness](PLAYER-GUIDE.md#magical-darkness) all around its wearer, day and night: everyone in it is 4 worse to hit and 4 easier to hit, with no shots in or out and no backstabs | worn by the **false patriarch** of House Tsalaxa on the Grey Isles' Merchants' Isle, in his true form |
 | ![](docs/items/obsidian-necklace.png) | Neck | Obsidian Necklace | Disintegrate, cast from the USE screen (7 charges) | the Troop Leader |
@@ -428,7 +428,8 @@ worth taking.
 
 **What Draj's foes carry.** The Drajian Guards of the market and of Balint's stores, and the Temple Guards, carry a
 lotulis, a bow and 24 arrows, and wear leather on chest, arms and legs. The Jaguar Warriors have an obsidian long
-sword and the same leather. The Elite Guards have a metal long sword and bone scale on chest, arms and legs, and the Moon
+sword and the same leather, and the Arena Guards of the old slave pens an obsidian long sword, a bow with 24 arrows and leather
+on chest and arms. The Elite Guards have a metal long sword and bone scale on chest, arms and legs, and the Moon
 Priests a lotulis and brigandine on chest, arms and legs. Pehtucl and Balint each have an obsidian long sword, a wooden
 shield and a set of bone scale, and Count Kalkin's two guards the same with a leather helm. House Tsalaxa's guards and the hired
 knives have bone long swords and leather, the villa's half-giants two obsidian long swords each and brigandine, and Ydris an

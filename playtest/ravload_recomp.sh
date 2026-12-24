@@ -3,7 +3,7 @@
 # the Ravager with the mod) instead of DOSBox, for comparing the two. FOLDER (default $WORK/ravr) is a copy of
 # $WORK/rav (the big files linked) with the save in saves/NAME as slot 1, its sheets widened as the Loader
 # does; the program runs as the Loader starts it (--game FOLDER --cd the mod's dos folder: its patched copy,
-# DSCLOG2 and the CD on F:), its window 320x240 at 0,0, its pid in $WORK/dsun.pid, its log $WORK/dsun.log.
+# DSCLOG2 and the CD on F:), its window 330x273 (the 320x240 picture and its frame) at 0,0, its pid in $WORK/dsun.pid, its log $WORK/dsun.log.
 # Shift skips the intro, then LOAD SAVED GAME (game 159,110), the first slot (127,46), LOAD (252,47) through
 # ravclick.py (it reads the pointer in the program's memory as in DOSBox's). Kills only its own earlier
 # program ($WORK/dsun.pid). About 60 s. PT_AUDIO=FILE records its sound (raw 16-bit stereo at 49,716 Hz).

@@ -154,7 +154,7 @@ them with DSCLOG's `SPEC_GET` and `SPEC_ANY` (all three layouts). The four more
 the sequel's higher levels bring ([past 13th level](WEAPON-SPECS.md#past-13th-level))
 go in the sheet's last three bytes, +45h..+47h, five bits each (the kind + 1:
 `SPEC_MORE`, DSCLOG2's `SPEC_GET_MORE`, `game.spec_more`). The sequel's
-weapon attack routine (5CE80h) is SL's 58780h with its locals two bytes lower
+weapon attack routine (5CE80h) is SL's 5883Ah with its locals two bytes lower
 (the attacks a round `[BP-0Ah]`, the dice `[BP-10h]`, the sides `[BP-12h]`, the
 bonus `[BP-14h]`; `[BP+0Ah]` the THAC0, `[BP+10h]` the sheet, `[BP+14h]` the
 type, `[BP+16h]` above 1 a missile, as SL's). `SPEC_ATTACKS`, called from

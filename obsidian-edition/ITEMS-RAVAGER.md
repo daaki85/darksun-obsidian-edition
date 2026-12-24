@@ -278,7 +278,7 @@ and the Circlet have none, as in Shattered Lands.
 | ![](docs/items/wotr-obsidian-dagger.png) | dagger | obsidian | Weaponer | Fayina in Tyr, Thieves, Pedestrians |
 | ![](docs/items/bone-dagger.png) | dagger | bone, metal | Weaponer | ***new*** |
 | ![](docs/items/bone-short-sword.png) | short sword | bone, metal, obsidian | Weaponer, Salespersons | ***new*** (the sequel has none of its own) |
-| ![](docs/items/wotr-obsidian-longsword.png) | longsword | obsidian | Weaponer, Salespersons | Caravan Master, Thieves, Villagers, Prisoners, the halflings of Humbleton forest (Ash, Branch, Leaftop, Halla, Jumper), Irma and Greshard in El's temple, Draxans, Dhukkar, Butler, a Templar |
+| ![](docs/items/wotr-obsidian-longsword.png) | longsword | obsidian | Weaponer, Salespersons | Caravan Master, Thieves, Villagers, the halflings of Humbleton forest (Ash, Branch, Leaftop, Halla), Irma and Greshard in El's temple, Draxans, Dhukkar, Butler, a Templar |
 | ![](docs/items/wotr-metal-longsword.png) | longsword | metal | Weaponer, Salesperson, Sureshot | Alhena and Jann, Cleave, Snaggle, Soothsurg, Dodger and Strongrip in Humbleton forest, Acar, Warriors, Draxans in the crypt, Jumah, Skeleton Warriors, a Templar |
 | ![](docs/items/wotr-club.png) | club | wooden | Weaponer | Thugs, Fighters and a Templar in Kalak's pyramid |
 | ![](docs/items/wotr-bone-mace.png) | mace | bone | Weaponer | Draxans, Templars |
@@ -306,8 +306,8 @@ and the Circlet have none, as in Shattered Lands.
 | ![](docs/items/wotr-arrows.png) | arrows | wooden | the ranged weapons' stall, Sureshot | the bows' carriers |
 | ![](docs/items/wotr-sling.png) | sling | leather | the ranged weapons' stall | a Templar |
 | ![](docs/items/wotr-staff-sling.png) | staff sling | leather | the ranged weapons' stall, a Salesperson | a Templar |
-| ![](docs/items/wotr-leather-armor.png) | leather armour (chest, arms, legs) | leather | Armorer, a Salesperson | Magnolia, the halflings, Irma, Greshard, Romila, Fayina, Jann, Thieves, Thugs, Prisoners, Villagers, Merchants, Miners, Draxans |
-| ![](docs/items/wotr-ring-armor.png) | ring armour | bone | Armorer, a Salesperson | the people of Humbleton forest, Boric, Arslan, Dhukkar, Butler, VA Guards, Miners, Draxans, Templars, Gladiators |
+| ![](docs/items/wotr-leather-armor.png) | leather armour (chest, arms, legs) | leather | Armorer, a Salesperson | Magnolia, the halflings, Irma, Greshard, Romila, Fayina, Jann, Thieves, Thugs, a Fighter, Villagers, Merchants, Miners, Draxans |
+| ![](docs/items/wotr-ring-armor.png) | ring armour | bone | Armorer, a Salesperson | the people of Humbleton forest, Boric, Arslan, Dhukkar, Butler, VA Guards, Fighters, Miners, Draxans, Templars, Gladiators |
 | ![](docs/items/wotr-brigandine-armor.png) | brigandine armour | bone | Armorer | Tyrian Soldiers, Warriors, Draxans, Templars, Gladiators |
 | ![](docs/items/wotr-scale-armor.png) | scale armour | bone | Armorer | Tyrian Soldiers, Draxans, Kalaobuta, Templars |
 | ![](docs/items/wotr-chain-armor.png) | chain armour | metal | Salespersons | El, Surrakina and Tantris, Alhena, Glade, Ptar, Acar, Jumah, Keign (the game's "Leader"), Draxans, Skeleton Warriors |
