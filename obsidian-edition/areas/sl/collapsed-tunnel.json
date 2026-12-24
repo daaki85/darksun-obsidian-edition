@@ -3358,7 +3358,12 @@
               "if": [{"class": "Cleric"}, {"check": ["WIS", 0, 0]}]
             },
             {"text": "  Is it safe to go back?", "next": 11},
-            {"text": "  Someone's been bitten. Can you help?", "next": 12, "if": "Found Toma"},
+            {
+              "text": "  Someone's been bitten. Can you help?",
+              "next": 12,
+              "if": "Found Toma",
+              "unless": "Toma cured"
+            },
             {"text": "  Would you look into the Dreaming Eye?", "next": 23, "if": ["Promised", {"has": 1601}]},
             {"text": "Goodbye."}
           ],
@@ -3408,8 +3413,18 @@
             {"text": "  Who was on that sledge?", "next": 8},
             {"text": "  Who lives on the isles?", "next": 9},
             {"text": "  Is there another way across?", "next": 15, "unless": "Promised"},
-            {"text": "  Which lamp comes first?", "next": 18, "if": "Promised", "unless": "Saw the sledge"},
-            {"text": "  Which lamp comes first?", "next": 26, "if": "Saw the sledge"},
+            {
+              "text": "  Which lamp comes first?",
+              "next": 18,
+              "if": "Promised",
+              "unless": ["Saw the sledge", "Crawlway open"]
+            },
+            {
+              "text": "  Which lamp comes first?",
+              "next": 26,
+              "if": "Saw the sledge",
+              "unless": "Crawlway open"
+            },
             {"text": "  Would you look into the Dreaming Eye?", "next": 23, "if": ["Promised", {"has": 1601}]},
             {"text": "Goodbye."}
           ]
@@ -3912,6 +3927,7 @@
   "counters": {"Lamps": 160},
   "shared": {
     "Found Toma": "cliff.json",
+    "Toma cured": "druids-isle.json",
     "Brother's word": "giants-isle.json",
     "Watcher told": "giants-isle.json",
     "Gardener dead": "giants-isle.json"
