@@ -1602,11 +1602,17 @@ RECOMPILED_LOG_NOISE = ("[resume]", "[port]", "[sb]", "(more lines like the last
 RECOMPILED_LOG_LINES = 150
 
 
+def recompiled_data(program: str) -> str:
+    """The folder the recompiled PROGRAM keeps its log and its builds in: the data folder it was started with, which
+    it passes on to the Loader (RecompLauncher's, or --data), else its own."""
+    return os.environ.get("RECOMPLAUNCHER_DATA") or os.path.dirname(os.path.abspath(program))
+
+
 def recompiled_log_tail(program: str, since: float) -> Optional[str]:
     """The last lines of PROGRAM's dsun.log, if it was written since SINCE (the run that just
     ended: the next start renames it dsun-previous.log, and two more starts lose it), without its
     noise; None if there is none."""
-    path = os.path.join(os.path.dirname(os.path.abspath(program)), RECOMPILED_LOG)
+    path = os.path.join(recompiled_data(program), RECOMPILED_LOG)
     try:
         if os.path.getmtime(path) < since - 1:
             return None
@@ -1643,12 +1649,12 @@ def recompiled_build_line(program: Optional[str], since: float = 0.0, now: Optio
     """What Dark Sun Recompiled's first-start build is doing, for the Loader's status line while the
     game can't be connected to yet (Daaki 2026-12-15: a red "can't find DOSBox guest RAM" all through a
     build looked like a fault); None when no build is running. The builder (darksun-recompiled's
-    tools/build_game.py) writes build/<tag>/progress.json beside the program every two seconds."""
+    tools/build_game.py) writes build/<tag>/progress.json in the program's data folder every two seconds."""
     if not program:
         return None
     now = time.time() if now is None else now
     # (the folder escaped: only the tag is a pattern; "Dark Sun [GOG]" is a folder, not a character class)
-    root = glob.escape(os.path.join(os.path.dirname(os.path.abspath(program)), "build"))
+    root = glob.escape(os.path.join(recompiled_data(program), "build"))
     newest = None
     for path in (os.path.join(root, "*", "progress.json"), os.path.join(root, "previous", "*", "progress.json")):
         for name in glob.glob(path):

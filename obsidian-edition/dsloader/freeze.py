@@ -528,7 +528,7 @@ def _program_log(program: Optional[str], since: float) -> Optional[str]:
     tail = launch.recompiled_log_tail(program, since)
     if tail is not None:
         return tail
-    path = os.path.join(os.path.dirname(os.path.abspath(program)), launch.RECOMPILED_LOG)
+    path = os.path.join(launch.recompiled_data(program), launch.RECOMPILED_LOG)
     try:
         written = os.path.getmtime(path)
     except OSError:
@@ -557,7 +557,7 @@ def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
     logs = [launch.SETTINGS]
     program = _program(settings, recompiled)
     if program:
-        here = os.path.dirname(os.path.abspath(program))
+        here = launch.recompiled_data(program)
         logs += [os.path.join(here, launch.RECOMPILED_LOG), os.path.join(here, "dsun-previous.log")]
     logs += [launch.DBX_LOG, os.path.join(launch.HERE, "play.log")]
     # (the saves where the running game has them: a game seen in memory (SEQUEL known) by the engine its
