@@ -15,7 +15,9 @@ than the cliffs: [40, 22, 3, 28].
 "land" and "low" are the four tiles of a repeating ground, in reading order. "ramp" lists colours of the
 layout's palette, dark to light, for the kit's rock. The kit (art/grey-isles/recast/NAME.json) holds no picture:
 "rock" is the first and last of the source's rock colours, "low" the colours only its low ground has, and "land"
-and "walls" are our own stencils, a bit for each pixel where the plain ground above the cliff shows.
+and "walls" are our own stencils, a bit for each pixel where the plain ground above the cliff shows. "edges" are wall
+pictures we drew ourselves, by number from 101: a letter for each pixel, "a" the darkest rock, "." clear. 101 and 102
+are the left and right half of a crown for the top of a cliff's end that stands in open ground.
 
 Area 31's ruined brick walls are the kit "ruins". Its "rock" lists the brick's colours in steps from dark to light,
 and its "shade" stencils show where the wall shades the ground: there "low" is the four tiles of shaded ground. Without "low" the
@@ -145,6 +147,28 @@ class Recast:
 
     def wall(self, picture, chunk):
         return self.paint(art.decode_frame(chunk)[2], self.kit["walls"].get(picture), 0)
+
+
+def wall_picture(stock, area, number):
+    """An area's wall picture: 1 to 31 the game's own, from 101 on the crowns we drew for the cliff kit."""
+    if number > 31:
+        return edge(area, number)
+    chunk = stock.scripts.get(("WALL", area*100 + number - 1)) if number > 0 else None
+    if chunk is None:
+        raise ValueError(f"Area {area} has no wall picture {number}")
+    return chunk
+
+
+def edge(area, number):
+    """One of our own edges, in the colours of the kit's area. The game only ever ends this rock against a rim, so
+    it has no picture for an end that stands in open ground: these cover the straight cut there."""
+    cliffs = kit("cliffs")
+    steps = cliffs["edges"].get(str(number)) if area == cliffs["area"] else None
+    if not steps:
+        raise ValueError(f"Area {area} has no wall picture {number}")
+    first = cliffs["rock"][0]
+    colours = [None if c == "." else first + ord(c) - ord("a") for c in steps]
+    return icons.encode([colours[i:i+SIDE] for i in range(0, len(colours), SIDE)])
 
 
 def key(game, name):
