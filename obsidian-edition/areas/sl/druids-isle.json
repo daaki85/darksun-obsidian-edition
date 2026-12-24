@@ -6531,7 +6531,7 @@
           ]
         },
         {
-          "text": "Alive.... Don't mind me, it's only the smoke. His mother would never need me for a fever. It has to be a shapechanger's bite! Then there's one in that house!",
+          "text": "Alive.... Don't mind me, it's only the smoke. His mother can pay a healer for a fever. She'd only need me for a shapechanger's bite! Then there's one in that house!",
           "actions": [{"set": "Told about the boy"}],
           "answers": [
             {
@@ -6563,7 +6563,7 @@
           ]
         },
         {
-          "text": "Dead.... That sounds like a shapechanger's bite. I know the cure for that! And I was here all this time, talking to the trees.",
+          "text": "Dead.... It must have been a shapechanger's bite. No healer in that house would know the cure, but I do! And I was here all this time, talking to the trees.",
           "actions": [{"set": "Told about the boy"}, {"set": "Told the boy died"}],
           "answers": [
             {

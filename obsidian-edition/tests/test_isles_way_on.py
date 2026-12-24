@@ -154,7 +154,11 @@ class WayOn(unittest.TestCase):
             alone, = lamp["else"]
             self.assertEqual((alone["when"]["if"], alone["when"]["unless"]), ("Watcher dead", ["Promised", "Crawlway open"]))
             self.assertEqual(alone["when"]["actions"], lamp["actions"])
-        self.assertIn("Five others still glow", str(person(tunnel, "Old Watcher")["killed"]))
+        # (a party that has promised him may have lit some of them)
+        last = person(tunnel, "Old Watcher")["killed"]["actions"][1]["when"]["actions"][0]["when"]
+        self.assertEqual(last["if"], "Promised")
+        self.assertNotIn("waiting", str(last["actions"]))
+        self.assertIn("Five others still glow", str(last["else"]))
 
     def test_the_boy_gets_the_cure_at_his_bed_when_his_mother_is_dead(self):
         talk = person(layout("tsalaxa-outpost.json"), "Heir")["talk"]

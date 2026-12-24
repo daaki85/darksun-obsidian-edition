@@ -643,7 +643,7 @@ class Crossing(unittest.TestCase):
                           if name not in isle["flags"]} | {name: isle["flags"][name] for name in (
                              "Raid fought", "Heard the raider", "Patriarch unmasked", "Hall called", "Signet given",
                              "Saw a false face", "Let in", "Daughter called", "Pilot dead", "Asked too much",
-                             "Caught him out", "Dared", "Mourned her son")})
+                             "Caught him out", "Dared", "Mourned her son", "Told her he is dead")})
         # The owner must be required (built or left out with it) and the name not one of this map's own.
         with self.assertRaisesRegex(ValueError, "required layouts"):
             areastory.shared_flags("sl", dict(isle, requires=["collapsed-tunnel.json"]))

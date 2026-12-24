@@ -238,6 +238,11 @@ class Matriarch(unittest.TestCase):
         self.assertIn("He heard you come in", self.say(party, "What is it?", "What's making him sick?", "Who is he?", "Your husband isn't his father?", "Why tell us?",
                                                     "The Druid is dead."))
         self.assertLessEqual({"Plea heard", "Let in"}, party.flags)  # (heard, and never asked again)
+        late = Party({"Plea heard", "Asked for the Druid", "Let in", "Druid dead"}, {"cure"})
+        self.assertIn("the scales come back", self.say(late, "The Druid's dead, so the cure won't last."))
+        self.assertIn("you came to sell me silk", self.say(late))
+        late.flags |= {"Saw a false face"}
+        self.assertIn("I am not mad", self.say(late, "Something's been stealing people's faces."))
 
     def test_no_thanks_for_those_who_killed_her_child(self):
         for dead in ("Heir dead", "Daughter dead"):

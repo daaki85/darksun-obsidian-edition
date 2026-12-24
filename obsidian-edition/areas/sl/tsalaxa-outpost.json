@@ -3473,8 +3473,8 @@
           "if": {"has": {"item": "cure"}},
           "unless": ["Heir cured", "Heir dead", "Druid dead"],
           "answers": [
-            {"text": "  Give this to your son.", "next": 71, "if": {"has": {"item": "cure"}}},
-            {"text": "  What will you give us for it?", "next": 70},
+            {"text": "  Give this to your son.", "next": 74, "if": {"has": {"item": "cure"}}},
+            {"text": "  What will you give us for it?", "next": 73},
             {"text": "Not yet. Goodbye."}
           ]
         },
@@ -3483,12 +3483,12 @@
           "if": "Heir cured",
           "unless": "Debt named",
           "answers": [
-            {"text": "  Free your slaves.", "next": 78, "unless": ["Pens freed", "Young dead"]},
-            {"text": "  Free your slaves.", "next": 80, "if": "Pens freed"},
-            {"text": "  Free your slaves.", "next": 80, "if": "Young dead", "unless": "Pens freed"},
-            {"text": "  Two thousand ceramic.", "next": 81},
-            {"text": "  Five thousand ceramic.", "next": 77},
-            {"text": "  Nothing. Keep it.", "next": 82},
+            {"text": "  Free your slaves.", "next": 81, "unless": ["Pens freed", "Young dead"]},
+            {"text": "  Free your slaves.", "next": 83, "if": "Pens freed"},
+            {"text": "  Free your slaves.", "next": 83, "if": "Young dead", "unless": "Pens freed"},
+            {"text": "  Two thousand ceramic.", "next": 84},
+            {"text": "  Five thousand ceramic.", "next": 80},
+            {"text": "  Nothing. Keep it.", "next": 85},
             {"text": "Goodbye."}
           ]
         },
@@ -3496,19 +3496,19 @@
           "text": "One thing in this house is still yours. Take it, and we are done.",
           "if": ["Pact", "Heir dead"],
           "unless": "Ironbulwark given",
-          "answers": [{"text": "  What is it?", "next": 110}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What is it?", "next": 113}, {"text": "Goodbye."}]
         },
         {
           "text": "One thing in this house is still yours. Take it with you when you go.",
           "if": ["Pact", "Daughter dead"],
           "unless": "Ironbulwark given",
-          "answers": [{"text": "  What is it?", "next": 110}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What is it?", "next": 113}, {"text": "Goodbye."}]
         },
         {
           "text": "You left too soon. One thing in this house is still yours.",
           "if": "Pact",
           "unless": "Ironbulwark given",
-          "answers": [{"text": "  What is it?", "next": 109}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What is it?", "next": 112}, {"text": "Goodbye."}]
         },
         {
           "text": "The pens are empty, and they will stay empty. You owe me a daughter. Help me save my son.",
@@ -3517,37 +3517,37 @@
           "answers": [
             {
               "text": "  What's wrong with him?",
-              "next": 44,
+              "next": 47,
               "unless": ["Plea heard", "Asked for the Druid", "Heir cured", "Heir dead"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 61,
+              "next": 64,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Druid dead", "Flower wanted", "Pilot dead"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 62,
+              "next": 65,
               "if": ["Asked for the Druid", "Pilot dead"],
               "unless": ["Plea heard", "Druid dead", "Flower wanted"]
             },
             {
               "text": "  We've met the Druid. He needs a flower.",
-              "next": 65,
+              "next": 68,
               "if": ["Asked for the Druid", "Flower wanted"],
               "unless": ["Plea heard", "Cure brewed", "Druid dead"],
               "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
             },
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  The Druid needs a flower for the cure.",
-              "next": 65,
+              "next": 68,
               "if": ["Flower wanted", "Plea heard"],
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
@@ -3566,28 +3566,28 @@
           "text": "The pens are empty, and they will stay empty. You are welcome in this house.",
           "if": "Pact",
           "answers": [
-            {"text": "  What will Draj say about the pens?", "next": 111, "if": "Pact"},
-            {"text": "  How is your daughter?", "next": 112, "if": "Pact", "unless": "Daughter dead"},
+            {"text": "  What will Draj say about the pens?", "next": 114, "if": "Pact"},
+            {"text": "  How is your daughter?", "next": 115, "if": "Pact", "unless": "Daughter dead"},
             {
               "text": "  What will you do now?",
-              "next": 100,
+              "next": 103,
               "unless": ["Asked for the Druid", "Plea heard", "Heir dead"]
             },
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  The Druid needs a flower for the cure.",
-              "next": 65,
+              "next": 68,
               "if": ["Flower wanted", "Plea heard"],
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
@@ -3599,8 +3599,8 @@
           "if": "Ruler fallen",
           "unless": "Told of the ruler",
           "answers": [
-            {"text": "  It's dead. We found your husband's bones.", "next": 94, "if": "True bones"},
-            {"text": "  It's dead. We never found your husband.", "next": 94, "unless": "True bones"},
+            {"text": "  It's dead. We found your husband's bones.", "next": 97, "if": "True bones"},
+            {"text": "  It's dead. We never found your husband.", "next": 97, "unless": "True bones"},
             {"text": "Goodbye."}
           ]
         },
@@ -3609,33 +3609,33 @@
           "if": "Ruler fallen",
           "unless": "Shaman dead",
           "answers": [
-            {"text": "  Swear you'll take no more of them.", "next": 105},
-            {"text": "  Hire her hunters, and pay them.", "next": 104},
+            {"text": "  Swear you'll take no more of them.", "next": 108},
+            {"text": "  Hire her hunters, and pay them.", "next": 107},
             {
               "text": "  Ask her. She's standing right there.",
-              "next": 105,
+              "next": 108,
               "actions": [
                 {
                   "message": "'No more cages,' the shaman says. 'Swear it on something you would weep to lose.'"
                 }
               ]
             },
-            {"text": "  What about the ones you already sold?", "next": 103},
+            {"text": "  What about the ones you already sold?", "next": 106},
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  The Druid needs a flower for the cure.",
-              "next": 65,
+              "next": 68,
               "if": ["Flower wanted", "Plea heard"],
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
@@ -3648,37 +3648,37 @@
           "answers": [
             {
               "text": "  What will you do now?",
-              "next": 100,
+              "next": 103,
               "unless": ["Asked for the Druid", "Plea heard", "Heir dead"]
             },
-            {"text": "  What will you do now?", "next": 101, "if": "Plea heard"},
+            {"text": "  What will you do now?", "next": 104, "if": "Plea heard"},
             {
               "text": "  What will you do now?",
-              "next": 101,
+              "next": 104,
               "if": "Asked for the Druid",
               "unless": "Plea heard"
             },
             {
               "text": "  What will you do now?",
-              "next": 101,
+              "next": 104,
               "if": "Heir dead",
               "unless": ["Asked for the Druid", "Plea heard"]
             },
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  The Druid needs a flower for the cure.",
-              "next": 65,
+              "next": 68,
               "if": ["Flower wanted", "Plea heard"],
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
@@ -3710,32 +3710,32 @@
           "answers": [
             {
               "text": "  We'll find the Druid.",
-              "next": 61,
+              "next": 64,
               "unless": ["Druid dead", "Flower wanted", "Pilot dead"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 62,
+              "next": 65,
               "if": "Pilot dead",
               "unless": ["Druid dead", "Flower wanted"]
             },
             {
               "text": "  We've met the Druid. He needs a flower.",
-              "next": 65,
+              "next": 68,
               "if": ["Asked for the Druid", "Flower wanted"],
               "unless": ["Plea heard", "Cure brewed", "Druid dead"],
               "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
             },
             {
               "text": "  The Druid is dead.",
-              "next": 67,
+              "next": 70,
               "if": "Druid dead",
-              "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
+              "actions": [{"set": "Plea heard"}, {"set": "Let in"}, {"set": "Told her he is dead"}]
             },
-            {"text": "  What will you pay us?", "next": 56, "unless": "Druid dead"},
-            {"text": "  Why should we believe you?", "next": 51},
-            {"text": "  You stole a child?", "next": 50},
-            {"text": "  We can't help you.", "next": 60},
+            {"text": "  What will you pay us?", "next": 59, "unless": "Druid dead"},
+            {"text": "  Why should we believe you?", "next": 54},
+            {"text": "  You stole a child?", "next": 53},
+            {"text": "  We can't help you.", "next": 63},
             {"text": "Goodbye."}
           ]
         },
@@ -3744,35 +3744,61 @@
           "if": "Signet given",
           "unless": ["Plea heard", "Heir dead"],
           "answers": [
-            {"text": "  What is it?", "next": 44},
-            {"text": "  Where did that thing come from?", "next": 90, "unless": "Pilot dead"},
-            {"text": "  Where did that thing come from?", "next": 92, "if": "Pilot dead"},
+            {"text": "  What is it?", "next": 47},
+            {"text": "  Where did that thing come from?", "next": 93, "unless": "Pilot dead"},
+            {"text": "  Where did that thing come from?", "next": 95, "if": "Pilot dead"},
             {"text": "Goodbye."}
           ]
         },
         {
-          "text": "Do not speak to me of my dead. Find where that thing in the hall came from. I want nothing else from you.",
-          "if": ["Signet given", "Heir dead"],
+          "text": "Do not speak to me of my children. Find where that thing in the hall came from. I want nothing else from you.",
+          "if": ["Signet given", "Heir dead", "Daughter dead"],
           "answers": [
             {
               "text": "  Where do we look?",
-              "next": 90,
+              "next": 93,
               "if": "Signet given",
               "unless": ["Ruler fallen", "Pilot dead"]
             },
             {
               "text": "  Where do we look?",
-              "next": 92,
+              "next": 95,
               "if": ["Signet given", "Pilot dead"],
               "unless": "Ruler fallen"
             },
             {
               "text": "  You lived with a false husband for a year?",
-              "next": 93,
+              "next": 96,
               "if": "Signet given",
               "unless": "Ruler fallen"
             },
-            {"text": "  We're sorry.", "next": 69},
+            {"text": "  We're sorry.", "next": 72},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Do not speak to me of my son. Find where that thing in the hall came from. I want nothing else from you.",
+          "if": ["Signet given", "Heir dead"],
+          "answers": [
+            {
+              "text": "  Where do we look?",
+              "next": 93,
+              "if": "Signet given",
+              "unless": ["Ruler fallen", "Pilot dead"]
+            },
+            {
+              "text": "  Where do we look?",
+              "next": 95,
+              "if": ["Signet given", "Pilot dead"],
+              "unless": "Ruler fallen"
+            },
+            {
+              "text": "  You lived with a false husband for a year?",
+              "next": 96,
+              "if": "Signet given",
+              "unless": "Ruler fallen"
+            },
+            {"text": "  We're sorry.", "next": 72},
             {"text": "Goodbye."}
           ]
         },
@@ -3782,37 +3808,37 @@
           "answers": [
             {
               "text": "  Not yet. Where do we look?",
-              "next": 90,
+              "next": 93,
               "if": "Signet given",
               "unless": ["Ruler fallen", "Pilot dead"]
             },
             {
               "text": "  Not yet. Where do we look?",
-              "next": 92,
+              "next": 95,
               "if": ["Signet given", "Pilot dead"],
               "unless": "Ruler fallen"
             },
             {
               "text": "  You lived with a false husband for a year?",
-              "next": 93,
+              "next": 96,
               "if": "Signet given",
               "unless": "Ruler fallen"
             },
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  The Druid needs a flower for the cure.",
-              "next": 65,
+              "next": 68,
               "if": ["Flower wanted", "Plea heard"],
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
@@ -3826,18 +3852,18 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
-            {"text": "  We're ready for the hall.", "next": 26, "if": "Hall called"},
+            {"text": "  We're ready for the hall.", "next": 27, "if": "Hall called"},
             {
               "text": "  Why don't you call the guards?",
-              "next": 68,
+              "next": 71,
               "if": "Pens freed",
               "unless": ["Plea heard", "Hall called", "Patriarch unmasked"]
             },
-            {"text": "  We're sorry.", "next": 69},
+            {"text": "  We're sorry.", "next": 72},
             {"text": "Goodbye."}
           ]
         },
@@ -3848,18 +3874,18 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
-            {"text": "  We're ready for the hall.", "next": 26, "if": "Hall called"},
+            {"text": "  We're ready for the hall.", "next": 27, "if": "Hall called"},
             {
               "text": "  Why don't you call the guards?",
-              "next": 68,
+              "next": 71,
               "if": "Pens freed",
               "unless": ["Plea heard", "Hall called", "Patriarch unmasked"]
             },
-            {"text": "  We're sorry.", "next": 69},
+            {"text": "  We're sorry.", "next": 72},
             {"text": "Goodbye."}
           ]
         },
@@ -3867,8 +3893,8 @@
           "text": "Go down to the hall. I will follow you.",
           "if": "Hall called",
           "answers": [
-            {"text": "  What should we do there?", "next": 88},
-            {"text": "  What if you're wrong?", "next": 89},
+            {"text": "  What should we do there?", "next": 91},
+            {"text": "  What if you're wrong?", "next": 92},
             {"text": "Goodbye."}
           ]
         },
@@ -3878,18 +3904,18 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
-            {"text": "  Are you sorry you let him go?", "next": 84},
-            {"text": "  What did you tell your husband?", "next": 85, "unless": "Patriarch unmasked"},
+            {"text": "  Are you sorry you let him go?", "next": 87},
+            {"text": "  What did you tell your husband?", "next": 88, "unless": "Patriarch unmasked"},
             {"text": "Goodbye."}
           ]
         },
@@ -3899,20 +3925,38 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
-            {"text": "  Are you sorry you let him go?", "next": 84},
-            {"text": "  What did you tell your husband?", "next": 85, "unless": "Patriarch unmasked"},
+            {"text": "  Are you sorry you let him go?", "next": 87},
+            {"text": "  What did you tell your husband?", "next": 88, "unless": "Patriarch unmasked"},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "text": "I have not told my son that there will be no cure. He thinks that you came to sell me silk.",
+          "if": ["Plea heard", "Druid dead", "Told her he is dead", "Saw a false face"],
+          "unless": ["Hall called", "Patriarch unmasked"],
+          "answers": [
+            {
+              "text": "  Something's been stealing people's faces.",
+              "next": 89,
+              "if": "Saw a false face",
+              "unless": ["Hall called", "Patriarch unmasked"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I have not told my son that there will be no cure. He thinks that you came to sell me silk.",
+          "if": ["Plea heard", "Druid dead", "Told her he is dead"]
         },
         {
           "text": "My son gets worse every night, and still nobody has cured him. What have you come for?",
@@ -3920,16 +3964,23 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
-              "text": "  The Druid's dead. The cure won't last.",
-              "next": 66,
-              "if": [{"has": {"item": "cure"}}, "Druid dead"]
+              "text": "  The Druid's dead, so the cure won't last.",
+              "next": 69,
+              "if": [{"has": {"item": "cure"}}, "Druid dead"],
+              "unless": "Told her he is dead",
+              "actions": [{"set": "Told her he is dead"}]
             },
-            {"text": "  The Druid is dead. We're sorry.", "next": 67},
+            {
+              "text": "  The Druid is dead. We're sorry.",
+              "next": 70,
+              "unless": "Told her he is dead",
+              "actions": [{"set": "Told her he is dead"}]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -3939,25 +3990,25 @@
           "answers": [
             {
               "text": "  The Druid needs a flower for the cure.",
-              "next": 65,
+              "next": 68,
               "if": ["Flower wanted", "Plea heard"],
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  What will you pay us?",
-              "next": 56,
+              "next": 59,
               "if": "Plea heard",
               "unless": ["Druid dead", "Heir cured", "Heir dead"]
             },
@@ -3970,21 +4021,21 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
-            {"text": "  Where is the Druid?", "next": 61, "unless": "Pilot dead"},
-            {"text": "  Where is the Druid?", "next": 62, "if": "Pilot dead"},
+            {"text": "  Where is the Druid?", "next": 64, "unless": "Pilot dead"},
+            {"text": "  Where is the Druid?", "next": 65, "if": "Pilot dead"},
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  What will you pay us?",
-              "next": 56,
+              "next": 59,
               "if": "Plea heard",
               "unless": ["Druid dead", "Heir cured", "Heir dead"]
             },
@@ -4000,8 +4051,8 @@
           "text": "I have one child left. That is the only reason you are still alive. Listen to me.",
           "if": "Daughter dead",
           "answers": [
-            {"text": "  What do you want?", "next": 44},
-            {"text": "  We never meant to hurt your daughter.", "next": 43},
+            {"text": "  What do you want?", "next": 47},
+            {"text": "  We never meant to hurt your daughter.", "next": 46},
             {"text": "Goodbye."}
           ]
         },
@@ -4009,8 +4060,8 @@
           "text": "My husband's guards are looking for you. Get in here, quickly!",
           "if": "Pens freed",
           "answers": [
-            {"text": "  What do you want?", "next": 44},
-            {"text": "  Is this about the cages?", "next": 42},
+            {"text": "  What do you want?", "next": 47},
+            {"text": "  Is this about the cages?", "next": 45},
             {"text": "Goodbye."}
           ]
         },
@@ -4018,8 +4069,8 @@
           "text": "Come in, and close the door. My husband must not hear this.",
           "if": "Kept the secret",
           "answers": [
-            {"text": "  What is it?", "next": 44},
-            {"text": "  Is this about the cages?", "next": 42},
+            {"text": "  What is it?", "next": 47},
+            {"text": "  Is this about the cages?", "next": 45},
             {"text": "Goodbye."}
           ]
         },
@@ -4028,103 +4079,103 @@
           "if": "Refused his money",
           "unless": ["Kept the secret", "Patriarch unmasked"],
           "answers": [
-            {"text": "  What do you want?", "next": 44},
-            {"text": "  Is this about the cages?", "next": 42},
+            {"text": "  What do you want?", "next": 47},
+            {"text": "  Is this about the cages?", "next": 45},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "If my husband hired you, do his work, and stay out of these rooms.",
           "answers": [
-            {"text": "  Who are you?", "next": 38},
-            {"text": "  We've seen what's in your cellar.", "next": 39, "if": "Saw the pens"},
-            {"text": "  We go where we like.", "next": 41},
+            {"text": "  Who are you?", "next": 41},
+            {"text": "  We've seen what's in your cellar.", "next": 42, "if": "Saw the pens"},
+            {"text": "  We go where we like.", "next": 44},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "His wife. That is all you need to know.",
           "answers": [
-            {"text": "  We've seen what's in your cellar.", "next": 39, "if": "Saw the pens"},
-            {"text": "  We go where we like.", "next": 41},
+            {"text": "  We've seen what's in your cellar.", "next": 42, "if": "Saw the pens"},
+            {"text": "  We go where we like.", "next": 44},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Then tell my husband. He pays people to forget what they have seen.",
-          "answers": [{"text": "  And you let him keep children caged?", "next": 40}, {"text": "Goodbye."}]
+          "answers": [{"text": "  And you let him keep children caged?", "next": 43}, {"text": "Goodbye."}]
         },
         {"text": "I live in this house, and so do my children. Now go."},
         {"text": "You go where I let you. Out!"},
         {
           "text": "No. I know what this house sells, and I live with it. It is about my son.",
-          "answers": [{"text": "  What's wrong with him?", "next": 44}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What's wrong with him?", "next": 47}, {"text": "Goodbye."}]
         },
         {
           "text": "Do not speak of her. I have a son to think of.",
-          "answers": [{"text": "  What's wrong with him?", "next": 44}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What's wrong with him?", "next": 47}, {"text": "Goodbye."}]
         },
         {
           "text": "My son is sick. Gray scales grow on his arm, more every night. And the fever will not break.",
           "answers": [
-            {"text": "  What's making him sick?", "next": 46},
-            {"text": "  Can't a healer help him?", "next": 45},
+            {"text": "  What's making him sick?", "next": 49},
+            {"text": "  Can't a healer help him?", "next": 48},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "I have paid three. One bled him, one gave him roots, and one would not touch him.",
-          "answers": [{"text": "  What's making him sick?", "next": 46}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What's making him sick?", "next": 49}, {"text": "Goodbye."}]
         },
         {
           "text": "I do not know. There is a man who might, but I cannot ask him.",
           "answers": [
-            {"text": "  Who is he?", "next": 47},
-            {"text": "  Why can't you ask him?", "next": 47},
+            {"text": "  Who is he?", "next": 50},
+            {"text": "  Why can't you ask him?", "next": 50},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "He is the Druid of these isles, and my son's real father.",
           "answers": [
-            {"text": "  Your husband isn't his father?", "next": 48},
-            {"text": "  Then go and ask him.", "next": 49},
+            {"text": "  Your husband isn't his father?", "next": 51},
+            {"text": "  Then go and ask him.", "next": 52},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "No. One night I picked up the baby and walked out on the Druid.",
           "answers": [
-            {"text": "  Why tell us?", "next": 55, "if": "Daughter dead", "unless": "Asked for the Druid"},
+            {"text": "  Why tell us?", "next": 58, "if": "Daughter dead", "unless": "Asked for the Druid"},
             {
               "text": "  Why tell us?",
-              "next": 55,
+              "next": 58,
               "if": "Patriarch unmasked",
               "unless": ["Asked for the Druid", "Daughter dead"]
             },
             {
               "text": "  Why tell us?",
-              "next": 54,
+              "next": 57,
               "if": "Pens freed",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked"]
             },
             {
               "text": "  Why tell us?",
-              "next": 52,
+              "next": 55,
               "if": "Kept the secret",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked", "Pens freed"]
             },
             {
               "text": "  Why tell us?",
-              "next": 53,
+              "next": 56,
               "if": "Refused his money",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked", "Pens freed", "Kept the secret"]
             },
-            {"text": "  You stole a child?", "next": 50},
-            {"text": "  Why should we believe you?", "next": 51, "unless": "Plea heard"},
+            {"text": "  You stole a child?", "next": 53},
+            {"text": "  Why should we believe you?", "next": 54, "unless": "Plea heard"},
             {
               "text": "  What if we tell your husband?",
-              "next": 59,
+              "next": 62,
               "unless": ["Asked for the Druid", "Patriarch unmasked"],
               "actions": [{"set": "Dared"}]
             },
@@ -4134,36 +4185,36 @@
         {
           "text": "He would not take a cup of water from me. I took the boy from him when he was a baby.",
           "answers": [
-            {"text": "  Why tell us?", "next": 55, "if": "Daughter dead", "unless": "Asked for the Druid"},
+            {"text": "  Why tell us?", "next": 58, "if": "Daughter dead", "unless": "Asked for the Druid"},
             {
               "text": "  Why tell us?",
-              "next": 55,
+              "next": 58,
               "if": "Patriarch unmasked",
               "unless": ["Asked for the Druid", "Daughter dead"]
             },
             {
               "text": "  Why tell us?",
-              "next": 54,
+              "next": 57,
               "if": "Pens freed",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked"]
             },
             {
               "text": "  Why tell us?",
-              "next": 52,
+              "next": 55,
               "if": "Kept the secret",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked", "Pens freed"]
             },
             {
               "text": "  Why tell us?",
-              "next": 53,
+              "next": 56,
               "if": "Refused his money",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked", "Pens freed", "Kept the secret"]
             },
-            {"text": "  You stole a child?", "next": 50},
-            {"text": "  Why should we believe you?", "next": 51, "unless": "Plea heard"},
+            {"text": "  You stole a child?", "next": 53},
+            {"text": "  Why should we believe you?", "next": 54, "unless": "Plea heard"},
             {
               "text": "  What if we tell your husband?",
-              "next": 59,
+              "next": 62,
               "unless": ["Asked for the Druid", "Patriarch unmasked"],
               "actions": [{"set": "Dared"}]
             },
@@ -4173,139 +4224,139 @@
         {
           "text": "He is my son. I was not going to raise him in a hut, on boiled leaves.",
           "answers": [
-            {"text": "  Why tell us?", "next": 55, "if": "Daughter dead", "unless": "Asked for the Druid"},
+            {"text": "  Why tell us?", "next": 58, "if": "Daughter dead", "unless": "Asked for the Druid"},
             {
               "text": "  Why tell us?",
-              "next": 55,
+              "next": 58,
               "if": "Patriarch unmasked",
               "unless": ["Asked for the Druid", "Daughter dead"]
             },
             {
               "text": "  Why tell us?",
-              "next": 54,
+              "next": 57,
               "if": "Pens freed",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked"]
             },
             {
               "text": "  Why tell us?",
-              "next": 52,
+              "next": 55,
               "if": "Kept the secret",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked", "Pens freed"]
             },
             {
               "text": "  Why tell us?",
-              "next": 53,
+              "next": 56,
               "if": "Refused his money",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked", "Pens freed", "Kept the secret"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 61,
+              "next": 64,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Druid dead", "Flower wanted", "Pilot dead"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 62,
+              "next": 65,
               "if": ["Asked for the Druid", "Pilot dead"],
               "unless": ["Plea heard", "Druid dead", "Flower wanted"]
             },
             {
               "text": "  We've met the Druid. He needs a flower.",
-              "next": 65,
+              "next": 68,
               "if": ["Asked for the Druid", "Flower wanted"],
               "unless": ["Plea heard", "Cure brewed", "Druid dead"],
               "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
             },
             {
               "text": "  The Druid is dead.",
-              "next": 67,
+              "next": 70,
               "if": ["Asked for the Druid", "Druid dead"],
               "unless": "Plea heard",
-              "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
+              "actions": [{"set": "Plea heard"}, {"set": "Let in"}, {"set": "Told her he is dead"}]
             },
             {
               "text": "  What will you pay us?",
-              "next": 56,
+              "next": 59,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Druid dead"]
             },
-            {"text": "  Why should we believe you?", "next": 51, "unless": "Plea heard"},
-            {"text": "  Then you had this coming.", "next": 58, "unless": "Plea heard"},
-            {"text": "  We can't help you.", "next": 60, "if": "Asked for the Druid", "unless": "Plea heard"},
+            {"text": "  Why should we believe you?", "next": 54, "unless": "Plea heard"},
+            {"text": "  Then you had this coming.", "next": 61, "unless": "Plea heard"},
+            {"text": "  We can't help you.", "next": 63, "if": "Asked for the Druid", "unless": "Plea heard"},
             {
               "text": "  What if we tell your husband?",
-              "next": 59,
+              "next": 62,
               "unless": ["Asked for the Druid", "Patriarch unmasked"],
               "actions": [{"set": "Dared"}]
             },
-            {"text": "  What will you pay us?", "next": 56, "if": "Plea heard", "unless": "Druid dead"},
-            {"text": "  How is your son?", "next": 64, "if": "Plea heard"},
+            {"text": "  What will you pay us?", "next": 59, "if": "Plea heard", "unless": "Druid dead"},
+            {"text": "  How is your son?", "next": 67, "if": "Plea heard"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Go and look at his arm. He is in the last room, past my daughter's. He will beg you not to look.",
           "answers": [
-            {"text": "  Why tell us?", "next": 55, "if": "Daughter dead", "unless": "Asked for the Druid"},
+            {"text": "  Why tell us?", "next": 58, "if": "Daughter dead", "unless": "Asked for the Druid"},
             {
               "text": "  Why tell us?",
-              "next": 55,
+              "next": 58,
               "if": "Patriarch unmasked",
               "unless": ["Asked for the Druid", "Daughter dead"]
             },
             {
               "text": "  Why tell us?",
-              "next": 54,
+              "next": 57,
               "if": "Pens freed",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked"]
             },
             {
               "text": "  Why tell us?",
-              "next": 52,
+              "next": 55,
               "if": "Kept the secret",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked", "Pens freed"]
             },
             {
               "text": "  Why tell us?",
-              "next": 53,
+              "next": 56,
               "if": "Refused his money",
               "unless": ["Asked for the Druid", "Daughter dead", "Patriarch unmasked", "Pens freed", "Kept the secret"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 61,
+              "next": 64,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Druid dead", "Flower wanted", "Pilot dead"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 62,
+              "next": 65,
               "if": ["Asked for the Druid", "Pilot dead"],
               "unless": ["Plea heard", "Druid dead", "Flower wanted"]
             },
             {
               "text": "  We've met the Druid. He needs a flower.",
-              "next": 65,
+              "next": 68,
               "if": ["Asked for the Druid", "Flower wanted"],
               "unless": ["Plea heard", "Cure brewed", "Druid dead"],
               "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
             },
             {
               "text": "  The Druid is dead.",
-              "next": 67,
+              "next": 70,
               "if": ["Asked for the Druid", "Druid dead"],
               "unless": "Plea heard",
-              "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
+              "actions": [{"set": "Plea heard"}, {"set": "Let in"}, {"set": "Told her he is dead"}]
             },
             {
               "text": "  What will you pay us?",
-              "next": 56,
+              "next": 59,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Druid dead"]
             },
-            {"text": "  You stole a child?", "next": 50},
-            {"text": "  We can't help you.", "next": 60, "if": "Asked for the Druid", "unless": "Plea heard"},
+            {"text": "  You stole a child?", "next": 53},
+            {"text": "  We can't help you.", "next": 63, "if": "Asked for the Druid", "unless": "Plea heard"},
             {"text": "Goodbye."}
           ]
         },
@@ -4313,12 +4364,12 @@
           "text": "You know how to keep quiet, and nobody in this house will help me. Find the Druid, and a cure, before I lose my son.",
           "actions": [{"set": "Asked for the Druid"}],
           "answers": [
-            {"text": "  We'll find the Druid.", "next": 61, "unless": "Pilot dead"},
-            {"text": "  We'll find the Druid.", "next": 62, "if": "Pilot dead"},
-            {"text": "  What will you pay us?", "next": 56},
-            {"text": "  Why should we believe you?", "next": 51},
-            {"text": "  You stole a child?", "next": 50},
-            {"text": "  We can't help you.", "next": 60},
+            {"text": "  We'll find the Druid.", "next": 64, "unless": "Pilot dead"},
+            {"text": "  We'll find the Druid.", "next": 65, "if": "Pilot dead"},
+            {"text": "  What will you pay us?", "next": 59},
+            {"text": "  Why should we believe you?", "next": 54},
+            {"text": "  You stole a child?", "next": 53},
+            {"text": "  We can't help you.", "next": 63},
             {"text": "Goodbye."}
           ]
         },
@@ -4326,12 +4377,12 @@
           "text": "My husband could not buy you, so I may be able to trust you. Find the Druid, and a cure, before I lose my son.",
           "actions": [{"set": "Asked for the Druid"}],
           "answers": [
-            {"text": "  We'll find the Druid.", "next": 61, "unless": "Pilot dead"},
-            {"text": "  We'll find the Druid.", "next": 62, "if": "Pilot dead"},
-            {"text": "  What will you pay us?", "next": 56},
-            {"text": "  Why should we believe you?", "next": 51},
-            {"text": "  You stole a child?", "next": 50},
-            {"text": "  We can't help you.", "next": 60},
+            {"text": "  We'll find the Druid.", "next": 64, "unless": "Pilot dead"},
+            {"text": "  We'll find the Druid.", "next": 65, "if": "Pilot dead"},
+            {"text": "  What will you pay us?", "next": 59},
+            {"text": "  Why should we believe you?", "next": 54},
+            {"text": "  You stole a child?", "next": 53},
+            {"text": "  We can't help you.", "next": 63},
             {"text": "Goodbye."}
           ]
         },
@@ -4339,12 +4390,12 @@
           "text": "You opened those cages for strangers' young. Perhaps you will care about mine. Find the Druid, and a cure, before I lose my son.",
           "actions": [{"set": "Asked for the Druid"}],
           "answers": [
-            {"text": "  We'll find the Druid.", "next": 61, "unless": "Pilot dead"},
-            {"text": "  We'll find the Druid.", "next": 62, "if": "Pilot dead"},
-            {"text": "  What will you pay us?", "next": 56},
-            {"text": "  Why should we believe you?", "next": 51},
-            {"text": "  You stole a child?", "next": 50},
-            {"text": "  We can't help you.", "next": 60},
+            {"text": "  We'll find the Druid.", "next": 64, "unless": "Pilot dead"},
+            {"text": "  We'll find the Druid.", "next": 65, "if": "Pilot dead"},
+            {"text": "  What will you pay us?", "next": 59},
+            {"text": "  Why should we believe you?", "next": 54},
+            {"text": "  You stole a child?", "next": 53},
+            {"text": "  We can't help you.", "next": 63},
             {"text": "Goodbye."}
           ]
         },
@@ -4354,32 +4405,32 @@
           "answers": [
             {
               "text": "  We'll find the Druid.",
-              "next": 61,
+              "next": 64,
               "unless": ["Druid dead", "Flower wanted", "Pilot dead"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 62,
+              "next": 65,
               "if": "Pilot dead",
               "unless": ["Druid dead", "Flower wanted"]
             },
             {
               "text": "  We've met the Druid. He needs a flower.",
-              "next": 65,
+              "next": 68,
               "if": ["Asked for the Druid", "Flower wanted"],
               "unless": ["Plea heard", "Cure brewed", "Druid dead"],
               "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
             },
             {
               "text": "  The Druid is dead.",
-              "next": 67,
+              "next": 70,
               "if": "Druid dead",
-              "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
+              "actions": [{"set": "Plea heard"}, {"set": "Let in"}, {"set": "Told her he is dead"}]
             },
-            {"text": "  What will you pay us?", "next": 56, "unless": "Druid dead"},
-            {"text": "  Why should we believe you?", "next": 51},
-            {"text": "  You stole a child?", "next": 50},
-            {"text": "  We can't help you.", "next": 60},
+            {"text": "  What will you pay us?", "next": 59, "unless": "Druid dead"},
+            {"text": "  Why should we believe you?", "next": 54},
+            {"text": "  You stole a child?", "next": 53},
+            {"text": "  We can't help you.", "next": 63},
             {"text": "Goodbye."}
           ]
         },
@@ -4388,32 +4439,32 @@
           "answers": [
             {
               "text": "  We'll find the Druid.",
-              "next": 61,
+              "next": 64,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Druid dead", "Flower wanted", "Pilot dead"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 62,
+              "next": 65,
               "if": ["Asked for the Druid", "Pilot dead"],
               "unless": ["Plea heard", "Druid dead", "Flower wanted"]
             },
             {
               "text": "  We've met the Druid. He needs a flower.",
-              "next": 65,
+              "next": 68,
               "if": ["Asked for the Druid", "Flower wanted"],
               "unless": ["Plea heard", "Cure brewed", "Druid dead"],
               "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
             },
-            {"text": "  We want more than your word.", "next": 57, "if": "Asked for the Druid"},
-            {"text": "  Is your son really that sick?", "next": 51, "unless": "Plea heard"},
-            {"text": "  You stole a child?", "next": 50, "if": "Asked for the Druid"},
-            {"text": "  We can't help you.", "next": 60, "if": "Asked for the Druid", "unless": "Plea heard"},
+            {"text": "  We want more than your word.", "next": 60, "if": "Asked for the Druid"},
+            {"text": "  Is your son really that sick?", "next": 54, "unless": "Plea heard"},
+            {"text": "  You stole a child?", "next": 53, "if": "Asked for the Druid"},
+            {"text": "  We can't help you.", "next": 63, "if": "Asked for the Druid", "unless": "Plea heard"},
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {"text": "Goodbye."}
           ]
@@ -4423,31 +4474,31 @@
           "answers": [
             {
               "text": "  We'll find the Druid.",
-              "next": 61,
+              "next": 64,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Druid dead", "Flower wanted", "Pilot dead"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 62,
+              "next": 65,
               "if": ["Asked for the Druid", "Pilot dead"],
               "unless": ["Plea heard", "Druid dead", "Flower wanted"]
             },
             {
               "text": "  We've met the Druid. He needs a flower.",
-              "next": 65,
+              "next": 68,
               "if": ["Asked for the Druid", "Flower wanted"],
               "unless": ["Plea heard", "Cure brewed", "Druid dead"],
               "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
             },
-            {"text": "  Why should we believe you?", "next": 51, "unless": "Plea heard"},
-            {"text": "  You stole a child?", "next": 50},
-            {"text": "  We can't help you.", "next": 60, "if": "Asked for the Druid", "unless": "Plea heard"},
+            {"text": "  Why should we believe you?", "next": 54, "unless": "Plea heard"},
+            {"text": "  You stole a child?", "next": 53},
+            {"text": "  We can't help you.", "next": 63, "if": "Asked for the Druid", "unless": "Plea heard"},
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {"text": "Goodbye."}
           ]
@@ -4461,16 +4512,16 @@
           "text": "My old pilot will take you to the Druid's isle. He waits at the pier, and our gate will open to you by day.",
           "actions": [{"set": "Plea heard"}, {"set": "Let in"}],
           "answers": [
-            {"text": "  What is the Druid like?", "next": 63, "unless": ["Druid dead", "Heir dead"]},
+            {"text": "  What is the Druid like?", "next": 66, "unless": ["Druid dead", "Heir dead"]},
             {
               "text": "  What will you pay us?",
-              "next": 56,
+              "next": 59,
               "if": "Plea heard",
               "unless": ["Druid dead", "Heir cured", "Heir dead"]
             },
             {
               "text": "  You lived with a false husband for a year?",
-              "next": 93,
+              "next": 96,
               "if": "Signet given",
               "unless": "Ruler fallen"
             },
@@ -4481,16 +4532,16 @@
           "text": "You killed my old pilot, so steer the skimmer yourselves. It is at the pier, and his chart shows the Druid's isle. Our gate will open to you by day.",
           "actions": [{"set": "Plea heard"}, {"set": "Let in"}],
           "answers": [
-            {"text": "  What is the Druid like?", "next": 63, "unless": ["Druid dead", "Heir dead"]},
+            {"text": "  What is the Druid like?", "next": 66, "unless": ["Druid dead", "Heir dead"]},
             {
               "text": "  What will you pay us?",
-              "next": 56,
+              "next": 59,
               "if": "Plea heard",
               "unless": ["Druid dead", "Heir cured", "Heir dead"]
             },
             {
               "text": "  You lived with a false husband for a year?",
-              "next": 93,
+              "next": 96,
               "if": "Signet given",
               "unless": "Ruler fallen"
             },
@@ -4502,19 +4553,19 @@
           "answers": [
             {
               "text": "  What will you pay us?",
-              "next": 56,
+              "next": 59,
               "if": "Plea heard",
               "unless": ["Druid dead", "Heir cured", "Heir dead"]
             },
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  You lived with a false husband for a year?",
-              "next": 93,
+              "next": 96,
               "if": "Signet given",
               "unless": "Ruler fallen"
             },
@@ -4526,40 +4577,48 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
               "text": "  The Druid needs a flower for the cure.",
-              "next": 65,
+              "next": 68,
               "if": ["Flower wanted", "Plea heard"],
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
-              "text": "  The Druid's dead. The cure won't last.",
-              "next": 66,
-              "if": [{"has": {"item": "cure"}}, "Druid dead"]
+              "text": "  The Druid's dead, so the cure won't last.",
+              "next": 69,
+              "if": [{"has": {"item": "cure"}}, "Druid dead"],
+              "unless": "Told her he is dead",
+              "actions": [{"set": "Told her he is dead"}]
             },
             {
               "text": "  Where did your false husband come from?",
-              "next": 90,
+              "next": 93,
               "if": "Signet given",
               "unless": ["Ruler fallen", "Pilot dead"]
             },
             {
               "text": "  You lived with a false husband for a year?",
-              "next": 93,
+              "next": 96,
               "if": "Signet given",
               "unless": "Ruler fallen"
             },
             {
               "text": "  What will you pay us?",
-              "next": 56,
+              "next": 59,
               "if": "Plea heard",
               "unless": ["Druid dead", "Heir cured", "Heir dead"]
             },
-            {"text": "  The Druid is dead. We're sorry.", "next": 67, "if": "Druid dead"},
+            {
+              "text": "  The Druid is dead. We're sorry.",
+              "next": 70,
+              "if": "Druid dead",
+              "unless": "Told her he is dead",
+              "actions": [{"set": "Told her he is dead"}]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -4568,19 +4627,19 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  What will you pay us?",
-              "next": 56,
+              "next": 59,
               "if": "Plea heard",
               "unless": ["Druid dead", "Heir cured", "Heir dead"]
             },
@@ -4592,11 +4651,11 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
-            {"text": "  We're sorry.", "next": 67},
+            {"text": "  We're sorry.", "next": 70},
             {"text": "Goodbye."}
           ]
         },
@@ -4606,11 +4665,11 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
-            {"text": "  We're sorry.", "next": 69},
+            {"text": "  We're sorry.", "next": 72},
             {"text": "Goodbye."}
           ]
         },
@@ -4618,44 +4677,44 @@
         {
           "text": "Anything you ask, once he has had it. Now give it to him!",
           "answers": [
-            {"text": "  Give this to your son.", "next": 71, "if": {"has": {"item": "cure"}}},
+            {"text": "  Give this to your son.", "next": 74, "if": {"has": {"item": "cure"}}},
             {"text": "Not yet. Goodbye."}
           ]
         },
         {
           "text": "It smells like wet leaves. Will it hurt him?",
           "answers": [
-            {"text": "  It works, but he must stay with the Druid.", "next": 73},
+            {"text": "  It works, but he must stay with the Druid.", "next": 76},
             {
               "text": "  The Druid didn't say.",
-              "next": 72,
+              "next": 75,
               "actions": [{"message": "She dips a finger in the cure and tastes it."}]
             },
-            {"text": "  You took him from his father. He goes back.", "next": 73},
+            {"text": "  You took him from his father. He goes back.", "next": 76},
             {"text": "Not yet. Goodbye."}
           ]
         },
         {
           "text": "Bitter. He will make a face. So what did the Druid say?",
           "answers": [
-            {"text": "  Your son has to live with him now.", "next": 73},
-            {"text": "  You took him from his father. He goes back.", "next": 73},
+            {"text": "  Your son has to live with him now.", "next": 76},
+            {"text": "  You took him from his father. He goes back.", "next": 76},
             {"text": "Not yet. Goodbye."}
           ]
         },
         {
           "text": "For how long?",
           "answers": [
-            {"text": "  A year, until his blood is clear.", "next": 74},
-            {"text": "  It's only a year.", "next": 74},
+            {"text": "  A year, until his blood is clear.", "next": 77},
+            {"text": "  It's only a year.", "next": 77},
             {"text": "Not yet. Goodbye."}
           ]
         },
         {
           "text": "He has never slept a night away from me.",
           "answers": [
-            {"text": "  Does he know who his father is?", "next": 75},
-            {"text": "  He'll have his father with him.", "next": 75},
+            {"text": "  Does he know who his father is?", "next": 78},
+            {"text": "  He'll have his father with him.", "next": 78},
             {"text": "Not yet. Goodbye."}
           ]
         },
@@ -4664,7 +4723,7 @@
           "answers": [
             {
               "text": "  Give him the cure first.",
-              "next": 76,
+              "next": 79,
               "if": ["Toma cured", "Third measure"],
               "actions": [
                 {"take": {"item": "cure"}},
@@ -4697,7 +4756,7 @@
             },
             {
               "text": "  Give him the cure first.",
-              "next": 76,
+              "next": 79,
               "unless": "Toma cured",
               "actions": [
                 {"set": "Heir cured"},
@@ -4729,7 +4788,7 @@
             },
             {
               "text": "  Give him the cure first.",
-              "next": 76,
+              "next": 79,
               "if": "Toma cured",
               "unless": "Third measure",
               "actions": [
@@ -4762,7 +4821,7 @@
             },
             {
               "text": "  Tell him first. We'll wait.",
-              "next": 76,
+              "next": 79,
               "if": ["Toma cured", "Third measure"],
               "actions": [
                 {"take": {"item": "cure"}},
@@ -4790,7 +4849,7 @@
             },
             {
               "text": "  Tell him first. We'll wait.",
-              "next": 76,
+              "next": 79,
               "unless": "Toma cured",
               "actions": [
                 {
@@ -4817,7 +4876,7 @@
             },
             {
               "text": "  Tell him first. We'll wait.",
-              "next": 76,
+              "next": 79,
               "if": "Toma cured",
               "unless": "Third measure",
               "actions": [
@@ -4849,23 +4908,23 @@
         {
           "text": "Take him, before I change my mind. And name your reward. This house pays its debts.",
           "answers": [
-            {"text": "  Free your slaves.", "next": 78, "unless": ["Pens freed", "Young dead"]},
-            {"text": "  Free your slaves.", "next": 80, "if": "Pens freed"},
-            {"text": "  Free your slaves.", "next": 80, "if": "Young dead", "unless": "Pens freed"},
-            {"text": "  Two thousand ceramic.", "next": 81},
-            {"text": "  Five thousand ceramic.", "next": 77},
-            {"text": "  Nothing. Keep it.", "next": 82},
+            {"text": "  Free your slaves.", "next": 81, "unless": ["Pens freed", "Young dead"]},
+            {"text": "  Free your slaves.", "next": 83, "if": "Pens freed"},
+            {"text": "  Free your slaves.", "next": 83, "if": "Young dead", "unless": "Pens freed"},
+            {"text": "  Two thousand ceramic.", "next": 84},
+            {"text": "  Five thousand ceramic.", "next": 80},
+            {"text": "  Nothing. Keep it.", "next": 85},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "I would pay it gladly, but the counting house would miss more than two thousand. What will it be?",
           "answers": [
-            {"text": "  Free your slaves.", "next": 78, "unless": ["Pens freed", "Young dead"]},
-            {"text": "  Free your slaves.", "next": 80, "if": "Pens freed"},
-            {"text": "  Free your slaves.", "next": 80, "if": "Young dead", "unless": "Pens freed"},
-            {"text": "  Two thousand ceramic.", "next": 81},
-            {"text": "  Nothing. Keep it.", "next": 82},
+            {"text": "  Free your slaves.", "next": 81, "unless": ["Pens freed", "Young dead"]},
+            {"text": "  Free your slaves.", "next": 83, "if": "Pens freed"},
+            {"text": "  Free your slaves.", "next": 83, "if": "Young dead", "unless": "Pens freed"},
+            {"text": "  Two thousand ceramic.", "next": 84},
+            {"text": "  Nothing. Keep it.", "next": 85},
             {"text": "Goodbye."}
           ]
         },
@@ -4880,7 +4939,7 @@
               }
             }
           ],
-          "answers": [{"text": "  Why say we took them?", "next": 79}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Why say we took them?", "next": 82}, {"text": "Goodbye."}]
         },
         {"text": "Draj counts our slaves. I can say that we were robbed, but not that I opened the cages."},
         {
@@ -4897,27 +4956,27 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
               "text": "  Where did your false husband come from?",
-              "next": 90,
+              "next": 93,
               "if": "Signet given",
               "unless": ["Ruler fallen", "Pilot dead"]
             },
             {
               "text": "  You lived with a false husband for a year?",
-              "next": 93,
+              "next": 96,
               "if": "Signet given",
               "unless": "Ruler fallen"
             },
-            {"text": "  What will Draj say about the pens?", "next": 111, "if": "Pact"},
-            {"text": "  How is your daughter?", "next": 112, "if": "Pact", "unless": "Daughter dead"},
-            {"text": "  Are you sorry you let him go?", "next": 84, "unless": "Signet given"},
-            {"text": "  Are you sorry you let him go?", "next": 84, "if": "Ruler fallen"},
-            {"text": "  What did you tell your husband?", "next": 85, "unless": "Patriarch unmasked"},
+            {"text": "  What will Draj say about the pens?", "next": 114, "if": "Pact"},
+            {"text": "  How is your daughter?", "next": 115, "if": "Pact", "unless": "Daughter dead"},
+            {"text": "  Are you sorry you let him go?", "next": 87, "unless": "Signet given"},
+            {"text": "  Are you sorry you let him go?", "next": 87, "if": "Ruler fallen"},
+            {"text": "  What did you tell your husband?", "next": 88, "unless": "Patriarch unmasked"},
             {"text": "Goodbye."}
           ]
         },
@@ -4926,17 +4985,17 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
-            {"text": "  What did you tell your husband?", "next": 85, "unless": "Patriarch unmasked"},
+            {"text": "  What did you tell your husband?", "next": 88, "unless": "Patriarch unmasked"},
             {"text": "Goodbye."}
           ]
         },
@@ -4945,57 +5004,57 @@
           "answers": [
             {
               "text": "  Something's been stealing people's faces.",
-              "next": 86,
+              "next": 89,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
-            {"text": "  Are you sorry you let him go?", "next": 84},
+            {"text": "  Are you sorry you let him go?", "next": 87},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Then I am not mad. My husband has not been himself for a year.",
-          "answers": [{"text": "  What do we do?", "next": 87}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What do we do?", "next": 90}, {"text": "Goodbye."}]
         },
         {
           "text": "I will ask him one thing, in the hall, in front of his guards. Meet me there.",
           "actions": [{"set": "Hall called"}],
           "answers": [
-            {"text": "  What should we do there?", "next": 88},
-            {"text": "  What if you're wrong?", "next": 89},
+            {"text": "  What should we do there?", "next": 91},
+            {"text": "  What if you're wrong?", "next": 92},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Stand by me, and watch my husband's face. If he cannot answer, have your weapons ready.",
-          "answers": [{"text": "  What if you're wrong?", "next": 89}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What if you're wrong?", "next": 92}, {"text": "Goodbye."}]
         },
         {
           "text": "I will beg my husband's pardon in front of everyone, and be glad to.",
-          "answers": [{"text": "  What should we do there?", "next": 88}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What should we do there?", "next": 91}, {"text": "Goodbye."}]
         },
         {
           "text": "A year ago my husband took a skimmer out. That thing came home in his place. Ask my old pilot where he could have gone.",
           "answers": [
-            {"text": "  Where is your old pilot?", "next": 91, "unless": "Plea heard"},
-            {"text": "  What else must we hear?", "next": 44, "unless": ["Plea heard", "Heir dead"]},
+            {"text": "  Where is your old pilot?", "next": 94, "unless": "Plea heard"},
+            {"text": "  What else must we hear?", "next": 47, "unless": ["Plea heard", "Heir dead"]},
             {
               "text": "  A year, and you didn't know?",
-              "next": 93,
+              "next": 96,
               "if": "Signet given",
               "unless": "Ruler fallen"
             },
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {"text": "Goodbye."}
           ]
@@ -5003,10 +5062,10 @@
         {
           "text": "At the pier, by the small skimmer. He knows more than he has told me.",
           "answers": [
-            {"text": "  What else must we hear?", "next": 44, "unless": ["Plea heard", "Heir dead"]},
+            {"text": "  What else must we hear?", "next": 47, "unless": ["Plea heard", "Heir dead"]},
             {
               "text": "  You lived with a false husband for a year?",
-              "next": 93,
+              "next": 96,
               "if": "Signet given",
               "unless": "Ruler fallen"
             },
@@ -5016,18 +5075,18 @@
         {
           "text": "A year ago my husband took a skimmer out, and that thing came home. My old pilot might have known more, but you killed him. Search the isles yourselves.",
           "answers": [
-            {"text": "  What else must we hear?", "next": 44, "unless": ["Plea heard", "Heir dead"]},
+            {"text": "  What else must we hear?", "next": 47, "unless": ["Plea heard", "Heir dead"]},
             {
               "text": "  A year, and you didn't know?",
-              "next": 93,
+              "next": 96,
               "if": "Signet given",
               "unless": "Ruler fallen"
             },
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {"text": "Goodbye."}
           ]
@@ -5037,26 +5096,26 @@
           "answers": [
             {
               "text": "  Where did that thing come from?",
-              "next": 90,
+              "next": 93,
               "if": "Signet given",
               "unless": ["Ruler fallen", "Pilot dead"]
             },
             {
               "text": "  Where did that thing come from?",
-              "next": 92,
+              "next": 95,
               "if": ["Signet given", "Pilot dead"],
               "unless": "Ruler fallen"
             },
-            {"text": "  What else must we hear?", "next": 44, "unless": ["Plea heard", "Heir dead"]},
+            {"text": "  What else must we hear?", "next": 47, "unless": ["Plea heard", "Heir dead"]},
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
@@ -5067,97 +5126,97 @@
           "text": "Then my husband is dead. I knew it, and I still had his place set at the table.",
           "actions": [{"set": "Told of the ruler"}],
           "answers": [
-            {"text": "  The tribe's shaman is here.", "next": 102, "unless": ["Shaman dead", "Pact"]},
-            {"text": "  We're sorry.", "next": 95, "unless": ["Heir dead", "Daughter dead"]},
-            {"text": "  We're sorry.", "next": 96, "if": "Heir dead"},
-            {"text": "  We're sorry.", "next": 96, "if": "Daughter dead", "unless": "Heir dead"},
+            {"text": "  The tribe's shaman is here.", "next": 105, "unless": ["Shaman dead", "Pact"]},
+            {"text": "  We're sorry.", "next": 98, "unless": ["Heir dead", "Daughter dead"]},
+            {"text": "  We're sorry.", "next": 99, "if": "Heir dead"},
+            {"text": "  We're sorry.", "next": 99, "if": "Daughter dead", "unless": "Heir dead"},
             {
               "text": "  What will you do now?",
-              "next": 100,
+              "next": 103,
               "unless": ["Asked for the Druid", "Plea heard", "Heir dead"]
             },
-            {"text": "  What will you do now?", "next": 97, "if": "Heir cured"},
+            {"text": "  What will you do now?", "next": 100, "if": "Heir cured"},
             {
               "text": "  What will you do now?",
-              "next": 98,
+              "next": 101,
               "if": "Plea heard",
               "unless": ["Heir cured", "Heir dead"]
             },
             {
               "text": "  What will you do now?",
-              "next": 98,
+              "next": 101,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Heir dead"]
             },
-            {"text": "  What will you do now?", "next": 99, "if": "Heir dead"},
+            {"text": "  What will you do now?", "next": 102, "if": "Heir dead"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "He was a hard man, and I was used to him. Thank you.",
           "answers": [
-            {"text": "  The tribe's shaman is here.", "next": 102, "unless": ["Shaman dead", "Pact"]},
+            {"text": "  The tribe's shaman is here.", "next": 105, "unless": ["Shaman dead", "Pact"]},
             {
               "text": "  What will you do now?",
-              "next": 100,
+              "next": 103,
               "unless": ["Asked for the Druid", "Plea heard", "Heir dead"]
             },
-            {"text": "  What will you do now?", "next": 97, "if": "Heir cured"},
+            {"text": "  What will you do now?", "next": 100, "if": "Heir cured"},
             {
               "text": "  What will you do now?",
-              "next": 98,
+              "next": 101,
               "if": "Plea heard",
               "unless": ["Heir cured", "Heir dead"]
             },
             {
               "text": "  What will you do now?",
-              "next": 98,
+              "next": 101,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Heir dead"]
             },
-            {"text": "  What will you do now?", "next": 99, "if": "Heir dead"},
+            {"text": "  What will you do now?", "next": 102, "if": "Heir dead"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "He was a hard man, and I was used to him. Keep your pity.",
           "answers": [
-            {"text": "  The tribe's shaman is here.", "next": 102, "unless": ["Shaman dead", "Pact"]},
+            {"text": "  The tribe's shaman is here.", "next": 105, "unless": ["Shaman dead", "Pact"]},
             {
               "text": "  What will you do now?",
-              "next": 100,
+              "next": 103,
               "unless": ["Asked for the Druid", "Plea heard", "Heir dead"]
             },
-            {"text": "  What will you do now?", "next": 97, "if": "Heir cured"},
+            {"text": "  What will you do now?", "next": 100, "if": "Heir cured"},
             {
               "text": "  What will you do now?",
-              "next": 98,
+              "next": 101,
               "if": "Plea heard",
               "unless": ["Heir cured", "Heir dead"]
             },
             {
               "text": "  What will you do now?",
-              "next": 98,
+              "next": 101,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Heir dead"]
             },
-            {"text": "  What will you do now?", "next": 99, "if": "Heir dead"},
+            {"text": "  What will you do now?", "next": 102, "if": "Heir dead"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Sleep, with my door unbarred for once.",
           "answers": [
-            {"text": "  The tribe's shaman is here.", "next": 102, "unless": ["Shaman dead", "Pact"]},
+            {"text": "  The tribe's shaman is here.", "next": 105, "unless": ["Shaman dead", "Pact"]},
             {
               "text": "  We're sorry about your husband.",
-              "next": 95,
+              "next": 98,
               "unless": ["Heir dead", "Daughter dead"]
             },
-            {"text": "  We're sorry about your husband.", "next": 96, "if": "Heir dead"},
+            {"text": "  We're sorry about your husband.", "next": 99, "if": "Heir dead"},
             {
               "text": "  We're sorry about your husband.",
-              "next": 96,
+              "next": 99,
               "if": "Daughter dead",
               "unless": "Heir dead"
             },
@@ -5167,48 +5226,48 @@
         {
           "text": "Sit with my son. He wakes thirsty, and I want to be the one who brings the cup.",
           "answers": [
-            {"text": "  The tribe's shaman is here.", "next": 102, "unless": ["Shaman dead", "Pact"]},
+            {"text": "  The tribe's shaman is here.", "next": 105, "unless": ["Shaman dead", "Pact"]},
             {
               "text": "  The Druid needs a flower for the cure.",
-              "next": 65,
+              "next": 68,
               "if": ["Flower wanted", "Plea heard"],
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 61,
+              "next": 64,
               "if": "Asked for the Druid",
               "unless": ["Plea heard", "Druid dead", "Flower wanted", "Pilot dead"]
             },
             {
               "text": "  We'll find the Druid.",
-              "next": 62,
+              "next": 65,
               "if": ["Asked for the Druid", "Pilot dead"],
               "unless": ["Plea heard", "Druid dead", "Flower wanted"]
             },
             {
               "text": "  We've met the Druid. He needs a flower.",
-              "next": 65,
+              "next": 68,
               "if": ["Asked for the Druid", "Flower wanted"],
               "unless": ["Plea heard", "Cure brewed", "Druid dead"],
               "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
             },
             {
               "text": "  The Druid is dead.",
-              "next": 67,
+              "next": 70,
               "if": ["Asked for the Druid", "Druid dead"],
               "unless": "Plea heard",
-              "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
+              "actions": [{"set": "Plea heard"}, {"set": "Let in"}, {"set": "Told her he is dead"}]
             },
             {
               "text": "  We're sorry about your husband.",
-              "next": 95,
+              "next": 98,
               "unless": ["Heir dead", "Daughter dead"]
             },
-            {"text": "  We're sorry about your husband.", "next": 96, "if": "Heir dead"},
+            {"text": "  We're sorry about your husband.", "next": 99, "if": "Heir dead"},
             {
               "text": "  We're sorry about your husband.",
-              "next": 96,
+              "next": 99,
               "if": "Daughter dead",
               "unless": "Heir dead"
             },
@@ -5218,16 +5277,16 @@
         {
           "text": "Keep the books until I fall asleep over them. You have left me nothing else to do at night.",
           "answers": [
-            {"text": "  The tribe's shaman is here.", "next": 102, "unless": ["Shaman dead", "Pact"]},
+            {"text": "  The tribe's shaman is here.", "next": 105, "unless": ["Shaman dead", "Pact"]},
             {
               "text": "  We're sorry about your husband.",
-              "next": 95,
+              "next": 98,
               "unless": ["Heir dead", "Daughter dead"]
             },
-            {"text": "  We're sorry about your husband.", "next": 96, "if": "Heir dead"},
+            {"text": "  We're sorry about your husband.", "next": 99, "if": "Heir dead"},
             {
               "text": "  We're sorry about your husband.",
-              "next": 96,
+              "next": 99,
               "if": "Daughter dead",
               "unless": "Heir dead"
             },
@@ -5237,8 +5296,8 @@
         {
           "text": "I will sit with my son. He is sick, and nobody here can tell me why.",
           "answers": [
-            {"text": "  What's wrong with him?", "next": 44},
-            {"text": "  The tribe's shaman is here.", "next": 102, "unless": ["Shaman dead", "Pact"]},
+            {"text": "  What's wrong with him?", "next": 47},
+            {"text": "  The tribe's shaman is here.", "next": 105, "unless": ["Shaman dead", "Pact"]},
             {"text": "Goodbye."}
           ]
         },
@@ -5247,31 +5306,31 @@
           "answers": [
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  The Druid needs a flower for the cure.",
-              "next": 65,
+              "next": 68,
               "if": ["Flower wanted", "Plea heard"],
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
             {
               "text": "  We're sorry about your husband.",
-              "next": 95,
+              "next": 98,
               "unless": ["Heir dead", "Daughter dead"]
             },
-            {"text": "  We're sorry about your husband.", "next": 96, "if": "Heir dead"},
+            {"text": "  We're sorry about your husband.", "next": 99, "if": "Heir dead"},
             {
               "text": "  We're sorry about your husband.",
-              "next": 96,
+              "next": 99,
               "if": "Daughter dead",
               "unless": "Heir dead"
             },
@@ -5281,29 +5340,29 @@
         {
           "text": "I sent for her. My house has taken her people's young. What can I offer her for that?",
           "answers": [
-            {"text": "  Swear you'll take no more of them.", "next": 105},
-            {"text": "  Hire her hunters, and pay them.", "next": 104},
+            {"text": "  Swear you'll take no more of them.", "next": 108},
+            {"text": "  Hire her hunters, and pay them.", "next": 107},
             {
               "text": "  Ask her. She's standing right there.",
-              "next": 105,
+              "next": 108,
               "actions": [
                 {
                   "message": "'No more cages,' the shaman says. 'Swear it on something you would weep to lose.'"
                 }
               ]
             },
-            {"text": "  What about the ones you already sold?", "next": 103},
+            {"text": "  What about the ones you already sold?", "next": 106},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "They fight in Draj now, if they are alive. Draj does not sell its gladiators back.",
           "answers": [
-            {"text": "  Swear you'll take no more of them.", "next": 105},
-            {"text": "  Hire her hunters, and pay them.", "next": 104},
+            {"text": "  Swear you'll take no more of them.", "next": 108},
+            {"text": "  Hire her hunters, and pay them.", "next": 107},
             {
               "text": "  Ask her. She's standing right there.",
-              "next": 105,
+              "next": 108,
               "actions": [
                 {
                   "message": "'No more cages,' the shaman says. 'Swear it on something you would weep to lose.'"
@@ -5316,17 +5375,17 @@
         {
           "text": "I can pay wages. That will not settle what my house did to her people's young.",
           "answers": [
-            {"text": "  Swear you'll take no more of them.", "next": 105},
+            {"text": "  Swear you'll take no more of them.", "next": 108},
             {
               "text": "  Ask her. She's standing right there.",
-              "next": 105,
+              "next": 108,
               "actions": [
                 {
                   "message": "'No more cages,' the shaman says. 'Swear it on something you would weep to lose.'"
                 }
               ]
             },
-            {"text": "  What about the ones you already sold?", "next": 103},
+            {"text": "  What about the ones you already sold?", "next": 106},
             {"text": "Goodbye."}
           ]
         },
@@ -5335,7 +5394,7 @@
           "answers": [
             {
               "text": "  Shaman, will the tribe take that?",
-              "next": 107,
+              "next": 110,
               "actions": [
                 {
                   "when": {
@@ -5366,7 +5425,7 @@
                 {"xp": 10000}
               ]
             },
-            {"text": "  Swear it on your son instead.", "next": 106, "unless": ["Heir dead", "Boy dead"]},
+            {"text": "  Swear it on your son instead.", "next": 109, "unless": ["Heir dead", "Boy dead"]},
             {"text": "Goodbye."}
           ]
         },
@@ -5375,7 +5434,7 @@
           "answers": [
             {
               "text": "  Shaman, will the tribe take that?",
-              "next": 107,
+              "next": 110,
               "actions": [
                 {
                   "when": {
@@ -5412,19 +5471,19 @@
         {
           "text": "Paid like anyone else. Draj will call me a fool, but Draj is a long way off.",
           "answers": [
-            {"text": "  Then it's settled.", "next": 109, "unless": ["Heir dead", "Daughter dead"]},
-            {"text": "  Then it's settled.", "next": 110, "if": "Heir dead"},
-            {"text": "  Then it's settled.", "next": 110, "if": "Daughter dead", "unless": "Heir dead"},
-            {"text": "  Your house still sells slaves in Draj.", "next": 108},
+            {"text": "  Then it's settled.", "next": 112, "unless": ["Heir dead", "Daughter dead"]},
+            {"text": "  Then it's settled.", "next": 113, "if": "Heir dead"},
+            {"text": "  Then it's settled.", "next": 113, "if": "Daughter dead", "unless": "Heir dead"},
+            {"text": "  Your house still sells slaves in Draj.", "next": 111},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "It does, and it will. I can only promise you this isle.",
           "answers": [
-            {"text": "  Then it's settled.", "next": 109, "unless": ["Heir dead", "Daughter dead"]},
-            {"text": "  Then it's settled.", "next": 110, "if": "Heir dead"},
-            {"text": "  Then it's settled.", "next": 110, "if": "Daughter dead", "unless": "Heir dead"},
+            {"text": "  Then it's settled.", "next": 112, "unless": ["Heir dead", "Daughter dead"]},
+            {"text": "  Then it's settled.", "next": 113, "if": "Heir dead"},
+            {"text": "  Then it's settled.", "next": 113, "if": "Daughter dead", "unless": "Heir dead"},
             {"text": "Goodbye."}
           ]
         },
@@ -5455,16 +5514,16 @@
         {
           "text": "They will send me a long letter. I will light the lamps with it.",
           "answers": [
-            {"text": "  How is your daughter?", "next": 112, "if": "Pact", "unless": "Daughter dead"},
+            {"text": "  How is your daughter?", "next": 115, "if": "Pact", "unless": "Daughter dead"},
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
@@ -5474,16 +5533,16 @@
         {
           "text": "She sits beside me when the captains report. They lie less in front of her.",
           "answers": [
-            {"text": "  What will Draj say about the pens?", "next": 111, "if": "Pact"},
+            {"text": "  What will Draj say about the pens?", "next": 114, "if": "Pact"},
             {
               "text": "  How is your son?",
-              "next": 64,
+              "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
             },
             {
               "text": "  Your son is safe with his father.",
-              "next": 83,
+              "next": 86,
               "if": "Heir home",
               "unless": ["Boy dead", "Druid dead"]
             },
@@ -6172,7 +6231,8 @@
     "Flower wanted": "druids-isle.json",
     "Cure brewed": "druids-isle.json",
     "Pilot dead": "merchants-isle.json",
-    "Mourned her son": "merchants-isle.json"
+    "Mourned her son": "merchants-isle.json",
+    "Told her he is dead": "merchants-isle.json"
   },
   "counters": {"Deaths: Pens guard": 174},
   "items": {

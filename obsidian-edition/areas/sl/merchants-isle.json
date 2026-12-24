@@ -6267,11 +6267,11 @@
           ]
         },
         {
-          "text": "I sail for the big house, and I know who you killed. Get away from my skimmer.",
+          "text": "I sail for the big house, and I've heard who you killed. Get away from my skimmer.",
           "unless": ["Plea heard", "Signet given"]
         },
         {
-          "text": "The lady's dead, and they say it was you. I'll still steer. It's all I know how to do.",
+          "text": "The lady's dead, and they say it was you. I've got nobody else to sail for, so I'll steer. But I don't have to like it.",
           "if": "Matriarch dead",
           "actions": [{"set": "Pilot won't talk"}],
           "answers": [{"text": "  We're ready to sail.", "next": 15}, {"text": "Goodbye."}]
@@ -6426,7 +6426,7 @@
           ]
         },
         {
-          "text": "The last I saw of him, his sail was going toward the black ruins. A ssurran went that way once, on foot. His tribe would know why.",
+          "text": "The last I saw of him, his sail was going toward the black ruins.",
           "answers": [
             {"text": "  What are the black ruins?", "unless": "Relic given", "next": 20},
             {"text": "  Tell us about the isles.", "next": 16},
@@ -6451,7 +6451,7 @@
           ]
         },
         {
-          "text": "Black walls, under the silt, and they say there's a door in there. Find out how to open it, and I'll take you. I'm in no hurry.",
+          "text": "Black walls, under the silt, and a locked door, they say. I won't sail there just so you can knock. A ssurran went there once. Ask his tribe what happened to him.",
           "answers": [
             {"text": "  Tell us about the isles.", "next": 16},
             {"text": "  We're ready to sail.", "next": 15},
@@ -6947,7 +6947,8 @@
     "Asked too much": {"number": 162, "bit": 8},
     "Caught him out": {"number": 162, "bit": 9},
     "Dared": {"number": 162, "bit": 10},
-    "Mourned her son": {"number": 162, "bit": 11}
+    "Mourned her son": {"number": 162, "bit": 11},
+    "Told her he is dead": {"number": 162, "bit": 12}
   },
   "external": [
     "Night",
@@ -6966,7 +6967,8 @@
     "Asked too much",
     "Caught him out",
     "Dared",
-    "Mourned her son"
+    "Mourned her son",
+    "Told her he is dead"
   ],
   "night flag": "Night",
   "encounter": [

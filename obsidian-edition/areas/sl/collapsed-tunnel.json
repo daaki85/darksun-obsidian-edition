@@ -3562,7 +3562,15 @@
               "unless": "Crawlway open",
               "actions": [
                 {
-                  "message": "The old ghost's lamp goes out. Five others still glow along the tunnel, as if waiting to be touched."
+                  "when": {
+                    "if": "Promised",
+                    "actions": [{"message": "The old ghost's lamp goes out. The five along the tunnel still glow."}],
+                    "else": [
+                      {
+                        "message": "The old ghost's lamp goes out. Five others still glow along the tunnel, as if waiting to be touched."
+                      }
+                    ]
+                  }
                 }
               ]
             }
