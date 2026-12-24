@@ -790,6 +790,7 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-night-folk-arrive.md) | Night falls and day breaks with the party in the tribe's village and Draj's market: the night's people come on the lanes, the day's go (issue 1512) |
 | [2026-12-24](2026-12-24-long-talk-menus.md) | Talk menus of 14 lines or more, both games |
 | [2026-12-24](2026-12-24-docs-pictures-retake.md) | The docs' pictures retaken before 2.22.0, both games and Dark Sun Recompiled; new ones of Draj, the skimmer and the Lantern of Continual Light |
+| [2026-12-24](2026-12-24-left-defilers.md) | Defilers left behind in an earlier area and their scrolls (#1550), before and after, both games |
 | [2026-12-24](2026-12-24-docs-pass-faults.md) | Weapon names piling up, a kit click wiping THAC0 and age, an hourglass left on the ground by a map's right edge, a bone sword's glint |
 
 ## files/

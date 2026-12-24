@@ -9,7 +9,8 @@ fight ends),
 alive: d100, CHANCE or less and it carries a scroll of a random preserver spell, which the game
 drops with the rest of its things when it dies. Kalzith keeps his own loot (kalzith.loot). Only one on
 the map: the game leaves the records of an earlier area's people behind, their lists the numbers of what
-is others' now, so a scroll given to such a one landed in somebody else's pack (#1550).
+is others' now, so a scroll given to such a one would land in somebody else's pack (#1550). (The areas' own
+leaving blanks a record's object number too, which alone kept them out: playtest/logs/2026-12-24-left-defilers.md.)
 
 The roll is remembered for the fight (by area, creature and name) and forgotten when it ends or a
 game is loaded: a fight played again from a save is rolled again, as the death is a new one. A defiler

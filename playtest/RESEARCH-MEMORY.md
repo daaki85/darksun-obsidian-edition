@@ -61,6 +61,10 @@ raised before stopping.
   Shinobi kit in memory (class 17 at sheet +21h, level +24h, kit byte +43h = 3, flags 0400h).
   `give` adds the defilers' scrolls (`defilerscrolls.scroll`). live.py's `gd` has no rules set, so
   `gd.kit_ids` reads []: use `kitpages.kits_of(gd.sheet(m))`.
+- **People left behind**: past an area's own people the creature table keeps an earlier area's, with their hit points
+  and list numbers (used again by then for somebody else's things) but the object number (+6) made 0, in both games.
+  Only those in `gd.combatants()` are on the map. `leftdefilers.py [--rav]` lists the defilers among both, and who holds
+  their scrolls (logs/2026-12-24-left-defilers.md).
 - **A Spellarcher for a test**: a sheet made a half-elf (+18h 4) fighter/preserver (+21h 9, 11)
   with kit byte +43h 1, **and the class mask (+12h) with the fighter's bit (20h)** (the game tests
   it before DSCLOG's kit checks: a preserver's alone, 80h, bars the arrows), and `spellsetup.py M=5

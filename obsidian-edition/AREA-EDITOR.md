@@ -356,7 +356,7 @@ lists too.
 
 Things work as they do at home. Torches, candles and braziers light the
 ground at night, and Use puts them out. Wells and fountains give a drink. Fire rings
-give a rest, shutters and wardrobes open, and chests open empty. Doors
+[ask whether to rest or wait](PLAYING-WITH-THE-MOD.md#travel-and-waiting), shutters and wardrobes open, and chests open empty. Doors
 work only in their own game. Lifts, levers and other machines need a
 switch or a search of your own under **Placement**.
 
@@ -697,7 +697,8 @@ it. Choose one and **Play** to hear it, or **Add to the script**.
   100 percent starts the encounter until the group is defeated. **Safe camp** skips the roll.
   Use **rest** in a trigger or a conversation for the same roll as an
   exposed camp. Fire pits and campfires keep their picture. Other safe camps become
-  a fire ring. Walk up to a ring and Look at it.
+  a fire ring. Walk up to a ring and Look at it: it asks whether to rest or wait. The other
+  camps and **rest** give the eight hours at once. A way to or from your map takes no **Travel time**.
 
 In a conversation **walk 53 50** sends the speaker to column 53,
 row 50. Leave Look mode to let them walk.

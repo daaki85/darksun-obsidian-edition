@@ -739,7 +739,8 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   `pacerec.sh` set :55 themselves and `picstart.sh` kills every DOSBox by name, so do their steps by hand beside another game. A
   folder first in `PATH` whose `dosbox` runs a renamed copy with `SDL_VIDEO_X11_WMCLASS=dosbox` lets the kit's scripts work. The Loader
   window attaches to any DOSBox it finds: give it `--pid`.
-- `options.png`: crop 696x3501 at (620,100). `picture-modes.png`: crops 294x290 at (380,204).
+- `options.png`: crop 696x3547 at (620,98) (24 December, evening: **Travel time** in). The Options tab at (840,118); click the
+  Characters tab last, or a yellow frame shows round the page. `picture-modes.png`: crops 294x290 at (380,204).
 - `magic-glint.gif`: `setitem.py 15 63`, `itemplus.py 15 2` (the metal long sword; a bone one glints in fire's colours).
 - `effects-charges.png`: cast Armor before any `spellsetup.py`, which raises her level (10 charges became 13).
 - `shadowseeker-box.png`: `setitem.py 20 rec=0afc0e000000f055000073000000000e06ff470101`, right-click (66,92), crop 116x76+72+56, 200%.
