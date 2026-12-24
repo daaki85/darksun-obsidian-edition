@@ -271,6 +271,11 @@ pixels up) the first blow; then let the game play the fight. Read the flag with 
 - Then leave for another map and come back, with the visits' bits cleared as a real exit clears them: an `every` encounter puts back
   the dead unless a flag keeps them away ([Draj's people killed](logs/2026-12-24-draj-deaths.md)).
 - Ask everybody else who speaks of that person, before and after, and look at the Journal.
+- A friendly person's death line is narration, and `fightout.sh` clicks it away at once: keep a frame loop
+  (`import -window root -crop 320x240+0+0` every half second) running to catch it ([Isles deaths](logs/2026-12-24-isles-quest-deaths.md)).
+- A person with AC 0 (the old gardener on the giants' isle) takes many rounds at 25%, and `fightout.sh` may report
+  STUCK with Tab + Return doing nothing: click the person with the attack pointer on each party turn instead.
+- Attacking Dirssa turns the whole ssurran village on the party; the shaman stays friendly.
 
 ### A whole fight played by the game
 
@@ -293,7 +298,8 @@ run side by side (logs/2026-12-21-isles-act-1-balance.md, where the numbers show
 - **`startat.py` skips a layout's exits**, so the "this visit" flags stay set and an encounter comes only once. Set the
   roll and ready numbers to 0 with `gameflags.py` before each jump (Far Sands 153 and 155, tunnel 154).
 - **Check that the landing square is floor**: a jump into a wall shows the party there with an hourglass and no key
-  moves it. The squares with value 0 in the layout's `grid` are floor.
+  moves it. The squares with value 0 in the layout's `grid` are floor. The grid is a list of `[column, row, value]`: read it into a dict by
+  (column, row). On the giants' isle the gardener's stairs are columns 48-51 (`startat.py giants-isle 49 28`).
 - **A rested party without resting**: write each slot's most over its left count (`SLOTS_LEFT` + 1Eh x member + level).
 
 ### Every pose of a figure, on film
