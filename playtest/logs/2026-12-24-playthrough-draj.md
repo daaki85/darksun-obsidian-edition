@@ -139,3 +139,12 @@ Quick saves kept as /tmp/play/C/r3-*.SAV: obelisk lit (3), bowl broken and queen
 - 16:56 Tried repair (a trigger over the alley, (22,40) 5 by 20, that calls `fight` for both bands once "Grate passed" is set): from the quick save made in the cloud (r7-clouds.SAV) still no fight and the grate's question, the eight beside the party. Either the save keeps the market's old triggers or the repair doesn't work: not settled. A fresh arrival to test it was not finished (clouds not cast). Not used.
 - 17:00 Stopped. Ydris's men and the Isles' ambushes not played. No water met.
 - 17:05 Repaired inside the grate's own trigger: the save in the clouds again, the eight come and stand there (`fight_on 0`), and the next step on the grate starts the fight.
+
+## Round 9: Maxtlixoco beaten by a casting party (true UTC times)
+
+- 21:51 casters-B (Gerakis, K'ratchek, Cermak, Cilla) in the garden with Stoneskin, Haste, Mirror Image, Blur, Protection from Evil and Free Action up; no memory edit in the fight. Helpers d1ce379f.
+- 21:52 First try, Hold spells first: Maxtlixoco and the Elite Guard save, one guard and one warrior held. The priests' Insect Plague then hurts every caster before each turn, so every icon is crossed out. Given up in round 3.
+- 22:02 Second try, damage at the priests first: Flame Strike and Cone of Cold in round 1, Fireball and Lightning Bolt in round 2. The Elite Guard, all the warriors and both priests dead by round 3.
+- 22:07 Maxtlixoco alone against the party: his Blade Barrier, Flame Strike and Lightning Bolt take down Gerakis, K'ratchek and Cermak. He stands in his own barrier, out of every spell's sight, and it hurts him too (36, then 32).
+- 22:13 Cilla walks off, calls an Earth Elemental, heals herself 20, calls a lesser one six squares from him. He comes out to strike it, and her Magic Missile (18) kills him at 16. Cilla has 36 of 60 left. She gets her own quarter of the 9,000 XP, 825 in each of her three classes with the ability bonus; the three who are down get none.
+- Hard, and fair: every one of his spells can be answered. The fight ended and began again at round 1 twice while clouds hid the sides from each other; no foe was healed and nobody was lost by it.
