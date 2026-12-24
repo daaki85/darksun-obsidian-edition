@@ -3099,6 +3099,7 @@
                               "ask": "The grate leads down to the sewers. Do you climb down?",
                               "actions": [
                                 {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                                {"leave": "Crowd"},
                                 {"move": [40, 121, 41]}
                               ]
                             }
@@ -3133,6 +3134,7 @@
                   "ask": "The grate leads down to the sewers. Do you climb down?",
                   "actions": [
                     {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                    {"when": {"unless": {"gone": "Crowd"}, "actions": [{"leave": "Crowd"}]}},
                     {"move": [40, 121, 41]}
                   ]
                 }
