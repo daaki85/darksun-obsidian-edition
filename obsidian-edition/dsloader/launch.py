@@ -955,6 +955,8 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     # from has changed (prepcache): the game's files, the mod's, the switches and Wake of the Ravager's
     # files, which give the walls and the 6th-level priest spells' icons (wotrart)
     from . import prepcache, wotrart
+    from . import areanumbers
+    areanumbers.fetch(game_dir, DOS_DIR, "sl")
     sequel = wotrart.find_resources(game_dir)
     made_from = (game_dir, os.path.dirname(sequel) if sequel else None)
     # ... and all the copies together, with the new areas built into them, when nothing has changed at all: the
@@ -991,6 +993,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         ownsaves.bring(game_dir)
     except OSError as e:
         return f"the saves couldn't be copied to {ownsaves.folder(game_dir)}: {e}"
+    areanumbers.leave(game_dir, DOS_DIR, "sl")
     sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
     return None
 
@@ -1893,7 +1896,8 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
     copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume).
     Raises LaunchError for a copy or a file that can't be made."""
     from . import ravager
-    from . import areas
+    from . import areanumbers, areas
+    areanumbers.fetch(game_dir, DOS_DIR, "wotr")
     problem = ravager.prepare(game_dir, DOS_DIR, settings, find_game_dir())
     if problem:
         raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
@@ -1904,6 +1908,7 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
         ravager.widen_files(saves)
     except OSError as e:
         raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
+    areanumbers.leave(game_dir, DOS_DIR, "wotr")
     sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
 
 

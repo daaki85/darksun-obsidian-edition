@@ -9,13 +9,15 @@ Only the mod's saves are kept there. The unmodded games have other folders: once
 of the Ravager's character sheets bigger (ravager.widen_files), the unmodded game can't read them.
 """
 
+import json
 import os
 import re
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from .files import find_file, names_in
 
 SAVES_ENV = "DS_LOADER_SAVES"
+CLOUD_NOTE = "cloud-saves.json"  # (beside the saves: what bring_cloud copied there)
 CLOUD_SAVES = "cloud_saves"  # GOG's folder, which its own shortcut puts over the game's in DOSBox
 SAVE_NAME = re.compile(r"SAVE\d\d\.SAV")  # (the unmodded game's ten)
 NAMES = ("shatteredlands-obsidian", "wakeofravager-obsidian")
@@ -68,27 +70,44 @@ def bring(game_dir: str) -> str:
     return own
 
 
+def _cloud_note(saves: str) -> Dict[str, List[int]]:
+    """{save's name: [size, time] of the cloud_saves file it was copied from}. Not there or unreadable: none, so
+    the saves are copied as they were the first time."""
+    try:
+        with open(os.path.join(saves, CLOUD_NOTE), encoding="utf-8") as f:
+            note = json.load(f)
+    except (OSError, ValueError):
+        return {}
+    return note if isinstance(note, dict) else {}
+
+
 def bring_cloud(game_dir: str, saves: str) -> List[str]:
     """Wake of the Ravager's saves made from GOG's own shortcut, copied to SAVES, the folder the Loader's game
     reads. GOG's shortcut keeps them in the game folder's cloud_saves, which no engine the Loader starts mounts
     for this game, so they didn't show in its load window. Only a slot SAVES has nothing in is filled: with a
-    save in both, the player's own choice is needed. cloud_saves is left as it is. The names copied."""
+    save in both, the player's own choice is needed. cloud_saves is left as it is. One copied before whose slot is
+    empty now was taken out by the player: it isn't copied again (#1516) unless GOG's game has saved that slot
+    since. The names copied."""
     from . import ravager
     from .gff import write_atomic
     cloud = find_file(game_dir, CLOUD_SAVES)
     copied: List[str] = []
     if cloud is None or not os.path.isdir(cloud):
         return copied
-    there = names_in(saves)
+    there, note = names_in(saves), _cloud_note(saves)
     for path in ravager.sheet_files(cloud):
         name = os.path.basename(path).upper()
         if not SAVE_NAME.fullmatch(name) or name.lower() in there:
             continue  # (the roster and the running game's files belong with the saves already there)
+        found = os.stat(path)
+        if note.get(name) == [found.st_size, int(found.st_mtime)]:
+            continue
         with open(path, "rb") as f:
             data = f.read()
         to = os.path.join(saves, name)
         write_atomic(to, data)
-        stamp = os.stat(path).st_mtime
-        os.utime(to, (stamp, stamp))
+        os.utime(to, (found.st_mtime, found.st_mtime))
         copied.append(name)
+        note[name] = [found.st_size, int(found.st_mtime)]
+        write_atomic(os.path.join(saves, CLOUD_NOTE), json.dumps(note).encode())  # (after the save, never before it)
     return copied

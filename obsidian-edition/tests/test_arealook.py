@@ -111,6 +111,10 @@ class OwnMaps(unittest.TestCase):
         self.assertIn("(object 9021) is half of a pair", found[50, 40])
         self.assertIn("always sets object 9009 with it, 6 pixels to its left, 1 below", found[50, 40])
         self.assertIn("(object 9009) is half of a pair", found[60, 40])
+        self.assertIn("always sets one of these: object 9010 with it, ", found[60, 40])  # (any of them does, #1506)
+        for other in (9013, 9021, 9039):
+            self.assertIn(f"; or object {other} with it, ", found[60, 40])
+        self.assertNotIn("one of these", found[50, 40])
         self.assertIn("is mirrored", found[40, 50])
         self.assertNotIn((40, 40), found)
 

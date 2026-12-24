@@ -286,6 +286,44 @@ class GameFiles(unittest.TestCase):
         ms.readable(chunks, ("MAS ", 9))  # (once in it)
         self.assertEqual(chunks, self.made)
 
+    def test_stock_speech_must_start_on_a_command(self):
+        stock = gpl.decode(self.stock["GPL ", ms.STOCK_SCRIPT], self.fields)
+        start, end = ms.SPHERE_AT
+        self.assertEqual(ms._lines(stock, (start, end))[0].at, start)
+        with self.assertRaises(gpl.ScriptError):
+            ms._lines([op for op in stock if op.at != start], (start, end))
+
+    def test_stock_map_without_messenger_scripts_is_unchanged(self):
+        chunks = self.stock.copy()
+        ms.readable(chunks, ("MAS ", ms.SEWERS.area))
+        self.assertEqual(chunks, self.stock)
+
+    def test_failed_install_keeps_stock_and_overlay_intact(self):
+        drains = ("GPL ", ms.DRAINS_SCRIPT)
+        self.assertIn(drains, self.made)
+        before = self.stock.copy()
+        for overlay in ({drains: b""}, {("GPL ", ms.UNSENT_SCRIPT): b"taken"}):
+            with self.subTest(key=list(overlay)):
+                saved = overlay.copy()
+                self.assertEqual(ms.script_chunks(self.stock, overlay), {})
+                self.assertEqual(overlay, saved)
+                self.assertEqual(self.stock, before)
+
+        missing = self.stock.copy()
+        del missing["MAS ", ms.SEWERS.area]
+        saved = missing.copy()
+        self.assertEqual(ms.script_chunks(missing), {})
+        self.assertEqual(missing, saved)
+
+    def test_missing_messenger_picture_leaves_no_letters(self):
+        stock = gff.read_gff((Path(SL) / "SEGOBJEX.GFF").read_bytes())
+        sources = {k: v for k, v in stock.items() if k[1] not in ms.OBJECTS}
+        self.assertIn(("RDFF", ms.UNSENT), ms.object_chunks(sources))
+        del sources["OJFF", ms.STOCK_MESSENGER]
+        before = sources.copy()
+        self.assertEqual(ms.object_chunks(sources), {})
+        self.assertEqual(sources, before)
+
     def test_the_copies(self):
         after = {**self.stock, **self.made}
         unused = {ms.script_of(m, ms.STOP) for m in ms.MESSENGERS if not m.sure}

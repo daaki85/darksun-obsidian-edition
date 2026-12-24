@@ -1379,7 +1379,10 @@ python -m dsloader.areanumbers GAMEFOLDER --other OTHERFOLDER
 ```
 
 A player's own maps have theirs in `dos/sl-area-numbers.json` (`wotr` for
-Wake of the Ravager), in ranges of their own. A number is never given to
+Wake of the Ravager), in ranges of their own. Each start copies that file beside the game's
+saves (`areanumbers.leave`) and first takes in the copy it finds there (`fetch`), so a new version
+in a new folder gives the maps the numbers the saves know. Where the two differ, the copy beside the saves wins.
+A number is never given to
 another part. A talk or trigger taken away leaves a row that runs nothing.
 Someone moved keeps their number. Someone taken away doesn't leave an object:
 a save made beside them may show a gap or worse, so hide a person of a shipped
