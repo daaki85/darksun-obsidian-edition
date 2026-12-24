@@ -294,6 +294,12 @@ after the `ns_list_` patches):
   STR test (80929h, Diseased) reads the same bitset, so a disease cured at a rest gives STR back
   that rest. Mode 1 (the scripts' rest; never called in DSUN.EXE) still kills the Poisoned
   (its removal, 80808h, comes after the read).
+- **A talk menu of 14 lines or more** (`menu_places`, both games: 0CB9Ah in the menu command 0CB5Bh, the sequel's
+  0F1ECh in 0F1B8h). Each line's place in the script goes in a table of 12 words (27Dh in the scripts' data segment), and
+  the words after it (295h on) are the places the running scripts go back to, one a depth. The 13th line's goes over
+  depth 0's, which nothing reads, and the 14th's over the outermost script's. The window takes ten lines at most and
+  answers only those, so a place past the 12th is no longer written. Found by ElWardoLoco (Preserver Engine)
+  ([log](../playtest/logs/2026-12-24-long-talk-menus.md)). Test: `tests/test_menu_paging.py`.
 - **Nine more of the program's bugs**, found from Shattered Lands Enhanced's list of the bugs it keeps and
   read again in DSUN.EXE ([the report](../reports/enhanced-kept-bugs-2026-11-29.md) has each one's place,
   both games' patches and how it was checked; the comments in `gamepatch.PATCHES` and `ravager.PATCHES` say
