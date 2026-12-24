@@ -3301,7 +3301,7 @@ class DiceLog:
         return self._told_once(savemend.mend(gd))
 
     def _told_once(self, lines: List[str]) -> List[str]:
-        """LINES without those told before: CREATE CHARACTERS' ADD list reads its first character into the
+        """LINES without those told before: CREATE CHARACTERS' ADD list reads its characters into the
         party each time it opens, and one never aged (the game's own Borzak) is aged and mended there
         again each time, its record in the roster staying as it was."""
         told = self.__dict__.setdefault("_lines_told", set())
