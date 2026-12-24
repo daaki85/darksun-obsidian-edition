@@ -1106,8 +1106,10 @@ The view reads the installed game and cannot change it.
   `text` and can have `answers`. Each answer has `text` and optionally
   `next`, the line number starting at 1. Omit `next` to end. A line without
   answers waits for a click and ends. Use printable English keyboard characters,
-  up to 240 characters in a line and 52 in an answer. Use up to 128 lines. A line
+  up to 240 characters in a line and 50 in an answer, or 48 in one that leads to another
+  line: the games cut the rest. Use up to 128 lines. A line
   can hold 20 answers, of which eight can show at once: the builder tries the `if` and `unless` of all of them.
+  When every answer has a condition, the builder adds "Goodbye.", which is one of the eight.
   Answers can return to earlier lines.
 - A chest, body or other container has a `loot` list of stock item numbers.
   This replaces its contents. Use the search field above the item list to
