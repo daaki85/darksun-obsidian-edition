@@ -50,12 +50,14 @@ class World:
         for action in actions or ():
             if "set" in action:
                 self.flags.add(action["set"])
+            elif "clear" in action:
+                self.flags.discard(action["clear"])
             elif "give" in action and "item" in action["give"] and not self.full_pack:
                 self.items.add(action["give"]["item"])
             elif "take" in action and isinstance(action["take"], dict):
                 self.items.discard(action["take"].get("item"))
-            elif "when" in action and self.shows(action["when"]):
-                self.run(action["when"]["actions"])
+            elif "when" in action:
+                self.run(action["when"].get("actions" if self.shows(action["when"]) else "else"))
 
     def greeting(self, talk):
         return next(i for i, node in enumerate(talk) if self.shows(node))

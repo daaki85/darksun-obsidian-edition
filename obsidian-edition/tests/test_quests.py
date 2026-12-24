@@ -156,9 +156,17 @@ class TableTests(unittest.TestCase):
         # The other endings: a quest whose giver or subject was killed (issues 1485, 1492, 1493).
         named = self.named_bits()
         ends = {q.key: [named[c[1:]] for c, _ in q.ends] for q in quests.SL_QUESTS if q.area == quests.ISLES and q.ends}
-        self.assertEqual(ends, {"isles-raiders": ["Pens freed"], "isles-pens": ["Young dead"], "isles-heir": ["Heir dead", "Druid dead", "Matriarch dead"],
+        self.assertEqual(ends, {"isles-raiders": ["Pens freed"], "isles-pens": ["Young dead"], "isles-heir": ["Heir dead", "Druid dead"],
                                 "isles-flower": ["Bloom taken", "Druid dead"],
                                 "isles-helm": ["Druid dead", "Boy dead"]})
+
+    def test_the_boy_can_be_cured_after_his_mother_dies(self):
+        """He drinks the cure at his bed, from the party's hand: her death ends nothing (issue 1528)."""
+        heir = next(q for q in quests.SL_QUESTS if q.key == "isles-heir")
+        plea, mother, cured = {164: 1 << 11}, {165: 1 << 11}, {189: 1 << 5}
+        self.assertEqual(quests.status(heir, state(numbers={**plea, **mother})), OPEN)
+        self.assertNotIn("other", heir.told)
+        self.assertEqual(quests.ended(heir, state(numbers={**plea, **mother, **cured})), heir.ended)
 
     def test_other_endings(self):
         """A killed giver finishes the quest with its own words; a done condition still wins (issue 1492)."""

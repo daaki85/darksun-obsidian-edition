@@ -12,6 +12,8 @@ from tests.test_isles_quest_order import World, layout, person
 HEART = "Is he alive?"
 ALIVE, SCALES = "He's alive, but he's very sick.", "Yes, but scales are growing on his arm."
 DEAD, WORD = {"He's dead. Scales grew on his arm.", "He's dead. They couldn't cure him."}, "Your son is dead."
+HEARD = {"Heard he is sick", "Plea heard", "Asked for the Druid", "Matriarch dead", "Heir dead"}  # any of them: the party knows of the boy
+NOTHING = {"She sent us about something else.", "We haven't asked her yet."}
 ACCEPT, HOME, THANKS = "We'll wait to be asked.", "He came here to stay.", "Thank you. We'll take it."
 PARTS = {"plain-helm", "earth", "water", "air", "fire"}
 
@@ -23,6 +25,7 @@ def between_visits(flags, items):
             yield flags | set(facts), (items | set(found)) - set(lost)
     yield from goes(not flags & {"Heir dead", "Heir cured"}, {"Heir dead"})
     yield from goes("Matriarch dead" not in flags, {"Matriarch dead"})
+    yield from goes(not flags & {"Matriarch dead", "Heir dead", "Plea heard"}, {"Plea heard"})
     looking = "Flower wanted" in flags and "Flower cut" not in flags
     yield from goes(looking and not flags & {"Warned", "Giants fought"}, {"Warned"})
     yield from goes(looking and "Giants fought" not in flags, {"Giants fought"})
@@ -49,7 +52,7 @@ class Druid(unittest.TestCase):
     def walk(cls):
         """Every (what is so, the line, its replies) the party can see."""
         pending = [(frozenset(known), frozenset(), None, full) for full in (False, True)
-                   for known in ((), ("Golem stirred",), ("Golem stirred", "Golem passed"), ("Golem stirred", "Daughter dead"))]
+                   for known in ((), ("Plea heard",), ("Golem stirred",), ("Golem stirred", "Golem passed"), ("Golem stirred", "Daughter dead"))]
         seen = set()
         while pending:
             state = flags, items, line, full = pending.pop()
@@ -116,13 +119,16 @@ class Druid(unittest.TestCase):
         self.each(lambda w, line, replies: "Heir dead" not in w.flags and (DEAD | {WORD}) & set(replies))
         self.each(lambda w, line, replies: "Matriarch dead" in w.flags and {
             "His mother won't want to wait a year.", "We'll bring him to you.", "We'll bring your son to you."} & set(replies))
+        # Who came for the ring alone has heard nothing about the boy (issue 1525).
+        self.each(lambda w, line, replies: bool({ALIVE, SCALES, "What's the news worth to you?"} & set(replies)) and not w.flags & HEARD)
+        self.each(lambda w, line, replies: bool(NOTHING & set(replies)) and w.flags & HEARD)
         # Only the lady or her daughter spoke of the scales; the guard who comes when she is dead doesn't.
         self.each(lambda w, line, replies: "Daughter dead" in w.flags and {SCALES, "He's dead. Scales grew on his arm."} & set(replies))
         # Nobody asks about a thing before he has named it.
         self.each(lambda w, line, replies: "Told about the boy" not in w.flags and any("shapechanger" in r or "the bite" in r or "cure" in r
                                                                                        and "His mother" not in r and "They c" not in r for r in replies))
         self.each(lambda w, line, replies: "Flower wanted" not in w.flags and any("giants" in r.lower() for r in replies)
-                  and not any(word in line["text"] for word in ("the giants' isle", "maze dies", "erdlus", "My thanks", "my sandals", "I can't send")))
+                  and not any(word in line["text"] for word in ("the giants' isle", "maze dies", "erdlus", "My thanks", "my sandals", "I can't send", "shout at her")))
         self.each(lambda w, line, replies: ("Warned" in w.flags and "We waited to be asked in." in replies)
                   or ("Warned" not in w.flags and "They threw a rock at us first." in replies))
         self.each(lambda w, line, replies: "Giants fought" in w.flags and any("silt spawn" in r or "the spawn" in r for r in replies))
@@ -132,6 +138,44 @@ class Druid(unittest.TestCase):
         self.each(lambda w, line, replies: "plain-helm" not in w.items and "We found the thief. He's dead." in replies)
         self.each(lambda w, line, replies: "Welcomed" in w.flags and {"How do we get to the giants?", "What if the giants don't call us?"} & set(replies))
         self.each(lambda w, line, replies: {"Toma cured", "Third measure"} <= w.flags and any("should have" in r for r in replies))
+
+    def test_who_knows_nothing_of_the_boy_is_sent_back_to_ask(self):
+        """The patriarch's ring opens the way here too, before the lady has said a word about her son (issue 1525)."""
+        for first in ((), ("Goodbye.",), ("Are you sure he's yours?",), ("She had no right to take him.",)):
+            world = World()
+            if first == ("Goodbye.",):
+                self.assertIsNone(self.ask(world, "The matriarch sent us.", *first))
+                line = self.ask(world, "She sent us about something else.")
+            else:
+                line = self.ask(world, "The matriarch sent us.", *first, "She sent us about something else.")
+            self.assertIn("go and ask her how he is", self.talk[line]["text"])
+            self.assertIn("Did you ask my son's mother?", self.said(world))
+            self.assertIn("go and ask her how he is", self.talk[self.ask(world, "We haven't asked her yet.")]["text"])
+            # (his mother says it before she asks for the Druid: the party may leave her in between)
+            world.flags.add("Heard he is sick")
+            self.assertIn("a shapechanger bit him", self.talk[self.ask(world, SCALES)]["text"])
+            self.assertIn("I keep thinking about my boy", self.said(world))
+
+    def test_whoever_tells_of_the_sickness_gives_the_party_the_news(self):
+        for name, start in (("tsalaxa-outpost.json", "My son is sick. Gray scales"), ("merchants-isle.json", "It's my brother. There are gray scales"),
+                            ("merchants-isle.json", "She wants you to find the Druid of the isles. Her boy's sick")):
+            told, = [line for actor in layout(name)["actors"] for line in actor.get("talk", ()) if line["text"].startswith(start)]
+            self.assertIn({"set": "Heard he is sick"}, told["actions"])
+
+    def test_a_dead_mother_pays_nobody(self):
+        """He sends the party to her for its pay until he is told; the road to the giants stays open (issue 1526)."""
+        road = "Can you cure your son?", "Where does it grow?"
+        world = World({"Met the Druid", "Told about the boy"})
+        self.assertNotIn("His mother is dead.", world.replies(self.talk, self.ask(world, *road, "What do we get for it?")))
+        world.flags.add("Matriarch dead")
+        line = self.ask(world, *road, "What do we get for it?", "His mother is dead.")
+        self.assertIn("shout at her", self.talk[line]["text"])
+        self.assertEqual(world.replies(self.talk, line),
+                         ["Then we'll go to the giants.", "Why haven't you gone to the giants?", "What's a shapechanger?", "Goodbye."])
+        self.assertNotIn("What do we get for it?", world.replies(self.talk, self.ask(world, *road)))
+        self.ask(world, *road, "Then we'll go to the giants.", ACCEPT)
+        self.assertIn("Flower wanted", world.flags)
+        self.each(lambda w, line, replies: "Told she is dead" in w.flags and "ask the boy's mother" in line["text"])
 
     def test_he_mourns_once_he_is_told_and_not_before(self):
         his = ("My son needs", "My son comes first", "But my son has to stay")
@@ -163,7 +207,7 @@ class Druid(unittest.TestCase):
 
     def test_every_no_has_a_way_back(self):
         # He asked whether his son lives, and the party left.
-        world = World()
+        world = World({"Plea heard"})
         self.assertIsNone(self.ask(world, "The matriarch sent us.", "Goodbye."))
         self.assertIn(HEART, self.said(world))
         self.ask(world, ALIVE, "Goodbye.")
@@ -202,7 +246,7 @@ class Druid(unittest.TestCase):
     def test_he_keeps_his_word_about_the_news(self):
         """Asked what news of his son is worth, he says everything he's got: the armor is the best of it."""
         for asked, words in ((("What's the news worth to you?",), "Then I'll keep my word"), ((), "bringing him home")):
-            world = World()
+            world = World({"Plea heard"})
             self.ask(world, "The matriarch sent us.", *asked, ALIVE)
             world.flags |= {"Flower wanted", "Cure brewed", "Heir cured"}
             line = self.ask(world, "He's had the cure.", HOME)
@@ -232,6 +276,8 @@ class Druid(unittest.TestCase):
         self.assertEqual({name: self.flags[name] for name in ("Asked about the boy", "Told about the boy", "Told the boy died", "News for sale")},
                          {name: {"number": 180, "bit": bit} for bit, name in enumerate(
                              ("Asked about the boy", "Told about the boy", "Told the boy died", "News for sale"), 4)})
+        self.assertEqual({name: self.flags[name]["bit"] for name in ("Sent to ask", "Heard he is sick")},
+                         {"Sent to ask": 11, "Heard he is sick": 12})
 
 
 if __name__ == "__main__":

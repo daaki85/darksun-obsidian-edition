@@ -6091,6 +6091,7 @@
         },
         {
           "text": "It's my brother. There are gray scales growing on his arm. He's burning up every night!",
+          "actions": [{"set": "Heard he is sick"}],
           "answers": [{"text": "  Go on.", "next": 3}]
         },
         {
@@ -6592,6 +6593,7 @@
         },
         {
           "text": "She wants you to find the Druid of the isles. Her boy's sick, and nobody here can cure him.",
+          "actions": [{"set": "Heard he is sick"}],
           "answers": [{"text": "  Why send us?", "next": 3}, {"text": "Goodbye."}]
         },
         {
@@ -7024,7 +7026,8 @@
     "Heir dead": "tsalaxa-outpost.json",
     "Boy dead": "druids-isle.json",
     "Met the Druid": "druids-isle.json",
-    "Boy ashore": "druids-isle.json"
+    "Boy ashore": "druids-isle.json",
+    "Heard he is sick": "druids-isle.json"
   },
   "counters": {"Deaths: Raiders": 167},
   "shadows": {

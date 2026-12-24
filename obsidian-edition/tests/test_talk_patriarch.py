@@ -209,6 +209,9 @@ class Patriarch(unittest.TestCase):
             world = Hall([MET, DARED, *facts])
             self.assertIn(answer, self.say(world, words)["text"])
             self.assertNotIn(DARED, world.flags)
+        # A dead druid feeds nobody (issue 1527).
+        for facts in ([SAW, FREED], [SAW, OFFERED, KEPT, FREED]):
+            self.assertNotIn(words, self.offered(Hall([MET, DARED, *facts, "Druid dead"])))
 
     def test_with_the_cages_open_he_pays_nothing(self):
         for kept in ((), (KEPT,)):

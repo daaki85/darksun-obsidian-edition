@@ -112,7 +112,10 @@ order, and a no leaves the job open. **New**: the Patriarch can be bargained up 
 asked what she'll pay; the Pilot asked about every isle; the Druid told that his son lives or is dead; the bartender sells a name, so Balint's grain
 and the pen can be found without Ylakez. **Fixed**: a death no longer ends the Isles' story: the party can sail by the dead pilot's chart, light the lamps
 without the Old Watcher, come back into the house after the Matriarch's or her son's death and cure the boy at his bed. No ssurran raid comes once
-their young are free. Hadra, Garr and Toma know who was killed.
+their young are free. Hadra, Garr and Toma know who was killed. A party that came to
+the Druid for the ring alone is sent back to ask how his son is, where it used to describe an illness nobody had told it of (#1525). He is told
+that the boy's mother is dead when he sends the party to her for its pay (#1526), the Patriarch leaves a dead Druid out of it (#1527), and the
+quest list keeps the boy's cure open after his mother's death (#1528).
 
 **A fire weapon's last kill counts** (both games, branch `claude/fire-weapon-deaths`, found in Draj). **Fixed: DSCLOG, DSCLOG2**: when a weapon
 that casts a spell on a hit (the Obsidian Chatkcha +1, the Searing Blade) killed the last foe, its spell cleared the dead away before the creature's own

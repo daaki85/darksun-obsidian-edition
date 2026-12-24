@@ -2254,7 +2254,7 @@
               "text": "  Your son is the Druid's, not yours.",
               "next": 51,
               "if": "Dared",
-              "unless": ["Heir dead", "Heir cured", "Matriarch dead"],
+              "unless": ["Heir dead", "Heir cured", "Matriarch dead", "Druid dead"],
               "actions": [{"clear": "Dared"}]
             },
             {"text": "Goodbye."}
@@ -2275,7 +2275,7 @@
               "text": "  Your son is the Druid's, not yours.",
               "next": 51,
               "if": "Dared",
-              "unless": ["Heir dead", "Heir cured", "Matriarch dead"],
+              "unless": ["Heir dead", "Heir cured", "Matriarch dead", "Druid dead"],
               "actions": [{"clear": "Dared"}]
             },
             {"text": "Goodbye."}
@@ -4117,6 +4117,7 @@
         },
         {
           "text": "My son is sick. Gray scales grow on his arm, more every night. And the fever will not break.",
+          "actions": [{"set": "Heard he is sick"}],
           "answers": [
             {"text": "  What's making him sick?", "next": 49},
             {"text": "  Can't a healer help him?", "next": 48},
@@ -6232,7 +6233,8 @@
     "Cure brewed": "druids-isle.json",
     "Pilot dead": "merchants-isle.json",
     "Mourned her son": "merchants-isle.json",
-    "Told her he is dead": "merchants-isle.json"
+    "Told her he is dead": "merchants-isle.json",
+    "Heard he is sick": "druids-isle.json"
   },
   "counters": {"Deaths: Pens guard": 174},
   "items": {
