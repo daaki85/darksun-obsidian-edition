@@ -64,6 +64,10 @@ a preserver's first spells, what Draj's people carry, the way through the Isles 
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
 have a heading of their own in the playtest guide.
 
+**Whole edges on two Isles maps** (Shattered Lands, branch `claude/isles-ground-edges`, from the docs pass's pictures). **Fixed: the game**:
+on the Far Sands the rock rim of five plateaus stood one square too high at its west end, so the dark ground on top ended in a straight cut; on the
+merchants' isle the sand by the rocks met the silt in straight lines. The rims now join as the game's own do, and the sand has the shore's ragged edge.
+
 **The new people and creatures on the creatures' page** (Shattered Lands, branch `claude/creatures-isles-draj`). **Docs**:
 the [creatures' page](obsidian-edition/CREATURES.md) has tables for [the Grey Isles](obsidian-edition/CREATURES.md#the-grey-isles)
 and [the City of Draj](obsidian-edition/CREATURES.md#the-city-of-draj): each one's figure, size and what they carry at any point
