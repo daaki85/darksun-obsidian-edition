@@ -1,6 +1,6 @@
 # Documentation review (2026-12-24): the last before 2.22.0 and 0.3.0
 
-Every page in both repositories was read again by nine reviewers, one for each group of pages, and every picture was opened. Two days
+Every page in both repositories was read in full by twelve reviewers, one for each group of pages, and every picture was opened. Two days
 before, the pages had been tested as a player uses them ([the report](docs-review-2026-12-22.md)). About 75 pull requests
 had merged since, so the question here was what those had made wrong or left out.
 
@@ -36,7 +36,7 @@ the Lantern of Continual Light, the Journal with the Isles' quests, and the area
 
 ## Checked by script
 
-About 6,000 links and anchors; some 5,800 names, 800 addresses and 145 header offsets of the developer pages; 2,700 item entries of both
+About 11,700 links and anchors; some 5,800 names, 800 addresses and 145 header offsets of the developer pages; 2,700 item entries of both
 games; every person, find and saved flag of the 19 added maps; the Options table; 290 tools; 772 play logs.
 
 ## Left open
@@ -44,5 +44,6 @@ games; every person, find and saved flag of the 19 added maps; the Options table
 - Dark Sun Recompiled's install pictures 1, 3, 11 and 12 are of Windows and wait for the 0.3.0 download. Pictures 6 and 9 are ready for it.
 - Faults seen while taking the pictures went to the bug hunt before 2.22.0: weapon names that pile up in the weapon window, Wake's creation screen losing
   THAC0 and AGE at a kit's click, an hourglass left on a map after an arrival, and smaller ones.
+- Read in part only: the figure catalogue in `reports/ravager-figure-redraws/`, and the older play logs (a sample).
 - Not checked: Windows and macOS (read, not run), book pages, the player's guide's THAC0 and thief tables, and the developer pages' older
   addresses beyond the values the code names.
