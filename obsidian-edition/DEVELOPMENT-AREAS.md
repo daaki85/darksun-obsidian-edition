@@ -1219,6 +1219,8 @@ a way out when all answers are conditional.
 | `if fact 138` | True when the game's own yes/no number 138 is on (1 to 755, read with variable 8Dh). Shattered Lands turns 138 on once the war is won. A layout can only read these. |
 | `if here 29` | True when one of the game's own people or creatures, by object, is alive on this map (`{"here":29}`). For the layout's own, use `gone`. |
 | `if letter 3` | True when the party stopped letter 1 to 4 of the [four messengers](DEVELOPMENT-CONTENT.md#the-four-messengers) (`{"letter":3}`). False means that it arrived. Shattered Lands only. |
+| `if has brought 30063`, `take brought 60/letter` | An item by what it was in Shattered Lands, for `has`, `quantity` and `take` in Wake of the Ravager: a stock object, or a layout's own item by its area and name (`{"has":{"brought":30063}}`, `{"take":{"brought":{"area":60,"item":"letter"}}}`). `carried.brought` finds its object after the transfer. |
+| `if past won the last battle` | A deed the party [brought from Shattered Lands](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel) (`{"past":"won the last battle"}`, a name of `carried.FACTS`). Wake of the Ravager only. |
 | `message The path is clear.` | Show a message and wait for a click. A message of an award ("The party gains 3,000 experience points!") plays the game's own fanfare: sound 53 in Shattered Lands (GPL 74), 221 in Wake of the Ravager. |
 | `sound 72` | Play one of the game's sounds, 1 to 255 (command 5Dh). |
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
@@ -1405,12 +1407,13 @@ the editor uses the bits of two kinds of numbers that a save keeps: the 200 glob
 (words, variables 07h and 87h) and the scripts' 20 long numbers of 32 (0Ah and 8Ah). The editor scans
 reads and writes in every installed MAS and GPL script, including tests in answers. It also excludes the
 Loader's numbers: the four haysneak words 190–193, say, and the messengers' long number 19 in Shattered Lands, and Ravager's 18 and 19
+and its words 188–195, the story a party brings (`carried.WORDS`)
 (`areastory.LOADER_WORDS`, `LOADER_LONGS`). With stock files and no layouts installed the places are:
 
 | | Words | Long numbers | Flags in all |
 | --- | --- | --- | --- |
 | Shattered Lands | 147–189, 194, 195 and 197 (`SAVE` 30), 736 flags | 7–18 (`SAVE` 31), 384 | 1,120 |
-| Wake of the Ravager | 151–159 and 166–195 (`SAVE` 31), 624 flags | 16 and 17 (`SAVE` 32), 64 | 688 |
+| Wake of the Ravager | 151–159 and 166–187 (`SAVE` 31), 496 flags | 16 and 17 (`SAVE` 32), 64 | 560 |
 
 **A long number in a layout.** From 200 up, a number is half of a long one: 200 + 2n is the low 16 bits of long
 number n and 201 + 2n the high 16. So `{"number": 214, "bit": 15}` is bit 15 of Shattered Lands' long number 7,

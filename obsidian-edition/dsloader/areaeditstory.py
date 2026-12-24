@@ -17,6 +17,9 @@ def item_id(value):
             return "gift " + value["gift"]
         if "made" in value:
             return "mod/" + value["made"]
+        if "brought" in value:
+            ref = value["brought"]
+            return "brought " + (f"{ref['area']}/{ref['item']}" if isinstance(ref, dict) else str(ref))
         return f"{value['game']}/{value['object']}"
     return str(value)
 
@@ -28,6 +31,9 @@ def parse_item(value):
         return {"made": value[4:]}
     if value.startswith("gift "):
         return {"gift": value[5:]}
+    if value.lower().startswith("brought "):
+        area, _, name = value[8:].strip().rpartition("/")
+        return {"brought": {"area": int(area), "item": name} if area else int(name)}
     if "/" in value:
         game, obj = value.split("/", 1)
         return {"game": game.lower(), "object": int(obj)}
@@ -46,7 +52,7 @@ def parse_test(value):
     if key == "hour":
         first, last = arg.split()
         return {key: [int(first), int(last)]}
-    if key in ("race", "class", "member", "dead", "gone", "skill", "festival"):
+    if key in ("race", "class", "member", "dead", "gone", "skill", "festival", "past"):
         return {key: arg}
     if key == "check":
         ability, limit, *extra = arg.split()
@@ -84,7 +90,7 @@ def test_text(test):
         # Preserve old flag names beginning with a newly reserved word.
         key = test.partition(" ")[0].lower()
         if key in ("flag", "has", "count", "quantity", "check", "chance", "purse", "race", "class", "member", "dead", "gone",
-                   "skill", "hour", "fact", "festival", "here", "letter"):
+                   "skill", "hour", "fact", "festival", "here", "letter", "past"):
             return "flag " + test
         return test
     key, value = next(iter(test.items()))

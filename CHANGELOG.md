@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Letters, changed items and the story cross into Wake** (Wake of the Ravager, branch `claude/carry-into-wake`). **New**: a party taken across
+brings its story: a new game keeps 47 of its deeds, and a map made for Wake can ask for one (`past`) or for an item by what it
+was in Shattered Lands (`brought`). **Fixed**: the messengers' letters couldn't be read there (an older crossing's can too, once loaded), an item a
+map maker had changed became the plain one, and names over 15 letters were cut. The transfer's items keep up to about 18, what
+the item box holds ([how](obsidian-edition/DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel)).
+
 **Three faults Codex found** (both games but where one is named, branch `claude/github-issues-1533-1538`). **Fixed: your own maps**: a talk
 that asks for, takes or gives Shadowseeker in a Wake of the Ravager map had one of the game's own items in its place, even with **New items**
 on (#1533). Creatures that share a list of spells keep its number when their order in the map changes, so a save made before still finds the

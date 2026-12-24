@@ -600,7 +600,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         ours = areanumbers.shipped_layouts(game)
         paths = sorted((LAYOUTS / game).glob("*.json"), key=lambda p: (p.name not in ours, p.name))
     marker = dos / (game + "-areas.json")
-    from . import areaitems, areamusic, messengers, ravitems
+    from . import areaitems, areamusic, carried, messengers, ravitems
     item_path = dos / (game + "-area-items.json")
     areaitems.mend(dos, game, paths)
     book = areaitems.read(dos, game)
@@ -669,7 +669,7 @@ def _install(folder, dos, game, other_folder, paths=None):
                 absent = {n for kind, n in stock.objects if kind == "OJFF" and ("OJFF", n) not in objects}
                 objects.update((key, chunk) for key, chunk in stock.objects.items() if key[1] in absent)
             borrowed = areaart.Imports(stock, objects)
-            borrowed.installing = True
+            borrowed.installing, borrowed.dos = True, str(dos)
             borrowed.numbers = numbers.of(dst)
             borrowed.inventory = dict(inventory)
             if game == "wotr" and layout.get("items"):
@@ -691,6 +691,8 @@ def _install(folder, dos, game, other_folder, paths=None):
             claims = areastory.validate_flags(stock, flags, taken, borrowed.layout.get("counters", {}))
             if game == "sl":
                 messengers.readable(trial, ("MAS ", dst))
+            else:
+                carried.readable(trial, ("MAS ", dst))
             arealimits.require_room(arealimits.measure(borrowed, region, trial, edits))
             areastory.retire_entries(borrowed.numbers, trial)
             required = layout.get("requires", [])

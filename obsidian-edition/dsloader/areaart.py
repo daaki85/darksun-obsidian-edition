@@ -309,6 +309,7 @@ class Imports:
         self.largest_routine = 0
         self.item_ids = {}
         self.installing = False
+        self.dos = None  # The Loader's folder a start builds in (else launch.DOS_DIR).
         self.made = {}  # The mod's own items the layout names (areamade): {name: object}...
         self.shown = {}  # ... and {object: the number the games know its item by}, its picture's.
         self.numbers = areanumbers.Numbers()  # What a save knows the map's parts by.
