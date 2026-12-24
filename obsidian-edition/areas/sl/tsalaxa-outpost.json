@@ -2285,11 +2285,7 @@
           "text": "So the raiders are dead. Good! Here are your six hundred and fifty ceramic pieces, and not one more.",
           "if": ["Hired", "Raid fought", "Better price"],
           "unless": "Paid for the raid",
-          "actions": [
-            {"set": "Paid for the raid"},
-            {"money": 650},
-            {"message": "The party receives 650 ceramic pieces!"}
-          ],
+          "actions": [{"set": "Paid for the raid"}, {"money": 650}],
           "answers": [
             {"text": "  What did they want here?", "next": 37, "unless": "Heard his offer"},
             {
@@ -2324,11 +2320,7 @@
           "text": "So the raiders are dead. Good! Here are five hundred ceramic pieces for your trouble.",
           "if": ["Hired", "Raid fought"],
           "unless": "Paid for the raid",
-          "actions": [
-            {"set": "Paid for the raid"},
-            {"money": 500},
-            {"message": "The party receives 500 ceramic pieces!"}
-          ],
+          "actions": [{"set": "Paid for the raid"}, {"money": 500}],
           "answers": [
             {"text": "  What did they want here?", "next": 37, "unless": "Heard his offer"},
             {

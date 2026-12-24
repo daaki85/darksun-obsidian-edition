@@ -3045,6 +3045,9 @@
     "Cloak roll": {"number": 219, "bit": 3},
     "Tavern roll": {"number": 219, "bit": 4},
     "Night rolled": {"number": 219, "bit": 10},
+    "Stair stopped": {"number": 219, "bit": 11},
+    "Lower stair stopped": {"number": 219, "bit": 12},
+    "Garden stopped": {"number": 219, "bit": 13},
     "Captives hurt": {"number": 219, "bit": 5},
     "Pen folk hurt": {"number": 219, "bit": 6},
     "Cell folk hurt": {"number": 219, "bit": 7},
@@ -3100,6 +3103,7 @@
                               "ask": "The grate leads down to the sewers. Do you climb down?",
                               "actions": [
                                 {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                                {"leave": "Crowd"},
                                 {"move": [40, 121, 41]}
                               ]
                             }
@@ -3134,6 +3138,7 @@
                   "ask": "The grate leads down to the sewers. Do you climb down?",
                   "actions": [
                     {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                    {"when": {"unless": {"gone": "Crowd"}, "actions": [{"leave": "Crowd"}]}},
                     {"move": [40, 121, 41]}
                   ]
                 }
@@ -7847,10 +7852,10 @@
         "save petrify": 15,
         "save breath": 17,
         "save spell": 17,
-        "name": "Dyer"
+        "name": "Neighbor"
       },
       "gear": {},
-      "caught": {"actions": [{"say": "There's wet dye in that pocket! Now everybody can see you're a thief!"}]}
+      "caught": {"actions": [{"say": "We came out here to help you, and you rob me?!"}]}
     },
     {
       "at": [400, 912, 102],
@@ -7893,10 +7898,10 @@
         "save petrify": 15,
         "save breath": 17,
         "save spell": 17,
-        "name": "Weaver"
+        "name": "Neighbor"
       },
       "gear": {},
-      "caught": {"actions": [{"say": "I've got a needle, thief, and I know where to stick it!"}]}
+      "caught": {"actions": [{"say": "Get out of my apron! There's only bread in there."}]}
     },
     {
       "at": [464, 912, 190],

@@ -382,11 +382,17 @@ def mend_npc_lists(gd: GameData, who: Callable[[bytes], bool]) -> List[str]:
     (npc_list_for), for those WHO picks (by creature record): an item in a slot of the body in the
     wrong list moved to its own (his robe and cloak to the worn list, where they count for AC; his
     quarterstaff to the held one, where he fights with it). Lines for the log. (The game's own
-    people need none: six saves looked at, 2026-12-14.)"""
+    people need none: six saves looked at, 2026-12-14.) Only somebody on the map: the game leaves the
+    records of the people of an earlier area behind, their lists the numbers of items that are others'
+    now (Celgor's, on the giants' isle, came to Cermak's staff, sling and armor: this and mend_lists
+    moved them from list to list for ever, 2026-12-24)."""
     out: List[str] = []
     table = gd.creatures(NPCS_SEEN)
     size = game.CREATURE_SIZE
+    here = set(gd.combatants().values())
     for creature in range(game.PARTY_SIZE, len(table) // size):
+        if creature not in here:
+            continue
         rec = table[creature * size:(creature + 1) * size]
         if not rec[game.CREATURE_NAME] or struct.unpack_from("<h", rec, 0)[0] <= 0 or not who(rec):
             continue

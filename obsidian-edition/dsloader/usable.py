@@ -11,7 +11,7 @@ gives each one's kind and record):
 
 - a creature outside the party, alive: a person, if a talk trigger names it; else a foe, if it
   stands on another side than the party's (not a neutral one's); else nothing;
-- an item: a body (objects 1101 and 2666); a door (the two door types, unless named a wall: a
+- an item: a body (objects 1101, 2666 and 4231); a door (the two door types, unless named a wall: a
   secret door stays secret); a container (its contents a list of the game's); anything a use, look
   or use-with trigger names (a haystack, a button, the fountain); and anything that can be picked
   up (its type not scenery). Plain scenery gets nothing.
@@ -46,7 +46,7 @@ ITEM_CONTENTS = 8
 SCENERY = 0x20  # an item type's +08h: not to be picked up (a door, a haystack, a wall)
 TYPE_FLAGS = 8
 DOOR_TYPES = (0x17, 0x72)
-BODIES = (1101, 2666)  # the Dead Body's objects (a thri-kreen's the second)
+BODIES = (1101, 2666, 4231)  # the Dead Body's objects (a thri-kreen's the second, a golem's rubble the third)
 STATUS_DYING, STATUS_DEAD = 4, 5
 SIDE_NEUTRAL = 4
 # Wake of the Ravager's foes: those whose side's bit (1 << side) is in this mask (rings.HOSTILE_SIDES's, the game's

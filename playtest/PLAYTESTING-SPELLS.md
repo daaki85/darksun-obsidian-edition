@@ -235,7 +235,8 @@ file, one spell a turn, and Computer Control does the rest.
 - **A Lightning Bolt runs on past its target**: it hit the party's own gladiator twice, and Cermak too. Aim along a line with no friend on it.
 - **Escape** on the bare map asks EXIT: SAVE GAME?. Leave the USE screen by RETURN TO GAME (266,171), an aim by a right-click. The
   right-click also passes the turn.
-- **Computer Control does nothing while the pointer is a sword or an aim** (DS:11B8h not 1): `pointer.py walk 160 150`, and it goes on.
+- **Computer Control does nothing while an item or an aim is on the pointer** (DS:11B8h 3 or 5): put it back, and it goes on. The eye and
+  the sword stopped it too until 2026-12-24; the helpers put the walk arrow back now.
 
 ### Rests for a test
 
