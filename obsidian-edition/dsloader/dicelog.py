@@ -2225,7 +2225,7 @@ class DiceLog:
                 out += startgear.fill(self.game)
             out += defaultparty.ready(self.game, self.rules, self._party_done, self.starting_gear)  # (the game's own party, once)
             if new_ok:  # (a starting age for each who has none)
-                out += aging.give_ages(self.game)
+                out += self._told_once(aging.give_ages(self.game))
             out += self._natural_aging()  # (a year of the game's clock: each a year older)
             if not self.game.in_combat():  # (items an earlier version put in the wrong list)
                 out += pickpocket.mend_lists(self.game)
@@ -3298,7 +3298,16 @@ class DiceLog:
         if aging._creating(gd) or gd.in_combat():
             return []
         self._saves_mended_at = self._party_changed_at
-        return savemend.mend(gd)
+        return self._told_once(savemend.mend(gd))
+
+    def _told_once(self, lines: List[str]) -> List[str]:
+        """LINES without those told before: CREATE CHARACTERS' ADD list reads its first character into the
+        party each time it opens, and one never aged (the game's own Borzak) is aged and mended there
+        again each time, its record in the roster staying as it was."""
+        told = self.__dict__.setdefault("_lines_told", set())
+        new = [line for line in lines if line not in told]
+        told.update(new)
+        return new
 
     def _empty_lists(self) -> List[str]:
         """Once a game is loaded (and as the log attaches): every creature's empty item list given back
