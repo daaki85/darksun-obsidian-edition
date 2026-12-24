@@ -25521,6 +25521,8 @@ int16:
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
         cmp ax, KEY_NONE                ; (MAP_KEY's O)
         je .took
+        cmp byte [cs:cr_cap], 0         ; (CR_SPELLS' CHOOSE A SPELL up, at DONE: every key taken, as DSCLOG's
+        jne .took                       ;   LOOT_KEY does: E put the EFFECTS page in it, Escape lost the character)
         call fl_space                   ; (Space in a foe's turn, the view moved: FREE_LOOK)
         jc .took
         call loot_key                   ; (T and S made Escape: LOOT AND SELL KEYS)

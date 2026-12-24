@@ -661,6 +661,17 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 0)
         self.assertEqual(struct.unpack("<HH", self.field(q.TSR_QS_SEQ, 4)), (1, 0))
 
+    def test_our_key_takes_all_while_spells_are_picked(self):
+        """The mod's CHOOSE A SPELL at DONE (PICK_CAP set): Escape lost the new character."""
+        scene = self.scene
+        for cap in (1, 2, 0):
+            scene.put("pick_cap", bytes((cap,)))
+            for key in (0x011B, 0x1265, 0x1E61, 0x1474):  # Escape, e, a, t
+                scene.call("our_key", eax=key)
+                self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 1 if cap else 0, (cap, hex(key)))
+        scene.call("our_key", eax=0xFFFF)  # (MAP_KEY's dropped O)
+        self.assertEqual(scene.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

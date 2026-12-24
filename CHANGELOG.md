@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed (both games)**: a new preserver was lost if Escape was pressed in the spells window that opens after DONE, and in Wake of
+the Ravager E spoilt that window. Keys do nothing there now; its EXIT button closes it, as before. The original games have
+no such window. **Dev**: `OUR_KEY` takes every key while `PICK_CAP` / `CR_CAP` is set, with no more of DSCLOG's segment used.
+
 **Magic gear that gives light** (both games, branch `claude/fire-weapon-lights`; Daaki's picks, 2026-12-24). **New**: Dark Flame, the Searing
 Blade, the Chatkcha +1 and the blades of Flame Blade and the sequel's Magma Blade give a torch's light while readied; the sequel's Fire Ruby a
 lantern's; the Light of Dawn a lantern's reach and the sequel's Crystal Sword a torch's, both in the coin's blue-white. Packed they are dark, and a

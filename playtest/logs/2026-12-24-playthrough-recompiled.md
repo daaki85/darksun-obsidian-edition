@@ -90,3 +90,16 @@ startat --rav: the dragon picture stays; Escape, then CANCEL, shows the map
 - Wake (14:42 to 15:11, dsun wide 1290x753): half-elf Fighter/Preserver Kornec (9 spells, P-Kinesis power, pick) and human Gladiator Hamonde (4 powers, pick / long sword / axe) made; both in the roster after a defeat and after the program was started again, added, START GAME
 - Wake: maximum PSP rises in play: Kornec 0 to 24, Hamonde 24 to 52, Borzak 30 to 58, in the second fight, again after a restart; not again in a third jump. 'Ring Armor is left behind' told three times at DONE
 - Wake: party beaten once in the street fight (defeat window, title menu); my click hit QUIT once; rest not reached (Reyhan not in his room after the Draxans' fight there)
+
+## The new character's pick windows and the keyboard (evening)
+
+- Recompiled, wide creation board, a Preserver's PSIONICS: Escape goes back to VIEW CHARACTER without the character in both games;
+  in Shattered Lands, after three powers picked, E turns the window into the EFFECTS page, which doesn't close. Fixed in Recompiled
+  (its pull request #363): no key press reaches the game while a pick button's window is up. A, E, Escape and Return do nothing, and
+  the picks go on to the last.
+- After DONE, the spells window. Shattered Lands in DOSBox and on Recompiled: Escape loses the character (INACTIVE CHARACTER).
+  Wake on Recompiled: E puts hit points and PSP in the empty window, and Escape goes to the main menu. The unmodded Shattered Lands opens no window at DONE.
+- On Recompiled the game went on inside the helper's call after that Escape (its count of guest interrupts stayed at 2), so the
+  wide board's pick buttons lit up and opened nothing until the program was started again.
+- Fixed in both helpers. DOSBox, both games: A, E and Escape do nothing in the spells window. Wake's psionics window after it holds too, then
+  the character is on VIEW CHARACTER, where E opens EFFECTS as always.
