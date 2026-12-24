@@ -963,3 +963,4 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-six-talks-second-play.md) | The six new talks in one build, played a second time: the people killed in every order, the dead pilot's chart, the lamps without the Watcher, the gate |
 | [2026-12-24](2026-12-24-cloak-opening-blow.md) | The Cloak of Displacement when a blow opens the fight, both games; a shop's prices over 32,767 (issues #1510, #1511) |
 | [2026-12-24](2026-12-24-night-folk-arrive.md) | Night falls and day breaks with the party in the tribe's village and Draj's market: the night's people come on the lanes, the day's go (issue 1512) |
+| [2026-12-24](2026-12-24-long-talk-menus.md) | Talk menus of 14 lines or more, both games |
