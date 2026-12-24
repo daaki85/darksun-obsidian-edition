@@ -1132,6 +1132,11 @@ to check the clear approach to the seat.
 - **Do the people here move?** Put the walk arrow up and run `whereis.py` every 3 seconds, five times: a
   figure whose place never changes stands still. Most do in stock towns too
   ([the counts](logs/2026-12-22-isles-content-check.md)).
+- **Who comes at night, and goes at dawn, with the party on the map** (a map's `dusk` lanes): `startat.py` at
+  one hour (`gameclock.py 12` first), `gameclock.py 20` (nobody changes yet), then `route.py` over a lane and
+  `whereis.py` against a list taken before; `gameflags.py` shows the lanes' flag (the village's n184 bit 4, the
+  market's n219 bit 10). A gate on a story flag can be met for the test with `gameflags.py nN=V` (never save
+  after). [The village and the market](logs/2026-12-24-night-folk-arrive.md).
 - **A Look box click a pixel off the lips** prints the creature's whole stats line with PRESS CONTINUE
   instead of opening its talk. Click Continue (30,157) and click the lips again, a pixel lower or to the
   left. The dice log can name the speaker of a first line after an older portrait ("[Matriarch]" over
