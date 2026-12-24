@@ -345,8 +345,12 @@ How it works: [DEVELOPMENT-AREAS.md](https://github.com/daaki85/darksun-obsidian
 **Hadra** and her guard **Garr** camp by their sledge and salt stack in the Far Sands. She and her
 brother **Toma** hauled salt through the old halfling tunnel to the merchants' isle until its roof
 fell. She sells to House Tsalaxa, out on the silt, and warns of the silt runners by day and the
-floaters by night. Asked where Toma is, she says he took a skimmer across the silt ten days ago.
-Told "We'll look for him.", she asks for something of his as a sign. Garr has only a word for strangers.
+floaters by night. Her questions stay open: ask one, and the others are still there. Asked where Toma
+is, she says he took a skimmer across the silt ten days ago, and asks the party to look for him. The
+party can ask what she pays (three hundred ceramic), say it has no time, or tell her "He's your brother. You
+go!". A rude party is sent away and gets no more answers from her, but can still take the job later. Told
+"We'll look for him.", she asks for something of Toma's as proof, since she has already paid for one lie:
+news of him without his cord isn't enough. Garr has only a word for strangers.
 
 Toma lies hurt by his wrecked skimmer on the Cliff ("Stay back! Show me your hands.... You're real.
 Good. The last ones weren't."). He reached the isle, but the house's guards at the dock, old friends,
@@ -356,11 +360,16 @@ at it. Hear him out and say "We'll tell Hadra you're alive." for **1,000 XP** (o
 cord**. With a full pack he can't hand it over, and offers it again the next time; he gives one cord,
 never a second.
 
-Bring the cord to Hadra ("He's at the cliff. He says to stay away.") for her salt money, **300 ceramic**, and **1,500
-XP**. She leaves at once for the Cliff, whatever Toma said, and Garr keeps the camp. On the Cliff she waits
+Bring the cord to Hadra and tell her where he is for **1,500 XP**. She offers her salt money, **300 ceramic**, all
+the two have. Take it or let her keep it: the XP is the same, but Garr is paid his wages only if she keeps it, and
+he says so afterwards. She leaves at once for the Cliff, whatever Toma said, and Garr keeps the camp. On the Cliff she waits
 by Toma and asks the party to find a cure for his bite from the tunnel's lamp keeper. The Journal's "Hadra's
 brother" ends on her plea. The Druid's cure, brought back to Toma, ends in the Journal's "Toma's arm" (3,000
 XP), and Hadra pays for it with Linebreaker, a metal polearm +2.
+
+If Toma dies, there is no pay and no XP from Hadra. With his cord the party can tell her he is dead, and she
+stays at the camp. Without it she won't believe it. If he dies after she has gone to him, she asks what the party
+did. The Journal ends "Hadra's brother" with what happened.
 
 ### The Old Watcher
 

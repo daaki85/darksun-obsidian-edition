@@ -408,6 +408,8 @@
    "door inside": 20035,
    "door outside": 20034,
    "talk 20036": 20047,
+   "talk 20036 from 0": 20662,
+   "talk 20036 from 16": 20663,
    "talk 20037": 20048
   },
   "file": "far-sands.json",
@@ -470,7 +472,11 @@
    "shaded 9238": 16102
   },
   "word": {
-   "Finds 0": 159
+   "Finds 0": 159,
+   "Talk: current line": 228,
+   "Talk: current line (upper half)": 229,
+   "Talk: next line": 230,
+   "Talk: next line (upper half)": 231
   }
  },
  "20": {

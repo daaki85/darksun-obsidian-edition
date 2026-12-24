@@ -205,7 +205,8 @@ in a script with variable 8Dh, set with destination 13) and 200 global numbers
 
 **The table.** `QUESTS`, each a `Quest`: a name, the area or person it
 belongs to, `told` (shown while it is open: only what the party was told
-when it was given), `ended` (shown once finished), its `given` and `done`
+when it was given), `ended` (shown once finished; a quest that can end in other
+ways has them in `turns`, a condition and its words each, the first that holds), its `given` and `done`
 conditions (`F(n)`: flag n set; `N(n, v)`: number n at v or more), `steps`
 (an open quest's progress, "2 of 3"), a `reward` (the regions, the amount,
 each party member or one) for a quest finished when the journal holds that

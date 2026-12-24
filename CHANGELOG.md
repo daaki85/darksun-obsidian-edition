@@ -445,6 +445,15 @@ Pilot how one crosses the silt. **Fixed**: only one captive in Draj's old pens a
 there; all four do. With new items off, nine lines no longer name an item that isn't given. **New: the layouts**: `without gifts`,
 the words for a gift that is off ([DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)). **Dev**: `test_lines_fit.py`.
 
+**Hadra's talk in the shape of the games' own** (Shattered Lands, #1495, branch `claude/hadra-talk-shape`, issues #1488 and #1491), a
+trial for the other talks. **Changed**: Hadra's questions stay open, as at the games' own quest givers. The party can ask
+what the job pays, refuse politely or rudely and come back to it, tell her about Toma without proof, and take her last 300 ceramic
+or leave it with her; Garr remembers which. **Fixed**: with Toma killed (#1488) she still paid for a brother alive, and stood
+by an empty bed; now she hears that he is dead, or won't believe it without his cord. With the cord dropped on the ground (#1491)
+Toma and the Cliff took it for delivered; they go by what Hadra was told now. Toma, once
+he has said his name, isn't asked for it again. **Dev**: a line of a talk can hold 20
+answers, eight showing at once (`areastory.most_shown`); a quest's `turns` says how else it ended (`quests.py`).
+
 **The Isles' quests close in any order** (Shattered Lands, branch `claude/isles-quest-order`, issues #1453, #1454, #1456, #1458 and
 #1459). **Fixed**: the matriarch's daughter, killed at the outpost, came back as the messenger; a house guard brings the plea then.
 The sister heard her brother's message from a party that had never spoken to him. With the bloom taken first, the Old Gardener could
