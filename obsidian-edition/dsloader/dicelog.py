@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, areacasts, areapalette, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, areacasts, areapalette, camp, enemyspells, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, celgor, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, prismatic, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -343,7 +343,9 @@ STINK_SAVES, STINK_UNDEAD, STINK_IMMUNE = 0, 1, 2
 # slots of that level left (a power: the PSP left); a night's natural healing (REST_HEAL): +6 the member,
 # +8 its HP before, +0Ah CON's part, +0Ch its HP after, +0Eh the most, +10h its CON
 KIND_REST = 15
-REST_CAST, REST_HEAL = 1, 2
+REST_CAST, REST_HEAL, REST_TIME = 1, 2, 3
+# (REST_TIME: hours gone by without a rest: +6 0 for a trip, 1 for a wait (camp.py), +8 the seconds, a dword, +0Ch the
+# area left, +0Eh the one entered, +10h the wait asked for)
 KIND_WALL = 9  # DSCLOG's THORNS_DAMAGE: Wall of Thorns' damage on a creature in it, taken instead of
 # its record's dice: raw = the damage | the spell << 8, extra the creature
 THORNS_BASE = 8  # Wall of Thorns: 8 + the creature's AC (DSCLOG's THORNS_AC: it + 80h in the entry's extra's high byte)
@@ -1935,6 +1937,8 @@ class DiceLog:
             return True, self._error_once(e)
 
     _torch_rest_pending = False
+    _rest_from: Optional[int] = None  # (the clock before a rest whose hours aren't told yet)
+    _clock_seen: Optional[int] = None  # (at the last pass)
     _torch_minute: Optional[int] = None
 
     def _torch_pass(self, loading: bool) -> List[str]:
@@ -1958,6 +1962,17 @@ class DiceLog:
         result = self._burn_torches(minute - last)
         self._torch_minute = minute
         return result
+
+    def _rest_pass(self, loading: bool) -> List[str]:
+        """The hours a rest took, told once its clock has moved on (just after its members' healing)."""
+        clock = self.game.game_time() if self.game is not None else None
+        since, self._clock_seen = self._rest_from, clock
+        if loading or clock is None or since is None or clock < since:
+            self._rest_from = None
+        elif clock - since >= camp.HOUR // 2:
+            self._rest_from = None
+            return [camp.rested(clock - since)]
+        return []
 
     def _moonlight_pass(self) -> None:
         from . import moonlight
@@ -4057,7 +4072,12 @@ class DiceLog:
             else:
                 what = f"{left} PSP left"
             return [f"At rest: {self._name(caster)} casts {name} on {self._name(target)} ({what})"]
+        if e.raw == REST_TIME:
+            waited, low, high, left, entered, asked = args
+            seconds = low | (high or 0) << 16
+            return [camp.waited(seconds, asked or 0) if waited else camp.travelled(seconds, left, entered, getattr(self.game, "sequel", False))]
         if e.raw == REST_HEAL:
+            self._rest_from = self._rest_from if self._rest_from is not None else self._clock_seen
             # Both helpers emit this in the normal rest recovery pass, even at full HP.
             self._torch_rest_pending = True
             member, before, con_part, after, most, con = args
@@ -5912,6 +5932,7 @@ DiceLog.PASS = (
     PassStep("loading", lambda log, now, loading: None, CHECK),
     # (the committed journal head made available before a save is asked for)
     PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
+    PassStep("rest_time", lambda log, now, loading: log._rest_pass(loading), AFTER_CHECK),
     PassStep("moonlight", lambda log, now, loading: log._moonlight_pass(), LOADED, says=False),  # (moonlight.py)
     PassStep("forge", lambda log, now, loading: log._forge_pass(), LOADED, says=False),  # (Elliam's work: leftovers.py)
     PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED, says=False),

@@ -591,7 +591,8 @@ LOADER_SCRIPTS = {218: "Kalzith", 219: "Semyon", 220: "Alagorn: clothes", 221: "
                   225: "Festivals: the arena's words",
                   **{n: "Elven evenings: the caravan by night" for n in range(226, 233)},  # (elvenevenings.SL)
                   **{n: "The four messengers and their letters" for n in range(233, 261)},  # (messengers.SCRIPTS)
-                  261: "Count Kalkin's unsent letter"}
+                  261: "Count Kalkin's unsent letter",
+                  262: "A fire ring: rest or wait"}  # (camp.SCRIPT)
 ENTRY_SCRIPTS = (218, 219, 223)  # (those with an entry point, in its order: Kalzith, Semyon, the chest)
 
 
@@ -687,6 +688,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     out.update(manualcheck.script_chunks(chunks, field_types))
     from . import scriptfixes  # the game's own script bugs mended (scriptfixes.py): always
     out.update(scriptfixes.script_chunks(chunks, out))
+    from . import camp  # a fire ring asks: the rest, or only a wait (camp.py; the program runs it): always
+    out.update(camp.script_chunks("sl"))
     if elves:  # the Elven Caravan after dark (elvenevenings.py; its people and fire in the objects' copy).
         # After scriptfixes, which mends Madame Larissa's menu by its place in the script
         from . import elvenevenings

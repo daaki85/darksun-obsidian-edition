@@ -945,6 +945,13 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and the party's priests spending their spells left on the party first (SL's rest_spells): the
     # rest's first move (8CA82h, "mov word [bp-6],0", SL's 80675h), DSCLOG2's REST_PRE
     Patch("rest_spells", 0x8CA82, bytes.fromhex("c746fa0000"), _site(18, 5)),
+    # The party's way to another area, the region set (71043h, "mov ax,[bp+6] / mov [140Ch],ax", SL's 69588h): the
+    # hours between the two on the game's clock (DSCLOG2's TRIP_FAR, RULE_TRAVEL)
+    Patch("trip", 0x71043, bytes.fromhex("8b4606a30c14"), _site(132, 6)),
+    # A fire ring looked at (SL's fire_ring): its rest made "run script 3880 from its start", the Loader's menu
+    # (camp.py: the rest, or only a wait); the call stays where it was
+    Patch("fire_ring", 0x69514, bytes.fromhex("66680800fe7f6a009a2000600683c406"),
+          bytes.fromhex("906a016a0068280f9a0c00300083c406")),
     # Class restrictions (SL's PROBE_CAN_USE, PROBE_BELT's and THIEF_REAR's THIEF_HEAVY; RULE_RESTRICT,
     # always on): the end of "may this character equip it" (775FDh, "mov [bp-1],al", SL's 6EF34h),
     # DSCLOG2's CU_SITE (the classes' limits); the thief skill routine's end (8C7C5h, "mov ax,si / pop di",
@@ -3194,7 +3201,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     """GPLDATA.GFF's copy with the script fixes and the smaller portraits (script_fixed, their colours from
     the game's RESOURCE.GFF) and the words of the letters a party brings from Shattered Lands in SL_DIR
     (carried.script_chunks), written to DEST unless already so; the fixes applied."""
-    from . import carried, icons, ravscripts
+    from . import camp, carried, icons, ravscripts
     palette = None
     source = find_file(game_dir, RESOURCE_FILE)
     if source:
@@ -3213,7 +3220,8 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
                 letters = carried.script_chunks(gff.read_gff(data), gff.read_gff(f.read()))
         except (OSError, gff.GffError, struct.error):
             letters = {}  # (Shattered Lands' scripts missing or unreadable: the letters stay shut)
-        return (icons.with_chunks(data, letters), [*done, "letters"]) if letters else (data, done)
+        # (a fire ring's menu, which the program runs: camp.py, always)
+        return icons.with_chunks(data, {**letters, **camp.script_chunks("wotr")}), done + ["letters"] * bool(letters)
     return _write_copy(game_dir, SCRIPT_FILE, dest, fixed, skip)
 
 
