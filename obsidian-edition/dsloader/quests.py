@@ -339,7 +339,7 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("isles-pens", "The cages under the warehouse", ISLES,
           "The young ssurrans were let out of their cages.",
           "House Tsalaxa keeps young ssurrans in cages under its warehouse.",
-          given=(B(166, 1), B(172, 9), B(164, 9)), done=(B(164, 7),), ours=True,
+          given=(B(166, 1), B(164, 3), B(164, 9)), done=(B(164, 7),), ours=True,
           ends=((B(164, 13), "The young ssurrans died in their cages."),)),
     Quest("isles-heir", "The matriarch's son", ISLES,
           "The boy drank the Druid's cure, and the gray on his arm stopped spreading.",
