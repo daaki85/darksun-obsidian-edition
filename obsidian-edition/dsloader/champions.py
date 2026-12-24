@@ -58,6 +58,7 @@ DWARF = 2659  # (added after the six: the number below theirs, free)
 BODY = 2666  # the Tohr-kreen champion's body (its object, and its picture's number)
 RUBBLE = 4231  # a golem's (GOLEM_KIND, DSCLOG's): broken stone. BODY + 1565, so that gamepatch's bodies_cleared reaches it
 OBJECTS = (TOHR_KREEN, HALF_GIANT, MUL, HALFLING, ELF, DEFILER, DWARF)
+ROCK_NAME = 165  # ("Rock" in the game's names: what the pointer's highlight and the Look box call the rubble)
 DEAD_BODY = 1101  # the game's Dead Body (an item, a container: what the game makes for the dead)
 NAME = "Champion"
 KING, FOUGHT = 759, 807  # flags: a party member killed Scar; the champions have been fought
@@ -253,13 +254,15 @@ def body_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     if (any((kind, obj) in chunks for kind in ("OJFF", "RDFF", "BMP ") for obj in (BODY, RUBBLE))
             or ("OJFF", DEAD_BODY) not in chunks):
         return {}
-    from . import bodyart
+    from . import areastory, bodyart
     made = {}
     for obj, picture in ((BODY, body_picture(chunks)), (RUBBLE, bodyart.rubble_picture())):
         body = bytearray(chunks[("OJFF", DEAD_BODY)])
         struct.pack_into("<H", body, kalzith.OJFF_PICTURE, obj)
         made.update({("OJFF", obj): bytes(body), ("BMP ", obj): picture,
                      ("RDFF", obj): dataitems.renumbered(chunks[("RDFF", DEAD_BODY)], obj)})
+    recs, end = dataitems.records(made["RDFF", RUBBLE])
+    made["RDFF", RUBBLE] = dataitems.chunk(areastory.renamed(recs, ROCK_NAME, False), end)
     return made
 
 

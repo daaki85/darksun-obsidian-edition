@@ -8,7 +8,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, bodyart, champions, gff, spritegear  # noqa: E402
+from dsloader import art, bodyart, champions, dataitems, gff, spritegear  # noqa: E402
 
 SL = os.environ.get("DSUN_SL")
 
@@ -41,3 +41,11 @@ class BodyArtTests(unittest.TestCase):
         for colour in bodyart.RUBBLE_COLOURS.values():
             self.assertTrue(colour in (None, 254) or colour in spritegear.STEADY, colour)
         self.assertEqual(art.decode_frame(bodyart.rubble_picture(), 0)[:2], (widths.pop(), len(bodyart.RUBBLE_ROWS)))
+
+    @unittest.skipUnless(SL, "needs DSUN_SL (Shattered Lands' folder)")
+    def test_rubble_is_called_rock(self):
+        """The game takes an item's name from the record's name attribute, not from the item's own bytes."""
+        made = champions.body_chunks(gff.read_gff(Path(SL, "SEGOBJEX.GFF").read_bytes()))
+        for obj, name in ((champions.RUBBLE, champions.ROCK_NAME), (champions.BODY, 174)):
+            found = {r.number for r in dataitems.records(made["RDFF", obj])[0] if r.kind == dataitems.NAME}
+            self.assertEqual(found, {name})
