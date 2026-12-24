@@ -27179,11 +27179,11 @@ mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when pe
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
 
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
-        cmp ax, KEY_NONE                ; (MAP_KEY's O)
-        je .took
         call fl_space
         jc .took
         call loot_key
+        cmp ax, KEY_NONE                ; (MAP_KEY's O, or any key LOOT_KEY takes while PICK_SPELLS picks)
+        je .took
         call sell_key
         call qs_key
         jc qs_key.ret
@@ -29860,7 +29860,11 @@ kit_psp_of_far:                     ; (KIT_PSP_OF, through TAIL_GO)
 .out:   pop dx
 .ret:   retf
 loot_key_far:                     ; (LOOT_KEY, through TAIL_GO)
-        cmp ax, KEY_T
+        cmp byte [gs:pick_cap], 0       ; (PICK_SPELLS' CHOOSE A SPELL up, at DONE or DUAL: every key is
+        je .loot                        ;   taken by OUR_KEY, else Escape left the screens under it with
+        mov ax, KEY_NONE                ;   the window's caller not done, and the new character was lost)
+        retf
+.loot:  cmp ax, KEY_T
         je .t
         cmp ax, KEY_SHIFT_T
         jne .ret

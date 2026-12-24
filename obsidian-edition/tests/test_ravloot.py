@@ -208,6 +208,14 @@ class HelperTests(unittest.TestCase):
         self.word("stats_stamp", 100)  # (no Loader: the game's T, the window kept)
         self.assertEqual((self.key(0x1474), self.word("loot_seq")), (0x1474, 2))
 
+    def test_all_keys_taken_while_spells_are_picked(self):
+        """The mod's CHOOSE A SPELL at DONE (CR_CAP set): Escape lost the new character, E spoilt the window."""
+        for cap in (1, 4, 0):
+            self.mu.mem_write(self.TSR * 16 + self.sym["cr_cap"], bytes((cap,)))
+            for key in (0x011B, 0x1265, 0x1E61, 0x1474):  # Escape, e, a, t
+                self.key(key)
+                self.assertEqual(self.mu.reg_read(r.UC_X86_REG_EFLAGS) & 1, 1 if cap else 0, (cap, hex(key)))
+
     def test_shop_loop_and_sell_key(self):
         self.game(0x143D, 1, 1)
         self.game(0x1A30, 33)
