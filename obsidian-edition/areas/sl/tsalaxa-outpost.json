@@ -3391,11 +3391,7 @@
         },
         {
           "text": "Here is your thousand ceramic. The house remembers who serves it.",
-          "actions": [
-            {"set": "Kept the secret"},
-            {"money": 1000},
-            {"message": "The party receives 1,000 ceramic pieces!"}
-          ],
+          "actions": [{"set": "Kept the secret"}, {"money": 1000}],
           "answers": [
             {"text": "  Do you have work for us?", "next": 20, "unless": "Hired"},
             {"text": "  Do you have any more work?", "next": 38, "if": "Paid for the raid"},
@@ -3755,7 +3751,7 @@
           ]
         },
         {
-          "text": "You killed my son. Find where that thing in the hall came from. I want nothing else from you.",
+          "text": "Do not speak to me of my dead. Find where that thing in the hall came from. I want nothing else from you.",
           "if": ["Signet given", "Heir dead"],
           "answers": [
             {
@@ -5576,7 +5572,16 @@
       ],
       "attacked": {
         "unless": "Daughter hurt",
-        "actions": [{"set": "Daughter hurt"}, {"say": "Mother! Mother, they're killing me!"}]
+        "actions": [
+          {"set": "Daughter hurt"},
+          {
+            "when": {
+              "if": "Matriarch dead",
+              "actions": [{"say": "Help! They killed Mother, and now they're killing me!"}],
+              "else": [{"say": "Mother! Mother, they're killing me!"}]
+            }
+          }
+        ]
       },
       "killed": {
         "actions": [
@@ -5589,7 +5594,17 @@
           }
         ]
       },
-      "caught": {"actions": [{"say": "Mother! Mother, they're robbing me!"}]}
+      "caught": {
+        "actions": [
+          {
+            "when": {
+              "if": "Matriarch dead",
+              "actions": [{"say": "Help! They're robbing me!"}],
+              "else": [{"say": "Mother! Mother, they're robbing me!"}]
+            }
+          }
+        ]
+      }
     },
     {
       "at": [1632, 720, {"art": "grey-isles/heir", "base": 78, "stats": {"name": "Heir"}}],
