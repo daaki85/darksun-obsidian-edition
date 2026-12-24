@@ -75,7 +75,7 @@ well is left alone; it stopped the script patches with an error (#1538).
 `claude/playthrough-round-two`; the first part is pull request #1536). **Fixed: the Loader**: a person gone from the map kept a record whose
 item lists the game had given to somebody else, and the Loader moved that gear as theirs: an Arena Guard's loot could then go round without end,
 which froze a fight, and Cermak's armor left his body again and again. **Fixed: the dice log**: the party's levels were told again after a way
-out; a later save's experience was told as a gain (with a bonus written on the sheet) or a loss; a hit said to do nothing and then took its hit
+out; a weapon's own spell (Shocking Grasp) was taken for the other hand's hit; a later save's experience was told as a gain (with a bonus written on the sheet) or a loss; a hit said to do nothing and then took its hit
 points; a new roster character's age came at each opening of the ADD list; effects ended on people of the last map.
 **Fixed: Grey Isles** (Shattered Lands): the patriarch's words over his payment, the gardener on a chief the party killed, the Journal's cove
 once the giants are fought. **Fixed: City of Draj**: the crowd at the grate goes home and has no dead craftsmen in it, the guards of Kalkin,

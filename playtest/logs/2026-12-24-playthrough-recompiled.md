@@ -60,3 +60,21 @@ FAULT 1 (mod, both engines): giants' isle, a save made by the chief's hut, loade
 - 13:28 wide 1920x1080: SL fight (Erdlu Claw, Flesh Armor: power check, PSP spent), won, view on the party; Wake fight in the offices, 9 Draxans/soldiers (HP edits), won, Ar'Anda's 6th preserver level, Minute Meteors learned: good
 - 13:37 game menu, all entries (wide): inventory, USE, EFFECTS, EXIT, load/save, preferences, map, box, party on one, arrow, eye, sword, return: good. No missing function in any run
 not played: Chatkcha fire kill, caught pickpocket, Draj golem, Isles casters, wide creation, Wake rest and creation. End 13:38
+
+## Round 4 (box-E-4)
+- 13:47 start: build with ccc7c46
+- 13:59 built with ccc7c46 and the round's helpers (8b128806, e4a2c004). r4/cross.SAV: war-won-C (last battle really won) edited in the file: the cahulaks in Cenna's hand made a Long Sword renamed Bloodwrath +2 with Shocking Grasp, Finster two letters (30063, 30058); transferred
+- 14:01 Wake: the four added (Cenna 9/11 fighter/thief, Finster, Balthbeorn, Cromwell), START GAME; SL fountain run 1 on
+- 14:03 Wake ambush: Cenna's Obsidian Bloodwrath +2 (1d8+2) hits a Draxan for 11 (+2 weapon) and Shocking Grasp 8; HP 140 -> 129 -> 121 -> 104
+- 14:10 SL fountain: run 1 party beaten (5 rounds, title menu), run 2 won 6 kills view on the party, run 3 won 6 kills: view 952 while the party stands at 888 (off to the left); no freeze, 0 worn lines, no missing function
+- 14:13 Wake ambush won (foes put to 1 HP after the sword's hits); Cromwell 11th preserver by real XP, spell picked; max HP 92 to 94 at the level and back to 92 as the spell was picked (seen once)
+- 14:16 my click hit QUIT instead of SAVE: a new game again
+- 14:18 SL fountain run 4: won, 8 rounds 6 kills, view on the party, 0 worn lines; run 5 with Lex at 1 HP to repeat run 3's view
+- 14:22 Wake: second new game, ambush won again (foes 1 HP by hand); Unsent Letter (in the bag) opened by its USE icon: its words
+- 14:31 Wake test map (area 71): the man knows the letter and the battle after a save, quit and load; letter taken out of the bag, then 'I have no letter'
+- 14:33 after a save, quit and load: letter gone, battle known, Bloodwrath +2 in the hand, the Messenger's Scroll opens
+- 14:26 run 6 (Lex at 1 HP, others 150, by hand): view at 952 with the party at 888 again, stays 64 pixels off as they walk (920 / 984); run 7 the same edits, the leader ended in view: good. 0 "counted as worn" lines and no missing function in all seven
+- 14:06 dice log fault: Shocking Grasp's 8 read as "8 of the 17 rolled" of the other hand's hit, whose 17 then read "from Poison" (twice); repaired, 188dadcc, by a test; not seen again in play
+an empty file named 83h 'X' 14h appears in the game folder 2 s after each startat --rav jump on Recompiled (14:13, 14:22, 14:27); none in the DOSBox players' folders
+startat --rav: the dragon picture stays; Escape, then CANCEL, shows the map
+- 14:35 end; no pickpocket, Chatkcha, Wake creation or rest, wide creation

@@ -681,6 +681,12 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 
 ### Its loading and walking
 
+- **The crossing from Shattered Lands**: a small layout in `areas/wotr/` with answers on `has brought` and `past`, Wake started,
+  then `startat.py --rav` to it; Wake's own people don't speak of the story. Keep the layout while a save stands on it, or its
+  load ends in DOS. A letter's USE button moves with its pack cell: (288,21) for the first row, (288,33) for the second; pages
+  turn at (311,26) (logs/2026-12-24-playthrough-wake.md).
+- **Pointer pictures left on the map**: run the test once with the fix taken out, or a zero means nothing. In Shattered Lands
+  no way to raise the fault with the dust alone was found.
 - **`startat.py --rav` wants a region with its 0x** (`0x42`): a plain 42 is read as 2Ah and the game quits to DOS
   (logs/2026-12-24-playthrough-wake.md).
 

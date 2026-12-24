@@ -49,3 +49,23 @@ and are gone.
 - 13:28-13:33 The pyramid's garden (0x34, 49 33), a Defiler fought with the sword pointer: Lightning Storm struck him and Terrannus. Prismatic Wall cast three times (beside him, over him, over open floor by the planters; each row touched a planter): the name shown, the turn and a slot gone, NO WALL seen and no line. The fight went on. Round 2's fight ending at the wall not played again.
 - 13:34 Stopped, nothing committed.
 - 13:36 Correction to 13:06: that the refusal comes from x1 320 past 319 is read in the code; clamping REDRAW_RECT to 315 still left ghosts, so it is not the whole of it. What is proved is the skipped step and that DEC DI cures it.
+
+## Round 4: the crossing
+
+- 13:47 start.
+- 13:47 war-won-A (last battle won by real play in round 2 of box A). Draj's market by a jump (`startat`), 10 o'clock: the Obsidian Smith's shop by eye and lips, SMOKING MIRROR bought (54,060 of 100,000 set by hand), "Obsidian +3 Smoking Mirror", its power's icon. The Unsent Letter, the Messenger's Scroll (Cenna) and Kalkin's Necklace (Balthbeorn) given with giveobj.py; quick save "crossing".
+- 13:54 transfer() into a clean roster (work/ravD): 45,940 in shares, all items named in the report, none failed.
+- 13:55-13:59 Wake, CREATE CHARACTERS: Cromwell, Balthbeorn, Finster, Cenna added; HP, PSP and stats as before. START GAME: 5,000 left out, 45,940 brought, "Cromwell brings the story so far from Shattered Lands". Fayina, the preserver, the ambush.
+- 14:00 Inventory in the fight: Unsent Letter and Messenger's Scroll whole; "Obsidian +3 Smoking Mirror", put in Cromwell's hand by clicks (bow put away): 1.5x1D4+4. USE on the letter inside the fight only closes the inventory, no words.
+- 14:01 Cromwell's first blow hits for 6 ("1d4 = [2] +3 weapon +1 STR") and Cause Fear goes off: save failed, "Afraid" on the Draxan, who runs (keep-r4-mirror-fight.png). Two Draxans dead by 14:04, nobody's HP touched.
+- 14:06 The four Draxans dead for real (9 rounds, 555 dealt, 161 taken; Finster down to -10, back at 1), 10,000 each, Cenna Thief 10, autosave.
+- 14:08 USE on the Unsent Letter outside a fight: "To the Mighty and Omnipotent Tectuktitlay: ..." (only its first page seen).
+- 14:09 TEST MAP (area 53, areas/wotr/box-d-test.json, reached with startat; no shipped talk asks): Asker offers "I bring a letter.", "We won the last battle.", "Look at this mirror." and not "I have no letter." nor "We killed Kalkin." (keep-r4-asker.png); each answered, the letter handed over ("Give it here."). F5, quit, started again.
+- 14:12 The save loaded after a restart: Asker now offers "I have no letter.", the battle and the mirror (keep-r4-after-load.png); mirror in the hand as it was, the Unsent Letter gone, the other scroll there, 45,940.
+- 14:14 The Messenger's Scroll read in three pages with MORE (Count Kalkin ... Templar Pehtucl). The Unsent Letter had shown NO MORE beside its cut first page at 14:08: to be looked at.
+- 14:15 The Unsent Letter needs no MORE: its words are meant to end "sooner, but", and "The letter stops there." is the next page. My click went past it. No fault.
+- 14:15 Pointer pictures in Wake, round 3's test on the merged build (page_edge 4F at 283F9h): 0 of 24 clicks left one (round 3: 2 to 4 of 8).
+- 14:19-14:21 Shattered Lands, Teaquetzl at night (war-won-A): the party walks a step, then at once the sword and the look pointer by right clicks (ghsl.py): 0 pictures left of 36 clicks (one count of 373 px was the log's own title bar: ghsl-4.png shows no pointer). 14:24 the party walking at the screen's right edge: 0 of 12.
+- CONTROL: with the page_edge bytes put back to the game's in memory, also 0 of 12 in the middle and 0 of 12 at the right edge. So this test can't show the fault in Shattered Lands, and proves only that nothing is worse. Bytes checked in DSUNLOG.EXE (2489Ah 4F, 248AAh 83C40C).
+- Item 3 (exits, thieves' fight, Oberhan, psionics, cloud spell, Journal and Calendar) not played: no time.
+- 14:25 Stopped. No commit. No water met.
