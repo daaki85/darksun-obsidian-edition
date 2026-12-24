@@ -91,6 +91,16 @@ class Limits(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Too many tests inside one another"):
                     build(game, triggers=chain(32))
 
+    def test_no_hook_between_a_test_and_what_turns_it_around(self):
+        for game in GAMES:
+            if not GAMES[game]:
+                continue
+            chunks = areas.Stock(GAMES[game], game).scripts
+            script, turned = next((n, op.at) for kind, n in sorted(chunks) if kind == "GPL "
+                                  for op in ops_of(chunks, (kind, n)) if op.code == 0x0E)
+            with self.subTest(game=game, script=script), self.assertRaisesRegex(ValueError, "between a test"):
+                build(game, hooks=[{"script": script, "before": turned, "actions": [{"set": "Told"}]}])
+
 
 class Register(unittest.TestCase):
     def test_a_script_whose_last_byte_only_looks_like_its_end(self):

@@ -343,7 +343,7 @@ def register(chunks, key, commands):
 def insert(chunks, key, ops, first, script):
     """Run SCRIPT before the command OPS[FIRST] of the stock script KEY."""
     data, last = chunks[key], first
-    if ops[first].code in (0x3E, 0x3F, 0x63):
+    if ops[first].code in (0x0E, 0x3E, 0x3F, 0x63):  # (0Eh turns the test before it around)
         raise ValueError("A hook can't go between a test and its branch")
     if ops[first].code == 0x18:
         last += 1  # A test and the branch reading it move together.
