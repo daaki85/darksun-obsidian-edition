@@ -319,9 +319,10 @@ class Stock:
                     art["WALL", dst * 100 + w - 1] = chunk
             for w, donor, picture in layout.get("walls", []):
                 key = ("WALL", dst * 100 + number(w, 1, 31) - 1)
-                chunk = self.scripts["WALL", number(donor, 1, 45) * 100 + number(picture, 1, 31) - 1]
+                chunk = arearecast.wall_picture(self, number(donor, 1, 45), number(picture, 1, 255))
                 art[key] = (recasts[donor].wall(picture, chunk) if donor in recasts else
-                            self.recolour(chunk, donor, self.palette(src)) if layout.get("remap tiles") else chunk)
+                            self.recolour(chunk, donor, self.palette(src))
+                            if layout.get("remap tiles") or picture > 31 else chunk)
         else:
             if "name" in layout:
                 name = layout["name"].encode("cp437")
