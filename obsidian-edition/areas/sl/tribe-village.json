@@ -6119,7 +6119,7 @@
             {
               "text": "  Kivssan says that isn't Dirssa.",
               "if": "Kivssan spoke",
-              "unless": "Tribe gathered",
+              "unless": ["Tribe gathered", "Dirssa unmasked"],
               "next": 15
             },
             {
@@ -6148,11 +6148,11 @@
           "text": "Sit at the fire, friends. What do you need?",
           "if": "Young home",
           "answers": [
-            {"text": "  Who leads the tribe?", "next": 9},
+            {"text": "  Who leads the tribe?", "next": 9, "unless": "Dirssa unmasked"},
             {
               "text": "  Kivssan says that isn't Dirssa.",
               "if": "Kivssan spoke",
-              "unless": "Tribe gathered",
+              "unless": ["Tribe gathered", "Dirssa unmasked"],
               "next": 15
             },
             {
@@ -6184,7 +6184,7 @@
             {
               "text": "  Kivssan says that isn't Dirssa.",
               "if": "Kivssan spoke",
-              "unless": "Tribe gathered",
+              "unless": ["Tribe gathered", "Dirssa unmasked"],
               "next": 15
             },
             {
@@ -6199,7 +6199,7 @@
         {
           "text": "I speak to the spirits for the tribe. I did the same for Kivssan, our old chief.",
           "answers": [
-            {"text": "  What happened to him?", "next": 9},
+            {"text": "  What happened to him?", "next": 9, "unless": "Dirssa unmasked"},
             {"text": "  What's wrong here?", "next": 12},
             {"text": "Goodbye."}
           ]
@@ -6227,7 +6227,7 @@
         },
         {
           "text": "Then the tribe owes you. You are welcome at my fire.",
-          "answers": [{"text": "  Who leads the tribe?", "next": 9}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who leads the tribe?", "next": 9, "unless": "Dirssa unmasked"}, {"text": "Goodbye."}]
         },
         {
           "text": "Kivssan? Then the whole tribe must hear it. Go to Dirssa. I will bring everyone.",
@@ -6300,7 +6300,8 @@
       ],
       "sight": {"range": 4, "unless": "Shaman called", "actions": [{"set": "Shaman called"}, {"talk": true}]},
       "caught": {"actions": [{"say": "The totem sees your hand, unscaled one!"}]},
-      "killed": {"actions": [{"set": "Shaman dead"}]}
+      "killed": {"actions": [{"set": "Shaman dead"}]},
+      "group": "Village shaman"
     },
     {
       "at": [1104, 880, {"art": "grey-isles/female", "base": 84, "stats": {"name": "Ssurran"}}],
@@ -6682,7 +6683,9 @@
         {"give": {"item": "relic"}},
         {"when": {"if": {"has": {"item": "relic"}}, "actions": [{"set": "Relic given"}]}}
       ]
-    }
+    },
+    {"rect": [4, 55, 3, 5], "if": "Shaman dead", "actions": [{"leave": "Village shaman"}]},
+    {"rect": [20, 54, 6, 6], "if": "Shaman dead", "actions": [{"leave": "Village shaman"}]}
   ],
   "night flag": "Night",
   "external": ["Night"],

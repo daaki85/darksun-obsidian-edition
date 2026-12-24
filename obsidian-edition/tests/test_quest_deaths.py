@@ -87,6 +87,26 @@ LASTING = {
 }
 
 # What the main quest needs: the reveals, the two keys to the black door and the fight beneath it.
+# Names that are ordinary words (a title, a trade): a line with one of them may speak of anybody.
+COMMON_NAMES = {"druid", "matriarch", "patriarch", "shaman", "heir", "boy", "daughter", "weaver", "potter",
+                "bartender", "dyer", "captain", "prisoner", "envoy", "cook"}
+# What else a person is called, and where (a file, or None for every file).
+CALLED = {
+    ("collapsed-tunnel.json", "Old Watcher"): [(None, r"Watcher|lamp keeper")],
+    ("giants-isle.json", "Old Gardener"): [(None, r"gardener")],
+}
+# Lines that name somebody who may be dead and stay true.
+STILL_TRUE = {
+    "Stop staring. The lamp keeper's my twin, you big fools! Did he send you?":
+        "the gardener on his twin: still his twin, and a dead Watcher may have sent the party before he died",
+    "Kivssan. I was chief of this tribe, until Dirssa gutted me.": "Kivssan's ghost tells the past",
+    "Every hatchling knows them.": "Kivssan's ghost tells the past",
+}
+# The Draj thread's own: the names a line says in Draj, triaged there (claude/draj-deaths).
+NAMES_LEFT_TO_DRAJ = {f for f in ELSEWHERE} | {"draj-market.json", "draj-villa.json", "draj-pyramid.json",
+                                                "draj-teaquetzl.json", "draj-fields.json", "draj-sewers.json",
+                                                "draj-pens.json"}
+
 MAIN = ("Dirssa unmasked", "Patriarch unmasked", "Signet given", "Relic given", "Ruler fight")
 
 
@@ -229,6 +249,61 @@ class Deaths(unittest.TestCase):
                                 if not seen & person.deaths:
                                     wrong.append((person.name, fact, reader.name, item["text"].strip()))
         self.assertEqual(wrong, [], "Test the speaker's death, or name the fact in LASTING")
+
+    def test_nobody_names_the_dead_as_alive(self):
+        """A line that names someone with a death of their own tests that death, on its own, on the reply or
+        node it hangs from, on every reply that leads to it, or behind an earlier greeting that the death
+        brings on (Codex's review of PR 1497: the gardener's word for a dead Watcher, the shaman's chief)."""
+        import re
+        people = [u for u in UNITS if u.kind == "actor" and u.deaths and checked(u)
+                  and u.file not in NAMES_LEFT_TO_DRAJ]
+        wrong = []
+        for person in people:
+            calls = [(None, re.escape(person.name))] if (" " not in person.name
+                                                          and person.name.lower() not in COMMON_NAMES) else []
+            calls += CALLED.get((person.file, person.name), [])
+            if not calls:
+                continue
+            for unit in UNITS:
+                if (not unit.talk or unit.name == person.name or unit.file in NAMES_LEFT_TO_DRAJ
+                        or unit.key in ELSEWHERE_PEOPLE):
+                    continue
+                words = [w for where, w in calls if where in (None, unit.file)]
+                if not words:
+                    continue
+                said = re.compile(r"\b(" + "|".join(words) + r")\b", re.I)
+                talk = unit.talk
+                into = {}
+                for parent in talk:
+                    for answer in parent.get("answers", []):
+                        if answer.get("next"):
+                            into.setdefault(answer["next"] - 1, []).append((answer, parent))
+                set_by_death = flags_set(person.node.get("killed", {}))
+
+                def tests(*nodes):
+                    return any(named_in(n) & person.deaths for n in nodes if n)
+
+                def node_safe(index, seen=()):
+                    node = talk[index]
+                    if tests(node):
+                        return True
+                    if index in into:
+                        return all(tests(a, p) or (talk.index(p) not in seen and node_safe(talk.index(p), seen + (index,)))
+                                   for a, p in into[index])
+                    # a greeting: an earlier one that the death itself brings on is shown instead
+                    return any(as_list(g.get("if")) and all(isinstance(t, str) and t in set_by_death for t in as_list(g.get("if")))
+                               for g in talk[:index] if talk.index(g) not in into)
+
+                for index, node in enumerate(talk):
+                    for item, parent in [(node, None)] + [(a, node) for a in node.get("answers", [])]:
+                        text = item.get("text", "").strip()
+                        if not said.search(text) or any(text.startswith(k) for k in STILL_TRUE):
+                            continue
+                        if tests(item) or (parent is not None and (tests(parent) or node_safe(index))) \
+                                or (parent is None and node_safe(index)):
+                            continue
+                        wrong.append((person.name, unit.file, unit.name, text))
+        self.assertEqual(wrong, [], "Test the death of whoever the line names, or name the line in STILL_TRUE")
 
     def test_the_main_quest_outlives_anyone(self):
         for fact in MAIN:

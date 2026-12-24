@@ -6584,7 +6584,12 @@
               "next": 5
             },
             {"text": "  How do we stop the shapechangers?", "next": 9},
-            {"text": "  Any word for your brother?", "if": "Met the brother", "next": 7},
+            {
+              "text": "  Any word for your brother?",
+              "if": "Met the brother",
+              "next": 7,
+              "unless": "Watcher dead"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -6594,7 +6599,7 @@
           "answers": [
             {"text": "  A boy's been bitten. We need the flower.", "next": 8},
             {"text": "  What happened to your bell?", "next": 6},
-            {"text": "  Any word for your brother?", "next": 7},
+            {"text": "  Any word for your brother?", "next": 7, "unless": "Watcher dead"},
             {"text": "Goodbye."}
           ]
         },
@@ -6625,7 +6630,7 @@
           "actions": [{"set": "Met the brother"}],
           "answers": [
             {"text": "  A boy's been bitten. We need the flower.", "unless": "Flower cut", "next": 8},
-            {"text": "  Any word for him?", "next": 7},
+            {"text": "  Any word for him?", "next": 7, "unless": "Watcher dead"},
             {"text": "Goodbye."}
           ]
         },
@@ -6680,7 +6685,7 @@
         }
       ],
       "caught": {"actions": [{"say": "There's nothing in there but thorns, you big fool!"}]},
-      "killed": {"actions": [{"set": "Gardener dead"}]}
+      "killed": {"actions": [{"set": "Gardener dead"}, {"set": "Camp roused"}]}
     },
     {
       "at": [808, 360, {"art": "grey-isles/halfling-bloom"}],
