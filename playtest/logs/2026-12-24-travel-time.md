@@ -31,3 +31,12 @@ Ravager from `ravager-roost`), the jumps by `startat.py`, the clock read by `clo
 - 17:14 Shattered Lands with `travel_time` off: 41 to 38 to 10 took no time and gave no line; on again, 2 hours each.
 - LESSON: the test suite opens its Loader and editor windows on `$DISPLAY`. On the game's display they cover it (a black grab, and
   the clicks go to them): run the suite with a display of its own.
+
+## On Dark Sun Recompiled (17:30 to 18:05)
+
+- Shattered Lands (4:3, `DS_WIDE=0`): the pens' ring until dusk, a rest of 10 hours; two hours; 41 to 38 to 10, two hours; the
+  fountain fight won by hand, then again under Computer Control with ten right-clicks: every turn played, won in 5 rounds.
+- Wake: area 51's ring until dusk from 09:00, a rest of 9 hours; two hours; Tyr to the caravan's desert, "2 days with the caravan";
+  Raenika's garden under Computer Control with the right-clicks. No missing function in any log.
+- LESSON: `loadsave.sh`'s two clicks at 15,255 fall outside the wide program's picture and may not skip Shattered Lands' opening:
+  click inside it (150,150) until the title's menu is up, then load.
