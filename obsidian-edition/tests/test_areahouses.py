@@ -63,6 +63,18 @@ class Laid(unittest.TestCase):
         self.assertEqual({laid.get((24, y), (0, 0, 0))[2] for y in (17, 18, 19)}, {0})
         self.assertEqual({laid[24, y][2] for y in (15, 16)}, {areahouses.SOLID})  # the foot of the wall north of it
 
+    def test_a_doorway_drawn_on_a_foot_or_a_side(self):
+        """The box may lie on the two rows of face where a wall down the map stops, or beside its top."""
+        inner = [HOUSE, ["wall", LAND, 17, 10, 17, 17]]
+        for box, gone in (((16, 18, 18, 19), [16, 17]), ((17, 19, 17, 19), [17]), ((18, 13, 18, 14), [11, 12, 13, 14, 15])):
+            town = Town([*inner, ["door", LAND, *box]])
+            with self.subTest(box=box):
+                self.assertEqual([y for y in range(10, 18) if (17, y) not in town.walls], gone)
+                self.assertNotEqual(town.lay().get((box[0], box[3]), (0, 0, 0))[2], areahouses.SOLID)
+                self.assertEqual(Town(inner).walls - town.walls, {(17, y) for y in gone})
+        nowhere = Town([*inner, ["door", LAND, 13, 14, 14, 16]])
+        self.assertEqual(nowhere.walls, Town(inner).walls)
+
     def test_walls_keep_their_distance_and_run_on(self):
         strokes = areahouses.fitted([HOUSE], "wall", LAND, (12, 17, 22, 17))
         self.assertEqual(strokes[-1], ["wall", LAND, 10, 17, 24, 17])
