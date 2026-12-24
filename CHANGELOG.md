@@ -59,6 +59,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Scatter keeps on the map** (area editor, branch `claude/scatter-south-edge`). **Fixed**: along the map's edge, **Scatter** could set down a piece whose
+own point lay past the edge though its picture didn't (Wake of the Ravager's object 3550 on the last row), and the map couldn't be built (#1530).
+
 **Eight faults Codex proved** (both games but where one is named, branch `claude/codex-leads-fixes`). **Fixed: the
 game**: the Cloak of Displacement made two attacks miss when a blow opened the fight, the opening one and the first of round 1; now only the
 opening one (#1510). Shattered Lands' shop list took a price over 32,767 for one the party can afford; nothing on the screen or in what is charged
