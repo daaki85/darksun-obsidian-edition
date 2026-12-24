@@ -140,7 +140,8 @@ the grate now starts it. **Dev**: a seventh round of play, Draj's people killed 
 
 **The Isles' ambushes fight from behind a cloud** (Shattered Lands, branch `claude/isles-ambushes-clouds`). **Fixed: Grey Isles**: the same for the ten
 ambushes of the Isles (the cliff's floaters, the ruins' silt spawn and floaters, the maze's two faces, the giants and their cove, the dock raid, the
-house's guards): foes that came behind a spell cloud stood there without a fight. **Dev**: `test_ambushes.py` holds every map to it, and to no walk trigger
+house's guards): foes that came behind a spell cloud stood there without a fight. The collapsed tunnel's living stone and the druid's golem get the
+same, and the druid no longer speaks of a golem that still stands as lost (issues #1564 and #1565). **Dev**: `test_ambushes.py` holds every map to it, and to no walk trigger
 hiding another; an eighth round of play and its lessons in the guide.
 
 **A bed at the shaman's fire, and a golem that breaks into stone** (Shattered Lands, branch `claude/golem-rubble-shaman-fire`, the user's picks).

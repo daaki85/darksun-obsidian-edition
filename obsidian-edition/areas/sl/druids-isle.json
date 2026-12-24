@@ -6150,7 +6150,12 @@
             },
             {"text": "  How is your son?", "next": 84, "if": "Heir home", "unless": "Helm enchanted"},
             {"text": "  How do we spot a shapechanger?", "next": 33, "if": "Heir home"},
-            {"text": "  Sorry about your golem.", "next": 89, "if": "Golem stirred", "unless": "Golem passed"},
+            {
+              "text": "  Sorry about your golem.",
+              "next": 89,
+              "if": ["Golem stirred", {"gone": "Golem"}],
+              "unless": "Golem passed"
+            },
             {"text": "  How is your golem?", "next": 90, "if": "Golem passed"},
             {"text": "Goodbye."}
           ]
@@ -6402,7 +6407,7 @@
             {
               "text": "  Your golem tried to kill us.",
               "next": 20,
-              "if": "Golem stirred",
+              "if": ["Golem stirred", {"gone": "Golem"}],
               "unless": "Golem passed"
             },
             {"text": "  Your golem let us by.", "next": 21, "if": "Golem passed"},
@@ -6419,7 +6424,7 @@
             {
               "text": "  Your golem tried to kill us.",
               "next": 20,
-              "if": "Golem stirred",
+              "if": ["Golem stirred", {"gone": "Golem"}],
               "unless": "Golem passed"
             },
             {"text": "  Your golem let us by.", "next": 21, "if": "Golem passed"},
@@ -6434,7 +6439,7 @@
             {
               "text": "  Your golem tried to kill us.",
               "next": 20,
-              "if": "Golem stirred",
+              "if": ["Golem stirred", {"gone": "Golem"}],
               "unless": "Golem passed"
             },
             {"text": "  Your golem let us by.", "next": 21, "if": "Golem passed"},
@@ -6506,7 +6511,7 @@
             {
               "text": "  Your golem tried to kill us.",
               "next": 20,
-              "if": "Golem stirred",
+              "if": ["Golem stirred", {"gone": "Golem"}],
               "unless": "Golem passed"
             },
             {
@@ -7992,28 +7997,35 @@
     },
     {
       "rect": [57, 42, 13, 13],
-      "unless": "Golem stirred",
+      "unless": ["Golem passed", {"gone": "Golem"}],
       "actions": [
-        {"set": "Golem stirred"},
         {
           "when": {
-            "if": {"member": "Druid"},
+            "unless": "Golem stirred",
             "actions": [
-              {"set": "Golem passed"},
-              {"sound": 3},
+              {"set": "Golem stirred"},
               {
-                "message": "The hedge moves! A golem of thorns steps out, bows its head to your druid and steps back."
-              },
-              {"message": "The party gains 3,000 experience points!"},
-              {"xp": 3000}
-            ],
-            "else": [
-              {"sound": 3},
-              {"message": "The hedge moves! A golem of thorns tears itself loose and comes at you!"},
-              {"fight": "Golem"}
+                "when": {
+                  "if": {"member": "Druid"},
+                  "actions": [
+                    {"set": "Golem passed"},
+                    {"sound": 3},
+                    {
+                      "message": "The hedge moves! A golem of thorns steps out, bows its head to your druid and steps back."
+                    },
+                    {"message": "The party gains 3,000 experience points!"},
+                    {"xp": 3000}
+                  ],
+                  "else": [
+                    {"sound": 3},
+                    {"message": "The hedge moves! A golem of thorns tears itself loose and comes at you!"}
+                  ]
+                }
+              }
             ]
           }
-        }
+        },
+        {"when": {"unless": "Golem passed", "actions": [{"set": "Golem stirred"}, {"fight": "Golem"}]}}
       ]
     },
     {
