@@ -92,6 +92,10 @@ as the map was read in; a game saved on the skimmer and loaded during another cr
 between the merchants' isle and the ssurrans' it is 2 hours by skimmer too, not 4. **Dev**: `camp.Ride` clears the helper's note of where the
 skimmer was boarded; no helper changed.
 
+**A skimmer save with nearly the same clock** (Shattered Lands, branch `claude/skimmer-load-departure`; the rest of #1562). **Fixed**: a game saved
+on the skimmer and loaded during another crossing still landed with no time passed when its clock was less than a minute ahead. **Dev**: `camp.Ride`
+tells a load by the ride's map read in again; no helper changed.
+
 **No item becomes another in Wake** (branch `claude/items-changed-in-wake`). **Fixed** (Daaki's: "Why would it become a rod?"): SSI's
 item pairs (ITEMS.BIN) turned about 40 of Shattered Lands' items into something else, and the Loader's transfer kept the pairs
 whose object in Wake was magic too. The Light of Dawn, a ring, was a wizard's Rod; Dagolar's Wand a thrown Chatchka; the Cahulaks +1,
