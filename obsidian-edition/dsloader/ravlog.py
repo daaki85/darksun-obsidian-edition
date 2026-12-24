@@ -3239,6 +3239,8 @@ class RavDiceLog(dicelog.DiceLog):
         Shattered Lands' count of the clock's years, natural_years_due's flags), and Haste's aging (hasted: a
         system shock, a year) for each Hasted effect not there at the last look."""
         gd = self.game
+        if self._map_loads():  # (as _natural_aging: a year given while a map is read in is lost)
+            return []
         party, clock = gd.party_signature(), gd.game_time()
         last, self._aging_at = self._aging_at, (party, clock)
         hastes = {(e.owner, e.caster, spell, handle) for e, spell, handle in gd.effect_records()
@@ -3418,6 +3420,7 @@ RavDiceLog.PASS = (
     _own("memory", lambda log, now, loading: log._memory_pass(), dicelog.EFFECTS, quiet=True),  # (heapcheck)
     _take("loading"),
     _take("torch_fuel"),
+    _take("rest_time"),
     _take("moonlight"),  # (the sword's plus and dice by the hour)
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
@@ -3443,6 +3446,7 @@ PASS_LEFT_OUT = {
     "kalzith_sold_out": "Shattered Lands' story only",
     "hay_sneak": "Shattered Lands' story only (Merzol's hay in the slave pens: haysneak.py)",
     "forge": "Shattered Lands' story only (Elliam's work on Shadowseeker: leftovers.py; a transfer brings the sword as it is)",
+    "ride": "Shattered Lands' silt skimmer only (camp.Ride)",
     "scroll": "DSCLOG2 has the map's drag on from the start (its scroll_on): the Loader writes nothing",
     "creation_tries_moved": "the sequel's creation screen is its own step (creation)",
     "creation_lines": "the sequel's creation screen is its own step (creation)",

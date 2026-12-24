@@ -136,7 +136,8 @@ that set for you, over your map's own ground.
    - **Rim**: draw a line. The high ground is south of it.
 2. Check the two grounds. **Pick on the map** changes one: click a square of
    the ground you want.
-3. Choose the rock's colours and press **Draw**.
+3. Choose the rock's colours and press **Draw**. A map made from Shattered
+   Lands' area 5, where these cliffs come from, keeps the colours it has.
 4. Drag on the map. For the first two shapes, the outline closes itself when
    you let go. Draw as many as you like and press Escape when you have enough.
 
@@ -356,7 +357,7 @@ lists too.
 
 Things work as they do at home. Torches, candles and braziers light the
 ground at night, and Use puts them out. Wells and fountains give a drink. Fire rings
-give a rest, shutters and wardrobes open, and chests open empty. Doors
+[ask whether to rest or wait](PLAYING-WITH-THE-MOD.md#travel-and-waiting), shutters and wardrobes open, and chests open empty. Doors
 work only in their own game. Lifts, levers and other machines need a
 switch or a search of your own under **Placement**.
 
@@ -697,7 +698,8 @@ it. Choose one and **Play** to hear it, or **Add to the script**.
   100 percent starts the encounter until the group is defeated. **Safe camp** skips the roll.
   Use **rest** in a trigger or a conversation for the same roll as an
   exposed camp. Fire pits and campfires keep their picture. Other safe camps become
-  a fire ring. Walk up to a ring and Look at it.
+  a fire ring. Walk up to a ring and Look at it: it asks whether to rest or wait. The other
+  camps and **rest** give the eight hours at once. A way to or from your map takes no **Travel time**.
 
 In a conversation **walk 53 50** sends the speaker to column 53,
 row 50. Leave Look mode to let them walk.

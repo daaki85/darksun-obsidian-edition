@@ -42,7 +42,7 @@ a glance](#the-options-tab-at-a-glance), below, lists every switch with its defa
 takes effect. **Restore defaults**, at the bottom of the tab, asks first, then sets every switch back
 but those under **For developers**.
 
-![The Options tab with every section open: In fights (the combat log's level, the Look box, names over figures, the red ring, the two chances to hit, the attacks of opportunity before a walk, F10's move back), On the map (day and night, steady pace), Rules and characters (hit dice, half-giants' two-handed weapons, helms, kits, fuller starting gear, the enemies' strongest spells), New content, DOSBox (the engine with DOSBox-X found and chosen, the game speed, the picture and the music), Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
+![The Options tab with every section open: In fights (the combat log's level, the Look box, names over figures, the red ring, the two chances to hit, the attacks of opportunity before a walk, F10's move back), On the map (day and night, steady pace), Rules and characters (hit dice, half-giants' two-handed weapons, helms, kits, travel time, fuller starting gear, the enemies' strongest spells), New content, DOSBox (the engine with DOSBox-X found and chosen, the game speed, the picture and the music), Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
 
 *An example. The paths, the DOSBox-X version and what the tab says it found are those of the PC it
 was taken on, and differ on yours. The defaults are in the table below.*
@@ -295,6 +295,7 @@ once; in Wake of the Ravager the new spells from its next start.")
 
 | Loader label | Default | Takes effect | More |
 |---|---|---|---|
+| Travel time: the way from one region to another takes hours of the game's day (two to six across the desert, two days with the caravan to the Jann) | on | at once | [Travel time and waiting](FEATURES.md#travel-time-and-waiting) |
 | New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); in Wake of the Ravager also nine 8th and 9th-level wizard spells | on | at once (Wake of the Ravager: next start) | [Wizard](FEATURES.md#new-wizard-spells), [priest](FEATURES.md#6th-level-priest-spells), [Ravager](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) spells |
 | Celgor, the defiler of the arena's opening show: a fairer match for the rampager, and the slave pens' scroll seller if he wins | on | first visit (the arena's opening show in a new game; the slave pens) | [Celgor](FEATURES.md#celgor) (spoilers) |
 | Semyon in the slave pens after he leaves the arena, and breaking out with Scar | on | first visit (the slave pens) | [Semyon](FEATURES.md#semyon) (spoilers) |

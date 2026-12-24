@@ -48,3 +48,12 @@ games; every person, find and saved flag of the 19 added maps; the Options table
 - Read in part only: the figure catalogue in `reports/ravager-figure-redraws/`, and the older play logs (a sample).
 - Not checked: Windows and macOS (read, not run), book pages, the player's guide's THAC0 and thief tables, and the developer pages' older
   addresses beyond the values the code names.
+
+## The last look before the release (evening)
+
+Travel time and waiting (#1559) and the crossing's three faults (#1563), read against every page that speaks of resting, the clock, PSP,
+torches, fire rings and the party's move to Wake. The crossing's pages needed nothing. Mended for travel and waiting: a short wait and a
+trip do bring PSP back (the game gives 1 for each 5 minutes of its clock, 227E5h); held torches don't burn down meanwhile; poison kills on
+a long way, said in the player's guide too; the switch is in **Rules and characters**; the area editor's fire rings ask as the game's do.
+`options.png` retaken with the new switch, `fire-ring-menu.png` new. Kalkin's third gem (#1560) had come first. The maze's false Matriarch
+and Old Pilot stay man-sized in the size table: large, as the other doppelgangers are, would change weapon dice and holds in their fight.

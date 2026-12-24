@@ -664,6 +664,7 @@ format.
 (`fresh`). As the game's minutes pass, with Day and night on, `burn` takes them off each torch held in a hand (the
 item gate held), and a spent torch is unlinked ("Dag's torch burns out."). A completed rest refills every party
 torch, worn or packed (`relight`); a rest broken by a fight does not.
+A jump of the clock of more than 10 minutes (a rest, a wait, a trip) burns none.
 
 **World lights** (`worldlights.py`). Each pass the Loader reads the area's map things in one go and gives each a
 light profile by the picture the game is drawing (`SL`, `RAV`: 1 torch, 2 lantern, 4 a wick, 5 banked coals, and

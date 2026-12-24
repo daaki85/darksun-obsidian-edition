@@ -105,6 +105,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `knownbyte.py MEMBER SPELL [VALUE]` | the raw known byte of a Shattered Lands party member's spell (the game's known table, 138 bytes a member; |
 | `leasts.sh (on the creation screen; ROWS="y ..." to pick rows)` | for each score's square, a right click (lower) then the least the game worked out, then a left click back |
 | `leavearena.sh` | takes the party from the arena to the pens, right after "Go back to the pens" (arenawaves.sh), before the arena's patience runs out (a few actions). |
+| `leftdefilers.py [--rav]` | the defilers' creature records and where each one's scroll would go: for every record of a defiler's object, whether it is on the map or left behind by an earlier area, its hit points, its three item lists and who on... |
 | `levelup.sh` | if CHOOSE A SPELL is up (a preserver's level-up, mid-fight; |
 | `lightprobe.py [A B C D]` | the party's lights as the night pass has them (DSCLOG's or DSCLOG2's LIGHT_EQUIPMENT, one byte a map thing 0-3: 0 none, 1 torch, 2 lantern, 3 Eternal Light coin), the map's own (WORLD_ON and how many things have a... |
 | `loadquick.sh [ROW]` | start the game (start.sh) and load a save of the QUICK page (SAVQnn.SAV, the quick saves and autosaves: dsloader/quicksave.py) that is in the game folder already, from the main menu: LOAD SAVED GAME (170, 109), the... |

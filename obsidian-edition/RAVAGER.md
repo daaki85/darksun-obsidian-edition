@@ -349,6 +349,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Spells and psionics as the manual describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them) | yes | for the spells and powers the two games share, and Turn Undead; the monsters' powers are Shattered Lands' monsters'; the sequel's own spells as its own manual has them ([above](#the-mod-in-the-sequel)) |
 | [Spells roll to hit](FEATURES.md#spells-roll-to-hit) | yes | — |
 | [The enemies' strongest spells](FEATURES.md#the-enemies-strongest-spells) | yes, the same switch | the wizards of level 14, the templars of level 15 and the Lord Warrior get theirs, six spells in all |
+| [Travel time and waiting](FEATURES.md#travel-time-and-waiting) | yes | 2 hours between Tyr and the forest, 2 days with the caravan; an inn's paid room gives its night's rest with no question |
 | [Resting as in AD&D](FEATURES.md#resting-as-in-add) | yes | a night in a room paid for at an inn is the same rest; there is no camping anywhere else |
 | [Weapon specialization](FEATURES.md#weapon-specialization) | yes | [In Wake of the Ravager](WEAPON-SPECS.md#in-wake-of-the-ravager) |
 | [Kits](FEATURES.md#kits) | every kit | [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager) |

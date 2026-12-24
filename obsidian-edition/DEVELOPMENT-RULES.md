@@ -503,7 +503,7 @@ born is the present year less the age, less one more while this year's birthday 
 Characters tab shows).
 
 The dice log's `_natural_aging`, after `give_ages`, looks only when the look is steady (the same party as the
-last, the clock on by no more than 2 days, `NATURAL_JUMP`, and the year count as the last look found it: a game
+last, the clock on by no more than 49 hours, `NATURAL_JUMP`, and the year count as the last look found it: a game
 being loaded may have its flags before its clock, or its clock before its sheets, for a moment) and the flags
 have a place in memory (`flags_ready`: their far pointer not null); then `aging.birthdays` gives each living
 member a year for each of their birthdays the clock passed since the last look (`birthdays_passed`), the stored
@@ -611,7 +611,7 @@ The age is kept alone in the sheet's +41h (`SHEET_AGE` there, `AGE_PLAIN`: no ro
 beside it), a byte no instruction of the sequel's touches; the only other such bytes, +3Dh and +3Fh,
 hold CHARTRAN's kit and second sphere. The sequel's flags have no place for SL's count of the years,
 so only the birthdays the clock passes while the Loader watches count (as in SL now): one crossed with the
-Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (2 days), is lost.
+Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (49 hours: the caravan's two days and one more), is lost.
 None is counted twice: the age is saved with the sheet (seen: saved and loaded again, the four ages
 came back the same, and the dice log gave none again), and a load's first look only records. Dead is the sequel's status 7 (`RAV_DEAD_STATUS`, bound to `kalzith.DEAD_STATUS`
 by `apply_layout`). DSCLOG2's `PROBE_CHAR` writes `AGE: 23` between SP and STR (`AGE_Y` 2Bh, SL's `AGE_INV_Y`: the sequel draws
@@ -1399,6 +1399,36 @@ casts are counted at a creature's first turn in a fight, so in Shattered Lands o
 its next fight. Dark Sun Recompiled reads both tables from memory and needs no build for the switch.
 
 Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026-12-23-enemy-strong-spells.md).
+
+## Travel time and waiting
+
+([In the features page](FEATURES.md#travel-time-and-waiting).)
+
+- **The clock** is a dword of game seconds from 08:00 of the first day times the byte at DS:9B70h (Wake of the Ravager
+  9C0Ah), at the far pointer DS:9B72h (9C0Ch). The game's rest only adds to it, and the main loop's look at the event
+  queue (0D0h:348h) ends what has run out, so a trip or a wait adds to it and does nothing else (`clock_on`). The
+  regeneration (227E5h) then catches up too: 1 PSP for each 300 seconds gone by, and CON 20's hit points.
+- **The way between areas**: every move of the party to another area (a script's 5Eh, a door, the wilderness's edge)
+  goes through 69487h (70F62h; region, column, row); a loaded save doesn't. Patch `trip` takes its "the region is now"
+  (69588h, 71043h): `trip_taken` looks the two up in the tail's `roads`, either way round, and leaves out arrivals on
+  `trip_magic`'s squares. The skimmer's ride is an area of its own (49): boarding costs nothing, `boarded_at` keeps from
+  where, and a save made aboard goes by the ride's own rows. Loading runs no helper code, so the Loader forgets an earlier
+  ride's `boarded_at` (`camp.Ride`: on any map but 49, and on 49 when the clock jumps). A new area on the map needs a row there, or its way takes no
+  time. The switch is `RULE_TRAVEL` (game.py), `RULE_HI_TRAVEL` in the helpers.
+- **A fire ring** (SL 1310, Wake 1317) was rested at by the program itself, with no script: 62C2Ch (69514h), "push dword
+  80000h / call the rest". Patch `fire_ring` makes it "run GPL script 262 (3880) from its first byte": `camp.py`'s menu,
+  whose first byte is no 19h, as a script run from there ends at one. The ring's own look script, where it has one (the
+  sequel's areas 50, 52 and 67), runs after it, as before. The paid inn room takes a night off then, so there `camp.py`
+  rests at once. The sequel's volcano ring (object 3119) is a script's (GPL 218), and rests for no hours.
+- **A wait** is the scripts' own rest (22h, action 4) with 1 (so many hours) or 2 (until that hour of the day) in the
+  high byte of its hours: REST_PRE goes to `wait_taken` before the rest has touched anything and leaves by its way out.
+  From eight hours on (`REST_LEAST`) it puts only the hours past eight on the clock, gives the rest its 8 and goes back to the
+  site's INT, so the game's own rest follows once and ends the wait on the hour. The way back from a site is the byte past its
+  INT and number, not past its NOPs: counted from there first, the wait came out two bytes early in the rest's end.
+- **The log**: `KIND_REST` with `RS_TIME`: a trip or a wait, its seconds, the two areas, the wait asked for. A rest's own
+  hours are read off the clock once its members' lines are told (`DiceLog._rest_pass`).
+- **Not done**: the drugged wine at the elven caravan (GPL 29) passes no hours, and two days with Tyr's caravan are no
+  rest.
 
 ## Resting as in AD&D
 

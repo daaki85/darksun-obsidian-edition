@@ -137,7 +137,7 @@ def moves(stock, layouts, found, grids):
             def row(text):
                 return Row(file, areacheck.Finding(f"Move to {area}: {x}, {y}  {text}", **where))
             if area not in grids:
-                if area in areas.FREE[stock.game]:
+                if area in areas.FREE[stock.game] or stock.filename(area) not in stock.files:
                     yield row("No map has this area number")
                     continue
                 grids[area] = stock.region(area)["GMAP", area]
@@ -177,7 +177,8 @@ def build(stock, layouts):
             dos = tmp / "dos"
             dos.mkdir()
             copies = {"GPLDATA.GFF": ravager.SCRIPT_COPY, "OBJEX.GFF": ravager.OBJECTS_COPY} if rav else {
-                "GPLDATA.GFF": kalzith.SCRIPTS_FILE, "SEGOBJEX.GFF": icons.OBJECTS_FILE}
+                "GPLDATA.GFF": kalzith.SCRIPTS_FILE, "SEGOBJEX.GFF": icons.OBJECTS_FILE,
+                "RESOURCE.GFF": icons.RESOURCE_FILE}  # (the maps' songs go in it)
             for source, copy in copies.items():
                 shutil.copyfile(stock.files[source], dos / copy)
             areas.install(stock.folder, dos, stock.game, stock.other_folder)
@@ -190,7 +191,8 @@ def words(stock, layouts):
     taken = set()
     for layout in layouts.values():
         for table in ("flags", "counters"):
-            for name, value in layout.get(table, {}).items():
+            values = layout.get(table)
+            for name, value in values.items() if isinstance(values, dict) else ():
                 try:
                     taken.update(areastory.spans(value, name))
                 except ValueError:

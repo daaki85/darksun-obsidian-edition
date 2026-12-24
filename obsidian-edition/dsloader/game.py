@@ -210,7 +210,9 @@ RULE_CHA_PRICES = 1048576
 # the six add up to no more than the die gave, the hit points not changed by a click
 RULE_ROLLED = 2097152
 # magical items sold to a merchant kept in its pack, to buy back (buyback.py; DSCLOG's SELL_KEEP, under RULE_HI_CHA_PRICES)
-RULE_BUYBACK = RULE_CHA_PRICES  # (one switch, Shops as in AD&D: the setting "cha_prices"; 4194304 free)
+RULE_BUYBACK = RULE_CHA_PRICES  # (one switch, Shops as in AD&D: the setting "cha_prices")
+# The way between two areas takes hours of the game's clock (DSCLOG's RULE_HI_TRAVEL, TRIP_FAR and its ROADS)
+RULE_TRAVEL = 4194304
 # a backstab multiplies the weapon's dice only, STR and the rest added after (the PHB; DSCLOG's
 # STAB_TIMES and STAB_FIRST, under RULE_THIEF_TABLE); else the game's, the whole damage multiplied
 RULE_BACKSTAB = RULE_THIEF_TABLE  # (one switch, Thieves as in AD&D: the setting "thief_table"; 8388608 free)
@@ -427,7 +429,7 @@ POWER_EFFECT_NAMES = {34: "Paralysing attack", 13: "Disease attack", 51: "Entang
 POWER_KIND_NAMES = {"pointed": "piercing", "edged": "slashing"}  # (else the damage kind's own name)
 # the Options' setting for each, all on unless unticked
 RULE_SETTINGS = (("helm_ac", RULE_HELMS), ("new_spells", RULE_NEW_SPELLS), ("half_giant_hands", RULE_HALF_GIANT),
-                 ("best_hit_die", RULE_HP_BEST), ("kits", RULE_KITS))
+                 ("best_hit_die", RULE_HP_BEST), ("kits", RULE_KITS), ("travel_time", RULE_TRAVEL))
 # ... and the rule changes with no switch, always on (RULES_ALWAYS): an older settings file's False
 # for one is passed over (setting_on). Neither DSCLOG nor the Loader has their off paths.
 RULE_SETTINGS_GONE = (("spell_save", RULE_SPELL_SAVE), ("stealth", RULE_STEALTH), ("level_10", RULE_LEVEL_10),

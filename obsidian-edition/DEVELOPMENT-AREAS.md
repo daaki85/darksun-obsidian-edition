@@ -455,6 +455,28 @@ and starts the song at 62363h. The free numbers have chunks too.
   copy takes +6 to +47 together from the first of the game's own maps that plays the song.
 - The start makes `RESOURCE.GFF`'s copy anew after this (`prepcache.forget`), so a map taken away leaves nothing.
 
+**Our own maps' songs** (the user's choice, 2026-12-24) each come from a map of the game that is the same kind of place. The
+other six keep theirs: the Cliff 18, the Elven Slavers 5, the Fields 9, Teaquetzl 7, the Sewers 3 and the Slave Pens 1.
+
+| Song | From | On |
+|---|---|---|
+| 5 | Messenger route, White sands | Far Sands |
+| 6 | Elven caravan | Merchants' Isle |
+| 8 | Gem fields, Lava rift | Giants' Isle |
+| 9 | Fields of Draj | Market of Draj |
+| 10 | Ssurran ruins | The Tribe's Village |
+| 13 | Undermountain | Collapsed Tunnel |
+| 14 | Upper and Lower castle | Tsalaxa Outpost, House Tsalaxa in Draj |
+| 16 | Korbnor | Curse Ruins |
+| 18 | Silt Sea | The Skimmer |
+| 20 | Wyrm temple, Temple ruins | The Pyramid |
+| 21 | Wyrm's belly | Fear Maze |
+| 23 | Salt oasis | Druid's Isle |
+
+- Give a new map a song of its own. The chunks of the free numbers 12, 16, 17, 19, 21 to 24, 32 and 36 ask for a step their song
+  lacks, so a fight there stays calm. `test_our_maps_fights_have_their_music` watches this on our maps.
+- Song 17 is the start menu's (17 seconds), and 7 has no steps for a fight.
+
 **Wake: `DJ.DAT`.** Read once as the game starts (1D97Bh), a track is chosen at 1D54Ch. A count byte (127 at most), the
 word 1000 (passes to wait after a failed chance), then rows of 6 bytes:
 
@@ -1635,7 +1657,7 @@ the party, where it walks only once the fight is over.
 | 6A | Register a rectangle for travel or a walk-in trigger. |
 | 1B | Register a sight event with its range in squares: 5 for a foe, 1 to 20 for **First sight**. |
 | 22 | Action 18 changes sides for a fight. Ravager map setup also uses 33, 34 and 37 for view bounds and transition. |
-| 08, 35 | Give hunt orders and start the fight. The game starts none unless a foe within 24 squares is in sight of the party's side: a cloud between them leaves an ambush standing, so an ambush where spells may lie calls its `fight` again at later steps (`draj-pyramid.json`). |
+| 08, 35 | Give hunt orders and start the fight. The game starts none unless a foe within 24 squares is in sight of the party's side: a cloud between them leaves an ambush standing, so each ambush has a trigger over the ground between the party and its foes that calls their `fight` again (`if` the ambush's flag, `unless` they are `gone`; it sets the flag once more, so that it waits while a fight is on). No such rectangle may cover the ambush's own: a step runs only the first in the game's list that holds its square, and the list puts one ahead of any whose column and row are both the same or higher, whatever the layout's order. Lay them beside it, or put both in one trigger (the cliff). `test_ambushes.py` holds every layout to both. |
 | 39, 5C | Give or take one item, using the negative stock number and 9999. |
 | 0C, 21 | Award money or party experience. |
 | 5E | Move the party (7FFEh) or send a departing creature to area 255. |
@@ -1920,7 +1942,7 @@ mode 1. It can leave disease in a low-level party or kill a poisoned
 member. See the play log for the party-dependent cure.
 
 The original fire rings (SL 1310, Wake 1317) invoke mode 0 on Look,
-including Wake 6951Ch. Keep their native identity for safe rest.
+including Wake 6951Ch; the patch `fire_ring` runs `camp.py`'s menu there instead. Keep their native identity for safe rest.
 Neither region format supplies an encounter list. The area policy
 applies to explicit `rest` actions. Before sleeping, roll random(99)
 against the percentage and issue the existing hunt orders to the named
