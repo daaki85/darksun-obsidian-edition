@@ -35,6 +35,22 @@ class Market(unittest.TestCase):
         self.assertEqual({group for group, (start, _) in hours.items() if start == 18},
                          {"Night watch", "Pen watch", "Drinkers", "Tavern", "Knives", "Keeper"})
 
+    def test_the_crowd_at_the_grate_goes_home_once_the_party_climbs_down(self):
+        # (Left standing, they were second copies of the market's people, and joined every later fight there: 2026-12-24.)
+        def climbs(value):
+            if isinstance(value, dict):
+                if {"move": [40, 121, 41]} in value.get("actions", []):
+                    yield value["actions"]
+                for part in value.values():
+                    yield from climbs(part)
+            elif isinstance(value, list):
+                for part in value:
+                    yield from climbs(part)
+        ways = list(climbs(MARKET["triggers"]))
+        self.assertEqual(len(ways), 2)
+        for actions in ways:
+            self.assertIn('{"leave": "Crowd"}', json.dumps(actions))
+
     def test_only_the_guards_and_the_hired_knives_can_be_fought_or_looted(self):
         armed = named("Drajian Guard") + named("Hired Knife") + [
             actor for actor in MARKET["actors"] if actor.get("group") in AT_THE_GRATE]

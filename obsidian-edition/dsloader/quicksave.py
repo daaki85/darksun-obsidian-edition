@@ -56,6 +56,7 @@ SAVE_PATH = 0x4B81  # DS: the folder the game writes saves to, as it puts it bef
 NAME_FIND, NAME_SAVE = 0x1DCF + 3, 0x1DDA + 3  # DS: the page's letter in "SAVE??.SAV" and "SAVE%.2d.SAV"
 WINDOW_FROM_DS, CHOSEN = 0x4356 - 0x3BA7, 0x4E4  # the save window's data: the row chosen
 SCREEN_IS, ON_MAP = 0x0BC9, 1  # DS word: 1 on the map
+WINDOW_UP, MAP_LOADS = 2, 4  # (2 a window, a talk, a screen or a menu; 4 a map being read, for a way out or a saved game)
 CAMP_BYTE, CAMPING = 0x1D, 4  # a creature's record: 4 while the party is in the camp the game's rest
                               # routine at DSUN.EXE 80Fxxh makes (F9 is the game's key that breaks it)
 AREA_WAIT = 4.0  # seconds in a new area, the main loop running, before its autosave

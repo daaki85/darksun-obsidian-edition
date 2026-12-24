@@ -246,6 +246,9 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
 
 ## Loading and saving
 
+- **While a map is read (DS:0BC9h is 4, some 6 s; Wake of the Ravager's DS:0DABh) the party's records hold an older copy**: a tool
+  that reads sheets waits for 1. Before trusting an experience loss in the log, read the sheets.
+  [Playthrough](logs/2026-12-24-playthrough-isles.md)
 - **Loading**: the title (two clicks), then the main menu: START GAME, CREATE CHARACTERS, LOAD
   SAVED GAME (170, 109), EXIT TO DOS; the LOAD screen lists the slots (click one at 100, 46), then
   LOAD (253, 46). `loadsave.sh` does it. Loading by hand in a DOSBox of your own, check a shot that
@@ -822,7 +825,9 @@ who stands there, the ground and the doors.
   while they are there the next arrival rolls none (logs/2026-12-22-hunters-after-dark.md). Their rolls show with
   `dicelog --all` (by the low byte: a roll of 0-999 reads "0-231"). `gameclock.py 23` first makes it night.
   **To attack someone friendly**, `pointer.py attack X Y` and then `click.py` on the figure's chest starts the fight
-  (logs/2026-12-22-arant-night-guards.md). An arrival near a guard opens his talk, and a jump then "did not step".
+  (logs/2026-12-22-arant-night-guards.md). Walk up and stand beside them with none of the party between: from four squares off
+  every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
+  foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
 - **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Isles' twelve layouts and Draj's seven are in
   `obsidian-edition/areas/sl/`; `startat.py tunnel` (or `cliff`, `far-sands`, or another's file name) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
@@ -1305,6 +1310,12 @@ to check the clear approach to the seat.
 
 ## Talking
 
+- **No jump with a talk, a message or a menu open**: it fires when that ends. After a load, walk a few squares first. Clicks while
+  a map loads can leave the pointer in a corner, and the view scrolls away. [Playthrough](logs/2026-12-24-playthrough-draj.md)
+- **A walk trigger runs on the step after the one onto it**: walk on, don't teleport off it. A jump within one map keeps the old
+  triggers' records; leave the map and come back. `teleport.py` marks the walk grid ("NO PATH FROM HERE").
+- **Draj by jump**: `startat.py` keeps the market's visit bits, so the day's people stand there at night and the knives don't
+  come. Leave and come in by a real exit, or set the bits (the makers' `jump.sh`).
 - **A talk that calls another script (14h) forgets its locals**: the game clears them all as it loads a
   different script, and again coming back. A menu line shown by a yes/no local is gone after the call. Test an
   added reply by checking the other lines are still offered after it.

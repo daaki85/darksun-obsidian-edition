@@ -110,6 +110,11 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
 
 ### Foes in a test fight
 
+- **Put the walk arrow back before a Computer Control fight**: with the sword, the eye or an item on the pointer the computer's
+  turn waits for as long as it is there, in both games. It looks like a freeze (logs/2026-12-24-playthrough-recompiled.md).
+- **"HP 1/1" in Look after a fight** is `hp.py 1`'s work (fightout.sh runs it): it lowers everybody past the party, foe or not.
+- **`fightout.sh` under a short `timeout`** leaves the END TURN box up and the fight half done: run it detached. `PT_NO_EDIT=1`
+  makes it fight unedited.
 - **Who is in a fight** is what the dice log's "Round 1:" line lists. A fight can begin with only the party in it, so
   for a test that somebody attacks, find their name there and let their turn come (logs/2026-12-23-caught-thief.md).
 - **The arena's opening show, either way** (logs/2026-12-14-celgor-replaces-kalzith.md): edits before Round 1 are
