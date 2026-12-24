@@ -12171,7 +12171,7 @@ probe_price_eax:
         push cx
         mov cx, [es:bx + 6]
         call cha_price
-        movsx eax, cx
+        movzx eax, cx                   ; (a price is unsigned: Draj's Smoking Mirror is 63,600)
         pop cx
         iret
 

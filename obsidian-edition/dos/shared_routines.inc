@@ -2672,22 +2672,30 @@ fl_space:
 
 ; DISPLACED_FIRST: CF set if the first attack on combatant AX this fight is still to come and misses: it
 ; wears a Cloak of Displacement (CLOAK_DISPLACES). DISPLACED_USED: a bit for each combatant whose first
-; attack has come, cleared at a fight's first round (ACID_ROUND). DS the game's; all registers kept.
+; attack has come, cleared at a fight's first round (ACID_ROUND). An attack that starts the fight comes
+; before that round, with no fight on yet: it clears the last fight's bits itself, and DISPLACED_OPEN keeps
+; its own through the round's clearing. DS the game's; all registers kept.
 %macro SHARED_displaced_first 0
 displaced_first:
         cmp ax, MAP_COUNT
         jae .no
         call cloak_displaces
         jnc .ret
-        bt [cs:displaced_used], ax
+        call pp_fighting
+        jnz .fight
+        bts word [cs:displaced_open], 0
+        jc .fight
+        call displaced_zero
+.fight: bt [cs:displaced_used], ax
         cmc
         ret
 .no:    clc
 .ret:   ret
 displaced_clear:                    ; (a fight's first round; all registers kept)
-        push ax
-        push cx
-        push di
+        btr word [cs:displaced_open], 0
+        jc displaced_kept
+displaced_zero:
+        pusha
         push es
         push cs
         pop es
@@ -2697,11 +2705,11 @@ displaced_clear:                    ; (a fight's first round; all registers kept
         cld
         rep stosb
         pop es
-        pop di
-        pop cx
-        pop ax
+        popa
+displaced_kept:
         ret
 displaced_used times DISPLACED_BYTES db 0
+displaced_open dw 0                 ; (bit 0: a fight's opening attack has come, its first round not yet)
 %endmacro
 
 %macro SHARED_ct_find 0

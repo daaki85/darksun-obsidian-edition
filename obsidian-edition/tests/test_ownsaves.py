@@ -102,6 +102,30 @@ class OwnSaves(unittest.TestCase):
         self.assertFalse((self.game / "DARKRUN.GFF").exists())
         self.assertEqual(len(list(cloud.iterdir())), 5)
 
+    def test_a_save_copied_from_gogs_folder_and_taken_out_stays_out(self):
+        """It came back at every start (#1516). One GOG's game saves in that slot later is a new save, and is copied;
+        with the note gone or unreadable each is copied as the first time: no save is held back for good."""
+        cloud, here = self.game / "cloud_saves", self.game / "SAVE01.SAV"
+        cloud.mkdir()
+        for name in ("SAVE01.SAV", "SAVE02.SAV"):
+            (cloud / name).write_bytes(b"cloud")
+            os.utime(cloud / name, (1000, 1000))
+        bring = lambda: ownsaves.bring_cloud(str(self.game), str(self.game))
+        self.assertEqual(bring(), ["SAVE01.SAV", "SAVE02.SAV"])
+        self.assertEqual(bring(), [])
+        here.unlink()
+        self.assertEqual(bring(), [])
+        self.assertFalse(here.exists())
+        os.utime(cloud / "SAVE01.SAV", (2000, 2000))
+        self.assertEqual(bring(), ["SAVE01.SAV"])
+        for note in (None, b"{", b"[]"):
+            here.unlink()
+            (self.game / ownsaves.CLOUD_NOTE).unlink()
+            if note is not None:
+                (self.game / ownsaves.CLOUD_NOTE).write_bytes(note)
+            self.assertEqual(bring(), ["SAVE01.SAV"])
+        self.assertEqual({p.read_bytes() for p in cloud.iterdir()}, {b"cloud"})
+
     def test_each_save_is_read_from_its_own_folder_first(self):
         for self.sequel in (False, True):
             (self.game / "SAVQ01.SAV").write_bytes(b"game")

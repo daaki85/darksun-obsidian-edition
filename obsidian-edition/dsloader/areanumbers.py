@@ -7,7 +7,8 @@ more map, person or trigger would move all that come after it, and a save would 
 goods in its place. So a number once given stays with its part, and is never given to another.
 
 The numbers of the maps that ship are in areas/GAME-numbers.json with their file names, made by this module's command after a change
-to a map and shipped with it. A player's own maps have theirs in the Loader's dos folder.
+to a map and shipped with it. A player's own maps have theirs in the Loader's dos folder, and a copy beside the
+saves that need them (fetch, leave): a new version of the Loader is a new folder.
 
     python -m dsloader.areanumbers GAMEFOLDER [--other OTHERFOLDER]
 """
@@ -182,6 +183,40 @@ def save(book, dos, game):
         data = text(own).encode()
         if not path.exists() or path.read_bytes() != data:
             gff.write_atomic(str(path), data)
+
+
+def beside(game_dir, game):
+    """The copy of the player's own maps' numbers that goes with the saves of the game in GAME_DIR."""
+    from . import ownsaves
+    return own_file(ownsaves.folder(game_dir) or game_dir, game)
+
+
+def fetch(game_dir, dos, game):
+    """Before the maps are built: the numbers kept beside the saves brought into DOS, the Loader's folder. They go
+    first, as the saves were made with them (#1517). Another Loader folder can have given one of them to another
+    part: that part gets a new one."""
+    maps, here = read(beside(game_dir, game)), read(own_file(dos, game))
+    if not maps:
+        return
+    given = {kind: {n for kinds in maps.values() for n in kinds[kind].values()} for kind in KINDS}
+    for area, kinds in here.items():
+        mine = maps.setdefault(area, {kind: {} for kind in KINDS})
+        for kind, parts in kinds.items():
+            taken = set(mine[kind].values()) if kind == FIND else given[kind]  # (a find is a bit in its own map's words)
+            mine[kind].update({part: n for part, n in parts.items() if part not in mine[kind] and n not in taken})
+    if maps != here:
+        gff.write_atomic(str(own_file(dos, game)), text(maps).encode())
+
+
+def leave(game_dir, dos, game):
+    """After a start has built the maps: its numbers for the player's own copied beside the saves. A folder that
+    can't be written to stops no start: the Loader's folder has them."""
+    maps, path = read(own_file(dos, game)), beside(game_dir, game)
+    if maps and read(path) != maps:
+        try:
+            gff.write_atomic(str(path), text(maps).encode())
+        except OSError:
+            pass
 
 
 def record(game, folder, other=None):
