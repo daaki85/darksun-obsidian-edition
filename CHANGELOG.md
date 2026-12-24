@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the game** (Shattered Lands; in #1347, its line left out then): a human changing class to preserver ran two stray
+instructions after choosing the new spells. The patch overwrote two words the game's overlay manager fills in; it now jumps past them, and
+a patch of either game that changes such a word is refused. ElWardoLoco found it too, from the bytes of 2.21.7.
+
 **A stone pick is no broken weapon** (both games, branch `claude/kurzak-broken-weapon`). **Fixed**: the plain stone pick the Loader
 gives had the object of the game's Broken Weapon, so Kurzak left the broken weapon with a party that also had a pick, the pick was
 drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
