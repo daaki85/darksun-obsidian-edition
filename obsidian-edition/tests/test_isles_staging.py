@@ -252,6 +252,9 @@ class Staging(unittest.TestCase):
             for x, y, _, _, obj in areas.OBJECT.iter_unpack(region["ETAB", layout["area"]]):
                 name = islesart.scenery(imports.refs.get(-obj))
                 objects.setdefault(name, []).append((x // areas.SQ, y // areas.SQ))
+            for _, row in layout["objects"]:  # (laid in parts: islesart.cut)
+                if row and islesart.scenery(row[-1]) == "warehouse":
+                    objects.setdefault("warehouse", []).append((row[0] // areas.SQ, row[1] // areas.SQ))
             return layout, region, objects
 
         isle, outside, fronts = build("merchants-isle")
@@ -472,6 +475,36 @@ class SkimmerRide(unittest.TestCase):
         for name, (x, y) in islesart.PARKED.items():
             _, width, height = self.size(name)
             self.assertLessEqual(max(x, y, width - x, height - y), 64, name)
+
+    def test_a_large_piece_is_laid_in_parts_the_game_keeps(self):
+        # A save made by the giants' chief's hut came back with the hut 256 pixels too far south (2026-12-24).
+        class Imports:
+            refs = {n: {"art": "grey-isles/" + name}
+                    for n, name in enumerate(("chief-hut", "fallen-hut", "squat-hut", "warehouse", "tent"), 1)}
+            source, cut_parts, chunks = 6, {}, {}
+
+            def allocate(self, part, **_):
+                return 100 + len(self.cut_parts)
+        imports = Imports()
+        for n, ref in imports.refs.items():
+            islesart.place(imports.chunks, "sl", islesart.scenery(ref), n, n, 6)
+        self.assertEqual(islesart.cuts(imports, 5), [])
+        self.assertEqual(islesart.cut(imports, [(9, 8, 0, 8, -5)]), [(9, 8, 0, 8, -5)])
+        for n, count in ((1, 4), (2, 4), (3, 2), (4, 2)):
+            whole = art.decode_frame(imports.chunks["BMP ", n])
+            half, foot = struct.unpack_from("<hh", imports.chunks["OJFF", n], 2)
+            rows = islesart.cut(imports, [(500, 600, 0, 8, -n)])
+            self.assertEqual(len(rows), count)
+            laid = [[None] * whole[0] for _ in range(whole[1])]
+            for x, y, _, _, obj in rows:
+                width, height, picture = art.decode_frame(imports.chunks["BMP ", -obj])
+                dx, dy = struct.unpack_from("<hh", imports.chunks["OJFF", -obj], 2)
+                self.assertLessEqual(max(dx, width - dx), 64)
+                self.assertLess(max(dy, height), 128)
+                for j, line in enumerate(picture):
+                    for i, colour in enumerate(line):
+                        laid[y - dy + j - 600 + foot][x - dx + i - 500 + half] = colour
+            self.assertEqual(laid, [list(line) for line in whole[2]])
 
     def test_the_wide_view_is_all_silt(self):
         # The game moves what is anchored within 64 pixels of its view; Dark Sun Recompiled shows 160 more a side.
