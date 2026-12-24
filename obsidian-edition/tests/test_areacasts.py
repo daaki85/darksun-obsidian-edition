@@ -288,40 +288,58 @@ class RuleTests(unittest.TestCase):
             self.assertEqual(areacasts.read(made), {12: [(8, 40, 0), (71, 30, 255)]})
         self.assertEqual(areacasts.read(["open", 5]), {})
 
+    def sets(self, numbers, *casters, variant="sl"):
+        """The spell sets of CASTERS, (their part, their spells) each, in order."""
+        actors = [({"mood": "hostile", "spells": list(spells)} if spells else {"loot": []}, part) for part, spells in casters]
+        given = areacasts.spell_sets(variant, numbers, actors)
+        numbers.keep()
+        return [given.get(part) for part, _ in casters]
+
     def test_the_numbers_stay(self):
         for variant in GAMES:
             book = areanumbers.Book(shipped={"17": {}})
-            ours, own = book.of(17), book.of(18)
-            parts = ["orc @1,1", "orc @2,2"]
             first = areacasts.FIRST[variant]
-            self.assertEqual([areacasts.number(variant, ours, p, parts) for p in parts], [first, first + 1])
-            self.assertEqual(areacasts.number(variant, own, parts[0], parts), first + areacasts.ROWS)
-            ours.keep()
+            casters = ("orc @1,1", (8,)), ("orc @2,2", (27,))
+            self.assertEqual(self.sets(book.of(17), *casters, variant=variant), [first, first + 1])
+            self.assertEqual(self.sets(book.of(18), *casters[:1], variant=variant), [first + areacasts.ROWS])
             again = book.of(17)
             again.moved(areanumbers.LIST, [("orc", "3,3"), ("orc", "2,2")])
-            self.assertEqual([areacasts.number(variant, again, p, parts) for p in ("orc @3,3", "orc @2,2")], [first, first + 1])
+            self.assertEqual(self.sets(again, ("orc @3,3", (8,)), casters[1], variant=variant), [first, first + 1])
 
-    def test_who_names_a_shared_list(self):
-        """The first of its creatures with a number from before, else the first."""
-        numbers = areanumbers.Book().of(17)
-        numbers.parts[areanumbers.LIST] = {"orc @2,2": 42, "orc @4,4": 43}
-        def caster(*spells):
-            return {"mood": "hostile", "spells": list(spells)}
-        actors = [(caster(8), "orc @1,1"), ({"loot": []}, "chest @9,9"), (caster(8), "orc @2,2"), (caster(27), "orc @3,3"),
-                  (caster(8), "orc @4,4"), (caster(27), "orc @5,5")]
-        self.assertEqual(areacasts.namers(numbers, actors), {(8,): "orc @2,2", (27,): "orc @3,3"})
+    def test_a_shared_number_stays_with_each_creature(self):
+        """#1552: what is done to one creature leaves the others' number and spells as a save has them."""
+        x, y, z = (8, 27), (27,), (12,)
+        for change, then in (((("a @1", ()), ("b @2", x)), [None, 42]),  # its spells taken away
+                             ((("a @1", y), ("b @2", x)), [43, 42]),  # changed: the others keep the number
+                             ((("a @1", x), ("b @2", y)), [42, 43]),
+                             ((("b @2", x),), [42]),  # not on the map now
+                             ((("b @2", x), ("a @1", x)), [42, 42]),
+                             ((("a @1", y), ("b @2", y)), [42, 42]),  # both changed alike
+                             ((("a @1", y), ("b @2", z)), [42, 43]),
+                             ((("c @3", x), ("a @1", x), ("b @2", x)), [42, 42, 42])):
+            with self.subTest(change=change):
+                book = areanumbers.Book()
+                self.assertEqual(self.sets(book.of(17), ("a @1", x), ("b @2", x)), [42, 42])
+                self.assertEqual(self.sets(book.of(17), *change), then)
+                self.assertEqual(self.sets(book.of(17), *change), then)
+
+    def test_two_creatures_given_the_same_spells_keep_their_numbers(self):
+        """The save of before has a sheet with each of them."""
+        book = areanumbers.Book()
+        self.assertEqual(self.sets(book.of(17), ("a @1", (8,)), ("b @2", (27,))), [42, 43])
+        self.assertEqual(self.sets(book.of(17), ("a @1", (27,)), ("b @2", (27,)), ("c @3", (27,))), [42, 43, 42])
 
     def test_a_number_is_given_again_when_none_is_left(self):
         """A map whose casters were changed over and over: the gone ones' numbers go round."""
-        numbers = areanumbers.Book().of(17)
+        book = areanumbers.Book()
         count = areacasts.LAST["sl"] - areacasts.FIRST["sl"] + 1
-        given = {areacasts.number("sl", numbers, f"orc @{i}", [f"orc @{i}" for i in range(count)]) for i in range(count)}
-        self.assertEqual((min(given), max(given), len(given)), (10, 127, count))
-        numbers.keep()
-        later = numbers.book.of(17)
-        self.assertIn(areacasts.number("sl", later, "elf @1", ["elf @1"]), given)
+        many = [(f"orc @{i}", (i + 1,)) for i in range(count)]
+        given = self.sets(book.of(17), *many)
+        self.assertEqual((min(given), max(given), len(set(given))), (10, 127, count))
+        self.assertIn(self.sets(book.of(17), ("elf @1", (999,)))[0], given)
+        self.assertEqual(self.sets(book.of(17), *many[5:]), given[5:])
         with self.assertRaisesRegex(ValueError, "No numbers left"):
-            areacasts.number("sl", numbers, "elf @1", ["elf @1", *numbers.parts[areanumbers.LIST]])
+            self.sets(book.of(17), *many, ("elf @2", (998,)))
 
     def test_the_table(self):
         """Its size is the helper's, and the mod's spells go when their switch is off."""
@@ -447,6 +465,21 @@ class FileTests(unittest.TestCase):
                     casts.append(borrowed.casts)
                 self.assertEqual(len(casts[0]), 1)
                 self.assertEqual(*casts)
+
+    def test_a_shared_list_outlives_another_creatures(self):
+        """#1552: one of two kinds of creature with the same spells loses them. The other's set, as a save has it,
+        still finds its spells in the helper."""
+        for name, other in (("sl", 296), ("wotr", 434)):
+            with self.subTest(name):
+                spells, book, built = SPELLS[name], areanumbers.Book(), []
+                for first in ({"spells": spells}, {}):
+                    borrowed = areaart.Imports(self.stocks[name], self.stocks[name].objects)
+                    borrowed.numbers = book.of(AREA[name])
+                    self.compiled(name, layout(name, (CASTER[name], first), (other, {"spells": spells})), borrowed)
+                    borrowed.numbers.keep()
+                    built.append(borrowed.casts)
+                self.assertEqual(len(built[0]), 1)
+                self.assertEqual(*built)
 
     def test_other_classes_with_a_list_of_its_own(self):
         """The stock creature's list needn't suit the new classes, as it isn't used."""

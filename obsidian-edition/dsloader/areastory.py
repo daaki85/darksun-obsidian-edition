@@ -870,7 +870,6 @@ class Story:
         self.editing = not getattr(imports, "installing", False)
         self.figures = {}
         self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
-        self.lists = {}  # {spells of a creature's own: their spell set} (areacasts)
         self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
@@ -1569,18 +1568,14 @@ class Story:
             record = record[:12] + struct.pack("<HH", *[self.unarmed[picture]]*2)
         made["OJFF", obj] = record
 
-    def own_spells(self, made, obj, spells, part, parts):
-        """Give a creature SPELLS of its own: a spell set only the helpers know (areacasts), the same for all of
-        the map's with the same spells."""
+    def own_spells(self, made, obj, spells, n):
+        """Give a creature SPELLS of its own under spell set N, which only the helpers know (areacasts)."""
         from . import areasheet
         variant = self.stock.game
-        if tuple(spells) not in self.lists:
-            rows = areacasts.rows(self.stock, spells)
-            n = self.lists[tuple(spells)] = areacasts.number(variant, self.numbers, part, parts)
-            self.imports.casts[n] = rows
+        self.imports.casts[n] = areacasts.rows(self.stock, spells)
         records, end = dataitems.records(made["RDFF", obj])
         sheet = bytearray(records[1].data)
-        sheet[areasheet.FIELDS["spell set"].address(variant == "wotr")] = self.lists[tuple(spells)]
+        sheet[areasheet.FIELDS["spell set"].address(variant == "wotr")] = n
         struct.pack_into("<h", sheet, 14 if variant == "wotr" else 16, -obj)  # (a character sheet of its own)
         records[1] = records[1]._replace(data=bytes(sheet))
         made["RDFF", obj] = dataitems.chunk(records, end)
@@ -2337,7 +2332,7 @@ class Story:
         places = [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors]
         parts = self.numbers.moved(areanumbers.OBJECT, places)
         self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
-        namers = areacasts.namers(self.numbers, zip(actors, parts))
+        sets = areacasts.spell_sets(self.stock.game, self.numbers, zip(actors, parts))
         fights = fought_groups(self.layout)
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
@@ -2439,9 +2434,9 @@ class Story:
             if self.imports and not rav and "mood" in actor and actor.get("gear") == {} and actor["mood"] != "hostile":
                 self.empty_hands(made, objects, source, obj)
             if spells and self.imports:
-                self.own_spells(made, obj, spells, namers[tuple(spells)], parts)
+                self.own_spells(made, obj, spells, sets[part])
                 if "unmasked" in actor:
-                    self.casters[obj] = spells, namers[tuple(spells)], parts
+                    self.casters[obj] = spells, sets[part]
             if (spells or "sheet" in actor) and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:

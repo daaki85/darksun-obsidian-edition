@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import arms, game, npcitems, pickpocket, ring
-from test_dicelog import CREATURES, DS, HDR, ITEM_TYPES, ITEMS, NAMES, far
+from test_dicelog import CREATURES, DS, HDR, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, far
 from test_ring import THINGS, arena
 
 KURZAK, LEGCRUSHER, PEHTUCL = 3, 4, 5
@@ -229,6 +229,50 @@ class NpcItemTests(unittest.TestCase):
         with mock.patch.object(self.gd, "combatants", return_value={0: 0}):
             self.assertEqual(pickpocket.mend_npc_lists(self.gd, everyone), [])
         self.assertEqual(len(pickpocket.mend_npc_lists(self.gd, everyone)), 1)
+
+
+class DepartedDefilerTests(unittest.TestCase):
+    """#1550: a defiler an earlier area left behind, its pack's list Legcrusher's now, was given a scroll in a fight."""
+
+    def check(self, obj):
+        from unittest import mock
+        from dsloader import defilerscrolls
+        # (the fakes' places are Shattered Lands': this game's for the test)
+        things = (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
+        for module in map(sys.modules.get, (__name__, "test_ring", "test_dicelog")):
+            patch = mock.patch.multiple(module, create=True, THINGS=things, DS=LOAD_SEG + game.DGROUP)
+            patch.start()
+            self.addCleanup(patch.stop)
+        case = NpcItemTests()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        gd, m, gone = case.gd, case.m, CREATURES + 33 * game.CREATURE_SIZE
+        for item in range(100, 130):
+            struct.pack_into("<h", m, ITEMS + item * game.ITEM_SIZE + game.ITEM_NEXT, item + 1 if item < 129 else game.NO_ITEM)
+        struct.pack_into("<H", m, gd.ds * 16 + ring.FREE_ITEMS, 100)
+        struct.pack_into("<h", m, gone, 30)
+        struct.pack_into("<h", m, gone + defilerscrolls.CREATURE_OBJECT, -obj)
+        struct.pack_into("<hhh", m, gone + 8, game.NO_ITEM, 402, game.NO_ITEM)
+        m[gone + game.CREATURE_NAME:gone + game.CREATURE_NAME + 8] = b"Defiler\0"
+        before = case.carried(LEGCRUSHER)
+        self.assertEqual(len(before), 1)
+        with mock.patch.object(gd, "in_combat", return_value=True), mock.patch.object(gd, "spell_level", return_value=1):
+            def watch():
+                watcher = defilerscrolls.DefilerScrolls()
+                watcher.watch(gd, True, roll=lambda: 1, choose=lambda pool: pool[0])
+                return len(watcher.given)
+            self.assertEqual((watch(), case.carried(LEGCRUSHER)), (0, before))
+            struct.pack_into("<Bh", m, THINGS + 0x51 * 3, 2, 33)  # (on the map: his)
+            self.assertEqual((watch(), len(case.carried(LEGCRUSHER))), (1, len(before) + 1))
+
+    def test_shattered_lands(self):
+        self.check(18)
+
+    def test_wake(self):
+        from dsloader import ravlog
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        self.check(363)
 
 
 if __name__ == "__main__":
