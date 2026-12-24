@@ -40,7 +40,8 @@
     "Keys roll": "draj-villa.json",
     "Cell roll": "draj-villa.json",
     "Count cell roll": "draj-villa.json",
-    "Count named": "draj-villa.json"
+    "Count named": "draj-villa.json",
+    "Count hostile": "draj-villa.json"
   },
   "shifts": [
     {
@@ -1365,7 +1366,14 @@
               "text": "  Where is Kalkin now?",
               "next": "where",
               "if": "Count named",
-              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
             },
             {"text": "  Do you want to get out of here?", "next": "job"},
             {
@@ -1383,6 +1391,19 @@
           "actions": [{"set": "Met Kurzak"}],
           "answers": [
             {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
             {"text": "  Do you want to get out of here?", "next": "job"},
             {
               "text": "  Is Pehtucl a good neighbor?",
@@ -1403,7 +1424,14 @@
               "text": "  Where is Kalkin now?",
               "next": "where",
               "if": "Count named",
-              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
             },
             {"text": "  Do you want to get out of here?", "next": "job"},
             {
@@ -1426,7 +1454,14 @@
               "text": "  Where is Kalkin now?",
               "next": "where",
               "if": "Count named",
-              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
             },
             {"text": "  Do you want to get out of here?", "next": "job"},
             {
@@ -1443,12 +1478,18 @@
           "text": "I'm chained to a wall! Who's going to pay me to lie?",
           "answers": [
             {"text": "  Who else knew about us?", "next": "count"},
-            {"text": "  What did you do?", "next": "money"},
             {
               "text": "  Where is Kalkin now?",
               "next": "where",
               "if": "Count named",
-              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
             },
             {"text": "  Do you want to get out of here?", "next": "job"},
             {
@@ -1457,6 +1498,7 @@
               "if": "Izel has letter",
               "unless": "Old master dead"
             },
+            {"text": "  You belong in those chains.", "next": "rude"},
             {"text": "Goodbye."}
           ]
         },
@@ -1469,7 +1511,14 @@
               "text": "  Where is Kalkin now?",
               "next": "where",
               "if": "Count named",
-              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
             },
             {"text": "  Do you want to get out of here?", "next": "job"},
             {
@@ -1505,14 +1554,33 @@
             {
               "text": "  Who could give it back to you?",
               "next": "boss",
+              "unless": ["Izel has letter", "Old master dead", "Izel dead", "Pehtucl has letter"]
+            },
+            {
+              "text": "  Who could give it back to you?",
+              "next": "stuck",
+              "if": "Izel dead",
               "unless": ["Izel has letter", "Old master dead"]
+            },
+            {
+              "text": "  Who could give it back to you?",
+              "next": "stuck",
+              "if": "Pehtucl has letter",
+              "unless": ["Izel dead", "Old master dead", "Izel has letter"]
             },
             {"text": "  What did you do?", "next": "money"},
             {
               "text": "  Where is Kalkin now?",
               "next": "where",
               "if": "Count named",
-              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
             },
             {
               "text": "  Is Pehtucl a good neighbor?",
@@ -1548,7 +1616,36 @@
               "text": "  Where is Kalkin now?",
               "next": "where",
               "if": "Count named",
-              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "stuck",
+          "text": "Not Pehtucl! He put me here, and he never changes his mind.",
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
             },
             {"text": "  You belong in those chains.", "next": "rude"},
             {"text": "Goodbye."}
@@ -1556,14 +1653,21 @@
         },
         {
           "id": "rude",
-          "text": "For the grate? Never! For the rest of it, I ought to have more chains.",
+          "text": "Ha! The last man who wore them told me the same thing.",
           "answers": [
             {"text": "  What did you do?", "next": "money"},
             {
               "text": "  Where is Kalkin now?",
               "next": "where",
               "if": "Count named",
-              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
             },
             {"text": "  Do you want to get out of here?", "next": "job"},
             {

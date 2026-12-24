@@ -3356,7 +3356,7 @@
           "answers": [{"text": "  He says he's growing flowers.", "next": 31}, {"text": "Goodbye."}]
         },
         {
-          "text": "My brother, growing flowers! I tell the lamps about it every night. What do you want, big folk?",
+          "text": "My brother, growing flowers! I've told all five lamps about it. What do you want now, big folk?",
           "if": [{"gone": "Stone"}, "Stone stirred", "Watcher told"],
           "answers": [
             {"text": "  Can we get to the Grey Isles?", "next": 21, "unless": ["Promised", "Crawlway open"]},
@@ -3368,18 +3368,33 @@
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 37,
+              "next": 38,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
             {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
             {"text": "  What do you do down here?", "next": 9},
-            {"text": "  Who lives on the isles?", "next": 17},
+            {
+              "text": "  Who lives on the isles?",
+              "next": 17,
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
+              ]
+            },
             {
               "text": "  Someone's been bitten. Can you help?",
               "next": 23,
               "if": "Found Toma",
-              "unless": "Toma cured"
+              "unless": ["Toma cured", "Toma dead", "Gardener dead"]
             },
             {"text": "  Is it safe to go back?", "next": 22, "unless": "Promised"},
             {"text": "  Is it safe to go back?", "next": 22, "if": ["Promised", "Crawlway open"]},
@@ -3391,21 +3406,36 @@
           "if": [{"gone": "Stone"}, "Stone stirred", "Promised", "Crawlway open"],
           "unless": "Gardener dead",
           "answers": [
+            {"text": "  Not yet. We're on our way.", "next": 8},
             {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
             {"text": "  What do you do down here?", "next": 9},
-            {"text": "  Who lives on the isles?", "next": 17},
+            {
+              "text": "  Who lives on the isles?",
+              "next": 17,
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
+              ]
+            },
             {
               "text": "  Someone's been bitten. Can you help?",
               "next": 23,
               "if": "Found Toma",
-              "unless": "Toma cured"
+              "unless": ["Toma cured", "Toma dead", "Gardener dead"]
             },
-            {"text": "  Is it safe to go back?", "next": 22, "if": ["Promised", "Crawlway open"]},
             {"text": "Goodbye."}
           ]
         },
         {
-          "text": "Still here? The lamps won't light themselves. They won't for you, anyway!",
+          "text": "I still haven't heard those stones open. Can't any of you count to five?",
           "if": [{"gone": "Stone"}, "Stone stirred", "Promised"],
           "unless": "Crawlway open",
           "answers": [
@@ -3417,18 +3447,39 @@
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 37,
+              "next": 38,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
             {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {
+              "text": "  Your brother's gone. We're sorry.",
+              "next": 34,
+              "if": ["Promised", "Gardener dead"],
+              "unless": "Watcher told"
+            },
             {"text": "  What do you do down here?", "next": 9},
-            {"text": "  Who lives on the isles?", "next": 17},
+            {
+              "text": "  Who lives on the isles?",
+              "next": 17,
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
+              ]
+            },
             {
               "text": "  Someone's been bitten. Can you help?",
               "next": 23,
               "if": "Found Toma",
-              "unless": "Toma cured"
+              "unless": ["Toma cured", "Toma dead", "Gardener dead"]
             },
             {"text": "Goodbye."}
           ]
@@ -3439,13 +3490,34 @@
           "answers": [
             {"text": "  Can we get to the Grey Isles?", "next": 21, "unless": ["Promised", "Crawlway open"]},
             {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {
+              "text": "  Your brother's gone. We're sorry.",
+              "next": 34,
+              "if": ["Promised", "Gardener dead"],
+              "unless": "Watcher told"
+            },
             {"text": "  What do you do down here?", "next": 9},
-            {"text": "  Who lives on the isles?", "next": 17},
+            {
+              "text": "  Who lives on the isles?",
+              "next": 17,
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
+              ]
+            },
             {
               "text": "  Someone's been bitten. Can you help?",
               "next": 23,
               "if": "Found Toma",
-              "unless": "Toma cured"
+              "unless": ["Toma cured", "Toma dead", "Gardener dead"]
             },
             {"text": "  Is it safe to go back?", "next": 22, "unless": "Promised"},
             {"text": "  Is it safe to go back?", "next": 22, "if": ["Promised", "Crawlway open"]},
@@ -3459,12 +3531,27 @@
           "answers": [
             {"text": "  Can we get to the Grey Isles?", "next": 21, "unless": ["Promised", "Crawlway open"]},
             {"text": "  What do you do down here?", "next": 9},
-            {"text": "  Who lives on the isles?", "next": 17},
+            {
+              "text": "  Who lives on the isles?",
+              "next": 17,
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
+              ]
+            },
             {
               "text": "  Someone's been bitten. Can you help?",
               "next": 23,
               "if": "Found Toma",
-              "unless": "Toma cured"
+              "unless": ["Toma cured", "Toma dead", "Gardener dead"]
             },
             {"text": "  Is it safe to go back?", "next": 22, "unless": "Promised"},
             {"text": "Goodbye."}
@@ -3483,18 +3570,39 @@
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 37,
+              "next": 38,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
             {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {
+              "text": "  Your brother's gone. We're sorry.",
+              "next": 34,
+              "if": ["Promised", "Gardener dead"],
+              "unless": "Watcher told"
+            },
             {"text": "  What do you do down here?", "next": 9},
-            {"text": "  Who lives on the isles?", "next": 17},
+            {
+              "text": "  Who lives on the isles?",
+              "next": 17,
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
+              ]
+            },
             {
               "text": "  Someone's been bitten. Can you help?",
               "next": 23,
               "if": "Found Toma",
-              "unless": "Toma cured"
+              "unless": ["Toma cured", "Toma dead", "Gardener dead"]
             },
             {"text": "  Is it safe to go back?", "next": 22, "unless": "Promised"},
             {"text": "  Is it safe to go back?", "next": 22, "if": ["Promised", "Crawlway open"]},
@@ -3584,15 +3692,20 @@
         {
           "text": "Traders I've known for years. I held my lamp right up to their faces. Not one of them knew my name!",
           "answers": [
-            {"text": "  Who else lives on the isles?", "next": 17, "if": "Heard the Watcher"},
             {
               "text": "  Who else lives on the isles?",
               "next": 17,
-              "unless": "Heard the Watcher",
               "actions": [
-                {"set": "Heard the Watcher"},
-                {"message": "The party gains 2,000 experience points!"},
-                {"xp": 2000}
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
               ]
             },
             {"text": "  Maybe they couldn't see you.", "next": 16},
@@ -3603,15 +3716,20 @@
         {
           "text": "In the middle of a tunnel, with a lamp in my hand? They looked at me like I was a new kind of bug!",
           "answers": [
-            {"text": "  Who else lives on the isles?", "next": 17, "if": "Heard the Watcher"},
             {
               "text": "  Who else lives on the isles?",
               "next": 17,
-              "unless": "Heard the Watcher",
               "actions": [
-                {"set": "Heard the Watcher"},
-                {"message": "The party gains 2,000 experience points!"},
-                {"xp": 2000}
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
               ]
             },
             {"text": "  Let's talk about something else.", "next": 8},
@@ -3624,9 +3742,9 @@
             {"text": "  What do you know about the Druid?", "next": 18},
             {"text": "  Who else lives there?", "next": 19},
             {
-              "text": "  Is there still a keeper over there?",
+              "text": "  Do any of your people live there?",
               "next": 20,
-              "unless": ["Watcher told", "Gardener dead"]
+              "unless": ["Watcher told", "Gardener dead", "Promised"]
             },
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
@@ -3637,9 +3755,9 @@
           "answers": [
             {"text": "  Who else lives there?", "next": 19},
             {
-              "text": "  Is there still a keeper over there?",
+              "text": "  Do any of your people live there?",
               "next": 20,
-              "unless": ["Watcher told", "Gardener dead"]
+              "unless": ["Watcher told", "Gardener dead", "Promised"]
             },
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
@@ -3650,9 +3768,9 @@
           "answers": [
             {"text": "  What do you know about the Druid?", "next": 18},
             {
-              "text": "  Is there still a keeper over there?",
+              "text": "  Do any of your people live there?",
               "next": 20,
-              "unless": ["Watcher told", "Gardener dead"]
+              "unless": ["Watcher told", "Gardener dead", "Promised"]
             },
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
@@ -3688,18 +3806,39 @@
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 37,
+              "next": 38,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
             {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {
+              "text": "  Your brother's gone. We're sorry.",
+              "next": 34,
+              "if": ["Promised", "Gardener dead"],
+              "unless": "Watcher told"
+            },
             {"text": "  What do you do down here?", "next": 9},
-            {"text": "  Who lives on the isles?", "next": 17},
+            {
+              "text": "  Who lives on the isles?",
+              "next": 17,
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
+              ]
+            },
             {
               "text": "  Someone's been bitten. Can you help?",
               "next": 23,
               "if": "Found Toma",
-              "unless": "Toma cured"
+              "unless": ["Toma cured", "Toma dead", "Gardener dead"]
             },
             {"text": "Goodbye."}
           ]
@@ -3716,13 +3855,28 @@
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 37,
+              "next": 38,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
             {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
             {"text": "  What do you do down here?", "next": 9},
-            {"text": "  Who lives on the isles?", "next": 17},
+            {
+              "text": "  Who lives on the isles?",
+              "next": 17,
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
+              ]
+            },
             {"text": "  Is it safe to go back?", "next": 22, "unless": "Promised"},
             {"text": "  Is it safe to go back?", "next": 22, "if": ["Promised", "Crawlway open"]},
             {"text": "Goodbye."}
@@ -3738,7 +3892,7 @@
           ]
         },
         {
-          "text": "Ha! So you can run off and forget me? Tell my brother that my lamp's still lit. Then you'll get your road.",
+          "text": "Ha! So you can run off and forget me? Promise you'll tell my brother on the isle that my lamp's still lit. Then you'll get your road.",
           "answers": [
             {"text": "  We'll tell him.", "next": 28, "actions": [{"set": "Promised"}]},
             {"text": "  Why don't you tell him yourself?", "next": 27},
@@ -3807,7 +3961,7 @@
           "answers": [
             {
               "text": "  You can have it. What do you see?",
-              "next": 35,
+              "next": 36,
               "unless": "Crawlway open",
               "actions": [
                 {"take": 1601},
@@ -3819,7 +3973,7 @@
             },
             {
               "text": "  You can have it. What do you see?",
-              "next": 38,
+              "next": 39,
               "if": "Crawlway open",
               "unless": ["Watcher told", "Gardener dead"],
               "actions": [
@@ -3831,7 +3985,7 @@
             },
             {
               "text": "  You can have it. What do you see?",
-              "next": 39,
+              "next": 40,
               "if": ["Crawlway open", "Watcher told"],
               "unless": "Gardener dead",
               "actions": [
@@ -3843,7 +3997,7 @@
             },
             {
               "text": "  You can have it. What do you see?",
-              "next": 35,
+              "next": 36,
               "if": ["Crawlway open", "Gardener dead"],
               "actions": [
                 {"take": 1601},
@@ -3852,10 +4006,11 @@
                 {"xp": 1500}
               ]
             },
-            {"text": "  On second thought, we'll keep it.", "next": 34},
+            {"text": "  On second thought, we'll keep it.", "next": 35},
             {"text": "Goodbye."}
           ]
         },
+        {"text": "Gone? He'd never leave without ringing that bell! You can't have looked very hard."},
         {
           "text": "Then why wave it at me?",
           "answers": [
@@ -3867,18 +4022,39 @@
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 37,
+              "next": 38,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
             {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {
+              "text": "  Your brother's gone. We're sorry.",
+              "next": 34,
+              "if": ["Promised", "Gardener dead"],
+              "unless": "Watcher told"
+            },
             {"text": "  What do you do down here?", "next": 9},
-            {"text": "  Who lives on the isles?", "next": 17},
+            {
+              "text": "  Who lives on the isles?",
+              "next": 17,
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Heard the Watcher",
+                    "actions": [
+                      {"set": "Heard the Watcher"},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
+              ]
+            },
             {
               "text": "  Someone's been bitten. Can you help?",
               "next": 23,
               "if": "Found Toma",
-              "unless": "Toma cured"
+              "unless": ["Toma cured", "Toma dead", "Gardener dead"]
             },
             {"text": "  Is it safe to go back?", "next": 22, "if": ["Promised", "Crawlway open"]},
             {"text": "Goodbye."}
@@ -3887,7 +4063,7 @@
         {
           "text": "The last sledge, with its lamp still lit! It passes the two lamps in the north hall, the west one first.",
           "answers": [
-            {"text": "  Where does it go next?", "next": 36},
+            {"text": "  Where does it go next?", "next": 37},
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
           ]
@@ -3895,7 +4071,7 @@
         {
           "text": "Down the road to the lamp before the bend. Then it passes the two near me, south and then north.",
           "answers": [
-            {"text": "  Which lamp was the first again?", "next": 37},
+            {"text": "  Which lamp was the first again?", "next": 38, "unless": "Crawlway open"},
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
           ]
@@ -3903,7 +4079,7 @@
         {
           "text": "The west one in the north hall! Then the east one.",
           "answers": [
-            {"text": "  Where does the sledge go next?", "next": 36},
+            {"text": "  Where does the sledge go next?", "next": 37},
             {"text": "  Is it safe to go back?", "next": 22},
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
@@ -4484,7 +4660,8 @@
     "Toma cured": "druids-isle.json",
     "Brother's word": "giants-isle.json",
     "Watcher told": "giants-isle.json",
-    "Gardener dead": "giants-isle.json"
+    "Gardener dead": "giants-isle.json",
+    "Toma dead": "cliff.json"
   },
   "shadows": {
     "walls": true,

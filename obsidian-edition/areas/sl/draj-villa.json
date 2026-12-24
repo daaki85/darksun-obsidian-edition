@@ -3931,27 +3931,31 @@
           "if": {"has": {"item": "kalkin-necklace"}},
           "actions": [{"set": "Necklace missed"}],
           "answers": [
-            {"text": "  We have some letters here.", "next": "papers", "if": ["Met Kalkin", {"has": 30061}]},
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30058}],
               "unless": [{"has": 30061}, {"has": 30060}]
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
             {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
@@ -3968,21 +3972,21 @@
               "if": {"letter": 3},
               "unless": {"letter": 2}
             },
-            {"text": "  We have some letters here.", "next": "papers", "if": {"has": 30061}},
+            {"text": "  We have something for you to read.", "next": "papers", "if": {"has": 30061}},
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": {"has": 30060},
               "unless": {"has": 30061}
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": {"has": 30058},
               "unless": [{"has": 30061}, {"has": 30060}]
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": {"has": 30062},
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
@@ -4003,21 +4007,21 @@
               "if": {"letter": 3},
               "unless": {"letter": 2}
             },
-            {"text": "  We have some letters here.", "next": "papers", "if": {"has": 30061}},
+            {"text": "  We have something for you to read.", "next": "papers", "if": {"has": 30061}},
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": {"has": 30060},
               "unless": {"has": 30061}
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": {"has": 30058},
               "unless": [{"has": 30061}, {"has": 30060}]
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": {"has": 30062},
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
@@ -4030,27 +4034,31 @@
           "text": "I heard Tectuktitlay scream, and I have not slept since. What do you want now?",
           "if": ["Met Kalkin", "Basin done"],
           "answers": [
-            {"text": "  We have some letters here.", "next": "papers", "if": ["Met Kalkin", {"has": 30061}]},
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30058}],
               "unless": [{"has": 30061}, {"has": 30060}]
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
             {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
@@ -4059,27 +4067,31 @@
           "text": "You again? The servants have started to ask me who you are.",
           "if": "Met Kalkin",
           "answers": [
-            {"text": "  We have some letters here.", "next": "papers", "if": ["Met Kalkin", {"has": 30061}]},
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30058}],
               "unless": [{"has": 30061}, {"has": 30060}]
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
             {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
@@ -4089,27 +4101,31 @@
           "unless": {"letter": 1},
           "actions": [{"set": "Met Kalkin"}],
           "answers": [
-            {"text": "  We have some letters here.", "next": "papers", "if": ["Met Kalkin", {"has": 30061}]},
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30058}],
               "unless": [{"has": 30061}, {"has": 30060}]
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
             {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
@@ -4121,7 +4137,8 @@
             {"text": "  Who are you?", "next": "who"},
             {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
             {"text": "Goodbye."}
-          ]
+          ],
+          "actions": [{"set": "Met Kalkin"}]
         },
         {"id": "not-us", "text": "Then one of the servants has it, and I am a dead man."},
         {
@@ -4135,27 +4152,31 @@
           "text": "Out of the pens? Pehtucl told me about you! Do not come any closer!",
           "actions": [{"set": "Met Kalkin"}],
           "answers": [
-            {"text": "  We have some letters here.", "next": "papers", "if": ["Met Kalkin", {"has": 30061}]},
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30058}],
               "unless": [{"has": 30061}, {"has": 30060}]
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
             {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
@@ -4163,23 +4184,27 @@
         {
           "id": "who",
           "text": "I am Count Kalkin. My lands lie on the northern trade route, a long way from here.",
-          "actions": [{"set": "Met Kalkin"}],
+          "actions": [{"set": "Met Kalkin"}, {"set": "Count named"}],
           "answers": [
-            {"text": "  We have some letters here.", "next": "papers", "if": ["Met Kalkin", {"has": 30061}]},
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30058}],
               "unless": [{"has": 30061}, {"has": 30060}]
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
@@ -4191,29 +4216,33 @@
         },
         {
           "id": "other",
-          "text": "Be quick. The servants are listening, and they do not work for me.",
+          "text": "Then keep your voice down. This is not my house.",
           "answers": [
-            {"text": "  We have some letters here.", "next": "papers", "if": ["Met Kalkin", {"has": 30061}]},
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30058}],
               "unless": [{"has": 30061}, {"has": 30060}]
             },
             {
-              "text": "  We have some letters here.",
+              "text": "  We have something for you to read.",
               "next": "papers",
               "if": ["Met Kalkin", {"has": 30062}],
               "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
             },
             {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
             {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
@@ -4390,7 +4419,7 @@
         },
         {
           "id": "papers",
-          "text": "Letters? Whose letters? Give them here!",
+          "text": "Is it a letter? Whose? Give it here!",
           "answers": [
             {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
