@@ -953,3 +953,5 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-kurzak-stone-pick.md) | Kurzak takes the broken weapon from a party that also has stone picks; the two sent into Wake of the Ravager |
 | [2026-12-24](2026-12-24-draj-rest-and-drain.md) | Every place to rest in Draj; the first "Yes" at the way out of the sewers; Wake of the Ravager's manual question |
 | [2026-12-24](2026-12-24-dual-class-fixups.md) | A human changes class to preserver: the overlay manager's fixups, 2.21.7 beside the new build |
+| [2026-12-24](2026-12-24-cloak-opening-blow.md) | The Cloak of Displacement when a blow opens the fight, both games; a shop's prices over 32,767 (issues #1510, #1511) |
+| [2026-12-24](2026-12-24-night-folk-arrive.md) | Night falls and day breaks with the party in the tribe's village and Draj's market: the night's people come on the lanes, the day's go (issue 1512) |

@@ -303,13 +303,13 @@ def recover():
     replace are kept in KEPT's made-in-test: the player may have gone on from one."""
     if CURRENT and CURRENT.saves is not None:
         return None
+    if not pending():
+        return None
     try:
         listed = json.loads((KEPT / LIST).read_text(encoding="utf-8"))
         saves = {Path(name): ((KEPT / f"{n}.sav").read_bytes(), when) for n, (name, when) in enumerate(listed["saves"])}
         folders = [Path(name) for name in listed["folders"]]
-    except FileNotFoundError:
-        return None
-    except (OSError, ValueError, KeyError, TypeError) as e:
+    except (OSError, ValueError, KeyError, TypeError) as e:  # (one of the listed saves gone too, #1519)
         return f"The saves kept from an area test in {KEPT} can't be read ({e}). Nothing was changed."
     try:
         _put_back(saves, folders, KEPT / FROM_TEST)

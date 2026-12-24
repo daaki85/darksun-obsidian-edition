@@ -1,4 +1,5 @@
 """Questions and hooks that read a layout's flags inside the game's own scripts."""
+import json
 import os
 import sys
 import unittest
@@ -62,6 +63,20 @@ class WalkTriggers(unittest.TestCase):
                          {"actions": [{"rest": True}]}):
                 with self.subTest(game=game, node=node):
                     self.assertTrue(self.trigger(game, node)[1])
+
+    def test_a_fight_waits_too(self):
+        """A fight asked for in a fight spent its flag and placed its foes mid-fight: the dock raid's ambush,
+        crossed while the masks fought (Codex's 1515)."""
+        for actions in ([{"set": "Raid"}, {"ambush": "Raiders"}], [{"set": "Stirred"}, {"fight": "Stone"}],
+                        [{"set": "Hall"}, {"reveal": ["Masks"]}],
+                        [{"set": "Seen"}, {"when": {"if": "Night", "actions": [{"fight": "Guards"}]}}]):
+            with self.subTest(actions=actions):
+                self.assertTrue(areastory.stops_party({"actions": actions}))
+        # People already there, who come again at the next step, still join one (the villa's door guards).
+        self.assertFalse(areastory.stops_party({"unless": {"gone": "Door guards"}, "actions": [{"fight": "Door guards"}]}))
+        raid = next(t for t in json.loads((Path(areastory.__file__).resolve().parents[1] / "areas/sl/merchants-isle.json")
+                                          .read_bytes())["triggers"] if {"ambush": "Raiders"} in t["actions"])
+        self.assertTrue(areastory.stops_party(raid))
 
     def test_the_others_run_in_a_fight(self):
         for game in GAMES:

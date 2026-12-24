@@ -580,7 +580,8 @@ Use **Apply** and save the map.
   it off to create a separate item. **Quest** prevents sale with S or Sell and
   clears the stack flag. Keep quest items out of shop stock.
 * Keep the key stable. The layout uses **@grey** for an item keyed
-  **grey**. The Loader keeps the assigned numbers in its working folder.
+  **grey**. The Loader keeps the assigned numbers in its working
+  folder, with a copy beside your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`).
   Keep the layout installed when returning to a save that uses its items.
 * An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection or
   a sword like Moonlight, which grows stronger at night. That is one word in the map's file, `type`, and it has no box

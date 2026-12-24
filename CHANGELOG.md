@@ -63,6 +63,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**The night's people come with the party on the map** (Shattered Lands, #1520 and #1522, branches `claude/isles-codex-four` and
+`claude/night-folk-arrive`, Codex's issues #1512-#1515). **Fixed**: waiting in the tribe's village until night brought nobody, and Draj's
+market kept its day people all night: the game places people only as the party walks onto a map. Now the party's next step over a lane after
+the half of the day changes brings the night's people and sends the day's away, and back again, never in a fight. The Old Watcher no longer
+asks after a bite once Toma is cured, the lamp replies go once the crawlway is open, and the dock raid crossed in a fight waits till it ends.
+**New: the layouts**: a `dusk` key (`flag`, `night`, `lanes`; [DEVELOPMENT-AREAS.md](obsidian-edition/DEVELOPMENT-AREAS.md)), and a walk
+trigger that starts a fight once waits for a fight to end. **Dev**: `test_dusk.py`.
+
+**Eight faults Codex proved** (both games but where one is named, #1524, branch `claude/codex-leads-fixes`). **Fixed: the
+game**: the Cloak of Displacement made two attacks miss when a blow opened the fight, the opening one and the first of round 1; now only the
+opening one (#1510). Shattered Lands' shop list took a price over 32,767 for one the party can afford; nothing on the screen or in what is charged
+was wrong (#1511).
+**Fixed: the Loader**: a Wake of the Ravager save copied from GOG's `cloud_saves` and then deleted came back at the next start. Now it
+comes back only if GOG's game saves in that slot again; `cloud_saves` itself is never touched (#1516).
+**Fixed: your own maps**: the numbers saves know their people, triggers and things by are kept beside the saves too, so a new version in a new
+folder can't mix them up (#1517). A damaged `sl-area-items.json` is put aside as `.bad` and made again, where it stopped every map (#1518). An area test
+that was cut short and whose list names a save that isn't there now says so (#1519). **Check area** names every object that can set a
+trigger's answer, not the first alone (#1506), and no longer calls a gate shut that some script the party can reach opens (#1521).
+
 **What each creature carries** (both games, #1505, branch `claude/creatures-carried-items`, the user's ask). **Docs**: the
 [creatures' page](obsidian-edition/CREATURES.md) has a **Carries** column: what each person and creature has in a new game with the mod, or a
 merchant sells. **Dev**: `doccarried.py` reads it from the copies a start makes, and `test_doccarried.py` fails when somebody's pack changes and

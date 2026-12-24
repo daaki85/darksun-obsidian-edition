@@ -90,6 +90,16 @@ class Ways(unittest.TestCase):
         self.assertEqual(areaways.shut_in(layout(gate), grid_of(rows)), [(21, 4)])
         self.assertEqual(areaways.shut_in(layout(dict(gate, rect=[14, 2, 1, 1])), grid_of(rows)), [])
 
+    def test_a_gate_with_two_scripts(self):
+        """One the party can reach opens it: it isn't shut in, whatever else opens it too (#1521)."""
+        rows = [row[:21] + "##" + row[23:] for row in ROOMS]  # (a gate of two squares)
+        first = {"rect": [14, 2, 1, 1], "actions": [{"unblock": [21, 4]}]}
+        inside = {"rect": [30, 2, 1, 1], "actions": [{"unblock": [21, 4]}, {"unblock": [22, 4]}]}
+        for pair in ((first, inside), (inside, first)):
+            self.assertEqual(areaways.shut_in(layout(*pair), grid_of(rows)), [(22, 4)])
+        both = layout(inside, dict(inside, rect=[31, 2, 1, 1]))
+        self.assertEqual(areaways.shut_in(both, grid_of(rows)), [(21, 4), (22, 4)])  # (each named once)
+
     def test_what_waits_for_it(self):
         gap = scene([15, 1, 1, 9])
         text, square, trigger, actor = areaways.warnings(

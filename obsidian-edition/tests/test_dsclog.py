@@ -9180,7 +9180,7 @@ class AdndTablesTests(unittest.TestCase):
 @unittest.skipIf(Uc is None, "unicorn is not installed")
 class ChaPriceTests(AdndTablesTests):
     """RULE_HI_CHA_PRICES (game.RULE_CHA_PRICES) against prices.py: PROBE_PRICE (CX the price a
-    shop asks, ES:BX+6 the item's) and PROBE_PRICE_EAX (EAX, sign-extended, as the game reads it),
+    shop asks, ES:BX+6 the item's) and PROBE_PRICE_EAX (EAX, unsigned: a price over 32,767 isn't below 0, #1511),
     by the leader's CHA (the party member at DS:4979h, its creature record's +27h)."""
     test_xp = test_priest_thac0 = test_slots = None  # (AdndTablesTests' own)
     ITEM, CREATURES = 0x8000, 0x8100
@@ -9199,7 +9199,7 @@ class ChaPriceTests(AdndTablesTests):
         from dsloader.gamepatch import VEC_PRICE, VEC_PRICE_EAX
         for on in (False, True):
             for member, cha in ((0, 15), (1, 16), (2, 18), (3, 19), (0, 20), (2, 25), (5, 25)):
-                for value in (0, 1, 3, 10, 1000, 9999, 30000, 43500):
+                for value in (0, 1, 3, 10, 1000, 9999, 30000, 32767, 32768, 41600, 63600):
                     with self.subTest(on=on, member=member, cha=cha, value=value):
                         self.leader(member, cha, on)
                         self.mu.mem_write(self.ITEM * 16 + 0x20 + 6, struct.pack("<H", value))
@@ -9211,8 +9211,7 @@ class ChaPriceTests(AdndTablesTests):
                                                                         r.UC_X86_REG_ES)],
                                          [want, 0x1111, 0x20, 0x4444, self.ITEM])
                         self.run_vector(VEC_PRICE_EAX, 6, es=self.ITEM, ebx=0x20, ecx=0x3333, eax=0xDEADBEEF)
-                        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_EAX), want - 0x10000 & 0xFFFFFFFF
-                                         if want >= 0x8000 else want)
+                        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_EAX), want)
                         self.assertEqual(self.mu.reg_read(r.UC_X86_REG_CX), 0x3333)
 
 
