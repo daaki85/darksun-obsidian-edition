@@ -63,6 +63,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Breach and Doorway reach the foot of a wall** (area editor, both games, #1584, branch `claude/breach-wall-foot`, issue #1582)
+
+- A box over the two solid rows at the foot of a wall down the map said "No brick wall there". At the foot of a house
+  corner or on a wall across, it opened one wall and left the other in the way. Now a breach opens every square it covers.
+- **Doorway** missed the foot and the sides of a house wall down the map in the same way.
+
 **Another choice puts the tool down** (area editor, both games, #1581, branch `claude/editor-tool-in-hand`, issue #1578)
 
 - With a copied piece in hand, a click with **What's here** on set the piece down on the map. **Cliffs**, **Walls**,
