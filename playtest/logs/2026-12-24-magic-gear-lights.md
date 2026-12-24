@@ -31,6 +31,12 @@ copy of a save, autosave and quick saves off, nothing saved.
 Both games' lists converged in one round with no miss. In the wide view: the three fire weapons and the Light of Dawn in
 Shattered Lands, the Crystal Sword, the Light of Dawn and the Fire Ruby in Tyr, the same circles as DOSBox's.
 
+## The final helpers on Recompiled (evening)
+
+DSCLOG d1ce379f and DSCLOG2 634df47f. A preserver made after a quick double click on DONE, `DS_WIDE=0`, both games: Escape, E, Return
+and A and clicks on DONE, EXIT and STORE do nothing in the spells window, the picks come once, and the character is on VIEW CHARACTER.
+No "no function" line. Shattered Lands' play added two lines to `inside.txt`, which the convergence runs hadn't: they never make a character.
+
 ## Not played
 
 The Templar of the Hot Springs carrying the Searing Blade at night (`nighttint.bearers`, checked by the unit tests), and a
@@ -44,3 +50,6 @@ thief hiding with a lit weapon (`stealth.carried_light`, the same).
   (200,173). CLERIC, left of it at (150,173), changes to the psionics.
 - To add a party from the sequel's roster: right-click a portrait, ADD (50 right of the portrait's centre and 10 to 17 below
   it), the name's row (y 46 + 11n), ADD (254,47). A name already added stays in the list, dimmed, so the rows don't move.
+- After a play on Recompiled, compare `build/ds1o/inside.txt` and `misses.txt` with the saved lists: the program writes new entries there
+  without a word in its log. Save them (`tools/entries.sh save`), build again and play the same thing.
+- The title menu ignores a short first click on Recompiled. After loading the wrong thing, start again rather than click on blind.

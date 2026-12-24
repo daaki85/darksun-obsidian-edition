@@ -344,6 +344,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   off the title's menu there (they started a new game until then).
 - **A build that never ends** (2026-12-22 and 23, logs/2026-12-22-cloak-of-displacement.md, logs/2026-12-23-effect-names-room.md): without a
   new helper's own entry lists two of the generated files took over 25 minutes at -O3. For a test compile them at -O0 (seconds).
+  One cause found 2026-12-24 (Recompiled's pull request #364): a table of DSCLOG2's (`site_table`) carried from old lists as code. To find
+  another, `ps` names the file `cc1` is on, and its longest function's caller leads back to the wrong entry.
 - **Two games at once** (2026-12-22, logs/2026-12-22-continual-lanterns.md): one checkout allows one dice log, so the
   second game runs from a git worktree, with its own `PLAYTEST_WORK` and `PT_DISPLAY`. Put `game_dir` in that worktree's
   `obsidian-edition/settings.json`: without it the log panel comes up with no letters, date or buttons.
