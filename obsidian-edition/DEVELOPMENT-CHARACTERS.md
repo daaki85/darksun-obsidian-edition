@@ -638,7 +638,7 @@ at the third read the price and pass it through `CHA_PRICE`: the leader is
 the party member at `DS:4979h` (whose turn it is; outside a fight, the
 leader), its CHA its creature record's `+27h`; the price times (100 − 5 for
 each point of CHA past 17, at most 40 at CHA 25) / 100, never below 1, and
-9999 kept. On a festival day of the Merchants' Calendar 10 more off (`prices.FESTIVAL_STEPS` steps), 40 the most:
+9999 kept. A price is unsigned (Draj's Smoking Mirror is 63,600). On a festival day of the Merchants' Calendar 10 more off (`prices.FESTIVAL_STEPS` steps), 40 the most:
 the Loader sets bit 7 of the header's `FIRE_SUNS` (`FESTIVAL_DAY`, the dice log's `_festival_shops`), DSCLOG2's
 header word `FESTIVAL_DAY` (+2140) in the sequel ([festivals](FEATURES.md#festivals)).
 

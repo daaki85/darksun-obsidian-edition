@@ -852,6 +852,7 @@ class Story:
         self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
+        self.rerolls = []  # (each every encounter's roll with a night or day test, for "dusk")
         self.stock = stock
         self.layout = layout
         # (another layout's flags, by its numbers: the isle's raid reads the outpost's Hired)
@@ -2122,7 +2123,7 @@ class Story:
         self.ambushes.update(group)
         script = kalzith._Script()
 
-        def spawn():
+        def spawn(script=script):
             if not repeat and not every:
                 self.actions(script, {"actions": [{"set": state}]})
             for obj in group:
@@ -2135,20 +2136,25 @@ class Story:
                 else:
                     command(script, *place)
 
-        def away():
+        def away(script=script):
             for obj in group:
                 command(script, 0x5e, -obj, OFF_MAP, 99, 99, 0)
 
-        def roll():
+        def roll(script=script):
             gate = {k: encounter[k] for k in ("if", "unless") if k in encounter}
             if gate:
                 # Its own condition (night or day, a quest flag) is tested before the roll,
                 # so a visit that fails it spends no random number. The living of an earlier visit
                 # still stand there then, and go (the day's people met the night's, 2026-12-22).
                 self.guarded(script, gate,
-                             lambda: self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn), away)
+                             lambda: self.guarded(script, {"if": {"chance": encounter["chance"]}},
+                                                  lambda: spawn(script)), lambda: away(script))
             else:
-                self.guarded(script, {"if": {"chance": encounter["chance"]}}, spawn)
+                self.guarded(script, {"if": {"chance": encounter["chance"]}}, lambda: spawn(script))
+
+        if every and any(k in encounter for k in ("if", "unless")):
+            # Rolled again when night falls or day breaks with the party on the map ("dusk").
+            self.rerolls.append(roll)
 
         def attempt():
             self.actions(script, {"actions": [{"set": visit}]})
@@ -2168,6 +2174,43 @@ class Story:
             self.guarded(script, {"unless": visit if repeat or every else [visit, state]}, attempt)
         script.op(0x19)  # Return to MAS to register sight orders and walk-in triggers.
         self.append(areas._command(0x14, 1, self.routine(script, "arrival", end=False)))
+
+    def dusk(self, dusk):
+        """Night falls or day breaks while the party is on the map: at its next step on one of the lanes, out of a
+        fight, the every encounters with a test are rolled again, so the night's people come and the day's go
+        (Codex's 1512: waiting in the tribe's village till night brought nobody, since the game places people
+        only on arrival). FLAG keeps which half of the day the map was last rolled for; arrival sets it. The lanes
+        lie out of sight of the people they bring or send away."""
+        keys(dusk, "flag night lanes")
+        if not self.rerolls or not dusk.get("lanes") or not {"flag", "night"} <= dusk.keys():
+            raise ValueError("Dusk needs a flag, a night test, lanes and every encounters with a test")
+        flag, night = dusk["flag"], dusk["night"]
+        arrive = kalzith._Script()
+        self.guarded(arrive, {"if": night}, lambda: self.actions(arrive, {"actions": [{"set": flag}]}),
+                     lambda: self.actions(arrive, {"actions": [{"clear": flag}]}))
+        arrive.op(0x19)
+        self.append(areas._command(0x14, 1, self.routine(arrive, "dusk arrival", end=False)))
+        turn = kalzith._Script()
+        for roll in self.rerolls:
+            roll(turn)
+        index = self.routine(turn, "dusk")
+
+        def step(script):
+            def again(change):
+                self.actions(script, {"actions": [change]})
+                command(script, 0x14, 1, index)
+            self.guarded(script, {"if": night, "unless": flag}, lambda: again({"set": flag}))
+            self.guarded(script, {"if": flag, "unless": night}, lambda: again({"clear": flag}))
+
+        for lane in dusk["lanes"]:
+            x, y, w, h = lane
+            areas.square(x, y)
+            areas.number(w, 1, areas.COLS-x)
+            areas.number(h, 1, areas.ROWS-y)
+            script = kalzith._Script()
+            # Nobody goes in the middle of a fight, nor turns up in one.
+            self.out_of_fight(script, lambda script=script: step(script))
+            self.register(script, 0x6a, x, y, w, h)
 
     def gift_object(self, ref):
         """A world gift in a foe's pack or a chest: its owner loses it as for a search."""
@@ -2428,6 +2471,8 @@ class Story:
             self.use(node, obj, x, y, mode, stock_id if anchors[x, y] > 1 else None)
         for encounter in encounters(self.layout):
             self.encounter(encounter, actors)
+        if "dusk" in self.layout:
+            self.dusk(self.layout["dusk"])
         for actor, obj in routines:
             if "shop" in actor:
                 self.shops.add(obj)

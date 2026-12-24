@@ -599,6 +599,7 @@ def _install(folder, dos, game, other_folder, paths=None):
     marker = dos / (game + "-areas.json")
     from . import areaitems, areamusic, messengers, ravitems
     item_path = dos / (game + "-area-items.json")
+    areaitems.mend(dos, game, paths)
     book = areaitems.read(dos, game)
     before_numbers = {"reserved": book["reserved"]} if "reserved" in book else {}  # (an older Loader's: areanumbers)
     inventory = {}

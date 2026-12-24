@@ -20,7 +20,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import areas, dataitems, game, gamepatch, gff, icons, itemtables, launch, lightart, lightslot, prepcache, ravager, ravitems  # noqa: E402
+from dsloader import areanumbers, areas, dataitems, game, gamepatch, gff, icons, itemtables, launch, lightart, lightslot, prepcache, ravager, ravitems  # noqa: E402
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "playtest" / "areas"
 SL = os.environ.get("DSUN_SL")
@@ -170,7 +170,8 @@ class ShatteredLandsStartTests(unittest.TestCase):
                 self.assertEqual((dos / "sl-areas.json").exists(), enabled)
                 return gff.read_gff((dos / "GPLDATA.GFF").read_bytes())
 
-            with mock.patch.object(launch, "DOS_DIR", str(dos)), mock.patch.object(areas, "LAYOUTS", active.parent.parent):
+            with mock.patch.object(launch, "DOS_DIR", str(dos)), mock.patch.object(areas, "LAYOUTS", active.parent.parent), \
+                    mock.patch.object(areanumbers, "leave"):  # (it writes to the game's own folder)
                 normal = build(False)
                 shutil.copyfile(staged, active)
                 self.assertNotEqual(build(True)["MAS ", 20], normal["MAS ", 20])

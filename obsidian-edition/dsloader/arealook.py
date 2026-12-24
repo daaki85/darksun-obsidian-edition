@@ -387,11 +387,11 @@ def warnings(stock, layout):
         if wanted:
             alone.setdefault(obj, []).append(at)
     for obj, squares in alone.items():
-        other, (right, down) = next(iter(ways.halves[obj].items()))
-        side = (f"{abs(right)} pixels to its {'right' if right > 0 else 'left'}, "
-                f"{abs(down)} {'below' if down > 0 else 'above'}")
+        others = [f"object {other} with it, {abs(right)} pixels to its {'right' if right > 0 else 'left'}, "
+                  f"{abs(down)} {'below' if down > 0 else 'above'}" for other, (right, down) in ways.halves[obj].items()]
         yield from told(squares, f"(object {obj}) is half of a pair, often a thing and its shadow. The game always sets "
-                                 f"object {other} with it, {side}", f"like it (object {obj}) stand alone", 1)
+                                 + ("one of these: " if len(others) > 1 else "") + "; or ".join(others),
+                        f"like it (object {obj}) stand alone", 1)
     yield from told([at for _, at, wanted in odd if not wanted],
                     "is mirrored. The game never mirrors that one, so its light and shadow fall on the wrong side",
                     "are mirrored that the game never mirrors")
