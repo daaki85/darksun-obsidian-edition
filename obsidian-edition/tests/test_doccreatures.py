@@ -13,9 +13,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # a person's row (with its race) and a monster's (its race the figure's name's last word); a name
 # may have where it is met in brackets after it (doccreatures.NOTES)
 PERSON = re.compile(r"^\| !\[\]\(docs/creatures/([a-z0-9-]+)\.png\) \| ([^|]+?) \| ([a-z -]+) \| ([TSMLHG])( \?)? "
-                    r"\| (yes|no: [^|]+?) \|$")
+                    r"\| (yes|no: [^|]+?) \| ([^|]+?) \|$")
 MONSTER = re.compile(r"^\| !\[\]\(docs/creatures/([a-z0-9-]+)\.png\) \| ([^|]+?) \| ([TSMLHG])( \?)? "
-                     r"\| (yes|no: [^|]+?) \|$")
+                     r"\| (yes|no: [^|]+?) \| ([^|]+?) \|$")
 
 
 RAVAGER = "## Wake of the Ravager"
@@ -31,7 +31,7 @@ def page(sequel: bool = False):
 
 # the sequel's rows: its figure (or "no figure"), name, race (people), size, the tangle column, how it's drawn
 RAV_ROW = re.compile(r"^\| (?:!\[\]\(docs/creatures/ravager/([a-z0-9-]+)\.png\)|no figure) \| ([^|]+?) \| (?:([a-z -]+) \| )?"
-                     r"([TSMLHG])( \?)? \| (yes|no: [^|]+?) \| (redrawn[^|]*|the game's(?: \(kept\))?|no figure) \|$")
+                     r"([TSMLHG])( \?)? \| (yes|no: [^|]+?) \| (redrawn[^|]*|the game's(?: \(kept\))?|no figure) \| [^|]+? \|$")
 
 
 def rav_rows():
