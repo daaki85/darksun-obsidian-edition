@@ -210,20 +210,42 @@ class BothGames(unittest.TestCase):
     def test_window(self):
         try:
             import tkinter as tk
+            from tkinter import ttk
             root = tk.Tk()
         except (ImportError, RuntimeError) as error:
             self.skipTest(f"No Tk: {error}")
         except tk.TclError as error:
             self.skipTest(f"No Tk display: {error}")
         self.addCleanup(root.destroy)
+        from dsloader.areaeditpiece import HELP
         from dsloader.editor import Editor
         editor = Editor(root)
         editor.start(areas.Stock(SL, "sl", WOTR), blank("sl", 2, 12))
         editor.pieces.last = HOUSE[0]
+        told, caption = [], editor.menu.caption  # (what the line under the map says, drawn as a picture)
+
+        def tell(widget, text, *colour):
+            if text == HELP or "pieces of scenery" in text:
+                told.append(text)
+            caption(widget, text, *colour)
+        editor.menu.caption = tell
         window = editor.copy_piece()
         root.update()
         x, y, w, h = HOUSE[1]
         canvas = window.canvas
+        for name, col, row in (("<Button-1>", x, y), ("<B1-Motion>", x+w-1, y+h-1), ("<ButtonRelease-1>", x+w-1, y+h-1)):
+            canvas.event_generate(name, x=int(col*16+8-canvas.canvasx(0)), y=int(row*16+8-canvas.canvasy(0)))
+        self.assertIn("pieces of scenery", told[-1])
+        # Another map: nothing is marked there, and the count of the first is gone (#1554).
+        menus = lambda widget: [found for child in widget.winfo_children() for found in (
+            *([child] if isinstance(child, ttk.Combobox) else []), *menus(child))]
+        first = menus(window)[0].get()
+        for label in (next(label for label in menus(window)[0].cget("values") if label != first), first):
+            pick = menus(window)[0]
+            pick.set(label)
+            pick.event_generate("<<ComboboxSelected>>")
+            root.update()
+            self.assertEqual(told[-1], HELP)
         for name, col, row in (("<Button-1>", x, y), ("<B1-Motion>", x+w-1, y+h-1), ("<ButtonRelease-1>", x+w-1, y+h-1)):
             canvas.event_generate(name, x=int(col*16+8-canvas.canvasx(0)), y=int(row*16+8-canvas.canvasy(0)))
         window.take()

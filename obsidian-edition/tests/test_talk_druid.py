@@ -59,7 +59,7 @@ class Druid(unittest.TestCase):
             if state in seen:
                 continue
             seen.add(state)
-            world = World(flags, items, full_pack=full)
+            world = World(flags, items, gone={"Golem"} if "Golem stirred" in flags and "Golem passed" not in flags else (), full_pack=full)
             if line is None:
                 line = world.greeting(cls.talk)
                 world.run(cls.talk[line].get("actions"))
@@ -70,7 +70,7 @@ class Druid(unittest.TestCase):
             replies = world.replies(cls.talk, line)
             yield world, cls.talk[line], replies
             for reply in replies:
-                after = World(flags, items, full_pack=full)
+                after = World(flags, items, gone=world.gone, full_pack=full)
                 to = after.answer(cls.talk, line, reply)
                 pending.append((frozenset(after.flags), frozenset(after.items), to, full))
 
@@ -269,6 +269,13 @@ class Druid(unittest.TestCase):
         for line in self.talk:
             if any(a["text"].strip() == ACCEPT for a in line["answers"]):
                 self.assertEqual(line["answers"][-1]["text"].strip(), "We've changed our minds. Goodbye.")
+
+    def test_only_a_fallen_golem_is_spoken_of_as_lost(self):
+        """A cloud can keep its fight from starting (issue 1565): then it still stands in its hedge."""
+        for gone, spoken in (((), False), (("Golem",), True)):
+            world = World({"Golem stirred", "Met the Druid"}, gone=gone)
+            replies = world.replies(self.talk, world.greeting(self.talk))
+            self.assertEqual(any("golem" in reply for reply in replies), spoken)
 
     def test_the_death_line_stays_first(self):
         self.assertEqual(self.talk[0], {"text": "You cut down my son in my own grove! Leave now, or the thorns will have you!",

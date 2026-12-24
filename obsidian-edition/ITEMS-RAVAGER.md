@@ -333,13 +333,30 @@ A shield, leather or wooden, takes off 1. The sequel's Helm takes off 1 with
 ### Shattered Lands' items in the sequel
 
 A party [taken to Wake of the Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps its gear.
-SSI's transfer gives each item the sequel's object it pairs with, and some of those
-objects are in no person, body or chest of the sequel: they come only that way. From Shattered Lands'
-Blackmace, an Obsidian Mace +1 (Shocking Grasp); Balk's Staff, a Quarterstaff (Slow); the Cahulaks +1, a
-Bone Cahulaks (Poison); Phrain's Bow, a Bow (Acid Arrow); the Light of Dawn, a Rod (Dismissal); El's Shield,
-a Leather El's Shield +2; the Steadfast Ring, the Ring of Insight, the Wind Ring and El's Ring, four Rings;
-the Silver Necklace, a Necklace (Biofeedback); the Chameleon Gloves and Quicksilver Glove, two Gloves
-(Cause Blindness, Detonate); the Living Cloak, a Cloak (Inertial Barrier). The four Rings do what Shattered
+SSI's transfer gives each item the sequel's object it pairs with, and many of its pairs are another thing. With the
+Loader these cross as themselves, with their own name, picture, power and place on the body:
+
+| Shattered Lands' item | What SSI's transfer made of it |
+| --- | --- |
+| Light of Dawn (a ring of Dismissal) | a Rod, for wizards alone, not worn |
+| Dagolar's Wand (Control Body) | a thrown Chatchka of Focus Heat |
+| Cahulaks +1 (Cause Light Wounds) | Cahulaks of Poison |
+| Chatkcha +1 (Produce Fire) | a Chatchka +1 with no power |
+| Lime (Dispel Magic), Banana (Strength), one bunch of Grapes (Prayer) | Fruit of Cure Critical Wounds, Cure Disease and Bless |
+| the other fruit | "Fruit", the Starfruit a "Potion" |
+| Tynan's Heart, Tristram-heart, A'poss's Heart (worn at the neck) | Gems, not worn |
+| Rope, Shovel | a Grappling hook, a stone Pick |
+| Seeker, Phrain's Bow; Blackmace; Balk's Staff, Parting Staff | "Bow", "Mace", "Quarterstaff" |
+| Serpent Ring; Talisman Venom, Silver Necklace, Golden Pendant, Golden Torque | "Ring", "Necklace" |
+| Dapartea's Helm; Chameleon Gloves, Quicksilver Glove; Living Cloak | "Helm", "Gloves", "Cloak" |
+| Dreaming Eye, Degula's Tear, Mirlon's Gem | "Gem" |
+
+Plain things keep the sequel's own word (a Long Sword is a Longsword there, Leather Chest Armor an Armor, a scroll a
+Spellbook or a One-use Scroll, a psionic scroll a Bracelet of the same power). The Drake Shield is AC 1 there, not 2,
+beside its +1. A party taken across before 2.22.0 keeps the items it has; take it across again to have these.
+
+Some of the sequel's objects are in no person, body or chest of it, and come only by the transfer: El's Shield,
+a Leather El's Shield +2; the Steadfast Ring, the Ring of Insight, the Wind Ring and El's Ring, four Rings. The four Rings do what Shattered
 Lands' did, through the sequel's own effects: the Steadfast Ring CON +3, the Ring of Insight WIS +2, El's Ring
 DEX +3 while worn, and the Wind Ring Protection from Normal Missiles (the sequel's Protection from Missiles).
 The Helm of Might, the Belt of Might, Draketooth and Dag's Dagger keep their scores through the Loader

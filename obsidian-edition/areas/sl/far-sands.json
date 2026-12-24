@@ -5,6 +5,7 @@
   "source": 20,
   "area": 19,
   "name": "Far Sands",
+  "music": 5,
   "fill": 1,
   "sky": "open",
   "flags": {
