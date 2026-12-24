@@ -63,7 +63,12 @@ class Cliffs(unittest.TestCase):
     def test_the_kit_holds_stencils_and_numbers_only(self):
         kit = arearecast.kit("cliffs")
         self.assertEqual(set(kit), {"about", "area", "rock", "low", "corner", "rim", "face", "foot", "land", "walls",
-                                    "shade"})
+                                    "shade", "edges"})
+        first, last = kit["rock"]
+        for number, picture in kit["edges"].items():  # our own drawings, in letters: no picture of the game's
+            self.assertGreater(int(number), 31)
+            self.assertEqual(len(picture), 256)
+            self.assertLessEqual(set(picture) - {"."}, {chr(ord("a") + n) for n in range(last - first + 1)})
         self.assertEqual(set(kit["walls"]), set(range(1, 13)))
         self.assertTrue(all(len(row) == 16 for rows in kit["land"].values() for row in rows))
         self.assertEqual({len(rows) for rows in kit["land"].values()}, {16})
@@ -90,6 +95,18 @@ class Recast(unittest.TestCase):
         cls.stock = areas.Stock(os.environ["DSUN_SL"], "sl")
         cls.layout = {"version": 1, "game": "sl", "source": 35, "area": 25, "fill": 1, "grid": [], "objects": [],
                       "recast": {"5": RULE}, "walls": [[n, 5, n] for n in range(1, 13)]}
+
+    def test_our_own_crown_takes_the_ramp_and_a_wrong_number_is_refused(self):
+        region, chunks = self.stock.build(dict(self.layout, walls=[[13, 5, 101], [14, 5, 102]]))
+        art_of = {n: v for (kind, n), v in chunks.items() if kind == "WALL"}
+        crown = art.decode_frame(art_of[25*100 + 12])[2]
+        colours = {c for row in crown for c in row if c is not None}
+        self.assertTrue(colours)
+        self.assertLessEqual(colours, set(RULE["ramp"]))
+        self.assertIn(None, {c for row in crown for c in row})
+        for area, number in ((5, 100), (6, 101)):
+            with self.assertRaises(ValueError):
+                arearecast.wall_picture(self.stock, area, number)
 
     def test_rock_takes_the_ramp_and_ground_the_layouts_own(self):
         spots = {(4, 4): 20, (5, 4): 20, (4, 5): 20, (6, 6): 20, (8, 8): 28, (9, 9): 28}
