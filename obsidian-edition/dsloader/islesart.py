@@ -73,6 +73,8 @@ PARKED = {"skimmer-parked-deck-1": (40, 21), "skimmer-parked-deck-2": (40, 16), 
           "skimmer-parked-fore-1": (4, 63), "skimmer-parked-fore-2": (42, 12), "skimmer-parked-fore-3": (42, 63),
           "skimmer-parked-mast-1": (29, 63), "skimmer-parked-mast-2": (54, 63), "skimmer-parked-wheel": (43, 44),
           "skimmer-plank": (11, 45)}
+# The game draws what is anchored up to this far beside its view, and an anchor's rows go in a signed byte (cut).
+REACH, ANCHOR = 64, 127
 PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER + CROSSING + tuple(PARKED))
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
           "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}
@@ -289,6 +291,47 @@ def place(chunks, game, name, obj, pic, source=None):
             chunks["SCMD", script] = crossing_script(piece, height, struct.unpack_from("<H", data, 4)[0])
     dx, dy = PARKED.get(piece, (dx, dy))
     chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, dx, dy, pic, script)
+
+
+def cut(imports, rows):
+    """The map's ROWS with the pieces the game can't keep whole (a hut) laid as several pictures. It draws nothing
+    anchored over REACH pixels beside its view, and it keeps an anchor in a byte that it reads signed as a save loads,
+    so an anchor over ANCHOR rows down puts the piece 256 pixels too far south. The extra pictures come last."""
+    first, extra = [], []
+    for row in rows:
+        parts = cuts(imports, abs(row[4]))
+        for i, (obj, dx, dy) in enumerate(parts):
+            (extra if i else first).append((row[0] + dx, row[1] + dy, *row[2:4], obj if row[4] > 0 else -obj))
+        if not parts:
+            first.append(row)
+    return first + extra
+
+
+def cuts(imports, obj):
+    """[(object, across, down)] for a piece laid as several pictures, each one's place from the piece's; else []."""
+    name = scenery(imports.refs.get(obj))
+    if not name or name in CROSSING or name in PARKED:
+        return []
+    record = imports.chunks["OJFF", obj]
+    flags, half, foot, pic, script = struct.unpack("<Hhh6xHH", record)
+    width, height, picture = art.decode_frame(imports.chunks["BMP ", pic])
+    if max(half, width - half) <= REACH and foot <= ANCHOR:
+        return []
+    if script:
+        raise ValueError(f"{name}: a piece this large can't change its picture")
+    # The upper half stands as far south as its anchor may, so that whoever is behind the piece stays behind it.
+    halves = [(0, height, foot)] if foot <= ANCHOR else [(height // 2, height, foot), (0, height // 2, ANCHOR)]
+    columns, out = -(-width // (2 * REACH)), []
+    for top, bottom, stand in halves:
+        for i in range(columns):
+            left, right = width * i // columns, width * (i + 1) // columns
+            part = imports.cut_parts.get((obj, top, left))
+            if part is None:
+                part = imports.cut_parts[obj, top, left] = imports.allocate(f"scenery {name} from {left} {top}")
+                imports.chunks["BMP ", part] = icons.encode([line[left:right] for line in picture[top:bottom]])
+                imports.chunks["OJFF", part] = struct.pack("<Hhh6xHH", flags, (right - left) // 2, stand - top, part, 0)
+            out.append((part, left + (right - left) // 2 - half, stand - foot))
+    return out
 
 
 def build(imports, name):

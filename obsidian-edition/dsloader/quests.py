@@ -339,7 +339,7 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("isles-pens", "The cages under the warehouse", ISLES,
           "The young ssurrans were let out of their cages.",
           "House Tsalaxa keeps young ssurrans in cages under its warehouse.",
-          given=(B(166, 1), B(164, 9)), done=(B(164, 7),), ours=True,
+          given=(B(166, 1), B(164, 3), B(164, 9)), done=(B(164, 7),), ours=True,
           ends=((B(164, 13), "The young ssurrans died in their cages."),)),
     Quest("isles-heir", "The matriarch's son", ISLES,
           "The boy drank the Druid's cure, and the gray on his arm stopped spreading.",
@@ -542,8 +542,9 @@ def status(quest: Quest, state: Optional[State], rewards: Sequence[Tuple[Optiona
 
 
 def progress(quest: Quest, state: Optional[State]) -> str:
-    """An open quest's steps done, "2 of 3"; "" for a quest without steps."""
-    if not quest.steps or state is None:
+    """An open quest's steps done, "2 of 3"; "" for a quest without steps, or with one ("0 of 1" says no
+    more than that it is open)."""
+    if len(quest.steps) < 2 or state is None:
         return ""
     return f"{sum(state.holds(c) for c in quest.steps)} of {len(quest.steps)}"
 

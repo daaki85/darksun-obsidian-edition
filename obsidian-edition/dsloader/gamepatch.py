@@ -1451,13 +1451,25 @@ PATCHES = (
     Patch("lock_retry", 0x803D3, bytes.fromhex("8946fe"), _site(LOCK_SITE, 3)),
     Patch("thief_skill", 0x80307, bytes.fromhex("8bc6c1e00203d08bf2"),
           bytes((0xCD, VEC_THIEF_SKILL, 0x72, 0x80386 - 0x8030B)) + b"\x90" * 5),
-    # a bug of the game's own (DSUN.EXE 1DF3:142F, which makes two child pages of the view, frees
-    # them after): when the first can't be made, "jz" went to the freeing with the second's number
+    # two bugs of the game's own in its routine drawing a rectangle of the view (DSUN.EXE 1DF3:142F). It draws
+    # the rectangle, and the pointer on it, on the hidden page, makes a child page of the rectangle on each page,
+    # copies the one to the other and takes the pointer off the hidden page again. (1) DI, the right edge,
+    # is rounded up to 4 pixels and is then one past the last column: "dec" for the page drawn on, left as it is
+    # for the two that are copied. A rectangle at the screen's right edge so ran to column 320, neither page could
+    # be made, nothing was copied, and the pointer stayed on the hidden page, from where the next pass brought it
+    # to the screen: an hourglass on the ground after a door (2026-12-24, the Far Sands' east edge). Now DI
+    # is the last column: "dec di" in place of the flip wait's "pop cx", its word taken off with the next call's
+    Patch("page_edge", 0x2489A, bytes.fromhex("59"), bytes.fromhex("4f")),
+    Patch("page_edge_word", 0x248AA, bytes.fromhex("83c40a"), bytes.fromhex("83c40c")),
+    # (2) when the first page can't be made, "jz" went to the freeing with the second's number
     # never set, and the page routine was handed whatever was on the stack. Its size, read from past
     # the pages' table, took the top of video memory's pages down into the game's code, the next
     # pages were made there, and the game crashed (the opening fight, "Null pointer assignment").
-    # Now the first failing goes past both frees (the first is -1: nothing to free)
-    Patch("page_free", 0x248B3, bytes.fromhex("743b"), bytes.fromhex("7459")),
+    # Now either one failing goes to where the pointer is taken off the hidden page, and the first
+    # failing then past both frees (the first is -1: nothing to free)
+    Patch("page_free", 0x248B3, bytes.fromhex("743b"), bytes.fromhex("7426")),
+    Patch("page_free_second", 0x248CD, bytes.fromhex("7421"), bytes.fromhex("740c")),
+    Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
     # a bug of the game's own (DSUN.EXE 7C593h, in the routine adding the effects' part to an AC, 434B:00F2
     # in a fight): its AC limit of an effect (5, a point better for every 3 of its levels past 5) is set
     # in [BP-4] and [BP-2] only while the creature has that effect, but read on every call. Without it,

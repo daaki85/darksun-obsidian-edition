@@ -50,6 +50,7 @@ FIRE_GLOW, GREEN_GLOW, VIOLET_GLOW, BLUE_GLOW = range(4)
 GLOWS = (GLINT, (1, 2, 3, 4, 5), (6, 7, 8, 9, 10), (11, 12, 13, 14, 15))
 MAGIC_ARMOUR = 0x10000  # (with an armour's item type in armed's ARMOUR: it is magic, and glints)
 VEILED_DYE = 1 << 20  # visual variant; the underlying chest item retains its game type
+BONE = frozenset(range(146, 157))  # (the game's bone blades' shades, near enough orange to pass for a flame)
 GLOW_SHIFT = 17  # (... in the colours GLOWS[type >> GLOW_SHIFT])
 # The other weapons spells make: drawn whole in the colours the game cycles, as the Flame Blade in
 # the fire's, in those their icons glow in: Shillelagh (28) the fire's, Spiritual Hammer (30) the blue
@@ -84,7 +85,7 @@ def glow_for(icon: Rows, colours: Optional[List[Tuple[int, int, int]]] = None) -
             if group is not None:
                 shine[group] += 1  # (a shine it already has)
                 continue
-            if p >= len(colours):
+            if p >= len(colours) or p in BONE:
                 continue
             r, g, b = colours[p]
             chroma = max(r, g, b) - min(r, g, b)

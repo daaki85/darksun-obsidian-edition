@@ -68,6 +68,14 @@ a preserver's first spells, what Draj's people carry, the way through the Isles 
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
 have a heading of their own in the playtest guide.
 
+**Faults from the docs pass's pictures** (both games but where one is named, #1539, branch `claude/docs-pass-faults`). **Fixed: the
+game**: an hourglass or pointer stayed on the ground after a door by a map's right edge, until the view scrolled: a rectangle of the view reaching the
+screen's right edge was one column too wide, so it was never shown and the pointer never taken off it (the game's own; `page_edge`, `page_free`).
+**Fixed: DSCLOG, DSCLOG2**: in creation's weapon window a weapon's name stayed under the next one's (faint in Wake of the Ravager). In
+Wake, choosing the Battle Mage, Mind Warrior or Arcanist kit wiped the THAC0 and the age off the sheet until something else was clicked.
+**Fixed: the Loader**: the Journal's quest count was cut off in a narrow window, and a quest of one step no longer says "Done so far: 0 of 1". A
+magic bone sword glints blue in the hand, not in fire's colours. **Dev**: both helpers changed, so Dark Sun Recompiled needs new entry lists.
+
 **The new people and creatures on the creatures' page** (Shattered Lands, #1507, branch `claude/creatures-isles-draj`). **Docs**:
 the [creatures' page](obsidian-edition/CREATURES.md) has tables for [the Grey Isles](obsidian-edition/CREATURES.md#the-grey-isles)
 and [the City of Draj](obsidian-edition/CREATURES.md#the-city-of-draj): each one's figure, size and what they carry at any point
@@ -109,6 +117,23 @@ the page isn't made again.
 instructions after choosing the new spells. The patch overwrote two words the game's overlay manager fills in; it now jumps past them, and
 a patch of either game that changes such a word is refused. ElWardoLoco found it too, from the bytes of 2.21.7.
 
+**Faults of the full playthrough before 2.22.0** (#1536; Shattered Lands' new maps; the way they are built is shared). **Fixed: the maps**:
+- people who come at nightfall or daybreak while the party stands on the map notice it again: the village's silt runners stood by
+  without attacking, and Draj's night watch let everybody pass;
+- the giants' chief's hut and two more, and the merchants' warehouse, are laid in parts: after a load the hut stood 256 pixels too
+  far south, and Dark Sun Recompiled's wide view cut a strip off it;
+- the Far Sands' great skull is whole; crossing the giants' cove after its fight counts as clearing it;
+- the promise to the tribe's shaman opens the quest for the caged young; she says no empty line as the tribe gathers, and at the
+  house she knows of the pact once it is made.
+
+**A necklace moved to Wake of the Ravager is one necklace** (Wake of the Ravager, #1536). **Fixed: the transfer**: a necklace with
+a spell of its own (Kalkin's Necklace, the Silver Necklace) arrived as a stack of hundreds, priced as many times over:
+the sequel counts necklaces where Shattered Lands keeps the spell.
+
+**A Grey Isles item keeps its picture in Wake of the Ravager** (Wake of the Ravager, #1536). **Fixed: the transfer**: one such as
+the Black Earth had the number of one of the inventory's own figures, so its place in the pack looked empty and its box
+drew a man. A party already moved has its pictures back at the next start.
+
 **Six Grey Isles faults from the bug hunt** (Shattered Lands, #1502, branch `claude/isles-bug-hunt-fixes`). **Fixed**: an opened door
 (the curse ruins' black door, the Druid's brambles, the fear maze's glyph door, the black glass) was drawn shut again on every second
 visit, though still walkable. The Druid's golem can no longer be walked round. The ssurran raiders stop coming to the merchants' docks
@@ -119,6 +144,7 @@ is sitting by your fire" needs him to be there. A lit pyre used again says that 
 gives had the object of the game's Broken Weapon, so Kurzak left the broken weapon with a party that also had a pick, the pick was
 drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
 of its own now, drawn as the Hot Springs' picks; picks in saved games change as the game runs or the party crosses.
+Wake of the Ravager's own Pick was drawn from the same broken picture; it is whole there too.
 
 **The first "Yes" leaves the sewers** (both games, #1509, branch `claude/sewers-drain-first-yes`). **Fixed: the game**: at the way out of
 Draj's sewers the first "Yes" did nothing, and the party had to walk out twice. The mod takes the manual's question out there,
@@ -151,7 +177,7 @@ without the Old Watcher, come back into the house after the Matriarch's or her s
 their young are free. Hadra, Garr and Toma know who was killed. A party that came to
 the Druid for the ring alone is sent back to ask how his son is, where it used to describe an illness nobody had told it of (#1525). He is told
 that the boy's mother is dead when he sends the party to her for its pay (#1526), the Patriarch leaves a dead Druid out of it (#1527), and the
-quest list keeps the boy's cure open after his mother's death (#1528).
+quest list keeps the boy's cure open after his mother's death (#1528). The Druid's "I can't brew another pot" is Codex's wording (Daaki's pick).
 
 **A fire weapon's last kill counts** (both games, #1504, branch `claude/fire-weapon-deaths`, found in Draj). **Fixed: DSCLOG, DSCLOG2**: when a weapon
 that casts a spell on a hit (the Obsidian Chatkcha +1, the Searing Blade) killed the last foe, its spell cleared the dead away before the creature's own

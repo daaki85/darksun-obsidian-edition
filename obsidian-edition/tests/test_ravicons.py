@@ -32,6 +32,10 @@ class Tests(unittest.TestCase):
         self.assertEqual(sequelicons.SEQUEL["Darts +1"][2], (icons.RAVAGER_SHINE["Darts +1"], sequelicons.ALL))
         self.assertIn((icons.RAVAGER_SHINE["Darts +1"], ravshine.GREEN), ravshine.SL_RUNS)
 
+    def test_the_pick_is_whole(self):  # (2396 is Shattered Lands' Broken Weapon, object 1210's: a head in two pieces)
+        self.assertEqual({s.name: s.source for s in ravicons.SWAPS}["Pick"],
+                         {e[0]: e[3] for e in icons.ICONS}["Stone Pick"])
+
     def test_redraws(self):
         drawn = ravicons.drawn()
         self.assertEqual(len(drawn), 12)
