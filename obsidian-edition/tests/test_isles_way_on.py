@@ -180,7 +180,7 @@ class WayOn(unittest.TestCase):
             self.assertEqual(world.items, left)
 
     def test_no_raid_for_young_who_are_free(self):
-        raid, = [t for t in layout(MAPS[HOME])["triggers"] if {"set": "Raid started"} in t["actions"]]
+        raid, = [t for t in layout(MAPS[HOME])["triggers"] if {"ambush": "Raiders"} in t["actions"]]
         self.assertTrue(World({"Hired", "Night"}).shows(raid))
         self.assertFalse(World({"Hired", "Night", "Pens freed"}).shows(raid))
 

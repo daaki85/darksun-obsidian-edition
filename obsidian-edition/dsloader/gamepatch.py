@@ -831,6 +831,12 @@ PATCHES = (
     # creature but the region's first got another's level or a byte past the list. The SHL made two
     # NOPs: the creature's own level (found by CalvinRodo's yuan-ti, checked in DSUN.EXE)
     Patch("fight_music", 0x62FC0, bytes.fromhex("d1e3b848038ec0"), bytes.fromhex("9090b848038ec0")),
+    # ... and that music's end: the fight's end (63004h) asks for the walking music only when the latch, the level
+    # the scripts last asked for (DS:0D9Ah, REQUEST 16), isn't 1, and this routine asked the music driver for its
+    # level without telling the latch, so a fight no script gave music kept it after the last foe fell (seen in
+    # DOSBox and Dark Sun Recompiled on the Isles' maps). "mov al,dl / mov ah,0 / push ax" made "mov [0D9Ah],dl /
+    # push dx" (DH is 0 here): the latch knows the level too
+    Patch("fight_music_ends", 0x62FCC, bytes.fromhex("8ac2b40050"), bytes.fromhex("88169a0d52")),
     # ... and the music's volume after a fight: a fight's start (571B1h) sets the music driver's volume
     # (35D1:0Ah, which keeps it within 0-100) to its own volume + 15 and the fight's end (57298h) to its
     # volume - 15, so with the music at or near the top (100, the game's default) the +15 was cut at 100

@@ -110,7 +110,8 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
   F4 sent by xdotool did nothing), a music device present DS:1162h; a fight's start raises the volume by 15
   (571B1h) and its end (57298h) gives back the menu's (the mod's fix). The branch asked of the driver (37BC:0
   in memory) is at load + 3931h:2C8h, the scripts' latch DS:0D9Ah (62FD9h); the fight's end asks for branch 1
-  at 63004h. Finding where a
+  at 63004h when the latch isn't 1, and the fight's own level (62F2Ah) goes to the latch too since
+  `fight_music_ends` (2026-12-24: [the Isles' songs](logs/2026-12-24-isles-draj-songs.md)). Finding where a
   wait is: the freeze report's TICKS (`dsloader.freeze.ticks` on the live memory, DSCLOG's header by
   its signature: works from the first logo, before the game's DS can be found); an overlay's
   CS:IP is the overlay buffer's (DC60h and up), so match its bytes in DSUN.EXE with the relocated

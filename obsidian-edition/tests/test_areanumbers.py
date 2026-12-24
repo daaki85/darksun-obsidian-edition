@@ -51,6 +51,20 @@ class Numbers(unittest.TestCase):
         theirs.keep()
         self.assertEqual(set(book.own()), {"6", "-1"})
 
+    def test_a_map_left_out_keeps_no_shared_item(self):
+        """It took a slot for good, the last one from a map that could be built (#1572)."""
+        for shipped in ({}, {"5": {}}):  # (Wake has no shipped maps, Shattered Lands has)
+            book = Book(shipped, {"7": {ITEM: {f"old-{i}": i for i in range(299)}}})
+            trial = book.of(8)
+            self.assertEqual([trial.item("key", True), trial.item("sword")], [299, None])
+            self.assertEqual(set(book.own()), {"7"})
+            good = book.of(9)
+            self.assertEqual(good.item("other", True), 299)
+            good.keep()
+            self.assertEqual(book.own()["-1"][ITEM], {"other": 299})
+            self.assertEqual(book.of(10).item("other", True), 299)
+            self.assertIsNone(book.of(10).item("sword"))
+
     def test_a_cut_short_file_is_no_numbers(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp, "x.json")

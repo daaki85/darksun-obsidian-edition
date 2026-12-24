@@ -12,6 +12,7 @@
   "source": 30,
   "area": 22,
   "name": "Collapsed Tunnel",
+  "music": 13,
   "fill": 1,
   "sky": "roofed",
   "flags": {
@@ -4082,8 +4083,10 @@
     },
     {
       "rect": [63, 53, 2, 12],
-      "unless": "Stone stirred",
-      "actions": [{"set": "Stone stirred"}, {"sound": 67}, {"fight": "Stone"}]
+      "actions": [
+        {"when": {"unless": "Stone stirred", "actions": [{"set": "Stone stirred"}, {"sound": 67}]}},
+        {"when": {"unless": {"gone": "Stone"}, "actions": [{"set": "Stone stirred"}, {"fight": "Stone"}]}}
+      ]
     },
     {
       "rect": [60, 53, 1, 12],

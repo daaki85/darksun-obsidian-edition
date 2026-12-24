@@ -42,3 +42,15 @@ Ravager from `ravager-roost`), the jumps by `startat.py`, the clock read by `clo
   click inside it (150,150) until the title's menu is up, then load.
 - 18:06 Shattered Lands in DOSBox, everybody at 1 PSP: a four-hour wait gave K'ratchek 48 (the others up to their most). PSP comes back
   with the clock, 1 for each 300 seconds, in a wait or a trip too: the game's own rule, found by the docs check.
+
+## Codex's three issues (18:27 to 18:43)
+
+- #1562, Shattered Lands: a quick save made on the skimmer bound for the merchants' isle (boarded elsewhere), then a new crossing boarded at that
+  isle, and the save loaded during it. Without the fix the party landed at 08:22, no time passed and no line; with it, 12:22 and "The party
+  traveled 4 hours by skimmer." The helper's note went from 36 to 49 within 0.1 s of the load, 7.7 s before the landing.
+- #1561, Wake: the clock an hour before Thy'rokh's birthday (8 Thaumast), then Tyr to the caravan's desert. The birthday line came.
+- FAULT, found there: the line said 7 and the sheet still held 6. A trip's hours pass as the map is read in, and the game puts the party's sheets
+  back 1.6 s later. The look for birthdays now waits while the map is read in (`_map_loads`), in both games' logs. Played again: the age stays.
+- LESSON: read the value back from the game some seconds after a line says it changed; the line alone proves nothing.
+- LESSON: with `quick_save` off F9's page opens on the ordinary saves, so Return loads SAVE01, not the newest quick save.
+- LESSON: a game loaded on the skimmer lands by itself after some 8 seconds.
