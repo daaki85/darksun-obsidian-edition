@@ -1429,7 +1429,8 @@ itself, from the last: its number is the low half's (even), and the other half i
 (below) is one half. The quests read both kinds (`quests.State`: numbers 0 to 239).
 Until 2026-12-23 only the words were used. No layout or save needs a change: an older save has zeros in the long
 numbers, and a new game clears them with the flags and the words.
-Nothing of the story goes from Shattered Lands to Ravager with a party, in the Loader's transfer or in SSI's own.
+None of these flags goes from Shattered Lands to Ravager with a party. The Loader's transfer carries 47 deeds of the story instead,
+which a Ravager map asks for with `past` ([what a party brings](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel)); SSI's carries none.
 
 Here is part of the [SL test layout](../playtest/areas/flags/desert.json).
 
