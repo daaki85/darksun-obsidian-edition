@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A map left out keeps no shared item** (your own maps, both games, branch `claude/rejected-map-item-slot`, issue #1572)
+
+- A map that couldn't be built kept the number of each quest item it shares with other maps. With all 300 given out,
+  the next map that could be built was left out too.
+
 **Two small area editor faults Codex found** (both games, branch `claude/area-editor-reports`). **Fixed**: **Check all maps** stopped with an error,
 its findings lost, when a map moved the party to an area number past the games' own, or had flags or counters that aren't a table; both are now
 told among the findings (#1558). In **Copy a piece**, the count of what was marked stayed when another map was chosen (#1554).
