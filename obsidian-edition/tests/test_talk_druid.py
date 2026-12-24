@@ -188,7 +188,7 @@ class Druid(unittest.TestCase):
                         givers.setdefault(fact, set()).add(node["text"].strip())
         self.assertEqual(givers, {
             "Flower wanted": {ACCEPT}, "Gate open": {ACCEPT}, "Cure brewed": {"We'll wait."}, "Heir home": {HOME},
-            "Helm asked": {l["text"] for l in self.talk if l["text"].startswith(("Bring me the helm.", "You've got the helm."))},
+            "Helm asked": {l["text"] for l in self.talk if l["text"].startswith(("Bring me the helm.", "I see you've got the helm."))},
             "Helm enchanted": {"We'll wait.", "It's on the stone, where you left it."},
             "Chest given": {THANKS, next(l["text"] for l in self.talk if l["text"].startswith("Here's the armor."))}})
         self.each(lambda w, line, replies: "Heir home" in w.flags and HOME in replies)

@@ -2513,7 +2513,7 @@
       "mood": "talk",
       "talk": [
         {
-          "text": "I can move my fingers again. I'd trade them all to have Hadra back, and you killed her!",
+          "text": "What good is a healed arm now? You killed Hadra!",
           "if": ["Told Hadra", "Hadra dead", "Toma cured"],
           "answers": [{"text": "Goodbye."}]
         },

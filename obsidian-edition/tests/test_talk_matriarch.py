@@ -166,13 +166,13 @@ class Matriarch(unittest.TestCase):
 
     def test_only_what_is_so_is_said(self):
         needs = {"We've seen what's in your cellar.": "Saw the pens", "The Druid needs a flower for the cure.": "Flower wanted", "We've met the Druid. He needs a flower.": "Flower wanted",
-                 "Something here can look like anyone.": "Saw a false face", "Your son is safe with his father.": "Heir home",
+                 "Something's been stealing people's faces.": "Saw a false face", "Your son is safe with his father.": "Heir home",
                  "It's dead. We found your husband's bones.": "True bones", "It's dead. We never found your husband.": "Ruler fallen",
                  "What will Draj say about the pens?": "Pact", "A year, and you didn't know?": "Signet given",
                  "You lived with a false husband for a year?": "Signet given", "Where did your false husband come from?": "Signet given", "What if you're wrong?": "Hall called"}
         without = {"How is your son?": {"Heir dead", "Heir cured"}, "How is your daughter?": {"Daughter dead"}, YES: {"Plea heard", "Druid dead"},
                    "The tribe's shaman is here.": {"Shaman dead"}, "What if we tell your husband?": {"Patriarch unmasked"},
-                   "Something here can look like anyone.": {"Patriarch unmasked", "Hall called"}, "Your son is safe with his father.": {"Boy dead", "Druid dead"},
+                   "Something's been stealing people's faces.": {"Patriarch unmasked", "Hall called"}, "Your son is safe with his father.": {"Boy dead", "Druid dead"},
                    "The Druid needs a flower for the cure.": {"Druid dead", "Cure brewed"}, "We've met the Druid. He needs a flower.": {"Druid dead", "Cure brewed", "Plea heard"},
                    "What did you tell your husband?": {"Patriarch unmasked"}, "What will you pay us?": {"Druid dead", "Heir cured", "Heir dead"},
                    "Swear it on your son instead.": {"Heir dead", "Boy dead"}, "Give this to your son.": {"Heir cured", "Heir dead", "Druid dead"}}
@@ -235,7 +235,7 @@ class Matriarch(unittest.TestCase):
 
     def test_nobody_is_sent_to_a_dead_druid(self):
         party = Party(*STATES["the Druid killed before the plea"])
-        self.assertIn("He is still awake", self.say(party, "What is it?", "What's making him sick?", "Who is he?", "Your husband isn't his father?", "Why tell us?",
+        self.assertIn("He heard you come in", self.say(party, "What is it?", "What's making him sick?", "Who is he?", "Your husband isn't his father?", "Why tell us?",
                                                     "The Druid is dead."))
         self.assertLessEqual({"Plea heard", "Let in"}, party.flags)  # (heard, and never asked again)
 

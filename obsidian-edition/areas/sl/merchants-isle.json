@@ -6266,7 +6266,10 @@
             {"text": "Goodbye."}
           ]
         },
-        {"text": "I know who you killed. Get away from my skimmer.", "unless": ["Plea heard", "Signet given"]},
+        {
+          "text": "I know what you did to the lady's family. Get away from my skimmer.",
+          "unless": ["Plea heard", "Signet given"]
+        },
         {
           "text": "The lady's dead, and they say it was you. I'll still steer. It's all I know how to do.",
           "if": "Matriarch dead",
@@ -6301,7 +6304,7 @@
           ]
         },
         {
-          "text": "We left the boy on the Druid's isle, and I don't like it. The lady's going to ask me where he is.",
+          "text": "We left the boy on the Druid's isle, and I don't like it. The lady's going to ask me if he's met his father.",
           "if": "Boy ashore",
           "unless": "Heir home",
           "answers": [
@@ -6423,7 +6426,7 @@
           ]
         },
         {
-          "text": "He took a skimmer out, and his sail went toward the black ruins. The only other traveler I've seen go there was a ssurran. Ask his tribe why.",
+          "text": "He took a skimmer out, and his sail went toward the black ruins. I've seen a ssurran go that way, too. His tribe should know why.",
           "answers": [
             {"text": "  What are the black ruins?", "unless": "Relic given", "next": 20},
             {"text": "  Tell us about the isles.", "next": 16},
@@ -6643,7 +6646,7 @@
                               "unless": "Night",
                               "actions": [
                                 {
-                                  "message": "The gate hangs open. Since the lady died, nobody asks who comes in."
+                                  "message": "The gate hangs open. Half the guards have left since the lady died, and nobody asks who comes in."
                                 },
                                 {"set": "Let in"},
                                 {"move": [24, 63, 61]}

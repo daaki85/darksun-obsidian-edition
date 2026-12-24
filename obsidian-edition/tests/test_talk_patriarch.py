@@ -191,7 +191,7 @@ class Patriarch(unittest.TestCase):
         self.assertNotIn(hatchlings, self.offered(world))
 
     def test_the_dead_of_his_house_leave_him_cold(self):
-        for facts, words in (([WIFE], "My wife is dead"), ([GIRL], "weeping"), ([SON], "since the boy died"), ([SAW, DEAD], "ruined goods"), ([WIFE, GIRL, SAW, DEAD], "My wife is dead"),
+        for facts, words in (([WIFE], "My wife is dead"), ([GIRL], "weeping"), ([SON], "The boy is dead"), ([SAW, DEAD], "ruined goods"), ([WIFE, GIRL, SAW, DEAD], "My wife is dead"),
                              ([SAW, OFFERED, DEAD], "Forget the thousand."), ([SAW, OFFERED, KEPT, DEAD], "what I get for my thousand")):
             for work in ([], [MET], [MET, HIRED], [MET, HIRED, FOUGHT, PAID]):
                 self.assertIn(words, self.say(Hall([*work, *facts]))["text"])

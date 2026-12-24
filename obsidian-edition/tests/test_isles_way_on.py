@@ -130,7 +130,7 @@ class WayOn(unittest.TestCase):
         text, replies = says(cliff, "Toma", "Found Toma", "Told Hadra", "Hadra dead", items=("cure",))
         self.assertIn("You killed my sister!", text)
         self.assertEqual(replies, ["Drink this.", "Goodbye."])
-        self.assertIn("I'd trade them all to have Hadra back, and you killed her!", says(cliff, "Toma", "Found Toma", "Told Hadra", "Hadra dead", "Toma cured")[0])
+        self.assertIn("You killed Hadra!", says(cliff, "Toma", "Found Toma", "Told Hadra", "Hadra dead", "Toma cured")[0])
         # Killed at her camp, nobody promises him to tell her.
         for facts in (("Found Toma",), ("Found Toma", "Toma cured")):
             self.assertIn("We'll tell Hadra you're alive.", says(cliff, "Toma", *facts)[1])
@@ -184,7 +184,17 @@ class WayOn(unittest.TestCase):
         daughter = person(layout("tsalaxa-outpost.json"), "Daughter")["talk"]
         for more in some(("Daughter called", "Plea heard", "Heir cured")):
             self.assertEqual(World({"Heir dead"} | more).greeting(daughter), 0)
+        # With her mother dead she warns nobody that Mother is coming, and still hears how her brother is.
+        self.assertIn("Go away before she sees you!", daughter[World().greeting(daughter)]["text"])
+        self.assertIn("what you did to Mother", daughter[World({"Matriarch dead", "Daughter called", "Plea heard"}).greeting(daughter)]["text"])
+        world = World({"Matriarch dead", "Heir home", "Boy's word"})
+        node = world.greeting(daughter)
+        self.assertIn("Stay over there!", daughter[node]["text"])
+        for reply, answer in (("He misses you. He's all right.", "terrible liar"), ("He's safe. His arm's getting better.", "scared of the dark")):
+            self.assertIn(answer, daughter[world.answer(daughter, node, reply)]["text"])
         boy = person(layout("druids-isle.json"), "Heir", "Boy")["talk"]
+        for facts in (set(), {"Heir home"}):  # (who stands by when his father is cut down doesn't chat)
+            self.assertIn("you killed him", boy[World(facts | {"Druid dead"}).greeting(boy)]["text"])
         for facts, word in ((set(), True), ({"Daughter dead"}, False)):
             world = World(facts | {"Heir home"})
             node = world.answer(boy, world.greeting(boy), "Do you miss home?")

@@ -2360,7 +2360,7 @@
           ]
         },
         {
-          "text": "My wife is dead. She asked too many questions. What do you want?",
+          "text": "My wife is dead. She asked too many questions.",
           "if": "Matriarch dead",
           "actions": [{"set": "Met the patriarch"}],
           "answers": [
@@ -2409,7 +2409,7 @@
           ]
         },
         {
-          "text": "Somebody has ruined the goods in my cellar. Is this what I get for my thousand? What do you want?",
+          "text": "Is this what I get for my thousand? Somebody has ruined the goods in my cellar!",
           "if": ["Young dead", "Kept the secret"],
           "actions": [{"set": "Met the patriarch"}],
           "answers": [
@@ -2428,7 +2428,7 @@
           ]
         },
         {
-          "text": "Somebody has ruined my goods, and I know who has been in my cellar. Forget the thousand. What do you want?",
+          "text": "Somebody has ruined my goods, and I know who has been in my cellar. Forget the thousand.",
           "if": ["Young dead", "Heard his offer"],
           "actions": [{"set": "Met the patriarch"}],
           "answers": [
@@ -2533,7 +2533,7 @@
           ]
         },
         {
-          "text": "My wife has not come down to supper since the boy died. What do you want?",
+          "text": "The boy is dead, and nobody in this house will tell me when supper is. What do you want?",
           "if": "Heir dead",
           "actions": [{"set": "Met the patriarch"}],
           "answers": [
@@ -2664,7 +2664,7 @@
           ]
         },
         {
-          "text": "Fighters like you should not walk about unpaid. Have you come about the work?",
+          "text": "My docks still need good fighters, and I pay them well. Have you come about the work?",
           "if": "Met the patriarch",
           "answers": [
             {"text": "  Tell us about the work.", "next": 20},
@@ -2973,7 +2973,7 @@
           ]
         },
         {
-          "text": "Peddling our goods across the silt. Their old chief only said no, but the new one sends raiders.",
+          "text": "Peddling our goods across the silt. Their old chief said no, and the new one sent raiders.",
           "answers": [
             {"text": "  We'll stop them.", "next": 22, "unless": "Hired", "actions": [{"set": "Hired"}]},
             {
@@ -2991,7 +2991,7 @@
         {
           "text": "What young? I paid you a thousand to forget them.",
           "answers": [
-            {"text": "  We'll stop them.", "next": 22, "unless": "Hired", "actions": [{"set": "Hired"}]},
+            {"text": "  Do you have work for us?", "next": 20, "unless": "Hired"},
             {
               "text": "  How much will you pay?",
               "next": 29,
@@ -3009,7 +3009,7 @@
           ]
         },
         {
-          "text": "Why I do not hum any more. Have you ever heard such a foolish question?",
+          "text": "Why I do not hum anymore. Have you ever heard such a foolish question?",
           "answers": [
             {
               "text": "  What did the raiders want?",
@@ -3405,7 +3405,7 @@
         },
         {"text": "They were sold already! Now I must give the arena its money back."},
         {"text": "Take it out of what you stole from me!"},
-        {"text": "Then the Druid can feed him. Get out!"},
+        {"text": "Then the Druid can feed him. That boy has cost me enough."},
         {
           "text": "I... It was... Enough of this!",
           "actions": [{"set": "Patriarch unmasked"}, {"reveal": ["self", "Hall masks"]}]
@@ -3435,19 +3435,19 @@
           "actions": [{"set": "Grief"}]
         },
         {
-          "text": "You killed my son in his bed. Get out of my sight.",
+          "text": "You killed my son in his bed. I can still hear him. There is nothing you can say to me.",
           "if": ["Heir dead", "Patriarch unmasked"],
           "unless": "Mourned her son",
           "actions": [{"set": "Mourned her son"}]
         },
         {
-          "text": "You killed my daughter, too. Get out of my sight.",
+          "text": "You killed both my children. I have no one left for you to kill.",
           "if": ["Daughter dead", "Heir dead", "Patriarch unmasked"],
           "unless": "Grief",
           "actions": [{"set": "Grief"}]
         },
         {
-          "text": "You killed my daughter, and you killed the only man who could save my son. Get out of my sight.",
+          "text": "You killed my daughter, and you have done nothing for my son. Get out!",
           "if": ["Daughter dead", "Plea heard", "Druid dead"],
           "unless": ["Grief", "Heir dead"],
           "actions": [{"set": "Grief"}]
@@ -3473,7 +3473,7 @@
           "actions": [{"set": "Grief"}]
         },
         {
-          "text": "Is that a cure for my son? Then why are you standing there?",
+          "text": "What have you brought? If it is a cure for my son, why are you standing there?",
           "if": {"has": {"item": "cure"}},
           "unless": ["Heir cured", "Heir dead", "Druid dead"],
           "answers": [
@@ -3503,7 +3503,7 @@
           "answers": [{"text": "  What is it?", "next": 110}, {"text": "Goodbye."}]
         },
         {
-          "text": "One thing in this house is still yours. Take it, and we are done.",
+          "text": "One thing in this house is still yours. Take it with you when you go.",
           "if": ["Pact", "Daughter dead"],
           "unless": "Ironbulwark given",
           "answers": [{"text": "  What is it?", "next": 110}, {"text": "Goodbye."}]
@@ -3522,7 +3522,26 @@
             {
               "text": "  What's wrong with him?",
               "next": 44,
-              "unless": ["Plea heard", "Heir cured", "Heir dead"]
+              "unless": ["Plea heard", "Asked for the Druid", "Heir cured", "Heir dead"]
+            },
+            {
+              "text": "  We'll find the Druid.",
+              "next": 61,
+              "if": "Asked for the Druid",
+              "unless": ["Plea heard", "Druid dead", "Flower wanted", "Pilot dead"]
+            },
+            {
+              "text": "  We'll find the Druid.",
+              "next": 62,
+              "if": ["Asked for the Druid", "Pilot dead"],
+              "unless": ["Plea heard", "Druid dead", "Flower wanted"]
+            },
+            {
+              "text": "  We've met the Druid. He needs a flower.",
+              "next": 65,
+              "if": ["Asked for the Druid", "Flower wanted"],
+              "unless": ["Plea heard", "Cure brewed", "Druid dead"],
+              "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
             },
             {
               "text": "  How is your son?",
@@ -3535,13 +3554,6 @@
               "next": 65,
               "if": ["Flower wanted", "Plea heard"],
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
-            },
-            {
-              "text": "  We've met the Druid. He needs a flower.",
-              "next": 65,
-              "if": "Flower wanted",
-              "unless": ["Plea heard", "Cure brewed", "Druid dead", "Heir cured", "Heir dead"],
-              "actions": [{"set": "Plea heard"}, {"set": "Let in"}]
             },
             {"text": "Goodbye."}
           ]
@@ -3817,7 +3829,7 @@
           "actions": [{"set": "Mourned her son"}],
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -3839,7 +3851,7 @@
           "actions": [{"set": "Mourned her son"}],
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -3869,7 +3881,7 @@
           "if": ["Heir cured", "Daughter dead"],
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -3890,7 +3902,7 @@
           "if": "Heir cured",
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -3907,21 +3919,21 @@
           ]
         },
         {
-          "text": "The Druid is dead, and my son gets worse every night. What do you want now?",
+          "text": "My son gets worse every night, and still nobody has cured him. What have you come for?",
           "if": ["Plea heard", "Druid dead"],
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
             },
             {
-              "text": "  We have a cure, but it needs the Druid too.",
+              "text": "  The Druid's dead. The cure needs him, too.",
               "next": 66,
               "if": [{"has": {"item": "cure"}}, "Druid dead"]
             },
-            {"text": "  We're sorry.", "next": 67},
+            {"text": "  The Druid is dead. We're sorry.", "next": 67},
             {"text": "Goodbye."}
           ]
         },
@@ -3936,7 +3948,7 @@
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -3961,7 +3973,7 @@
           "if": "Plea heard",
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -4450,7 +4462,7 @@
         },
         {"text": "Then you never heard this. But think of my son tonight, when you can sleep and he cannot."},
         {
-          "text": "Ask my old pilot for the Druid's isle. He waits at the pier, by the small skimmer. The gate will be open to you by day.",
+          "text": "My old pilot will take you to the Druid's isle. He waits at the pier, and our gate will open to you by day.",
           "actions": [{"set": "Plea heard"}, {"set": "Let in"}],
           "answers": [
             {"text": "  What is the Druid like?", "next": 63, "unless": ["Druid dead", "Heir dead"]},
@@ -4470,7 +4482,7 @@
           ]
         },
         {
-          "text": "You killed my old pilot, so steer the skimmer yourselves. It is at the pier. Look for the Druid's isle. The gate will be open to you by day.",
+          "text": "You killed my old pilot, so steer the skimmer yourselves. It is at the pier, and his chart shows the Druid's isle. Our gate will open to you by day.",
           "actions": [{"set": "Plea heard"}, {"set": "Let in"}],
           "answers": [
             {"text": "  What is the Druid like?", "next": 63, "unless": ["Druid dead", "Heir dead"]},
@@ -4517,7 +4529,7 @@
           "text": "Worse. The heat keeps him awake, and he hides his arm from me.",
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -4529,7 +4541,7 @@
               "unless": ["Cure brewed", "Druid dead", "Heir cured", "Heir dead"]
             },
             {
-              "text": "  We have a cure, but it needs the Druid too.",
+              "text": "  The Druid's dead. The cure needs him, too.",
               "next": 66,
               "if": [{"has": {"item": "cure"}}, "Druid dead"]
             },
@@ -4551,7 +4563,7 @@
               "if": "Plea heard",
               "unless": ["Druid dead", "Heir cured", "Heir dead"]
             },
-            {"text": "  We're sorry.", "next": 67, "if": "Druid dead"},
+            {"text": "  The Druid is dead. We're sorry.", "next": 67, "if": "Druid dead"},
             {"text": "Goodbye."}
           ]
         },
@@ -4559,7 +4571,7 @@
           "text": "So he will do it. I was afraid he would turn you away because of me. Find his flower.",
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -4583,7 +4595,7 @@
           "text": "And without him, the scales come back? I will not put my son through them twice.",
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -4592,12 +4604,12 @@
             {"text": "Goodbye."}
           ]
         },
-        {"text": "And what do I tell my son? He is still awake."},
+        {"text": "And what do I tell my son? He heard you come in."},
         {
           "text": "The guards are my husband's. When I told him his son was dead, he asked when supper would be ready.",
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -4888,7 +4900,7 @@
           "text": "Good. Do not tell me if he misses me. I would go and fetch him back.",
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -4917,7 +4929,7 @@
           "text": "Ask me in a year.",
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -4936,7 +4948,7 @@
           "text": "That the boy is with a healer in Draj. He did not ask which one.",
           "answers": [
             {
-              "text": "  Something here can look like anyone.",
+              "text": "  Something's been stealing people's faces.",
               "next": 86,
               "if": "Saw a false face",
               "unless": ["Hall called", "Patriarch unmasked"]
@@ -5493,19 +5505,33 @@
       "talk": [
         {"text": "You killed my brother! Get away from me, or I'll scream!", "if": "Heir dead"},
         {
+          "text": "Stay over there! Just tell me about my brother. Is he eating?",
+          "if": ["Heir home", "Matriarch dead"],
+          "answers": [
+            {"text": "  He misses you. He's all right.", "if": "Boy's word", "unless": "Boy dead", "next": 10},
+            {
+              "text": "  He's safe. His arm's getting better.",
+              "unless": "Boy dead",
+              "next": 12,
+              "if": "Matriarch dead"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "Did you see my brother? Is he eating?",
           "if": "Heir home",
           "answers": [
-            {"text": "  He misses you. He's all right.", "if": "Boy's word", "unless": "Boy dead", "next": 8},
+            {"text": "  He misses you. He's all right.", "if": "Boy's word", "unless": "Boy dead", "next": 10},
             {
               "text": "  He's safe. His arm's getting better.",
               "unless": ["Boy dead", "Matriarch dead"],
-              "next": 9
+              "next": 11
             },
             {
               "text": "  He's safe. His arm's getting better.",
               "unless": "Boy dead",
-              "next": 10,
+              "next": 12,
               "if": "Matriarch dead"
             },
             {"text": "Goodbye."}
@@ -5518,6 +5544,7 @@
           "unless": "Matriarch dead"
         },
         {"text": "My brother's gone, and Mother's dead. Don't you come near me!", "if": "Heir cured"},
+        {"text": "I heard what you did to Mother. Don't you go near my brother!", "if": "Matriarch dead"},
         {
           "if": ["Daughter called", "Plea heard"],
           "text": "My brother was awake all night again. Do you have a cure yet?",
@@ -5528,7 +5555,7 @@
         },
         {
           "text": "Mother says I can't talk to hirelings. Go away before she sees you!",
-          "answers": [{"text": "  Who's in the other room?", "next": 7}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Who's in the other room?", "next": 9}, {"text": "Goodbye."}]
         },
         {
           "text": "My brother. He's been sick a long time. Mother won't let anyone near him.",
@@ -5552,7 +5579,15 @@
         "actions": [{"set": "Daughter hurt"}, {"say": "Mother! Mother, they're killing me!"}]
       },
       "killed": {
-        "actions": [{"set": "Daughter dead"}, {"sound": 45}, {"message": "In the next room, the matriarch screams."}]
+        "actions": [
+          {"set": "Daughter dead"},
+          {
+            "when": {
+              "unless": "Matriarch dead",
+              "actions": [{"sound": 45}, {"message": "In the next room, the matriarch screams."}]
+            }
+          }
+        ]
       },
       "caught": {"actions": [{"say": "Mother! Mother, they're robbing me!"}]}
     },
@@ -5598,7 +5633,7 @@
                 {"set": "Plea heard"},
                 {"sound": 96},
                 {
-                  "message": "He takes one drink of it, and makes a face. The gray on his arm stops spreading, and he sleeps."
+                  "message": "He takes one drink of the cure, and makes a face. The gray on his arm stops spreading, and he sleeps."
                 },
                 {
                   "message": "By evening he can stand. He goes down to the skimmer with a hundred questions about his father. He asks nothing about his mother."
@@ -5616,7 +5651,7 @@
                 {"set": "Plea heard"},
                 {"sound": 96},
                 {
-                  "message": "He takes one drink of it, and makes a face. The gray on his arm stops spreading, and he sleeps."
+                  "message": "He takes one drink of the cure, and makes a face. The gray on his arm stops spreading, and he sleeps."
                 },
                 {
                   "message": "By evening he can stand. He goes down to the skimmer with a hundred questions about his father. He asks nothing about his mother."
@@ -5635,7 +5670,7 @@
                 {"set": "Plea heard"},
                 {"sound": 96},
                 {
-                  "message": "He takes one drink of it, and makes a face. The gray on his arm stops spreading, and he sleeps."
+                  "message": "He takes one drink of the cure, and makes a face. The gray on his arm stops spreading, and he sleeps."
                 },
                 {
                   "message": "By evening he can stand. He goes down to the skimmer with a hundred questions about his father. He asks nothing about his mother."

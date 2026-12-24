@@ -4210,7 +4210,7 @@
           ]
         },
         {
-          "text": "Half the street slept in their clothes for days! They all need new ones, and I haven't got any thread.",
+          "text": "My neighbors slept in their clothes for days! Now they all need new ones, and I haven't got any thread.",
           "if": "Basin done",
           "answers": [
             {
@@ -4442,7 +4442,7 @@
           ]
         },
         {
-          "text": "Cuetzal's dead! He never missed a night at the Headless Giant. Do you know how many jars that is?",
+          "text": "Cuetzal's dead, and he never missed a night at the Headless Giant! Do you know how many jars that is, at two ceramic each?",
           "if": "Cuetzal dead",
           "answers": [
             {"text": "  How many?", "next": "how-many"},
@@ -5270,7 +5270,7 @@
         },
         {
           "id": "bill",
-          "text": "And you didn't bring me his purse? He owed me for nine jars!",
+          "text": "And you didn't bring me his purse?",
           "answers": [
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
             {"text": "  Have you heard any rumors?", "next": "news"},
@@ -5318,10 +5318,10 @@
         },
         {
           "id": "cook",
-          "text": "My doorman is! I go and shake him every morning. I shout, too, and he just lies there!",
+          "text": "My doorman is! He's been asleep for days. I go and shake him every morning, and he just lies there!",
           "answers": [
             {"text": "  Is he the only one?", "next": "others"},
-            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  We'll put a stop to the sickness.", "next": "kind"},
             {"text": "  It's the ones closest to the pyramid.", "next": "close", "if": "Sickness known"},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "Goodbye."}
@@ -5332,7 +5332,7 @@
           "text": "I wish he was! People keep falling asleep up by the pyramid, and they don't wake up. They were good customers, too.",
           "answers": [
             {"text": "  What do people say it is?", "next": "say"},
-            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  We'll put a stop to the sickness.", "next": "kind"},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "Goodbye."}
           ]
@@ -5343,7 +5343,7 @@
           "answers": [
             {"text": "  Didn't your doorman drink pulque?", "next": "drank"},
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
-            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  We'll put a stop to the sickness.", "next": "kind"},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "Goodbye."}
           ]
@@ -5353,7 +5353,7 @@
           "text": "He drank water, too. I caught him at it!",
           "answers": [
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
-            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  We'll put a stop to the sickness.", "next": "kind"},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "Goodbye."}
           ]
@@ -5372,7 +5372,7 @@
           "text": "How close? I can see it from my door!",
           "answers": [
             {"text": "  Then go and live by the south gate.", "next": "south"},
-            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  We'll put a stop to the sickness.", "next": "kind"},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "Goodbye."}
           ]
@@ -5381,7 +5381,7 @@
           "id": "south",
           "text": "They built a slave pen down there! I'd rather fall asleep.",
           "answers": [
-            {"text": "  We'll put a stop to it.", "next": "kind"},
+            {"text": "  We'll put a stop to the sickness.", "next": "kind"},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "Goodbye."}
           ]
@@ -6286,7 +6286,7 @@
         },
         {
           "id": "hums",
-          "text": "You hear it, too? Then it's not my ears! If the templars ask me about it, I'm deaf.",
+          "text": "You hear it, too? I've been humming along all day! If the templars ask me about it, I'm deaf.",
           "answers": [
             {"text": "  You sold your neighbor's pot?", "next": "sold", "if": "Basin done"},
             {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
