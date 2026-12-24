@@ -138,7 +138,7 @@ class TableTests(unittest.TestCase):
         """The later acts' quests read the flags their layouts name (areas/sl)."""
         self.check_bits(quests.ISLES, self.named_bits(), {
             "isles-raiders": (["Hired"], [], ["Raid fought"]),
-            "isles-pens": (["Heard the raider", "Saw the pens"], [], ["Pens freed"]),
+            "isles-pens": (["Heard the raider", "Know the word", "Saw the pens"], [], ["Pens freed"]),
             "isles-heir": (["Plea heard", "Flower wanted", "Flower cut", "Cure brewed"],
                            ["Flower wanted", "Flower cut", "Cure brewed"], ["Heir cured"]),
             "isles-chief": (["Kivssan spoke", "Tribe gathered"], [], ["Dirssa unmasked"]),

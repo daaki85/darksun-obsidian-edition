@@ -852,6 +852,7 @@ class Story:
         self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
         self.ambushes = set()
+        self.sights = {}  # {figure: its sight orders, 1Bh}, for "dusk"
         self.rerolls = []  # (each every encounter's roll with a night or day test, for "dusk")
         self.stock = stock
         self.layout = layout
@@ -932,6 +933,9 @@ class Story:
             hook = areas._command(kind, *args, 1, index, 0)
         else:
             hook = areas._command(kind, 1, index, *args)
+        if kind == 0x1b:
+            obj, reach = args
+            self.sights.setdefault(-obj, []).append((kind, 1, index, obj, reach))
         self.append(hook)
 
     def append(self, hook):
@@ -2123,24 +2127,29 @@ class Story:
         self.ambushes.update(group)
         script = kalzith._Script()
 
-        def spawn(script=script):
+        def place(script, obj, orders):
+            x, y = self.squares[obj]
+            command(script, 0x25, -obj, 1, x, y, 6, 0)
+            for order in orders.get(obj, ()):
+                command(script, *order)
+
+        def spawn(script, orders):
             if not repeat and not every:
                 self.actions(script, {"actions": [{"set": state}]})
             for obj in group:
-                x, y = self.squares[obj]
-                place = (0x25, -obj, 1, x, y, 6, 0)
                 if every:
                     # One left alive on the last visit still stands here (played, 2026-12-22: a
                     # second trader each visit), so only those gone are placed again.
-                    script.when(("expr", absent([obj])), lambda place=place: command(script, *place))
+                    script.when(("expr", absent([obj])), lambda obj=obj: place(script, obj, orders))
                 else:
-                    command(script, *place)
+                    place(script, obj, orders)
 
         def away(script=script):
             for obj in group:
                 command(script, 0x5e, -obj, OFF_MAP, 99, 99, 0)
 
-        def roll(script=script):
+        # (on arrival nobody needs ORDERS: the area script gives them after the rolls)
+        def roll(script=script, orders={}):
             gate = {k: encounter[k] for k in ("if", "unless") if k in encounter}
             if gate:
                 # Its own condition (night or day, a quest flag) is tested before the roll,
@@ -2148,9 +2157,9 @@ class Story:
                 # still stand there then, and go (the day's people met the night's, 2026-12-22).
                 self.guarded(script, gate,
                              lambda: self.guarded(script, {"if": {"chance": encounter["chance"]}},
-                                                  lambda: spawn(script)), lambda: away(script))
+                                                  lambda: spawn(script, orders)), lambda: away(script))
             else:
-                self.guarded(script, {"if": {"chance": encounter["chance"]}}, lambda: spawn(script))
+                self.guarded(script, {"if": {"chance": encounter["chance"]}}, lambda: spawn(script, orders))
 
         if every and any(k in encounter for k in ("if", "unless")):
             # Rolled again when night falls or day breaks with the party on the map ("dusk").
@@ -2180,7 +2189,9 @@ class Story:
         fight, the every encounters with a test are rolled again, so the night's people come and the day's go
         (Codex's 1512: waiting in the tribe's village till night brought nobody, since the game places people
         only on arrival). FLAG keeps which half of the day the map was last rolled for; arrival sets it. The lanes
-        lie out of sight of the people they bring or send away."""
+        lie out of sight of the people they bring or send away. The area script gave its sight orders on arrival, and
+        one given to somebody who isn't there is lost (the village's silt runners, come at dawn, stood by and never
+        attacked: 2026-12-24), so whoever is placed here gets theirs again: call this after every order is made."""
         keys(dusk, "flag night lanes")
         if not self.rerolls or not dusk.get("lanes") or not {"flag", "night"} <= dusk.keys():
             raise ValueError("Dusk needs a flag, a night test, lanes and every encounters with a test")
@@ -2192,7 +2203,7 @@ class Story:
         self.append(areas._command(0x14, 1, self.routine(arrive, "dusk arrival", end=False)))
         turn = kalzith._Script()
         for roll in self.rerolls:
-            roll(turn)
+            roll(turn, self.sights)
         index = self.routine(turn, "dusk")
 
         def step(script):
@@ -2471,8 +2482,6 @@ class Story:
             self.use(node, obj, x, y, mode, stock_id if anchors[x, y] > 1 else None)
         for encounter in encounters(self.layout):
             self.encounter(encounter, actors)
-        if "dusk" in self.layout:
-            self.dusk(self.layout["dusk"])
         for actor, obj in routines:
             if "shop" in actor:
                 self.shops.add(obj)
@@ -2506,6 +2515,8 @@ class Story:
         for actor, obj in events:
             if "sight" in actor:
                 self.sight(actor, obj)
+        if "dusk" in self.layout:
+            self.dusk(self.layout["dusk"])
         for actor, obj in arrivals:
             self.arrive(actor["arrive"], obj)
         # One 65h script a creature: a later one would replace it, so one with its own

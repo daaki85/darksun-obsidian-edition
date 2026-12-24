@@ -477,7 +477,10 @@ class Stock:
             objects = list(filter(None, objects))
             if src != dst:
                 objects.sort(key=lambda o: o[1])
-            region["ETAB", src] = b"".join(OBJECT.pack(*o) for o in objects)
+            rows = islesart.cut(borrowed, objects)
+            if src != dst:
+                rows.sort(key=lambda o: o[1])
+            region["ETAB", src] = b"".join(OBJECT.pack(*o) for o in rows)
         if "shadows" in layout:
             from . import areashadows
             # When an imported design has alternate pictures, explicit shade

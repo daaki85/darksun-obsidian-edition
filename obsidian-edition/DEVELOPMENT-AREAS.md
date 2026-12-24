@@ -514,6 +514,8 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   the lanes where the party passes but none of those people can be seen from them (12 squares across or 9 down,
   `tests/test_dusk.py`), and apart from other triggers. The tribe's village and Draj's market have them (Codex's
   issue 1512). Someone killed comes back at the next turn of the day, as on the next visit.
+  Each one who comes gets their `sight` order again (and a hostile one theirs to fight), since an order given while they were
+  away is lost.
 * On the game's own maps an `"every"` encounter is tried each time the map's script runs, and its visit flag stays
   untouched: the game's own ways out never clear it. (A saved game doesn't run that script when it loads.)
 * For scripted exits use

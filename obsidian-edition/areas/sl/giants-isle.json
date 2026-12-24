@@ -7078,7 +7078,7 @@
       ]
     },
     {
-      "rect": [103, 36, 1, 8],
+      "rect": [102, 36, 1, 8],
       "if": ["Cove fight", {"gone": "Spawn"}],
       "unless": "Cove cleared",
       "actions": [{"set": "Cove cleared"}]

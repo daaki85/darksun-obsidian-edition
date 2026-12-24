@@ -2920,7 +2920,7 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
             done.append(name)
     mended = {k: v for k, v in new.items() if k[0] == "RDFF" and k in chunks}  # (the game's objects as mended so far)
     if added and "transfer_items" not in skip:
-        new.update({k: v for k, v in added.items() if k[0] in ravitems.OBJECT_KINDS})
+        new.update(ravitems.clear_of_figures({k: v for k, v in added.items() if k[0] in ravitems.OBJECT_KINDS}))
         done.append("transfer_items")
     if gear and "new_items" not in skip and "mod_types" not in skip:
         # (the gear goes into the mended objects: Raenika, Fermin and the Runner, whose bracers are the mod's by now,
