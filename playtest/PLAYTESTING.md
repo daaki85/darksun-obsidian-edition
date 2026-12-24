@@ -1016,6 +1016,10 @@ who stands there, the ground and the doors.
   Land a few squares off: in Teaquetzl (62, 20), not (62, 37). A look click on a member of the party opens the USE screen:
   its close button is at (262, 173). Rows under the combat log's panel take no click: L hides it, and a map's last rows need
   clicks as low as y 196. [Draj](logs/2026-12-23-draj-opens.md)
+- **A scripted fight that doesn't start** (`fight_on 0` with the foes standing there): the game starts one only if somebody of the party's side
+  sees a foe within 24 squares, and a spell cloud blocks sight. Read `state.py` twice first, since a fight can be a second late. A bowl or a lever under a cloud
+  answers NO LINE OF SIGHT: put the clock on 3 hours.
+- **A quick load does nothing while a talk is open**, without a word: check a flag after it. The eye doesn't open a heap or body the party stands on.
 - **A quick save as a test's starting point**: `qsave.py load`, then the QUICK row, puts the party back in 20 seconds. A roll
   against a score can be forced in memory for a test's other half: the leader's CHA set to 1, say, never saved.
   [Draj](logs/2026-12-23-draj-opens.md)
