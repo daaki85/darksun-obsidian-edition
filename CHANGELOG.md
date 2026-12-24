@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Songs that suit the new maps** (Shattered Lands, branch `claude/isles-draj-songs`). **Changed**: thirteen maps of the Grey Isles and
+Draj play the song of a like place in the game: the ssurrans' in the Tribe's Village, the caravan's on the Merchants' Isle, Korbnor's
+in the Curse Ruins ([all of them](obsidian-edition/DEVELOPMENT-AREAS.md#the-maps-music)). **Fixed: Grey Isles**: on seven of the maps the
+music stayed calm in a fight, as the map asked for a part its song hasn't got. **Fixed: the game**: the fight's music went on after a
+fight that no script had given its music; now it calms down when the fight ends (`fight_music_ends`). Not needed in Wake of the Ravager:
+its music is the CD's.
+
 **Letters, changed items and the story cross into Wake** (Wake of the Ravager, branch `claude/carry-into-wake`). **New**: a party taken across
 brings its story: a new game keeps 47 of its deeds, and a map made for Wake can ask for one (`past`) or for an item by what it
 was in Shattered Lands (`brought`). **Fixed**: the messengers' letters couldn't be read there (an older crossing's can too, once loaded), an item a

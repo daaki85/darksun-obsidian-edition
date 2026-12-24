@@ -449,6 +449,28 @@ and starts the song at 62363h. The free numbers have chunks too.
   copy takes +6 to +47 together from the first of the game's own maps that plays the song.
 - The start makes `RESOURCE.GFF`'s copy anew after this (`prepcache.forget`), so a map taken away leaves nothing.
 
+**Our own maps' songs** (the user's choice, 2026-12-24) each come from a map of the game that is the same kind of place. The
+other six keep theirs: the Cliff 18, the Elven Slavers 5, the Fields 9, Teaquetzl 7, the Sewers 3 and the Slave Pens 1.
+
+| Song | From | On |
+|---|---|---|
+| 5 | Messenger route, White sands | Far Sands |
+| 6 | Elven caravan | Merchants' Isle |
+| 8 | Gem fields, Lava rift | Giants' Isle |
+| 9 | Fields of Draj | Market of Draj |
+| 10 | Ssurran ruins | The Tribe's Village |
+| 13 | Undermountain | Collapsed Tunnel |
+| 14 | Upper and Lower castle | Tsalaxa Outpost, House Tsalaxa in Draj |
+| 16 | Korbnor | Curse Ruins |
+| 18 | Silt Sea | The Skimmer |
+| 20 | Wyrm temple, Temple ruins | The Pyramid |
+| 21 | Wyrm's belly | Fear Maze |
+| 23 | Salt oasis | Druid's Isle |
+
+- Give a new map a song of its own. The chunks of the free numbers 12, 16, 17, 19, 21 to 24, 32 and 36 ask for a step their song
+  lacks, so a fight there stays calm. `test_our_maps_fights_have_their_music` watches this on our maps.
+- Song 17 is the start menu's (17 seconds), and 7 has no steps for a fight.
+
 **Wake: `DJ.DAT`.** Read once as the game starts (1D97Bh), a track is chosen at 1D54Ch. A count byte (127 at most), the
 word 1000 (passes to wait after a failed chance), then rows of 6 bytes:
 

@@ -4,6 +4,7 @@
   "source": 11,
   "area": 24,
   "name": "Tsalaxa Outpost",
+  "music": 14,
   "sky": "roofed",
   "arrivals": [[63, 61], [88, 73], [96, 70], [81, 66]],
   "fill": 1,
