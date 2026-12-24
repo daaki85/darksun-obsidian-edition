@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**What each creature carries** (both games, branch `claude/creatures-carried-items`, the user's ask). **Docs**: the
+[creatures' page](obsidian-edition/CREATURES.md) has a **Carries** column: what each person and creature has in a new game with the mod, or a
+merchant sells. **Dev**: `doccarried.py` reads it from the copies a start makes, and `test_doccarried.py` fails when somebody's pack changes and
+the page isn't made again.
+
 **A bug hunt before 2.22.0** (both games but where one is named, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
 of the new code each). **Fixed: the Loader**: every start of Shattered Lands built all the new maps again, half a minute with nothing changed; a
 second start takes a moment again. The chance to hit shown left out the night's dark (5% too high by moonlight, 15% by starlight) and a

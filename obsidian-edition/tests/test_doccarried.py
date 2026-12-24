@@ -1,0 +1,71 @@
+"""What the creatures' page says each creature carries (dsloader.doccarried)."""
+import os
+import re
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from dsloader import doccarried, doccreatures, gff  # noqa: E402
+from dsloader.doccarried import ARMOUR, OTHER, WEAPON, Item  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SL = os.environ.get("DSUN_SL")
+WOTR = os.environ.get("DSUN_WOTR")
+SWORD, BOW, PEAR = Item("Bone Long Sword", WEAPON), Item("Bow", WEAPON), Item("Pear", OTHER)
+ARROWS = Item("Arrows", WEAPON, many=24)
+CHEST, ARMS = (Item("Leather Armor", ARMOUR, part) for part in ("chest", "arms"))
+
+
+def text(*packs):
+    carried = doccarried.Carried.__new__(doccarried.Carried)
+    carried.packs = {("Guard", 1): list(packs)}
+    return carried.text(("Guard", 1)).replace(doccarried.TIMES, " ×")
+
+
+class CellTests(unittest.TestCase):
+    def test_one_pack(self):
+        """Weapons come first, then armour with a suit's pieces together, then the rest."""
+        self.assertEqual(text([PEAR, ARMS, SWORD, CHEST]), "Bone Long Sword, Leather Armor (chest, arms), Pear")
+        self.assertEqual(text([ARROWS, ARROWS, PEAR, PEAR]), "Arrows ×48, Pear ×2")
+        self.assertEqual(text([CHEST, CHEST, ARMS]), "Leather Armor (chest ×2, arms)")
+        self.assertEqual(text([]), "nothing")
+
+    def test_several_packs(self):
+        """What all carry, then what only some do."""
+        self.assertEqual(text([SWORD, CHEST], [SWORD, CHEST]), "Bone Long Sword, Leather Armor (chest)")
+        self.assertEqual(text([SWORD, CHEST], [CHEST, ARMS, BOW]),
+                         "Leather Armor (chest); some also: Bone Long Sword, Bow, Leather Armor (arms)")
+        self.assertEqual(text([], [SWORD]), "some: Bone Long Sword")
+        self.assertEqual(text([PEAR], [PEAR, PEAR]), "Pear; some also: another Pear")
+
+
+@unittest.skipUnless(SL and WOTR, "needs DSUN_SL and DSUN_WOTR (both games' folders)")
+class PageTests(unittest.TestCase):
+    """CREATURES.md is as doccreatures would write it now: an item moved or added needs the page made again
+    (python -m dsloader.doccreatures GAME_FOLDER WOTR_FOLDER, then python -m dsloader.manual)."""
+
+    def cells(self, sequel):
+        with open(os.path.join(ROOT, "CREATURES.md"), encoding="utf-8") as f:
+            part = f.read().split("\n## Wake of the Ravager\n")[sequel]
+        rows = [re.split(r" \| ", line.strip("| ")) for line in part.splitlines() if line.startswith("| ")]
+        return [(row[1], row[-1]) for row in rows if row[1] != "Creature"]
+
+    def chunks(self, folder, name):
+        with open(os.path.join(folder, name), "rb") as f:
+            return gff.read_gff(f.read())
+
+    def test_shattered_lands(self):
+        carried = doccarried.shattered_lands(SL)
+        rows = doccreatures.creatures(self.chunks(SL, "SEGOBJEX.GFF"))
+        self.assertEqual(self.cells(False), [(doccreatures.name_text(c), carried.text((c.name, c.race))) for c in rows])
+
+    def test_wake(self):
+        carried = doccarried.wake(WOTR, SL)
+        chunks, mod = doccreatures.rav_mod_chunks(WOTR)
+        rows = [c for c in doccreatures.rav_creatures(chunks, mod) if ("OJFF", c.obj) in mod]
+        self.assertEqual(self.cells(True), [(c.name, carried.text((c.name, c.race))) for c in rows])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -255,9 +255,10 @@ items](DEVELOPMENT-CONTENT.md#new-items)). For the sequel's, WOTR_FOLDER is a fo
 of its objects as `OBJEX.GFF` (`dos/OBJEX2.GFF`) beside the sequel's `RESOURCE.GFF`, not the game's own folder
 ([why](DEVELOPMENT-CONTENT.md#new-items)). `doccreatures` reads the game's `SEGOBJEX.GFF` and
 palette, and takes each creature's size from `sizes.py`, whether it can be tangled from
-`cahulaks.why_not`, and where a name more than one kind of creature has is met from
+`cahulaks.why_not`, what it carries from the copies a start with every switch at its default makes
+(`doccarried`, which makes both games' in a folder of its own), and where a name more than one kind of creature has is met from
 `doccreatures.NOTES` (found from the regions' ETAB and named as the clue book names the regions): run
-it again after changing any of them. Give it the sequel's folder too: it writes the whole page, and without
+it again after changing any of them, or anybody's pack (`tests/test_doccarried.py` holds the page to the games' files). Give it the sequel's folder too: it writes the whole page, and without
 that folder the page loses Wake of the Ravager's tables (its `OBJEX.GFF`, drawn with the mod's redrawn
 figures, `ravfigures`; the Tarrasque's fight figure is two map things, so the page shows its front half:
 `RAV_FIGHT_DRAWN`). (CREATURES.md itself says nothing of how it is made.) `docoutfits` reads the game's
