@@ -1200,6 +1200,8 @@ to check the clear approach to the seat.
   [Draj](logs/2026-12-23-draj-opens.md)
 - **On Dark Sun Recompiled `click.py`'s pointer doesn't move in a talk box**: use `xdotool` on the window itself, with the picture's
   corner at about (5, 58) in the wide view. Its start scripts want `DSUN` exported. [Draj](logs/2026-12-23-draj-opens.md)
+- **On Dark Sun Recompiled, "the game exited (code 1)" right after "DSCLOG2 loaded"**: the `dsun` is a copy made before
+  `build_mod.sh` built the sequel. Use the newest `build/cmake/dsun`. [Fire weapon](logs/2026-12-24-fire-weapon-deaths.md)
 - **Who is he in the talk log?** Pehtucl is "Templar" at (136, 1416) in the stock pens, and fact 218 (he is dead) is set only
   as the party leaves by the grate. [Draj](logs/2026-12-23-draj-opens.md)
 - **A save made on a chapter's own map keeps the people of the build that made it.** `whereis.py` prints object numbers: one name twice,

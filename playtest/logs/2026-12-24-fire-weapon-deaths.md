@@ -25,7 +25,18 @@ point; its death adds 1 to n127. Thy'rokh's own Obsidian Chatkcha +1, plain and 
 
 The party walked on afterwards, and the fire burned on beside it. Both were played again on the helpers as committed.
 
+## Dark Sun Recompiled
+
+The same two throws of the Obsidian Chatkcha +1 with Produce Fire, on the program built from these helpers with its own new entry
+lists: Shattered Lands n150 = 16; Wake of the Ravager n127 = 1 and the XP once. Neither missed a function.
+
 ## Learned
+
+- **Build the program again for the other game, and don't use an older copy**: `build_mod.sh` puts each game's module in `dsun`. A copy
+  made after only Shattered Lands was built ended Wake's helper with "the game exited (code 1)" right after "DSCLOG2 loaded".
+- **`loadsave.sh` with `PT_TARGET=recomp` on a busy machine**: its clicks came during the intro and the title menu was left waiting. Click
+  the window until the menu is up, then use `click.py` for the menu's rows; if its pointer stays at (160, 3), focus the window and
+  click in it once.
 
 - **A level-up window hides what comes after**: an award that raises somebody opens a window, and the script's flags are set only once
   it is clicked away. Read the number after that, or the fix looks broken.
