@@ -20,7 +20,7 @@ for it.
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import aging, game
+from . import aging, game, quicksave
 from .game import CLASS_NAMES, GameData, ordinal
 
 XP_SETTLE = 0.5  # seconds to wait for every party member's XP to change
@@ -139,6 +139,18 @@ class PartyTracker:
         self.loss = None
         self.granted = {}
 
+    def another_save(self) -> bool:
+        """Whether the party's XP isn't what the last look saw: the map just read is a saved game's (a way
+        out gives the party back what it left with, or that less a bonus written meanwhile: REGRANT_WAIT)."""
+        for i, old in enumerate(self.members or []):
+            new = self._member(i)
+            if not (old and new and old.name == new.name) or new.xp == old.xp:
+                continue
+            name, with_bonus, bonus, _ = self.granted.get(i, ("", 0, 0, 0.0))
+            if not (name == new.name and old.xp == with_bonus and new.xp == with_bonus - bonus):
+                return True
+        return False
+
     def _member(self, index: int) -> Optional[Member]:
         name = self.game.creature_name(index)
         sheet = self.game.sheet(index)
@@ -152,6 +164,10 @@ class PartyTracker:
     def check(self, now: float) -> List[str]:
         if self.game.creation_up():  # (its stand-in sheet's XP is no award: start afresh after)
             self.reset()
+            return []
+        if self.game._word(quicksave.SCREEN_IS) == quicksave.MAP_LOADS:
+            # (the party's sheets hold an older copy while a map is read, for some 6 s: its lower levels and
+            # XP are no news, nor is the party's own coming back, told as new levels up to 2.22)
             return []
         out = self._check_monsters(now)
         members = [self._member(i) for i in range(game.PARTY_SIZE)]

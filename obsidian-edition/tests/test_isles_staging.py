@@ -1,5 +1,6 @@
 """The staged art can be walked without enlisting any encounters."""
 import collections
+import itertools
 import json
 import re
 import struct
@@ -496,10 +497,11 @@ class SkimmerRide(unittest.TestCase):
             islesart.place(imports.chunks, "sl", islesart.scenery(ref), n, n, 6)
         self.assertEqual(islesart.cuts(imports, 5), [])
         self.assertEqual(islesart.cut(imports, [(9, 8, 0, 8, -5)]), [(9, 8, 0, 8, -5)])
-        for n, count in ((1, 4), (2, 4), (3, 2), (4, 2)):
+        for (n, count), mirrored in itertools.product(((1, 4), (2, 4), (3, 2), (4, 2)), (False, True)):
+            turn = (lambda line: list(line)[::-1]) if mirrored else list
             whole = art.decode_frame(imports.chunks["BMP ", n])
             half, foot = struct.unpack_from("<hh", imports.chunks["OJFF", n], 2)
-            rows = islesart.cut(imports, [(500, 600, 0, 8, -n)])
+            rows = islesart.cut(imports, [(500, 600, 0, 136 if mirrored else 8, -n)])
             self.assertEqual(len(rows), count)
             laid = [[None] * whole[0] for _ in range(whole[1])]
             for x, y, _, _, obj in rows:
@@ -508,9 +510,9 @@ class SkimmerRide(unittest.TestCase):
                 self.assertLessEqual(max(dx, width - dx), 64)
                 self.assertLess(max(dy, height), 128)
                 for j, line in enumerate(picture):
-                    for i, colour in enumerate(line):
+                    for i, colour in enumerate(turn(line)):
                         laid[y - dy + j - 600 + foot][x - dx + i - 500 + half] = colour
-            self.assertEqual(laid, [list(line) for line in whole[2]])
+            self.assertEqual(laid, [turn(line) for line in whole[2]])
 
     def test_the_wide_view_is_all_silt(self):
         # The game moves what is anchored within 64 pixels of its view; Dark Sun Recompiled shows 160 more a side.
@@ -947,6 +949,16 @@ class Crossing(unittest.TestCase):
         layout = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
         envoy, = [a for a in layout["actors"] if a.get("group") == "Envoy"]
         self.assertEqual([n.get("if") for n in envoy["talk"]], ["Pact", None])
+
+    def test_no_answers_come_after_a_message(self):
+        # The message takes the line's place, and the answers then come up with no line over them, only the
+        # speaker's name in the log (the patriarch paying for the raid, 2026-12-24).
+        for path in sorted((MOD / "areas").glob("*/*.json")):
+            for actor in json.loads(path.read_bytes()).get("actors", []):
+                for node in actor.get("talk", []):
+                    shown = [a for n in [node, *areastory.branches(node)] for a in n.get("actions", [])
+                             if a.keys() & {"message", "xp"}]
+                    self.assertFalse(shown and node.get("answers"), (path.name, node.get("text")))
 
     def test_no_two_triggers_share_a_rectangle(self):
         # The game keeps one box trigger a rectangle, so the other would never run (the giants' cove, 2026-12-24).

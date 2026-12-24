@@ -130,6 +130,14 @@ class MendTests(unittest.TestCase):
         self.assertEqual(len(savemend.mend(gd)), 1)
         self.assertEqual(gd.saves(0), [5, 7, 6, 5, 8])
 
+    def test_told_once(self):
+        """CREATE CHARACTERS' ADD list reads the same never-aged character into the party at each opening
+        (the game's own Borzak): mended each time, its line in the dice log once."""
+        from dsloader import dicelog
+        log = dicelog.DiceLog.__new__(dicelog.DiceLog)
+        self.assertEqual(log._told_once(["Borzak is 18.", "Gorr is 20."]), ["Borzak is 18.", "Gorr is 20."])
+        self.assertEqual(log._told_once(["Borzak is 18.", "Kel is 19."]), ["Kel is 19."])
+
 
 if __name__ == "__main__":
     unittest.main()

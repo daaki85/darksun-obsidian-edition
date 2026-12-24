@@ -2989,10 +2989,7 @@
       "unless": "House hostile",
       "actions": [
         {
-          "when": {
-            "ask": "The bed is made, and the room is empty. Do you rest until morning?",
-            "actions": [{"rest": true}]
-          }
+          "when": {"ask": "The bed is made, and the room is empty. Do you lie down?", "actions": [{"rest": true}]}
         }
       ]
     }
@@ -3453,7 +3450,7 @@
           "answers": [{"text": "  Where is it?", "next": "find"}, {"text": "Goodbye."}]
         }
       ],
-      "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
+      "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}, {"fight": "Court"}]},
       "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]},
       "attacked": {"actions": [{"fight": ["self", "Court"]}]},
       "caught": {
@@ -3788,7 +3785,7 @@
           "answers": [{"text": "  Where is it?", "next": "find"}, {"text": "Goodbye."}]
         }
       ],
-      "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}]},
+      "killed": {"actions": [{"set": "House hostile"}, {"set": "Ydris dead"}, {"fight": "Study"}]},
       "sight": {"range": 7, "if": "House hostile", "actions": [{"talk": true}]},
       "attacked": {"actions": [{"fight": ["self", "Study"]}]},
       "caught": {
@@ -3888,7 +3885,7 @@
       "face": "kalkin",
       "gear": {},
       "loot": [{"item": "kalkin-necklace"}, 30063, 1184, 1053, 1051],
-      "killed": {"actions": [{"set": "Count hostile"}, {"set": "Count dead"}]},
+      "killed": {"actions": [{"set": "Count hostile"}, {"set": "Count dead"}, {"fight": "Count"}]},
       "attacked": {"unless": "Count hostile", "actions": [{"set": "Count hostile"}, {"fight": "Count"}]},
       "sight": {
         "range": 6,
@@ -4467,7 +4464,8 @@
                 }
               ]
             }
-          }
+          },
+          {"fight": "Stores"}
         ]
       },
       "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]},
@@ -4640,7 +4638,8 @@
                 }
               ]
             }
-          }
+          },
+          {"fight": "Night office"}
         ]
       },
       "sight": {"range": 5, "unless": "Balint paid", "actions": [{"talk": true}]},
