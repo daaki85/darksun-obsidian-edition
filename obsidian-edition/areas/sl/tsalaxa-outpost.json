@@ -6199,6 +6199,24 @@
         {"give": {"item": "signet"}},
         {"when": {"if": {"has": {"item": "signet"}}, "actions": [{"set": "Signet given"}]}}
       ]
+    },
+    {
+      "rect": [82, 60, 20, 1],
+      "if": "House fought",
+      "unless": {"gone": "House guards"},
+      "actions": [{"set": "House fought"}, {"fight": "House guards"}]
+    },
+    {
+      "rect": [82, 61, 9, 13],
+      "if": "House fought",
+      "unless": {"gone": "House guards"},
+      "actions": [{"set": "House fought"}, {"fight": "House guards"}]
+    },
+    {
+      "rect": [91, 65, 11, 1],
+      "if": "House fought",
+      "unless": {"gone": "House guards"},
+      "actions": [{"set": "House fought"}, {"fight": "House guards"}]
     }
   ],
   "requires": ["merchants-isle.json", "druids-isle.json", "fear-maze.json", "tribe-village.json"],

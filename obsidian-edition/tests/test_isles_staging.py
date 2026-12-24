@@ -785,7 +785,7 @@ class Crossing(unittest.TestCase):
         isle = json.loads((STAGE / "merchants-isle.json").read_bytes())
         house = json.loads((STAGE / "tsalaxa-outpost.json").read_bytes())
         village = json.loads((STAGE / "tribe-village.json").read_bytes())
-        self.assertIn({"move": [16, 6, 57]}, isle["triggers"][-1]["actions"])
+        self.assertTrue(any({"move": [16, 6, 57]} in trigger["actions"] for trigger in isle["triggers"]))
         self.assertEqual(village["triggers"][0], {"rect": [1, 55, 1, 5], "actions": [{"move": [36, 121, 57]}]})
         pilot = next(a for a in isle["actors"] if a["at"][2].get("stats", {}).get("name") == "Skimmer Pilot")
         rides = [answer["actions"] for line in pilot["talk"] for answer in line.get("answers", [])

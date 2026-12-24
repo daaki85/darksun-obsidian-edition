@@ -6961,6 +6961,18 @@
         {"message": "You wade out into the shallows, testing the silt with every step."},
         {"move": [16, 6, 57]}
       ]
+    },
+    {
+      "rect": [52, 72, 22, 2],
+      "if": "Raid started",
+      "unless": {"gone": "Raiders"},
+      "actions": [{"set": "Raid started"}, {"fight": "Raiders"}]
+    },
+    {
+      "rect": [52, 75, 22, 11],
+      "if": "Raid started",
+      "unless": {"gone": "Raiders"},
+      "actions": [{"set": "Raid started"}, {"fight": "Raiders"}]
     }
   ],
   "flags": {

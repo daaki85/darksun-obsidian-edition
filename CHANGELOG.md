@@ -125,6 +125,11 @@ well is left alone; it stopped the script patches with an error (#1538).
 between the party and the grate's last patrol (or Ydris's men), the game started no fight, and the grate offered the way down past them. The next step on
 the grate now starts it. **Dev**: a seventh round of play, Draj's people killed out of order, and its lessons in the guide.
 
+**The Isles' ambushes fight from behind a cloud** (Shattered Lands, branch `claude/isles-ambushes-clouds`). **Fixed: Grey Isles**: the same for the ten
+ambushes of the Isles (the cliff's floaters, the ruins' silt spawn and floaters, the maze's two faces, the giants and their cove, the dock raid, the
+house's guards): foes that came behind a spell cloud stood there without a fight. **Dev**: `test_ambushes.py` holds every map to it, and to no walk trigger
+hiding another; an eighth round of play and its lessons in the guide.
+
 **A bed at the shaman's fire, and a golem that breaks into stone** (Shattered Lands, branch `claude/golem-rubble-shaman-fire`, the user's picks).
 **New: Grey Isles**: once the ssurran tribe trusts the party (its young brought home, its relic taken or the pact made), it can sleep eight hours at
 the shaman's fire. **Changed: City of Draj**: the obsidian golem falls to a heap of black stone that holds its heart, and no longer leaves the

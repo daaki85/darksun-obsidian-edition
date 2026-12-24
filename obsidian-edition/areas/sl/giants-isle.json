@@ -7153,6 +7153,24 @@
           "message": "An old halfling kneels in a flower bed. You've seen that face before, under the lamps in the tunnel!"
         }
       ]
+    },
+    {
+      "rect": [54, 48, 20, 17],
+      "if": "Giants fought",
+      "unless": {"gone": "Guards"},
+      "actions": [{"set": "Giants fought"}, {"fight": "Guards"}]
+    },
+    {
+      "rect": [54, 67, 20, 1],
+      "if": "Giants fought",
+      "unless": {"gone": "Guards"},
+      "actions": [{"set": "Giants fought"}, {"fight": "Guards"}]
+    },
+    {
+      "rect": [104, 35, 10, 10],
+      "if": "Cove fight",
+      "unless": {"gone": "Spawn"},
+      "actions": [{"set": "Cove fight"}, {"fight": "Spawn"}]
     }
   ],
   "encounter": [
