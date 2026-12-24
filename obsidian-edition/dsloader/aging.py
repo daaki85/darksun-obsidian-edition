@@ -11,7 +11,7 @@ time for the same character) it dies of old age. Thri-kreen have only a venerabl
 Kept in the sheet's +17h (game.SHEET_AGE): the age less the race's base starting age, plus 1, so 0
 is "none yet" (a thri-kreen starts at its base, 6); and the starting roll beside the weapon specs
 (game.sheet_roll), so Restore Youth knows the true age however many years magic has added. Shown on the inventory panel (DSCLOG, from the
-Loader's STATS: dicelog.stats_entry), on the Characters tab; the log tells the birthdays and what magic does, not the starting age.
+Loader's STATS: dicelog.stats_entry), on the Characters tab and in the dice log.
 """
 
 import random
@@ -173,17 +173,20 @@ def starting_rng(name: str, sheet: bytes) -> random.Random:
     return random.Random(f"{name}|{race}|{scores}")
 
 
-def give_ages(gd: "game.GameData", rng: Optional[random.Random] = None) -> None:
+def give_ages(gd: "game.GameData", rng: Optional[random.Random] = None) -> List[str]:
     """A starting age for each party member who has none, Table 7's dice rolled (the game's own
     party; one from before ages; RNG, else each member's starting_rng: the same age at every load
-    until a save keeps it), without a word in the log (Daaki's pick, 2026-12-24: it was the first thing every
-    game's log showed). One with an age but no roll kept (made
+    until a save keeps it), not told: it was the first thing a new game's log showed (Daaki's pick,
+    2026-12-24). The lines are a made character's alone. One with an age but no roll kept (made
     before 2.13.2) has its roll put in from natural_start, the start its age was given from.
     Nothing while the creation screen is up (gd.creating): the party's first slot is the screen's
     stand-in for the character being made, whose age is DSCLOG's (CR_AGE's roll, shown as AGE and
-    put in the sheet at DONE: AGE_PUT)."""
+    put in the sheet at DONE: AGE_PUT); a roll here was a second age, in the dice log alone, that
+    disagreed with the screen's after each new roll of the die). The character DONE just made
+    (gd.making): its age, the screen's, in the dice log once (made_age)."""
+    out = made_age(gd)
     if _creating(gd):
-        return
+        return out
     for member in range(game.PARTY_SIZE):
         rec, sheet = gd.creature(member), gd.sheet(member)
         if len(rec) < game.CREATURE_SIZE or len(sheet) < game.SHEET_SIZE or not rec[game.CREATURE_NAME]:
@@ -197,6 +200,8 @@ def give_ages(gd: "game.GameData", rng: Optional[random.Random] = None) -> None:
                 roll = screen_roll(race, game.sheet_age(sheet)) if game.AGE_PLAIN else None
                 if roll is None:
                     roll = sum(natural_start(gd.creature_name(member), race)[1]) - count
+                else:
+                    out.append(f"{gd.creature_name(member)} is {age_of(sheet)} ({_a(race)}).")
                 specs = game.packed_specs(game.spec_kinds(sheet), game.sheet_age(sheet), roll)
                 gd.guest.write(sheet_address(gd, member) + game.SPEC_SLOTS, specs[:3] if game.AGE_PLAIN else specs)
             continue
@@ -207,6 +212,37 @@ def give_ages(gd: "game.GameData", rng: Optional[random.Random] = None) -> None:
             gd.guest.write(sheet_address(gd, member) + game.SHEET_AGE, specs[3:])
         else:
             gd.guest.write(sheet_address(gd, member) + game.SPEC_SLOTS, specs)
+    return out
+
+
+def made_age(gd: "game.GameData") -> List[str]:
+    """The age of the character the creation screen's DONE just made (gd.making, its sheet index:
+    DSCLOG's GEAR_WHO), as AGE showed it and AGE_PUT put it in its sheet: the race's base and the
+    screen's roll (its total: DSCLOG keeps no faces). Once for each character made (gd's
+    _ages_told); none for one without an age."""
+    making = getattr(gd, "making", None)
+    if making is None:
+        return []
+    for member in range(game.PARTY_SIZE):
+        rec, sheet = gd.creature(member), gd.sheet(member)
+        if len(rec) < game.CREATURE_SIZE or len(sheet) < game.SHEET_SIZE or not rec[game.CREATURE_NAME] \
+                or struct.unpack_from("<H", rec, game.CREATURE_SHEET_INDEX)[0] != making:
+            continue
+        age, roll, race = age_of(sheet), game.sheet_roll(sheet), sheet[game.SHEET_RACE]
+        if age is None or race not in RACES:
+            return []
+        name = gd.creature_name(member)
+        told = gd.__dict__.setdefault("_ages_told", set())
+        if (making, name, age) in told:
+            return []
+        told.add((making, name, age))
+        ages = RACES[race]
+        count, sides = ages.start_dice
+        dice = f": {ages.start} + {count}d{sides} = {roll + count}" if count and roll is not None else ""
+        nxt = next_category(race, age)
+        later = f"; {CATEGORY_NAMES[nxt[0]]} at {nxt[1]}" if nxt else ""
+        return [f"{name} is {age} ({_a(race)}{dice}, as the creation screen rolled){later}."]
+    return []
 
 
 def _creating(gd: "game.GameData") -> bool:

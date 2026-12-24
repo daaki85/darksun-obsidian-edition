@@ -766,7 +766,8 @@ class AgingTests(unittest.TestCase):
         self.assertTrue(6 <= age <= 21, age)  # (a half-giant: 20 + 5d4, the byte the age less 19)
         self.assertEqual(game.SHEET_AGE, 0x41)
         self.assertEqual(log.guest.dropped, 0)
-        log._aging_pass()
+        self.assertNotEqual(age, 0)
+        self.assertEqual(log._aging_pass(), [])
         self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], age)  # (given once)
 
     def test_a_birthday(self):

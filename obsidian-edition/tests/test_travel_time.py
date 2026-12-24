@@ -126,13 +126,16 @@ class HelperTests(unittest.TestCase):
         t.trip(36, 49, 66, 49)
         looks(4, 4, 1, 2, 1)  # (boarding, a talk aboard)
         self.assertEqual(t.read(t.at("boarded_at")), 36)
-        t.clock(t.clock() + 1)  # (a ride's save loaded, its clock a second ahead: the map read in again)
-        looks(2, 4, 4, 1)
-        self.assertEqual(t.read(t.at("boarded_at")), camp.RIDE)
-        self.assertEqual(t.trip(49, 36, 69, 82), 4)
-        looks(4, 1)
-        t.trip(36, 49, 66, 49)
-        looks(4, 1, 4)  # (landing: the new map read in, the ride's number there for a moment)
+        for ahead in (0, 1, 60):  # (a ride's save loaded, its clock this near: the map read in again, #1577)
+            with self.subTest(ahead=ahead):
+                t.clock(t.clock() + ahead)
+                looks(2, 4, 4, 1)
+                self.assertEqual(t.read(t.at("boarded_at")), camp.RIDE)
+                self.assertEqual(t.trip(49, 36, 69, 82), 4)
+                looks(4, 1)
+                t.trip(36, 49, 66, 49)
+                looks(4, 1)
+        looks(4)  # (landing: the new map read in, the ride's number there for a moment)
         self.assertEqual(t.read(t.at("boarded_at")), 36)
 
     def test_magic_takes_no_time(self):

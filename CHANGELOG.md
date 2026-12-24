@@ -92,9 +92,9 @@ as the map was read in; a game saved on the skimmer and loaded during another cr
 between the merchants' isle and the ssurrans' it is 2 hours by skimmer too, not 4. **Dev**: `camp.Ride` clears the helper's note of where the
 skimmer was boarded; no helper changed.
 
-**No starting ages in the combat log** (both games, branch `claude/hide-starting-ages`; Daaki's pick, 2026-12-24). **Changed**: the log no longer opens
-with each character's starting age and its roll, nor tells the age of a character just made: the inventory and the Characters tab show it. The age is
-rolled as before, and birthdays, magical aging and the changes of old age are told as before.
+**No age rolls for the game's own party in the combat log** (both games, branch `claude/hide-starting-ages`; Daaki's pick, 2026-12-24). **Changed**: a new
+game's log no longer opens with the starting age rolled for each ready-made character (nor does an older save's): the inventory and the Characters tab
+show it. The age is rolled as before, and the log still tells the age of a character you make, birthdays, magical aging and the changes of old age.
 
 **A skimmer save with nearly the same clock** (Shattered Lands, branch `claude/skimmer-load-departure`; the rest of #1562). **Fixed**: a game saved
 on the skimmer and loaded during another crossing still landed with no time passed when its clock was less than a minute ahead. **Dev**: `camp.Ride`
