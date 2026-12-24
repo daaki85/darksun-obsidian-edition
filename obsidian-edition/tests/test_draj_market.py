@@ -59,6 +59,17 @@ class Market(unittest.TestCase):
             self.assertFalse("loot" in actor and "mood" in actor and actor not in armed)  # (a chest has loot and no mood)
         self.assertTrue(all("loot" in guard for guard in named("Drajian Guard")))
 
+    def test_a_band_no_one_could_see_at_the_grate_still_fights(self):
+        """The game starts no fight while clouds hide every foe, and an ambush comes once: the next step on the grate
+        calls the fight again, and asks to climb down only once the band is gone (played, 2026-12-24)."""
+        grate = next(t for t in MARKET["triggers"] if '"ambush": "Last patrol"' in json.dumps(t))
+        again, = grate["actions"][0]["when"]["else"]
+        for band in ("Ydris's men", "Last patrol"):
+            self.assertEqual(again["when"]["unless"], {"gone": band})
+            self.assertEqual(again["when"]["actions"], [{"fight": band}])
+            again, = again["when"]["else"]
+        self.assertIn("ask", again["when"])
+
     def test_a_guard_killed_or_provoked_raises_the_alarm_and_ends_the_pass(self):
         for guard in (guard for guard in named("Drajian Guard") if guard["group"] not in AT_THE_GRATE):
             done = guard["killed"]["actions"]

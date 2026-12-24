@@ -90,3 +90,52 @@ Quick saves kept as /tmp/play/C/r3-*.SAV: obelisk lit (3), bowl broken and queen
   if somebody of the party's side has a foe within 24 squares **in sight** (the overlay's 281Fh, the sight test 20:0A4h), and a cloud blocks sight.
 - 16:16 Repaired in the map (each step in the garden calls the fight again while the golem stands there): the same save and steps, and the
   fight is on at the next step, the golem struck in the plague.
+
+## Round 7: people killed out of order (true UTC times)
+
+- 16:22 up with quick save 1 (war won, party A)
+- 16:29 Tlotipec asked on a first visit (22:00): vouches, 2,000 XP; Xicotencatl at the temple gate: 'Tlotipec told me about you.', in to the cages. The pen never heard of.
+- 16:31 Trapdoor walked, Chimali greets by sight, struck by arrows, dies; Cocoton and Nauhyotl fight: 2 rounds, 83 dealt, 14 taken, n218 bit 5.
+- 16:33 Xicotencatl after it: 'I sent you to Chimali, and now there's blood on her floor!'. Captives (teleported there): call by sight.
+- 16:38 Priests washing them fought (1 round), 'Which way?' offers only the hall (no hideout). 'That hall's never empty...', hall watch fought (1 round), then 'Run!': 5,000 XP once, Journal finished.
+- 16:39 Market and back (jumps): Xicotencatl not at the gate, by his cages; the hideout empty, sick wizards too. Part 1 done.
+- 16:40 Ydris never met, struck in his study by night: 3 rounds, 3 kills, 15 taken; Tsalaxa finished in the Journal (never opened before).
+- 16:44 Balint by night asked to open; Cuetzal's jar, 'How much', 'Where': told; by day in the office the tally (Ydris dead, no word of him anywhere).
+- 16:46 Balint by day, called by sight: 'We have your tally.', 2,000 + one store: 984 to 2,984 ceramic, 3,000 XP, grain finished, tally gone.
+- 16:51 Hungry Woman next: 'They shut the window right in front of me!' (one store open that day). 22:00, Balint in his office is silent by sight, 'You have your money. Get out...'; struck: 2 rounds, 2 kills, 0 taken, keys thrown to the street, +625 XP, no second story reward.
+- 16:53 From before the kill: Cuetzal then 'You killed him!...', no knives. Again from quick save: after the bargain the back door by night (100 ceramic, Yes): 5,000 XP more, Balint gone.
+- 16:55 Night market after the back door: three Hired Knives stand in the alley; Cuetzal: 'My father ran! In his nightshirt!...'
+- 16:58 Izel by day, never met (Ydris dead, Balint run off, no letter, no tally): struck, dead in round 1, n218 bit 2. No quest of hers opened or changed. The load of quick save 7 before it did nothing (Cuetzal's talk was open), so 'Izel dead with the tally in hand' was not played.
+- 16:58 Stop. Quick saves of the round kept in keep/r7; the old rows are back.
+
+## Round 7: the Jaguar Warriors' line, a casting party (true UTC times)
+
+- 16:20 start
+- 16:23 Quick save r3-queen-wish: garden east door: line once, the fight starts on the click, warriors killed in 2 rounds; Finster, Balthbeorn, Cenna crossed the squares in mid-fight, no second line. n219 bit 13.
+- 16:27 Same with a Dust Cloud laid on the door and warriors first (out of a fight, from (93,44)): line once, fight starts on the click all the same (they stand beside the party).
+- 16:29 Stair (63,61), teleported to (65,58), Dust Cloud on the stair: line once (n219 bit 11), the fight starts on the click (the first warriors stand two squares off: seen through the cloud), leader crossed row 61 again in the fight, no second line; 2 rounds, 4 kills.
+- 16:32 Lower stair (63,69): Nauhyotl shamed by real talk places the two warriors; the stair guard halts the party, Goodbye, a step on: line once (n219 bit 12), fight, 2 kills in 1 round.
+- 16:35 'Line said but no fight' set by flag (n219 bit 13; a cloud can't bring it about here, the warriors stand beside the squares), out by the gate and back in on foot, quick save and load: at the garden door the guard halts the party again, Goodbye, over the squares: the fight starts at once, no line. A real refusal of the fight not brought about.
+- 16:39 Casters-B (jump into the garden at (78,50), walked to (71,50), 'Get away from that thing!'), castfight.py with plan p7: his Blade Barrier opens on the party: no line of sight out of it, so nobody can cast; stopped there.
+- 16:43 Again from the quick save, casters stepping out first (tools/cf2.py): by round 4 one Moon Priest killed; one Flame Strike (11), one Fireball (43), Hold Person saved or refused; six turns 'crossed out' (hit before the turn); Gerakis 12/148, others 36-80. Being lost: stopped, the rest by fightout.sh (memory edits).
+- 16:50 Maxtlixoco won by fightout.sh, his Blade Barrier still lying. Bowl's flags set by hand (n169=-13312).
+- 16:51 One step: 10,000 XP told and given once, the message, golem and two Elite Guards; the fight starts at once with the Blade Barrier lying there.
+- 16:55 Golem: Gerakis' axe 77 of 96, then Cermak's Fireball kills it (it rolls its save as anybody): 'The golem breaks apart...', XP once. It also caught Cilla (0 HP) and K'ratchek: my plan's 'strong' rule doesn't spare the party. The last Elite Guards by fightout.sh.
+- 16:57 Black heap 'Rock' where it fell, 'Gerakis takes Golem's Heart' (Shift+T). With the party standing on the heap the eye doesn't open it: walk off first.
+- 16:58 Stop. Rows 5 and 6 have their old saves again. Kept: r7-casters-maxt-dead.SAV.
+
+## Round 7: the walk home, the patrol behind clouds (true UTC times)
+
+- 16:20 start, hard stop 17:00
+- 16:26 r5-grate: a step on the grate (24,51): the Jaguar Warrior's line, the patrol comes, fight
+- 16:36 Sewers: the crossing of stones (101-105, 24-28) reads blocked most of the time in memory: the game shuts and opens these squares itself several times a second (NPC paths), so a walk tool that reads once finds no way (round 5's stop at (103,25)).
+- 16:38 North pipe (87,1) by foot from the grate's arrival (121,41), nobody met: 'Do you want to leave the sewers?' Yes: the fields (33,93). An hourglass pointer picture stays at the click's place till the mouse moves.
+- 16:40 Fields on foot to the north gate: the game's own six guards ('Escaping gladiators! Stop them!'), 6 killed with fightout.sh; the gate opened by USE (one click), (66,1) 'Do you wish to leave this area?'
+- 16:44 The field's north gate leads to the desert (map 10, (34,94)); two pairs of Bulettes on the way (fightout.sh), its north edge (40,1) 'Do you wish to leave this area?'
+- 16:45 Teaquetzl (53,96) by the desert's north edge, by night to 10 o'clock; the serf calls at (53,89): six pages (bowl, one cell, Balint, queen, villages, faces), 10,000 XP once, he goes; a step on nothing again. Journal: Home, basin, Ylakez, pen, count finished; heart, grain, Tsalaxa open.
+- 16:50 Last patrol with one Dust Cloud over the alley (Balthbeorn, 4th level, a real cast): the line, 8 foes come among the cloud's gaps, the fight STARTS (some foe seen).
+- 16:52 FAULT: row 8 again, the party put north of the grate (24,48), three Dust Clouds (Balthbeorn, real casts) over the alley down to row 58, on foot onto the grate: the eight of the Last patrol stand at rows 56 to 61, fight_on 0, and the next step asks "Do you climb down?".
+- 16:54 The same wait went on: "No" to the grate, and seconds later the fight was on by itself (the warriors had walked up to the party through the cloud). "Yes" would have left them behind.
+- 16:56 Tried repair (a trigger over the alley, (22,40) 5 by 20, that calls `fight` for both bands once "Grate passed" is set): from the quick save made in the cloud (r7-clouds.SAV) still no fight and the grate's question, the eight beside the party. Either the save keeps the market's old triggers or the repair doesn't work: not settled. A fresh arrival to test it was not finished (clouds not cast). Not used.
+- 17:00 Stopped. Ydris's men and the Isles' ambushes not played. No water met.
+- 17:05 Repaired inside the grate's own trigger: the save in the clouds again, the eight come and stand there (`fight_on 0`), and the next step on the grate starts the fight.
