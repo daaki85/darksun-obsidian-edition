@@ -314,13 +314,13 @@ mace 100, as AD&D's 1, 3 and 10 lb), so the limit is 4 lb. Missile weapons
 | Axe | metal (70) | 1d8 | no |
 | Great axe | bone (50); obsidian, metal (70) | 1d10 | no |
 | Mace | bone, obsidian, metal (100) | 1d6+1 | no |
-| Cahulaks | bone, metal (120) | 1d6 | no |
+| Cahulaks | bone, obsidian, metal (120) | 1d6 | no |
 | Gythka | bone (120) | 2d4 | no |
 | Polearm | bone, metal (150) | 1d10 | no |
 | Double spear (Wake of the Ravager's, gladiators only) | wood (60) | 1d8 | no |
 | Trikal (Wake of the Ravager's, gladiators only) | wood (80) | 1d10 | no |
 | Lotulis (Wake of the Ravager's) | stone, obsidian, metal (100) | 1d10 | no |
-| Two-handed sword (Wake of the Ravager's great sword) | bone, obsidian, metal (150) | 1d10 | no |
+| Two-handed sword (Wake of the Ravager's great sword) | bone (110); obsidian, metal (150) | 1d10 | no |
 
 Three more weapon types are in the game's tables with no item of theirs in its data.
 
@@ -413,7 +413,7 @@ AD&D's DEX defensive adjustment for attacks that can be dodged (+5 at DEX 1 to
 [rule change](FEATURES.md#rule-changes) puts it on the fire, cold and
 electricity spells. And nothing in the game gives saves from items: there are
 no rings or cloaks of protection, which is why the mod adds
-[two rings and a cloak](FEATURES.md#new-items). Their +1 is in the log's
+[rings and cloaks](FEATURES.md#new-items) of its own. Their plus is in the log's
 saving throws as `+1 Ring of Protection` and `+1 Cloak of Protection`
 ([AD&D's rules for them](FEATURES.md#rings-and-cloaks-of-protection)).
 

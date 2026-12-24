@@ -555,8 +555,8 @@ How it works:
 
 ### New items
 
-Weapons in more materials, twenty-two magic weapons, armour, rings, cloaks, bracers, robes and boots,
-six of Wake of the Ravager's weapons, torches, a lantern and a glowing coin to [light the
+Weapons in more materials, forty magic weapons, armour, rings, cloaks, bracers, robes and boots,
+six of Wake of the Ravager's weapons, torches, lanterns and a glowing coin to [light the
 way](ITEMS.md#carried-lights), and the [Chitinward](ITEMS.md#the-chitinward), armour only a thri-kreen can
 wear, on the game's people, in its shops and chests. **Switch:**
 *New items*. Rules: [new items](PLAYER-GUIDE.md#new-items) (spoiler-free), [magic weapons by
@@ -578,6 +578,14 @@ sixth trip on, the arena's random fights can also bring silt runners, soldier ka
 and Wall-Walkers from the Grey Isles, and from the seventeenth, giants. **Always on** (no switch). Each one's
 strength: [People: the arena's new creatures](PEOPLE.md#the-arenas-new-creatures). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#our-creatures-in-the-arena). **Shattered Lands only.**
+
+### Uses for leftover items
+
+Four items the game sells or leaves lying about, and never asks for, have a use: the Dreaming Eye, the Sword Blank, a skull and
+Degula's Tear. **Always on** (the Sword Blank's needs *New items*). Who wants each, and what comes of it: [People: uses for
+leftover items](PEOPLE.md#uses-for-leftover-items) (spoilers). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
+("Leftover items"). **Shattered Lands only.**
 
 ### Festivals
 
@@ -602,8 +610,8 @@ SSI's dropped expansion, in four acts. A road runs east from the Elven Slavers' 
 and a cliff over the silt to an old halfling tunnel (Act 1). Past its lamps lie the merchants' isle, House
 Tsalaxa's outpost and a ssurran village at odds with each other (Act 2), then the Druid's isle, the giants'
 isle and the ruins of an old curse (Act 3), and a maze below them where shapechangers keep their ruler (Act
-4). It brings new people, foes, Journal quests, the Grey's Scale's chest and helm and eight of the mod's
-magic items, and a war band from the Isles at the game's last battle if the tribe and the house make peace.
+4). It brings new people, foes, Journal quests, the chest and helm of Grey's Scale, nineteen of the mod's
+magic items, small finds in chests, crates and jars, and a war band from the Isles at the game's last battle if the tribe and the house make peace.
 **Always on** (with *New items* off its finds are plainer). More: [the Grey
 Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); its people, [People](PEOPLE.md#the-grey-isles-road), and its
 items, [Items](ITEMS.md) (spoilers). How it works:
@@ -616,7 +624,7 @@ night, and people there fall asleep and don't wake. The party climbs out of the 
 goes on to House Tsalaxa's villa and the sorcerer-king's great pyramid. It brings three new maps, more to do in
 the game's own slave pens, fields, sewers and Teaquetzl, guards by day and other people by night, Journal
 quests, one of three meetings on the way home, a fight with the high templar at the end, and new magic items:
-four on sale in the market, and Moonlight, Moonscale, the Jaguar Helm and Stoneheart to win. **Always on.** It opens
+four on sale in the market, and Moonlight, Moonscale, the Jaguar Helm, Stoneheart and Kalkin's Necklace to win. **Always on.** It opens
 once the last battle is won. More: [the City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj); its people,
 [People](PEOPLE.md#the-city-of-draj), and its items, [Items](ITEMS.md) (spoilers). How it works:
 [the design record](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/areas/sl/DRAJ.md). **Shattered Lands only** (its items cross into
@@ -900,7 +908,7 @@ the fountain](GAME-BUGS.md#scripts-that-stuck-or-ran-twice).
 
 These are always on too, each in its own entry above: [the combat
 log in the game](#the-combat-log-in-the-game), most [rule changes](#rule-changes) (all but hit dice,
-half-giants' two-handed weapons and helms' AC), [weapon specialization](#weapon-specialization),
+half-giants' two-handed weapons, helms' AC and the enemies' strongest spells), [weapon specialization](#weapon-specialization),
 [STORE and RECALL](#store-and-recall-on-the-creation-screen), and all of [expanded
 features](#expanded-features), [graphics](#graphics) and [controls](#controls) (the red ring keeps
 its switch).

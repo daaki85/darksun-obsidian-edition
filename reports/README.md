@@ -7,10 +7,11 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 ## Reviews and audits, newest first (each round's open items are taken up by the next)
 
 - [audit-2026-12-22.md](audit-2026-12-22.md): Detailed code audit, 22 December 2026
+- [docs-review-2026-12-24.md](docs-review-2026-12-24.md): Documentation review, 24 December 2026: the last before 2.22.0 (every page and picture; 50 pictures retaken)
 - [docs-review-2026-12-22.md](docs-review-2026-12-22.md): Documentation review, 22 December 2026: the docs tested (install steps, facts, 100 players' questions, cold readers)
+- [memory-pass-2026-12-22.md](memory-pass-2026-12-22.md): Memory pass, 22 December 2026 (both games, every map toured again and again)
 - [docs-review-2026-12-21.md](docs-review-2026-12-21.md): Documentation review, 21 December 2026 (mod #1157-#1241, Recompiled #275-#307)
 - [docs-review-2026-12-20.md](docs-review-2026-12-20.md): Weekly documentation review, 20 December 2026 (mod #1004-#1156)
-- [memory-pass-2026-12-22.md](memory-pass-2026-12-22.md): Memory pass, 22 December 2026 (both games, every map toured again and again)
 - [docs-review-2026-12-17.md](docs-review-2026-12-17.md): Documentation review before 2.21.6 / 0.2.6 alpha (2026-12-17)
 - [docs-review-2026-12-15-evening.md](docs-review-2026-12-15-evening.md): Docs review before 2.21.5 (15 December, evening)
 - [docs-review-2026-12-15.md](docs-review-2026-12-15.md): Documentation review, 15 December 2026 (mod #777-#861, Recompiled #174-#208; five pictures retaken)
@@ -27,7 +28,7 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 - [docs-review-2026-12-06-evening.md](docs-review-2026-12-06-evening.md): Docs review, 2026-12-06 (evening)
 - [audit-2026-12-06.md](audit-2026-12-06.md): Code and documentation audit, 6 December 2026
 - [memory-pass-2026-12-03.md](memory-pass-2026-12-03.md): Helper memory before world and NPC lighting
-- [repository-audit-2026-12-01.md](repository-audit-2026-12-01.md): Obsidian Edition repository audit
+- [repository-audit-2026-12-01.md](repository-audit-2026-12-01.md): Obsidian Edition repository audit ([every file it covered](repository-audit-2026-12-01-coverage.csv))
 - [audit-2026-12-01-before-2-20-1.md](audit-2026-12-01-before-2-20-1.md): Code and docs audit before 2.20.1 (2026-12-01)
 - [memory-pass-2026-11-29.md](memory-pass-2026-11-29.md): Helper memory pass (2026-11-29)
 - [docs-review-2026-11-29-round-six.md](docs-review-2026-11-29-round-six.md): Docs review, round six (2026-11-29)
@@ -74,6 +75,8 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 - [grey-isles-creatures/](grey-isles-creatures/README.md): The Grey Isles' creature art and talk portraits (#1052), with the approved art archive
 - [grey-isles-assets/](grey-isles-assets/README.md): Grey Isles art review: tiles, scenery, equipment and the roster of worn layers
 - [grey-isles-stats/](grey-isles-stats/README.md): Grey Isles creature ledger (AD&D second edition sources and book profiles)
+- [grey-isles-act-1-concepts/](grey-isles-act-1-concepts/README.md): The approved drawings of Act 1's maps, with [its fights and treasure](grey-isles-act-1-concepts/encounters.md)
+- [grey-isles-act-1-art/](grey-isles-act-1-art/README.md): Act 1's figures beside the stock ones, frame by frame
 - [round-7-records.md](round-7-records.md): Round 7 creature record survey (both games' RDFF fields)
 - [area-editor/](area-editor/), [round-7/](round-7/) (the follow-up's layouts and captures), [marked-ruler/](marked-ruler/),
   [issue-1097/](issue-1097/): the area editor's pictures and test layouts, for the 2026-12-17 to 12-19 play logs

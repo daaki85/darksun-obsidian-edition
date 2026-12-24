@@ -1007,7 +1007,8 @@ recipe there states how things work today.
   kinds came in: three rows from (72,46), the cahulaks (245,78), the bow (105,112).
 - The rules always on: since 2026-11-18 (`game.ALWAYS_ON`, logs/2026-11-18-fewer-switches.md) the Loader
   drops their keys as it reads settings.json, and since 2026-11-19 (logs/2026-11-19-free-dsclog-room.md)
-  DSCLOG no longer reads their bits (`held_hit` among them), so clearing one in memory changes nothing;
+  DSCLOG no longer reads their bits (`held_hit` among them), so clearing one in memory changes nothing
+  (but the saves at a level up, `ruleshi` 8, are read again since 2026-11-26);
   origin's build from before 2026-11-19 is the one that still has the game's own way.
 
 ## From the guide: Fights

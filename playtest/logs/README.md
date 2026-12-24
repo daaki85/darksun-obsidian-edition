@@ -512,7 +512,6 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-hold-person-thri-kreen.md) | Hold Person on a thri-kreen: the game's own person test (races 1-7), no save; the dice log's new line |
 | [2026-12-08](2026-12-08-spell-immunity-lines.md) | Every spell immunity in the dice log: Free Action, WIS/INT 19+, undead, Minor Globe, fire clerics, Hold Undead on the living; both games, no save |
 | [2026-12-08](2026-12-08-thri-kreen-missile-dodge.md) | The thri-kreen's missile dodge from 7th level: arrows and throws, d20 over 8, both games; its dice log line |
-| [2026-12-09](2026-12-09-ravager-restart.md) | RESTART in Wake of the Ravager's game menu: why it was missing, the patch played on the map and in a fight; SL's for comparison |
 | [2026-12-08](2026-12-08-docs-pictures-retake.md) | 22 docs pictures retaken for Cilla's outfit, the human paintings, the Loader cards' paintings and the 08:00 clock; captions changed |
 | [2026-12-08](2026-12-08-natural-attack-thac0.md) | Bite and claw THAC0 on Recompiled's wide inventory: from the Loader's party file, both games; the kit's `PT_WIDE_SHEETS` |
 | [2026-12-08](2026-12-08-scar-third-henchman.md) | Scar's third henchman left in the pens (a clone of 229), and every clone made its kind's |
@@ -520,9 +519,10 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-chitinward-spread.md) | The champions' Tohr-kreen with the Chitinward's chest only and DEX 18: AC −3 at the bout, its body Kreenfang, the chatkcha and the chest; every champion's AC; the arms and legs on the Guardian and Skycutter's kreen in the built data |
 | [2026-12-08](2026-12-08-brighter-wider-lights.md) | Brighter, wider lights at night, both games and Recompiled's wide view |
 | [2026-12-08](2026-12-08-lit-target-shots.md) | No -2 to shoot in the dark at a lit target |
-| [2026-12-09](2026-12-09-night-visibility.md) | Moonlight -1 and starlight -3 to hit at night, and no shot at an unlit target by starlight, both games; more people carrying lights |
 | [2026-12-08](2026-12-08-log-colours-retake.md) | Six docs pictures retaken for the combat log's colours (#676): the in-game panel's four (monster names #FF9A75 in the fountain's palette) and the Loader's two dice-log pictures (#FF8484); Recompiled's wide view not (no build here) |
 | [2026-12-08](2026-12-08-wide-pictures-retake.md) | Recompiled's three wide-view docs pictures retaken (the mod README's temple fight, Recompiled's arena night fight and Tyr day and night with the Eternal Light Coin) at 1920x1080, whole game pixels, for the log's colours (#676) and the brighter, wider lights (#677, recompiled #163) |
+| [2026-12-09](2026-12-09-ravager-restart.md) | RESTART in Wake of the Ravager's game menu: why it was missing, the patch played on the map and in a fight; SL's for comparison |
+| [2026-12-09](2026-12-09-night-visibility.md) | Moonlight -1 and starlight -3 to hit at night, and no shot at an unlit target by starlight, both games; more people carrying lights |
 | [2026-12-09](2026-12-09-wide-effects-read-lang.md) | No READ LANG. on the Effects screen in Recompiled's wide view (mod #684): both games wide without it and their inventories' READ, and both at 4:3 with it |
 | [2026-12-09](2026-12-09-moolite-claims.md) | moolite/darksun's three rules claims (dagger -2: Biofeedback on the target; THAC0 by hit dice: wrong; no morale roll: borne out, 162 attacks by foes at 1 HP) and DOSBox-X's own debugger over a socket |
 | [2026-12-09](2026-12-09-guard-strikes.md) | GUARD strikes an enemy that steps up again, both games; walking out of reach still draws blows |
@@ -537,20 +537,20 @@ schedules and diffs a log made or used.
 | [2026-12-12](2026-12-12-journal-new-game.md) | The Journal, the quests and the arena count in a new game, both games: the save table's copies were empty till a save |
 | [2026-12-13](2026-12-13-hair-repaint-options.md) | A hair-only repaint of five figures' paintings (not taken: the hair stays as it is), three colour options each and today's art, on both games' creation screens: only the head's box differs, and the sequel turns the golds redder in a painting than on the map figure (`paintshots.py`) |
 | [2026-12-13](2026-12-13-opening-defiler-torch.md) | The arena's opening show: Celgor the Defiler drops a torch beside his Bone Dagger, looted with T after the waves (`npclights.SL_SHOW`) |
-| [2026-12-14](2026-12-14-celgor-wins-show.md) | The opening show won by Celgor (forced): the Announcer calls the gladiators the same; a living Celgor leaves the map as the bout ends, with his gear |
-| [2026-12-14](2026-12-14-celgor-replaces-kalzith.md) | The stronger Celgor in the opening show, his win told and his walk to the party, Celgor in Kalzith's place in the pens (none if he died): both endings played from a new game to the pens; the Ashen Robe's bravery on a party member |
 | [2026-12-13](2026-12-13-recompiled-sound-levels.md) | Dark Sun Recompiled made as loud as DOSBox 0.74 (the owner's ask), both games: the same sounds within 0.02 dB RMS on both (8 of Shattered Lands', 30 of the sequel's, at the game's own volume and at full), the volume's sixteen steps to the sample, the sequel's CD music within 0.06 dB, Shattered Lands' FM music within 0.2 dB; the kit's sound tools (`soundlevels.py`, `PT_AUDIO` for the program, `playtest/sound/`) |
-| [2026-12-14](2026-12-14-new-spells-mid-game.md) | The New spells box ticked in play, in a game started with it unticked, both games (the audit's lead, Daaki's decision): in Wake of the Ravager slots with no picture, a name from the interrupt table and UNKNOWN, nothing cast and no crash; with the guard nothing changes until the next start, when the new spells are there and one is cast; Shattered Lands lists them at once, with a cast |
-| [2026-12-14](2026-12-14-music-volume-notch.md) | The music volume and DOSBox-X's notch (the audit's lead, Daaki's decision): the notch's 159 was Shattered Lands' music volume, which plays as 100 but left the music bar under two thirds after a load, its up arrow pushing the number to 106 and, with the music switched on in the menu, nine presses of the down arrow that did nothing; a save kept it for GOG's DOSBox too; with (100, 79) and the rosters put right the bar is full and the first press works, in DOSBox-X and in GOG's DOSBox; the notch follows the effects' volume alone, whatever music volume the player set; the sequel's window has no music volume bar (its first bar is MESSAGE DELAY); the three bytes, `volbytes.py`, `PT_ROSTER` |
-| [2026-12-15](2026-12-15-docs-retakes.md) | Five docs pictures retaken in the game: `celgor-wins.png` (an unforced win), `celgor-pens.png` (Celgor's own figure and face), `weapon-of-choice.png` and `creation-weapons.png` (the weapon window's crossed swords, only the specs a character can take), `options.png` (the three new labels, 706x3336); a Loader window attaches to a running DOSBox on any display |
 | [2026-12-13](2026-12-13-weapon-art.md) | Weapon panel comparison in Shattered Lands |
 | [2026-12-13](2026-12-13-ravager-weapon-art.md) | Weapon panel and first pick in Wake of the Ravager |
 | [2026-12-13](2026-12-13-sl-weapon-reflow.md) | The weapon grid after a pick in Shattered Lands |
+| [2026-12-14](2026-12-14-celgor-wins-show.md) | The opening show won by Celgor (forced): the Announcer calls the gladiators the same; a living Celgor leaves the map as the bout ends, with his gear |
+| [2026-12-14](2026-12-14-celgor-replaces-kalzith.md) | The stronger Celgor in the opening show, his win told and his walk to the party, Celgor in Kalzith's place in the pens (none if he died): both endings played from a new game to the pens; the Ashen Robe's bravery on a party member |
+| [2026-12-14](2026-12-14-new-spells-mid-game.md) | The New spells box ticked in play, in a game started with it unticked, both games (the audit's lead, Daaki's decision): in Wake of the Ravager slots with no picture, a name from the interrupt table and UNKNOWN, nothing cast and no crash; with the guard nothing changes until the next start, when the new spells are there and one is cast; Shattered Lands lists them at once, with a cast |
+| [2026-12-14](2026-12-14-music-volume-notch.md) | The music volume and DOSBox-X's notch (the audit's lead, Daaki's decision): the notch's 159 was Shattered Lands' music volume, which plays as 100 but left the music bar under two thirds after a load, its up arrow pushing the number to 106 and, with the music switched on in the menu, nine presses of the down arrow that did nothing; a save kept it for GOG's DOSBox too; with (100, 79) and the rosters put right the bar is full and the first press works, in DOSBox-X and in GOG's DOSBox; the notch follows the effects' volume alone, whatever music volume the player set; the sequel's window has no music volume bar (its first bar is MESSAGE DELAY); the three bytes, `volbytes.py`, `PT_ROSTER` |
 | [2026-12-14](2026-12-14-acid-told-once.md) | An item's save against acid told once, Wake of the Ravager |
-| [2026-12-15](2026-12-15-dwarf-halfling-saves.md) | Dwarves' and halflings' saving throws, both games |
-| [2026-12-15](2026-12-15-preserver-quirks.md) | The Preserver Engine's open quirks: the music after a fight, the creation screen, both games |
 | [2026-12-14](2026-12-14-celgor-own-figure.md) | Celgor's own figure and face (Codex's pictures, #854: pictures 3150/3151, portrait 121), shown only where the defiler is Celgor |
 | [2026-12-14](2026-12-14-celgor-show-spells.md) | Celgor's show spells (base AC 10, Spirit Armor, Stoneskin, Mirror Image; no Cloak of Bravery on the Ashen Robe) and one charge a blow |
+| [2026-12-15](2026-12-15-docs-retakes.md) | Five docs pictures retaken in the game: `celgor-wins.png` (an unforced win), `celgor-pens.png` (Celgor's own figure and face), `weapon-of-choice.png` and `creation-weapons.png` (the weapon window's crossed swords, only the specs a character can take), `options.png` (the three new labels, 706x3336); a Loader window attaches to a running DOSBox on any display |
+| [2026-12-15](2026-12-15-dwarf-halfling-saves.md) | Dwarves' and halflings' saving throws, both games |
+| [2026-12-15](2026-12-15-preserver-quirks.md) | The Preserver Engine's open quirks: the music after a fight, the creation screen, both games |
 | [2026-12-15](2026-12-15-acid-damage-source.md) | The dice log's source for the rampager's acid: a power's flat damage named as its own, not the last spell's |
 | [2026-12-15](2026-12-15-no-kalzith.md) | No Kalzith anywhere: Celgor's shop and Dinos's questions retaken, an old game's pens without a defiler |
 | [2026-12-16](2026-12-16-def-line-align.md) | AC, DEF and PSI on one line and the THAC0 row spacing, both games |
@@ -609,7 +609,6 @@ schedules and diffs a log made or used.
 | [2026-12-19](2026-12-19-loader-options-tidy.md) | The Options tab tidied (nine sections) and docs/options.png retaken; no game played |
 | [2026-12-20](2026-12-20-isles-tunnel.md) | From the Elven Slavers to the collapsed tunnel and back, night floaters, Laussa and the sage |
 | [2026-12-20](2026-12-20-isles-crossing.md) | Both ways through the Elven Slavers ridge, the rebuilt Far Sands, Cliff and Collapsed Tunnel |
-| [2026-12-21](2026-12-21-isles-act-1-polish.md) | Act 1 polish: the trapped box (the party's best disarms), water, camp, warning, deed XP; M shows no map in the tunnel |
 | [2026-12-20](2026-12-20-isles-act-1-items.md) | Act 1's moved items: the elemental's amulet, the sword in the rubble, the lotulis under the jars; a full pack loses a search's gift |
 | [2026-12-20](2026-12-20-party-weapons.md) | Party bows, javelins, shield and magical blades in both games |
 | [2026-12-20](2026-12-20-isles-messages.md) | One message per crossing at the tunnel lamps, sign and Far Sands stones |
@@ -625,10 +624,11 @@ schedules and diffs a log made or used.
 | [2026-12-20](2026-12-20-undrawn-light-night-penalty.md) | A light taken off the draw list by hand, before and after #1193, in both games (issue 1162) |
 | [2026-12-20](2026-12-20-helper-segment-room.md) | Room in both helpers' segments: six moves to the tails, old and new side by side, Whirlwind and the Effects screens in play |
 | [2026-12-20](2026-12-20-log-panel-edge-hold.md) | The combat log panel off while the map edge-scrolls (EDGE_HOLD), both games, DOSBox 0.74 and DOSBox-X |
+| [2026-12-20](2026-12-20-body-weaponry.md) | Body Weaponry's arm as a broadsword, both games: 2d4, 1d6+1 against a large foe |
+| [2026-12-21](2026-12-21-isles-act-1-polish.md) | Act 1 polish: the trapped box (the party's best disarms), water, camp, warning, deed XP; M shows no map in the tunnel |
 | [2026-12-21](2026-12-21-isles-art.md) | Act 1 runners, salt camp, survivor and three talk portraits in a private SL gallery |
 | [2026-12-21](2026-12-21-isles-landing.md) | The SL landing, harbor, docks, outpost, pens and wade lane, day and night |
 | [2026-12-21](2026-12-21-skin.md) | Party skin beside the guard in the pens and Reyhan in Tyr |
-| [2026-12-22](2026-12-22-outer-isles-relief.md) | The outer isles' maps with raised walls; switchable scenery's anchor |
 | [2026-12-21](2026-12-21-isles-people.md) | Act 1 people: Toma's tally cord to Hadra (a full pack now says so), the silt runners by day only, the Journal's Isles quests |
 | [2026-12-21](2026-12-21-start-here.md) | `startat.py`: the party put in a chosen area and square, both games, DOSBox and the recompiled program; the BAD GPL EXIT at jumps explained |
 | [2026-12-21](2026-12-21-toma-goodbye.md) | Toma's one tally cord: the full pack, the retry, and "Goodbye." with no second cord |
@@ -643,6 +643,21 @@ schedules and diffs a log made or used.
 | [2026-12-21](2026-12-21-grey-scale-transfer.md) | Grey's Scale into the sequel on every transfer path (#1254): no Loader object copy, an old save's pieces; control vs fixed, AC 2 and both pieces +2 AC 3 in Wake |
 | [2026-12-21](2026-12-21-isles-act-2-raid.md) | Act 2's night raid on the docks: six ssurran raiders once hired, the dying raider's words after the fight (a walk trigger fires mid-fight), the patriarch pays 500, flags shared between the isle and the house |
 | [2026-12-21](2026-12-21-isles-druid-and-giants.md) | Acts 3 and 4's drafts, first play on the Druid's and the giants' isles: the hedge golem missed a druid second in the party (`member` read object templates; fixed), the Druid, the cove, the gardener's flower with a full pack |
+| [2026-12-21](2026-12-21-isles-mirror-images.md) | The greater doppelgangers' mirror images (DSCLOG): Dirssa made 5 at his first turn and five blows struck them, his guards none |
+| [2026-12-21](2026-12-21-isles-night-faces.md) | Acts 3 and 4 start: two guards and a hunter by night turn into doppelgangers, Kivssan's spirit, the hall question and the tribe's song unmask the patriarch and Dirssa (65 HP each); two reveals in one talk left Dirssa half changed, a full pack lost the relic's reward, narration showed the speaker's face |
+| [2026-12-21](2026-12-21-isles-act-2-village.md) | Act 2's village and plea: the skimmer pilot, the wade lane and blackwash, the shaman's word, Dirssa's trial, the matriarch's and her daughter's plea; a death counter under `flags` crashed the map |
+| [2026-12-21](2026-12-21-isles-act-2-pens.md) | Act 2's pens: the guard's bribe, the glyph door (a switch no longer flips its picture at every look), the hold, hush money, freeing the young, the warehouse fight, the house's anger |
+| [2026-12-21](2026-12-21-isles-act-2-house.md) | Act 2's house, part 1: the gate by day and night, the patriarch's offer, the family, the captain, the halfling bell; a used thing no longer shows the last talker's face |
+| [2026-12-21](2026-12-21-editor-scenery.md) | Area editor, both games. Walk through the bars and check stall shutters at night and in the morning |
+| [2026-12-21](2026-12-21-ravager-wardens-plate.md) | The Warden's Plate in Wake of the Ravager: each piece found, taken and worn, Raenika's missing mod items, the Volcano Core by `startat.py --long` |
+| [2026-12-21](2026-12-21-isles-act-1-balance.md) | Act 1's fights at levels 5 to 10: the outdoor fights and wall-walkers fall in 1 to 3 rounds; the earth elemental beats a party with no +2 weapon |
+| [2026-12-21](2026-12-21-attack-stops-the-game.md) | Wake of the Ravager stops answering after a click with the sword pointer, on Dark Sun Recompiled |
+| [2026-12-21](2026-12-21-curse-ruins.md) | The curse ruins (area 12) walked at night |
+| [2026-12-21](2026-12-21-druids-isle.md) | The Druid's Isle (area 25) walked |
+| [2026-12-21](2026-12-21-fear-maze.md) | The fear maze (area 21) walked |
+| [2026-12-21](2026-12-21-giants-isle.md) | The giants' isle (area 37) walked |
+| [2026-12-21](2026-12-21-outer-pictures.md) | The outer isles' new pictures in a test room on area 25 |
+| [2026-12-22](2026-12-22-outer-isles-relief.md) | The outer isles' maps with raised walls; switchable scenery's anchor |
 | [2026-12-22](2026-12-22-isles-ruins-and-maze.md) | Acts 3 and 4's drafts in the ruins and the maze: the saved numbers ran out (a search now takes a bit), the masks, the black door at starlight, the mirror, the ruler's true form and `gone`, the pilot's two-hour wait |
 | [2026-12-22](2026-12-22-isles-helm-and-talks.md) | Grey Isles: the maze's second wrong turn, the giants' boulder and guards, the helm's enchanting at the Druid's stones, and some of the reworded talks |
 | [2026-12-22](2026-12-22-stock-scenes.md) | A layout's own questions and scenes in the games' stock scripts: Laussa, the last battle, Reyhan; a call to another script clears a talk's locals; the village sinkhole |
@@ -657,13 +672,115 @@ schedules and diffs a log made or used.
 | [2026-12-22](2026-12-22-isles-ground-textures.md) | The outer isles on the game's own grass, earth, basalt and sand |
 | [2026-12-22](2026-12-22-isles-laussa-last-battle.md) | Laussa's news of the Isles (the young, Kivssan, the hush money and her cold shoulder) and the Isles war band in the last battle; her Ssovan menu loops in area 10 |
 | [2026-12-22](2026-12-22-isles-content-additions.md) | Grey Isles: the added sounds, first words, helpers, returning foes and trader; living foes no longer doubled |
-| [2026-12-21](2026-12-21-isles-mirror-images.md) | The greater doppelgangers' mirror images (DSCLOG): Dirssa made 5 at his first turn and five blows struck them, his guards none |
-| [2026-12-21](2026-12-21-isles-night-faces.md) | Acts 3 and 4 start: two guards and a hunter by night turn into doppelgangers, Kivssan's spirit, the hall question and the tribe's song unmask the patriarch and Dirssa (65 HP each); two reveals in one talk left Dirssa half changed, a full pack lost the relic's reward, narration showed the speaker's face |
-| [2026-12-21](2026-12-21-isles-act-2-village.md) | Act 2's village and plea: the skimmer pilot, the wade lane and blackwash, the shaman's word, Dirssa's trial, the matriarch's and her daughter's plea; a death counter under `flags` crashed the map |
-| [2026-12-21](2026-12-21-isles-act-2-pens.md) | Act 2's pens: the guard's bribe, the glyph door (a switch no longer flips its picture at every look), the hold, hush money, freeing the young, the warehouse fight, the house's anger |
-| [2026-12-21](2026-12-21-isles-act-2-house.md) | Act 2's house, part 1: the gate by day and night, the patriarch's offer, the family, the captain, the halfling bell; a used thing no longer shows the last talker's face |
-| [2026-12-21](2026-12-21-editor-scenery.md) | Area editor, both games. Walk through the bars and check stall shutters at night and in the morning |
-| [2026-12-21](2026-12-21-ravager-wardens-plate.md) | The Warden's Plate in Wake of the Ravager: each piece found, taken and worn, Raenika's missing mod items, the Volcano Core by `startat.py --long` |
+| [2026-12-22](2026-12-22-hunters-after-dark.md) | Hunters after dark: 32 arrivals on two wilderness maps, foes on 11 of 16 at night and 5 of 16 by day, rampagers at night only |
+| [2026-12-22](2026-12-22-arant-night-guards.md) | Arant's camp by night: two on watch, twelve back by day, a night raid with four foes, nobody back after it |
+| [2026-12-22](2026-12-22-druids-isle-layout.md) | The Druid's isle's new layout: seen by day and at 23:00, the maze walked both sides of the clearing |
+| [2026-12-22](2026-12-22-giants-isle-layout.md) | The giants' isle's new layout: seen by day and at 23:00, the causeway's warning and fight, the chief's talk |
+| [2026-12-22](2026-12-22-curse-ruins-layout.md) | The curse ruins' new layout: seen by day and at 23:00, the west yard's ambush set off; raised scenery pieces that vanish |
+| [2026-12-22](2026-12-22-fear-maze-layout.md) | The fear maze's new layout: walked from the stair to the court, two ambushes, the prisoner, the great glass opened; switched pictures need both frames |
+| [2026-12-22](2026-12-22-tribe-village-layout.md) | The Grey Isles' tribe village on the game's own cliffs and ground: the landing, the huts, the chief's seat and the shaman's fire, by day and at 23:00 |
+| [2026-12-22](2026-12-22-merchants-isle-layout.md) | Merchants' Isle's new layout: the market, the pier, the night raid and the raider's last words; the view follows the pointer after a `startat.py` |
+| [2026-12-22](2026-12-22-feyrs-in-tyr.md) | Feyrs in Tyr's streets: three streets, a pack a night, the bite's fear, sunlight; a freeze of the game's own keyboard code found |
+| [2026-12-22](2026-12-22-ravager-area-shade.md) | Wake of the Ravager's shade after a move to another area: the last area's colours before, right at the first drawing after, on five areas; Shattered Lands not affected |
+| [2026-12-22](2026-12-22-two-keys-freeze.md) | Two keys pressed close together stop either game for good; the guard mended, with a control |
+| [2026-12-22](2026-12-22-elven-evenings.md) | Elven evenings at the caravan and in Shadow Square: dance, dice, moon reading, night shop, dawn, a fight, save and load; the sequel's room for people found |
+| [2026-12-22](2026-12-22-outfit-pixels.md) | Stray and missing pixels in the class outfits repaired, and one long cape for the Druids: single pictures of an outfit held on the party in both games, before and after (`outfitpose.py`) |
+| [2026-12-22](2026-12-22-borrowed-fixtures.md) | Torches, wells, fires, shutters and chests of one game on a map of the other: lit, put out, drunk from, opened; candles that are out no longer light the ground |
+| [2026-12-22](2026-12-22-walls-and-scatter.md) | The area editor's drawn rooms, brick walls and scattered pieces, walked in both games; a way out through the south walls found and closed |
+| [2026-12-22](2026-12-22-isles-last-touches.md) | The giants' isle's cove, the village's shallows and the loosened groups in the ruins, the maze and the village: walked, fought and seen by day and at 23:00; hidden walls on the cove's shore found and opened |
+| [2026-12-22](2026-12-22-kank-giants-heir.md) | The kank as an ant, the giants' side walk, their chief and the heir's bed, in both games |
+| [2026-12-22](2026-12-22-arena-new-creatures.md) | Our creatures in the arena: the silt runner pair beaten on the second trip, a random wave with a Floater, all eight in a test fight; any visit's fight reached in under two minutes |
+| [2026-12-22](2026-12-22-draj-way-in.md) | The way into Draj after the last battle: the serf, the sewers' pipe, the exits, the quiet arena |
+| [2026-12-22](2026-12-22-draj-market.md) | Draj's market by day and by night: its people, shops, guards and their alarm |
+| [2026-12-22](2026-12-22-draj-pens-villa-pyramid.md) | Draj's old slave pens after the war, the villa of House Tsalaxa and the king's pyramid |
+| [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
+| [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
+| [2026-12-22](2026-12-22-bare-npc-gear.md) | Gear for people who had none, both games: who holds what, and the wild muls' cahulaks |
+| [2026-12-22](2026-12-22-isles-people-gear.md) | The Grey Isles foes geared: the Far Sands raid fought by Computer Control, the runners clawing and biting, the leader sword and shield, the spearmen polearms; the javelin looted |
+| [2026-12-22](2026-12-22-isles-item-moves.md) | Greenbright in an old grave, the Boots of Speed in the maze's trapped chest, Headsman in the house captain's hands; a find's false "You can't carry any more!" fixed |
+| [2026-12-22](2026-12-22-cloak-of-displacement.md) | The Cloak of Displacement on the party, the fear maze's ruler and in the sequel: the first attack misses, a natural 20 too; the giants' chief struck, and all seven others join him |
+| [2026-12-22](2026-12-22-kurzak-weapons.md) | Kurzak, bribed, sells another weapon for a broken one; a talk menu shows ten replies at most |
+| [2026-12-22](2026-12-22-celgor-dagger-figure.md) | Celgor's own figure in the opening show, drawn with a dagger |
+| [2026-12-22](2026-12-22-act-2-map-relief.md) | Act 2's maps (16, 24, 36) and the tunnel (22) with shade and fuller ground |
+| [2026-12-22](2026-12-22-draj-maps.md) | Draj: the old maps with the war won, and the three staged ones |
+| [2026-12-22](2026-12-22-figures-on-film.md) | The 35 redrawn Isles figures filmed in both games |
+| [2026-12-22](2026-12-22-isles-acts-3-4-new-maps.md) | Acts 3 and 4 of the Grey Isles on the maps of 25, 37, 12 and 21 |
+| [2026-12-22](2026-12-22-isles-ship-acts-2-4.md) | Acts 2 to 4 on the Loader's own build, before they shipped |
+| [2026-12-22](2026-12-22-docs-pictures-last.md) | The docs review's last part: 143 pictures opened, 14 retaken in the game or the Loader, two new ones of the Grey Isles; Celgor in the wrong figure in the opening show |
+| [2026-12-22](2026-12-22-wide-pictures-last.md) | The last eight pictures: the wide inventories and creation panels, Recompiled's arena and Tyr, Armor's charges and the backstab |
+| [2026-12-22](2026-12-22-kurzak-door-leaves.md) | Kurzak's door: the repair needs each leaf once, not two of one |
+| [2026-12-22](2026-12-22-terror-blade.md) | The Terror Blade does 1d4 in both games: how an item type's shots, sides and dice are read |
+| [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
+| [2026-12-22](2026-12-22-continual-lanterns.md) | The Lanterns of Continual Light and Darkness in both games: the false patriarch's dark, Solurnis's, the keeper's box; stripes from the VGA's 256-colour bit |
+| [2026-12-22](2026-12-22-chitinward-lower-plus.md) | The Chitinward without a plus in Shattered Lands and +1 in Wake of the Ravager, old saves too |
+| [2026-12-22](2026-12-22-vendor-magic.md) | The vendors' six magic items in both games: two cloaks, a ring, a manual anyone can read, an obsidian dagger and a maca |
+| [2026-12-23](2026-12-23-draj-endings.md) | Draj's endings: the grate's three ways home, Teaquetzl after it, the templar robes, the obelisk and Llod's Rod |
+| [2026-12-23](2026-12-23-draj-side-by-side.md) | Draj from end to end by three parties side by side: how hard each fight is before and after the change, a dozen faults, a freeze from scrolling the view. Then a party that casts, and parties of three and two: a dropped member the Loader still counted |
+| [2026-12-23](2026-12-23-isles-award-lines.md) | The Grey Isles' four award lines played with a level-up due, before and after taking off their lone "Goodbye." (PR 1378) and with the click-wait (PR 1380): the words stay up in every case |
+| [2026-12-23](2026-12-23-leftover-items.md) | Uses for the Dreaming Eye, the Sword Blank, a skull and Degula's Tear; TAKE counts an item by its +2; a layout's ninth answer leaves the map out |
+| [2026-12-23](2026-12-23-audit-fixes-played.md) | The code audit's last fixes in the games: an older save on a changed map, the large slig, Reverse Winds, Turn Undead's fear |
+| [2026-12-23](2026-12-23-effect-names-room.md) | The new spells' effect names in Wake, which the game wrote over with the monsters' powers left to use: the EFFECTS screen before and after |
+| [2026-12-23](2026-12-23-items-in-the-editor.md) | The mod's items and people on a map of the area editor's: given, asked for, taken, in a chest and a shop, both games |
+| [2026-12-23](2026-12-23-faces-sounds-festivals.md) | The area editor's faces, sounds, search boxes and `if festival`, both games |
+| [2026-12-23](2026-12-23-map-numbers-to-98.md) | Talk, shops, chests, fights, rest and saves on map numbers past the games' own, both games, DOSBox and Recompiled; a save's time with up to 47 maps visited |
+| [2026-12-23](2026-12-23-map-lights-music-sky.md) | Torches, the maps' music, and Wake's sky, night flags and added question, from the area editor, in both games |
+| [2026-12-23](2026-12-23-map-town-houses.md) | Houses, doorways, floors and a street drawn in the area editor, walked in both games |
+| [2026-12-23](2026-12-23-map-journal-quests.md) | A map's own quest on the Journal tab: open, counted and finished, both games |
+| [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |
+| [2026-12-23](2026-12-23-drawn-doors.md) | A door and a trigger drawn in the area editor, walked in both games |
+| [2026-12-23](2026-12-23-test-from-here-first-step.md) | Test from here starts on the first step whichever member leads, both games |
+| [2026-12-23](2026-12-23-alagorn-stories.md) | Alagorn's new stories and the named items' box texts |
+| [2026-12-23](2026-12-23-item-icons.md) | Codex's item icons in both games' packs, and Alagorn's 67 stories as reworded |
+| [2026-12-23](2026-12-23-weapons-in-hand.md) | The party's weapons in the hand while walking and fighting, before and after in both games; the walk no slower |
+| [2026-12-23](2026-12-23-creature-spells.md) | Creatures casting spells picked in the area editor, the mod's own among them, in both games; Harm in Shattered Lands mended |
+| [2026-12-23](2026-12-23-three-original-faults.md) | A full list of timed effects, seven answering spells at once and the spell sign on an item's box, before and after in both games |
+| [2026-12-23](2026-12-23-flesh-to-stone.md) | Flesh to Stone holds a foe and Stone to Flesh frees a member in Wake; Prismatic Wall and Sphere layer by layer: stone from one layer only, and a save against the poison counts |
+| [2026-12-23](2026-12-23-prismatic-spray.md) | Prismatic Spray with its seven rays in Wake, cast by Ar'Anda and by the Lord Warrior; stone and insanity after the fight; the last battle played out |
+| [2026-12-23](2026-12-23-enemy-strong-spells.md) | The strongest spells of the games' own enemies, with the Options tab's box off and on, both games |
+| [2026-12-23](2026-12-23-fight-freezes.md) | A computer-run archer with no arrows, the view scrolled in a foe's turn, and questions in the middle of a fight, both games |
+| [2026-12-23](2026-12-23-more-map-numbers.md) | Map numbers up to 98 in both games, tried with a throwaway build: doors, saves, a save with all 98 maps, maps taken away, two maps on one number |
+| [2026-12-23](2026-12-23-story-memory.md) | Story flags and counters in the scripts' long numbers: 416 more facts in Shattered Lands, 64 in Wake; saves, older saves, the party's transfer |
+| [2026-12-23](2026-12-23-messengers.md) | The four messengers and their letters in Shattered Lands: each meeting, the ways past the fourth, reading from the pack |
+| [2026-12-23](2026-12-23-draj-jaguar.md) | Draj's new jaguar on film in both games: 24 of its 26 pictures pixel for pixel, its fight and what it gives |
+| [2026-12-23](2026-12-23-armor-yellow-flecks.md) | Yellow on bone, ring and studded armor, before and after in both games; a member's figure, race and class set by hand |
+| [2026-12-23](2026-12-23-caught-thief.md) | A thief caught picking a pocket is attacked, and hides in shadows first at night, both games; the Trustee's own pick, a Grey Isles village |
+| [2026-12-23](2026-12-23-count-kalkin-figure.md) | Count Kalkin's figure in both games: which of his pictures the game drew, pixel by pixel |
+| [2026-12-23](2026-12-23-draj-people-figures.md) | The figures of Draj's six other people in both games, pixel by pixel; an old DOSBox window over the new one; few steady teals, plums and blues in Wake |
+| [2026-12-23](2026-12-23-still-ground.md) | Ground that brightened and dimmed all at once, filmed before and after on two Isles maps, the Far Sands and two of the game's own areas, at noon and at 8 in the morning |
+| [2026-12-23](2026-12-23-draj-opens.md) | Draj before it opens to players: Pehtucl met again, paid, refused and frightened; the walk in by the sewers and out again; the golem, the high templar's Blur, a guard struck; the same on Dark Sun Recompiled |
+| [2026-12-23](2026-12-23-draj-kalkin.md) | Count Kalkin, Kurzak and the unsent letter in Draj: each way the letter can go, thefts and failed thefts, the two men in one cell, the scrolls given back, the spare bed |
+| [2026-12-23](2026-12-23-map-shadows.md) | The shadows on ten Grey Isles maps and Draj's three, before and after, whole maps from the running game; the 240 ground pictures a map may have |
+| [2026-12-23](2026-12-23-new-area-finds.md) | The 97 small finds on the Grey Isles' and Draj's maps, each opened; a cupboard that could be carried off; a skeleton behind a wall's edge; "Failed to open window" after a jump in memory |
+| [2026-12-23](2026-12-23-draj-pink-flash.md) | The pink flash on arriving in Draj, filmed before and after in both games and Recompiled, on foot and by jumps to 16 arrivals; the museum's portal kept moving |
+| [2026-12-23](2026-12-23-portraits-draj-isles.md) | The new portraits of Draj and the Isles, seen in talks |
+| [2026-12-23](2026-12-23-ravager-wall-shade.md) | The walls' shade in Wake of the Ravager redrawn: before and after in Tyr, the ruins, the keep, the tents and the roost, the floors with a line of shade of their own, and pixel for pixel against the area editor |
+| [2026-12-23](2026-12-23-isles-cell-guard-pilot.md) | The Grey Isles' maze cell guard with empty hands and the Skimmer Pilot as a mul pilot, seen in the game (PR 1445) |
+| [2026-12-23](2026-12-23-skimmer-trips.md) | The silt skimmer's ride between the Grey Isles: a whole trip from the Old Pilot's talk, all five landings, a save on the way, the silt measured in the wide view, and its size beside the wagon train |
+| [2026-12-23](2026-12-23-two-handed-arms.md) | Two-handed weapons with the holding arm whole, before and after in both games: gladiators, Zeefram, Draxans, the party walking and striking, Templars with a shield |
+| [2026-12-23](2026-12-23-draj-story-order.md) | Draj in another order: Kalkin and a full pack, Ylakez met after the basin, talks left early; before and after (issues #1451, #1452, #1455, #1457) |
+| [2026-12-23](2026-12-23-writing-review-lines.md) | Lines whose conditions changed in Draj and the Isles, each seen with its story bits set; the captive with the answers who found no room (issues #1464, #1465) |
+| [2026-12-23](2026-12-23-isles-quest-order.md) | Five Isles quests that broke when things happened in another order (issues 1453, 1454, 1456, 1458, 1459), before and after |
+| [2026-12-23](2026-12-23-release-review-fixes.md) | A party moved to Wake of the Ravager, Spiritual Hammer for a dual-classed human, an area test cut short |
+| [2026-12-23](2026-12-23-hadra-talk-shape.md) | Hadra's new talk on every road: the job refused and taken up again, news without proof, her money taken or left, Toma killed (issues 1488, 1491) |
+| [2026-12-23](2026-12-23-night-lights.md) | Lamps, torches and carried lights at night in Shattered Lands, dark since the creatures' own spells came in and lit again |
+| [2026-12-24](2026-12-24-draj-deaths.md) | Draj's people killed one by one: who comes back, who speaks of them, which deaths the game notices (issues #1489, #1490) |
+| [2026-12-24](2026-12-24-isles-quest-deaths.md) | Isles people a quest needs, killed: Dirssa and the relic, the Ruler in disguise, the old gardener killed, the bloom cut and the cure brewed (issues 1483, 1484, 1492) |
+| [2026-12-24](2026-12-24-fire-weapon-deaths.md) | A last foe killed by a weapon that casts Produce Fire, in both games: its death counts for quests, its experience comes once |
+| [2026-12-24](2026-12-24-kurzak-stone-pick.md) | Kurzak takes the broken weapon from a party that also has stone picks; the two sent into Wake of the Ravager |
+| [2026-12-24](2026-12-24-draj-rest-and-drain.md) | Every place to rest in Draj; the first "Yes" at the way out of the sewers; Wake of the Ravager's manual question |
+| [2026-12-24](2026-12-24-dual-class-fixups.md) | A human changes class to preserver: the overlay manager's fixups, 2.21.7 beside the new build |
+| [2026-12-24](2026-12-24-patriarch-talk.md) | The Patriarch of House Tsalaxa's new talk on every road: his thousand refused and taken after all, the bargain at 650 and overplayed, the hint about the floor, the cages opened, the young dead, the unmasking |
+| [2026-12-24](2026-12-24-matriarch-talk.md) | The Matriarch's new talk on every road: the Druid named, help refused and asked for again, a price, the hall, her son cured, the pact |
+| [2026-12-24](2026-12-24-pilot-talk.md) | The Old Pilot's new talk on the four isles: his questions, called a thief and sorry for it, the boy aboard and home, the lady's family killed, the rides |
+| [2026-12-24](2026-12-24-druid-talk.md) | The Druid of the isles lets himself be questioned: the news of his son told, hidden or sold, the flower refused and taken up again, the boy home, and the boy killed |
+| [2026-12-24](2026-12-24-bartender-talk.md) | The bartender of Draj's new talk on every road: rumors, a name for a jar or a threat, his way back, Cuetzal by night without Ylakez |
+| [2026-12-24](2026-12-24-craftsmen-talk.md) | The Weaver, the Dyer and the Potter of Draj asked about their trades, in every state of the story |
+| [2026-12-24](2026-12-24-six-talks-third-look.md) | The Druid sends a party that knows nothing of his son back to ask, and hears that the boy's mother is dead; the patriarch with the Druid dead |
+| [2026-12-24](2026-12-24-six-talks-second-play.md) | The six new talks in one build, played a second time: the people killed in every order, the dead pilot's chart, the lamps without the Watcher, the gate |
+| [2026-12-24](2026-12-24-cloak-opening-blow.md) | The Cloak of Displacement when a blow opens the fight, both games; a shop's prices over 32,767 (issues #1510, #1511) |
+| [2026-12-24](2026-12-24-night-folk-arrive.md) | Night falls and day breaks with the party in the tribe's village and Draj's market: the night's people come on the lanes, the day's go (issue 1512) |
+| [2026-12-24](2026-12-24-long-talk-menus.md) | Talk menus of 14 lines or more, both games |
+| [2026-12-24](2026-12-24-docs-pictures-retake.md) | The docs' pictures retaken before 2.22.0, both games and Dark Sun Recompiled; new ones of Draj, the skimmer and the Lantern of Continual Light |
 
 ## files/
 
@@ -850,117 +967,3 @@ schedules and diffs a log made or used.
 | [2026-12-20-helper-room-equiv-rav.py](files/2026-12-20-helper-room-equiv-rav.py) | [The same](2026-12-20-helper-segment-room.md): DSCLOG2's WC_ARCHER, PSI_ASK, TOME_READ and EF_KIND_TEXT, old against new |
 | [2026-12-20-helper-room-setspec.py](files/2026-12-20-helper-room-setspec.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's members' weapon specs written in the packed form (memory only) |
 | [2026-12-20-helper-room-ravrules.py](files/2026-12-20-helper-room-ravrules.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's DSCLOG2 rules word read, or bits set (memory only) |
-| [2026-12-21](2026-12-21-isles-act-1-balance.md) | Act 1's fights at levels 5 to 10: the outdoor fights and wall-walkers fall in 1 to 3 rounds; the earth elemental beats a party with no +2 weapon |
-| [2026-12-21](2026-12-21-attack-stops-the-game.md) | Wake of the Ravager stops answering after a click with the sword pointer, on Dark Sun Recompiled |
-| [2026-12-21](2026-12-21-curse-ruins.md) | The curse ruins (area 12) walked at night |
-| [2026-12-21](2026-12-21-druids-isle.md) | The Druid's Isle (area 25) walked |
-| [2026-12-21](2026-12-21-fear-maze.md) | The fear maze (area 21) walked |
-| [2026-12-21](2026-12-21-giants-isle.md) | The giants' isle (area 37) walked |
-| [2026-12-21](2026-12-21-outer-pictures.md) | The outer isles' new pictures in a test room on area 25 |
-| [2026-12-22](2026-12-22-hunters-after-dark.md) | Hunters after dark: 32 arrivals on two wilderness maps, foes on 11 of 16 at night and 5 of 16 by day, rampagers at night only |
-| [2026-12-22](2026-12-22-arant-night-guards.md) | Arant's camp by night: two on watch, twelve back by day, a night raid with four foes, nobody back after it |
-| [2026-12-22](2026-12-22-druids-isle-layout.md) | The Druid's isle's new layout: seen by day and at 23:00, the maze walked both sides of the clearing |
-| [2026-12-22](2026-12-22-giants-isle-layout.md) | The giants' isle's new layout: seen by day and at 23:00, the causeway's warning and fight, the chief's talk |
-| [2026-12-22](2026-12-22-curse-ruins-layout.md) | The curse ruins' new layout: seen by day and at 23:00, the west yard's ambush set off; raised scenery pieces that vanish |
-| [2026-12-22](2026-12-22-fear-maze-layout.md) | The fear maze's new layout: walked from the stair to the court, two ambushes, the prisoner, the great glass opened; switched pictures need both frames |
-| [2026-12-22](2026-12-22-tribe-village-layout.md) | The Grey Isles' tribe village on the game's own cliffs and ground: the landing, the huts, the chief's seat and the shaman's fire, by day and at 23:00 |
-| [2026-12-22](2026-12-22-merchants-isle-layout.md) | Merchants' Isle's new layout: the market, the pier, the night raid and the raider's last words; the view follows the pointer after a `startat.py` |
-| [2026-12-22](2026-12-22-feyrs-in-tyr.md) | Feyrs in Tyr's streets: three streets, a pack a night, the bite's fear, sunlight; a freeze of the game's own keyboard code found |
-| [2026-12-22](2026-12-22-ravager-area-shade.md) | Wake of the Ravager's shade after a move to another area: the last area's colours before, right at the first drawing after, on five areas; Shattered Lands not affected |
-| [2026-12-22](2026-12-22-two-keys-freeze.md) | Two keys pressed close together stop either game for good; the guard mended, with a control |
-| [2026-12-22](2026-12-22-elven-evenings.md) | Elven evenings at the caravan and in Shadow Square: dance, dice, moon reading, night shop, dawn, a fight, save and load; the sequel's room for people found |
-| [2026-12-22](2026-12-22-outfit-pixels.md) | Stray and missing pixels in the class outfits repaired, and one long cape for the Druids: single pictures of an outfit held on the party in both games, before and after (`outfitpose.py`) |
-| [2026-12-22](2026-12-22-borrowed-fixtures.md) | Torches, wells, fires, shutters and chests of one game on a map of the other: lit, put out, drunk from, opened; candles that are out no longer light the ground |
-| [2026-12-22](2026-12-22-walls-and-scatter.md) | The area editor's drawn rooms, brick walls and scattered pieces, walked in both games; a way out through the south walls found and closed |
-| [2026-12-22](2026-12-22-isles-last-touches.md) | The giants' isle's cove, the village's shallows and the loosened groups in the ruins, the maze and the village: walked, fought and seen by day and at 23:00; hidden walls on the cove's shore found and opened |
-| [2026-12-22](2026-12-22-kank-giants-heir.md) | The kank as an ant, the giants' side walk, their chief and the heir's bed, in both games |
-| [2026-12-22](2026-12-22-arena-new-creatures.md) | Our creatures in the arena: the silt runner pair beaten on the second trip, a random wave with a Floater, all eight in a test fight; any visit's fight reached in under two minutes |
-| [2026-12-22](2026-12-22-draj-way-in.md) | The way into Draj after the last battle: the serf, the sewers' pipe, the exits, the quiet arena |
-| [2026-12-22](2026-12-22-draj-market.md) | Draj's market by day and by night: its people, shops, guards and their alarm |
-| [2026-12-22](2026-12-22-draj-pens-villa-pyramid.md) | Draj's old slave pens after the war, the villa of House Tsalaxa and the king's pyramid |
-| [2026-12-23](2026-12-23-draj-endings.md) | Draj's endings: the grate's three ways home, Teaquetzl after it, the templar robes, the obelisk and Llod's Rod |
-| [2026-12-23](2026-12-23-draj-side-by-side.md) | Draj from end to end by three parties side by side: how hard each fight is before and after the change, a dozen faults, a freeze from scrolling the view. Then a party that casts, and parties of three and two: a dropped member the Loader still counted |
-| [2026-12-22](2026-12-22-memory-pass.md) | The memory of both games over rounds of every map, in DOSBox and Recompiled; which maps open with a talk, a fight or an eruption |
-| [2026-12-22](2026-12-22-toma-bed.md) | Sick Toma on his hide and the heir in bed: they toss and turn in both games and no longer float; Toma talks |
-| [2026-12-22](2026-12-22-bare-npc-gear.md) | Gear for people who had none, both games: who holds what, and the wild muls' cahulaks |
-| [2026-12-22](2026-12-22-isles-people-gear.md) | The Grey Isles foes geared: the Far Sands raid fought by Computer Control, the runners clawing and biting, the leader sword and shield, the spearmen polearms; the javelin looted |
-| [2026-12-22](2026-12-22-isles-item-moves.md) | Greenbright in an old grave, the Boots of Speed in the maze's trapped chest, Headsman in the house captain's hands; a find's false "You can't carry any more!" fixed |
-| [2026-12-22](2026-12-22-cloak-of-displacement.md) | The Cloak of Displacement on the party, the fear maze's ruler and in the sequel: the first attack misses, a natural 20 too; the giants' chief struck, and all seven others join him |
-| [2026-12-23](2026-12-23-isles-award-lines.md) | The Grey Isles' four award lines played with a level-up due, before and after taking off their lone "Goodbye." (PR 1378) and with the click-wait (PR 1380): the words stay up in every case |
-| [2026-12-23](2026-12-23-leftover-items.md) | Uses for the Dreaming Eye, the Sword Blank, a skull and Degula's Tear; TAKE counts an item by its +2; a layout's ninth answer leaves the map out |
-| [2026-12-22](2026-12-22-kurzak-weapons.md) | Kurzak, bribed, sells another weapon for a broken one; a talk menu shows ten replies at most |
-| [2026-12-22](2026-12-22-celgor-dagger-figure.md) | Celgor's own figure in the opening show, drawn with a dagger |
-| [2026-12-22](2026-12-22-act-2-map-relief.md) | Act 2's maps (16, 24, 36) and the tunnel (22) with shade and fuller ground |
-| [2026-12-22](2026-12-22-draj-maps.md) | Draj: the old maps with the war won, and the three staged ones |
-| [2026-12-22](2026-12-22-figures-on-film.md) | The 35 redrawn Isles figures filmed in both games |
-| [2026-12-22](2026-12-22-isles-acts-3-4-new-maps.md) | Acts 3 and 4 of the Grey Isles on the maps of 25, 37, 12 and 21 |
-| [2026-12-22](2026-12-22-isles-ship-acts-2-4.md) | Acts 2 to 4 on the Loader's own build, before they shipped |
-| [2026-12-22](2026-12-22-docs-pictures-last.md) | The docs review's last part: 143 pictures opened, 14 retaken in the game or the Loader, two new ones of the Grey Isles; Celgor in the wrong figure in the opening show |
-| [2026-12-22](2026-12-22-wide-pictures-last.md) | The last eight pictures: the wide inventories and creation panels, Recompiled's arena and Tyr, Armor's charges and the backstab |
-| [2026-12-22](2026-12-22-kurzak-door-leaves.md) | Kurzak's door: the repair needs each leaf once, not two of one |
-| [2026-12-22](2026-12-22-terror-blade.md) | The Terror Blade does 1d4 in both games: how an item type's shots, sides and dice are read |
-| [2026-12-22](2026-12-22-code-audit-colours.md) | The code audit's fixes before and after in both games: shields, staffs, moss, the Cloud Helm; a shadow change taken back |
-| [2026-12-22](2026-12-22-continual-lanterns.md) | The Lanterns of Continual Light and Darkness in both games: the false patriarch's dark, Solurnis's, the keeper's box; stripes from the VGA's 256-colour bit |
-| [2026-12-22](2026-12-22-chitinward-lower-plus.md) | The Chitinward without a plus in Shattered Lands and +1 in Wake of the Ravager, old saves too |
-| [2026-12-22](2026-12-22-vendor-magic.md) | The vendors' six magic items in both games: two cloaks, a ring, a manual anyone can read, an obsidian dagger and a maca |
-| [2026-12-23](2026-12-23-audit-fixes-played.md) | The code audit's last fixes in the games: an older save on a changed map, the large slig, Reverse Winds, Turn Undead's fear |
-| [2026-12-23](2026-12-23-effect-names-room.md) | The new spells' effect names in Wake, which the game wrote over with the monsters' powers left to use: the EFFECTS screen before and after |
-| [2026-12-23](2026-12-23-items-in-the-editor.md) | The mod's items and people on a map of the area editor's: given, asked for, taken, in a chest and a shop, both games |
-| [2026-12-23](2026-12-23-faces-sounds-festivals.md) | The area editor's faces, sounds, search boxes and `if festival`, both games |
-| [2026-12-23](2026-12-23-map-numbers-to-98.md) | Talk, shops, chests, fights, rest and saves on map numbers past the games' own, both games, DOSBox and Recompiled; a save's time with up to 47 maps visited |
-| [2026-12-23](2026-12-23-map-lights-music-sky.md) | Torches, the maps' music, and Wake's sky, night flags and added question, from the area editor, in both games |
-| [2026-12-23](2026-12-23-map-town-houses.md) | Houses, doorways, floors and a street drawn in the area editor, walked in both games |
-| [2026-12-23](2026-12-23-map-journal-quests.md) | A map's own quest on the Journal tab: open, counted and finished, both games |
-| [2026-12-23](2026-12-23-empty-quiver-label.md) | A bow with a stack of no arrows: Shattered Lands says "Out of ammo", Wake of the Ravager still shoots; the chance to hit follows each |
-| [2026-12-23](2026-12-23-drawn-doors.md) | A door and a trigger drawn in the area editor, walked in both games |
-| [2026-12-23](2026-12-23-test-from-here-first-step.md) | Test from here starts on the first step whichever member leads, both games |
-| [2026-12-23](2026-12-23-alagorn-stories.md) | Alagorn's new stories and the named items' box texts |
-| [2026-12-23](2026-12-23-item-icons.md) | Codex's item icons in both games' packs, and Alagorn's 67 stories as reworded |
-| [2026-12-23](2026-12-23-weapons-in-hand.md) | The party's weapons in the hand while walking and fighting, before and after in both games; the walk no slower |
-| [2026-12-23](2026-12-23-creature-spells.md) | Creatures casting spells picked in the area editor, the mod's own among them, in both games; Harm in Shattered Lands mended |
-| [2026-12-23](2026-12-23-three-original-faults.md) | A full list of timed effects, seven answering spells at once and the spell sign on an item's box, before and after in both games |
-| [2026-12-23](2026-12-23-flesh-to-stone.md) | Flesh to Stone holds a foe and Stone to Flesh frees a member in Wake; Prismatic Wall and Sphere layer by layer: stone from one layer only, and a save against the poison counts |
-| [2026-12-23](2026-12-23-prismatic-spray.md) | Prismatic Spray with its seven rays in Wake, cast by Ar'Anda and by the Lord Warrior; stone and insanity after the fight; the last battle played out |
-| [2026-12-23](2026-12-23-enemy-strong-spells.md) | The strongest spells of the games' own enemies, with the Options tab's box off and on, both games |
-| [2026-12-23](2026-12-23-fight-freezes.md) | A computer-run archer with no arrows, the view scrolled in a foe's turn, and questions in the middle of a fight, both games |
-| [2026-12-23](2026-12-23-more-map-numbers.md) | Map numbers up to 98 in both games, tried with a throwaway build: doors, saves, a save with all 98 maps, maps taken away, two maps on one number |
-| [2026-12-23](2026-12-23-story-memory.md) | Story flags and counters in the scripts' long numbers: 416 more facts in Shattered Lands, 64 in Wake; saves, older saves, the party's transfer |
-| [2026-12-23](2026-12-23-messengers.md) | The four messengers and their letters in Shattered Lands: each meeting, the ways past the fourth, reading from the pack |
-| [2026-12-23](2026-12-23-draj-jaguar.md) | Draj's new jaguar on film in both games: 24 of its 26 pictures pixel for pixel, its fight and what it gives |
-| [2026-12-23](2026-12-23-armor-yellow-flecks.md) | Yellow on bone, ring and studded armor, before and after in both games; a member's figure, race and class set by hand |
-| [2026-12-23](2026-12-23-caught-thief.md) | A thief caught picking a pocket is attacked, and hides in shadows first at night, both games; the Trustee's own pick, a Grey Isles village |
-| [2026-12-23](2026-12-23-count-kalkin-figure.md) | Count Kalkin's figure in both games: which of his pictures the game drew, pixel by pixel |
-| [2026-12-23](2026-12-23-draj-people-figures.md) | The figures of Draj's six other people in both games, pixel by pixel; an old DOSBox window over the new one; few steady teals, plums and blues in Wake |
-| [2026-12-23](2026-12-23-still-ground.md) | Ground that brightened and dimmed all at once, filmed before and after on two Isles maps, the Far Sands and two of the game's own areas, at noon and at 8 in the morning |
-| [2026-12-23](2026-12-23-draj-opens.md) | Draj before it opens to players: Pehtucl met again, paid, refused and frightened; the walk in by the sewers and out again; the golem, the high templar's Blur, a guard struck; the same on Dark Sun Recompiled |
-| [2026-12-23](2026-12-23-draj-kalkin.md) | Count Kalkin, Kurzak and the unsent letter in Draj: each way the letter can go, thefts and failed thefts, the two men in one cell, the scrolls given back, the spare bed |
-| [2026-12-23](2026-12-23-map-shadows.md) | The shadows on ten Grey Isles maps and Draj's three, before and after, whole maps from the running game; the 240 ground pictures a map may have |
-| [2026-12-23](2026-12-23-new-area-finds.md) | The 97 small finds on the Grey Isles' and Draj's maps, each opened; a cupboard that could be carried off; a skeleton behind a wall's edge; "Failed to open window" after a jump in memory |
-| [2026-12-23](2026-12-23-draj-pink-flash.md) | The pink flash on arriving in Draj, filmed before and after in both games and Recompiled, on foot and by jumps to 16 arrivals; the museum's portal kept moving |
-| [2026-12-24](2026-12-24-draj-deaths.md) | Draj's people killed one by one: who comes back, who speaks of them, which deaths the game notices (issues #1489, #1490) |
-| [2026-12-24](2026-12-24-isles-quest-deaths.md) | Isles people a quest needs, killed: Dirssa and the relic, the Ruler in disguise, the old gardener killed, the bloom cut and the cure brewed (issues 1483, 1484, 1492) |
-| [2026-12-23](2026-12-23-portraits-draj-isles.md) | The new portraits of Draj and the Isles, seen in talks |
-| [2026-12-23](2026-12-23-ravager-wall-shade.md) | The walls' shade in Wake of the Ravager redrawn: before and after in Tyr, the ruins, the keep, the tents and the roost, the floors with a line of shade of their own, and pixel for pixel against the area editor |
-| [2026-12-23](2026-12-23-isles-cell-guard-pilot.md) | The Grey Isles' maze cell guard with empty hands and the Skimmer Pilot as a mul pilot, seen in the game (PR 1445) |
-| [2026-12-23](2026-12-23-skimmer-trips.md) | The silt skimmer's ride between the Grey Isles: a whole trip from the Old Pilot's talk, all five landings, a save on the way, the silt measured in the wide view, and its size beside the wagon train |
-| [2026-12-23](2026-12-23-two-handed-arms.md) | Two-handed weapons with the holding arm whole, before and after in both games: gladiators, Zeefram, Draxans, the party walking and striking, Templars with a shield |
-| [2026-12-23](2026-12-23-draj-story-order.md) | Draj in another order: Kalkin and a full pack, Ylakez met after the basin, talks left early; before and after (issues #1451, #1452, #1455, #1457) |
-| [2026-12-23](2026-12-23-writing-review-lines.md) | Lines whose conditions changed in Draj and the Isles, each seen with its story bits set; the captive with the answers who found no room (issues #1464, #1465) |
-| [2026-12-23](2026-12-23-isles-quest-order.md) | Five Isles quests that broke when things happened in another order (issues 1453, 1454, 1456, 1458, 1459), before and after |
-| [2026-12-23](2026-12-23-release-review-fixes.md) | A party moved to Wake of the Ravager, Spiritual Hammer for a dual-classed human, an area test cut short |
-| [2026-12-23](2026-12-23-hadra-talk-shape.md) | Hadra's new talk on every road: the job refused and taken up again, news without proof, her money taken or left, Toma killed (issues 1488, 1491) |
-| [2026-12-24](2026-12-24-fire-weapon-deaths.md) | A last foe killed by a weapon that casts Produce Fire, in both games: its death counts for quests, its experience comes once |
-| [2026-12-24](2026-12-24-kurzak-stone-pick.md) | Kurzak takes the broken weapon from a party that also has stone picks; the two sent into Wake of the Ravager |
-| [2026-12-24](2026-12-24-draj-rest-and-drain.md) | Every place to rest in Draj; the first "Yes" at the way out of the sewers; Wake of the Ravager's manual question |
-| [2026-12-24](2026-12-24-dual-class-fixups.md) | A human changes class to preserver: the overlay manager's fixups, 2.21.7 beside the new build |
-| [2026-12-24](2026-12-24-patriarch-talk.md) | The Patriarch of House Tsalaxa's new talk on every road: his thousand refused and taken after all, the bargain at 650 and overplayed, the hint about the floor, the cages opened, the young dead, the unmasking |
-| [2026-12-24](2026-12-24-matriarch-talk.md) | The Matriarch's new talk on every road: the Druid named, help refused and asked for again, a price, the hall, her son cured, the pact |
-| [2026-12-24](2026-12-24-pilot-talk.md) | The Old Pilot's new talk on the four isles: his questions, called a thief and sorry for it, the boy aboard and home, the lady's family killed, the rides |
-| [2026-12-24](2026-12-24-druid-talk.md) | The Druid of the isles lets himself be questioned: the news of his son told, hidden or sold, the flower refused and taken up again, the boy home, and the boy killed |
-| [2026-12-24](2026-12-24-bartender-talk.md) | The bartender of Draj's new talk on every road: rumors, a name for a jar or a threat, his way back, Cuetzal by night without Ylakez |
-| [2026-12-24](2026-12-24-craftsmen-talk.md) | The Weaver, the Dyer and the Potter of Draj asked about their trades, in every state of the story |
-| [2026-12-24](2026-12-24-six-talks-third-look.md) | The Druid sends a party that knows nothing of his son back to ask, and hears that the boy's mother is dead; the patriarch with the Druid dead |
-| [2026-12-24](2026-12-24-six-talks-second-play.md) | The six new talks in one build, played a second time: the people killed in every order, the dead pilot's chart, the lamps without the Watcher, the gate |
-| [2026-12-24](2026-12-24-cloak-opening-blow.md) | The Cloak of Displacement when a blow opens the fight, both games; a shop's prices over 32,767 (issues #1510, #1511) |
-| [2026-12-24](2026-12-24-night-folk-arrive.md) | Night falls and day breaks with the party in the tribe's village and Draj's market: the night's people come on the lanes, the day's go (issue 1512) |
-| [2026-12-24](2026-12-24-long-talk-menus.md) | Talk menus of 14 lines or more, both games |

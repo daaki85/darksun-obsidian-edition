@@ -739,6 +739,7 @@ stay on the map: [spells on the ground](PLAYING-WITH-THE-MOD.md#how-the-party-lo
 | Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); a curse ends a Bless, a Bless on someone cursed cancels the −1 while both last, and only Remove Curse ends a curse |
 | Hasted / Slowed | Hasted: double movement and attacks, +2 initiative; a system shock roll and a year older. Slowed: half, loses every other turn, −4 to hit, AC 4 worse, −2 initiative |
 | Paralyzed | no turns; fails every save; every blow hits it |
+| Petrified (in Wake of the Ravager) | turned to stone: loses every turn; [what frees it](PLAYER-GUIDE.md#falling-dying-and-raising-the-dead) |
 | Stuck (Grease, Web, Entangle and the like) | can't move; Free Action stops it |
 | Tangled ([cahulaks](PLAYER-GUIDE.md#cahulaks)) | loses its next turn: no movement, no attack |
 | Nauseated ([a stinkpot](PLAYER-GUIDE.md#stinkpots)) | −2 to hit |

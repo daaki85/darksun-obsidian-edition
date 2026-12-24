@@ -202,7 +202,7 @@ compares the random command with a field of the character acting (fields 23 to
 28, STR to CHA), as Chahl's `random(19) <= CHA` when asked about his scars
 (script 181), the chains a strong character breaks (76) or a secret door an
 intelligent one spots (69, `INT - 10`). `dsloader/scriptchecks.py` finds every
-such condition in the Loader's copy of GPLDATA.GFF (15 of them; 14 in the game's own) by the position
+such condition in the Loader's copy of GPLDATA.GFF (17 of them; 14 in the game's own) by the position
 DSCLOG records past its random command (as the searches are told apart; a
 position two scripts share is left out), and the dice log evaluates the
 condition with the roll and the score of whoever's turn it is (outside a fight
@@ -239,7 +239,7 @@ with its offset (`+1830`, `+1867` ...) and what it holds. That source is the lay
 The Loader finds the header by its signature in DOSBox's memory (16-aligned) and names each field
 it uses `TSR_*`, in the module that uses it (`dicelog.py`, `kits.py`, `ghost.py`, `freeze.py`,
 `cahulaks.py` ...). New fields go at the end, so the offsets of the rest never move (the latest is
-day and night's `FIRE_SUNS` +1903; the next is +1904). A change that both sides must make together
+the own spells' table `CASTS_OFF` +1904, a word; the next is +1906). A change that both sides must make together
 takes the signature up (`DSCLOGvf` came with the small figures): never reuse a signature an
 older branch had, or a Loader built there would talk to a helper whose fields differ. `test_header_offsets`
 builds DSCLOG with a symbol map and checks every field is at the offset its comment gives, every
@@ -310,7 +310,7 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 | upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,446 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 736 |
 | upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 9,068 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 650 (about 10 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log reports it (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
-| the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 61 names, 49 types | the same | 0: a new one raises both sides' count (the steps, both games: `names.py`'s docstring); it costs no resident memory (the game's tables are as long as the chunks) |
+| the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 64 names, 50 types | the same | 0: a new one raises both sides' count (the steps, both games: `names.py`'s docstring); it costs no resident memory (the game's tables are as long as the chunks) |
 
 **Dark Sun Recompiled's conventional memory**: the Recompiled replay measures Shattered Lands'
 free memory at Ester's Curse cast in the fountain ambush at the normal ceiling, less 57,392 bytes
@@ -499,7 +499,7 @@ of their own.
 **Upper memory** (measured): with UMBPLUS.COM, as the Loader starts the sequel,
 upper memory is one block, CA00h-EFFFh (9,728 paragraphs), and the game puts nothing there; the helper's
 block sits at CA0Ah, the see-through figures' at the top (352 paragraphs), and the rest between them is
-free (9,728 less `UMB_KEPT`, which **Now**, below, gives: about 56 KB). The
+free (9,728 less `UMB_KEPT`, which **Now**, below, gives: about 33 KB). The
 build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded, or as kept with the
 see-through block, outgrows the block without UMBPLUS.COM (D00Ah on, 8,182 paragraphs: its `UMB_ROOM`, which is
 DSCLOG's `UMB_PLAIN`).
@@ -545,7 +545,7 @@ routine to the tail first.
 read it through FS (`push fs` / `call tail_fs` / `[fs:...]` / `pop fs`, or once for a whole routine,
 setting FS again after a call into the game). Data handed to the game, or read with `cs lodsb`
 from many places (the weapon kinds' names), stays in the segment. The far block
-can't take more: it is the HMA's, 768 bytes free (`FAR_TOP` FD00h).
+can't take more: it is the HMA's, 512 bytes free (`FAR_TOP` FE00h).
 
 ### Upper memory moved down
 
@@ -1428,8 +1428,8 @@ numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which l
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
 (the day's festival, `festivals.NUMBER`), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
 journal's place). 151-159 and 166-195 are the area editor's, and 196 the caught thief's, as in Shattered Lands. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
-sequel's 32) have free ones for it too: 7-19, and the sequel's 16 and 17 (18 and 19 are the volcano's and the temple's
-clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
+sequel's 32) have free ones for it too: 7-18 (19 is the messengers' and the leftover items', `areastory.MESSENGERS_LONG`), and the
+sequel's 16 and 17 (18 and 19 are the volcano's and the temple's clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
 
 **Reading them for the quests.** The Journal tab's quest list reads the game's own flags
 (0-755) and numbers, and the Loader's flags above, without changing any

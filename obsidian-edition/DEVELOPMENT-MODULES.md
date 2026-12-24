@@ -1,7 +1,7 @@
 # Module map
 
 Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **Module** column.
-**What it does** is the first line of the docstring each module of `dsloader/` opens with, and
+**What it does** is the docstring each module of `dsloader/` opens with, in short, and
 **Section** links to the notes that explain it. Short names such as RULES stand for the
 `DEVELOPMENT-*.md` pages (INTERNALS, RULES, CHARACTERS, KITS, CONTENT, GRAPHICS, SCREENS and AREAS).
 
@@ -162,6 +162,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 |---|---|---|
 | `icons.py` | inventory and spell icons of the Loader's own; writes its RESOURCE.GFF copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `namedicons.py` | inventory pictures drawn pixel by pixel in the source | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
+| `itemart.py` | item icons drawn for the mod, one picture for each game (`art/item-icons/`) | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 | `wotrart.py` | Wake of the Ravager's spell icons, from the player's copy | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `sequelicons.py` | Wake of the Ravager's weapon and great axe icons, from the player's copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `ashart.py` | Wall of Ash in Wake of the Ravager | [CONTENT: spell areas](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
@@ -282,6 +283,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areashadows.py` | static floor shadows and dark tints, stored as choices and made into tiles | [AREAS: floor shadows](DEVELOPMENT-AREAS.md#floor-shadows) |
 | `wallshade.py` | the walls' shade in Wake of the Ravager's own areas, read from `dos/wall_shade.inc` for the editor's picture | [AREAS: Wake of the Ravager's own areas](DEVELOPMENT-AREAS.md#wake-of-the-ravagers-own-areas) |
 | `terrain.py` | the editor's ground brushes; the result is stored as ordinary tile edits | [AREAS: terrain brushes](DEVELOPMENT-AREAS.md#terrain-brushes) |
+| `areatiles.py` | the likest ground pictures put together on a map that shows more than the game's page holds, 240 | [AREAS: the ground pictures' page](DEVELOPMENT-AREAS.md#the-ground-pictures-page) |
+| `arearenumber.py` | free area and flag numbers for an older map whose own the mod's maps have taken since | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaset.py` | Check all maps: the shipped and staged layouts built and checked together, with flags and moves between them | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areatest.py` | Test from here: the plan the editor writes, its script in the copy, the step that runs it, the saves put back | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `arealimits.py` | the area budgets measured on the compiled region | [AREAS: check area and DOS limits](DEVELOPMENT-AREAS.md#check-area-and-dos-limits) |

@@ -209,15 +209,15 @@ python -c "from dsloader import ravager, ravspells; ravager.write_patched('WOTR_
 
 The web pages are made from Markdown. Edit the Markdown, then run the module:
 
-- **The manual**, `manual/` (`python -m dsloader.manual`): twenty pages, each from its Markdown, which
+- **The manual**, `manual/` (`python -m dsloader.manual`): twenty-two pages, each from its Markdown, which
   stays the source and reads the same on GitHub. `index.html`, the start page the Loader's
-  **Help** button opens, is made from `README.md`; then `loader.html`, `player-guide.html`, `area-editor.html`, `characters.html`, `magic.html`,
+  **Help** button opens, is made from `README.md`; then `engines.html`, `recompiled.html`, `loader.html`, `player-guide.html`, `area-editor.html`, `characters.html`, `magic.html`,
   `playing-with-the-mod.html`, `features.html`,
   `outfits.html`, `kits.html`, `ravager.html`, `weapon-specs.html`, `items.html`, `items-ravager.html`, `creatures.html`, `people.html`,
   `game-bugs.html`, `dice-log.html`, `how-the-game-works.html` and `changes.html`
   (`../PATCH-NOTES.md`, read by `patchnotes.py`). `manual.PAGES` lists them (every player's page
   of `obsidian-edition/`, the DEVELOPMENT pages aside: `test_manual` checks). Each page has a bar
-  of all twenty (the spoiler pages marked), the search box (`manualsearch.py` writes every section's
+  of all of them (the spoiler pages marked), the search box (`manualsearch.py` writes every section's
   text and the script that searches it, `manualsearch.js`, into `manual/search.js`) and an index
   of its own sections; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
   generator rewrites the links, not the Markdown: a link to another of the pages (`KITS.md#x`,
@@ -516,7 +516,7 @@ table](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags), and `tests/test_flagran
 (or `_ranges`); `test_audit_flags` finds it by itself.
 
 **A header field** (shared by DSCLOG and the Loader): add it at the end of `hdr:` in
-`dos/dsclog.asm` with its offset in the comment (the next is `+1904`, after `FIRE_SUNS` at `+1903`), so
+`dos/dsclog.asm` with its offset in the comment (the next is `+1906`, after `CASTS_OFF` at `+1904`), so
 the others never move; name it `TSR_*` in the module that reads it (`test_header_offsets` checks both:
 the field at the offset its comment says, the constant a field's offset). If both sides must change
 together, take the signature up (`sig` in `dsclog.asm` and `HDR_SIG` in `dicelog.py`). See

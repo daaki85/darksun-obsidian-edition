@@ -17,7 +17,7 @@ Recompiled](obsidian-edition/RECOMPILED.md), a separate program, still an alpha,
 the game with no DOSBox. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of
 the mod, and your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
 
-![Round 2 of the ambush at the slave pens' fountain: Ester hits an Arena Guard twice, for 11 and 17; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with a guard right beside her. The party wears its class outfits.](obsidian-edition/docs/combat-log.png)
+![Round 4 of the ambush at the slave pens' fountain: Lex hits an Arena Guard for 9; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with an Arena Guard right beside her. The party wears its class outfits, its weapons in hand.](obsidian-edition/docs/combat-log.png)
 
 ## Getting started
 
@@ -99,8 +99,8 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   to the steeper view); the icons of the mod's named magic items, the Bracers of
   Defense, the Chitinward, the torch, the Hooded Lantern and the Eternal Light
   Coin, and, with Claude, of the sequel's own items redrawn; the sequel's talk
-  faces touched up; the weapon specialty window's crossed swords; Celgor's
-  figure and face; the Merchants' Calendar's picture; and the Loader's carved stone
+  faces touched up; the talk portraits of the Grey Isles' and Draj's people; the
+  weapon specialty window's crossed swords; Celgor's figure and face; the Merchants' Calendar's picture; and the Loader's carved stone
   look (its controls, borders, silver name plates and connection light).
 - **Reviews and bug reports:** Codex also reviews the pull requests and files
   issues: dozens of the Loader's and the dice log's fixes come from its

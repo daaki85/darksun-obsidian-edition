@@ -2370,7 +2370,7 @@ EXTRA_FIRST = GAME_TYPES + MOD_TYPES  # (146)
 SL_GLOVES_TYPE = 37
 SL_GLOVES_RECORD = bytes.fromhex("010000000100fa000505010102010000ff1f0000")
 GLOVES_OWN = EXTRA_FIRST + len(SL_EXTRA_TYPES)  # (147)
-# ... and after them the Chitinward's three (SL 159-161, game.KREEN_TYPES: npcitems.TYPES' last three, thri-kreen
+# ... and after them the Chitinward's three (SL 159-161, game.KREEN_TYPES: three of npcitems.TYPES, thri-kreen
 # only; the user's, 2026-11-30), so the sequel's numbers before them stay as they were (a save already in the sequel
 # keeps its items' types): mod_type gives them.
 KREEN_OWN = GLOVES_OWN + 1  # (148-150)

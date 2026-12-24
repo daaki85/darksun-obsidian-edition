@@ -455,7 +455,9 @@ else the sphere + 1), free since the Arcanist's CON change went. The game
 gives each class a mask (load + 3800h, `+118h`, a dword a class: 1 wizard, 2
 priest, then a bit a class, 4 the air cleric to 20h the water cleric) and each
 spell one (load + 3FB9h, `+19Dh`, 7 bytes a spell); a class casts the spells
-whose masks meet its:
+whose masks meet its.
+
+More effects, each explained below the table:
 
 | Effect | Kits | Probe |
 |---|---|---|
@@ -507,7 +509,7 @@ How each of these is done:
   dual-classed Battle Mage's weapon spec as the kit's (none asleep, expertise awake), not a new
   warrior class's. The Effects screen has a `KIT:` line for each kit, the oldest class's first, `
   (ASLEEP)` after one asleep (`KIT_AT`, `KIT_OF_SHEET` with `KIT_SHORT`'s shorter names,
-  `KIT_LINE_ASLEEP`, `KIT_AWAKE`); see the next section for its pages. `kitpages.kit_place`,
+  `KIT_LINE_ASLEEP`, `KIT_AWAKE`); its pages: [Choosing one](#choosing-one). `kitpages.kit_place`,
   `kit_at`, `kit_awake`, `kits_of`, `kit_ids`, `kit_level`, `kit_class_of` are the Loader's.
 - **Classes barred to a dual-classing human.** Seeker, Justifier (cleric); Shinobi (preserver);
   Swashbuckler, Crusader, Battle Mage, Mind Warrior (fighter, gladiator, ranger); Arena Champion,
@@ -567,7 +569,7 @@ How each of these is done:
   bow and arrows, with fuller starting gear: `startgear.py`); Myrmidon (its second weapon spec's
   weapon, the polearm, in the backpack); Spellarcher (its armour, helm and shield left behind; a Fine
   Bow and arrows by its picks: [the Fine Bow](#where-each-effect-goes)). Where: the game
-  gives a new character its class's gear when DONE is clicked (the README's table).
+  gives a new character its class's gear when DONE is clicked ([Kits](KITS.md) has each class's).
   The dice log's `weaponchoice.kit_gear` (after `finish_new`, with the rule for kits; New characters
   only), for a hand's item `restrict.kit_forbids` forbids (the off hand as such): a weapon in the
   right hand becomes a plain one (`plain_weapon`) of the first kind it may use and the kit allows,

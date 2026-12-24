@@ -75,8 +75,8 @@ can be passed only by night, or by day in robes.
 ## The old slave pens (area 41)
 
 The arena's corridor leads down to them once the war is won. The game's own prisoners and guards are gone (`shifts`) and
-GPL 137 no longer sends eighteen guards. Four captives sit chained in one cell, and four Arena Guards (4th level) stand
-outside it. The captives leave by the grate. Any of the four can be told where to go: on a full map one of them may find no
+GPL 137 no longer sends eighteen guards. Four captives sit chained in one cell, with two Arena Guards (4th level)
+outside it and two more by the guard room. The captives leave by the grate. Any of the four can be told where to go: on a full map one of them may find no
 room on the first visit.
 
 **Pehtucl is always there** (8th level, 40 hit points), whatever the party did to him, and he has the key.
@@ -128,7 +128,7 @@ leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of
 - **What he knows depends on the messengers.** With letter 1 delivered he knows the party at sight. With letter 3 delivered
   Pehtucl put his men in front, and eleven came back; stopped, nobody met them on the road and Pehtucl calls him a coward.
   The layout asks this with `{"letter": n}` ([the four messengers](../../DEVELOPMENT-CONTENT.md#the-four-messengers)).
-- **Helped:** letters 2 and 3 are his own, and clear his name. For either he gives gems, and the bed next door (95-104, 10-12),
+- **Helped:** letters 2 and 3 are his own, and clear his name. For either he gives gems, and the bed next door (95-97, 10-12),
   the only place in Draj to sleep the night. Letters 1 and 4 only frighten him. The gems are an
   [`offer`](../../DEVELOPMENT-AREAS.md): with no room for them in the speaker's pack, the party keeps the letter.
 - **Squeezed:** 2,000 ceramic, once, not to tell Pehtucl what he writes.
@@ -137,7 +137,7 @@ leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of
 - **The letter** says that the slaves who led the villages came out of Pehtucl's pens, and that Pehtucl knew.
   - **Izel** has both men locked up and takes the pens: Pehtucl in the middle cell (50, 45) with Kalkin (52, 46). The key to the captives'
     chains comes with it. A word to her then puts Kurzak back in charge (50, 35). She talks of them as locked up once the party has left the market.
-  - **Pehtucl** gives the key for it, or 1,000 ceramic if the pens are empty, shouts at Kalkin and takes his ink.
+  - **Pehtucl** gives the key for it, or 1,000 ceramic if the party has it already, shouts at Kalkin and takes his ink.
   - Whoever of the two is dead is left out: a cell with one man in it, or with none.
 - The six warriors on the stair come to the last battle in every case.
 
@@ -165,7 +165,7 @@ leave: Tectuktitlay is looking for somebody to blame. House Tsalaxa stays out of
   the Alliance (STR, harder). Whoever uses it is tested, so the strongest should.
 - **His numbers.** A templar of the 15th level: 100 hit points, THAC0 12, STR 19, DEX 20, CON 18, INT 16, WIS 20, CHA 16. He
   has [spells of his own](../../DEVELOPMENT-AREAS.md#a-creatures-own-spells): Hold Person, Flame Strike, Insect Plague, Cure
-  Critical Wounds, Ironskin, Blade Barrier and Cause Critical Wounds. He wears and drops Moonlight, the Jaguar Helm, the
+  Critical Wounds, Ironskin, Harm and Cause Critical Wounds. He wears and drops Moonlight, the Jaguar Helm, the
   Moonscale chest, arms and legs, and a plain shield.
 - **Who stands by him**: one of the game's own Elite Guards (12th level, 90 hit points, AC 2 in scale, with a steel sword as in the
   first game), two Moon Priests (AC 6, brigandine and a lotulis) and seven Jaguar Warriors (7th level, 48 hit points, AC 3 in leather, with
