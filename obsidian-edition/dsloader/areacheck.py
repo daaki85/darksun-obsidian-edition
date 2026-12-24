@@ -4,7 +4,7 @@ import re
 import struct
 from dataclasses import dataclass
 
-from . import areacasts, areahooks, arealights, areaquests, areas, areastory, dataitems, game, isles, islesart, kalzith, \
+from . import areacasts, areahooks, arealights, areaquests, areas, areastory, carried, dataitems, game, isles, islesart, kalzith, \
     ravager, usable
 
 COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
@@ -216,6 +216,11 @@ def check(stock, layout, region):
             if item and isinstance(ref, dict) and ref.get("gift") in areastory.GIFTS and stock.game == "sl":
                 return
             if isinstance(ref, dict) and "item" in ref and ref["item"] in layout.get("items", {}):
+                return
+            if item and isinstance(ref, dict) and set(ref) == {"brought"} and stock.game == "wotr":
+                if carried.brought(ref["brought"], stock) == carried.NOBODYS:
+                    warn(f"Warning: no item called {ref['brought']['item']} in Shattered Lands' map {ref['brought']['area']}. "
+                         "Start Shattered Lands with that map first", place)
                 return
             if item and isinstance(ref, dict) and set(ref) == {"made"} and ref["made"] in stock.made[0]:
                 return

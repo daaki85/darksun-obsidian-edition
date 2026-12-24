@@ -467,7 +467,7 @@ FINE_BOW = ravitems.own_object(itemart.FINE_BOW)  # (the Spellarcher's bow's obj
 
 def mended(item: bytes) -> Optional[Tuple[int, int, int]]:
     """The object, plus and price a saved game's ITEM should have, if not those it has: the Chitinward's
-    (mended_shell), the drawn gear's own object (OLD_ART) and the Fine Bow's."""
+    (mended_shell), the drawn gear's own object (OLD_ART), the Fine Bow's and a letter's."""
     shell = mended_shell(item)
     if shell is not None:
         return shell
@@ -480,6 +480,7 @@ def mended(item: bytes) -> Optional[Tuple[int, int, int]]:
         want = None  # (Shattered Lands' Linebreaker, Thornwall, Deepbiter or Windlash, each by its name)
     if name == ravager.FINE_BOW_NAME and -picture != FINE_BOW:
         want = FINE_BOW
+    want = ravitems.OLD_PAPERS.get(-picture, want)
     return None if want is None else (want, plus, struct.unpack_from("<H", item, ITEM_VALUE)[0])
 
 

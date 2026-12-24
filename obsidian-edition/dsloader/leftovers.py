@@ -133,7 +133,7 @@ def _before(script: bytes, field_types: bytes, original: bytes, found, body, cou
     the script being made, and what does the game's commands) in their place; unchanged if they aren't the game's."""
     ops = gpl.decode(original, field_types)
     i = next((i for i, o in enumerate(ops) if found(o)), None)
-    if i is None:
+    if i is None or i + count >= len(ops):  # (none after them: not the game's script)
         return script
     start, end = ops[i].at, ops[i + count].at
     if script[start:end] != original[start:end]:

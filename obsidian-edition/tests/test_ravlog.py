@@ -1406,6 +1406,41 @@ class CeramicsPassTests(unittest.TestCase):
     def money(self):
         return struct.unpack_from("<I", self.log.guest.mem, self.money_at)[0]
 
+    def bring(self, **stories):
+        """The roster with a story (its flags) for each member named."""
+        from dsloader import carried, gff, ravtransfer as rt
+        path = os.path.join(self.dir.name, rt.ROSTER)
+        with open(path, "rb") as f:
+            chunks = gff.read_gff(f.read())
+        for (place, name) in ((38, "Lex"), (32, "Jenna")):
+            if name in stories:
+                chunks[(rt.STORY_CHUNK, place)] = bytes(stories[name]).ljust(carried.STORY_SIZE, b"\0")
+        with open(path, "wb") as f:
+            f.write(rt._gff_file(chunks))
+
+    def words(self):
+        from dsloader import carried
+        return bytes(self.log.guest.mem[self.numbers + carried.WORDS[0] * 2:][:len(carried.WORDS) * 2])
+
+    def test_the_story_once(self):
+        """The first member with a story tells it, with the money, once in a game; another's never mixes in."""
+        from dsloader import carried
+        lex, jenna = bytearray(95), bytearray(95)
+        lex[138 // 8] |= 1 << 138 % 8  # (the last battle won)
+        jenna[64 // 8] |= 1 << 64 % 8
+        self.bring(Lex=lex, Jenna=jenna)
+        self.assertEqual(self.run_pass()[-1], "Lex brings the story so far from Shattered Lands")
+        told = self.words()
+        self.assertEqual(told, carried.words(bytes(lex).ljust(carried.STORY_SIZE, b"\0")))
+        self.names = [b"Jenna", b"", b"", b""]
+        self.assertNotIn("Jenna brings the story so far from Shattered Lands", self.run_pass())
+        self.assertEqual(self.words(), told)
+
+    def test_no_story(self):
+        """A party taken across by an older Loader, or one whose chunk is damaged, starts with none."""
+        self.assertFalse([line for line in self.run_pass() if "story" in line])
+        self.assertEqual(self.words(), bytes(16))
+
     def test_paid_once(self):
         self.addCleanup(self.dir.cleanup)
         out = self.run_pass()

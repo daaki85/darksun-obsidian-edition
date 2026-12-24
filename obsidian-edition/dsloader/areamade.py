@@ -139,6 +139,20 @@ def items(objects, types, names, wake):
     return found
 
 
+def given(stock, objects, types, names):
+    """{label: Made} of the items the Loader gives in Wake of the Ravager as it is played (ravgear.GIVEN), which are in
+    no pack. None in a copy made without the new items."""
+    from . import ravgear
+    # (a transferred party's items bring pictures too, with the new items off as well: only the mod's own drawings tell)
+    if not any(("OJFF", ravgear.picture_object(key)) in objects for key in ravgear.drawn()):
+        return {}
+    shell = {k: v for k, v in objects.items() if k[0] == "OJFF"}
+    for n, key in enumerate(ravgear.GIVEN, 1):
+        record = ravgear.item_record(key, objects, stock.resources["TEXT", 1000])
+        shell["RDFF", n] = dataitems.chunk([dataitems.Record(1, 0, dataitems.ITEM, 0, 0, record)], END)
+    return items(shell, types, names, True)
+
+
 def added(stock):
     """{label: Made} of what the mod makes, and the finished objects their pictures are in."""
     raw = gff.read_gff(stock.files[OBJECTS[stock.game]].read_bytes())
@@ -147,13 +161,7 @@ def added(stock):
     types, names = tables(stock, objects)
     made = items(objects, types, names, wake)
     if wake:
-        from . import ravgear
-        text = stock.resources["TEXT", 1000]
-        loaned = [ravgear.item_record(key, objects, text) for key in ravgear.GIVEN]  # (given in play, so in no pack)
-        shell = {**{k: v for k, v in objects.items() if k[0] == "OJFF"}}
-        for n, record in enumerate(loaned, 1):
-            shell["RDFF", n] = dataitems.chunk([dataitems.Record(1, 0, dataitems.ITEM, 0, 0, record)], END)
-        made = {**items(shell, types, names, wake), **made}
+        made = {**given(stock, objects, types, names), **made}
     old = items(raw, types, names, wake)
     return {label: item for label, item in made.items() if label not in old}, objects
 
@@ -210,7 +218,10 @@ def place(imports, label):
     objects = imports.objects
     if imports.installing:
         types, names = tables(stock, objects)
-        item = items(objects, types, names, stock.game == "wotr").get(label)
+        wake = stock.game == "wotr"
+        item = items(objects, types, names, wake).get(label)
+        if item is None and wake:
+            item = given(stock, objects, types, names).get(label)
         source = objects
     else:
         item, source = None, None
