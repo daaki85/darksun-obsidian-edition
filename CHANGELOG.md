@@ -64,7 +64,8 @@ DSCLOG2**: after a fight the view could stay where the last one had acted, or wh
 that distance as they walked: once the party has spread out again, the view goes to the leader if they can't be seen (Shattered Lands; Wake of the
 Ravager mostly does so by itself). In Wake of the Ravager the most hit points stood too high by a level's share (82 for 80) while a new level's
 spells and weapons were picked. With Computer Control on, a computer's turn that finds the eye or the sword on the pointer puts the walk arrow
-back; it did nothing until the player did so. An item held on the pointer stays, and the turn waits for it (Daaki's pick). **Dev**: both
+back; it did nothing until the player did so. An item held on the pointer stays, and the turn waits for it (Daaki's pick). **Fixed: own areas**: a
+walk trigger whose fight comes once waits for the end of a fight also when a line beside it sets the flag (no map of ours had one). **Dev**: both
 helpers changed, so Dark Sun Recompiled needs new entry lists.
 
 **A short inside wall across another stays** (area editor, branch `claude/inside-wall-crossing`). **Fixed**: an **Inside wall** of seven squares
