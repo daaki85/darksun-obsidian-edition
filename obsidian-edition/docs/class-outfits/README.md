@@ -24,7 +24,7 @@ Compare the borrowed Thief hoods and Fighter shoulder guards across five races a
 
 ## Inventory portraits
 
-In Shattered Lands and Wake of the Ravager, every race's inventory figure wears the selected character's classes. The two humans show their active class in eight outfits. The dwarf, elf, half-elf, half-giant, halfling and mul figures have a painting for each class and multiclass a character of that race can take, 270 in all, and the thri-kreen has one painting for all its builds. A figure the Loader finds no painting for, or a game with figures of other sizes, keeps the retail picture. Individual equipped items appear in the surrounding slots. On the creation screen, in both games, the full-length picture at the top left is the same painting for the classes being picked, and the small figure beside it is a class preview built from the walking sprite. The small figures in the party column beside the portrait are each member's own map figure, standing, so they show the class outfit and what is worn on every race that has one. The full-length redraws here serve the inventory and the creation screen.
+In Shattered Lands and Wake of the Ravager, every race's inventory figure wears the selected character's classes. The two humans show their active class in eight outfits. The dwarf, elf, half-elf, half-giant, halfling and mul figures have a painting for each class and multiclass a character of that race can take (274 in all, and one more for the ready-made Cilla), and the thri-kreen has one painting for all its builds. A figure the Loader finds no painting for, or a game with figures of other sizes, keeps the retail picture. Individual equipped items appear in the surrounding slots. On the creation screen, in both games, the full-length picture at the top left is the same painting for the classes being picked, and the small figure beside it is a class preview built from the walking sprite. The small figures in the party column beside the portrait are each member's own map figure, standing, so they show the class outfit and what is worn on every race that has one. The full-length redraws here serve the inventory and the creation screen.
 
 ### Human inventory fittings
 
@@ -41,9 +41,9 @@ A class can also be painted as one whole figure at native size (48×95 for the m
 - It takes the whole figure, head and all: no stock face is kept.
 - It keeps every pixel that matches the stock.
 - It cuts back to the parchment wherever the picture leaves stock bare.
-- It moves every colour into the palette entries that no area changes (16–79 and 128–222, without 19 and 21).
+- It moves every colour into the palette entries that no area changes (16–79 and 128–222, without 19, 21 and 29).
 
-The inventory is drawn in the current area's palette. Entries 80–127 and 223–248 change from area to area, so a kilt painted tan in them shows grey-green in the slave pens. `python -m dsloader.inventoryart steady GAME_DIR` moves every layer that is already in the zip into the fixed colours.
+The inventory is drawn in the current area's palette. Entries 19, 21, 29, 80–127 and 223–239 change from area to area, so a kilt painted tan in them shows grey-green in the slave pens. `python -m dsloader.inventoryart steady GAME_DIR` moves every layer that is already in the zip into the fixed colours.
 
 ## Dwarf outfits
 

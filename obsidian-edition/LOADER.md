@@ -42,7 +42,7 @@ a glance](#the-options-tab-at-a-glance), below, lists every switch with its defa
 takes effect. **Restore defaults**, at the bottom of the tab, asks first, then sets every switch back
 but those under **For developers**.
 
-![The Options tab with every section open: In fights (the combat log's level, the Look box, names over figures, the red ring, the two chances to hit, the attacks of opportunity before a walk, F10's move back), On the map (day and night, steady pace), Rules and characters (hit dice, half-giants' two-handed weapons, helms, kits, fuller starting gear), New content, DOSBox (the engine with DOSBox-X found and chosen, the game speed, the picture and the music), Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
+![The Options tab with every section open: In fights (the combat log's level, the Look box, names over figures, the red ring, the two chances to hit, the attacks of opportunity before a walk, F10's move back), On the map (day and night, steady pace), Rules and characters (hit dice, half-giants' two-handed weapons, helms, kits, fuller starting gear, the enemies' strongest spells), New content, DOSBox (the engine with DOSBox-X found and chosen, the game speed, the picture and the music), Dark Sun Recompiled, Wake of the Ravager, Saves (quick saves and autosaves) and For developers (the memory tabs, hidden)](docs/options.png)
 
 *An example. The paths, the DOSBox-X version and what the tab says it found are those of the PC it
 was taken on, and differ on yours. The defaults are in the table below.*
@@ -163,6 +163,8 @@ many of each ("2 open, 5 finished"). The game itself keeps no such list; the Loa
 the game's own record of the story as you play, so it is right for the save you loaded, and goes
 back when you load an older one.
 
+![The Journal tab with Quests chosen, only the entries that hold Grey Isles: two open quests, The road to the Grey Isles and Hadra's brother, each with what the party was told](docs/journal-isles.png)
+
 - **No spoilers.** A quest is listed only once your party has it. An open quest says what you were
   told and nothing of how it ends; a quest you haven't met isn't there at all.
 - Many deeds have no one asking for them (a hidden door found, a prisoner given water): those
@@ -171,7 +173,7 @@ back when you load an older one.
 - **Only entries with:** narrows the list to the quests whose name, place, words or progress ("2 of
   3") hold what you type.
 - The list covers the quests the game rewards with experience and the mod could tell apart for
-  certain (49 so far, the mod's own among them; 43 in Wake of the Ravager). It doesn't cover every
+  certain (72 so far, the mod's own among them; 43 in Wake of the Ravager). It doesn't cover every
   errand in the game. A few leave no mark in the game but their reward's message: those are finished when
   the journal holds that message, so they need the journal kept while you play.
 - **Without the game running**, the tab shows the quests as the Loader last read them, and says
@@ -217,7 +219,7 @@ The game's save files have numbers, not names: only its own list says which file
 while the Loader's window is open, the Loader keeps **one copy of each manual save slot** (the mod's save window has [four pages of
 ten](PLAYING-WITH-THE-MOD.md#saving-and-loading)), under the name you typed for it, in its **Named saves** folder (`Page 2 slot 05 - Before Scar's battle.SAV`).
 When you save over a slot, the new copy replaces that slot's old one: the folder is not an archive of
-every save. The QUICK page's quick saves and autosaves are not copied ([saving and
+every save. If you delete a save file, its named copy stays until that slot is saved again. The QUICK page's quick saves and autosaves are not copied ([saving and
 loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)), and nor is anything saved in a game started by
 the `.bat` files that run it without the Loader's window. Wake of the Ravager's copies go into a
 folder of their own ([saves in the sequel](RAVAGER.md#saves-in-the-sequel)).

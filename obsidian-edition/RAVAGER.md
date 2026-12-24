@@ -83,8 +83,8 @@ turns the mod's into money bags.
   The Grey Isles' new items come across under their own names: Grey's Scale's chest and helm as the sequel's
   metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, and the
   Isles' quest items as keepsakes. Draj's come across too, with their powers: Moonlight (stronger at night in the sequel as well, and
-  as good a light), Stoneheart, the Smoking Mirror, the Maca, Moonscale's three pieces, the Jaguar Helm, the Cloak of Arachnida and the
-  Cloak of Protection +2; the Golem's Heart is a keepsake there. The sequel's names hold 15 letters, so a longer one is cut short.
+  as good a light), Stoneheart, the Smoking Mirror, the Maca, Moonscale's three pieces, the Jaguar Helm, the Cloak of Arachnida, the
+  Cloak of Protection +2 and Kalkin's Necklace; the Golem's Heart is a keepsake there. The sequel's names hold 15 letters, so a longer one is cut short.
   Scrolls come across as the sequel's scroll of that spell (a wizard learns a spellbook's spell from its
   box outside a fight); a spell the sequel lacks makes a keepsake.
   Weapons a spell made (Shillelagh, Flame Blade, Spiritual Hammer) stay behind. The sequel's own
@@ -335,6 +335,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Enlarge](FEATURES.md#enlarge-multiplies-the-weapons-dice-only) | yes | — |
 | [Spells and psionics as the manual describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them) | yes | for the spells and powers the two games share, and Turn Undead; the monsters' powers are Shattered Lands' monsters'; the sequel's own spells as its own manual has them ([above](#the-mod-in-the-sequel)) |
 | [Spells roll to hit](FEATURES.md#spells-roll-to-hit) | yes | — |
+| [The enemies' strongest spells](FEATURES.md#the-enemies-strongest-spells) | yes, the same switch | the wizards of level 14, the templars of level 15 and the Lord Warrior get theirs, six spells in all |
 | [Resting as in AD&D](FEATURES.md#resting-as-in-add) | yes | a night in a room paid for at an inn is the same rest; there is no camping anywhere else |
 | [Weapon specialization](FEATURES.md#weapon-specialization) | yes | [In Wake of the Ravager](WEAPON-SPECS.md#in-wake-of-the-ravager) |
 | [Kits](FEATURES.md#kits) | every kit | [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager) |
@@ -344,7 +345,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [New wizard spells](FEATURES.md#new-wizard-spells) | yes | the *New spells* box counts from the sequel's next start (Shattered Lands' at once); with spellbooks at Notaku's ([the mod's gear](#the-mods-gear-in-the-sequel)) |
 | [Nine high-level wizard spells](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) | the sequel's alone | Shattered Lands' wizards stop below 8th level |
 | [6th-level priest spells](FEATURES.md#6th-level-priest-spells) | yes, with the switch | the sequel's own spells sorted as Shattered Lands' (Blade Barrier for air, Sunstroke for fire alone, Wall of Thorns for earth), the mod's Whirlwind and Restore Youth added, and Water of Life passing the wounds to the caster; a Healer cleric casts Heal and Restore Youth as the sphere of the cosmos's. Sunstroke as in Shattered Lands: paralysed 2 rounds a level unless the target saves, burning 1d4 a round, nothing on a save (the sequel's held its target for good, and gave one that saved Heat Exhaustion for good) |
-| [Celgor](FEATURES.md#celgor), [Semyon](FEATURES.md#semyon), [the cooked vulture](FEATURES.md#the-cooked-vulture), [the champions' bout](FEATURES.md#the-champions-bout) | no | Shattered Lands' story only |
+| [Celgor](FEATURES.md#celgor), [Semyon](FEATURES.md#semyon), [the cooked vulture](FEATURES.md#the-cooked-vulture), [the champions' bout](FEATURES.md#the-champions-bout), [new creatures in the arena](FEATURES.md#new-creatures-in-the-arena), [uses for leftover items](FEATURES.md#uses-for-leftover-items) | no | Shattered Lands' story only (a Shadowseeker made +2 stays +2) |
 | [Defilers' scrolls](FEATURES.md#defilers-scrolls) | yes, with the switch | its defilers are the Lord Warrior, El, Fermin, the Pyramid's Defilers, the Yuan-ti, Solurnis and Raenika; the scroll is the sequel's kind that teaches, a Spellbook (right-clicked, its spell icon teaches it), of any of its wizard spells (and the new ones with the new spells on), 3,000 a spell level |
 | [New items](FEATURES.md#new-items) | partly | the mod's weapons and Bone Helm in its shops and on its people; Bracers of Defense AC 8 in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](#the-mods-gear-in-the-sequel)); the rest come with a party taken across |
 | [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) | yes | the same engine |
@@ -353,7 +354,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [The Merchants' Calendar](FEATURES.md#the-merchants-calendar) | yes | a year later: Wind's Reverence; the birthdays the same |
 | [Festivals](FEATURES.md#festivals) | partly | the festival days, the dice log's line and the shops' 10% off; a shop, the Harbinger's Roost and Zhur's Tavern in Tyr greet the party; no arena and no prizes ([festivals](PLAYING-WITH-THE-MOD.md#festivals)) |
 | [Make your own area](FEATURES.md#make-your-own-area) | yes | — (the editor opens either game's maps) |
-| [The Grey Isles](FEATURES.md#the-grey-isles) | no | Shattered Lands only |
+| [The Grey Isles](FEATURES.md#the-grey-isles) | no | Shattered Lands only; its items come with a party that has them |
 | [The City of Draj](FEATURES.md#the-city-of-draj) | no | Shattered Lands only; its items come with a party that has them |
 | [Picture and music](FEATURES.md#picture-and-music) | the picture | the music device isn't needed: the sequel's music is its CD's audio |
 | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | Wide view, Smooth scrolling, Map zoom at the start, the map edge and Full log | the MT-32 ROMs and GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
@@ -454,8 +455,9 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   ![The shop's right-hand panel: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-shop-panel.png)
 - **[Shadows](FEATURES.md#shadows)** under the figures in the sequel too: every living creature on the map (the
   party, the people, the monsters, the drakes and the Tarrasque too; not the dead) casts its see-through
-  shadow on the floor from its feet, laid long toward the lower right, beside the shadows the Loader's copy
-  gives the sequel's walls (it draws none of its own).
+  shadow on the floor from its feet, laid long toward the lower right, beside the walls' shade. Most of the
+  sequel's areas have that painted in; the Loader's copy adds it in the three that need it (Tyr, the forest
+  ruins and the ruined keep).
 - **[Dust](FEATURES.md#dust)** in the sequel too: whoever walks over dirt or sand raises little puffs behind them
   (Tyr's squares and yards; its grey cobbles and the dark floors indoors take none).
 - **[Magic items' icons](FEATURES.md#magic-items-icons)** shine in the sequel's shops too (they stood still on a

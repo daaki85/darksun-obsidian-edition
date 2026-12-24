@@ -17,7 +17,7 @@ for all 454; its finds are leads to read by hand).
 **Shattered Lands' figures in the sequel** (2026-11-20, logs/2026-11-20-ravager-sl-figures.md):
 `darksun-recompiled/tools/sl_figures.py build SL_DIR WR_DIR OUT.GFF` writes the sequel's `OBJEX.GFF`
 with the party's 14 figures taken from SL (the walking `BMP n`, the combat `CBMP n`, the script `SCMD
-n`; the study is that repository's `docs/FIGURES.md`). To play it, **copy the install for real**
+n`; the study is that repository's `docs/research/FIGURES.md`). To play it, **copy the install for real**
 (`cp -a $WORK/rav $WORK/ravsl`, 287 MB): with hard links the game's writes (DARKRUN.GFF, saves)
 would change the original too. Put the built file in the copy and `sh ravstart.sh $WORK/ravsl`.
 Seen working: standing, walking, the swing, hits and deaths, the anchors right. **`sh ravburst.sh
@@ -89,7 +89,7 @@ check the listing) for a same-view comparison. Same-view toggle: write the
 header's +1872, press C then Escape (the left half redrawn). The header (signature `DSCLOGR1`) has
 wall_shadows at +1872, the passes drawn at +1874, DARK's builds at +1876 (DSCLOG2's own, past DSCLOG's
 header; +148 to +152 were theirs before the port's fields took them): find it in guest memory to check it ran. `RAV_LOADER=1 sh ravstart.sh FOLDER`
-loads it; rebuild with `nasm -f bin -o dos/DSCLOG2.EXE dos/dsclog2.asm`.
+loads it; rebuild with `nasm -f bin -I dos/ -o dos/DSCLOG2.EXE dos/dsclog2.asm`.
 
 **Which walls get shade, and what shape** (2026-12-23, logs/2026-12-23-ravager-wall-shade.md): the squares above are
 now only for maps made in the editor. In the sequel's own areas they were too short for walls three squares tall,
@@ -186,7 +186,7 @@ change whose inventory is shown, not the leader.
 smaller than the window), `python3.12 -m dsloader view --pid $(cat $WORK/rav.pid)` from `obsidian-edition/`;
 stop `ravdice.py` first and the window (by pid) before running it again (the game's lock). Its party tabs
 use the sequel's layout made from SL's. No moment out of a fight at the start: the opening talk ends in
-the ambush, so the inventory screen (to check the gear's slot names) waits for a later save.
+the ambush, so for the inventory screen load a save (`ravload.sh ravager-after-ambush`).
 
 **Its first fight** (logs/2026-11-19-ravager-fight.md): for a new game start `ravdice.py` at the title menu
 (`RAV_MENU=1 sh ravstart.sh`, then `S`), as the Loader does: attached in the middle of this fight it can leave a figure
@@ -310,12 +310,12 @@ logs/2026-11-21-ravager-creation-hp.md.
 
 **Its item types are OBJEX.GFF's ALL 4** (2026-11-22, logs/2026-11-22-ravager-item-types.md): 102 types,
 read into memory at the chunk's own length, so a longer chunk adds types (the Loader's OBJEX2.GFF adds the
-mod's 33 as 102-134). A test edit of an item's type (the word at item +0Ah, items from DS:19C1h) shows in
+mod's 44 as 102-145, and a few more after them: `ravager.RAV_TYPE_COUNT`). A test edit of an item's type (the word at item +0Ah, items from DS:19C1h) shows in
 the item box at once (material and dice).
 Its item names (RESOURCE.GFF's TEXT 1000, 255 lines; an item's +14h word) can't be added to by
 lines: 4 more broke the inventory screen (wrong items shown, AC -12), with a control: the lines
 run past the game's table of 256 far pointers (DS:56F3h). DSCLOG2's SITE_NAME at the table's 7 reads gives
-names 256-415 from its ITEM_NAMES, which the Loader writes as it attaches (logs/2026-11-22-ravager-item-names.md).
+names 256-421 from its ITEM_NAMES, which the Loader writes as it attaches (logs/2026-11-22-ravager-item-names.md).
 
 **Its item types and helms** (2026-11-21, logs/2026-11-21-ravager-helms.md): the types' table at DS:19CDh,
 15 bytes a type (AC +0Eh, 80h at +0Bh counts for AC, slot +05h); the items' types and names can be listed
@@ -402,12 +402,12 @@ A label written by a script of its own stays until cleared (its byte +0 zeroed):
 ticks them off.
 
 **Choosing an enemy, the ring, the pointer** (2026-11-25, logs/2026-11-25-ravager-tab-target.md): the
-routine lighting the thing under the pointer is 21060h (SL's 1E126h; found by its pushes of the pointer
+routine lighting the thing under the pointer is 21062h (SL's 1E126h; found by its pushes of the pointer
 DS:A109h and the view DS:140Ah/1408h before the finder's far call), keeping that thing in **DS:0DADh**
 (SL's 0BCBh; FFFFh none) beside DS:0DABh (1 on the map); the finder is 21E0:2DBD (file **29DBDh**, SL's
 25B52h: "push bp / mov bp,sp / sub sp,0Eh", DSCLOG2's site 77 there), reading a map thing's flags +0
 (10h drawn), left +3, top +5, rise +0Eh, picture +10h, width +13h and height +14h (unsigned bytes). The
-pointer's mode is **DS:1440h** (1 walk, 2 look, 4 attack; the routine setting it 2037Bh, SL's 11B8h), the
+pointer's mode is **DS:1440h** (1 walk, 2 look, 4 attack; the routine setting it 2037Ah, SL's 11B8h), the
 facing byte a creature at +5Eh of the round's segment (load + 3C4Fh; SL's +5Bh), the eight directions'
 flag a byte at DS:0442h (the direction routine 1109Dh, SL's word DS:01F8h). `ravtab.py` prints DSCLOG2's
 Tab words and these; `ravtab.py feet` each combatant's feet and screen place. **Clicks** reach the game

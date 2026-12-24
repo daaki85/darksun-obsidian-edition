@@ -1,5 +1,5 @@
 # ravthief.py [MEMBER] [PID]: Wake of the Ravager's own thief-skill routine (its DSUN.EXE 8C647h, SL's
-# 80240h) run in an emulator (unicorn) on the running game's memory, for party member MEMBER (default
+# 8023Bh) run in an emulator (unicorn) on the running game's memory, for party member MEMBER (default
 # 0), once with the game's list of slots that bring the equipment penalty and once with the mod's fix
 # (ravfixes.py's thief_slots: none), each skill's chance side by side. The routine and the overlays it
 # calls are not in memory as a rule (swapped out to XMS), so the run is the live game's memory below

@@ -229,7 +229,7 @@ Worn in a hand, as in Shattered Lands.
 | ![](docs/items/wotr-belt.png) | Waist | Belt | STR at least 24 while worn (as Shattered Lands' Belt of Might) | only with a party from Shattered Lands: its Belt of Might |
 | ![](docs/items/wotr-boots.png) | Feet | ***Ranger Boots*** (the clue book's name; the game's "Boots": the mod's) | movement +6 while worn (a human's 12 is 18; the clue book's Ranger Boots); +20 to moving silently, where other boots add 10 (the mod's) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
 | ![](docs/items/wotr-stalker-cloak.png) | Cloak | Stalkercloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
-| ![](docs/items/cloak-of-protection-plus1.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw, as Shattered Lands' Cloak of Protection +1 with a bigger plus (only without magical or metal armour and without a shield) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
+| ![](docs/items/cloak-of-protection-plus2.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw, as Shattered Lands' Cloak of Protection +1 with a bigger plus (only without magical or metal armour and without a shield) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
 | ![](docs/items/wotr-dusk-robe.png) | Chest | ***Dusk Robe***, a Robe +3 | +3 AC; +1 on every save; a wizard slot more at spell levels 1-3, as the [Veiled Robe](ITEMS.md#robes) (for those who go without armour) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Fermin**, the old defiler at the Crypt's door in Tyr |
 | ![](docs/items/wotr-scarab.png) | Neck | ***Scarab/Protectn***, the Scarab of Protection (the game's "Amulet": the mod's) | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
 | ![](docs/items/wotr-fire-ruby.png) | Neck | Fire Ruby | +1, Protection from Fire on its wearer while worn | the volcano: the story's key to its core *(story)* |
@@ -278,7 +278,7 @@ and the Circlet have none, as in Shattered Lands.
 | ![](docs/items/wotr-obsidian-dagger.png) | dagger | obsidian | Weaponer | Fayina in Tyr, Thieves, Pedestrians |
 | ![](docs/items/bone-dagger.png) | dagger | bone, metal | Weaponer | ***new*** |
 | ![](docs/items/bone-short-sword.png) | short sword | bone, metal, obsidian | Weaponer, Salespersons | ***new*** (the sequel has none of its own) |
-| ![](docs/items/wotr-obsidian-longsword.png) | longsword | obsidian | Weaponer, Salespersons | Caravan Master, Thieves, Villagers, Prisoners, the halflings of Humbleton forest (Ash, Branch, Leaftop, Halla, Jumper), Irma and Greshard in El's temple, Draxans, Dhukkar, Butler, a Templar |
+| ![](docs/items/wotr-obsidian-longsword.png) | longsword | obsidian | Weaponer, Salespersons | Caravan Master, Thieves, Villagers, the halflings of Humbleton forest (Ash, Branch, Leaftop, Halla), Irma and Greshard in El's temple, Draxans, Dhukkar, Butler, a Templar |
 | ![](docs/items/wotr-metal-longsword.png) | longsword | metal | Weaponer, Salesperson, Sureshot | Alhena and Jann, Cleave, Snaggle, Soothsurg, Dodger and Strongrip in Humbleton forest, Acar, Warriors, Draxans in the crypt, Jumah, Skeleton Warriors, a Templar |
 | ![](docs/items/wotr-club.png) | club | wooden | Weaponer | Thugs, Fighters and a Templar in Kalak's pyramid |
 | ![](docs/items/wotr-bone-mace.png) | mace | bone | Weaponer | Draxans, Templars |
@@ -306,8 +306,8 @@ and the Circlet have none, as in Shattered Lands.
 | ![](docs/items/wotr-arrows.png) | arrows | wooden | the ranged weapons' stall, Sureshot | the bows' carriers |
 | ![](docs/items/wotr-sling.png) | sling | leather | the ranged weapons' stall | a Templar |
 | ![](docs/items/wotr-staff-sling.png) | staff sling | leather | the ranged weapons' stall, a Salesperson | a Templar |
-| ![](docs/items/wotr-leather-armor.png) | leather armour (chest, arms, legs) | leather | Armorer, a Salesperson | Magnolia, the halflings, Irma, Greshard, Romila, Fayina, Thieves, Villagers, Merchants, Miners, Draxans |
-| ![](docs/items/wotr-ring-armor.png) | ring armour | bone | Armorer, a Salesperson | the people of Humbleton forest, Boric, Arslan, Dhukkar, Butler, VA Guards, Miners, Draxans, Templars, Gladiators |
+| ![](docs/items/wotr-leather-armor.png) | leather armour (chest, arms, legs) | leather | Armorer, a Salesperson | Magnolia, the halflings, Irma, Greshard, Romila, Fayina, Jann, Thieves, Thugs, a Fighter, Villagers, Merchants, Miners, Draxans |
+| ![](docs/items/wotr-ring-armor.png) | ring armour | bone | Armorer, a Salesperson | the people of Humbleton forest, Boric, Arslan, Dhukkar, Butler, VA Guards, Fighters, Miners, Draxans, Templars, Gladiators |
 | ![](docs/items/wotr-brigandine-armor.png) | brigandine armour | bone | Armorer | Tyrian Soldiers, Warriors, Draxans, Templars, Gladiators |
 | ![](docs/items/wotr-scale-armor.png) | scale armour | bone | Armorer | Tyrian Soldiers, Draxans, Kalaobuta, Templars |
 | ![](docs/items/wotr-chain-armor.png) | chain armour | metal | Salespersons | El, Surrakina and Tantris, Alhena, Glade, Ptar, Acar, Jumah, Keign (the game's "Leader"), Draxans, Skeleton Warriors |

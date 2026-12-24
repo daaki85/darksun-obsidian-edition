@@ -58,7 +58,7 @@ From the mod directory, check a disposable build of the Isles with
   and take his tally cord to Hadra. With a full pack he says so and
   offers the cord again, but never once the party has it.
   Once Hadra knows where he is she waits by him and asks the party to find
-  a cure for his bite (the halflings' road, for a later act).
+  a cure for his bite (the Druid's).
   Slot 1 keeps its shore music. Eight floaters hunt in the narrows
   (columns 64–73, rows 38–63) on a crossing after dark. They come
   back on a later night, once the party has left the Cliff.
@@ -224,7 +224,7 @@ layout let Check area inspect each locked room.
 | 21 | Hall of pillars | (50,74,31,20), eight figures on rows 80 and 87, strip (68,74,1,20). Out by (82,82,2,5) into the maze, on foot. |
 | 21 | Maze | Columns 83 to 110 north of row 66. Finds at (93,54), with the Boots of Speed, and (107,7), and at the far end of the way behind the four rooms (4,35). It ends at the west side of the chamber (112,45). |
 | 21 | Chamber | Stand (119,45), arrive (119,50). |
-| 21 | Glass | Words (114,60,11,1), strip (117,61,5,1), door (119,64), clear (118,64,3,1). |
+| 21 | Glass | Words (114,60,11,1), door (119,64), clear (118,64,3,1). |
 | 21 | Court | Arrive (119,75), strip (113,67,13,1). Ruler (107,77), seat (107,75). Six of the court at (102,76), (112,76), (101,78), (105,79), (109,78), (114,78). The ruler carries the Cloak of Displacement in his true shape. Way out (105,71,5,1). Three rooms on the south side by gaps at columns 95, 108 and 120. |
 
 All pairs below are zero-based (column, row). Rectangles give the
@@ -237,7 +237,7 @@ the actual placements in pixels.
 | 25 | South shore | Arrive (61,79), travel (61,84,2,1) at the board to the skimmer, deck (57,87). |
 | 25 | Thickets | Enter (58,66). Heart (57,42,13,13), fountain (63,49), golem (63,42). Into the heart from the west (56,42,2,6), out through (69,51,2,5). North exit (68,35), strip (67,35,4,1). |
 | 25 | Dead ends | (63,38), (68,58), (73,58) and (83,63). |
-| 25 | Strips | Ashore (2,76,102,1). To the grove (20,28,107,1). |
+| 25 | Strips | To the grove (20,28,107,1). |
 | 25 | Short way | Gate (88,58). Toggle and unblock (87,58,3,1). Approach (88,59). |
 | 25 | Grove | Working stone (57,22), Druid (57,23). Hut (74,19), pallet (76,22), bedside (75,23). Camp at (70,27), fire pit (70,26). |
 | 22 | Five lamps | Keep the Act 1 switches at (52,16) and (59,52). The other three have new switches at (57,20), (89,68) and (95,59). |
@@ -246,7 +246,7 @@ the actual placements in pixels.
 | 36 | Market | Spice (42,41), (71,39), (54,53). Silk (49,36), (46,49), (70,49). Relics (59,38), trader by day (61,41), house agent by day (72,44). |
 | 36 | Camp | Fire (41,65), stand at (41,66). |
 | 36 | Dock | Pier (58,68,6,20), decks (54,76,10,6) and (58,78,10,4), arms (47,82,11,5) and (64,81,10,6). Strip (58,74,6,1), and across the whole shore (48,71,26,1). |
-| 36 | Skimmers | Moorings (49,80) and (70,80). Board from (51,83) and (69,83). With the old pilot dead, the pier's end (68,86,6,1) asks where to sail by his chart. One square deep: a strip asks again on every row. |
+| 36 | Skimmers | Moorings (49,80) and (70,80). Board from (51,83) and (69,83). With the old pilot dead, the south edge of the east arm (68,86,6,1) asks where to sail by his chart. One square deep: a strip asks again on every row. |
 | 36 | Outpost | Gate (63,29), entry (62,30,3,1), return (63,32). |
 | 36 | Warehouse | (88,40), entrance (87,41,3,1), return (88,43). |
 | 36 | East shallows | Close (107,55,21,5) in wind. Cross (126,55,1,5), return (121,57). |

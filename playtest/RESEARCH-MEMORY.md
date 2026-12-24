@@ -19,7 +19,9 @@ raised before stopping.
   creature record's +08h, held weapons at +0Ah, the backpack at +0Ch; the inventory screen files
   by the type's kind, and the game's AC counts +08h only. `itemlists.py` shows where things are;
   swapping two list words in memory (the record's +08h/+0Ah/+0Ch) is a quick, undoable test of
-  what a list does.
+  what a list does. The lists hold numbers of things, not of items. **A magic cloak on somebody for a test**: write it over the
+  item of a thing in their list (slot 12) and give them its effect as well (the Cloak of Displacement: 58 in Shattered Lands, 29 in the
+  sequel), since a cloak put on in memory casts nothing (logs/2026-12-24-cloak-opening-blow.md).
 - **Ability items and memory edits**: an item's +0Fh is also the spell the game casts on the wearer
   as it is put on (FAh-FFh: STR to CHA, +0Eh the amount), kept as an effect (the item's byte 2
   links it, for taking it off). Picking an item up or putting it down recounts the scores (opening
