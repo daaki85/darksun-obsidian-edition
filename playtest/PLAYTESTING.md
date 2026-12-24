@@ -1225,10 +1225,12 @@ to check the clear approach to the seat.
 - **An encounter rolls only on entering the map**: a `startat.py` jump inside the same area does not
   run the map's opening script again, so a group that rolled no on the way in stays away, and a
   visit word stays set. Clear the roll's word with `gameflags.py`, then jump to another map and
-  back. **A level gained in a talk** opens the spell or psionic pick windows over it: pick an icon,
+  back. The walk pointer must be up for a jump: with the eye up the leader "did not step". **A level gained in a talk** opens the spell or psionic pick windows over it: pick an icon,
   EXIT (and EXIT on "You have more"), then the talk goes on. **A talk's gift goes to the character who
   talks**: with a full pack it is refused ("You can't carry any more!"); press 1-4 on the map to make
-  another member the leader and talk again. A scenery Use that gives an item (the maze's binder) is refused the same way, and its
+  another member the leader and talk again (or free a cell in memory: `dropcell.py`). A person of a map of ours can be
+  killed with the attack pointer: click the figure, `fightout.sh`, and its `killed` actions run
+  ([Hadra's talk](logs/2026-12-23-hadra-talk-shape.md)). A scenery Use that gives an item (the maze's binder) is refused the same way, and its
   word stays clear, so make room and use it again. **A level gained in a fight** opens the same pick
   windows and stops `fightout.sh` until they are closed ([Acts 3 and 4](logs/2026-12-22-isles-acts-3-4-new-maps.md)). [Night faces](logs/2026-12-21-isles-night-faces.md)
 
@@ -1263,7 +1265,7 @@ to check the clear approach to the seat.
   click on it at 30,189. The game's talk key table, DSUN.EXE 7DDB0h: 1-5, Y, N, Up, PgUp, Down,
   PgDn; the Loader takes none of them ([an earlier note said they did
   nothing](HISTORY.md#message-boxes-and-yesno-questions)). The list scrolls: its down arrow is at
-  (311, 187), and the last visible line is about y 189. The dice log lists every choice with a
+  (311, 187), and the last visible line is about y 189. Five replies show at once; each click on the arrow moves a row. The dice log lists every choice with a
   number, which helps find the one wanted; but once the menu is scrolled (its down arrow, about 313,190) a
   number key counts the lines on screen, not the dice log's numbers (5 picked Goodbye, 2026-12-15).
 - **Talking to someone who walks** (the Trustee): wait where his rounds pass (his thing from

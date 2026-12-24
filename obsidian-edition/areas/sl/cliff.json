@@ -12,6 +12,8 @@
     "Flock": {"number": 150, "bit": 0},
     "Found Toma": {"number": 150, "bit": 1},
     "Cord given": {"number": 150, "bit": 2},
+    "Met Toma": {"number": 150, "bit": 3},
+    "Toma dead": {"number": 150, "bit": 4},
     "Sister roll": 156
   },
   "external": ["Night"],
@@ -2512,7 +2514,8 @@
       "talk": [
         {
           "text": "Look, I can move my fingers! Wait till Hadra sees!",
-          "if": ["Toma cured", {"has": {"item": "toma-tally"}}],
+          "if": ["Toma cured", "Cord given"],
+          "unless": "Told Hadra",
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -2585,8 +2588,7 @@
         },
         {
           "text": "Hadra came anyway. Stubborn as a kank! Keep her away from me at night.",
-          "if": "Cord given",
-          "unless": {"has": {"item": "toma-tally"}},
+          "if": "Told Hadra",
           "answers": [
             {"text": "  Let me look at that bite.", "next": 14, "if": {"class": "Cleric"}},
             {
@@ -2629,13 +2631,14 @@
         {
           "text": "Stay back! Show me your hands.... You're real. Good. The last ones weren't.",
           "answers": [
-            {"text": "  Who are you?", "next": 9},
+            {"text": "  Who are you?", "next": 9, "unless": "Met Toma"},
             {"text": "  Who weren't real?", "next": 10},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Toma. I haul salt with my sister Hadra. When the tunnel fell, I took this skimmer across the silt.",
+          "actions": [{"set": "Met Toma"}],
           "answers": [{"text": "  What happened out there?", "next": 10}, {"text": "Goodbye."}]
         },
         {
@@ -2662,6 +2665,7 @@
               "unless": "Found Toma",
               "actions": [
                 {"set": "Found Toma"},
+                {"set": "Met Toma"},
                 {"message": "The party gains 1,000 experience points!"},
                 {"xp": 1000},
                 {"give": {"item": "toma-tally"}}
@@ -2698,13 +2702,15 @@
           "answers": [{"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "Get your hand out! There's nothing but salt in my pockets!"}]}
+      "caught": {"actions": [{"say": "Get your hand out! There's nothing but salt in my pockets!"}]},
+      "killed": {"actions": [{"set": "Toma dead"}]}
     },
     {
       "at": [752, 864, {"art": "grey-isles/salt-trader", "base": 118, "stats": {"name": "Hadra"}}],
       "mood": "talk",
       "group": "Sister",
       "talk": [
+        {"text": "What did you do to Toma?! I'd only just found him!", "if": "Toma dead"},
         {
           "text": "You did it! Here, take our father's polearm. I can hardly lift it.",
           "if": "Toma cured",
@@ -2731,7 +2737,7 @@
         },
         {
           "text": "Toma's got a fever, and he won't let me near the bite. Find a cure, traveller, before it kills him!",
-          "answers": [{"text": "  Where would we look?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where would we look?", "next": 5}, {"text": "Goodbye."}]
         },
         {
           "text": "Ask the lamp keeper in the tunnel. His people built it, long ago. If anyone knows a cure, he will.",
@@ -2759,8 +2765,8 @@
     {
       "visit": "Sister roll",
       "every": true,
-      "if": "Cord given",
-      "unless": {"has": {"item": "toma-tally"}},
+      "if": "Told Hadra",
+      "unless": "Toma dead",
       "chance": 100,
       "group": "Sister"
     }
@@ -3037,7 +3043,8 @@
     "Heir cured": "druids-isle.json",
     "Toma cured": "druids-isle.json",
     "Third measure": "druids-isle.json",
-    "Linebreaker given": "druids-isle.json"
+    "Linebreaker given": "druids-isle.json",
+    "Told Hadra": "far-sands.json"
   },
   "drawn shade": [
     [

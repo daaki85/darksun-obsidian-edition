@@ -108,7 +108,7 @@ class Order(unittest.TestCase):
         for text in ("Who are you?", "What happened out there?", "What did they do?", "Your arm. Is that the bite?"):
             node = world.answer(toma, node, text)
         self.assertIsNone(world.answer(toma, node, "We'll tell your people you're alive."))
-        self.assertEqual((world.flags, world.items), ({"Found Toma"}, set()))
+        self.assertEqual((world.flags, world.items), ({"Found Toma", "Met Toma"}, set()))
         world.flags.add("Toma cured")
         world.full_pack = False
         start = world.greeting(toma)
@@ -121,17 +121,19 @@ class Order(unittest.TestCase):
         self.assertNotIn("Hadra already", toma[world.greeting(toma)]["text"])
         # Hadra takes it, with a reply that fits a cured brother, and the quest closes.
         world.flags.add("Asked about Toma")
-        replies = world.replies(hadra, world.greeting(hadra))
-        self.assertIn("He's at the cliff, and he's well.", replies)
-        self.assertNotIn("Toma's at the cliff. He says to stay away.", replies)
-        world.answer(hadra, world.greeting(hadra), "He's at the cliff, and he's well.")
+        node = world.answer(hadra, world.greeting(hadra), "We found Toma. He sent you this.")
+        self.assertEqual(world.replies(hadra, node), ["At the cliff, and he's well.", "At the cliff. Go and see for yourself.", "Goodbye."])
+        node = world.answer(hadra, node, "At the cliff, and he's well.")
+        self.assertNotIn("Told Hadra", world.flags)
+        world.answer(hadra, node, "We'll take it.")
         self.assertIn("Told Hadra", world.flags)
         self.assertEqual(world.items, set())
         # Now she is by him, and his old line is true.
         self.assertIn("Hadra already", toma[world.greeting(toma)]["text"])
         # Before the cure she still hears that he wants her away.
         early = World({"Asked about Toma"}, {"toma-tally"})
-        self.assertEqual(early.replies(hadra, early.greeting(hadra))[0], "Toma's at the cliff. He says to stay away.")
+        node = early.answer(hadra, early.greeting(hadra), "We found Toma. He sent you this.")
+        self.assertEqual(early.replies(hadra, node)[0], "At the cliff. He says to stay away.")
 
     def test_1458_the_raid_counts_only_once_the_raiders_are_gone(self):
         isle = layout("merchants-isle.json")
@@ -207,6 +209,174 @@ class Order(unittest.TestCase):
         self.assertIn("He misses you. He's all right.", world.replies(sister, start))
         # The greeting names whom it asks about.
         self.assertIn("brother", sister[start]["text"])
+
+
+class Hadra(unittest.TestCase):
+    """Her talk is a list to work through, as the games' own quest givers' are: a question asked leaves the others open."""
+    QUESTIONS = {"Who buys your salt?", "What lives out here?"}
+    TOLD = "We've seen Toma, down at the cliff."
+    CORD = "We found Toma. He sent you this."
+    # What the party can know of Toma when it comes to her, by any road through his talk.
+    ROADS = {"nothing": ((), ()), "his name": (("Met Toma",), ()), "a full pack": (("Met Toma", "Found Toma"), ()),
+             "his cord": (("Met Toma", "Found Toma", "Cord given"), ("toma-tally",)),
+             "his cord, and he is cured": (("Met Toma", "Found Toma", "Cord given", "Toma cured"), ("toma-tally",)),
+             "cured, a full pack": (("Met Toma", "Found Toma", "Toma cured"), ()),
+             "killed, a stranger": (("Toma dead",), ()), "killed, no cord": (("Met Toma", "Found Toma", "Toma dead"), ()),
+             "killed for his cord": (("Met Toma", "Found Toma", "Cord given", "Toma dead"), ("toma-tally",)),
+             "cured and killed": (("Met Toma", "Found Toma", "Cord given", "Toma cured", "Toma dead"), ("toma-tally",))}
+    DEAD = "There's a dead man by a wreck at the cliff."
+
+    def setUp(self):
+        self.sands = layout("far-sands.json")
+        self.talk = person(self.sands, "Hadra")["talk"]
+
+    def visits(self, road):
+        """Every line that can come up on ROAD, over any number of visits: (what is so by then, the line, its replies)."""
+        pending, seen = [(frozenset(self.ROADS[road][0]), frozenset(self.ROADS[road][1]), None)], set()
+        while pending:
+            flags, items, node = state = pending.pop()
+            if state in seen:
+                continue
+            seen.add(state)
+            world = World(flags, items)
+            if node is None:
+                node = world.greeting(self.talk)
+                world.run(self.talk[node].get("actions"))
+                pending.append((frozenset(world.flags), frozenset(world.items), node))
+                continue
+            replies = world.replies(self.talk, node)
+            yield world, self.talk[node], replies
+            for reply in replies or ["(click)"]:
+                after = World(flags, items)
+                line = after.answer(self.talk, node, reply) if replies else None
+                pending.append((frozenset(after.flags), frozenset(after.items), line))
+
+    def test_every_menu_offers_a_choice_and_a_way_out(self):
+        for road in self.ROADS:
+            for world, line, replies in self.visits(road):
+                with self.subTest(road=road, line=line["text"], flags=world.flags):
+                    if "answers" not in line:
+                        continue
+                    self.assertTrue(2 <= len(replies) <= 8, replies)
+                    self.assertEqual(len(replies), len(set(replies)))
+                    if "our salt money" in line["text"]:
+                        self.assertNotIn("Goodbye.", replies)  # (taken or turned down)
+                    else:
+                        self.assertEqual(replies[-1], "Goodbye.")
+
+    def test_a_question_leaves_the_others_open(self):
+        for road in self.ROADS:
+            for world, line, replies in self.visits(road):
+                if len(replies) < 5 or "Goodbye." not in replies:  # (her cold greeting, the handover)
+                    continue
+                with self.subTest(road=road, line=line["text"], flags=world.flags):
+                    asked = {"House Tsalaxa": "Who buys your salt?", "Gladiators": "Who buys your salt?", "Silt runners": "What lives out here?"}
+                    left = self.QUESTIONS - {asked.get(line["text"].split("!")[0].split(",")[0])}
+                    self.assertLessEqual(left, set(replies))
+                    # Her brother comes up in every menu, in the way that fits what the party knows and has said.
+                    if "Met Hadra" in world.flags and "Wants proof" not in world.flags and "Asked about Toma" not in world.flags:
+                        self.assertEqual(sum(r in (self.TOLD, self.CORD, self.DEAD, "Where is your brother now?", "We'll look for him.",
+                                                   "We'll look for Toma.") for r in replies), 1, replies)
+
+    def test_the_party_says_only_what_is_so(self):
+        for road, (flags, items) in self.ROADS.items():
+            for world, line, replies in self.visits(road):
+                with self.subTest(road=road, line=line["text"], flags=world.flags):
+                    knows, cord = "Met Toma" in flags, "toma-tally" in world.items
+                    if knows:
+                        self.assertFalse({"We'll look for him.", "We'll look for Toma.", "Where is your brother now?",
+                                          "Where should we look?", "Where should we look for Toma?"} & set(replies))
+                        self.assertFalse("Not yet." in replies and "something of Toma's" not in line["text"])
+                    if "Toma dead" in flags:  # (nobody is sent to look for him, or pays for him alive: issue 1491)
+                        self.assertFalse({"Not yet.", "We'll look for him.", "We'll look for Toma.", "Where should we look?",
+                                          "Where should we look for Toma?", self.TOLD} & set(replies))
+                        self.assertFalse({"Told Hadra", "Asked about Toma"} & world.flags)
+                    if not knows or cord:
+                        self.assertNotIn(self.TOLD, replies)
+                    self.assertFalse(not cord and self.CORD in replies)
+                    if "Met Hadra" not in world.flags:  # (nobody has said who she is)
+                        self.assertNotIn(self.CORD, replies)
+                    self.assertFalse(set(replies) & {"At the cliff, and he's well."} and "Toma cured" not in flags)
+
+    def test_no_is_not_the_last_word(self):
+        """Turned down, politely or not, she still wants him found: the next visit offers the job again."""
+        for no in ("We don't have time. Sorry.", "He's your brother. You go!", "Goodbye."):
+            with self.subTest(no=no):
+                world = World()
+                node = world.greeting(self.talk)
+                for text in ("Who are you?", "Where is your brother now?", "What will you pay us?", no):
+                    node = world.answer(self.talk, node, text)
+                self.assertNotIn("Asked about Toma", world.flags)
+                node = world.greeting(self.talk)
+                rude = no.startswith("He's")
+                self.assertEqual("Who buys your salt?" in world.replies(self.talk, node), not rude)  # (rudeness costs the talk)
+                world.answer(self.talk, node, "We'll look for him.")
+                self.assertIn("Asked about Toma", world.flags)
+                self.assertIn("Not yet.", world.replies(self.talk, world.greeting(self.talk)))
+
+    def test_seen_without_the_cord_she_wants_proof(self):
+        world = World(*self.ROADS["a full pack"])
+        node = world.answer(self.talk, world.greeting(self.talk), "Who are you?")
+        world.answer(self.talk, node, self.TOLD)
+        self.assertIn("Wants proof", world.flags)
+        greeting = self.talk[world.greeting(self.talk)]
+        self.assertIn("something of Toma's", greeting["text"])
+        self.assertIn("Not yet.", world.replies(self.talk, world.greeting(self.talk)))
+        world.items.add("toma-tally")
+        node = world.answer(self.talk, world.greeting(self.talk), self.CORD)
+        self.assertIsNone(world.answer(self.talk, node, "Goodbye."))  # (she has seen it, and asks at once the next time)
+        self.assertIn("You've got Toma's cord!", self.talk[world.greeting(self.talk)]["text"])
+        self.assertEqual(world.replies(self.talk, world.greeting(self.talk)), world.replies(self.talk, node))
+
+    def test_killed_she_hears_it_once(self):
+        garr = person(self.sands, "Garr")["talk"]
+        world = World(*self.ROADS["killed for his cord"])
+        node = world.answer(self.talk, world.greeting(self.talk), "Are you Hadra? Your brother sent you this.")
+        self.assertEqual(world.replies(self.talk, node), ["He's dead. We're sorry.", "He's dead. What's the cord worth to you?", "Goodbye."])
+        world.answer(self.talk, node, "He's dead. We're sorry.")
+        self.assertEqual(world.items, set())
+        self.assertIn("not cutting salt", self.talk[world.greeting(self.talk)]["text"])
+        self.assertIn("won't put that cord down", garr[world.greeting(garr)]["text"])
+        world = World(*self.ROADS["killed, no cord"])
+        node = world.answer(self.talk, world.greeting(self.talk), "Who are you?")
+        self.assertIn("not Toma", self.talk[world.answer(self.talk, node, self.DEAD)]["text"])
+        self.assertIn("listening for Toma's skimmer", self.talk[world.greeting(self.talk)]["text"])
+
+    def test_1488_she_goes_to_him_only_once_she_has_the_cord(self):
+        cliff = layout("cliff.json")
+        toma, sister = person(cliff, "Toma")["talk"], person(cliff, "Hadra")
+        self.assertEqual(cliff["shared"]["Told Hadra"], "far-sands.json")
+        roll = next(e for e in cliff["encounter"] if e["group"] == sister["group"])
+        for cured in ((), ("Toma cured",)):  # (the cord given, then dropped)
+            lost = World({"Met Toma", "Found Toma", "Cord given", *cured})
+            self.assertFalse(lost.shows(roll))
+            self.assertNotRegex(toma[lost.greeting(toma)]["text"], "came anyway|already")
+            told = World({"Met Toma", "Found Toma", "Cord given", "Told Hadra", *cured})
+            self.assertTrue(told.shows(roll))
+            self.assertRegex(toma[told.greeting(toma)]["text"], "came anyway|already")
+            told.flags.add("Toma dead")
+            self.assertFalse(told.shows(roll))
+            self.assertIn("What did you do to Toma?!", sister["talk"][told.greeting(sister["talk"])]["text"])
+        self.assertEqual(person(cliff, "Toma")["killed"], {"actions": [{"set": "Toma dead"}]})
+
+    def test_his_name_is_asked_once(self):
+        toma, world = person(layout("cliff.json"), "Toma")["talk"], World()
+        node = world.answer(toma, world.greeting(toma), "Who are you?")
+        self.assertIsNone(world.answer(toma, node, "Goodbye."))
+        self.assertEqual(world.replies(toma, world.greeting(toma)), ["Who weren't real?", "Goodbye."])
+
+    def test_her_money_taken_or_not(self):
+        garr = person(self.sands, "Garr")["talk"]
+        for reply, wages in (("We'll take it.", "gave my wages to you"), ("Keep it. You need it more than we do.", "I got my wages")):
+            with self.subTest(reply=reply):
+                world = World(*self.ROADS["his cord"])
+                node = world.greeting(self.talk)
+                for text in ("Are you Hadra? Your brother sent you this.", "At the cliff. He says to stay away.", reply):
+                    self.assertEqual(world.items, {"toma-tally"})
+                    node = world.answer(self.talk, node, text)
+                self.assertEqual((world.items, "Told Hadra" in world.flags), (set(), True))
+                self.assertEqual({"money": 300} in self.talk[node]["actions"], reply == "We'll take it.")
+                self.assertIn(wages, garr[world.greeting(garr)]["text"])
 
 
 if __name__ == "__main__":

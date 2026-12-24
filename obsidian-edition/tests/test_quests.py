@@ -102,11 +102,18 @@ class TableTests(unittest.TestCase):
         self.assertEqual([named[c[1:]] for c in by["isles-road"].given + by["isles-road"].done],
                          ["Asked about Toma", "At the lamps", "Reached the fall"])
         self.assertEqual([named[c[1:]] for c in by["isles-toma"].given + by["isles-toma"].done],
-                         ["Asked about Toma", "Found Toma", "Told Hadra"])
+                         ["Asked about Toma", "Found Toma", "Told Hadra", "Knows he's dead", "Won't believe it"])
+        self.assertEqual([named[c[1:]] for c, _text in by["isles-toma"].turns], ["Knows he's dead", "Won't believe it", "Toma dead"])
         seen = state(numbers={151: 0b100, 150: 0b10})
         self.assertEqual(quests.status(by["isles-toma"], seen), OPEN)
         self.assertEqual(quests.status(by["isles-toma"], state(numbers={151: 0b1100})), FINISHED)
         self.assertIsNone(quests.status(by["isles-road"], state(numbers={151: 0b11})))
+        # Killed, he isn't told of as alive, whatever his sister has heard (issue 1491).
+        for told, dead, words in ((1 << 3, 0, "Toma is alive"), (1 << 3, 1 << 4, "he was killed there"),
+                                  (1 << 9, 1 << 4, "You brought Hadra"), (1 << 10, 1 << 4, "won't believe it")):
+            open_, finished = quests.listing(state(numbers={151: 0b100 | told, 150: dead}))
+            ended, = [q.ended for q in finished if q.key == "isles-toma"]
+            self.assertIn(words, ended)
 
     def named_bits(self, files="*.json"):
         """{(number, bit): the name the layouts FILES give it}."""

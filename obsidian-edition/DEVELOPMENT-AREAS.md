@@ -501,8 +501,8 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
   sends the silt runners at the salt traders' camp half the days.
   An `"every"` group may be friendly too, with `"chance":100`: the
-  Cliff's `{"visit":"Sister roll","every":true,"if":"Cord given",...}`
-  puts Hadra by Toma on every visit once she has his cord. The group
+  Cliff's `{"visit":"Sister roll","every":true,"if":"Told Hadra","unless":"Toma dead",...}`
+  puts Hadra by Toma on every visit once she knows where he is. The group
   can be the game's own creatures as well as the new figures. `"group":["Traders","Folk"]` brings
   several groups in by one flag and one roll.
 * On the game's own maps an `"every"` encounter is tried each time the map's script runs, and its visit flag stays
@@ -717,7 +717,9 @@ steps](AREA-EDITOR.md#see-how-one-of-the-games-own-maps-works)) is three modules
 - **`areaview.Atlas(stock)`** finds what is on a map. It walks the area's master script (`MAS`) and the
   parts it calls with the tests on the way: 68h and 6Ah boxes become `Place`s, an exit when a part they can
   reach moves the party (5Eh, 7FFEh) to another area; a `Thing` takes the events of its object number. Events
-  that only a GPL script sets up are listed too, with that script's number, whichever area it is for.
+  that only a GPL script sets up are listed too, with the numbers of all such scripts, whichever area it is for. Events
+  are told apart by `Event.key`, which holds the other thing of a use (70h): one part can serve many pairs, as Wake's
+  Pot and Scale do. A setup for an object a script picks as it runs (`the one just made`) is not under any object.
   Boxes a script works out as it runs, and those a GPL script adds later, are not on the map.
 - **`areaeditview.View(editor)`** draws the marks (canvas tag `here`) and the panel. While it is on, the
   editor's clicks go to it and nothing else. It never writes to the layout.
@@ -1104,8 +1106,9 @@ The view reads the installed game and cannot change it.
   `text` and can have `answers`. Each answer has `text` and optionally
   `next`, the line number starting at 1. Omit `next` to end. A line without
   answers waits for a click and ends. Use printable English keyboard characters,
-  up to 240 characters in a line and 52 in an answer. Use up to 128 lines and eight
-  answers per line. Answers can return to earlier lines.
+  up to 240 characters in a line and 52 in an answer. Use up to 128 lines. A line
+  can hold 20 answers, of which eight can show at once: the builder tries the `if` and `unless` of all of them.
+  Answers can return to earlier lines.
 - A chest, body or other container has a `loot` list of stock item numbers.
   This replaces its contents. Use the search field above the item list to
   find an item by name or number. When both games are installed, the list
