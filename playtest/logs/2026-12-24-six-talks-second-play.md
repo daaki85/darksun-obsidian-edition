@@ -251,10 +251,26 @@ The party paid 7 ceramic in all, as it should.
 | --- | --- |
 | The daughter called for her mother, after "I heard what you did to Mother." | With her mother dead she cries "Help! They killed Mother, and now they're killing me!", and a caught thief hears "Help! They're robbing me!" |
 | The patriarch handed over his thousand under the narrator's emblem: a message in a line takes the speaker's face away | The narration is gone, and he pays with his own face (seen in the game) |
-| With both her children dead and the ring given, the matriarch named only one | "Do not speak to me of my dead." |
+| With both her children dead and the ring given, the matriarch named only one | "Do not speak to me of my children." |
+| (Two readers after the play) The matriarch heard twice that the Druid is dead; the pilot told a party that had killed the lady "Get away from my skimmer." and later steered for no reason; the bartender's and the Druid's words on a death didn't fit every way it can happen; the Watcher's five lamps "waiting to be touched" after some were lit | She remembers it (number 162, bit 12), and the lines are reworded. Seen in the game: [the last look](#the-last-look) |
 | The questions at the dead pilot's tiller came again on every square of a strip two deep | The strip is one square deep and lies right before his deck, so a walk asks once. Seen in the game: three noes and the party stands where it was; back on the strip it asks again; a yes sails to the Druid's isle |
 | The boy's bed goes when he does: bed and boy are one picture | Left as it is |
 | The helm's night and the cure's are always eight hours, so the sun can come up at midnight | Left as it is (older than these talks) |
+
+## The last look
+
+After two more readers, one game more (build `0c29fca6`), for the lines reworded since. All came word for word as in the layouts.
+
+| Step (numbers set) | Seen |
+| --- | --- |
+| The pilot, the ring given (n178=1024): what happened to her husband, and the black ruins | "The last I saw of him, his sail was going toward the black ruins."; "Black walls, under the silt, and a locked door, they say. I won't sail there just so you can knock. A ssurran went there once. Ask his tribe what happened to him." |
+| The lady killed before she asked for anything (n165=2048) | "I sail for the big house, and I've heard who you killed. Get away from my skimmer." |
+| The same, her husband's ring found (n178=1024) | "The lady's dead, and they say it was you. I've got nobody else to sail for, so I'll steer. But I don't have to like it." |
+| The Druid: his son is very sick; his son is dead (n165=4096) | "Alive.... Don't mind me, it's only the smoke. His mother can pay a healer for a fever. She'd only need me for a shapechanger's bite! Then there's one in that house!"; "Dead.... It must have been a shapechanger's bite. No healer in that house would know the cure, but I do! And I was here all this time, talking to the trees." |
+| The matriarch hears that the Druid is dead (n164=2048, n180=8) | "And what do I tell my son? He heard you come in."; n162 became 4096; the next visit: "I have not told my son that there will be no cure. He thinks that you came to sell me silk." |
+| The bartender, Cuetzal dead (n218=2, n195=1) | "My best customer's dead! Cuetzal never missed a night here! Do you know how many jars that is, at two ceramic each?" |
+
+Not seen in the game: the matriarch's "Do not speak to me of my children." and "of my son."; "The Druid's dead, so the cure won't last."; the Watcher's shorter box when he dies after the promise.
 
 ## Learned
 
