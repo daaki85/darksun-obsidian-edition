@@ -277,7 +277,7 @@ def wall_numbers(stock, layout, area, wanted):
     used = {v & WALL for v in grid}
     numbers = {}
     for w in sorted(wanted):
-        if ("WALL", area*100 + w - 1) not in stock.scripts:
+        if w <= WALL and ("WALL", area*100 + w - 1) not in stock.scripts:
             numbers[w] = 0
             continue
         same = next((n for n, picture in holds.items() if picture == (area, w)), None)
