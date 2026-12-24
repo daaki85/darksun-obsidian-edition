@@ -81,6 +81,12 @@ how long it was. **Changed**: the log no longer says "Script: the party rests". 
 helpers (TRIPS AND WAITS), `tests/test_travel_time.py`; a patch may now put another of the program's own selectors in a word the overlay manager fixes
 up. Both helpers changed, so Dark Sun Recompiled needs new entry lists.
 
+**Birthdays and saved games on the way** (branch `claude/travel-time-faults`; Codex's #1561, #1562, #1566). **Fixed**: a birthday during the two days
+with Tyr's caravan could be missed for good (Wake of the Ravager), and in both games one on any trip was told in the log, then the new age was lost
+as the map was read in; a game saved on the skimmer and loaded during another crossing could land with no time passed (Shattered Lands). **Docs**:
+between the merchants' isle and the ssurrans' it is 2 hours by skimmer too, not 4. **Dev**: `camp.Ride` clears the helper's note of where the
+skimmer was boarded; no helper changed.
+
 **Kalkin's third gem, and any part left out of a control run** (branch `claude/creatures-gem-count`). **Docs**: the creatures' page
 counts what one person gives for two different things together: Count Kalkin hands over three gems for his two letters, not two. **Dev**:
 `playtest/ravstart.sh`'s `RAV_SKIP` takes every part the Loader can leave out of Wake of the Ravager's files; it stopped at many names.

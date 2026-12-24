@@ -270,6 +270,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
 - **The window's page buttons** are at x 253: PAGE 1 at y 76-87, QUICK at 165 (drawn 18 under
   their y in `savepages.PAGES`); rows are 11 apart from y 46 (row 5 at 90, row 7 at 112). The window opens on the
   page last shown.
+- **A line in the log is not the change**: read the value back from the game's memory some seconds after the line. While a map
+  is read in the game puts the party's sheets back, and a birthday's new age was told, then lost (2026-12-24).
 - **Quick saves and autosaves** (`dsloader/quicksave.py`; the dice log does them, so `start.sh`'s
   game has them): F5 on the map saves to `SAVQ01-05.SAV`, F9 opens the LOAD window on the QUICK
   page (Return loads the newest), and an autosave goes to `SAVQ06-10.SAV` 4 seconds after an area
@@ -279,6 +281,8 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   log), and fight with `PT_NO_EDIT=1 sh fightout.sh` (no foe's HP changed) when the autosave after
   the fight is what is under test. `loadsave.sh` copies only `SAVE01.SAV`: the folder's `SAVQ*`
   files stay from the last play (delete them for a test that counts them).
+  With `quick_save` off, F9's window opens on the ordinary saves and Return loads `SAVE01`: copy the wanted save there.
+  A game saved on the skimmer lands by itself some 8 seconds after it is loaded (2026-12-24).
   An autosave writes only its `SAVQ` file (no `CHARSAVE.GFF` or `DARKSAVE.GFF`): for a save to
   keep in `saves/`, use F1 (2026-12-08; `qsave.py 1` then said "no answer (1) in 20 s" in a new
   game's pens).
