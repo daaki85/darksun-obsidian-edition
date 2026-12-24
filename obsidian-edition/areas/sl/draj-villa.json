@@ -2990,7 +2990,7 @@
       "actions": [
         {
           "when": {
-            "ask": "The bed is made, and the room is empty. Do you rest until morning?",
+            "ask": "The bed is made, and the room is empty. Do you lie down?",
             "actions": [{"rest": true}]
           }
         }
