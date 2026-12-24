@@ -40,6 +40,7 @@ class DefilerRetryTests(unittest.TestCase):
             nxt = i + 1 if 60 <= i < 81 else game.NO_ITEM
             guest.write(ITEMS + i * game.ITEM_SIZE + game.ITEM_NEXT, struct.pack("<H", nxt))
         gd.in_combat = lambda: True
+        gd.combatants = lambda: {0x35: 5}
         gd.region = lambda: 1
         gd.spell_level = lambda n: 1 if n == 9 else 0
         gd.spell_name = lambda n: "Shield"
