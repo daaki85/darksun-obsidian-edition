@@ -798,6 +798,9 @@ class DiceLog:
         self._party_changed_at = 0.0
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
+        self._screen_seen: Optional[int] = None  # (quicksave.SCREEN_IS at _party_check's last look with no map being read)
+        self._map_read = False  # (a map was being read at _party_check's last look)
+        self._map_save = False  # (... and it is known to be a saved game's)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
         self._aging_at: Optional[Tuple[bytes, int, tuple]] = None  # (natural aging: the last look's party, clock, count and years)
         self._festival_day: Optional[int] = None  # (the game's day last looked at for a festival: _festival_pass)
@@ -1991,8 +1994,11 @@ class DiceLog:
         return self._creation_recall(now)
 
     def _changes(self, now: float) -> List[str]:
-        """Hit points, PSP and abilities changed (always read, to keep up), said unless a game is
-        loading (its records half-filled); Psionic Blast's imagined wounds."""
+        """Hit points, PSP and abilities changed (always read, to keep up, but while a map is read: the
+        party's records are an older copy then), said unless a game is loading (its records half-filled);
+        Psionic Blast's imagined wounds."""
+        if self._map_loads():
+            return []
         changes = self.hp_changes(now) + self.psp_changes() + self.ability_changes()
         if self._party_check(now):
             return []
@@ -3333,7 +3339,7 @@ class DiceLog:
         back = clock is not None and self._party_clock is not None and clock < self._party_clock
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
-        if party != self._party or back:  # (the same party loaded again: its clock goes back)
+        if self._save_read(party != self._party or back):  # (the same party loaded again: its clock goes back)
             self._party, self._party_changed_at = party, now
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
@@ -3349,6 +3355,26 @@ class DiceLog:
             self.itemwatch.reset()
             return True
         return False
+
+    def _map_loads(self) -> bool:
+        """The game is reading a map in, for a way out or a saved game: the party's records hold an older
+        copy of it for a while, which is no news."""
+        return self.game._word(quicksave.SCREEN_IS) == quicksave.MAP_LOADS
+
+    def _save_read(self, known: bool) -> bool:
+        """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the
+        party's XP changed over a map read straight from a window (LOAD): the same party's save with a
+        later clock (up to 2.22 its XP was told as the party's own gain or loss at its next kill, a gain
+        with the prime requisites' bonus on it). One known while its map is read is said again once the
+        map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE."""
+        if self._map_loads():
+            self._map_read, self._map_save = True, self._map_save or known
+            return known
+        window, self._screen_seen = self._screen_seen == quicksave.WINDOW_UP, self.game._word(quicksave.SCREEN_IS)
+        if not self._map_read:
+            return known
+        known, self._map_read, self._map_save = known or self._map_save, False, False
+        return known or (window and self.tracker is not None and self.tracker.another_save())
 
     # ---- effects (spells and powers on creatures) ------------------------------
 

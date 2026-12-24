@@ -3989,6 +3989,76 @@ class LoadSeenTests(unittest.TestCase):
             self.assertTrue(log._party_check(now=300.0))
             self.assertIsNone(log.game._light_region)
 
+    def _xp(self, log, xp, level, max_hp):
+        m = log.guest.mem
+        struct.pack_into("<I", m, SHEETS, xp)
+        m[SHEETS + game.SHEET_CLASSES], m[SHEETS + game.SHEET_LEVELS] = 10, level
+        struct.pack_into("<h", m, SHEETS + game.SHEET_MAX_HP, max_hp)
+
+    def _watched(self, log, clock):
+        """A look at the party and its tracker, as a pass does it."""
+        from unittest import mock
+        at = [100.0]
+
+        def look(seconds, screen):
+            struct.pack_into("<H", log.guest.mem, DS * 16 + dicelog.quicksave.SCREEN_IS, screen)
+            out = []
+            for _ in range(int(seconds * 4)):
+                at[0] += 0.25
+                with mock.patch.object(log.game, "game_time", side_effect=lambda: clock[0]):
+                    if not log._party_check(now=at[0]):
+                        out += log.tracker.check(at[0])
+            return out
+        return look
+
+    def test_levels_not_told_again_after_a_way_out(self):
+        """While a map is read (DS:0BC9h 4, some 6 s) the party's sheets are an older copy: neither its
+        lower level nor the party's own coming back is news (2026-12-24: "Gerakis is now a 7th level
+        Gladiator" after every way out). An award of the click that took the way out is still told."""
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        self._xp(log, 80486, 7, 138)
+        self.assertEqual(look(5, 1), [])
+        self._xp(log, 53863, 6, 120)
+        self.assertEqual(look(6, 4), [])
+        self._xp(log, 80486, 7, 138)
+        clock[0] = 5010
+        self.assertEqual(look(70, 1), [])
+        self._xp(log, 53863, 6, 120)
+        self.assertEqual(look(6, 4), [])
+        self._xp(log, 80586, 7, 138)
+        self.assertEqual(look(5, 1), ["XP: Dag +100"])
+
+    def test_a_later_save_of_the_same_party(self):
+        """The same party's save with a later clock loaded: its XP and levels are the save's, no gain (with
+        a prime requisites' bonus written on the sheet) nor a loss told with the next kill
+        (2026-12-24: "XP: Gerakis -39542 ... (for Druid 2000)")."""
+        for xp, level in ((39878, 6), (91000, 8)):
+            log, clock = make_game(), [5000]
+            log.guest.mem[SHEETS + game.SHEET_ABILITIES] = 18
+            look = self._watched(log, clock)
+            self._xp(log, 80486, 7, 138)
+            self.assertEqual(look(5, 1) + look(2, dicelog.quicksave.WINDOW_UP), [])
+            self._xp(log, xp, level, 120)
+            self.assertEqual(look(6, 4), [])
+            clock[0] = 9000
+            self.assertEqual(look(70, 1), [])
+            self.assertEqual(struct.unpack_from("<I", log.guest.mem, SHEETS)[0], xp)
+            self._xp(log, xp + 500, level, 120)
+            self.assertEqual(look(2, 1), ["XP: Dag +550 (+50 for Gladiator, STR 18)"])
+
+    def test_an_earlier_save_loads_longer_than_it_settles(self):
+        """An earlier save, known by its clock as its map begins to be read: still a load once the map is
+        there, LOAD_SETTLE past."""
+        log, clock = make_game(), [5000]
+        look = self._watched(log, clock)
+        self._xp(log, 39878, 6, 120)
+        look(5, 1), look(2, dicelog.quicksave.WINDOW_UP)
+        clock[0] = 3000
+        self.assertEqual(look(7, 4), [])
+        self._xp(log, 80486, 7, 138)
+        self.assertEqual(look(70, 1), [])
+
     def test_default_party_again_in_a_new_game(self):
         """The game's own party's changes, once a session, are made again once the clock goes back
         (a new game from the menu, after the first one's party was made ready)."""

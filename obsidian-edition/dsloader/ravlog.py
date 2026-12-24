@@ -3196,7 +3196,7 @@ class RavDiceLog(dicelog.DiceLog):
     def _psp_ability_changes(self, now: float) -> List[str]:
         """Shattered Lands' PSP and ability score lines (psp_changes, ability_changes: always read, to keep
         up), said unless a game is loading (its records half-filled), as SL's _changes."""
-        if self.game is None:
+        if self.game is None or self._map_loads():
             return []
         changes = self.psp_changes() + self.ability_changes()
         return [] if self._party_check(now) else changes
