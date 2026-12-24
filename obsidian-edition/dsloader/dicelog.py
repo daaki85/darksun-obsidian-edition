@@ -415,7 +415,9 @@ NEAR_SPEAKER = 4 * 16  # map units: a speaker beside the party (a talk without r
 SEEN_SPEAKER = 12 * 16  # ... and one on the screen with it: a talk with replies is with no one farther off
 LOAD_SETTLE = 3.0  # seconds after the party changes (a game was loaded) when effects are not news
 DRESSER_RETRY = 30.0  # seconds before the party's figures are tried again when the game's files couldn't be read
-NATURAL_JUMP = 2 * 24 * 60 * 60  # game seconds between looks past which the clock may be a load's: aging waits a look
+# Game seconds between looks past which the clock may be a load's: aging waits a look. The caravan's two days (camp.py) and
+# an hour, for what goes by round the trip itself: at two days to the second a birthday on the way was lost (#1561).
+NATURAL_JUMP = 49 * 60 * 60
 PENDING_SECONDS = 1.0  # how long dice wait to learn which spell they belong to
 NEEDLE_WINDOW = 5.0  # seconds between a trap's narration and the roll avoiding it (_needle_check)
 SPELL_WINDOW = 15.0  # seconds after a spell's roll in which HP changes are put down to the spell
@@ -738,6 +740,7 @@ class DiceLog:
         self._sell_offered: Optional[Tuple[int, int]] = None  # (SELL_SEQ offered for, its member: SELL_BOX)
         self._loot_seen: Optional[Tuple[int, int]] = None  # (DSCLOG's header, LOOT_SEQ as last acted on)
         self.quicksave = quicksave.QuickSave()  # the quick save and quick load keys, the autosave (quicksave.py)
+        self._ride = camp.Ride()
         self._quick_dir: Optional[str] = None  # the game's folder, for it (found once)
         self._locks_written: Optional[Tuple[int, bytes]] = None  # (DSCLOG's header and LOCK_BARRED as last written)
         # ... and when, by the game's clock: one tried after the game being played was saved is
@@ -1982,6 +1985,11 @@ class DiceLog:
         else:  # (still to jump, or a rest of no hours, as the sequel's volcano has: only a jump counts, not the time that passes)
             self._rest_from = clock
         return []
+
+    def _ride_pass(self) -> None:
+        """A skimmer ride loaded during another one: where that one was boarded is forgotten (camp.Ride)."""
+        if self.game is not None and self.tsr_hdr is not None:
+            self._ride.look(self.guest, self.tsr_hdr, self.game)
 
     def _moonlight_pass(self) -> None:
         from . import moonlight
@@ -3314,6 +3322,8 @@ class DiceLog:
         clock = self.game.game_time()
         if clock is None or not self.game.flags_ready():
             return []
+        if self._map_loads():  # (a trip's hours pass as the map is read in, and the party's sheets are put back after
+            return []           # them: a year given now was told, then lost. The last look's clock is kept)
         party, counted = self.game.party_signature(), aging.counted_years(self.game)
         last, self._aging_at = self._aging_at, (party, clock, counted)
         if last is None or last[0] != party or not 0 <= clock - last[1] <= NATURAL_JUMP or last[2] != counted:
@@ -5947,6 +5957,7 @@ DiceLog.PASS = (
     # (the committed journal head made available before a save is asked for)
     PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
     PassStep("rest_time", lambda log, now, loading: log._rest_pass(loading), AFTER_CHECK),
+    PassStep("ride", lambda log, now, loading: log._ride_pass(), AFTER_CHECK, says=False),  # (camp.py)
     PassStep("moonlight", lambda log, now, loading: log._moonlight_pass(), LOADED, says=False),  # (moonlight.py)
     PassStep("forge", lambda log, now, loading: log._forge_pass(), LOADED, says=False),  # (Elliam's work: leftovers.py)
     PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED, says=False),
