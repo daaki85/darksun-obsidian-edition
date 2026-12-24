@@ -228,6 +228,15 @@ class People(unittest.TestCase):
                     self.assertTrue(any({"set": flag} in listed(k, "actions") for k in guards for flag in listed(k, "unless")),
                                     actor["sheet"]["name"])
 
+    def test_a_golem_no_one_could_see_still_fights(self):
+        """The game starts no fight while a cloud hides every foe, and an ambush comes once: each later step
+        in the garden calls the fight again while the golem stands there (played, 2026-12-24)."""
+        steps = [t for t in PYRAMID["triggers"] if '"ambush": "Golem' in json.dumps(t)]
+        self.assertEqual(len(steps), 1)
+        for group in ("Golem", "Golem behind"):
+            self.assertIn({"when": {"if": "Golem up", "unless": {"gone": group}, "actions": [{"fight": group}]}},
+                          steps[0]["actions"])
+
     def test_the_end_is_a_real_fight(self):
         """The first play through found every fight too easy (playtest/logs/2026-12-23-draj-side-by-side.md)."""
         for actor in people("Moon Priest"):

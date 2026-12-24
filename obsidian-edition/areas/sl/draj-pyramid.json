@@ -3042,6 +3042,10 @@
     {
       "rect": [42, 46, 43, 12],
       "actions": [
+        {"when": {"if": "Golem up", "unless": {"gone": "Golem"}, "actions": [{"fight": "Golem"}]}},
+        {
+          "when": {"if": "Golem up", "unless": {"gone": "Golem behind"}, "actions": [{"fight": "Golem behind"}]}
+        },
         {
           "when": {
             "if": ["Basin done", "Captives freed", {"gone": "Drained templar"}, {"gone": "Basin priests"}],
