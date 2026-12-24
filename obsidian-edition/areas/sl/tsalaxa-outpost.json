@@ -2176,7 +2176,13 @@
       "group": "Audience"
     },
     {"visit": "Watch roll", "every": true, "unless": "Night", "chance": 100, "group": "Pens guard"},
-    {"visit": "Young roll", "every": true, "unless": ["Pens freed", "Young dead"], "chance": 100, "group": "Young"},
+    {
+      "visit": "Young roll",
+      "every": true,
+      "unless": ["Pens freed", "Young dead"],
+      "chance": 100,
+      "group": "Young"
+    },
     {"visit": "Captain roll", "every": true, "unless": "Pens freed", "chance": 100, "group": "Barracks"},
     {
       "visit": "Pact roll",
@@ -2344,7 +2350,9 @@
         "unless": "Patriarch unmasked",
         "actions": [
           {"set": "Patriarch unmasked"},
-          {"message": "The patriarch hits the floor, and his face sags like melting wax. Under it is something pale and smooth!"}
+          {
+            "message": "The patriarch hits the floor, and his face sags like melting wax. Under it is something pale and smooth!"
+          }
         ]
       }
     },
@@ -3154,7 +3162,12 @@
         {"ambush": "House guards"}
       ]
     },
-    {"rect": [91, 66, 11, 11], "if": {"gone": "Young"}, "unless": ["Pens freed", "Young dead"], "actions": [{"set": "Young dead"}]},
+    {
+      "rect": [91, 66, 11, 11],
+      "if": {"gone": "Young"},
+      "unless": ["Pens freed", "Young dead"],
+      "actions": [{"set": "Young dead"}]
+    },
     {
       "rect": [60, 51, 7, 7],
       "if": ["Patriarch unmasked", "Matriarch dead"],

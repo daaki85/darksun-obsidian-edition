@@ -6203,7 +6203,13 @@
       "killed": {
         "actions": [
           {"set": "Giants fought"},
-          {"when": {"if": ["Cove fight", {"gone": "Spawn"}], "unless": "Cove cleared", "actions": [{"set": "Cove cleared"}]}},
+          {
+            "when": {
+              "if": ["Cove fight", {"gone": "Spawn"}],
+              "unless": "Cove cleared",
+              "actions": [{"set": "Cove cleared"}]
+            }
+          },
           {
             "when": {
               "unless": "Chief paid",
@@ -6571,7 +6577,12 @@
           "text": "You again? Mind your feet! That stem has to grow back.",
           "if": "Flower cut",
           "answers": [
-            {"text": "  His lamp never went out.", "if": "Promised", "unless": ["Met the brother", "Watcher dead"], "next": 5},
+            {
+              "text": "  His lamp never went out.",
+              "if": "Promised",
+              "unless": ["Met the brother", "Watcher dead"],
+              "next": 5
+            },
             {"text": "  How do we stop the shapechangers?", "next": 9},
             {"text": "  Any word for your brother?", "if": "Met the brother", "next": 7},
             {"text": "Goodbye."}
@@ -6599,7 +6610,12 @@
         {
           "text": "Do they pull weeds all day? Ask the chief who I am. He's known me since he was only as big as a hut.",
           "answers": [
-            {"text": "  Your brother says his lamp is still lit.", "if": "Promised", "unless": "Watcher dead", "next": 5},
+            {
+              "text": "  Your brother says his lamp is still lit.",
+              "if": "Promised",
+              "unless": "Watcher dead",
+              "next": 5
+            },
             {"text": "  A boy's been bitten. We need the flower.", "next": 8},
             {"text": "Goodbye."}
           ]
@@ -6855,7 +6871,12 @@
         }
       ]
     },
-    {"rect": [103, 36, 1, 8], "if": ["Cove fight", {"gone": "Spawn"}], "unless": "Cove cleared", "actions": [{"set": "Cove cleared"}]},
+    {
+      "rect": [103, 36, 1, 8],
+      "if": ["Cove fight", {"gone": "Spawn"}],
+      "unless": "Cove cleared",
+      "actions": [{"set": "Cove cleared"}]
+    },
     {
       "rect": [103, 36, 1, 8],
       "unless": "Cove fight",

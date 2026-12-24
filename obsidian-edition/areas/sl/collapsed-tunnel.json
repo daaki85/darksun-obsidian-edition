@@ -3910,7 +3910,12 @@
   ],
   "remap tiles": true,
   "counters": {"Lamps": 160},
-  "shared": {"Found Toma": "cliff.json", "Brother's word": "giants-isle.json", "Watcher told": "giants-isle.json", "Gardener dead": "giants-isle.json"},
+  "shared": {
+    "Found Toma": "cliff.json",
+    "Brother's word": "giants-isle.json",
+    "Watcher told": "giants-isle.json",
+    "Gardener dead": "giants-isle.json"
+  },
   "shadows": {
     "walls": true,
     "paint": [

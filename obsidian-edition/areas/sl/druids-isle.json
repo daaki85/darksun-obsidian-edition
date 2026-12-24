@@ -5663,7 +5663,14 @@
     }
   },
   "encounter": [
-    {"visit": "Boy roll", "every": true, "if": "Heir cured", "unless": ["Boy dead", "Druid dead"], "chance": 100, "group": "Boy"},
+    {
+      "visit": "Boy roll",
+      "every": true,
+      "if": "Heir cured",
+      "unless": ["Boy dead", "Druid dead"],
+      "chance": 100,
+      "group": "Boy"
+    },
     {"visit": "Shore roll", "every": true, "if": "Night", "chance": 35, "group": "Shore floaters"}
   ],
   "actors": [
