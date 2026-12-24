@@ -1525,9 +1525,32 @@ class SaveTests(unittest.TestCase):
             log._hit(STALKER, 6, t)
             log.describe(e, now=t + 0.05)
         self.assertEqual(log._hits[STALKER]["hits"], [10])
+        log.game.whose_turn = lambda: STALKER
         out = log.unhurt(dicelog.HIT_WAIT + 0.01)
         self.assertEqual(len(out), 1)
         self.assertIn("takes none of the 10 damage", out[0])
+
+    def test_a_hits_hp_taken_late(self):
+        """A busy machine: the game takes a hit's HP off later than HIT_WAIT, the turn still the
+        attacker's. No "takes none of the 17 damage" before its "(-17)" (seen twice, 2026-12-24). One
+        that never takes any is said once the turn has passed, or after HIT_WAIT_MOST."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        turn = [1]
+        log.game.whose_turn = lambda: turn[0]
+        struct.pack_into("<h", m, stalker, 100)
+        log.hp_changes(0.5)
+        log._hit(STALKER, 17, 1.0)
+        self.assertEqual(log.hp_changes(2.0 + dicelog.HIT_WAIT), [])
+        struct.pack_into("<h", m, stalker, 83)
+        self.assertEqual(log.hp_changes(2.5 + dicelog.HIT_WAIT), ["  Mountain Stalker now 83 HP (-17)"])
+        turn[0] = 2
+        self.assertEqual(log.hp_changes(60.0), [])
+        none = ["  Mountain Stalker takes none of the 9 damage: a protection or resistance took it"]
+        log._hit(STALKER, 9, 70.0)
+        self.assertEqual(log.hp_changes(69.9 + dicelog.HIT_WAIT_MOST), [])
+        self.assertEqual(log.hp_changes(70.0 + dicelog.HIT_WAIT_MOST), none)
 
     def test_charges(self):
         """A negative duration unit: the effect lasts that many uses (Stoneskin: 1 a level + 1d4)."""
@@ -1757,6 +1780,8 @@ class SaveTests(unittest.TestCase):
         log.hp_changes(0.5)
         log._hit(STALKER, 9, 1.0)
         self.assertEqual(log.hp_changes(2.0), [])  # (not yet: the game may not have taken it off)
+        self.assertEqual(log.hp_changes(1.0 + dicelog.HIT_WAIT), [])  # (nor now, the same one's turn still)
+        log.game.whose_turn = lambda: STALKER
         self.assertEqual(log.hp_changes(1.0 + dicelog.HIT_WAIT),
                          ["  Mountain Stalker takes none of the 9 damage: a protection or resistance took it"])
         log._hit(STALKER, 10, 5.0)

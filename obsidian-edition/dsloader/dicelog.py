@@ -418,7 +418,8 @@ NEEDLE_WINDOW = 5.0  # seconds between a trap's narration and the roll avoiding 
 SPELL_WINDOW = 15.0  # seconds after a spell's roll in which HP changes are put down to the spell
 RECENT_DAMAGE = 8  # spell damages kept to tell an HP loss's spell by its amount (two walls at once)
 HITS_MATCHED = 8  # weapon hits waiting on one target at most, for matching an HP fall to them
-HIT_WAIT = 3.0  # seconds after a weapon hit's damage roll with no HP lost: the target took none
+HIT_WAIT = 3.0  # seconds after a weapon hit's damage roll with no HP lost, and another's turn come: the target took none
+HIT_WAIT_MOST = 15.0  # (... with the same one's turn still: a slow game may take the HP off later than HIT_WAIT)
 POLL_FAILS = 25  # passes in a row whose ring read wrong before still_patched has the log attach again
 DESTROYED_WAIT = 3.0  # seconds a creature destroyed outright may take to show its HP fall
 GONE_RETRIES = 3  # passes a creature gone from the fight's table is looked at again after a short read of it
@@ -2919,6 +2920,7 @@ class DiceLog:
         """A weapon hit's damage rolled against TARGET: to be seen in its HP."""
         entry = self._hits.setdefault(target, {"hits": [], "at": now, "hp": self._hp.get(target)})
         entry["hits"].append(damage)
+        entry["turn"] = self.game.whose_turn()
         entry.setdefault("times", []).append(now)  # (each hit's: the hits are taken from the front)
         entry["at"] = now
 
@@ -3012,12 +3014,16 @@ class DiceLog:
         return best
 
     def unhurt(self, now: float, force: bool = False) -> List[str]:
-        """Weapon hits that took no HP (HIT_WAIT seconds on, or FORCE: a new round): the target
-        immune to the weapon, or protected (Stoneskin...)."""
+        """Weapon hits that took no HP (HIT_WAIT seconds on with the turn passed to another, HIT_WAIT_MOST
+        without, or FORCE: a new round): the target immune to the weapon, or protected (Stoneskin...).
+        The game takes the HP off before the next turn, but on a busy machine that is later than HIT_WAIT
+        (up to 2.22 "takes none of the 17 damage", then "(-17)")."""
         out = []
         for index, entry in list(self._hits.items()):
-            if not force and now - entry["at"] < HIT_WAIT:
-                continue
+            if not force:
+                waited = now - entry["at"]
+                if waited < HIT_WAIT or (waited < HIT_WAIT_MOST and self.game.whose_turn() == entry["turn"]):
+                    continue
             del self._hits[index]
             rec = self.game.creature(index)
             hp = struct.unpack_from("<h", rec, 0)[0] if len(rec) >= 2 else None
