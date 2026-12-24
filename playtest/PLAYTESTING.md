@@ -1074,6 +1074,19 @@ to check the clear approach to the seat.
 
 - **Use on the map**: an orange ring round the look pointer's eye means that the thing has no use. In Wake that is also
   what a thing of the mod's own with a number from 12000 on shows (2026-12-22). `ravclick.py`, not `click.py`, in Wake.
+- **Work a talk by its words**: `talkpick.py "Tell us about the isles." @isles "Goodbye."` picks each reply by its text on
+  whatever page it stands, takes the pictures with the pointer off the words, and prints what the talk log says. Five replies
+  show at once, and one click on MORE goes to the last five, not a row on. [Six talks](logs/2026-12-24-six-talks-second-play.md)
+- **An item of a layout, for a talk that wants it**: object 4600 plus its number in `areas/sl-numbers.json` ("bloom": 7 is 4607),
+  so `giveobj.py 0 4607`. Free a cell first (`dropcell.py`); its list shows what a talk gave or took.
+- **Don't jump by way of Draj's sewers (40)**: the Drajian messenger can come there with his slaads. The pens (41 99 57) are
+  quiet. [Craftsmen](logs/2026-12-24-craftsmen-talk.md)
+- **Someone lying down** (Toma, the matriarch's son): look about 7 below his `at`, not above it, from beside him. A jump onto him
+  puts a member in front, and the USE screen opens.
+- **The camera set in memory** (`camera.py`, `teleport.py`) is drawn only after the pointer has moved a few times: `click.py 60
+  150 none` two or three times, read the camera again, then work out the click.
+- **A second try at a pocket**: one pick is allowed for each person, kept by the first member's name. `foeset.py 0 name=X` gives
+  another (put the name back).
 - **Isles talk with flags set by hand**: set the flags (`gameflags.py nN=V`) before `startat.py`, since a sight trigger
   talks on arrival and night visits (Kivssan: Night and Met the Druid) roll as the party comes in. The look box's first
   icon shows the stats line first: Continue (20,157), then the talk. [Award lines](logs/2026-12-23-isles-award-lines.md)
@@ -1145,7 +1158,9 @@ to check the clear approach to the seat.
   full map can mean the one person who has the answers found no room: count them with `whereis.py`.
 - **A `startat.py` jump skips the map's exit**, which is what clears an `every` group's visit flag, so the group
   never rolls again: `gameflags.py nWORD=0` before the jump back (logs/2026-12-22-isles-content-additions.md).
-  Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group.
+  Count people with `whereis.py`: one name twice as often as its layout has it is a doubled group. The same leftover keeps the
+  hour's people, and one who was killed elsewhere, standing there: zero the word on another map first (n162 the merchants' isle,
+  n165 the house, n170 Draj's market, n180 the Druid's isle; read it first, the story's bits share it).
 - **A trigger fires on walking into it**, not when a move sets the party down inside it, so a line for an arrival goes
   before the move. The party stops a row or two short of a map's edge: an exit strip on the last row is never
   reached. To walk to a map's foot use `click.py 160 175` (`walkto.py` aims too high there), and answer a yes/no box

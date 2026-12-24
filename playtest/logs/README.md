@@ -950,3 +950,10 @@ schedules and diffs a log made or used.
 | [2026-12-23](2026-12-23-release-review-fixes.md) | A party moved to Wake of the Ravager, Spiritual Hammer for a dual-classed human, an area test cut short |
 | [2026-12-23](2026-12-23-hadra-talk-shape.md) | Hadra's new talk on every road: the job refused and taken up again, news without proof, her money taken or left, Toma killed (issues 1488, 1491) |
 | [2026-12-24](2026-12-24-kurzak-stone-pick.md) | Kurzak takes the broken weapon from a party that also has stone picks; the two sent into Wake of the Ravager |
+| [2026-12-24](2026-12-24-patriarch-talk.md) | The Patriarch of House Tsalaxa's new talk on every road: his thousand refused and taken after all, the bargain at 650 and overplayed, the hint about the floor, the cages opened, the young dead, the unmasking |
+| [2026-12-24](2026-12-24-matriarch-talk.md) | The Matriarch's new talk on every road: the Druid named, help refused and asked for again, a price, the hall, her son cured, the pact |
+| [2026-12-24](2026-12-24-pilot-talk.md) | The Old Pilot's new talk on the four isles: his questions, called a thief and sorry for it, the boy aboard and home, the lady's family killed, the rides |
+| [2026-12-24](2026-12-24-druid-talk.md) | The Druid of the isles lets himself be questioned: the news of his son told, hidden or sold, the flower refused and taken up again, the boy home, and the boy killed |
+| [2026-12-24](2026-12-24-bartender-talk.md) | The bartender of Draj's new talk on every road: rumors, a name for a jar or a threat, his way back, Cuetzal by night without Ylakez |
+| [2026-12-24](2026-12-24-craftsmen-talk.md) | The Weaver, the Dyer and the Potter of Draj asked about their trades, in every state of the story |
+| [2026-12-24](2026-12-24-six-talks-second-play.md) | The six new talks in one build, played a second time: the people killed in every order, the dead pilot's chart, the lamps without the Watcher, the gate |

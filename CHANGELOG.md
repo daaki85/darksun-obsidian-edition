@@ -80,6 +80,14 @@ have since taken is offered free ones as it is opened. A guard no longer named i
 around are refused. The "Goodbye." a line gets by itself is one of its eight answers (#1496). **Check area** warns of a reply the games cut, and knows the
 flags an encounter sets. **What's here** puts a sum inside a sum in brackets.
 
+**Eight more people to question** (Shattered Lands, branch `claude/six-reshaped-talks`, Daaki's ask, after Hadra's). **Changed**: the Patriarch
+and the Matriarch of House Tsalaxa, the Old Pilot, the Druid of the isles, and Draj's bartender, Weaver, Dyer and Potter answer questions in any
+order, and a no leaves the job open. **New**: the Patriarch can be bargained up to 650 ceramic, refused or threatened; the Matriarch doubted, or
+asked what she'll pay; the Pilot asked about every isle; the Druid told that his son lives or is dead; the bartender sells a name, so Balint's grain
+and the pen can be found without Ylakez. **Fixed**: a death no longer ends the Isles' story: the party can sail by the dead pilot's chart, light the lamps
+without the Old Watcher, come back into the house after the Matriarch's or her son's death and cure the boy at his bed. No ssurran raid comes once
+their young are free. Hadra, Garr and Toma know who was killed.
+
 **What's here lists every use** (the area editor, both games, branch `claude/whats-here-ingredients`, issue #1482). **Fixed**: when
 several things used on an object run the same part of a script, all are listed: six of the seven ingredients were missing at Wake of
 the Ravager's Pot and Scale (area 60), and one door of a crowbar's. Their names stand together over the steps they share. Found beside it: things of one name are told apart by number
