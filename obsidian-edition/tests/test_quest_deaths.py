@@ -155,6 +155,55 @@ def flags_and_actions(node):
     return out
 
 
+def guarded_sets(node, ifs=frozenset(), unlesses=frozenset()):
+    """Each fact NODE sets, with the flags that must hold (if) and must not (unless) on the way to that action:
+    a talk line's, a reply's and a when's own tests, and a when's else with its tests turned round."""
+    out = []
+    if isinstance(node, list):
+        for value in node:
+            out += guarded_sets(value, ifs, unlesses)
+        return out
+    if not isinstance(node, dict):
+        return out
+    here_if = frozenset(t for t in as_list(node.get("if")) if isinstance(t, str))
+    here_unless = frozenset(t for t in as_list(node.get("unless")) if isinstance(t, str))
+    ifs, unlesses = ifs | here_if, unlesses | here_unless
+    for key, value in node.items():
+        if key == "set" and isinstance(value, str):
+            out.append((value, ifs, unlesses))
+        elif key == "else":
+            out += guarded_sets(value, ifs - here_if | here_unless, unlesses - here_unless | here_if)
+        elif key not in ("if", "unless"):
+            out += guarded_sets(value, ifs, unlesses)
+    return out
+
+
+def ending_after(endings, dead, deaths, units):
+    """Whether a fact in ENDINGS can still be set once the DEAD (units) are dead, their deaths (DEATHS) set: by a
+    death itself, by an action whose own way needs a death, or by somebody or something else's action (a trigger, a
+    use, another speaker, a death of someone still alive) that no death shuts off."""
+    if endings & deaths:
+        return True
+    # facts that only the dead could set, in talk, are never set again
+    by = {}
+    for unit in units:
+        for fact, _ifs, _unlesses in guarded_sets(unit.talk or []):
+            by.setdefault(fact, set()).add(id(unit))
+        for fact, _ifs, _unlesses in guarded_sets({k: v for k, v in unit.node.items() if k != "talk"}):
+            by.setdefault(fact, set()).add((id(unit), "other"))
+    lost = {fact for fact, who in by.items() if who <= {id(u) for u in dead}}
+    for unit in units:
+        alive = unit not in dead
+        for fact, ifs, unlesses in guarded_sets(unit.node):
+            if fact not in endings or unlesses & deaths:
+                continue
+            if ifs & lost:
+                continue
+            if ifs & deaths or (alive and not unit.deaths & ifs):
+                return True
+    return False
+
+
 class Unit:
     """A part of a layout that can set or read a fact: a creature, a trigger or an encounter."""
 
@@ -328,16 +377,37 @@ class Deaths(unittest.TestCase):
             endings = done | {named[c[1:]] for c, _ in quest.ends}
             for fact in done:
                 talkers = [u for u in SETTERS.get(fact, []) if u.talk and fact in flags_set(u.talk) and checked(u)]
-                if not talkers or len(SETTERS[fact]) != len(talkers):
-                    continue  # (something else sets it too)
+                if not talkers:
+                    continue  # (only a trigger or a death sets it)
                 with self.subTest(quest=quest.key, fact=fact):
                     # Once all of them are dead, a death sets an ending, or lets something else set one.
                     deaths = set().union(*(p.deaths for p in talkers))
-                    later = {f for u in UNITS if named_within(u.node) & deaths for f in flags_set(u.node)}
-                    gone = {f for u in UNITS for p in talkers if p.node.get("group")
-                            and ({"gone": p.node["group"]} in as_list(u.node.get("if"))) for f in flags_set(u.node)}
-                    self.assertTrue(endings & (deaths | later | gone),
+                    self.assertTrue(ending_after(endings, talkers, deaths, UNITS),
                                     f"{quest.key} stays open once {', '.join(map(str, talkers))} are dead")
+
+    def test_an_ending_shut_off_by_the_death_does_not_count(self):
+        """Codex's review of PR 1497: a second setter guarded by `unless` the death, or a death named anywhere in a
+        node, isn't a way on."""
+        speaker = Unit("x.json", "actor", {"at": [0, 0, {"stats": {"name": "A"}}], "mood": "talk",
+                                           "talk": [{"text": "x", "actions": [{"set": "Done"}]}],
+                                           "killed": {"actions": [{"set": "A dead"}]}})
+        other = Unit("x.json", "actor", {"at": [0, 0, {"stats": {"name": "B"}}], "mood": "talk",
+                                         "talk": [{"text": "y", "unless": "A dead", "actions": [{"set": "Done"}]},
+                                                  {"text": "z", "if": "A dead", "answers": [{"text": "q"}]}]})
+        self.assertFalse(ending_after({"Done"}, [speaker], {"A dead"}, [speaker, other]))
+        elsewhere = Unit("x.json", "actor", {"at": [0, 0, {"stats": {"name": "C"}}], "mood": "talk",
+                                             "talk": [{"text": "y", "if": "A dead", "actions": [{"set": "Done"}]}]})
+        self.assertTrue(ending_after({"Done"}, [speaker], {"A dead"}, [speaker, other, elsewhere]))
+        shut = Unit("x.json", "trigger", {"rect": [0, 0, 1, 1], "if": "A dead",
+                                          "actions": [{"when": {"if": "B here", "actions": [{"set": "Other"}],
+                                                                "else": [{"set": "Done"}]}}],
+                                          "unless": "A dead"})
+        self.assertFalse(ending_after({"Done"}, [speaker], {"A dead"}, [speaker, other, shut]))
+        speaker.node["talk"].append({"text": "w", "actions": [{"set": "Told"}]})
+        speaker.talk = speaker.node["talk"]
+        needs = Unit("x.json", "actor", {"at": [0, 0, {"stats": {"name": "D"}}], "mood": "talk",
+                                         "talk": [{"text": "v", "if": "Told", "actions": [{"set": "Done"}]}]})
+        self.assertFalse(ending_after({"Done"}, [speaker], {"A dead"}, [speaker, other, needs]))
 
     def test_a_gift_counts_only_once_it_arrives(self):
         """Give a gift in an offer: `has` after a give also finds a stock copy the party had (issue 1487)."""
