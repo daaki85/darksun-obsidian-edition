@@ -13417,25 +13417,19 @@ spread_gather:
 ; in the BIOS's buffer waits: the game reads keys only in its own keyboard interrupt.) Then, the leader
 ; (WHOSE_TURN's figure, out of a fight) off the screen or in its first SPREAD_TOP lines (the feet), the
 ; view centred on it: a fight's end leaves the view where the last one acted (camera_still, a drag), and
-; the game's following of a walker keeps that distance, so the party walked on unseen. All registers kept.
+; the game's following of a walker keeps that distance, so the party walked on unseen. MAP_TURN_FAR (the tail's)
+; says what is due, and puts the walk arrow back in the computer's turns. All registers kept.
 SPREAD_FROM_DS equ 0x4356 - 0x1587
 SPREAD_TOP     equ 24
 spread_tick:
-        cmp byte [cs:spread_due], 0
-        je .ret
         call on_map
         jne .ret
-        mov byte [cs:spread_due], 0
         pusha
-        push ds
         push es
-        mov ax, ds
-        sub ax, FIGHT_FROM_DS
-        mov es, ax
-        cmp word [es:0x19], 0
-        jne .out
-        cmp word [0x1168], 0
-        jne .view
+        call tail_go
+        dw map_turn_far                 ; (the computer's turn: the walk arrow; and what is due: CX)
+        jcxz .out
+        loop .view
         push word 1
         game_far -SPREAD_FROM_DS, 0x3109
         add sp, 2
@@ -13444,7 +13438,6 @@ spread_tick:
         jcxz .out
         call pan_to
 .out:   pop es
-        pop ds
         popa
 .ret:   ret
 spread_due db 0
@@ -21885,6 +21878,7 @@ TU_PRESSED  equ 0x9CDC          ; DS: a button pressed
 TU_CACHE    equ 0x30F4          ; DS: the icon loaded (far)
 TU_SHEET    equ 0x119C          ; DS: the sheet of the character on show (far)
 POINTER_MODE equ 0x11B8         ; DS: the pointer's mode: 1 walk, 2 talk, 4 attack
+SWORD_MODE   equ 4
 TALK_MODE   equ 2
 FIGHT_FROM_DS equ 0x4356 - 0x377E ; (the fight's state's segment, its +19h not 0 in a fight)
 FREE_SEG    equ 0x2FAB          ; (DSUN.EXE, less the load segment) 1A8h:8Ch, which lets go of
@@ -30770,6 +30764,48 @@ dust_build_far:
         SHARED_dust_build dust_build_t, gs, cs
 
 %include "inventory_light.inc"
+
+; MAP_TURN_FAR (SPREAD_TICK's, through TAIL_GO, each pass of the map's main loop; DS the game's): CX 0 nothing
+; due, 1 the party to spread out and the view to look at, 2 the view alone. In a fight, a member the computer
+; plays (Computer Control) with the eye or the sword on the pointer: the walk arrow put back by the game's own
+; routine (0AC0:D597h), since the computer does nothing till it is (Daaki's pick, 2026-12-24). An item held or
+; an aim (3, 5) stays, and the turn waits for it. Changes AX, BX, DX, ES.
+WALK_FROM_DS equ 0x4356 - 0x0AC0
+map_turn_far:
+        mov ax, ds
+        sub ax, FIGHT_FROM_DS
+        mov es, ax
+        xor cx, cx
+        cmp word [es:0x19], cx
+        jne .fight
+        cmp [gs:spread_due], cl
+        je .ret
+        mov [gs:spread_due], cl
+        inc cx
+        cmp word [0x1168], 0
+        je .ret
+        inc cx
+.ret:   retf
+.fight: cmp word [POINTER_MODE], TALK_MODE
+        je .who
+        cmp word [POINTER_MODE], SWORD_MODE
+        jne .ret
+.who:   imul bx, [WHOSE_TURN], CREATURE_SIZE
+        cmp word [WHOSE_TURN], 3
+        ja .ret
+        add bx, [CREATURES]
+        mov es, [CREATURES + 2]
+        test byte [es:bx + CREATURE_FLAGS], BY_COMPUTER
+        jz .ret
+        mov ax, ds
+        sub ax, WALK_FROM_DS
+        mov [cs:walk_far + 2], ax
+        push word 1
+        call far [cs:walk_far]
+        pop cx
+        xor cx, cx
+        retf
+walk_far dw 0xD597, 0
 
 spread_view_far:                        ; (SPREAD_TICK's, through TAIL_GO; DS the game's) CX 0: the leader is
         mov bx, [WHOSE_TURN]            ;   on the screen; else the view to (AX, SI), on the leader. Changes

@@ -23334,11 +23334,9 @@ party_gather:
 ; in its first SPREAD_TOP lines (the feet), the view centred on it, as SL's. All kept.
 SPREAD_TOP   equ 24
 spread_tick:
-        cmp byte [cs:spread_due], 0
-        je .ret
         push word spread_call
         call tail_call
-.ret:   ret
+        ret
 spread_due  db 0
 section tail
 spread_call:
@@ -23354,7 +23352,9 @@ spread_call:
         sub ax, FS_SEG_GAP
         mov es, ax
         cmp word [es:0x19], 0
-        jne .out                        ; (a fight: after it)
+        jne .fight                      ; (a fight: after it)
+        cmp byte [gs:spread_due], 0
+        je .out
         mov byte [gs:spread_due], 0
         cmp byte [PARTY_APART], 0
         jne .view                       ; (spread already)
@@ -23394,6 +23394,25 @@ spread_call:
         pop ds
         popad
 .ret:   ret
+.fight: cmp word [POINTER_MODE], TALK_MODE ; (a member the computer plays, with the eye or the sword up: the
+        je .who                         ;   walk arrow put back by the game's own routine, 18C9:2535h, 203C5h,
+        cmp word [POINTER_MODE], SWORD_MODE ; as SL's MAP_TURN_FAR: the computer does nothing till it is)
+        jne .out
+.who:   cmp word [WHOSE_TURN], 3
+        ja .out
+        imul bx, [WHOSE_TURN], CREATURE_SIZE
+        add bx, [CREATURES_PTR]
+        mov es, [CREATURES_PTR + 2]
+        test byte [es:bx + CREATURE_FLAGS], BY_COMPUTER
+        jz .out
+        mov ax, ds
+        sub ax, DGROUP - 0x18C9
+        mov [cs:walk_far + 2], ax
+        push word 1
+        call far [cs:walk_far]
+        pop cx
+        jmp .out
+walk_far dw 0x2535, 0
 spread_far dw 0x2A, 0
 spread_far2 dw CENTRE_OFF, 0
 
@@ -31656,6 +31675,7 @@ TU_CACHE     equ 0x2B9A             ; DS: the icon loaded (far)
 TU_SHEET     equ 0x1429             ; DS: the sheet of the character on show (far)
 TU_NAME      equ 0x2D08             ; DS: "TURN UNDEAD"
 POINTER_MODE equ 0x1440             ; DS: the pointer's mode: 1 walk, 2 talk, 4 attack (SL's 11B8h)
+SWORD_MODE   equ 4
 TALK_MODE    equ 2
 READY_WHO    equ 0x4264             ; DS: the character readying (SL's 4970h) ...
 READY_KIND   equ 0x4265             ; ... each one's readied kind, a word (4971h) ...
