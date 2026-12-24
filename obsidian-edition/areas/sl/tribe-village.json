@@ -6523,11 +6523,11 @@
                 {
                   "when": {
                     "unless": ["Young home", "Relic given", "Pact"],
-                    "actions": [{"message": "The hunters keep their eyes on you. You won't get any sleep by this fire."}],
+                    "actions": [{"message": "This is the shaman's fire. She hasn't asked you to stay the night."}],
                     "else": [
                       {
                         "when": {
-                          "ask": "The hunters make room for you by the fire. Do you sleep here?",
+                          "ask": "The stones around the fire are warm. Do you sleep here?",
                           "actions": [{"rest": true}]
                         }
                       }
