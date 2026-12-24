@@ -183,9 +183,9 @@ def spell_map(sl_resources: Chunks, sequel_names: List[str]) -> Dict[int, int]:
 
 
 def is_own(obj: int) -> bool:
-    """One of the Loader's own objects (ravitems: OWN_HIGH on, below SL_HIGH)."""
-    from .ravitems import OWN_HIGH, SL_HIGH
-    return OWN_HIGH <= obj < SL_HIGH
+    """One of the Loader's own objects (ravitems: OWN_HIGH on, below SL_HIGH, and the letters')."""
+    from .ravitems import OWN_HIGH, PAPERS, SL_HIGH
+    return OWN_HIGH <= obj < SL_HIGH or obj in PAPERS.values()
 
 
 # Shattered Lands' item powers that raise an ability score (STR, DEX, CON, INT, WIS, CHA by the item's +0Eh:
@@ -440,6 +440,8 @@ def _chunk(save: Chunks, number: int) -> bytes:
         raise GffError(f"the save has no SAVE {number} chunk") from None
 
 
+# The story so far, the Loader's way too: the save's flags and numbers in each member's place (carried.py)
+STORY_CHUNK = "TALE"
 # The party's ceramic pieces, the Loader's way: each member's share in its roster place's CERA chunk, its
 # amount and its name (as the sequel's creature has it), for the dice log to pay once the member is in a
 # new game's party (ravlog's _ceramics_pass, which matches by name: the roster keeps no other mark)
@@ -587,6 +589,7 @@ def roster(save: Chunks, sequel: Sequel, place_of: Optional[Mapping[int, int]] =
     and what moved: each member and its items, SL's object and the sequel's. PLACE_OF: each member's
     place (places), else CHARTRAN's (35 - M). The Loader's way (SEQUEL.loader) the age comes across,
     each member YEARS older (gap_years; none without)."""
+    from . import carried
     creatures, sheets, items, lists = (_chunk(save, n) for n in (CREATURES, SHEETS, ITEMS, LISTS))
     spells, powers = _chunk(save, SPELLS), _chunk(save, POWERS)
     out: Dict[Tuple[str, int], bytes] = {}
@@ -658,6 +661,7 @@ def roster(save: Chunks, sequel: Sequel, place_of: Optional[Mapping[int, int]] =
         out[("PSST", cid)], out[("PSIN", cid)] = powers_known(powers[m * SL_POWERS:(m + 1) * SL_POWERS])
         was, now = struct.unpack_from("<I", sh, 0)[0], struct.unpack_from("<I", wsh, 0)[0]
         if sequel.loader:  # (none still makes the chunk: a place taken again leaves no older share behind)
+            out[(STORY_CHUNK, cid)] = carried.story(save)
             out[(CERAMICS_CHUNK, cid)] = ceramics_record(shares.get(m, 0), cre[CREATURE_NAME:CREATURE_NAME + NAME_LENGTH].split(b"\0")[0])
         moved.append(Moved(m, rec[SL_NAME:SL_CREATURE].split(b"\0")[0].decode("latin1"), log, cid, age, named,
                            (was, now) if now < was else None, shares.get(m, 0)))
@@ -707,6 +711,13 @@ def own_picks(items: bytes) -> bytes:
         if icons.is_loader_pick(items[at:at + SL_ITEM]):
             struct.pack_into("<h", out, at, -icons.STONE_PICK)
     return bytes(out)
+
+
+def carried_places(save: Chunks, sequel: Sequel) -> set:
+    """The places in the save's items (SAVE 7) of those the party's members carry, in bags too."""
+    out, _ = roster(save, sequel)
+    return {r.number for (kind, _), chunk in out.items() if kind == "CHAR"
+            for r in dataitems.records(chunk)[0] if r.kind == dataitems.ITEM and r.level in (dataitems.FIRST, dataitems.NEXT)}
 
 
 def lacking(save: Chunks, sequel: Sequel) -> Dict[int, bytes]:
@@ -801,11 +812,21 @@ def made_objects(sl_dir: str, dos_dir: str) -> Chunks:
             return read_gff(f.read())
 
 
+def _font(resources: Chunks):
+    """The game's font for its names' widths, None if RESOURCE.GFF has none that is whole."""
+    from . import art
+    try:
+        font = art.Font(resources[("FONT", art.FONT_ID)])
+        return font if font.whole() else None
+    except (KeyError, IndexError, struct.error):
+        return None
+
+
 def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: str) -> Tuple[Sequel, List[Tuple[int, str]]]:
     """SEQUEL with the Loader's objects for the party's items it lacks (ravitems), made from the
     Shattered Lands in SL_DIR and the sequel in FOLDER, and kept in DOS_DIR's ADDED_FILE with the earlier
     transfers' (their keepsakes' names too); and the items that couldn't be made, with why."""
-    from . import art, icons, ravager, ravitems
+    from . import art, carried, icons, ravager, ravitems
     from .gff import read_gff, write_atomic
     from . import ravlog
     sequel = sequel._replace(scrolls=scroll_objects(sequel))
@@ -831,15 +852,20 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     table = ravager.mod_types_table(ravager.materialled_table(sequel.objects[ravager.TYPES_CHUNK]))
     pairs, typed = loader_pairs(sequel, sl_objects, sl_table, table)
     sequel = sequel._replace(counterparts=pairs)
+    from . import areaitems  # (the Grey Isles layouts' own types and names, which the game's tables lack)
+    made, area_names = areaitems.sl_made(dos_dir, sl_objects, sl_table)
+    kept = ravager.read_added(dos_dir, strict=True)  # (an unreadable one stops the transfer: rewritten, it would lose
+    #   the items of every earlier transfer)
+    sl_names = next(v for k, v in sorted(gpl.items()) if k[0] == "NAME")
+    book = [n for n in kept.get(ravitems.CHANGED_CHUNK, b"").split(b"\n") if n]
+    save[("SAVE", ITEMS)] = carried.changed(_chunk(save, ITEMS), carried_places(save, sequel), sl_objects,
+                                            ravitems.Names(sl_names, b"", area=area_names), book)
     need = lacking(save, sequel)
     if any(("OJFF", obj) not in sl_objects for obj in need):
         sl_objects = {**made_objects(sl_dir, dos_dir), **sl_objects}
-    from . import areaitems  # (the Grey Isles layouts' own types and names, which the game's tables lack)
-    made, area_names = areaitems.sl_made(dos_dir, sl_objects, sl_table)
+        made, area_names = areaitems.sl_made(dos_dir, sl_objects, sl_table)
     types = ravitems.type_map(typed, sl_objects, sequel.objects)
     area = ravitems.area_types(made, types, sl_table, table, area_names)
-    kept = ravager.read_added(dos_dir, strict=True)  # (an unreadable one stops the transfer: rewritten, it would lose
-    #   the items of every earlier transfer)
     names_text = kept.get(ravitems.NAMES_CHUNK, b"")
     # (an earlier transfer's object is used again only whole, its object, item record and picture: one
     # with a chunk missing is made anew, or the item would become a money bag or lose its picture, #995;
@@ -853,12 +879,11 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     pairs = dict(old_pairs)
     added = {k: v for k, v in kept.items() if k[0] in ravitems.OBJECT_KINDS}
     if need:
-        sl_names = next(v for k, v in sorted(gpl.items()) if k[0] == "NAME")
         sl_palette = next(art.palette_colours(v) for k, v in sorted(gpl.items()) if k[0] == "PAL " and len(v) >= 768)
         resources = read(game_file(folder, ravager.RESOURCE_FILE))
         regions = ravitems.region_palettes(folder)
         names = ravitems.Names(sl_names, resources[("TEXT", 1000)],
-                               [n for n in names_text.split(b"\n") if n], area_names)
+                               [n for n in names_text.split(b"\n") if n], area_names, _font(resources))
         numbers = [r.number for k, v in added.items() if k[0] == "RDFF" for r in dataitems.records(v)[0]]
         new_pairs, chunks, failed = ravitems.make(need, sl_objects, sequel.objects, types, names, sl_palette,
                                                   ravitems.stable_colours(resources, regions), table,
@@ -867,6 +892,8 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
         added.update(chunks)
         out = dict(added)
         out[ravitems.NAMES_CHUNK] = b"".join(n + b"\n" for n in names.kept)
+        if book:
+            out[ravitems.CHANGED_CHUNK] = b"".join(n + b"\n" for n in book)
         write_atomic(os.path.join(dos_dir, ravitems.ADDED_FILE), _gff_file(out))
     objects = dict(sequel.objects)
     objects.update(added)
@@ -966,13 +993,12 @@ def report(moved: List[Moved], months: Optional[int] = None) -> str:
     """Who went across and what each item became, a line each (MONTHS: the gap between the games)."""
     lines = [f"{months} months have passed since Shattered Lands."] if months else []
     for m in moved:
-        from .ravitems import OWN_HIGH
         bags = sum(1 for _, new in m.items if new == MONEY_BAG)
-        own = sum(1 for _, new in m.items if new >= OWN_HIGH and new < 30000)
+        own = sum(1 for _, new in m.items if is_own(new))
         lines.append(f"{m.name} (roster place {m.place - ROSTER_PLACES[0] + 1}): {len(m.items)} items, {bags} of them a money bag"
                      + (f", {own} the Loader's own" if own else "") + (f"; {m.ceramics} ceramic pieces" if m.ceramics else "") + (f"; age: {m.age}" if m.age else ""))
         for old, new in m.items:
-            note = (" (a money bag)" if new == MONEY_BAG else " (the Loader's)" if OWN_HIGH <= new < 30000
+            note = (" (a money bag)" if new == MONEY_BAG else " (the Loader's)" if is_own(new)
                     else " (left behind: a spell made it)" if new == LEFT else "")
             lines.append(f"  object {old} -> {new}{note}")
     return "\n".join(lines)
@@ -983,7 +1009,6 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
     """The report the Loader shows after a transfer: the months, each member's roster place and age,
     and its items by name, what came across as the sequel's own, as the Loader's, left behind or a
     money bag (ITEM_NAME: an SL name entry's text)."""
-    from .ravitems import OWN_HIGH
     lines = [f"{months} months have passed since Shattered Lands." if months else "",
              "Start Wake of the Ravager from the Loader: the items made for it are in the Loader's copy of "
              "its files, and the Loader's character sheets are bigger than the game's (they keep the weapon "
@@ -1007,7 +1032,7 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
             name = item_name((m.named or {}).get(old, 0)) or f"object {old}"
             kind = ("left behind (a spell made it, and the spell is over)" if new == LEFT
                     else f"a money bag ({why.get(old, 'no object for it')})" if new == MONEY_BAG
-                    else "made for the sequel by the Loader" if OWN_HIGH <= new < 30000
+                    else "made for the sequel by the Loader" if is_own(new)
                     else "the sequel's own")
             kinds.setdefault(kind, []).append(name)
         for kind, names in kinds.items():

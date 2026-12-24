@@ -84,7 +84,10 @@ turns the mod's into money bags.
   metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, and the
   Isles' quest items as keepsakes. Draj's come across too, with their powers: Moonlight (stronger at night in the sequel as well, and
   as good a light), Stoneheart, the Smoking Mirror, the Maca, Moonscale's three pieces, the Jaguar Helm, the Cloak of Arachnida, the
-  Cloak of Protection +2 and Kalkin's Necklace; the Golem's Heart is a keepsake there. The sequel's names hold 15 letters, so a longer one is cut short.
+  Cloak of Protection +2 and Kalkin's Necklace; the Golem's Heart is a keepsake there. A name keeps up to about 18 letters, what the sequel's item box has room for.
+  **Letters can be read there**: the messengers' scrolls and the Count's unsent letter have the USE button in their box, and
+  their words are Shattered Lands' own. **An item a map maker changed** (a stock sword with a name, a bonus or a spell of its
+  own) crosses as it was changed, not as the plain one.
   Scrolls come across as the sequel's scroll of that spell (a wizard learns a spellbook's spell from its
   box outside a fight); a spell the sequel lacks makes a keepsake.
   Weapons a spell made (Shillelagh, Flame Blade, Spiritual Hammer) stay behind. The sequel's own
@@ -118,6 +121,13 @@ turns the mod's into money bags.
   (the party's money: 1,810)`), so start the sequel from the Loader. Each new game started with the party gets the
   money again, as it gets the party's items again. Loading a save never pays a second time, and nor does
   dropping a member and adding them back. A game saved before this came in gets no money when loaded.
+- **The story comes across.** The transfer keeps what the party did in Shattered Lands, and a new game started with that party
+  remembers the main turns of it: the last battle, the letters stopped, who lived and who died in Draj and on the Grey Isles.
+  The sequel's own people don't speak of it. Maps made for the sequel with the [area editor](AREA-EDITOR.md#what-the-party-brings-into-wake)
+  can. The dice log tells it on the first day (`Lex brings the story so far from Shattered Lands`), so start
+  the sequel from the Loader. With members from several saves, the first one with a story tells it.
+- **A party taken across before 2.22.0**: its letters can be read once the game is loaded with the Loader. Its changed items and
+  its story were not kept then: take the party across again from its Shattered Lands save, for a new game.
 - **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
   chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.
 - **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). If the roster

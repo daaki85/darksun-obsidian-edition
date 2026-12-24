@@ -827,6 +827,8 @@ work the same way.
 | `if gone Raiders` | True when none of the group is on the map. |
 | `if here 29` | True when one of the game's own people, by object number, is alive on this map (29 is Kurzak). |
 | `if letter 3` | Shattered Lands: true when the party stopped the messengers' letter 1, 2, 3 or 4. |
+| `if has brought 30063` | Wake of the Ravager: true when the party carries the item that was 30063 in Shattered Lands. See [what the party brings](#what-the-party-brings-into-wake). |
+| `if past won the last battle` | Wake of the Ravager: true when the party did that in Shattered Lands. |
 
 Every test also works with `unless`. To do some rows only when a test holds,
 put them between `when` and `end`:
@@ -858,6 +860,68 @@ end
 The
 [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#writing-lines-replies-and-actions)
 has the rarer ones.
+
+### What the party brings into Wake
+
+A party [taken across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps its items and remembers what it did. A map
+for Wake of the Ravager can ask for both.
+
+**An item** goes by its number in Shattered Lands, after the word `brought`: `if has brought 30063`, `if quantity brought 1012 >= 2`,
+`take brought 30063`. The number it has in Wake is another one, and the editor finds it. An item of your own made for a
+Shattered Lands map goes by the map's number and the item's name in **Items**: `if has brought 60/letter`. That works on the computer that has
+both maps. A scroll with a spell can't be asked for, since it becomes Wake's own scroll of that spell. Neither can `give`: give
+an item [from the other game](#use-an-item-the-mod-or-another-map-has) instead.
+
+**A deed** goes after `past`: `if past won the last battle`. It is false for a party that didn't do it, and for one made in
+Wake or taken across before 2.22.0. So write the line for a party you know nothing about too. The deeds are:
+
+- `escaped the slave pens`
+- `won the last battle`
+- `led Teaquetzl`
+- `killed the Wyvern Master`
+- `destroyed Tara`
+- `destroyed Balkazar`
+- `saved the chief's daughter`
+- `Semyon joined the Alliance`
+- `Kalinin joined the villages`
+- `freed the hot springs`
+- `freed the buried temple`
+- `made peace in Darkhold`
+- `stopped Pehtucl's first letter`
+- `stopped Kalkin's first letter`
+- `stopped Kalkin's second letter`
+- `stopped Pehtucl's last letter`
+- `met Kalkin`
+- `helped Kalkin`
+- `killed Kalkin`
+- `gave Izel Kalkin's letter`
+- `gave Pehtucl Kalkin's letter`
+- `spared Kurzak`
+- `stopped the basin`
+- `freed the pyramid's captives`
+- `freed the pen by the gate`
+- `freed the last slaves in the pens`
+- `fed the hungry in Draj`
+- `met the queen of Draj`
+- `betrayed the queen of Draj`
+- `Tectuktitlay spoke`
+- `fought House Tsalaxa in Draj`
+- `met Ylakez`
+- `Ylakez died`
+- `heard news of Raam`
+- `found Toma`
+- `Toma died`
+- `Toma was cured`
+- `worked for House Tsalaxa`
+- `fought House Tsalaxa on the Isles`
+- `freed the young ssurrans`
+- `drove off the raiders`
+- `unmasked the patriarch`
+- `unmasked Dirssa`
+- `killed the shapechangers' ruler`
+- `cured the heir`
+- `the Druid died`
+- `made the pact`
 
 ### Check your work
 
@@ -903,7 +967,7 @@ The bar at the top of **Scripts** shows how much story the save has room
 for. Grey is what other maps use, gold is this one, and the dark end is
 free. One number holds 16 flags, or one counter. The bar's line turns
 amber when less than a tenth is left. With no other maps installed there is
-room for 1,120 flags in Shattered Lands and 688 in Wake of the Ravager.
+room for 1,120 flags in Shattered Lands and 560 in Wake of the Ravager.
 
 **Check all maps**, in the same window, looks at every area of the game
 together. It names areas the game would start without, moves that put the

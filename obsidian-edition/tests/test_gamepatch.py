@@ -373,13 +373,32 @@ class GamePatchTests(unittest.TestCase):
             with open(dest, "rb") as f:
                 self.assertEqual(f.read(), gamepatch.patched(bytes(fake_dsun())))
 
-    def test_page_free_skips_both_frees(self):
-        """The game's jz past a failed first page lands on the end of the freeing, not on it."""
-        p = next(p for p in gamepatch.PATCHES if p.name == "page_free")
-        jz_end = 0x1F4B3 + 2  # (in the image: the file less its 5400h header) 1DF3:1583 + 2
-        self.assertEqual(jz_end + p.original[1] - 0x1DF30, 0x15C0)  # the frees
-        self.assertEqual(jz_end + p.replacement[1] - 0x1DF30, 0x15DE)  # past them
-        self.assertEqual(p.offset - 0x5400, 0x1F4B3)
+    def test_a_view_rectangle_not_made_still_takes_the_pointer_off(self):
+        """The routine drawing a rectangle of the view: a child page that can't be made goes to where the pointer
+        is taken off the hidden page (248DBh), not past it (an hourglass stayed on the ground, 2026-12-24), and a
+        failed first page past both frees after it (the second's number never set). Both games' code is the same."""
+        for module, first in ((gamepatch, 0x248B3), (ravager, 0x28412)):
+            by_name = {p.name: p for p in module.PATCHES}
+            target = lambda name, half: (by_name[name].offset + 2 + getattr(by_name[name], half)[1]) - first + 0x248B3
+            for name, at in (("page_free", 0x248B3), ("page_free_second", 0x248CD), ("page_free_none", 0x248F4)):
+                with self.subTest(module=module.__name__, name=name):
+                    self.assertEqual(by_name[name].offset - first, at - 0x248B3)
+                    self.assertEqual((by_name[name].original[0], by_name[name].replacement[0]), (0x74, 0x74))
+            self.assertEqual((target("page_free", "original"), target("page_free_second", "original")), (0x248F0, 0x248F0))
+            self.assertEqual((target("page_free", "replacement"), target("page_free_second", "replacement")),
+                             (0x248DB, 0x248DB))
+            self.assertEqual(target("page_free_none", "original"), 0x248FF)  # (the second's free)
+            self.assertEqual(target("page_free_none", "replacement"), 0x2490E)  # (past it)
+
+    def test_a_view_rectangle_ends_at_the_last_column(self):
+        """Its right edge, rounded up to 4 pixels, is one past the last column: at the screen's right edge 320, which
+        no page takes. "dec di" in place of the call before's "pop cx", its word dropped by the next "add sp"."""
+        for module, at in ((gamepatch, 0x2489A), (ravager, 0x283F9)):
+            by_name = {p.name: p for p in module.PATCHES}
+            edge, word = by_name["page_edge"], by_name["page_edge_word"]
+            self.assertEqual((edge.offset, edge.original, edge.replacement), (at, b"\x59", b"\x4f"))
+            self.assertEqual((word.offset, word.original, word.replacement),
+                             (at + 0x10, bytes.fromhex("83c40a"), bytes.fromhex("83c40c")))
 
     def test_ac_limit_set_in_both_cases(self):
         """The effects' AC limit (7C593h; the sequel's 85BE6h): the effect's own limit as the game works it

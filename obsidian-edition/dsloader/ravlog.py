@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, areacasts, areapalette, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, areacasts, areapalette, carried, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, heapcheck, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, prismatic, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, wallshade, weaponchoice
 
@@ -1571,8 +1571,7 @@ class RavGameData(game.GameData):
         if ravager.NAMES_GAME <= name_index < ravager.NAMES_GAME + ravager.NAMES_ROOM and name_index != ravager.NO_NAME:
             table = self.mod_names if self.mod_names is not None else ravager.item_names()
             at = (name_index - ravager.NAMES_GAME) * ravager.NAME_KEPT
-            end = at + ravager.NAME_KEPT * (2 if name_index == ravager.LONG_NAME else 1)
-            raw = table[at:end].split(b"\0", 1)[0]
+            raw = table[at:at + 2 * ravager.NAME_KEPT].split(b"\0", 1)[0]
             if raw and game.plain_name(raw):
                 return raw.decode("ascii")
         return f"item {name_index}"
@@ -2781,8 +2780,9 @@ class RavDiceLog(dicelog.DiceLog):
     def _mend_items(self) -> None:
         """A saved game's items as they are now (ravgear.mended), in every item record, under the item gate: the
         greater Chitinward +1 (it was +2) on its own objects (before #496 the lesser set's), a transferred lesser
-        one with no plus (it was +1); the drawn gear (ravgear.ART) and the Fine Bow on their own objects."""
-        from . import icons, ravgear
+        one with no plus (it was +1); the drawn gear (ravgear.ART) and the Fine Bow on their own objects, as the
+        letters from Shattered Lands (ravitems.OLD_PAPERS)."""
+        from . import icons, ravgear, ravitems
         gd = self.game
         if gd is None or self.tsr_hdr is None:
             return
@@ -2817,9 +2817,12 @@ class RavDiceLog(dicelog.DiceLog):
                 if picture != -struct.unpack_from("<h", record)[0]:
                     if ("BMP ", picture) not in objects:
                         continue  # (its +2 kept: with the old number it is what tells it from a lesser piece)
-                    cache = at + icons.PICTURE_CACHE
-                    with self._writable([(at, 2), (cache, 2)]):
+                    cache, named = at + icons.PICTURE_CACHE, at + ravitems.ITEM_NAME
+                    paper = ravitems._first_record(objects, picture) if picture in ravitems.PAPERS.values() else None
+                    with self._writable([(at, 2), (cache, 2), (named, 2)]):
                         self.guest.write(cache, bytes(2))
+                        if paper:  # (a letter that can be read now, its name whole)
+                            self.guest.write(named, paper[ravitems.ITEM_NAME:ravitems.ITEM_NAME + 2])
                         self.guest.write(at, struct.pack("<h", -picture))
                 with self._writable([(at + ravgear.ITEM_VALUE, 2), (at + ravgear.ITEM_PLUS, 1)]):
                     self.guest.write(at + ravgear.ITEM_VALUE, struct.pack("<H", value))
@@ -2896,7 +2899,8 @@ class RavDiceLog(dicelog.DiceLog):
             return []
         try:
             with open(ravtransfer.roster_file(folder), "rb") as f:  # (any case: charsave.gff too, #775)
-                shares = ravtransfer.ceramics_of(gff.read_gff(f.read()))
+                roster = gff.read_gff(f.read())
+                shares = ravtransfer.ceramics_of(roster)
         except (OSError, gff.GffError, struct.error, ValueError):
             return []  # (the roster unreadable for now, the game writing it: tried again the next pass)
         self._ceramics_at = loaded
@@ -2932,7 +2936,22 @@ class RavDiceLog(dicelog.DiceLog):
             with self._writable([(money_at, 4), (at, 2)]):
                 self.guest.write(money_at, struct.pack("<I", money))
                 self.guest.write(at, struct.pack("<H", paid))
-        return out
+        return out + self._story_so_far(gd, numbers, roster, shares)
+
+    def _story_so_far(self, gd, numbers: int, roster, shares) -> List[str]:
+        """The story a transferred party brings (Daaki, 2026-12-24), once in a new game: the first of its members with
+        one in the ROSTER tells it, for a party of several saves' members can only have one (carried.WORDS)."""
+        at, size = numbers + carried.WORDS[0] * 2, len(carried.WORDS) * 2
+        if self.guest.read(at, 1)[0] >> carried.CAME & 1:
+            return []
+        for name in self._party_names(gd):
+            for place, _ in shares.get(name, ()):
+                story = roster.get((ravtransfer.STORY_CHUNK, place), b"")
+                if len(story) == carried.STORY_SIZE:
+                    with self._writable([(at, size)]):
+                        self.guest.write(at, carried.words(story))
+                    return [f"{name.decode('cp437', 'replace')} brings the story so far from Shattered Lands"]
+        return []
 
     @staticmethod
     def _party_names(gd) -> List[bytes]:

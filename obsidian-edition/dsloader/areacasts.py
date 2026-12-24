@@ -147,6 +147,17 @@ def names(stock, spells):
     return [known[n].name if n in known else f"spell {n}" for n in spells]
 
 
+def namers(numbers, actors):
+    """{spells: the part their spell set is kept under} for ACTORS, (an actor, its part) each. Creatures with the same
+    spells share a set, and the first of them that has one from before names it, wherever it stands in the list (#1535)."""
+    kept, found = numbers.parts[areanumbers.LIST], {}
+    for actor, part in actors:
+        spells = tuple(check(actor))
+        if spells and (spells not in found or found[spells] not in kept and part in kept):
+            found[spells] = part
+    return found
+
+
 def number(game_name, numbers, part, parts):
     """The spell set of the list of PART, one of the map's PARTS. The number of one no longer on the map is given
     again only when there is no other left."""

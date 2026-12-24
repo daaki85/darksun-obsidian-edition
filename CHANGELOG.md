@@ -59,10 +59,30 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Letters, changed items and the story cross into Wake** (Wake of the Ravager, branch `claude/carry-into-wake`). **New**: a party taken across
+brings its story: a new game keeps 47 of its deeds, and a map made for Wake can ask for one (`past`) or for an item by what it
+was in Shattered Lands (`brought`). **Fixed**: the messengers' letters couldn't be read there (an older crossing's can too, once loaded), an item a
+map maker had changed became the plain one, and names over 15 letters were cut. The transfer's items keep up to about 18, what
+the item box holds ([how](obsidian-edition/DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel)).
+
+**Three faults Codex found** (both games but where one is named, branch `claude/github-issues-1533-1538`). **Fixed: your own maps**: a talk
+that asks for, takes or gives Shadowseeker in a Wake of the Ravager map had one of the game's own items in its place, even with **New items**
+on (#1533). Creatures that share a list of spells keep its number when their order in the map changes, so a save made before still finds the
+list (#1535). **Fixed: the Loader** (Shattered Lands): a villagers' script of somebody else's that ends right after the warning about the
+well is left alone; it stopped the script patches with an error (#1538).
+
 **The docs read in full before 2.22.0** (branch `claude/docs-review-2026-12-24`). **Docs**: every page read and every picture opened:
 a preserver's first spells, what Draj's people carry, the way through the Isles and Draj after the reshaped talks, and other facts put right; twelve changes
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
 have a heading of their own in the playtest guide.
+
+**Faults from the docs pass's pictures** (both games but where one is named, branch `claude/docs-pass-faults`). **Fixed: the
+game**: an hourglass or pointer stayed on the ground after a door by a map's right edge, until the view scrolled: a rectangle of the view reaching the
+screen's right edge was one column too wide, so it was never shown and the pointer never taken off it (the game's own; `page_edge`, `page_free`).
+**Fixed: DSCLOG, DSCLOG2**: in creation's weapon window a weapon's name stayed under the next one's (faint in Wake of the Ravager). In
+Wake, choosing the Battle Mage, Mind Warrior or Arcanist kit wiped the THAC0 and the age off the sheet until something else was clicked.
+**Fixed: the Loader**: the Journal's quest count was cut off in a narrow window, and a quest of one step no longer says "Done so far: 0 of 1". A
+magic bone sword glints blue in the hand, not in fire's colours. **Dev**: both helpers changed, so Dark Sun Recompiled needs new entry lists.
 
 **The new people and creatures on the creatures' page** (Shattered Lands, branch `claude/creatures-isles-draj`). **Docs**:
 the [creatures' page](obsidian-edition/CREATURES.md) has tables for [the Grey Isles](obsidian-edition/CREATURES.md#the-grey-isles)
@@ -146,7 +166,7 @@ without the Old Watcher, come back into the house after the Matriarch's or her s
 their young are free. Hadra, Garr and Toma know who was killed. A party that came to
 the Druid for the ring alone is sent back to ask how his son is, where it used to describe an illness nobody had told it of (#1525). He is told
 that the boy's mother is dead when he sends the party to her for its pay (#1526), the Patriarch leaves a dead Druid out of it (#1527), and the
-quest list keeps the boy's cure open after his mother's death (#1528).
+quest list keeps the boy's cure open after his mother's death (#1528). The Druid's "I can't brew another pot" is Codex's wording (Daaki's pick).
 
 **A fire weapon's last kill counts** (both games, branch `claude/fire-weapon-deaths`, found in Draj). **Fixed: DSCLOG, DSCLOG2**: when a weapon
 that casts a spell on a hit (the Obsidian Chatkcha +1, the Searing Blade) killed the last foe, its spell cleared the dead away before the creature's own

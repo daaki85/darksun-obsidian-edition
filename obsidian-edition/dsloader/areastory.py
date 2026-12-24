@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
 
-from . import (areacasts, arealights, areanumbers, areas, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
+from . import (areacasts, arealights, areanumbers, areas, carried, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
                journal, kalzith, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
@@ -19,7 +19,7 @@ LOADER_WORDS = {
            *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
            haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
     "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
-             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
+             ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, *carried.WORDS, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
 }
 POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
@@ -1022,9 +1022,9 @@ class Story:
                 # Under its own picture, which a moved gift keeps.
                 owned = self.carried(self.gift_object(value))
                 return [*owned, op, number(areas.number(limit, 0, 32767))] if key == "quantity" else owned
-            item(self.objects, value)
+            known = self.party_item(value)
             items, all_items, field = (16, 18, 0) if rav else (77, 80, 72)
-            tests = [(field, 4, number(self.known_by(value))), *([(field, 3, None)] if key == "quantity" else [])]  # (as carried())
+            tests = [(field, 4, number(known)), *([(field, 3, None)] if key == "quantity" else [])]  # (as carried())
             query = [number(gpl.PARTY), items, all_items, tests]
             result = ["(", ("op", gpl.Op(0, 0x33, query)), ")"]
             if key == "quantity":
@@ -1081,6 +1081,11 @@ class Story:
                 raise ValueError("The messengers' letters are Shattered Lands'")
             from . import messengers  # (it imports this module)
             return bit_is(*messengers.intercepted(areas.number(value, 1, messengers.LETTERS)))
+        if key == "past":
+            # Something the party did in Shattered Lands (carried.FACTS). False too for one that didn't come from there.
+            if not rav:
+                raise ValueError("Only Wake of the Ravager's maps can ask for the party's past in Shattered Lands")
+            return bit_is(*carried.place(value))
         if key == "here":
             # One of the game's own people or creatures, by object: alive and on this map. For the layout's own, "gone".
             return ["(", *absent([areas.number(value, 1, 32767)]), ")", "==", number(0)]
@@ -1291,7 +1296,7 @@ class Story:
                     if not search and (actor is None or "rect" in node):
                         raise ValueError("Put world gifts in a searchable object or a talk")
                     value = self.gift_object(value)
-                else:
+                elif key == "give":
                     item(self.objects, value)
                 if key == "give":
                     if value in self.worn.get(actor, ()):
@@ -1311,7 +1316,7 @@ class Story:
                         script.when(("expr", self.carried(value) + ["==", number(0)]),
                                     lambda: self.notice(script, "You can't carry any more!"))
                 else:
-                    command(script, 0x5c, 1, self.known_by(value), gpl.PARTY, 9999)
+                    command(script, 0x5c, 1, self.party_item(value), gpl.PARTY, 9999)
             elif key == "heal" and actor:
                 price = areas.number(value, 1, 32767)
 
@@ -1622,6 +1627,16 @@ class Story:
     def known_by(self, value):
         """What the games' queries know object VALUE's item by. One of the mod's own goes by its picture's object."""
         return (self.imports.shown if self.imports else {}).get(value, -value)
+
+    def party_item(self, value):
+        """What the queries know an item by that a test asks for or a talk takes: object VALUE's, or one the party brought
+        from Shattered Lands ({"brought": its object there, or its map and name})."""
+        if isinstance(value, dict) and set(value) == {"brought"}:
+            if self.stock.game != "wotr":
+                raise ValueError("Only Wake of the Ravager's maps can ask for an item brought from Shattered Lands")
+            return -carried.brought(value["brought"], self.stock, self.imports.dos if self.imports else None)
+        item(self.objects, value)
+        return self.known_by(value)
 
     def carried(self, value):
         """How many of object VALUE's items the party carries: the query the "has" test uses (33h).
@@ -2300,6 +2315,7 @@ class Story:
         places = [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors]
         parts = self.numbers.moved(areanumbers.OBJECT, places)
         self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
+        namers = areacasts.namers(self.numbers, zip(actors, parts))
         fights = fought_groups(self.layout)
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
@@ -2401,9 +2417,9 @@ class Story:
             if self.imports and not rav and "mood" in actor and actor.get("gear") == {} and actor["mood"] != "hostile":
                 self.empty_hands(made, objects, source, obj)
             if spells and self.imports:
-                self.own_spells(made, obj, spells, part, parts)
+                self.own_spells(made, obj, spells, namers[tuple(spells)], parts)
                 if "unmasked" in actor:
-                    self.casters[obj] = spells, part, parts
+                    self.casters[obj] = spells, namers[tuple(spells)], parts
             if (spells or "sheet" in actor) and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
