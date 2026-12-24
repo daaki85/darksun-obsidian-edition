@@ -6205,13 +6205,6 @@
           {"set": "Giants fought"},
           {
             "when": {
-              "if": ["Cove fight", {"gone": "Spawn"}],
-              "unless": "Cove cleared",
-              "actions": [{"set": "Cove cleared"}]
-            }
-          },
-          {
-            "when": {
               "unless": "Chief paid",
               "actions": [
                 {
@@ -6219,6 +6212,13 @@
                 },
                 {"money": 800}
               ]
+            }
+          },
+          {
+            "when": {
+              "if": ["Cove fight", {"gone": "Spawn"}],
+              "unless": "Cove cleared",
+              "actions": [{"set": "Cove cleared"}]
             }
           }
         ]
