@@ -103,3 +103,10 @@ startat --rav: the dragon picture stays; Escape, then CANCEL, shows the map
   wide board's pick buttons lit up and opened nothing until the program was started again.
 - Fixed in both helpers. DOSBox, both games: A, E and Escape do nothing in the spells window. Wake's psionics window after it holds too, then
   the character is on VIEW CHARACTER, where E opens EFFECTS as always.
+- Shattered Lands in DOSBox: DONE clicked again beside the open spells window begins the picks a second time (extra spells), and the
+  screen's EXIT leaves without the character. A quick double click on DONE does it in both games: its second press comes before the window is up
+  and waits in the game's queue. The second click's release alone, over DONE, is enough, so the helpers drop a press with its release.
+- Escape at the powers window's question left that window in the game's list, and it then took every click in its place on the next board.
+- Fixed in both helpers and played in DOSBox, a preserver made after a quick double click on DONE: clicks on EXIT, DONE, STORE, the lists and
+  the parchment, a right click, and A, E, Escape and Return do nothing in the spells window, the powers window and its question. The picks come once.
+- The weapons window and its question, a gladiator in both games: the same. Up to four characters made one after another, each with its picks once.

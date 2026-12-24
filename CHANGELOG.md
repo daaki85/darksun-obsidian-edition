@@ -59,9 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Fixed (both games)**: a new preserver was lost if Escape was pressed in the spells window that opens after DONE, and in Wake of
+**The new character's pick windows keep to themselves** (both games). **Fixed**: a new preserver was lost if Escape was pressed in the spells window that opens after DONE, and in Wake of
 the Ravager E spoilt that window. Keys do nothing there now; its EXIT button closes it, as before. The original games have
-no such window. **Dev**: `OUR_KEY` takes every key while `PICK_CAP` / `CR_CAP` is set, with no more of DSCLOG's segment used.
+no such window. A click beside a window where spells, psionic powers or weapons are picked does nothing either: DONE clicked again (a
+double click was enough) began the picks a second time and gave extra spells, and the screen's EXIT left without the character. **Dev**:
+`PICK_MOUSE` and `PICK_KEY` find the pick windows in the game's own list of open windows, and `PICK_PURGE` takes a click or key that
+is still waiting in the game's queue when the picks begin (`shared_routines.inc`, both helpers, in their tails).
 
 **Magic gear that gives light** (both games, branch `claude/fire-weapon-lights`; Daaki's picks, 2026-12-24). **New**: Dark Flame, the Searing
 Blade, the Chatkcha +1 and the blades of Flame Blade and the sequel's Magma Blade give a torch's light while readied; the sequel's Fire Ruby a
