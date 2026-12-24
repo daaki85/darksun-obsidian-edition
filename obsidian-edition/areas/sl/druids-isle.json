@@ -6302,7 +6302,6 @@
             {
               "when": {
                 "unless": ["Plea heard", "Asked for the Druid", "Matriarch dead", "Heir dead"],
-                "actions": [],
                 "else": [{"set": "Heard he is sick"}]
               }
             }
@@ -6377,7 +6376,6 @@
             {
               "when": {
                 "unless": ["Plea heard", "Asked for the Druid", "Matriarch dead", "Heir dead"],
-                "actions": [],
                 "else": [{"set": "Heard he is sick"}]
               }
             }
@@ -6515,7 +6513,6 @@
             {
               "when": {
                 "unless": ["Plea heard", "Asked for the Druid", "Matriarch dead", "Heir dead"],
-                "actions": [],
                 "else": [{"set": "Heard he is sick"}]
               }
             }
