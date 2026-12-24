@@ -2513,6 +2513,60 @@
       "mood": "talk",
       "talk": [
         {
+          "text": "What good is a healed arm now? You killed Hadra!",
+          "if": ["Told Hadra", "Hadra dead", "Toma cured"],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "You killed my sister! She only came here to look after me!",
+          "if": ["Told Hadra", "Hadra dead"],
+          "answers": [
+            {
+              "text": "  Drink this.",
+              "if": [{"has": {"item": "cure"}}, "Heir cured", "Third measure"],
+              "next": 19,
+              "actions": [
+                {"take": {"item": "cure"}},
+                {"set": "Toma cured"},
+                {
+                  "message": "He snatches it and gulps it down. The gray skin on his arm cracks, and there's pink skin under it."
+                },
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
+            },
+            {
+              "text": "  Drink this.",
+              "if": {"has": {"item": "cure"}},
+              "unless": "Heir cured",
+              "next": 19,
+              "actions": [
+                {"set": "Toma cured"},
+                {
+                  "message": "He snatches it and gulps it down. The gray skin on his arm cracks, and there's pink skin under it."
+                },
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
+            },
+            {
+              "text": "  Drink this.",
+              "if": [{"has": {"item": "cure"}}, "Heir cured"],
+              "unless": "Third measure",
+              "next": 19,
+              "actions": [
+                {"set": "Toma cured"},
+                {
+                  "message": "He snatches it and gulps it down. The gray skin on his arm cracks, and there's pink skin under it."
+                },
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "Look, I can move my fingers! Wait till Hadra sees!",
           "if": ["Toma cured", "Cord given"],
           "unless": "Told Hadra",
@@ -2525,8 +2579,8 @@
           "answers": [
             {
               "text": "  We'll tell Hadra you're alive.",
-              "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
-              "next": 16,
+              "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead"],
+              "next": 18,
               "actions": [{"give": {"item": "toma-tally"}}]
             },
             {"text": "Goodbye."}
@@ -2544,7 +2598,7 @@
             {
               "text": "  Drink this.",
               "if": [{"has": {"item": "cure"}}, "Heir cured", "Third measure"],
-              "next": 15,
+              "next": 17,
               "actions": [
                 {"take": {"item": "cure"}},
                 {"set": "Toma cured"},
@@ -2559,7 +2613,7 @@
               "text": "  Drink this.",
               "if": {"has": {"item": "cure"}},
               "unless": "Heir cured",
-              "next": 15,
+              "next": 17,
               "actions": [
                 {"set": "Toma cured"},
                 {
@@ -2573,7 +2627,7 @@
               "text": "  Drink this.",
               "if": [{"has": {"item": "cure"}}, "Heir cured"],
               "unless": "Third measure",
-              "next": 15,
+              "next": 17,
               "actions": [
                 {"set": "Toma cured"},
                 {
@@ -2590,10 +2644,10 @@
           "text": "Hadra came anyway. Stubborn as a kank! Keep her away from me at night.",
           "if": "Told Hadra",
           "answers": [
-            {"text": "  Let me look at that bite.", "next": 14, "if": {"class": "Cleric"}},
+            {"text": "  Let me look at that bite.", "next": 16, "if": {"class": "Cleric"}},
             {
               "text": "  Let me look at that bite.",
-              "next": 14,
+              "next": 16,
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"}
             },
@@ -2611,17 +2665,17 @@
           "text": "Tell Hadra not to come! It gets bad at night. I don't know what I'd do to her.",
           "if": "Found Toma",
           "answers": [
-            {"text": "  What happened on the isle?", "next": 10},
+            {"text": "  What happened on the isle?", "next": 12},
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 13,
-              "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
+              "next": 15,
+              "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead"],
               "actions": [{"give": {"item": "toma-tally"}}]
             },
-            {"text": "  Let me look at that bite.", "next": 14, "if": {"class": "Cleric"}},
+            {"text": "  Let me look at that bite.", "next": 16, "if": {"class": "Cleric"}},
             {
               "text": "  Let me look at that bite.",
-              "next": 14,
+              "next": 16,
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"}
             },
@@ -2631,38 +2685,38 @@
         {
           "text": "Stay back! Show me your hands.... You're real. Good. The last ones weren't.",
           "answers": [
-            {"text": "  Who are you?", "next": 9, "unless": "Met Toma"},
-            {"text": "  Who weren't real?", "next": 10},
+            {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
+            {"text": "  Who weren't real?", "next": 12},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Toma. I haul salt with my sister Hadra. When the tunnel fell, I took this skimmer across the silt.",
           "actions": [{"set": "Met Toma"}],
-          "answers": [{"text": "  What happened out there?", "next": 10}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What happened out there?", "next": 12}, {"text": "Goodbye."}]
         },
         {
           "text": "The house's guards met me at the dock. They're old friends, and they didn't even know my name!",
-          "answers": [{"text": "  What did they do?", "next": 11}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What did they do?", "next": 13}, {"text": "Goodbye."}]
         },
         {
           "text": "One bit me, and they all laughed. I got the skimmer away, but it ran aground here. The floaters stung my crewman to death.",
-          "answers": [{"text": "  Your arm. Is that the bite?", "next": 12}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Your arm. Is that the bite?", "next": 14}, {"text": "Goodbye."}]
         },
         {
           "text": "It burns at night, and it won't heal. I've tried everything I know.",
           "answers": [
             {
               "text": "  We'll tell your people you're alive.",
-              "next": 13,
-              "unless": ["Cord given", {"has": {"item": "toma-tally"}}],
+              "next": 15,
+              "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead"],
               "actions": [{"give": {"item": "toma-tally"}}],
               "if": "Found Toma"
             },
             {
               "text": "  We'll tell your people you're alive.",
-              "next": 13,
-              "unless": "Found Toma",
+              "next": 15,
+              "unless": ["Found Toma", "Hadra dead"],
               "actions": [
                 {"set": "Found Toma"},
                 {"set": "Met Toma"},
@@ -2671,10 +2725,10 @@
                 {"give": {"item": "toma-tally"}}
               ]
             },
-            {"text": "  Let me look at that bite.", "next": 14, "if": {"class": "Cleric"}},
+            {"text": "  Let me look at that bite.", "next": 16, "if": {"class": "Cleric"}},
             {
               "text": "  Let me look at that bite.",
-              "next": 14,
+              "next": 16,
               "if": {"class": "Druid"},
               "unless": {"class": "Cleric"}
             },
@@ -2700,7 +2754,8 @@
           "if": {"has": {"item": "toma-tally"}},
           "actions": [{"set": "Cord given"}],
           "answers": [{"text": "Goodbye."}]
-        }
+        },
+        {"text": "It... it doesn't burn. Why help me, after what you did to her? Get away from me!"}
       ],
       "caught": {"actions": [{"say": "Get your hand out! There's nothing but salt in my pockets!"}]},
       "killed": {"actions": [{"set": "Toma dead"}]}
@@ -2737,14 +2792,23 @@
         },
         {
           "text": "Toma's got a fever, and he won't let me near the bite. Find a cure, traveller, before it kills him!",
-          "answers": [{"text": "  Where would we look?", "next": 5}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Where would we look?", "next": 5, "unless": "Watcher dead"},
+            {"text": "  Where would we look?", "next": 6, "if": "Watcher dead"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Ask the lamp keeper in the tunnel. His people built it, long ago. If anyone knows a cure, he will.",
           "answers": [{"text": "We'll look for a cure."}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "If I knew that, I'd have gone myself! Ask on the merchants' isle. Somebody there must know a healer.",
+          "answers": [{"text": "We'll look for a cure."}, {"text": "Goodbye."}]
         }
       ],
-      "caught": {"actions": [{"say": "Hands off! I cut salt all day for that ceramic!"}]}
+      "caught": {"actions": [{"say": "Hands off! I cut salt all day for that ceramic!"}]},
+      "killed": {"actions": [{"set": "Hadra dead"}]}
     },
     {"at": [488, 1340, 2294], "loot": [1190, 1388]},
     {"at": [1712, 624, 1060], "loot": [1384]},
@@ -2766,7 +2830,7 @@
       "visit": "Sister roll",
       "every": true,
       "if": "Told Hadra",
-      "unless": "Toma dead",
+      "unless": ["Toma dead", "Hadra dead"],
       "chance": 100,
       "group": "Sister"
     }
@@ -3044,7 +3108,9 @@
     "Toma cured": "druids-isle.json",
     "Third measure": "druids-isle.json",
     "Linebreaker given": "druids-isle.json",
-    "Told Hadra": "far-sands.json"
+    "Told Hadra": "far-sands.json",
+    "Hadra dead": "far-sands.json",
+    "Watcher dead": "collapsed-tunnel.json"
   },
   "drawn shade": [
     [

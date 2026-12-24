@@ -7036,7 +7036,9 @@
     "Street roll": {"number": 176, "bit": 9},
     "Night roll": {"number": 176, "bit": 10},
     "Mask called": {"number": 176, "bit": 11},
-    "Old grave": {"number": 176, "bit": 12}
+    "Old grave": {"number": 176, "bit": 12},
+    "Pilot roll": {"number": 176, "bit": 13},
+    "Pilot heard": {"number": 176, "bit": 14}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
@@ -7045,7 +7047,11 @@
     "Helm asked": "druids-isle.json",
     "Ruler fallen": "fear-maze.json",
     "Skimmer to the Druid": "merchants-isle.json",
-    "Skimmer to the giants": "merchants-isle.json"
+    "Skimmer to the giants": "merchants-isle.json",
+    "Pilot insulted": "merchants-isle.json",
+    "Pilot won't talk": "merchants-isle.json",
+    "Pilot dead": "merchants-isle.json",
+    "Pilot forgave": "merchants-isle.json"
   },
   "requires": ["druids-isle.json", "fear-maze.json", "merchants-isle.json", "giants-isle.json", "skimmer-crossing.json"],
   "external": ["Night", "Starlight"],
@@ -7065,24 +7071,8 @@
       "face": "old-pilot",
       "talk": [
         {
-          "text": "The screaming stopped a while ago. I didn't want to know why. Where to?",
-          "if": "Ruler fallen",
-          "answers": [
-            {
-              "text": "  The Druid's isle.",
-              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
-            },
-            {
-              "text": "  The giants' isle.",
-              "if": "Flower wanted",
-              "actions": [{"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
-            },
-            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
-            {"text": "Goodbye."}
-          ]
-        },
-        {
-          "text": "I've sailed past here for thirty years. Most days you can't see anything but silt.",
+          "text": "I'm only here to steer. Where to?",
+          "if": "Pilot won't talk",
           "answers": [
             {
               "text": "  The Druid's isle.",
@@ -7098,15 +7088,212 @@
               "text": "  We'll wait here a while.",
               "unless": "Ruler fallen",
               "actions": [
-                {"message": "You sit down by the skimmer. The wind drops, and nobody talks much."},
+                {
+                  "message": "You sit down by the skimmer. The pilot sews a patch on his sail, and nobody talks much."
+                },
                 {"rest": 2}
               ]
             },
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "text": "The baby thief's ready to sail. Where to?",
+          "if": "Pilot insulted",
+          "answers": [
+            {
+              "text": "  The Druid's isle.",
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The giants' isle.",
+              "if": "Flower wanted",
+              "actions": [{"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
+            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
+            {
+              "text": "  We'll wait here a while.",
+              "unless": "Ruler fallen",
+              "actions": [
+                {
+                  "message": "You sit down by the skimmer. The pilot sews a patch on his sail, and nobody talks much."
+                },
+                {"rest": 2}
+              ]
+            },
+            {"text": "  We're sorry we called you a thief.", "if": "Pilot insulted", "next": 6},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I used to steer wide of this place. Now it's my shortcut home. Where to?",
+          "if": ["Ruler fallen", "Pilot heard"],
+          "answers": [
+            {
+              "text": "  The Druid's isle.",
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The giants' isle.",
+              "if": "Flower wanted",
+              "actions": [{"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
+            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
+            {"text": "  Have you brought anyone else here?", "next": 11},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The screaming stopped a while ago. I didn't want to know why. Where to?",
+          "if": "Ruler fallen",
+          "answers": [
+            {
+              "text": "  The Druid's isle.",
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The giants' isle.",
+              "if": "Flower wanted",
+              "actions": [{"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
+            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
+            {"text": "  Do you want to know now?", "next": 13},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I've sailed past here for thirty years. Most days you can't see anything but silt.",
+          "answers": [
+            {"text": "  We're ready to sail.", "next": 7},
+            {
+              "text": "  We'll wait here a while.",
+              "unless": "Ruler fallen",
+              "actions": [
+                {
+                  "message": "You sit down by the skimmer. The pilot sews a patch on his sail, and nobody talks much."
+                },
+                {"rest": 2}
+              ]
+            },
+            {"text": "  What do you know about this place?", "unless": "Ruler fallen", "next": 8},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You weren't far off. I've been sorry since the day we took that baby away.",
+          "actions": [{"clear": "Pilot insulted"}, {"set": "Pilot forgave"}],
+          "answers": [
+            {"text": "  What do you know about this place?", "unless": "Ruler fallen", "next": 8},
+            {"text": "  Have you brought anyone else here?", "next": 11},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Where to, then?",
+          "answers": [
+            {
+              "text": "  The Druid's isle.",
+              "actions": [{"set": "Skimmer to the Druid"}, {"move": [49, 66, 49]}]
+            },
+            {
+              "text": "  The giants' isle.",
+              "if": "Flower wanted",
+              "actions": [{"set": "Skimmer to the giants"}, {"move": [49, 66, 49]}]
+            },
+            {"text": "  Back to the merchants' isle.", "actions": [{"move": [49, 66, 49]}]},
+            {
+              "text": "  We'll wait here a while.",
+              "unless": "Ruler fallen",
+              "actions": [
+                {
+                  "message": "You sit down by the skimmer. The pilot sews a patch on his sail, and nobody talks much."
+                },
+                {"rest": 2}
+              ]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I've seen the silt move in there with no wind. After dark the floaters come over the walls, so I never stopped to look.",
+          "answers": [
+            {"text": "  Are you coming with us?", "unless": "Ruler fallen", "next": 9},
+            {"text": "  Have you brought anyone else here?", "next": 11},
+            {"text": "  How long will you wait for us?", "unless": "Ruler fallen", "next": 10},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I'm a pilot. If I die in there, you'll have to walk home.",
+          "answers": [
+            {"text": "  Have you brought anyone else here?", "next": 11},
+            {"text": "  How long will you wait for us?", "unless": "Ruler fallen", "next": 10},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Till morning. Then I'll say I'm leaving, and I'll still be here the morning after.",
+          "answers": [
+            {"text": "  Are you coming with us?", "unless": "Ruler fallen", "next": 9},
+            {"text": "  Have you brought anyone else here?", "next": 11},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "No. But the lady's husband sailed this way a year ago. He came home without his pilot.",
+          "answers": [
+            {"text": "  Do you think he landed here?", "next": 12},
+            {"text": "  Are you coming with us?", "unless": "Ruler fallen", "next": 9},
+            {"text": "  How long will you wait for us?", "unless": "Ruler fallen", "next": 10},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I do now. He steered home by himself, and the man I knew couldn't steer a kank. I never asked him about it.",
+          "answers": [
+            {"text": "  Are you coming with us?", "unless": "Ruler fallen", "next": 9},
+            {"text": "  How long will you wait for us?", "unless": "Ruler fallen", "next": 10},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "No.... Is it dead, whatever it was?",
+          "answers": [
+            {"text": "  It's dead.", "next": 14},
+            {"text": "  You don't want to know.", "next": 15},
+            {"text": "  Have you brought anyone else here?", "next": 11},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Then that's all I want to know. I can sail past here with my eyes open now.",
+          "actions": [{"set": "Pilot heard"}],
+          "answers": [
+            {"text": "  Have you brought anyone else here?", "next": 11},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "That's what I said.",
+          "answers": [
+            {"text": "  It's dead.", "next": 14},
+            {"text": "  Have you brought anyone else here?", "next": 11},
+            {"text": "  We're ready to sail.", "next": 7},
+            {"text": "Goodbye."}
+          ]
         }
       ],
-      "caught": {"actions": [{"say": "Thief! Thirty years on the silt, and I still know a hand in my pocket!"}]}
+      "caught": {"actions": [{"say": "Thief! Thirty years on the silt, and I still know a hand in my pocket!"}]},
+      "group": "Pilot",
+      "killed": {"actions": [{"set": "Pilot dead"}]}
     },
     {
       "at": [600, 568, {"art": "grey-isles/tomb"}],
@@ -7689,7 +7876,21 @@
     {"at": [1600, 1113, 9948], "loot": [1510]}
   ],
   "triggers": [
-    {"rect": [64, 89, 2, 1], "actions": [{"move": [49, 66, 49]}]},
+    {
+      "rect": [64, 89, 2, 1],
+      "actions": [
+        {
+          "when": {
+            "if": "Pilot dead",
+            "actions": [
+              {"message": "You take the tiller, and follow the old pilot's chart across the silt."},
+              {"move": [36, 69, 82]}
+            ],
+            "else": [{"move": [49, 66, 49]}]
+          }
+        }
+      ]
+    },
     {
       "rect": [52, 83, 22, 1],
       "unless": "Landed",
@@ -7758,7 +7959,8 @@
       "if": ["Night", "Floaters"],
       "chance": 35,
       "group": "Night floaters"
-    }
+    },
+    {"visit": "Pilot roll", "every": true, "unless": "Pilot dead", "chance": 100, "group": "Pilot"}
   ],
   "drawn shade": [
     [[10158, 10159, 10160, 10162, 10165], 80, [102, 103, 104, 206, 60, 60]],

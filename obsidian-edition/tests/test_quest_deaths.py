@@ -24,9 +24,9 @@ LAYOUTS = Path(__file__).resolve().parents[1] / "areas/sl"
 # Being fixed on other branches. Remove an entry when its branch merges, and the checks run on it.
 ELSEWHERE = {
 }
-# Hadra and Toma: the thread rewriting their talk (PR 1495 merged; with them out of this table, eleven lines
-# still speak of Toma or Hadra without testing their deaths, and that thread is taking them on).
-ELSEWHERE_PEOPLE = {("cliff.json", "Toma", None), ("cliff.json", "Hadra", "Sister"), ("far-sands.json", "Hadra", None)}
+# Who speaks of somebody dead as alive because nobody has told them: every other line of theirs goes by what they heard.
+HAS_NOT_HEARD = {("far-sands.json", "Hadra", None): "she waits for Toma until the party brings her word (tests/test_isles_quest_order.py)",
+                 ("cliff.json", "Toma", None): "he sent her his cord, and she never came"}
 
 # People whose talk sets something others read, and who need no death of their own.
 NO_DEATH = {
@@ -66,12 +66,20 @@ RETURNS.update({
 
 # Facts that stay true after the person whose talk set them dies, and why.
 LASTING = {
+    "Told Hadra": "she did set out: Toma speaks of her death first, and Garr hasn't heard of it",
+    "Found Toma": "the party saw a bite, his or the boy's, and the Watcher is asked about bites",
+    "Toma cured": "one of the three drinks is drunk: the Druid and the matriarch count what is left",
+    "Garr paid": "he has his wages, whatever became of Hadra",
+    "Knows he's dead": "the party told her, and Garr saw it: he speaks of her death first",
+    "Pilot insulted": "only the pilot himself speaks of it, on the next isle",
     "Third measure": "the hunter drank the cure: it counts the doses left",
     "Tribe gathered": "the tribe stays gathered when the shaman dies",
     "Saw the lane watch": "the party saw him", "Saw the fire hunter": "the party saw him",
     "Kivssan spoke": "the ghost did speak",
     "Hired": "the captain knows the house hired the party",
     "Kept the secret": "the party took the money",
+    "Told of the ruler": "the pilot heard it for himself; whoever sent the party there is not in it",
+    "Refused his money": "the party did turn it down",
     "Heir cured": "the boy drank the cure; who he is with is tested by Heir home, Boy dead and Druid dead",
     "Pact": "the house's word stands when the matriarch dies",
     "Gate guard spoke": "the guard did speak",
@@ -92,6 +100,7 @@ COMMON_NAMES = {"druid", "matriarch", "patriarch", "shaman", "heir", "boy", "dau
                 "bartender", "dyer", "captain", "prisoner", "envoy", "cook"}
 # What else a person is called, and where (a file, or None for every file).
 CALLED = {
+    ("merchants-isle.json", "Old Pilot"): [("tsalaxa-outpost.json", r"pilot")],
     ("draj-market.json", "Ylakez"): [("draj-market.json", r"(?:my|your) (?:sister|daughter)")],
     ("draj-market.json", "Cuetzal"): [("draj-market.json", r"(?:my|your) (?:brother|son)"),
                                       ("draj-villa.json", r"(?:my|your) son")],
@@ -113,6 +122,7 @@ STILL_TRUE = {
         "the gardener on his twin: still his twin, and a dead Watcher may have sent the party before he died",
     "Kivssan. I was chief of this tribe, until Dirssa gutted me.": "Kivssan's ghost tells the past",
     "Every hatchling knows them.": "Kivssan's ghost tells the past",
+    "Hadra's gone after her brother": "Garr stayed with the salt, and nobody has told him she was killed at the cliff",
     "Balint wants his 2,000 ceramic back!": "his hired knives don't come once he is dead (their encounter)",
     "Here is Balint's tally.": "the tally is his, dead or alive",
     "They say Izel took my father": "she did, whatever came of her since",
@@ -123,9 +133,13 @@ STILL_TRUE = {
     "What do you know about the queen?": "the party can ask who she was, and her parents' story is the same",
     "So the queen's been plotting?": "the high templar has just been told what she did",
     "The queen sends for all the captives.": "only with her trust, which her death clears",
-    "My sister woke up!": "the dyer's own sister, not Ylakez",
-    "Not here. My sister lives up by the temple wall.": "the dyer's own sister, not Ylakez",
-    "The man next door won't wake up.": "the potter's own brother, not Cuetzal",
+    "My sister's awake, and talking!": "the dyer's own sister, not Ylakez",
+    "What did your sister say?": "the dyer's own sister, not Ylakez",
+    "She opened one eye and said": "the dyer's own sister, not Ylakez",
+    "I do now. My sister lives up by the temple wall.": "the dyer's own sister, not Ylakez",
+    "The man next door won't wake up, and neither will his wife.": "the potter's own brother, not Cuetzal",
+    "Why go to your brother's?": "the potter's own brother, not Cuetzal",
+    "Izel the templar took them over": "she did, whatever came of her since",
 }
 MAIN = ("Dirssa unmasked", "Patriarch unmasked", "Signet given", "Relic given", "Ruler fight")
 
@@ -278,7 +292,7 @@ def readers(fact, besides):
 
 
 def checked(unit):
-    return unit.file not in ELSEWHERE and unit.key not in ELSEWHERE_PEOPLE
+    return unit.file not in ELSEWHERE
 
 
 def quest_people():
@@ -339,7 +353,7 @@ class Deaths(unittest.TestCase):
             if not calls:
                 continue
             for unit in UNITS:
-                if not unit.talk or unit.name == person.name or unit.key in ELSEWHERE_PEOPLE:
+                if not unit.talk or unit.name == person.name or unit.key in HAS_NOT_HEARD:
                     continue
                 words = [w for where, w in calls if where in (None, unit.file)]
                 if not words:

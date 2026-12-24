@@ -21,7 +21,8 @@
     "Knows he's dead": {"number": 151, "bit": 9},
     "Won't believe it": {"number": 151, "bit": 10},
     "Saw the cord": {"number": 151, "bit": 11},
-    "Raid roll": 155
+    "Raid roll": 155,
+    "Hadra dead": {"number": 151, "bit": 12}
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -3364,12 +3365,18 @@
           ]
         }
       ],
-      "caught": {"actions": [{"say": "Hands off! I cut salt all day for that ceramic!"}]}
+      "caught": {"actions": [{"say": "Hands off! I cut salt all day for that ceramic!"}]},
+      "killed": {"actions": [{"set": "Hadra dead"}]}
     },
     {
       "at": [544, 528, {"art": "grey-isles/salt-guard", "base": 105, "stats": {"name": "Garr"}}],
       "mood": "talk",
       "talk": [
+        {
+          "text": "Hadra can't pay me now, can she? So the salt's mine. Don't lean on it!",
+          "if": "Hadra dead",
+          "unless": "Told Hadra"
+        },
         {
           "text": "Hadra's gone after her brother, and I got my wages, thanks to you. Go on, lean on the salt! I won't tell her.",
           "if": ["Told Hadra", "Garr paid"]
