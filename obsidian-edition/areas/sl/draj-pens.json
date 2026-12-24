@@ -933,7 +933,7 @@
               "actions": [
                 {
                   "when": {
-                    "unless": "Old master scared",
+                    "unless": ["Old master scared", "Pehtucl has letter"],
                     "actions": [
                       {
                         "when": {

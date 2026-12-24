@@ -3649,6 +3649,16 @@
           ]
         },
         {
+          "text": "Somebody trusts you, or you wouldn't have found us. I'm Chimali.",
+          "actions": [{"set": "Met Chimali"}],
+          "if": "Xicotencatl dead",
+          "answers": [
+            {"text": "  What made them sick?", "next": "ill"},
+            {"text": "  You're a wizard. Can't you stop it?", "next": "burn"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "So Xicotencatl trusts you. Then I will, too. I'm Chimali.",
           "actions": [{"set": "Met Chimali"}],
           "answers": [
