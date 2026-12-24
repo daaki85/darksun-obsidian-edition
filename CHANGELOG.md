@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Another choice puts the tool down** (area editor, both games, branch `claude/editor-tool-in-hand`, issue #1578)
+
+- With a copied piece in hand, a click with **What's here** on set the piece down on the map. **Cliffs**, **Walls**,
+  **Scatter**, a trigger being drawn and **Test from here** kept the clicks the same way, also after a choice of another
+  tab or tile. Now the last choice has the clicks.
+
 **The new character's pick windows keep to themselves** (both games). **Fixed**: a new preserver was lost if Escape was pressed in the spells window that opens after DONE, and in Wake of
 the Ravager E spoilt that window. Keys do nothing there now; its EXIT button closes it, as before. The original games have
 no such window. A click beside a window where spells, psionic powers or weapons are picked does nothing either: DONE clicked again (a

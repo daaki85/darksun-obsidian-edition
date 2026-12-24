@@ -217,6 +217,40 @@ class Maps:
     def buttons(self, window):
         return {w["text"]: w for w in window.viewbar.winfo_children() if "command" in w.keys()}
 
+    def test_another_choice_lets_go_of_the_tool_in_hand(self):
+        """What's here was on, and a click still set down the piece that was carried (#1578)."""
+        from dsloader import areapiece, regionmap
+        from dsloader.areaeditpiece import Carried
+        area, corner = (3, (22, 20)) if self.game == "sl" else (50, (0, 30))
+        window = self.editor_window(dict(game=self.game, source=area, area=area, version=1))
+        layout = copy.deepcopy(window.layout)
+        piece = areapiece.lift(self.stock, area, (*corner, 4, 4))
+        picture = regionmap.Image.new("RGB", (regionmap.W, regionmap.H))
+
+        def test():
+            window.testing = True
+        tools = [lambda: window.pieces.carry(Carried(piece, picture)), test,
+                 *(lambda tool=tool: setattr(tool, "active", True)
+                   for tool in (window.cliffs, window.walls, window.scattering, window.trips))]
+        tile = window.listing.bbox("all")
+        others = {"What's here": lambda: self.buttons(window)["What's here"].invoke(),
+                  "a tab": lambda: window.switch("Ground"),
+                  "a tile": lambda: window.choose(SimpleNamespace(x=tile[0] + 20, y=tile[1] + 20))}
+        for name, choose in others.items():
+            for i, tool in enumerate(tools):
+                with self.subTest(name, tool=i):
+                    tool()
+                    self.assertTrue(window.waiting())
+                    choose()
+                    window.root.update()
+                    self.assertFalse(window.waiting())
+                    self.assertFalse(window.prompt.winfo_ismapped())
+                    if window.view.on:
+                        window.press(SimpleNamespace(x=320, y=320, state=0))
+                        window.release(SimpleNamespace(x=320, y=320, state=0))
+                        self.buttons(window)["What's here"].invoke()
+                    self.assertEqual(window.layout, layout)
+
     def look(self, area, obj):
         """The switch and the panel, with clicks that must leave the layout as it was."""
         window = self.editor_window(dict(game=self.game, source=area, area=area, version=1))
