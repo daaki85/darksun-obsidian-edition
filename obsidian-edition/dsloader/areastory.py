@@ -2315,6 +2315,7 @@ class Story:
         places = [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors]
         parts = self.numbers.moved(areanumbers.OBJECT, places)
         self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
+        namers = areacasts.namers(self.numbers, zip(actors, parts))
         fights = fought_groups(self.layout)
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
@@ -2416,9 +2417,9 @@ class Story:
             if self.imports and not rav and "mood" in actor and actor.get("gear") == {} and actor["mood"] != "hostile":
                 self.empty_hands(made, objects, source, obj)
             if spells and self.imports:
-                self.own_spells(made, obj, spells, part, parts)
+                self.own_spells(made, obj, spells, namers[tuple(spells)], parts)
                 if "unmasked" in actor:
-                    self.casters[obj] = spells, part, parts
+                    self.casters[obj] = spells, namers[tuple(spells)], parts
             if (spells or "sheet" in actor) and "mood" in actor:
                 self.share_sheet(made, actor, source, obj)
             if rav and "door" in actor and stock_id in (2485, 2486) and self.imports:
