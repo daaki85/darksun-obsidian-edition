@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The docs read in full before 2.22.0** (branch `claude/docs-review-2026-12-24`). **Docs**: every page read and every picture opened:
+a preserver's first spells, what Draj's people carry, the way through the Isles and Draj after the reshaped talks, and other facts put right; twelve changes
+added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
+have a heading of their own in the playtest guide.
+
+**The new people and creatures on the creatures' page** (Shattered Lands, branch `claude/creatures-isles-draj`). **Docs**:
+the [creatures' page](obsidian-edition/CREATURES.md) has tables for [the Grey Isles](obsidian-edition/CREATURES.md#the-grey-isles)
+and [the City of Draj](obsidian-edition/CREATURES.md#the-city-of-draj): each one's figure, size and what they carry at any point
+of the story, and what they give the party. **Dev**: they are made from the layouts, and `tests/test_doccarried.py` compares them.
+
 **Eight faults Codex proved** (both games but where one is named, branch `claude/codex-leads-fixes`). **Fixed: the
 game**: the Cloak of Displacement made two attacks miss when a blow opened the fight, the opening one and the first of round 1; now only the
 opening one (#1510). Shattered Lands' shop list took a price over 32,767 for one the party can afford; nothing on the screen or in what is charged
@@ -69,6 +79,9 @@ comes back only if GOG's game saves in that slot again; `cloud_saves` itself is 
 folder can't mix them up (#1517). A damaged `sl-area-items.json` is put aside as `.bad` and made again, where it stopped every map (#1518). An area test
 that was cut short and whose list names a save that isn't there now says so (#1519). **Check area** names every object that can set a
 trigger's answer, not the first alone (#1506), and no longer calls a gate shut that some script the party can reach opens (#1521).
+
+**Scatter keeps on the map** (area editor, branch `claude/scatter-south-edge`). **Fixed**: along the map's edge, **Scatter** could set down a piece whose
+own point lay past the edge though its picture didn't (Wake of the Ravager's object 3550 on the last row), and the map couldn't be built (#1530).
 
 **What each creature carries** (both games, branch `claude/creatures-carried-items`, the user's ask). **Docs**: the
 [creatures' page](obsidian-edition/CREATURES.md) has a **Carries** column: what each person and creature has in a new game with the mod, or a

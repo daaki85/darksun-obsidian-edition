@@ -261,7 +261,7 @@ warrior's THAC0, pictured with [the kit](KITS.md#swashbuckler); as CHOOSE A SPEL
 picked; off the slots the title comes back. The picks left are beside **EXIT** (which asks, as for
 powers, whether to leave with picks unmade: they're offered again at the next level).
 
-![The weapon window of a fighter (left) and of a fighter/air cleric (right): only the weapon specs each can choose, the pointer on the bow's, lit, and SPECIALIZE IN / BOW under them](docs/weapon-picker-options.png)
+![The weapon window of a fighter (left) and of a fighter/air cleric (right): only the weapon specs each can choose, the pointer on the bow's, lit, and SPECIALIZE IN / BOW under them, and the number of picks left beside EXIT](docs/weapon-picker-options.png)
 
 ## Changing class
 

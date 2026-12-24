@@ -17,7 +17,7 @@ Recompiled](obsidian-edition/RECOMPILED.md), a separate program, still an alpha,
 the game with no DOSBox. If you have **Wake of the Ravager** too, the Loader starts the sequel with most of
 the mod, and your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
 
-![Round 2 of the ambush at the slave pens' fountain: Ester hits an Arena Guard twice, for 11 and 17; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with a guard right beside her. The party wears its class outfits.](obsidian-edition/docs/combat-log.png)
+![Round 4 of the ambush at the slave pens' fountain: Lex hits an Arena Guard for 9; on Jenna's turn the combat log, small at the map's lower right, says she can't hide in shadows with an Arena Guard right beside her. The party wears its class outfits, its weapons in hand.](obsidian-edition/docs/combat-log.png)
 
 ## Getting started
 

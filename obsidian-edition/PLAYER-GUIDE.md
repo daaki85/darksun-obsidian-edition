@@ -129,7 +129,7 @@ walk is over.
     on an enemy's figure is still an attack, not a walk.
   - **A red cross** is a square a walk to would draw attacks of opportunity (below).
 
-  ![Seneca's turn, most of her movement spent: light crosses on the squares she can still reach, red ones where the walk would draw attacks of opportunity from the Arena Guards; the guard chosen with Tab stands in his red ring](docs/squares-in-reach.png)
+  ![Seneca's turn, her whole movement left: light crosses on the squares she can still reach, red ones where the walk would draw attacks of opportunity from the Arena Guards; the guard chosen with Tab stands in his red ring](docs/squares-in-reach.png)
 - Nobody walks through anybody, allies included; corners can be cut.
 - **Attacks of opportunity** (*Player's Option: Combat & Tactics*' threatened squares, for the
   party and its foes alike): an enemy beside a creature (one square, diagonals too) gets a free blow
@@ -285,7 +285,7 @@ dice log shows for the attack itself, worked out the way the game does: THAC0 wi
 the enemy's AC as it counts against this attacker. A 20 always hits and a 1 always misses, so the
 chance is never above 95% or below 5%. Each has its switch on the Options tab.
 
-![Jenna's turn in round 2 of the ambush, the pointer on an Arena Guard beside the party: "6+ (75%)" floats over him](docs/hit-chance-hover.png)
+![Seneca's turn in round 3 of the ambush, the pointer on an Arena Guard beside the party: "11+ (50%)" floats over him](docs/hit-chance-hover.png)
 
 | | With Tab (the dice log and the header) | Under the pointer |
 |---|---|---|

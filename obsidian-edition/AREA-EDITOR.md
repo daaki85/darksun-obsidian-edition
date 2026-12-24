@@ -515,6 +515,8 @@ lantern to pick up. [**Day and night**](PLAYING-WITH-THE-MOD.md#day-and-night)
 has to be on in the Loader. **Check area** warns you about a creature with
 no hands for a light.
 
+![Two pages of Area scripts: on Placement, the druid carries a torch, shown at night and under a roof; on This map, the sky is open, the flag Night is set at night, and the song is the copied map's](docs/area-editor/lights.png)
+
 ### Choose the music
 
 Choose **Story → This map**. The list names the game's own maps that play

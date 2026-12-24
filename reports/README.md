@@ -7,6 +7,7 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 ## Reviews and audits, newest first (each round's open items are taken up by the next)
 
 - [audit-2026-12-22.md](audit-2026-12-22.md): Detailed code audit, 22 December 2026
+- [docs-review-2026-12-24.md](docs-review-2026-12-24.md): Documentation review, 24 December 2026: the last before 2.22.0 (every page and picture; 50 pictures retaken)
 - [docs-review-2026-12-22.md](docs-review-2026-12-22.md): Documentation review, 22 December 2026: the docs tested (install steps, facts, 100 players' questions, cold readers)
 - [memory-pass-2026-12-22.md](memory-pass-2026-12-22.md): Memory pass, 22 December 2026 (both games, every map toured again and again)
 - [docs-review-2026-12-21.md](docs-review-2026-12-21.md): Documentation review, 21 December 2026 (mod #1157-#1241, Recompiled #275-#307)

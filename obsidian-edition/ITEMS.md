@@ -463,6 +463,8 @@ the roll.
 | ![](docs/items/moonlight.png) Moonlight | A hand, wielded | **Maxtlixoco**, the high templar in Draj's great pyramid, 62,400 base coins | comes with a party that has it |
 | ![](docs/items/lantern-of-continual-darkness.png) Lantern of Continual Darkness | Lantern square below the waist | the false patriarch of House Tsalaxa: his true form wears it, 2,500 base coins | worn by **Solurnis**, the yuan-ti's senior mage in El's temple, 2,500 base coins |
 
+![The Far Sands at night: a wide ring of white light around the party, one of them wearing the Lantern of Continual Light, and two salt traders in the dark beyond it](docs/lantern-continual-light.png)
+
 People carry them too: about one in three of a band of raiders, slavers, guards or Draxans at night,
 random encounters' bands included, and Celgor, the Defiler of the arena's opening show. A foe's falls with it as a
 real torch or lantern (a torch with an hour of fuel); a friend's is only seen.

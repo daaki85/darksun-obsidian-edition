@@ -730,6 +730,48 @@ No game play is needed for these.
 - **docs/outfits/**: `python3 -m dsloader.docoutfits /tmp/playtest/inst /tmp/playtest/rav` from `obsidian-edition/`;
   replace only the files whose bytes changed.
 
+### Retakes of 2026-12-24
+
+The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-docs-pictures-retake.md)):
+
+- **Several games at once**: each agent its own worktree, `PLAYTEST_WORK`, display and copy of the games. `picstart.sh` and
+  `pacerec.sh` set :55 themselves and `picstart.sh` kills every DOSBox by name, so do their steps by hand beside another game. A
+  folder first in `PATH` whose `dosbox` runs a renamed copy with `SDL_VIDEO_X11_WMCLASS=dosbox` lets the kit's scripts work. The Loader
+  window attaches to any DOSBox it finds: give it `--pid`.
+- `options.png`: crop 696x3501 at (620,100). `picture-modes.png`: crops 294x290 at (380,204).
+- `magic-glint.gif`: `setitem.py 15 63`, `itemplus.py 15 2` (the metal long sword; a bone one glints in fire's colours).
+- `effects-charges.png`: cast Armor before any `spellsetup.py`, which raises her level (10 charges became 13).
+- `shadowseeker-box.png`: `setitem.py 20 rec=0afc0e000000f055000073000000000e06ff470101`, right-click (66,92), crop 116x76+72+56, 200%.
+- `weapon-picker-options.png`: crops 214x182+53+9 scaled to 642x655, 12 apart; open the window with the pointer already where the
+  bow's tile will be.
+- **The area editor**: `compare` on a 1500x960 screen, `test-from-here` 1280x960, `scatter`, `talk` and `trigger` 1440x900.
+- `celgor-body.png`: don't empty his lists (the scroll is lost); only add the bracers with `npcitems.add_to`.
+- `fogbolt.png`: `sheetbyte.py 0 0x45 or0x40`, the foes held with `foeset.py C eff=34`, Lex at (96,150), the icon (214,60); DOSBox
+  slowed by 14 Ctrl+F11, filmed at 60 a second.
+- `whirlwind.gif`: castable in the arena's first wave: `sheetbyte.py 3 0x22 5`, `spellsetup.py 3=12`, CLERIC, LEVEL 6, the icon
+  (233,60). A loop of 3 frames.
+- `floating-charges.png`: cast Armor from USE before the arena, then guard (G) every turn.
+- `pens-asks.png`: `walkto.py` 1816 1440, 1816 1500, 1720 1510 (`route.py` stops short); the camera 1560,1368, the eye (112,128),
+  Talk (135,158).
+- `semyon-escape.png`: `teleport.py 1576 744 1416 640` after the flag, look, a slow press at (176,72), Talk (200,101).
+- **In a fight** park the pointer at (240,31), the status box's lower edge. Writing the camera can garble the map's tiles: drag it
+  (`scroll.py`), and for a GIF cut the drag out of the film.
+- **Our own maps** (`isles-*`, `draj-market`, `skimmer`, `lantern-continual-light`): `temple-saved`, `gameclock.py 12`. After an arrival
+  `scroll.py 0 20` and `0 -20` clear a leftover hourglass; park the pointer at y 198 (199 scrolls). The Far Sands from the
+  village, so that the party stands spread out; `startat.py draj-market 60 42`, the seller's line clicked away; `startat.py skimmer 66
+  49` filmed by ffmpeg at 10 a second with the pointer at (317,197), every 6th row dropped; the lantern by `giveobj.py 0 2758`, put on at
+  (66,150), then `gameclock.py 22` and `startat.py far-sands 26 37`.
+- `journal-isles.png`: take Hadra's quest by talk at `far-sands 29 37`; the window at 1320x780, Quests, "Grey Isles", the divider at 585.
+- **Dark Sun Recompiled**: an Xvfb of 1960x1200 holds the 1930x1113 window at (0,0); crop the root at +5+28. If the title menu
+  is still up after LOAD, click LOAD SAVED GAME (1005,589) and LOAD (1378,265) again and restart the dice log. Its zoom is
+  kept between starts: wheel down twice after Tyr's 5x. 4:3 inventory, picture positions: the right hand (197,330), the left (520,330),
+  Cilla (85,600), Thy'rokh (85,430). `ravclock.py` wants `rav.pid`: copy `dsun.pid`.
+- `wide-creation-ravager.png` (4:3 / wide): PSIONICIST (790,196) / (1054,356), KITS (690,498) / (945,692), M-WARRIOR (786,442) /
+  (1034,632). If THAC0 and AGE go at the kit's click, CON right then left (19,553) / (43,755) and the hit points (245,629) /
+  (341,838) bring them back.
+- `buildcheck.py` ends "NOT THE BUILD" on `label_put` and the item types' and names' lines though `DSCLOG.EXE` is nasm's own build byte
+  for byte: compare the EXE before believing it.
+
 ## Research with pictures, not for the docs
 
 Recipes that use pictures to look into the game rather than to make a docs picture (those are
