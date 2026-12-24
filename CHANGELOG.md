@@ -71,9 +71,10 @@ helpers changed, so Dark Sun Recompiled needs new entry lists.
 **A short inside wall across another stays** (area editor, branch `claude/inside-wall-crossing`). **Fixed**: an **Inside wall** of seven squares
 or fewer drawn across another wall vanished: both its ends were cut back to the wall between them (#1547).
 
-**Two faults Codex found in a review** (both games, branch `claude/defiler-loot-and-shared-spells`). **Fixed: defilers' scrolls**: a defiler left
-behind in an earlier area could still be rolled for in a fight, and the scroll landed in the pack of somebody on this map; now only those on the
-map are rolled for (#1550). **Fixed: your own maps**: with creatures that shared a list of spells, taking the spells of one away or changing them
+**Two faults Codex found in a review** (both games, branch `claude/defiler-loot-and-shared-spells`). **Fixed: defilers' scrolls**: the
+record a defiler leaves behind in an earlier area could be rolled for in a fight, its scroll put in the pack of somebody on this map; now only
+those on the map are rolled for (#1550). In play both games blank such a record's object number, so it wasn't taken for a defiler: a guard, not a
+fault anybody met ([log](playtest/logs/2026-12-24-left-defilers.md)). **Fixed: your own maps**: with creatures that shared a list of spells, taking the spells of one away or changing them
 could leave the others without theirs in a save made before; each now keeps its number, whatever is done to the others (#1552).
 
 **Letters, changed items and the story cross into Wake** (Wake of the Ravager, branch `claude/carry-into-wake`). **New**: a party taken across
