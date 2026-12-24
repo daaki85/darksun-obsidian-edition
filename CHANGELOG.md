@@ -75,6 +75,8 @@ well is left alone; it stopped the script patches with an error (#1538).
 a preserver's first spells, what Draj's people carry, the way through the Isles and Draj after the reshaped talks, and other facts put right; twelve changes
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
 have a heading of their own in the playtest guide.
+After the last fixes: the crossing into Wake, scenery laid in parts and a quest of one step described, and six pictures of the Isles
+and Draj retaken on the new ground.
 
 **No straight-cut rock or sand on the new maps** (Shattered Lands, branch `claude/isles-ground-edges`, the user's ask). **Fixed: the game**:
 on seven Grey Isles maps and in Draj's market, rock and ground ended in straight lines where the game's own maps end them ragged. The Cliff's coast
