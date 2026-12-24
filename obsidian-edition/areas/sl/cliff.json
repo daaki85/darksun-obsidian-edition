@@ -4801,7 +4801,7 @@
       "talk": [
         {"text": "What did you do to Toma?! I'd only just found him!", "if": "Toma dead"},
         {
-          "text": "You did it! Here, take our father's polearm. I can hardly lift it.",
+          "text": "You cured Toma! Here, take our father's polearm. I can hardly lift it.",
           "if": "Toma cured",
           "unless": "Linebreaker given",
           "answers": [

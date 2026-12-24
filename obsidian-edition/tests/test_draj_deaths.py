@@ -135,7 +135,7 @@ class Told(unittest.TestCase):
                     "We'll stop it."],
                    worlds=(("Sickness known",), ("Sickness known", "Met Xicotencatl"), ("Met Tlotipec", "Tlotipec vouches")))
         self.check({"Captive": one("Captive", "Pen captives")}, ["Xicotencatl dead"],
-                   ["Your friend sent us to get you out."], worlds=(("Met Xicotencatl",),))
+                   ["A man at the temple has a friend in here."], worlds=(("Met Xicotencatl",),))
         self.check({"Xicotencatl": one("Xicotencatl", "Keeper")}, ["Tlotipec dead"], ["Tlotipec told me about you."],
                    ["You're asking who falls asleep."], worlds=(("Sickness known", "Tlotipec vouches"),))
         self.check({"Chimali": one("Chimali", "Alliance")}, ["Xicotencatl dead"], ["So Xicotencatl trusts you."],
@@ -234,7 +234,7 @@ class TheFourInThePens(unittest.TestCase):
         for line in ("It's you!", "You're the ones who got out", "The guards put a new lock on my foot after you left"):
             self.assertFalse(starts(words, line))
         self.assertTrue(starts(words, "You're not guards! Can you get us out?"))
-        self.assertTrue(starts(words, "We're the last four. Slavers brought in fifty of us"))
+        self.assertTrue(starts(words, "We're the last four. There were fifty of us when we came."))
 
     def test_what_they_remember(self):
         first, second = self.four[:2]

@@ -4139,7 +4139,15 @@
       "use": {
         "actions": [
           {
-            "message": "You find a torch and a tally stick. There's a boat cut into the stick, just like the one at the fork."
+            "when": {
+              "if": "Paving",
+              "actions": [
+                {
+                  "message": "You find a torch and a tally stick. There's a boat cut into the stick, just like the one at the fork."
+                }
+              ],
+              "else": [{"message": "You find a torch and a tally stick. There's a little boat cut into the stick."}]
+            }
           },
           {"give": 1233}
         ]

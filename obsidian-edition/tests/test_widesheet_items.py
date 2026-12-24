@@ -167,7 +167,7 @@ class ItemRows(unittest.TestCase):
         from dsloader import messengers, names, ravager
         self.assertEqual(blurb_of(self.data, "Kreenfang"), widesheet.OWN_BLURBS["Kreenfang"])
         ours = {n.decode() for n in (*names.NAMES.values(), *ravager.RAV_NAMES, *messengers.NAMES.values())}
-        ours |= {"Grey's Scale", "Kalkin's Necklace"}  # (the game's name; Draj's, areas/sl/draj-villa.json)
+        ours |= {"Grey's Scale", "Messenger's Scroll", "Kalkin's Necklace"}  # (the game's names; Draj's, draj-villa.json)
         self.assertLessEqual(set(widesheet.OWN_BLURBS), ours)
 
     def test_rules_off(self):

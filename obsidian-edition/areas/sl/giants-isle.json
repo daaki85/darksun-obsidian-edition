@@ -6924,7 +6924,7 @@
           "text": "Well? You didn't climb all this way to look at my weeds.",
           "if": "Met the brother",
           "answers": [
-            {"text": "  A boy's been bitten. We need the flower.", "next": 8},
+            {"text": "  Someone's been bitten. We need the flower.", "next": 8},
             {"text": "  What happened to your bell?", "next": 6},
             {"text": "  Any word for your brother?", "next": 7, "unless": "Watcher dead"},
             {"text": "Goodbye."}
@@ -6936,7 +6936,7 @@
             {"text": "  His lamp never went out.", "if": "Promised", "unless": "Watcher dead", "next": 5},
             {"text": "  Maybe you're a shapechanger.", "next": 4, "unless": "Giants fought"},
             {"text": "  Maybe you're a shapechanger.", "next": 12, "if": "Giants fought"},
-            {"text": "  A boy's been bitten. We need the flower.", "next": 8},
+            {"text": "  Someone's been bitten. We need the flower.", "next": 8},
             {"text": "Goodbye."}
           ]
         },
@@ -6949,7 +6949,7 @@
               "unless": "Watcher dead",
               "next": 5
             },
-            {"text": "  A boy's been bitten. We need the flower.", "next": 8},
+            {"text": "  Someone's been bitten. We need the flower.", "next": 8},
             {"text": "Goodbye."}
           ]
         },
@@ -6957,7 +6957,7 @@
           "text": "Still lit? That stubborn old.... I had to leave my bell when the house came. He never left.",
           "actions": [{"set": "Met the brother"}],
           "answers": [
-            {"text": "  A boy's been bitten. We need the flower.", "unless": "Flower cut", "next": 8},
+            {"text": "  Someone's been bitten. We need the flower.", "unless": "Flower cut", "next": 8},
             {"text": "  Any word for him?", "next": 7, "unless": "Watcher dead"},
             {"text": "Goodbye."}
           ]
@@ -6965,7 +6965,7 @@
         {
           "text": "The house took it. I got the healers out, and they got the flower out.",
           "answers": [
-            {"text": "  A boy's been bitten. We need the flower.", "unless": "Flower cut", "next": 8},
+            {"text": "  Someone's been bitten. We need the flower.", "unless": "Flower cut", "next": 8},
             {"text": "Goodbye."}
           ]
         },
@@ -7020,7 +7020,7 @@
               "unless": "Watcher dead",
               "next": 5
             },
-            {"text": "  A boy's been bitten. We need the flower.", "next": 8},
+            {"text": "  Someone's been bitten. We need the flower.", "next": 8},
             {"text": "Goodbye."}
           ]
         }

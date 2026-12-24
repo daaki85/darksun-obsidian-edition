@@ -91,6 +91,11 @@ lantern's; the Light of Dawn a lantern's reach and the sequel's Crystal Sword a 
 lit one halves its bearer's hiding, as any light. **Dev**: `gearlight.py`; two light kinds, 7 and 8, blue-white at a torch's and a lantern's size
 (the mark `COOL` in `light_sizes.inc`). Both helpers changed, so Dark Sun Recompiled needs new entry lists.
 
+**Codex's second writing review** (both games, branch `claude/codex-writing-lines`; issues #1585, #1586 and #1589). **Changed**: 50 lines of talk
+on the Isles, in Draj and in Alagorn's stories, and four item notes, now say what they mean to a player who has only heard what came before.
+Ylakez's replies about the jaguar keeper know when he is dead. **Fixed: the combat log**: a miss that the Cloak of Displacement
+caused says so (it read "misses (20 vs 2+)"), and Prismatic Spray no longer says it blinds a creature that blindness has no hold on (a skeleton).
+
 **A renamed item does what it did in Wake too** (branch `claude/edited-items-in-wake`; Codex's #1574 and #1575). **Fixed: the Loader**: some of the
 game's items work by their number, and one that an own map had changed with **Edit stock** crossed into Wake under another: a renamed fruit was no longer
 eaten at once (a Lemon gave no PSP back), the Light of Dawn gave no light and the Messenger's Scroll couldn't be read. Each has a second number that

@@ -188,7 +188,7 @@
         },
         {
           "id": "others",
-          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
+          "text": "We're the last four. There were fifty of us when we came. The others went up to the pyramid.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -323,7 +323,7 @@
         },
         {
           "id": "key",
-          "text": "The templar. He's in the guard room, on the other side of this wall.",
+          "text": "The templar next door, in the guard room. Keep your voice down, or he'll hear you!",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -332,7 +332,7 @@
         },
         {
           "id": "new-key",
-          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
+          "text": "The new templar. She locked up Pehtucl right next door, and he used to run this place!",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -341,7 +341,7 @@
         },
         {
           "id": "new-key-dead",
-          "text": "The new templar has it. You'll find her at her post, up by the temple.",
+          "text": "The new templar, up at her post by the temple. Don't tell her we talked to you!",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -350,7 +350,7 @@
         },
         {
           "id": "others",
-          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
+          "text": "Just us four. Every day they come and pick people for the pyramid. I always look at the floor.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -369,7 +369,7 @@
         },
         {
           "id": "since",
-          "text": "We're the last four. A dozen went up to the pyramid every day, until we all heard that scream.",
+          "text": "Just us four. Whenever the guards walk past, I think they've come for me.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -481,7 +481,7 @@
         },
         {
           "id": "key",
-          "text": "The templar. He's in the guard room, on the other side of this wall.",
+          "text": "The templar in the guard room. I hear the keys jingle when he walks past.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -490,7 +490,7 @@
         },
         {
           "id": "new-key",
-          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
+          "text": "The new templar. She put Pehtucl in the next cell, and he shouts all day. I can't sleep.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -499,7 +499,7 @@
         },
         {
           "id": "new-key-dead",
-          "text": "The new templar has it. You'll find her at her post, up by the temple.",
+          "text": "The new templar. Her post is up by the temple, and that's a long walk. I'll wait here.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -508,7 +508,7 @@
         },
         {
           "id": "others",
-          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
+          "text": "There's four of us left. When they pick people for the pyramid, they want the ones who can walk.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -527,7 +527,7 @@
         },
         {
           "id": "since",
-          "text": "We're the last four. A dozen went up to the pyramid every day, until we all heard that scream.",
+          "text": "Four of us. Nobody's been taken since that scream. I thought I'd only dreamed it.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -621,7 +621,7 @@
         },
         {
           "id": "key",
-          "text": "The templar. He's in the guard room, on the other side of this wall.",
+          "text": "The templar in the guard room. He never stands close enough for me to grab it.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -630,7 +630,7 @@
         },
         {
           "id": "new-key",
-          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
+          "text": "The new templar. Pehtucl's got a lock of his own now, in the next cell. He hasn't tried his teeth yet.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -639,7 +639,7 @@
         },
         {
           "id": "new-key-dead",
-          "text": "The new templar has it. You'll find her at her post, up by the temple.",
+          "text": "The new templar, up by the temple. If she won't give it to you, bring me a better spoon.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -648,7 +648,7 @@
         },
         {
           "id": "others",
-          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
+          "text": "Four of us. I said I'd open my lock first and then do the others. That was three days ago.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -667,7 +667,7 @@
         },
         {
           "id": "since",
-          "text": "We're the last four. A dozen went up to the pyramid every day, until we all heard that scream.",
+          "text": "Four of us. I nearly had my lock open when that scream came. I dropped the spoon!",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {

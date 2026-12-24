@@ -7036,7 +7036,7 @@
         },
         {
           "if": "Dirssa unmasked",
-          "text": "I gave that thing meat from my own fire. For a year!",
+          "text": "For a year I fed a shapechanger at my own fire. I thought it was Dirssa!",
           "answers": [{"text": "Goodbye."}]
         },
         {
@@ -7592,8 +7592,8 @@
     {
       "menu": 78,
       "beside": "Who are you?",
-      "question": "A shapechanger killed Kivssan, not Dirssa.",
-      "answer": "Then no ssurran beat him! I knew that strength was not Dirssa's own. Now Kivssan can rest.",
+      "question": "Dirssa was a shapechanger.",
+      "answer": "Then no ssurran beat Kivssan! He can rest now. I knew that strength was not Dirssa's own.",
       "if": "Dirssa unmasked",
       "unless": "Told Laussa of Kivssan",
       "actions": [{"set": "Told Laussa of Kivssan"}]
@@ -7620,8 +7620,8 @@
     {
       "menu": 78,
       "beside": "How is the tribe doing?",
-      "question": "A shapechanger killed Kivssan, not Dirssa.",
-      "answer": "Then no ssurran beat him! I knew that strength was not Dirssa's own. Now Kivssan can rest.",
+      "question": "Dirssa was a shapechanger.",
+      "answer": "Then no ssurran beat Kivssan! He can rest now. I knew that strength was not Dirssa's own.",
       "if": "Dirssa unmasked",
       "unless": "Told Laussa of Kivssan",
       "actions": [{"set": "Told Laussa of Kivssan"}],

@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import areaitems, dicelog, game, ravlog, wornpower  # noqa: E402
+from dsloader import areaitems, combatlog, dicelog, game, ravlog, wornpower  # noqa: E402
 
 import test_cahulaks as tc  # noqa: E402
 import test_dicelog as tl  # noqa: E402
@@ -227,13 +227,15 @@ class SequelCloakTests(tr.ProtectionTests):
 class LogTests(unittest.TestCase):
     def test_the_first_attack(self):
         """A 20 told as the miss it is, with why; the same roll without the mark a hit."""
-        for state, last in ((dicelog.Entry.DISPLACED, " -> miss"), (0x8000, " -> HIT")):
+        for state, last in ((dicelog.Entry.DISPLACED, " -> miss (Cloak of Displacement)"), (0x8000, " -> HIT")):
             log = tl.make_game()
             e = tl.AttackTests.attack(None, 20, 14, 2, 0, 0, 0, 0, 0)
             object.__setattr__(e, "target_state", state)
             out = log.describe(e)
             self.assertTrue(any(line.endswith(last) for line in out), out)
             self.assertEqual(any("Cloak of Displacement: the first attack" in line for line in out), "miss" in last)
+            short = combatlog.shorten(next(line for line in out if line.endswith(last)), combatlog.SHORT)
+            self.assertEqual("(Cloak of Displacement)" in short, "miss" in last, short)
 
     def test_saves_named(self):
         """GameData.displaced: the cloak on the back with its effect on, in the saves' lists."""

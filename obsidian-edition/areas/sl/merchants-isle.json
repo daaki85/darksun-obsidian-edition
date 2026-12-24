@@ -6066,6 +6066,11 @@
       "attacked": {"actions": [{"fight": "self"}]},
       "talk": [
         {
+          "text": "No work today. The lady's dead, and I don't even know who pays me now.",
+          "if": ["Patriarch unmasked", "Matriarch dead"],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "if": "Patriarch unmasked",
           "text": "No work today. The lady runs the house now, and she's counting every ceramic.",
           "answers": [{"text": "Goodbye."}]
@@ -6078,18 +6083,18 @@
         {
           "text": "Looking for work? House Tsalaxa pays in good ceramic. Ask for the patriarch in the hall!",
           "answers": [
-            {"text": "  Where's the hall?", "next": 4},
-            {"text": "  What's House Tsalaxa?", "next": 5},
+            {"text": "  Where's the hall?", "next": 5},
+            {"text": "  What's House Tsalaxa?", "next": 6},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Up the road, through the big gate. Go by day. The gate's barred after dark.",
-          "answers": [{"text": "  What's House Tsalaxa?", "next": 5}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What's House Tsalaxa?", "next": 6}, {"text": "Goodbye."}]
         },
         {
           "text": "A Draj house. Salt, silk, spice -- whatever crosses the silt, we carry it.",
-          "answers": [{"text": "  Where's the hall?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where's the hall?", "next": 5}, {"text": "Goodbye."}]
         }
       ],
       "face": 111,
@@ -6613,7 +6618,7 @@
           "answers": [
             {"text": "  We're ready to sail.", "next": 15},
             {
-              "text": "  What happened to her husband, a year ago?",
+              "text": "  What happened to the lady's husband?",
               "if": "Signet given",
               "unless": "Told of the ruler",
               "next": 17
@@ -6628,7 +6633,7 @@
           "answers": [
             {"text": "  We're ready to sail.", "next": 15},
             {
-              "text": "  What happened to her husband, a year ago?",
+              "text": "  What happened to the lady's husband?",
               "if": "Signet given",
               "unless": "Told of the ruler",
               "next": 17
@@ -6654,7 +6659,7 @@
               "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
             },
             {
-              "text": "  What happened to her husband, a year ago?",
+              "text": "  What happened to the lady's husband?",
               "if": "Signet given",
               "unless": "Told of the ruler",
               "next": 17

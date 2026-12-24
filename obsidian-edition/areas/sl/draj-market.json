@@ -3809,7 +3809,7 @@
           ]
         },
         {
-          "text": "They're waking up! All down the street, all at once! Was that you?",
+          "text": "The whole street's awake! I've been cooking since they woke up, and they're still hungry.",
           "if": ["Basin done", "Father known", "Balint gone"],
           "answers": [
             {"text": "  A basin drank their lives. We stopped it.", "next": "basin"},
@@ -3834,7 +3834,7 @@
           ]
         },
         {
-          "text": "They're waking up! All down the street, all at once! Was that you?",
+          "text": "The whole street's awake! I've been cooking since they woke up, and they're still hungry.",
           "if": "Basin done",
           "answers": [
             {"text": "  A basin drank their lives. We stopped it.", "next": "basin"},
@@ -3863,8 +3863,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3883,8 +3889,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3903,8 +3915,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3923,8 +3941,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3945,8 +3969,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "Not yet. Goodbye."}
           ]
@@ -4006,8 +4036,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -4025,8 +4061,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -4062,8 +4104,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {
               "text": "  Tell me about your father.",
@@ -4083,8 +4131,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {
               "text": "  Tell me about your father.",
@@ -4100,6 +4154,21 @@
         {
           "id": "getin",
           "text": "The gate is for templars. But there's a man who takes meat to the jaguars at night. I don't know him.",
+          "answers": [
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "getin-dead",
+          "text": "The gate is for templars. But the guards go home at dusk, and then there's nobody to stop you.",
           "answers": [
             {
               "text": "  Tell me about your father.",
@@ -7444,7 +7513,7 @@
           "answers": [
             {"text": "  Why are you in here?", "next": "why"},
             {
-              "text": "  Your friend sent us to get you out.",
+              "text": "  A man at the temple has a friend in here.",
               "next": "friend",
               "if": "Met Xicotencatl",
               "unless": "Xicotencatl dead"
@@ -7642,7 +7711,7 @@
           ]
         },
         {
-          "text": "You killed him! He was a thief, and he was my father. Leave me alone.",
+          "text": "You killed my father! I know he was a thief. I counted his sacks! Leave me alone.",
           "if": "Balint dead",
           "answers": [{"text": "Goodbye."}]
         },

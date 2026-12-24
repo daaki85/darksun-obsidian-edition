@@ -427,7 +427,7 @@ class GardenerAfterTheGiants(unittest.TestCase):
             self.assertEqual(world.replies(talk, at).count("Maybe you're a shapechanger."), 1)
             answer = world.answer(talk, at, "Maybe you're a shapechanger.")
             self.assertEqual("Ask the chief" in talk[answer]["text"], chief)
-            self.assertIn("A boy's been bitten. We need the flower.", world.replies(talk, answer))
+            self.assertIn("Someone's been bitten. We need the flower.", world.replies(talk, answer))
 
 
 if __name__ == "__main__":
