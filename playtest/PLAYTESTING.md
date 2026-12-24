@@ -1101,6 +1101,9 @@ to check the clear approach to the seat.
 - **Someone a script places, for a test** ([the lanterns](logs/2026-12-22-continual-lanterns.md)): `startat.py --run HEX`
   runs a script's commands where the party stands (25h: object, count, column, row, 6, 0). It says ARRIVED at once; the
   person comes a step or two later. Read the creatures before you grab.
+- **Does a death count for its quest?** ([the fire weapons](logs/2026-12-24-fire-weapon-deaths.md)): one foe alone at 1 hit point
+  (`foeset.py N hp=1`; in the sequel one made by `startat.py --run`, 40 squares from the others), a missile with a big plus, and
+  `gameflags.py` for the number its script sets. Click a level-up window away before reading it: the script waits behind it.
 - **A frame that shows only now and then**: grab the window 100 times or more and count the grabs with few colours
   (a normal map has hundreds). One bad picture among good ones is a fault to count, not a bad grab. Compare with the
   feature off.

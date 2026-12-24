@@ -1486,6 +1486,13 @@ PATCHES: Tuple[Patch, ...] = (
     # makes the cast's pushes of its level and spell ("push 6 / push word [bp-18h]", 5D2C2h, SL's
     # 58BE6h) and marks the cast a weapon's for TH_CAST
     Patch("weapon_cast", 0x5D2C2, bytes.fromhex("6a06ff76e8"), _site(46, 5)),
+    # the dead leave the map only once the attack is over, not from inside its weapon's spell (SL's dead_leave:
+    # DSCLOG2's DEAD_HELD)
+    Patch("dead_leave", 0x5CDE7, bytes.fromhex("558bec"), _site(203, 3)),
+    *(Patch(f"attack_over_{at:x}", at, bytes.fromhex("83c40a"), _site(204, 3))
+      for at in (0x5C0E9, 0x20F9C, 0x239DE, 0x24266)),  # (after each call of the attack routine, 5C5E1h)
+    # (... and a body the fire hurts gives the kill's experience no second time: SL's dead_listed)
+    Patch("dead_listed", 0x5CD2C, bytes.fromhex("26807f1402"), _site(189, 5)),
     # a spell arrow shot by a party member with no preserver class: a plain arrow (DSCLOG2's PLAIN_ARROW)
     Patch("plain_arrow", 0x5D248, bytes.fromhex("8946e8ff4ee8"), _site(49, 6)),
     # A worn item's spell never ended when the item was taken off (SL's does: its 6F8B9h): the unready

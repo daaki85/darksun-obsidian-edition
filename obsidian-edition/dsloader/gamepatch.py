@@ -304,6 +304,8 @@ FL_WAIT_SITE = NS_IMAGE + 152  # (a foe's turn's wait for an event: the map drag
 FL_THING_SITE = NS_IMAGE + 153  # (the view centred on a thing: held while the player looks round, DSCLOG's FL_HOLD)
 FL_STEP_SITE = NS_IMAGE + 154  # (the view stepped toward a spot: the same)
 FL_VIEW_SITE = NS_IMAGE + 155  # (the game's test of a thing in the view: "in it" while held)
+DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE + 158, NS_IMAGE + 159  # (a weapon's spell takes no body off the map before its script has run: DSCLOG's DEAD_HELD)
+ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
 # table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
@@ -1166,6 +1168,14 @@ PATCHES = (
     Patch("arrow_hit", 0x58B63, bytes.fromhex("26807f0f00"), _site(ARROW_HIT_SITE, 5)),
     Patch("arrow_spell", 0x58B78, bytes.fromhex("268a4f0f"), _site(ARROW_SPELL_SITE, 4)),
     Patch("arrow_level", 0x58BE6, bytes.fromhex("6a068ac1b40050"), _site(ARROW_LEVEL, 7)),
+    # The dead leave the map ("push bp / mov bp,sp" of the routine that empties their list) only once the attack is over,
+    # not from inside the spell a weapon casts on its hit: that took a last foe away before its script ran, and the
+    # death counted for no quest (DSCLOG's DEAD_HELD; the attack's callers, "add sp,0Ah", end the wait at the latest)
+    Patch("dead_leave", 0x587A1, bytes.fromhex("558bec"), _site(DEAD_LEAVE_SITE, 3)),
+    *(Patch(f"attack_over_{at:x}", at, bytes.fromhex("83c40a"), _site(ATTACK_OVER_SITE, 3))
+      for at in ATTACK_OVER_SITES),
+    # (the fire hurts the body as well, and the game gave the kill's experience again each time: DSCLOG's DEAD_LISTED)
+    Patch("dead_listed", 0x586E4, bytes.fromhex("26807f1c02"), _site(DEAD_LISTED_SITE, 5)),
     Patch("scroll_use", 0x6D3B9, bytes.fromhex("26854710"), _site(SCROLL_USE, 4)),
     Patch("box_said", 0x8B815, bytes.fromhex("83c404"), _site(BOX_SAID, 3)),
     Patch("line_said_6E125", 0x6E125, bytes.fromhex("83c40a"), _site(LINE_SAID, 3)),
