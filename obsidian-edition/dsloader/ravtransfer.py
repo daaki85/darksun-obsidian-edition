@@ -151,6 +151,9 @@ def scroll_spell(rec: bytes) -> Optional[Tuple[int, int]]:
 # objects keep the sequel's own spell; the Loader's own objects (ravitems: the mod's items) take
 # their SL item's. The Spellarcher's arrows have their spell by their name (spellarrows.ARROWS).
 SL_ITEM_SPELL, ITEM_POWER, ITEM_SPELL_SHOWN = 0x0F, 0x10, 0x02
+# The sequel's necklaces are a stacking type (its item types' +0Bh, bit 02; SL's are not): their word
+# at +2 is how many there are, never the icon's spell. Its own plain ones hold 0.
+NECKLACE = 70
 SPELL_ALIASES = {  # (SL's name: the sequel's, where the two spell one spell apart)
     "DETECT INVISIBILITY": "DETECT INVISIBLE", "MELF'S ACID ARROW": "ACID ARROW",
     "MELF'S MINUTE METEORS": "MINUTE METEORS", "PROTECTION FROM NORMAL MISSILES": "PROTECTION FROM MISSILES",
@@ -371,6 +374,8 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
         from .spellarrows import ARROW_NAMES
         if struct.unpack_from("<H", rec, SL_ITEM_NAME)[0] not in ARROW_NAMES:  # (spell arrows keep their count there)
             struct.pack_into("<H", out, ITEM_SPELL_SHOWN, power)
+    if sequel.loader and struct.unpack_from("<H", out, SL_TYPE)[0] == NECKLACE:
+        struct.pack_into("<H", out, ITEM_SPELL_SHOWN, 0)  # (a spell there: that many necklaces, each at its price)
     return bytes(out), new
 
 
