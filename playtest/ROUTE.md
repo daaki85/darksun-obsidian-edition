@@ -425,5 +425,5 @@ map position. Nothing is built for it yet.
   Churrr's: no water, jug or waterskin seen; the dry sewer drain on the entry room's north wall gave a shell.
   Mikquetzl's temple, the bone crank's wheel room (its chest: no water) and the Warren Chief's rooms and the
   Skull Temple: none seen either. The party carries an **Empty Water Pot** (Cromwell's pack since the pens), and
-  the walkthrough has a fire ring to rest at north of the chief, and later a container of water to fill liquid
-  holders at, not reached yet.
+  the fire ring north of the chief is at (90, 46) (2026-12-24, [log](logs/2026-12-24-draj-rest-and-drain.md): it still
+  rests after the war); the walkthrough's container of water to fill liquid holders at isn't reached yet.

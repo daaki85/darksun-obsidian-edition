@@ -1900,40 +1900,13 @@ far_game:
 
 ; FRAME_UP: an interrupt's frame (IP, CS, flags at SP) a word up, over the word under it: what an
 ; "add sp,2" the INT stands for would have dropped (memory pass 6). All registers and the flags kept.
-frame_up:
-        push bp
-        mov bp, sp              ; [bp+2] the way back, [bp+4] IP, [bp+6] CS, [bp+8] flags, [bp+10]
-        push ax                 ;   the word dropped
-        mov ax, [bp + 8]
-        mov [bp + 10], ax
-        mov ax, [bp + 6]
-        mov [bp + 8], ax
-        mov ax, [bp + 4]
-        mov [bp + 6], ax
-        pop ax
-        pop bp
-        ret 2                   ; (past the word IP was in)
+        SHARED_frame_up
 
 ; FRAME_DOWN: an interrupt's frame (IP, CS, flags at SP as the handler was entered, or as it is
 ; again) a word down, to make room under it for a word the game's code after the INT pops (its
 ; flags' old word left there: each site writes the room it makes); called twice for two words
 ; (memory pass 6: each site moved the three words itself). All registers and the flags kept.
-frame_down:
-        push ax                 ; (room for the way back, a word below)
-        push bp
-        mov bp, sp              ; [bp+4] the way back, [bp+6] IP, [bp+8] CS, [bp+10] flags
-        push ax
-        mov ax, [bp + 4]
-        mov [bp + 2], ax
-        mov ax, [bp + 6]
-        mov [bp + 4], ax
-        mov ax, [bp + 8]
-        mov [bp + 6], ax
-        mov ax, [bp + 10]
-        mov [bp + 8], ax
-        pop ax
-        pop bp
-        ret
+        SHARED_frame_down
 
 ; SHEET_CLASSES: EAX the classes of the character sheet at ES:BX (its three class bytes, +21h).
 sheet_classes:
@@ -2897,11 +2870,10 @@ archer_level:
         cmp cx, 3
         ja .any                 ; (not a party member: its highest level)
         cmp byte [es:bx + si + 0x21], PRESERVER_CLASS
-        je .take
-        jmp short .next
+        jne .next
 .any:   cmp ah, al
         jbe .next
-.take:  mov al, ah
+        mov al, ah
 .next:  inc si
         cmp si, 3
         jb .cls
@@ -3029,9 +3001,11 @@ arrow_cast   db 0               ; (1 when the hit's spell is a spell arrow's: AR
 ; theirs did.
 arrow_level:
         mov byte [cs:th_weapon], 1      ; (the cast that follows a weapon's: no attack roll, SPELL_HIT)
+        mov byte [cs:dead_held], 1      ; (DEAD_HELD)
+        call frame_down         ; the INT's frame 4 bytes down: the level and the spell under it
+        call frame_down
         push bp
-        mov bp, sp
-        push ax
+        mov bp, sp              ; ([BP+8] the spell, [BP+0Ah] the level)
         push bx
         push es
         mov ax, 6
@@ -3044,25 +3018,23 @@ arrow_level:
         cmp ax, 1
         jge .put
         mov ax, 1
-.put:   mov [cs:arrow_lvl], ax
-        pop es
-        pop bx
-        pop ax
-        pop bp
-        call frame_down         ; the INT's frame 4 bytes down: the level and the spell under it
-        call frame_down
-        push bp
-        mov bp, sp
-        push ax
-        mov ax, [cs:arrow_lvl]
-        mov [bp + 10], ax
+.put:   mov [bp + 10], ax
         movzx ax, cl
         mov [bp + 8], ax
-        pop ax
+        pop es
+        pop bx
         pop bp
-        movzx ax, cl
         iret
-arrow_lvl    dw 0
+; DEAD_HELD: a creature killed by a weapon that casts a spell on a hit (the Chatkcha +1's Produce Fire) counts as killed.
+; The game puts the dead in a list, runs the script of the one struck (its 65h) at the end of the attack and then takes
+; the listed off the map (587A1h). A spell that hurts someone out of the fight empties the list at once: the weapon's
+; spell, or the fire it leaves, took the body away before its script ran, so a last foe's death counted for no quest.
+; Once a weapon has cast (ARROW_LEVEL sets DEAD_HELD) the list waits for the attack's own end: DEAD_LEAVE (the list's routine)
+; returns at once, but for the attack's own call (back to 5855Dh). ATTACK_OVER (the attack routine's callers)
+; ends the wait for an attack that stops before that call. The fire hurts the dead too, and each time gave the party
+; the kill's experience again: DEAD_LISTED (586E4h; DI the thing hurt), where the game asks if this hurt
+; put a creature out, answers no for one in the list. All registers kept.
+        SHARED_dead_held 0x189D, -INIT_FROM_DS, 7, 0x1C
 arrow_spells db 1, 3, 10, 39    ; Burning Hands (retired: ARROW_KNOWS), Chill Touch, Shocking Grasp, Vampiric Touch
 
 ; PROBE_UNLOOK: INT VEC_UNLOOK replaces "mov word [0844h],270Fh" (6 bytes: INT + 4 NOPs) at the
@@ -7805,16 +7777,10 @@ CURE_SPELLS: ; spell, dice, sides (kits.CURE_DICE)
         db 71, 1, 8,  112, 2, 8,  127, 3, 8,  108, 2, 6
 CURE_SPELLS_END:
 probe_cure:
-        sub sp, 2
+        call frame_down
         push bp
-        mov bp, sp              ; [BP+4] the INT's IP, CS, flags; [BP+0Ah] DI pushed, [BP+0Ch] the healing
+        mov bp, sp              ; [BP+2] the INT's IP, CS, flags; [BP+0Ah] DI pushed, [BP+0Ch] the healing
         pusha
-        mov ax, [bp + 4]
-        mov [bp + 2], ax
-        mov ax, [bp + 6]
-        mov [bp + 4], ax
-        mov ax, [bp + 8]
-        mov [bp + 6], ax
         mov ax, [bp + 4]
         mov [bp + 8], ax        ; (the CS the code pushed)
         mov di, [bp]            ; the game's BP
@@ -15004,9 +14970,10 @@ STR_SIDES:              ; classes 1-17: Strength's sides, low; Cat's Grace's, hi
         db 0x68, 0x68, 0x64, 0x66, 0x68, 0x68, 0x68, 0x68 ; (fighter, gladiator, preserver, psionicist, rangers)
         db 0x86                                         ; (thief)
 strength_dice:
-        sub sp, 4                       ; (room for the dice)
+        call frame_down                 ; (room for the dice)
+        call frame_down
         push bp
-        mov bp, sp                      ; ([BP+2] the room, [BP+6] the INT's IP, CS and flags)
+        mov bp, sp                      ; ([BP+2] the INT's IP, CS and flags, [BP+8] the room)
         pusha
         push es
         mov cx, 6
@@ -15043,13 +15010,7 @@ strength_dice:
         or cx, cx
         jnz .put
         mov cx, 6
-.put:   mov ax, [bp + 6]
-        mov [bp + 2], ax
-        mov ax, [bp + 8]
-        mov [bp + 4], ax
-        mov ax, [bp + 10]
-        mov [bp + 6], ax
-        mov word [bp + 8], 1            ; (the count, then the sides)
+.put:   mov word [bp + 8], 1            ; (the count, then the sides)
         mov [bp + 10], cx
         pop es
         popa
@@ -16997,6 +16958,9 @@ FL_WAIT_SITE equ NS_IMAGE + 152  ; 1A935h: a foe's turn's wait for an event (FRE
 FL_THING_SITE equ NS_IMAGE + 153 ; 1E7F2h: the view centred on a thing (FL_HOLD)
 FL_STEP_SITE equ NS_IMAGE + 154  ; 278FBh: the view stepped toward a spot (FL_HOLD)
 FL_VIEW_SITE equ NS_IMAGE + 155  ; 1AC7Dh: the game's test of a thing in the view (FL_HOLD)
+DEAD_LEAVE_SITE equ NS_IMAGE + 157 ; 587A1h: the dead taken off the map (DEAD_HELD)
+ATTACK_OVER_SITE equ NS_IMAGE + 158 ; 57CD6h and 3 more: an attack command over (DEAD_HELD)
+DEAD_LISTED_SITE equ NS_IMAGE + 159 ; 586E4h: a creature hurt, put out of the fight or not (DEAD_HELD)
 CAST_LIST_SITE equ NS_IMAGE + 156 ; six places of the computer's casting, told apart by a byte after the site's (OWN SPELLS)
 CT_ROWS      equ 32             ; (... OWN_CASTS' rows, each its number, CT_MOST spells, their weights and kinds)
 CT_MOST      equ 7
@@ -17345,17 +17309,9 @@ size_pre:
         call box_fit
 .push:  pop es
         popad
-        sub sp, 2
+        call frame_down
         push bp
         push ax
-        mov bp, sp
-        mov ax, [bp + 6]
-        mov [bp + 4], ax            ; IP
-        mov ax, [bp + 8]
-        mov [bp + 6], ax            ; CS
-        mov ax, [bp + 10]
-        mov [bp + 8], ax            ; flags
-        mov bp, [bp + 2]            ; (the game's BP)
         mov ax, [bp + 0x12]
         mov bp, sp
         mov [bp + 10], ax           ; the word pushed
@@ -21086,6 +21042,9 @@ site_tab:
         site FL_STEP_SITE, fl_step
         site FL_VIEW_SITE, fl_view
         site CAST_LIST_SITE, own_spells
+        site DEAD_LEAVE_SITE, dead_leave
+        site ATTACK_OVER_SITE, attack_over
+        site DEAD_LISTED_SITE, dead_listed
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)

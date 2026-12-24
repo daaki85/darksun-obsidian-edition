@@ -60,6 +60,7 @@ class TableTests(unittest.TestCase):
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
+                               "dead_leave", "dead_listed", *(f"attack_over_{at:x}" for at in (0x5C0E9, 0x20F9C, 0x239DE, 0x24266)),
                                "path", "slots_tenth", "winds_every_element", "save_signed", "rand", "race_save", "race_poison", "remove_curse_ends_curse_rav", "dispel_skips_curse_count_rav", "dispel_skips_curse_jump_rav", "dispel_skips_curse_key_rav", "bless_keeps_curse_rav", "ac", "save_natural", "save_sum", "save_nat",
                                "ammo_cap", "least_scores", "ammo_turn", "aoo_test", "aoo_post", "aoo_kept", "aoo_round", "aoo_guard_mark", "aoo_shot", "ammo_okay_1", "ammo_okay_2", "ammo_okay_3",
                                *(f"new_okay_{at:x}" for at, _ in ravager.NEW_AS_OKAY), "power_end_live", "power_end_handle",
@@ -1600,14 +1601,15 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(exe[0x62038:0x6204B], exe[0x93DA6:0x93DB3] + bytes.fromhex("7c03") + exe[0x93DB5:0x93DB9])
 
     def test_manual_check_decodes(self):
-        """The copy's GPL 331 still decodes whole, and starts with the right answer's settings."""
+        """The copy's GPL 331 still decodes whole, starts with the right answer's settings and goes back to
+        the script that called it (19h; after 15h, a return within a script, the caller doesn't go on)."""
         from dsloader import gpl
         data, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
         scripts, types = gpl.load_scripts(data)
         ops = gpl.decode(scripts[("GPL ", 331)], types)
         self.assertEqual([(o.code, o.args) for o in ops[1:5]],
                          [(0x16, [("n", 0), ("var", 14, 0)]), (0x16, [("n", 255), ("var", 7, 32)]),
-                          (0x16, [("n", 7), ("var", 7, 29)]), (0x15, [])])
+                          (0x16, [("n", 7), ("var", 7, 29)]), (0x19, [])])
 
     def test_spells_manual_always_in(self):
         """The spells as the manual has them have no switch (game.ALWAYS_ON): with an older settings

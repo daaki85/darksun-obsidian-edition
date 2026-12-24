@@ -887,9 +887,11 @@ call into another script, command 14h) when the party leaves the warrens
 (region 28h) until bit 12 of the game's variable (135, 73) is set. The right
 answer goes on to script 86 at 1087, which sets 255 in the variable (7, 4)
 and, in region 28h, that bit. In the Loader's copy of the scripts
-(`dsloader/manualcheck.py`), script 20 does just that and ends: the same start
-(offset 1, its one entry in the game's table of entry points), no words and no
-question. It is replaced only if it is the dragon's (its `" word on page "`
+(`dsloader/manualcheck.py`), script 20 does just that and returns to script 120
+(19h), which takes the party out: the same start (offset 1, its one entry in the
+game's table of entry points), no words and no question. The original's script 86
+ends every script (31h) after the right answer, so there the party walks to the
+way out twice. It is replaced only if it is the dragon's (its `" word on page "`
 line).
 
 ## Scripts' requests and refused casts in the dice log
