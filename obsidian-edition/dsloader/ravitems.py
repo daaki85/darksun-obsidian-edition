@@ -57,6 +57,23 @@ def own_object(sl_object: int) -> Optional[int]:
     return None
 
 
+def clear_of_figures(added: gff.Chunks) -> gff.Chunks:
+    """The transfer's objects ADDED as the sequel's copy takes them: a picture whose number is one the inventory
+    screens' figures use (inventoryart.FIRST on, in the resource copy, which the game looks in first: 4608's own,
+    24608, drew a man over its box and left its slot bare) has Shattered Lands' number of its object instead.
+    That is a Grey Isles item's (areaitems.OBJECT_FIRST's 4600-4899), which no picture of the sequel's has."""
+    from . import areaitems
+    out = dict(added)
+    first = OWN_FIRST + areaitems.OBJECT_FIRST  # (past inventoryart.FIRST, 24576)
+    for own in range(first, first + 300):
+        if ("OJFF", own) in out and ("BMP ", own) in out:
+            record = bytearray(out[("OJFF", own)])
+            struct.pack_into("<H", record, OJFF_ICON, own - OWN_FIRST)
+            out[("OJFF", own)] = bytes(record)
+            out[("BMP ", own - OWN_FIRST)] = out.pop(("BMP ", own))
+    return out
+
+
 def _first_record(chunks: gff.Chunks, obj: int) -> Optional[bytes]:
     try:
         recs, _ = dataitems.records(chunks[("RDFF", obj)])

@@ -11,7 +11,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from dsloader import dataitems, game, gff, icons, names, npcitems, ravager, ravitems, ravtransfer as rt  # noqa: E402
+from dsloader import dataitems, game, gff, icons, inventoryart, names, npcitems, ravager, ravitems, ravtransfer as rt  # noqa: E402
 
 WOTR, SL = os.environ.get("DSUN_WOTR"), os.environ.get("DSUN_SL")
 SAVES = os.path.join(os.path.dirname(__file__), "..", "..", "playtest", "saves")
@@ -203,6 +203,18 @@ class ObjectTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<H", chunks[("OJFF", 22427)], 12)[0], 22427)
         recs, _ = dataitems.records(chunks[("RDFF", 22427)])
         self.assertEqual(recs[1].data, ravager.wotr_type(npcitems.TYPES[0]))
+
+    def test_pictures_clear_of_the_figures(self):
+        # (the Black Earth, 4608: 24608 is a figure of the inventory screens' in the resource copy, drawn for it)
+        figures = {inventoryart.picture_id(f, c) for f in range(14) for c in inventoryart.THRI_KREEN}
+        self.assertIn(24608, figures | {inventoryart.picture_id(0, (6,))})
+        added = {("OJFF", o): bytes(12) + struct.pack("<H", o) + bytes(2) for o in (22427, 24608, 24899)}
+        added.update({("BMP ", o): b"%d" % o for o in (22427, 24608, 24899)})
+        out = ravitems.clear_of_figures(added)
+        self.assertEqual(sorted(i for k, i in out if k == "BMP "), [4608, 4899, 22427])
+        for o in (22427, 24608, 24899):
+            icon, = struct.unpack_from("<H", out[("OJFF", o)], 12)
+            self.assertEqual((out[("BMP ", icon)], icon < inventoryart.FIRST), (b"%d" % o, True))
 
 
 @unittest.skipUnless(WOTR and SL, "DSUN_WOTR and DSUN_SL: the player's two game folders")
