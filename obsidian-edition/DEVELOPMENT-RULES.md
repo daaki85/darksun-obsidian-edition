@@ -1400,6 +1400,31 @@ its next fight. Dark Sun Recompiled reads both tables from memory and needs no b
 
 Tests: `tests/test_enemyspells.py`. [Played in both games](../playtest/logs/2026-12-23-enemy-strong-spells.md).
 
+## Travel time and waiting
+
+([In the features page](FEATURES.md#travel-time-and-waiting).)
+
+- **The clock** is a dword of game seconds from 08:00 of the first day times the byte at DS:9B70h (Wake of the Ravager
+  9C0Ah), at the far pointer DS:9B72h (9C0Ch). The game's rest only adds to it, and the main loop's look at the event
+  queue (0D0h:348h) ends what has run out, so a trip or a wait adds to it and does nothing else (`clock_on`).
+- **The way between areas**: every move of the party to another area (a script's 5Eh, a door, the wilderness's edge)
+  goes through 69487h (70F62h; region, column, row); a loaded save doesn't. Patch `trip` takes its "the region is now"
+  (69588h, 71043h): `trip_taken` looks the two up in the tail's `roads`, either way round, and leaves out arrivals on
+  `trip_magic`'s squares. The skimmer's ride is an area of its own (49): boarding costs nothing, `boarded_at` keeps from
+  where, and a save made aboard goes by the ride's own rows. A new area on the map needs a row there, or its way takes no
+  time. The switch is `RULE_TRAVEL` (game.py), `RULE_HI_TRAVEL` in the helpers.
+- **A fire ring** (SL 1310, Wake 1317) was rested at by the program itself, with no script: 62C2Ch (69514h), "push dword
+  80000h / call the rest". Patch `fire_ring` makes it "run GPL script 262 (3880) from its first byte": `camp.py`'s menu,
+  whose first byte is no 19h, as a script run from there ends at one. The ring's own look script, where it has one (the
+  sequel's areas 50, 52 and 67), runs after it, as before. The paid inn room takes a night off then, so there `camp.py`
+  rests at once. The sequel's volcano ring (object 3119) is a script's (GPL 218), and rests for no hours.
+- **A wait** is the scripts' own rest (22h, action 4) with 1 (so many hours) or 2 (until that hour of the day) in the
+  high byte of its hours: REST_PRE goes to `wait_taken` before the rest has touched anything and leaves by its way out.
+- **The log**: `KIND_REST` with `RS_TIME`: a trip or a wait, its seconds, the two areas, the wait asked for. A rest's own
+  hours are read off the clock once its members' lines are told (`DiceLog._rest_pass`).
+- **Not done**: the drugged wine at the elven caravan (GPL 29) passes no hours, and two days with Tyr's caravan are no
+  rest.
+
 ## Resting as in AD&D
 
 ([In the features page](FEATURES.md#resting-as-in-add).)

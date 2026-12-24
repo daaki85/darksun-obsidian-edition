@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Travel time and waiting** (both games, branch `claude/travel-time-and-waiting`; Daaki's picks, 2026-12-24). **New**: a way between two regions
+takes hours of the game's clock (2 to 6; 2 days with Tyr's caravan), with a line in the combat log; the switch **Travel time**, on by default. A fire
+ring opens a menu: rest for eight hours, wait until dusk or dawn, or wait one to eight hours, which heals nobody. A line after every rest and wait says
+how long it was. **Changed**: the log no longer says "Script: the party rests". **Dev**: `camp.py` (the menu, the lines), `SHARED_time_passes` in the
+helpers (TRIPS AND WAITS), `tests/test_travel_time.py`; a patch may now put another of the program's own selectors in a word the overlay manager fixes
+up. Both helpers changed, so Dark Sun Recompiled needs new entry lists.
+
 **The view after a fight, and a new level's hit points** (both games but where one is named, branch `claude/after-fight-view`). **Fixed: DSCLOG,
 DSCLOG2**: after a fight the view could stay where the last one had acted, or where it had been dragged, with the party off the screen, and it kept
 that distance as they walked: once the party has spread out again, the view goes to the leader if they can't be seen (Shattered Lands; Wake of the

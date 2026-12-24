@@ -756,9 +756,10 @@ stay on the map: [spells on the ground](PLAYING-WITH-THE-MOD.md#how-the-party-lo
 
 ### Resting
 
-**Cure poison first:** anyone still Poisoned when the rest ends dies.
+**Cure poison first:** anyone still Poisoned when the rest ends dies, and so on a [long way](PLAYING-WITH-THE-MOD.md#travel-and-waiting).
 
-Use a **fire ring** (the Look pointer on it, out of a fight) to rest 8 hours.
+Use a **fire ring** (the Look pointer on it, out of a fight) and pick **Rest for eight hours** (it can also [only
+pass the time](PLAYING-WITH-THE-MOD.md#travel-and-waiting)).
 The game then fills every member's spell slots and PSP, brings STR back (but
 a diseased member's), and a cleric or druid of 5th level or more among those
 Okay casts Cure Disease, Remove Curse and Remove Paralysis on everyone, a
