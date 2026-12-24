@@ -72,3 +72,13 @@ quick_save off, nothing saved by hand. Memory edits: the clock (Tyr, the arena) 
 | install/6-picker.png, 9-not-found.png | a dsun with no game in it, the mod beside it | the state of 0.3.0 |
 
 Water: no new area.
+
+## The Isles and Draj again, after the new ground edges (#1537)
+
+At 7ffd67390 (the base with #1537), the same steps as above, DOSBox 0.74, `temple-saved`, nothing saved. Retaken: `isles-far-sands`,
+`isles-village`, `draj-market`, `lantern-continual-light`, and the area editor's `compare` and `test-from-here`. The changed squares were found first by
+comparing the layouts' `tiles` and `grid` before and after with each picture's view; `skimmer` has none.
+
+- Seen: the dust trail's ends and the shore's edge are uneven now, the plateaus' corners whole. No hourglass left after an arrival (#1539).
+- The combat log panel was open: L hides it. `panel.sh hide` said "panel hidden" and it was still there.
+- Water: none new.
