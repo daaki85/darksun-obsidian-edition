@@ -7,10 +7,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import (areanumbers, areas, areastory, carried, dataitems, gff, gpl, kalzith, messengers,  # noqa: E402
-                      quests, ravager, ravgear, ravitems, ravtransfer as rt)
+from test_ravtransfer import made_save  # noqa: E402
+from dsloader import (areaitems, areanumbers, areas, areastory, carried, dataitems, gff, gpl, icons,  # noqa: E402
+                      itemtables, kalzith, launch, messengers, quests, ravager, ravgear, ravitems, ravtransfer as rt)
 
 SL, WOTR = os.environ.get("DSUN_SL"), os.environ.get("DSUN_WOTR")
 
@@ -232,11 +234,113 @@ class GameTests(unittest.TestCase):
         items, book = bytes(plain + named + area + spell), []
         out = carried.changed(items, {0, 1, 2, 3}, objects, names, book)
         got = [rt.sl_object(out[i * rt.SL_ITEM:]) for i in range(4)]
-        self.assertEqual(got, [1013, 9900, 9901, 9902])
-        self.assertIn(("OJFF", 9902), objects)
+        ours = areaitems.OBJECT_FIRST + 440 - areaitems.SL_NAME_FIRST  # (a map's: its slot's object, so Wake's maps find it)
+        self.assertEqual(got, [1013, 9900, ours, 9901])
+        self.assertTrue({("OJFF", ours), ("OJFF", 9901)} <= set(objects))
         again = carried.changed(items, {2}, objects, names, book)
-        self.assertEqual([rt.sl_object(again[i * rt.SL_ITEM:]) for i in range(4)], [1013, 1013, 9901, 1013])
-        self.assertEqual(len(book), 3)
+        self.assertEqual([rt.sl_object(again[i * rt.SL_ITEM:]) for i in range(4)], [1013, 1013, ours, 1013])
+        self.assertEqual(len(book), 2)
+
+
+@unittest.skipUnless(SL and WOTR, "needs both games")
+class MapItemTests(unittest.TestCase):
+    """The items of a player's own map across: Codex's #1548 and #1551."""
+
+    def setUp(self):
+        self.folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.dos, self.wake = Path(self.folder, "dos"), Path(self.folder, "wake")
+        self.maps = Path(self.folder, "areas")
+        for path in (self.dos, self.wake, self.maps / "sl"):
+            path.mkdir(parents=True)
+        self.enterContext(mock.patch.object(areas, "LAYOUTS", self.maps))
+        self.enterContext(mock.patch.object(launch, "DOS_DIR", str(self.dos)))
+        for name in os.listdir(WOTR):
+            if name.upper() in ("ITEMS.BIN", "OBJEX.GFF", "RESOURCE.GFF") or name.upper().startswith("RGN"):
+                os.symlink(os.path.join(WOTR, name), self.wake / name)
+        (self.wake / rt.ROSTER).write_bytes(rt._gff_file({("CHAR", 40): b"other"}))
+
+    def start(self, items):
+        """A start of Shattered Lands with map 60, whose ITEMS are these."""
+        layout = {"version": 1, "game": "sl", "source": 2, "area": 60, "name": "Test", "tiles": [], "items": items}
+        (self.maps / "sl" / "test.json").write_text(json.dumps(layout))
+        objects = os.path.join(SL, "SEGOBJEX.GFF")
+        icons.write_objects(objects, str(self.dos / icons.OBJECTS_FILE), launch.content({}))
+        itemtables.write(os.path.join(SL, "GPLDATA.GFF"), str(self.dos / kalzith.SCRIPTS_FILE))
+        self.assertIsNone(areas.install(SL, str(self.dos), "sl"), areas.LEFT_OUT)
+        self.assertEqual(areas.LEFT_OUT, [])
+
+    def cross(self, *held):
+        """HELD, objects of Shattered Lands' as the start made them, taken across in the packs of the party's first
+        two: each one's record in Wake, and the report's lines on what went wrong."""
+        objects = gff.read_gff((self.dos / icons.OBJECTS_FILE).read_bytes())
+        path = Path(self.folder, "PARTY.SAV")
+        path.write_bytes(rt._gff_file(party([dataitems.records(objects["RDFF", obj])[0][0].data for obj in held])))
+        moved, failed = rt.take_party(str(path), str(self.wake), SL, str(self.dos))
+        roster = gff.read_gff((self.wake / rt.ROSTER).read_bytes())
+        records = [r.data for m in moved for r in dataitems.records(roster["CHAR", m.place])[0] if r.kind == dataitems.ITEM]
+        self.assertEqual(len(records), len(held))
+        return records, failed
+
+    def test_an_edited_stock_item(self):
+        """"Edit stock" keeps the game's number in Shattered Lands. Wake's maps find it by its map and name."""
+        blade = {"base": 1013, "name": "Night of Raam", "bonus": 2, "power": 11}
+        self.start({"blade": {**blade, "edit": True}, "other": blade})
+        stock = areas.Stock(WOTR, "wotr", SL)
+        ref = {"area": 60, "item": "blade"}
+        new = areaitems.OBJECT_FIRST + areanumbers.load(self.dos, "sl").maps["60"][areanumbers.ITEM]["other"]
+        for _ in range(2):  # (the same in every transfer)
+            records, failed = self.cross(*[1013] * 3, new)
+            self.assertEqual(failed, [])
+            got = [-struct.unpack_from("<h", r)[0] for r in records]
+            self.assertEqual(got, [carried.brought(ref, stock)] * 3 + [carried.brought({**ref, "item": "other"}, stock)])
+            self.assertNotEqual(got[0], got[3])
+            self.assertEqual({r[ravitems.ITEM_PLUS] for r in records}, {2})
+        self.assertEqual(carried.edited(1013), ["60/blade"])
+        self.assertEqual((carried.edited(1012), carried.edited(new)), ([], []))
+
+    def test_more_long_names_than_rows(self):
+        """A new name takes a long one's second row when none is left. Past the last an item has the plain name of its
+        type, and the report tells it."""
+        self.start({f"blade{n}": {"base": 1013, "name": f"A{n:02} Willow Blade"} for n in range(96)})
+        slots = areanumbers.load(self.dos, "sl").maps["60"][areanumbers.ITEM]
+        objects = [areaitems.OBJECT_FIRST + slots[f"blade{n}"] for n in range(96)]
+        room = ravager.RAV_NAMES_FIRST - ravager.KEEPSAKE_NAMES_FIRST
+        told, lost = [], []
+        for at in range(0, 96, 24):
+            records, failed = self.cross(*objects[at:at + 24])
+            told += [struct.unpack_from("<H", r, ravitems.ITEM_NAME)[0] for r in records]
+            lost += failed
+            kept = ravager.read_added(str(self.dos))[ravitems.NAMES_CHUNK].splitlines()
+            self.assertLessEqual(len(kept), room)
+            table = ravager.item_names(kept)
+            shown = [table[(n - ravager.NAMES_GAME) * 16:].split(b"\0")[0].decode() for n in told if n >= ravager.NAMES_GAME]
+            for n, name in enumerate(shown):
+                self.assertIn(name, (f"A{n:02} Willow Blade", f"A{n:02} Willow Blad"))
+            if at == 24:  # (Codex's two transfers: the first one's names are still whole)
+                self.assertEqual(shown[:24], [f"A{n:02} Willow Blade" for n in range(24)])
+        self.assertEqual(len(shown), room)
+        self.assertEqual(lost, [(obj, ravitems.NAMELESS) for obj in objects[room:]])
+        self.assertEqual(len(set(told[room:])), 1)
+        self.assertIn(b"SWORD", gff.read_gff((self.wake / "RESOURCE.GFF").read_bytes())["TEXT", 1000].split(b"\n")[told[-1] - 1].upper())
+
+
+def party(records):
+    """A save whose first two members carry RECORDS, twelve at most each, in their packs."""
+    save = made_save()
+    items = bytearray(rt.SL_ITEM)
+    creatures, lists = bytearray(save["SAVE", rt.CREATURES]), bytearray(3 * 12)
+    for m, pack in enumerate((records[:12], records[12:24])):
+        at = m * rt.SL_CREATURE + 8
+        struct.pack_into("<HHH", creatures, at, 10 + m if pack else rt.NONE, rt.NONE, rt.NONE)
+        struct.pack_into("<BH", lists, (10 + m) * 3, 1, len(items) // rt.SL_ITEM)
+        for n, record in enumerate(pack):
+            row = bytearray(record)
+            last = n == len(pack) - 1
+            struct.pack_into("<HHH", row, 4, rt.NONE if last else len(items) // rt.SL_ITEM + 1, 0, rt.NONE)
+            row[17] = 14 + n
+            items += row
+    return {**save, ("SAVE", rt.CREATURES): bytes(creatures), ("SAVE", rt.ITEMS): bytes(items),
+            ("SAVE", rt.LISTS): bytes(lists)}
 
 
 def _leaves(tree):

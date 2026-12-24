@@ -221,6 +221,9 @@ def check(stock, layout, region):
                 if carried.brought(ref["brought"], stock) == carried.NOBODYS:
                     warn(f"Warning: no item called {ref['brought']['item']} in Shattered Lands' map {ref['brought']['area']}. "
                          "Start Shattered Lands with that map first", place)
+                elif isinstance(ref["brought"], int) and (own := carried.edited(ref["brought"])):
+                    warn(f"Warning: a map of yours changes item {ref['brought']} in Shattered Lands. This finds only the "
+                         f"plain one. For the changed one, use brought {own[0]}", place)
                 return
             if item and isinstance(ref, dict) and set(ref) == {"made"} and ref["made"] in stock.made[0]:
                 return
