@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Another choice puts the tool down** (area editor, both games, branch `claude/editor-tool-in-hand`, issue #1578)
+
+- With a copied piece in hand, a click with **What's here** on set the piece down on the map. **Cliffs**, **Walls**,
+  **Scatter**, a trigger being drawn and **Test from here** kept the clicks the same way, also after a choice of another
+  tab or tile. Now the last choice has the clicks.
+
 **A map left out keeps no shared item** (your own maps, both games, branch `claude/rejected-map-item-slot`, issue #1572)
 
 - A map that couldn't be built kept the number of each quest item it shares with other maps. With all 300 given out,
