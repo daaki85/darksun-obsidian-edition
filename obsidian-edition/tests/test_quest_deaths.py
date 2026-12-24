@@ -182,7 +182,13 @@ def ending_after(endings, dead, deaths, units):
     """Whether a fact in ENDINGS can still be set once the DEAD (units) are dead, their deaths (DEATHS) set: by a
     death itself, by an action whose own way needs a death, or by somebody or something else's action (a trigger, a
     use, another speaker, a death of someone still alive) that no death shuts off."""
-    if endings & deaths:
+    # what a death sets for certain: the killed handler's own unguarded sets, not one in a when or behind its if
+    sure = set()
+    for unit in dead:
+        for fact, ifs, unlesses in guarded_sets(unit.node.get("killed") or {}):
+            if not ifs and unlesses <= {fact}:  # ("unless X: set X" leaves X set either way)
+                sure.add(fact)
+    if endings & sure:
         return True
     # facts that only the dead could set, in talk, are never set again
     by = {}
@@ -195,11 +201,11 @@ def ending_after(endings, dead, deaths, units):
     for unit in units:
         alive = unit not in dead
         for fact, ifs, unlesses in guarded_sets(unit.node):
-            if fact not in endings or unlesses & deaths:
+            if fact not in endings or unlesses & sure:
                 continue
             if ifs & lost:
                 continue
-            if ifs & deaths or (alive and not unit.deaths & ifs):
+            if ifs & sure or (alive and not unit.deaths & ifs):
                 return True
     return False
 
@@ -408,6 +414,17 @@ class Deaths(unittest.TestCase):
         needs = Unit("x.json", "actor", {"at": [0, 0, {"stats": {"name": "D"}}], "mood": "talk",
                                          "talk": [{"text": "v", "if": "Told", "actions": [{"set": "Done"}]}]})
         self.assertFalse(ending_after({"Done"}, [speaker], {"A dead"}, [speaker, other, needs]))
+        # a killed handler whose own first set shuts off its later one (Codex's second review)
+        guarded = Unit("x.json", "actor", {"at": [0, 0, {"stats": {"name": "E"}}], "mood": "talk",
+                                           "talk": [{"text": "u", "actions": [{"set": "Done"}]}],
+                                           "killed": {"actions": [{"set": "E dead"},
+                                                                  {"when": {"unless": "E dead",
+                                                                            "actions": [{"set": "Done"}]}}]}})
+        self.assertFalse(ending_after({"Done"}, [guarded], guarded.deaths, [guarded]))
+        plain = Unit("x.json", "actor", {"at": [0, 0, {"stats": {"name": "F"}}], "mood": "talk",
+                                         "talk": [{"text": "t", "actions": [{"set": "Done"}]}],
+                                         "killed": {"actions": [{"set": "F dead"}, {"set": "Done"}]}})
+        self.assertTrue(ending_after({"Done"}, [plain], plain.deaths, [plain]))
 
     def test_a_gift_counts_only_once_it_arrives(self):
         """Give a gift in an offer: `has` after a give also finds a stock copy the party had (issue 1487)."""
