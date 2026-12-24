@@ -721,7 +721,8 @@ about the old tunnel there.
 - **Day and night** matter there. The outpost's gate and the market keep to the day; other people and foes come
   only after dark (18:00 to 06:00).
 - **Resting**: there are safe fires at the camp in the Far Sands, by the lamp keeper in the tunnel (with jars
-  of water) and in the Druid's grove. The fires on the other isles are only scenery, so rest before you cross.
+  of water) and in the Druid's grove. Once the ssurran tribe trusts the party, it can also sleep at the shaman's
+  fire in the village, by her hut. There is no bed on the merchants' isle or at the outpost, so rest before you cross.
 - **Shops**: one, the relic trader in the merchants' isle's market, by day.
 - **Stuck?** [The way through the Isles](PEOPLE.md#the-way-through-the-isles) has the steps (spoilers).
 - **The Journal** (the [Loader's Journal tab](LOADER.md#the-journal-tab)) keeps the road's two stories under

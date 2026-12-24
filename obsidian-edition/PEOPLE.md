@@ -403,6 +403,9 @@ them have a secret that comes out later in the story, so this list keeps to who 
 - **The ssurran village** across the silt: **Dirssa**, chief since he killed the old chief, Kivssan; the
   **shaman**, loyal to Kivssan's memory; and Kivssan's **spirit** by his grave, after dark, once the party has
   met the Druid. A few of the tribe talk by the huts. Attack one, and the hunters join the fight.
+  The party can sleep eight hours at the fire by the shaman's hut once it has done one of three things: opened the
+  outpost's pens and told her "It was us.", given her the black relic after Dirssa has shown his true shape, or made
+  the pact with the house. A party that has attacked or robbed the tribe can't.
 - **The skimmer pilot** on the dock takes the party to the ssurran village for 20 ceramic, one way. The way back
   is on foot over the shallows.
 - **The old pilot**, the matriarch's own, waits at the same pier. Once she trusts the party he sails it to the
