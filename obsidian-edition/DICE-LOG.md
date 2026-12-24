@@ -232,12 +232,10 @@ A new character's gear as the mod fits it to its weapon specs, class and kit (`X
 
 ## Ages
 
-With [ages](FEATURES.md#ages-and-magical-aging):
+With [ages](FEATURES.md#ages-and-magical-aging) (a character's starting age is not told here: the inventory and the Characters tab show it):
 
 | Line | Meaning |
 |---|---|
-| `Cyrus the Great is 21 (a human: 15 + 1d8 = [6]); middle-aged at 40.` | A character's starting age: the race's base and dice (Table 7), the first time the Loader sees a character with none (the game's own party, an older save). |
-| `Cyrus the Great is 21 (a human: 15 + 1d8 = 6, as the creation screen rolled); middle-aged at 40.` | A character just made: the age the creation screen showed as AGE, given at DONE. |
 | `16 Fortuary is Gerakis's birthday: Gerakis is 60, middle-aged: STR -1, CON -1, INT +1, WIS +1.` | A party member's birthday on the Merchants' Calendar (Athas's year of 375 days): a year older, with the score changes of an age category reached. At the most the race lives, the line ends `; that is the most a human lives: Gerakis dies of old age.` |
 | `Today is 1 Dessalia, the first day of the festival.` | A festival's day on the Merchants' Calendar, once, as it begins (or a game loaded on it): each day of the three five-day festivals (Dessalia, Assalia, Zenalia), and Highest Sun and Lowest Sun, the year's first day and its middle (`Today is Highest Sun, the first day of the Year of Wind's Reverence.`). The combat log keeps it out of a fight too. |
 | `K'ratchek's system shock (Haste's aging): d100 = 89, needs 99 or less (CON 19) -> survives` | Haste's system shock roll by CON for each creature it speeds, and a party member who survives a year older. A failed roll kills: `-> fails: K'ratchek dies`. Other lines of the kind: `  K'ratchek ages 1 year (Haste): now 7.` |
@@ -290,7 +288,7 @@ WIS 19) ... (for Draxan 4000)`), the level-ups and their hit points, the XP held
 (5,625,000, shared between a multiclass character's classes), Psionic Blast's wounds given back, a wizard's try at a scroll, picking pockets and the locks a thief
 failed, looting with T (`Ar'Anda takes Bow, Stone Lotulis, ...`) and selling with S, the quick saves and
 autosaves, the creation screen's tries (each score's four 4d4), a new character's starting gear and weapon
-specs, the age lines, the game's message boxes (`Message: YOU ALREADY KNOW THIS SPELL`), and the report when an
+specs, the birthdays, the game's message boxes (`Message: YOU ALREADY KNOW THIS SPELL`), and the report when an
 item goes missing from the party (`Obsidian Dagger is gone from Ar'Anda's left hand: ... An item report is saved
 in ...`: [an item gone](README.md#crash-freeze-and-item-reports), the sequel's arrows, coins and keys, gems, scrolls and
 powerstones, the spells' weapons and a Broken Weapon passing in silence as Shattered Lands' do).

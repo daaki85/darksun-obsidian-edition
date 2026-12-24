@@ -761,14 +761,13 @@ class AgingTests(unittest.TestCase):
     def test_ages_given_alone_in_their_byte(self):
         g, log = self.make()
         self.assertEqual(log._aging_pass(), [])  # (the first look only records)
-        lines = log._aging_pass()
-        self.assertTrue(lines[0].startswith("Gerakis is "), lines)
-        self.assertTrue(lines[1].startswith("Ar'Anda is "), lines)
+        self.assertEqual(log._aging_pass(), [])  # (given, and not told: Daaki's pick, 2026-12-24)
         age = g.mem[self.SHEETS + game.SHEET_AGE]
         self.assertTrue(6 <= age <= 21, age)  # (a half-giant: 20 + 5d4, the byte the age less 19)
         self.assertEqual(game.SHEET_AGE, 0x41)
         self.assertEqual(log.guest.dropped, 0)
-        self.assertEqual(log._aging_pass(), [])  # (given once)
+        log._aging_pass()
+        self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], age)  # (given once)
 
     def test_a_birthday(self):
         """Gerakis a year older on his birthday (16 Fortuary, tyrcalendar.birthday), as the clock passes

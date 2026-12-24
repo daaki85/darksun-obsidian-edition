@@ -3262,7 +3262,8 @@ class RavDiceLog(dicelog.DiceLog):
                 gd.old_year_clock = clock
             return []
         self._aging_writable(range(game.PARTY_SIZE))
-        out = self._told_once(aging.give_ages(gd))  # (once: the ADD list reads the same one each time)
+        aging.give_ages(gd)
+        out: List[str] = []
         if clock > last[1]:
             # (the birthdays whole: a write refused part way puts back those made before it, and the next
             # look, from this one's clock and Hasted effects again, finds them still to pass, #909)
