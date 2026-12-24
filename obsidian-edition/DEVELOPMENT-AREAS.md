@@ -1574,7 +1574,10 @@ it in combat. One that asks the player something (`when ask`, at any
 depth) or rests does nothing at all while a fight is on, and works again
 once it is over: the builder puts the games' own test (variable 89h, 32)
 round the whole script (`Story.walk`), as Wake's GPL 4 has it at 109h.
-Everything else runs, so a trigger can start or join a fight. For words that belong after a fight (the Isles' dying
+So does one that starts a fight only once (an `ambush`, a reveal, or a `fight` with a `set` beside it): run in
+a fight it spent its flag and placed its foes mid-fight (the Isles' dock raid crossed while the masks fought,
+Codex's issue 1515). Everything else runs, so a trigger can bring people already there into a fight (Draj's villa
+door guards, tested by `gone`, come again at the next step). For words that belong after a fight (the Isles' dying
 raider), test `dead` for the group as well, and put the rectangle behind
 the party, where it walks only once the fight is over.
 

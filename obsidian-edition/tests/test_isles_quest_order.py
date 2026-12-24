@@ -1,8 +1,8 @@
-"""Grey Isles quests that must close in any order the party does things (issues 1453, 1454, 1456, 1458, 1459).
+"""Grey Isles quests that must close in any order the party does things (issues 1453, 1454, 1456, 1458, 1459, 1513, 1514).
 
 Each test walks the layouts' own talk and triggers with a small model of the flags: a node shows
 when its `if` tests all hold and none of its `unless` tests do, and a talk opens on the first node
-whose tests hold. Only flags, `has` and `gone` are modelled; that is all these scenes use.
+whose tests hold. Only flags, `has` and `gone` are modelled (a class or roll never passes); that is all these scenes use.
 """
 import json
 import unittest
@@ -34,7 +34,10 @@ class World:
         if isinstance(test, str):
             return test in self.flags
         if "has" in test:
-            return test["has"].get("item") in self.items
+            item = test["has"]
+            return (item.get("item") if isinstance(item, dict) else item) in self.items
+        if "class" in test or "check" in test:  # (no class or roll passes in these scenes)
+            return False
         if "gone" in test or "dead" in test:  # (every one of the group fallen, for these scenes)
             return (test.get("gone") or test.get("dead")) in self.gone
         raise AssertionError(f"not modelled: {test}")
@@ -134,6 +137,27 @@ class Order(unittest.TestCase):
         early = World({"Asked about Toma"}, {"toma-tally"})
         node = early.answer(hadra, early.greeting(hadra), "We found Toma. He sent you this.")
         self.assertEqual(early.replies(hadra, node)[0], "At the cliff. He says to stay away.")
+
+    def test_1513_the_watcher_asks_about_the_bite_only_until_the_cure(self):
+        tunnel = layout("collapsed-tunnel.json")
+        watcher = tunnel["actors"][0]["talk"]
+        self.assertEqual(tunnel["shared"]["Toma cured"], "druids-isle.json")
+        ask = "Someone's been bitten. Can you help?"
+        for cured in (False, True):
+            with self.subTest(cured=cured):
+                world = World({"Stone stirred", "Found Toma"} | ({"Toma cured"} if cured else set()), gone={"Stone"})
+                self.assertEqual(ask in world.replies(watcher, world.greeting(watcher)), not cured)
+
+    def test_1514_no_lamp_hint_once_the_crawlway_is_open(self):
+        watcher = layout("collapsed-tunnel.json")["actors"][0]["talk"]
+        ask = "Which lamp comes first?"
+        for sledge in (False, True):
+            for open_ in (False, True):
+                with self.subTest(sledge=sledge, open=open_):
+                    world = World({"Stone stirred", "Promised"} | ({"Saw the sledge"} if sledge else set())
+                                  | ({"Crawlway open"} if open_ else set()), gone={"Stone"})
+                    node = world.answer(watcher, world.greeting(watcher), "Can we get to the Grey Isles?")
+                    self.assertEqual(world.replies(watcher, node).count(ask), 0 if open_ else 1)
 
     def test_1458_the_raid_counts_only_once_the_raiders_are_gone(self):
         isle = layout("merchants-isle.json")
