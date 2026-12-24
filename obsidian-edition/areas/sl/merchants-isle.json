@@ -42,6 +42,7 @@
     "skimmer-crossing.json"
   ],
   "name": "Merchants' Isle",
+  "music": 6,
   "sky": "open",
   "arrivals": [[30, 39], [63, 32], [88, 43], [121, 57], [69, 82]],
   "fill": 1,

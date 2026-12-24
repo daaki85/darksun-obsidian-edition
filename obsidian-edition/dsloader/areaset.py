@@ -177,7 +177,8 @@ def build(stock, layouts):
             dos = tmp / "dos"
             dos.mkdir()
             copies = {"GPLDATA.GFF": ravager.SCRIPT_COPY, "OBJEX.GFF": ravager.OBJECTS_COPY} if rav else {
-                "GPLDATA.GFF": kalzith.SCRIPTS_FILE, "SEGOBJEX.GFF": icons.OBJECTS_FILE}
+                "GPLDATA.GFF": kalzith.SCRIPTS_FILE, "SEGOBJEX.GFF": icons.OBJECTS_FILE,
+                "RESOURCE.GFF": icons.RESOURCE_FILE}  # (the maps' songs go in it)
             for source, copy in copies.items():
                 shutil.copyfile(stock.files[source], dos / copy)
             areas.install(stock.folder, dos, stock.game, stock.other_folder)

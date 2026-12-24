@@ -4,6 +4,7 @@
   "source": 6,
   "area": 37,
   "name": "Giants' Isle",
+  "music": 8,
   "sky": "open",
   "arrivals": [[60, 85]],
   "fill": 1,

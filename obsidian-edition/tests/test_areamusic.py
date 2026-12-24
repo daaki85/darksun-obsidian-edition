@@ -1,6 +1,7 @@
 """A map's own music: from its layout to the file each game reads it from."""
 import json
 import os
+import re
 import shutil
 import struct
 import sys
@@ -201,6 +202,21 @@ class Installed(unittest.TestCase):
         old, new = (gff.read_gff(data) for data in (Path(GAMES["sl"], "RESOURCE.GFF").read_bytes(), files["RESOURCE.GFF"]))
         self.assertEqual({key for key in old if old[key] != new[key]}, {("RDAT", 17)})
         self.assertEqual(new["RDAT", 17][6:48], old["RDAT", 2][6:48])
+
+    def test_our_maps_fights_have_their_music(self):
+        """The game ignores a step the song lacks: seven maps of the Isles stayed calm in a fight."""
+        if not GAMES["sl"]:
+            self.skipTest("needs sl")
+        stock = areas.Stock(GAMES["sl"], "sl")
+        layouts = [json.loads(path.read_text(encoding="utf-8")) for path in sorted((areas.LAYOUTS / "sl").glob("*.json"))]
+        self.assertEqual(len(layouts), 19)
+        for layout in layouts:
+            with self.subTest(layout["name"]):
+                made = areamusic.record(stock, layout["area"], areamusic.settings(stock, layout)[0], layout["source"])
+                score = stock.resources["GSEQ", made[areamusic.SONG]]
+                steps = {step[0] for step in re.findall(rb"[\xb0-\xbf]\x78(.)", score, re.DOTALL)}
+                if steps:  # (Teaquetzl's song has none: nobody fights there)
+                    self.assertIn(made[areamusic.SONG - 1], steps)
 
     def test_wake(self):
         layout = {"source": 50, "area": 64, "name": "Shore", "arrivals": [[41, 35]]}

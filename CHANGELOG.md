@@ -78,6 +78,13 @@ up. Both helpers changed, so Dark Sun Recompiled needs new entry lists.
 counts what one person gives for two different things together: Count Kalkin hands over three gems for his two letters, not two. **Dev**:
 `playtest/ravstart.sh`'s `RAV_SKIP` takes every part the Loader can leave out of Wake of the Ravager's files; it stopped at many names.
 
+**Songs that suit the new maps** (Shattered Lands, branch `claude/isles-draj-songs`). **Changed**: thirteen maps of the Grey Isles and
+Draj play the song of a like place in the game: the ssurrans' in the Tribe's Village, the caravan's on the Merchants' Isle, Korbnor's
+in the Curse Ruins ([all of them](obsidian-edition/DEVELOPMENT-AREAS.md#the-maps-music)). **Fixed: Grey Isles**: on seven of the maps the
+music stayed calm in a fight, as the map asked for a part its song hasn't got. **Fixed: the game**: the fight's music went on after a
+fight that no script had given its music; now it calms down when the fight ends (`fight_music_ends`). Not needed in Wake of the Ravager:
+its music is the CD's.
+
 **The view after a fight, and a new level's hit points** (both games but where one is named, branch `claude/after-fight-view`). **Fixed: DSCLOG,
 DSCLOG2**: after a fight the view could stay where the last one had acted, or where it had been dragged, with the party off the screen, and it kept
 that distance as they walked: once the party has spread out again, the view goes to the leader if they can't be seen (Shattered Lands; Wake of the

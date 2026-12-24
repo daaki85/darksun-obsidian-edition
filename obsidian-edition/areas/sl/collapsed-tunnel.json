@@ -12,6 +12,7 @@
   "source": 30,
   "area": 22,
   "name": "Collapsed Tunnel",
+  "music": 13,
   "fill": 1,
   "sky": "roofed",
   "flags": {

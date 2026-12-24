@@ -4,6 +4,7 @@
   "source": 6,
   "area": 12,
   "name": "Curse Ruins",
+  "music": 16,
   "sky": "open",
   "arrivals": [[64, 86], [64, 24]],
   "fill": 1,
