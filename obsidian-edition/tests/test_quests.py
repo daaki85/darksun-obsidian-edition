@@ -138,7 +138,7 @@ class TableTests(unittest.TestCase):
         """The later acts' quests read the flags their layouts name (areas/sl)."""
         self.check_bits(quests.ISLES, self.named_bits(), {
             "isles-raiders": (["Hired"], [], ["Raid fought"]),
-            "isles-pens": (["Heard the raider", "Saw the pens"], [], ["Pens freed"]),
+            "isles-pens": (["Heard the raider", "Know the word", "Saw the pens"], [], ["Pens freed"]),
             "isles-heir": (["Plea heard", "Flower wanted", "Flower cut", "Cure brewed"],
                            ["Flower wanted", "Flower cut", "Cure brewed"], ["Heir cured"]),
             "isles-chief": (["Kivssan spoke", "Tribe gathered"], [], ["Dirssa unmasked"]),
@@ -245,6 +245,9 @@ class LogicTests(unittest.TestCase):
         self.assertEqual(quests.progress(temple, state(616, 596)), "2 of 3")
         self.assertEqual(quests.status(temple, state(616, 595, 596, 597)), FINISHED)
         self.assertEqual(quests.progress(quests.BY_KEY["gilal"], state(527)), "")
+        # one step: "0 of 1" said no more than that the quest is open
+        one = quests.BY_KEY["temple"]._replace(steps=temple.steps[:1])
+        self.assertEqual((quests.progress(one, state(616)), quests.progress_line(one, state(616))), ("", ""))
 
     def test_rewards(self):
         self.assertEqual(quests.reward_of(EACH.format(3000), 8), (8, 3000, True))
@@ -671,6 +674,20 @@ class TabTests(unittest.TestCase):
         v.journal_kind.set(viewer.JOURNAL_QUESTS)
         self.assertEqual(self.shown(), viewer.QUESTS_UNREAD + "\n\n")
         self.assertEqual(v.journal_count.get(), "No quests yet")
+
+    def test_the_count_is_whole_in_a_narrow_window(self):
+        """At 1320 wide it read "3 open, 11 f": the box for the words gives way, not the count."""
+        v = self.viewer
+        v.journal_count.set("23 open, 118 finished")
+        page = v.journal_text.master.master
+        self.root.geometry("1320x780")
+        self.root.deiconify()
+        page.master.select(page)
+        self.root.update()
+        count = next(w for frame in page.winfo_children() for w in frame.winfo_children()
+                     if w.winfo_class() == "TLabel" and str(w.cget("textvariable")) == str(v.journal_count))
+        self.assertGreaterEqual(count.winfo_width(), count.winfo_reqwidth())
+        self.assertLessEqual(count.winfo_x() + count.winfo_width(), count.master.winfo_width())
 
     def test_open_and_finished_from_the_game(self):
         v = self.viewer

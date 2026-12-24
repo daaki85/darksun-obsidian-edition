@@ -6134,6 +6134,11 @@
       "group": "Envoy",
       "talk": [
         {
+          "text": "The house pays our hunters to walk the silt. No one takes our young now.",
+          "if": "Pact",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "text": "I came to hear what this house offers. Speak to its lady, unscaled ones. I will listen.",
           "answers": [{"text": "Goodbye."}]
         }

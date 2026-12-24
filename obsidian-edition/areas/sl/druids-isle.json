@@ -7361,7 +7361,7 @@
           ]
         },
         {
-          "text": "Anyone who has been bitten. Look for gray skin, hard as bark. I cannot brew more until the flower grows back.",
+          "text": "Anyone who has been bitten. Look for gray skin, hard as bark. I can't brew another pot until the flower grows back.",
           "answers": [
             {"text": "  We'll bring your son to you.", "next": 59, "unless": ["Heir dead", "Matriarch dead"]},
             {

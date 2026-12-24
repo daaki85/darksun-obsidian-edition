@@ -4754,30 +4754,35 @@ probe_cr_hp:
         push es
         call cr_changed         ; (a new character's class only now shown: its picture, CR_DRAW)
         jz .drawn
-        push word [cs:t_cs]     ; (the way back, as a far call's, with BP)
-        push word [cs:t_ip]
-        push bp
-        mov bp, sp
-        push word cr_draw       ; (CR_DRAW, the tail's)
-        call tail_call
-        pop bp
-        pop word [cs:t_ip]      ; (as the overlay manager has left it)
-        pop word [cs:t_cs]
+        mov ax, cr_draw         ; (CR_DRAW, the tail's)
+        call cr_tail
 .drawn: les bx, [CR_CREATURE]   ; (and the small figure: the screen opening drew it before a new
         call small_key          ;   character's class was set, class-less: its outfit, CR_SMALL_DRAW)
         cmp ax, [cs:small_seen]
         je .small
         mov [cs:small_seen], ax
+        mov ax, cr_small_draw   ; (CR_SMALL_DRAW, the tail's)
+        call cr_tail
+.small: call cr_thac0_draw
+        pop es
+        popad
+        jmp t_back
+; CR_TAIL: the tail's routine AX called from PROBE_CR_HP, the way back to the game under it as a far call's, with
+; BP, for the overlay manager; T_CS:T_IP as it has left them. Changes what the routine does.
+cr_tail:
         push word [cs:t_cs]
         push word [cs:t_ip]
         push bp
         mov bp, sp
-        push word cr_small_draw ; (CR_SMALL_DRAW, the tail's)
+        push ax
         call tail_call
         pop bp
         pop word [cs:t_ip]
         pop word [cs:t_cs]
-.small:
+        ret
+; CR_THAC0_DRAW: the THAC0's line, then the age's if CR_AGE_MODE asks for it (KIT_ROW's too, which puts their
+; backdrop back first). DS the game's; changes all but DS.
+cr_thac0_draw:
         les bx, [CR_CREATURE]
         mov cl, [es:bx + CREATURE_THAC0]
         call cr_kit_thac0
@@ -4805,12 +4810,10 @@ probe_cr_hp:
         push word cr_thac0_text
         call c_draw_line
         cmp byte [cs:cr_age_mode], 0
-        je .aged
+        je .ret
         call cr_age_show                ; (PSP drawn: the age beside it, CR_AGE)
         mov byte [cs:cr_age_mode], 0
-.aged:  pop es
-        popad
-        jmp t_back
+.ret:   ret
 cr_less:                        ; at CS:DI, CL less DS:SI's entry for score DL (none below 0)
         xor dh, dh
         cmp dl, 25
@@ -22437,8 +22440,8 @@ wp_page_button:
 ; KIT_ROW: kit row AX of the kit page clicked (KIT_NONE: NO KIT), as the game's spheres: with none chosen
 ; (KIT_OPEN), the row's kit chosen; the one chosen, taken back (the rows all in use, the sheet KIT_OPEN);
 ; another, nothing. A Healer only with the water sphere marked (kits.HEALER_SPHERE). A Battle Mage, an
-; Arcanist or a Mind Warrior chosen or taken back: its hit points and PSP rolled again (KIT_REROLL). DS the
-; game's.
+; Arcanist or a Mind Warrior chosen or taken back: its hit points and PSP rolled again (KIT_REROLL). Then the
+; THAC0 with the kit, and the age, drawn again beside them (DSCLOG's KIT_REDRAW). DS the game's.
 kit_row:
         les bx, [WP_CREATION]
         xor dl, dl
@@ -22476,9 +22479,15 @@ kit_row:
         call kit_rolls_due
         call kit_marks
         cmp byte [cs:kit_reroll_due], 0
-        je .ret
-        call kit_reroll
-.ret:   ret
+        je .hp
+        call kit_reroll         ; (it puts back the backdrop the age stands on)
+        mov byte [cs:cr_age_mode], 2 ; (the age the sheet has: CR_AGE_SHOW)
+        jmp cr_thac0_draw
+.hp:    mov si, CR_HP_BACK      ; (no new roll: the hit points' line put back for the kit's THAC0)
+        mov di, CR_HP_PLACE
+        mov ax, CR_HP_SHOW
+        call cr_show
+        jmp cr_thac0_draw
 ; KIT_MARKS: the kit page's rows (NO KIT, then the class's three kits, or a multiclass group's one or
 ; two) marked as the creation sheet's kit, the rest not, as 6BD75h marks the spheres
 kit_marks:
@@ -30581,6 +30590,7 @@ PK_TITLE_INK   equ 0x93D71 - PK_TITLE_BACK
 PK_TITLE_Y     equ 0x93D74 - PK_TITLE_BACK
 PK_GAME_SECOND equ 0xE7             ; (the game's)
 PK_GAME_INK    equ 0xE3
+PK_PICK_SECOND equ 0xFD             ; (the weapon window's: its backdrop's own near-black; the game's dark brown showed on it)
 PK_GAME_WIDTH  equ 0x9F
 PK_GAME_Y      equ 0x46
 PK_PICK_WIDTH  equ 214              ; (weaponpages.PICK_WIDTH, PICK_TITLE_Y: the lines under the slots)
@@ -31440,16 +31450,22 @@ pk_hover:
         call lv_title_of
         push ax
         jmp .draw
-.slot:  push cs
-        xor ah, ah
+.slot:  xor ah, ah
         call pk_word
         mov si, ax
-        call ef_kind_text
-        lea ax, [si + 2]        ; (the kinds' names begin with two spaces)
+        push fs
+        call tail_fs            ; (the name where it stands, not EF_KIND_TEXT's copy: the game rubs a name
+        add si, si              ;   out by drawing it again from its address, so a copy the next name had
+        mov si, [fs:si + ef_kinds] ; overwritten left the old one on the screen)
+        mov ax, fs
+        pop fs
         push ax
+        inc si                  ; (the kinds' names begin with two spaces)
+        inc si
+        push si
         push cs
         push dx
-.draw:  push dword (PK_GAME_SECOND << 16) | 0xFE
+.draw:  push dword (PK_PICK_SECOND << 16) | 0xFE
         push dword (PK_GAME_INK << 16) | PK_PICK_WIDTH
         push word PK_PICK_Y
         push dword [PK_WINDOW]

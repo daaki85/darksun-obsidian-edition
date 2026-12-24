@@ -320,6 +320,7 @@ class Imports:
         self.source = None  # The map whose palette the layout takes.
         self.fixtures = set()  # The other game's objects that stand on the map as part of the place (standing).
         self.rims = {}  # Wake's rims: {(area, picture): object} (arearecast.rims).
+        self.cut_parts = {}  # A large piece laid as several pictures: {(object, top, left): object} (islesart.cut).
         self.lights = {}  # {object: the torch or lantern that person carries} (arealights).
         self.casts = {}  # {a spell set: the spells of the creatures with it} (areacasts).
         self.donors = {}  # Objects drawn for another map's palette (recoloured).
