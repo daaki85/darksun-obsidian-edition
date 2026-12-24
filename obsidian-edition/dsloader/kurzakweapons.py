@@ -12,9 +12,11 @@ it wants. His list is the kinds that can break in a fight (Game.item_breaks: woo
 obsidian, not marked 80h; so no club, quarterstaff, bow or sling), plain, in each breakable
 material the game or the Loader has.
 
-He takes the broken one away. The scripts know an item only by its picture (its +0), and the plain
-stone pick has the broken weapon's, so what tells them apart is the value, 0 for a broken one; TAKE
-(5Ch) can't ask that, so with a stone pick in the party he leaves the broken one with them.
+He takes the broken one away. The scripts know an item only by its object (its +0). Up to 2.21.7 the
+Loader's plain stone pick had the broken weapon's; it has its own now, and a saved game's is given it
+as the game runs (icons.repaint). Should one still have the old number (the game without the Loader's
+copy of the objects open), the value tells the two apart, 0 for a broken one; TAKE (5Ch) can't ask
+that, so he then leaves the broken one rather than risk the pick.
 
 As pensasks.py does, nothing of the game's script moves: the menu goes to a copy after its end.
 """
@@ -22,7 +24,7 @@ As pensasks.py does, nothing of the game's script moves: the menu goes to a copy
 import struct
 from typing import Dict, List, NamedTuple, Tuple
 
-from . import dataitems, game, gpl, specialize, weaponchoice
+from . import dataitems, game, gpl, icons, specialize, weaponchoice
 from .kalzith import ACTOR, MONEY, MORE, SPEAKS, TITLE, _Script
 from .pensasks import GIVE, MENU, NARRATES, PARTY, PORTRAIT, TAKE, Ask, with_asks
 
@@ -31,8 +33,7 @@ GOODBYE = ("var", 134, 5)  # (its last)
 KURZAK, HIS_FACE = 29, 5
 BRIBED = 535  # the game's flag: he has taken the party's money, or thanks it for Mirlon's death
 REFUSED = 13  # a local of the talk (the game's there use 0 to 12): a haggle lost
-BROKEN = 1210  # the broken weapon's object, its picture; the plain stone pick's picture too
-PICK = 2746  # an object of the Loader's own for the stone pick, 1210 being the broken weapon's
+BROKEN = icons.BROKEN_WEAPON  # the broken weapon's object
 FLASK_PRICE = 40  # his least, as for the flask
 
 PRICE, WANTED = ("var", 133, 0), ("var", 133, 1)  # (the talk's own two for a bribe and the flask)
@@ -83,14 +84,13 @@ def weapons(kind: str) -> List[Weapon]:
     out = []
     for spec in (weaponchoice.PLAIN[k],) + tuple(weaponchoice.OTHERS.get(k, ())):
         if spec[0] in MATERIAL_OF:
-            obj = 0x10000 - spec[2]
-            out.append(Weapon(MATERIAL_OF[spec[0]], max(FLASK_PRICE, 2 * spec[3]), PICK if obj == BROKEN else obj,
+            out.append(Weapon(MATERIAL_OF[spec[0]], max(FLASK_PRICE, 2 * spec[3]), 0x10000 - spec[2],
                               worldgear.weapon(spec)))
     return sorted(out)
 
 
 def _carried(value: int) -> tuple:
-    """Whether the party carries an item of the broken weapon's picture with this VALUE (the query
+    """Whether the party carries an item of the broken weapon's object with this VALUE (the query
     answers yes or no, not how many)."""
     return ("op", gpl.Op(0, QUERY, [("n", PARTY), 77, 80, [(KIND, 4, ("n", -BROKEN)), (VALUE, 4, ("n", value))]]))
 
