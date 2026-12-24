@@ -273,18 +273,71 @@ def hook(story, spec):
     insert(chunks, key, ops, first, script)
 
 
+def stops(chunks, key, offset, seen=None):
+    """Whether what a script calls at OFFSET of the script KEY can come to a 31h, which ends the caller too."""
+    seen = set() if seen is None else seen
+    ops = gpl.decode(chunks[key], fields(chunks)) if key in chunks else []
+    index, ways = {op.at: i for i, op in enumerate(ops)}, [offset]
+    while ways:
+        at = ways.pop()
+        if (key, at) in seen or at not in index:
+            continue
+        seen.add((key, at))
+        op = ops[index[at]]
+        if op.code == 0x31:
+            return True
+        if op.code == 0x14 and call(op) and stops(chunks, *call(op), seen):
+            return True
+        # (a test's branches both, so a 31h no visit comes to may count: that only puts a command earlier)
+        ways += jumps(op)
+        if op.code not in (0x15, 0x19, 0x64) and index[at] + 1 < len(ops):
+            ways.append(ops[index[at] + 1].at)
+    return False
+
+
+def jumps(op):
+    """Where a command may go on, besides the next one: a test's or a case's other way, a part, a menu's replies."""
+    if op.code == 0x48:
+        return [reply["goto"][1] for reply in op.args[0]["replies"] if reply["goto"][0] == "n"]
+    return [op.args[-1][1]] if op.code in (0x13, 0x27, 0x3E, 0x3F, 0x63, 0x64) and op.args[-1][0] == "n" else []
+
+
+def call(op):
+    """The script and offset a 14h names, None when it works them out."""
+    offset, n = op.args
+    return (("GPL ", n[1]), offset[1]) if offset[0] == n[0] == "n" else None
+
+
+def arrival_end(chunks, key, ops):
+    """The index in OPS, the map script KEY's, of the first command no test holds back that may be its last:
+    its 31h, a jump (what follows it was put there by a hook), or one that calls a part ending in 31h."""
+    start = branch = 0  # (BRANCH: the offset the branches open here end at)
+    for i, op in enumerate(ops):
+        if op.at >= branch and op.code not in (0x0E, 0x3E, 0x3F, 0x63, 0x67):
+            start = i
+        if op.code == 0x31 or op.code == 0x64 and start == i or op.code == 0x14 and call(op) and stops(
+                chunks, *call(op)) or op.code == 0x13 and stops(chunks, key, op.args[0][1]):
+            return start
+        branch = max([branch, *jumps(op)]) if op.code != 0x13 else branch
+    return 0
+
+
 def register(chunks, key, commands):
-    """COMMANDS (bytes, no jumps) for the map script KEY: before its end. A script the Loader or a shift has
-    added to runs on from past its last command and has no end there, so they go before its first one."""
+    """COMMANDS (bytes, no jumps) for the map script KEY, before anything that may end it: its last command, or
+    a call to a part that ends in 31h (the sequel's Under Tyr, the Upper castle with the Wyvern Master: a door
+    or person added after it was never set). In a script the Loader or a shift has added to, before its jump there."""
     data = chunks[key]
     ops = gpl.decode(data, fields(chunks))
-    if ops[-1].code == 0x31:  # (not the last byte: a jump back to 131h ends with 31h too)
+    first = arrival_end(chunks, key, ops)
+    if first == len(ops) - 1 and ops[-1].code == 0x31:  # (not the last byte: a jump back to 131h ends with 31h too)
         chunks[key] = data[:-1] + commands + data[-1:]
     elif commands:
+        if ops[first].code == 0x31:  # (too short for a jump)
+            first = 0
         script = kalzith._Script()
         for op in gpl.decode(commands, b""):
             script.op(op.code, *op.args)
-        insert(chunks, key, ops, 0, script)
+        insert(chunks, key, ops, first, script)
 
 
 def insert(chunks, key, ops, first, script):

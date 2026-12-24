@@ -11,6 +11,10 @@ from dsloader import areaart, areacheck, areahooks, areas, areastory, gpl  # noq
 GAMES = {"sl": os.environ.get("DSUN_SL"), "wotr": os.environ.get("DSUN_WOTR")}
 FLAGS = {"Pact": {"number": 189, "bit": 0}, "Told": {"number": 189, "bit": 1}}
 
+# maps whose own script calls a part that ends in 31h: the map, the part's script and its offset
+ENDED = {"sl": [(11, 177, 1), (26, 28, 608), (28, 15, 963)],
+         "wotr": [(56, 81, 932), (58, 96, 112), (61, 210, 1026), (69, 327, 118)]}
+
 
 def build(game, objects=(), actors=(), **more):
     stock = areas.Stock(GAMES[game], game)
@@ -28,6 +32,10 @@ def build(game, objects=(), actors=(), **more):
 
 def ops(scripts, n):
     return gpl.decode(scripts["GPL ", n], areahooks.fields(scripts))
+
+
+def ops_of(scripts, key):
+    return gpl.decode(scripts[key], areahooks.fields(scripts))
 
 
 def at(code, offset):
@@ -81,6 +89,67 @@ class Register(unittest.TestCase):
         self.assertIn(0x20, found)
         # The first command now goes to the new ones, past itself moved and its jump back.
         self.assertEqual(found[0], len(main) + 3 + 6)
+
+    def reaches(self, chunks, area, stop, without=None):
+        """Whether map AREA's script can come to its call of (SCRIPT, OFFSET), and if WITHOUT names a door's
+        script, whether it can without setting that door."""
+        code = ops_of(chunks, ("MAS ", area))
+        index, ways, seen = {op.at: n for n, op in enumerate(code)}, [0], set()
+        while ways:
+            i = ways.pop()
+            op = code[i]
+            if i in seen or op.code == 0x6A and op.args[5][1] == without:
+                continue
+            seen.add(i)
+            if op.code == 0x14 and [v for _, v in op.args] == [stop[1], stop[0]]:
+                return True
+            if op.code in (0x3E, 0x3F, 0x63, 0x64):
+                ways.append(index[op.args[0][1]])
+            if op.code not in (0x31, 0x64):
+                ways.append(i + 1)
+        return False
+
+    def test_what_is_added_comes_before_a_part_that_ends_the_arrival(self):
+        """A part ending in 31h ends the map's script that called it too: a door, a talk or a letter
+        set after the call never worked there (the sequel's mines, volcano and Under Tyr)."""
+        for game, places in ENDED.items():
+            if not GAMES[game]:
+                continue
+            stock = areas.Stock(GAMES[game], game)
+            for area, script, offset in places:
+                with self.subTest(game=game, area=area):
+                    chunks = dict(stock.scripts)
+                    for n in (7001, 7002):  # (twice: a door from another map, then the map's own)
+                        areahooks.register(chunks, ("MAS ", area), areas._command(0x6A, 1, 2, 3, 4, 1, n, 0))
+                    self.assertTrue(self.reaches(chunks, area, (script, offset)))
+                    for n in (7001, 7002):
+                        self.assertFalse(self.reaches(chunks, area, (script, offset), without=n))
+
+    def test_a_door_from_such_a_map(self):
+        for game, (area, script, offset) in ((game, places[0]) for game, places in ENDED.items()):
+            if not GAMES[game]:
+                continue
+            with self.subTest(game=game):
+                _, scripts = build(game, door={"from": area, "outside": [5, 5, 1, 1], "enter": [10, 10],
+                                               "inside": [12, 12, 1, 1], "leave": [7, 7]})
+                self.assertTrue(self.reaches(scripts, area, (script, offset)))
+                self.assertFalse(self.reaches(scripts, area, (script, offset), without=80 if game == "sl" else 39))
+
+    def test_a_door_from_a_script_whose_last_byte_only_looks_like_its_end(self):
+        for game, area in (("sl", 2), ("wotr", 50)):
+            if not GAMES[game]:
+                continue
+            with self.subTest(game=game):
+                chunks, key = dict(areas.Stock(GAMES[game], game).scripts), ("MAS ", area)
+                main = areas._command(0x64, 3) + b"\x61" * 0x12E + b"\x31"
+                chunks[key] = main + areas._command(0x64, 0x131)
+                free = 12 if game == "sl" else 64
+                areas.doorway(chunks, {"game": game, "area": free, "flags": {}, "door": {
+                    "from": area, "outside": [5, 5, 1, 1], "enter": [10, 10], "inside": [12, 12, 1, 1], "leave": [7, 7]}})
+                code = ops_of(chunks, key)
+                jump = code[0]
+                self.assertEqual(code[at(code, jump.args[0][1])].code, 0x6A)
+                self.assertIn(0x131, [op.args[0][1] for op in code if op.code == 0x64])
 
 
 @unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
