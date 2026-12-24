@@ -120,3 +120,13 @@ the rest was played on the repaired triggers.
 - 17:42 that fight ended with one Spawn left in the cloud; two steps on, the new trigger started a second fight with it (2 rounds, killed); four steps more: nothing.
 - 17:43 the cliff by night (its joined trigger), one Dust Cloud: eight Floaters, the fight on within one step of the strip (keep-r8-cliff-after.png).
 - 17:45 Stopped. The dock raid, the cove, the maze's faces, the house guards, East spawn and the ruins' floaters not played. No water met.
+
+### The druid's golem behind a cloud (issue #1565)
+
+The test build asked for a gladiator instead of a druid at the hedge, since the save's Balthbeorn is one. Druid's isle by a jump to (74,53), one real Dust Cloud
+over (66,50), on foot west along row 53.
+
+- 18:52 Before: "The hedge moves! A golem of thorns tears itself loose and comes at you!" The golem stands at (68,51), two squares off, `fight_on 0`, and five
+  steps past it bring no fight.
+- 18:57 After: the same walk; the third step on starts round 1 with the golem in it.
+- Not played: the collapsed tunnel's living stone (the same repair), and the Druid's talk with the golem alive (a test).
