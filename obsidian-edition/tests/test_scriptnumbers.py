@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import alagorn, elvenevenings, festivals, gpl, kalzith, messengers, pehtuclchest, semyon
+from dsloader import alagorn, camp, elvenevenings, festivals, gpl, kalzith, messengers, pehtuclchest, semyon
 
 GPLDATA = os.environ.get("DSUN_GPLDATA")
 CALL = 0x14  # (place, script): a call into another script
@@ -29,7 +29,8 @@ class NumbersTests(unittest.TestCase):
         self.assertEqual(sorted(elvenevenings.scripts(elvenevenings.SL)), list(range(226, 233)))
         self.assertEqual(messengers.SCRIPTS, range(233, 261))
         self.assertEqual(messengers.UNSENT_SCRIPT, 261)
-        self.assertEqual(sorted(kalzith.LOADER_SCRIPTS), list(range(218, 262)))
+        self.assertEqual(camp.SCRIPT["sl"], 262)  # (the fire ring's menu)
+        self.assertEqual(sorted(kalzith.LOADER_SCRIPTS), list(range(218, 263)))
         self.assertTrue(set(kalzith.ENTRY_SCRIPTS) <= set(kalzith.LOADER_SCRIPTS))
 
 
