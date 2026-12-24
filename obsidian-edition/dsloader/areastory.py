@@ -654,10 +654,11 @@ def fought_groups(node):
     return set()
 
 
-def fought(layout, actor):
+def fought(layout, actor, groups=None):
     """Whether ACTOR, peaceful or talking for now, is fought: a fight or an ambush names its group, or
-    its own talk or reactions turn it on the party ("fight": "self")."""
-    return (actor.get("group") in fought_groups(layout)
+    its own talk or reactions turn it on the party ("fight": "self"). GROUPS: LAYOUT's fought_groups, for
+    a caller asking about all of a map's people (each search of the layout walks the whole of it)."""
+    return (actor.get("group") in (fought_groups(layout) if groups is None else groups)
             or "self" in fought_groups({k: actor.get(k) for k in ("talk", *EVENTS)}))
 
 
@@ -2207,6 +2208,7 @@ class Story:
         places = [(self.kind_of(a["at"][2]), "{},{}".format(*a["at"])) for a in actors]
         parts = self.numbers.moved(areanumbers.OBJECT, places)
         self.numbers.moved(areanumbers.LIST, [place for actor, place in zip(actors, places) if actor.get("spells")])
+        fights = fought_groups(self.layout)
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
                         "sight attacked caught killed light spells arrive")
@@ -2303,7 +2305,7 @@ class Story:
                 # A normal contents list opens even if USE rejected the character.
                 actor = {"at": actor["at"], "use": node}
             made.update(clone(self.stock, objects, actor, source, obj, obj in self.figures,
-                              fought(self.layout, actor), look))
+                              fought(self.layout, actor, fights), look))
             if self.imports and not rav and "mood" in actor and actor.get("gear") == {} and actor["mood"] != "hostile":
                 self.empty_hands(made, objects, source, obj)
             if spells and self.imports:

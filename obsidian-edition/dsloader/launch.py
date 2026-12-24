@@ -957,6 +957,63 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     from . import prepcache, wotrart
     sequel = wotrart.find_resources(game_dir)
     made_from = (game_dir, os.path.dirname(sequel) if sequel else None)
+    # ... and all the copies together, with the new areas built into them, when nothing has changed at all: the
+    # areas take the greater part of a start's time (2026-12-24)
+    from . import areas, areatest
+    # (a folder that isn't there: None, as code_digest's key for one is never met again)
+    drawn = [prepcache.code_digest(f) if os.path.isdir(f) else None for f in (str(areas.LAYOUTS), os.path.join(HERE, "art"))]
+    start_key = prepcache.key(made_from, "start", on, chosen.get("night_tint", True) is not False, drawn)
+    kept, lantern_slot = (False, None) if areatest.CURRENT else prepcache.all_kept(DOS_DIR, SL_START, start_key, _sl_copies())
+    if kept:
+        try:
+            gamepatch.write_patched(source, os.path.join(DOS_DIR, PATCHED_EXE),
+                                    skip if lantern_slot else skip | gamepatch.LANTERN_PATCHES)
+        except (gamepatch.PatchError, OSError) as e:
+            return str(e)
+        icons._palette(find_file(game_dir, icons.OBJECTS_FILE))  # (as below, for a kept copy)
+    else:
+        prepcache.forget(os.path.join(DOS_DIR, SL_START))
+        problem, lantern_slot = _make_copies(game_dir, source, made_from, chosen, on, skip)
+        if problem:
+            return problem
+        if not LEFT_OUT and not areatest.CURRENT:  # (something left out is tried again)
+            prepcache.note_all(DOS_DIR, SL_START, start_key, _sl_copies(), bool(lantern_slot))
+    # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
+    pointer = os.path.join(DOS_DIR, scenepointer.POINTER_FILE)
+    if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
+                                      find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
+        _remove_override(pointer)
+    # the roster's sound effect volume for this engine, as the patched program starts a new game's,
+    # and its music volume held to the game's 100: last (as the sequel's, _prepare_wotr), so a start
+    # that fails (no program, one that can't be patched, a copy that can't be taken away) leaves the
+    # game's folder as it was
+    try:
+        ownsaves.bring(game_dir)
+    except OSError as e:
+        return f"the saves couldn't be copied to {ownsaves.folder(game_dir)}: {e}"
+    sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
+    return None
+
+
+SL_START = "SL-START"  # (prepcache's record of all of Shattered Lands' copies)
+
+
+def _sl_copies() -> List[str]:
+    """The names of every file a start of Shattered Lands can make in the dos folder, but the program and the
+    pointer, which each start writes again."""
+    from . import areanumbers, areas
+    regions = {areas.region_file("sl", n, True) for n in areas.SLOTS["sl"]}
+    regions |= {worldgear.region_file(n) for n in worldgear.regions(worldgear.GIFTS + worldgear.MAGIC)}
+    return sorted(regions | {icons.RESOURCE_FILE, icons.OBJECTS_FILE, kalzith.SCRIPTS_FILE, kalzith.REGION_FILE,
+                             "sl-areas.json", "sl-area-items.json", areanumbers.own_file(DOS_DIR, "sl").name})
+
+
+def _make_copies(game_dir: str, source: str, made_from: tuple, chosen: dict, on: dict,
+                 skip: frozenset) -> Tuple[Optional[str], Optional[bool]]:
+    """Shattered Lands' program (SOURCE patched, without SKIP's patches) and its copies made for
+    prepare_patched_game, the new areas built into them. (Why the program can't be patched or None, whether
+    the lantern's square is in)."""
+    from . import alagorn, prepcache
     resources = find_file(game_dir, icons.RESOURCE_FILE)
     dest = os.path.join(DOS_DIR, icons.RESOURCE_FILE)
     resource_key = prepcache.key(made_from, icons.RESOURCE_FILE) if resources else None
@@ -967,7 +1024,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     try:
         gamepatch.write_patched(source, exe, skip if native_slot else skip | gamepatch.LANTERN_PATCHES)
     except (gamepatch.PatchError, OSError) as e:
-        return str(e)
+        return str(e), None
     lantern_slot = resources_ok = False
     try:
         if resources:
@@ -981,7 +1038,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         try:
             gamepatch.write_patched(source, exe, skip if lantern_slot else skip | gamepatch.LANTERN_PATCHES)
         except (gamepatch.PatchError, OSError) as e:
-            return str(e)
+            return str(e), None
     from . import areas, isles, kraxis
     pair = None
     objects_ok, new_objects, kalzith_object = False, (), False
@@ -1091,21 +1148,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
                         + gifts_too + items_too)
     areas.install(game_dir, DOS_DIR, "sl")  # (a layout that can't be built is left out, not a stopped start)
     LEFT_OUT.extend(areas.LEFT_OUT)
-    # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
-    pointer = os.path.join(DOS_DIR, scenepointer.POINTER_FILE)
-    if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
-                                      find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
-        _remove_override(pointer)
-    # the roster's sound effect volume for this engine, as the patched program starts a new game's,
-    # and its music volume held to the game's 100: last (as the sequel's, _prepare_wotr), so a start
-    # that fails (no program, one that can't be patched, a copy that can't be taken away) leaves the
-    # game's folder as it was
-    try:
-        ownsaves.bring(game_dir)
-    except OSError as e:
-        return f"the saves couldn't be copied to {ownsaves.folder(game_dir)}: {e}"
-    sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
-    return None
+    return None, bool(lantern_slot)
 
 
 def _remove_override(path: str) -> None:
