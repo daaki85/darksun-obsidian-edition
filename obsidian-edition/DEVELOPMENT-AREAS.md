@@ -329,6 +329,12 @@ The same craft stands at the shores at full size with its sail rolled up: the `s
 further than that from its view, and Dark Sun Recompiled joins its wide view from several such views: a deck in one piece
 160 wide lost a strip where two of them met. They block no squares of their own.
 
+The Loader cuts any other scenery that is too large by itself (`islesart.cut`): a piece over 64 pixels to either side of
+its anchor into columns, one with its anchor over 127 pixels down into an upper and a lower half as well. The giants' three
+huts and the merchants' warehouse are laid so. The anchor's rows are a signed byte when a save loads, and before the cut
+the chief's hut then stood 256 pixels too far south. A piece with a script can't be cut, and the build stops there. Each
+part has its own number in `sl-numbers.json` ("scenery chief-hut from 98 90": the part that starts 98 pixels across and 90 down).
+
 ### Linked maps and the clock
 
 * A layout's optional `requires` lists sibling JSON filenames. Names must
@@ -1428,7 +1434,8 @@ itself, from the last: its number is the low half's (even), and the other half i
 (below) is one half. The quests read both kinds (`quests.State`: numbers 0 to 239).
 Until 2026-12-23 only the words were used. No layout or save needs a change: an older save has zeros in the long
 numbers, and a new game clears them with the flags and the words.
-Nothing of the story goes from Shattered Lands to Ravager with a party, in the Loader's transfer or in SSI's own.
+None of these flags goes from Shattered Lands to Ravager with a party. The Loader's transfer carries 47 deeds of the story instead,
+which a Ravager map asks for with `past` ([what a party brings](DEVELOPMENT-CONTENT.md#what-a-party-brings-into-the-sequel)); SSI's carries none.
 
 Here is part of the [SL test layout](../playtest/areas/flags/desert.json).
 

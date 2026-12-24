@@ -35,6 +35,7 @@
 - [The whole party in view](#the-whole-party-in-view)
 - [The view in fights](#the-view-in-fights)
 - [Looking round in the enemies' turns](#looking-round-in-the-enemies-turns)
+- [The computer's turn and the pointer](#the-computers-turn-and-the-pointer)
 - [The pointer in scenes, and where it starts](#the-pointer-in-scenes-and-where-it-starts)
 - [Spells on the Effects screen](#spells-on-the-effects-screen)
 - [CHOOSE A SPELL's grid](#choose-a-spells-grid)
@@ -1591,6 +1592,14 @@ foe's turn a party member's guard blow sets whose turn it is for a moment.
 far pointer at SL's `3F8Ch:0000h`, the sequel's `4499h:0000h` (`FL_WINDOW_SEG`, `FL_WINDOW_GAP`; found
 through the overlays' segment table, SL's at file `46770h`, the sequel's at `4B080h`), and nothing is
 moved while it is not 0: a drag there drew the map over the window (2026-12-17).
+
+## The computer's turn and the pointer
+
+A member under Computer Control (the creature's `+21h` bit 20h, the sequel's `+18h`) plays only while the
+pointer is the walk arrow (`DS:11B8h` 1, the sequel's `1440h`): with the eye (2) or the sword (4) on it the turn
+stood still until the player put the arrow back. `MAP_TURN_FAR` (DSCLOG's tail, from `SPREAD_TICK` in the map's main
+loop) and DSCLOG2's `SPREAD_CALL` put it back in such a turn by the game's own routine (`0AC0:D597h`; `18C9:2535h`,
+1 the mode asked). An item held (3) or an aim (5) is left, and the turn waits for it (Daaki's pick, 2026-12-24).
 
 ## The pointer in scenes, and where it starts
 
