@@ -101,6 +101,10 @@ def location(value):
     raise ValueError(f"Expected a saved number or a word and bit (0 to 15), got {value}")
 
 
+# A long talk's place, counted only while it is open: one pair of saved numbers does for every map's talks.
+TALK_WORDS = ("Talk: next line", "Talk: current line")
+LONG_TALKS = "the long talks of every map"
+
 OFF_MAP = 255  # 5Eh's area for someone taken off the map
 REVEALS = ("reveal", "reveal-ruler", "reveal-bound")
 # A later act's layouts are staged beside the live ones until they ship (grey-isles/areas/<game>).
@@ -154,7 +158,8 @@ def reservations(game, exclude=None, *, staged=True, recorded=True):
     shipped maps took for themselves too."""
     result = {}
     if recorded:
-        result = {word: f"{file} ({part})" for word, (file, part) in areanumbers.shipped_words(game).items()
+        result = {word: f"{file} ({part})" if file else LONG_TALKS
+                  for word, (file, part) in areanumbers.shipped_words(game).items()
                   if exclude is None or file != Path(exclude).name}
     for path, data in areas.saved_layouts(game, exclude, staged=staged):
         for table in ("flags", "counters"):
@@ -165,8 +170,13 @@ def reservations(game, exclude=None, *, staged=True, recorded=True):
                         words = spans(value, name)
                     except ValueError:
                         continue  # The Loader reports malformed layouts separately.
-                    result.update(dict.fromkeys(words, f"{path.name} ({name})"))
+                    result.update(dict.fromkeys(words, owner(name, f"{path.name} ({name})")))
     return result
+
+
+def owner(name, file):
+    """Who has the word of the flag or counter NAME: every map's long talks, or FILE."""
+    return LONG_TALKS if name in TALK_WORDS else file
 
 
 def validate_flags(stock, flags, taken, counters=None):
@@ -185,7 +195,7 @@ def validate_flags(stock, flags, taken, counters=None):
             raise ValueError(f"Invalid quest number {word} for {name}")
         for slot in slots(value, name):
             conflict = claims.get(slot) or taken.get(slot[0])
-            if conflict:
+            if conflict and not (name in TALK_WORDS and conflict == LONG_TALKS):
                 raise ValueError(f"Quest number {slot[0]}, bit {slot[1]} for {name} is already used by {conflict}")
             claims[slot] = name
     return claims
@@ -670,7 +680,6 @@ MEMBER_LOCALS = (8, 10)  # (each with the next: the member walked to)
 FULL_PACK = "You can't carry any more! You put everything back."
 
 
-TALK_WORDS = ("Talk: next line", "Talk: current line")
 STOCK_FACTS = range(1, 756)  # the game's own yes/no numbers, which a layout may read (the Loader's follow them)
 CLOCK = ("var", 0x89, 41)  # the game's clock in seconds, 0 at 08:00 of the first day
 EVENTS = ("sight", "attacked", "caught", "killed")
@@ -911,15 +920,23 @@ class Story:
             # Hand-written layouts may omit generated counters. Avoid the
             # declared words of later files as well as earlier installations.
             used = {**reservations(self.stock.game, staged=self.editing, recorded=False), **self.taken}
-            used = set(used) | {word for word, bit in validate_flags(self.stock, self.flags, {}, self.counters)}
+            talk = name in TALK_WORDS
+            used = {word for word, whose in used.items() if not (talk and whose == LONG_TALKS)}
+            used |= {word for word, bit in validate_flags(self.stock, self.flags, {}, self.counters)}
             upper = f"{name} (upper half)"
-            others = self.numbers.held(areanumbers.WORD, name, upper)
-            word = self.numbers.take(areanumbers.WORD, name, (places if finds(name) else wholes)(self.stock),
+            numbers = self.numbers.common(areanumbers.WORD, name) if talk else self.numbers
+            others = numbers.held(areanumbers.WORD, name, upper)
+            if talk:
+                others |= set(self.numbers.parts[areanumbers.WORD].values())
+            word = numbers.take(areanumbers.WORD, name, (places if finds(name) else wholes)(self.stock),
                                      lambda n: used.isdisjoint(spans(n, name)) and others.isdisjoint(spans(n, name)))
             if word is None:
                 raise ValueError("No whole number left for a counter")
             if len(spans(word, name)) > 1:  # (so that no other map is given it)
-                self.numbers.take(areanumbers.WORD, upper, [word + 1])
+                numbers.take(areanumbers.WORD, upper, [word + 1])
+            if talk:
+                for part in (name, upper)[:len(spans(word, name))]:
+                    self.numbers.share(numbers, areanumbers.WORD, part, numbers.parts[areanumbers.WORD][part])
             self.counters[name] = word
             self.layout["counters"] = self.counters
         return self.counters[name]

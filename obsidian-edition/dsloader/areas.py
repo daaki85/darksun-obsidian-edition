@@ -711,7 +711,7 @@ def _install(folder, dos, game, other_folder, paths=None):
         except ERRORS as e:
             LEFT_OUT.append(f"the area in {path.name} ({e})")
             continue
-        taken.update({word: path.name for word, bit in claims})
+        taken.update({word: areastory.owner(name, path.name) for (word, bit), name in claims.items()})
         if edits:
             objects.update(edits)
             objects_changed = True

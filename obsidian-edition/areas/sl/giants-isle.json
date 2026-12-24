@@ -6029,7 +6029,8 @@
     "Gardener dead": {"number": 187, "bit": 4},
     "Bloom taken": {"number": 187, "bit": 5},
     "Cove cleared": {"number": 187, "bit": 6},
-    "Pilot roll": {"number": 187, "bit": 7}
+    "Pilot roll": {"number": 187, "bit": 7},
+    "Met the chief": {"number": 187, "bit": 8}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
@@ -6309,7 +6310,11 @@
         {
           "text": "No more fighting! If it's the flower you want, take it and go!",
           "if": "Giants fought",
-          "answers": [{"text": "  Nobody warned us.", "next": 13, "if": "Warned"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Nobody warned us.", "next": 21, "if": "Warned"},
+            {"text": "  We're sorry.", "next": 22},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "if": "Camp roused",
@@ -6320,77 +6325,179 @@
         {
           "text": "Eat something! You're all so thin. The little gardener's up the steps.",
           "if": "Chief paid",
-          "answers": [{"text": "  Do the shapechangers ever come here?", "next": 8}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Can we go up the steps now?", "next": 20, "if": "Chief paid"},
+            {"text": "  Who's the little gardener?", "next": 10, "if": "Cove asked"},
+            {"text": "  Who's the little gardener?", "next": 10, "if": "Chief paid", "unless": "Cove asked"},
+            {"text": "  Do the shapechangers ever come here?", "next": 9},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "My cove's quiet! I heard them squealing from here. Did you leave me any?",
           "if": ["Cove fight", {"gone": "Spawn"}],
-          "answers": [{"text": "  They're all yours.", "next": 12}]
+          "answers": [
+            {"text": "  They're all yours.", "next": 19},
+            {"text": "  Not one. What about our reward?", "next": 19},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Something's still eating my erdlus! The cove's to the east, past the big hut.",
           "if": "Cove asked",
-          "answers": [{"text": "  Do the shapechangers ever come here?", "next": 8}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What's living in your cove?", "next": 18, "if": "Cove asked", "unless": "Chief paid"},
+            {"text": "  Who's the little gardener?", "next": 10, "if": "Cove asked"},
+            {"text": "  Do the shapechangers ever come here?", "next": 9},
+            {"text": "  Who are you?", "next": 8, "unless": "Chief paid"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Sit down again, little people! My neck hurts when I look at you standing up.",
+          "if": "Met the chief",
+          "answers": [
+            {"text": "  We need the healers' flower.", "next": 11, "unless": ["Cove asked", "Chief paid"]},
+            {"text": "  Do the shapechangers ever come here?", "next": 9},
+            {"text": "  Who are you?", "next": 8, "unless": "Chief paid"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "There you are! Most people just walk in, and we have to throw rocks at them. Come and sit by the fire! Not there, that's a vent.",
+          "actions": [{"set": "Met the chief"}],
           "answers": [
-            {"text": "  We need the healers' flower.", "next": 9},
-            {"text": "  Who are you?", "next": 7},
-            {"text": "  Do the shapechangers ever come here?", "next": 8},
+            {"text": "  We need the healers' flower.", "next": 11, "unless": ["Cove asked", "Chief paid"]},
+            {"text": "  Do the shapechangers ever come here?", "next": 9},
+            {"text": "  Who are you?", "next": 8, "unless": "Chief paid"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "I'm the chief. I'm the biggest, so nobody argued.",
-          "answers": [{"text": "  We need the healers' flower.", "next": 9}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  We need the healers' flower.", "next": 11, "unless": ["Cove asked", "Chief paid"]},
+            {"text": "  What's living in your cove?", "next": 18, "if": "Cove asked", "unless": "Chief paid"},
+            {"text": "  Who's the little gardener?", "next": 10, "if": "Cove asked"},
+            {"text": "  Do the shapechangers ever come here?", "next": 9},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Here? Ha! There isn't one of them who could get this big!",
           "answers": [
-            {"text": "  We need the healers' flower.", "unless": ["Cove asked", "Chief paid"], "next": 9},
+            {"text": "  We need the healers' flower.", "next": 11, "unless": ["Cove asked", "Chief paid"]},
+            {"text": "  What's living in your cove?", "next": 18, "if": "Cove asked", "unless": "Chief paid"},
+            {"text": "  Can we go up the steps now?", "next": 20, "if": "Chief paid"},
+            {"text": "  Who's the little gardener?", "next": 10, "if": "Cove asked"},
+            {"text": "  Who's the little gardener?", "next": 10, "if": "Chief paid", "unless": "Cove asked"},
+            {"text": "  Who are you?", "next": 8, "unless": "Chief paid"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "He came with the healers, before I could walk. I think he's dead. He never sits down, and he never eats!",
+          "answers": [
+            {"text": "  What's living in your cove?", "next": 18, "if": "Cove asked", "unless": "Chief paid"},
+            {"text": "  Can we go up the steps now?", "next": 20, "if": "Chief paid"},
+            {"text": "  Do the shapechangers ever come here?", "next": 9},
+            {"text": "  Who are you?", "next": 8, "unless": "Chief paid"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "The little gardener has it. He's up on the terrace. I'll let you up, but I need some help first.",
-          "answers": [{"text": "  What's wrong?", "next": 10}]
+          "answers": [
+            {"text": "  What's wrong?", "next": 13},
+            {"text": "  We could go up without asking.", "next": 12},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You could! Then I'd have to pick you up and put you back. I always squeeze too hard.",
+          "answers": [{"text": "  What do you need help with?", "next": 13}, {"text": "Goodbye."}]
         },
         {
           "text": "Something in my cove is eating my erdlus. That's four now! My people sink out there. You won't.",
           "answers": [
-            {"text": "  We'll clear it out.", "next": 11, "actions": [{"set": "Cove asked"}]},
+            {"text": "  We'll clear it out.", "next": 17, "actions": [{"set": "Cove asked"}]},
+            {"text": "  What will you give us?", "next": 14},
+            {"text": "  How do you know we won't sink?", "next": 15},
+            {"text": "  That's your problem.", "next": 16},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The flower, and a pouch of those little ceramic pieces. The traders used to throw them at us. We never knew why!",
+          "answers": [
+            {"text": "  We'll clear it out.", "next": 17, "actions": [{"set": "Cove asked"}]},
+            {"text": "  How do you know we won't sink?", "next": 15},
+            {"text": "  That's your problem.", "next": 16},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You're so little! The last one who went in only sank up to his hat.",
+          "answers": [
+            {"text": "  We'll clear it out.", "next": 17, "actions": [{"set": "Cove asked"}]},
+            {"text": "  What will you give us?", "next": 14},
+            {"text": "  That's your problem.", "next": 16},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Then I'm keeping my steps. Eat something before you go, anyway!",
+          "answers": [
+            {"text": "  Do the shapechangers ever come here?", "next": 9},
+            {"text": "  Who are you?", "next": 8, "unless": "Chief paid"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Good! Go east, past the big hut. They hide under the silt, so watch your toes.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who's the little gardener?", "next": 10, "if": "Cove asked"},
+            {"text": "  Do the shapechangers ever come here?", "next": 9},
+            {"text": "  Who are you?", "next": 8, "unless": "Chief paid"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Something with too many arms! It grabs an erdlu by the legs, and then there's only feathers.",
+          "answers": [
+            {"text": "  Who's the little gardener?", "next": 10, "if": "Cove asked"},
+            {"text": "  Do the shapechangers ever come here?", "next": 9},
+            {"text": "  Who are you?", "next": 8, "unless": "Chief paid"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Silt spawn for supper! Here, take this pouch. I can't pick up the pieces. They're too small!",
-          "answers": [
+          "actions": [
+            {"set": "Chief paid"},
+            {"money": 800},
+            {"message": "The party receives 800 ceramic pieces!"},
             {
-              "text": "  Can we go up the steps now?",
-              "next": 14,
-              "actions": [
-                {"set": "Chief paid"},
-                {"money": 800},
-                {"message": "The party receives 800 ceramic pieces!"},
-                {
-                  "message": "The giants roast the spawn over the fire. They pass you a piece as long as your arm."
-                },
-                {"message": "The party gains 4,000 experience points!"},
-                {"xp": 4000}
-              ]
-            }
+              "message": "The giants roast the spawn over the fire. They pass you a piece as long as your arm."
+            },
+            {"message": "The party gains 4,000 experience points!"},
+            {"xp": 4000}
           ]
         },
-        {"text": "We threw a rock at you! What did you think it was for?", "answers": [{"text": "Goodbye."}]},
         {
           "text": "Go on up. Mind the little gardener's flower beds, or he'll shout.",
-          "answers": [{"text": "Goodbye."}]
-        }
+          "answers": [
+            {"text": "  Who's the little gardener?", "next": 10, "if": "Cove asked"},
+            {"text": "  Who's the little gardener?", "next": 10, "if": "Chief paid", "unless": "Cove asked"},
+            {"text": "  Do the shapechangers ever come here?", "next": 9},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "We threw a rock at you! What did you think it was for?",
+          "answers": [{"text": "  We're sorry.", "next": 22}, {"text": "Goodbye."}]
+        },
+        {"text": "Go and tell that to the ones lying by the causeway. I'm too angry to listen."}
       ],
       "sight": {
         "range": 6,

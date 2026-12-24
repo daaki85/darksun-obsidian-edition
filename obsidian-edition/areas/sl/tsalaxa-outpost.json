@@ -2890,7 +2890,6 @@
               "if": "Kept the secret",
               "unless": "Young dead"
             },
-            {"text": "  Who are you?", "next": 16},
             {"text": "Goodbye."}
           ]
         },
@@ -3618,7 +3617,7 @@
               "text": "  How is your son?",
               "next": 67,
               "if": "Plea heard",
-              "unless": ["Heir cured", "Heir dead", "Told her he is dead"]
+              "unless": ["Heir cured", "Heir dead", "Told her he is dead", "Flower wanted"]
             },
             {
               "text": "  The Druid needs a flower for the cure.",
@@ -5778,23 +5777,337 @@
       "mood": "talk",
       "talk": [
         {
+          "text": "I took orders from that thing for a year! It paid on time, too. I never had a better employer.",
+          "if": "Patriarch unmasked",
+          "answers": [
+            {"text": "  Did you never notice anything?", "next": 15},
+            {"text": "  Who gives you orders now?", "next": 16, "unless": "Matriarch dead"},
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "So you cleared the docks. Not bad, for hirelings.",
           "if": "Raid fought",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What do the raiders want?", "next": 9, "if": "Hired", "unless": "Patriarch unmasked"},
+            {"text": "  Is there any work here?", "next": 10, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "  What do you guard here?", "next": 11, "unless": ["Hired", "Patriarch unmasked"]},
+            {
+              "text": "  Who pays us for the raid?",
+              "next": 12,
+              "if": "Raid fought",
+              "unless": ["Paid for the raid", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Did you lose anybody?",
+              "next": 13,
+              "if": "Raid fought",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "So you're here about the raids. Fine. They come up out of the shallows at night. Keep your torches lit!",
           "if": "Hired",
-          "answers": [{"text": "Goodbye."}],
-          "unless": "Raid fought"
+          "unless": "Raid fought",
+          "answers": [
+            {
+              "text": "  How many of them are there?",
+              "next": 6,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Where should we wait for them?",
+              "next": 7,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Why can't your guards stop them?",
+              "next": 8,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {"text": "  What do the raiders want?", "next": 9, "if": "Hired", "unless": "Patriarch unmasked"},
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "You're not house guards. Keep your hands off your weapons, or I'll have you thrown in the silt.",
-          "answers": [{"text": "  Who are you?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Is there any work here?", "next": 10, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "  What do you guard here?", "next": 11, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "  Who are you?", "next": 5},
+            {"text": "  Try it, and see who gets wet.", "next": 14, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "The house captain. The guards and the skimmers are mine.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  How many of them are there?",
+              "next": 6,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Where should we wait for them?",
+              "next": 7,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Why can't your guards stop them?",
+              "next": 8,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {"text": "  What do the raiders want?", "next": 9, "if": "Hired", "unless": "Patriarch unmasked"},
+            {"text": "  Is there any work here?", "next": 10, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "  What do you guard here?", "next": 11, "unless": ["Hired", "Patriarch unmasked"]},
+            {
+              "text": "  Who pays us for the raid?",
+              "next": 12,
+              "if": "Raid fought",
+              "unless": ["Paid for the raid", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Did you lose anybody?",
+              "next": 13,
+              "if": "Raid fought",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Six, the last time. One of them fights like he's lost his mind, so kill that one first.",
+          "answers": [
+            {
+              "text": "  How many of them are there?",
+              "next": 6,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Where should we wait for them?",
+              "next": 7,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Why can't your guards stop them?",
+              "next": 8,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {"text": "  What do the raiders want?", "next": 9, "if": "Hired", "unless": "Patriarch unmasked"},
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "On the pier, by the skimmers. Don't chase them out onto the silt. I won't send anybody in after you.",
+          "answers": [
+            {
+              "text": "  How many of them are there?",
+              "next": 6,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Where should we wait for them?",
+              "next": 7,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Why can't your guards stop them?",
+              "next": 8,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {"text": "  What do the raiders want?", "next": 9, "if": "Hired", "unless": "Patriarch unmasked"},
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "They did, until four of them died. Now the rest want more pay, and you're cheaper.",
+          "answers": [
+            {
+              "text": "  How many of them are there?",
+              "next": 6,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Where should we wait for them?",
+              "next": 7,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Why can't your guards stop them?",
+              "next": 8,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {"text": "  What do the raiders want?", "next": 9, "if": "Hired", "unless": "Patriarch unmasked"},
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Ask the patriarch. He pays me to keep them out, and he doesn't pay me to wonder why.",
+          "answers": [
+            {
+              "text": "  How many of them are there?",
+              "next": 6,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Where should we wait for them?",
+              "next": 7,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Why can't your guards stop them?",
+              "next": 8,
+              "if": "Hired",
+              "unless": ["Raid fought", "Patriarch unmasked"]
+            },
+            {"text": "  What do the raiders want?", "next": 9, "if": "Hired", "unless": "Patriarch unmasked"},
+            {
+              "text": "  Who pays us for the raid?",
+              "next": 12,
+              "if": "Raid fought",
+              "unless": ["Paid for the raid", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Did you lose anybody?",
+              "next": 13,
+              "if": "Raid fought",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Ask the patriarch, down in the hall. He'll hire anybody who can hold a sword.",
+          "answers": [
+            {"text": "  Is there any work here?", "next": 10, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "  What do you guard here?", "next": 11, "unless": ["Hired", "Patriarch unmasked"]},
+            {
+              "text": "  Who pays us for the raid?",
+              "next": 12,
+              "if": "Raid fought",
+              "unless": ["Paid for the raid", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Did you lose anybody?",
+              "next": 13,
+              "if": "Raid fought",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The goods. Stay off the warehouse steps, unless you want to be sold with them.",
+          "answers": [
+            {"text": "  Is there any work here?", "next": 10, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "  What do you guard here?", "next": 11, "unless": ["Hired", "Patriarch unmasked"]},
+            {
+              "text": "  Who pays us for the raid?",
+              "next": 12,
+              "if": "Raid fought",
+              "unless": ["Paid for the raid", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Did you lose anybody?",
+              "next": 13,
+              "if": "Raid fought",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The patriarch, in the hall. Count it before you thank him.",
+          "answers": [
+            {"text": "  What do the raiders want?", "next": 9, "if": "Hired", "unless": "Patriarch unmasked"},
+            {"text": "  Is there any work here?", "next": 10, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "  What do you guard here?", "next": 11, "unless": ["Hired", "Patriarch unmasked"]},
+            {
+              "text": "  Who pays us for the raid?",
+              "next": 12,
+              "if": "Raid fought",
+              "unless": ["Paid for the raid", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Did you lose anybody?",
+              "next": 13,
+              "if": "Raid fought",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Not one, this time. That's what hirelings are for.",
+          "answers": [
+            {"text": "  What do the raiders want?", "next": 9, "if": "Hired", "unless": "Patriarch unmasked"},
+            {"text": "  Is there any work here?", "next": 10, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "  What do you guard here?", "next": 11, "unless": ["Hired", "Patriarch unmasked"]},
+            {
+              "text": "  Who pays us for the raid?",
+              "next": 12,
+              "if": "Raid fought",
+              "unless": ["Paid for the raid", "Patriarch unmasked"]
+            },
+            {
+              "text": "  Did you lose anybody?",
+              "next": 13,
+              "if": "Raid fought",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Ha! The last one who talked to me like that is still out there. You can see his boots when the wind's right.",
+          "answers": [
+            {"text": "  Is there any work here?", "next": 10, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "  What do you guard here?", "next": 11, "unless": ["Hired", "Patriarch unmasked"]},
+            {"text": "  Who are you?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "He forgot my name twice, and I thought he was getting old. I got used to answering to 'Captain'.",
+          "answers": [
+            {"text": "  Who gives you orders now?", "next": 16, "unless": "Matriarch dead"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The matriarch. She wants the skimmers counted, the gate mended and everybody sober. I liked it better before.",
+          "answers": [{"text": "  Did you never notice anything?", "next": 15}, {"text": "Goodbye."}]
         }
       ],
       "group": "Barracks",

@@ -6144,23 +6144,12 @@
       "group": "Messenger",
       "talk": [
         {
-          "text": "Wait! Mother sent me. If the guards see you, they'll kill you.",
-          "answers": [{"text": "  What does she want?", "next": 2}, {"text": "Goodbye."}]
-        },
-        {
-          "text": "It's my brother. There are gray scales growing on his arm. He's burning up every night!",
-          "actions": [{"set": "Heard he is sick"}],
-          "answers": [{"text": "  Go on.", "next": 3}]
-        },
-        {
-          "text": "Mother told me a secret. He's not Father's son. His real father is the Druid of the isles.",
-          "answers": [{"text": "  Why tell us?", "next": 4}]
-        },
-        {
-          "text": "You let the young ones go. Mother says you're the only ones who'd care. Please find the Druid, and a cure!",
+          "text": "You're back! My brother was screaming again last night. Will you help him?",
+          "if": "Girl began",
           "answers": [
             {
               "text": "  We'll find him.",
+              "if": "Heard the secret",
               "actions": [
                 {"set": "Plea heard"},
                 {"set": "Let in"},
@@ -6170,6 +6159,196 @@
                 {"leave": true}
               ]
             },
+            {"text": "  We'll find him.", "next": 8, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  What do you want us to do?", "next": 6, "unless": "Asked by the girl"},
+            {"text": "  Why the Druid?", "next": 7, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Can't a healer help him?", "next": 9},
+            {"text": "  Does your father know?", "next": 10, "if": "Heard the secret"},
+            {"text": "  What will your mother pay?", "next": 11, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 12, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Wait! Mother sent me. If the guards see you, they'll kill you.",
+          "answers": [
+            {"text": "  What does she want?", "next": 5},
+            {"text": "  Why would they kill us?", "next": 3},
+            {"text": "  Is this a trap?", "next": 4},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You opened Father's cages! He's told every guard on the isle to look for you.",
+          "answers": [
+            {"text": "  What does your mother want?", "next": 5},
+            {"text": "  Is this a trap?", "next": 4},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I hid behind a rock for half the day waiting for you! I'd have picked a better trap.",
+          "answers": [
+            {"text": "  What does your mother want?", "next": 5},
+            {"text": "  Why would the guards kill us?", "next": 3},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "It's my brother. There are gray scales growing on his arm. He's burning up every night!",
+          "actions": [{"set": "Heard he is sick"}, {"set": "Girl began"}],
+          "answers": [
+            {"text": "  What do you want us to do?", "next": 6, "unless": "Asked by the girl"},
+            {"text": "  Can't a healer help him?", "next": 9},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You let the young ones go. Mother says you're the only ones who'd care. Please find the Druid, and a cure!",
+          "actions": [{"set": "Asked by the girl"}],
+          "answers": [
+            {"text": "  We'll find him.", "next": 8, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Why the Druid?", "next": 7, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Can't a healer help him?", "next": 9},
+            {"text": "  What will your mother pay?", "next": 11, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 12, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Mother told me a secret. He's not Father's son. His real father is the Druid of the isles.",
+          "actions": [{"set": "Heard the secret"}],
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Come by day, and the gate guards will let you in. Mother saw to it.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  Can't a healer help him?", "next": 9},
+            {"text": "  Does your father know?", "next": 10, "if": "Heard the secret"},
+            {"text": "  What will your mother pay?", "next": 11, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 12, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Then you have to know this first. He's not Father's son. His real father is the Druid of the isles!",
+          "actions": [{"set": "Heard the secret"}],
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Come by day, and the gate guards will let you in. Mother saw to it.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  Can't a healer help him?", "next": 9},
+            {"text": "  Does your father know?", "next": 10, "if": "Heard the secret"},
+            {"text": "  What will your mother pay?", "next": 11, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 12, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Mother's had three. The last one saw the scales and wouldn't go near him.",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Come by day, and the gate guards will let you in. Mother saw to it.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  We'll find him.", "next": 8, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  What do you want us to do?", "next": 6, "unless": "Asked by the girl"},
+            {"text": "  Why the Druid?", "next": 7, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Does your father know?", "next": 10, "if": "Heard the secret"},
+            {"text": "  What will your mother pay?", "next": 11, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 12, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "No! And you can't tell him. He'd put my brother out on the silt!",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Come by day, and the gate guards will let you in. Mother saw to it.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  Can't a healer help him?", "next": 9},
+            {"text": "  What will your mother pay?", "next": 11, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 12, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Anything! She'd sell the roof if it made him better.",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Come by day, and the gate guards will let you in. Mother saw to it.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  We'll find him.", "next": 8, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Why the Druid?", "next": 7, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Can't a healer help him?", "next": 9},
+            {"text": "  Does your father know?", "next": 10, "if": "Heard the secret"},
+            {"text": "  Find somebody else.", "next": 12, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "There isn't anybody else! Everybody in our house is scared of Father.",
+          "answers": [
+            {
+              "text": "  We'll find him.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Come by day, and the gate guards will let you in. Mother saw to it.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  We'll find him.", "next": 8, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Why the Druid?", "next": 7, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Can't a healer help him?", "next": 9},
+            {"text": "  Does your father know?", "next": 10, "if": "Heard the secret"},
+            {"text": "  What will your mother pay?", "next": 11, "if": "Asked by the girl"},
             {"text": "Goodbye."}
           ]
         }
@@ -7020,7 +7199,10 @@
     "Caught him out": {"number": 162, "bit": 9},
     "Dared": {"number": 162, "bit": 10},
     "Mourned her son": {"number": 162, "bit": 11},
-    "Told her he is dead": {"number": 162, "bit": 12}
+    "Told her he is dead": {"number": 162, "bit": 12},
+    "Girl began": {"number": 162, "bit": 13},
+    "Heard the secret": {"number": 162, "bit": 14},
+    "Asked by the girl": {"number": 162, "bit": 15}
   },
   "external": [
     "Night",

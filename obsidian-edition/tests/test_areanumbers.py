@@ -65,6 +65,25 @@ class Numbers(unittest.TestCase):
             self.assertEqual(book.of(10).item("other", True), 299)
             self.assertIsNone(book.of(10).item("sword"))
 
+    @unittest.skipUnless(SL, "needs the game")
+    def test_every_maps_long_talks_share_one_pair_of_words(self):
+        """Two maps with a talk too long for one script take the same two saved numbers, and no more."""
+        from dsloader import areas, areastory
+        stock, book, taken, pairs = areas.Stock(SL, "sl", WOTR), Book({"5": {}}), {}, []
+        for area in (5, 6, 7):  # (5 ships, 6 and 7 are the player's)
+            story = areastory.Story(stock, {"area": area}, dict(stock.scripts))
+            story.numbers, story.taken = book.of(area), taken
+            pairs.append([story.automatic(name) for name in areastory.TALK_WORDS])
+            deaths = story.automatic("Deaths: Kin")
+            self.assertNotIn(deaths, pairs[-1])
+            claims = areastory.validate_flags(stock, {}, taken, story.counters)
+            taken.update({word: areastory.owner(name, f"{area}.json") for (word, bit), name in claims.items()})
+            story.numbers.keep()
+        self.assertEqual(pairs, [pairs[0]] * 3)
+        self.assertEqual(len(set(pairs[0])), 2)
+        with self.assertRaisesRegex(ValueError, "already used"):  # (nobody else may have them)
+            areastory.validate_flags(stock, {"Met": pairs[0][0]}, taken)
+
     def test_a_cut_short_file_is_no_numbers(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp, "x.json")

@@ -5966,7 +5966,10 @@
     "Told Laussa of the young": {"number": 172, "bit": 3},
     "Told Laussa of Kivssan": {"number": 172, "bit": 4},
     "Laussa cold": {"number": 172, "bit": 5},
-    "Shaman dead": {"number": 172, "bit": 8}
+    "Shaman dead": {"number": 172, "bit": 8},
+    "Met the shaman": {"number": 172, "bit": 9},
+    "Heard of the stolen young": {"number": 172, "bit": 10},
+    "Heard of the songs": {"number": 172, "bit": 11}
   },
   "counters": {"Deaths: Champion": 173},
   "requires": ["merchants-isle.json", "tsalaxa-outpost.json", "druids-isle.json"],
@@ -6001,13 +6004,18 @@
           "text": "The whole tribe, called out for unscaled lies? Speak, then.",
           "if": "Tribe gathered",
           "unless": "Dirssa unmasked",
-          "answers": [{"text": "  Sing us one of your hunting songs, Dirssa.", "next": 11}]
+          "answers": [
+            {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 19},
+            {"text": "  Kivssan told us how you fought.", "next": 17},
+            {"text": "  What did you find in the black ruins?", "next": 18},
+            {"text": "Not yet. Goodbye."}
+          ]
         },
         {
           "text": "You walked away from our young, unscaled. Go, before I gut you.",
           "if": "Kept the secret",
-          "answers": [{"text": "Goodbye."}],
-          "unless": "Pens freed"
+          "unless": "Pens freed",
+          "answers": [{"text": "  We'll go back for them.", "next": 16}, {"text": "Goodbye."}]
         },
         {
           "text": "So you are the unscaled who opened the house's cages. Our young are home. I will hear you.",
@@ -6015,8 +6023,9 @@
           "unless": "Heard",
           "actions": [{"set": "Heard"}],
           "answers": [
-            {"text": "  Who was chief before you?", "next": 7},
-            {"text": "  What do you want from the house?", "next": 8},
+            {"text": "  Who was chief before you?", "next": 11},
+            {"text": "  What do you want from the house?", "next": 13},
+            {"text": "  Would you make peace with the house?", "next": 15},
             {"text": "Goodbye."}
           ]
         },
@@ -6026,8 +6035,10 @@
           "unless": "Heard",
           "actions": [{"set": "Heard"}],
           "answers": [
-            {"text": "  Who was chief before you?", "next": 7},
-            {"text": "  What do you want from the house?", "next": 8},
+            {"text": "  Who was chief before you?", "next": 11},
+            {"text": "  What do you want from the house?", "next": 13},
+            {"text": "  When will you fetch your young home?", "next": 14, "unless": "Pens freed"},
+            {"text": "  Would you make peace with the house?", "next": 15},
             {"text": "Goodbye."}
           ]
         },
@@ -6035,28 +6046,108 @@
           "text": "Speak, unscaled. Be quick.",
           "if": "Heard",
           "answers": [
-            {"text": "  Who was chief before you?", "next": 7},
-            {"text": "  What do you want from the house?", "next": 8},
+            {"text": "  Who was chief before you?", "next": 11},
+            {"text": "  What do you want from the house?", "next": 13},
+            {"text": "  When will you fetch your young home?", "next": 14, "unless": "Pens freed"},
+            {"text": "  Would you make peace with the house?", "next": 15},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Unscaled. You stink of the house's isle. Why should I not feed you to the silt?",
-          "answers": [{"text": "  We came to talk.", "next": 9}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  We came to talk.", "next": 8},
+            {"text": "  Try it, if you dare.", "next": 8},
+            {"text": "  We mean your tribe no harm.", "next": 7},
+            {"text": "Goodbye."}
+          ]
         },
         {
-          "text": "Kivssan was weak. He let the house take our young. So I gutted him, and the tribe is mine.",
-          "answers": [{"text": "  What do you want from the house?", "next": 8}, {"text": "Goodbye."}]
-        },
-        {
-          "text": "They took our young. I want every house guard face down in the silt.",
-          "answers": [{"text": "Goodbye."}]
+          "text": "Prey never does. What do you want?",
+          "answers": [{"text": "  We came to talk.", "next": 8}, {"text": "Goodbye."}]
         },
         {
           "text": "Talk is for the weak. Beat my champion, and I will listen.",
-          "answers": [{"text": "  We'll fight him.", "next": 10}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  We'll fight him.", "next": 10},
+            {"text": "  What if we free your young?", "next": 9, "if": "Saw the pens", "unless": "Pens freed"},
+            {
+              "text": "  What if we free your young?",
+              "next": 9,
+              "if": "Heard of the stolen young",
+              "unless": ["Saw the pens", "Pens freed"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Do it, then. I will hear anyone who can walk out of that house alive.",
+          "answers": [{"text": "  We'll fight your champion.", "next": 10}, {"text": "Goodbye."}]
         },
         {"text": "Hunter! The unscaled want to bleed. Gut them!", "actions": [{"fight": "Champion"}]},
+        {
+          "text": "Kivssan was weak. He let the house take our young. So I gutted him, and the tribe is mine.",
+          "answers": [
+            {"text": "  Did you kill him alone?", "next": 12},
+            {"text": "  What do you want from the house?", "next": 13},
+            {"text": "  When will you fetch your young home?", "next": 14, "unless": "Pens freed"},
+            {"text": "  Would you make peace with the house?", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "With my own claws. He broke my arm, and I did not feel it. No one here has challenged me since.",
+          "answers": [
+            {"text": "  What do you want from the house?", "next": 13},
+            {"text": "  When will you fetch your young home?", "next": 14, "unless": "Pens freed"},
+            {"text": "  Would you make peace with the house?", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "They took our young. I want every house guard face down in the silt.",
+          "answers": [
+            {"text": "  Who was chief before you?", "next": 11},
+            {"text": "  When will you fetch your young home?", "next": 14, "unless": "Pens freed"},
+            {"text": "  Would you make peace with the house?", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "When the house has bled enough. The tribe can hatch more young. First, I want them afraid.",
+          "answers": [
+            {"text": "  Who was chief before you?", "next": 11},
+            {"text": "  What do you want from the house?", "next": 13},
+            {"text": "  Would you make peace with the house?", "next": 15},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Peace? Have you ever smelled a frightened guard, unscaled? I would not trade that for peace.",
+          "answers": [
+            {"text": "  Who was chief before you?", "next": 11},
+            {"text": "  What do you want from the house?", "next": 13},
+            {"text": "  When will you fetch your young home?", "next": 14, "unless": "Pens freed"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"text": "Then why do I still see you?"},
+        {
+          "text": "Kivssan is bones. Do you take orders from bones, unscaled?",
+          "answers": [
+            {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 19},
+            {"text": "  What did you find in the black ruins?", "next": 18},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
+        {
+          "text": "Stones and sand. I hunted, and I came home strong. Does that frighten you?",
+          "answers": [
+            {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 19},
+            {"text": "  Kivssan told us how you fought.", "next": 17},
+            {"text": "Not yet. Goodbye."}
+          ]
+        },
         {
           "text": "Songs? What songs? You smell of fear, all of you! It has fed us for so long....",
           "actions": [{"set": "Dirssa unmasked"}, {"reveal": ["self", "Chief's guard"]}]
@@ -6094,10 +6185,12 @@
           "answers": [
             {
               "text": "  Has anyone here been bitten?",
+              "next": 27,
               "if": {"has": {"item": "cure"}},
-              "unless": "Third measure",
-              "next": 18
+              "unless": "Third measure"
             },
+            {"text": "  We told Laussa about Dirssa.", "next": 29, "if": "Told Laussa of Kivssan"},
+            {"text": "  What happened to the real Dirssa?", "next": 30},
             {"text": "Goodbye."}
           ]
         },
@@ -6108,9 +6201,11 @@
           "answers": [
             {
               "text": "  It was us.",
-              "next": 14,
+              "next": 24,
               "actions": [{"set": "Young home"}, {"message": "The party gains 1,000 experience points!"}, {"xp": 1000}]
-            }
+            },
+            {"text": "  What do the young say about us?", "next": 23},
+            {"text": "Goodbye."}
           ]
         },
         {
@@ -6119,10 +6214,12 @@
           "answers": [
             {
               "text": "  Has anyone here been bitten?",
+              "next": 27,
               "if": {"has": {"item": "cure"}},
-              "unless": "Third measure",
-              "next": 18
+              "unless": "Third measure"
             },
+            {"text": "  We told Laussa about Dirssa.", "next": 29, "if": "Told Laussa of Kivssan"},
+            {"text": "  What happened to the real Dirssa?", "next": 30},
             {"text": "Goodbye."}
           ]
         },
@@ -6146,71 +6243,174 @@
         {
           "text": "Our hunters saw you go into the warehouse and come out alone. Our young are still in there. I have nothing to say to you.",
           "if": "Kept the secret",
+          "unless": ["Dirssa unmasked", "Pens freed", "Young dead"],
           "answers": [
             {
               "text": "  Kivssan says that isn't Dirssa.",
+              "next": 25,
               "if": "Kivssan spoke",
-              "unless": ["Tribe gathered", "Dirssa unmasked"],
-              "next": 15
+              "unless": ["Tribe gathered", "Dirssa unmasked"]
             },
             {
               "text": "  Your lane guard is sitting by your fire.",
               "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
               "unless": ["Two warriors", {"gone": "Fire mask"}],
-              "next": 16
+              "next": 26
             },
+            {"text": "  We'll go back for them.", "next": 22},
             {"text": "Goodbye."}
-          ],
-          "unless": ["Dirssa unmasked", "Pens freed", "Young dead"]
+          ]
         },
         {
           "text": "Sit at the fire, friends. What do you need?",
           "if": "Young home",
           "answers": [
-            {"text": "  Who leads the tribe?", "next": 9, "unless": "Dirssa unmasked"},
             {
               "text": "  Kivssan says that isn't Dirssa.",
+              "next": 25,
               "if": "Kivssan spoke",
-              "unless": ["Tribe gathered", "Dirssa unmasked"],
-              "next": 15
+              "unless": ["Tribe gathered", "Dirssa unmasked"]
             },
             {
               "text": "  Your lane guard is sitting by your fire.",
               "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
               "unless": ["Two warriors", {"gone": "Fire mask"}],
-              "next": 16
+              "next": 26
             },
+            {"text": "  Who leads the tribe?", "next": 12, "unless": "Dirssa unmasked"},
             {
               "text": "  Has anyone here been bitten?",
+              "next": 27,
               "if": {"has": {"item": "cure"}},
-              "unless": "Third measure",
-              "next": 18
+              "unless": "Third measure"
             },
             {"text": "Goodbye."}
           ]
         },
         {
-          "text": "Unscaled, at my fire? The hunters said you came over the silt. Speak.",
+          "text": "You are back, unscaled ones. The young are still gone, and I still count the empty mats. Speak.",
+          "if": ["Met the shaman", "Heard of the stolen young"],
+          "unless": ["Young dead", "Pens freed"],
           "answers": [
-            {"text": "  Who are you?", "next": 8},
-            {
-              "text": "  Your young are in pens under the warehouse.",
-              "if": "Saw the pens",
-              "unless": ["Pens freed", "Young dead"],
-              "next": 11
-            },
-            {"text": "  What's wrong here?", "next": 12},
             {
               "text": "  Kivssan says that isn't Dirssa.",
+              "next": 25,
               "if": "Kivssan spoke",
-              "unless": ["Tribe gathered", "Dirssa unmasked"],
-              "next": 15
+              "unless": ["Tribe gathered", "Dirssa unmasked"]
             },
             {
               "text": "  Your lane guard is sitting by your fire.",
               "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
               "unless": ["Two warriors", {"gone": "Fire mask"}],
-              "next": 16
+              "next": 26
+            },
+            {
+              "text": "  How do we get into those pens?",
+              "next": 20,
+              "if": "Heard of the stolen young",
+              "unless": ["Pens freed", "Young dead"]
+            },
+            {"text": "  Who leads the tribe?", "next": 12, "unless": "Dirssa unmasked"},
+            {"text": "  Who are you?", "next": 11},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Unscaled, at my fire? The hunters said you came over the silt. Speak.",
+          "actions": [{"set": "Met the shaman"}],
+          "answers": [
+            {
+              "text": "  Kivssan says that isn't Dirssa.",
+              "next": 25,
+              "if": "Kivssan spoke",
+              "unless": ["Tribe gathered", "Dirssa unmasked"]
+            },
+            {
+              "text": "  Your lane guard is sitting by your fire.",
+              "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
+              "unless": ["Two warriors", {"gone": "Fire mask"}],
+              "next": 26
+            },
+            {
+              "text": "  Your young are in pens under the warehouse.",
+              "next": 16,
+              "if": "Saw the pens",
+              "unless": ["Heard of the stolen young", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  What's wrong here?",
+              "next": 17,
+              "unless": ["Heard of the stolen young", "Saw the pens", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  How do we get into those pens?",
+              "next": 20,
+              "if": "Heard of the stolen young",
+              "unless": ["Pens freed", "Young dead"]
+            },
+            {"text": "  Who leads the tribe?", "next": 12, "unless": "Dirssa unmasked"},
+            {"text": "  Who are you?", "next": 11},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I am listening.",
+          "answers": [
+            {
+              "text": "  Kivssan says that isn't Dirssa.",
+              "next": 25,
+              "if": "Kivssan spoke",
+              "unless": ["Tribe gathered", "Dirssa unmasked"]
+            },
+            {
+              "text": "  Your lane guard is sitting by your fire.",
+              "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
+              "unless": ["Two warriors", {"gone": "Fire mask"}],
+              "next": 26
+            },
+            {
+              "text": "  Your young are in pens under the warehouse.",
+              "next": 16,
+              "if": "Saw the pens",
+              "unless": ["Heard of the stolen young", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  What's wrong here?",
+              "next": 17,
+              "unless": ["Heard of the stolen young", "Saw the pens", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  How do we get into those pens?",
+              "next": 20,
+              "if": "Heard of the stolen young",
+              "unless": ["Pens freed", "Young dead"]
+            },
+            {"text": "  Who leads the tribe?", "next": 12, "unless": "Dirssa unmasked"},
+            {"text": "  Who are you?", "next": 11},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I am listening.",
+          "answers": [
+            {
+              "text": "  Kivssan says that isn't Dirssa.",
+              "next": 25,
+              "if": "Kivssan spoke",
+              "unless": ["Tribe gathered", "Dirssa unmasked"]
+            },
+            {
+              "text": "  Your lane guard is sitting by your fire.",
+              "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
+              "unless": ["Two warriors", {"gone": "Fire mask"}],
+              "next": 26
+            },
+            {"text": "  Who leads the tribe?", "next": 12, "unless": "Dirssa unmasked"},
+            {
+              "text": "  Has anyone here been bitten?",
+              "next": 27,
+              "if": {"has": {"item": "cure"}},
+              "unless": "Third measure"
             },
             {"text": "Goodbye."}
           ]
@@ -6218,35 +6418,220 @@
         {
           "text": "I speak to the spirits for the tribe. I did the same for Kivssan, our old chief.",
           "answers": [
-            {"text": "  What happened to him?", "next": 9, "unless": "Dirssa unmasked"},
-            {"text": "  What's wrong here?", "next": 12},
+            {
+              "text": "  Kivssan says that isn't Dirssa.",
+              "next": 25,
+              "if": "Kivssan spoke",
+              "unless": ["Tribe gathered", "Dirssa unmasked"]
+            },
+            {
+              "text": "  Your lane guard is sitting by your fire.",
+              "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
+              "unless": ["Two warriors", {"gone": "Fire mask"}],
+              "next": 26
+            },
+            {
+              "text": "  Your young are in pens under the warehouse.",
+              "next": 16,
+              "if": "Saw the pens",
+              "unless": ["Heard of the stolen young", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  What's wrong here?",
+              "next": 17,
+              "unless": ["Heard of the stolen young", "Saw the pens", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  How do we get into those pens?",
+              "next": 20,
+              "if": "Heard of the stolen young",
+              "unless": ["Pens freed", "Young dead"]
+            },
+            {"text": "  Who leads the tribe?", "next": 12, "unless": "Dirssa unmasked"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Dirssa killed Kivssan, and now he is chief. He fought like ten hunters that day. That was not his own strength.",
-          "answers": [{"text": "  Where is Kivssan now?", "next": 10}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Where is Kivssan now?", "next": 13},
+            {"text": "  Did Kivssan have any family?", "next": 14},
+            {"text": "  Maybe Dirssa was the better hunter.", "next": 15},
+            {"text": "  Let's talk about something else.", "next": 9, "unless": "Young home"},
+            {"text": "  Let's talk about something else.", "next": 10, "if": "Young home"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Under the horned stone, north of the huts.",
-          "answers": [{"text": "  Did he have any family?", "next": 17}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Did Kivssan have any family?", "next": 14},
+            {"text": "  Maybe Dirssa was the better hunter.", "next": 15},
+            {"text": "  Let's talk about something else.", "next": 9, "unless": "Young home"},
+            {"text": "  Let's talk about something else.", "next": 10, "if": "Young home"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "A mate, Laussa. She left the isle after he fell.",
+          "answers": [
+            {"text": "  Where is Kivssan now?", "next": 13},
+            {"text": "  Maybe Dirssa was the better hunter.", "next": 15},
+            {"text": "  Let's talk about something else.", "next": 9, "unless": "Young home"},
+            {"text": "  Let's talk about something else.", "next": 10, "if": "Young home"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I watched Dirssa hatch, unscaled one. He never once brought home more than he could eat himself.",
+          "answers": [
+            {"text": "  Where is Kivssan now?", "next": 13},
+            {"text": "  Did Kivssan have any family?", "next": 14},
+            {"text": "  Let's talk about something else.", "next": 9, "unless": "Young home"},
+            {"text": "  Let's talk about something else.", "next": 10, "if": "Young home"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Then they live! Will you bring them home?",
-          "answers": [{"text": "  We'll get them out.", "next": 13}, {"text": "Goodbye."}]
+          "actions": [{"set": "Heard of the stolen young"}],
+          "answers": [
+            {"text": "  We'll get them out.", "next": 20},
+            {"text": "  What is it worth to you?", "next": 18},
+            {"text": "  That's not our fight.", "next": 19},
+            {"text": "  Let's talk about something else.", "next": 9},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "The house steals our young from the shallows. Our hunters think it keeps them under its warehouse.",
-          "answers": [{"text": "  We'll get them out.", "next": 13}, {"text": "Goodbye."}]
+          "actions": [{"set": "Heard of the stolen young"}],
+          "answers": [
+            {"text": "  We'll get them out.", "next": 20},
+            {"text": "  What is it worth to you?", "next": 18},
+            {"text": "  That's not our fight.", "next": 19},
+            {"text": "  Let's talk about something else.", "next": 9},
+            {"text": "Goodbye."}
+          ]
         },
+        {
+          "text": "They are hatchlings, not salt! We have a fire, food and a safe place to sleep. That is what we can give.",
+          "answers": [
+            {"text": "  We'll get them out.", "next": 20},
+            {"text": "  That's not our fight.", "next": 19},
+            {"text": "  Let's talk about something else.", "next": 9},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"text": "Then do not sit so close to my fire."},
         {
           "text": "There is a warding mark on the door. Our hunters heard the guards say 'salt road' to pass it.",
           "actions": [{"set": "Know the word"}],
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Why don't your hunters go in?", "next": 21},
+            {
+              "text": "  Kivssan says that isn't Dirssa.",
+              "next": 25,
+              "if": "Kivssan spoke",
+              "unless": ["Tribe gathered", "Dirssa unmasked"]
+            },
+            {
+              "text": "  Your lane guard is sitting by your fire.",
+              "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
+              "unless": ["Two warriors", {"gone": "Fire mask"}],
+              "next": 26
+            },
+            {
+              "text": "  Your young are in pens under the warehouse.",
+              "next": 16,
+              "if": "Saw the pens",
+              "unless": ["Heard of the stolen young", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  What's wrong here?",
+              "next": 17,
+              "unless": ["Heard of the stolen young", "Saw the pens", "Pens freed", "Young dead"]
+            },
+            {"text": "  Who leads the tribe?", "next": 12, "unless": "Dirssa unmasked"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "They try. They come up at the docks in the dark, and the guards are always waiting. They never reach the door.",
+          "answers": [
+            {
+              "text": "  Kivssan says that isn't Dirssa.",
+              "next": 25,
+              "if": "Kivssan spoke",
+              "unless": ["Tribe gathered", "Dirssa unmasked"]
+            },
+            {
+              "text": "  Your lane guard is sitting by your fire.",
+              "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
+              "unless": ["Two warriors", {"gone": "Fire mask"}],
+              "next": 26
+            },
+            {
+              "text": "  Your young are in pens under the warehouse.",
+              "next": 16,
+              "if": "Saw the pens",
+              "unless": ["Heard of the stolen young", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  What's wrong here?",
+              "next": 17,
+              "unless": ["Heard of the stolen young", "Saw the pens", "Pens freed", "Young dead"]
+            },
+            {
+              "text": "  How do we get into those pens?",
+              "next": 20,
+              "if": "Heard of the stolen young",
+              "unless": ["Pens freed", "Young dead"]
+            },
+            {"text": "  Who leads the tribe?", "next": 12, "unless": "Dirssa unmasked"},
+            {"text": "  Who are you?", "next": 11},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Then go, and do not tell me about it. Bring them home.",
+          "answers": [{"text": "  How do we get into those pens?", "next": 20}, {"text": "Goodbye."}]
+        },
+        {
+          "text": "That you smell worse than the cage did. They want to know when you will visit. So it was you?",
+          "answers": [
+            {
+              "text": "  It was us.",
+              "next": 24,
+              "actions": [{"set": "Young home"}, {"message": "The party gains 1,000 experience points!"}, {"xp": 1000}]
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Then the tribe owes you. Eat with us, and sleep by my fire.",
-          "answers": [{"text": "  Who leads the tribe?", "next": 9, "unless": "Dirssa unmasked"}, {"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  Kivssan says that isn't Dirssa.",
+              "next": 25,
+              "if": "Kivssan spoke",
+              "unless": ["Tribe gathered", "Dirssa unmasked"]
+            },
+            {
+              "text": "  Your lane guard is sitting by your fire.",
+              "if": ["Night", "Saw the lane watch", "Saw the fire hunter"],
+              "unless": ["Two warriors", {"gone": "Fire mask"}],
+              "next": 26
+            },
+            {"text": "  Who leads the tribe?", "next": 12, "unless": "Dirssa unmasked"},
+            {
+              "text": "  Has anyone here been bitten?",
+              "next": 27,
+              "if": {"has": {"item": "cure"}},
+              "unless": "Third measure"
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Kivssan? Then the whole tribe must hear it. Go to Dirssa. I will bring everyone.",
@@ -6262,14 +6647,13 @@
             {"reveal": "Fire mask"}
           ]
         },
-        {"text": "A mate, Laussa. She left the isle after he fell.", "answers": [{"text": "Goodbye."}]},
         {
           "text": "One hunter. His arm is gray to the shoulder. We tied him down, so that he would not hurt his mate.",
           "answers": [
             {
               "text": "  Give him this.",
               "if": [{"has": {"item": "cure"}}, "Heir cured", "Toma cured"],
-              "next": 19,
+              "next": 28,
               "actions": [
                 {"take": {"item": "cure"}},
                 {"set": "Third measure"},
@@ -6285,7 +6669,7 @@
               "text": "  Give him this.",
               "if": {"has": {"item": "cure"}},
               "unless": "Heir cured",
-              "next": 19,
+              "next": 28,
               "actions": [
                 {"set": "Third measure"},
                 {"sound": 96},
@@ -6300,7 +6684,7 @@
               "text": "  Give him this.",
               "if": [{"has": {"item": "cure"}}, "Heir cured"],
               "unless": "Toma cured",
-              "next": 19,
+              "next": 28,
               "actions": [
                 {"set": "Third measure"},
                 {"sound": 96},
@@ -6314,7 +6698,35 @@
             {"text": "Goodbye."}
           ]
         },
-        {"text": "The tribe will remember this. So will his hatchlings.", "answers": [{"text": "Goodbye."}]}
+        {"text": "The tribe will remember this. So will his hatchlings."},
+        {
+          "text": "Then she knows that it was not Dirssa who beat her mate. That is worth more to her than meat.",
+          "answers": [
+            {
+              "text": "  Has anyone here been bitten?",
+              "next": 27,
+              "if": {"has": {"item": "cure"}},
+              "unless": "Third measure"
+            },
+            {"text": "  We told Laussa about Dirssa.", "next": 29, "if": "Told Laussa of Kivssan"},
+            {"text": "  What happened to the real Dirssa?", "next": 30},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "He went to the black ruins, and he did not come home. We burned a spear for him. He was a fool, but he was ours.",
+          "answers": [
+            {
+              "text": "  Has anyone here been bitten?",
+              "next": 27,
+              "if": {"has": {"item": "cure"}},
+              "unless": "Third measure"
+            },
+            {"text": "  We told Laussa about Dirssa.", "next": 29, "if": "Told Laussa of Kivssan"},
+            {"text": "  What happened to the real Dirssa?", "next": 30},
+            {"text": "Goodbye."}
+          ]
+        }
       ],
       "sight": {"range": 4, "unless": "Shaman called", "actions": [{"set": "Shaman called"}, {"talk": true}]},
       "caught": {"actions": [{"say": "The totem sees your hand, unscaled one!"}]},
@@ -6560,32 +6972,139 @@
       "group": "Spirit",
       "talk": [
         {
-          "if": "Dirssa unmasked",
           "text": "My tribe has seen what Dirssa was. Now I can rest, unscaled ones.",
-          "answers": [{"text": "Goodbye."}]
+          "if": "Dirssa unmasked",
+          "answers": [
+            {"text": "  Laussa knows the truth now.", "next": 16, "if": "Told Laussa of Kivssan"},
+            {"text": "Goodbye."}
+          ]
         },
-        {"text": "Show my tribe what Dirssa is.", "if": "Kivssan spoke", "answers": [{"text": "Goodbye."}]},
+        {
+          "text": "Show my tribe what Dirssa is.",
+          "if": "Kivssan spoke",
+          "answers": [
+            {"text": "  How do we show them?", "next": 13, "unless": ["Shaman dead", "Tribe gathered"]},
+            {"text": "  How do we show them?", "next": 14, "if": "Shaman dead", "unless": "Tribe gathered"},
+            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  Was it a fair fight?", "next": 9},
+            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
+            {"text": "Goodbye."}
+          ]
+        },
         {
           "text": "You left our hatchlings in the house's cages. The dead see that. Go.",
           "if": "Kept the secret",
           "unless": ["Pens freed", "Grave honored"],
-          "answers": [{"text": "Goodbye."}]
+          "answers": [{"text": "  We'll go back for them.", "next": 15}, {"text": "Goodbye."}]
         },
         {
           "text": "You walk where I fell, unscaled ones.",
-          "answers": [{"text": "  Who are you?", "next": 5}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who are you?", "next": 5},
+            {"text": "  We meant no harm.", "next": 6},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Kivssan. I was chief of this tribe, until Dirssa gutted me.",
-          "answers": [{"text": "  What made him do it?", "next": 6}, {"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  What do you want from us?",
+              "next": 12,
+              "if": "Heard of the songs",
+              "unless": "Kivssan spoke"
+            },
+            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  Was it a fair fight?", "next": 9},
+            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You did not kill me. Dirssa did.",
+          "answers": [
+            {"text": "  Who are you?", "next": 5},
+            {"text": "  Why did he kill you?", "next": 7},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "He went to the black ruins alone. One day later he came home, and he had forgotten our hunting songs.",
-          "answers": [{"text": "  Forgotten them?", "next": 7}]
+          "answers": [
+            {"text": "  Forgotten them?", "next": 8},
+            {
+              "text": "  What do you want from us?",
+              "next": 12,
+              "if": "Heard of the songs",
+              "unless": "Kivssan spoke"
+            },
+            {"text": "  Was it a fair fight?", "next": 9},
+            {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Every hatchling knows them. He did not know one, and he hit ten times as hard. I fought a thing with Dirssa's face.",
-          "answers": [{"text": "  What do you want from us?", "next": 8}]
+          "actions": [{"set": "Heard of the songs"}],
+          "answers": [
+            {
+              "text": "  What do you want from us?",
+              "next": 12,
+              "if": "Heard of the songs",
+              "unless": "Kivssan spoke"
+            },
+            {"text": "  Was it a fair fight?", "next": 9},
+            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I broke his arm. He looked at it, and then he hit me with it.",
+          "answers": [
+            {
+              "text": "  What do you want from us?",
+              "next": 12,
+              "if": "Heard of the songs",
+              "unless": "Kivssan spoke"
+            },
+            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "A sick hunter still answers when his friends sing. Dirssa stood there and watched our mouths move.",
+          "answers": [
+            {
+              "text": "  What do you want from us?",
+              "next": 12,
+              "if": "Heard of the songs",
+              "unless": "Kivssan spoke"
+            },
+            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  Was it a fair fight?", "next": 9},
+            {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "A dead place across the silt. Nothing lives there that is worth hunting, so we never go.",
+          "answers": [
+            {
+              "text": "  What do you want from us?",
+              "next": 12,
+              "if": "Heard of the songs",
+              "unless": "Kivssan spoke"
+            },
+            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  Was it a fair fight?", "next": 9},
+            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Show my tribe what it is, unscaled ones.",
@@ -6595,7 +7114,29 @@
             {"message": "The party gains 3,000 experience points!"},
             {"xp": 3000}
           ]
-        }
+        },
+        {
+          "text": "Speak to our shaman. She can call the whole tribe together. Then ask Dirssa for a song.",
+          "answers": [
+            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  Was it a fair fight?", "next": 9},
+            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The shaman could have called them together, but she is dead. Fight Dirssa, then. Look at his body when he falls.",
+          "answers": [
+            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  Was it a fair fight?", "next": 9},
+            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"text": "Then why are you standing at my grave?"},
+        {"text": "She thought that her mate lost to Dirssa. May you always find prey, unscaled ones."}
       ],
       "caught": {"actions": [{"say": "I am dead, unscaled ones! What is left to steal?!"}]}
     },

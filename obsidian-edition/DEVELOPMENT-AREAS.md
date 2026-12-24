@@ -1557,7 +1557,9 @@ Over 8,192 bytes, the compiler groups complete lines in separate scripts
 called with 14h. No reply calls the next line recursively. Each call has
 its own locals. For a split talk the editor therefore reserves two whole
 numbers in `counters`, named `Talk: next line` and `Talk: current line`.
-All long conversations in one layout use the same pair. Leave these
+All long conversations of every map use the same pair: the numbers only
+count while a talk is open. The shipped maps' pair is kept under area 0 of
+`areas/sl-numbers.json`. Leave these
 and the automatic death counters in place when editing a saved layout.
 When typing a flag name that begins with a test word, use `if flag Has a
 blade` to keep the word “Has” as part of the name.
