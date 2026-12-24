@@ -826,6 +826,10 @@ def encounters(layout):
     if len(set(visits)) != len(visits):
         raise ValueError("Give each encounter its own visit flag")
     return found
+# Tests open at once in a script: at 32, those of the scripts that call it among them, both games stop with
+# BAD GPL EXIT.
+DEEPEST = 28
+
 
 class Story:
     def __init__(self, stock, layout, chunks, imports=None, taken=None):
@@ -900,7 +904,12 @@ class Story:
             raise ValueError(f"Area script too large ({len(data)} / 8192 bytes)")
         if index > 32767:
             raise ValueError("Area script too large")
-        gpl.decode(data, b"")
+        depth = 0
+        for op in gpl.decode(data, b""):
+            depth += (op.code == 0x3E) - (op.code == 0x67)
+            if depth > DEEPEST:
+                raise ValueError(f"Too many tests inside one another (more than {DEEPEST}): an else that holds the "
+                                 "next test counts as one. Use a counter or several triggers")
         self.chunks["GPL ", index] = data
         self.chunks[kalzith.ENTRIES] = kalzith.with_entry(self.chunks[kalzith.ENTRIES], index, number=entry_number(
             self.numbers, self.chunks, part))

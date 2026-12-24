@@ -75,6 +75,23 @@ class WalkTriggers(unittest.TestCase):
                     self.assertNotIn(("var", 0x89, areastory.IN_FIGHT), [v for op in code if op.code == 0x18 for v in op.args[0][1]])
 
 
+class Limits(unittest.TestCase):
+    def test_tests_too_deep_for_the_game(self):
+        """At 32 tests inside one another the game stops with BAD GPL EXIT."""
+        def chain(n):
+            node = {"when": {"if": "Told", "actions": [{"xp": 1}]}}
+            for _ in range(n - 1):
+                node = {"when": {"if": "Pact", "actions": [{"xp": 1}], "else": [node]}}
+            return [{"rect": [5, 5, 2, 2], "actions": [node]}]
+        for game in GAMES:
+            if not GAMES[game]:
+                continue
+            with self.subTest(game=game):
+                build(game, triggers=chain(20))
+                with self.assertRaisesRegex(ValueError, "Too many tests inside one another"):
+                    build(game, triggers=chain(32))
+
+
 class Register(unittest.TestCase):
     def test_a_script_whose_last_byte_only_looks_like_its_end(self):
         """The Loader's addition to a map's script ends with a jump back, here to 131h: its last byte is an end's."""
