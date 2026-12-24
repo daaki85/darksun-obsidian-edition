@@ -335,7 +335,7 @@ QUESTS: Tuple[Quest, ...] = (
           "The raiders were driven off House Tsalaxa's docks.",
           "Raiders come to the docks after dark. House Tsalaxa will pay you to stop them.",
           given=(B(164, 1),), done=(B(166, 0),), ours=True,
-          ends=((B(164, 7), "The ssurrans only raided the docks to get their young back. Now they have them."),)),
+          ends=((B(164, 7), "Once their young were free, the ssurran raiders stopped coming to the docks."),)),
     Quest("isles-pens", "The cages under the warehouse", ISLES,
           "The young ssurrans were let out of their cages.",
           "House Tsalaxa keeps young ssurrans in cages under its warehouse.",

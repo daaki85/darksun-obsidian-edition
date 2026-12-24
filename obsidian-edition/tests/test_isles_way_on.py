@@ -130,7 +130,7 @@ class WayOn(unittest.TestCase):
         text, replies = says(cliff, "Toma", "Found Toma", "Told Hadra", "Hadra dead", items=("cure",))
         self.assertIn("You killed my sister!", text)
         self.assertEqual(replies, ["Drink this.", "Goodbye."])
-        self.assertIn("I'd trade them all to have Hadra back.", says(cliff, "Toma", "Found Toma", "Told Hadra", "Hadra dead", "Toma cured")[0])
+        self.assertIn("I'd trade them all to have Hadra back, and you killed her!", says(cliff, "Toma", "Found Toma", "Told Hadra", "Hadra dead", "Toma cured")[0])
         # Killed at her camp, nobody promises him to tell her.
         for facts in (("Found Toma",), ("Found Toma", "Toma cured")):
             self.assertIn("We'll tell Hadra you're alive.", says(cliff, "Toma", *facts)[1])
@@ -154,12 +154,16 @@ class WayOn(unittest.TestCase):
             alone, = lamp["else"]
             self.assertEqual((alone["when"]["if"], alone["when"]["unless"]), ("Watcher dead", ["Promised", "Crawlway open"]))
             self.assertEqual(alone["when"]["actions"], lamp["actions"])
-        self.assertIn("five others flare up", str(person(tunnel, "Old Watcher")["killed"]))
+        self.assertIn("five others flicker", str(person(tunnel, "Old Watcher")["killed"]))
 
     def test_the_boy_gets_the_cure_at_his_bed_when_his_mother_is_dead(self):
         talk = person(layout("tsalaxa-outpost.json"), "Heir")["talk"]
         cure = "We've brought you a cure."
-        for facts, items in ((set(), {"cure"}), ({"Matriarch dead"}, set())):  # (his mother gives it, or there is none to give)
+        # While she lives she gives it to him herself, and nobody does without a druid for him to go to.
+        world = World(items={"cure"})
+        self.assertIn("Take it to her...", talk[world.answer(talk, 0, cure)]["text"])
+        self.assertEqual((world.flags, world.items), (set(), {"cure"}))
+        for facts, items in ((set(), set()), ({"Matriarch dead"}, set()), ({"Matriarch dead", "Druid dead"}, {"cure"})):
             self.assertEqual(World(facts, items).replies(talk, 0), ["We'll let you rest."])
         for others, left in (((), {"cure"}), (("Toma cured",), {"cure"}), (("Third measure",), {"cure"}), (("Toma cured", "Third measure"), set())):
             world = World({"Matriarch dead", *others}, {"cure"})

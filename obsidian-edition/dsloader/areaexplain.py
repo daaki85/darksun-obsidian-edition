@@ -126,6 +126,10 @@ def fold(parts):
     return group()
 
 
+WORDS = {"+": "plus", "-": "minus", "*": "times", "/": "divided by", "&": "masked by", "|": "joined with",
+         "^": "crossed with"}
+
+
 def split(tree):
     return tree if isinstance(tree, tuple) and len(tree) == 3 and tree[1] in gpl.OPERATORS else None
 
@@ -239,12 +243,10 @@ class Reader:
         tree = split(term)
         if tree:
             left, operator, right = tree
-            if operator in ("+", "-", "*", "/"):
-                words = {"+": "plus", "-": "minus", "*": "times", "/": "divided by"}[operator]
-                return f"{self.value(left)} {words} {self.value(right)}"
-            if operator in ("&", "|", "^"):
-                words = {"&": "masked by", "|": "joined with", "^": "crossed with"}[operator]
-                return f"{self.value(left)} {words} {self.value(right)}"
+            if operator in WORDS:
+                # (read left to right, as the game does; "2 plus 3 times 4" alone would mislead)
+                plain = {"+": "+-*/", "-": "+-*/", "*": "*/"}.get(operator, "")
+                return f"{self.side(left, plain)} {WORDS[operator]} {self.side(right, ())}"
             return f"whether {self.truth(term)}"
         if term[0] == "expr":
             return self.value(fold(term[1]))
@@ -261,6 +263,13 @@ class Reader:
         if term[0] == "op":
             return self.result(term[1])
         return "a value"
+
+    def side(self, term, plain):
+        """One side of a sum: in brackets when it is a sum of its own, but for the operators PLAIN."""
+        while isinstance(term, tuple) and term[0] == "expr":
+            term = fold(term[1])
+        tree = split(term)
+        return f"({self.value(term)})" if tree and tree[1] not in plain else self.value(term)
 
     # ---- commands that answer ----
     def question(self, op):

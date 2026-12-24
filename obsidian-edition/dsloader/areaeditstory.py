@@ -822,7 +822,9 @@ class StoryDialog:
         lists = self.row()
         source, ids = self.items(lists)
         trade = actor.get("mood") == "merchant"
-        loot = actor.setdefault("shop" if trade else "loot", [])
+        # (a creature without any has no list: once nothing names its group in a fight, even an empty one is refused)
+        loot = (actor.setdefault("shop" if trade else "loot", []) if trade or "mood" not in actor
+                else actor.get("loot") or [])
         prices = actor.get("prices", [None] * len(loot))
 
         def label(i):
@@ -831,11 +833,16 @@ class StoryDialog:
 
         contents = self.listing(lists, [label(i) for i in range(len(loot))])
 
+        def kept():
+            if not trade and "mood" in actor:
+                areaeditpages.put(actor, "loot", loot)
+
         def add():
             for i in source.curselection():
                 loot.append(ids[i])
                 prices.append(None)
                 contents.insert("end", self.item(ids[i]))
+            kept()
             self.note()
 
         def remove():
@@ -843,7 +850,9 @@ class StoryDialog:
                 loot.pop(i)
                 prices.pop(i)
                 contents.delete(i)
+            kept()
             self.note()
+        kept()
         bar = self.row()
         self.button(bar, "Add item", add)
         self.button(bar, "Remove item", remove)
@@ -937,7 +946,9 @@ class StoryDialog:
                                             "Answer end Yes.\nheal 25\nAnswer end No.", True)
                     for key in ("group", "sheet", "gear", "light", "unmasked", "bound", *areastory.EVENTS) if actor else ():
                         if key != "sight" or "hostile" not in (value, actor.get("mood")):
-                            areaeditpages.put(new, key, actor.get(key))
+                            new.pop(key, None)
+                            if key in actor:  # (an empty gear says something too: empty hands)
+                                new[key] = actor[key]
                 actors.append(new)
             self.flush = None
             self.switch(self.placement)
@@ -1003,8 +1014,8 @@ class StoryDialog:
                 self.button(bar, label, lambda e=event: self.switch(lambda: self.reaction(at, e)))
         keep_light = areaeditpages.light_field(self, actor)
         # (a guard who talks, or a peaceful guardian, carries what he fights with once a fight or an
-        # ambush names his group or his own talk turns on the party)
-        if actor["mood"] in ("hostile", "merchant") or areastory.fought(self.data, actor):
+        # ambush names his group or his own talk turns on the party; once none does, it is here to be taken off him)
+        if actor["mood"] in ("hostile", "merchant") or actor.get("loot") or areastory.fought(self.data, actor):
             self.loot(actor)
         if actor["mood"] == "talk":
             self.menu.label(bar, "Face").pack(side="left", padx=6)

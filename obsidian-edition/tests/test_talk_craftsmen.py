@@ -14,7 +14,7 @@ QUESTIONS = {  # (each one's own, and the lines that answer it: only there is it
     "Dyer": {"Your dye runs into the sewers.": {"sewer", "climbed"}, "Who buys all this green?": {"army", "beat", "no"},
              "It stinks in here.": {"stink", "yellow"}},
     "Potter": {"What's happening in the city?": {"city", "why", "stay"}, "Why doesn't anybody want pots?": {"want", "sacks"},
-               "What's that stone by the west wall?": {"stone", "gem", "hums"}, "Your pots look cheap.": {"cheap", "city"}}}
+               "What's that stone by the west wall?": {"stone", "gem", "hums", "put-back"}, "Your pots look cheap.": {"cheap", "city"}}}
 
 
 def named(test):

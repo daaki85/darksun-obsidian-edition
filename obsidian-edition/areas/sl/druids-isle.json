@@ -5613,7 +5613,6 @@
     "Second body": {"number": 179, "bit": 3},
     "Earth taken": {"number": 179, "bit": 4},
     "Water taken": {"number": 179, "bit": 5},
-    "Gate shown": {"number": 179, "bit": 6},
     "Boy seen": {"number": 179, "bit": 7},
     "Reached the grove": {"number": 179, "bit": 8},
     "Boy roll": {"number": 180, "bit": 0},
@@ -5704,7 +5703,6 @@
               "text": "  The giants' isle.",
               "if": "Flower wanted",
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the giants"},
                 {"move": [49, 66, 49]}
@@ -5714,7 +5712,6 @@
               "text": "  The black ruins.",
               "if": ["Signet given", "Relic given"],
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the ruins"},
                 {"move": [49, 66, 49]}
@@ -5722,11 +5719,7 @@
             },
             {
               "text": "  Back to the merchants' isle.",
-              "actions": [
-                {"clear": "Gate shown"},
-                {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
-                {"move": [49, 66, 49]}
-              ]
+              "actions": [{"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}}, {"move": [49, 66, 49]}]
             },
             {"text": "Goodbye."}
           ]
@@ -5740,7 +5733,6 @@
               "text": "  The giants' isle.",
               "if": "Flower wanted",
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the giants"},
                 {"move": [49, 66, 49]}
@@ -5750,7 +5742,6 @@
               "text": "  The black ruins.",
               "if": ["Signet given", "Relic given"],
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the ruins"},
                 {"move": [49, 66, 49]}
@@ -5758,11 +5749,7 @@
             },
             {
               "text": "  Back to the merchants' isle.",
-              "actions": [
-                {"clear": "Gate shown"},
-                {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
-                {"move": [49, 66, 49]}
-              ]
+              "actions": [{"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}}, {"move": [49, 66, 49]}]
             },
             {"text": "Goodbye."}
           ]
@@ -5775,7 +5762,6 @@
               "text": "  The giants' isle.",
               "if": "Flower wanted",
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the giants"},
                 {"move": [49, 66, 49]}
@@ -5785,7 +5771,6 @@
               "text": "  The black ruins.",
               "if": ["Signet given", "Relic given"],
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the ruins"},
                 {"move": [49, 66, 49]}
@@ -5793,11 +5778,7 @@
             },
             {
               "text": "  Back to the merchants' isle.",
-              "actions": [
-                {"clear": "Gate shown"},
-                {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
-                {"move": [49, 66, 49]}
-              ]
+              "actions": [{"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}}, {"move": [49, 66, 49]}]
             },
             {"text": "  We're sorry we called you a thief.", "if": "Pilot insulted", "next": 10},
             {"text": "Goodbye."}
@@ -5812,7 +5793,6 @@
               "text": "  The giants' isle.",
               "if": "Flower wanted",
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the giants"},
                 {"move": [49, 66, 49]}
@@ -5822,7 +5802,6 @@
               "text": "  The black ruins.",
               "if": ["Signet given", "Relic given"],
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the ruins"},
                 {"move": [49, 66, 49]}
@@ -5830,11 +5809,7 @@
             },
             {
               "text": "  Back to the merchants' isle.",
-              "actions": [
-                {"clear": "Gate shown"},
-                {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
-                {"move": [49, 66, 49]}
-              ]
+              "actions": [{"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}}, {"move": [49, 66, 49]}]
             },
             {"text": "  What do you know about this isle?", "next": 14},
             {"text": "Goodbye."}
@@ -5848,7 +5823,6 @@
               "text": "  The giants' isle.",
               "if": "Flower wanted",
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the giants"},
                 {"move": [49, 66, 49]}
@@ -5858,7 +5832,6 @@
               "text": "  The black ruins.",
               "if": ["Signet given", "Relic given"],
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the ruins"},
                 {"move": [49, 66, 49]}
@@ -5866,11 +5839,7 @@
             },
             {
               "text": "  Back to the merchants' isle.",
-              "actions": [
-                {"clear": "Gate shown"},
-                {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
-                {"move": [49, 66, 49]}
-              ]
+              "actions": [{"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}}, {"move": [49, 66, 49]}]
             },
             {"text": "  What do you know about this isle?", "next": 14},
             {"text": "Goodbye."}
@@ -5913,7 +5882,6 @@
               "text": "  The giants' isle.",
               "if": "Flower wanted",
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the giants"},
                 {"move": [49, 66, 49]}
@@ -5923,7 +5891,6 @@
               "text": "  The black ruins.",
               "if": ["Signet given", "Relic given"],
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the ruins"},
                 {"move": [49, 66, 49]}
@@ -5931,11 +5898,7 @@
             },
             {
               "text": "  Back to the merchants' isle.",
-              "actions": [
-                {"clear": "Gate shown"},
-                {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
-                {"move": [49, 66, 49]}
-              ]
+              "actions": [{"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}}, {"move": [49, 66, 49]}]
             },
             {"text": "  What brought the lady here?", "unless": "Flower wanted", "next": 16},
             {"text": "  What do you know about this isle?", "next": 14},
@@ -5958,7 +5921,6 @@
               "text": "  The giants' isle.",
               "if": "Flower wanted",
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the giants"},
                 {"move": [49, 66, 49]}
@@ -5968,7 +5930,6 @@
               "text": "  The black ruins.",
               "if": ["Signet given", "Relic given"],
               "actions": [
-                {"clear": "Gate shown"},
                 {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
                 {"set": "Skimmer to the ruins"},
                 {"move": [49, 66, 49]}
@@ -5976,11 +5937,7 @@
             },
             {
               "text": "  Back to the merchants' isle.",
-              "actions": [
-                {"clear": "Gate shown"},
-                {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
-                {"move": [49, 66, 49]}
-              ]
+              "actions": [{"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}}, {"move": [49, 66, 49]}]
             },
             {"text": "Goodbye."}
           ]
@@ -6708,7 +6665,7 @@
               "unless": "Flower wanted"
             },
             {"text": "  How is your son?", "next": 83, "if": "Heir home", "unless": "Helm enchanted"},
-            {"text": "  Is your son cured?", "next": 85, "if": ["Helm enchanted"], "unless": "Matriarch dead"},
+            {"text": "  Is your son cured?", "next": 85, "if": "Helm enchanted", "unless": "Matriarch dead"},
             {"text": "  Is your son cured?", "next": 86, "if": ["Helm enchanted", "Matriarch dead"]},
             {"text": "  We'll take the armor now.", "next": 72, "if": "Heir home", "unless": "Chest given"},
             {
@@ -6889,7 +6846,6 @@
                     "unless": "Gate open",
                     "actions": [
                       {"set": "Gate open"},
-                      {"set": "Gate shown"},
                       {"toggle": [88, 58]},
                       {"unblock": [87, 58]},
                       {"unblock": [88, 58]},
@@ -6921,7 +6877,6 @@
                     "unless": "Gate open",
                     "actions": [
                       {"set": "Gate open"},
-                      {"set": "Gate shown"},
                       {"toggle": [88, 58]},
                       {"unblock": [87, 58]},
                       {"unblock": [88, 58]},
@@ -6967,7 +6922,6 @@
                     "unless": "Gate open",
                     "actions": [
                       {"set": "Gate open"},
-                      {"set": "Gate shown"},
                       {"toggle": [88, 58]},
                       {"unblock": [87, 58]},
                       {"unblock": [88, 58]},
@@ -7470,7 +7424,7 @@
               "if": ["Helm asked", {"has": {"item": "plain-helm"}}],
               "unless": "Helm made"
             },
-            {"text": "  Is your son cured?", "next": 85, "if": ["Helm enchanted"], "unless": "Matriarch dead"},
+            {"text": "  Is your son cured?", "next": 85, "if": "Helm enchanted", "unless": "Matriarch dead"},
             {"text": "  Is your son cured?", "next": 86, "if": ["Helm enchanted", "Matriarch dead"]},
             {"text": "  How do we spot a shapechanger?", "next": 32, "if": "Heir home"},
             {"text": "Goodbye."}
@@ -7583,7 +7537,7 @@
         {
           "text": "There. I should've finished it years ago.",
           "answers": [
-            {"text": "  Is your son cured?", "next": 85, "if": ["Helm enchanted"], "unless": "Matriarch dead"},
+            {"text": "  Is your son cured?", "next": 85, "if": "Helm enchanted", "unless": "Matriarch dead"},
             {"text": "  Is your son cured?", "next": 86, "if": ["Helm enchanted", "Matriarch dead"]},
             {"text": "  We'll take the armor now.", "next": 72, "if": "Heir home", "unless": "Chest given"},
             {"text": "  How do we spot a shapechanger?", "next": 32, "if": "Heir home"},
@@ -7597,7 +7551,7 @@
             {"when": {"if": {"has": {"item": "helm"}}, "actions": [{"set": "Helm enchanted"}]}}
           ],
           "answers": [
-            {"text": "  Is your son cured?", "next": 85, "if": ["Helm enchanted"], "unless": "Matriarch dead"},
+            {"text": "  Is your son cured?", "next": 85, "if": "Helm enchanted", "unless": "Matriarch dead"},
             {"text": "  Is your son cured?", "next": 86, "if": ["Helm enchanted", "Matriarch dead"]},
             {"text": "  We'll take the armor now.", "next": 72, "if": "Heir home", "unless": "Chest given"},
             {"text": "  How do we spot a shapechanger?", "next": 32, "if": "Heir home"},
@@ -7853,7 +7807,6 @@
     {
       "rect": [61, 84, 2, 1],
       "actions": [
-        {"clear": "Gate shown"},
         {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}},
         {
           "when": {
@@ -7865,18 +7818,6 @@
             "else": [{"move": [49, 66, 49]}]
           }
         }
-      ]
-    },
-    {
-      "rect": [2, 76, 102, 1],
-      "if": "Gate open",
-      "unless": "Gate shown",
-      "actions": [
-        {"set": "Gate shown"},
-        {"toggle": [88, 58]},
-        {"unblock": [87, 58]},
-        {"unblock": [88, 58]},
-        {"unblock": [89, 58]}
       ]
     },
     {
@@ -7898,7 +7839,7 @@
       ]
     },
     {
-      "rect": [58, 43, 11, 10],
+      "rect": [57, 42, 13, 13],
       "unless": "Golem stirred",
       "actions": [
         {"set": "Golem stirred"},

@@ -2144,7 +2144,6 @@
     "Know the word": {"number": 164, "bit": 3},
     "Lock open": {"number": 164, "bit": 4},
     "Pens open": {"number": 164, "bit": 5},
-    "Glyph shown": {"number": 164, "bit": 6},
     "Pens freed": {"number": 164, "bit": 7},
     "Kept the secret": {"number": 164, "bit": 8},
     "Saw the pens": {"number": 164, "bit": 9},
@@ -5507,7 +5506,7 @@
               "text": "  He's safe. His arm's getting better.",
               "unless": "Boy dead",
               "next": 10,
-              "if": ["Matriarch dead"]
+              "if": "Matriarch dead"
             },
             {"text": "Goodbye."}
           ]
@@ -5938,7 +5937,6 @@
                           "if": "Lock open",
                           "actions": [
                             {"set": "Pens open"},
-                            {"set": "Glyph shown"},
                             {"set": "Saw the pens"},
                             {"toggle": [96, 67]},
                             {"unblock": [96, 66]},
@@ -5952,7 +5950,6 @@
                                 "actions": [
                                   {"set": "Lock open"},
                                   {"set": "Pens open"},
-                                  {"set": "Glyph shown"},
                                   {"set": "Saw the pens"},
                                   {"toggle": [96, 67]},
                                   {"unblock": [96, 66]},
@@ -6049,8 +6046,8 @@
     {"at": [1266, 1199, {"art": "grey-isles/crate"}], "loot": [1388]}
   ],
   "triggers": [
-    {"rect": [62, 65, 3, 1], "actions": [{"clear": "Glyph shown"}, {"move": [36, 63, 32]}]},
-    {"rect": [87, 76, 3, 1], "actions": [{"clear": "Glyph shown"}, {"move": [36, 88, 43]}]},
+    {"rect": [62, 65, 3, 1], "actions": [{"move": [36, 63, 32]}]},
+    {"rect": [87, 76, 3, 1], "actions": [{"move": [36, 88, 43]}]},
     {
       "rect": [93, 62, 7, 3],
       "actions": [
@@ -6063,13 +6060,6 @@
               {"set": "Lock open"},
               {"message": "A key hangs from the dead guard's belt. 'Salt road' is scratched on its tag."}
             ]
-          }
-        },
-        {
-          "when": {
-            "if": "Pens open",
-            "unless": "Glyph shown",
-            "actions": [{"set": "Glyph shown"}, {"toggle": [96, 67]}, {"unblock": [96, 66]}]
           }
         }
       ]

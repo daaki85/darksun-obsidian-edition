@@ -2962,7 +2962,7 @@
         {
           "when": {
             "if": [{"hour": [18, 6]}, "Watch paid"],
-            "unless": "Grain opened",
+            "unless": ["Grain opened", {"gone": "Store watch"}],
             "actions": [
               {
                 "when": {
@@ -3483,7 +3483,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
@@ -3513,7 +3513,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
@@ -3818,7 +3818,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},
@@ -3848,7 +3848,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32
       },
       "killed": {"actions": [{"set": "House hostile"}]},

@@ -42,7 +42,7 @@ SL_ITEM_TYPE, SL_ITEM_NAME = 0x0A, 0x12
 SL_ITEM_POWER, SL_ITEM_PLUS = 0x0F, 0x14  # (a byte, a signed byte: game.py's, which the sequel's layout rebinds)
 ITEM_TYPE, ITEM_NAME = 0x0A, 0x14
 ITEM_POWER, ITEM_PLUS = 0x10, 0x16  # (the sequel's: a word, a signed byte)
-SL_TYPE_SIZE = 20  # (an SL item type, IT1R's)
+SL_TYPE_SIZE, SL_TYPE_SLOT = 20, 9  # (an SL item type, IT1R's; where it is worn, 0 nowhere)
 ITEM_RECORD = bytes.fromhex("0000" "0000" "0f27" "0100" "0f27" "0000" "0000" "0000" "0000" "04ff" "0000" "00")
 TOME_LIKE = 31300  # (the sequel's One-use Scroll whose object record the tome's copies, its icon its own)
 ITEM_NUMBER_FIRST = 2000  # (the RDFF item records' numbers: the sequel's go to 1316)
@@ -150,8 +150,9 @@ def weapon_type(sl_type: int, types: Dict[int, int], sl_table: bytes, wotr_table
 # box). Each takes the sequel's own type of the same thing, the one its objects of that kind and power have: the
 # leather chest armour (32: the Armor +1 of Resist Cold, 833, and +3 of Free Action, 834), the leather shield (91:
 # the Shield +1 of Resist Fire, 835), the ring (45: 31205-31208), the necklace (70: 31209) and the boots (44: the
-# Ranger Boots, 1603).
-SL_WORN_TYPES = {79: 32, 82: 32, 34: 91, 76: 45, 86: 70, 105: 44}
+# Ranger Boots, 1603). And Tanelyv's chest piece (88: metal, AC 4), which SSI pairs with a Chain Armor of AC 2, the
+# sequel's metal chest type of AC 4 (83).
+SL_WORN_TYPES = {79: 32, 82: 32, 34: 91, 76: 45, 86: 70, 88: 83, 105: 44}
 
 
 def fits(sl_record: bytes, wotr_type: int, wotr_table: bytes) -> bool:
@@ -208,7 +209,7 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
     """The sequel's type for an item of Shattered Lands' type SL_TYPE the Loader makes: a type a Grey Isles layout
     made AREA's (area_types), five plain Ravager weapons the sequel's own, the mod's types its (mod_type), SL's
     weapons one of their kind and material (weapon_type, with SL_TABLE and WOTR_TABLE), Grey's Scale's arms its own
-    (ravager.GREY_ARMS_OWN), the rest TYPES' (ITEMS.BIN's), else the worn things' SL_WORN_TYPES, else a keepsake."""
+    (ravager.GREY_ARMS_OWN), the worn things of SL_WORN_TYPES theirs, the rest TYPES' (ITEMS.BIN's), else a keepsake."""
     from . import game, greyscale, ravager, ravtransfer
     if area and sl_type in area:
         return area[sl_type]
@@ -226,18 +227,20 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
         weapon = weapon_type(sl_type, types, sl_table, wotr_table)
         if weapon is not None:
             return weapon
-    return types.get(sl_type, SL_WORN_TYPES.get(sl_type, KEEPSAKE_TYPE))
+    return SL_WORN_TYPES.get(sl_type, types.get(sl_type, KEEPSAKE_TYPE))
 
 
 def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", wotr_table: bytes = b"",
-          area: Optional[Dict[int, int]] = None, area_names: Iterable[int] = ()) -> bool:
+          area: Optional[Dict[int, int]] = None, area_names: Iterable[int] = (),
+          types: Optional[Dict[int, int]] = None) -> bool:
     """Whether an earlier transfer's object OWN (in KEPT) has a type this Loader would no longer give the
     save's SL_RECORD, so it is made anew (an item of a type or name a Grey Isles layout made, AREA's types and
     AREA_NAMES' entries, always: before 2026-12-22 they crossed as nameless keepsakes, and a slot's item can
     change between starts): before 2026-11-27 the metal, obsidian and bone Ravager weapons (SL
     154-158) went across as the sequel's own type of their kind, and SL's own weapons as ITEMS.BIN's pairs'
     type, their material lost (a bone long sword an obsidian one). The mod's types are checked, and with
-    SL_TABLE and WOTR_TABLE (the two games' type tables) SL's weapons' kind and material; a save already in
+    SL_TABLE and WOTR_TABLE (the two games' type tables) SL's weapons' kind and material, and with TYPES (type_map's)
+    the types of what is worn (before 2026-12-24 Tanelyv's arm piece was leg armour); a save already in
     the sequel keeps its own item records."""
     from . import game, greyscale, ravager
     sl_type, = struct.unpack_from("<H", sl_record, SL_ITEM_TYPE)
@@ -254,6 +257,8 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
         return not same_weapon(sl_type, sl_table, kept_type, wotr_table)
     if sl_type in SL_WORN_TYPES:  # (before 2026-12-09 these were keepsakes, KEEPSAKE_TYPE: made anew)
         return kept_type == KEEPSAKE_TYPE
+    if types and sl_table[sl_type * SL_TYPE_SIZE:][SL_TYPE_SLOT:SL_TYPE_SLOT + 1].strip(b"\0"):
+        return kept_type != sequel_type(sl_type, types, sl_table, wotr_table)
     return False
 
 

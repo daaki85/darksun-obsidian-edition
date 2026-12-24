@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from dsloader import champions, dataitems, game, gff, gpl, icons, kraxis, launch, kalzith, people, worldgear
+from dsloader import champions, dataitems, game, gff, gpl, icons, kraxis, launch, kalzith, people, prepcache, worldgear
 
 
 @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")
@@ -138,6 +138,10 @@ class KraxisTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.check_start(tmp, armed=True)
             for writer in ("write_scripts", "write_region"):
+                # (a start with nothing changed writes nothing, so this one is made to build again)
+                records = prepcache._read(str(Path(tmp, "dos")))
+                del records[launch.SL_START]
+                prepcache._write(str(Path(tmp, "dos")), records)
                 with patch.object(kalzith, writer, side_effect=OSError("write failed")):
                     self.check_start(tmp)
                 self.check_start(tmp, armed=True)

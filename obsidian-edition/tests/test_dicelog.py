@@ -226,6 +226,19 @@ class AttackTests(unittest.TestCase):
         m[SHEETS + game.SHEET_RACE] = game.UNDEAD
         self.assertIn(", +1 undead at night", shot(9))
 
+    def test_spiritual_hammers_level(self):
+        """A Spiritual Hammer from 7th level: the 1 or 2 to hit the helpers add to its own +1 (SPELL_BLADES) named
+        in the THAC0 line, both games' item types; none at 6th level, nor for another weapon."""
+        from dsloader import sizes
+        for kind in (sizes.HAMMER_TYPE, sizes.RAV_HAMMER_TYPE):
+            for level, more in ((6, 0), (7, 1), (13, 2), (20, 2)):
+                log = make_game()
+                log.guest.mem[SHEETS + game.SHEET_LEVELS:SHEETS + game.SHEET_LEVELS + 3] = bytes((level, 0, 0))
+                with mock.patch.object(sizes, "HAMMER_TYPE", kind):
+                    line = log.describe(self.attack(18, 9 - more, 4, 5, kind, after_f1=10, hit_bonus=1))[1]
+                named = f", +{more} Spiritual Hammer (level {level})" if more else ""
+                self.assertEqual(line, f"    THAC0 16, +6 STR, +1 weapon{named} = {9 - more}")
+
     def test_material_penalty_rear_attack_and_miss(self):
         log = make_game()
         # base 16 - 2 (rear) - 6 (STR) = 8; wooden -3 -> 11

@@ -6216,7 +6216,7 @@
           {
             "when": {
               "if": "Pyre lit",
-              "actions": [{"message": "The pyre has burned down to ash."}],
+              "actions": [{"message": "The pyre is still burning."}],
               "else": [
                 {
                   "when": {

@@ -7313,6 +7313,7 @@
         {
           "text": "Tlotipec told me about you. Come inside. There are people you should meet.",
           "if": "Tlotipec vouches",
+          "unless": "Tlotipec dead",
           "answers": [
             {"text": "  Lead the way.", "next": "in"},
             {"text": "  Who are they?", "next": "whom"},
@@ -7458,7 +7459,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32,
         "name": "House Giant"
       }
@@ -7485,7 +7486,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32,
         "name": "House Giant"
       }
@@ -7512,7 +7513,7 @@
         "base CON": 17,
         "INT": 7,
         "base INT": 7,
-        "race": 12,
+        "race": 5,
         "class flags": 32,
         "name": "House Giant"
       }

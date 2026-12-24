@@ -12,8 +12,8 @@ RIDE = {"move": [49, 66, 49]}
 DRUID, GIANTS, RUINS, BACK = "The Druid's isle.", "The giants' isle.", "The black ruins.", "Back to the merchants' isle."
 KEYS = ["Signet given", "Relic given"]
 # Each map's rides, with what they set or clear on the way.
-RIDES = {"merchants-isle.json": ({DRUID, GIANTS, RUINS}, []), "druids-isle.json": ({GIANTS, RUINS, BACK}, [{"clear": "Gate shown"}, {"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}}]),
-         "giants-isle.json": ({DRUID, RUINS, BACK}, []), "curse-ruins.json": ({DRUID, GIANTS, BACK}, [{"clear": "Door shown"}])}
+RIDES = {"merchants-isle.json": ({DRUID, GIANTS, RUINS}, []), "druids-isle.json": ({GIANTS, RUINS, BACK}, [{"when": {"if": "Heir cured", "actions": [{"set": "Boy ashore"}]}}]),
+         "giants-isle.json": ({DRUID, RUINS, BACK}, []), "curse-ruins.json": ({DRUID, GIANTS, BACK}, [])}
 SETS = {DRUID: "Skimmer to the Druid", GIANTS: "Skimmer to the giants", RUINS: "Skimmer to the ruins"}
 NEEDS = {GIANTS: ["Flower wanted"], RUINS: KEYS}
 INSULTED, SILENT, FORGAVE, HEARD, SORRY = "Pilot insulted", "Pilot won't talk", "Pilot forgave", "Pilot heard", "We're sorry we called you a thief."

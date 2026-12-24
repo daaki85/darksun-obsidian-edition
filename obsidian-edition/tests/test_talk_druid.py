@@ -172,7 +172,7 @@ class Druid(unittest.TestCase):
             self.assertIsNone(self.ask(world, "Can you cure your son?", "Where does it grow?", *no))
             self.assertNotIn("Flower wanted", world.flags)
         self.ask(world, "Can you cure your son?", "Where does it grow?", "Find someone else to do it.", "All right, we'll go.", ACCEPT)
-        self.assertLessEqual({"Flower wanted", "Gate open", "Gate shown"}, world.flags)
+        self.assertLessEqual({"Flower wanted", "Gate open"}, world.flags)
         # The armor turned down or left lying is offered again, by every greeting after it.
         for known in ((), ("Helm asked",), ("Helm asked", "Helm made"), ("Helm asked", "Helm made", "Helm enchanted")):
             world = World({"Heir home", *known})
