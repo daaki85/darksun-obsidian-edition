@@ -357,8 +357,8 @@ What changes the chance:
   it goes by the floor under the hider: in a building it is out of the sun, in
   a roofless ruin it isn't.
 - **A lit light gives a hider away at night**: a held torch with fuel left, a
-  lantern (not one of Continual Darkness) the Eternal Light Coin or [magic gear that gives light](ITEMS.md#carried-lights) halves its bearer's hiding, under a roof
-  too (by day it makes no difference).
+  lantern (not one of Continual Darkness), the Eternal Light Coin or [magic gear that gives
+  light](ITEMS.md#carried-lights) halves its bearer's hiding, under a roof too (by day it makes no difference).
 - **Out of a fight**, Merzol, the named gladiator in the slave pens, warns
   the party off his haystack. The party's best thief (or ranger) tries to hide and then move
   silently past him first, with the same chances (at night Merzol is drowsy:
