@@ -75,6 +75,17 @@ class Laid(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, words):
                 areahouses.fitted([], name, LAND, place)
 
+    def test_a_short_wall_across_another_stays(self):
+        """#1547: both its ends are near the one wall."""
+        for wall, cross in (((20, 10, 20, 30), lambda n: (20 - n, 20, 20 + n, 20)),
+                            ((10, 20, 30, 20), lambda n: (20, 20 - n, 20, 20 + n))):
+            walls = areahouses.fitted([], "wall", LAND, wall)
+            for n in range(1, areahouses.NEAR + 1):
+                with self.subTest(wall=wall, squares=2 * n + 1):
+                    self.assertEqual(areahouses.fitted(walls, "wall", LAND, cross(n))[-1][2:], [*cross(n)])
+        walls = areahouses.fitted([], "wall", LAND, (20, 10, 20, 30))
+        self.assertEqual(areahouses.fitted(walls, "wall", LAND, (18, 20, 28, 20))[-1][2:], [20, 20, 28, 20])  # cut back
+
     def test_a_wall_is_never_lost(self):
         last = areahouses.COLS - 1
         for wall, near in ((3, 1), (last - 3, last - 1)):
@@ -123,6 +134,13 @@ class Drawn(unittest.TestCase):
                 self.assertEqual([row[:8] for row in show(9, 18)], [row[:8] for row in show(2, 2)])
                 with self.assertRaisesRegex(ValueError, "No house wall there"):
                     areawalls.draw(stock, layout, "door", [(60, 60), (62, 62)])
+                layout = areawalls.draw(stock, layout, "inner", [(70, 40), (70, 60)]).layout
+                crossed = areawalls.draw(stock, layout, "inner", [(67, 50), (73, 50)]).layout
+                before, after = (stock.build(one)[0]["GMAP", area] for one in (layout, crossed))
+                # (a wall across blocks the way with its face, below its top)
+                shut = lambda grid: [grid[areas.square(x, 51)] >= 64 for x in range(67, 74)]
+                self.assertNotEqual(shut(before), shut(after))
+                self.assertTrue(all(shut(after)))
 
 
 @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands")

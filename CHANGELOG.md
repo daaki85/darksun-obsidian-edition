@@ -66,6 +66,18 @@ music stayed calm in a fight, as the map asked for a part its song hasn't got. *
 fight that no script had given its music; now it calms down when the fight ends (`fight_music_ends`). Not needed in Wake of the Ravager:
 its music is the CD's.
 
+**The view after a fight, and a new level's hit points** (both games but where one is named, branch `claude/after-fight-view`). **Fixed: DSCLOG,
+DSCLOG2**: after a fight the view could stay where the last one had acted, or where it had been dragged, with the party off the screen, and it kept
+that distance as they walked: once the party has spread out again, the view goes to the leader if they can't be seen (Shattered Lands; Wake of the
+Ravager mostly does so by itself). In Wake of the Ravager the most hit points stood too high by a level's share (82 for 80) while a new level's
+spells and weapons were picked. With Computer Control on, a computer's turn that finds the eye or the sword on the pointer puts the walk arrow
+back; it did nothing until the player did so. An item held on the pointer stays, and the turn waits for it (Daaki's pick). **Fixed: own areas**: a
+walk trigger whose fight comes once waits for the end of a fight also when a line beside it sets the flag (no map of ours had one). **Dev**: both
+helpers changed, so Dark Sun Recompiled needs new entry lists.
+
+**A short inside wall across another stays** (area editor, branch `claude/inside-wall-crossing`). **Fixed**: an **Inside wall** of seven squares
+or fewer drawn across another wall vanished: both its ends were cut back to the wall between them (#1547).
+
 **Letters, changed items and the story cross into Wake** (Wake of the Ravager, branch `claude/carry-into-wake`). **New**: a party taken across
 brings its story: a new game keeps 47 of its deeds, and a map made for Wake can ask for one (`past`) or for an item by what it
 was in Shattered Lands (`brought`). **Fixed**: the messengers' letters couldn't be read there (an older crossing's can too, once loaded), an item a
@@ -77,6 +89,14 @@ that asks for, takes or gives Shadowseeker in a Wake of the Ravager map had one 
 on (#1533). Creatures that share a list of spells keep its number when their order in the map changes, so a save made before still finds the
 list (#1535). **Fixed: the Loader** (Shattered Lands): a villagers' script of somebody else's that ends right after the warning about the
 well is left alone; it stopped the script patches with an error (#1538).
+
+**A bed at the shaman's fire, and a golem that breaks into stone** (Shattered Lands, branch `claude/golem-rubble-shaman-fire`, the user's picks).
+**New: Grey Isles**: once the ssurran tribe trusts the party (its young brought home, its relic taken or the pact made), it can sleep eight hours at
+the shaman's fire. **Changed: City of Draj**: the obsidian golem falls to a heap of black stone that holds its heart, and no longer leaves the
+game's red body (object 4231, `champions.RUBBLE`; DSCLOG names it, and it goes with the bodies as the party leaves). **Fixed: City of Draj**: the
+Jaguar Warriors who step in front of the party say so once, not again in the middle of the fight, and the golem fights even if a spell's
+cloud hid it from the party as it came. **Fixed: the Loader**: the item watch no
+longer reports an item gone while the game frees the area just left.
 
 **Both games played through before 2.22.0** (both games but where one is named, branches `claude/playthrough-fixes` and
 `claude/playthrough-round-two`; the first part is pull request #1536). **Fixed: the Loader**: a person gone from the map kept a record whose
@@ -93,6 +113,8 @@ warehouse laid mirrored keeps its parts in order. **Dev**: five play logs, and t
 a preserver's first spells, what Draj's people carry, the way through the Isles and Draj after the reshaped talks, and other facts put right; twelve changes
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps
 have a heading of their own in the playtest guide.
+After the last fixes: the crossing into Wake, scenery laid in parts and a quest of one step described, and six pictures of the Isles
+and Draj retaken on the new ground.
 
 **No straight-cut rock or sand on the new maps** (Shattered Lands, branch `claude/isles-ground-edges`, the user's ask). **Fixed: the game**:
 on seven Grey Isles maps and in Draj's market, rock and ground ended in straight lines where the game's own maps end them ragged. The Cliff's coast

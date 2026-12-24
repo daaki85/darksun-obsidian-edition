@@ -6245,7 +6245,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Then the tribe owes you. You are welcome at my fire.",
+          "text": "Then the tribe owes you. Eat with us, and sleep by my fire.",
           "answers": [{"text": "  Who leads the tribe?", "next": 9, "unless": "Dirssa unmasked"}, {"text": "Goodbye."}]
         },
         {
@@ -6511,6 +6511,35 @@
         }
       ],
       "caught": {"actions": [{"say": "I watch this lane all night, unscaled. I see your hand!"}]}
+    },
+    {
+      "at": [1320, 760, {"art": "grey-isles/lit-fire-pit"}],
+      "switch": {
+        "actions": [
+          {
+            "when": {
+              "if": "Village roused",
+              "actions": [{"message": "You can't rest here, after what you did to the tribe."}],
+              "else": [
+                {
+                  "when": {
+                    "unless": ["Young home", "Relic given", "Pact"],
+                    "actions": [{"message": "This is the shaman's fire. She hasn't asked you to stay the night."}],
+                    "else": [
+                      {
+                        "when": {
+                          "ask": "The stones around the fire are warm. Do you sleep here?",
+                          "actions": [{"rest": true}]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
     },
     {
       "at": [1328, 768, {"art": "grey-isles/warrior", "base": 84, "stats": {"name": "Ssurran"}}],

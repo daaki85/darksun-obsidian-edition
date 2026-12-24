@@ -297,6 +297,8 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** A **thri-kreen**'s claws and bite crushed, so some creatures were safe from it; the **fire elementals**' resistances were the wrong way round.
 - **[Fixed]** Monsters' **walls** came out a single point; an **arrow** counted as from behind by the target's facing, at any distance.
 - **[Fixed]** **Random monsters** came in numbers from the wrong monster; a fight's **music** took the wrong level, and could go on after the fight.
+- **[Fixed]** With **Computer Control** on, a turn stood still while the eye or the sword was on the pointer. Now the walk arrow comes back by itself.
+- **[Fixed]** After a fight the view could stay away from the party; now it goes back to the leader.
 - **[Fixed]** A **halfling** never got its +1 to hit with a sling, and has it now with a sling or a staff sling (no other weapon); a monster could get a **thri-kreen's paralysing bite** by chance, and a thri-kreen monster might not.
 - **[Fixed]** A last foe killed by a **weapon that casts a spell** (the Obsidian Chatkcha +1's Produce Fire) counted for no quest, and gave its experience twice.
 - **[Fixed]** Seven spells set off at once, as from a Fireball on seven wearers of **Cloak of Fear**, froze the fight (found by ElWardoLoco).
