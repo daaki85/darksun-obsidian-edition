@@ -183,9 +183,9 @@ def spell_map(sl_resources: Chunks, sequel_names: List[str]) -> Dict[int, int]:
 
 
 def is_own(obj: int) -> bool:
-    """One of the Loader's own objects (ravitems: OWN_HIGH on, below SL_HIGH, and the letters')."""
-    from .ravitems import FRUIT, OWN_HIGH, PAPERS, SL_HIGH
-    return OWN_HIGH <= obj < SL_HIGH or obj in PAPERS.values() or obj in FRUIT.values()
+    """One of the Loader's own objects (ravitems: OWN_HIGH on, below SL_HIGH, the letters', the fruit's and KNOWN's)."""
+    from .ravitems import FRUIT, KNOWN, OWN_HIGH, PAPERS, SL_HIGH
+    return OWN_HIGH <= obj < SL_HIGH or obj in PAPERS.values() or obj in FRUIT.values() or obj in KNOWN.values()
 
 
 # Shattered Lands' item powers that raise an ability score (STR, DEX, CON, INT, WIS, CHA by the item's +0Eh:
@@ -388,7 +388,8 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
         power = item_spell(rec, sequel.spells)
         struct.pack_into("<H", out, ITEM_POWER, power)
         from .spellarrows import ARROW_NAMES
-        if struct.unpack_from("<H", rec, SL_ITEM_NAME)[0] not in ARROW_NAMES:  # (spell arrows keep their count there)
+        # (where Shattered Lands' item has no power it has its count there, arrows' a stack's, spell arrows' too)
+        if struct.unpack_from("<H", rec, SL_ITEM_NAME)[0] not in ARROW_NAMES and rec[SL_ITEM_SPELL]:
             struct.pack_into("<H", out, ITEM_SPELL_SHOWN, power)
     if sequel.loader and struct.unpack_from("<H", out, SL_TYPE)[0] == NECKLACE:
         struct.pack_into("<H", out, ITEM_SPELL_SHOWN, 0)  # (a spell there: that many necklaces, each at its price)

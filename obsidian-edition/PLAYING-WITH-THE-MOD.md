@@ -486,6 +486,8 @@ light counts from there. With **Day and night** on
   Eternal Light Coin at the neck 60, in blue-white. A Lantern of Continual Light shines as far as the coin, and a
   Lantern of Continual Darkness darkens as much, by day too ([what it does in a fight](PLAYER-GUIDE.md#magical-darkness)).
   One magic sword, Moonlight, shines as far as the coin while it is in its owner's hand.
+  Weapons of fire (Dark Flame, the Searing Blade, the Flame Blade spell's blade) light as far as a torch, and a few
+  other pieces shine too: [all of them](ITEMS.md#carried-lights) (spoilers).
   The widest a character wears lights the map, and it moves with them.
   A held torch burns for an hour of game time, and a completed rest refills it; the lanterns and the
   coin never run out. Where to find them, their fuel and the lantern square: [carried

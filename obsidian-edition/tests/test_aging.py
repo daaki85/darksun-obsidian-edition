@@ -5,6 +5,7 @@ import random
 import struct
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -92,14 +93,13 @@ class PartyTests(unittest.TestCase):
 
     def test_give_ages_once(self):
         """A starting age for the member with none, Table 7's dice rolled, the roll kept on the sheet
-        (its true age: start_age) and in the line; then none again."""
-        lines = aging.give_ages(self.g, random.Random(5))
-        self.assertEqual(len(lines), 1)
+        (its true age: start_age), without a line (Daaki's pick, 2026-12-24); then left as it is."""
+        self.assertEqual(aging.give_ages(self.g, random.Random(5)), [])
         age = aging.age_of(self.g.sheet(0))
         self.assertTrue(16 <= age <= 23)
         self.assertEqual((game.sheet_roll(self.g.sheet(0)), aging.start_age(self.g.sheet(0), "Dag")), (age - 16, age))
-        self.assertIn(f"Dag is {age} (a human: 15 + 1d8 = [{age - 15}]); middle-aged at 40.", lines)
-        self.assertEqual(aging.give_ages(self.g), [])
+        self.assertEqual(aging.give_ages(self.g, random.Random(6)), [])
+        self.assertEqual(aging.age_of(self.g.sheet(0)), age)
 
     def test_the_same_age_at_every_load(self):
         """With no dice given, the roll is seeded by the member's name, race and scores
@@ -108,12 +108,11 @@ class PartyTests(unittest.TestCase):
         Ar'Anda 24, 22, 20); other scores, as another party's like-named member, may give another."""
         slots = slice(SHEETS + game.SPEC_SLOTS, SHEETS + game.SPEC_SLOTS + 4)
         blank = bytes(self.m[slots])
-        first = aging.give_ages(self.g)
+        aging.give_ages(self.g)
         age = aging.age_of(self.g.sheet(0))
-        self.assertEqual(len(first), 1)
         for _ in range(3):
             self.m[slots] = blank  # (loaded again: no age)
-            self.assertEqual(aging.give_ages(self.g), first)
+            aging.give_ages(self.g)
             self.assertEqual(aging.age_of(self.g.sheet(0)), age)
         ages = set()
         for scores in range(3, 19):
@@ -139,7 +138,8 @@ class PartyTests(unittest.TestCase):
         self.assertIsNone(aging.age_of(self.g.sheet(0)))
         self.m[DS * 16 + game.CREATION_CREATURE_PTR:DS * 16 + game.CREATION_CREATURE_PTR + 4] = far(CREATURES)
         self.assertFalse(self.g.creating())  # (the screen left: the pointers stay, apart)
-        self.assertEqual(len(aging.give_ages(self.g, random.Random(5))), 1)
+        aging.give_ages(self.g, random.Random(5))
+        self.assertIsNotNone(aging.age_of(self.g.sheet(0)))
 
     def test_the_made_characters_age_as_the_screen_rolled(self):
         """DONE (gd.making, the sheet index): the age DSCLOG put in the sheet (AGE_PUT, the
@@ -153,6 +153,17 @@ class PartyTests(unittest.TestCase):
         self.assertEqual(aging.give_ages(self.g), [])  # (once)
         self.g.making = index + 1  # (another sheet's: not this member)
         self.assertEqual(aging.made_age(self.g), [])
+
+    def test_the_log_tells_a_made_characters_age_alone(self):
+        """The dice log's pass: nothing of the age it gives, and the line of one DONE just made."""
+        out = []
+        with mock.patch.object(self.log, "_items_still", return_value=True):
+            self.log._new_gear(out)
+            self.assertIsNotNone(aging.age_of(self.g.sheet(0)))
+            self.assertFalse([line for line in out if line.startswith("Dag is ")], out)
+            self.g.making = struct.unpack_from("<H", self.m, CREATURES + game.CREATURE_SHEET_INDEX)[0]
+            self.log._new_gear(out)
+        self.assertEqual(len([line for line in out if "as the creation screen rolled" in line]), 1, out)
 
     def test_an_age_from_before_keeps_its_start(self):
         """A member given an age before the roll was kept (2.13's layout): its age as it is, its
