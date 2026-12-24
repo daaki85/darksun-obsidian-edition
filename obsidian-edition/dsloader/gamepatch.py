@@ -370,6 +370,21 @@ RECORDS_TABLE = ((0x680FA, 0x96), (0x6813B, 0x96), (0x6814D, 0x86), (0x68198, 0x
 RECORDS_MOST = 120
 
 
+def menu_places(offset: int, segment: bytes) -> "Patch":
+    """The talk menu's store of a line's place in the script, at OFFSET, left out past the table's 12 words
+    (the patch's comment in PATCHES); SEGMENT is the word of the scripts' data segment, relocated by DOS and
+    so left where it stands. The place is in ax and the line's number at [bp-1]; both are read again after."""
+    return Patch("menu_places", offset,
+                 bytes.fromhex("508a46ff98d1e0ba") + segment + bytes.fromhex("8bd88ec2582689877d02"),
+                 bytes.fromhex("0fb65eff"      # movzx bx,byte [bp-1]
+                               "80fb0c"        # cmp bl,12
+                               "68") + segment  # push the segment
+                 + bytes.fromhex("07"          # pop es
+                                 "7307"        # jnb the end (the flags are the compare's still)
+                                 "01db"        # add bx,bx
+                                 "2689877d02"))  # mov es:[bx+27Dh],ax
+
+
 def new_as_okay(offset: int, jump: int, test: bytes = OKAY_TEST) -> "Patch":
     """A test for Okay (TEST then the jump JUMP at OFFSET) that takes New as Okay too: its jump made jbe or ja."""
     return Patch(f"new_okay_{offset:x}", offset, test + bytes((jump,)), test + bytes((OKAY_JUMPS[jump],)))
@@ -766,6 +781,15 @@ PATCHES = (
     # does both and sets the paging to 0 with them (ax is loaded again at once)
     Patch("menu_page", 0x7D4FF, bytes.fromhex("c6060a1fffc606025500"),
           bytes.fromhex("b8ff00a30a1f88260255")),
+    # ... and a talk's menu of 14 lines or more wrote over the scripts' own return places: the menu command
+    # (CB5Bh) keeps each line's place in the script in a table of 12 words (selector 2C0h:27Dh), and the
+    # places the running scripts go back to are the words after it (295h, one a depth). The 14th line was
+    # written over the outermost script's, the next over the one below's, so the talk went astray when it
+    # came back there, or at once when its own was hit (Alagorn's list of magic weapons, with enough of them in
+    # the packs). The window shows and answers ten lines at most, so a line past the 12th needs no place:
+    # it isn't written now. The segment's word (CBA2h, relocated) stays where it was
+    # (ElWardoLoco found it, 2026-12-24)
+    menu_places(0xCB9A, bytes.fromhex("8137")),
     # ... and an archer's pointer showed "can't shoot" (ICON 6006) after a shot that killed, with
     # shots left: the weapon attack routine (5883Ah) counts a combatant's attacks this round in a
     # byte (+181h of the round's tables, 37BDh) and makes it 63h (99) once all are made, and lets
