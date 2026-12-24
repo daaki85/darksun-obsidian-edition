@@ -194,12 +194,17 @@ SL_SCORE_POWERS, WOTR_SCORE_POWER = range(250, 256), 0x140
 # the sequel's Helm +1 of STR +1 (844, its plus the save's: none) and its Belt of STR 24 (836), the save's +0Eh
 # kept (ITEM_RUNS), as Shattered Lands has them (the user's, 2026-11-28: both games alike).
 # ITEMS.BIN gives the Helm of Contemplation (its power 7, its type a helm) a Brigandine Armor chest piece (811): the
-# sequel's Helm of the same power is 837.
-PAIR_FIXES = {1519: 844, 30017: 836, 30019: 837}
+# sequel's Helm of the same power is 837. And the pairs that aren't the item (2026-12-24): the plain Shield an Armor of
+# Resist Cold (833: the sequel's Shield is 840), the brigandine leg piece a Chest (2210: 821), Tanelyv's arm piece
+# leg armour and the leg piece arm armour (824 and 819, here the other way round), Koeatl's Cloak a Robe (1612: the
+# Cloak 1615, see PAIR_DROPS), the Silk Armor bone brigandine, which fewer classes wear (811: 810, of its AC and
+# classes).
+PAIR_FIXES = {1020: 840, 1064: 821, 1362: 819, 1363: 824, 1519: 844, 1600: 1615, 2008: 810, 30017: 836, 30019: 837}
 # SSI's pairs the Loader makes an object of its own for instead (as for an item the sequel lacks), so the item
 # keeps its own picture and shine (2026-11-29): Soulcrusher, which ITEMS.BIN gives the sequel's Axe +1, as it
-# does Shattered Lands' Axe +1 (one picture can't shine in both their colours); and see loader_pairs.
-PAIR_DROPS = frozenset((1607,))
+# does Shattered Lands' Axe +1 (one picture can't shine in both their colours); Koeatl's Cloak and Tanelyv's chest
+# piece (AC 4, SSI's pair a plain Chain Armor of AC 2; ravitems.SL_WORN_TYPES), their names too; and see loader_pairs.
+PAIR_DROPS = frozenset((1600, 1607, 2004))
 
 
 def item_spell(rec: bytes, spells: Mapping[int, int]) -> int:
@@ -824,7 +829,8 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     # a stale one is made anew too)
     old_pairs = {sl: ravitems.own_object(sl) for sl, rec in need.items()
                  if all((kind, ravitems.own_object(sl) or -1) in kept for kind in ravitems.OBJECT_KINDS)
-                 and not ravitems.stale(kept, ravitems.own_object(sl), rec, sl_table, table, area, area_names)}
+                 and not ravitems.stale(kept, ravitems.own_object(sl), rec, sl_table, table, area, area_names,
+                                        types)}
     need = {sl: rec for sl, rec in need.items() if sl not in old_pairs}
     failed: List[Tuple[int, str]] = []
     pairs = dict(old_pairs)
