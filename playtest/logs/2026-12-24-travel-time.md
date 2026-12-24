@@ -19,3 +19,15 @@ Ravager from `ravager-roost`), the jumps by `startat.py`, the clock read by `clo
 - 16:44 Volcano 1's ring: its own script, a rest of no hours, no line about hours.
 - 16:47 Area 51's ring: the menu, until dusk: 18:00. FAULT: "The party rested 9 hours." after it (left over from the volcano's rest
   of no hours). Fixed: only a jump of the clock right after a rest counts, and a wait or trip ends the watch.
+
+## A wait of eight hours or more is a rest (17:05 to 17:15)
+
+- FAULT, found by reading: the wait's way out of the rest was counted from past the site's NOPs, but a site's way back is the
+  byte past its INT and number. The wait came out two bytes early, in the middle of an instruction. Right now in both helpers.
+- 17:06 Shattered Lands, the pens' ring, 08:21 until dusk: the cures, "THE PARTY RESTS", each member's 8 hours, then "The party
+  waited 10 hours, until dusk, and rested."; the clock on 18:00. Then four hours from the submenu: 22:00, one line, nobody healed.
+- 17:12 Wake, area 51's ring, 10:00 until dawn: one rest's healing and "The party waited 20 hours, until dawn, and rested.",
+  06:00. Then four hours: only the clock, and Gerakis's own regeneration (CON 22).
+- 17:14 Shattered Lands with `travel_time` off: 41 to 38 to 10 took no time and gave no line; on again, 2 hours each.
+- LESSON: the test suite opens its Loader and editor windows on `$DISPLAY`. On the game's display they cover it (a black grab, and
+  the clicks go to them): run the suite with a display of its own.

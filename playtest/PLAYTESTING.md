@@ -922,6 +922,8 @@ who stands there, the ground and the doors.
   doesn't show whether a wall stops anyone. On 2026-12-22 the party walked out through a south wall that looked right.
   A click a square or so from the party's own feet shows the no-entry ring on open floor too.
   [Walls and scatter](logs/2026-12-22-walls-and-scatter.md)
+- **Never run the test suite on the game's display**: its Loader and editor windows cover the game, which then grabs black and
+  loses its clicks (2026-12-24). Give the suite an Xvfb of its own (`Xvfb :60 &`, `DISPLAY=:60`).
 - **A black window with the game's numbers still readable**: `ps -o stat -p PID`. `T` means that DOSBox is stopped.
   `kill -CONT` starts it, but the picture stayed black (once, 2026-12-22, cause not found): start again.
 - **Someone a script places, for a test** ([the lanterns](logs/2026-12-22-continual-lanterns.md)): `startat.py --run HEX`
