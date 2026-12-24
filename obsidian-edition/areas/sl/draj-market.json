@@ -3043,6 +3043,7 @@
     "Fruit roll": {"number": 219, "bit": 2},
     "Cloak roll": {"number": 219, "bit": 3},
     "Tavern roll": {"number": 219, "bit": 4},
+    "Night rolled": {"number": 219, "bit": 10},
     "Captives hurt": {"number": 219, "bit": 5},
     "Pen folk hurt": {"number": 219, "bit": 6},
     "Cell folk hurt": {"number": 219, "bit": 7},
@@ -6559,6 +6560,23 @@
       "unless": "Cuetzal dead"
     }
   ],
+  "dusk": {
+    "flag": "Night rolled",
+    "night": {"hour": [18, 6]},
+    "lanes": [
+      [30, 12, 1, 3],
+      [4, 16, 3, 1],
+      [22, 44, 5, 1],
+      [40, 57, 1, 4],
+      [40, 87, 1, 7],
+      [36, 24, 29, 1],
+      [110, 12, 1, 3],
+      [123, 20, 1, 1],
+      [110, 49, 1, 4],
+      [80, 23, 1, 8],
+      [110, 90, 1, 4]
+    ]
+  },
   "external": [
     "Alliance gone",
     "Cages roll",

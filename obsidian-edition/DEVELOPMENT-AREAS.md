@@ -506,6 +506,14 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   puts Hadra by Toma on every visit once she knows where he is. The group
   can be the game's own creatures as well as the new figures. `"group":["Traders","Folk"]` brings
   several groups in by one flag and one roll.
+* The game places people only when the party walks onto a map, so night falling or day breaking with the party
+  still there changes nobody by itself. `"dusk":{"flag":"Night rolled","night":"Night","lanes":[[36,37,72,1],...]}`
+  rolls every such encounter that has an `if` or `unless` again at the party's next step on one of the lanes
+  (walk-in strips), out of a fight: the night's people come and the day's go. FLAG, a free bit, keeps which half
+  of the day the map was last rolled for (arrival sets it); NIGHT is the test, a flag or `{"hour":[18,6]}`. Put
+  the lanes where the party passes but none of those people can be seen from them (12 squares across or 9 down,
+  `tests/test_dusk.py`), and apart from other triggers. The tribe's village and Draj's market have them (Codex's
+  issue 1512). Someone killed comes back at the next turn of the day, as on the next visit.
 * On the game's own maps an `"every"` encounter is tried each time the map's script runs, and its visit flag stays
   untouched: the game's own ways out never clear it. (A saved game doesn't run that script when it loads.)
 * For scripted exits use
@@ -645,7 +653,8 @@ hard the fights are.
   `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother.
 - **After the war.** Saved number 138 opens it: `if` on the sewers' trigger, `shifts` for the old pens' people, and `hooks` on GPL 2
   and 3 (the arena) and 137 (the pens).
-- **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival.
+- **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival,
+  and `dusk` lanes change them over when the hour turns with the party in the market.
 - **Its items**: seven from the pyramid and the smith, and four that the market sells
   ([the list](areas/sl/DRAJ.md#the-new-things)). Moonlight is an item type of its own (`moonlight.py`): the Loader keeps the
   hour's plus in its item records and the hour's dice in its type's record, so the game's own item box, rolls and log have them,
@@ -1576,7 +1585,10 @@ it in combat. One that asks the player something (`when ask`, at any
 depth) or rests does nothing at all while a fight is on, and works again
 once it is over: the builder puts the games' own test (variable 89h, 32)
 round the whole script (`Story.walk`), as Wake's GPL 4 has it at 109h.
-Everything else runs, so a trigger can start or join a fight. For words that belong after a fight (the Isles' dying
+So does one that starts a fight only once (an `ambush`, a reveal, or a `fight` with a `set` beside it): run in
+a fight it spent its flag and placed its foes mid-fight (the Isles' dock raid crossed while the masks fought,
+Codex's issue 1515). Everything else runs, so a trigger can bring people already there into a fight (Draj's villa
+door guards, tested by `gone`, come again at the next step). For words that belong after a fight (the Isles' dying
 raider), test `dead` for the group as well, and put the rectangle behind
 the party, where it walks only once the fight is over.
 
