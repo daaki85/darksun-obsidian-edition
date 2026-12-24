@@ -79,9 +79,12 @@ class TextTests(unittest.TestCase):
         def talks(lines, state):
             """Every end state of one talk: the game's greeting, then each choice of reply."""
             start = next(i for i in areastory.greetings(lines) if holds(lines[i - 1], state))
-            pending, ends = [(start, state)], []
+            pending, ends, said = [(start, state)], [], set()
             while pending:
                 i, state = pending.pop()
+                if (i, key(state)) in said:  # (her questions lead back to one another)
+                    continue
+                said.add((i, key(state)))
                 line = lines[i - 1]
                 if not holds(line, state):  # A line's own test also guards a reply's next line.
                     ends.append(state)
@@ -127,19 +130,28 @@ class TextTests(unittest.TestCase):
         hadra, = [a for a in sands["actors"] if isinstance(a["at"][2], dict) and a["at"][2].get("stats", {}).get("name") == "Hadra"]
         talk = hadra["talk"]
         handover = [line for line in talk if {"set": "Told Hadra"} in line.get("actions", [])]
-        self.assertEqual(len(handover), 2)  # (Toma bitten, or already cured: issue 1459)
+        self.assertEqual([{"money": 300} in line["actions"] for line in handover], [True, False])  # (her money taken, or not)
         for line in handover:
             self.assertEqual(line["actions"][-1], {"leave": True})
             self.assertIn({"take": {"item": "toma-tally"}}, line["actions"])
+            self.assertIn({"xp": 1500}, line["actions"])
         self.assertIn({"leave": True}, talk[0]["actions"])  # Her greeting once told, if she is still there.
-        for line in talk:  # Each offer of the cord leads to the handover for the brother it speaks of.
+        cord = next(line for line in talk if line["text"].startswith("His tally cord!"))
+        for line in talk:  # Each offer of the cord leads to it, and it to where he is and how (issue 1459).
             for answer in line.get("answers", []):
-                if "at the cliff" in answer["text"]:
-                    self.assertIs(talk[answer["next"] - 1], handover["he's well" in answer["text"]])
+                if "sent you this" in answer["text"]:
+                    self.assertIs(talk[answer["next"] - 1], cord)
+        self.assertEqual([(a["text"].strip(), a.get("if"), a.get("unless")) for a in cord["answers"]],
+                         [("At the cliff. He says to stay away.", None, ["Toma cured", "Toma dead"]),
+                          ("At the cliff, and he's hurt.", None, ["Toma cured", "Toma dead"]),
+                          ("At the cliff, and he's well.", "Toma cured", "Toma dead"),
+                          ("At the cliff. Go and see for yourself.", None, "Toma dead"),
+                          ("He's dead. We're sorry.", "Toma dead", None),
+                          ("He's dead. What's the cord worth to you?", "Toma dead", None), ("Goodbye.", None, None)])
         cliff = json.loads((STAGED / "cliff.json").read_bytes())
         sister, = cliff["encounter"]
-        self.assertEqual((sister["group"], sister["if"], sister["chance"]), ("Sister", "Cord given", 100))
-        self.assertEqual(sister["unless"], {"has": {"item": "toma-tally"}})
+        self.assertEqual((sister["group"], sister["if"], sister["chance"]), ("Sister", "Told Hadra", 100))
+        self.assertEqual(sister["unless"], "Toma dead")  # (not the cord gone from the packs: issue 1488)
         here = [a for a in cliff["actors"] if a.get("group") == "Sister"]
         self.assertEqual([a["mood"] for a in here], ["talk"])
 

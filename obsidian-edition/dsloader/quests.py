@@ -78,6 +78,7 @@ class Quest(NamedTuple):
     confidence: str = HIGH
     sites: Tuple[Tuple[int, int], ...] = ()  # the rewards it was read from: (GPL script, offset)
     ours: bool = False  # the Loader's own content (its flags: DEVELOPMENT.md's The Loader's game flags)
+    turns: Tuple[Tuple[Cond, str], ...] = ()  # its other ends: the first whose condition holds is shown for `ended`
 
 
 ARENA, PENS, SEWERS = "The arena", "The slave pens", "The sewers of Draj"
@@ -273,7 +274,10 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("isles-toma", "Hadra's brother", ISLES_ROAD,
           "Toma is alive. Hadra has his tally cord, and she has gone to him at the cliff.",
           "Hadra's brother Toma took a skimmer across the silt and hasn't come back.",
-          given=(B(151, 2), B(150, 1)), done=(B(151, 3),), steps=(B(150, 1),), ours=True),
+          given=(B(151, 2), B(150, 1)), done=(B(151, 3), B(151, 9), B(151, 10)), steps=(B(150, 1),), ours=True,
+          turns=((B(151, 9), "Toma is dead. You brought Hadra his tally cord."),
+                 (B(151, 10), "Toma is dead at the cliff. Hadra won't believe it."),
+                 (B(150, 4), "Hadra reached Toma at the cliff, but he was killed there."))),
     # ---- the City of Draj, after the war is won (its layouts name the bits: tests/test_quests.py) ----
     Quest("draj-ylakez", "Ylakez's messenger", DRAJ,
           "You found Ylakez with the weavers in Draj's market.",
@@ -511,10 +515,18 @@ def progress(quest: Quest, state: Optional[State]) -> str:
     return f"{sum(state.holds(c) for c in quest.steps)} of {len(quest.steps)}"
 
 
+def _as_ended(quest: Quest, state: Optional[State]) -> Quest:
+    """QUEST with the end it came to in STATE."""
+    for condition, text in quest.turns if state is not None else ():
+        if state.holds(condition):
+            return quest._replace(ended=text)
+    return quest
+
+
 def listing(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = (),
             game: Optional[str] = None) -> Tuple[List[Quest], List[Quest]]:
     """(the open quests, the finished ones) of GAME's table (table), each in the table's order."""
-    found = [(quest, status(quest, state, rewards)) for quest in table(game)]
+    found = [(_as_ended(quest, state), status(quest, state, rewards)) for quest in table(game)]
     return [q for q, s in found if s == OPEN], [q for q, s in found if s == FINISHED]
 
 
