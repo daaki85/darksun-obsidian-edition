@@ -85,3 +85,8 @@ Quick saves kept as /tmp/play/C/r3-*.SAV: obelisk lit (3), bowl broken and queen
 - 15:56 Quick save and load with the heap: still there. Out by the pyramid's gate on foot (Yes), into the market, back in by the gate: the heap and all bodies gone.
 - 16:02 r5-maxt with flags Basin done/broken set by hand and the plague lying there: the step brings the golem and two Elite Guards and the fight STARTS (the first state read said fight_on 0, a few seconds later 1). Healed by healparty.py, Computer Control: won, golem dead, heap named 'Rock' (usable.py), heart in it.
 - Unit-tested, not played: the Jaguar Warriors' line said once (flags 219 bits 11 to 13).
+- 16:10 The golem without a fight, on the older save (bowl whole, basin flags set by hand, the Insect Plague between the stair and the
+  party): golem and two guards stand there, `fight_on 0` after two more steps. Cause, read in DSUN.EXE: command 35h (5DF:152Bh) starts a fight only
+  if somebody of the party's side has a foe within 24 squares **in sight** (the overlay's 281Fh, the sight test 20:0A4h), and a cloud blocks sight.
+- 16:16 Repaired in the map (each step in the garden calls the fight again while the golem stands there): the same save and steps, and the
+  fight is on at the next step, the golem struck in the plague.

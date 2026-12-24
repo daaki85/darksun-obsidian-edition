@@ -86,7 +86,8 @@ well is left alone; it stopped the script patches with an error (#1538).
 **New: Grey Isles**: once the ssurran tribe trusts the party (its young brought home, its relic taken or the pact made), it can sleep eight hours at
 the shaman's fire. **Changed: City of Draj**: the obsidian golem falls to a heap of black stone that holds its heart, and no longer leaves the
 game's red body (object 4231, `champions.RUBBLE`; DSCLOG names it, and it goes with the bodies as the party leaves). **Fixed: City of Draj**: the
-Jaguar Warriors who step in front of the party say so once, not again in the middle of the fight. **Fixed: the Loader**: the item watch no
+Jaguar Warriors who step in front of the party say so once, not again in the middle of the fight, and the golem fights even if a spell's
+cloud hid it from the party as it came. **Fixed: the Loader**: the item watch no
 longer reports an item gone while the game frees the area just left.
 
 **Both games played through before 2.22.0** (both games but where one is named, branches `claude/playthrough-fixes` and
