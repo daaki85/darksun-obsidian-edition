@@ -5381,7 +5381,8 @@ BODY_RET    equ 0x2754                  ; (the dead body's)
 DEAD_BODY   equ 1101                    ; (the game's Dead Body)
 KREEN_BODY  equ 2666                    ; (champions.BODY)
 RUBBLE      equ 4231                    ; (champions.RUBBLE)
-GOLEM_KIND  equ 23                      ; (a sheet's monster kind, +16h: the golems', Draj's alone)
+CREATURE_KIND equ 0x16                  ; (a creature record's monster kind)
+GOLEM_KIND  equ 23                      ; (the golems', Draj's alone)
 MAP_OBJECT  equ 0x66AE                  ; (a map object's object number: DS:66AEh + 32 each)
 BLAST_RET   equ 0x0B69                  ; (Psionic Blast's)
 KO_RET      equ 0x194D                  ; (the death test's)
@@ -31679,14 +31680,23 @@ aoo_square_t:
         pop dx
         pop bx
         ret
-body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the object sheet ES:BX leaves, dead
-        mov ax, KREEN_BODY
+body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the object map object AX, sheet ES:BX, leaves, dead
         cmp byte [es:bx + 0x18], THRI_KREEN_RACE
-        je .out
+        je .kreen
+        mov bx, ds                      ; (its creature's record: THING_SHEET's way, which this segment can't call)
+        add bx, THINGS_SEG
+        mov es, bx
+        imul bx, ax, 3
+        mov ax, [es:bx + THINGS + 1]
+        les bx, [CREATURES]
+        imul ax, ax, CREATURE_SIZE
+        add bx, ax
+        cmp byte [es:bx + CREATURE_KIND], GOLEM_KIND
         mov ax, RUBBLE
-        cmp byte [es:bx + 0x16], GOLEM_KIND
         je .out
         mov ax, DEAD_BODY
+        retf
+.kreen: mov ax, KREEN_BODY
 .out:   retf
 class_share_far:                  ; (CLASS_SHARE, through TAIL_GO)
         call class_share_t
