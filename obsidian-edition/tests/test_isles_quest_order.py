@@ -142,6 +142,7 @@ class Order(unittest.TestCase):
         tunnel = layout("collapsed-tunnel.json")
         watcher = tunnel["actors"][0]["talk"]
         self.assertEqual(tunnel["shared"]["Toma cured"], "druids-isle.json")
+        self.assertIn("druids-isle.json", tunnel["requires"])  # (else the Loader leaves every Isles map out)
         ask = "Someone's been bitten. Can you help?"
         for cured in (False, True):
             with self.subTest(cured=cured):
