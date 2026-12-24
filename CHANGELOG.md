@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The new people and creatures on the creatures' page** (Shattered Lands, branch `claude/creatures-isles-draj`). **Docs**:
+the [creatures' page](obsidian-edition/CREATURES.md) has tables for [the Grey Isles](obsidian-edition/CREATURES.md#the-grey-isles)
+and [the City of Draj](obsidian-edition/CREATURES.md#the-city-of-draj): each one's figure, size and what they carry at any point
+of the story, and what they give the party. **Dev**: they are made from the layouts, and `tests/test_doccarried.py` compares them.
+
 **What each creature carries** (both games, branch `claude/creatures-carried-items`, the user's ask). **Docs**: the
 [creatures' page](obsidian-edition/CREATURES.md) has a **Carries** column: what each person and creature has in a new game with the mod, or a
 merchant sells. **Dev**: `doccarried.py` reads it from the copies a start makes, and `test_doccarried.py` fails when somebody's pack changes and
