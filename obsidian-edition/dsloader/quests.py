@@ -78,10 +78,12 @@ class Quest(NamedTuple):
     confidence: str = HIGH
     sites: Tuple[Tuple[int, int], ...] = ()  # the rewards it was read from: (GPL script, offset)
     ours: bool = False  # the Loader's own content (its flags: DEVELOPMENT.md's The Loader's game flags)
-    turns: Tuple[Tuple[Cond, str], ...] = ()  # once finished: the first whose condition holds is shown for `ended`
-    # What else finishes it, each (condition, what is shown then): the first that holds, and only while no done
-    # condition does. A quest whose giver or whose subject was killed ends so, and says what became of it.
+    # Other ways it can end, each (condition, what is shown then): the first that holds, when no done condition
+    # does. A quest whose giver or whose subject was killed ends so, and says what became of it.
     ends: Tuple[Tuple[Cond, str], ...] = ()
+    # The ways a done quest can turn out, each (condition, what is shown then): the first that holds is shown
+    # for `ended` (one of its done conditions, or a fact that changes it after).
+    turns: Tuple[Tuple[Cond, str], ...] = ()
 
 
 ARENA, PENS, SEWERS = "The arena", "The slave pens", "The sewers of Draj"
@@ -523,7 +525,7 @@ def _ending(quest: Quest, state: Optional[State]) -> Optional[str]:
 
 def ended(quest: Quest, state: Optional[State]) -> str:
     """What a finished quest shows: its ending, or the other ending that finished it."""
-    return _ending(quest, state) or quest.ended
+    return _as_ended(quest, state).ended
 
 
 def status(quest: Quest, state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = ()) -> Optional[str]:
@@ -549,7 +551,8 @@ def _as_ended(quest: Quest, state: Optional[State]) -> Quest:
     for condition, text in quest.turns if state is not None else ():
         if state.holds(condition):
             return quest._replace(ended=text)
-    return quest
+    other = _ending(quest, state)
+    return quest._replace(ended=other) if other else quest
 
 
 def listing(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = (),

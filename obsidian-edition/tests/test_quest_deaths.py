@@ -24,7 +24,8 @@ LAYOUTS = Path(__file__).resolve().parents[1] / "areas/sl"
 # Being fixed on other branches. Remove an entry when its branch merges, and the checks run on it.
 ELSEWHERE = {
 }
-# Hadra and Toma: the thread rewriting their talk (branch claude/hadra-talk-shape: issues 1488 and 1491).
+# Hadra and Toma: the thread rewriting their talk (PR 1495 merged; with them out of this table, eleven lines
+# still speak of Toma or Hadra without testing their deaths, and that thread is taking them on).
 ELSEWHERE_PEOPLE = {("cliff.json", "Toma", None), ("cliff.json", "Hadra", "Sister"), ("far-sands.json", "Hadra", None)}
 
 # People whose talk sets something others read, and who need no death of their own.
@@ -191,6 +192,7 @@ def quest_people():
 
 
 class Deaths(unittest.TestCase):
+    maxDiff = None
     def test_everyone_a_quest_needs_has_a_death(self):
         missing = [p for p in quest_people() if not p.deaths and p.key not in NO_DEATH]
         self.assertEqual(missing, [], "Give each a killed action that sets a fact, or name them in NO_DEATH")
