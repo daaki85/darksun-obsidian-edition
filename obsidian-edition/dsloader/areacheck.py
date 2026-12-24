@@ -4,10 +4,13 @@ import re
 import struct
 from dataclasses import dataclass
 
-from . import areacasts, areahooks, arealights, areaquests, areas, areastory, dataitems, game, isles, islesart, ravager, usable
+from . import areacasts, areahooks, arealights, areaquests, areas, areastory, dataitems, game, isles, islesart, kalzith, \
+    ravager, usable
 
 COMPARE = {"==": operator.eq, "!=": operator.ne, ">": operator.gt, "<": operator.lt,
            ">=": operator.ge, "<=": operator.le}
+
+LONGEST_REPLY = 50  # characters, its two spaces among them: the games cut a longer one to 49 (areahooks)
 
 
 @dataclass(frozen=True)
@@ -324,6 +327,10 @@ def check(stock, layout, region):
                 if not k and j not in linked:
                     warn("No path to this line", place)
                 nodes.append((node, place))
+                shown = str(node.get("text", "")) if k else ""
+                over = len(kalzith.indented(shown) if "next" in node else shown) - LONGEST_REPLY
+                if over > 0:
+                    warn(f"Warning: the game cuts this reply's end off. Take {over} or more characters away", place)
                 for pattern, action in ((r"\b(experience|xp)\b", "xp"),
                                         (r"\d[\d,]*\s*(cp|coins?|ceramics?|pieces|gold)\b", "money")):
                     effects = set(rewards(lines, node))

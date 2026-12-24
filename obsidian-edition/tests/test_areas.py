@@ -1804,6 +1804,17 @@ class AreaChecks:
         found = [f.text for f in areacheck.check(self.stock, layout, region)]
         self.assertFalse([t for t in found if "never set" in t], found)
 
+    def test_check_area_tells_of_a_reply_the_game_cuts(self):
+        """Both games cut a reply over 50 characters to 49, two spaces before a question among them."""
+        from dsloader import areacheck
+        for extra, long, short in (({"next": 1}, 49, 48), ({}, 51, 50)):
+            for length in (long, short):
+                layout = self.watch()
+                layout["actors"][0]["talk"][0]["answers"].append({"text": "W" * length, **extra})
+                region, _ = self.stock.build(layout)
+                found = [f.text for f in areacheck.check(self.stock, layout, region)]
+                self.assertEqual(any("cuts this reply" in t for t in found), length == long, (length, found))
+
     def test_check_area_counts_group_deaths(self):
         """Issue #1189: a dead test registers a death count that other tests may read."""
         from dsloader import areacheck
