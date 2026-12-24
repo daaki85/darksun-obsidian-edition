@@ -395,7 +395,7 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
         mood = actor.get("mood", "peaceful")
         # A waiting guardian is peaceful, and a guard who can be talked to talks, until a fight or an
         # ambush names its group or the talk turns on the party ("fight": "self").
-        if "loot" in actor and mood != "hostile" and not (foe and mood in ("peaceful", "talk")):
+        if actor.get("loot") and mood != "hostile" and not (foe and mood in ("peaceful", "talk")):
             raise ValueError("Friendly creatures cannot carry loot. Choose a hostile foe or a chest.")
         if ("shop" in actor) != (mood == "merchant"):
             raise ValueError("Only merchants can have shop stock")

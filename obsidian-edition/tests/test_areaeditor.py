@@ -178,6 +178,37 @@ class Window(unittest.TestCase):
                 self.press(page.window, "Choose loot")
                 self.assertIn("Trapped", [w["text"] for w in self.widgets(page.window) if isinstance(w, tk.Checkbutton)])
 
+    def test_a_guard_no_longer_in_a_fight_can_be_kept(self):
+        """The page of someone in a fight leaves no empty loot list, and one with loot can have it taken off."""
+        import tkinter as tk
+        from tkinter import ttk
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game)
+                self.person(window)
+                at = areas.anchor(window.placed[window.selected])
+                guard = {"at": at, "mood": "peaceful", "group": "Guards"}
+                window.layout["actors"] = [guard]
+                window.layout["triggers"] = [{"rect": [5, 5, 2, 2], "actions": [{"fight": "Guards"}]}]
+                page = self.scripts(window)
+                next(w for w in self.widgets(page.body) if isinstance(w, ttk.Combobox) and "Torch" in w["values"]).set("Torch")
+                self.press(page.window, "Apply")
+                guard["light"] = "torch"
+                self.assertEqual(window.layout["actors"], [guard])
+                loot = next(n for n in window.stock.names if "Dagger" in window.stock.names[n]
+                            and ("RDFF", n) in window.stock.objects)
+                window.layout["actors"] = [{**guard, "loot": [loot]}]
+                self.person(window)
+                page = self.scripts(window)
+                page.switch(page.triggers)
+                self.press(page.window, "Remove")
+                page.switch(page.placement)
+                contents = next(w for w in self.widgets(page.body) if isinstance(w, tk.Listbox))
+                contents.selection_set(0)
+                self.press(page.window, "Remove item")
+                self.press(page.window, "Apply")
+                self.assertEqual(window.layout["actors"], [guard])
+
     def test_escape_asks_before_it_drops_a_story(self):
         from dsloader import areaeditstory
         for game in GAMES:
