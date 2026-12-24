@@ -312,6 +312,7 @@ class FilesTests(unittest.TestCase):
         self.assertEqual(types[2][0], 58)  # (chain arms)
         self.assertEqual(types[31][0], 57)  # (chain chest)
         self.assertEqual(types[63][0], 59)  # (chain legs)
+        self.assertEqual(types[83], (88, 4))  # (Tanelyv's chest piece, metal: no pair, by hand)
         self.assertEqual(types[32][0], 6)  # (leather chest: not the shield its pairs also give)
         self.assertEqual(types[20][0], game.BRACERS_TYPE)
         self.assertEqual(types[ravager.GAME_TYPES + 2][0], game.GAME_TYPES + 2)

@@ -12,7 +12,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, areaeditmaps, areaeditrecovery, arealimits, areapiece, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, areaeditmaps, areaeditrecovery, arealimits, areapiece, arearenumber, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
@@ -490,8 +490,27 @@ class Editor:
                 if areaart.needs_other(layout) and not self.other_game():
                     return
                 self.start(self.stock, layout, Path(path))
+                self.renumber()
             except ERRORS as e:
                 messagebox.showerror("Cannot open layout", str(e))
+
+    def renumber(self):
+        """Offer free numbers to a map just opened, where another map has its own by now: neither Save nor the Loader
+        takes it so."""
+        owner, names = arearenumber.clashes(self.stock, self.layout, self.path)
+        used = [f"area number {self.layout['area']}, which {owner} has"] * bool(owner) + [
+            f"{len(names)} quest flags or counters"] * bool(names)
+        if not used or not messagebox.askyesno(
+                "Numbers in use", f"Other maps have taken numbers that {self.path.name} uses: {', and '.join(used)}. "
+                "The Loader leaves the map out until it has numbers of its own.\n\nGive it free ones?" + (
+                    f" Any map of yours that leads to area {self.layout['area']} must then lead to the new number."
+                    if owner else "")):
+            return
+        layout = arearenumber.renumbered(self.stock, self.layout, self.path)
+        self.before()
+        self.layout = layout
+        if self.commit():
+            self.status.set(f"The map is area {layout['area']}, with numbers of its own. Save it to keep them.")
 
     def check_area(self, dialog=None):
         if not self.layout:

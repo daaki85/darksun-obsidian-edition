@@ -59,6 +59,22 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A bug hunt before 2.22.0** (both games but where one is named, branch `claude/bug-hunt-2-22-0`, the user's ask; eleven helpers, one part
+of the new code each). **Fixed: the Loader**: every start of Shattered Lands built all the new maps again, half a minute with nothing changed; a
+second start takes a moment again. The chance to hit shown left out the night's dark (5% too high by moonlight, 15% by starlight) and a
+Spiritual Hammer's bonus from 7th and 13th level, which the THAC0 on the inventory and in the combat log name now, too; no chance is shown for a shot
+that starlight forbids. House Tsalaxa's half-giants in Draj count as large. Dark Sun Recompiled started with a data folder, as RecompLauncher does,
+shows its first build in the Loader, and a crash report has its log.
+**Fixed: the party's transfer to Wake of the Ravager**: a Shield stays a Shield, and brigandine leg armor, Tanelyv's armor, Koeatl's Cloak and the
+Silk Armor stay what they were (SSI's own pairs). A member dropped from the party no longer comes along with somebody else's gear and a share of the
+ceramic; **Show Save** leaves them out as well.
+**Fixed: the area editor**: a door to a player's map from a map whose arrival can end early (Wake's Under Tyr, the mines, the volcano; Shattered
+Lands' Upper castle, Elven Caravan and Teaquetzl) did nothing, nor did people and scenes added there. A map made with 2.21.7 whose numbers the Isles or Draj
+have since taken is offered free ones as it is opened. A guard no longer named in a fight can be saved. **Sheet** leaves empty hands empty.
+**Compare** waits for your own map. More than 28 tests inside one another, which stop the game, and a hook between a test and the step that turns it
+around are refused. The "Goodbye." a line gets by itself is one of its eight answers (#1496). **Check area** warns of a reply the games cut, and knows the
+flags an encounter sets. **What's here** puts a sum inside a sum in brackets.
+
 **What's here lists every use** (the area editor, both games, branch `claude/whats-here-ingredients`, issue #1482). **Fixed**: when
 several things used on an object run the same part of a script, all are listed: six of the seven ingredients were missing at Wake of
 the Ravager's Pot and Scale (area 60), and one door of a crowbar's. Their names stand together over the steps they share. Found beside it: things of one name are told apart by number
