@@ -71,6 +71,17 @@ on (#1533). Creatures that share a list of spells keep its number when their ord
 list (#1535). **Fixed: the Loader** (Shattered Lands): a villagers' script of somebody else's that ends right after the warning about the
 well is left alone; it stopped the script patches with an error (#1538).
 
+**Both games played through before 2.22.0** (both games but where one is named, branches `claude/playthrough-fixes` and
+`claude/playthrough-round-two`; the first part is pull request #1536). **Fixed: the Loader**: a person gone from the map kept a record whose
+item lists the game had given to somebody else, and the Loader moved that gear as theirs: an Arena Guard's loot could then go round without end,
+which froze a fight, and Cermak's armor left his body again and again. **Fixed: the dice log**: the party's levels were told again after a way
+out; a weapon's own spell (Shocking Grasp) was taken for the other hand's hit; a later save's experience was told as a gain (with a bonus written on the sheet) or a loss; a hit said to do nothing and then took its hit
+points; a new roster character's age came at each opening of the ADD list; effects ended on people of the last map.
+**Fixed: Grey Isles** (Shattered Lands): the patriarch's words over his payment, the gardener on a chief the party killed, the Journal's cove
+once the giants are fought. **Fixed: City of Draj**: the crowd at the grate goes home and has no dead craftsmen in it, the guards of Kalkin,
+Ydris and Balint fight when the first blow kills their master, the count's bed no longer promises morning. **Fixed: area editor**: a hut or
+warehouse laid mirrored keeps its parts in order. **Dev**: five play logs, and their lessons in the guide.
+
 **The docs read in full before 2.22.0** (branch `claude/docs-review-2026-12-24`). **Docs**: every page read and every picture opened:
 a preserver's first spells, what Draj's people carry, the way through the Isles and Draj after the reshaped talks, and other facts put right; twelve changes
 added to the patch notes; about 50 pictures retaken and five new ([the report](reports/docs-review-2026-12-24.md)). **Dev**: the recipes for our own maps

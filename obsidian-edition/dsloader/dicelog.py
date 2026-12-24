@@ -418,7 +418,8 @@ NEEDLE_WINDOW = 5.0  # seconds between a trap's narration and the roll avoiding 
 SPELL_WINDOW = 15.0  # seconds after a spell's roll in which HP changes are put down to the spell
 RECENT_DAMAGE = 8  # spell damages kept to tell an HP loss's spell by its amount (two walls at once)
 HITS_MATCHED = 8  # weapon hits waiting on one target at most, for matching an HP fall to them
-HIT_WAIT = 3.0  # seconds after a weapon hit's damage roll with no HP lost: the target took none
+HIT_WAIT = 3.0  # seconds after a weapon hit's damage roll with no HP lost, and another's turn come: the target took none
+HIT_WAIT_MOST = 15.0  # (... with the same one's turn still: a slow game may take the HP off later than HIT_WAIT)
 POLL_FAILS = 25  # passes in a row whose ring read wrong before still_patched has the log attach again
 DESTROYED_WAIT = 3.0  # seconds a creature destroyed outright may take to show its HP fall
 GONE_RETRIES = 3  # passes a creature gone from the fight's table is looked at again after a short read of it
@@ -790,6 +791,7 @@ class DiceLog:
         self._defence_rolls: Dict[Tuple[int, int], int] = {}  # (SS, defence BP) -> a psionic defence's first roll
         self._errors_said: set = set()  # (the kinds of error a pass has written once: _error_once)
         self._effects: Optional[Counter] = None
+        self._effects_map = False  # (a map was read in since the last look at the effects)
         self._effect_deadlines: Dict[Tuple[game.Effect, int, int], int] = {}
         self._party: Optional[bytes] = None
         self.journal: Optional[journal.Journal] = None  # (the Loader's journal, if it keeps one: journal.py)
@@ -797,6 +799,9 @@ class DiceLog:
         self._party_changed_at = 0.0
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
         self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
+        self._screen_seen: Optional[int] = None  # (quicksave.SCREEN_IS at _party_check's last look with no map being read)
+        self._map_read = False  # (a map was being read at _party_check's last look)
+        self._map_save = False  # (... and it is known to be a saved game's)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
         self._aging_at: Optional[Tuple[bytes, int, tuple]] = None  # (natural aging: the last look's party, clock, count and years)
         self._festival_day: Optional[int] = None  # (the game's day last looked at for a festival: _festival_pass)
@@ -1990,8 +1995,11 @@ class DiceLog:
         return self._creation_recall(now)
 
     def _changes(self, now: float) -> List[str]:
-        """Hit points, PSP and abilities changed (always read, to keep up), said unless a game is
-        loading (its records half-filled); Psionic Blast's imagined wounds."""
+        """Hit points, PSP and abilities changed (always read, to keep up, but while a map is read: the
+        party's records are an older copy then), said unless a game is loading (its records half-filled);
+        Psionic Blast's imagined wounds."""
+        if self._map_loads():
+            return []
         changes = self.hp_changes(now) + self.psp_changes() + self.ability_changes()
         if self._party_check(now):
             return []
@@ -2225,7 +2233,7 @@ class DiceLog:
                 out += startgear.fill(self.game)
             out += defaultparty.ready(self.game, self.rules, self._party_done, self.starting_gear)  # (the game's own party, once)
             if new_ok:  # (a starting age for each who has none)
-                out += aging.give_ages(self.game)
+                out += self._told_once(aging.give_ages(self.game))
             out += self._natural_aging()  # (a year of the game's clock: each a year older)
             if not self.game.in_combat():  # (items an earlier version put in the wrong list)
                 out += pickpocket.mend_lists(self.game)
@@ -2848,7 +2856,8 @@ class DiceLog:
                 also = f" and {hit} from the hit" if hit else ""
                 out.append(f"  {who} takes {poison} from {g.spell_name(kits.POISON_POWER)}{also}, {left}")
                 continue
-            hit, resisted, unhurt = self._hits_seen(index, max(before - hp, 0), hp)
+            hit, resisted, unhurt = (0, "", []) if spell_on and hp > 0 and self._power_first(index, before - hp) \
+                else self._hits_seen(index, max(before - hp, 0), hp)
             for rolled in unhurt:
                 reason = self._weapon_reason(index) or "a protection or resistance took it"
                 out.append(f"  {who} takes none of the {rolled} damage: {reason}")
@@ -2919,6 +2928,7 @@ class DiceLog:
         """A weapon hit's damage rolled against TARGET: to be seen in its HP."""
         entry = self._hits.setdefault(target, {"hits": [], "at": now, "hp": self._hp.get(target)})
         entry["hits"].append(damage)
+        entry["turn"] = self.game.whose_turn()
         entry.setdefault("times", []).append(now)  # (each hit's: the hits are taken from the front)
         entry["at"] = now
 
@@ -2948,6 +2958,14 @@ class DiceLog:
             del self._hits[target]
         elif entry.get("times"):
             entry["at"] = entry["times"][-1]  # (the wait runs from the newest hit left, not the dodged one: #706)
+
+    def _power_first(self, index: int, lost: int) -> bool:
+        """Whether a fall of LOST HP is the last spell damage rolled and not the weapon hits still waiting: a weapon's
+        own power (Shocking Grasp's 8) comes off after its blow, when the other hand's hit may be rolled already. That
+        hit of 17 read "(-8: 8 of the 17 rolled)", and its own 17 "from Poison" (2026-12-24)."""
+        hits = self._hits.get(index, {}).get("hits", [])
+        return bool(hits and self._recent_damage and 0 < lost == self._recent_damage[-1][1]
+                    and lost < min(hits) and not self._weapon_reason(index))
 
     def _hits_seen(self, index: int, lost: int, hp: int) -> Tuple[int, str, List[int]]:
         """The weapon hits a fall of LOST HP (to HP) took in, in the order they landed: (their
@@ -3012,12 +3030,16 @@ class DiceLog:
         return best
 
     def unhurt(self, now: float, force: bool = False) -> List[str]:
-        """Weapon hits that took no HP (HIT_WAIT seconds on, or FORCE: a new round): the target
-        immune to the weapon, or protected (Stoneskin...)."""
+        """Weapon hits that took no HP (HIT_WAIT seconds on with the turn passed to another, HIT_WAIT_MOST
+        without, or FORCE: a new round): the target immune to the weapon, or protected (Stoneskin...).
+        The game takes the HP off before the next turn, but on a busy machine that is later than HIT_WAIT
+        (up to 2.22 "takes none of the 17 damage", then "(-17)")."""
         out = []
         for index, entry in list(self._hits.items()):
-            if not force and now - entry["at"] < HIT_WAIT:
-                continue
+            if not force:
+                waited = now - entry["at"]
+                if waited < HIT_WAIT or (waited < HIT_WAIT_MOST and self.game.whose_turn() == entry["turn"]):
+                    continue
             del self._hits[index]
             rec = self.game.creature(index)
             hp = struct.unpack_from("<h", rec, 0)[0] if len(rec) >= 2 else None
@@ -3298,7 +3320,16 @@ class DiceLog:
         if aging._creating(gd) or gd.in_combat():
             return []
         self._saves_mended_at = self._party_changed_at
-        return savemend.mend(gd)
+        return self._told_once(savemend.mend(gd))
+
+    def _told_once(self, lines: List[str]) -> List[str]:
+        """LINES without those told before: CREATE CHARACTERS' ADD list reads its characters into the
+        party each time it opens, and one never aged (the game's own Borzak) is aged and mended there
+        again each time, its record in the roster staying as it was."""
+        told = self.__dict__.setdefault("_lines_told", set())
+        new = [line for line in lines if line not in told]
+        told.update(new)
+        return new
 
     def _empty_lists(self) -> List[str]:
         """Once a game is loaded (and as the log attaches): every creature's empty item list given back
@@ -3318,7 +3349,7 @@ class DiceLog:
         back = clock is not None and self._party_clock is not None and clock < self._party_clock
         if clock is not None:  # (its own: _forget_undone_picks has read the clock this pass already)
             self._party_clock = clock
-        if party != self._party or back:  # (the same party loaded again: its clock goes back)
+        if self._save_read(party != self._party or back):  # (the same party loaded again: its clock goes back)
             self._party, self._party_changed_at = party, now
             self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
@@ -3334,6 +3365,26 @@ class DiceLog:
             self.itemwatch.reset()
             return True
         return False
+
+    def _map_loads(self) -> bool:
+        """The game is reading a map in, for a way out or a saved game: the party's records hold an older
+        copy of it for a while, which is no news."""
+        return self.game._word(quicksave.SCREEN_IS) == quicksave.MAP_LOADS
+
+    def _save_read(self, known: bool) -> bool:
+        """Whether a saved game was read in: KNOWN (_party_check's names and clock), or seen by the
+        party's XP changed over a map read straight from a window (LOAD): the same party's save with a
+        later clock (up to 2.22 its XP was told as the party's own gain or loss at its next kill, a gain
+        with the prime requisites' bonus on it). One known while its map is read is said again once the
+        map is there: the party's records are an older copy till then, for longer than LOAD_SETTLE."""
+        if self._map_loads():
+            self._map_read, self._map_save = True, self._map_save or known
+            return known
+        window, self._screen_seen = self._screen_seen == quicksave.WINDOW_UP, self.game._word(quicksave.SCREEN_IS)
+        if not self._map_read:
+            return known
+        known, self._map_read, self._map_save = known or self._map_save, False, False
+        return known or (window and self.tracker is not None and self.tracker.another_save())
 
     # ---- effects (spells and powers on creatures) ------------------------------
 
@@ -3394,9 +3445,17 @@ class DiceLog:
             if deadline is not None:
                 deadlines[record] = deadline
         loading = self._party_check(now)
-        if self._effects is None or loading:
-            self._effects, self._effect_deadlines = current, deadlines
+        if self._map_loads():  # (the party's old copy, and somebody else under each number past it)
+            self._effects_map = True
             return []
+        if self._effects is None or loading:
+            self._effects, self._effect_deadlines, self._effects_map = current, deadlines, False
+            return []
+        if self._effects_map:  # another map: what the last one's people had ended with it, no news
+            self._effects_map = False
+            theirs = lambda record: record[0].owner < game.PARTY_SIZE
+            self._effects = Counter({r: n for r, n in self._effects.items() if theirs(r)})
+            self._effect_deadlines = {r: d for r, d in self._effect_deadlines.items() if theirs(r)}
         started = [eff for eff, _, _ in (current - self._effects).elements()]
         ended = [eff for eff, _, _ in (self._effects - current).elements()]
         refreshed = []
