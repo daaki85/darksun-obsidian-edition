@@ -610,7 +610,8 @@ fights. Most of it can be done in any order, and only the basin has to be.
     afterwards or carried down to Chimali, who takes it out of the city. Both test the STR of whoever tries, and
     carrying it takes more, so send the strongest. With the bowl out of the way and the garden quiet: **10,000
     XP**.
-14. **The golem** comes next. Take the Golem's Heart from what is left of it to the Obsidian Smith by day. He
+14. **The golem** comes next. It breaks into a heap of black stone. Search the heap for the
+    Golem's Heart before you leave the pyramid, and take it to the Obsidian Smith by day. He
     makes it into Stoneheart, a mace +4, for nothing.
 15. **Home.** The grate in the market's alley is the way out, and somebody waits by it the first time. If the
     party robbed or fought House Tsalaxa and Ydris lives, his men do: three half-giants and three house guards.

@@ -78,6 +78,13 @@ class WalkTriggers(unittest.TestCase):
         line = {"when": {"unless": "Stopped", "actions": [{"set": "Stopped"}, {"message": "Stop!"}]}}
         self.assertFalse(areastory.stops_party({"actions": [line, {"fight": "Guards"}]}))
         self.assertTrue(areastory.stops_party({"actions": [{"set": "Stopped"}, {"when": {"if": "News", "actions": [{"fight": "Guards"}]}}]}))
+        # But one that a line's way sets, and that stops the fight itself the next time, does.
+        warned = {"when": {"if": "Warned", "actions": [{"set": "Raided"}, {"message": "Too late!"}], "else": [{"set": "Raided"}]}}
+        fight = {"fight": "Raiders"}
+        self.assertTrue(areastory.stops_party({"unless": "Raided", "actions": [warned, fight]}))
+        self.assertTrue(areastory.stops_party({"actions": [{"when": {"unless": "Raided", "actions": [fight]}}, warned]}))
+        self.assertTrue(areastory.stops_party({"actions": [{"when": {"if": "Raided", "actions": [{"message": "Quiet."}], "else": [fight]}}, warned]}))
+        self.assertFalse(areastory.stops_party({"unless": "Peace", "actions": [warned, fight]}))
         raid = next(t for t in json.loads((Path(areastory.__file__).resolve().parents[1] / "areas/sl/merchants-isle.json")
                                           .read_bytes())["triggers"] if {"ambush": "Raiders"} in t["actions"])
         self.assertTrue(areastory.stops_party(raid))
