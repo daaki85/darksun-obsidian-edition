@@ -6154,7 +6154,7 @@
                 {"set": "Plea heard"},
                 {"set": "Let in"},
                 {
-                  "message": "She nods. 'Mother wants to see you. Come by day, and the gate guards will let you in.' She runs off toward the house."
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
                 },
                 {"leave": true}
               ]
@@ -6190,7 +6190,7 @@
           ]
         },
         {
-          "text": "You opened the cages, and now Father's dead. The guards think you did it all to rob us!",
+          "text": "You opened the cages! The guards don't care that Father was a monster. They say you robbed the house.",
           "answers": [
             {"text": "  What does your mother want?", "next": 6},
             {"text": "  Is this a trap?", "next": 5},
@@ -6251,7 +6251,7 @@
                 {"set": "Plea heard"},
                 {"set": "Let in"},
                 {
-                  "message": "She nods. 'Mother wants to see you. Come by day, and the gate guards will let you in.' She runs off toward the house."
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
                 },
                 {"leave": true}
               ]
@@ -6273,13 +6273,13 @@
           "actions": [{"set": "Heard the secret"}],
           "answers": [
             {
-              "text": "  We'll find the Druid.",
+              "text": "  We'll still find him.",
               "if": "Heard the secret",
               "actions": [
                 {"set": "Plea heard"},
                 {"set": "Let in"},
                 {
-                  "message": "She nods. 'Mother wants to see you. Come by day, and the gate guards will let you in.' She runs off toward the house."
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
                 },
                 {"leave": true}
               ]
@@ -6306,7 +6306,7 @@
                 {"set": "Plea heard"},
                 {"set": "Let in"},
                 {
-                  "message": "She nods. 'Mother wants to see you. Come by day, and the gate guards will let you in.' She runs off toward the house."
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
                 },
                 {"leave": true}
               ]
@@ -6340,7 +6340,7 @@
                 {"set": "Plea heard"},
                 {"set": "Let in"},
                 {
-                  "message": "She nods. 'Mother wants to see you. Come by day, and the gate guards will let you in.' She runs off toward the house."
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
                 },
                 {"leave": true}
               ]
@@ -6361,7 +6361,7 @@
                 {"set": "Plea heard"},
                 {"set": "Let in"},
                 {
-                  "message": "She nods. 'Mother wants to see you. Come by day, and the gate guards will let you in.' She runs off toward the house."
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
                 },
                 {"leave": true}
               ]
@@ -6385,7 +6385,7 @@
           ]
         },
         {
-          "text": "There isn't anybody else! The guards won't go out there, and Mother won't leave my brother's bed.",
+          "text": "There isn't anybody else! The guards won't go near the Druid, and Mother won't leave my brother's bed.",
           "answers": [
             {
               "text": "  We'll find the Druid.",
@@ -6394,7 +6394,7 @@
                 {"set": "Plea heard"},
                 {"set": "Let in"},
                 {
-                  "message": "She nods. 'Mother wants to see you. Come by day, and the gate guards will let you in.' She runs off toward the house."
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
                 },
                 {"leave": true}
               ]

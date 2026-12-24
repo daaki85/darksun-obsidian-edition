@@ -3520,7 +3520,7 @@
           "answers": [
             {
               "text": "  Drink this. It's a cure.",
-              "next": 30,
+              "next": 32,
               "if": [{"has": {"item": "cure"}}, "Heir cured", "Third measure"],
               "actions": [
                 {"take": {"item": "cure"}},
@@ -3534,7 +3534,7 @@
             },
             {
               "text": "  Drink this. It's a cure.",
-              "next": 30,
+              "next": 32,
               "if": {"has": {"item": "cure"}},
               "unless": "Heir cured",
               "actions": [
@@ -3548,7 +3548,7 @@
             },
             {
               "text": "  Drink this. It's a cure.",
-              "next": 30,
+              "next": 32,
               "if": [{"has": {"item": "cure"}}, "Heir cured"],
               "unless": "Third measure",
               "actions": [
@@ -3570,7 +3570,8 @@
           "answers": [
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 28,
+              "next": 30,
+              "if": "Met Toma",
               "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead"],
               "actions": [
                 {
@@ -3587,7 +3588,28 @@
                 {"give": {"item": "toma-tally"}}
               ]
             },
-            {"text": "  What will you do now?", "next": 29},
+            {
+              "text": "  We'll tell Hadra you're alive.",
+              "next": 30,
+              "if": "Asked about Toma",
+              "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead", "Met Toma"],
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Found Toma",
+                    "actions": [
+                      {"set": "Found Toma"},
+                      {"set": "Met Toma"},
+                      {"message": "The party gains 1,000 experience points!"},
+                      {"xp": 1000}
+                    ]
+                  }
+                },
+                {"give": {"item": "toma-tally"}}
+              ]
+            },
+            {"text": "  Who are you?", "next": 12, "unless": "Met Toma"},
+            {"text": "  What will you do now?", "next": 31},
             {"text": "Goodbye."}
           ]
         },
@@ -3597,7 +3619,8 @@
           "answers": [
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 28,
+              "next": 30,
+              "if": "Met Toma",
               "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead"],
               "actions": [
                 {
@@ -3614,7 +3637,28 @@
                 {"give": {"item": "toma-tally"}}
               ]
             },
-            {"text": "  What will you do now?", "next": 29},
+            {
+              "text": "  We'll tell Hadra you're alive.",
+              "next": 30,
+              "if": "Asked about Toma",
+              "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead", "Met Toma"],
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Found Toma",
+                    "actions": [
+                      {"set": "Found Toma"},
+                      {"set": "Met Toma"},
+                      {"message": "The party gains 1,000 experience points!"},
+                      {"xp": 1000}
+                    ]
+                  }
+                },
+                {"give": {"item": "toma-tally"}}
+              ]
+            },
+            {"text": "  Who are you?", "next": 12, "unless": "Met Toma"},
+            {"text": "  What will you do now?", "next": 31},
             {"text": "Goodbye."}
           ]
         },
@@ -3624,7 +3668,7 @@
           "answers": [
             {
               "text": "  Drink this. It's a cure.",
-              "next": 27,
+              "next": 29,
               "if": [{"has": {"item": "cure"}}, "Heir cured", "Third measure"],
               "actions": [
                 {"take": {"item": "cure"}},
@@ -3638,7 +3682,7 @@
             },
             {
               "text": "  Drink this. It's a cure.",
-              "next": 27,
+              "next": 29,
               "if": {"has": {"item": "cure"}},
               "unless": "Heir cured",
               "actions": [
@@ -3652,7 +3696,7 @@
             },
             {
               "text": "  Drink this. It's a cure.",
-              "next": 27,
+              "next": 29,
               "if": [{"has": {"item": "cure"}}, "Heir cured"],
               "unless": "Third measure",
               "actions": [
@@ -3673,44 +3717,50 @@
           "answers": [
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 25,
+              "next": 27,
               "if": "Found Toma",
               "unless": ["Cord given", "Hadra dead"],
               "actions": [{"give": {"item": "toma-tally"}}]
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
-            {"text": "  Who are you so afraid of?", "next": 13, "unless": "Heard of the docks"},
+            {"text": "  Who are you so afraid of?", "next": 14, "unless": "Heard of the docks"},
             {
               "text": "  What did those guards do?",
-              "next": 14,
+              "next": 15,
               "if": "Heard of the docks",
+              "unless": ["Heard of the bite", "Saw the bite"]
+            },
+            {
+              "text": "  How did you get away from them?",
+              "next": 16,
+              "if": "Saw the bite",
               "unless": "Heard of the bite"
             },
             {
               "text": "  Maybe you've had too much sun.",
-              "next": 15,
+              "next": 17,
               "if": "Heard of the docks",
               "unless": "Saw the bite"
             },
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
-            {"text": "  We're looking for a cure.", "next": 20, "unless": {"has": {"item": "cure"}}},
+            {"text": "  We're looking for a cure.", "next": 22, "unless": {"has": {"item": "cure"}}},
             {"text": "Goodbye."}
           ]
         },
@@ -3722,19 +3772,19 @@
           "answers": [
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
@@ -3747,38 +3797,38 @@
           "answers": [
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 25,
+              "next": 27,
               "if": "Found Toma",
               "unless": ["Cord given", "Hadra dead"],
               "actions": [{"give": {"item": "toma-tally"}}]
             },
             {
-              "text": "  What did those guards do?",
-              "next": 14,
-              "if": "Heard of the docks",
+              "text": "  How did you get away from them?",
+              "next": 16,
+              "if": "Saw the bite",
               "unless": "Heard of the bite"
             },
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
             {
               "text": "  Come with us. We'll get you home.",
-              "next": 19,
+              "next": 21,
               "if": ["Saw the bite", "Heard of the bite"],
               "unless": {"has": {"item": "cure"}}
             },
@@ -3791,56 +3841,62 @@
           "answers": [
             {
               "text": "  Can we do anything for you?",
-              "next": 21,
+              "next": 23,
               "if": "Saw the bite",
               "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {
               "text": "  Can we do anything for you?",
-              "next": 22,
+              "next": 24,
               "if": ["Saw the bite", "Sent by Hadra"],
               "unless": ["Found Toma", "Hadra dead"]
             },
             {
               "text": "  Hadra sent us to look for you.",
-              "next": 12,
+              "next": 13,
               "if": ["Asked about Toma", "Met Toma"],
               "unless": ["Saw the bite", "Found Toma", "Hadra dead", "Sent by Hadra"]
             },
-            {"text": "  Who are you so afraid of?", "next": 13, "unless": "Heard of the docks"},
+            {"text": "  Who are you so afraid of?", "next": 14, "unless": "Heard of the docks"},
             {
               "text": "  What did those guards do?",
-              "next": 14,
+              "next": 15,
               "if": "Heard of the docks",
+              "unless": ["Heard of the bite", "Saw the bite"]
+            },
+            {
+              "text": "  How did you get away from them?",
+              "next": 16,
+              "if": "Saw the bite",
               "unless": "Heard of the bite"
             },
             {
               "text": "  Maybe you've had too much sun.",
-              "next": 15,
+              "next": 17,
               "if": "Heard of the docks",
               "unless": "Saw the bite"
             },
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
             {
               "text": "  Come with us. We'll get you home.",
-              "next": 19,
+              "next": 21,
               "if": ["Saw the bite", "Heard of the bite"],
               "unless": {"has": {"item": "cure"}}
             },
@@ -3852,45 +3908,51 @@
           "answers": [
             {
               "text": "  Can we do anything for you?",
-              "next": 21,
+              "next": 23,
               "if": "Saw the bite",
               "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
-            {"text": "  Who weren't real?", "next": 13, "unless": "Heard of the docks"},
+            {"text": "  Who weren't real?", "next": 14, "unless": "Heard of the docks"},
             {
               "text": "  What did those guards do?",
-              "next": 14,
+              "next": 15,
               "if": "Heard of the docks",
+              "unless": ["Heard of the bite", "Saw the bite"]
+            },
+            {
+              "text": "  How did you get away from them?",
+              "next": 16,
+              "if": "Saw the bite",
               "unless": "Heard of the bite"
             },
             {
               "text": "  Maybe you've had too much sun.",
-              "next": 15,
+              "next": 17,
               "if": "Heard of the docks",
               "unless": "Saw the bite"
             },
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
             {
               "text": "  Come with us. We'll get you home.",
-              "next": 19,
+              "next": 21,
               "if": ["Saw the bite", "Heard of the bite"],
               "unless": {"has": {"item": "cure"}}
             },
@@ -3903,55 +3965,61 @@
           "answers": [
             {
               "text": "  Can we do anything for you?",
-              "next": 21,
+              "next": 23,
               "if": "Saw the bite",
               "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {
               "text": "  We've brought you a cure.",
-              "next": 26,
+              "next": 28,
               "if": ["Saw the bite", {"has": {"item": "cure"}}]
             },
             {
               "text": "  Hadra sent us to look for you.",
-              "next": 12,
+              "next": 13,
               "if": ["Asked about Toma", "Met Toma"],
               "unless": ["Saw the bite", "Found Toma", "Hadra dead", "Sent by Hadra"]
             },
-            {"text": "  Who are you so afraid of?", "next": 13, "unless": "Heard of the docks"},
+            {"text": "  Who are you so afraid of?", "next": 14, "unless": "Heard of the docks"},
             {
               "text": "  What did those guards do?",
-              "next": 14,
+              "next": 15,
               "if": "Heard of the docks",
+              "unless": ["Heard of the bite", "Saw the bite"]
+            },
+            {
+              "text": "  How did you get away from them?",
+              "next": 16,
+              "if": "Saw the bite",
               "unless": "Heard of the bite"
             },
             {
               "text": "  Maybe you've had too much sun.",
-              "next": 15,
+              "next": 17,
               "if": "Heard of the docks",
               "unless": "Saw the bite"
             },
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
             {
               "text": "  Come with us. We'll get you home.",
-              "next": 19,
+              "next": 21,
               "if": ["Saw the bite", "Heard of the bite"],
               "unless": {"has": {"item": "cure"}}
             },
@@ -3959,19 +4027,47 @@
           ]
         },
         {
+          "text": "Toma. I haul salt with my sister Hadra. When the tunnel fell, I took this skimmer across the silt.",
+          "actions": [{"set": "Met Toma"}],
+          "answers": [
+            {
+              "text": "  We'll tell Hadra you're alive.",
+              "next": 30,
+              "if": "Met Toma",
+              "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead"],
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Found Toma",
+                    "actions": [
+                      {"set": "Found Toma"},
+                      {"set": "Met Toma"},
+                      {"message": "The party gains 1,000 experience points!"},
+                      {"xp": 1000}
+                    ]
+                  }
+                },
+                {"give": {"item": "toma-tally"}}
+              ]
+            },
+            {"text": "  What will you do now?", "next": 31},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "She would! Don't tell her where I am. Not until you've heard what they did to me!",
           "actions": [{"set": "Sent by Hadra"}],
           "answers": [
-            {"text": "  Who are you so afraid of?", "next": 13, "unless": "Heard of the docks"},
+            {"text": "  Who are you so afraid of?", "next": 14, "unless": "Heard of the docks"},
             {
               "text": "  What did those guards do?",
-              "next": 14,
+              "next": 15,
               "if": "Heard of the docks",
-              "unless": "Heard of the bite"
+              "unless": ["Heard of the bite", "Saw the bite"]
             },
             {
               "text": "  Maybe you've had too much sun.",
-              "next": 15,
+              "next": 17,
               "if": "Heard of the docks",
               "unless": "Saw the bite"
             },
@@ -3985,19 +4081,19 @@
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
             {
               "text": "  Hadra sent us to look for you.",
-              "next": 12,
+              "next": 13,
               "if": ["Asked about Toma", "Met Toma"],
               "unless": ["Saw the bite", "Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {
               "text": "  What did those guards do?",
-              "next": 14,
+              "next": 15,
               "if": "Heard of the docks",
-              "unless": "Heard of the bite"
+              "unless": ["Heard of the bite", "Saw the bite"]
             },
             {
               "text": "  Maybe you've had too much sun.",
-              "next": 15,
+              "next": 17,
               "if": "Heard of the docks",
               "unless": "Saw the bite"
             },
@@ -4010,50 +4106,99 @@
           "answers": [
             {
               "text": "  Can we do anything for you?",
-              "next": 21,
+              "next": 23,
               "if": "Saw the bite",
               "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {
               "text": "  Can we do anything for you?",
-              "next": 22,
+              "next": 24,
               "if": ["Saw the bite", "Sent by Hadra"],
               "unless": ["Found Toma", "Hadra dead"]
             },
             {
               "text": "  We've brought you a cure.",
-              "next": 26,
+              "next": 28,
               "if": ["Saw the bite", {"has": {"item": "cure"}}]
             },
-            {
-              "text": "  We'll tell Hadra you're alive.",
-              "next": 25,
-              "if": "Found Toma",
-              "unless": ["Cord given", "Hadra dead"],
-              "actions": [{"give": {"item": "toma-tally"}}]
-            },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
             {
               "text": "  Come with us. We'll get you home.",
+              "next": 21,
+              "if": ["Saw the bite", "Heard of the bite"],
+              "unless": {"has": {"item": "cure"}}
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "They were laughing too hard to stop me! I got the skimmer away, but it ran aground here. The floaters stung my crewman to death.",
+          "actions": [{"set": "Heard of the bite"}],
+          "answers": [
+            {
+              "text": "  Can we do anything for you?",
+              "next": 23,
+              "if": "Saw the bite",
+              "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
+            },
+            {
+              "text": "  Can we do anything for you?",
+              "next": 24,
+              "if": ["Saw the bite", "Sent by Hadra"],
+              "unless": ["Found Toma", "Hadra dead"]
+            },
+            {
+              "text": "  We've brought you a cure.",
+              "next": 28,
+              "if": ["Saw the bite", {"has": {"item": "cure"}}]
+            },
+            {
+              "text": "  We'll tell Hadra you're alive.",
+              "next": 27,
+              "if": "Found Toma",
+              "unless": ["Cord given", "Hadra dead"],
+              "actions": [{"give": {"item": "toma-tally"}}]
+            },
+            {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {
+              "text": "  Let me look at that bite.",
+              "next": 20,
+              "if": ["Saw the bite", {"class": "Druid"}],
+              "unless": {"class": "Cleric"}
+            },
+            {
+              "text": "  Does it hurt?",
               "next": 19,
+              "if": "Saw the bite",
+              "unless": [{"class": "Cleric"}, {"class": "Druid"}]
+            },
+            {
+              "text": "  How could you tell the guards were fake?",
+              "next": 18,
+              "if": ["Heard of the docks", "Heard of the bite"]
+            },
+            {
+              "text": "  Come with us. We'll get you home.",
+              "next": 21,
               "if": ["Saw the bite", "Heard of the bite"],
               "unless": {"has": {"item": "cure"}}
             },
@@ -4066,38 +4211,38 @@
           "answers": [
             {
               "text": "  Can we do anything for you?",
-              "next": 21,
+              "next": 23,
               "if": "Saw the bite",
               "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {
               "text": "  Can we do anything for you?",
-              "next": 22,
+              "next": 24,
               "if": ["Saw the bite", "Sent by Hadra"],
               "unless": ["Found Toma", "Hadra dead"]
             },
             {
               "text": "  We've brought you a cure.",
-              "next": 26,
+              "next": 28,
               "if": ["Saw the bite", {"has": {"item": "cure"}}]
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
             {
-              "text": "  What did those guards do?",
-              "next": 14,
-              "if": "Heard of the docks",
+              "text": "  How did you get away from them?",
+              "next": 16,
+              "if": "Saw the bite",
               "unless": "Heard of the bite"
             },
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
@@ -4109,45 +4254,45 @@
           "answers": [
             {
               "text": "  Can we do anything for you?",
-              "next": 21,
+              "next": 23,
               "if": "Saw the bite",
               "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {
               "text": "  Can we do anything for you?",
-              "next": 22,
+              "next": 24,
               "if": ["Saw the bite", "Sent by Hadra"],
               "unless": ["Found Toma", "Hadra dead"]
             },
             {
               "text": "  We've brought you a cure.",
-              "next": 26,
+              "next": 28,
               "if": ["Saw the bite", {"has": {"item": "cure"}}]
             },
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 25,
+              "next": 27,
               "if": "Found Toma",
               "unless": ["Cord given", "Hadra dead"],
               "actions": [{"give": {"item": "toma-tally"}}]
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {
               "text": "  Come with us. We'll get you home.",
-              "next": 19,
+              "next": 21,
               "if": ["Saw the bite", "Heard of the bite"],
               "unless": {"has": {"item": "cure"}}
             },
@@ -4159,43 +4304,43 @@
           "answers": [
             {
               "text": "  Can we do anything for you?",
-              "next": 21,
+              "next": 23,
               "if": "Saw the bite",
               "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {
               "text": "  Can we do anything for you?",
-              "next": 22,
+              "next": 24,
               "if": ["Saw the bite", "Sent by Hadra"],
               "unless": ["Found Toma", "Hadra dead"]
             },
             {
               "text": "  We've brought you a cure.",
-              "next": 26,
+              "next": 28,
               "if": ["Saw the bite", {"has": {"item": "cure"}}]
             },
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 25,
+              "next": 27,
               "if": "Found Toma",
               "unless": ["Cord given", "Hadra dead"],
               "actions": [{"give": {"item": "toma-tally"}}]
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
             {
-              "text": "  What did those guards do?",
-              "next": 14,
-              "if": "Heard of the docks",
+              "text": "  How did you get away from them?",
+              "next": 16,
+              "if": "Saw the bite",
               "unless": "Heard of the bite"
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
             {
               "text": "  Come with us. We'll get you home.",
-              "next": 19,
+              "next": 21,
               "if": ["Saw the bite", "Heard of the bite"],
               "unless": {"has": {"item": "cure"}}
             },
@@ -4207,43 +4352,43 @@
           "answers": [
             {
               "text": "  Can we do anything for you?",
-              "next": 21,
+              "next": 23,
               "if": "Saw the bite",
               "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {
               "text": "  Can we do anything for you?",
-              "next": 22,
+              "next": 24,
               "if": ["Saw the bite", "Sent by Hadra"],
               "unless": ["Found Toma", "Hadra dead"]
             },
             {
               "text": "  We've brought you a cure.",
-              "next": 26,
+              "next": 28,
               "if": ["Saw the bite", {"has": {"item": "cure"}}]
             },
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 25,
+              "next": 27,
               "if": "Found Toma",
               "unless": ["Cord given", "Hadra dead"],
               "actions": [{"give": {"item": "toma-tally"}}]
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
             {
-              "text": "  What did those guards do?",
-              "next": 14,
-              "if": "Heard of the docks",
+              "text": "  How did you get away from them?",
+              "next": 16,
+              "if": "Saw the bite",
               "unless": "Heard of the bite"
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
             {
               "text": "  Come with us. We'll get you home.",
-              "next": 19,
+              "next": 21,
               "if": ["Saw the bite", "Heard of the bite"],
               "unless": {"has": {"item": "cure"}}
             },
@@ -4255,63 +4400,63 @@
           "answers": [
             {
               "text": "  Can we do anything for you?",
-              "next": 21,
+              "next": 23,
               "if": "Saw the bite",
               "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {
               "text": "  Can we do anything for you?",
-              "next": 22,
+              "next": 24,
               "if": ["Saw the bite", "Sent by Hadra"],
               "unless": ["Found Toma", "Hadra dead"]
             },
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 25,
+              "next": 27,
               "if": "Found Toma",
               "unless": ["Cord given", "Hadra dead"],
               "actions": [{"give": {"item": "toma-tally"}}]
             },
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
             {"text": "Goodbye."}
           ]
         },
         {
-          "text": "Then hurry! Hadra hums to me at night, like she did when we were little. I lie there and want to bite her.",
+          "text": "Then hurry! Hadra sits there humming to me, like she did when we were little. And I want to bite her!",
           "answers": [
             {
               "text": "  Can we do anything for you?",
-              "next": 21,
+              "next": 23,
               "if": "Saw the bite",
               "unless": ["Found Toma", "Hadra dead", "Sent by Hadra"]
             },
             {
               "text": "  Can we do anything for you?",
-              "next": 22,
+              "next": 24,
               "if": ["Saw the bite", "Sent by Hadra"],
               "unless": ["Found Toma", "Hadra dead"]
             },
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 25,
+              "next": 27,
               "if": "Found Toma",
               "unless": ["Cord given", "Hadra dead"],
               "actions": [{"give": {"item": "toma-tally"}}]
@@ -4319,44 +4464,50 @@
             {"text": "  Who are you?", "next": 11, "unless": "Met Toma"},
             {
               "text": "  Hadra sent us to look for you.",
-              "next": 12,
+              "next": 13,
               "if": ["Asked about Toma", "Met Toma"],
               "unless": ["Saw the bite", "Found Toma", "Hadra dead", "Sent by Hadra"]
             },
-            {"text": "  Who are you so afraid of?", "next": 13, "unless": "Heard of the docks"},
+            {"text": "  Who are you so afraid of?", "next": 14, "unless": "Heard of the docks"},
             {
               "text": "  What did those guards do?",
-              "next": 14,
+              "next": 15,
               "if": "Heard of the docks",
+              "unless": ["Heard of the bite", "Saw the bite"]
+            },
+            {
+              "text": "  How did you get away from them?",
+              "next": 16,
+              "if": "Saw the bite",
               "unless": "Heard of the bite"
             },
             {
               "text": "  Maybe you've had too much sun.",
-              "next": 15,
+              "next": 17,
               "if": "Heard of the docks",
               "unless": "Saw the bite"
             },
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
             {
               "text": "  Come with us. We'll get you home.",
-              "next": 19,
+              "next": 21,
               "if": ["Saw the bite", "Heard of the bite"],
               "unless": {"has": {"item": "cure"}}
             },
@@ -4364,11 +4515,11 @@
           ]
         },
         {
-          "text": "My sister Hadra camps west of here, out in the sand. She must think I'm dead by now.",
+          "text": "Yes! Go and see my sister. Hadra camps west of here, out in the sand. She must think I'm dead by now.",
           "answers": [
             {
               "text": "  We'll tell her you're alive.",
-              "next": 25,
+              "next": 27,
               "actions": [
                 {"set": "Found Toma"},
                 {"set": "Met Toma"},
@@ -4379,9 +4530,9 @@
             },
             {
               "text": "  Hadra sent us to find you.",
-              "next": 25,
+              "next": 27,
               "if": "Asked about Toma",
-              "unless": "Sent by Hadra",
+              "unless": ["Sent by Hadra", "Hadra dead"],
               "actions": [
                 {"set": "Found Toma"},
                 {"set": "Met Toma"},
@@ -4390,8 +4541,8 @@
                 {"give": {"item": "toma-tally"}}
               ]
             },
-            {"text": "  What's in it for us?", "next": 23},
-            {"text": "  We've got troubles of our own.", "next": 24},
+            {"text": "  What's in it for us?", "next": 25},
+            {"text": "  We've got troubles of our own.", "next": 26},
             {"text": "Goodbye."}
           ]
         },
@@ -4400,7 +4551,7 @@
           "answers": [
             {
               "text": "  We'll tell her you're alive.",
-              "next": 25,
+              "next": 27,
               "actions": [
                 {"set": "Found Toma"},
                 {"set": "Met Toma"},
@@ -4409,8 +4560,8 @@
                 {"give": {"item": "toma-tally"}}
               ]
             },
-            {"text": "  What's in it for us?", "next": 23},
-            {"text": "  We've got troubles of our own.", "next": 24},
+            {"text": "  What's in it for us?", "next": 25},
+            {"text": "  We've got troubles of our own.", "next": 26},
             {"text": "Goodbye."}
           ]
         },
@@ -4419,7 +4570,7 @@
           "answers": [
             {
               "text": "  We'll tell her you're alive.",
-              "next": 25,
+              "next": 27,
               "actions": [
                 {"set": "Found Toma"},
                 {"set": "Met Toma"},
@@ -4430,9 +4581,9 @@
             },
             {
               "text": "  Hadra sent us to find you.",
-              "next": 25,
+              "next": 27,
               "if": "Asked about Toma",
-              "unless": "Sent by Hadra",
+              "unless": ["Sent by Hadra", "Hadra dead"],
               "actions": [
                 {"set": "Found Toma"},
                 {"set": "Met Toma"},
@@ -4441,48 +4592,48 @@
                 {"give": {"item": "toma-tally"}}
               ]
             },
-            {"text": "  We've got troubles of our own.", "next": 24},
+            {"text": "  We've got troubles of our own.", "next": 26},
             {"text": "Goodbye."}
           ]
         },
-        {"text": "Then get going before dark. The floaters come down low here at night."},
+        {"text": "Then don't stop to sleep here. The floaters come down low after dark."},
         {
-          "text": "Take this tally cord to my sister Hadra. She'll know it's mine. Tell her to keep away from me!",
+          "text": "Take this tally cord to Hadra. She'll know it's mine. Tell her to keep away from me!",
           "if": {"has": {"item": "toma-tally"}},
           "actions": [{"set": "Cord given"}],
           "answers": [
             {
               "text": "  We've brought you a cure.",
-              "next": 26,
+              "next": 28,
               "if": ["Saw the bite", {"has": {"item": "cure"}}]
             },
             {
-              "text": "  What did those guards do?",
-              "next": 14,
-              "if": "Heard of the docks",
+              "text": "  How did you get away from them?",
+              "next": 16,
+              "if": "Saw the bite",
               "unless": "Heard of the bite"
             },
-            {"text": "  Let me look at that bite.", "next": 18, "if": ["Saw the bite", {"class": "Cleric"}]},
+            {"text": "  Let me look at that bite.", "next": 20, "if": ["Saw the bite", {"class": "Cleric"}]},
             {
               "text": "  Let me look at that bite.",
-              "next": 18,
+              "next": 20,
               "if": ["Saw the bite", {"class": "Druid"}],
               "unless": {"class": "Cleric"}
             },
             {
               "text": "  Does it hurt?",
-              "next": 17,
+              "next": 19,
               "if": "Saw the bite",
               "unless": [{"class": "Cleric"}, {"class": "Druid"}]
             },
             {
               "text": "  How could you tell the guards were fake?",
-              "next": 16,
+              "next": 18,
               "if": ["Heard of the docks", "Heard of the bite"]
             },
             {
               "text": "  Come with us. We'll get you home.",
-              "next": 19,
+              "next": 21,
               "if": ["Saw the bite", "Heard of the bite"],
               "unless": {"has": {"item": "cure"}}
             },
@@ -4494,7 +4645,7 @@
           "answers": [
             {
               "text": "  Here. Drink all of it.",
-              "next": 27,
+              "next": 29,
               "if": [{"has": {"item": "cure"}}, "Heir cured", "Third measure"],
               "actions": [
                 {"take": {"item": "cure"}},
@@ -4508,7 +4659,7 @@
             },
             {
               "text": "  Here. Drink all of it.",
-              "next": 27,
+              "next": 29,
               "if": {"has": {"item": "cure"}},
               "unless": "Heir cured",
               "actions": [
@@ -4522,7 +4673,7 @@
             },
             {
               "text": "  Here. Drink all of it.",
-              "next": 27,
+              "next": 29,
               "if": [{"has": {"item": "cure"}}, "Heir cured"],
               "unless": "Third measure",
               "actions": [
@@ -4542,7 +4693,8 @@
           "answers": [
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 28,
+              "next": 30,
+              "if": "Met Toma",
               "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead"],
               "actions": [
                 {
@@ -4559,7 +4711,28 @@
                 {"give": {"item": "toma-tally"}}
               ]
             },
-            {"text": "  What will you do now?", "next": 29},
+            {
+              "text": "  We'll tell Hadra you're alive.",
+              "next": 30,
+              "if": "Asked about Toma",
+              "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead", "Met Toma"],
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Found Toma",
+                    "actions": [
+                      {"set": "Found Toma"},
+                      {"set": "Met Toma"},
+                      {"message": "The party gains 1,000 experience points!"},
+                      {"xp": 1000}
+                    ]
+                  }
+                },
+                {"give": {"item": "toma-tally"}}
+              ]
+            },
+            {"text": "  Who are you?", "next": 12, "unless": "Met Toma"},
+            {"text": "  What will you do now?", "next": 31},
             {"text": "Goodbye."}
           ]
         },
@@ -4567,14 +4740,15 @@
           "text": "Here, take her my tally cord, or she won't believe you. Tell her I can haul salt again!",
           "if": {"has": {"item": "toma-tally"}},
           "actions": [{"set": "Cord given"}],
-          "answers": [{"text": "  What will you do now?", "next": 29}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What will you do now?", "next": 31}, {"text": "Goodbye."}]
         },
         {
-          "text": "Sleep all night, for once! And somebody else can sail the salt to House Tsalaxa. I'm never going near that dock again.",
+          "text": "Sleep all night, for once! And Hadra can find us another buyer. I'm never going near that dock again.",
           "answers": [
             {
               "text": "  We'll tell Hadra you're alive.",
-              "next": 28,
+              "next": 30,
+              "if": "Met Toma",
               "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead"],
               "actions": [
                 {
@@ -4591,6 +4765,27 @@
                 {"give": {"item": "toma-tally"}}
               ]
             },
+            {
+              "text": "  We'll tell Hadra you're alive.",
+              "next": 30,
+              "if": "Asked about Toma",
+              "unless": ["Cord given", {"has": {"item": "toma-tally"}}, "Hadra dead", "Met Toma"],
+              "actions": [
+                {
+                  "when": {
+                    "unless": "Found Toma",
+                    "actions": [
+                      {"set": "Found Toma"},
+                      {"set": "Met Toma"},
+                      {"message": "The party gains 1,000 experience points!"},
+                      {"xp": 1000}
+                    ]
+                  }
+                },
+                {"give": {"item": "toma-tally"}}
+              ]
+            },
+            {"text": "  Who are you?", "next": 12, "unless": "Met Toma"},
             {"text": "Goodbye."}
           ]
         },

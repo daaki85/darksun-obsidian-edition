@@ -5770,7 +5770,7 @@
       "face": "izel",
       "talk": [
         {
-          "text": "Be quiet. I'm writing to the Mighty King, and I want every word right.",
+          "text": "Be quiet. The pens are mine, and I'm writing to tell the Mighty King why.",
           "if": "Izel has letter",
           "unless": "Izel settled",
           "answers": [
@@ -5986,7 +5986,7 @@
               "next": "king",
               "unless": ["Heard the proclamation", "Basin done"]
             },
-            {"text": "  What do you do here?", "next": "post"},
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
             {"text": "Goodbye."}
           ]
         },
@@ -6031,7 +6031,7 @@
               "next": "king",
               "unless": ["Heard the proclamation", "Basin done"]
             },
-            {"text": "  What do you do here?", "next": "post"},
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
             {"text": "Goodbye."}
           ]
         },
@@ -6204,7 +6204,7 @@
               "next": "king",
               "unless": ["Heard the proclamation", "Basin done"]
             },
-            {"text": "  What do you do here?", "next": "post"},
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
             {"text": "Goodbye."}
           ]
         },
@@ -6242,7 +6242,7 @@
               "next": "king",
               "unless": ["Heard the proclamation", "Basin done"]
             },
-            {"text": "  What do you do here?", "next": "post"},
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
             {"text": "Goodbye."}
           ]
         },
@@ -6278,7 +6278,8 @@
           "id": "pens",
           "text": "Pehtucl. A whole pen of gladiators walked out on him, and he got his job back!",
           "answers": [
-            {"text": "  Would you do it better?", "next": "better"},
+            {"text": "  Would you do it better?", "next": "better", "unless": "Izel has tally"},
+            {"text": "  Would you do it better?", "next": "better2", "if": "Izel has tally"},
             {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
             {
               "text": "  We have something for you to read.",
@@ -6338,7 +6339,7 @@
               "next": "king",
               "unless": ["Heard the proclamation", "Basin done"]
             },
-            {"text": "  What do you do here?", "next": "post"},
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
             {"text": "Goodbye."}
           ]
         },
@@ -6366,6 +6367,32 @@
               "if": "Balint gone",
               "unless": "Izel has tally"
             },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "better2",
+          "text": "I'd start by locking the doors. But the Mighty King likes Pehtucl, so I get to count sacks instead.",
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
             {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
             {
               "text": "  Is Tectuktitlay back?",
@@ -6466,7 +6493,7 @@
               "if": "Old master dead",
               "unless": "Izel has letter"
             },
-            {"text": "  What do you do here?", "next": "post"},
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
             {"text": "Goodbye."}
           ]
         },
@@ -6593,7 +6620,7 @@
         },
         {
           "id": "happy",
-          "text": "Yes! Twelve years of bread papers, and now people stand up when I walk in.",
+          "text": "Yes! All those years of bread papers, and now people stand up when I walk in.",
           "answers": [
             {
               "text": "  Kurzak didn't let anybody out.",

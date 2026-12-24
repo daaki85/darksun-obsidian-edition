@@ -6398,7 +6398,7 @@
         {
           "text": "He came with the healers, before I could walk. I think he's dead. He never sits down, and he never eats!",
           "answers": [
-            {"text": "  What's wrong?", "next": 13, "unless": ["Cove asked", "Chief paid"]},
+            {"text": "  What do you need help with?", "next": 13, "unless": ["Cove asked", "Chief paid"]},
             {"text": "  We need the healers' flower.", "next": 11, "unless": ["Cove asked", "Chief paid"]},
             {"text": "  What's living in your cove?", "next": 18, "if": "Cove asked", "unless": "Chief paid"},
             {"text": "  Can we go up the steps now?", "next": 20, "if": "Chief paid"},
@@ -6449,7 +6449,7 @@
           ]
         },
         {
-          "text": "Then I'm keeping my steps. Eat something before you go, anyway!",
+          "text": "Then you're not going up to the terrace. Eat something before you go, anyway!",
           "answers": [
             {"text": "  All right, we'll clear it out.", "next": 17, "actions": [{"set": "Cove asked"}]},
             {"text": "  Do the shapechangers ever come here?", "next": 9},

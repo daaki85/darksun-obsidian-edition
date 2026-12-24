@@ -6016,7 +6016,15 @@
           "text": "You walked away from our young, unscaled. Go, before I gut you.",
           "if": "Kept the secret",
           "unless": ["Pens freed", "Young dead"],
-          "answers": [{"text": "  We'll go back for them.", "next": 18}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  We'll go back for them.", "next": 18},
+            {
+              "text": "  You aren't Dirssa. Fight us yourself!",
+              "next": 10,
+              "if": ["Kivssan spoke", "Shaman dead"]
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "So you are the unscaled who opened the house's cages. Our young are home. I will hear you.",
@@ -6237,13 +6245,13 @@
             {"text": "Goodbye."}
           ]
         },
-        {"text": "Then bleed on the house's floor, unscaled, and not on mine."},
+        {"text": "Go and bleed on the house's floor, unscaled, and not on mine."},
         {
           "text": "Kivssan is bones. Bones will tell you anything, unscaled.",
           "answers": [
             {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 21},
             {"text": "  What did you find in the black ruins?", "next": 20},
-            {"text": "Not yet. Goodbye."}
+            {"text": "We'll be back. Goodbye."}
           ]
         },
         {
@@ -6251,7 +6259,7 @@
           "answers": [
             {"text": "  Sing us one of your hunting songs, Dirssa.", "next": 21},
             {"text": "  Kivssan told us how you fought.", "next": 19},
-            {"text": "Not yet. Goodbye."}
+            {"text": "We'll be back. Goodbye."}
           ]
         },
         {
@@ -6315,13 +6323,13 @@
           ]
         },
         {
-          "text": "The false chief is dead, but our young are still under that warehouse. The spirits give me no rest.",
+          "text": "The false chief is dead, but the house still has our young under its warehouse. The spirits give me no rest.",
           "if": "Relic given",
           "unless": ["Pens freed", "Young dead"],
           "actions": [{"set": "Heard of the stolen young"}],
           "answers": [
             {
-              "text": "  How do we get into those pens?",
+              "text": "  How do we get your young out?",
               "next": 24,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
@@ -6376,7 +6384,7 @@
           "answers": [
             {"text": "  What do we say to Dirssa?", "next": 25},
             {
-              "text": "  How do we get into those pens?",
+              "text": "  How do we get your young out?",
               "next": 24,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
@@ -6516,7 +6524,7 @@
               "unless": ["Pens freed", "Young dead", "Told of the living"]
             },
             {
-              "text": "  How do we get into those pens?",
+              "text": "  How do we get your young out?",
               "next": 24,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
@@ -6554,7 +6562,7 @@
               "unless": ["Heard of the stolen young", "Saw the pens", "Pens freed", "Young dead"]
             },
             {
-              "text": "  How do we get into those pens?",
+              "text": "  How do we get your young out?",
               "next": 24,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
@@ -6591,7 +6599,7 @@
               "unless": ["Heard of the stolen young", "Saw the pens", "Pens freed", "Young dead"]
             },
             {
-              "text": "  How do we get into those pens?",
+              "text": "  How do we get your young out?",
               "next": 24,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
@@ -6602,7 +6610,7 @@
           ]
         },
         {
-          "text": "Ask, friends. My fire is yours.",
+          "text": "Ask, friends. The young are home, and no one here can sleep for the noise.",
           "answers": [
             {
               "text": "  Kivssan says your chief isn't Dirssa.",
@@ -6653,7 +6661,7 @@
               "unless": ["Heard of the stolen young", "Saw the pens", "Pens freed", "Young dead"]
             },
             {
-              "text": "  How do we get into those pens?",
+              "text": "  How do we get your young out?",
               "next": 24,
               "if": "Heard of the stolen young",
               "unless": ["Pens freed", "Young dead"]
@@ -6734,9 +6742,9 @@
             {"text": "Goodbye."}
           ]
         },
-        {"text": "Then do not sit so close to my fire."},
+        {"text": "Do not sit so close to my fire, then."},
         {
-          "text": "There is a warding mark on the door. Our hunters heard the guards say 'salt road' to pass it.",
+          "text": "There is a warding mark on the warehouse door. Our hunters heard the guards say 'salt road' to pass it.",
           "actions": [{"set": "Know the word"}],
           "answers": [
             {"text": "  Why don't your hunters go in?", "next": 26},
@@ -6762,7 +6770,7 @@
             {"text": "Goodbye."}
           ]
         },
-        {"text": "Ask him to sing. Dirssa never refused a song in front of the tribe."},
+        {"text": "Ask him for a hunting song. The real Dirssa never refused one in front of the tribe."},
         {
           "text": "They try. They come up at the docks in the dark. The guards are always waiting for them.",
           "answers": [
@@ -6789,7 +6797,7 @@
             {"text": "Goodbye."}
           ]
         },
-        {"text": "Then go, and do not tell me about it. Bring them home."},
+        {"text": "Go, and do not tell me about it. Bring them home."},
         {
           "text": "That you smell worse than the cage did. They have told everyone twice. So it was you?",
           "answers": [
@@ -7177,9 +7185,9 @@
             {"text": "  How do we show them?", "next": 13, "unless": ["Shaman dead", "Tribe gathered"]},
             {"text": "  How do we show them?", "next": 14, "if": "Shaman dead", "unless": "Tribe gathered"},
             {"text": "  How do we show them?", "next": 15, "if": "Tribe gathered"},
-            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  What happened to Dirssa?", "next": 7, "if": "Heard of the songs"},
             {"text": "  Was it a fair fight?", "next": 9},
-            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  Maybe Dirssa was sick.", "next": 10, "if": "Heard of the songs"},
             {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
             {"text": "Goodbye."}
           ]
@@ -7205,11 +7213,18 @@
               "text": "  What do you want from us?",
               "next": 12,
               "if": "Heard of the songs",
-              "unless": "Kivssan spoke"
+              "unless": "Kivssan spoke",
+              "actions": [
+                {"set": "Kivssan spoke"},
+                {"set": "Saw a false face"},
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
             },
-            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  What made Dirssa do it?", "next": 7, "unless": "Heard of the songs"},
+            {"text": "  What happened to Dirssa?", "next": 7, "if": "Heard of the songs"},
             {"text": "  Was it a fair fight?", "next": 9},
-            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  Maybe Dirssa was sick.", "next": 10, "if": "Heard of the songs"},
             {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
             {"text": "Goodbye."}
           ]
@@ -7230,7 +7245,13 @@
               "text": "  What do you want from us?",
               "next": 12,
               "if": "Heard of the songs",
-              "unless": "Kivssan spoke"
+              "unless": "Kivssan spoke",
+              "actions": [
+                {"set": "Kivssan spoke"},
+                {"set": "Saw a false face"},
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
             },
             {"text": "  Was it a fair fight?", "next": 9},
             {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
@@ -7245,10 +7266,16 @@
               "text": "  What do you want from us?",
               "next": 12,
               "if": "Heard of the songs",
-              "unless": "Kivssan spoke"
+              "unless": "Kivssan spoke",
+              "actions": [
+                {"set": "Kivssan spoke"},
+                {"set": "Saw a false face"},
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
             },
             {"text": "  Was it a fair fight?", "next": 9},
-            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  Maybe Dirssa was sick.", "next": 10, "if": "Heard of the songs"},
             {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
             {"text": "Goodbye."}
           ]
@@ -7260,10 +7287,17 @@
               "text": "  What do you want from us?",
               "next": 12,
               "if": "Heard of the songs",
-              "unless": "Kivssan spoke"
+              "unless": "Kivssan spoke",
+              "actions": [
+                {"set": "Kivssan spoke"},
+                {"set": "Saw a false face"},
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
             },
-            {"text": "  What made Dirssa do it?", "next": 7},
-            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  What made Dirssa do it?", "next": 7, "unless": "Heard of the songs"},
+            {"text": "  What happened to Dirssa?", "next": 7, "if": "Heard of the songs"},
+            {"text": "  Maybe Dirssa was sick.", "next": 10, "if": "Heard of the songs"},
             {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
             {"text": "Goodbye."}
           ]
@@ -7275,9 +7309,15 @@
               "text": "  What do you want from us?",
               "next": 12,
               "if": "Heard of the songs",
-              "unless": "Kivssan spoke"
+              "unless": "Kivssan spoke",
+              "actions": [
+                {"set": "Kivssan spoke"},
+                {"set": "Saw a false face"},
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
             },
-            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  What happened to Dirssa?", "next": 7, "if": "Heard of the songs"},
             {"text": "  Was it a fair fight?", "next": 9},
             {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
             {"text": "Goodbye."}
@@ -7290,29 +7330,35 @@
               "text": "  What do you want from us?",
               "next": 12,
               "if": "Heard of the songs",
-              "unless": "Kivssan spoke"
+              "unless": "Kivssan spoke",
+              "actions": [
+                {"set": "Kivssan spoke"},
+                {"set": "Saw a false face"},
+                {"message": "The party gains 3,000 experience points!"},
+                {"xp": 3000}
+              ]
             },
-            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  What happened to Dirssa?", "next": 7, "if": "Heard of the songs"},
             {"text": "  Was it a fair fight?", "next": 9},
-            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  Maybe Dirssa was sick.", "next": 10, "if": "Heard of the songs"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Show my tribe the thing that wears Dirssa's face, unscaled ones.",
-          "actions": [
-            {"set": "Kivssan spoke"},
-            {"set": "Saw a false face"},
-            {"message": "The party gains 3,000 experience points!"},
-            {"xp": 3000}
+          "answers": [
+            {"text": "  How do we show them?", "next": 13, "unless": ["Shaman dead", "Tribe gathered"]},
+            {"text": "  How do we show them?", "next": 14, "if": "Shaman dead", "unless": "Tribe gathered"},
+            {"text": "  How do we show them?", "next": 15, "if": "Tribe gathered"},
+            {"text": "Goodbye."}
           ]
         },
         {
           "text": "Speak to our shaman. She can call the whole tribe together. Then ask Dirssa for a song.",
           "answers": [
-            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  What happened to Dirssa?", "next": 7, "if": "Heard of the songs"},
             {"text": "  Was it a fair fight?", "next": 9},
-            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  Maybe Dirssa was sick.", "next": 10, "if": "Heard of the songs"},
             {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
             {"text": "Goodbye."}
           ]
@@ -7320,9 +7366,9 @@
         {
           "text": "The shaman could have called them together, but she is dead. Fight Dirssa, then. Look at his body when he falls.",
           "answers": [
-            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  What happened to Dirssa?", "next": 7, "if": "Heard of the songs"},
             {"text": "  Was it a fair fight?", "next": 9},
-            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  Maybe Dirssa was sick.", "next": 10, "if": "Heard of the songs"},
             {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
             {"text": "Goodbye."}
           ]
@@ -7330,16 +7376,16 @@
         {
           "text": "Ask Dirssa for a hunting song. Even the hatchlings will hear that he knows none.",
           "answers": [
-            {"text": "  What made Dirssa do it?", "next": 7},
+            {"text": "  What happened to Dirssa?", "next": 7, "if": "Heard of the songs"},
             {"text": "  Was it a fair fight?", "next": 9},
-            {"text": "  Maybe he was sick.", "next": 10, "if": "Heard of the songs"},
+            {"text": "  Maybe Dirssa was sick.", "next": 10, "if": "Heard of the songs"},
             {"text": "  What are the black ruins?", "next": 11, "if": "Heard of the songs"},
             {"text": "Goodbye."}
           ]
         },
         {"text": "Then why are you standing at my grave?"},
         {
-          "text": "Then she knows that I did not fall to a bad hunter. May you always find prey, unscaled ones."
+          "text": "Good. She always said that Dirssa could not beat me. May you always find prey, unscaled ones."
         }
       ],
       "caught": {"actions": [{"say": "I am dead, unscaled ones! What is left to steal?!"}]}

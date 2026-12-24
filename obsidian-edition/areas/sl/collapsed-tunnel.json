@@ -3353,7 +3353,7 @@
           "text": "Well? Did you find my brother, or did you just come back to stare?",
           "if": ["Stone stirred", "Brother's word"],
           "unless": ["Watcher told", "Gardener dead"],
-          "answers": [{"text": "  He says he's growing flowers.", "next": 31}, {"text": "Goodbye."}]
+          "answers": [{"text": "  He says he's growing flowers.", "next": 32}, {"text": "Goodbye."}]
         },
         {
           "text": "My brother, growing flowers! I've told all five lamps about it. What do you want now, big folk?",
@@ -3362,17 +3362,17 @@
             {"text": "  Can we get to the Grey Isles?", "next": 21, "unless": ["Promised", "Crawlway open"]},
             {
               "text": "  Which lamp comes first?",
-              "next": 29,
+              "next": 30,
               "if": "Promised",
               "unless": ["Saw the sledge", "Crawlway open"]
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 38,
+              "next": 40,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
-            {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 34, "if": ["Promised", {"has": 1601}]},
             {"text": "  What do you do down here?", "next": 9},
             {
               "text": "  Who lives on the isles?",
@@ -3406,8 +3406,14 @@
           "if": [{"gone": "Stone"}, "Stone stirred", "Promised", "Crawlway open"],
           "unless": "Gardener dead",
           "answers": [
-            {"text": "  Not yet. We're on our way.", "next": 8},
-            {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {"text": "  Not yet. We're on our way.", "next": 8, "unless": "Met the brother"},
+            {
+              "text": "  We told him your lamp's still lit.",
+              "next": 35,
+              "if": "Met the brother",
+              "unless": "Brother's word"
+            },
+            {"text": "  Would you look into the Dreaming Eye?", "next": 34, "if": ["Promised", {"has": 1601}]},
             {"text": "  What do you do down here?", "next": 9},
             {
               "text": "  Who lives on the isles?",
@@ -3441,20 +3447,20 @@
           "answers": [
             {
               "text": "  Which lamp comes first?",
-              "next": 29,
+              "next": 30,
               "if": "Promised",
               "unless": ["Saw the sledge", "Crawlway open"]
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 38,
+              "next": 40,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
-            {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 34, "if": ["Promised", {"has": 1601}]},
             {
               "text": "  Your brother's gone. We're sorry.",
-              "next": 34,
+              "next": 36,
               "if": ["Promised", "Gardener dead"],
               "unless": "Watcher told"
             },
@@ -3489,10 +3495,10 @@
           "if": [{"gone": "Stone"}, "Stone stirred", "Met the Watcher"],
           "answers": [
             {"text": "  Can we get to the Grey Isles?", "next": 21, "unless": ["Promised", "Crawlway open"]},
-            {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 34, "if": ["Promised", {"has": 1601}]},
             {
               "text": "  Your brother's gone. We're sorry.",
-              "next": 34,
+              "next": 36,
               "if": ["Promised", "Gardener dead"],
               "unless": "Watcher told"
             },
@@ -3564,20 +3570,20 @@
             {"text": "  Can we get to the Grey Isles?", "next": 21, "unless": ["Promised", "Crawlway open"]},
             {
               "text": "  Which lamp comes first?",
-              "next": 29,
+              "next": 30,
               "if": "Promised",
               "unless": ["Saw the sledge", "Crawlway open"]
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 38,
+              "next": 40,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
-            {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 34, "if": ["Promised", {"has": 1601}]},
             {
               "text": "  Your brother's gone. We're sorry.",
-              "next": 34,
+              "next": 36,
               "if": ["Promised", "Gardener dead"],
               "unless": "Watcher told"
             },
@@ -3800,20 +3806,20 @@
             {"text": "  Can we get to the Grey Isles?", "next": 21, "unless": ["Promised", "Crawlway open"]},
             {
               "text": "  Which lamp comes first?",
-              "next": 29,
+              "next": 30,
               "if": "Promised",
               "unless": ["Saw the sledge", "Crawlway open"]
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 38,
+              "next": 40,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
-            {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 34, "if": ["Promised", {"has": 1601}]},
             {
               "text": "  Your brother's gone. We're sorry.",
-              "next": 34,
+              "next": 36,
               "if": ["Promised", "Gardener dead"],
               "unless": "Watcher told"
             },
@@ -3849,17 +3855,17 @@
             {"text": "  Can we get to the Grey Isles?", "next": 21, "unless": ["Promised", "Crawlway open"]},
             {
               "text": "  Which lamp comes first?",
-              "next": 29,
+              "next": 30,
               "if": "Promised",
               "unless": ["Saw the sledge", "Crawlway open"]
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 38,
+              "next": 40,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
-            {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 34, "if": ["Promised", {"has": 1601}]},
             {"text": "  What do you do down here?", "next": 9},
             {
               "text": "  Who lives on the isles?",
@@ -3885,7 +3891,7 @@
         {
           "text": "Maybe. Will you do something for me first?",
           "answers": [
-            {"text": "  What do you want?", "next": 26},
+            {"text": "  What do you want?", "next": 27},
             {"text": "  Tell us the way first.", "next": 25},
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
@@ -3894,36 +3900,44 @@
         {
           "text": "Ha! So you can run off and forget me? Promise you'll tell my brother on the isle that my lamp's still lit. Then you'll get your road.",
           "answers": [
-            {"text": "  We'll tell him.", "next": 28, "actions": [{"set": "Promised"}]},
-            {"text": "  Why don't you tell him yourself?", "next": 27},
-            {"text": "  We can't promise that.", "next": 30},
+            {"text": "  We'll tell him.", "next": 29, "actions": [{"set": "Promised"}]},
+            {"text": "  Why don't you tell him yourself?", "next": 28},
+            {"text": "  We can't promise that.", "next": 31},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Ha! So you can run off and forget me? Promise first. Then you'll get your road.",
+          "answers": [
+            {"text": "  We'll tell him.", "next": 29, "actions": [{"set": "Promised"}]},
+            {"text": "  Why don't you tell him yourself?", "next": 28},
+            {"text": "  We can't promise that.", "next": 31},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "My brother keeps the bell on the far side. Tell him I'm still here, and my lamp never went out.",
           "answers": [
-            {"text": "  We'll tell him.", "next": 28, "actions": [{"set": "Promised"}]},
-            {"text": "  Tell us the way first.", "next": 25},
-            {"text": "  Why don't you tell him yourself?", "next": 27},
-            {"text": "  We can't promise that.", "next": 30},
+            {"text": "  We'll tell him.", "next": 29, "actions": [{"set": "Promised"}]},
+            {"text": "  Tell us the way first.", "next": 26},
+            {"text": "  Why don't you tell him yourself?", "next": 28},
+            {"text": "  We can't promise that.", "next": 31},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "And who'd mind the lamps? You?",
           "answers": [
-            {"text": "  We'll tell him.", "next": 28, "actions": [{"set": "Promised"}]},
-            {"text": "  Tell us the way first.", "next": 25},
-            {"text": "  We can't promise that.", "next": 30},
+            {"text": "  We'll tell him.", "next": 29, "actions": [{"set": "Promised"}]},
+            {"text": "  We can't promise that.", "next": 31},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Then listen. We keepers had a way around, in case the roof fell in. Touch the five lamps in order and the stones will open.",
           "answers": [
-            {"text": "  In what order?", "next": 29},
-            {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {"text": "  In what order?", "next": 30},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 34, "if": ["Promised", {"has": 1601}]},
             {"text": "  Is it safe to go back?", "next": 22},
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
@@ -3932,7 +3946,7 @@
         {
           "text": "The way the sledges went! Start at the fork and follow the road. Get one wrong and they all go dim.",
           "answers": [
-            {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 34, "if": ["Promised", {"has": 1601}]},
             {"text": "  Is it safe to go back?", "next": 22},
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
@@ -3942,8 +3956,8 @@
         {
           "text": "Flowers? Him? He couldn't keep moss alive! Is he still on the isle?",
           "answers": [
-            {"text": "  He's with the giants. He's safe there.", "next": 32},
-            {"text": "  He's up with the giants, shouting at weeds.", "next": 32},
+            {"text": "  He's with the giants. He's safe there.", "next": 33},
+            {"text": "  He's up with the giants, shouting at weeds.", "next": 33},
             {"text": "Goodbye."}
           ]
         },
@@ -3961,7 +3975,7 @@
           "answers": [
             {
               "text": "  You can have it. What do you see?",
-              "next": 36,
+              "next": 38,
               "unless": "Crawlway open",
               "actions": [
                 {"take": 1601},
@@ -3973,7 +3987,7 @@
             },
             {
               "text": "  You can have it. What do you see?",
-              "next": 39,
+              "next": 41,
               "if": "Crawlway open",
               "unless": ["Watcher told", "Gardener dead"],
               "actions": [
@@ -3985,7 +3999,7 @@
             },
             {
               "text": "  You can have it. What do you see?",
-              "next": 40,
+              "next": 42,
               "if": ["Crawlway open", "Watcher told"],
               "unless": "Gardener dead",
               "actions": [
@@ -3997,7 +4011,7 @@
             },
             {
               "text": "  You can have it. What do you see?",
-              "next": 36,
+              "next": 38,
               "if": ["Crawlway open", "Gardener dead"],
               "actions": [
                 {"take": 1601},
@@ -4006,9 +4020,13 @@
                 {"xp": 1500}
               ]
             },
-            {"text": "  On second thought, we'll keep it.", "next": 35},
+            {"text": "  On second thought, we'll keep it.", "next": 37},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "text": "And what did he say? Don't tell me you walked off without asking!",
+          "answers": [{"text": "  Let's talk about something else.", "next": 8}, {"text": "Goodbye."}]
         },
         {"text": "Gone? He'd never leave without ringing that bell! You can't have looked very hard."},
         {
@@ -4016,20 +4034,20 @@
           "answers": [
             {
               "text": "  Which lamp comes first?",
-              "next": 29,
+              "next": 30,
               "if": "Promised",
               "unless": ["Saw the sledge", "Crawlway open"]
             },
             {
               "text": "  Which lamp comes first?",
-              "next": 38,
+              "next": 40,
               "if": "Saw the sledge",
               "unless": "Crawlway open"
             },
-            {"text": "  Would you look into the Dreaming Eye?", "next": 33, "if": ["Promised", {"has": 1601}]},
+            {"text": "  Would you look into the Dreaming Eye?", "next": 34, "if": ["Promised", {"has": 1601}]},
             {
               "text": "  Your brother's gone. We're sorry.",
-              "next": 34,
+              "next": 36,
               "if": ["Promised", "Gardener dead"],
               "unless": "Watcher told"
             },
@@ -4063,7 +4081,7 @@
         {
           "text": "The last sledge, with its lamp still lit! It passes the two lamps in the north hall, the west one first.",
           "answers": [
-            {"text": "  Where does it go next?", "next": 37},
+            {"text": "  Where does it go next?", "next": 39},
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
           ]
@@ -4071,7 +4089,7 @@
         {
           "text": "Down the road to the lamp before the bend. Then it passes the two near me, south and then north.",
           "answers": [
-            {"text": "  Which lamp was the first again?", "next": 38, "unless": "Crawlway open"},
+            {"text": "  Which lamp was the first again?", "next": 40, "unless": "Crawlway open"},
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
           ]
@@ -4079,7 +4097,7 @@
         {
           "text": "The west one in the north hall! Then the east one.",
           "answers": [
-            {"text": "  Where does the sledge go next?", "next": 37},
+            {"text": "  Where does the sledge go next?", "next": 39},
             {"text": "  Is it safe to go back?", "next": 22},
             {"text": "  Let's talk about something else.", "next": 8},
             {"text": "Goodbye."}
@@ -4661,7 +4679,8 @@
     "Brother's word": "giants-isle.json",
     "Watcher told": "giants-isle.json",
     "Gardener dead": "giants-isle.json",
-    "Toma dead": "cliff.json"
+    "Toma dead": "cliff.json",
+    "Met the brother": "giants-isle.json"
   },
   "shadows": {
     "walls": true,
