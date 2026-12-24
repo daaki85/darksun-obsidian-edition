@@ -92,6 +92,10 @@ the page isn't made again.
 instructions after choosing the new spells. The patch overwrote two words the game's overlay manager fills in; it now jumps past them, and
 a patch of either game that changes such a word is refused. ElWardoLoco found it too, from the bytes of 2.21.7.
 
+**A necklace moved to Wake of the Ravager is one necklace** (Wake of the Ravager). **Fixed: the transfer**: a necklace with
+a spell of its own (Kalkin's Necklace, the Silver Necklace) arrived as a stack of hundreds, priced as many times over:
+the sequel counts necklaces where Shattered Lands keeps the spell.
+
 **A stone pick is no broken weapon** (both games, branch `claude/kurzak-broken-weapon`). **Fixed**: the plain stone pick the Loader
 gives had the object of the game's Broken Weapon, so Kurzak left the broken weapon with a party that also had a pick, the pick was
 drawn broken in two, and carried together into Wake of the Ravager the two became two picks or two broken weapons. It has an object
