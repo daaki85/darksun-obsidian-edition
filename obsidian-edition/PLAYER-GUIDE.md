@@ -83,7 +83,8 @@ AC and defences. Resting at a fire ring fills PSP and spell slots; the party's p
 psionicists first cure the party with the spells and powers they have left, and each member
 heals 3 hit points plus CON's bonus a night, not all of them ([resting](MAGIC.md#resting)).
 The party always moves together: **1** to **4** pick its leader, **5** shows everyone and **6** the
-leader alone ([the keys](HOW-THE-GAME-WORKS.md#the-games-keys)). The hour is on the combat log's top line.
+leader alone. **Tab** opens the [game menu](PLAYING-WITH-THE-MOD.md#the-game-menu-tab), and its **Keys**
+button lists the keys ([every key](HOW-THE-GAME-WORKS.md#the-games-keys)). The hour is on the combat log's top line.
 What the mod adds to the game's screens and controls is in [Playing with the
 mod](PLAYING-WITH-THE-MOD.md).
 
