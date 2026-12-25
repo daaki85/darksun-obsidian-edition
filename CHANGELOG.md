@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The Journal keeps a speaker's name with the words** (both games, branch `claude/journal-speaker-names`, issue #1641)
+
+- **Fixed**: in a talk of several people, a name could stand at the foot of a page and its words at the top of the next, under the first
+  speaker's name. A name now goes over with its words, and stands again over words that go on from the page before.
+
 **Buttons that light up on the mod's own pages** (branch `claude/page-button-looks`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **Changed** (both games): in the Journal, the world map, the Keys page and the calendar a button lights up under the pointer, as the games' own
