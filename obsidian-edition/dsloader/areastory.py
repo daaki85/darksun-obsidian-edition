@@ -862,6 +862,17 @@ def group_names(value):
     return value if isinstance(value, list) else [value]
 
 
+def brought(encounter):
+    """Every group an encounter may bring in: its own, and any that may come with it."""
+    return [*group_names(encounter["group"]), *encounter.get("more", {})]
+
+
+# A pack out hunting (an encounter's "pack") is the game's own wandering foes' (SL GPL 98): when one of them sees the
+# party from 18 squares away, script 74 at 22 sets it running at the party, and the fight begins at 5 squares.
+PACK_SIGHT = (0x1B, 22, 74, 18)
+PACK_LOCALS = (12, 13, 14)  # (the scripts' own variables for the place chosen: its number, column and row)
+
+
 def encounters(layout):
     """The layout's encounters: one object, or a list of them (each with its own visit flag)."""
     found = layout.get("encounter")
@@ -889,6 +900,7 @@ class Story:
         self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
         self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
+        self.packs = set()  # creatures of an encounter that hunts as a pack
         self.ambushes = set()
         self.sights = {}  # {figure: its sight orders, 1Bh}, for "dusk"
         self.rerolls = []  # (each every encounter's roll with a night or day test, for "dusk")
@@ -2162,7 +2174,7 @@ class Story:
         if repeat:
             keys(encounter, "visit ready chance group repeat_after")
         elif every:
-            keys(encounter, "visit chance group every if unless")
+            keys(encounter, "visit chance group every if unless pack more")
         else:
             keys(encounter, "visit appeared chance group")
         visit = encounter["visit"]
@@ -2173,24 +2185,56 @@ class Story:
                        or encounter["repeat_after"] == encounter["group"] or "door" in self.layout):
             raise ValueError("Repeat encounters need a separate guard group and scripted exits")
         # (an "every" encounter may bring several groups, which share its flag, test and roll)
-        names = group_names(encounter["group"])
+        names = brought(encounter)
         group = [obj for name in names for obj in self.groups.get(name, [])]
         if (not all(self.groups.get(name) for name in names) or (len(names) != 1 and not every)
-                or (visit == state and not every)
+                or (visit == state and not every) or len(set(names)) != len(names)
                 or any(obj not in (self.squares if every else self.figures) for obj in group)
                 or any(a.get("mood") != "hostile" for a in actors
                        if a.get("group") in names and not every)):
             raise ValueError("Use a separate visit flag and a hostile group of new figures")
         self.ambushes.update(group)
+        pack, more = encounter.get("pack"), encounter.get("more", {})
+        if more and not pack:
+            raise ValueError("Only a pack brings more with it")
+        if pack is not None:
+            if self.stock.game != "sl" or not pack or any(a.get("mood") != "hostile" for a in actors if a.get("group") in names):
+                raise ValueError("A pack is a hostile group in Shattered Lands, with a list of squares where it may be")
+            for x, y in pack:
+                areas.square(x, y)
+            self.packs.update(group)
+        chosen, col, row = PACK_LOCALS
         script = kalzith._Script()
 
         def place(script, obj, orders):
-            x, y = self.squares[obj]
+            # The whole pack at one square: the game puts each on the nearest free one, as it does its own.
+            x, y = (("var", 0x82, col), ("var", 0x82, row)) if pack else self.squares[obj]
             command(script, 0x25, -obj, 1, x, y, 6, 0)
+            if pack:
+                command(script, 0x22, 18, -obj, self.foe, 0)
             for order in orders.get(obj, ()):
                 command(script, *order)
 
+        def hunt(script, orders):
+            command(script, 0x16, roll(len(pack) - 1), ("var", 2, chosen))
+            for n, (x, y) in enumerate(pack):
+                def here(x=x, y=y):
+                    command(script, 0x16, x, ("var", 2, col))
+                    command(script, 0x16, y, ("var", 2, row))
+                script.when(("expr", [("var", 0x82, chosen), "==", number(n)]), here)
+
+            def come(name):
+                for obj in self.groups[name]:
+                    place(script, obj, orders)
+            for name in group_names(encounter["group"]):
+                come(name)
+            for name, chance in more.items():
+                self.guarded(script, {"if": {"chance": areas.number(chance, 0, 100)}}, lambda name=name: come(name))
+
         def spawn(script, orders):
+            if pack:
+                hunt(script, orders)
+                return
             if not repeat and not every:
                 self.actions(script, {"actions": [{"set": state}]})
             for obj in group:
@@ -2206,36 +2250,40 @@ class Story:
                 command(script, 0x5e, -obj, OFF_MAP, 99, 99, 0)
 
         # (on arrival nobody needs ORDERS: the area script gives them after the rolls)
-        def roll(script=script, orders={}):
+        def try_group(script=script, orders={}):
             gate = {k: encounter[k] for k in ("if", "unless") if k in encounter}
+            if pack:
+                # The living of the last visit go first, as script 99 sends the game's own wandering foes off.
+                away(script)
             if gate:
                 # Its own condition (night or day, a quest flag) is tested before the roll,
                 # so a visit that fails it spends no random number. The living of an earlier visit
                 # still stand there then, and go (the day's people met the night's, 2026-12-22).
                 self.guarded(script, gate,
                              lambda: self.guarded(script, {"if": {"chance": encounter["chance"]}},
-                                                  lambda: spawn(script, orders)), lambda: away(script))
+                                                  lambda: spawn(script, orders)),
+                             None if pack else lambda: away(script))
             else:
                 self.guarded(script, {"if": {"chance": encounter["chance"]}}, lambda: spawn(script, orders))
 
         if every and any(k in encounter for k in ("if", "unless")):
             # Rolled again when night falls or day breaks with the party on the map ("dusk").
-            self.rerolls.append(roll)
+            self.rerolls.append(try_group)
 
         def attempt():
             self.actions(script, {"actions": [{"set": visit}]})
             # Keep the random instruction behind the gate. A combined
             # GPL expression would still consume a roll on the first visit.
             if repeat:
-                self.guarded(script, {"if": state}, roll)
+                self.guarded(script, {"if": state}, try_group)
             else:
-                roll()
+                try_group()
 
         if every and self.layout["area"] not in areas.FREE[self.stock.game]:
             # The game's own maps have the game's own ways out, which don't clear the flag. A load doesn't
             # run the map's script, so each run of it is a visit (the old pens, 2026-12-22: a party that had
             # been there before the war never met the people who come after it).
-            roll()
+            try_group()
         else:
             self.guarded(script, {"unless": visit if repeat or every else [visit, state]}, attempt)
         script.op(0x19)  # Return to MAS to register sight orders and walk-in triggers.
@@ -2361,7 +2409,7 @@ class Story:
         fights = fought_groups(self.layout)
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked caught killed light spells arrive with")
+                        "sight attacked caught killed light spells arrive")
             light = arealights.check(actor)
             spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
@@ -2370,8 +2418,6 @@ class Story:
                 raise ValueError("Only a peaceful creature in Shattered Lands walks as the party arrives")
             if "sight" in actor and actor["mood"] == "hostile":
                 raise ValueError("A creature that attacks on sight cannot speak first")
-            if "with" in actor and (actor.get("mood") != "hostile" or "group" not in actor):
-                raise ValueError("Only a hostile creature with a group attacks with another group")
             x, y, stock_id = actor["at"]
             matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
             if len(matches) != 1:
@@ -2555,12 +2601,14 @@ class Story:
             elif actor["mood"] in ("talk", "merchant"):
                 self.talk(actor, obj)
                 self.talk_face = None
+            elif obj in self.packs:
+                self.append(areas._command(*PACK_SIGHT[:3], -obj, PACK_SIGHT[3]))
+                self.sights.setdefault(obj, []).append((*PACK_SIGHT[:3], -obj, PACK_SIGHT[3]))
             else:
                 # Hunt orders at map load bring guards across the whole map.
                 # Give those orders only when the creature spots the party.
                 script = kalzith._Script()
-                names = [actor.get("group", "self"), *([actor["with"]] if "with" in actor else [])]
-                self.actions(script, {"actions": [{"fight": names}]}, obj)
+                self.actions(script, {"actions": [{"fight": actor.get("group", "self")}]}, obj)
                 self.register(script, 0x1b, -obj, 5)
         for trigger in self.layout.get("triggers", []):
             keys(trigger, "rect if unless actions missable")  # (missable: for Check area alone)

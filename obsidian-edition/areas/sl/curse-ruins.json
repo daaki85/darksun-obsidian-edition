@@ -7045,8 +7045,7 @@
     "Old grave": {"number": 176, "bit": 12},
     "Pilot roll": {"number": 176, "bit": 13},
     "Pilot heard": {"number": 176, "bit": 14},
-    "Wyvern roll": {"number": 176, "bit": 4},
-    "Mate roll": {"number": 176, "bit": 15}
+    "Wyvern roll": {"number": 176, "bit": 4}
   },
   "shared": {
     "Signet given": "merchants-isle.json",
@@ -7882,8 +7881,8 @@
     {"at": [998, 1270, 9902], "loot": [1017, 1070]},
     {"at": [1440, 928, 9232], "loot": [1185, 1384]},
     {"at": [1600, 1113, 9948], "loot": [1510]},
-    {"at": [976, 1136, 160], "mood": "hostile", "group": "Wyvern", "with": "Mate"},
-    {"at": [1056, 1136, 160], "mood": "hostile", "group": "Mate", "with": "Wyvern"}
+    {"at": [976, 1136, 160], "mood": "hostile", "group": "Wyvern"},
+    {"at": [1056, 1136, 160], "mood": "hostile", "group": "Mate"}
   ],
   "triggers": [
     {
@@ -7998,13 +7997,21 @@
     }
   ],
   "encounter": [
-    {"visit": "Street roll", "every": true, "unless": "Night", "chance": 35, "group": "Street spawn"},
+    {
+      "visit": "Street roll",
+      "every": true,
+      "unless": "Night",
+      "chance": 35,
+      "group": "Street spawn",
+      "pack": [[62, 62], [50, 50], [65, 73], [71, 45], [25, 66], [111, 61]]
+    },
     {
       "visit": "Night roll",
       "every": true,
       "if": ["Night", "Floaters"],
       "chance": 35,
-      "group": "Night floaters"
+      "group": "Night floaters",
+      "pack": [[62, 62], [50, 50], [65, 73], [71, 45], [25, 66], [111, 61]]
     },
     {"visit": "Pilot roll", "every": true, "unless": "Pilot dead", "chance": 100, "group": "Pilot"},
     {
@@ -8012,14 +8019,9 @@
       "every": true,
       "unless": [{"hour": [8, 17]}, {"hour": [20, 5]}],
       "chance": 35,
-      "group": "Wyvern"
-    },
-    {
-      "visit": "Mate roll",
-      "every": true,
-      "unless": [{"hour": [8, 17]}, {"hour": [20, 5]}, {"gone": "Wyvern"}],
-      "chance": 50,
-      "group": "Mate"
+      "group": "Wyvern",
+      "pack": [[26, 39], [25, 55], [40, 23], [93, 15], [94, 79], [122, 63], [117, 26]],
+      "more": {"Mate": 50}
     }
   ],
   "drawn shade": [

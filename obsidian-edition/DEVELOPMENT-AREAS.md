@@ -530,17 +530,22 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
   sends the silt runners at the salt traders' camp half the days.
   `"if":{"gone":"Reapers"}` beside it keeps them away while the dune reapers of an earlier roll are there: the rolls run
-  in the list's order. A second roll with `"unless":{"gone":"Wyvern"}` brings a mate only with the first. Two `hour` tests
+  in the list's order. Two `hour` tests
   in `unless` leave the hours between them: `[{"hour":[8,17]},{"hour":[20,5]}]` is dusk and dawn.
   An `"every"` group may be friendly too, with `"chance":100`: the
   Cliff's `{"visit":"Sister roll","every":true,"if":"Told Hadra","unless":"Toma dead",...}`
   puts Hadra by Toma on every visit once she knows where he is. The group
   can be the game's own creatures as well as the new figures. `"group":["Traders","Folk"]` brings
   several groups in by one flag and one roll.
-* A creature that attacks on sight calls its own group alone, so two groups with a roll each fight one after the
-  other, however near they stand. `"with":"Mate"` beside `"group":"Wyvern"` calls the other group too, if it is on
-  the map: the cursed ruins' wyverns and the Far Sands' third reaper. Give both groups the key, since either may see the
-  party first.
+* **Wandering foes.** `"pack":[[70,22],[45,33],...]` on an `"every"` encounter makes the group hunt as the game's own
+  wandering foes do (Shattered Lands' GPL 98). One of the places is picked at random on each visit, and everyone is
+  put on that one square: the game stands each on the nearest free one, so they are in a tight knot. They see the party from
+  18 squares away, run at it by the game's own script 74, and the fight starts when one is 5 squares away. Those
+  left from the last visit go first. `"more":{"Third reaper":25}` is a group that comes with the pack that often in a hundred.
+  Give six to eight places over the whole map, each on open ground (two squares about it, which **Check area** looks for)
+  and mostly more than 18 squares from every arrival: a nearer pack runs in as soon as the party lands, as the game's own
+  can. Without `pack`, each stands where the layout put it and waits until the party
+  is 5 squares away, which suits a guard, or a foe that belongs to one place.
 * The game places people only when the party walks onto a map, so night falling or day breaking with the party
   still there changes nobody by itself. `"dusk":{"flag":"Night rolled","night":"Night","lanes":[[36,37,72,1],...]}`
   rolls every such encounter that has an `if` or `unless` again at the party's next step on one of the lanes
@@ -1322,7 +1327,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `here`, `purse`, `fact`, `letter`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
 | An `offer` | `give` (a list of 1 to 4 items), `actions` and `else`. |
-| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `with`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `arrive`, `spells`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
+| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `arrive`, `spells`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |

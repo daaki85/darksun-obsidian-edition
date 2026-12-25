@@ -25,7 +25,6 @@
     "Raid roll": 155,
     "Hadra dead": {"number": 151, "bit": 12},
     "Reaper roll": {"number": 151, "bit": 13},
-    "Pack roll": {"number": 151, "bit": 14},
     "Howler roll": {"number": 151, "bit": 15}
   },
   "external": ["Night"],
@@ -3468,9 +3467,9 @@
     {"at": [610, 130, 1060], "loot": [1502]},
     {"at": [528, 1104, {"art": "grey-isles/crate"}], "loot": [1185, 1050]},
     {"at": [560, 1136, {"art": "grey-isles/jars"}], "loot": [1388]},
-    {"at": [1392, 592, 149], "mood": "hostile", "group": "Reapers", "with": "Third reaper"},
-    {"at": [1440, 592, 149], "mood": "hostile", "group": "Reapers", "with": "Third reaper"},
-    {"at": [1408, 640, 149], "mood": "hostile", "group": "Third reaper", "with": "Reapers"},
+    {"at": [1392, 592, 149], "mood": "hostile", "group": "Reapers"},
+    {"at": [1440, 592, 149], "mood": "hostile", "group": "Reapers"},
+    {"at": [1408, 640, 149], "mood": "hostile", "group": "Third reaper"},
     {"at": [1376, 576, 166], "mood": "hostile", "group": "Howlers"},
     {"at": [1424, 544, 166], "mood": "hostile", "group": "Howlers"},
     {"at": [1472, 576, 166], "mood": "hostile", "group": "Howlers"},
@@ -3497,13 +3496,14 @@
   "remap tiles": true,
   "encounter": [
     {"visit": "On watch", "every": true, "chance": 35, "group": "Soldiers"},
-    {"visit": "Reaper roll", "every": true, "unless": "Night", "chance": 20, "group": "Reapers"},
     {
-      "visit": "Pack roll",
+      "visit": "Reaper roll",
       "every": true,
-      "unless": ["Night", {"gone": "Reapers"}],
-      "chance": 25,
-      "group": "Third reaper"
+      "unless": "Night",
+      "chance": 20,
+      "group": "Reapers",
+      "pack": [[34, 10], [36, 73], [45, 33], [70, 22], [78, 79], [82, 56], [95, 26], [103, 53]],
+      "more": {"Third reaper": 25}
     },
     {
       "visit": "Raid roll",
@@ -3511,9 +3511,17 @@
       "unless": "Night",
       "chance": 50,
       "group": "Runners",
-      "if": {"gone": "Reapers"}
+      "if": {"gone": "Reapers"},
+      "pack": [[34, 10], [36, 73], [45, 33], [70, 22], [78, 79], [82, 56], [95, 26], [103, 53]]
     },
-    {"visit": "Howler roll", "every": true, "if": "Night", "chance": 35, "group": "Howlers"}
+    {
+      "visit": "Howler roll",
+      "every": true,
+      "if": "Night",
+      "chance": 35,
+      "group": "Howlers",
+      "pack": [[34, 10], [36, 73], [45, 33], [70, 22], [78, 79], [82, 56], [95, 26], [103, 53]]
+    }
   ],
   "shared": {"Met Toma": "cliff.json", "Toma dead": "cliff.json", "Toma cured": "druids-isle.json"},
   "items": {
