@@ -1497,6 +1497,12 @@ class AreaChecks:
         from dsloader import areacheck
         layout = self.watch()
         region, _ = self.stock.build(layout)
+        roads, = areacheck.check(self.stock, layout, region)  # (a short scene, with one reply here and there)
+        self.assertEqual((roads.actor, roads.line), (0, 1))
+        self.assertIn("(lines 2 and 4 too)", roads.text)
+        layout["actors"][0]["talk"][0]["answers"].append({"text": "Goodbye."})
+        layout["actors"][0]["talk"][1]["answers"].append({"text": "Goodbye."})
+        layout["actors"][0]["talk"][3]["answers"].append({"text": "Goodbye."})
         self.assertFalse(areacheck.check(self.stock, layout, region))
         layout["triggers"].append(dict(layout["triggers"][0]))
         overlap, = areacheck.check(self.stock, layout, region)

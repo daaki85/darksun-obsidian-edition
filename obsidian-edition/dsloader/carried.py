@@ -238,12 +238,14 @@ def _pairs(stock) -> Dict[int, int]:
 CHANGED = ravitems.CHANGED  # (their numbers, as if they were objects of Shattered Lands)
 
 
-def changed(items: bytes, party: set, objects: gff.Chunks, names: "ravitems.Names", book: List[bytes]) -> bytes:
+def changed(items: bytes, party: set, objects: gff.Chunks, names: "ravitems.Names", book: List[bytes],
+            lost: Optional[List[int]] = None) -> bytes:
     """A save's ITEMS with a number of its own for each of the PARTY's (their places) that a map maker (its slot's), or
     another mod (CHANGED), gave another name or spell than its object has in Shattered Lands. By the object's number
     alone it would cross as the plain item. OBJECTS gets the new numbers' (the plain object's, whose picture it has), BOOK
     their identities, which the Loader keeps: the same item has the same number in every transfer. The first of an item that
-    goes by its number in Wake (ravitems.KNOWN) has the number that Wake or the mod knows it by."""
+    goes by its number in Wake (ravitems.KNOWN) has the number that Wake or the mod knows it by. LOST gets the object of
+    each that crosses as the plain one, with no number left for it (#1591)."""
     from . import areaitems, names as own_names, ravtransfer
     out = bytearray(items)
     size = ravtransfer.SL_ITEM
@@ -273,7 +275,9 @@ def changed(items: bytes, party: set, objects: gff.Chunks, names: "ravitems.Name
             continue
         identity = b"%d %d %s" % (obj, power, names.sl_name(entry))
         if identity not in book:
-            if len(book) == len(CHANGED):
+            if len(book) >= len(CHANGED):
+                if lost is not None:
+                    lost.append(obj)
                 continue
             book.append(identity)
         number = numbered(obj, identity, CHANGED[book.index(identity)])
