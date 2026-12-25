@@ -450,6 +450,24 @@ def big_menu(corner: int, frame: int, drawer: int, draws: int, search: int, tabl
     )
 
 
+def menu_map(at: int, close: bytes, target: int, answer: int) -> Tuple["Patch", ...]:
+    """The bigger menu gone from the picture before the area map opens: the map's frame is smaller, and the menu's
+    title and lower edge showed under it.
+
+    The map's click closed the menu and called the map with nothing drawn between. It now goes where Walk's, Look's
+    and Attack's end, which closes the menu and draws the view again; that part's jump out comes to a test for the
+    map's button (10305), which goes on to the call. AT: the options' jump out, just before the map's part, whose near call
+    CLOSE closes the menu. TARGET: the map's word in the click's table of answers, ANSWER what it holds."""
+    word = lambda v: struct.pack("<H", v)
+    return (
+        Patch("menu_map_test", at, bytes.fromhex("e9ab01900e") + close,
+              bytes.fromhex("eb0b"           # (the options') jmp the map's part's own jump out
+                            "807e08417505")),  # cmp byte [bp+8],41h (10305's) / jne that jump out; else the call
+        Patch("menu_map_answer", target, word(answer), word(answer + 0x1D)),
+        Patch("menu_map_drawn", at + 0x37, bytes.fromhex("e97401"), bytes.fromhex("e9c8ff")),  # jmp the test
+    )
+
+
 def new_as_okay(offset: int, jump: int, test: bytes = OKAY_TEST) -> "Patch":
     """A test for Okay (TEST then the jump JUMP at OFFSET) that takes New as Okay too: its jump made jbe or ja."""
     return Patch(f"new_okay_{offset:x}", offset, test + bytes((jump,)), test + bytes((OKAY_JUMPS[jump],)))
@@ -1553,6 +1571,7 @@ PATCHES = (
     Patch("page_free_second", 0x248CD, bytes.fromhex("7421"), bytes.fromhex("740c")),
     Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
     *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
+    *menu_map(0x618FD, bytes.fromhex("e88203"), 0x61AE3, 0x2B0),
     # a bug of the game's own (DSUN.EXE 7C593h, in the routine adding the effects' part to an AC, 434B:00F2
     # in a fight): its AC limit of an effect (5, a point better for every 3 of its levels past 5) is set
     # in [BP-4] and [BP-2] only while the creature has that effect, but read on every call. Without it,

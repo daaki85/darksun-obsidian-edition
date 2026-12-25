@@ -30,6 +30,8 @@ STOCK_SIZE = (210, 116)
 GROW = (94, 68)
 WIDTH, HEIGHT = STOCK_SIZE[0] + GROW[0], STOCK_SIZE[1] + GROW[1]
 CORNER = ((320 - WIDTH) // 2, (200 - HEIGHT) // 2)  # where the window opens (the game's own: 55, 42)
+MAP_BUTTON = (10, 10)  # the map's own menu button, as wide and high as WIDE_BUTTON's picture
+WIDE_BUTTON = 10113  # (Gather's)
 COLUMN_CUTS = ((56, 84, GROW[0] // 2), (122, 150, GROW[0] - GROW[0] // 2))  # the strips repeated: first
 ROW_CUTS = ((56, 68, GROW[1] // 3), (76, 90, GROW[1] - GROW[1] // 3))  # and last line, how many more
 TOP = 20
@@ -175,12 +177,32 @@ def _text_width(font: Font, text: str) -> int:
     return sum(font.glyph(ch)[0] for ch in text)
 
 
-def frame_picture(stock: Rows, font: Font, colours: Colours) -> Rows:
-    """The menu's frame: STOCK stretched, the headings and the names on it."""
+def _corner_plates(rows: Rows, button: Rows, shadow: int) -> None:
+    """A bare stone behind each of the frame's top corners, its edges and face BUTTON's. The map's menu button
+    (MAP_BUTTON) stays lit under the menu, and showed between the points of the left one."""
+    left, top = (MAP_BUTTON[k] - CORNER[k] for k in (0, 1))
+    width, height = len(button[0]), len(button)
+    face = [c or button[1][1] for c in button[1]]
+    for y in range(-1, height + 1):
+        for x in range(-1, width + 1):
+            if not (0 <= x < width and 0 <= y < height):
+                colour = shadow
+            elif x in (0, width - 1) or y in (0, height - 1):
+                colour = button[y][x]
+            else:
+                colour = face[1 + (x * 5 + y * 7) % (width - 2)]
+            for at in (left + x, WIDTH - 1 - left - x):
+                if rows[top + y][at] is None:
+                    rows[top + y][at] = colour
+
+
+def frame_picture(stock: Rows, button: Rows, font: Font, colours: Colours) -> Rows:
+    """The menu's frame: STOCK stretched, the headings and the names on it. BUTTON: a wide button's picture."""
     if (len(stock[0]), len(stock)) != STOCK_SIZE:
         raise ValueError("not the game's own menu frame")
     across, down = _repeated(STOCK_SIZE[0], COLUMN_CUTS), _repeated(STOCK_SIZE[1], ROW_CUTS)
     rows = [[stock[y][x] for x in across] for y in down]
+    _corner_plates(rows, button, colours.shadow)
     for left, width, heading, entries in COLUMNS:
         _write(rows, font, left + (width - _text_width(font, heading)) // 2, TOP + 1, heading, colours.heading, colours.shadow)
         for k, entry in enumerate(entries):
@@ -265,7 +287,8 @@ def chunks(resource: gff.Chunks, colours: Colours = SHATTERED) -> Dict[Tuple[str
     struct.pack_into("<I", window, WIND_BACKGROUND, OUR_FRAME)
     struct.pack_into("<H", window, WIND_COUNT, len(items))
     added[("WIND", WINDOW)] = bytes(window)
-    added[("BMP ", OUR_FRAME)] = encode_frames([frame_picture(_frame(resource[("BMP ", FRAME)], 0), font, colours)])
+    stock, button = (_frame(resource[key], 0) for key in (("BMP ", FRAME), ("ICON", WIDE_BUTTON)))
+    added[("BMP ", OUR_FRAME)] = encode_frames([frame_picture(stock, button, font, colours)])
     pictures = [resource[("ICON", i)] for i in STONE_FROM]
     stones = [stone([_frame(p, f) for p in pictures if f < struct.unpack_from("<H", p, 4)[0]]) for f in range(FRAMES)]
     for cid, name in NEW.items():
