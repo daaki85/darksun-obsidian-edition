@@ -636,7 +636,9 @@ area on the way by the game's own roads, so an area's hours, master script, foes
   end until the party has broken through: the live grid with the party there, else the area's saved squares (`SAVE` 2289).
 - **A script a road** (`script`, `wake_script`; Shattered Lands' 300 on, the sequel's 3910 on, in the tables' order): the story's
   tests first, with what they say, then what the game's own edge does on the way out, then the move. It asks nothing. `_WAR`, `_HELD` and
-  `_GROUND` are the refusals: a new scene that must keep the party in an area gets its test there. The two areas whose
+  `_GROUND` are the refusals: a new scene that must keep the party in an area gets its test there. `INSIDE` has the squares of
+  the sequel's outdoor maps that are a building or lie behind walls (Humbleton's tree houses and tunnels, the Jann's tents, the
+  grounds of El's Temple), where the party is told to find open ground first. The two areas whose
   edges have scripts of their own (`OWN_EDGE`) run them.
 - **Starting one.** The Loader writes the script's number in the helper's `SAVE_REQ` ([quick save](#quick-save-quick-load-and-autosave) has the rest of
   its values), and `SAVE_TICK` runs it from the map's loop, where the player could have opened a menu.
