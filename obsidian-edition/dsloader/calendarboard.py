@@ -44,8 +44,10 @@ def _extend(n, m, rng):
     return indices + list(range(m - 15, m))
 
 
-@lru_cache(maxsize=2)
-def background(folder, wide):
+@lru_cache(maxsize=4)
+def background(folder, wide, sheets=None):
+    """The stone board with its parchment SHEETS ((left, top, width, height) each; None: the calendar's), and the
+    game's font. Read once: draw on a copy of the rows."""
     resource = art.find_file(folder, "RESOURCE.GFF")
     if not resource:
         raise FileNotFoundError("Calendar needs RESOURCE.GFF")
@@ -68,7 +70,7 @@ def background(folder, wide):
                         dst[left + x] = palette[src[sx]]
 
     tile(13001, [(0, 0, width, height)])
-    tile(13005, [(8, 8, 308, 224), (321, 8, 151, 224)] if wide else [(5, 3, 310, 167)])
+    tile(13005, sheets or ([(8, 8, 308, 224), (321, 8, 151, 224)] if wide else [(5, 3, 310, 167)]))
     return rows, font
 
 

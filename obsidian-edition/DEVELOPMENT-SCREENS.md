@@ -11,6 +11,7 @@
   - [What the game allows](#what-the-game-allows)
   - [The panel](#the-panel)
   - [The Merchants' Calendar from the date](#the-merchants-calendar-from-the-date)
+  - [The game menu's Journal](#the-game-menus-journal)
 - [Names over figures](#names-over-figures)
 - [THAC0, saves and thief skills](#thac0-saves-and-thief-skills)
 - [The creation screen](#the-creation-screen)
@@ -572,6 +573,24 @@ must never overlap it). `calendarboard.Board` draws the twelve months' pages fro
   the calendar itself; the Loader answers with a `TYR1` packet (`calendarscreen.packet`: wide, today's
   month, the four buttons' rectangles, the twelve RGB pages), and `T` means one is waiting.
 - Tests: `test_calendarboard.py`, `test_codex_calendar.py`.
+
+### The game menu's Journal
+
+`journalscreen.make(log, folder, wide)` reads the running game once and gives a `View`, which never
+changes: `page(0)` is its picture (RGB, 320 by 200 or 480 by 270), `buttons(0)` its buttons (left, top,
+right, bottom, target, key), and a target of 8000h + n asks for the view `ask(n)` gives; FFFFh closes.
+`journalboard.py` draws it on the calendar's board (`calendarboard.background`, with its own sheets).
+
+- **Quests**: `quests.listing` from the flags read as it opens (`DiceLog.quest_state` when they have no
+  place in memory) and the journal's rewards.
+- **Talks** (`journalscreen.talks`): the journal doesn't say where a talk ends, so one is what a person
+  says and is told, with the narration round it, in one place, no more than `TALK_GAP` (120) game
+  seconds from line to line. Someone who speaks again within `SCENE_GAP` (5) of another makes the
+  scene one talk, each speaker named in it. Rewards and message boxes stay in the Loader's Journal tab.
+- The entries are `Journal.own`: until the game's id is known no other game's chain is shown.
+- A face with no name is "Someone"; one with no picture says "No portrait."
+- Only the rows and the page shown are laid out, so 8,000 entries open in about a tenth of a second.
+- Tests: `test_journalscreen.py` (every picture it can reach is measured against its sheets).
 
 ## Names over figures
 
