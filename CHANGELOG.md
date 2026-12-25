@@ -59,12 +59,6 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Told when Dark Sun Recompiled is too old for the mod** (Loader, both games, branch `claude/old-recompiled-warning`)
-
-- **New**: before a start on a Dark Sun Recompiled older than 0.3.0 the Loader says that this version needs a newer one, and
-  asks whether to start anyway; No opens the download page (`oldrecompiled.py`). With 0.2.7, Shattered Lands ended with
-  "Stack overflow!" after a load and Wake of the Ravager's build never ended, and nothing said why. DOSBox players never see it.
-
 **The ADD list shows who you are adding** (both games, branch `claude/add-list-card`)
 
 - **New**: VIEW CHARACTER's ADD listed names alone, so two characters of one name looked the same. A card beside the
@@ -84,6 +78,12 @@ Releases, newest first (2.20.0 and older in the archive):
   **Nightfall** page for people who come or go while the party is on the map (`dusk`). The lanes show on the map.
 - **New**: Check area warns when a merchant's talk never opens the shop, and when a night lane is in sight of the people
   it moves or lies over a trigger.
+
+**Told when Dark Sun Recompiled is too old for the mod** (Loader, both games, branch `claude/old-recompiled-warning`)
+
+- **New**: before a start on a Dark Sun Recompiled older than 0.3.0 the Loader says that this version needs a newer one, and
+  asks whether to start anyway; No opens the download page (`oldrecompiled.py`). With 0.2.7, Shattered Lands ended with
+  "Stack overflow!" after a load and Wake of the Ravager's build never ended, and nothing said why. DOSBox players never see it.
 
 **Dune reapers, sand howlers and wyverns among the Grey Isles' random foes** (Shattered Lands, branch `claude/isles-encounters`)
 
