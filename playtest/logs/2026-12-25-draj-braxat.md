@@ -133,3 +133,15 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
 - The game stood still once before that, spinning in the overlay manager at 37F5:0773, after `playsound.py` twice, `teleport.py` and `pointer.py look`
   in the talk after the win. Likely the same crash, but not shown.
 - This save has the sound effects off. The game menu's Options has the switch (`playsound.py` then plays and `PT_AUDIO` hears it).
+
+## The braxat's body (18:21 to 18:35 UTC)
+
+Daaki: the braxat's corpses look human. They were the game's Dead Body. Played from the save at the gate, the fight by Computer Control
+(4 rounds, both braxat killed).
+
+- Each braxat now leaves a braxat's body (object 5796) over its own blood, where its figure fell: no jump as the body takes the figure's place.
+  Beside the living braxat (the first body, the second still standing) it is the right size.
+- Alt calls both "Dead Body". The look pointer opens one: the shield and the club, and Shift+T takes the shield and leaves the club.
+- Out to the pens and back in: both bodies are gone, and the thri-kreen's body from the arena's own bouts with them. The crowd's money stays.
+- The fountain ambush in the pens (`fountain-user`): the templar and the five guards still leave the game's human body.
+- With Alt held `shot.sh` makes no picture (its Ctrl+F5 isn't Ctrl+F5 then). `ffmpeg -f x11grab -video_size 320x240 -i $DISPLAY+0,0 -frames:v 1 FILE` does.

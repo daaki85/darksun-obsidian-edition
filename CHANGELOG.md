@@ -151,6 +151,9 @@ and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in wo
 - **New**: a layout's item can be another map's (`"of": 42`: `areaitems.py`), one object whichever map gives it.
 - **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan,
   drawn a second time: one shell from every side, more shades in skin, shell and club, and a new Papan in her box and in her talk.
+- **New**: a dead braxat leaves a braxat's body, not the game's human one (object 5796, `champions.BRAXAT_BODY`, our own fallen figure over its
+  blood: `bodyart.py`). DSCLOG names it and it goes with the other bodies as the party leaves (`bodies_cleared`). DSCLOG.EXE is new, 89,360 bytes
+  (16 more), so Dark Sun Recompiled needs its entry list; DSCLOG2 is unchanged.
 - **Balance**: 14 hit dice, CON 22 and DEX 16: 147 hit points, AC -2 and 9,000 experience points each. Two blows a round for the book's one,
   as the game's Animated Statue strikes more than once.
 

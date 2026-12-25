@@ -67,7 +67,7 @@ put.squares, put.tiles, put.left, put.notes                    # changed squares
 ### The mod's own figures
 
 `Stock.objects` holds the game's objects as the mod's copy of the file has them (`areaart.modded`): the sequel's
-redrawn figures, the weapons people carry, Tyr's small feyrs (7000), the thri-kreen's body (2666), the evening's
+redrawn figures, the weapons people carry, Tyr's small feyrs (7000), the thri-kreen's body (2666), the braxat's (5796), the evening's
 elves (7010 to 7014) and Celgor (3150, the show's Defiler under his own name and picture). So the editor lists and
 draws them, and a map of the other game borrows them. An addition that the player has switched off is put in the copy
 when an area needs it.
