@@ -2361,7 +2361,7 @@ class Story:
         fights = fought_groups(self.layout)
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked caught killed light spells arrive")
+                        "sight attacked caught killed light spells arrive with")
             light = arealights.check(actor)
             spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) and "mood" not in actor:
@@ -2370,6 +2370,8 @@ class Story:
                 raise ValueError("Only a peaceful creature in Shattered Lands walks as the party arrives")
             if "sight" in actor and actor["mood"] == "hostile":
                 raise ValueError("A creature that attacks on sight cannot speak first")
+            if "with" in actor and (actor.get("mood") != "hostile" or "group" not in actor):
+                raise ValueError("Only a hostile creature with a group attacks with another group")
             x, y, stock_id = actor["at"]
             matches = [i for i, r in enumerate(entries) if (r[0], r[1], abs(r[4])) == (x, y, stock_id)]
             if len(matches) != 1:
@@ -2557,7 +2559,8 @@ class Story:
                 # Hunt orders at map load bring guards across the whole map.
                 # Give those orders only when the creature spots the party.
                 script = kalzith._Script()
-                self.actions(script, {"actions": [{"fight": actor.get("group", "self")}]}, obj)
+                names = [actor.get("group", "self"), *([actor["with"]] if "with" in actor else [])]
+                self.actions(script, {"actions": [{"fight": names}]}, obj)
                 self.register(script, 0x1b, -obj, 5)
         for trigger in self.layout.get("triggers", []):
             keys(trigger, "rect if unless actions missable")  # (missable: for Check area alone)

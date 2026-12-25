@@ -3468,9 +3468,9 @@
     {"at": [610, 130, 1060], "loot": [1502]},
     {"at": [528, 1104, {"art": "grey-isles/crate"}], "loot": [1185, 1050]},
     {"at": [560, 1136, {"art": "grey-isles/jars"}], "loot": [1388]},
-    {"at": [1392, 592, 149], "mood": "hostile", "group": "Reapers"},
-    {"at": [1440, 592, 149], "mood": "hostile", "group": "Reapers"},
-    {"at": [1408, 640, 149], "mood": "hostile", "group": "Third reaper"},
+    {"at": [1392, 592, 149], "mood": "hostile", "group": "Reapers", "with": "Third reaper"},
+    {"at": [1440, 592, 149], "mood": "hostile", "group": "Reapers", "with": "Third reaper"},
+    {"at": [1408, 640, 149], "mood": "hostile", "group": "Third reaper", "with": "Reapers"},
     {"at": [1376, 576, 166], "mood": "hostile", "group": "Howlers"},
     {"at": [1424, 544, 166], "mood": "hostile", "group": "Howlers"},
     {"at": [1472, 576, 166], "mood": "hostile", "group": "Howlers"},
@@ -3502,7 +3502,7 @@
       "visit": "Pack roll",
       "every": true,
       "unless": ["Night", {"gone": "Reapers"}],
-      "chance": 50,
+      "chance": 25,
       "group": "Third reaper"
     },
     {

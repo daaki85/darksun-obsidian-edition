@@ -735,6 +735,9 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(rolls["Raid roll"]["if"], {"gone": "Reapers"})
         self.assertEqual(rolls["Pack roll"]["unless"], ["Night", {"gone": "Reapers"}])
         self.assertEqual(rolls["Howler roll"]["if"], "Night")
+        # Whichever reaper sees the party first, all of them come: a fight's own group, and the other one's.
+        self.assertEqual({(a["group"], a["with"]) for a in layout["actors"] if "with" in a},
+                         {("Reapers", "Third reaper"), ("Third reaper", "Reapers")})
         self.assertEqual(set(created).union(runners, *wild.values()), ambush)
         self.assertEqual(ambush, sighted)
 

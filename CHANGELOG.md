@@ -77,6 +77,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **New**: on the Far Sands two or three dune reapers can hunt by day in place of the silt runners, and eight sand
   howlers by night. In the Curse Ruins one or two wyverns can come at dusk and dawn. They are the game's own creatures.
+- **Fixed**: the Cliff's columns show again: those at the tunnel's door and the broken ones on the open ground. They had
+  the numbers of the map's wall pictures, so bits of cliff stood in their place, or nothing.
+- **Dev**: `"with"` on a creature that attacks on sight calls a second group to the same fight. A wall `[n, 0, 0]` leaves
+  a number empty, and Check area counts pictures that share a number with a wall.
 - **Dev**: a map with a doorway can keep an encounter's visit in one bit of a saved word, as the other maps do
   (`areastory.flag_write`).
 

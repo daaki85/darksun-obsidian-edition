@@ -1056,6 +1056,8 @@ class StoryDialog:
             actor.pop("group", None)
             if group.get().strip():
                 actor["group"] = group.get().strip()
+            else:
+                actor.pop("with", None)
             if speaks:
                 selected = face.get()
                 actor.pop("face", None)

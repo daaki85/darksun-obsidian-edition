@@ -319,6 +319,9 @@ class Stock:
                     art["WALL", dst * 100 + w - 1] = chunk
             for w, donor, picture in layout.get("walls", []):
                 key = ("WALL", dst * 100 + number(w, 1, 31) - 1)
+                if not donor:  # (left empty: the game keeps walls and creatures in one store, by number)
+                    art.pop(key, None)
+                    continue
                 chunk = arearecast.wall_picture(self, number(donor, 1, 45), number(picture, 1, 255))
                 art[key] = (recasts[donor].wall(picture, chunk) if donor in recasts else
                             self.recolour(chunk, donor, self.palette(src))
