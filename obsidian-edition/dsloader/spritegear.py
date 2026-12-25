@@ -27,6 +27,7 @@ from . import classoutfits, game, halfelf, spritebelts, spritebracers, spritegre
 Rows = sp.Rows
 
 # Materials (the item type's +8h, low nibble, as game.MATERIALS): (outline, body, light)
+SHELL = 6  # (the figures' own, after game.MATERIALS: what areaitems.SHELLS are drawn in)
 MATERIAL_COLOURS = {
     0: (207, 205, 206),  # wood: dark faded brown
     1: (206, 62, 63),  # bone: weathered ivory
@@ -34,6 +35,7 @@ MATERIAL_COLOURS = {
     3: (24, 18, 26),  # obsidian: near-black, its edges a lighter grey (to show on dark clothes)
     4: (22, 25, 27),  # metal: dull blue-grey iron
     5: (207, 205, 194),  # leather
+    SHELL: (207, 205, 168),  # a braxat's shell: the gold brown of its picture
 }
 FLAME = (248, 241, 242)  # the Flame Blade: the fire colours the game cycles
 # The Loader's named weapons (icons.which), their blades in their icons' colours: Kreenfang's two

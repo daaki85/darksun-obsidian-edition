@@ -5375,15 +5375,19 @@ nc_who  dw 0                            ; (the character the test was asked abou
 ;   object, 1101, or a dead thri-kreen's (champions.BODY) when the dying creature (its map object
 ;   [BP+6], DS the game's) is a thri-kreen, any (the user's: the arena's died as a human body; the
 ;   champions' Tohr-kreen alone till 2026-11-11), or the rubble of a golem of stone (champions.RUBBLE:
-;   the user's pick, 2026-12-24), and the game has the Loader's objects (OBJECTS_ON).
+;   the user's pick, 2026-12-24), or a braxat's body (champions.BRAXAT_BODY: Draj's arena), and the game
+;   has the Loader's objects (OBJECTS_ON).
 WORN_AC_RET equ 0x22C8                  ; (the AC routine's INT's return address)
 BODY_RET    equ 0x2754                  ; (the dead body's)
 DEAD_BODY   equ 1101                    ; (the game's Dead Body)
 KREEN_BODY  equ 2666                    ; (champions.BODY)
 RUBBLE      equ 4231                    ; (champions.RUBBLE)
+BRAXAT_BODY equ 5796                    ; (champions.BRAXAT_BODY)
 CREATURE_KIND equ 0x16                  ; (a creature record's monster kind)
 GOLEM_KIND  equ 23                      ; (the golems' and the game's psurlons')
 GOLEM_INT   equ 3                       ; (a golem's INT, no psurlon's)
+BRAXAT_KIND equ 18                      ; (acidbreath.KIND: no creature of the game's is of it)
+BRAXAT_INT  equ 14                      ; (a braxat's INT)
 MAP_OBJECT  equ 0x66AE                  ; (a map object's object number: DS:66AEh + 32 each)
 BLAST_RET   equ 0x0B69                  ; (Psionic Blast's)
 KO_RET      equ 0x194D                  ; (the death test's)
@@ -31804,8 +31808,8 @@ aoo_square_t:
 body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the object map object AX, sheet ES:BX, leaves, dead
         cmp byte [es:bx + 0x18], THRI_KREEN_RACE
         je .kreen
-        cmp byte [es:bx + 0x1E], GOLEM_INT ; (its base INT: the psurlons are of the golem's kind too)
-        jne .plain
+        push dx
+        mov dl, [es:bx + 0x1E]          ; (its base INT: the psurlons are of the golem's kind too)
         mov bx, ds                      ; (its creature's record: THING_SHEET's way, which this segment can't call)
         add bx, THINGS_SEG
         mov es, bx
@@ -31814,13 +31818,18 @@ body_of_far:                      ; (PROBE_WORN's .body, through TAIL_GO) AX the
         les bx, [CREATURES]
         imul ax, ax, CREATURE_SIZE
         add bx, ax
-        cmp byte [es:bx + CREATURE_KIND], GOLEM_KIND
+        mov dh, [es:bx + CREATURE_KIND]
         mov ax, RUBBLE
+        cmp dx, GOLEM_KIND << 8 | GOLEM_INT
         je .out
-.plain: mov ax, DEAD_BODY
+        mov ax, BRAXAT_BODY
+        cmp dx, BRAXAT_KIND << 8 | BRAXAT_INT
+        je .out
+        mov ax, DEAD_BODY
+.out:   pop dx
         retf
 .kreen: mov ax, KREEN_BODY
-.out:   retf
+        retf
 class_share_far:                  ; (CLASS_SHARE, through TAIL_GO)
         call class_share_t
         retf

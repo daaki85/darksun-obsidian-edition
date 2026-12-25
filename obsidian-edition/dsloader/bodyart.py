@@ -7,6 +7,9 @@ under the Dead Body's own figure.
 
 And what Draj's golem leaves (champions.RUBBLE): a heap of broken obsidian, drawn here (RUBBLE_ROWS)
 in the golem's own colours, which no area's palette changes.
+
+And a dead braxat's (champions.BRAXAT_BODY): our own figure's last frame, fallen, in duller colours over a
+pool of blood drawn here, its club out of the picture (it is in the body, to be taken).
 """
 
 import struct
@@ -43,6 +46,22 @@ RUBBLE_ROWS = (
     "#k#.....####kkkkk#..#######kkkdk#.....",
     "......G#k...######..gk#....#####..g#..",
 )
+
+CLUB = (25, 33)  # (the club lies from this row down and this column on)
+# the figure's colours, each to a duller one of its own ramp (the shell's, the flesh's), all steady
+BRAXAT_DULL = {172: 170, 171: 169, 170: 169, 169: 168, 168: 64, 64: 180, 201: 180, 181: 180, 180: 179, 179: 128, 128: 204,
+               205: 207, 207: 207, 204: 129, 129: 129, 208: 208, 147: 144, 146: 130, 144: 196, 130: 132, 131: 134, 74: 195,
+               196: 134, 133: 195, 134: 195}
+BLOOD, WET, DRY = 163, 222, 202
+# the pool under it: (row, first column, last) and the colour, the later over the earlier
+BRAXAT_POOL = tuple((row, first, last, DRY) for row, first, last in (
+    (19, 60, 61), (20, 58, 63), (21, 57, 65), (22, 11, 66), (23, 9, 66), (24, 12, 64), (25, 11, 60), (26, 17, 36), (26, 39, 58),
+    (27, 21, 31), (27, 42, 53), (28, 45, 49), (21, 68, 69), (24, 67, 68), (28, 25, 26), (27, 14, 14))) + tuple(
+    (row, first, last, BLOOD) for row, first, last in (
+        (21, 59, 63), (22, 14, 64), (23, 12, 64), (24, 15, 61), (25, 18, 34), (25, 41, 57), (26, 23, 29), (26, 44, 52))) + (
+    (24, 24, 28, WET), (25, 45, 49, WET), (22, 60, 62, WET))
+# drawn over it: the jaw's lower edge, where the club was
+BRAXAT_EDGE = tuple((25, x) for x in range(43, 57))
 
 
 def _picture_of(chunks, obj: int) -> bytes:
@@ -143,3 +162,32 @@ def rubble_picture() -> bytes:
     """The golem's rubble, one frame."""
     from . import sprites
     return sprites.encode_frames([[[RUBBLE_COLOURS[c] for c in row] for row in RUBBLE_ROWS]])
+
+
+def braxat_rows() -> Rows:
+    """The dead braxat over its blood: the figure's own rows and columns, so that braxat_spot is its place."""
+    from . import isles
+    data = isles.chunk("*/braxat/combat.chunk", False)
+    _, _, figure = art.decode_frame(data, struct.unpack_from("<H", data, 4)[0] - 1)
+    out: Rows = [[None] * (1 + max(last for _, _, last, _ in BRAXAT_POOL)) for _ in range(1 + max(row for row, *_ in BRAXAT_POOL))]
+    for row, first, last, colour in BRAXAT_POOL:
+        out[row][first:last + 1] = [colour] * (last + 1 - first)
+    for y, r in enumerate(figure[:len(out)]):
+        for x, v in enumerate(r):
+            if v is not None and not (y >= CLUB[0] and x >= CLUB[1]):
+                out[y][x] = BRAXAT_DULL[v]
+    for y, x in BRAXAT_EDGE:
+        out[y][x] = BRAXAT_DULL[208]
+    return out
+
+
+def braxat_spot() -> Tuple[int, int]:
+    """Where in the picture the braxat stood: where the fight's last step hangs the fallen figure."""
+    from . import isles
+    return isles.bank("braxat", False)["combat"][-1]
+
+
+def braxat_picture() -> bytes:
+    """The dead braxat's body, one frame."""
+    from . import sprites
+    return sprites.encode_frames([braxat_rows()])

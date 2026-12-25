@@ -1994,8 +1994,8 @@ area is kept (DSUN.EXE 69DA2h, called from the area change at 694B2h): it delete
 object -1101 among the first 320 whose +0 & 7 is below 6. A thri-kreen's body (2666) is not a 1101, so
 it was kept for good: the arena's from one visit lay there at the next (the user's find, 2026-12-04).
 `gamepatch`'s `bodies_cleared`, `bodies_search` and `bodies_round` rewrite that routine in its own
-bytes to go round three times, -1101, -2666 and -4231 (the object a local, [BP-4]; the far calls' bytes left
-where they are), so a kreen body goes with the others. Tested in an emulator
+bytes to go round four times, -1101, -2666, -4231 and -5796 (the object a local, [BP-4], 1565 less each round, the high byte E9h
+the end; the far calls' bytes left where they are), so a kreen body goes with the others. Tested in an emulator
 (`tests/test_bodies_cleared.py`) and in play ([log](../playtest/logs/2026-12-04-kreen-bodies-cleared.md)).
 
 Draj's obsidian golem leaves a heap of black stone, object 4231 (`champions.RUBBLE`), the same copy of 1101 with a picture drawn
@@ -2003,6 +2003,15 @@ in the golem's colours (`bodyart.RUBBLE_ROWS`) and the game's name Rock. DSCLOG 
 monster kind (+16h) is 23 and whose sheet's base INT (+1Eh) is 3: the game's four psurlons are of kind 23 too, and leave a body. The
 number is 2666 + 1565, so the clearing routine reaches it by going round once more
 ([log](../playtest/logs/2026-12-24-playthrough-draj.md)).
+
+A braxat leaves a braxat's body, object 5796 (`champions.BRAXAT_BODY`, 4231 + 1565: the routine's fourth round). `body_of_far`
+tells it by the record's monster kind, 18 (`acidbreath.KIND`, which no creature of the game's has), and INT 14, so it holds for the arena's two
+and any other. The picture (`bodyart.braxat_picture`) is our own fallen figure, the last frame of `art/grey-isles/sl/braxat/combat.chunk`, each colour
+a duller one of its ramp (`BRAXAT_DULL`), over blood drawn row by row (`BRAXAT_POOL`), its club left out as it is in the body to be taken.
+It is twice the Dead Body's size, so its OJFF has a place of its own (+2 and +4), the fallen step's from `anchors.json`: the body lies where
+the figure fell. Its name stays the game's Dead Body. A new kind of body takes the next number, 1565 on (7361, if free), and the next end byte
+(E3h) in `bodies_cleared`, a kind and INT that no one else has in `body_of_far`, its picture in `champions.body_chunks` and its number in
+`usable.BODIES`.
 
 ## Our creatures in the arena
 

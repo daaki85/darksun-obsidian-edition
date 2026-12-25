@@ -178,14 +178,20 @@ the shade, and the heads are drawn by hand. From the front the head is low and t
 quieter than the face, so its length shows as the game's own long beasts' does (30 pixels high, 58 long). In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
 Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36; `islesrules.JAGUAR`).
 
-`braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88): a hunched beast that walks upright
-under a shell of lumpy, overlapping plates (olive and brown, with grey ones among them, worn to bone at the lower edge), its
-hide red-brown and folded like leather, paler on throat and belly. The body is made of rounded parts, posed for each frame,
-lit from the upper left and brought down to short lists of the game's own colours, set once from the three standing views and
-the same in every frame. The heads are drawn by hand, with five horn knobs and eyes kept as two dull ambers in black sockets.
-The spiked club is one shape, turned whole, with the fingers closed round the grip on the side you see. Standing it is 52 or
-53 pixels high and 49 to 52 wide with the club; no frame passes 62 by 63. Fallen, it lies face down with the shell up and the
-club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
+`braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88) and drawn again (2026-12-25): a hunched
+beast that walks upright in a deep crouch, its arms and legs clear of a domed shell. The shell is six rows of gold-brown plates,
+each rising from under the one above, with spiked keels and a pale shoulder plate, and the hide is a plum red. The shell is
+drawn once for each view and moved by whole pixels from step to step, so its seams don't crawl; only the blows facing east and
+north, where the shell turns and drops with the arm, and the fallen one have drawings of their own. Arms, legs and club are
+posed for each frame under and over it; the heads from the front, the side and behind are drawn by hand, and so are the fist and
+the open hand. Each material has a ramp of the game's own colours with a dark start, set once from the three standing views, and
+the light falls from the upper left and off the lower rows of the shell. The surface was measured against the Mountain Stalker's
+(2026-12-25) and has as much in it: the skin has muscles, folds at the joints, scales and warts, with a cooler red on the side
+away from the light; the plates are the same from every side, each with a dark seam, a lit upper left rim and rust-brown growth; the horns have rings, and the club
+has grain and a bound neck. Each mark is set by its place on the limb or the plate, so it goes where the limb goes. The club is always in its right hand, upright and clear of the arm from the front and behind. In the
+walk the arms swing against the legs and the heel lifts; in the blow the body sinks over the front knee. Standing it is 53 to 58
+pixels high and 51 to 64 wide with the club; no frame passes 64 by 64. Fallen, it lies face down with one arm slack on the sand,
+both legs trailing behind it and the club under its chin. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
 
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
@@ -279,10 +285,32 @@ At rest it is the `skimmer-parked-` pieces, in colours every map has, with `skim
 ## Papan in the arena's box
 
 Shattered Lands only. The game's picture of the box (object 1203 of area 42, picture 1860, 64 by 63, one frame) is the balcony, a
-dragon's head and the old Announcer in one. `papan-box` is Draj's new announcer alone, 24 by 30, laid over him: place it 15 pixels
-east and one south of 1203, on a map made from area 42. She covers him to the pixel, is cut by the rim where he is and
-comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
+dragon's head and the old Announcer in one. `papan-box` is Draj's new announcer alone, 24 by 24, laid over him: place it 15 pixels
+east and one south of 1203, on a map made from area 42. She covers him to the pixel, is cut by the rim where he is (the last two
+rows hold only the fingers of her two hands) and comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
 color only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
+
+Both were drawn again on 2026-12-25. In the box she has the old Announcer's measures: a small head, the body cut by the rim, light
+from the upper left and cloth in narrow folds from light to nearly black. She leans on the rail with both hands. Each arm is two
+straight pieces with the elbow out at the waist's height, 13 or 14 pixels from shoulder to hand, in a sleeve that ends in a yellow
+hem at the elbow. (A hand raised to the mouth came out as a tube, then as a curve with no elbow; one arm stretched along the rail
+looked like a raised knee in a tub, since the box has that shape, and a bare shoulder made it more of a tub.) Her eyes are the game's:
+no dots, but a line of brown shade across the face, lighter over the nose, and lit cheeks right below it. Her mouth is three warm
+pixels. He never moves, so she has one frame too.
+
+The portrait was modeled in three dimensions, lit from the upper left, brought down to 32 by 32 in the game's portrait colors, and
+its eyes, nose, mouth and hair finished by hand. Both pupils look the same way with a white of the same shade on each side, and the
+smile has the measure of the game's own (portraits 56, 52 and 49): narrower than the eyes, one row of teeth between two red lips,
+the corners turned up. In both she has the same things: a turquoise headcloth with a yellow edge that falls behind her left cheek,
+gold hoops and a wrap with a yellow edge.
+
+## The crowd in Draj's arena
+
+Shattered Lands only, on a map made from area 42. Ten strips of people of all sizes, some turned to a neighbor, drawn from nothing in
+that map's colors and lit as the game's townsfolk are, from above and a little left, the back rows duskier: `crowd-1` to `crowd-4` for three tiers of the seats above the box, `crowd-rail-1` and `-2` for the gallery on both sides of it,
+`crowd-west`, `crowd-east` and `crowd-south-1` and `-2` (seen from behind) for the other stands, never two alike side by side. Each has four frames, played round and round (`islesart.crowd_script`), and an anchor
+of its own (`islesart.CROWD`): place it on the middle of a square. They block no square. A layout brings them in and sends them home with
+[`show` and `hide`](../../DEVELOPMENT-AREAS.md#a-crowd).
 
 ## Landscape additions
 

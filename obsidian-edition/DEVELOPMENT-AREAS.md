@@ -67,7 +67,7 @@ put.squares, put.tiles, put.left, put.notes                    # changed squares
 ### The mod's own figures
 
 `Stock.objects` holds the game's objects as the mod's copy of the file has them (`areaart.modded`): the sequel's
-redrawn figures, the weapons people carry, Tyr's small feyrs (7000), the thri-kreen's body (2666), the evening's
+redrawn figures, the weapons people carry, Tyr's small feyrs (7000), the thri-kreen's body (2666), the braxat's (5796), the evening's
 elves (7010 to 7014) and Celgor (3150, the show's Defiler under his own name and picture). So the editor lists and
 draws them, and a map of the other game borrows them. An addition that the player has switched off is put in the copy
 when an area needs it.
@@ -388,6 +388,7 @@ part has its own number in `sl-numbers.json` ("scenery chief-hut from 98 90": th
   A part called from another script that ends with 15h leaves its caller unfinished, silently. When the stock
   script has no room for such a scene (11,376 bytes is the engine's limit, and the Loader's own patches fill the arena's
   GPL 2 to 11,302), it goes in a script of its own.
+  Two hooks before the same command run newest map first, and an `instead` in that one shuts the other out: put both in one hook.
 * `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}` creates
   a group's custom figures on the map the party is on, with 25h, one square
   each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`
@@ -575,6 +576,9 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   `if has @skimmer-key` in the other. A search with just this condition
   can set `pick` to the failure message. The alternate Open Locks
   route calls the same once-only reward routine as the key.
+* A plain item of another map's can be in this one's `loot` too: define it with the same key and
+  words and `"of":42`, the other map's number. Both maps then give the one object, whichever is
+  built first. Draj's braxat carry their shield so in the arena or out in the fields. Name the other map in `requires`.
 * `"flag":"Tomb opened"` on a search marks the find with that flag, which can be
   a bit, instead of a whole saved number of its own. `"closed":"The stand is
   empty."` shows when its tests fail and after the find; `"empty":"..."` gives the time after the
@@ -1277,6 +1281,8 @@ a way out when all answers are conditional.
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
 | `voice tectuktitlay Visitors! Come in.` | Someone who isn't on the map speaks, under a face of ours (`isles.FACES`) or the game's, by its number: `voice 32`. In JSON `{"voice":{"face":"tectuktitlay","text":"..."}}`. |
 | `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
+| `graze 3` | `hurt` that nobody falls to: whoever has no more than 3 hit points left is missed (the stones in Draj's arena). |
+| `scatter 1385, 1386` | Set each of these items down within five squares of the party's leader, for anyone to pick up, as the arena's crowd throws its money (SL GPL 2 at 1EDh). Up to 20. Name one as often as there are of it. Use it in the open, away from the map's edge. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
 | `talk Judge` | Open the talk of somebody else: the first of that group who has one. In a search (right after a `spawn` has brought them in), in a walked-on trigger, or in a `hooks` entry in place of one of the game's own talks. The last instruction too. |
 | `anew 2059` | One of the game's own things on this map, by its object, stands as the map first had it, whatever was done to it since: the arena's gate, open again. Played in Shattered Lands only so far. |
@@ -1285,6 +1291,7 @@ a way out when all answers are conditional.
 | `if quantity 1011 >= 3` | True when the party carries that many of the item. `count` is for the layout's own counters. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
 | `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. The game keeps the frame shown, and squares unblocked, across other maps and through a save and load, so toggle once when the thing opens, never again on arrival (four doors on the Isles shut themselves on every second visit until the bug hunt of 2026-12-24). |
+| `show Crowd`, `hide Crowd` | Bring in a [group of pictures](#a-crowd), or take it off the map. Nobody is there until the first `show`. The save keeps which it was. |
 | `unblock 96 66`, `block 96 66` | Open or shut a square of this map for walking and sight. |
 | `when if Promised` ... `else` ... `end` | Run the rows inside only when the tests hold, and the rows after `else` when they don't. Indent the rows inside. Stack `if` and `unless` rows right under `when` for more tests. Blocks can nest. Give and take items outside a block. |
 | `offer 1500, 1500` ... `else` ... `end` | Only in a talk. Give all these items (up to 4) and run the rows inside, or, if the speaker's pack can't hold them all, give none and run the rows after `else`. The `else` must be there. |
@@ -1334,7 +1341,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | A `use` | `if` and `unless`, `actions`, `flag`, `closed`, `empty`, `trap`, `pick`, `skill_xp`, `key_xp`, and `again` (`{"actions":[...]}`): what every later search does once the find is made, in place of the closed line. It can't stand beside `empty` or in a `switch` or `door`. It gives no items and does nothing during a fight. JSON only: the editor keeps it when the search is edited. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
-| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for [one of the Loader's own Shattered Lands types](#the-loaders-own-item-types): `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword`, `bone helm`, `cloak of protection` or `moonlight`. |
+| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `of`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for [one of the Loader's own Shattered Lands types](#the-loaders-own-item-types): `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword`, `bone helm`, `cloak of protection` or `moonlight`. |
 
 ### Creatures that see, are attacked, catch a thief or are killed
 
@@ -1434,6 +1441,24 @@ that way, as the game's own old Announcer does (`areastory.speaking`):
 - It has a `talk` and no `mood`. Only `group`, `face` and `attacked` go with it: it has no sheet, no hit points and no pack.
 - An `encounter` can bring it in, on every visit (`"every": true`).
 - Write the placement in the file. The editor then shows its talk like any other's.
+
+#### A crowd
+
+People who only watch are pictures as well, in Shattered Lands: Draj's market in the arena's seats. As creatures each kind would take one of
+a map's dozen sheets, and they would join the fight. A placement with a `group` and nothing else is such a picture. It is off
+the map until a script says `show` with the group's name, and `hide` sends the whole group home (`areastory.Story.showing`: 25h sets
+each down on its own square and 5Eh takes it off).
+
+```json
+{"at": [168, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"}
+```
+
+- It is a strip of our own people ([the crowd's pictures](art/grey-isles/README.md#the-crowd-in-drajs-arena)). The game sets a thing down in
+  the middle of a square, so put it on one (8 past a multiple of 16).
+- They block no square and nobody can speak to them. A shut square, as a seat is, is opened for as long as it takes to set one down.
+  Keep them off the ways people walk. **Check area** asks for no path to them.
+- Keep whether they are in with a flag of your own beside each `show` and `hide`, and send them home on a later visit: a map
+  that was left with them in still has them.
 
 ### Game commands and saves
 

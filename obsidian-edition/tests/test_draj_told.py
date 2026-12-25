@@ -212,7 +212,7 @@ class Gifts(unittest.TestCase):
         plain = [(actor["sheet"]["name"], node["give"]) for layout in MAPS.values()
                  for actor in layout.get("actors", []) for line in actor.get("talk", []) for node in nodes(line)
                  if "give" in node and not isinstance(node["give"], list)]
-        self.assertEqual(plain, [("Obsidian Smith", {"item": "stoneheart"})] * 2)
+        self.assertEqual(plain, [("Obsidian Smith", {"item": "stoneheart"})] * 4)  # (at his usual price and a fifth dearer)
         made = next(line for line in one("Obsidian Smith")["talk"] if line.get("id") == "made")
         self.assertEqual(made["if"], {"has": {"item": "stoneheart"}})
 
