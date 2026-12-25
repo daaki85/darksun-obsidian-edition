@@ -352,12 +352,17 @@ ISLES = {
              ("Moonscale",
               "The Moon Priests of Draj scrub this Moonscale before every feast. I hear the last priest who "
               "scratched it went up the pyramid himself."),),
+    # (braxat hunt people by night and can talk: the 1991 Dark Sun set, Wanderer's Journal and its monster pages)
+    SHIELDS: (("Braxat Shield",
+               "That's a braxat's shell! One of them stopped a trader I knew and asked him the way to a well. Then "
+               "it ate his kank."),),
 }
 AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Grey Scale Chest": "25/chest",
               "Grey Scale Helm": "25/helm", "Ring of Fire Resistance": "36/fire-ring",
               "Smoking Mirror": "46/smoking-mirror", "Maca": "46/maca",
               "Cloak of Arachnida": "46/arachnida-cloak", "Stoneheart": "46/stoneheart", "Moonlight": "48/moonlight",
-              "Kalkin's Necklace": "47/kalkin-necklace", "Jaguar Helm": "48/jaguar-helm", "Moonscale": "48/moonscale-chest"}
+              "Kalkin's Necklace": "47/kalkin-necklace", "Jaguar Helm": "48/jaguar-helm", "Moonscale": "48/moonscale-chest",
+              "Braxat Shield": "42/braxat-shield"}
 # ... and the new areas' of a kind he tells of already, there or above
 AREA_MORE = {"Cloak of Protection": ("46/protection-cloak",), "Moonscale": ("48/moonscale-arms", "48/moonscale-legs")}
 

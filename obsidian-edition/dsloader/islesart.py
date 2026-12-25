@@ -74,9 +74,10 @@ PARKED = {"skimmer-parked-deck-1": (40, 21), "skimmer-parked-deck-2": (40, 16), 
           "skimmer-parked-mast-1": (29, 63), "skimmer-parked-mast-2": (54, 63), "skimmer-parked-wheel": (43, 44),
           "skimmer-plank": (11, 45)}
 # Papan in the arena's box. The game's own picture there (object 1203 of area 42) is the balcony with the old Announcer in
-# it, so hers lies over him: placed 15 pixels east and one south of that object, she covers him to the pixel and comes out in
-# front. What he covered and she doesn't is the box's black (254) and its dark red (80, which only area 42's palette has).
-BOX = {"papan-box": (12, 51)}
+# it, so hers lies over him, covers him to the pixel and comes out in front. What he covered and she doesn't is the box's
+# black (254) and its dark red (80, which only area 42's palette has). Nothing can be set down in the box itself (25h
+# takes the nearest open square), so she is anchored in the middle of the way in under it, square (30, 10).
+BOX = {"papan-box": (11, 103)}
 ANCHORS = {**PARKED, **BOX}  # pieces with an anchor of their own, that block no square
 # The game draws what is anchored up to this far beside its view, and an anchor's rows go in a signed byte (cut).
 REACH, ANCHOR = 64, 127

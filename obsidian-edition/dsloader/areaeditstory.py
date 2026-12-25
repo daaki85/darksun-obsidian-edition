@@ -190,7 +190,7 @@ def parse(text, talk):
             elif key in ("add", "sub", "setcount"):
                 name, amount = value.rsplit(None, 1)
                 value = [name, int(amount)]
-            elif key in ("xp", "money", "heal", "pay", "sound"):
+            elif key in ("xp", "money", "heal", "pay", "sound", "anew"):
                 value = int(value)
             elif key in ("move", "walk", "open", "close", "remove", "toggle", "unblock", "block"):
                 value = list(map(int, value.split()))
@@ -208,7 +208,7 @@ def parse(text, talk):
             elif key == "voice":
                 face, _, said = value.partition(" ")
                 value = {"face": face if face in isles.FACES else int(face), "text": said}
-            elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave"):
+            elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave", "talk"):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
     if blocks:
@@ -358,6 +358,8 @@ def role(actor):
     """What the Placement page's buttons made of ACTOR."""
     if "mood" in actor:
         return actor["mood"]
+    if areastory.speaking(actor):
+        return "talk"
     return "exposed" if actor.get("rest") == "exposed" else next(
         (key for key in ("rest", "use", "switch", "door", "water") if key in actor), "loot")
 
@@ -974,6 +976,9 @@ class StoryDialog:
         elif kind == 2:
             choices = [("Peaceful", "peaceful"), ("Talk", "talk"), ("Attack on sight", "hostile"),
                        ("Merchant", "merchant"), ("Healer", "healer")]
+        pictured = bool(actor) and areastory.speaking(actor)  # (a picture that talks: made in the file, its talk written here)
+        if pictured:
+            choices.append(("Talk", "talk"))
         for label, value in choices:
             if actor and value == role(actor) and (value != "loot" or value in actor):
                 self.menu.label(bar, label, AMBER).pack(side="left", padx=8)
@@ -1010,21 +1015,21 @@ class StoryDialog:
                     keep_search()
             self.flush = store_use
             return
-        if not actor.get("mood"):  # (a chest, with loot or none yet)
+        if not actor.get("mood") and not pictured:  # (a chest, with loot or none yet)
             return self.loot(actor)
         bar = self.row()
-        if len(dataitems.records(record)[0]) >= 2:
+        if not pictured and len(dataitems.records(record)[0]) >= 2:
             self.button(bar, "Sheet", lambda: areasheet.dialog(self, actor, record))
         self.menu.label(bar, "Group").pack(side="left", padx=8)
         group = self.menu.entry(bar, 25)
         group.pack(side="left")
         group.insert(0, actor.get("group", ""))
         for event, label in REACTIONS.items():
-            if event != "sight" or actor["mood"] != "hostile":
+            if event == "attacked" if pictured else event != "sight" or actor["mood"] != "hostile":
                 self.button(bar, label, lambda e=event: self.switch(lambda: self.reaction(at, e)))
         bar = self.row()
-        keep_light = areaeditpages.light_field(self, actor, bar)
-        speaks = actor["mood"] in ("talk", "merchant")
+        keep_light = (lambda: None) if pictured else areaeditpages.light_field(self, actor, bar)
+        speaks = role(actor) in ("talk", "merchant")
         if speaks:
             self.menu.label(bar, "Face").pack(side="left", padx=(20, 6))
             choices = ["Automatic", *isles.FACES]
@@ -1033,13 +1038,13 @@ class StoryDialog:
             face.set(str(actor.get("face", "Automatic")))
             face.pack(side="left")
             self.button(bar, "Faces", lambda: areaeditmedia.faces(self, face.set))
-        if actor["mood"] == "merchant":
+        if role(actor) == "merchant":
             self.button(bar, "Talk before the shop", lambda: self.switch(lambda: areaeditpages.counter_talk(self, at)))
         # (a guard who talks, or a peaceful guardian, carries what he fights with once a fight or an
         # ambush names his group or his own talk turns on the party; once none does, it is here to be taken off him)
-        if actor["mood"] in ("hostile", "merchant") or actor.get("loot") or areastory.fought(self.data, actor):
+        if role(actor) in ("hostile", "merchant") or actor.get("loot") or areastory.fought(self.data, actor):
             self.loot(actor)
-        if actor["mood"] == "talk":
+        if role(actor) == "talk":
             self.button(bar, "Try the talk", lambda: self.try_talk(actor, face.get()))
             text = self.writer(conversation(actor["talk"]) if "talk" in actor else
                                conversation(SAMPLE), True)
@@ -1061,7 +1066,7 @@ class StoryDialog:
                 actor.pop("face", None)
                 if selected != "Automatic":
                     actor["face"] = int(selected) if selected.isdigit() else selected
-            if actor["mood"] == "talk":
+            if role(actor) == "talk":
                 actor["talk"] = parse(text.get("1.0", "end"), True)
         self.flush = store
 

@@ -102,9 +102,10 @@ OBSIDIAN_GOLEM = Profile(12, 96, 4, 9, 6, "L", 9000, ((1, 4, 10, 0),), race=14, 
 # Draj's jaguar: Monstrous Manual p. 36, two claws and a bite (its rake with the hind claws isn't kept).
 JAGUAR = Profile(4, 22, 6, 17, 15, "L", 420, ((2, 1, 3, 0), (1, 1, 8, 0)), abilities=(12, 12, 12, 3, 12, 12))
 
-# The braxat: Dark Sun Campaign Setting p. 88, one blow of its spiked club, 2d4 and 10 more.
-BRAXAT = Profile(10, 70, 0, 11, 15, "H", 5000, ((1, 2, 4, 10),), alignment=6,
-                 abilities=(12, 12, 12, 14, 12, 12), psp=80, sl_kind=18)
+# The braxat: Dark Sun Campaign Setting p. 88, one blow of its spiked club, 2d4 and 10 more, THAC0 11. The 10 comes from
+# a STR of 22, which the games add to a blow by hand and by club alike (+4 to hit), so the sheet's THAC0 is 15.
+BRAXAT = Profile(10, 70, 0, 15, 15, "H", 5000, ((1, 2, 4, 0),), alignment=6,
+                 abilities=(22, 12, 12, 14, 12, 12), armed=True, psp=80, sl_kind=18)
 
 # People drawn on a body of the game's own that kept that body's sheet: its numbers stay, but not its class,
 # race or spells (the Sage's and Linara's preserver lists, the halfling's cleric list). Fighters, as the
