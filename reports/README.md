@@ -6,6 +6,7 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 
 ## Reviews and audits, newest first (each round's open items are taken up by the next)
 
+- [docs-review-2026-12-25.md](docs-review-2026-12-25.md): Documentation review, 25 December 2026: the last look before 2.22.0 and 0.3.0 (one reader; spoilers out of the pages that promise none)
 - [audit-2026-12-22.md](audit-2026-12-22.md): Detailed code audit, 22 December 2026
 - [docs-review-2026-12-24.md](docs-review-2026-12-24.md): Documentation review, 24 December 2026: the last before 2.22.0 (every page and picture; 50 pictures retaken)
 - [docs-review-2026-12-22.md](docs-review-2026-12-22.md): Documentation review, 22 December 2026: the docs tested (install steps, facts, 100 players' questions, cold readers)

@@ -63,11 +63,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**The docs read once more before 2.22.0** (branch `claude/docs-review-2026-12-25`). **Docs**: the front page, the patch notes, the features
+page and the guide no longer tell how the Isles' and Draj's stories go; travel by the world map, the two braxat's armour class, the room left for
+flags in the area editor, updating Dark Sun Recompiled and other facts put right; travel added to the sequel's features, three of its fixes to the
+patch notes; five old pictures taken again ([the report](reports/docs-review-2026-12-25.md)). **Dev**: the saved numbers the mod's own maps use are no
+longer called free, the scripts' sizes are today's, and the second helper's room is told in a table.
+
 **Four small Loader fixes** (both games, #1648, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
 - **Fixed**: Dark Sun Recompiled is found beside the mod in a folder with brackets in its name, such as `Dark Sun [GOG]`.
 - **Fixed**: a freeze report names the helper's second block of code as `DSCLOG's tail` (`DSCLOG2's tail` in Wake), not as the game's.
-- **Fixed**: a thief's fast talk is colored in the dice log as other rolls are, good or bad.
+- **Fixed**: a thief's fast talk is coloured in the dice log as other rolls are, good or bad.
 - **Fixed**: the area editor, saving the other game's folder, can no longer put back an older setting over one the Loader has just saved.
 
 **No travel over the wall of El's Temple** (Wake of the Ravager, #1650, branch `claude/temple-grounds-travel`, from issue #1631)
@@ -168,7 +174,7 @@ and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in wo
 **The judge and the court's guards drawn again** (Shattered Lands, #1618, branch `claude/judge-art-second-pass`)
 
 - **Changed**: the judge walks and strikes as the game's own robed man does, and his staff swings with him, in front of his hand with the
-  fingers closed around it. From behind he holds it in the same hand as from the front. The guards have gray arms, dark breeches and boots
+  fingers closed around it. From behind he holds it in the same hand as from the front. The guards have grey arms, dark breeches and boots
   that stand out from their bronze, and a skull's face. The eyes of all nine glow green, and being hit and falling dead are drawn new.
   The judge's portrait and Last Word's picture are new too (`art/grey-isles/README.md`).
 
@@ -486,7 +492,7 @@ longer reports an item gone while the game frees the area just left.
 **Both games played through before 2.22.0** (both games but where one is named, branches `claude/playthrough-fixes` and
 `claude/playthrough-round-two`; #1536 and #1544). **Fixed: the Loader**: a person gone from the map kept a record whose
 item lists the game had given to somebody else, and the Loader moved that gear as theirs: an Arena Guard's loot could then go round without end,
-which froze a fight, and Cermak's armor left his body again and again. **Fixed: the dice log**: the party's levels were told again after a way
+which froze a fight, and Cermak's armour left his body again and again. **Fixed: the dice log**: the party's levels were told again after a way
 out; a weapon's own spell (Shocking Grasp) was taken for the other hand's hit; a later save's experience was told as a gain (with a bonus written on the sheet) or a loss; a hit said to do nothing and then took its hit
 points; a new roster character's age came at each opening of the ADD list; effects ended on people of the last map.
 **Fixed: Grey Isles** (Shattered Lands): the patriarch's words over his payment, the gardener on a chief the party killed, the Journal's cove
@@ -599,7 +605,7 @@ second start takes a moment again. The chance to hit shown left out the night's 
 Spiritual Hammer's bonus from 7th and 13th level, which the THAC0 on the inventory and in the combat log name now, too; no chance is shown for a shot
 that starlight forbids. House Tsalaxa's half-giants in Draj count as large. Dark Sun Recompiled started with a data folder, as RecompLauncher does,
 shows its first build in the Loader, and a crash report has its log.
-**Fixed: the party's transfer to Wake of the Ravager**: a Shield stays a Shield, and brigandine leg armor, Tanelyv's armor, Koeatl's Cloak and the
+**Fixed: the party's transfer to Wake of the Ravager**: a Shield stays a Shield, and brigandine leg armour, Tanelyv's armour, Koeatl's Cloak and the
 Silk Armor stay what they were (SSI's own pairs). A member dropped from the party no longer comes along with somebody else's gear and a share of the
 ceramic; **Show Save** leaves them out as well.
 **Fixed: the area editor**: a door to a player's map from a map whose arrival can end early (Wake's Under Tyr, the mines, the volcano; Shattered
@@ -724,13 +730,13 @@ books, with solid wheels sunk to the hub, a closed cabin and one tall sail, and 
 rolled up. The autosave waits for the far shore ([played](playtest/logs/2026-12-23-skimmer-trips.md)). **Dev**: `islesart.SILT`,
 `SkimmerRide` and `SkimmerTrip` in `test_isles_staging.py`.
 
-**Ground that stands still** (Shattered Lands; #1447, branch `claude/still-ground`). The game moves colors 224 to 239 by itself for the
+**Ground that stands still** (Shattered Lands; #1447, branch `claude/still-ground`). The game moves colours 224 to 239 by itself for the
 ripple in grass and silt, so still ground given one of them brightens and dims all at once. **Fixed: the mod's own**: the light of the
 hour did that to the game's own sandy maps, to a third of the ground around 8 in the morning and a tenth of it around noon, and had the
 real ripples flicker (`nighttint.night_table`). **Fixed: the Grey Isles**: the silt round the tribe's village, the trodden ground at
-Merchants' Isle's market and dark ground on the Far Sands had those colors at any hour (`areaart.colours`;
+Merchants' Isle's market and dark ground on the Far Sands had those colours at any hour (`areaart.colours`;
 [played](playtest/logs/2026-12-23-still-ground.md)). The sequel has no such
-colors.
+colours.
 
 **Portraits of their own for the people of Draj, the first five** (#1443, branch `claude/draj-portraits-wired`). **New**: Chimali, Tionaca,
 Maxtlixoco and Tectuktitlay speak under Codex's portraits (#1435) and no longer borrow the game's. Tectuktitlay's is a shadow behind a curtain.
@@ -792,14 +798,14 @@ Shattered Lands' figures in Wake ([played](playtest/logs/2026-12-23-draj-jaguar.
 
 **No pink flash on arriving in Draj** (both games, branch `claude/draj-pink-flash`). **Fixed**: each new map came up for half a
 second or more in the last map's light. In Draj the market's sand was bright pink, by night other maps came up pale or
-off color, and the combat log's frame had pink specks. In Wake of the Ravager the mosaic museum had pink at night. The
+off colour, and the combat log's frame had pink specks. In Wake of the Ravager the mosaic museum had pink at night. The
 Loader now reads a map's own palette from its file while the map loads (`areapalette.py`), so its light is ready before it is
 drawn. DSCLOG and DSCLOG2 are unchanged. **Dev**: `playtest/arrivalfilm.py` films an arrival
 ([played](playtest/logs/2026-12-23-draj-pink-flash.md)).
 
-**No yellow paint from bone, ring and studded armor** (both games, #1417, branch `claude/armor-yellow-flecks`). **Fixed**: the armor's
+**No yellow paint from bone, ring and studded armor** (both games, #1417, branch `claude/armor-yellow-flecks`). **Fixed**: the armour's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
-turned yellow, bright yellow in Wake of the Ravager. Bone and gray of the same brightness stand there now, and a brown for the one
+turned yellow, bright yellow in Wake of the Ravager. Bone and grey of the same brightness stand there now, and a brown for the one
 gold in leather. **Dev**: `BONE_SHADES`, `LEATHER_SHADES` (`spritegear.py`), `test_no_gold_in_bone_or_leather`.
 
 **Four messengers, four letters** (Shattered Lands, #1423, branch `claude/messenger-letter`). **Fixed: the game**: the messenger's scroll
@@ -831,7 +837,7 @@ the Ravager (640 to 704). The editor fills them first, so the single numbers sta
 mod's own maps took for themselves. Layouts and saves made before need no change. **Dev**: `areastory.places`, `wholes` and `place`;
 numbers from 200 up in a layout; `gameflags.py n214`. No helper file changes.
 
-**No floating swords** (both games, #1411, branch `claude/weapons-in-the-fist`). **Fixed**: a thin gray hilt showed between the hand and the
+**No floating swords** (both games, #1411, branch `claude/weapons-in-the-fist`). **Fixed**: a thin grey hilt showed between the hand and the
 blade of most races, whose hands are smaller than the one the swords were drawn for, and was lost against the ground, so the sword
 seemed to float beside its owner. Each weapon now sits in the fist of every race, in every pose. A bone blade is one pale line
 where it broke into dots, and a dagger seen from the side is a blade, not a hook. **Dev**: `test_no_weapon_floats`.
@@ -866,7 +872,7 @@ now waits until the fight is over.
 
 **Shadows as the game draws them** (Shattered Lands' new maps, the Isles' and Draj's, and the area editor; #1430, branch `claude/map-shadow-fixes`; the user's ask of a shadow
 study drawn from scratch). **Fixed: the Grey Isles**: loose five-finger shadows with no cactus and cacti with none (Merchants' Isle, the
-tribe's village), pale and colored patches under rocks and huts (the Druid's isle, the cliff, the Far Sands), near-black shade under the
+tribe's village), pale and coloured patches under rocks and huts (the Druid's isle, the cliff, the Far Sands), near-black shade under the
 stones, pillars and fallen columns of the Curse Ruins, the Giants' Isle and the Fear Maze, standing pillars without the foot of their
 shadow, over 200 mirrored cacti and rocks whose shadows fell the wrong way, and wall shade that was a square too short in the Fear Maze
 and too long in the tunnel. **Fixed: Draj**: wall shade that ended in steps or stopped short in the market, House Tsalaxa and the pyramid, and
@@ -1063,7 +1069,7 @@ party a bed next door. Kalkin's Necklace has Mind Bar while worn, in Wake of the
 layouts**: `{"here": 29}` (a stock person still on the map) and `{"letter": 1}` (a messenger's letter stopped). **Changed**: 37 of
 Draj's lines after a second reading, and "The grain", the captives and the cells know the letter's outcome. Everybody in Draj answers a caught
 thief in words of their own (`caught`). **Fixed**: people on a
-borrowed body kept its own weapons and armor beside those given to them (`test_nobody_wears_two_of_a_piece`); an item made of a stock
+borrowed body kept its own weapons and armour beside those given to them (`test_nobody_wears_two_of_a_piece`); an item made of a stock
 power came to Wake without it for Mind Bar, Cell Adjustment and Energy Containment, whose names differ there (`SPELL_ALIASES`).
 **Dev**: `test_draj_kalkin.py`; a number given to two maps in `areas/*-numbers.json` fails a test (`test_no_number_is_given_twice`).
 [Played](playtest/logs/2026-12-23-draj-kalkin.md).

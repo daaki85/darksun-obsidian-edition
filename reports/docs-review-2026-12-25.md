@@ -1,0 +1,160 @@
+# Documentation review (2026-12-25): the last look before 2.22.0 and 0.3.0
+
+One reader read the documentation of both projects, held its facts against the code and the games' own files, and opened every picture on
+the player's pages. Line numbers are those of the release branches before the fixes: `7d4440c4f` for the mod, `c8944e6` for Dark Sun
+Recompiled. The fixes are on the branch `claude/docs-review-2026-12-25` of each repository.
+
+**In short**: no fault was found in the code. About 100 were found in the docs, most of them small, and all are mended but the few
+under [Left open](#left-open). Three kinds mattered:
+
+- pages that promise no spoilers told both new stories to their end;
+- numbers had stayed behind when the arena's fight, the Isles' random foes and the saved numbers changed;
+- how far Dark Sun Recompiled has been played was told as it stood a month ago.
+
+**Is anything missing?** Nothing known now. What was missing is in [part 9](#9-missing).
+
+**Are items where they belong?** Yes on the player's pages. For developers one section has outgrown its page: "Testing a map of ours" is a
+quarter of [PLAYTESTING](../playtest/PLAYTESTING.md) ([suggestions](#suggestions)).
+
+## The faults that mattered, gravest first
+
+| Where | It said | It is |
+| --- | --- | --- |
+| PLAYING-WITH-THE-MOD.md:594 | travel by the world map starts outside cities, caves and houses, and goes by roads already walked | Tyr's streets will do, any road between two places visited counts, and six places of Shattered Lands' map take no trip (`travel.py`, `GOALS`) |
+| PEOPLE.md:611 | the two braxat have AC 0 | AC −2, and −5 for the one with the shield (`islesrules.py:119`) |
+| GAME-BUGS.md:243 | the messengers' letters don't go to the sequel | they do, and can be read there (`ravitems.PAPERS`) |
+| README.md:409 (the mod's) | when updating, move the old Dark Sun Recompiled into the new folder | the old one can't play 2.22.0: unzip 0.3.0 there and bring `dsun.ini` over, without its `mod=` line |
+| AREA-EDITOR.md:1072 | room for 1,120 flags in a map of your own | 14 numbers are left, 224 flags: the Isles and Draj are always installed and use the rest |
+| PEOPLE.md:11 | all but five of the mod's people and scenes have a switch | only four have one |
+| root README.md:68 | 2.21.7 "let the Trustee's key be picked" | it mended that he kept a key already picked |
+| PATCH-NOTES.md:243 | the Loader's Dialogue tab | the Journal tab took it in |
+| PATCH-NOTES.md:233, RAVAGER.md:422 | what the sequel lacks is on a list | the list says that nothing is waiting |
+| DEVELOPMENT-INTERNALS.md:1427 | saved numbers 147-189, 194, 195 and 197 are free | the Isles' and Draj's maps use 42 of the 46. A change in the making took 194 and 195 on 25 December, and Draj's maps were left out of the game without a word |
+| DEVELOPMENT-INTERNALS.md:1431 | Wake's 188-195 are the area editor's | they hold the deeds a party brings from Shattered Lands (`carried.WORDS`) |
+| DEVELOPMENT-CONTENT.md:1392, 1790, 2033 | three script sizes, one with 41 bytes left | 10,974, 11,355 and 11,364 bytes, the last with 12 left |
+| areas/sl/README.md:280 | the Isles' random foes stand on fixed squares | since #1599 each pack comes at one of six to eight places |
+| areas/sl/DRAJ.md:11, 317, 409 | the braxat's fights, the free bits, what the villa needs | those fights were with 10 hit dice, not today's 14; 194 has bits 14 and 15 left; `fear-maze.json` is needed too |
+| Recompiled README.md:76, PLAYING.md:9, STATUS.md:26, START-HERE.txt:3; the mod's README.md:19 and RECOMPILED.md:25 | nothing past the opening areas has been played on it | parts have, on 24 and 25 December: maps, talks and fights of the Isles and Draj, travel, a shop, some thirty spells |
+| Recompiled CHANGELOG.md:374 | the helpers of 2.22.0 are 675060cf and 3bda9151 | e3e96303 and 184a9cd1 |
+
+## 1. Redundancy
+
+- A thief's read languages was told in full on three pages. The rule is in PLAYER-GUIDE now, the places in FEATURES (marked as spoilers)
+  and the sequel's two in RAVAGER.
+- areas/sl/DRAJ.md told walking out of the arena twice (lines 131 and 161), with the same quote. One section now.
+- The two new stories were told act by act on five pages. Each page keeps its own part ([part 6](#6-patch-notes)).
+
+## 2. Irrelevancy
+
+- DEVELOPMENT-INTERNALS.md:538 kept nine days of byte counts in one paragraph of some 2,000 characters. It is a table now, one row a change.
+- Recompiled's README listed what 0.2.0 to 0.2.7 had brought. It says what 0.3.0 brings, and links to the notes of the rest.
+
+## 3. Bloat
+
+Nothing was cut for length alone. The longest pages are the developers': PLAYTESTING (179 KB), DEVELOPMENT-CONTENT (174), -SCREENS (164),
+-AREAS (152) and -RULES (136). The player's longest are CHARACTERS (86), GAME-BUGS (76) and PLAYING-WITH-THE-MOD (74), each with a list of contents.
+
+## 4. Inconsistency
+
+- American spelling in about 75 lines of 14 developer and play-testing pages, and in a few of the player's. British now.
+- Hyphens for minus signs in three tables, and curly quotes on five pages.
+- DEVELOPMENT-GRAPHICS.md:469 had planar figures cast no shadow; the same page said above that they do, since 28 November.
+- One caption counted three characters named Aric (the picture shows two), and one named the wrong goods in Celgor's shop.
+
+## 5. Clarity and reorganisation
+
+- FEATURES' opening gave the page's order in one long paragraph. It is a list now, and "always on" names all that is.
+- Sections missing from their page's own list of contents: three in PLAYER-GUIDE, two in CHARACTERS, one in PEOPLE, three in
+  DEVELOPMENT-SCREENS, one in DEVELOPMENT-RULES. DEVELOPMENT-AREAS had three in the wrong place.
+- Recompiled's WIDE-SCREENS kept the Journal, the world map and the keys under "Merchants' Calendar". The section is "The Loader's pages" now.
+- PLAYING-WITH-THE-MOD.md:66 left it open at which end of the Journal's list the newest talk stands: at the end, where the list opens.
+
+## 6. Patch notes
+
+- **Spoilers.** The front page, PATCH-NOTES (lines 154 to 161), FEATURES and PLAYING-WITH-THE-MOD told who is behind the trouble on the
+  Isles, who is back in Draj and whom the party fights last. They now say where each journey starts, what to bring and that a hard fight can
+  be left alone. The rest is behind links marked "spoilers". PEOPLE, ITEMS, CREATURES and GAME-BUGS stay as they were: they say at their top that they spoil.
+- PATCH-NOTES lacked three fixes of the sequel (#1630), and two blank lines cut lists in half.
+- The two releases' notes were written anew the same evening. The new text was checked against the code: six remarks, all taken in.
+- release-notes/README.md stopped at 2.21.1. Seven releases are added.
+- CHANGELOG: everything since 24 December read. No fault but the dates under [Left open](#left-open).
+- `patch-notes.html` and the manual are made again and match their pages.
+
+## 7. The Loader
+
+LOADER, DICE-LOG, ENGINES and README were read whole against the code. DICE-LOG lacked two lines the log can write: the Cloak of
+Displacement's miss, and a creature that Prismatic Spray can't blind. README.md:137 asked for Tk for the calendar alone; over DOSBox
+all of the mod's pages need it. LOADER's count of quests had moved (72, now 75): it says "more than 70".
+
+## 8. The other documentation
+
+Read in full: every page of the player's manual, all ten DEVELOPMENT pages, areas/sl (both pages), the root's README, AGENTS, CLAUDE and
+PATCH-NOTES, and of Recompiled the README, CHANGELOG's 0.3.0 and every page of `docs/` outside `docs/research/`. What was read only in part
+is under [Not read whole](#not-read-whole).
+
+## 9. Missing
+
+Written now:
+
+- **For players**: travel in the sequel's table of features; the mod's own pages in RECOMPILED and Recompiled's PLAYING; two common
+  questions (must I walk everywhere, where is the menu); the crowd's 500 ceramic; a map of your own on the world map.
+- **In ITEMS**: the icons of Grey's Scale's chest and helm, the Court Guards among the carriers, the braxat's Spiked Club.
+- **Credits**: Claude's maps, figures and icons, and ElWardoLoco's many finds, on the front page.
+- **For developers**: `fasttalk.py` and `camp.py` in the module map; six keys in the list of what a layout can hold; the arena's song; `travel.INSIDE`; `travel_time` among the switchable rules.
+- **For testers of Recompiled**: a step for the game menu and its pages in TEST-SESSION.
+
+## 10. Screenshots
+
+All 136 pictures of the player's pages and Recompiled's 20 were opened against their captions; the 819 icons and creature pictures are
+drawn by scripts, which were run again and gave the same pictures. Five were old and are taken again
+([the log](../playtest/logs/2026-12-25-docs-review-pictures.md)): Degula's Tear in Cedrilte's well (words from before a rewrite), the weapon
+window (three old icons) and three of the area editor's pages (an old count of free numbers).
+
+## 11. Tables
+
+Every XP, level and THAC0 table of CHARACTERS and the kits' slots were compared with the code by script, and are right. So are the
+thief-talk tables, the encounter chances, the travel hours, 19 and 30 figures for the area editor, and the item tables' carriers but for the two above.
+
+## 12. Features
+
+Each entry of FEATURES was held against the code's switches and RAVAGER's table. One was missing there: travel by the world map.
+
+## Checked by script or test
+
+- 13,335 links in the Markdown pages and 4,247 in the manual. Five are broken, all of them examples quoted in old reports.
+- Some 600 tests that hold a page against the code or the games' files, all passing.
+- Both helpers, assembled again: byte for byte the ones that ship, with 85 header offsets and every constant the developer pages give a value for.
+- 621 patches, the saved numbers of all 20 added maps, and the script sizes DEVELOPMENT-CONTENT gives.
+
+**Style**: every changed line went through the writing guide's checks for docs: short sentences (1), the point first (3), no "X says so"
+(9), spelling (11), no filler (12), only what the page can back (13), read aloud (14).
+
+## Not verified
+
+- "17 of them" of the game's 106 talks with an ability test, and the same count in the Loader's copy (DEVELOPMENT-CONTENT).
+- What the developer pages mark "no log kept": seen in a play once, not played again.
+- The steps for Windows and macOS: read, not run.
+
+## Not read whole
+
+- Read only where they changed since 24 December: the play-testing guides (PLAYTESTING two thirds, and its RESEARCH pages), and the READMEs of
+  the Isles' art.
+- Not read again: `docs/class-outfits/`, the play logs older than 23 December, HISTORY, and Recompiled's `docs/research/`, none of them
+  changed since the last review.
+
+## Left open
+
+- Recompiled's install pictures 1, 3, 9, 11 and 12 show Windows and wait for the finished 0.3.0.
+- The dates of the release: 21 December in Recompiled's CHANGELOG.md:7 and STATUS, and in the heading "Pull request #1206" of the mod's CHANGELOG.
+- The stronger Jaguar and Soldier Kanks were not in yet: CREATURES, DRAJ, areas/sl/README and PEOPLE's arena table need a look when they are.
+- A comment in `dos/dsclog2.asm` (line 26140) still has planar figures cast no shadow. The code is right.
+- The developer pages name the project's owner three ways ("the user", "the owner", "Daaki").
+
+## Suggestions
+
+1. **Give "Testing a map of ours" a page of its own** (46 KB of PLAYTESTING), as the fights and the spells have, once 2.22.0 is out and no
+   branch is adding to it.
+2. **Tests that would have caught what drifted**: every module has a row in the module map; the script sizes DEVELOPMENT-CONTENT gives are
+   those of the built copies; a page's list of contents names all its sections; release-notes/README lists every file beside it.
+3. **Watch two scripts**: 12 bytes are left in the arena's second script and 21 in the Trustee's (146), of the 11,376 a script may have.
+4. **The Journal** heads a talk in one of the game's own areas "Area 1Fh". The world map knows those areas' names.
