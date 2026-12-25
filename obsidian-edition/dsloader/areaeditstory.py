@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from . import areaeditmedia, areaeditpages, areaeditpicker, areaeditstock, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
+from . import areaeditmedia, areaeditpages, areaeditpicker, areaeditstock, areaitems, areasheet, isles, islesart, areaart, areas, areastory, dataitems, gpl, ssiart
 from .areaeditsteps import Steps, keys, writes
 from .areas import anchor
 from .editormenu import NIGHT, WELL, INK, GOLD, AMBER
@@ -395,6 +395,7 @@ class StoryDialog:
                 ("Placement", self.placement), ("Items", self.definitions), ("Quest flags", self.flags),
                 ("Triggers", self.triggers), ("Rest", self.rest)), (
                 ("This map", lambda: areaeditpages.map_page(self)), ("Visits", lambda: areaeditpages.visits_page(self)),
+                ("Nightfall", lambda: areaeditpages.nightfall_page(self)),
                 ("Hours", lambda: areaeditpages.hours_page(self)), ("Quests", lambda: areaeditpages.quests_page(self)),
                 ("Original scenes", lambda: areaeditstock.page(self)), ("Read scripts", self.read)))):
             for label, tab in pages:
@@ -671,24 +672,25 @@ class StoryDialog:
         field.focus_set()
 
     def definitions(self):
-        from . import areaitems
         definitions = self.data.get("items", {})
         bar = self.row()
         box = self.listing(bar, [f"@{k}   {v['name']}" for k, v in definitions.items()], 32, 15)
         panel = tk.Frame(bar, bg=NIGHT)
         panel.pack(side="left", padx=10)
         controls, loaded = {}, {}
-        fields = ["key", "base", "name", "icon", "worn", "edit", "quest", *areaitems.INSTANCE, *areaitems.RULES]
+        kinds = ["type"] if self.stock.game == "sl" else []  # (the mod's own kinds of item are Shattered Lands')
+        fields = ["key", "base", "name", "icon", "worn", "edit", "quest", *kinds, *areaitems.INSTANCE, *areaitems.RULES]
         for i, key in enumerate(fields):
             hint = {"key": "script key", "base": "stock item #", "name": "name", "edit": "edit stock",
-                    "quest": "quest", "icon": "picture", "worn": "worn look"}.get(key)
+                    "quest": "quest", "icon": "picture", "worn": "worn look", "type": "mod's kind"}.get(key)
             if not hint:
                 low, high = areaitems.limits(key, self.stock.game == "wotr")
                 hint = f"{key} {low}..{high}"
             col, row = divmod(i, 9)
             self.menu.label(panel, hint).grid(row=row, column=col*2, sticky="w", padx=3)
             choices = {"edit": ("no", "yes"), "quest": ("no", "yes"),
-                       "worn": ("base", *areaitems.WORN), "icon": ("base", *areaitems.ICONS)}
+                       "worn": ("base", *areaitems.WORN), "icon": ("base", *areaitems.ICONS),
+                       "type": ("base", *areaitems.LOADER_TYPES)}
             if key in choices:
                 control = ttk.Combobox(panel, width=13, values=choices[key],
                                        state="normal" if key == "icon" else "readonly")
@@ -702,7 +704,7 @@ class StoryDialog:
             for k, control in controls.items():
                 if k in ("quest", "edit"):
                     control.set("yes" if spec.get(k) else "no")
-                elif k in ("icon", "worn"):
+                elif k in ("icon", "worn", "type"):
                     control.set(item_id(spec.get(k) or "base"))
                 else:
                     control.delete(0, "end")
@@ -718,9 +720,8 @@ class StoryDialog:
             values = {k: c.get().strip() for k, c in controls.items()}
             key = values["key"]
             spec = dict(name=values["name"], base=int(values["base"]))
-            for field in ("shared", "type"):  # (kept: the boxes don't show them)
-                if field in definitions.get(key, {}):
-                    spec[field] = definitions[key][field]
+            if "shared" in definitions.get(key, {}):  # (kept: no box shows it)
+                spec["shared"] = definitions[key]["shared"]
             for field in (*areaitems.INSTANCE, *areaitems.RULES):
                 if values[field]:
                     spec[field] = int(values[field])
@@ -729,6 +730,8 @@ class StoryDialog:
                     spec[field] = True
             if values["worn"] != "base":
                 spec["worn"] = values["worn"]
+            if values.get("type", "base") != "base":
+                spec["type"] = values["type"]
             if values["icon"] != "base":
                 icon = values["icon"]
                 spec["icon"] = icon if icon in areaitems.ICONS else parse_item(icon)
@@ -748,6 +751,8 @@ class StoryDialog:
         box.bind("<<ListboxSelect>>", lambda e: load(list(definitions)[box.curselection()[0]])
                  if box.curselection() else None)
         self.menu.label(self.body, "Blank rules keep the base. Picture also accepts a local number or sl/123 or wotr/123.").pack()
+        if kinds:
+            self.menu.label(self.body, "A mod's kind, such as a javelin, brings its own rules: leave worn look and rules alone.").pack()
         self.menu.label(self.body, "Use @key in talks. Keep the item here before applying.").pack()
         bar = self.row()
         def choose(field):
@@ -970,8 +975,7 @@ class StoryDialog:
             choices = [("Peaceful", "peaceful"), ("Talk", "talk"), ("Attack on sight", "hostile"),
                        ("Merchant", "merchant"), ("Healer", "healer")]
         for label, value in choices:
-            if actor and (value == actor.get("mood") or value in actor and actor[value] != "exposed"
-                          or value == "exposed" and actor.get("rest") == "exposed"):
+            if actor and value == role(actor) and (value != "loot" or value in actor):
                 self.menu.label(bar, label, AMBER).pack(side="left", padx=8)
             else:
                 self.button(bar, label, lambda v=value: change(v))
@@ -1018,19 +1022,25 @@ class StoryDialog:
         for event, label in REACTIONS.items():
             if event != "sight" or actor["mood"] != "hostile":
                 self.button(bar, label, lambda e=event: self.switch(lambda: self.reaction(at, e)))
-        keep_light = areaeditpages.light_field(self, actor)
-        # (a guard who talks, or a peaceful guardian, carries what he fights with once a fight or an
-        # ambush names his group or his own talk turns on the party; once none does, it is here to be taken off him)
-        if actor["mood"] in ("hostile", "merchant") or actor.get("loot") or areastory.fought(self.data, actor):
-            self.loot(actor)
-        if actor["mood"] == "talk":
-            self.menu.label(bar, "Face").pack(side="left", padx=6)
+        bar = self.row()
+        keep_light = areaeditpages.light_field(self, actor, bar)
+        speaks = actor["mood"] in ("talk", "merchant")
+        if speaks:
+            self.menu.label(bar, "Face").pack(side="left", padx=(20, 6))
             choices = ["Automatic", *isles.FACES]
             choices.extend(map(str, ssiart.FACES[self.stock.game]))
             face = ttk.Combobox(bar, values=choices, state="readonly", width=14)
             face.set(str(actor.get("face", "Automatic")))
             face.pack(side="left")
             self.button(bar, "Faces", lambda: areaeditmedia.faces(self, face.set))
+        if actor["mood"] == "merchant":
+            self.button(bar, "Talk before the shop", lambda: self.switch(lambda: areaeditpages.counter_talk(self, at)))
+        # (a guard who talks, or a peaceful guardian, carries what he fights with once a fight or an
+        # ambush names his group or his own talk turns on the party; once none does, it is here to be taken off him)
+        if actor["mood"] in ("hostile", "merchant") or actor.get("loot") or areastory.fought(self.data, actor):
+            self.loot(actor)
+        if actor["mood"] == "talk":
+            self.button(bar, "Try the talk", lambda: self.try_talk(actor, face.get()))
             text = self.writer(conversation(actor["talk"]) if "talk" in actor else
                                conversation(SAMPLE), True)
 
@@ -1046,13 +1056,19 @@ class StoryDialog:
             actor.pop("group", None)
             if group.get().strip():
                 actor["group"] = group.get().strip()
-            if actor["mood"] == "talk":
+            if speaks:
                 selected = face.get()
                 actor.pop("face", None)
                 if selected != "Automatic":
                     actor["face"] = int(selected) if selected.isdigit() else selected
+            if actor["mood"] == "talk":
                 actor["talk"] = parse(text.get("1.0", "end"), True)
         self.flush = store
+
+    def try_talk(self, actor, face):
+        """Click through the talk as it stands in the writer's box."""
+        from .areaedittry import TryTalk  # (it imports this module)
+        self.attempt(lambda: TryTalk(self, actor, self.text.get("1.0", "end"), face))
 
     def reaction(self, at, event):
         """What the creature placed AT does on seeing the party, when attacked, on catching a thief or when killed."""
@@ -1082,8 +1098,9 @@ class StoryDialog:
         self.flush = store
 
     def jump(self, line):
-        if 1 <= line <= len(self.line_rows):
-            at = f"{self.line_rows[line-1]}.0"
+        rows = [i for i, row in enumerate(self.text.get("1.0", "end").splitlines(), 1) if row.strip().lower().startswith("line ")]
+        if 1 <= line <= len(rows):
+            at = f"{rows[line-1]}.0"
             self.text.mark_set("insert", at)
             self.text.see(at)
             self.text.focus_set()
@@ -1098,8 +1115,6 @@ class StoryDialog:
 
         def refresh(event=None):
             raw = text.get("1.0", "end")
-            self.line_rows = [i for i, row in enumerate(raw.splitlines(), 1)
-                              if row.strip().lower().startswith("line ")]
             box.delete(0, "end")
             try:
                 lines = parse(raw, True)
@@ -1114,6 +1129,7 @@ class StoryDialog:
                 if i not in linked:
                     box.itemconfigure(i-1, fg=AMBER)
         text.bind("<KeyRelease>", refresh)
+        self.relist = refresh
         refresh()
         return refresh
 

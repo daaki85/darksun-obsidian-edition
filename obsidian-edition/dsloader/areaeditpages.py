@@ -260,6 +260,71 @@ def visits_page(dialog, index=0):
     dialog.flush = store
 
 
+def lanes(text):
+    """`36 37 72 1`, one lane a line, as a list of boxes."""
+    rows = [list(map(int, row.split())) for row in text.splitlines() if row.strip()]
+    if any(len(row) != 4 for row in rows):
+        raise ValueError("Write each lane as column row width height, one a line")
+    return rows
+
+
+def nightfall_page(dialog):
+    """Night or day coming while the party is on the map: the layout's `dusk`."""
+    from . import areaeditstory as story
+    data, menu = dialog.data, dialog.menu
+    dusk = data.get("dusk", {})
+    menu.label(dialog.body, "When night falls or day breaks with the party here", GOLD).pack()
+    turning = [", ".join(areastory.group_names(row["group"])) for row in areastory.encounters(data)
+               if row.get("every") and ("if" in row or "unless" in row)]
+    menu.label(dialog.body, "Who comes and goes: " + ("; ".join(turning) if turning else
+                                                      "nobody yet. Add them on Visits, on every visit and with a test")).pack()
+    flag, night = form(dialog, [
+        ("Flag kept for this", lambda p: choice(p, ["", *data.get("flags", {})], dusk.get("flag", ""))),
+        ("It is night if", entry(dialog, story.test_text(dusk.get("night", {"hour": [18, 6]})), 24))])
+    menu.label(dialog.body, "Lanes the party walks over   (column row width height, one a line)").pack()
+    text = tk.Text(dialog.body, width=30, height=6, bg=WELL, fg=GOLD, insertbackground=INK)
+    text.pack()
+    text.insert("1.0", "\n".join(" ".join(map(str, lane)) for lane in dusk.get("lanes", [])))
+    writes(text, dialog.undo, dialog.redo)
+    menu.label(dialog.body, "The next step on a lane brings the night's people or the day's, and sends the others away.").pack()
+    menu.label(dialog.body, "Lay lanes where those people are out of sight: 12 squares across or 9 down. No lanes: nothing changes.").pack()
+
+    def store():
+        rows = lanes(text.get("1.0", "end"))
+        if rows and not flag.get():
+            raise ValueError("Choose a flag. Add a new one on the Quest flags page: nothing else may use it")
+        put(data, "dusk", rows and {"flag": flag.get(), "night": story.parse_test(night.get().strip()), "lanes": rows})
+    dialog.flush = store
+
+
+GOODS = ("Line Looking to buy?\nAnswer @goods   Show me your goods.\nAnswer end Not today.\n\nLine @goods\nshop\n")
+
+
+def counter_talk(dialog, at):
+    """What the merchant placed AT says before the shop opens."""
+    from . import areaeditstory as story
+    actor = next((a for a in dialog.data.get("actors", []) if a["at"] == at), None)
+    if actor is None or actor.get("mood") != "merchant":
+        raise LookupError(at)
+    bar = dialog.row()
+    dialog.menu.label(bar, "Talk before the shop", GOLD).pack(side="left", padx=8)
+    dialog.menu.label(dialog.body, "Write shop below a line or an answer to open the shop there. Leave the box empty to open it at once.").pack()
+    text = dialog.writer(story.conversation(actor.get("talk", [])), True)
+
+    def example():
+        if text.get("1.0", "end").strip():
+            return dialog.window.bell()
+        text.insert("1.0", GOODS)
+        dialog.relist()
+    dialog.button(bar, "Put in an example", example)
+    dialog.button(bar, "Try the talk", lambda: dialog.try_talk(actor, str(actor.get("face", "Automatic"))))
+    dialog.button(bar, "Back", lambda: dialog.switch(dialog.placement))
+
+    def store():
+        put(actor, "talk", story.parse(text.get("1.0", "end"), True))
+    dialog.flush = store
+
+
 def shift_name(dialog, people):
     if isinstance(people, list):
         return f"{len(people)} kinds of people"
@@ -416,10 +481,9 @@ def reveal_fields(dialog, actor):
     return store
 
 
-def light_field(dialog, actor):
+def light_field(dialog, actor, bar):
     """What a person carries by night: nothing, or one of arealights' lights."""
     none = "Nothing"
-    bar = dialog.row()
     dialog.menu.label(bar, "Carries a light").pack(side="left", padx=6)
     box = choice(bar, [none, *map(str.capitalize, arealights.KINDS)], actor.get("light", none).capitalize(), 10)
     box.pack(side="left")

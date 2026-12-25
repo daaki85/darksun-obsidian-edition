@@ -282,6 +282,56 @@ class Window(unittest.TestCase):
         ask.assert_called_once()
         self.assertEqual(page.data["actors"][0]["talk"], [{"text": "Hours of work."}])
 
+    def test_a_merchant_may_talk_before_the_shop_opens(self):
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game)
+                self.person(window)
+                page = self.scripts(window)
+                self.press(page.body, "Merchant")
+                next(w for w in self.widgets(page.body) if type(w).__name__ == "Combobox" and "Automatic" in w["values"]).set("elder")
+                self.press(page.body, "Talk before the shop")
+                self.press(page.body, "Put in an example")
+                self.press(page.body, "Back")
+                actor, = page.data["actors"]
+                self.assertEqual((actor["face"], actor["talk"][1]), ("elder", {"id": "goods", "actions": [{"shop": True}]}))
+                self.press(page.body, "Talk before the shop")
+                page.text.delete("1.0", "end")  # (nothing written: the shop opens at once)
+                page.switch(page.placement)
+                self.assertNotIn("talk", actor)
+
+    def test_a_talk_is_tried_from_the_writers_box(self):
+        from dsloader import areaeditstory, areaedittry
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game, flags={"Met": {"number": 178, "bit": 0}})
+                self.person(window)
+                page = self.scripts(window)
+                self.press(page.body, "Talk")
+                page.text.delete("1.0", "end")
+                page.text.insert("1.0", "Line Hello.\n" + "".join(f"Answer 2   Question {n}.\n" for n in range(6)) +
+                                 "Answer end Bye.\nif Met\n\nLine Yes.")
+                before = copy.deepcopy(page.data)
+                tried = areaedittry.TryTalk(page, page.data["actors"][0], page.text.get("1.0", "end"))
+                self.assertEqual(len(tried.answers.winfo_children()), 6)  # (five and MORE)
+                tried.turn()
+                self.assertEqual(len(tried.answers.winfo_children()), 6)
+                met, = tried.controls()
+                tried.set(met, True)
+                self.assertEqual(len(tried.trial.replies), 7)
+                self.assertTrue(tried.fields["flag", "Met"].get())
+                tried.do(tried.trial.choose, tried.trial.replies[1])
+                self.assertEqual(tried.where["text"], "Line 2 of 2")
+                tried.edit()  # (the writer again, at that line)
+                self.assertFalse(tried.window.winfo_exists())
+                self.assertTrue(page.text.get("insert linestart", "insert lineend").startswith("Line Yes"))
+                self.assertEqual(page.data, before)
+                page.text.delete("1.0", "end")
+                page.text.insert("1.0", "Answer 2 Hm")
+                with patch.object(areaeditstory.messagebox, "showerror") as told:
+                    self.press(page.body, "Try the talk")
+                told.assert_called_once()
+
     def click(self, window, col, row):
         window.map.xview_moveto(0)
         window.map.yview_moveto(0)
@@ -429,6 +479,24 @@ class Window(unittest.TestCase):
         self.press(page.window, "Keep item")
         self.press(page.window, "Apply")
         self.assertEqual(window.layout["items"], {"sword": moonlight})
+
+    def test_an_item_of_the_mods_own_kind(self):
+        import tkinter as tk
+        window = self.open("sl")
+        page = self.scripts(window)
+        self.press(page.window, "Items")
+        boxes = [w for w in self.widgets(page.body) if type(w) is tk.Entry]
+        for box, text in zip(boxes, ("sun", "1013", "Sunblade")):
+            box.insert(0, text)
+        kind, = (w for w in self.widgets(page.body) if type(w).__name__ == "Combobox" and "cloak of protection" in w["values"])
+        kind.set("moonlight")
+        self.press(page.window, "Keep item")
+        self.press(page.window, "Apply")
+        self.assertEqual(window.layout["items"], {"sun": {"name": "Sunblade", "base": 1013, "type": "moonlight"}})
+        window = self.open("wotr")
+        page = self.scripts(window)
+        self.press(page.window, "Items")
+        self.assertFalse([w for w in self.widgets(page.body) if type(w).__name__ == "Combobox" and "cloak of protection" in w["values"]])
 
     def test_the_keys_work_with_caps_lock_on(self):
         window = self.open("sl")

@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Try a talk in the editor, and boxes for what had to be written by hand** (area editor, both games, branch `claude/editor-try-a-talk`)
+
+- **New**: **Try the talk** clicks through a conversation without starting the game, with its flags, counters and items to
+  change (`areatry.py`, `areaedittry.py`).
+- **New**: **Talk before the shop** and a **Face** for merchants, **mod's kind** for an item (Shattered Lands), and a
+  **Nightfall** page for people who come or go while the party is on the map (`dusk`). The lanes show on the map.
+- **New**: Check area warns when a merchant's talk never opens the shop, and when a night lane is in sight of the people
+  it moves or lies over a trigger.
+
 **Check area looks at how a talk runs** (area editor, both games, branch `claude/editor-talk-tools`)
 
 - **New**: it warns when more than five replies can show at once, when a line has a single reply, and when one question

@@ -537,6 +537,15 @@ In **Scripts**:
   a name in **Quest flags** and press **Add visit flag**. A group that comes
   once must be **Isles art** figures set to **Attack on sight**. It needs a
   second flag in **Once: flag set when seen**, and takes no tests.
+- **Nightfall** is for a party that is still on the map when night falls or day
+  breaks. The people of **Visits** come and go only as the party arrives, so
+  nobody moves by itself. Draw lanes across the paths, each as its column, row,
+  width and height. At the party's next step on one, out of a fight, the
+  night's people come and the day's leave. It works for groups that come on every
+  visit and have a test, such as `if hour 18 6`. Add a flag for it in **Quest
+  flags** that nothing else uses. Keep the lanes 12 squares across or 9 down from
+  those people, so nobody appears in front of the party, and off your triggers.
+  **Check area** warns about both. The lanes show on the map in blue, and you can drag them.
 - **Hours** sends some of the game's own people off the map outside their
   hours, or to another square of it. **What's here** shows a person's object
   number. Everyone with the same number goes together, and the change shows
@@ -547,6 +556,8 @@ In **Scripts**:
   and which flags follow the night: **Set at night** and **Set on moonless
   nights**.
   **Use its flag** lets your scripts read and change a flag another map keeps.
+
+![The Nightfall page: the group that comes and goes, its flag, the hours of the night and two lanes](docs/area-editor/nightfall.png)
 
 ### Give someone a torch or a lantern
 
@@ -631,8 +642,8 @@ Use **Apply** and save the map.
   folder, with a copy beside your saves (`sl-area-numbers.json` or `wotr-area-numbers.json`).
   Keep the layout installed when returning to a save that uses its items.
 * An item can also be one of the mod's own kinds: a javelin, a short sword, a Bone Helm, a Cloak of Protection or
-  a sword like Moonlight, which grows stronger at night. That is one word in the map's file, `type`, and it has no box
-  in this window: write it in the file, and **Keep item** leaves it as it is. The
+  a sword like Moonlight, which grows stronger at night. Pick it under **mod's kind**, in Shattered Lands. The kind brings
+  its own rules, so leave the worn look, **edit stock**, **quest** and the rules from weight to AC alone. The
   [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#the-loaders-own-item-types)
   lists the kinds.
 
@@ -662,10 +673,11 @@ a foe, or **Merchant** for a shop. Add the item from the list. Select a
 row in the shop and choose **Set price** to change that copy's value
 in ceramic. Zero restores the item's usual value. The game applies
 its normal trading rules to this amount. The shop opens as soon as the
-party speaks to the merchant. A merchant can also talk first and open the
-shop from an answer, but that talk has to be written in the map's file:
-the [development page](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-AREAS.md#merchants)
-shows how. A friendly
+party speaks to the merchant, unless the merchant has something to say
+first. Press **Talk before the shop** and write the talk. The shop opens
+where you put `shop` below a line or an answer. **Put in an example**
+writes a short talk to start from. An empty box opens the shop at once
+again. **Face** is the merchant's portrait. A friendly
 character's **Gear** page is for appearance only. A foe drops its gear
 after a fight. A peaceful or talking character can carry loot as well,
 once a fight or an ambush names its group or its own talk says
@@ -832,6 +844,29 @@ answers each. For a message after a fight, put `if dead Raiders` above
 the message on a trigger. Give every enemy in that fight the group
 name `Raiders`. The editor adds a counter for their deaths.
 
+### Try the talk
+
+Press **Try the talk** to click through the conversation as it stands in the
+box, without starting the game. The speaker's words are at the top and the
+replies below them, five at a time with the rest under MORE. What the talk
+does along the way is in grey.
+
+**Story and party** lists every flag, counter and item the talk asks about.
+Tick a flag or type a number, and the replies follow at once. To see the gate in
+the talk above, set **Blades** to 2 and the gythkas to 1, then hand over the last
+blade. A dice roll, a class or a death has a tick of its own, so you can see
+both ways it can go. Flags you ticked in **Test from here** start ticked.
+
+- **Back** returns to the reply before.
+- **Talk again** speaks to them a second time, with what has changed so far.
+- **Start over** puts everything back as it was at the start.
+- **Edit this line** goes back to the box, at the line that shows.
+
+Nothing you do here changes your map. A fight, a walk or a move to another map is only
+named, so play those with [Test from here](#try-it-from-any-square).
+
+![Try the talk: handing over the third blade, with the story and the party's items on the right](docs/area-editor/try-the-talk.png)
+
 For opening hours, put `if hour 6 18` above a line, an answer or a
 message: it is true from 06:00 until 18:00. `if hour 18 6` is the night.
 
@@ -860,7 +895,7 @@ work the same way.
 | `move 2 61 60` | Takes the party to area 2, column 61, row 60. |
 | `say Who goes there?` | The creature speaks without a talk. Only on **First sight**, **When attacked**, **Catching a thief** and **When killed**. |
 | `talk` | Opens the creature's talk, as the last row of **First sight**. |
-| `shop` | Opens the merchant's shop. Only in the talk of a **Merchant**, which is written in the map's file. |
+| `shop` | Opens the merchant's shop. Only in the talk of a **Merchant**, under **Talk before the shop**. |
 | `sound 72` | Plays one of the game's sounds, 1 to 255. |
 | `add Blades 1`, `sub Blades 1`, `setcount Blades 0` | Changes a counter. |
 | `block 96 66`, `unblock 96 66` | Shuts or opens a square. |

@@ -2226,7 +2226,7 @@ class Story:
         attacked: 2026-12-24), so whoever is placed here gets theirs again: call this after every order is made."""
         keys(dusk, "flag night lanes")
         if not self.rerolls or not dusk.get("lanes") or not {"flag", "night"} <= dusk.keys():
-            raise ValueError("Dusk needs a flag, a night test, lanes and every encounters with a test")
+            raise ValueError("Nightfall needs a flag, a night test, lanes, and a group on Visits that comes on every visit and has a test")
         flag, night = dusk["flag"], dusk["night"]
         arrive = kalzith._Script()
         self.guarded(arrive, {"if": night}, lambda: self.actions(arrive, {"actions": [{"set": flag}]}),

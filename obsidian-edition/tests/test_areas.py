@@ -1552,7 +1552,7 @@ class AreaChecks:
         rows = widget.get(0, "end")
         self.assertTrue(any("mentions xp" in row for row in rows))
         widget.event_generate("<ButtonRelease-1>", x=4, y=4)
-        self.assertEqual(page.text.index("insert"), f"{page.line_rows[5]}.0")
+        self.assertEqual(page.text.get("insert", "insert lineend"), "Line Here is 4,000 experience.")
         page.window.destroy()
 
     def test_loader_rejects_even_different_bits_in_other_files(self):
