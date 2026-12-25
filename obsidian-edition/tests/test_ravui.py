@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, gff, icons, ravager, ravui, savepages, sequelicons  # noqa: E402
+from dsloader import art, gff, icons, menuwindow, ravager, ravui, savepages, sequelicons  # noqa: E402
 from dsloader.files import find_file
 
 SL = os.environ.get("DSUN_SL")
@@ -131,7 +131,7 @@ class GameFileTests(unittest.TestCase):
 
     def test_the_loaders_copy_holds_them_after_the_mods_own(self):
         out, done = ravager.resources_fixed(self.data, frozenset(), None, SL, WOTR)
-        self.assertEqual(done[-4:], [ravui.SKIP, savepages.SKIP, "light_slot", ravager.PICK_POINTER])  # (the pick pointer
+        self.assertEqual(done[-5:], [ravui.SKIP, savepages.SKIP, menuwindow.SKIP, "light_slot", ravager.PICK_POINTER])  # (the pick pointer
         # from the face ravui put in: Shattered Lands' 6007, the purse in its window)
         look = icons.decode(gff.read_gff(out)[("ICON", icons.RAV_LOOK_POINTER)])
         self.assertEqual(icons.decode(gff.read_gff(out)[("ICON", icons.RAV_PICK_POINTER)]),

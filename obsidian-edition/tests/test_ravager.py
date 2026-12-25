@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, launch, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+from dsloader import dataitems, game, gamepatch, gff, icons, launch, menuwindow, npcitems, ravager, ravarrows, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -735,7 +735,7 @@ class PrepareTests(unittest.TestCase):
     """What ravager.prepare leaves out of the program and the other copies with a part the RESOURCE.GFF copy
     could not be given (the small portraits' own: test_ravportraits)."""
     PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER, ravarrows.SKIP,
-             ravspells.SUNSTROKE_SKIP]  # (the parts prepare looks for: all made)
+             ravspells.SUNSTROKE_SKIP, menuwindow.SKIP]  # (the parts prepare looks for: all made)
 
     PEOPLE = ["tyr_feyrs", "elven_evenings"]  # (those of the OBJEX.GFF copy)
 
@@ -779,6 +779,13 @@ class PrepareTests(unittest.TestCase):
         made = self.skips([part for part in self.PARTS if part != ravager.PICK_POINTER])
         self.assertEqual(made["program"], {"pp_pointer"})
         self.assertIn("pp_pointer", {p.name for p in ravager.PATCHES})  # (the name the program's table has)
+
+    def test_no_bigger_menu_none_of_its_patches(self):
+        """A RESOURCE.GFF copy without the bigger game menu keeps the game's own, every button answering: the
+        program's table of buttons, its frame and its corner stay the game's (Codex's review of #1604)."""
+        made = self.skips([part for part in self.PARTS if part != menuwindow.SKIP])
+        self.assertEqual(made["program"], gamepatch.MENU_PATCHES)
+        self.assertLessEqual(gamepatch.MENU_PATCHES, {p.name for p in ravager.PATCHES})
 
     def test_no_sunstroke_record_no_sunstroke_patches(self):
         """A RESOURCE.GFF copy without Sunstroke's record of 2 rounds a level (its record not as the GOG release's)
@@ -964,6 +971,7 @@ class GameFileTests(unittest.TestCase):
                              | set(weaponpages.rav_chunks(game, objects))  # the weapon window,
                              | set(ravspells.chunks(game))  # the new spells,
                              | set(savepages.rav_chunks(game))  # the save window's page buttons,
+                             | set(menuwindow.rav_chunks(game))  # the bigger game menu,
                              | set(lightslot.chunks(game))
                              | {("ICON", icons.PICK_ICON)}  # the Pick Pockets button's purse,
                              | {("ICON", icons.RAV_PICK_POINTER)}  # the pointer while a pick is ready,
