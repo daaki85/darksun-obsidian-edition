@@ -287,6 +287,13 @@ east and one south of 1203, on a map made from area 42. She covers him to the pi
 comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
 color only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
 
+Both were drawn again on 2026-12-25. In the box she has the old Announcer's measures: a small head low between the
+shoulders, the body cut by the rim, light from the upper left and cloth in narrow folds from light to nearly black. (The first figure's
+raised arm was a tube and its body one patch.) Her left side is for the viewer's right: that arm is under the wrap with the hand on the rim, the
+other is bare, bent at the elbow, with the hand at her mouth to call. He never moves, so she has one frame too. The portrait was modeled in three dimensions,
+lit from the upper left, brought down to 32 by 32 in the game's portrait colors and finished by hand. In both she has the same things:
+a turquoise headcloth with a yellow edge that falls behind her left cheek, gold hoops, one bare shoulder and a wrap with a yellow edge.
+
 ## The crowd in Draj's arena
 
 Shattered Lands only, on a map made from area 42. Twelve strips of people of all sizes, some turned to a neighbor, drawn from nothing in
