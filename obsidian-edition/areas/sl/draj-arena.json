@@ -185,7 +185,7 @@
         },
         {
           "id": "want",
-          "text": "To go out. We like to hunt our dinner, and in here it comes on a pole, already dead.",
+          "text": "To go out. We like to hunt our dinner, and in here it comes dead on a pole.",
           "answers": [
             {"text": "  Then go. She'll open a door for you.", "next": "bargain"},
             {"text": "  Where do you come from?", "next": "from"},
@@ -246,7 +246,8 @@
           "text": "Good. We have waited long enough for our dinner.",
           "actions": [{"set": "Braxat angry"}, {"fight": "Braxat"}]
         }
-      ]
+      ],
+      "caught": {"actions": [{"say": "The woman up there feeds us with a pole. That is wiser than a bare hand."}]}
     },
     {
       "at": [648, 472, {"art": "grey-isles/braxat", "base": 151}],
@@ -254,7 +255,8 @@
       "group": "Braxat",
       "sheet": {"name": "Braxat", "psionic set": 4},
       "gear": {},
-      "loot": [{"item": "spiked-club"}, 1500, 1503]
+      "loot": [{"item": "spiked-club"}, 1500, 1503],
+      "caught": {"actions": [{"say": "You want my stones? I will take that arm for them."}]}
     },
     {
       "at": [488, 168, {"art": "grey-isles/papan-box"}],
@@ -435,7 +437,7 @@
         },
         {
           "id": "beasts",
-          "text": "Two braxat! They're under the stands, bought for the victory games. They each eat an erdlu a day, and I've sold my egg cart to pay for it.",
+          "text": "Two braxat! They're under the stands, bought for the victory games. They each eat an erdlu a day! I sold my egg cart to pay for it.",
           "actions": [{"set": "Heard of braxat"}],
           "answers": [
             {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},
@@ -468,7 +470,7 @@
         },
         {
           "id": "hurt",
-          "text": "A weapon with magic in it. The guards broke their spears on the shells, and after that nobody would go down there but me.",
+          "text": "A weapon with magic in it. The guards broke their spears on the shells. After that, nobody would go down there but me.",
           "answers": [
             {"text": "  Is there anything else we should know?", "next": "spit"},
             {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},
@@ -516,7 +518,7 @@
         },
         {
           "id": "armed",
-          "text": "I know, I know. But I sold my cart to feed them, and I want a good show for it!",
+          "text": "I know, I know. But I sold my cart to feed them. I want a good show for it!",
           "answers": [
             {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
             {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},

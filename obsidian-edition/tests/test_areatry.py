@@ -130,7 +130,7 @@ class Talk(unittest.TestCase):
                     for control in areatry.controls(lines, world) if every else ():
                         if control.kind in ("flag", "tick"):
                             world.change(control.kind, control.key, True)
-                    run = areatry.Trial(actor["talk"], world, actor["mood"] == "merchant")
+                    run = areatry.Trial(actor["talk"], world, actor.get("mood") == "merchant")
                     seen, todo = set(), [()]
                     while todo and len(seen) < 60:
                         road = todo.pop()

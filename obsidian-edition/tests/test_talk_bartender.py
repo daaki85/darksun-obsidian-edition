@@ -11,13 +11,15 @@ SENT, SLAIN = {"fact": 551}, {"fact": 218}  # (Pehtucl sent the party here, and 
 STORY = ([(), (SENT,)], [(), (SLAIN,)], [(), ("Sickness known",), ("Basin done",)],
          [(), ("Brother known",), ("Brother known", "Cuetzal told"), ("Cuetzal dead", "Cuetzal told"), ("Balint gone",)], [(), ("Pen freed",)],
          [(), ("Old master dead",), ("Izel settled",), ("Izel settled", "Old master dead")], [(), ("Count dead",)],
-         [(), ("Kurzak spared",), ("Kurzak spared", "Met Kurzak")])
+         [(), ("Kurzak spared",), ("Kurzak spared", "Met Kurzak")],
+         [(), ("Met Papan",), ("Met Papan", "Braxat beaten"), ("Met Papan", "Braxat gone")])
 OWN = ("Jar bought", "Jars threatened")
 # A reply, and the lines of which the party has to have heard one first.
 TOLD = {"Is somebody hiding grain?": {"hungry", "charge"}, "Here's 2 ceramic. Who is it?": {"gate"}, "What does he say about the sacks?": {"name", "name-sold", "here"},
         "Who is he?": {"rich"}, "Where's the villa?": {"rich"}, "What did those people do?": {"pen"}, "We could get them out.": {"pen"},
         "What about the old slave pens?": {"pen", "freed"}, "What do people say it is?": {"others"}, "Didn't your doorman drink pulque?": {"say"},
         "Tell me about the rich.": {"news"}, "Tell me about the hungry.": {"news"}, "Tell me about the pens.": {"news"},
+        "Tell me about the arena.": {"news"}, "How do we get in there?": {"arena"},
         "We woke him up.": {"up"}, "Then go and live by the south gate.": {"close"}}
 
 
@@ -76,9 +78,11 @@ class Bartender(unittest.TestCase):
                         self.assertEqual(words[-1], "Goodbye.")
 
     def test_a_question_leaves_the_others_open(self):
-        rich, hungry, pens = news = "Tell me about the rich.", "Tell me about the hungry.", "Tell me about the pens."
+        rich, hungry, pens, arena = news = ("Tell me about the rich.", "Tell me about the hungry.", "Tell me about the pens.",
+                                             "Tell me about the arena.")
         about = {"news": None, "rich": rich, "hungry": hungry, "charge": hungry, "fed": hungry, "who-fed": hungry,
-                 "pen": pens, "did": pens, "out": pens, "freed": pens}
+                 "pen": pens, "did": pens, "out": pens, "freed": pens, "arena": arena,
+                 "arena-way": arena, "arena-won": arena, "arena-gone": arena}
         for story in self.worlds(2):
             for _, line, shown in self.roads(story, 5):
                 words = {a["text"].strip() for a in shown}
@@ -97,8 +101,8 @@ class Bartender(unittest.TestCase):
                         self.assertNotEqual(TOLD.get(words), told, (words, line["text"]))
                         self.assertTrue("Cuetzal" not in words or "Brother known" in story, line["text"])
                         self.assertTrue(words != "Pehtucl sent us." or SENT in story, line["text"])
-                        self.assertTrue(words != "That was us." or {"Balint gone", "Old master dead"} & facts(story), line["text"])
-                        self.assertTrue(words != "We let them out." or "Pen freed" in story, line["text"])
+                        self.assertTrue(words != "That was us." or {"Balint gone", "Old master dead", "Braxat beaten"} & facts(story), line["text"])
+                        self.assertTrue(words != "We let them out." or {"Pen freed", "Braxat gone"} & facts(story), line["text"])
                         self.assertTrue(words != "Is somebody hiding grain?" or "Brother known" not in story, line["text"])  # (Ylakez has told it who)
 
     def test_what_he_says_is_so(self):
@@ -108,9 +112,11 @@ class Bartender(unittest.TestCase):
                  "rich": {"Count dead", "Izel settled"}, "rich-who": {"Count dead", "Izel settled"}, "rich-pens": {"Count dead"},
                  "money": {"Old master dead"}, "old": {"Old master dead", "Izel settled"}, "old-again": {"Old master dead", "Izel settled"},
                  "old-izel": {"Old master dead"},
-                 "cook": {"Basin done"}, "others": {"Basin done"}, "kurzak": {"Met Kurzak"}}
+                 "cook": {"Basin done"}, "others": {"Basin done"}, "kurzak": {"Met Kurzak"},
+                 "arena": {"Braxat beaten", "Braxat gone"}, "arena-way": {"Met Papan"}}
         only = {"fed": "Balint gone", "freed": "Pen freed", "rich-dead": "Count dead", "rich-pens": "Izel settled", "old-dead": "Old master dead",
-                "old-izel": "Izel settled", "up": "Basin done", "month": "Basin done", "bill": "Old master dead", "close": "Sickness known", "kurzak": "Kurzak spared"}
+                "old-izel": "Izel settled", "up": "Basin done", "month": "Basin done", "bill": "Old master dead", "close": "Sickness known", "kurzak": "Kurzak spared",
+                "arena-won": "Braxat beaten", "arena-gone": "Braxat gone"}
         met = set()
         for story in self.worlds(3):
             so = facts(story)
