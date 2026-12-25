@@ -89,6 +89,35 @@ class Talk(unittest.TestCase):
         self.assertIn(("told", "Suit yourself."), run.heard)
         self.assertIn(("said", "Make room."), run.heard)
 
+    def test_a_change_made_at_a_question_outlasts_the_answer(self):
+        """A yes or no runs the page again, and what was changed by hand on it stays (#1634)."""
+        run = trial("Line Hides?\nadd Hides 1\nwhen ask Continue?\nadd Hides 1\nend\nwhen ask Sure?\nset Sure\nend\n"
+                    "Answer end Three.\nif count Hides >= 3\nAnswer end Night.\nif hour 18 6\nAnswer end Bye.")
+
+        def stands():
+            return run.world.value("count", "Hides"), [reply.words for reply in run.replies]
+        tick(run, "Hides", 3)
+        self.assertEqual(stands(), (3, ["Yes", "No"]))
+        run.change(areatry.Control("hour", None, "", 8), 20)  # (something else, which runs the page again)
+        self.assertEqual(stands(), (3, ["Yes", "No"]))
+        pick(run, "Yes")
+        self.assertEqual(stands(), (4, ["Yes", "No"]))
+        tick(run, "Hides", 0)  # (as it was before the page: still a change of the page's own)
+        tick(run, "Hides", 2)
+        pick(run, "No")
+        self.assertEqual(stands(), (2, ["Night.", "Bye."]))
+        tick(run, "Hides", 5)
+        run.change(areatry.Control("hour", None, "", 20), 8)
+        self.assertEqual(stands(), (5, ["Three.", "Bye."]))
+        run.back()
+        self.assertEqual(stands(), (2, ["Yes", "No"]))
+        run.back()
+        self.assertEqual(stands(), (3, ["Yes", "No"]))
+        pick(run, "No")
+        self.assertEqual(stands()[0], 3)
+        run.over()  # (and a new talk has none of it)
+        self.assertEqual(stands()[0], 1)
+
     def test_too_poor_and_too_full(self):
         run = trial("Line Here.\npay 30\ngive 5\nAnswer end Bye.", money=0)
         self.assertIn(("told", areatry.POOR), run.heard)

@@ -136,6 +136,9 @@ def controls(lines, world, item_words=str, names=None):
             for (kind, key), words in sorted(found.items(), key=lambda each: order.index(each[0][0]))]
 
 
+END = "end"  # (Trial.edits: once the page has run through)
+
+
 class Trial:
     """One conversation. `heard` is what the last reply led to, as (kind, words): "said", "voice" (someone else),
     "told" (the message box), "asked" (a yes or no) or "done" (what the game does, in the writer's own
@@ -147,13 +150,14 @@ class Trial:
             for answer in line.get("answers", []):
                 if not 1 <= answer.get("next", 1) <= len(self.lines):
                     raise ValueError(f"Line {i} leads to line {answer['next']}, which isn't there")
-        self.history = []  # what Back goes to: (step, answers, the world before it, the world as it was left)
+        self.history = []  # what Back goes to: (step, answers, the world before it, the world as it was left, edits)
         self.first = copy.deepcopy(world)
         self.begin()
 
     # ---- what the window calls ----
     def begin(self):
         """Speak to them, with everything as it now stands."""
+        self.edits = {}  # {where on the page (a question by its place, or END): {thing: what it was changed to there by hand}}
         self.go(None, ())
 
     def again(self):
@@ -168,16 +172,18 @@ class Trial:
         self.begin()
 
     def choose(self, reply):
-        self.history.append((self.step, self.answers, self.before, copy.deepcopy(self.world)))
+        self.history.append((self.step, self.answers, self.before, copy.deepcopy(self.world),
+                             copy.deepcopy(self.edits)))
         if isinstance(reply.answer, bool):
             self.world = copy.deepcopy(self.before)
             self.go(self.step, (*self.answers, reply.answer))
         else:
+            self.edits = {}
             self.go((self.line, reply.answer), ())
 
     def back(self):
         if self.history:
-            step, answers, before, after = self.history.pop()
+            step, answers, before, after, self.edits = self.history.pop()
             self.world = copy.deepcopy(before)
             self.go(step, answers)
             self.world = after  # (with what was ticked by hand on that page)
@@ -185,11 +191,13 @@ class Trial:
 
     def change(self, control, value):
         """Make one thing so. The page is worked out again from it, unless the page itself is what changed that thing:
-        then only the replies are, or it would change it straight back."""
+        then only the replies are, or it would change it straight back. Such a change is kept for when the page runs
+        again, as it does at a yes or no, and made at the same place on it (#1634)."""
         kind, key, *_ = control
-        own = self.before.value(kind, key) != self.world.value(kind, key)
+        own = self.before.value(kind, key) != self.world.value(kind, key) or any((kind, key) in each for each in self.edits.values())
         self.world.change(kind, key, value)
         if own:
+            self.edits.setdefault(len(self.answers) if self.asking() else END, {})[kind, key] = value
             return self.show()
         self.before.change(kind, key, value)
         if not self.history:
@@ -198,6 +206,14 @@ class Trial:
         self.go(self.step, self.answers)
 
     # ---- running ----
+    def asking(self):
+        """Whether the page waits for a yes or a no."""
+        return bool(self.replies) and isinstance(self.replies[0].answer, bool)
+
+    def put_edits(self, place):
+        for (kind, key), value in self.edits.get(place, {}).items():
+            self.world.change(kind, key, value)
+
     def go(self, step, answers):
         """STEP: None to greet, or (a line, the answer picked there)."""
         self.step, self.answers, self.before = step, answers, copy.deepcopy(self.world)
@@ -231,11 +247,12 @@ class Trial:
             self.heard.append(("asked", str(question)))
             self.replies = [Reply("Yes", True), Reply("No", False)]
             return
+        self.put_edits(END)
         self.show()
 
     def show(self):
         """The replies as things now stand."""
-        if self.ended or self.replies and isinstance(self.replies[0].answer, bool):
+        if self.ended or self.asking():
             return
         answers = self.lines[self.line-1].get("answers", [])
         self.replies = [Reply(answer["text"].strip(), i) for i, answer in enumerate(answers) if self.world.passes(answer)]
@@ -255,6 +272,7 @@ class Trial:
 
     def do_when(self, branch, action):
         if "ask" in branch:
+            self.put_edits(len(self.answers) - len(self.waiting))
             if not self.waiting:
                 raise Asked(branch["ask"])
             self.heard.append(("asked", branch["ask"]))
