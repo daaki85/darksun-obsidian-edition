@@ -421,9 +421,13 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   mousemove`, a press held for .3 s so the button is seen going in) and writes down when and where; the pointer over a page
   and a caption strip under the picture are drawn on afterwards, and no other marks: they look out of place in the game (Daaki). The GIF is exactly half the size, 960 wide, with
   10 frames a second and 160 colours: 2.3 MB for 72 seconds.
-- **The world map's film** (`docs/world-map-tour.gif`, 2026-12-25), made in DOSBox: `pens-after-scar`, `startat.py` through
+- **The world map's film** (`docs/world-map-tour.gif`, 2026-12-25), wide, as the Journal's film above: Dark Sun Recompiled on a
+  display of its own (Xvfb 1960x1140, the window 1930x1113), `pagedice.py` with its mailbox, `gameclock.py 6` so the trip ends
+  by daylight, a few seconds' wait, then two takes: the map and a trip to the Wagon Train, and the way back, repeated until foes stop it in the Red Sands.
+  The gray moments while a map loads are cut to under half a second.
+- **To put places on the map**: `pens-after-scar`, `startat.py` through
   `38 87 67`, `7 60 50`, `8 64 60` and `10 64 12` (`teleport.py` a few squares off when the leader can't step), L to hide the
-  log, then `startat.py 0x0B 53 92` between two takes: Teaquetzl's guards stop the party there, so their talk is ended first.
+  log. `startat.py 0x0B 53 92` adds Teaquetzl: its guards stop the party there, so their talk is ended first.
 - **A page open over the game suspends DOSBox** while it shows: close it before stopping the dice log, or the game stays
   frozen until `kill -CONT PID`. `shot.sh` takes the first DOSBox window, so stop any other game first.
 - **The Loader's own window for a screenshot** (`docs/dicelog.png`): the container's Python has no
