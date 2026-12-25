@@ -157,7 +157,7 @@ class Trial:
     # ---- what the window calls ----
     def begin(self):
         """Speak to them, with everything as it now stands."""
-        self.edits = {}  # {where on the page (a question by its place, or END): {thing: what it was changed to there by hand}}
+        self.edits = {}  # {where on the page (`place`): {thing: what it was changed to there by hand}}
         self.go(None, ())
 
     def again(self):
@@ -176,7 +176,7 @@ class Trial:
                              copy.deepcopy(self.edits)))
         if isinstance(reply.answer, bool):
             self.world = copy.deepcopy(self.before)
-            self.go(self.step, (*self.answers, reply.answer))
+            self.go(self.step, (*self.answers, (self.asked, reply.answer)))
         else:
             self.edits = {}
             self.go((self.line, reply.answer), ())
@@ -194,10 +194,11 @@ class Trial:
         then only the replies are, or it would change it straight back. Such a change is kept for when the page runs
         again, as it does at a yes or no, and made at the same place on it (#1634)."""
         kind, key, *_ = control
-        own = self.before.value(kind, key) != self.world.value(kind, key) or any((kind, key) in each for each in self.edits.values())
+        own = self.before.value(kind, key) != self.world.value(kind, key) or any(
+            (kind, key) in each for each in self.edits.values())
         self.world.change(kind, key, value)
         if own:
-            self.edits.setdefault(len(self.answers) if self.asking() else END, {})[kind, key] = value
+            self.edits.setdefault(self.place(), {})[kind, key] = value
             return self.show()
         self.before.change(kind, key, value)
         if not self.history:
@@ -210,15 +211,26 @@ class Trial:
         """Whether the page waits for a yes or a no."""
         return bool(self.replies) and isinstance(self.replies[0].answer, bool)
 
+    def place(self):
+        """Where the page stands: at a question of the talk's, or at the end of a line."""
+        return self.asked if self.asking() else (END, self.line)
+
     def put_edits(self, place):
+        self.passed.add(place)
         for (kind, key), value in self.edits.get(place, {}).items():
             self.world.change(kind, key, value)
 
     def go(self, step, answers):
-        """STEP: None to greet, or (a line, the answer picked there)."""
-        self.step, self.answers, self.before = step, answers, copy.deepcopy(self.world)
+        """STEP: None to greet, or (a line, the answer picked there). ANSWERS: (a question, yes or no) for those given."""
+        self.step, self.before = step, copy.deepcopy(self.world)
         self.heard, self.replies, self.ended = [], [], ""
-        self.waiting = list(answers)
+        self.waiting, self.passed, self.asked = list(answers), set(), None
+        self.run(step)
+        # (another greeting may have come up: what was answered or changed at a question it doesn't ask is gone, #1635)
+        self.answers = tuple(answers[:len(answers) - len(self.waiting)])
+        self.edits = {place: made for place, made in self.edits.items() if place in self.passed}
+
+    def run(self, step):
         self.line = self.line if step else None
         try:
             if step is None:
@@ -247,7 +259,7 @@ class Trial:
             self.heard.append(("asked", str(question)))
             self.replies = [Reply("Yes", True), Reply("No", False)]
             return
-        self.put_edits(END)
+        self.put_edits((END, self.line))
         self.show()
 
     def show(self):
@@ -272,11 +284,12 @@ class Trial:
 
     def do_when(self, branch, action):
         if "ask" in branch:
-            self.put_edits(len(self.answers) - len(self.waiting))
-            if not self.waiting:
+            self.put_edits(id(branch))
+            if not self.waiting or self.waiting[0][0] != id(branch):
+                self.asked = id(branch)
                 raise Asked(branch["ask"])
             self.heard.append(("asked", branch["ask"]))
-            yes = self.waiting.pop(0)
+            yes = self.waiting.pop(0)[1]
         else:
             yes = self.world.passes(branch)
         self.act(branch.get("actions" if yes else "else") or [])
