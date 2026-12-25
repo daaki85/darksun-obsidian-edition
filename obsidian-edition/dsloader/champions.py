@@ -57,6 +57,7 @@ TOHR_KREEN, HALF_GIANT, MUL, HALFLING, ELF, DEFILER = range(2660, 2666)
 DWARF = 2659  # (added after the six: the number below theirs, free)
 BODY = 2666  # the Tohr-kreen champion's body (its object, and its picture's number)
 RUBBLE = 4231  # a golem's (GOLEM_KIND, DSCLOG's): broken stone. BODY + 1565, so that gamepatch's bodies_cleared reaches it
+BRAXAT_BODY = 5796  # a braxat's (DSCLOG's BRAXAT_KIND and BRAXAT_INT): RUBBLE + 1565, bodies_cleared's fourth round
 OBJECTS = (TOHR_KREEN, HALF_GIANT, MUL, HALFLING, ELF, DEFILER, DWARF)
 ROCK_NAME = 165  # ("Rock" in the game's names: what the pointer's highlight and the Look box call the rubble)
 DEAD_BODY = 1101  # the game's Dead Body (an item, a container: what the game makes for the dead)

@@ -1109,7 +1109,8 @@ class WornTests(unittest.TestCase):
 
     def test_champion_body(self):
         """Where the game makes a Dead Body (612E:2752h, its INT returning to 2754h): AX the body's
-        object, 1101, the rubble of a golem (4231, champions.RUBBLE: monster kind 23, its creature record's +16h, and base INT 3: a psurlon, of the same kind, leaves a Dead Body), or a
+        object, 1101, the rubble of a golem (4231, champions.RUBBLE: monster kind 23, its creature record's +16h, and base INT 3: a psurlon, of the same kind, leaves a Dead Body), a braxat's body (5796,
+        champions.BRAXAT_BODY: kind 18, acidbreath.KIND, and INT 14), or a
         dead thri-kreen's (2666, champions.BODY) when the dying creature ([BP+6],
         a map object: its creature's sheet, +18h the race) is a thri-kreen (8), any (the champions'
         Tohr-kreen only till 2026-11-11, when the arena's died as a human's body), and the game has
@@ -1120,12 +1121,15 @@ class WornTests(unittest.TestCase):
         SHEETS = 0xC000
         mu.mem_write(GAME_DS * 16 + 0x1661, struct.pack("<HH", 0, SHEETS))
         for thing, creature, sheet, race, kind, mind in ((7, 2, 5, 8, 0, 9), (40, 3, 6, 1, 0, 9), (41, 4, 7, 14, 23, 3),
-                                                       (42, 5, 8, 14, 23, 12)):
+                                                       (42, 5, 8, 14, 23, 12), (43, 6, 9, 12, 18, 14),
+                                                       (44, 7, 10, 12, 18, 3), (45, 8, 11, 12, 23, 14),
+                                                       (46, 9, 12, 1, 0, 14)):
             mu.mem_write(things + thing * 3, struct.pack("<BH", 2, creature))
             mu.mem_write(self.CREATURES * 16 + creature * 0x3A + 4, struct.pack("<H", sheet))
             mu.mem_write(self.CREATURES * 16 + creature * 0x3A + 0x16, bytes([kind]))
             mu.mem_write(SHEETS * 16 + sheet * 0x47 + 0x16, bytes([0, 0, race, 0, 0, 0, 0, 0, mind]))
-        for on, thing, want in ((1, 7, 2666), (1, 40, 1101), (1, 41, 4231), (1, 42, 1101), (0, 7, 1101), (0, 41, 1101)):
+        for on, thing, want in ((1, 7, 2666), (1, 40, 1101), (1, 41, 4231), (1, 42, 1101), (0, 7, 1101), (0, 41, 1101),
+                                (1, 43, 5796), (1, 44, 1101), (1, 45, 1101), (1, 46, 1101), (0, 43, 1101)):
             with self.subTest(objects_on=on, thing=thing):
                 mu.mem_write(hdr + 218, struct.pack("<H", on))
                 mu.mem_write(SS * 16 + BP + 6, struct.pack("<H", thing))
