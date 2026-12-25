@@ -6554,6 +6554,42 @@ cr_draw:
         call far [cs:cr_call]
         add sp, 8
         ret
+; LIST_CARD (site 133): the ADD list's card of the chosen character (shared_routines.inc; addlist.py).
+LC_WAY      equ 0                       ; (the INT's frame: LIST_CARD_S jumps here)
+%define LC_LEAVE iret
+LC_AT_DRAW  equ 0x58213 + 3 - 0x58210   ; (the overlay's offsets, from DSUN.EXE's)
+LC_AT_OPEN  equ 0x583B1 + 3 - 0x58210
+LC_AT_READ  equ 0x58539 + 3 - 0x58210
+LC_AT_ROW   equ 0x58C5A + 3 - 0x58210
+LC_FIRST_ROW equ 0x4780
+LC_DGROUP   equ 0x47E0
+LC_DATA_SEG equ 0x3C4C                  ; (selector 2F8h: the chosen row, how far the list is scrolled, the window)
+LC_MOUSE_SEG equ 0x18C9                 ; (0B0h: the pointer hidden, 2ABDh, and back)
+LC_MOUSE_OFF equ 0x2ABD
+LC_MOUSE_ON equ 0x2A81
+LC_PICTURE_SEG equ 0x471F               ; (5F0h: a picture by its middle, by its corner)
+LC_PICTURE_OFF equ 0x98
+LC_PICTURE_AT equ 0xB1
+LC_TEXT_SEG equ 0x301B
+LC_TEXT_OFF equ 0x172
+LC_FORMAT   equ 0xF6A
+LC_SHADOW   equ 0x2D16
+LC_YELLOW   equ 0x6C
+LC_WHITE    equ 0xF0
+LC_BLUE     equ 0x90
+LC_BACK_HIGH equ 180                    ; (addlist.HEIGHT)
+LC_STOCK    equ INV_PRELOAD
+LC_CREATURE_FIGURE equ 0x10
+LC_CREATURE_SCORES equ 0x19
+LC_CREATURE_NAME equ 0x21
+LC_SHEETS   equ 0x19C5
+LC_SHEET_SIZE equ 0x48
+LC_SHEET_MOST_HP equ 0x08
+LC_SHEET_MOST_PSP equ 0x0C
+LC_SHEET_RACE equ 0x12
+LC_SHEET_CLASS equ 0x1B
+LC_SHEET_LEVEL equ 0x1E
+        SHARED_list_card
 ; CR_SMALL_DRAW: the small figure drawn again, as after a race's click (6B05Fh-6B07Fh): its box's backdrop put
 ; back (the words at 111Ch) and the figure drawn (the overlay's 5D0h:2Ah, SMALL_FIG's outfit). Called as CR_DRAW.
 CR_SMALL_BACK equ 0x111C                ; (DS: the small figure's box's saved backdrop, two words)
@@ -6762,6 +6798,9 @@ site_jump dw 0
 inventory_light_site:
         push word inventory_light_far
         jmp tail_site
+list_card_s:                            ; (LIST_CARD, the tail's)
+        push word list_card_far
+        jmp tail_site
 site_none:
         iret
 section tail                                ; (SITE_TABLE: the tail's, to RULE_NEW_SPELLS)
@@ -6899,7 +6938,7 @@ site_table:
         dw pr_done_s                        ; 130 SITE_PR_DONE (7E7D6h: a spell done to one creature of its area: PRISMATIC SPRAY's next ray)
         dw pr_load_s                        ; 131 SITE_PR_LOAD (21834h: a spell's record read in: PRISMATIC SPRAY's ray put in it again)
         dw trip_s                           ; 132 SITE_TRIP
-        dw site_none                        ; 133 (another's)
+        dw list_card_s                      ; 133 SITE_LIST_CARD (58213h, 583B1h, 58539h, 58C5Ah: the ADD list, its card: LIST_CARD)
         dw site_none                        ; 134 (another's)
         dw site_none                        ; 135 (another's)
         dw site_none                        ; 136 (another's)

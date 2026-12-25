@@ -831,6 +831,9 @@ who stands there, the ground and the doors.
   Between SL's wilderness maps add `--clear`: the jump skips the map's own exit, which clears the wandering foes, and
   while they are there the next arrival rolls none (logs/2026-12-22-hunters-after-dark.md). Their rolls show with
   `dicelog --all` (by the low byte: a roll of 0-999 reads "0-231"). `gameclock.py 23` first makes it night.
+  **A creature in memory (`whereis.py`) that the screen doesn't show**: look for its picture's number in `cachelist.py all`.
+  A length that isn't its own means a wall has the number (logs/2026-12-25-isles-encounters.md). So look at a picture of
+  every new creature, not only at the dice log.
   **To attack someone friendly**, `pointer.py attack X Y` and then `click.py` on the figure's chest starts the fight
   (logs/2026-12-22-arant-night-guards.md). Walk up and stand beside them with none of the party between: from four squares off
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
@@ -1594,9 +1597,10 @@ to check the clear approach to the seat.
   of it, at the slot + (46,5) and + (46,14) (the second slot's, 120,52: NEW/EDIT 165,57, ADD/DROP
   165,66; the fourth's, 120,110: 166,117 and 166,125); DROP asks YES (the first row); the last
   member can't be dropped ("LAST ONE: CAN'T DROP", OKAY). ADD (112,66 from the first slot) lists
-  the roster (rows y 45 + 11n, scroll with the arrow at 219,146; the game's five first, Garn,
+  the roster (rows y 45 + 11n, x under 130, scroll with the arrows at 104,163 and 123,163; the game's five first, Garn,
   Aticus, Seneca, Deestan, Shandra, then the made ones, not always newest last: read the shot), a
-  name, then ADD (252,46); EXIT (252,66). A dropped character's record stays in memory
+  name (its card beside the list), then ADD (70,165); EXIT (155,163); DELETE (250,163) asks first.
+  The same places in the sequel, its creation menu's VIEW CHARACTER 160,92 (logs/2026-12-25-add-list-card.md). A dropped character's record stays in memory
   (`sheetinfo.py` still lists it).
 - **The Loader's gear and the roster** (logs/2026-11-15-kit-rebalance-checks.md part 7,
   logs/2026-11-16-roster-gear.md): the roster keeps the character as the game wrote it at DONE, and

@@ -180,6 +180,25 @@ class Pages(unittest.TestCase):
         self.assertEqual(page.data["shifts"], [{"object": 267, "area": 4, "hours": [6, 18], "flag": "Roll",
                                                 "left": "Alive", "away": [[91, 28]]}])
 
+    def test_a_pack_keeps_its_places_and_who_comes_with_it(self):
+        self.assertEqual(areaeditpages.pack_places("87 37, 60 30"), [[87, 37], [60, 30]])
+        self.assertEqual(areaeditpages.pack_places(""), [])
+        for bad in ("87", "87 37 5", "here", "200 5"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                areaeditpages.pack_places(bad)
+        row = {"visit": "Roll", "group": "Band", "chance": 35, "every": True, "pack": [[87, 37], [60, 30]], "more": {"Mate": 50}}
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test", "flags": {"Roll": 197}})
+        page.data["encounter"] = [dict(row)]
+        page.data["actors"] = [{"at": [x, 1, 1], "mood": "hostile", "group": group} for x, group in ((1, "Band"), (2, "Mate"))]
+        page.switch(lambda: areaeditpages.visits_page(page))
+        page.switch(page.rest)
+        self.assertEqual(page.data["encounter"], [row])
+        page.switch(lambda: areaeditpages.visits_page(page))
+        places = next(w for w in self.widgets(page, "Entry") if w.get() == "87 37, 60 30")
+        places.delete(0, "end")
+        page.switch(page.rest)
+        self.assertEqual(page.data["encounter"], [{k: v for k, v in row.items() if k not in ("pack", "more")}])
+
     def test_nightfall_takes_lanes_and_gives_them_up(self):
         page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test",
                           "flags": {"Rolled": {"number": 178, "bit": 0}}})
