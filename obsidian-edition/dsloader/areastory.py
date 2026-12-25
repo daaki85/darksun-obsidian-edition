@@ -1613,8 +1613,9 @@ class Story:
                 command(script, 0x54, self.speaker_face({"face": value["face"]}, None))
                 script.say(words(value["text"]))
                 script.page()
-                if "rect" not in node and self.talk_face is not None:
-                    command(script, 0x54, self.talk_face)
+                if "rect" not in node:
+                    # (With no talk on, narration comes next, or a stock scene. "The stands fill again" came under Papan's face.)
+                    command(script, 0x54, self.talk_face or 0)
             elif key in ("hurt", "graze"):
                 self.hurt(script, areas.number(value, 1, 100), spare=key == "graze")
             elif key == "scatter":

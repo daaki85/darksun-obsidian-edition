@@ -12,6 +12,8 @@ from tests.test_areahooks import GAMES, ops, ops_of
 from tests.test_talk_lists import Party
 
 LAYOUT = json.loads((Path(__file__).resolve().parents[1] / "areas/sl/draj-arena.json").read_text(encoding="utf-8"))
+SHIPPED = [json.loads(path.read_text(encoding="utf-8")) for path in
+           sorted((Path(__file__).resolve().parents[1] / "areas/sl").glob("draj-*.json"))]
 WAR_WON = {"fact": 138}
 OLD = 409  # (the old Announcer beaten at the oasis: he runs)
 BEARER, OTHER, PAPAN, *CROWD = LAYOUT["actors"]
@@ -239,15 +241,31 @@ class Story(unittest.TestCase):
         """Letting the two go and running from them: the same boos and stones, no experience points, and nobody falls."""
         go, = [line for line in BEARER["talk"] if line.get("id") == "go"]
         ran, = [hook for hook in LAYOUT["hooks"] if hook["before"] == 1854]
-        self.assertEqual((ran["script"], ran["if"], ran["unless"]), (3, [OUT, WAR_WON], [GONE, {"gone": "Braxat"}]))
-        asked, = [action["when"] for action in ran["actions"]]
+        self.assertEqual((ran["script"], ran["if"]), (3, WAR_WON))
+        fight, = [action["when"] for action in ran["actions"]]
+        self.assertEqual((fight["if"], fight["unless"]), (OUT, [GONE, {"gone": "Braxat"}]))
+        (asked,), (quiet,) = ([action["when"] for action in fight[way]] for way in ("actions", "else"))
+        self.assertIn("Do you go on", quiet["ask"])
+        self.assertEqual(quiet["actions"][-1], {"move": [41, 113, 27]})
         self.assertIn("Do you run", asked["ask"])
         for actions in (go["actions"], asked["actions"]):
             for step in ({"set": DESERTED}, {"sound": 36}, {"graze": 3}):
                 self.assertIn(step, actions)
             self.assertIn("boos", next(action["message"] for action in actions if "boos" in action.get("message", "")))
-        self.assertEqual(asked["actions"][-3:], [{"clear": CROWDED}, {"hide": "Crowd"}, {"move": [41, 113, 27]}])
+        self.assertEqual(asked["actions"][-4:-2], [{"clear": CROWDED}, {"hide": "Crowd"}])
+        self.assertEqual(asked["actions"][-2:], quiet["actions"])
+        # Two maps' hooks before one command: the later map's runs first, and an "instead" there shuts this one out (played).
+        places = [(hook["script"], hook["before"]) for layout in SHIPPED for hook in layout.get("hooks", [])]
+        self.assertEqual(places.count((3, 1854)), 1)
         self.assertNotIn('"xp"', json.dumps(LAYOUT))
+
+    def test_narration_after_a_shout_is_nobodys_line(self):
+        """Papan calls the city in again as the party arrives, and what the crowd does then stood under her face (played)."""
+        code = ops(arena()[1], 2)
+        said, = [i for i, op in enumerate(code) if op.code == 0x4F and op.args[1][0] == "str"
+                 and op.args[1][1].startswith("The stands fill again.")]
+        face = next(op for op in reversed(code[:said]) if op.code == 0x54)
+        self.assertEqual(face.args[0], ("n", 0))
 
     def test_clear_of_the_games_own_boxes(self):
         """The game runs the first box that holds a square (PLAYTESTING.md): the west door's and the corridor's stay free.

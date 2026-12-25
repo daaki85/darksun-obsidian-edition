@@ -388,6 +388,7 @@ part has its own number in `sl-numbers.json` ("scenery chief-hut from 98 90": th
   A part called from another script that ends with 15h leaves its caller unfinished, silently. When the stock
   script has no room for such a scene (11,376 bytes is the engine's limit, and the Loader's own patches fill the arena's
   GPL 2 to 11,302), it goes in a script of its own.
+  Two hooks before the same command run newest map first, and an `instead` in that one shuts the other out: put both in one hook.
 * `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}` creates
   a group's custom figures on the map the party is on, with 25h, one square
   each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`

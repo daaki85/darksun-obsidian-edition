@@ -48,7 +48,12 @@
     "Walked off": {"number": 194, "bit": 12},
     "Walked out": {"number": 194, "bit": 13}
   },
-  "shared": {"Arena quiet": "draj-market.json", "Road beaten": "draj-fields.json"},
+  "shared": {
+    "Arena quiet": "draj-market.json",
+    "Road beaten": "draj-fields.json",
+    "Izel has letter": "draj-villa.json",
+    "Izel settled": "draj-villa.json"
+  },
   "items": {
     "braxat-shield": {
       "base": 30015,
@@ -162,27 +167,46 @@
     {
       "script": 3,
       "before": 1854,
-      "if": ["Braxat out", {"fact": 138}],
-      "unless": ["Braxat gone", {"gone": "Braxat"}],
+      "if": {"fact": 138},
       "instead": true,
       "actions": [
         {
           "when": {
-            "ask": "This corridor leads down to the pens. Do you run from the fight?",
+            "if": "Braxat out",
+            "unless": ["Braxat gone", {"gone": "Braxat"}],
             "actions": [
-              {"set": "Walked out"},
-              {"sound": 36},
-              {"message": "The crowd boos, and stones follow you into the corridor."},
-              {"graze": 3},
               {
-                "voice": {
-                  "face": "papan",
-                  "text": "Come back here! Two braxat are on my sand, and I can't put them back!"
+                "when": {
+                  "ask": "This corridor leads down to the pens. Do you run from the fight?",
+                  "actions": [
+                    {"set": "Walked out"},
+                    {"sound": 36},
+                    {"message": "The crowd boos, and stones follow you into the corridor."},
+                    {"graze": 3},
+                    {
+                      "voice": {
+                        "face": "papan",
+                        "text": "Come back here! Two braxat are on my sand, and I can't put them back!"
+                      }
+                    },
+                    {"clear": "Crowd in"},
+                    {"hide": "Crowd"},
+                    {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                    {"move": [41, 113, 27]}
+                  ]
                 }
-              },
-              {"clear": "Crowd in"},
-              {"hide": "Crowd"},
-              {"move": [41, 113, 27]}
+              }
+            ],
+            "else": [
+              {
+                "when": {
+                  "ask": "This corridor leads down to the slave pens. Do you go on?",
+                  "actions": [
+                    {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                    {"move": [41, 113, 27]}
+                  ]
+                }
+              }
             ]
           }
         }

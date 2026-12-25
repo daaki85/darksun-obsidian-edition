@@ -135,8 +135,9 @@ There is a price for leaving the fight once the crowd is in ("There should be re
 
 - **The braxat let go**: the crowd boos, Papan turns its stones from her box to the party, and the stands empty. No experience points and no money.
 - **The party runs** by the corridor to the pens with a braxat alive, in the middle of the blows too (the game's own exit there works only
-  between fights): it is asked first, then the same boos and stones, and the crowd goes home. The two stay behind the gate. On the next way in Papan calls the city back, the stands fill again and the fight goes
-  on at the gate.
+  between fights): it is asked first, then the same boos and stones, and the crowd goes home. The two stay behind the gate. On the next way in
+  Papan calls the city back, the stands fill again and the fight goes on at the gate. The quiet question there ("Do you go on?") is the other half of
+  the same hook.
 - **The stones** take 1 to 3 hit points from each member, and miss whoever has 3 or fewer (`graze`): nobody falls to them.
 
 **The numbers** start from the *Dark Sun Campaign Setting* (1991), PDF page 188, and are the champions' of its kind: 14 hit dice for the page's

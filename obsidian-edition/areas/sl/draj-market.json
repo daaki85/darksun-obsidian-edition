@@ -3234,25 +3234,6 @@
       ]
     }
   ],
-  "hooks": [
-    {
-      "script": 3,
-      "before": 1854,
-      "if": {"fact": 138},
-      "instead": true,
-      "actions": [
-        {
-          "when": {
-            "ask": "This corridor leads down to the slave pens. Do you go on?",
-            "actions": [
-              {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
-              {"move": [41, 113, 27]}
-            ]
-          }
-        }
-      ]
-    }
-  ],
   "requires": [
     "draj-villa.json",
     "draj-pyramid.json",
