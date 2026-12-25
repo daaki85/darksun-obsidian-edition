@@ -23,7 +23,10 @@
     "Won't believe it": {"number": 151, "bit": 10},
     "Saw the cord": {"number": 151, "bit": 11},
     "Raid roll": 155,
-    "Hadra dead": {"number": 151, "bit": 12}
+    "Hadra dead": {"number": 151, "bit": 12},
+    "Reaper roll": {"number": 151, "bit": 13},
+    "Pack roll": {"number": 151, "bit": 14},
+    "Howler roll": {"number": 151, "bit": 15}
   },
   "external": ["Night"],
   "night flag": "Night",
@@ -2628,7 +2631,11 @@
     [null,[1376,632,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
     [null,[1504,616,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
     [null,[1408,680,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
-    [null,[1488,688,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]]
+    [null,[1488,688,0,0,{"art":"grey-isles/silt-runner","base":114,"stats":{"name":"Silt Runner","hp":11}}]],
+    [null,[1392,592,0,0,-149]], [null,[1472,624,0,0,-149]], [null,[1440,544,0,0,-149]],
+    [null,[1376,576,0,0,-166]], [null,[1424,544,0,0,-166]], [null,[1472,576,0,0,-166]],
+    [null,[1504,608,0,0,-166]], [null,[1456,640,0,0,-166]], [null,[1408,656,0,0,-166]],
+    [null,[1360,624,0,0,-166]], [null,[1424,608,0,0,-166]]
   ],
   "without gifts": {"Hooded Lantern": {"a hooded lantern and a key": "a torch and a key"}},
   "actors": [
@@ -3460,7 +3467,18 @@
     {"at": [900, 1384, 2294], "loot": [1051, 1384]},
     {"at": [610, 130, 1060], "loot": [1502]},
     {"at": [528, 1104, {"art": "grey-isles/crate"}], "loot": [1185, 1050]},
-    {"at": [560, 1136, {"art": "grey-isles/jars"}], "loot": [1388]}
+    {"at": [560, 1136, {"art": "grey-isles/jars"}], "loot": [1388]},
+    {"at": [1392, 592, 149], "mood": "hostile", "group": "Reapers"},
+    {"at": [1472, 624, 149], "mood": "hostile", "group": "Reapers"},
+    {"at": [1440, 544, 149], "mood": "hostile", "group": "Third reaper"},
+    {"at": [1376, 576, 166], "mood": "hostile", "group": "Howlers"},
+    {"at": [1424, 544, 166], "mood": "hostile", "group": "Howlers"},
+    {"at": [1472, 576, 166], "mood": "hostile", "group": "Howlers"},
+    {"at": [1504, 608, 166], "mood": "hostile", "group": "Howlers"},
+    {"at": [1456, 640, 166], "mood": "hostile", "group": "Howlers"},
+    {"at": [1408, 656, 166], "mood": "hostile", "group": "Howlers"},
+    {"at": [1360, 624, 166], "mood": "hostile", "group": "Howlers"},
+    {"at": [1424, 608, 166], "mood": "hostile", "group": "Howlers"}
   ],
   "triggers": [
     {
@@ -3479,7 +3497,23 @@
   "remap tiles": true,
   "encounter": [
     {"visit": "On watch", "every": true, "chance": 35, "group": "Soldiers"},
-    {"visit": "Raid roll", "every": true, "unless": "Night", "chance": 50, "group": "Runners"}
+    {"visit": "Reaper roll", "every": true, "unless": "Night", "chance": 20, "group": "Reapers"},
+    {
+      "visit": "Pack roll",
+      "every": true,
+      "unless": ["Night", {"gone": "Reapers"}],
+      "chance": 50,
+      "group": "Third reaper"
+    },
+    {
+      "visit": "Raid roll",
+      "every": true,
+      "unless": "Night",
+      "chance": 50,
+      "group": "Runners",
+      "if": {"gone": "Reapers"}
+    },
+    {"visit": "Howler roll", "every": true, "if": "Night", "chance": 35, "group": "Howlers"}
   ],
   "shared": {"Met Toma": "cliff.json", "Toma dead": "cliff.json", "Toma cured": "druids-isle.json"},
   "items": {

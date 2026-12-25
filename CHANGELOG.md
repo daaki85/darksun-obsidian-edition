@@ -73,6 +73,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: Check area warns when a merchant's talk never opens the shop, and when a night lane is in sight of the people
   it moves or lies over a trigger.
 
+**Dune reapers, sand howlers and wyverns among the Grey Isles' random foes** (Shattered Lands, branch `claude/isles-encounters`)
+
+- **New**: on the Far Sands two or three dune reapers can hunt by day in place of the silt runners, and eight sand
+  howlers by night. In the Curse Ruins one or two wyverns can come at dusk and dawn. They are the game's own creatures.
+- **Dev**: a map with a doorway can keep an encounter's visit in one bit of a saved word, as the other maps do
+  (`areastory.flag_write`).
+
 **A changed item keeps its spell into Wake after a hundred others** (Wake of the Ravager, branch `claude/full-item-book`, issue #1591)
 
 - An item that another mod renamed or gave another spell has a number of its own in Wake. There were 100 for all of a

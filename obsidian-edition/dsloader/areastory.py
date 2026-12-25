@@ -249,9 +249,17 @@ def bit_is(word, bit, on=True):
     return ["(", ("var", kind | 0x80, n), "&", _mask(kind, bit, True), ")", "!=" if on else "==", number(0)]
 
 
-def set_bit(script, word, bit, on):
+def flag_write(value, on):
+    """The arguments of the set (16h) that turns the saved flag VALUE, a whole number or a bit of one, on or off."""
+    word, bit = location(value)
+    if bit is None:
+        return [number(int(on)), variable(word, False)]
     kind, n, bit = place(word, bit)
-    command(script, 0x16, ("expr", [("var", kind | 0x80, n), "|" if on else "&", _mask(kind, bit, on)]), ("var", kind, n))
+    return [("expr", [("var", kind | 0x80, n), "|" if on else "&", _mask(kind, bit, on)]), ("var", kind, n)]
+
+
+def set_bit(script, word, bit, on):
+    command(script, 0x16, *flag_write({"number": word, "bit": bit}, on))
 
 
 def item(objects, n):

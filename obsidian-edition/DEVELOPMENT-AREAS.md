@@ -529,6 +529,9 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   the day's people don't stand among the night's. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
   sends the silt runners at the salt traders' camp half the days.
+  `"if":{"gone":"Reapers"}` beside it keeps them away while the dune reapers of an earlier roll are there: the rolls run
+  in the list's order. A second roll with `"unless":{"gone":"Wyvern"}` brings a mate only with the first. Two `hour` tests
+  in `unless` leave the hours between them: `[{"hour":[8,17]},{"hour":[20,5]}]` is dusk and dawn.
   An `"every"` group may be friendly too, with `"chance":100`: the
   Cliff's `{"visit":"Sister roll","every":true,"if":"Told Hadra","unless":"Toma dead",...}`
   puts Hadra by Toma on every visit once she knows where he is. The group
