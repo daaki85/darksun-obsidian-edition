@@ -171,7 +171,7 @@ class Story(unittest.TestCase):
         for hook in LAYOUT["hooks"]:
             if hook is not early:
                 self.assertIn(WAR_WON, hook["if"] if isinstance(hook["if"], list) else [hook["if"]])
-                self.assertEqual(hook.get("instead", False), hook["before"] != 1971)
+                self.assertIs(hook["instead"], True)
         self.assertEqual((LAYOUT["encounter"]["if"], LAYOUT["encounter"]["group"]), (WAR_WON, "Papan"))
         # (what the sand does waits for her talk, and she for the war)
         sand, gate = LAYOUT["triggers"]
@@ -238,13 +238,15 @@ class Story(unittest.TestCase):
     def test_walking_out_costs_the_party(self):
         """Letting the two go and running from them: the same boos and stones, no experience points, and nobody falls."""
         go, = [line for line in BEARER["talk"] if line.get("id") == "go"]
-        ran, = [hook for hook in LAYOUT["hooks"] if hook["before"] == 1971]
+        ran, = [hook for hook in LAYOUT["hooks"] if hook["before"] == 1854]
         self.assertEqual((ran["script"], ran["if"], ran["unless"]), (3, [OUT, WAR_WON], [GONE, {"gone": "Braxat"}]))
-        for actions in (go["actions"], ran["actions"]):
+        asked, = [action["when"] for action in ran["actions"]]
+        self.assertIn("Do you run", asked["ask"])
+        for actions in (go["actions"], asked["actions"]):
             for step in ({"set": DESERTED}, {"sound": 36}, {"graze": 3}):
                 self.assertIn(step, actions)
             self.assertIn("boos", next(action["message"] for action in actions if "boos" in action.get("message", "")))
-        self.assertEqual(ran["actions"][-2:], [{"clear": CROWDED}, {"hide": "Crowd"}])
+        self.assertEqual(asked["actions"][-3:], [{"clear": CROWDED}, {"hide": "Crowd"}, {"move": [41, 113, 27]}])
         self.assertNotIn('"xp"', json.dumps(LAYOUT))
 
     def test_clear_of_the_games_own_boxes(self):

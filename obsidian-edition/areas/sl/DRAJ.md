@@ -134,8 +134,8 @@ There is a price for leaving the fight once the crowd is in ("There should be re
 2026-12-25). Both ways set `Walked out`, which the market and the road read, and the win clears it.
 
 - **The braxat let go**: the crowd boos, Papan turns its stones from her box to the party, and the stands empty. No experience points and no money.
-- **The party runs** by the corridor to the pens with a braxat alive (the game bars that way while blows are traded): the same boos and stones, and
-  the crowd goes home. The two stay behind the gate. On the next way in Papan calls the city back, the stands fill again and the fight goes
+- **The party runs** by the corridor to the pens with a braxat alive, in the middle of the blows too (the game's own exit there works only
+  between fights): it is asked first, then the same boos and stones, and the crowd goes home. The two stay behind the gate. On the next way in Papan calls the city back, the stands fill again and the fight goes
   on at the gate.
 - **The stones** take 1 to 3 hit points from each member, and miss whoever has 3 or fewer (`graze`): nobody falls to them.
 
