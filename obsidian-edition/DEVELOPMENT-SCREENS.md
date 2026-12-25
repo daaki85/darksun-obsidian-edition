@@ -1476,7 +1476,7 @@ isn't 0, whatever the thing is and however many) and the four floating labels
     else a foe if its side (`+1Dh`) is neither the party's nor 4 (neutral), else
     nothing (in the pens Legcrusher and the Arena Guards are on side 2 and have
     talk triggers, so the side alone doesn't tell);
-  - an item: a body (objects 1101, 2666 and 4231); a door (item types 17h and 72h,
+  - an item: a body (objects 1101, 2666, 4231 and 5796); a door (item types 17h and 72h,
     the only two the game's objects use for doors, unless named a wall: the two
     "Brick Wall" doors are secret); a container (its `+8` a list); anything a
     use, look or use-with trigger names; anything that can be picked up (its

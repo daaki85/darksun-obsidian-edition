@@ -218,6 +218,7 @@ class TableTests(unittest.TestCase):
             "draj-tsalaxa": (["Met Ydris"], [], ["Tunnel", "House hostile", "Ydris dead", "Ydris refused"]),
             "draj-count": (["Met Kalkin"], [], ["Izel has letter", "Pehtucl has letter", "Count dead"]),
             "draj-braxat": (["Heard of braxat"], [], ["Braxat beaten", "Braxat gone"]),
+            "draj-well": (["Caravan told", "Road met"], [], ["Road beaten"]),
         })
         # The other endings: whoever the quest hangs on was killed (issue 1489).
         named = self.named_bits("draj-*.json")

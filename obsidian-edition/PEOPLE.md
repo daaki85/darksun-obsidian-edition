@@ -575,7 +575,8 @@ How it works:
 - **The Veiled Alliance** hides under the pyramid's jaguar cages, behind its kitchen: **Chimali**, a wizard who
   holds back her spells; **Cocoton**, a mul who carries the sick; and **Nauhyotl**, who has a gold coin he is
   ashamed of.
-- **Papan** has the Announcer's box in the arena. She sold erdlu eggs in the market, and she wants a good show.
+- **Papan** has the Announcer's box in the arena. She called the price of erdlu eggs in the market, and she
+  wants a good show. When the party agrees to one, she calls half the market in to watch.
 - **Queen Tionaca** has a room off the long passage on the pyramid's east side. She wants her husband weak.
 - **Maxtlixoco**, the high templar, eats and sleeps in the Crystal Garden and never leaves it.
 - **Tectuktitlay** himself is only heard. The bars on his stair can't be opened.
@@ -605,11 +606,17 @@ After the last battle the arena is open again, by the corridor up from the old s
 two **braxat** bought for them sit under the stands. The old Announcer is gone, whatever the party did about him. Papan, who feeds the two, opens
 the gate when the party asks her. Xicotencatl and the bartender can send you to her.
 
-Once the party walks out on the sand they come up and talk. Offer them the way out and they take it (**3,000 XP**), or fight
-both: AC 0, 150 hit points and **5,000 XP** each. Only weapons of +1 or better hurt them, plain steel doesn't. They strike twice a round
+Once the party walks out on the sand they come up and talk. Offer them the way out and they take it, but the crowd came for a fight: it boos and throws stones, and there is no
+XP for it. Run off by the corridor and the same happens, with the two still waiting on your return. Or fight
+both: AC 0, 147 hit points and **9,000 XP** each. Only weapons of +1 or better hurt them, plain steel doesn't. They strike twice a round
 with spiked clubs, attack the mind (Psionic Blast, Psychic Crush, Ego Whip), and now and then breathe acid on whoever stands
 before them, 2d10, with a save for half. One of them carries the **Braxat Shield**: +2, and Protection from Normal Missiles on its bearer. It works
 for him too, so arrows can't hurt him.
+
+**Walking out** costs the party. Let the two go, or run in the middle of the fight, and the market laughs at it. The Obsidian Smith, the Fruit Seller
+and the Cloak Seller ask a fifth more and keep their magic wares back until both braxat are dead. A party that ran finds them
+where it left them. Let go, they eat the drivers of a caravan and wait by the stone well in the fields, just north-west of the big
+drain. They have something to say there too, and it's the same fight, with the same XP and the same shield.
 
 ### The way through Draj
 

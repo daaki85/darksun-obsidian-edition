@@ -319,7 +319,7 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/bartender-human.png) | Bartender | human | M | yes | nothing |
 | ![](docs/creatures/draj/captive-human.png) | Captive | human | M | yes | nothing |
 | ![](docs/creatures/draj/chimali-human.png) | Chimali | human | M | yes | nothing |
-| ![](docs/creatures/draj/cloak-seller-human.png) | Cloak Seller | human | M | yes | Cloak ×2, Boots ×2, Belt ×2, Cloak of Arachnida, Cloak of Protection +2 |
+| ![](docs/creatures/draj/cloak-seller-human.png) | Cloak Seller | human | M | yes | Cloak ×2, Boots ×2, Belt ×2; some also: Cloak of Arachnida, Cloak of Protection +2 |
 | ![](docs/creatures/draj/cocoton-mul.png) | Cocoton | mul | M | yes | nothing |
 | ![](docs/creatures/draj/cook-human.png) | Cook | human | M | yes | nothing |
 | ![](docs/creatures/draj/counts-guard-human.png) | Count's Guard | human | M | yes | Obsidian Long Sword, Wooden Shield, Leather Helm, Scale Armor (chest, arms, legs); some also: Pear |
@@ -343,7 +343,7 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 | ![](docs/creatures/draj/moon-priest-human.png) | Moon Priest | human | M | yes | Stone Lotulis, Brigandine Armor (chest, arms, legs); some also: Pear, Grapes |
 | ![](docs/creatures/draj/nauhyotl-human.png) | Nauhyotl | human | M | yes | nothing |
 | ![](docs/creatures/draj/neighbor-human.png) | Neighbor | human | M | yes | nothing |
-| ![](docs/creatures/draj/obsidian-smith-human.png) | Obsidian Smith | human | M | yes | Obsidian Long Sword, Obsidian Dagger ×2, Arrows ×24, Bow, Smoking Mirror +3, Maca +2, Leather Armor (chest, arms, legs), Wooden Shield; gives: Stoneheart +4 |
+| ![](docs/creatures/draj/obsidian-smith-human.png) | Obsidian Smith | human | M | yes | Obsidian Long Sword, Obsidian Dagger ×2, Arrows ×24, Bow, Leather Armor (chest, arms, legs), Wooden Shield; some also: Smoking Mirror +3, Maca +2; gives: Stoneheart +4 |
 | ![](docs/creatures/draj/pehtucl-human.png) | Pehtucl | human | M | yes | Obsidian Long Sword, Wooden Shield, Scale Armor (chest, arms, legs); nothing in a cell |
 | ![](docs/creatures/draj/potter-human.png) | Potter | human | M | yes | nothing |
 | ![](docs/creatures/draj/pupil-human.png) | Pupil | human | M | yes | nothing |

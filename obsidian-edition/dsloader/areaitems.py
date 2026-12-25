@@ -13,6 +13,7 @@ ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "d
          "protection-cloak-2", "skimmer-key", "golem-heart", "stoneheart", "moonlight", "jaguar-helm",
          "moonscale-chest", "moonscale-arms", "moonscale-legs", "last-word", "braxat-shield")
 WORN = ICONS[:4]
+SHELLS = ("braxat-shield",)  # (the pictures of a shield drawn on an arm in shell, whatever its material: spritegear.SHELL)
 PLAIN_CLOAK = 65
 # SL type offsets. Wake omits four bytes before material and uses a byte for weight.
 RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (12, 100), "dice": (13, 20),
@@ -149,7 +150,7 @@ def adopt(data, key, spec):
 
 def item_identity(layout, key, spec):
     """A name for a layout's item that is the same in every layout for a shared quest item (tests, reports)."""
-    return ("shared" if spec.get("shared") else str(layout["area"])) + "/" + key
+    return ("shared" if spec.get("shared") else str(spec.get("of", layout["area"]))) + "/" + key
 
 
 def edited_type(typ, spec, rav):
@@ -183,7 +184,7 @@ def prepare(imports, layout):
     for key, spec in definitions.items():
         if not re.fullmatch(r"[a-z][a-z0-9_-]{0,30}", key):
             raise ValueError("Use a short lowercase item key without spaces")
-        areastory.keys(spec, "base name edit icon worn quest shared type " + " ".join((*RULES, *INSTANCE)))
+        areastory.keys(spec, "base name edit icon worn quest shared of type " + " ".join((*RULES, *INSTANCE)))
         loader_type = spec.get("type")
         if loader_type is not None:
             if loader_type not in LOADER_TYPES:
@@ -202,7 +203,14 @@ def prepare(imports, layout):
         shared = spec.get("shared")
         if shared and (not spec.get("quest") or spec.get("edit")):
             raise ValueError("Share only new quest items")
-        slot = imports.numbers.item(key, shared)
+        # "of": another map's item, by that map's number, under the same key and with the same words here (the braxat's
+        # shield, which one of them carries in the arena or out in the fields): one object, whoever has it.
+        home = spec.get("of")
+        if home is not None and (shared or spec.get("edit") or spec.get("quest")):
+            raise ValueError("Another map's item is a plain new one there")
+        slot = None if home is None else imports.numbers.item_of(areas.number(home, 1, 255), key)
+        if slot is None:  # (a map built by itself, without the numbers' book: as its own)
+            slot = imports.numbers.item(key, shared)
         if slot is None:
             raise ValueError("No item numbers left")
         number = OBJECT_FIRST + slot
@@ -211,6 +219,11 @@ def prepare(imports, layout):
         if shared and str(obj) in imports.inventory:
             if imports.inventory[str(obj)].get("shared") != spec:
                 raise ValueError(f"Conflicting definitions for shared item {key}")
+            imports.item_ids[key] = obj
+            continue
+        if home is not None and str(obj) in imports.inventory:
+            if imports.inventory[str(obj)]["name"] != name:
+                raise ValueError(f"Map {home} has another {key}")
             imports.item_ids[key] = obj
             continue
         if obj in imports.item_ids.values() or str(obj) in imports.inventory:
@@ -261,6 +274,8 @@ def prepare(imports, layout):
             if slot_class != (1 if worn in WORN[:2] else 5):
                 raise ValueError("Choose a chest or hand item matching the worn layer")
         imports.inventory[str(obj)] = dict(name=name, worn=worn, base=kind, slot=slot)
+        if spec.get("icon") in SHELLS:
+            imports.inventory[str(obj)]["shell"] = True
         if shared:
             imports.inventory[str(obj)]["shared"] = spec
         # Write new type and name indices when the prepared tables are available.
@@ -336,7 +351,7 @@ def sl_made(dos, sl_objects, sl_table):
 
     def slot_of(layout, key, spec):
         areas_of = ((str(areanumbers.SHARED), str(areanumbers.OWN_SHARED)) if spec.get("shared")
-                    else (str(layout["area"]),))
+                    else (str(spec.get("of", layout["area"])),))
         return next((maps[a][areanumbers.ITEM][key] for a in areas_of
                      if key in maps.get(a, {}).get(areanumbers.ITEM, {})), None)
     bases, records, names = {}, {}, {}
@@ -392,6 +407,7 @@ def active(copy_file, game):
 
 def dressed(items, inventory, slot_at):
     """Return native records for normal drawing and separate fitted layer keys."""
+    from . import spritegear
     native, layers = [], {}
     for index, item, typ in items:
         spec = inventory.get(str(-struct.unpack_from("<h", item)[0]))
@@ -404,6 +420,9 @@ def dressed(items, inventory, slot_at):
             item = bytearray(item)
             put(item, 10, spec["base"])
             item = bytes(item)
+            if spec.get("shell"):  # (the sequel's drawing takes no type record: ravdress.worn reads it)
+                at = RULES["material"][0]
+                typ = typ[:at] + bytes((spritegear.SHELL,)) + typ[at+1:]
         native.append((index, item, typ))
     return native, layers
 

@@ -21,7 +21,7 @@ one of those still loads. Logs from before that day use the old numbers.
 | 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
 | 41 | `draj-pens.json` | The game's own slave pens, half empty after the war | As the game has it |
 | 42 | `draj-arena.json` | The game's own arena, empty after the war but for a new announcer and what she feeds | As the game has it |
-| 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel | As the game has it |
+| 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel, and the two braxat if they were let go | As the game has it |
 | 11 | `draj-teaquetzl.json` | The game's own Teaquetzl, with the serf and those who got out of Draj added | As the game has it |
 
 ## The way in
@@ -100,33 +100,56 @@ What Izel does with the pens is [below](#count-kalkin-and-his-letter).
 
 ## The arena and its two braxat
 
-An optional fight, once a game (Daaki, 2026-12-25). The army lost, so the king's victory games were never held, and nobody has told
-the two beasts bought for them. All of it waits for the war to be won (138); before that the arena, its Announcer and its bouts
-are the game's own, untouched.
+An optional fight, once a game (Daaki, 2026-12-25). The king's victory games were called for when the army came home. It never did, so
+the stands stayed empty, and nobody has told the two beasts bought for them. All of it waits for the war to be won (138); before that the arena, its Announcer and its bouts
+are the game's own, and only the crowd in the stands is ours.
 
 - **The old Announcer** is never put back. Killed in the box or at the oasis he is dead, as the game has it (GPL 62). Spared,
   he has run, and a party that let him go can say so (fact 409). A party that did neither only hears that he never came back.
 - **Papan** has his box (30, 10): a woman who sold erdlu eggs, and sold her cart to feed the braxat. She talks when the party
   comes up from the pens and whenever it speaks to her, tells what will hurt a braxat, what one spits and what the two carry, and opens
-  the gate when the party asks. She can't be struck (`attacked`: "Your attack is blocked by a magical ward.", the game's own words for the
+  the gate when the party asks. The market lies right behind the arena's front, and she used to be heard over all of it. She can't be struck (`attacked`: "Your attack is blocked by a magical ward.", the game's own words for the
   king's box).
 - **The tip.** Xicotencatl fed the two until the templars stopped paying, and says so at the temple gate or by the cages. The
   bartender knows that something down there still eats. Without either of them Papan tells it all herself.
 - **The braxat** come out by the east door once the party walks out onto the sand (12-51, 25-44), and talk first (the book gives
-  them a human voice and a high intelligence). They can be let go: Papan opens the west door, the party gains 3,000 experience points and
-  nobody sees them again. Else they fight together. Leave in the middle of it and they are still there, and still angry.
-- **Won**, Papan calls it to the empty stands, and has plans for the roofs on their backs.
+  them a human voice and a high intelligence). They can be let go: Papan opens the west door, and the party pays for it ([walking out](#walking-out-of-the-arena)). Else they fight together. Leave in the middle of it and they are still there, and still angry.
+- **Won**, Papan has the stands shout for the party, and has plans for the roofs on their backs.
+- **The money.** The crowd throws coins at the win as it does after a slaves' bout ("The crowd throws money down to you.", the game's own
+  words, GPL 2 at 1BCh). There it is one to six handfuls of 5 or 10 ceramic pieces about the party's leader; here ten, of 25 to 100, 500
+  in all, once (`Braxat beaten`). They lie on the sand until somebody picks them up. A bargain brings none.
+- **The crowd** ("It makes no sense to have an arena fight if there is no crowd", Daaki, 2026-12-25) sits in the stands all round and in the gallery
+  beside the box. Nobody is at the bone gate or on the sand.
+  - *The slaves' bouts.* It is there on every way in while the war isn't won (`show` before GPL 2's own arrival, which runs on as it was).
+    The game holds its bouts on each of those visits, also when a party comes back after the escape.
+  - *After the war* the stands are empty until the party agrees to fight and Papan calls Draj in from the market (`Crowd in`). People shout as they
+    come, as the braxat come out and at the win (the game's own sounds 36 and 37), and are gone on the first visit after it.
+  - A party that agrees and then leaves before the gate finds them gone, the gate's offer open again and Papan cross about it (`Walked off`).
 - **Badly hurt** in the arena, a party used to hear the old Announcer jeer or the crowd laugh (GPL 3 at 1098, whoever is struck below half of
-  their hit points). After the war Papan calls down once instead: "Are you all right down there?"
+  their hit points). After the war there is a shout and Papan calls down once instead: "Are you all right down there?"
 
-**The numbers** are those of the *Dark Sun Campaign Setting* (1991), PDF page 188: AC 0, 10 Hit Dice, THAC0 11, a spiked club that does 10 more
-than its dice (STR 22), 5,000 experience points each. Only weapons of +1 or better hurt them, plain steel among those that don't: the book lets
-any steel cut them, but in the game plain steel can be had by the armful. They use the mind first (80 PSP, a score of 15): Psionic Blast,
-Psychic Crush and Ego Whip, the last in place of the page's inflict pain and mind thrust, which the game doesn't have. One turn in four,
-next to a foe, they breathe acid for 2d10, a save for half ([how](../../DEVELOPMENT-RULES.md#the-braxats-acid-breath)).
+### Walking out of the arena
 
-**Two things are more than the book's:** 150 hit points each (10 dice give at most 80) and two blows a round (the page has one). They follow the
-game's own set piece, the Animated Statue, which has 10 dice, 150 hit points and four blows. By the page alone the pair
+There is a price for leaving the fight once the crowd is in ("There should be repercussions for walking out of the arena fight.", Daaki,
+2026-12-25). Both ways set `Walked out`, which the market and the road read, and the win clears it.
+
+- **The braxat let go**: the crowd boos, Papan turns its stones from her box to the party, and the stands empty. No experience points and no money.
+- **The party runs** by the corridor to the pens with a braxat alive, in the middle of the blows too (the game's own exit there works only
+  between fights): it is asked first, then the same boos and stones, and the crowd goes home. The two stay behind the gate. On the next way in
+  Papan calls the city back, the stands fill again and the fight goes on at the gate. The quiet question there ("Do you go on?") is the other half of
+  the same hook.
+- **The stones** take 1 to 3 hit points from each member, and miss whoever has 3 or fewer (`graze`): nobody falls to them.
+
+**The numbers** start from the *Dark Sun Campaign Setting* (1991), PDF page 188, and are the champions' of its kind: 14 hit dice for the page's
+10, and a CON of 22, whose +6 a die makes 147 hit points of the dice's 63 (Daaki's rule, 2026-12-25: more hit points come from hit dice
+and CON). The dice bring the rest with them: THAC0 7 for the page's 11, better saves, and 9,000 experience points each for 5,000. From the page itself: AC 0,
+a spiked club that does 10 more than its dice (STR 22), and only magic to hurt them: weapons of +1 or better. The page lets any steel cut them too, but in the
+game plain steel can be had by the armful. It gives no DEX. They have 16, as the judge's guards do, so the AC is -2, and -5 for the one with the shield. They use the
+mind first (80 PSP, a score of 15): Psionic Blast, Psychic Crush and Ego Whip, the last in place of the page's inflict pain and mind thrust,
+which the game doesn't have. One turn in four, next to a foe, they breathe acid for 2d10, a save for
+half ([how](../../DEVELOPMENT-RULES.md#the-braxats-acid-breath)).
+
+**Two blows a round** for the page's one follow the game's own set piece, the Animated Statue, which has four. With the page's numbers the pair
 cost a party of levels 8 to 12 a tenth of its hit points.
 
 **The Braxat Shield** is on one of them, the shell of his brother (the page says that the shells make excellent shields): its AC counts for him
@@ -134,6 +157,28 @@ until he is dead, and so does its Protection from Normal Missiles. Each has a Sp
 
 **In the layout.** They stand beside the leader, north-east of where the trigger fires, because the game keeps the view on the leader
 and its reply box over the lower part of the picture: anywhere else they would talk out of sight.
+
+### Walking out
+
+"There should be repercussions for walking out of the arena fight." (Daaki, 2026-12-25). `Walked out` (194, bit 13) is set when the
+party lets the two go or runs in the middle of the fight, and cleared when both are dead, in the arena or in the fields.
+
+- **The market** makes fun of the party: the dyer and the potter once each, the fruit seller as it comes by. Each has words for
+  a party that ran and others for one that let the two go.
+- **A fifth dearer.** The smith, the fruit seller and the cloak seller each say why (the cloak seller says how much), ask a fifth more, and keep the smith's Smoking Mirror and Maca
+  and the two magic cloaks back. The same three stand there twice in the layout, once at each price (`Smith, dearer` and so on); an arrival
+  brings one or the other. No magic ware is in both packs, so none can be bought twice. The party's CHA still counts. Plain cloaks, belts
+  and boots cost 24 in play whatever a layout says (`stealth.reprice`), and 29, a fifth more, is left alone (`stealth.DEARER`).
+- **Over**, on the next visit after both are dead, the first of the three the party talks to says so.
+- **The caravan** (only if they were let go; a party that ran finds them behind Papan's gate still). The cloak seller lost cloaks with
+  it, and the bartender saw the kanks come in alone: they ate the drivers and left the kanks (the *Dark Sun Campaign Setting*, p. 88: they hunt by night,
+  like intelligent prey best and won't touch a kank). Both name the place, the stone well in the fields.
+- **The well** (the fields, 38; the two at 22-25, 85-87, five squares short of the way from the big drain to the north, so a party can pass them).
+  They wait there at any hour until they are dead, and speak to the party when it comes near. It can fight, or leave and come
+  back, and the second time there is no more talk. They are the arena's two, with the same numbers, gear and experience. No crowd is there, and nobody throws coins.
+  One killed stays dead, so there is one shield, and it is the arena's own (an item's `of`).
+- **Nothing of the game's meets them.** Area 38 has no wandering foes (its script never calls 98), and the trigger that sees them dead
+  keeps clear of the drains and the edges.
 
 ## The villa and Balint's grain
 
@@ -302,9 +347,9 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
   points.
 - **Those who got out** live in Teaquetzl from then on (or once the serf is dead): the pen's captives, the old pens', the pyramid's, and Chimali and
   Cocoton if they have the bowl. Behind the pyramid's kitchen the Alliance's rooms are then empty.
-- **The Journal** has eleven quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
+- **The Journal** has twelve quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
   messenger, The sleepers of Draj, The golem's heart, Home to Teaquetzl, Balint's grain, The pen by the south gate, The
-  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, and The braxat under the arena.
+  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, The braxat under the arena, and The braxat by the well.
 
 ### Who has been told what
 
@@ -338,7 +383,7 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | Tionaca | No help at the bowl, and the guards don't believe that she is plotting. |
 | The serf | The freed people still come to Teaquetzl. The Journal's last quest ends. |
 | The smith | Nobody can work the golem's heart, and that quest ends. |
-| The braxat | Both dead, Papan calls the win and the quest is done. |
+| The braxat | Both dead, Papan calls the win and the quest is done. By the well the Journal's own quest of the well is done, and the market's prices go back. |
 | A captive | The others in the same pen want nothing more from the party, and that quest ends. In the pyramid they still run. |
 
 **The four in the old pens never saw the party's escape.** "They killed everybody except for myself.", says the Trustee on the rack
@@ -353,11 +398,13 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 Tectuktitlay spoke (`King spoke`), 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
 | 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
 | 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
-| 194 | arena | 0 Met Papan, 1 Heard of braxat, 2 Games on, 3 Braxat out, 4 Braxat angry, 5 Braxat gone, 6 Braxat beaten, 7 Winners met, 8 Papan's visit, 9 West door tried, 10 Papan worried |
+| 194 | arena | 0 Met Papan, 1 Heard of braxat, 2 Games on, 3 Braxat out, 4 Braxat angry, 5 Braxat gone, 6 Braxat beaten, 7 Winners met, 8 Papan's visit, 9 West door tried, 10 Papan worried, 11 Crowd in, 12 Walked off, 13 Walked out |
 | 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's), 4 Father known, 5 Brother known, 6 Spare asked, 7 Price known, 8 Garden known, 9 Queen's wish, 10 Bowl known, 11 Jaguars heard, 12 Jar bought, 13 Jars threatened, 14 Count named (Kurzak has told the party of Kalkin), 15 Count denied (the party told him that it didn't take his letter) |
 | 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
 | 218 | market | Killed: 0 Ylakez, 1 Cuetzal, 2 Izel, 3 Xicotencatl, 4 Tlotipec, 6 the serf, 7 the queen, 8 the smith, 9 the fruit seller, 10 the cloak seller. 5 Alliance gone, 11 Death told (the serf knows about Ylakez), 12 Pen hurt and 14 Cell hurt (one of the captives by the south gate, or in the old pens, killed), 13 Cell seen (the four have met the party), 15 Four got out |
 | 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on), 10 Night rolled (the `dusk` lanes: which half of the day the market was last rolled for), 11 to 13 the Jaguar Warriors have stopped the party (the big stair, its foot, the garden's door: their line comes once), 14 Heard the proclamation (Izel has said that the king never left) |
+| 221 | market | 0 to 2 the dearer smith, fruit seller and cloak seller are out this visit, 3 and 4 the dyer and the potter have mocked the party, 5 Dear told (one of the three has said why it is dearer), 6 Caravan told |
+| 222 | fields | 2 Road met, 3 Road beaten, 4 and 5 the two's visits, 6 Bearer dead, 7 Mate dead |
 
 218 and 219 are one long number (the area's ninth). Free: 219 bit 15 and 194 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
 `fear-maze.json`, so the Loader takes all or none.

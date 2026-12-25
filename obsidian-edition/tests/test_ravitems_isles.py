@@ -180,7 +180,7 @@ class GameTests(unittest.TestCase):
             layout = json.loads(path.read_text(encoding="utf-8"))
             for key, spec in (layout.get("items") or {}).items():
                 area = str(areanumbers.SHARED) if spec.get("shared") else str(layout["area"])
-                self.reserved[areaitems.item_identity(layout, key, spec)] = maps[area][areanumbers.ITEM][key]
+                self.reserved[areaitems.item_identity(layout, key, spec)] = maps[str(spec.get("of", area))][areanumbers.ITEM][key]
 
     def book(self, dos):
         pass  # (the shipped maps' numbers are the Loader's own: nothing to write)
