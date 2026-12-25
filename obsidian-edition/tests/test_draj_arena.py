@@ -6,7 +6,8 @@ import struct
 import unittest
 from pathlib import Path
 
-from dsloader import alagorn, areaart, areacheck, areaeditstory, areas, areastory, dataitems, islesrules, widesheet
+from dsloader import (alagorn, areaart, areacheck, areaeditstory, areaitems, areas, areastory, dataitems, islesrules, spritegear,
+                      spriteparts, spriteshields, widesheet)
 from tests.test_areahooks import GAMES, ops, ops_of
 from tests.test_talk_lists import Party
 
@@ -191,6 +192,21 @@ class Story(unittest.TestCase):
         self.assertLess(len(widesheet.BLURBS["braxat shield"]), 128)
         self.assertIn(("Braxat Shield", "braxat shield"), widesheet.NAMED)
         self.assertEqual(alagorn.AREA_ITEMS["Braxat Shield"], "42/braxat-shield")
+
+    def test_the_shield_on_an_arm_is_shell(self):
+        """Its item is bone (its rules), which the figures draw ivory: the drawing alone takes the shell's colours."""
+        item, typ = bytearray(17), bytearray(20)
+        struct.pack_into("<h", item, 0, -4600)
+        typ[8] = LAYOUT["items"]["braxat-shield"]["material"]
+        spec = dict(name="Braxat Shield", worn=None, base=91, slot=10)
+        for shell, material in ((False, 1), (True, spritegear.SHELL)):
+            ((_, _, drawn),), layers = areaitems.dressed([(1, bytes(item), bytes(typ))], {"4600": {**spec, "shell": shell}}, 9)
+            self.assertEqual((drawn[8], layers), (material, {}))
+        self.assertIn(LAYOUT["items"]["braxat-shield"]["icon"], areaitems.SHELLS)
+        rows = [[None] * 24 for _ in range(24)]
+        spriteshields.shield(spritegear.SHELL, rows, [r[:] for r in rows], (12, 12), spriteparts.FRONT,
+                             spritegear.MATERIAL_COLOURS[spritegear.SHELL], False)
+        self.assertLessEqual({c for row in rows for c in row} - {None}, {*spriteshields.RAMPS[spritegear.SHELL], 217})
 
 
 class Editor(unittest.TestCase):

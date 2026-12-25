@@ -177,15 +177,16 @@ the shade, and the heads are drawn by hand. From the front the head is low and t
 quieter than the face, so its length shows as the game's own long beasts' does (30 pixels high, 58 long). In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
 Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36; `islesrules.JAGUAR`).
 
-`braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88): a hunched beast that walks upright
-under a shell of lumpy, overlapping plates (olive and brown, with grey ones among them, worn to bone at the lower edge), its
-hide red-brown and folded like leather, paler on throat and belly. The body is made of rounded parts, posed for each frame,
-lit from the upper left and brought down to short lists of the game's own colours, set once from the three standing views and
-the same in every frame. The heads are drawn by hand, with five horn knobs and eyes kept as two dull ambers in black sockets.
-The spiked club is one shape, turned whole, with the fingers closed round the grip on the side you see. Standing it is 52 or
-53 pixels high and 49 to 52 wide with the club; no frame passes 62 by 63. Fallen, it lies face down with the shell up and the
-club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
-(`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
+`braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88) and drawn again (2026-12-25): a hunched
+beast that walks upright in a deep crouch, its arms and legs clear of a domed shell. The shell is six rows of gold-brown plates,
+each rising from under the one above, with three lines of spiked keels, and the hide is a plum red. Each material has one ramp of
+the game's own colours with a dark start, set once from the three standing views and the same in every frame, and the light falls
+from the upper left. The body is made of rounded parts, posed for each frame; the heads from the front and the side are drawn by
+hand, with the horns, amber eyes and a row of teeth. In the walk the arms swing against the legs and the heel lifts; in the blow
+the whole body goes over the front knee. Standing it is 52 to 55 pixels high and 55 to 57 wide with the club; no frame passes 64
+by 62. Fallen, it lies face down with its arms flung out and the club beside it. Its records are the Mountain Stalker's (Wake: the
+Beasthead Giant's), its scores the Campaign Setting's (`islesrules.BRAXAT`), and `talk.png` is its own face, in
+`isles.LATE_FACES`.
 
 `meorty` and `court-guard` are the dead of the ruins' court, drawn by Claude (2026-12-25), with the judge's portrait
 (`meorty/talk.png`). The judge wears a long robe of moldy green that goes to brown rot in the folds and at the hem, a wrapped head, a

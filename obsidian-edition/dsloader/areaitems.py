@@ -13,6 +13,7 @@ ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "d
          "protection-cloak-2", "skimmer-key", "golem-heart", "stoneheart", "moonlight", "jaguar-helm",
          "moonscale-chest", "moonscale-arms", "moonscale-legs", "last-word", "braxat-shield")
 WORN = ICONS[:4]
+SHELLS = ("braxat-shield",)  # (the pictures of a shield drawn on an arm in shell, whatever its material: spritegear.SHELL)
 PLAIN_CLOAK = 65
 # SL type offsets. Wake omits four bytes before material and uses a byte for weight.
 RULES = {"weight": (4, 65535), "material": (8, 15), "slot": (9, 12), "sides": (12, 100), "dice": (13, 20),
@@ -261,6 +262,8 @@ def prepare(imports, layout):
             if slot_class != (1 if worn in WORN[:2] else 5):
                 raise ValueError("Choose a chest or hand item matching the worn layer")
         imports.inventory[str(obj)] = dict(name=name, worn=worn, base=kind, slot=slot)
+        if spec.get("icon") in SHELLS:
+            imports.inventory[str(obj)]["shell"] = True
         if shared:
             imports.inventory[str(obj)]["shared"] = spec
         # Write new type and name indices when the prepared tables are available.
@@ -392,6 +395,7 @@ def active(copy_file, game):
 
 def dressed(items, inventory, slot_at):
     """Return native records for normal drawing and separate fitted layer keys."""
+    from . import spritegear
     native, layers = [], {}
     for index, item, typ in items:
         spec = inventory.get(str(-struct.unpack_from("<h", item)[0]))
@@ -404,6 +408,9 @@ def dressed(items, inventory, slot_at):
             item = bytearray(item)
             put(item, 10, spec["base"])
             item = bytes(item)
+            if spec.get("shell"):  # (Shattered Lands' alone: the sequel's drawing takes no type record)
+                at = RULES["material"][0]
+                typ = typ[:at] + bytes((spritegear.SHELL,)) + typ[at+1:]
         native.append((index, item, typ))
     return native, layers
 
