@@ -93,6 +93,10 @@ Releases, newest first (2.20.0 and older in the archive):
   somebody a search has just brought in.
 - **Fixed**: Tab finds the foes while the party's first member is under Domination and stands on their side (Shattered Lands).
 
+**Films of the Journal and the world map in the manual** (branch `claude/journal-film-manual`). **Docs**: `docs/journal-tour.gif`
+and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in words; how they were filmed is in
+`playtest/RESEARCH-PICTURES.md`.
+
 **Esc opens the game menu, and its pages' stone is one surface** (both games, branch `claude/journal-page-tour`)
 
 - **Changed**: with nothing open Esc opens the game menu, in a fight too, where it used to ask EXIT: SAVE GAME?. It still closes

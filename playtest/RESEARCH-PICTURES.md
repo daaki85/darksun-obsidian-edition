@@ -411,6 +411,14 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   When only the stone or the parchment changes, draw these, the calendar's and Keys again from the pages' own code
   (`worldmapscreen.WorldMap(...).page(n)`, `calendarboard.Board(...).page(n)`, `keysscreen.Keys(...).rows`), after checking
   that the old code gives the committed picture exactly.
+- **The Journal's film** (`docs/journal-tour.gif`, 2026-12-25): `temple-saved`, a dice log with Tk, then a few talks to fill
+  Talks (`talkface.sh`'s steps without its last loop, `talkpick.py` for the replies: the weaver 46 784 416, Hadra 19 464
+  528, Garr 19 544 528, the gardener 37 816 384). `ffmpeg -f x11grab -draw_mouse 0` of the whole screen at 15 frames a
+  second while a script moves the pointer (`xdotool mousemove`) and writes down when and where; the pointer, the click
+  marks and the captions are drawn on afterwards. 8 frames a second, 96 colours, 720 wide: 2.2 MB for 73 seconds.
+- **The world map's film** (`docs/world-map-tour.gif`, 2026-12-25), made the same way: `pens-after-scar`, `startat.py` through
+  `38 87 67`, `7 60 50`, `8 64 60` and `10 64 12` (`teleport.py` a few squares off when the leader can't step), L to hide the
+  log, then `startat.py 0x0B 53 92` between two takes: Teaquetzl's guards stop the party there, so their talk is ended first.
 - **A page open over the game suspends DOSBox** while it shows: close it before stopping the dice log, or the game stays
   frozen until `kill -CONT PID`. `shot.sh` takes the first DOSBox window, so stop any other game first.
 - **The Loader's own window for a screenshot** (`docs/dicelog.png`): the container's Python has no
