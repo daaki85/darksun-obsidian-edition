@@ -29144,6 +29144,7 @@ cr_labels_far:                  ; (CR_LABELS, through TAIL_GO)
 .out:   retf
 
 LC_WAY      equ 10              ; (TAIL_GO's words and the stub's, under the INT's frame)
+%define LC_LEAVE retf
 LC_AT_DRAW  equ 0x53BA3 + 3 - 0x53BA0   ; (the overlay's offsets, from DSUN.EXE's)
 LC_AT_OPEN  equ 0x53D33 + 3 - 0x53BA0
 LC_AT_READ  equ 0x53EBC + 3 - 0x53BA0

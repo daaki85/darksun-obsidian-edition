@@ -3070,9 +3070,10 @@ boarded_at dw SKIMMER_RIDE
 ; - LC_AT_DRAW, the window's own drawing of its background: ours with the card on it (the site jumps past the
 ;   game's), or the game's own picture.
 ; - LC_AT_ROW "mov si,[bp+6]" (3 bytes), row SI chosen: the card drawn again.
-; Run from the tail with DS the game's, LC_WAY over the SP it is entered with the INT's frame. The game's
-; pictures and text are drawn in a frame the overlay manager can fix up (OVR_FRAME's reason): the painting's
-; routine is another overlay's.
+; Run from the tail with DS the game's, LC_WAY over the SP it is entered with the INT's frame. LC_LEAVE is
+; the way out: RETF to DSCLOG's stub, IRET in DSCLOG2. (Not a RETF to a near call after `push cs`: Dark Sun
+; Recompiled doesn't follow that back.) The game's pictures and text are drawn in a frame the overlay manager
+; can fix up (OVR_FRAME's reason): the painting's routine is another overlay's.
 LC_ROWS     equ 0x5A00          ; (addlist.ROWS)
 LC_WINDOW   equ 0x60FF          ; (addlist.WINDOW_PICTURE, CARD_PICTURE)
 LC_CARD     equ 0x60FE
@@ -3162,7 +3163,7 @@ list_card_far:
         pop es
         popad
 .out:   pop bp
-        retf
+        LC_LEAVE
 
 lc_open:
         mov [es:6], dx
@@ -3195,7 +3196,7 @@ lc_open:
 .out:   pop es
         popa
         pop bp
-        retf
+        LC_LEAVE
 
 lc_read:
         pushad
@@ -3280,7 +3281,7 @@ lc_read:
         popad
         mov ax, [es:bx + 6]
         pop bp
-        retf
+        LC_LEAVE
 
 ; LC_BACK: the window's background; with the card, ours and the card on it.
 lc_back:

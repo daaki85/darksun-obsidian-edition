@@ -6555,7 +6555,8 @@ cr_draw:
         add sp, 8
         ret
 ; LIST_CARD (site 133): the ADD list's card of the chosen character (shared_routines.inc; addlist.py).
-LC_WAY      equ 4                       ; (the way back to LIST_CARD_T, under it the INT's frame)
+LC_WAY      equ 0                       ; (the INT's frame: LIST_CARD_S jumps here)
+%define LC_LEAVE iret
 LC_AT_DRAW  equ 0x58213 + 3 - 0x58210   ; (the overlay's offsets, from DSUN.EXE's)
 LC_AT_OPEN  equ 0x583B1 + 3 - 0x58210
 LC_AT_READ  equ 0x58539 + 3 - 0x58210
@@ -6588,10 +6589,6 @@ LC_SHEET_MOST_PSP equ 0x0C
 LC_SHEET_RACE equ 0x12
 LC_SHEET_CLASS equ 0x1B
 LC_SHEET_LEVEL equ 0x1E
-list_card_t:
-        push cs
-        call list_card_far
-        iret
         SHARED_list_card
 ; CR_SMALL_DRAW: the small figure drawn again, as after a race's click (6B05Fh-6B07Fh): its box's backdrop put
 ; back (the words at 111Ch) and the figure drawn (the overlay's 5D0h:2Ah, SMALL_FIG's outfit). Called as CR_DRAW.
@@ -6802,7 +6799,7 @@ inventory_light_site:
         push word inventory_light_far
         jmp tail_site
 list_card_s:                            ; (LIST_CARD, the tail's)
-        push word list_card_t
+        push word list_card_far
         jmp tail_site
 site_none:
         iret
