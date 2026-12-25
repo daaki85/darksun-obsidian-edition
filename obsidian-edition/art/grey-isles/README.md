@@ -187,11 +187,11 @@ posed for each frame under and over it; the heads from the front, the side and b
 the open hand. Each material has a ramp of the game's own colours with a dark start, set once from the three standing views, and
 the light falls from the upper left and off the lower rows of the shell. The surface was measured against the Mountain Stalker's
 (2026-12-25) and has as much in it: the skin has muscles, folds at the joints, scales and warts, with a cooler red on the side
-away from the light; the plates have lit lips, rust-brown ridges of growth, chips and cracks; the horns have rings, and the club
+away from the light; the plates are the same from every side, each with a dark seam, a lit upper left rim and rust-brown growth; the horns have rings, and the club
 has grain and a bound neck. Each mark is set by its place on the limb or the plate, so it goes where the limb goes. The club is always in its right hand, upright and clear of the arm from the front and behind. In the
 walk the arms swing against the legs and the heel lifts; in the blow the body sinks over the front knee. Standing it is 53 to 58
 pixels high and 51 to 64 wide with the club; no frame passes 64 by 64. Fallen, it lies face down with one arm slack on the sand,
-both legs folded behind it and the club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
+both legs trailing behind it and the club under its chin. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
 
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
@@ -285,9 +285,9 @@ At rest it is the `skimmer-parked-` pieces, in colours every map has, with `skim
 ## Papan in the arena's box
 
 Shattered Lands only. The game's picture of the box (object 1203 of area 42, picture 1860, 64 by 63, one frame) is the balcony, a
-dragon's head and the old Announcer in one. `papan-box` is Draj's new announcer alone, 24 by 30, laid over him: place it 15 pixels
-east and one south of 1203, on a map made from area 42. She covers him to the pixel, is cut by the rim where he is and
-comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
+dragon's head and the old Announcer in one. `papan-box` is Draj's new announcer alone, 24 by 32, laid over him: place it 15 pixels
+east and one south of 1203, on a map made from area 42. She covers him to the pixel, is cut by the rim where he is (the last two
+rows hold only the fingers she lays over it) and comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
 color only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
 
 Both were drawn again on 2026-12-25. In the box she has the old Announcer's measures: a small head low between the
