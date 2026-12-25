@@ -59,17 +59,17 @@ def _shell(rows, before, hand, facing, scale):
                 continue
             u, v = (x - hand[0]) / scale, (y - hand[1]) / scale + 2
             if c in (215, 217) and u + v < 0:
-                row[x] = 170 if facing != sp.BACK else 64
+                row[x] = 169 if facing != sp.BACK else 64
             elif c in (18, 207):
                 row[x] = 129 if u + v < 3 else 207
             elif facing == sp.BACK:
                 row[x] = 128 if round(v) % 3 else 207
             elif round(v) % 3 == 1:
-                row[x] = 207 if u < 1.5 else 129
+                row[x] = 128 if u < 1.5 else 129
             else:
-                row[x] = 169 if u + v < -2 else 168 if u + v < 0 else 64 if u + v < 2.5 else 205
+                row[x] = 168 if u + v < -1 else 64 if u + v < 1 else 203 if u + v < 2.5 else 205
             if facing in (sp.FRONT, sg.SIDE_FAR) and (x, y) == (hand[0], round(hand[1] - 2 * scale)):
-                row[x] = 172
+                row[x] = 171
 
 
 def shield(mat, rows, body, hand, facing, colours, behind, scale=1, glint=False, shine=sg.GLINT):

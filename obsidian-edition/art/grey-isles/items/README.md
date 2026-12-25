@@ -29,7 +29,7 @@ have walk and combat banks for these pieces, all but the javelin.
 * `braxat-shield` is a cap of a braxat's shell in the figure's own colours: plates lapped across its whole width with a dark
   seam under each, two spikes cut to stumps on their ridge, more at the corners, sides and point, and a rim that runs all the
   way round, light at the upper left and mid gold at the lower right. On an arm it is the figures' round shield in those
-  colours, plates and seams and no glints, whatever its item's material (`areaitems.SHELLS`, `spritegear.SHELL`).
+  colours, plates and seams and no glints, in both games, whatever its item's material (`areaitems.SHELLS`, `spritegear.SHELL`).
 * Codex drew these but the maca and the shield; `../../item-icons` holds its drawings of older items.
 
 The thri-kreen has no class outfit. Its two weapon banks live under

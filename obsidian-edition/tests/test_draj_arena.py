@@ -253,7 +253,7 @@ class Story(unittest.TestCase):
             spriteshields.shield(spritegear.SHELL, rows, [r[:] for r in rows], (12, 12), facing,
                                  spritegear.MATERIAL_COLOURS[spritegear.SHELL], False, glint=True, shine=spritegear.GLOWS[3])
             drawn = {c for row in rows for c in row} - {None}
-            self.assertTrue(drawn and drawn <= {64, 128, 129, 168, 169, 170, 172, 205, 207}, (facing, drawn))
+            self.assertTrue(drawn and drawn <= {64, 128, 129, 168, 169, 171, 203, 205, 207}, (facing, drawn))
 
 
 class Onlookers(unittest.TestCase):
