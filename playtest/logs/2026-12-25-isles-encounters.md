@@ -27,7 +27,7 @@ in memory: four strong characters (STR up to 20, magic weapons). The new groups'
 **Found and fixed**
 
 - **The third reaper and the second wyvern waited** until the first ones were dead, then fought alone. On sight a hostile
-  creature calls its own group only. `"with"` names the other group.
+  creature calls its own group only. (Packs, below, took the place of this fix.)
 - **The wyverns were not drawn.** They stood there, fought and died, over bare floor. The game keeps walls and creatures in one
   store by picture number, and loads all of a map's walls first. The wyvern's pictures are 1204 and 1205; area 12's fifth and sixth walls
   have those numbers. The two walls now lie under free numbers.
@@ -38,7 +38,22 @@ in memory: four strong characters (STR up to 20, magic weapons). The new groups'
   was dropped on the same square before and after: a dark sliver of wall, then the green flask. In the pack they always looked right. The items'
   ground pictures now start at 28100 (`areaitems.SL_PICTURE_FIRST`), and `test_arealimits.py` looks for such a clash on every map.
 
+**Then: how a pack appears** (`claude/draj-dropped-items`, PR 1603). The user asked for our random encounters to look like the
+original's, so both were filmed ten times a second (`ImageGrab` of the game's window).
+
+- **The original**: GPL 98 puts the whole pack on one of eight places when the party arrives, with `25h` again and again on one square,
+  so the pack stands in a knot (eight sand howlers in 3 by 3 squares). It is already there: no pop-in, sound or message. `1Bh 22 74`
+  sees the party from 18 squares, script 74 sends them running, and the fight starts at 5 squares.
+- **Ours before**: spread over about 9 by 7 squares, the same every visit, waiting until the party was 5 squares away.
+- **Ours now**: the same calls. All nine packs were played with their chance at 100%: 3 reapers, 8 howlers, 8 runners, 2 wyverns, 4 silt
+  spawn, 3 floaters (ruins), 5 runners (village), 4 floaters on each of the two isles. Each stood in a knot at one of its places, ran in
+  and began one fight. On the merchants' isle two floaters without a clear view stayed behind until the fight began.
+- The game blacks out a creature's picture for a moment as a fight starts, the original's reapers and ours alike.
+- Not played again: whole fights. Foes and chances are the same, but the party now has less time to prepare.
+
 **Learned**
+
+- A creature between the party and the pack (Hadra) stops `walkto.py`. Start 17 squares from the pack instead: it charges at once.
 
 - A save made beside the ghost in area 5 opens her talk on the next step, and `startat.py` waits for ever: close it with
   `talkpick.py` first.

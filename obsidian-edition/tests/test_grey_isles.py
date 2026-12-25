@@ -672,7 +672,7 @@ class CampaignTests(unittest.TestCase):
         areas.doorway(chunks, layout)
         made = areastory.compile_story(imports, region, chunks)
         master = gpl.decode(chunks["MAS ", 19], b"")
-        call, reaper_call, pack_call, raid_call, howler_call = [op for op in master if op.code == 0x14]
+        call, reaper_call, raid_call, howler_call = [op for op in master if op.code == 0x14]
         body = gpl.decode(chunks["GPL ", call.args[1][1]], b"")
         # 31h here would end MAS before it registered the east crossing.
         self.assertEqual(body[-1].code, 0x19)
@@ -704,9 +704,9 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(ops[0].args, [("n", 0), ("var", 7, visit)])
             # (three rolls keep their visit in a bit of the map's own word, which the way out clears)
             clear = [areastory.flag_write(layout["flags"][name], False)
-                     for name in ("Reaper roll", "Pack roll", "Raid roll", "Howler roll")]
-            self.assertEqual([op.args for op in ops[1:5]], [gpl.decode(gpl.encode_op((0x16, args)), b"")[0].args for args in clear])
-            self.assertEqual(ops[5].code, 0x5e)
+                     for name in ("Reaper roll", "Raid roll", "Howler roll")]
+            self.assertEqual([op.args for op in ops[1:4]], [gpl.decode(gpl.encode_op((0x16, args)), b"")[0].args for args in clear])
+            self.assertEqual(ops[4].code, 0x5e)
         # The silt runners' raid rolls on every daytime visit: no permanent flag, the night
         # word tested before the roll, and its eight runners created only behind both gates.
         raid = gpl.decode(chunks["GPL ", raid_call.args[1][1]], b"")
@@ -714,7 +714,7 @@ class CampaignTests(unittest.TestCase):
         word = layout["flags"]["Raid roll"]
         self.assertIn(("var", 135, word), raid[1].args[0][1])
         self.assertNotIn(("var", 135, 151), raid[1].args[0][1])
-        sets = [op for op in raid if op.code == 0x16]
+        sets = [op for op in raid if op.code == 0x16 and op.args[1][1] == 7]  # (kind 2 is the place chosen)
         self.assertEqual([op.args for op in sets], [[("n", 1), ("var", 7, word)]])
         text = repr(raid)
         self.assertIn(("var", 135, layout["flags"]["Night"]), [a for op in raid for a in repr_vars(op)])
@@ -725,19 +725,20 @@ class CampaignTests(unittest.TestCase):
         self.assertEqual(names, {"Silt Runner", "Runner Leader"})
         # Dune reapers by day, two or three, in place of the raid; sand howlers by night (Daaki, 2026-12-25).
         wild = {}
-        for name, called in (("reapers", reaper_call), ("third", pack_call), ("howlers", howler_call)):
+        for name, called in (("reapers", reaper_call), ("howlers", howler_call)):
             wild[name] = {abs(op.args[0][1]) for op in gpl.decode(chunks["GPL ", called.args[1][1]], b"") if op.code == 0x25}
-        self.assertEqual({name: len(found) for name, found in wild.items()}, {"reapers": 2, "third": 1, "howlers": 8})
+        self.assertEqual({name: len(found) for name, found in wild.items()}, {"reapers": 3, "howlers": 8})
         self.assertEqual({name: {areasheet.read(dataitems.records(made["RDFF", n])[0], False)["name"] for n in found}
                           for name, found in wild.items()},
-                         {"reapers": {"Dune Reaper"}, "third": {"Dune Reaper"}, "howlers": {"Sand Howler"}})
+                         {"reapers": {"Dune Reaper"}, "howlers": {"Sand Howler"}})
         rolls = {e["visit"]: e for e in layout["encounter"]}
         self.assertEqual(rolls["Raid roll"]["if"], {"gone": "Reapers"})
-        self.assertEqual(rolls["Pack roll"]["unless"], ["Night", {"gone": "Reapers"}])
+        self.assertEqual(rolls["Reaper roll"]["more"], {"Third reaper": 25})
         self.assertEqual(rolls["Howler roll"]["if"], "Night")
-        # Whichever reaper sees the party first, all of them come: a fight's own group, and the other one's.
-        self.assertEqual({(a["group"], a["with"]) for a in layout["actors"] if "with" in a},
-                         {("Reapers", "Third reaper"), ("Third reaper", "Reapers")})
+        # They hunt as the game's own packs do (GPL 98): sight from 18 squares, and then its script 74.
+        packs = [op for op in master if op.code == 0x1b and op.args[:2] == [("n", 22), ("n", 74)]]
+        self.assertEqual({-op.args[2][1] for op in packs}, set(runners).union(*wild.values()))
+        self.assertEqual({op.args[3] for op in packs}, {("n", 18)})
         self.assertEqual(set(created).union(runners, *wild.values()), ambush)
         self.assertEqual(ambush, sighted)
 

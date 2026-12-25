@@ -85,8 +85,13 @@ Releases, newest first (2.20.0 and older in the archive):
   howlers by night. In the Curse Ruins one or two wyverns can come at dusk and dawn. They are the game's own creatures.
 - **Fixed**: the Cliff's columns show again: those at the tunnel's door and the broken ones on the open ground. They had
   the numbers of the map's wall pictures, so bits of cliff stood in their place, or nothing.
-- **Dev**: `"with"` on a creature that attacks on sight calls a second group to the same fight. A wall `[n, 0, 0]` leaves
-  a number empty, and Check area counts pictures that share a number with a wall.
+- **Changed**: wandering foes on the Isles appear as the original's do. Each pack stands close together at one of six to
+  eight places, picked anew on every visit, sees the party from 18 squares away and runs at it. Before, they stood spread
+  out on the same squares every time and waited. This covers the Far Sands' reapers, howlers and silt runners, the Curse Ruins'
+  wyverns, silt spawn and floaters, the tribe's silt runners, and the floaters of the druids' and merchants' isles.
+- **Dev**: `"pack"` and `"more"` on an encounter that comes on every visit, and **A pack: its places** on the editor's
+  Visits page. Check area warns of a place without room for the pack.
+- **Dev**: a wall `[n, 0, 0]` leaves a number empty, and Check area counts pictures that share a number with a wall.
 - **Dev**: a map with a doorway can keep an encounter's visit in one bit of a saved word, as the other maps do
   (`areastory.flag_write`).
 

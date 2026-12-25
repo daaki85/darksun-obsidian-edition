@@ -5702,7 +5702,14 @@
       "chance": 100,
       "group": "Boy"
     },
-    {"visit": "Shore roll", "every": true, "if": "Night", "chance": 35, "group": "Shore floaters"},
+    {
+      "visit": "Shore roll",
+      "every": true,
+      "if": "Night",
+      "chance": 35,
+      "group": "Shore floaters",
+      "pack": [[21, 63], [27, 83], [17, 85], [104, 66], [104, 79], [109, 34]]
+    },
     {"visit": "Pilot roll", "every": true, "unless": "Pilot dead", "chance": 100, "group": "Pilot"}
   ],
   "actors": [
