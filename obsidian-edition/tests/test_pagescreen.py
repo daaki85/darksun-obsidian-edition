@@ -71,7 +71,7 @@ class PagesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "calendar"
             path.write_bytes(pagescreen.packet(Book(40)))
-            thread = threading.Thread(target=pagescreen._answer, args=(path, Book(40), Mock(), .001))
+            thread = threading.Thread(target=pagescreen._answer, args=(path, Book(40), Mock(), pagescreen._opening, .001))
             thread.start()
             path.write_bytes(b"R\7\0")
             until = time.monotonic() + 5
@@ -81,6 +81,47 @@ class PagesTests(unittest.TestCase):
             path.write_bytes(b"WP")
             thread.join(5)
             self.assertFalse(thread.is_alive())
+
+    def test_the_moment_the_program_writes_ends_nothing(self):
+        """Its ask empties the mailbox first: an empty one is neither closed nor gone."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "calendar"
+            path.write_bytes(b"")
+            looks = iter((b"", b"R\7\0", None))  # what the program has there at each look; None: it is gone
+
+            def alive():
+                there = next(looks)
+                if there is not None:
+                    path.write_bytes(there)
+                return there is not None
+            pagescreen._answer(path, Book(40), Mock(is_alive=alive), pagescreen._opening, 0)
+            self.assertEqual(path.read_bytes(), pagescreen.packet(Book(7), True))
+
+    def late(self, meanwhile):
+        """An ask whose pages are closed and followed by others (MEANWHILE) as its answer is drawn; the mailbox after."""
+        class Slow(Book):
+            def ask(self, number):
+                meanwhile(path)
+                return Book(number)
+
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "calendar"
+            path.write_bytes(b"R\0\0")
+            alive = Mock(side_effect=[True, False])
+            pagescreen._answer(path, Slow(40), Mock(is_alive=alive), pagescreen._opening, 0)
+            return path.read_bytes()
+
+    def test_a_late_answer_leaves_the_next_opening(self):
+        after = pagescreen.packet(Book(3))
+        self.assertEqual(self.late(lambda path: path.write_bytes(after)), after)
+        self.assertEqual(self.late(lambda path: path.write_bytes(b"WP")), b"WP")
+
+    def test_a_late_answer_isnt_the_next_pages_answer(self):
+        """The next pages ask the same number: only their own thread may answer it."""
+        def opened(path):
+            pagescreen._opening += 1
+            path.write_bytes(b"R\0\0")
+        self.assertEqual(self.late(opened), b"R\0\0")
 
 
 if __name__ == "__main__":
