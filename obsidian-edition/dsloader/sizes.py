@@ -87,6 +87,8 @@ def size(name: str, race: int) -> str:
     game's table in force (TABLE), else "M" (#1095: a human Guard is M, a race-12 Guard L)."""
     if not 1 <= race <= 8 and name in TABLE:
         return TABLE[name]
+    if race == 8 and name in ISLES:  # (a kank: a thri-kreen for its bite alone, islesrules.KANK)
+        return ISLES[name]
     return RACES.get(race, TABLE.get(name, ISLES.get(name, "M")))
 
 

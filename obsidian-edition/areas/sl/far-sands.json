@@ -2614,11 +2614,11 @@
     [null,[126,841,0,13,-9367]], [null,[171,816,0,13,-9367]], [null,[1743,800,0,13,-9010]],
     [null,[1735,802,0,13,-9009]], [null,[1727,907,0,11,-9100]], [null,[1951,955,0,11,-9100]],
     [null,[1985,820,0,12,-9238]], [null,[1807,960,0,13,-9014]],
-    [null,[968,1192,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]],
-    [null,[1016,1208,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]],
-    [null,[1064,1192,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]],
-    [null,[984,1256,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]],
-    [null,[1048,1256,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":3,"hp":13,"thac0":17,"sides":8,"xp":175}}]],
+    [null,[968,1192,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":6,"hp":33,"thac0":15,"sides":8,"xp":650,"abilities":[12,12,15,12,12,12]}}]],
+    [null,[1016,1208,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":6,"hp":33,"thac0":15,"sides":8,"xp":650,"abilities":[12,12,15,12,12,12]}}]],
+    [null,[1064,1192,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":6,"hp":33,"thac0":15,"sides":8,"xp":650,"abilities":[12,12,15,12,12,12]}}]],
+    [null,[984,1256,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":6,"hp":33,"thac0":15,"sides":8,"xp":650,"abilities":[12,12,15,12,12,12]}}]],
+    [null,[1048,1256,0,0,{"art":"grey-isles/kank","base":149,"stats":{"name":"Soldier Kank","level":6,"hp":33,"thac0":15,"sides":8,"xp":650,"abilities":[12,12,15,12,12,12]}}]],
     [null,[432,480,0,0,{"art":"grey-isles/salt-sledge"}]],
     [null,[496,464,0,0,{"art":"grey-isles/salt-stack"}]],
     [null,[464,528,0,0,{"art":"grey-isles/salt-trader","base":118,"stats":{"name":"Hadra"}}]],
@@ -2676,7 +2676,15 @@
         {
           "art": "grey-isles/kank",
           "base": 149,
-          "stats": {"name": "Soldier Kank", "level": 3, "hp": 13, "thac0": 17, "sides": 8, "xp": 175}
+          "stats": {
+            "name": "Soldier Kank",
+            "level": 6,
+            "hp": 33,
+            "thac0": 15,
+            "sides": 8,
+            "xp": 650,
+            "abilities": [12, 12, 15, 12, 12, 12]
+          }
         }
       ],
       "mood": "hostile",
@@ -2689,7 +2697,15 @@
         {
           "art": "grey-isles/kank",
           "base": 149,
-          "stats": {"name": "Soldier Kank", "level": 3, "hp": 13, "thac0": 17, "sides": 8, "xp": 175}
+          "stats": {
+            "name": "Soldier Kank",
+            "level": 6,
+            "hp": 33,
+            "thac0": 15,
+            "sides": 8,
+            "xp": 650,
+            "abilities": [12, 12, 15, 12, 12, 12]
+          }
         }
       ],
       "mood": "hostile",
@@ -2702,7 +2718,15 @@
         {
           "art": "grey-isles/kank",
           "base": 149,
-          "stats": {"name": "Soldier Kank", "level": 3, "hp": 13, "thac0": 17, "sides": 8, "xp": 175}
+          "stats": {
+            "name": "Soldier Kank",
+            "level": 6,
+            "hp": 33,
+            "thac0": 15,
+            "sides": 8,
+            "xp": 650,
+            "abilities": [12, 12, 15, 12, 12, 12]
+          }
         }
       ],
       "mood": "hostile",
@@ -2715,7 +2739,15 @@
         {
           "art": "grey-isles/kank",
           "base": 149,
-          "stats": {"name": "Soldier Kank", "level": 3, "hp": 13, "thac0": 17, "sides": 8, "xp": 175}
+          "stats": {
+            "name": "Soldier Kank",
+            "level": 6,
+            "hp": 33,
+            "thac0": 15,
+            "sides": 8,
+            "xp": 650,
+            "abilities": [12, 12, 15, 12, 12, 12]
+          }
         }
       ],
       "mood": "hostile",
@@ -2728,7 +2760,15 @@
         {
           "art": "grey-isles/kank",
           "base": 149,
-          "stats": {"name": "Soldier Kank", "level": 3, "hp": 13, "thac0": 17, "sides": 8, "xp": 175}
+          "stats": {
+            "name": "Soldier Kank",
+            "level": 6,
+            "hp": 33,
+            "thac0": 15,
+            "sides": 8,
+            "xp": 650,
+            "abilities": [12, 12, 15, 12, 12, 12]
+          }
         }
       ],
       "mood": "hostile",

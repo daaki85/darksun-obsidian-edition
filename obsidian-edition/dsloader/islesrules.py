@@ -84,7 +84,10 @@ DRUID = Profile(9, 47, 6, 16, 12, "M", 2000, ((1, 1, 6, 0),), race=1, profession
 # Chronicle pp.127-128 and 123. Dune Trader p.84 (pack kank).
 FLOATER = Profile(3, average(3), 8, 17, 12, "S", 420, ((6, 1, 4, 0),), psp=90, psionics=9)
 GIANT = Profile(14, average(14), 4, 7, 15, "H", 6000, ((1, 2, 8, 8),), alignment=6)
-KANK = Profile(2, 10, 5, 19, 15, "L", 35, ((1, 1, 6, 0),))
+# The thri-kreen's race is for its bite: from the 5th level both games make it paralyse for 2d8 rounds, unless saved against,
+# close to the soldier kank's poison (2d12 rounds: Terrors of the Desert, PDF p. 56). Only the Far Sands' soldiers have the
+# level (the layout's); the pack kank here and the arena's don't bite so. sizes.py keeps them large.
+KANK = Profile(2, 10, 5, 19, 15, "L", 35, ((1, 1, 6, 0),), race=8)
 ERDLU = Profile(3, average(3), 7, 17, 18, "M", 65, ((1, 1, 6, 0), (1, 1, 4, 0)))
 
 # City by the Silt Sea, monster book pp. 30–31. Two claws and a bite.
@@ -113,8 +116,12 @@ WOOD_GOLEM = Profile(8, 47, 6, 13, 9, "L", 3000, ((2, 2, 8, 3),), race=14)
 # what the books give every golem: only +1 weapons, no poison, charm or hold (Terrors Beyond Tyr).
 OBSIDIAN_GOLEM = Profile(12, 96, 4, 9, 6, "L", 9000, ((1, 4, 10, 0),), race=14, sl_kind=23)
 
-# Draj's jaguar: Monstrous Manual p. 36, two claws and a bite (its rake with the hind claws isn't kept).
-JAGUAR = Profile(4, 22, 6, 17, 15, "L", 420, ((2, 1, 3, 0), (1, 1, 8, 0)), abilities=(12, 12, 12, 3, 12, 12))
+# Draj's jaguar: Monstrous Manual p. 36, two claws, the hind claws' rake and a bite. The book rakes when both front claws
+# hit; the games can't tie one blow to another, so each hind claw rolls to hit. 8 hit dice for the page's 4+1 and a CON of 16
+# (+2 a die), as Daaki picked (2026-12-25), to be a match for a party that has come as far as Draj; THAC0, saves and
+# experience points are those of 8 dice (DMG p. 47, the page's own two dice more for its attacks).
+JAGUAR = Profile(8, average(8) + 8 * 2, 6, 13, 15, "L", 1400, ((2, 1, 3, 0), (2, 1, 4, 1), (1, 1, 8, 0)),
+                 abilities=(12, 12, 16, 3, 12, 12))
 
 # The braxat: Dark Sun Campaign Setting p. 88, as an arena's champions: 14 hit dice for the page's 10, and a CON of 22, whose
 # +6 a die makes 147 hit points of the dice's average 63 (the user's rule, 2026-12-25: hit points past the book's come from

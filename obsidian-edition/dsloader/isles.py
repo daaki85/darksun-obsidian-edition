@@ -185,14 +185,14 @@ def apply_profile(c, s, a, b, rules, values):
     s[at:at+5] = bytes(rules.saves(values["level"]))
     # A renamed creature keeps its different bite or claw. An explicit
     # change of attack rate instead uses the editor's single damage set.
-    if len(rules.strikes) == 2 and values["attacks"] == rules.defaults()["attacks"]:
+    if len(rules.strikes) > 1 and values["attacks"] == rules.defaults()["attacks"]:
         s[b(game.SHEET_NATURAL_HALVES)] = 2 * rules.strikes[0][0]
         # The tunnel pair already uses the second set for the bite.
-        slot = 1 if rules == islesrules.WALL_WALKER else 2
-        n, dice, sides, bonus = rules.strikes[1]
-        for offset, value in ((game.SHEET_NATURAL_HALVES, n*2), (game.SHEET_NATURAL_COUNT, dice),
-                              (game.SHEET_NATURAL_SIDES, sides), (game.SHEET_NATURAL_BONUS, bonus)):
-            s[b(offset)+slot] = value
+        first = 1 if rules == islesrules.WALL_WALKER or len(rules.strikes) == 3 else 2
+        for slot, (n, dice, sides, bonus) in enumerate(rules.strikes[1:], first):
+            for offset, value in ((game.SHEET_NATURAL_HALVES, n*2), (game.SHEET_NATURAL_COUNT, dice),
+                                  (game.SHEET_NATURAL_SIDES, sides), (game.SHEET_NATURAL_BONUS, bonus)):
+                s[b(offset)+slot] = value
         if rules.armed:
             # One blow by weapon (Terrors of the Desert, Silt Runner, PDF p. 82), the bite on its own set.
             s[b(game.SHEET_ATTACKS)] = 2 * rules.strikes[0][0]
