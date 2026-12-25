@@ -5766,7 +5766,7 @@
           "id": "arena-gone",
           "text": "Two braxat walked right past my door! One of them put his head in and asked me the price of a customer!",
           "answers": [
-            {"text": "  We let them out.", "next": "secret"},
+            {"text": "  We let them out.", "next": "arena-let"},
             {"text": "  Where did they go?", "next": "caravan", "unless": "Road beaten"},
             {"text": "  Where did they go?", "next": "road-won", "if": "Road beaten"},
             {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
@@ -5787,8 +5787,31 @@
           ]
         },
         {
-          "id": "secret",
+          "id": "arena-let",
           "text": "I know! I had forty jars ready for after the fight, and you sent everybody home thirsty!",
+          "answers": [
+            {"text": "  Where did the braxat go?", "next": "caravan", "unless": "Road beaten"},
+            {"text": "  Where did the braxat go?", "next": "road-won", "if": "Road beaten"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "secret",
+          "text": "Don't tell me that! I've never kept a secret in my life.",
           "answers": [
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
             {"text": "  Have you heard any rumors?", "next": "news"},

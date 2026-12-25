@@ -116,7 +116,7 @@ class Bartender(unittest.TestCase):
                  "arena": {"Braxat beaten", "Braxat gone"}, "arena-way": {"Met Papan"}, "caravan": {"Road beaten"}}
         only = {"fed": "Balint gone", "freed": "Pen freed", "rich-dead": "Count dead", "rich-pens": "Izel settled", "old-dead": "Old master dead",
                 "old-izel": "Izel settled", "up": "Basin done", "month": "Basin done", "bill": "Old master dead", "close": "Sickness known", "kurzak": "Kurzak spared",
-                "arena-won": "Braxat beaten", "arena-gone": "Braxat gone", "caravan": "Braxat gone", "road-won": "Road beaten"}
+                "arena-won": "Braxat beaten", "arena-gone": "Braxat gone", "arena-let": "Braxat gone", "caravan": "Braxat gone", "road-won": "Road beaten"}
         met = set()
         for story in self.worlds(3):
             so = facts(story)
@@ -124,6 +124,7 @@ class Bartender(unittest.TestCase):
                 met.add(line.get("id"))
                 self.assertFalse(never.get(line.get("id"), set()) & so, (line["text"], so))
                 self.assertIn(only.get(line.get("id")), so | {None}, line["text"])
+                self.assertTrue("after the fight" not in line["text"] or "Braxat gone" in so, so)  # (the answer to a pen let out, once)
         self.assertLessEqual({*never, *only}, met)
         self.assertEqual({line.get("id") for line in self.talk}, met)  # (and every line of his is said somewhere)
 

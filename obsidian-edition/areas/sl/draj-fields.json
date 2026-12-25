@@ -87,7 +87,7 @@
           "text": "There you are. We said that we would remember you.",
           "actions": [{"set": "Road met"}],
           "answers": [
-            {"text": "  You ate a caravan.", "next": "ate"},
+            {"text": "  What happened to that wagon?", "next": "ate"},
             {"text": "  Why did you stay so close to Draj?", "next": "well"},
             {"text": "  We let you go. Now let us pass.", "next": "pass"},
             {"text": "  You won't walk away this time. Fight!", "next": "fight"},
@@ -108,7 +108,7 @@
           "id": "well",
           "text": "Everybody comes to a well. We only have to lie down and wait.",
           "answers": [
-            {"text": "  You ate a caravan.", "next": "ate"},
+            {"text": "  What happened to that wagon?", "next": "ate"},
             {"text": "  We let you go. Now let us pass.", "next": "pass"},
             {"text": "  You won't walk away this time. Fight!", "next": "fight"},
             {"text": "We'll be back. Goodbye.", "next": "bye"}
@@ -118,7 +118,7 @@
           "id": "pass",
           "text": "You did let us go. That is why we are talking first.",
           "answers": [
-            {"text": "  You ate a caravan.", "next": "ate"},
+            {"text": "  What happened to that wagon?", "next": "ate"},
             {"text": "  Why did you stay so close to Draj?", "next": "well"},
             {"text": "  You won't walk away this time. Fight!", "next": "fight"},
             {"text": "We'll be back. Goodbye.", "next": "bye"}
