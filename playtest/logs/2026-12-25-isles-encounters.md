@@ -33,8 +33,10 @@ in memory: four strong characters (STR up to 20, magic weapons). The new groups'
   have those numbers. The two walls now lie under free numbers.
 - **The Cliff had the same fault**, unseen until now: objects 9094, 9099 and 9100 (pictures 108, 113, 114) are 22 columns and
   broken columns, and bits of cliff stood in their place. Fixed the same way, and looked at in the game.
-- **Not fixed**: Draj's market is area 46, so its walls take 4600 to 4609, the first pictures of the mod's own items
-  (`areaitems.OBJECT_FIRST`). What such an item looks like there has not been looked at.
+- **Quest items dropped in Draj's market** looked like bits of wall. The market is area 46, so its walls take 4600 to 4609, and the
+  first ten of the mod's own items had those pictures (the Skimmer Key, the Halfling Cure, the Signet Ring and others). A Halfling Cure
+  was dropped on the same square before and after: a dark sliver of wall, then the green flask. In the pack they always looked right. The items'
+  ground pictures now start at 28100 (`areaitems.SL_PICTURE_FIRST`), and `test_arealimits.py` looks for such a clash on every map.
 
 **Learned**
 

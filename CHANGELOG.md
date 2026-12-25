@@ -84,6 +84,11 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Dev**: a map with a doorway can keep an encounter's visit in one bit of a saved word, as the other maps do
   (`areastory.flag_write`).
 
+**Quest items dropped in Draj's market look right** (Shattered Lands, branch `claude/draj-dropped-items`)
+
+- **Fixed**: ten of the Grey Isles' quest items, such as the Halfling Cure, looked like bits of wall when dropped in Draj's
+  market. Their pictures had the numbers of the market's walls. They now have numbers no map's walls reach, in old saves too.
+
 **A changed item keeps its spell into Wake after a hundred others** (Wake of the Ravager, branch `claude/full-item-book`, issue #1591)
 
 - An item that another mod renamed or gave another spell has a number of its own in Wake. There were 100 for all of a
