@@ -44,6 +44,17 @@ class Crowded(unittest.TestCase):
             with self.subTest(pair):
                 self.assertIn("up to 6 replies show", said(talk(*pair))[0][1])
 
+    def test_a_question_under_more_is_told_wherever_the_way_out_stands(self):
+        """With Met clear six questions show, whatever the order of the answers (issue #1596)."""
+        plain = [{"text": f"Question {n}?", "next": 1} for n in range(5)]
+        pair = {"text": "Goodbye.", "if": "Met"}, {"text": "Who are you?", "unless": "Met", "next": 1}
+        for first, second in (pair, pair[::-1]):
+            for i in range(6):
+                for j in range(i, 6):
+                    answers = [*plain[:i], first, *plain[i:j], second, *plain[j:]]
+                    with self.subTest([answer["text"] for answer in answers]):
+                        self.assertEqual(areatalk.Shape([{"text": "Hello.", "answers": answers}]).crowded(), {1: 6})
+
     def test_what_the_road_has_settled(self):
         """Told is set on every road to the list, so what asks for the opposite never shows there."""
         talk = "Line Hello.\nset Told\nAnswer 2 Go on.\nAnswer 2 Well?\n" + replies(3).replace("Answer 1", "Answer 2") + (
