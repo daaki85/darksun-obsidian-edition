@@ -41,7 +41,7 @@ can't be turned off, even by an older settings file that has it unticked.
   [the City of Draj](#the-city-of-draj)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
-- [Day and night](#day-and-night), [travel time and waiting](#travel-time-and-waiting), [the Merchants' Calendar](#the-merchants-calendar)
+- [Day and night](#day-and-night), [travel time and waiting](#travel-time-and-waiting), [travel by the world map](#travel-by-the-world-map), [the Merchants' Calendar](#the-merchants-calendar)
 - [Picture and music](#picture-and-music)
 - [Dark Sun Recompiled](#dark-sun-recompiled)
 - [Wake of the Ravager](#wake-of-the-ravager)
@@ -677,6 +677,14 @@ dawn. A wait of eight hours or more counts as a rest; a shorter one heals nobody
 waiting](PLAYING-WITH-THE-MOD.md#travel-and-waiting), [resting](MAGIC.md#resting). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#travel-time-and-waiting). **Both games.**
 
+## Travel by the world map
+
+On the game menu's **World map**, click a place the party has been to and choose **Travel**: the party goes there by the roads
+it knows, the clock moves by the hours of the walk, and random foes close enough to see it stop it on the way. From open
+ground only, and not in a fight or while the story holds the party. **Always on.** More: [travel by the world
+map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#travel-by-the-world-map). **Both games.**
+
 ## The Merchants' Calendar
 
 The game's days are dated on Athas's calendar: a year of 375 days (twelve months and three festivals),
@@ -806,7 +814,7 @@ the kits that hide their own way in [Kits](KITS.md). How it works: [DEVELOPMENT-
 #### Picking pockets
 
 A thief's **Pick Pockets** button, then a click on anyone in sight, out of a fight; the game had one
-pocket to pick. A thief who fails is attacked. At night, out of the light, the thief hides in shadows
+pocket to pick. A thief who fails talks fast ([fast-talking](PLAYER-GUIDE.md#fast-talking)) or is attacked. At night, out of the light, the thief hides in shadows
 first, for +20 to the pick. **Always on.** Rules: [thieves' skills and picking
 pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#picking-pockets). **Both games.**
 

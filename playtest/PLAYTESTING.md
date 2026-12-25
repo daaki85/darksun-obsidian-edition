@@ -1405,7 +1405,8 @@ to check the clear approach to the seat.
   (57, 45). Run no more than three games on four cores: with four, the looks came too late and people seemed to be missing.
 - **Who is he in the talk log?** Pehtucl is "Templar" at (136, 1416) in the stock pens, and fact 218 (he is dead) is set only
   as the party leaves by the grate. [Draj](logs/2026-12-23-draj-opens.md)
-- **A pick that must succeed or fail**: the roll forced in the log (`pickpocket.attempt`'s ROLL: 1 or 100). For a fight after it, look for
+- **A pick that must succeed or fail**: `pickdice.py` in place of the dice log, its rolls in $WORK/pick.txt (`100 20 0`: caught, not believed;
+  `100 1 0`: talked away, [fast talk](logs/2026-12-25-fast-talk.md)). For a fight after it, look for
   the other side's names in the log's "Round 1" line, not only for the line itself.
   [The count](logs/2026-12-23-draj-kalkin.md)
 - **`click.py` counts in the game's 200 rows, a 320x240 grab in 240**: divide a height read off the grab by 1.2, or a
@@ -1475,7 +1476,7 @@ to check the clear approach to the seat.
   is a narration box with a Continue line (click it, 30,157). From `pens-after-scar`
   (logs/2026-11-07-release-check.md): walkto (1816,408), (1704,408), (1592,440), `viewto.py 1592
   470`, and Kurzak stands just south of the party (thing 47 at 1592,504; his figure at 190,118).
-  Every failure starts a fight (since 2026-12-23): press 1 for the window's Continue, then click once more if a layout's
+  Every failure not talked away (fast-talking, 2026-12-25) starts a fight (since 2026-12-23): press 1 for the window's Continue, then click once more if a layout's
   `caught` or `attacked` line shows. The Trustee's own pick is in his talk; his line waits for a click, then the fight begins.
   A person out of the line of sight can't be picked. **A script's 35h behind an open talk menu never starts its fight**:
   show the last words and wait for a click first (`_Script.page`). `pocket.sh X Y NAME`: one pocket

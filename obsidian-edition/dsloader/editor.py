@@ -340,9 +340,7 @@ class Editor:
             raise ValueError(f"Choose a {areaart.TITLES[game]} folder with the area files.")
         other.objects
         other.names
-        settings = launch.load_settings(strict=True)
-        settings["game_dir" if game == "sl" else "wotr_dir"] = folder
-        launch.save_settings(settings)
+        launch.update_settings({"game_dir" if game == "sl" else "wotr_dir": folder})  # (the Loader may save too: #1649)
         self.stock.other = other
         return other
 

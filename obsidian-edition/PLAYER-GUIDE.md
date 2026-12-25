@@ -598,9 +598,11 @@ and the same race and DEX adjustments.
     2 lb: at night it is lit, and its owner would see the light go. With
     nothing else on them the thief comes away empty-handed and may try again
     by day;
-  - **failure:** the thief is caught, and **that person attacks the party**, as
+  - **failure:** the thief is caught, and tries to talk the way out
+    ([fast-talking](#fast-talking), below). If nobody believes it, **that person
+    attacks the party**, as
     if you had struck them: their friends join in, and the story remembers it.
-    If they live through it, they keep a hand on their pockets until that thief
+    Fight or no fight, they keep a hand on their pockets until that thief
     has gained a level (another thief may try at once): the person "remembers
     Daaki, and keeps a close hand on their purse";
   - **at night** (with Day and night on, 18:00 to 06:00) people are drowsy: +10
@@ -614,7 +616,8 @@ and the same race and DEX adjustments.
   from the purse for each thief level (a 4th-level thief 8 to 20), and that is
   the last try on them. A cleric/thief has both buttons outside fights, the
   purse beside Turn Undead; in a fight, Turn Undead alone. The Trustee's
-  pocket is picked in his own talk, with no hiding first and no +10; fail, and he attacks too.
+  pocket is picked in his own talk, with no hiding first and no +10; fail, and
+  the party's leader has to talk fast there too, or he attacks.
 
   Three weapons some of the game's people carry can be lifted whatever their
   weight ([Items](ITEMS.md#every-magic-item) says which, with spoilers): each is
@@ -646,6 +649,31 @@ and the same race and DEX adjustments.
 *Without the mod:* the game's own chances, which run much higher (a base of its
 own plus 4 a level), and a penalty when a thief holds anything in either hand,
 or has anything in the quiver or on the legs.
+
+### Fast-talking
+
+A thief caught at a purse talks fast, as in *The Complete Thief's Handbook*
+(p. 17): out comes an excuse, and a
+d20 is rolled, which must be at or under the thief's **CHA**. A natural 20 always fails.
+Believed, there is no fight. The listener counts too, INT and WIS together:
+
+| Their score | INT | WIS |
+|---|---|---|
+| 3 or less | can't follow the talk | +5 |
+| 4-5 | +3 | +3 |
+| 6-8 | +1 | +1 |
+| 9-12 | 0 | 0 |
+| 13-15 | −1 | −1 |
+| 16-17 | −2 | −3 |
+| 18 | −3 | −5 |
+| 19 | −5 | can't be fooled |
+| 20 or more | can't be fooled | can't be fooled |
+
+Beasts and mindless things can't follow talk either. Five kits change the
+number needed: a Swashbuckler's +2, a Shadowblade's +1, a Ghetto Fighter's −3 with
+guards, templars and soldiers, a Wayfinder's −2 with other dwarves, and a
+Poisoner's −2 with anyone but a halfling. The dice log shows the roll:
+`Daaki fast-talks Celgor: d20 = 7, needs 14 or less (CHA 14) -> talks the way out`.
 
 ## Psionics
 

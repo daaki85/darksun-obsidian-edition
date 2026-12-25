@@ -1,4 +1,5 @@
 import unittest
+from unittest import mock
 
 from dsloader import gamepatch, gpl, kalzith, pensasks, semyon, vulture
 from dsloader.kalzith import _Script
@@ -438,19 +439,74 @@ class PickCaughtTests(unittest.TestCase):
 
     def test_the_line_goes_on_to_the_fight(self):
         script = b"".join(gpl.encode_op(o) for o in (
+            (0x16, [("n", 1), ("var", 14, pensasks.OFFERED)]),
             (0x4F, [("n", 98), ("str", "You find a key! ")]), (0x4F, [("n", 98), ("str", pensasks.FAILED)]),
             (0x67, []), (0x15, [])))
         ops = gpl.decode(script, b"")
         out = pensasks.pick_caught(script, b"")
-        self.assertEqual(out[:ops[1].at], script[:ops[1].at])
-        self.assertEqual(out[ops[2].at:len(script)], script[ops[2].at:])
-        jump = next(o for o in gpl.decode(out, b"") if o.at == ops[1].at)
-        self.assertEqual((jump.code, jump.args), (0x64, [("n", len(script))]))
-        added = [(o.code, o.args) for o in gpl.decode(out[len(script):], b"")]
-        self.assertEqual([c for c, _ in added], [0x4F] * 4 + [0x22, 0x08, 0x35, 0x31])
-        self.assertEqual(added[4][1], [("n", 18), ("n", -89), ("n", 2), ("n", 0)])
+        _, find, failed, after, _ = ops
+        self.assertEqual(out[find.at:failed.at], script[find.at:failed.at])
+        self.assertEqual(out[after.at:len(script)], script[after.at:])
+        done = {o.at: o for o in gpl.decode(out, b"")}
+        added = [o for o in done.values() if o.at >= len(script)]
+        self.assertEqual((done[failed.at].code, done[failed.at].args), (0x64, [("n", added[0].at)]))
+        self.assertEqual([o.code for o in added], [0x4F, 0x16, 0x18, 0x63, 0x16, 0x16] + [0x4F] * 6 + [0x64]  # (believed: his menu again)
+                         + [0x16] + [0x4F] * 3 + [0x22, 0x08, 0x35, 0x31] + [0x18, 0x3E, 0x16, 0x67, 0x64])
+        self.assertEqual(added[12].args, [("n", after.at)])
+        self.assertEqual(added[3].args, [("n", added[13].at)])  # (not believed: the fight)
+        self.assertEqual(added[17].args, [("n", 18), ("n", -89), ("n", 2), ("n", 0)])
+        # the pick offered only while he isn't wary of the thief
+        self.assertEqual((done[ops[0].at].code, done[ops[0].at].args), (0x64, [("n", added[21].at)]))
+        self.assertEqual(added[-1].args, [("n", find.at)])
         self.assertEqual(pensasks.pick_caught(out, b"", script), out)  # (once)
-        self.assertEqual(pensasks.pick_caught(script[:ops[1].at], b""), script[:ops[1].at])
+        self.assertEqual(pensasks.pick_caught(script[:ops[2].at], b""), script[:ops[2].at])
+
+
+class TrusteeTalkTests(unittest.TestCase):
+    """The Loader's side of the Trustee's pocket: what the fast talk needs, and its roll told."""
+
+    def setUp(self):
+        from test_pickpocket import CREATURES, GUARD, PickTests
+        from dsloader import fasttalk, game
+        case = PickTests()
+        case.setUp()
+        self.gd, m = case.log.game, case.m
+        him = CREATURES + GUARD * game.CREATURE_SIZE
+        m[him + game.CREATURE_NAME:him + game.CREATURE_NAME + 8] = b"Trustee\0"
+        for at, score in ((CREATURES, 14), (him, 12)):
+            for n in (fasttalk.INT, fasttalk.WIS, fasttalk.CHA):
+                m[at + game.CREATURE_ABILITIES + n] = score
+        self.tried = set()
+        patches = [mock.patch.object(game.GameData, "region", lambda gd: 0x29),
+                   mock.patch.object(game.GameData, "combatants", lambda gd: {43: GUARD}),
+                   mock.patch.object(pensasks.game, "longs_pointer", lambda gd: 0x90000)]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.m = m
+        self.talk = pensasks.TrusteeTalk()
+
+    def watch(self):
+        return self.talk.watch(self.gd, self.tried, self.tried.add)
+
+    def number(self, value=None):
+        at = 0x90000 + 4 * pensasks.TALK
+        if value is not None:
+            self.m[at:at + 4] = value.to_bytes(4, "little")
+        return int.from_bytes(self.m[at:at + 4], "little")
+
+    def test_needs_and_rolls(self):
+        self.assertEqual(self.watch(), [])  # (a new game's 0 is no roll)
+        self.assertEqual(self.number(), 14)
+        self.number(pensasks.ROLLED + 14)  # (a 15)
+        lines = self.watch()
+        self.assertEqual(lines, ["Dag fast-talks Trustee: d20 = 15, needs 14 or less (CHA 14) -> not believed",
+                                 "  Trustee attacks the party"])
+        self.assertEqual(self.number(), 14)
+        self.number(pensasks.ROLLED + 13)
+        self.assertIn("-> talks the way out", self.watch()[0])
+        self.assertEqual(self.number(), pensasks.WARY)  # (not offered again at this level)
+        self.assertEqual(self.watch(), [])
 
 
 class KeyKeptTests(unittest.TestCase):
