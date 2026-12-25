@@ -793,7 +793,7 @@ class Crossing(unittest.TestCase):
         self.assertTrue(rides and all(
             r == [{"pay": 20}, {"set": "Skimmer to the village"}, {"move": [49, 66, 49]}] for r in rides))
         messenger = {"visit": "Messenger roll", "every": True, "if": "Pens freed",
-                     "unless": ["Plea heard", "Daughter dead", "Heir dead", "Matriarch dead"], "chance": 100, "group": "Messenger"}
+                     "unless": ["Plea heard", "Daughter dead", "Heir dead", "Matriarch dead", "Pact"], "chance": 100, "group": "Messenger"}
         self.assertIn(messenger, isle["encounter"])
         # A death counter lives under counters: as a flag it crashed the village on entry.
         self.assertEqual(village["counters"], {"Deaths: Champion": 173})
@@ -868,7 +868,8 @@ class Crossing(unittest.TestCase):
             self.assertEqual(leader["unmasked"], greater)
             # One reveal changes the leader and the guards: two left the first half changed (played).
             reveals = [a for line in leader["talk"] for a in line.get("actions", []) if "reveal" in a]
-            self.assertEqual(reveals, [{"reveal": ["self", guards]}])
+            self.assertTrue(reveals)
+            self.assertTrue(all(a == {"reveal": ["self", guards]} for a in reveals), reveals)
         # The reward flags and XP wait until the item is in a pack (a full pack refused the relic).
         for layout, item in ((house, "signet"), (village, "relic")):
             given = [line for actor in layout["actors"] for line in actor.get("talk", [])

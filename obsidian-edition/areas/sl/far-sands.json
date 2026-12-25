@@ -2954,8 +2954,6 @@
             {"text": "  What's a skimmer?", "next": 14},
             {"text": "  We don't have time. Sorry.", "next": 15},
             {"text": "  He's your brother. You go!", "next": 16, "actions": [{"set": "Snubbed Hadra"}]},
-            {"text": "  Who buys your salt?", "next": 22},
-            {"text": "  What lives out here?", "next": 24},
             {"text": "Goodbye."}
           ]
         },
@@ -3000,7 +2998,6 @@
               "actions": [{"set": "Snubbed Hadra"}]
             },
             {"text": "  Who buys your salt?", "next": 22},
-            {"text": "  What lives out here?", "next": 24},
             {"text": "Goodbye."}
           ]
         },

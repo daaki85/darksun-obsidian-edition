@@ -107,7 +107,7 @@
         },
         {
           "id": "news",
-          "text": "Whole rows of crops died in one night! Then my brother wouldn't wake up. Ylakez found seven more like him.",
+          "text": "Whole rows of crops died in one night! Then my brother wouldn't wake up. Ylakez found seven more like him, so she sent me.",
           "actions": [{"set": "News"}],
           "answers": [
             {"text": "  What killed the crops?", "next": "crops"},

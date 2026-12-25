@@ -110,10 +110,12 @@ class Order(unittest.TestCase):
         # Found him with a full pack: no cord, no Cord given. Then cured.
         world = World(full_pack=True)
         node = world.greeting(toma)
-        for text in ("Who are you?", "What happened out there?", "What did they do?", "Your arm. Is that the bite?"):
+        for text in ("Who are you?", "Who are you so afraid of?", "What did those guards do?", "Can we do anything for you?"):
             node = world.answer(toma, node, text)
-        self.assertIsNone(world.answer(toma, node, "We'll tell your people you're alive."))
-        self.assertEqual((world.flags, world.items), ({"Found Toma", "Met Toma"}, set()))
+        self.assertIsNone(world.answer(toma, node, "We'll tell her you're alive."))
+        self.assertLessEqual({"Found Toma", "Met Toma"}, world.flags)
+        self.assertNotIn("Cord given", world.flags)
+        self.assertFalse(world.items)
         world.flags.add("Toma cured")
         world.full_pack = False
         start = world.greeting(toma)
@@ -152,15 +154,18 @@ class Order(unittest.TestCase):
                 self.assertEqual(ask in world.replies(watcher, world.greeting(watcher)), not cured)
 
     def test_1514_no_lamp_hint_once_the_crawlway_is_open(self):
-        watcher = layout("collapsed-tunnel.json")["actors"][0]["talk"]
-        ask = "Which lamp comes first?"
+        watcher = person(layout("collapsed-tunnel.json"), "Old Watcher")["talk"]
+        asks = {"Which lamp comes first?", "Which lamp was the first again?"}
         for sledge in (False, True):
             for open_ in (False, True):
                 with self.subTest(sledge=sledge, open=open_):
                     world = World({"Stone stirred", "Promised"} | ({"Saw the sledge"} if sledge else set())
                                   | ({"Crawlway open"} if open_ else set()), gone={"Stone"})
-                    node = world.answer(watcher, world.greeting(watcher), "Can we get to the Grey Isles?")
-                    self.assertEqual(world.replies(watcher, node).count(ask), 0 if open_ else 1)
+                    menus = [world.replies(watcher, world.greeting(watcher))]
+                    menus += [world.replies(watcher, i) for i, line in enumerate(watcher) if asks & {a["text"].strip() for a in line.get("answers", ())}]
+                    self.assertGreater(len(menus), 3)
+                    for replies in menus[:1] if not open_ else menus:
+                        self.assertEqual(len(asks & set(replies)), 0 if open_ else 1)
 
     def test_1458_the_raid_counts_only_once_the_raiders_are_gone(self):
         isle = layout("merchants-isle.json")
@@ -299,6 +304,11 @@ class Hadra(unittest.TestCase):
                 with self.subTest(road=road, line=line["text"], flags=world.flags):
                     asked = {"House Tsalaxa": "Who buys your salt?", "Gladiators": "Who buys your salt?", "Silt runners": "What lives out here?"}
                     left = self.QUESTIONS - {asked.get(line["text"].split("!")[0].split(",")[0])}
+                    # (two lines of her brother's leave the small talk out: six replies are enough there)
+                    if "ten days ago" in line["text"]:
+                        left = set()
+                    elif "no haggling" in line["text"]:
+                        left.discard("What lives out here?")
                     self.assertLessEqual(left, set(replies))
                     # Her brother comes up in every menu, in the way that fits what the party knows and has said.
                     if "Met Hadra" in world.flags and "Wants proof" not in world.flags and "Asked about Toma" not in world.flags:
@@ -390,7 +400,7 @@ class Hadra(unittest.TestCase):
         toma, world = person(layout("cliff.json"), "Toma")["talk"], World()
         node = world.answer(toma, world.greeting(toma), "Who are you?")
         self.assertIsNone(world.answer(toma, node, "Goodbye."))
-        self.assertEqual(world.replies(toma, world.greeting(toma)), ["Who weren't real?", "Goodbye."])
+        self.assertEqual(world.replies(toma, world.greeting(toma)), ["Who are you so afraid of?", "Goodbye."])
 
     def test_her_money_taken_or_not(self):
         garr = person(self.sands, "Garr")["talk"]
@@ -417,7 +427,7 @@ class GardenerAfterTheGiants(unittest.TestCase):
             self.assertEqual(world.replies(talk, at).count("Maybe you're a shapechanger."), 1)
             answer = world.answer(talk, at, "Maybe you're a shapechanger.")
             self.assertEqual("Ask the chief" in talk[answer]["text"], chief)
-            self.assertIn("A boy's been bitten. We need the flower.", world.replies(talk, answer))
+            self.assertIn("Someone's been bitten. We need the flower.", world.replies(talk, answer))
 
 
 if __name__ == "__main__":

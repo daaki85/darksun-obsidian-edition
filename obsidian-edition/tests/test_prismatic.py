@@ -273,6 +273,8 @@ class Lines(unittest.TestCase):
                          ["Prismatic Spray strikes Draxan again: a blue ray: turned to stone, unless it saves"])
         self.assertEqual(prismatic.line("Draxan", 7, 0, 5),
                          ["Prismatic Spray blinds Draxan too, 2d4 rounds: 5 hit dice, under 8 (no save)"])
+        immune, = prismatic.line("Skeleton", 7, 0, 3, True)
+        self.assertEqual(prismatic.short(immune), "Prismatic Spray can't blind Skeleton")
         self.assertEqual(prismatic.line("Draxan", 8, 0, 5), [])
 
     def test_short(self):

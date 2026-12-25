@@ -99,8 +99,8 @@ class Told(unittest.TestCase):
     def test_the_alliance(self):
         garden = ["Chimali above"]
         self.check({"Chimali": one("Chimali", "Alliance")}, {
-            "You're back. Have you been up there yet?": garden, "How do we get up there?": garden,
-            "Could you hide it, if we took it?": garden})
+            "You're back. Have you been up to the Crystal Garden yet?": garden, "How do we get up there?": garden,
+            "Can you hide what we steal from up there?": garden})
         self.check({"Ylakez": one("Ylakez"), "Xicotencatl": one("Xicotencatl", "Keeper")}, {
             "People are falling asleep. We'll stop it.": ["Ylakez near"]}, (), ("Fed the hungry",))
 

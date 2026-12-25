@@ -64,11 +64,10 @@ class TheCount(unittest.TestCase):
         why = self.line("why")
         self.assertEqual(replies(why)["Did you fight in the war?"], "war-sent")
         self.assertEqual(replies(why, *stopped(1, 2, 3, 4))["Did you fight in the war?"], "war-lost")
-        who = self.line("who")
         for letters in ((), (1,), (4,), (1, 4)):  # (nobody told the party what he had written)
-            self.assertNotIn("You wanted the villages crushed.", replies(who, *stopped(*letters)))
+            self.assertNotIn("You wanted the villages crushed.", replies(why, *stopped(*letters)))
         for letters in ((2,), (3,), (2, 3)):
-            self.assertIn("You wanted the villages crushed.", replies(who, *stopped(*letters)))
+            self.assertIn("You wanted the villages crushed.", replies(why, *stopped(*letters)))
 
     def test_what_the_party_can_say_to_him(self):
         """Nothing about his letters before it can tell who he is, nor about what he has paid for or been thanked for."""
@@ -76,10 +75,14 @@ class TheCount(unittest.TestCase):
         stranger, robbed = (next(line for line in self.count["talk"] if line["text"].startswith(words))
                             for words in ("You are not the servants.", "My necklace is gone!"))
         wrote = {"We have a letter of yours.", "Pehtucl wrote to you.", "Pehtucl wrote to you after the war."}
-        self.assertFalse(wrote & set(replies(stranger, *everything)))
-        self.assertFalse(wrote & set(replies(robbed, *everything)))
-        self.assertTrue(wrote <= set(replies(robbed, "Met Kalkin", *everything)))
-        self.assertTrue(wrote <= set(replies(self.line("who"), *everything)))
+        for line in (stranger, robbed):
+            self.assertFalse({"papers", "give1", "give2", "give3", "give4"} & set(replies(line, *everything).values()))
+        self.assertIn("papers", replies(robbed, "Met Kalkin", *everything).values())
+        self.assertIn({"set": "Met Kalkin"}, self.line("who")["actions"])
+        for number in LETTERS:  # (any one of them is something for him to read)
+            self.assertIn("papers", replies(self.line("who"), "Met Kalkin", has(number)).values())
+        self.assertNotIn("papers", replies(self.line("who"), "Met Kalkin").values())
+        self.assertTrue(wrote <= set(replies(self.line("papers"), *everything)))
         for line in self.count["talk"]:
             if {"set": "Met Kalkin"} not in line.get("actions", []) and "letter" in replies(line).values():
                 self.assertNotIn("letter", replies(line, "Count paid").values(), line["text"])
@@ -143,15 +146,17 @@ class TheLetter(unittest.TestCase):
 
     def test_izel_gets_the_pens(self):
         letter = has(messengers.UNSENT)
+        desk = next(line for line in self.izel["talk"] if line.get("id") == "doc")
         for tally in ([], ["Izel has tally"]):
             first = next(line for line in self.izel["talk"] if holds(line, tally))
-            self.assertIn("Read this letter. Count Kalkin wrote it.", replies(first, letter))
-            self.assertNotIn("Read this letter. Count Kalkin wrote it.", replies(first))
-        first = next(line for line in self.izel["talk"] if holds(line, []))
-        self.assertEqual([replies(first, letter, *dead)["Read this letter. Count Kalkin wrote it."] for dead in ([], ["Old master dead"])],
+            self.assertEqual(replies(first, letter, *tally)["We have something for you to read."], "doc")
+            self.assertIn("Read this letter. Count Kalkin wrote it.", replies(desk, letter, *tally))
+            self.assertNotIn("We have something for you to read.", replies(first, *tally))
+            self.assertNotIn("Read this letter. Count Kalkin wrote it.", replies(desk, *tally))
+        self.assertEqual([replies(desk, letter, *dead)["Read this letter. Count Kalkin wrote it."] for dead in ([], ["Old master dead"])],
                          ["read", "read-dead"])
         # (she locks nobody up while the party stands there: every way out of the market sets it)
-        self.assertIn("I'm writing to Tectuktitlay", greets(self.izel, "Izel has letter", "Izel has tally"))
+        self.assertIn("I'm writing to tell the Mighty King", greets(self.izel, "Izel has letter", "Izel has tally"))
         ways = [actions for node in nodes(MARKET) for actions in node.values()
                 if isinstance(actions, list) and any(isinstance(a, dict) and "move" in a for a in actions)]
         self.assertGreater(len(ways), 5)
@@ -163,7 +168,7 @@ class TheLetter(unittest.TestCase):
         self.assertIn("that count's in one of the cells", greets(self.izel, "Izel settled", "Izel has letter", "Old master dead"))
         self.assertIn("you killed everybody", greets(self.izel, "Izel settled", "Izel has letter", "Count dead", "Old master dead"))
         for line in self.izel["talk"]:  # (the grain isn't lost to a party that brings her the letter first)
-            if "Izel has letter" in listed(line):
+            if "Izel has letter" in listed(line) or line.get("id") == "mine":
                 self.assertIn("Look at Balint's tally.", replies(line, "Tally"))
                 self.assertNotIn("Look at Balint's tally.", replies(line, "Tally", "Balint gone"))
 
