@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A caught thief can talk the way out** (both games, branch `claude/thief-fast-talk`)
+
+- **New**: a thief caught picking a pocket comes up with an excuse and rolls *The Complete Thief's Handbook*'s fast-talking (p. 17): a d20
+  at or under CHA, harder with a clever or wise listener. Believed, there is no fight, and the person keeps a hand on the purse as before.
+  The Trustee can be talked round too, in his own talk ([fast-talking](obsidian-edition/PLAYER-GUIDE.md#fast-talking), `fasttalk.py`).
+- **New**: Swashbucklers and Shadowblades are better at it. Ghetto Fighters are worse with those who keep the law, Wayfinders with
+  other dwarves, Poisoners with all but halflings.
+
 **Buttons that light up on the mod's own pages** (branch `claude/page-button-looks`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **Changed** (both games): in the Journal, the world map, the Keys page and the calendar a button lights up under the pointer, as the games' own

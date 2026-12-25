@@ -806,7 +806,7 @@ the kits that hide their own way in [Kits](KITS.md). How it works: [DEVELOPMENT-
 #### Picking pockets
 
 A thief's **Pick Pockets** button, then a click on anyone in sight, out of a fight; the game had one
-pocket to pick. A thief who fails is attacked. At night, out of the light, the thief hides in shadows
+pocket to pick. A thief who fails talks fast ([fast-talking](PLAYER-GUIDE.md#fast-talking)) or is attacked. At night, out of the light, the thief hides in shadows
 first, for +20 to the pick. **Always on.** Rules: [thieves' skills and picking
 pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#picking-pockets). **Both games.**
 

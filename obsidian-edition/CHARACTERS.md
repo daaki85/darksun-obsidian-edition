@@ -699,8 +699,8 @@ hide or silk) and leather shields.
   daylight. *Without the mod:* backstabs only when the target faces someone
   else. A backstab multiplies the weapon's dice more as the thief rises
   ([backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs)).
-- **Picking pockets** with a thief's Pick Pockets button, from anyone in sight. A thief caught is
-  attacked; at night, away from any light, a thief hides in shadows first for a better chance.
+- **Picking pockets** with a thief's Pick Pockets button, from anyone in sight. A thief caught
+  must talk fast ([fast-talking](PLAYER-GUIDE.md#fast-talking), on CHA) or is attacked; at night, away from any light, a thief hides in shadows first for a better chance.
 - A worn cloak, boots and belt help hiding, moving silently, picking pockets
   and opening locks.
 - AD&D's experience table (1,250 for 2nd level; *without the mod:* 1,200).
