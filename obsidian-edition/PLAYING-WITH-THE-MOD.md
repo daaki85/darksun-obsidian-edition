@@ -466,7 +466,7 @@ are the same.
 
 ![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
 
-![The ADD list in Shattered Lands (left), one of three characters named Aric chosen: the card shows a male mul, Gladiator 12, with his painting, scores, HP and PSI; and in Wake of the Ravager (right), a female halfling, Ranger 6 and Thief 6](docs/add-list.png)
+![The ADD list in Shattered Lands (left), one of three characters named Aric chosen: the card shows a male mul, Gladiator 12, with his painting on its parchment, scores, HP and PSI; and in Wake of the Ravager (right), a female halfling, Ranger 6 and Thief 6](docs/add-list.png)
 
 ## The Merchants' Calendar
 
