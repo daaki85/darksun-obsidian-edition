@@ -13,7 +13,7 @@ from tests.test_talk_lists import Party
 LAYOUT = json.loads((Path(__file__).resolve().parents[1] / "areas/sl/draj-arena.json").read_text(encoding="utf-8"))
 WAR_WON = {"fact": 138}
 OLD = 409  # (the old Announcer beaten at the oasis: he runs)
-BEARER, OTHER, PAPAN = LAYOUT["actors"]
+BEARER, OTHER, PAPAN, *CROWD = LAYOUT["actors"]
 MET, HEARD, ON, OUT, GONE, BEATEN = "Met Papan", "Heard of braxat", "Games on", "Braxat out", "Braxat gone", "Braxat beaten"
 # Every state she can be met in: (flags, whether the two are gone from the map).
 STATES = [((), True), ((MET,), True), ((MET, HEARD), True), ((MET, HEARD, ON), True), ((MET, HEARD, ON, OUT), False),

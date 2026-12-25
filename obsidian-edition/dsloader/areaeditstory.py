@@ -208,7 +208,8 @@ def parse(text, talk):
             elif key == "voice":
                 face, _, said = value.partition(" ")
                 value = {"face": face if face in isles.FACES else int(face), "text": said}
-            elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave", "talk"):
+            elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave", "talk",
+                             "show", "hide"):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
     if blocks:
