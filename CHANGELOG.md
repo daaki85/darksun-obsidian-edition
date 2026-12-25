@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A bigger game menu, with a name beside every button** (both games, branch `claude/big-game-menu`)
+
+- **New**: Tab's menu has three columns, PARTY, WORLD and GAME, and the names can be clicked too. New buttons: Journal,
+  Calendar (in a fight as well), Log, World map and Keys, a page of the keys (`menuwindow.py`, `keysscreen.py`,
+  `gamepatch.big_menu`).
+- **Docs**: Q opens the END MOVE menu in both games and the arrow keys walk the leader; the page of the game's keys had
+  the turn ended and the view moved.
+
 **Check area finds the sixth question in any order** (area editor, both games, branch `claude/talk-check-order`, issue #1596)
 
 - With two answers that never show together, one a way out and one a question, the warning about more than five replies
