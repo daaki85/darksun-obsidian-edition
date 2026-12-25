@@ -141,3 +141,28 @@ a shop buys. The same party and quick save again:
   dark glass at every hour.
 - A dice log oddity, there before this: "Court Guard's special effect on Cromwell: d10 = 1, works on a 1 -> it works". The game rolls this d10 at every hit by a creature
   with a kind and then checks the kind (bit 25, disease). The guards' kind (19) hasn't the bit, so nothing happens, whatever the line says. Fixed the same day (pull request #1622).
+
+## STR 19, a shield, and DEX 18 for the judge
+
+**Under test**: `claude/court-guard-numbers` (pull request [#1624](https://github.com/daaki85/darksun-obsidian-edition/pull/1624)). The user asked for STR 19 for the guards with a shield or a second
+sword (DEX 16 or 17), and DEX 18 for the judge. Both ways were played on the same two quick saves, Computer Control, then a smaller court:
+
+| Guards | Party | Fights | Rounds | Damage taken in the fights won |
+|---|---|---|---|---|
+| eight, sword and shield, DEX 16 (AC 3) | level 7 | 10: 6 won, 4 lost | 5 to 8 | 213, 246, 246, 273, 299, 303: 263 on average |
+| the same | level 9 | 3 won, one of them in a second fight | 4, 5 | 202, 234 |
+| eight, two swords, DEX 17 (AC 3) | level 7 | 3: 1 won, 2 lost | 5 | 240 |
+| the same | level 9 | 4 won, one of them in a second fight | 3 to 5 | 161, 217, 267 |
+| six, sword and shield | level 7 | 10: 9 won, 1 lost | 4 to 10 | 173, 188, 224, 243, 245, 245, 290, 329, 334: 252 on average |
+| the same | level 9 | 2, both won | 3 | 125, 183 |
+
+- **The user picked eight with the shield**, with these numbers in view.
+- **A second fight**: when everybody is down or dominated at once, the game ends the fight and starts another in the same breath, the fallen back
+  at 1 hit point and the dominated free. The judge keeps his wounds. A level 9 party won both of these.
+- Counted over the fights above, a guard's blow hits half the time for 11 to 12. Eight guards with shields strike 34 times a fight, with two swords 39.
+- The game's armour class: the judge's -4 and the guards' 3 are in the dice log ("target AC -4", "target AC 3"). Struck from behind a guard has 6.
+- A guard's sword can break. One then struck with "Wooden Broken Weapon (1d1)" for 8.
+- **The pictures in the game**: `figfilm.py --every` had a guard with sword and shield take all 26 poses. Each was the drawn one, pixel for pixel.
+- **Six guards** were tried on the quick save of the eight: two were killed from outside as the first round began. A changed map can't be tried on a save
+  made inside it (the game stops with an error on loading). It needs a save made before the Isles, and `startat.py curse-ruins 38 38` from there.
+- `startat.py` says "did not step" while a talk is open. `temple-saved` stands beside the prisoner in his chains, who may start one: end it first.
