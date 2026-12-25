@@ -1,0 +1,83 @@
+# 25 December 2026 · The judge's court in the Curse Ruins
+
+**Under test**: `claude/ruins-meorty` (pull request [#1608](https://github.com/daaki85/darksun-obsidian-edition/pull/1608)), Shattered Lands in DOSBox, up to three games at once.
+Parties made from `temple-saved` with experience given by the game's own award (`mkparty.py`), quick saved in the court before the
+tomb was opened, and every scene started again from that save. The talk's words and the squares they stand on changed after the first plays; the last films are of what ships.
+
+| Scene | Party | What happened |
+|---|---|---|
+| a. The fight, twice (Computer Control) | level 7 | Won both times. 5 rounds, 195 damage taken, Cromwell down at 1. Then 4 rounds, 121 taken, nobody down, Finster at 5 |
+| b. Lost (after mercy, nobody healed, Computer Control) | levels 5 and 6, at 25, 55, 36 and 34 hit points | Defeated (the rounds were not noted). YOUR PARTY HAS BEEN DEFEATED came by itself, a click led to the main menu, and a save loaded from there |
+| c. Fled on the leader's turn (`startat.py`, to the merchants' isle) | levels 5 and 6 | The fight was still on there and ended with the first turn passed. Back in the ruins the judge and all eight guards stood where they were left |
+| c. The same, back in the ruins | the same | The party stepped round the guards in the doorway. At six squares the judge spoke of the flight, and the fight went on. Judge and all eight guards fought, all died, the tomb was empty after, the Journal finished |
+| c. Fled again (the old save's party) | levels 5 and 6 | The first blow was struck at a peaceful guard in the doorway: the judge and all eight joined at once. Won in 7 rounds, 164 taken, two members at 1 |
+| d. Mercy | levels 5 and 6 | Three hits of 1 to 10 for each member: 20, 17, 17 and 26 lost. The judge lay down. Search, No: nothing. Search, Yes: "I told you not to touch my staff again", and the fight |
+| d. Mercy with a member at 5 hit points | the same | He fell to 0 and got up at 1 before the next hit. Nobody died, and the talk ended as usual |
+| e. Escape | level 7 | Nothing at the replies. It clicks each line on, and the ten blows ended as usual |
+| f. Struck first (the judge put on the map by `startat.py --run`: the talk never leaves him standing) | level 7 | Eight guards rose at once, and only once. An attack click with an empty bow ("Out of ammo") is enough. Won in 5 rounds, 147 taken |
+| g. The helm, and No to the staff | levels 5 and 6 | Helm in the pack, judge at rest. With Helm asked set, the Druid says "I see you've got the helm. Now I need earth, water, wind and fire." |
+| h. The judge killed, the tomb not searched | level 9 | Won in 3 rounds, 52 taken. Number 220 bit 2 set. Journal: open after the lid's picture, finished after mercy and after the judge's death, each with its own line |
+| h. The judge killed by no blow (at 1 hit point, with Acid Arrow's burn put on him in memory) | levels 5 and 6 | "Judge dead" is not set and the Journal stays open. The next search of the tomb sets it, says it is empty, and the Journal finishes |
+| i. Loot | level 9 | The body holds Last Word and Judge's Collar, and T takes them. Cromwell's blow with the staff made its victim save against Bestow Curse (saved) |
+| i. The shop | Gerakis (CHA 14), the pens' defiler | He gives 38,160$ for Last Word and 10,800$ for the collar |
+| j. An old save (made with `origin/obsidian-edition`, the tomb already opened) | levels 5 and 6 | Loads. The next search shows the judge, the lid and the question, then the talk |
+| k. Saved after mercy, loaded | levels 5 and 6 | Seen and spared held, hit points as saved, and the tomb asked "Take the staff, after what you were told?" |
+
+**What the judge did**, counted from each fight's dice log (the first return fight's log was lost when that game was started again; its last
+two rounds were read from the screen output):
+
+| Fight | Powers | Staff: blows, hits | Curse: saves asked, failed |
+|---|---|---|---|
+| a, first (level 7) | Project Force failed (17, needs 16) | 5, 5 | 4, 2 |
+| a, second (level 7) | Life Draining worked, 5 | 4, 4 | 4, 2 |
+| h (level 9) | Mass Domination worked (3, needs 13); Cenna saved | 2, 1 | 1, 0 |
+| f (level 7) | Mass Domination failed twice; Domination worked, Finster saved on a 20 | 2, 2 | 2, 2 |
+| c, second (levels 5 and 6) | Life Draining 2; Domination twice; Project Force 7, which felled Cromwell | 3, 3 | 2, 1 |
+| c, first (levels 5 and 6) | Life Draining, by its effect on him; Mass Domination worked (9, needs 13); **Cromwell failed his save and changed sides** | not counted | not counted |
+
+- The staff does 11 to 16 a blow. The game's score for a power is his CON or WIS less the power's own number: 16, 15, 15 and 13 here, not 15 for all.
+
+**Faults and oddities**
+
+1. **Tab found nobody while the first member was dominated** (mended in the same pull request: `rings.party_side`). Mass Domination put Cromwell (member 0) on the judge's side. Tab then opened the
+   game's menu instead of choosing the judge, who stood beside Cenna. The attack pointer still hit him. `rings.enemies()` counts as foes those on
+   another side than member 0. Checked with the function itself on the records of a
+   finished fight (the test filled in the hit points and the sides): nobody dominated, 9 foes. Member 0 dominated, none. Member 3 dominated, 9.
+2. **The party is paid for its own dominated member.** Balthbeorn's opportunity attack struck the dominated Cromwell (20 damage at 5 hit points:
+   Dead). Balthbeorn, Finster and Cenna got 3,260 each at once, bonus included, within a point of Cromwell's own 23,724 shared out as a foe's are.
+3. **Computer Control stood still once**, in one of three struck-first fights: Cromwell's first turn went on for over two minutes and the game rolled
+   dice without end. Space gave him back, and he had run north with Move 0. Turned on again it stood still again. Q, then E, ended the turn, and the fight went
+   on. Not seen in the two others, so the cause is open.
+4. **The judge was drawn as a solid black shape** once, in the first return fight, for at least a minute and a half to its end. Not seen again in
+   fourteen filmed fights: a count of black points a second shows only the instant in which the game draws a foe black as its turn begins. It
+   probably stuck there. The cause is open.
+5. **The guards stand in the doorway after a flight.** They come up two abreast before a gap two squares wide. The party got past them both times, once with the arrow keys
+   (one free square) and once with a walking click. Not tried: guards on both squares of the gap itself (36 and 37, row 40).
+6. The collar is gold in its note and in the words for the body, but its name reads "Metal Judge's Collar".
+
+**Learned**
+
+- A place for somebody who talks: 6 rows or more under the top of the view, or the talk's box hides him (it covers the top 68 of the 240 rows).
+- `startat.py --run` leaves its triggers round the leader. With a script that places somebody, each later step on one places him again, and turns
+  him friendly again. Run it far from the place of the test, then jump there.
+- `talkpick.py` wants a reply word for word, its last mark too. A script's own award (`mkparty.py` here) stops at 32,767 a step: give more in steps.
+- The Isles' night turns palette numbers 216, 217, 30, 31 and 52 blue and leaves 219 green, so eyes that must glow at night are drawn with 219.
+- `loadsave.sh` on Dark Sun Recompiled loads any quick save copied to `saves/NAME/` as SAVE01.SAV with that game's CHARSAVE.GFF and DARKSAVE.GFF.
+- A play tool of one's own that finds its window by `--class dosbox` misses Dark Sun Recompiled's (`--name Recompiled`), and its picture starts at 5,28.
+- `killfoes.py` leaves the dead standing at 0 hit points, so `gone` never holds after it.
+- The tomb's Look box stays open after its Use and holds up a quick save: Escape did not close it, a click with the eye on bare floor did.
+
+**The last places, played again.** The judge at (36,37) stands in full view under the talk's box, and the guards rise in a ring round the
+court. With the party on his square he takes the nearest free one. Computer Control played every fight:
+
+| Party | Fights | Rounds | Damage taken | Members down |
+|---|---|---|---|---|
+| level 7 | 10, all won | 3 to 8 | 98, 127, 139, 142, 188, 202, 216, 219, 236, 330 | 0 to 3 |
+| level 9, the judge made to use Mass Domination | won | 2 | 97 | 0 |
+| level 7, on Dark Sun Recompiled | won | 4 | 154 | 0 |
+
+**On Dark Sun Recompiled** (its `main` of the day with this build's helper, no change to the program): the tomb, the question, the judge's talk, the guards and the fight
+all came as in DOSBox, and its log names no missing function.
+
+**Not played**: a flight by the real tiller (the leader was moved by `startat.py`, which uses the same kind of trigger), the whole helm quest with its four jars,
+and a party made only of low levels at full strength from the start. Who hits first with a real blow, not an empty bow, was not tried either.
