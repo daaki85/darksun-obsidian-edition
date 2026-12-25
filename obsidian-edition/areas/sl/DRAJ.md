@@ -269,9 +269,9 @@ Lost is the damage taken as a share of the party's hit points.
 | The golem and two Elite Guards | 30% | 28% | 23% |
 | The last patrol | 9% | 10% | 14% |
 | Ydris's men | 16% | | |
-| The two braxat ([the log](../../../playtest/logs/2026-12-25-draj-braxat.md)) | 17% to 26%, once 40% | 18% | 7% to 19% |
+| The two braxat ([the log](../../../playtest/logs/2026-12-25-draj-braxat.md)) | 17% to 26%, twice about 40% | 18% | 7% to 19% |
 
-The braxat are meant for a party of four that has won the war. In nine such fights, of 3 to 6 rounds, one party member fell once. Two
+The braxat are meant for a party of four that has won the war. In eleven such fights, of 3 to 6 rounds, one party member fell once. Two
 people of the first party beat them too, in 10 rounds, with a sixth of their hit points left.
 
 The guards of the city and the villa are 4th to 7th level, as the books have them, and cost such a party next to nothing.

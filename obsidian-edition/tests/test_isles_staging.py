@@ -500,7 +500,9 @@ class ArenaBox(unittest.TestCase):
         islesart.place(chunks, "sl", "papan-box", 1, 1, 42)
         ours, down = struct.unpack_from("<hh", chunks["OJFF", 1], 2)
         width, height, papan = art.decode_frame(chunks["BMP ", 1])
-        left, top = (x + 15 - ours) - (x - dx), (y + 1 - down) - (y - dy)  # her corner in his picture
+        layout = json.loads((MOD / "areas/sl/draj-arena.json").read_bytes())
+        (her_x, her_y, _), = (actor["at"] for actor in layout["actors"] if "papan-box" in str(actor["at"][2]))
+        left, top = (her_x - ours) - (x - dx), (her_y - down) - (y - dy)  # her corner in his picture
         self.assertEqual(top + height, 42)  # The rim's first row is hers no more than his.
         for row in range(21, 42):
             dark = {254} if row < 27 else {80, 81, 82}
