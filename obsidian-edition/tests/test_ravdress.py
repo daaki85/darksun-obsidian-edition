@@ -343,13 +343,15 @@ class WornTests(unittest.TestCase):
             def _worn(self, member):
                 return [(0, item(700, 97, game.EQUIP_SLOTS.index("right hand"), 2), b""),
                         (1, item(701, 31, game.EQUIP_SLOTS.index("chest"), 0), b""),
-                        (2, item(702, 9999, game.EQUIP_SLOTS.index("head"), 0), b"")]
+                        (2, item(702, 9999, game.EQUIP_SLOTS.index("head"), 0), b""),
+                        (3, item(703, 1, game.EQUIP_SLOTS.index("left hand"), 0), b"")]
         ravlog.apply_layout()
         try:
-            gear, armour = ravdress.worn(GD(), 0, {97: (47, 4), 31: (57, 4)}, objects)
+            gear, armour = ravdress.worn(GD(), 0, {97: (47, 4), 31: (57, 4), 91: (16, 1)}, objects,
+                                         {"703": dict(name="Braxat Shield", worn=None, base=91, slot=10, shell=True)})
         finally:
             ravlog.restore_layout()
-        self.assertEqual(gear, {"right": (47, 4, sg.MAGIC, sg.GREEN_GLOW)})
+        self.assertEqual(gear, {"right": (47, 4, sg.MAGIC, sg.GREEN_GLOW), "left": (16, sg.SHELL)})  # (bone by its rules)
         self.assertEqual(armour, (57,))
 
 

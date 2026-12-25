@@ -26,9 +26,10 @@ have walk and combat banks for these pieces, all but the javelin.
 * Draj's own: `moonlight` is a sword of black glass with one bright edge and a crescent guard, `stoneheart` the
   `golem-heart` (black stone, lit red inside) on a bone haft, `jaguar-helm` a white jaguar's head with green eyes, and
   `moonscale-chest`, `-arms` and `-legs` rows of white bone scale with dark rows between.
-* `braxat-shield` is one plate of a braxat's shell: dusky ribs worn pale at the lit edge, four horn knobs, a rim of dark leather
-  with its stitches and four green glints. In a hand it is the figures' round shield in its item's material (`spriteshields.py`),
-  so give it wood's: bone's is ivory, leather's redder.
+* `braxat-shield` is a pointed shield cut from a braxat's shell, in the figure's own colours: three plates, two bowed and broken
+  seams, a dark rim, two spikes at each side and one glint at the upper left. On an arm it is the figures' round shield in those
+  colours, a dark rim, lit at the upper left and one bright pixel, its seams seen only from behind, in both games, whatever its
+  item's material (`areaitems.SHELLS`, `spritegear.SHELL`).
 * Codex drew these but the maca and the shield; `../../item-icons` holds its drawings of older items.
 
 The thri-kreen has no class outfit. Its two weapon banks live under
