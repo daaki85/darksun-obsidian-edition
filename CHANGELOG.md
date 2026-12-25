@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**The ADD list shows who you are adding** (both games, branch `claude/add-list-card`)
+
+- **New**: VIEW CHARACTER's ADD listed names alone, so two characters of one name looked the same. A card beside the
+  list now shows the chosen one: painting, sex, race, classes and levels, scores, HP and PSI (`addlist.py`, LIST_CARD).
+- **Changed**: the list's buttons are in a row under it, and a name too long for its row is cut.
+
 **Check area finds the sixth question in any order** (area editor, both games, branch `claude/talk-check-order`, issue #1596)
 
 - With two answers that never show together, one a way out and one a question, the warning about more than five replies

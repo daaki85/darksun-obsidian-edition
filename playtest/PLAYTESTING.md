@@ -1597,9 +1597,10 @@ to check the clear approach to the seat.
   of it, at the slot + (46,5) and + (46,14) (the second slot's, 120,52: NEW/EDIT 165,57, ADD/DROP
   165,66; the fourth's, 120,110: 166,117 and 166,125); DROP asks YES (the first row); the last
   member can't be dropped ("LAST ONE: CAN'T DROP", OKAY). ADD (112,66 from the first slot) lists
-  the roster (rows y 45 + 11n, scroll with the arrow at 219,146; the game's five first, Garn,
+  the roster (rows y 45 + 11n, x under 130, scroll with the arrows at 104,163 and 123,163; the game's five first, Garn,
   Aticus, Seneca, Deestan, Shandra, then the made ones, not always newest last: read the shot), a
-  name, then ADD (252,46); EXIT (252,66). A dropped character's record stays in memory
+  name (its card beside the list), then ADD (70,165); EXIT (155,163); DELETE (250,163) asks first.
+  The same places in the sequel, its creation menu's VIEW CHARACTER 160,92 (logs/2026-12-25-add-list-card.md). A dropped character's record stays in memory
   (`sheetinfo.py` still lists it).
 - **The Loader's gear and the roster** (logs/2026-11-15-kit-rebalance-checks.md part 7,
   logs/2026-11-16-roster-gear.md): the roster keeps the character as the game wrote it at DONE, and
