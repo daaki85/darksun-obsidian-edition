@@ -61,7 +61,7 @@ ICONS: Dict[str, int] = {
 # The Grey Isles' and Draj's own items (areaitems.ICONS), drawn from their pictures in art/: their objects are numbered as an
 # installation builds them.
 AREA_ICONS: Dict[str, str] = {
-    "cloak-of-displacement": "displacement-cloak", "ring-of-fire-resistance": "fire-ring",
+    "cloak-of-displacement": "displacement-cloak", "ring-of-fire-resistance": "fire-ring", "last-word": "last-word",
     # Draj's
     "smoking-mirror": "smoking-mirror", "maca": "maca", "cloak-of-the-arachnida": "arachnida-cloak",
     "cloak-of-protection-plus2": "protection-cloak-2", "golems-heart": "golem-heart", "stoneheart": "stoneheart",

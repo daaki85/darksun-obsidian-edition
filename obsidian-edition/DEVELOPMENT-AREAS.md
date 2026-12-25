@@ -919,7 +919,7 @@ of the pictures already use their own palette indices. Dirssa, the three
 merchant family members, the druid and Kivssan have talk portraits.
 `isles.EXTRA_FACES` adds the captain, son, giant chief, elder, ruler and the
 Old Watcher, `isles.MORE_FACES` the salt trader, salt guard, survivor, shaman and relic trader, `isles.DRAJ_FACES` Draj's
-people and `isles.KIND_FACES` the rest of the Isles'.
+people, `isles.KIND_FACES` the rest of the Isles' and `isles.LATE_FACES` those of the two optional fights.
 
 The ruler has a figure of its own. Use `reveal-ruler self` or
 `reveal-ruler groupname` to end a change in that form. An actor's optional
@@ -1278,6 +1278,7 @@ a way out when all answers are conditional.
 | `voice tectuktitlay Visitors! Come in.` | Someone who isn't on the map speaks, under a face of ours (`isles.FACES`) or the game's, by its number: `voice 32`. In JSON `{"voice":{"face":"tectuktitlay","text":"..."}}`. |
 | `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
+| `talk Judge` | In a search: open the talk of the one creature of that group, right after a `spawn` has brought it in. The last instruction too. The group must hold just one creature, and one with a talk. A walked-on trigger can't do it. |
 | `heal 25` | In a talk: take a healer's fee and heal the party. Without the money it takes nothing and says so. |
 | `walk 61 60` | The creature walks to that square. Only in its own talk or scripts. |
 | `if quantity 1011 >= 3` | True when the party carries that many of the item. `count` is for the layout's own counters. |
@@ -1329,6 +1330,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | An `offer` | `give` (a list of 1 to 4 items), `actions` and `else`. |
 | A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `arrive`, `spells`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
+| A `use` | `if` and `unless`, `actions`, `flag`, `closed`, `empty`, `trap`, `pick`, `skill_xp`, `key_xp`, and `again` (`{"actions":[...]}`): what every later search does once the find is made, in place of the closed line. It can't stand beside `empty` or in a `switch` or `door`. It gives no items and does nothing during a fight. JSON only: the editor keeps it when the search is edited. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
 | An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for [one of the Loader's own Shattered Lands types](#the-loaders-own-item-types): `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword`, `bone helm`, `cloak of protection` or `moonlight`. |

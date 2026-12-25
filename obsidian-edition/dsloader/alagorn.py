@@ -331,7 +331,10 @@ ISLES = {
               "templar. How did you get it away from him?"),),
     # (the Smoking Mirror: Draj's emblem, and the coward's reflection that strangles him; the Flowery Wars and their
     # stone-edged clubs: Veiled Alliance pp. 39-41)
-    WEAPONS: (("Smoking Mirror",
+    WEAPONS: (("Last Word",
+               "Last Word was a judge's staff, back before the sorcerer-kings. One tap on the head, and the trial "
+               "was over!"),
+              ("Smoking Mirror",
                "The Smoking Mirror is named for Draj's emblem. They say a coward who looks into one sees a dark "
                "shape. Then it climbs out and strangles him."),
               ("Maca",
@@ -357,7 +360,7 @@ ISLES = {
                "That's a braxat's shell! One of them stopped a trader I knew and asked him the way to a well. Then "
                "it ate his kank."),),
 }
-AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Grey Scale Chest": "25/chest",
+AREA_ITEMS = {"Cloak of Displacement": "21/displacement-cloak", "Last Word": "12/last-word", "Grey Scale Chest": "25/chest",
               "Grey Scale Helm": "25/helm", "Ring of Fire Resistance": "36/fire-ring",
               "Smoking Mirror": "46/smoking-mirror", "Maca": "46/maca",
               "Cloak of Arachnida": "46/arachnida-cloak", "Stoneheart": "46/stoneheart", "Moonlight": "48/moonlight",

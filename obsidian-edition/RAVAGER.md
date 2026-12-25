@@ -81,7 +81,7 @@ turns the mod's into money bags.
   with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic
   items (worn as the sequel's own armour, shields, rings, necklaces and boots are), and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
   The Grey Isles' new items come across under their own names: Grey's Scale's chest and helm as the sequel's
-  metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, and the
+  metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, Last Word with its curse, the Judge's Collar as a necklace, and the
   Isles' quest items as keepsakes. Draj's come across too, with their powers: Moonlight (stronger at night in the sequel as well, and
   as good a light), Stoneheart, the Smoking Mirror, the Maca, Moonscale's three pieces, the Jaguar Helm, the Braxat Shield, the Cloak of Arachnida, the
   Cloak of Protection +2 and Kalkin's Necklace; the Golem's Heart is a keepsake there. A name keeps up to about 18 letters, what the sequel's item box has room for.

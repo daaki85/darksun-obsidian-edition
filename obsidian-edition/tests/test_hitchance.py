@@ -342,6 +342,23 @@ class PredictTests(unittest.TestCase):
 
 
 class EnemiesTests(unittest.TestCase):
+    def test_the_first_member_dominated(self):
+        """A member under Domination stands on the foes' side, 2. When it is the first one, Tab still finds the foes (the
+        judge of the cursed ruins, 2026-12-25): the party's side is the next member's, or 1 with all of them taken."""
+        from dsloader import rings
+        log = fight()
+        log.game.in_combat = lambda: True
+        mem = log.guest.mem
+        struct.pack_into("<h", mem, CREATURES + STALKER * game.CREATURE_SIZE, 30)  # (its HP)
+        mem[CREATURES + STALKER * game.CREATURE_SIZE + game.CREATURE_SIDE] = rings.SIDE_FOES
+        mem[CREATURES + game.CREATURE_SIZE:CREATURES + 2 * game.CREATURE_SIZE] = mem[CREATURES:CREATURES + game.CREATURE_SIZE]
+        for first, second, ours in ((1, 1, 1), (2, 1, 1), (1, 2, 1), (2, 2, 1), (4, 4, 4)):
+            for member, value in enumerate((first, second)):
+                mem[CREATURES + member * game.CREATURE_SIZE + game.CREATURE_SIDE] = value
+            with self.subTest(first=first, second=second):
+                self.assertEqual(rings.party_side(log.game), ours)
+                self.assertEqual(rings.enemies(log.game), [FOE])
+
     def test_the_sequels_sides(self):
         """Shattered Lands': another side than the leader's, not the neutral 4. Wake of the Ravager's
         (rings.HOSTILE_SIDES, ravlog's 0F80h): the sides whose bit is in the mask, 7-11 (the Draxans' 7),

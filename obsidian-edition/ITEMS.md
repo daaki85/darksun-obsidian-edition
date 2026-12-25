@@ -95,6 +95,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/lotulis-plus1.png) | Stone | ***Lotulis +1*** | +1 (Wake of the Ravager's kind); a specialist strikes a second foe ([two-headed weapons](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal)) | under the broken jars by the wrecked skimmer on the Grey Isles' **Cliff**, on a dead crewman |
 | ![](docs/items/gutterknot.png) | Wooden | ***Gutterknot*** | a club +1 (the game has no magic club) | carried by **Churrr** in the warrens; a thief can lift it (200 XP, once a game) |
 | ![](docs/items/maca.png) | Wooden | ***Maca*** | a club +2, edged with obsidian blades | sold by the **Obsidian Smith** in the market of Draj |
+| ![](docs/items/last-word.png) | Wooden | ***Last Word*** | a quarterstaff +3 (1d6+3) that casts Bestow Curse on whoever it hits (a save stops it) | carried by the **Meorty**, a dead judge under the small man in the tomb of the Grey Isles' **ruins of the curse**: search the tomb again once the helm is out. The fight is optional, and hard |
 | ![](docs/items/quarterstaff-plus2.png) | Wooden | Quarterstaff +2 | +2 | Maris |
 | ![](docs/items/balks-staff.png) | Wooden | Balk's Staff | +1, Slow | Balkazar |
 | ![](docs/items/parting-staff.png) | Wooden | Parting Staff | +1 | hidden in a sewer hole in the Tari's warrens, the high warren elders' treasure (the Skull Elder objects if he sees it taken) |
@@ -141,7 +142,7 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | Axe | ***Glasshewer*** +2, ***Drakejaw*** +1, Soulcrusher +1, Axe +1 |
 | Great axe | Great Axe +3, ***Headsman*** +2 |
 | Pick | ***Deepbiter*** +1 |
-| Quarterstaff | Quarterstaff +2, Balk's Staff +1, Parting Staff +1 |
+| Quarterstaff | ***Last Word*** +3, Quarterstaff +2, Balk's Staff +1, Parting Staff +1 |
 | Polearm | ***Linebreaker*** +2, Polearm +1, ***Thornwall*** +1 |
 | Gythka | Gythka +3, ***Gythka +2***, ***Kreenfang*** +1 |
 | Cahulaks | ***Ironwhirl*** +2, ***Cahulaks +2***, ***Emberlash*** +1, ***Cahulaks +1*** |
@@ -170,12 +171,12 @@ items](PLAYER-GUIDE.md#new-items) says what they are).
 | Gladiator | every one | **Twin-blade:** none of the two-handed ones (great axes, gythkas, polearms, quarterstaffs, two-handed swords, lotulises, double spears, trikals, bows, staff sling), but the cahulaks, a blade in each hand. **Brute:** in melee only Great Axe +3, Headsman\*, the gythkas, the polearms, the quarterstaffs and Wake of the Ravager's two-handed swords, lotulises, double spears and trikals (not the cahulaks); any missile weapon |
 | Ranger | every one but the double spears and trikals (gladiators' alone) | **Seeker:** only its sphere's, bows too: air, the daggers, the cahulaks, bows, slings, Windlash\*, the chatkchas, Javelin\* +1, Darts\* +1; earth, the metal, obsidian, stone and wooden ones (wooden bows; no bone, no slings); fire, the obsidian ones alone (no bow); water, the bone and wooden ones. It has no ranger's expertise with the bow either, unless the bow is its weapon spec |
 | Thief | every one but the double spears, trikals and Javelin\* +1 | **Shinobi:** only Greenbright\*, Searing Blade\*, Shadowseeker\*, Mindshard\*, Stillwater\*, Dag's Dagger, Smoking Mirror\*, Terror Blade, Galefang\*, Nightsliver\*, Hayneedle\*, the quarterstaffs, bows, slings, Windlash\*, the chatkchas and Darts\* +1 |
-| Preserver | Hornblade +1 (a bone long sword the game lets preservers use), Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Quarterstaff +2, Balk's Staff +1, Parting Staff +1, Sling +2, Sling +1, Windlash\* +1, Darts\* +1 | **Battle Mage:** also those of its chosen weapon spec |
+| Preserver | Hornblade +1 (a bone long sword the game lets preservers use), Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Last Word\* +3, Quarterstaff +2, Balk's Staff +1, Parting Staff +1, Sling +2, Sling +1, Windlash\* +1, Darts\* +1 | **Battle Mage:** also those of its chosen weapon spec |
 | Cleric of air | every dagger (Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1), Bow +2, Phrain's Bow +1, Dunesong\* +1, Sling +2, Sling +1, Windlash\* +1, Skycutter\* +2, Chatkcha +1, Ironwhirl\* +2, Cahulaks +2\*, Emberlash\* +1, Cahulaks +1\*, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
-| Cleric of earth | Dragonsbane +4, Moonlight\* +2, El's Drinker +2, Dark Flame +2, Bloodwrath +1, Greenbright\* +2, Searing Blade\* +2, Shadowseeker\* +1, Mindshard\* +1, Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Glasshewer\* +2, Soulcrusher +1, Axe +1, Great Axe +3, Headsman\* +2, Linebreaker\* +2, Stoneheart\* +4, Blackmace +1, the three quarterstaffs, Maca\* +2, Gutterknot\* +1, Deepbiter\* +1, Ironwhirl\* +2, Emberlash\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Great Sword\* +3, Great Sword\* +2, Lotulis\* +2, Lotulis\* +1, Obsidian Lotulis\* +1, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
+| Cleric of earth | Dragonsbane +4, Moonlight\* +2, El's Drinker +2, Dark Flame +2, Bloodwrath +1, Greenbright\* +2, Searing Blade\* +2, Shadowseeker\* +1, Mindshard\* +1, Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Glasshewer\* +2, Soulcrusher +1, Axe +1, Great Axe +3, Headsman\* +2, Linebreaker\* +2, Stoneheart\* +4, Blackmace +1, the four quarterstaffs, Maca\* +2, Gutterknot\* +1, Deepbiter\* +1, Ironwhirl\* +2, Emberlash\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Great Sword\* +3, Great Sword\* +2, Lotulis\* +2, Lotulis\* +1, Obsidian Lotulis\* +1, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
 | Cleric of fire | Moonlight\* +2, Dark Flame +2, Bloodwrath +1, Searing Blade\* +2, Mindshard\* +1, Smoking Mirror\* +3, Nightsliver\* +2, Glasshewer\* +2, Stoneheart\* +4, Blackmace +1, Emberlash\* +1, Skycutter\* +2, Chatkcha +1, Obsidian Lotulis\* +1, Javelin\* +1 (not the obsidian Terror Blade: the game's own lists keep it from fire clerics) | **Elementalist:** its second sphere's too |
-| Cleric of water | Stillwater\* +1, Hayneedle\* +1, Drakejaw\* +1, Gythka +3, Gythka +2\*, Kreenfang\* +1, Polearm +1, Thornwall\* +1, Mace +2, the three quarterstaffs, Maca\* +2, Gutterknot\* +1, Cahulaks +2\*, Cahulaks +1\*, Bow +2, Phrain's Bow +1, Dunesong\* +1, Bone Great Sword\* +1, Darts\* +1 (not the bone Swiftbite, Draketooth or Hornblade: the game's own lists keep them from water clerics) | **Elementalist:** its second sphere's too |
-| Druid | every one but Great Axe +3, Headsman\*, the great swords, double spears and trikals | **Grove Warden:** only those its sphere allows, as a cleric of that sphere. **Lifebinder:** only Stoneheart\* +4, Mace +2, Blackmace +1, the three quarterstaffs, Maca\* +2, Gutterknot\* +1, the slings and Windlash\* |
+| Cleric of water | Stillwater\* +1, Hayneedle\* +1, Drakejaw\* +1, Gythka +3, Gythka +2\*, Kreenfang\* +1, Polearm +1, Thornwall\* +1, Mace +2, the four quarterstaffs, Maca\* +2, Gutterknot\* +1, Cahulaks +2\*, Cahulaks +1\*, Bow +2, Phrain's Bow +1, Dunesong\* +1, Bone Great Sword\* +1, Darts\* +1 (not the bone Swiftbite, Draketooth or Hornblade: the game's own lists keep them from water clerics) | **Elementalist:** its second sphere's too |
+| Druid | every one but Great Axe +3, Headsman\*, the great swords, double spears and trikals | **Grove Warden:** only those its sphere allows, as a cleric of that sphere. **Lifebinder:** only Stoneheart\* +4, Mace +2, Blackmace +1, the four quarterstaffs, Maca\* +2, Gutterknot\* +1, the slings and Windlash\* |
 | Psionicist | Searing Blade\* +2, Mindshard\* +1, Stillwater\* +1, Dag's Dagger +3, Smoking Mirror\* +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Maca\* +2, Gutterknot\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Darts\* +1; with a fighter, gladiator, ranger or thief class, also the metal short swords Greenbright\* +2 and Shadowseeker\* +1 (the game's lists give no psionicist a metal sword), Stoneheart\* +4, Mace +2, Blackmace +1, Sling +2 and Sling +1, its other class's lists allowing them; with a cleric class, only those its sphere allows too, and its cleric's list adds some (Greenbright\* and Shadowseeker\* with earth, Stoneheart\* and Blackmace +1 with earth or fire, Mace +2 with water, the slings with air) (the Searing Blade and Mindshard with fire or earth, Stillwater with water) | — |
 | Cleric with a fighter class | its sphere's, as a cleric of that sphere, and those the game's lists keep from that sphere's clerics alone (the Terror Blade with fire; Swiftbite, Draketooth and Hornblade with water) | **Battle Dancer** (an elf cleric/fighter): only the long swords and bows, whatever its sphere: Dragonsbane +4, Moonlight\* +2, Swiftbite +2, El's Drinker +2, Dark Flame +2, Draketooth +1, Hornblade +1, Bloodwrath +1, Bow +2, Phrain's Bow +1, Dunesong\* +1 |
 
@@ -260,6 +261,7 @@ Worn in a hand, in this game.
 | ![](docs/items/obsidian-necklace.png) | Neck | Obsidian Necklace | Disintegrate, cast from the USE screen (7 charges) | the Troop Leader |
 | ![](docs/items/iron-necklace.png) | Neck | Iron Necklace | Fireball, cast from the USE screen (12 charges) | the Hermit |
 | ![](docs/items/golden-torque.png) | Neck | Golden Torque | none in the data (no spell or plus): metal, so the Wand of Metal Detection points to whoever carries it; Alagorn's story says its wearer takes on its maker's morals | — (no script gives it) |
+| ![](docs/items/golden-torque.png) | Neck | ***Judge's Collar*** | no magic: a broad gold collar, worth 18,000 ceramic pieces. It is metal, so the Wand of Metal Detection points to whoever carries it | carried by the **Meorty** with Last Word |
 | ![](docs/items/light-of-dawn.png) | Finger | Light of Dawn | Dismissal, cast from the USE screen (no charges in its data); on a finger it shines blue-white, as far as a lantern ([carried lights](#carried-lights)) | on the ground, in Balkazar's region |
 | ![](docs/items/steadfast-ring.png) | Finger | Steadfast Ring | CON +3 | Laussa's gift, once the party has found her a new tribe (Ssovan's) and isn't greedy: she gives it in the Nazca Lines, after moving there |
 | ![](docs/items/ring-of-insight.png) | Finger | Ring of Insight | WIS +2 | the spirit Tanelyv's gift in the Wyrm Temple, once the Blind One and the slaves he offered to heal are healed (or with his armour, if Balkazar dies first) |
@@ -519,7 +521,7 @@ dearest, the Wand of Missiles, is 65,000):
 | Magic melee weapons, and Dunesong | 20,800 a plus (41,600 for a +2; a +1 with a spell 22,000, the Searing Blade, +2 with one, 42,800; the game's Bow +2 is 50,800) |
 | Cahulaks +1 (Arant's) | 11,600 (the game's Cahulaks +1's) |
 | Cahulaks +2 | 32,400 (the Cahulaks +1's, and 20,800 for the plus more) |
-| Smoking Mirror | 63,600 (a +3, and its spell) |
+| Smoking Mirror, Last Word | 63,600 (a +3, and its spell) |
 | Moonlight | 62,400 (a +3's) |
 | Stoneheart | 65,000 |
 | Windlash, Javelin +1, Darts +1 | 2,800 (as the game's Sling +1; the sequel's Darts +1 2,000) |
@@ -560,6 +562,7 @@ dearest, the Wand of Missiles, is 65,000):
 | Manual of Quickness in Action | 50,000 |
 | Ring of Fire Resistance | 15,000 |
 | Kalkin's Necklace | 30,000 |
+| Judge's Collar | 18,000 (its gold: it has no magic) |
 
 ![The Tome of Understanding's box in the game: a night-steel book with a fiery emblem, 43500, Tome/Understand, and the icon to click](docs/tome.png)
 
@@ -651,12 +654,12 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 The [item tables](#every-magic-item) show each magic item's inventory icon. Many adapt the
 plain item's picture. The named weapons, shields and each tier of Bracers of Defense are
-drawn pixel by pixel (Codex drew the named weapons, the worn items and the bracers). Each shimmers in its story colour as the game cycles its palette. No glow
+drawn pixel by pixel (Codex drew the named weapons, the worn items and the bracers; Claude drew Last Word). Each shimmers in its story colour as the game cycles its palette. No glow
 covers more than about 15% of an icon (a small one keeps at least four pixels): where a whole blade or head would glow, sparks run along it.
 
 Bloodwrath is the original game's fire example. In the mod, the Searing Blade, Emberlash,
 Nightsliver, Drakejaw, Headsman, the Obsidian Lotulis +1 and the Drake Armor also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
-the Boots of Speed, the Sling +1, Greenbright and Ironbulwark (both of the Green Age's iron) shine green. Silk Armor, the Living Cloak
+the Boots of Speed, the Sling +1, Greenbright, Ironbulwark and Last Word (all three from the Green Age) shine green. Silk Armor, the Living Cloak
 and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
 Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
 arena's Ring of Protection +1, Stillwater, Hayneedle, the Cloak of Displacement and the Manual of Quickness in Action use water blue. The Ring of Fire Resistance's stone burns with fire. Windlash, Galefang
@@ -820,4 +823,5 @@ slings and bows never are:
 | Wooden +1: Parting Staff, ***Gutterknot***, ***Double Spear +1***, ***Trikal +1*** | 70% | 70% (needs 7) |
 | Wooden +1 with a power: Balk's Staff | 70% | 75% (needs 6) |
 | Wooden +2: Quarterstaff +2, ***Maca***, ***Double Spear +2***, ***Trikal +2*** | 75% | 75% (needs 6) |
+| Wooden +3 with a power: ***Last Word*** (Bestow Curse) | 80% | 85% (needs 4) |
 | Leather gloves with a power: Chameleon Gloves, Quicksilver Glove | 65% | 65% (the game's: needs 8) |

@@ -899,7 +899,8 @@ who stands there, the ground and the doors.
   each look (logs/2026-12-21-isles-act-2-pens.md): the builder now plays it once more at the start of the switch's
   script, and only a `toggle` changes the picture. **`startat.py`'s walk triggers stay** on the squares round the
   leader in an area it leaves within the same area: walking over one later runs the newest jump again (the party
-  landed back in the hall from the pens). Jump again rather than walk back across an old start. **Creatures in
+  landed back in the hall from the pens). Jump again rather than walk back across an old start. So do `--run`'s: a
+  script that places somebody places him again, friendly, at each step on one (logs/2026-12-25-judges-court.md): run it far from the test, then jump there. **Creatures in
   straw** (the pens' young): the eye opens their Look box only on a few points; try a grid of points and compare
   each shot with one taken before (the box changes thousands of pixels). A creature with no talk opens INFO from the
   first button. A small switch (the tunnel's lamps) may open

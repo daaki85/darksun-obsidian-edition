@@ -275,6 +275,7 @@ and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darks
 | Figure | Creature | Size | Cahulaks can tangle it | Carries |
 |---|---|---|---|---|
 | ![](docs/creatures/isles/champion-monster.png) | Champion | M | yes | nothing |
+| ![](docs/creatures/isles/court-guard-undead.png) | Court Guard | M | yes | nothing |
 | ![](docs/creatures/isles/dirssa-monster.png) | Dirssa | M | yes | nothing |
 | ![](docs/creatures/isles/doppelganger-monster.png) | Doppelganger (the lantern is the false patriarch's, the ring the false Dirssa's) | L | no: too big | some: Ring of Protection +1, Lantern of Continual Darkness |
 | ![](docs/creatures/isles/dune-reaper-monster.png) | Dune Reaper | L | no: too big | nothing |
@@ -286,6 +287,7 @@ and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darks
 | ![](docs/creatures/isles/giant-herder-monster.png) | Giant Herder | H | no: too big | Guava |
 | ![](docs/creatures/isles/kivssan-undead.png) | Kivssan | M | yes | nothing |
 | ![](docs/creatures/isles/matriarch-monster.png) | Matriarch (her double in the maze) | M | yes | nothing |
+| ![](docs/creatures/isles/meorty-undead.png) | Meorty | M | yes | Last Word +3, Judge's Collar |
 | ![](docs/creatures/isles/old-gardener-undead.png) | Old Gardener | M | yes | nothing; gives: Halfling Bloom |
 | ![](docs/creatures/isles/old-pilot-monster.png) | Old Pilot (his double in the maze) | M | yes | nothing |
 | ![](docs/creatures/isles/old-watcher-undead.png) | Old Watcher | M | yes | nothing |

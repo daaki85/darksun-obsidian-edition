@@ -758,6 +758,12 @@ def spends_fight(node):
     return spends(node, False)
 
 
+def opens_talk(node):
+    """Whether NODE, a search, ends in the talk of somebody else: {"talk": their group}."""
+    return any(isinstance(a, dict) and isinstance(a.get("talk"), str)
+               for part in (node, *branches(node)) for a in part.get("actions", []))
+
+
 def branched(action):
     """The two-way part of ACTION, a when or an offer: "actions" one way, "else" the other. None for any other action."""
     part = (action.get("when") or action.get("offer")) if isinstance(action, dict) else None
@@ -765,7 +771,11 @@ def branched(action):
 
 
 def branches(node):
-    """The when and offer actions nested in NODE's actions, each as a node (its else as one more)."""
+    """The when and offer actions nested in NODE's actions, each as a node (its else as one more), and what a
+    search does the next time ("again")."""
+    if isinstance(node, dict) and isinstance(node.get("again"), dict):
+        yield node["again"]
+        yield from branches(node["again"])
     for action in node.get("actions", []) if isinstance(node, dict) else []:
         branch = branched(action)
         if branch is not None:
@@ -1546,7 +1556,7 @@ class Story:
             elif key == "talk" and value is True and actor in self.talks:
                 command(script, 0x14, 1, self.talks[actor])
             elif key == "talk" and isinstance(value, str):
-                # Somebody else's talk (a stock line, or a trigger, that ends in it): the first of the group who has one.
+                # Somebody else's talk (a search, a trigger or a stock line that ends in it): the first of the group who has one.
                 speaker = next((obj for obj in self.members_of(value) if obj in self.talks), None)
                 if speaker is None:
                     raise ValueError(f"Nobody in {value} has a talk yet. Place them before whoever begins it.")
@@ -1793,7 +1803,7 @@ class Story:
                 self.guarded(script, node, lambda: self.actions(script, node, obj))
             self.register(script, 0x6d, -obj)
             return
-        keys(node, "if unless actions trap pick skill_xp key_xp flag closed empty")
+        keys(node, "if unless actions trap pick skill_xp key_xp flag closed empty again")
         if not node.get("actions"):
             raise ValueError("A searchable object needs a message or loot")
         # XP for a thief's skill goes to the thief alone, never the party (Daaki, 2026-12-21).
@@ -1947,8 +1957,17 @@ class Story:
                     script.when(used, party_share)
         # Its closed line shows whenever there is nothing to do here, before the find and after it
         # (a spent find can have a line of its own).
-        spent = node.get("empty", node.get("closed"))
+        spent, again = node.get("empty", node.get("closed")), node.get("again")
         after = (lambda: self.notice(script, spent)) if spent is not None else None
+        if again is not None:
+            # Something more to do here once the find is made, at every later search.
+            keys(again, "actions")
+            if "empty" in node or not again.get("actions") or any("give" in a for branch in [again, *branches(again)]
+                                                                  for a in branch.get("actions", [])):
+                raise ValueError("Give a later search repeatable actions without loot, in place of an empty line")
+
+            def after():
+                self.out_of_fight(script, lambda: self.actions(script, again, obj))
         script.when(unused, lambda: self.guarded(script, node, success, locked), after)
         self.register(script, 0x6d, -obj)
 
@@ -2620,8 +2639,14 @@ class Story:
         # A search's counter is named by its anchor. Searches sharing an anchor
         # each add their object number, the placement's own key (issue #1176).
         anchors = collections.Counter((x, y) for _, _, x, y, mode, _ in uses if mode == "use")
-        for node, obj, x, y, mode, stock_id in uses:
+        def search(node, obj, x, y, mode, stock_id):
             self.use(node, obj, x, y, mode, stock_id if anchors[x, y] > 1 else None)
+
+        # A search that opens somebody's talk is built after the talks.
+        openers = [use for use in uses if opens_talk(use[0])]
+        for use in uses:
+            if use not in openers:
+                search(*use)
         for encounter in encounters(self.layout):
             self.encounter(encounter, actors)
         for actor, obj in routines:
@@ -2646,6 +2671,8 @@ class Story:
                 script = kalzith._Script()
                 self.actions(script, {"actions": [{"fight": actor.get("group", "self")}]}, obj)
                 self.register(script, 0x1b, -obj, 5)
+        for use in openers:
+            search(*use)
         for trigger in self.layout.get("triggers", []):
             keys(trigger, "rect if unless actions missable")  # (missable: for Check area alone)
             if not trigger.get("actions"):

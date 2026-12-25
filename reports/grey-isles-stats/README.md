@@ -71,10 +71,62 @@ Use the original *Dark Sun Campaign Setting*, Rules Book pp. 49, 73–74 (PDF 51
 
 * B has 25% each for 400–4,000 bits, 100–1,000 ceramics and 10–100 silver, 30% each for 5–50 gold and 1–8 gems, and 10% for magic arms or armour.
 * E has 25% each for 2,000–12,000 bits, 1,000–4,000 ceramics and 300–1,800 silver, 30% for 200–1,200 gold, 15% for 1–12 gems and 25% for three magic items plus a scroll.
+* H has 35% for 1,000–10,000 bits, 30% each for 1,000–6,000 ceramics and 200–1,200 silver, 15% for 20–120 gold, 60% for 3–30 gems and 15% for six magic items.
 * I has 30% for 100–600 silver, 10% for 10–100 gold, 65% for 2–12 gems and 15% for one magic item.
 * J gives 2–12 bits. R gives 2–16 silver, 10–40 gold and 3–18 gems. S gives 1–8 potions. V gives two magic items.
 
 Do not attach a whole lair's treasure to every copy of an actor. Place the results on fought foes, in accessible chests or in usable shops. Keep friendly costume items out of loot. For coins use a one-time reward tied to the encounter.
+
+## The judge's court in the ruins
+
+The optional fight in the tomb of the ruins (area 12, [Shattered Lands only](../../obsidian-edition/areas/sl/README.md#handoff-squares)).
+Added 2026-12-25. Both sheets are in `dsloader/islesrules.py`.
+
+| Placement | Source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
+|---|---|---|---|---|
+| The judge (`MEORTY`) at (36,37), one | *Terrors Beyond Tyr*, Meorty, pp. 70–71 (PDF 71–72) | 15 / 94 / 0 / 6 · 2×1d6 · 30,000 | 12 / M / 25% / 80 | 4/6/5/4/7 |
+| Court Guard (`COURT_GUARD`), eight | *Terrors Beyond Tyr*, Zombie, Thinking, p. 127 (PDF 128) | 5 / 28 / 6 / 15 · 2×1d6 · 420 each | 12 / M / 0 / 0 | 11/13/12/13/14 |
+
+**The judge.** The entry gives a meorty its levels from life, 10 HD at least. His 15 HD, 94 HP and THAC0 6 are those of the
+entry's own example, a law-keeper who was a 15th-level fighter. Her AC 2 and MR 15% come from her gear and herself. He takes the
+entry's AC 0 and 25%. XP is the entry's line: 20,000 and 2,000 for each HD over 10, so 30,000. Warrior saves at level 15.
+
+* STR. The entry's fists do 1d6+6, which is STR 18/00 (+3 to hit, +6 damage). The game has no 18/00. He has 19, which is +3 and +7 there.
+* His blows are the staff's: 1d6, +3 for the staff and +7 for STR, two a round. THAC0 6 is before both bonuses.
+* Psionics. The entry has one power score, 15, and 80 PSP. The game works a score out for each power from CON or WIS. CON 18
+  and WIS 19 give 15 for Domination, Life Draining and Detonate, 16 for Project Force and 13 for Mass Domination.
+* His powers are Shattered Lands' set 5: Mass Domination, Life Draining, Detonate, Domination and Project Force. The entry has the
+  first two and Domination. It has no Detonate and no Project Force. No set has just the three.
+* Defences. [Kind 8](../round-7-records.md#special-properties) lets only weapons of +1 or better hurt him. Race 9, undead, keeps off poison, level drain, charms, holds
+  and spells on the mind.
+* Open: exact immunity to cold, electricity, polymorph, enfeeblement and death magic, blows from creatures of more than 6 HD
+  that need no magic weapon, teleporting, and the rest of the printed 6 sciences and 17 devotions.
+* The entry's control of ancient undead, as a 15th-level cleric, is the scene's: the guards rise when he calls them. He has no
+  turning or commanding of his own in the fight.
+* The game's rules for the staff are in [Items](../../obsidian-edition/ITEMS.md#weapons). It is ours. The entry says only that a meorty keeps the weapon it had in life.
+
+**The guards.** Eight dead soldiers with the least the entry allows: 5+6 HD (22 for five average d8s, and 6), THAC0 15, AC 6. XP is 420, with
+nothing added for HD over 5. Warrior saves at level 5. The entry has such a zombie
+alone, but a meorty's tomb is full of lesser undead. The number is ours.
+
+* STR 18/76 (+2 to hit, +4 damage) is the game's plain 18 for damage. Two fists of 1d6+4 match the entry's 5 to 10.
+* Race 9 gives the immunity to poison, charms, holds and spells on the mind. Any weapon hurts them, as in the entry.
+* Defences. Kind 19 halves fire, as in the entry.
+* Open: the disease from a bite, half damage from electricity and magic missiles, immunity to cold and death magic, and the
+  harm from holy water. A creature has one kind. Kind 40 brings disease on one hit in
+  20, which the entry gives to the bite, not to the fists.
+
+**Treasure.** B, E and H, rolled once for the lair. No column gave a magic item.
+
+| Type | Rolled | In ceramic pieces |
+|---|---|---:|
+| B | 43 silver, 5 gems worth 1,605 | 2,035 |
+| E | 2,725 ceramic, 4 gems worth 5,250 | 7,975 |
+| H | 3,248 ceramic, 17 gems worth 4,800 | 8,048 |
+| Together | | 18,058 |
+
+The scene has no hoard to search. The Judge's Collar stands for all of it, a piece of old jewelry worth 18,000 ceramic. Last Word comes on
+top, as the weapon he kept. Its price of 63,600 is the mod's rule: 20,800 for each plus and 1,200 for the spell. The guards have nothing.
 
 ## Act 1 on the SL shore
 

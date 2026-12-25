@@ -20,7 +20,8 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
    reactions to them (in the arena, none of the Announcer's lines about the kills). It is only for
    fights no story depends on, and the fight still needs its turn ended. To kill one foe in memory
    by name where the story doesn't matter: `aging.kill` (never save). `killfoes.py` kills friendly
-   people and those the scripts wait on too (2026-12-22: [the maze](logs/2026-12-22-isles-helm-and-talks.md)). With the party
+   people and those the scripts wait on too (2026-12-22: [the maze](logs/2026-12-22-isles-helm-and-talks.md)). It leaves the
+   dead standing at 0 hit points, so a layout's `gone` never holds after it ([the judge](logs/2026-12-25-judges-court.md)). With the party
    stacked on one square `passn.sh` may not find the figure, and its E then opens the Effects screen:
    Escape, walk the member off until its Move is 0, click its figure and press E in the END menu.
 3. **The arena sends waves.** After one fight ends, messages, then another fight: run

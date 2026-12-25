@@ -109,12 +109,12 @@ head. The number before the slash is the body's walking picture, the one after i
 | --- | --- |
 | 280 / 281, ssurran | `warrior`, `female`, `dirssa`, `chief`, `shaman`, `young`, `kivssan`, `silt-runner`, `silt-spearman`, `silt-leader` |
 | 1563 / 1564, robed man | `patriarch`, `tlotipec` |
-| 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali` |
+| 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali`, `meorty` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
 | 1669 / 1670, man in a tunic | `guard`, `cell-guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
 | 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin`, `kalkin-unarmed` |
 | 154 / 155, robed woman | `watcher`, `tionaca` |
-| 2329 / 2330, bare man | `doppelganger`, `cocoton` |
+| 2329 / 2330, bare man | `doppelganger`, `cocoton`, `court-guard` |
 | 48 / 49, Blind One | `ruler` |
 | Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
 | 563 / 564, bald man with an axe | `salt-guard` |
@@ -185,7 +185,16 @@ the same in every frame. The heads are drawn by hand, with five horn knobs and e
 The spiked club is one shape, turned whole, with the fingers closed round the grip on the side you see. Standing it is 52 or
 53 pixels high and 49 to 52 wide with the club; no frame passes 62 by 63. Fallen, it lies face down with the shell up and the
 club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
-(`islesrules.BRAXAT`), and `talk.png` is its own face, last in `isles.FACES`.
+(`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
+
+`meorty` and `court-guard` are the dead of the ruins' court, drawn by Claude (2026-12-25), with the judge's portrait
+(`meorty/talk.png`). The judge wears a long robe of moldy green that goes to brown rot in the folds and at the hem, a wrapped head, a
+gold collar and a wooden staff. The guard has an old bronze cap, what is left of a breastplate and shoulder piece, and a tunic in
+the same green. His hands are empty, as he fights with his fists. The folds of the robe are the robed woman's and the feet are
+those of the slim woman (384 / 385), who walks on the same skeleton. The guard's arms and legs take their light from the bare man
+and the man in a tunic (1669 / 1670). Their eyes are color 219, which stays bright green at night. Colors 30, 31, 52, 216 and 217 are left
+out, as midnight turns them bright blue. The records are Shattered Lands' 114 and 266 and Wake's 432, and neither has pictures in `wr`: Wake
+takes these.
 
 Where a body of the game's own lies under a figure, each pixel takes its light from the same pixel of that body
 and its colour from the figure's own cloth, skin or scale. That brings back the game's near-black folds and
