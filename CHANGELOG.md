@@ -59,11 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Three small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646 and #1647)
+**Four small Loader fixes** (both games, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
 - **Fixed**: Dark Sun Recompiled is found beside the mod in a folder with brackets in its name, such as `Dark Sun [GOG]`.
 - **Fixed**: a freeze report names the helper's second block of code as `DSCLOG's tail` (`DSCLOG2's tail` in Wake), not as the game's.
 - **Fixed**: a thief's fast talk is colored in the dice log as other rolls are, good or bad.
+- **Fixed**: the area editor, saving the other game's folder, can no longer put back an older setting over one the Loader has just saved.
 
 **Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
