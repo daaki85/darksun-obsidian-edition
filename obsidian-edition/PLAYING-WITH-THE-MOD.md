@@ -70,7 +70,7 @@ start, shows the ones past it when clicked.
 
 ![The Journal's quests in Shattered Lands: one open and eleven finished in a list on the left parchment, and on the right The guards' crate, in the slave pens, with what Semyon saw.](docs/game-journal-quests.png)
 
-![The Journal's talks in Wake of the Ravager: Arslan in the list under 15 Octavus and Tyr, and on the right his portrait, his question about the Veiled Alliance, the party's answer in green and what he wants done.](docs/game-journal-talks.png)
+![The Journal's talks in Wake of the Ravager: the Beggar in the list under 15 Octavus and Tyr, and on the right his portrait, his plea for money, the party's questions in green and the gossip he has heard.](docs/game-journal-talks.png)
 
 It is the same journal as the Loader's [Journal tab](LOADER.md#the-journal-tab), which also has the rewards
 and messages, a search and the journals of your other games. With **Keep a journal** switched off there, the

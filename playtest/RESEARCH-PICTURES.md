@@ -408,6 +408,11 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   `docs/world-map-ravager.png`, 2026-12-25): `pens-after-scar`, then `startat.py` through areas 38, 7, 8, 14h, 0Bh, 0Ah
   (each visit puts its place on the map); `ravager-roost`, then areas 1, 37h and `0x3F 63 14 --long 13=14000`. The dice log
   is `pagedice.py`, and `echo map > $WORK/page` opens it. Grabbed and cut as the calendar above.
+  When only the stone or the parchment changes, draw these, the calendar's and Keys again from the pages' own code
+  (`worldmapscreen.WorldMap(...).page(n)`, `calendarboard.Board(...).page(n)`, `keysscreen.Keys(...).rows`), after checking
+  that the old code gives the committed picture exactly.
+- **A page open over the game suspends DOSBox** while it shows: close it before stopping the dice log, or the game stays
+  frozen until `kill -CONT PID`. `shot.sh` takes the first DOSBox window, so stop any other game first.
 - **The Loader's own window for a screenshot** (`docs/dicelog.png`): the container's Python has no
   tkinter; `apt-get install -y python3-tk` gives it to `/usr/bin/python3.12`, which runs
   `python3.12 -m dsloader view` from `obsidian-edition/`. Stop start.sh's text dice log first (by
