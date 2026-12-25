@@ -540,7 +540,8 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   (walk-in strips), out of a fight: the night's people come and the day's go. FLAG, a free bit, keeps which half
   of the day the map was last rolled for (arrival sets it); NIGHT is the test, a flag or `{"hour":[18,6]}`. Put
   the lanes where the party passes but none of those people can be seen from them (12 squares across or 9 down,
-  `tests/test_dusk.py`), and apart from other triggers. The tribe's village and Draj's market have them (Codex's
+  `areacheck.lane_faults`, which **Check area** and `tests/test_dusk.py` go by), and apart from other triggers. The editor's
+  page for it is **Nightfall**. The tribe's village and Draj's market have them (Codex's
   issue 1512). Someone killed comes back at the next turn of the day, as on the next visit.
   Each one who comes gets their `sight` order again (and a hostile one theirs to fight), since an order given while they were
   away is lost.
@@ -1394,12 +1395,12 @@ and offers his goods as another answer (his talk is cut short here):
   else's line must have its words.
 - The first line has a test and `goods` has none, so a party without the heart starts at `goods` and gets the shop at
   once, as with any other merchant.
-- A talk that never uses `shop` leaves the party no way to buy, and nothing warns about it.
+- A talk that never uses `shop` leaves the party no way to buy. **Check area** warns about it.
 - `shop` is refused for anyone who isn't a merchant and in a trigger, a Search or a lever. Keep it out of the
   merchant's `sight` too, and out of a talk that `sight` opens: the command opens the shop of the one spoken to, and at
   a first sight the game puts whoever was seen in that place.
-- The editor's **Merchant** page has the goods and the prices alone. Write the `talk` and the `face` in the layout's
-  file. The page keeps them as they are.
+- The editor's **Merchant** page has the goods, the prices and the `face`. **Talk before the shop** there opens a page for
+  the `talk` (`areaeditpages.counter_talk`).
 
 ### Game commands and saves
 
@@ -1539,6 +1540,11 @@ is 06:00 to 17:59 and `[18,6]` the night. It goes wherever `if` and
 `unless` do, a stock scene's hook too.
 
 ### Talks and checks
+
+**Try the talk** (`areatry.py`, its window in `areaedittry.py`) runs a talk without the game. `Trial` follows
+`Story.talk` step by step: the greeting, a line's words, its actions, and only then the tests of its replies. A flag, a counter,
+an item, the money and the hour are kept as the actions change them. Any other test (a roll, a class, a death) is a tick.
+A change to `Story.talk` or `Story.actions` that a player would notice belongs in `areatry.py` too.
 
 A line can have a name, `"id":"thanks"`, and an answer can lead to it with
 `"next":"thanks"` in place of a number (`areastory.numbered`). Names are one
@@ -1755,7 +1761,7 @@ kind for specialization, its look on the figure, and its type in Wake of the Rav
 - The running Loader sets the plus and the dice of every `moonlight` item in the game, whatever its name. Give it
   `"bonus": 2`: another number lasts only until the Loader's next pass. A second sword of this type is a second
   Moonlight.
-- The editor's **Items** page has no box for `type`: write it in the layout's file. **Keep item** keeps it.
+- The editor's **Items** page has a box for `type`, **mod's kind**, on a Shattered Lands map.
 
 ## Check area and DOS limits
 

@@ -185,7 +185,7 @@ def prepare(imports, layout):
             if loader_type not in LOADER_TYPES:
                 raise ValueError(f"Unknown item type {loader_type}: use one of {', '.join(LOADER_TYPES)}")
             if rav or any(k in spec for k in (*RULES, "worn", "quest", "edit")):
-                raise ValueError("An item of the Loader's types is a Shattered Lands one, without changes to its type")
+                raise ValueError("One of the mod's kinds is for Shattered Lands, and can't have a worn look, quest, edit stock or rules of its own")
         for option in ("edit", "quest", "shared"):
             if type(spec.get(option, False)) is not bool:
                 raise ValueError(f"{option} must be true or false")
