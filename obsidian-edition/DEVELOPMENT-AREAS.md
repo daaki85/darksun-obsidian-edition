@@ -681,7 +681,7 @@ fire damage). Changing a shared mask would affect stock creatures too.
 
 ## The City of Draj
 
-A last chapter, open once the last battle is won. Its seven layouts are `draj-*.json` in `obsidian-edition/areas/sl/` and ship
+A last chapter, open once the last battle is won. Its eight layouts are `draj-*.json` in `obsidian-edition/areas/sl/` and ship
 in the release zip. [Their page](areas/sl/DRAJ.md) stays out of it: who stands where, the endings, the saved numbers, and how
 hard the fights are.
 
@@ -690,18 +690,18 @@ hard the fights are.
 | `draj-market.json` | 46 | New: the market, by day and by night |
 | `draj-villa.json` | 47 | New: House Tsalaxa's villa and Balint's grain stores |
 | `draj-pyramid.json` | 48 | New: Tectuktitlay's pyramid |
-| `draj-sewers.json`, `draj-pens.json`, `draj-fields.json`, `draj-teaquetzl.json` | 40, 41, 38, 11 | The game's own maps, edited in place |
+| `draj-sewers.json`, `draj-pens.json`, `draj-arena.json`, `draj-fields.json`, `draj-teaquetzl.json` | 40, 41, 42, 38, 11 | The game's own maps, edited in place |
 
-- **All seven or none.** Each `requires` the other six, so if one can't be built all seven are left out and named under
-  **Started without**. None borrows from Wake of the Ravager: the jaguar and the golem are ours (`grey-isles/jaguar`,
-  `grey-isles/obsidian-golem`), so the chapter is in a game without the sequel's files too.
+- **All eight or none.** Each `requires` the other seven, so if one can't be built all eight are left out and named under
+  **Started without**. None borrows from Wake of the Ravager: the jaguar, the golem and the braxat are ours (`grey-isles/jaguar`,
+  `grey-isles/obsidian-golem`, `grey-isles/braxat`), so the chapter is in a game without the sequel's files too.
   `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother, and `fear-maze.json`, where his
   bones lie.
 - **After the war.** Saved number 138 opens it: `if` on the sewers' trigger, `shifts` for the old pens' people, and `hooks` on GPL 2
-  and 3 (the arena) and 137 (the pens).
+  and 3 (the arena) and 137 (the pens). The arena's own map keeps its bouts until then: every one of its hooks asks for 138.
 - **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival,
   and `dusk` lanes change them over when the hour turns with the party in the market.
-- **Its items**: seven from the pyramid and the smith, and four that the market sells
+- **Its items**: seven from the pyramid and the smith, four that the market sells, and the arena's Braxat Shield
   ([the list](areas/sl/DRAJ.md#the-new-things)). Moonlight is an item type of its own (`moonlight.py`): the Loader keeps the
   hour's plus in its item records and the hour's dice in its type's record, so the game's own item box, rolls and log have them,
   in both games.
@@ -753,7 +753,7 @@ The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36,
 Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numbers past the games'
 own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take eleven of the
 Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49) and edit area 20 in place
-(`elven-pass.json`). The City of Draj takes three (46, 47 and 48) and edits areas 11, 38, 40 and 41 in place. That
+(`elven-pass.json`). The City of Draj takes three (46, 47 and 48) and edits areas 11, 38, 40, 41 and 42 in place. That
 leaves 17, 23, 32 and 50 to 98.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
@@ -807,7 +807,7 @@ for one game into its active folder. **In Shattered Lands, `desert.json` (and it
 `isles/` and `stories/` versions) use area 1, which the Grey Isles' `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
 all twelve Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
-need Act 1's four), and put them back together once the example is gone. Draj's seven are then left out too: its
+need Act 1's four), and put them back together once the example is gone. Draj's eight are then left out too: its
 villa needs the merchants' isle.
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |
@@ -919,7 +919,7 @@ of the pictures already use their own palette indices. Dirssa, the three
 merchant family members, the druid and Kivssan have talk portraits.
 `isles.EXTRA_FACES` adds the captain, son, giant chief, elder, ruler and the
 Old Watcher, `isles.MORE_FACES` the salt trader, salt guard, survivor, shaman and relic trader, `isles.DRAJ_FACES` Draj's
-people and `isles.KIND_FACES` the rest of the Isles'.
+people, `isles.KIND_FACES` the rest of the Isles' and `isles.LATE_FACES` those of the two optional fights.
 
 The ruler has a figure of its own. Use `reveal-ruler self` or
 `reveal-ruler groupname` to end a change in that form. An actor's optional
@@ -1278,7 +1278,8 @@ a way out when all answers are conditional.
 | `voice tectuktitlay Visitors! Come in.` | Someone who isn't on the map speaks, under a face of ours (`isles.FACES`) or the game's, by its number: `voice 32`. In JSON `{"voice":{"face":"tectuktitlay","text":"..."}}`. |
 | `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
-| `talk Judge` | In a search: open the talk of the one creature of that group, right after a `spawn` has brought it in. The last instruction too. The group must hold just one creature, and one with a talk. A walked-on trigger can't do it. |
+| `talk Judge` | Open the talk of somebody else: the first of that group who has one. In a search (right after a `spawn` has brought them in), in a walked-on trigger, or in a `hooks` entry in place of one of the game's own talks. The last instruction too. |
+| `anew 2059` | One of the game's own things on this map, by its object, stands as the map first had it, whatever was done to it since: the arena's gate, open again. Played in Shattered Lands only so far. |
 | `heal 25` | In a talk: take a healer's fee and heal the party. Without the money it takes nothing and says so. |
 | `walk 61 60` | The creature walks to that square. Only in its own talk or scripts. |
 | `if quantity 1011 >= 3` | True when the party carries that many of the item. `count` is for the layout's own counters. |
@@ -1420,6 +1421,19 @@ and offers his goods as another answer (his talk is cut short here):
   a first sight the game puts whoever was seen in that place.
 - The editor's **Merchant** page has the goods, the prices and the `face`. **Talk before the shop** there opens a page for
   the `talk` (`areaeditpages.counter_talk`).
+
+A picture can talk too, in Shattered Lands: somebody painted into a place nobody walks. Papan stands in the arena's box
+that way, as the game's own old Announcer does (`areastory.speaking`):
+
+```json
+{"at": [488, 168, {"art": "grey-isles/papan-box"}], "group": "Papan", "face": "papan",
+ "attacked": {"actions": [{"message": "Your attack is blocked by a magical ward."}]},
+ "talk": [{"text": "Don't look at me! Look at them!", "answers": [{"text": "Goodbye."}]}]}
+```
+
+- It has a `talk` and no `mood`. Only `group`, `face` and `attacked` go with it: it has no sheet, no hit points and no pack.
+- An `encounter` can bring it in, on every visit (`"every": true`).
+- Write the placement in the file. The editor then shows its talk like any other's.
 
 ### Game commands and saves
 

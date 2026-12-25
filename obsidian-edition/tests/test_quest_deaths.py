@@ -37,6 +37,8 @@ NO_DEATH = {
     ("merchants-isle.json", "House Guard", "Dock masks"): "a shapechanger: killed, the two guards' trick is over",
     ("fear-maze.json", "Prisoner", "Prisoner"): "a shapechanger: dead, the ruler meets the party the usual way",
     ("draj-market.json", "Hungry Woman", "Folk"): "her death clears what she remembers, and another waits in line",
+    ("draj-arena.json", "Braxat", "Braxat"): "the two fight together, and the arena sees them both gone (a trigger's gone test)",
+    ("draj-arena.json", "grey-isles/papan-box", "Papan"): "she is out of reach in the box, behind the old Announcer's ward",
     ("draj-villa.json", "Temple Guard", "Store watch"): "his bribe opens the door he guards, and so does his death",
 }
 
@@ -66,6 +68,7 @@ RETURNS.update({
 
 # Facts that stay true after the person whose talk set them dies, and why.
 LASTING = {
+    "Braxat gone": "the two did walk out of the arena, and are never met again",
     "Told Hadra": "she did set out: Toma speaks of her death first, and Garr hasn't heard of it",
     "Found Toma": "the party saw a bite, his or the boy's, and the Watcher is asked about bites",
     "Toma cured": "one of the three drinks is drunk: the Druid and the matriarch count what is left",

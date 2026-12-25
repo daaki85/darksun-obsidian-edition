@@ -3236,23 +3236,6 @@
   ],
   "hooks": [
     {
-      "script": 2,
-      "before": 1,
-      "if": {"fact": 138},
-      "instead": true,
-      "actions": [
-        {
-          "when": {
-            "unless": "Arena quiet",
-            "actions": [
-              {"set": "Arena quiet"},
-              {"message": "The stands are empty. Old blood has dried black in the sand."}
-            ]
-          }
-        }
-      ]
-    },
-    {
       "script": 3,
       "before": 1854,
       "if": {"fact": 138},
@@ -3276,7 +3259,8 @@
     "draj-sewers.json",
     "draj-teaquetzl.json",
     "draj-pens.json",
-    "draj-fields.json"
+    "draj-fields.json",
+    "draj-arena.json"
   ],
   "actors": [
     {
@@ -4959,7 +4943,7 @@
         },
         {
           "id": "news",
-          "text": "I've got more rumors than customers! Do you want to hear about the rich, the hungry or the pens?",
+          "text": "I've got more rumors than customers! Do you want to hear about the rich, the hungry, the pens or the arena?",
           "answers": [
             {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
             {
@@ -4973,6 +4957,13 @@
             {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5010,6 +5001,13 @@
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5046,6 +5044,13 @@
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5073,6 +5078,13 @@
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -5097,6 +5109,13 @@
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5173,6 +5192,13 @@
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5194,6 +5220,13 @@
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5215,6 +5248,13 @@
             {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5230,6 +5270,13 @@
             {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5245,6 +5292,13 @@
             {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5259,6 +5313,13 @@
             {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5272,6 +5333,13 @@
             {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5285,6 +5353,13 @@
             {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
             {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
             {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5324,6 +5399,13 @@
               "unless": "Count dead"
             },
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -5360,6 +5442,13 @@
               "unless": "Count dead"
             },
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5398,6 +5487,13 @@
               "unless": "Count dead"
             },
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5436,6 +5532,13 @@
               "unless": "Count dead"
             },
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5455,6 +5558,13 @@
             {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
             {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5475,6 +5585,13 @@
             {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
             {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5499,6 +5616,13 @@
               "unless": "Count dead"
             },
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5525,6 +5649,13 @@
               "unless": "Count dead"
             },
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5544,6 +5675,100 @@
               "unless": "Count dead"
             },
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {
+              "text": "  Tell me about the arena.",
+              "next": "arena",
+              "unless": ["Braxat beaten", "Braxat gone"]
+            },
+            {"text": "  Tell me about the arena.", "next": "arena-won", "if": "Braxat beaten"},
+            {"text": "  Tell me about the arena.", "next": "arena-gone", "if": "Braxat gone"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "arena",
+          "text": "There's a new announcer! She shouts at empty seats all day, and something under the stands shouts back.",
+          "answers": [
+            {"text": "  How do we get in there?", "next": "arena-way", "unless": "Met Papan"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "arena-way",
+          "text": "Through the old pens. That's the way the gladiators went in. I never poured many of them a second jar!",
+          "answers": [
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "arena-won",
+          "text": "It's gone quiet over there! They say somebody killed two braxat on the sand, and never even sold seats!",
+          "answers": [
+            {"text": "  That was us.", "next": "secret"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "arena-gone",
+          "text": "Two braxat walked right past my door! One of them put his head in and asked me the price of a customer!",
+          "answers": [
+            {"text": "  We let them out.", "next": "secret"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -8655,6 +8880,11 @@
           "answers": [
             {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
             {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {
+              "text": "  Do you feed anything but the jaguars?",
+              "next": "braxat",
+              "unless": ["Heard of braxat", "Braxat gone", "Braxat beaten"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -8714,6 +8944,38 @@
             {"set": "Keeper inside"},
             {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
             {"move": [48, 115, 80]}
+          ]
+        },
+        {
+          "id": "braxat",
+          "text": "Not now. I took meat to two braxat under the arena until the templars stopped paying. Now the new announcer feeds them.",
+          "answers": [
+            {"text": "  What's a braxat?", "next": "what-braxat"},
+            {"text": "  How do we get there?", "next": "way-braxat"},
+            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
+            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {"text": "Goodbye."}
+          ],
+          "actions": [{"set": "Heard of braxat"}]
+        },
+        {
+          "id": "what-braxat",
+          "text": "A huge beast with a shell on its back, and it talks. One of them asked me what I taste like.",
+          "answers": [
+            {"text": "  How do we get there?", "next": "way-braxat"},
+            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
+            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "way-braxat",
+          "text": "Up from the old slave pens. Don't carry any meat.",
+          "answers": [
+            {"text": "  What's a braxat?", "next": "what-braxat"},
+            {"text": "  People are falling asleep. We'll stop it.", "next": "stop", "if": "Sickness known"},
+            {"text": "  That woman was hungry.", "next": "hungry", "unless": "Sickness known"},
+            {"text": "Goodbye."}
           ]
         }
       ],
@@ -9337,6 +9599,7 @@
   },
   "external": [
     "Alliance gone",
+    "Arena quiet",
     "Cages roll",
     "Captives hurt",
     "Cell folk hurt",
@@ -9387,7 +9650,11 @@
     "Ydris dead": "draj-villa.json",
     "Kurzak spared": "draj-villa.json",
     "Jar bought": "draj-villa.json",
-    "Jars threatened": "draj-villa.json"
+    "Jars threatened": "draj-villa.json",
+    "Braxat beaten": "draj-arena.json",
+    "Braxat gone": "draj-arena.json",
+    "Heard of braxat": "draj-arena.json",
+    "Met Papan": "draj-arena.json"
   },
   "items": {
     "smoking-mirror": {

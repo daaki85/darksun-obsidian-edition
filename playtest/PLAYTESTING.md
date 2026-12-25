@@ -844,7 +844,7 @@ who stands there, the ground and the doors.
   (logs/2026-12-22-arant-night-guards.md). Walk up and stand beside them with none of the party between: from four squares off
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
   foot, a person's 14 (logs/2026-12-24-playthrough-isles.md). An arrival near a guard opens his talk, and a jump then "did not step".
-- **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Isles' twelve layouts and Draj's seven are in
+- **A Grey Isles map for a test** (logs/2026-12-20-isles-act-1-items.md): the Isles' twelve layouts and Draj's eight are in
   `obsidian-edition/areas/sl/`; `startat.py tunnel` (or `cliff`, `far-sands`, or another's file name) puts the party there.
   The old way, kept for probes: from `selling-junk-celgor` run `kalprobe.py` with a
   5Eh move (`5e7ffe`, then region, column and row each as `00` and one byte, then `8f00`: the Cliff by Toma
@@ -880,7 +880,7 @@ who stands there, the ground and the doors.
   sets every creature outside the party to 1 HP, allies too; `KEEP_HP=1 HEAL=1` keeps an ally's strength
   while the party is healed each pass. An ally's death pays no XP in the game (one by a Psionic Blast once did).
 - **Staged Grey Isles maps for a play** (logs/2026-12-21-isles-act-2-crossing.md; all four acts ship in `areas/sl/`
-  since 2026-12-22 and Draj's seven layouts since 2026-12-23, so this is for a map staged later): copy the staged layouts from
+  since 2026-12-22 and Draj's layouts since 2026-12-23 (eight, since the arena's), so this is for a map staged later): copy the staged layouts from
   `grey-isles/areas/sl/` into `areas/sl/` before `loadsave.sh` (the Loader builds what is there), and take them out
   again (`git checkout` the live ones, delete the rest) before the tests and the commit: three staging tests fail
   while they are there. Copy all of them: a map whose `requires` names one left behind is left out too, and

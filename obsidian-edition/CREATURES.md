@@ -362,6 +362,7 @@ The people and creatures the mod adds in [Draj](PEOPLE.md#the-city-of-draj), aft
 
 | Figure | Creature | Size | Cahulaks can tangle it | Carries |
 |---|---|---|---|---|
+| ![](docs/creatures/draj/braxat-monster.png) | Braxat | H | no: too big | Spiked Club; some also: Braxat Shield +2, Gem ×2 |
 | ![](docs/creatures/draj/jaguar-monster.png) | Jaguar | L | no: too big | nothing |
 | ![](docs/creatures/draj/obsidian-golem-monster.png) | Obsidian Golem | L | no: too big | Golem's Heart |
 

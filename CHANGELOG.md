@@ -80,6 +80,16 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Docs**: Q opens the END MOVE menu in both games and the arrow keys walk the leader; the page of the game's keys had
   the turn ended and the view moved.
 
+**Two braxat in Draj's arena** (Shattered Lands, branch `claude/draj-braxat`)
+
+- **New**: once the last battle is won, a new announcer, Papan, has the arena's box and two braxat under the stands: an optional
+  fight, once a game, with a talk first and a way to let them go. Xicotencatl and the bartender tell of it, and the Journal has it
+  (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war nothing there changes).
+- **New**: the braxat's acid breath, the first of its kind in the game (`acidbreath.py`: a free monster kind and a free power of the
+  game's own tables; the helpers are unchanged, so no new entry lists).
+- **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan.
+- **Balance**: 150 hit points each and two blows a round, more than the book's braxat, as the game's Animated Statue has.
+
 **A world map** (both games, branch `claude/world-map`; opened from the new game menu)
 
 - **New**: the land seen from above, with every place the party has been to, its name, the roads and a blue arrow for the

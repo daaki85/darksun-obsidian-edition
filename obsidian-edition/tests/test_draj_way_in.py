@@ -12,6 +12,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import areaart, areas, areastory, areaeditstory, dataitems, gff, islesart, launch  # noqa: E402
 from tests.test_areahooks import GAMES, build, ops  # noqa: E402
+from tests.test_draj_arena import arena  # noqa: E402
 
 DRAJ = Path(__file__).resolve().parents[1] / "areas" / "sl"
 MAPS = {path.name: json.loads(path.read_text(encoding="utf-8")) for path in DRAJ.glob("draj-*.json")}
@@ -60,7 +61,7 @@ class Maps(unittest.TestCase):
         self.assertEqual(serf["if"], WAR_WON)
         self.assertTrue(all("Folk come" in place["if"] for place in freed))  # (the serf has gone home, or he is dead)
         # (one hook only notes whether Kurzak still lives, which the game's own script lets nobody ask later)
-        hooks = [h for name in ("draj-market.json", "draj-pens.json") for h in MAPS[name]["hooks"]]
+        hooks = [h for name in ("draj-arena.json", "draj-market.json", "draj-pens.json") for h in MAPS[name]["hooks"]]
         self.assertEqual([h["before"] for h in hooks if h.get("if") != WAR_WON], [0x498])
         self.assertTrue(all(WAR_WON in (e["if"] if isinstance(e["if"], list) else [e["if"]])
                             for e in MAPS["draj-pens.json"]["encounter"]))
@@ -97,10 +98,16 @@ class Game(unittest.TestCase):
     def test_the_stock_arena_and_its_way_out_wait_for_the_war(self):
         market, villa = (MAPS[f"draj-{name}.json"] for name in ("market", "villa"))
         stock, scripts = build("sl", hooks=market["hooks"], flags={**villa["flags"], **market["flags"]})  # (it shares the villa's)
-        for script in (2, 3):
-            self.assertGreater(len(scripts["GPL ", script]), len(stock.scripts["GPL ", script]))
-            self.assertIn(("var", 0x8D, 138), [v for op in ops(scripts, script) if op.code == 0x18
-                                               and op.args[0][0] == "expr" for v in op.args[0][1]])
+        self.waits_for_the_war(stock, scripts, 3)
+        # (the arena's own: the bouts, the west door, the old Announcer's talk, and the corridor up from the pens)
+        stock, scripts = arena()
+        for script in (2, 3, 4, 137):
+            self.waits_for_the_war(stock, scripts, script)
+
+    def waits_for_the_war(self, stock, scripts, script):
+        self.assertGreater(len(scripts["GPL ", script]), len(stock.scripts["GPL ", script]))
+        self.assertIn(("var", 0x8D, 138), [v for op in ops(scripts, script) if op.code == 0x18
+                                           and op.args[0][0] == "expr" for v in op.args[0][1]])
 
     def test_the_serf_is_no_part_of_the_map_itself(self):
         # He is put there on the way in, so a save made in the village before the war meets him too.

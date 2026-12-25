@@ -933,7 +933,8 @@
     "draj-pyramid.json",
     "draj-sewers.json",
     "draj-pens.json",
-    "draj-fields.json"
+    "draj-fields.json",
+    "draj-arena.json"
   ],
   "speakers": {"39": "Warrior", "82": "Bowyer", "draj-serf": "Serf"}
 }
