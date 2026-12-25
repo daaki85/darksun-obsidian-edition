@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A changed item keeps its spell into Wake after a hundred others** (Wake of the Ravager, branch `claude/full-item-book`, issue #1591)
+
+- An item that another mod renamed or gave another spell has a number of its own in Wake. There were 100 for all of a
+  player's transfers, and the next one crossed as the plain item without a word. There are now 400, and past that the
+  transfer's report says which item crossed as the plain one.
+
 **Breach and Doorway reach the foot of a wall** (area editor, both games, branch `claude/breach-wall-foot`, issue #1582)
 
 - A box over the two solid rows at the foot of a wall down the map said "No brick wall there". At the foot of a house

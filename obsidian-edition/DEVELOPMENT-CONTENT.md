@@ -2177,8 +2177,9 @@ story. The Loader's (`ravtransfer.py`, `ravitems.py`) keeps more:
 - **Changed items** (`carried.changed`). A stock item that a map's layout changed (`edit`) keeps the game's object in Shattered Lands. The
   save's copy gives it the object that a new item of its slot would have (4600 + the slot), so Wake's maps find it as `60/blade`, whatever
   was transferred before. One whose record has another name or power for another reason (another mod) gets a private
-  number, 9900 to 9999 in the save's copy and 19100 to 19199 in Wake. `RAVITEMS.GFF`'s TEXT 2 keeps which is which, so
-  another transfer gives the same item the same number.
+  number, 9900 to 9999 and then 9500 to 9799 in the save's copy, and 19100 to 19499 in Wake. `RAVITEMS.GFF`'s TEXT 2
+  keeps which is which, so another transfer gives the same item the same number. A saved game may hold any of them, so
+  none is used again. With all 400 used, the item crosses as the plain one and the transfer's report tells it.
 - **Names.** `ITEM_NAMES` has rows of 16 bytes. A name over 15 letters takes two rows (`ravitems.kept_name`), and the row
   after is `SECOND_ROW` in the list. There are 85 rows for all transfers. With none left, a new name takes the last long name's second
   row, whose first 15 letters stay, and the rows' numbers with them. Past that an item has the plain name of its type (`ravitems.type_name`), and
