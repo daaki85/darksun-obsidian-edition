@@ -623,9 +623,9 @@ items, [Items](ITEMS.md) (spoilers). How it works:
 A last chapter after the game's last battle. Tectuktitlay is back in his city, the crops around it die in a
 night, and people there fall asleep and don't wake. The party climbs out of the sewers into Draj's market, and
 goes on to House Tsalaxa's villa and the sorcerer-king's great pyramid. It brings three new maps, more to do in
-the game's own slave pens, fields, sewers and Teaquetzl, guards by day and other people by night, Journal
-quests, one of three meetings on the way home, a fight with the high templar at the end, and new magic items:
-four on sale in the market, and Moonlight, Moonscale, the Jaguar Helm, Stoneheart and Kalkin's Necklace to win. **Always on.** It opens
+the game's own slave pens, arena, fields, sewers and Teaquetzl, guards by day and other people by night, Journal
+quests, one of three meetings on the way home, a fight with the high templar at the end, another in the arena for whoever wants it, and new magic items:
+four on sale in the market, and Moonlight, Moonscale, the Jaguar Helm, Stoneheart, the Braxat Shield and Kalkin's Necklace to win. **Always on.** It opens
 once the last battle is won. More: [the City of Draj](PLAYING-WITH-THE-MOD.md#the-city-of-draj); its people,
 [People](PEOPLE.md#the-city-of-draj), and its items, [Items](ITEMS.md) (spoilers). How it works:
 [the design record](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/areas/sl/DRAJ.md). **Shattered Lands only** (its items cross into

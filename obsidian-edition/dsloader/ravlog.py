@@ -1626,7 +1626,7 @@ QUICK_LAYOUT = quicksave.Layout(keys=1904, seq=1908, req=1912, save_off=1914, ta
                                 name_save=0x20B6 + 3, window_from_ds=ravager.DGROUP - 0x3C4C, chosen=0,
                                 camp=None, kept_pages=(b"E",), region_name=region_short,
                                 name_most=RAV_NAME_MOST, name_join=" ", after_fight="fight",
-                                page_back=False)
+                                page_back=False, hide_log=False)
 QUICK_GREQ_SAVES, QUICK_GREQ_LOADS = 1918, 1920  # (DSCLOG2's counts of the GREQ chunks written and read)
 
 

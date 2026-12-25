@@ -994,6 +994,7 @@ own Polearm +1, which it never placed, can be found now.
 | Jaguar Helm | a bone helm +2: 3 points of AC better, and Blur on its wearer while worn |
 | Gutterward | a wooden shield +1: AC 2 better in a hand |
 | Ironbulwark | a metal shield +3, the game's only metal shield: AC 4 better in a hand |
+| Braxat Shield | a shield of shell, +2: AC 3 better in a hand, and Protection from Normal Missiles while worn |
 | Warden's Chest, Arms, Legs and Helm (in Wake of the Ravager) | plate armour +1 in four pieces: the chest 4 points of AC better, the arms and legs 3 each, the helm 2 (a helm's AC 1, +1): 12 better as a set, so AC 10 becomes −2 before DEX; the chest gives Resist Fire, the helm Cloak of Bravery, while worn |
 | Chitinward, Chitinward Arms and Legs | armour only a thri-kreen can wear, of no material and not armour to the class rules: each piece 1 point of AC better, as leather's, so a thri-kreen's AC 5 becomes 2; Wake of the Ravager has a greater set, +1 (AC 5 to −1), its chest giving Free Action |
 | Arrowbane | a circlet: Protection from Normal Missiles while worn; not armour |

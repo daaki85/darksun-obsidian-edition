@@ -1,13 +1,13 @@
 # The City of Draj for Shattered Lands
 
 A last chapter after the last battle: the sorcerer-king Tectuktitlay is awake in his pyramid, the crops around Draj die in
-one night, and people in the city fall asleep and don't wake. Seven layouts make it, three new maps and four of the
+one night, and people in the city fall asleep and don't wake. Eight layouts make it, three new maps and five of the
 game's own with something added. The Loader builds them in Shattered Lands beside [the Grey Isles](README.md), and the
-release zip ships the seven JSON files (this page stays out). Players have it from release 2.22.0.
+release zip ships the eight JSON files (this page stays out). Players have it from release 2.22.0.
 
 **Shattered Lands is enough.** The pyramid's jaguar and golem are figures of our own (`art/grey-isles/sl/jaguar` and
-`obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The seven layouts name each other
-(`requires`): if one can't be built, all seven are left out, and the Loader names them under **Started without**. The villa
+`obsidian-golem`; until 2026-12-23 they came from Wake of the Ravager's files). The eight layouts name each other
+(`requires`): if one can't be built, all eight are left out, and the Loader names them under **Started without**. The villa
 needs the Isles' `merchants-isle.json` too.
 
 The three new maps were made as 17, 23 and 32 and moved past the game's own numbers on 2026-12-23, so a player's own map on
@@ -20,6 +20,7 @@ one of those still loads. Logs from before that day use the old numbers.
 | 48 | `draj-pyramid.json` | Area 28's walls in the arena's red | Indoors |
 | 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
 | 41 | `draj-pens.json` | The game's own slave pens, half empty after the war | As the game has it |
+| 42 | `draj-arena.json` | The game's own arena, empty after the war but for a new announcer and what she feeds | As the game has it |
 | 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel | As the game has it |
 | 11 | `draj-teaquetzl.json` | The game's own Teaquetzl, with the serf and those who got out of Draj added | As the game has it |
 
@@ -33,8 +34,8 @@ Everything waits for the game's own yes/no number 138, set when the last battle 
 - **In.** The green pool in the sewers (122-125, 36-37) asks, then leads up the pens' old grate into the market (25, 55).
 - **Out.** The grate leads back down. The market's north gate leads to the pyramid, the alley on its east side to the
   villa, and each leads back. The Golden Moon Gate only turns the party around.
-- **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honor and GPL 3 lets the party out by the pens' corridor
-  (hooks in `draj-market.json`).
+- **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honor and GPL 3 lets the party out by the pens' corridor.
+  Who is there now: [the arena](#the-arena-and-its-two-braxat).
 
 ## The market's people
 
@@ -46,7 +47,7 @@ can be passed only by night, or by day in robes.
 
 - **The guards** ask once who the party belongs to. A good lie, 20 ceramic or going away lets them by. "We don't have
   a master." starts a fight.
-- **The bartender** has rumors of the rich, the hungry and the pens, true as the story stands, and is a way into two quests without
+- **The bartender** has rumors of the rich, the hungry, the pens and the arena, true as the story stands, and is a way into two quests without
   Ylakez: Balint's grain and the pen by the south gate. Cuetzal's name costs a jar (2 ceramic) or a threat. After a threat a jar costs 5,
   till it is paid or the party washes his jars. He doesn't know where Ylakez hides, what the basin does, or of the tally.
 - **The alarm.** That answer, or a dead guard, sets it, and every guard then attacks on sight. It dies down once night
@@ -96,6 +97,43 @@ back (GPL 137, 733h), so a hook before it (498h) asks once whether he still stan
 answer (`Kurzak asked`, `Kurzak spared`). An older save that was already back once has the first bit clear and nobody
 mentions him. Spared, he sits in chains in the west cell (44, 45), blamed for the grate, and points to Count Kalkin.
 What Izel does with the pens is [below](#count-kalkin-and-his-letter).
+
+## The arena and its two braxat
+
+An optional fight, once a game (Daaki, 2026-12-25). The army lost, so the king's victory games were never held, and nobody has told
+the two beasts bought for them. All of it waits for the war to be won (138); before that the arena, its Announcer and its bouts
+are the game's own, untouched.
+
+- **The old Announcer** is never put back. Killed in the box or at the oasis he is dead, as the game has it (GPL 62). Spared,
+  he has run, and a party that let him go can say so (fact 409). A party that did neither only hears that he never came back.
+- **Papan** has his box (30, 10): a woman who sold erdlu eggs, and sold her cart to feed the braxat. She talks when the party
+  comes up from the pens and whenever it speaks to her, tells what will hurt a braxat, what one spits and what the two carry, and opens
+  the gate when the party asks. She can't be struck (`attacked`: "Your attack is blocked by a magical ward.", the game's own words for the
+  king's box).
+- **The tip.** Xicotencatl fed the two until the templars stopped paying, and says so at the temple gate or by the cages. The
+  bartender knows that something down there still eats. Without either of them Papan tells it all herself.
+- **The braxat** come out by the east door once the party walks out onto the sand (12-51, 25-44), and talk first (the book gives
+  them a human voice and a high intelligence). They can be let go: Papan opens the west door, the party gains 3,000 experience points and
+  nobody sees them again. Else they fight together. Leave in the middle of it and they are still there, and still angry.
+- **Won**, Papan calls it to the empty stands, and has plans for the roofs on their backs.
+- **Badly hurt** in the arena, a party used to hear the old Announcer jeer or the crowd laugh (GPL 3 at 1098, whoever is struck below half of
+  their hit points). After the war Papan calls down once instead: "Are you all right down there?"
+
+**The numbers** are those of the *Dark Sun Campaign Setting* (1991), PDF page 188: AC 0, 10 Hit Dice, THAC0 11, a spiked club that does 10 more
+than its dice (STR 22), 5,000 experience points each. Only weapons of +1 or better hurt them, plain steel among those that don't: the book lets
+any steel cut them, but in the game plain steel can be had by the armful. They use the mind first (80 PSP, a score of 15): Psionic Blast,
+Psychic Crush and Ego Whip, the last in place of the page's inflict pain and mind thrust, which the game doesn't have. One turn in four,
+next to a foe, they breathe acid for 2d10, a save for half ([how](../../DEVELOPMENT-RULES.md#the-braxats-acid-breath)).
+
+**Two things are more than the book's:** 150 hit points each (10 dice give at most 80) and two blows a round (the page has one). They follow the
+game's own set piece, the Animated Statue, which has 10 dice, 150 hit points and four blows. By the page alone the pair
+cost a party of levels 8 to 12 a tenth of its hit points.
+
+**The Braxat Shield** is on one of them, the shell of his brother (the page says that the shells make excellent shields): its AC counts for him
+until he is dead, and so does its Protection from Normal Missiles. Each has a Spiked Club, worth next to nothing. The other has two gems.
+
+**In the layout.** They stand beside the leader, north-east of where the trigger fires, because the game keeps the view on the leader
+and its reply box over the lower part of the picture: anywhere else they would talk out of sight.
 
 ## The villa and Balint's grain
 
@@ -204,6 +242,7 @@ there ([how](../../DEVELOPMENT-AREAS.md#named-items-and-placement-sheets)).
 | Maca | The Obsidian Smith sells it | Club +2. Worth 41,600. |
 | Cloak of Arachnida | The Cloak Seller sells it | Free Action while it is worn, and 4 better on saves against paralysis, poison and death. Worth 25,000. |
 | Cloak of Protection +2 | The Cloak Seller sells it | AC and saves 2 better, by the rules for such a cloak. Worth 30,000. |
+| Braxat Shield | One of the arena's two braxat | Bone shield +2: AC 3 better in a hand, and Protection from Normal Missiles while it is worn. Worth 60,000. |
 | Great Sword +3 | The villa's counting room | The game's own from Balkazar's chest, moved. |
 
 The shops ask 85% of those prices: 54,060 for the Smoking Mirror, 35,360 for the Maca, 21,250 for the Cloak of Arachnida
@@ -230,6 +269,10 @@ Lost is the damage taken as a share of the party's hit points.
 | The golem and two Elite Guards | 30% | 28% | 23% |
 | The last patrol | 9% | 10% | 14% |
 | Ydris's men | 16% | | |
+| The two braxat ([the log](../../../playtest/logs/2026-12-25-draj-braxat.md)) | 14% to 26%, twice about 40% | 18% | 7% to 19% |
+
+The braxat are meant for a party of four that has won the war. In twelve such fights, of 3 to 6 rounds, one party member fell once. Two
+people of the first party beat them too, in 10 rounds, with a sixth of their hit points left.
 
 The guards of the city and the villa are 4th to 7th level, as the books have them, and cost such a party next to nothing.
 The end is the test: Maxtlixoco, then the golem.
@@ -259,9 +302,9 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
   points.
 - **Those who got out** live in Teaquetzl from then on (or once the serf is dead): the pen's captives, the old pens', the pyramid's, and Chimali and
   Cocoton if they have the bowl. Behind the pyramid's kitchen the Alliance's rooms are then empty.
-- **The Journal** has ten quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
+- **The Journal** has eleven quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
   messenger, The sleepers of Draj, The golem's heart, Home to Teaquetzl, Balint's grain, The pen by the south gate, The
-  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, and The count's letter.
+  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, and The braxat under the arena.
 
 ### Who has been told what
 
@@ -295,6 +338,7 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | Tionaca | No help at the bowl, and the guards don't believe that she is plotting. |
 | The serf | The freed people still come to Teaquetzl. The Journal's last quest ends. |
 | The smith | Nobody can work the golem's heart, and that quest ends. |
+| The braxat | Both dead, Papan calls the win and the quest is done. |
 | A captive | The others in the same pen want nothing more from the party, and that quest ends. In the pyramid they still run. |
 
 **The four in the old pens never saw the party's escape.** "They killed everybody except for myself.", says the Trustee on the rack
@@ -309,12 +353,13 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 Tectuktitlay spoke (`King spoke`), 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
 | 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
 | 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
+| 194 | arena | 0 Met Papan, 1 Heard of braxat, 2 Games on, 3 Braxat out, 4 Braxat angry, 5 Braxat gone, 6 Braxat beaten, 7 Winners met, 8 Papan's visit, 9 West door tried, 10 Papan worried |
 | 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's), 4 Father known, 5 Brother known, 6 Spare asked, 7 Price known, 8 Garden known, 9 Queen's wish, 10 Bowl known, 11 Jaguars heard, 12 Jar bought, 13 Jars threatened, 14 Count named (Kurzak has told the party of Kalkin), 15 Count denied (the party told him that it didn't take his letter) |
 | 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
 | 218 | market | Killed: 0 Ylakez, 1 Cuetzal, 2 Izel, 3 Xicotencatl, 4 Tlotipec, 6 the serf, 7 the queen, 8 the smith, 9 the fruit seller, 10 the cloak seller. 5 Alliance gone, 11 Death told (the serf knows about Ylakez), 12 Pen hurt and 14 Cell hurt (one of the captives by the south gate, or in the old pens, killed), 13 Cell seen (the four have met the party), 15 Four got out |
 | 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on), 10 Night rolled (the `dusk` lanes: which half of the day the market was last rolled for), 11 to 13 the Jaguar Warriors have stopped the party (the big stair, its foot, the garden's door: their line comes once), 14 Heard the proclamation (Izel has said that the king never left) |
 
-218 and 219 are one long number (the area's ninth). Free: 219 bit 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
+218 and 219 are one long number (the area's ninth). Free: 219 bit 15 and 194 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
 `fear-maze.json`, so the Loader takes all or none.
 
 ## Where things are (columns, rows)

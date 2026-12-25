@@ -48,6 +48,7 @@
   - [Turn Undead, Minute Meteors and Flame Arrow](#turn-undead-minute-meteors-and-flame-arrow)
   - [The saves, and the other spells and psionics](#the-saves-and-the-other-spells-and-psionics)
   - [The monsters](#the-monsters)
+  - [The braxat's acid breath](#the-braxats-acid-breath)
 
 ## The switches always on
 
@@ -1810,3 +1811,36 @@ record's +16h (0 people: no hit powers, 7A6BAh, and no special actions, 5A954h/5
 Not changed: the shadows' "light damage" (the shadow's own 1d4+1), the greater shadow's numbers (the
 manual's already), the Djinn's magic resistance (the manual promises none). Tests:
 tests/test_group4.py.
+
+### The braxat's acid breath
+
+No creature of the game's has it: it is for one that the mod adds, whose object is given **monster kind 18**
+(its record's +16h; "monster kind" in a layout's sheet). `dsloader/acidbreath.py` has the numbers; all of it
+is data, always on, and DSCLOG has no part in it.
+
+- Special actions (5A90Fh): on a creature's turn, 1 time in 4, the code goes through 11 bits of its kind's
+  properties (file 48F30h: 26, 20, 31, 30, 6, 12, 18, 19, 21, 22, 29) and casts the power of the first it has
+  (the 11 bytes after them: 27, 181, 185, 30, 138, 175, 179, 180, 182, 183, 43). Bit 26 (Fireball, power 27)
+  is on kind 18 alone, and no object has that kind.
+- `braxat_kind`: kind 18's properties 3C000400h made 04000400h: bit 10, which the kinds of its class have, and bit 26.
+  Its class stays 11: only +1 weapons hurt it.
+- `special_action_acid` (48F3Bh): bit 26's power 193, not 27. Nothing else names power 193: no script, no item's
+  record, no psionic list and no compare in the code (39BC2h's 0C1h is in the DOS extender's stubs).
+- `acid_breath` (43790h, the record of power 193): the Styr's breath (185) byte for byte, so the cone, the choice
+  of a target and the save are the game's, but for acid (+1Ah 40h), 2d10 (+1Dh, +1Eh), the flash on the
+  breather (+0Dh, object 8010), the sound (+0Fh 50h, Melf's Acid Arrow's), the splash (+14h, object 8200) and the
+  ground picture (+17h 2Bh).
+- `acid_breath_picture` (41F16h, entry 2Bh of the 45 at load segment 3C81h, 18 bytes each: spell word, byte,
+  object word...): the fire breath's entry (28h) for power 193 and object 8435, which only that record names.
+  `acidbreath.chunks` makes 8435 and its picture from the player's own fire burst (object 8208, picture 2179),
+  its fire colours (the cycling 240-248 too) made greens that no region changes.
+- The target (5A499h-5A72Ch): squares within 2 of the breather's foe, a clear line and range/16 squares (20 / 16 =
+  1, so it must stand beside its foe), scored by the hit points of enemies in the area less those of its own
+  side; at 0 or less it doesn't breathe, and the turn goes on as if the 1 in 4 had failed.
+- The save is petrification/polymorph, as for every breath in the game (kind 4 of the save bits, +1Fh's top
+  three). No kind reaches the breath weapon save: 6, its place in the table at DS:1E75h, is "no save" (79AE2h).
+  It halves the damage. Acid has no "can be dodged" flag, so no DEX bonus.
+- The words: `monsters.PROPERTY_TEXT` bit 26 (the Look box, the editor's list of protections),
+  `GameData.spell_name` ("Acid Breath", the dice log and the words over the fight).
+
+Tests: tests/test_acidbreath.py (with `DSUN_SL`, on the game's files).

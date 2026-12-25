@@ -113,8 +113,9 @@ class People(unittest.TestCase):
         said = {}
         for actor in people():
             if "caught" not in actor:
-                # (The knives are only ever met in a fight; a jaguar has nothing to say.)
-                self.assertTrue(not actor.get("talk") or actor["group"] == "Knives", actor.get("sheet"))
+                # (The knives are only ever met in a fight; a jaguar has nothing to say; the announcer is out of reach in her
+                # box, a thing that speaks: no mood.)
+                self.assertTrue(not actor.get("talk") or actor["group"] == "Knives" or "mood" not in actor, actor.get("sheet"))
                 continue
             words = [action["say"] for action in actor["caught"]["actions"] if "say" in action]
             self.assertEqual(len(words), 1, actor)

@@ -873,10 +873,12 @@ fall asleep and don't wake. He says how to get in. The party can also go without
 
 - **The way in** is from below. In the sewers of Draj, look for a broken pipe that runs green with dye, and
   climb it to the market. The drain in the fields outside the city leads to the sewers, as it did when the party
-  broke out. The arena, empty now, has a corridor down to the old slave pens.
+  broke out. The arena has a corridor down to the old slave pens.
 - **The market** is one big map with the weavers, the dyers, the pulque house, the smith and the stalls. The
   villa of House Tsalaxa is down an alley on its east side, and the gate to the great pyramid is in the north.
 - **The old slave pens** aren't quite empty, and somebody the party knows runs them.
+- **The arena** holds no more games, but somebody new stands in the Announcer's box, and something is still fed under the stands. It is a
+  fight nobody has to take, and a hard one.
 - **When to go**: the fights are set for a party that has won the last battle, about levels 8 to 12. The guards
   of the city are weaker than that. The high templar at the end, and what comes after him, are not, and a party
   of two or three can't count on winning by the sword alone. Bring weapons of +1 or better, and spells.

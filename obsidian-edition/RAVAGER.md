@@ -83,7 +83,7 @@ turns the mod's into money bags.
   The Grey Isles' new items come across under their own names: Grey's Scale's chest and helm as the sequel's
   metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, Last Word with its curse, the Judge's Collar as a necklace, and the
   Isles' quest items as keepsakes. Draj's come across too, with their powers: Moonlight (stronger at night in the sequel as well, and
-  as good a light), Stoneheart, the Smoking Mirror, the Maca, Moonscale's three pieces, the Jaguar Helm, the Cloak of Arachnida, the
+  as good a light), Stoneheart, the Smoking Mirror, the Maca, Moonscale's three pieces, the Jaguar Helm, the Braxat Shield, the Cloak of Arachnida, the
   Cloak of Protection +2 and Kalkin's Necklace; the Golem's Heart is a keepsake there. A name keeps up to about 18 letters, what the sequel's item box has room for.
   **Nothing becomes another thing**: SSI's pairs made the Light of Dawn, a ring, a wizard's Rod, Dagolar's Wand a thrown
   Chatchka and a Lime of Dispel Magic a Fruit of Cure Critical Wounds, and left Blackmace or the Serpent Ring no name of
