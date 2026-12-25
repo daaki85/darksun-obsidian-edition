@@ -608,7 +608,7 @@ the gate when the party asks her. Xicotencatl and the bartender can send you to 
 
 Once the party walks out on the sand they come up and talk. Offer them the way out and they take it, but the crowd came for a fight: it boos and throws stones, and there is no
 XP for it. Run off by the corridor and the same happens, with the two still waiting on your return. Or fight
-both: AC 0, 150 hit points and **5,000 XP** each. Only weapons of +1 or better hurt them, plain steel doesn't. They strike twice a round
+both: AC 0, 147 hit points and **9,000 XP** each. Only weapons of +1 or better hurt them, plain steel doesn't. They strike twice a round
 with spiked clubs, attack the mind (Psionic Blast, Psychic Crush, Ego Whip), and now and then breathe acid on whoever stands
 before them, 2d10, with a save for half. One of them carries the **Braxat Shield**: +2, and Protection from Normal Missiles on its bearer. It works
 for him too, so arrows can't hurt him.
