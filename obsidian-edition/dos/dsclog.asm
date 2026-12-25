@@ -1918,7 +1918,8 @@ sheet_classes:
 ; SAVE_REQ (quicksave.py), once: 1 the game saved by its own routine (the one its SAVE window
 ; calls: an overlay's entry, save(far file, far name); it shows nothing), from the file and the name
 ; the Loader wrote in SAVE_TEXT, but not in a fight (where the game refuses a save); 2 the game's
-; LOAD window opened (the Loader has made its page the quick saves'). SAVE_REQ is 0 while the
+; LOAD window opened (the Loader has made its page the quick saves'); any number past the answers
+; (3 to 5) that script run from its first byte (travel.py). SAVE_REQ is 0 while the
 ; routine runs (a pass of this loop inside it asks nothing again), then what came of it. AX, BX,
 ; CX, DX, ES changed. The work is SAVE_FAR's, in the tail (TAIL_CALL).
 SAVE_SEG2  equ 0x4242           ; (DSUN.EXE segments, less the load segment) an overlay's entry:

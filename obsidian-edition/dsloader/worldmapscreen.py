@@ -7,7 +7,7 @@ What the party has seen is worldmap.py's, the drawing worldmapart.py's; the ston
 import copy
 from typing import NamedTuple, Optional
 
-from . import calendarboard, pagescreen, travel, worldmap, worldmapart
+from . import calendarboard, camp, pagescreen, travel, worldmap, worldmapart
 
 TITLE = "The World Map"
 GOLD, BLACK, WELL, LIT, SHADE = calendarboard.GOLD, (19, 18, 34), (24, 24, 41), (166, 166, 190), (36, 36, 57)
@@ -17,6 +17,8 @@ GO = 0x1000  # (the number TRAVEL asks; a place asks its own, in PLACES)
 HEADS = {"draj": "THE LANDS OF DRAJ", "tablelands": "THE TABLELANDS", "wake": "THE TABLELANDS"}
 SHEETS = {False: ("draj", "tablelands"), True: ("wake",)}
 OPEN_GROUND, FIGHT, NO_ROAD = "Travel starts on open ground.", "Finish the fight first.", "No road you know leads there."
+NO_TIME = "less than an hour"
+TAPESTRY = "Only the Alliance's tapestries lead there."
 
 
 class Choice(NamedTuple):
@@ -77,10 +79,12 @@ class WorldMap(pagescreen.Pages):
             return None
         if self.fighting:
             return Choice(None, FIGHT)
+        if place in travel.TAPESTRY[self.sequel]:
+            return Choice(None, TAPESTRY)
         if not any(start == trip.area for start, _ in travel.ROADS[self.sequel]):
             return Choice(None, OPEN_GROUND)
         way = travel.route(trip.area, travel.GOALS[self.sequel].get(place, ()), trip.areas, self.sequel)
-        return Choice(way[0], f"{place}: {way[1]} hours") if way else Choice(None, NO_ROAD)
+        return Choice(way[0], f"{place}: {camp.span(way[1] * camp.HOUR) if way[1] else NO_TIME}") if way else Choice(None, NO_ROAD)
 
     def page(self, index):
         name, trip = self.sheets[index], self.travels

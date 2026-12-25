@@ -1813,9 +1813,15 @@ class DiceLog:
         self._trip = travel.Trip(areas, self.game.sequel)
 
     def _trip_pass(self, loading: bool, now: float) -> List[str]:
-        if self._trip is not None and (loading or not self._trip.tick(self, now)):
-            self._trip = None
-        return []
+        trip = self._trip
+        if trip is None:
+            return []
+        if loading or not trip.over and not trip.tick(self, now):
+            trip.over = trip.over or now
+        if not trip.over or now - trip.over < 1.0 and not loading:  # (the last road's hours may still be on their way)
+            return []
+        self._trip = None
+        return [camp.travelled(trip.seconds, trip.start, trip.areas[0], self.game.sequel)] if trip.seconds else []
 
     def _open_page(self, screen) -> List[str]:
         """SCREEN's pages opened over the game, and what there is to say of it."""
@@ -4149,6 +4155,9 @@ class DiceLog:
             seconds = low & 0xFFFF | (high or 0) << 16  # (each half read as a signed word)
             if waited == WAITED_REST:  # (told once its members' healing is)
                 self._rest_says = camp.waited(seconds, asked or 0, True)
+                return []
+            if not waited and self._trip is not None:
+                self._trip.seconds += seconds
                 return []
             return [camp.waited(seconds, asked or 0) if waited else camp.travelled(seconds, left, entered, getattr(self.game, "sequel", False))]
         if e.raw == REST_HEAL:

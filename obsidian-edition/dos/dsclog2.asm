@@ -28428,7 +28428,8 @@ rl_try:
 ; main loop (PROBE_SCROLL, DS the game's), does it once: the routine the SAVE window's wrapper (7D6FFh on)
 ; calls, save(far file, far name) (overlay stub 46EFh:0084h, its selector 5D8h; AL 0 if it failed), unless a
 ; fight is on (3C10h:19h, as F1's "CAN'T SAVE DURING COMBAT", 79AFDh); or the LOAD window, as F2 opens it
-; (4736h:0020h, selector 600h; 79B74h). SAVE_REQ is 0 while it runs, then what came of it.
+; (4736h:0020h, selector 600h; 79B74h). A number past the answers (3 to 5) is a script's, run from its first
+; byte (travel.py). SAVE_REQ is 0 while it runs, then what came of it.
 ;
 ; The sequel's wrapper also keeps the map's limits (DS:14D7h-14DEh, set by a script, the whole map again
 ; at an area change; the view's centring keeps inside them) and DS:4459h as a GREQ chunk numbered by the
@@ -28441,6 +28442,8 @@ QS_SAVE_SEG   equ 0x46EF            ; (less the load segment) the save routine's
 QS_SAVE_ENTRY equ 0x0084            ;   ... and its entry: save(far file, far name), AL 0 if it failed
 QS_LOAD_SEG   equ 0x4736            ; the save window's stub: its entry 20h opens it to load (F2's)
 QS_LOAD_ENTRY equ 0x0020
+QS_SCRIPT_SEG equ 0x072C           ; (resident) the routine that runs a script (selector 30h)
+QS_SCRIPT_ENTRY equ 0x000C
 QS_FIGHT_SEG  equ 0x3C10            ; the fight's state: a word at +19h, not 0 in a fight
 QS_FILE_SEG   equ 0x46E9            ; the roster file opened (52h; its handle DS:144Ah) and closed (57h)
 QS_OPEN       equ 0x0052
@@ -28519,10 +28522,12 @@ save_tick:
         mov dword [es:0], 0             ; (and on its first row: the one chosen there may be empty here)
         pop es
         inc word [cs:pages_back]
-.req:   mov ax, [cs:save_req]
-        dec ax
-        cmp ax, 1
-        ja .ret                         ; (none, or an answer the Loader hasn't read yet)
+.req:   cmp word [cs:save_req], 0
+        je .ret
+        mov ax, [cs:save_req]
+        sub ax, 3
+        cmp ax, 2
+        jbe .ret                        ; (an answer the Loader hasn't read yet)
         push word [cs:s_ip]
         push word [cs:s_cs]
         push word [cs:s_fl]
@@ -28542,10 +28547,21 @@ save_tick:
 .ret:   ret
 
 save_work:
-        mov ax, [cs:save_req]
-        mov word [cs:save_req], 0
+        push word save_work_t
+        call tail_call
+        ret
+section tail
+save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:   mov ax, [gs:save_req]
+        mov word [gs:save_req], 0
         cmp ax, 2
         je .load
+        ja .script
         mov ax, ds
         sub ax, QS_DGROUP - QS_FIGHT_SEG
         mov es, ax
@@ -28554,32 +28570,52 @@ save_work:
         jne .set                        ; (a fight: the game saves none)
         mov ax, QS_SAVE_SEG
         mov bx, QS_SAVE_ENTRY
-        call qs_far
-        mov ax, cs                      ; save(file, name): SAVE_TEXT, the tail's
-        add ax, TAIL_PARAS
-        push ax
+        call .entry
+        push cs                         ; save(file, name): SAVE_TEXT, here
         push word save_text + SAVE_FILE
-        push ax
+        push cs
         push word save_text
-        call far [cs:qs_call]
+        call far [gs:qs_call]
         add sp, 8
         or al, al
         mov ax, 4
         jz .set
-        inc word [cs:quick_saves]
-        call greq_write
+        inc word [gs:quick_saves]
+        push word greq_write
+        call seg_call
         mov ax, 3
         jmp .set
-.load:  mov al, QS_PAGE_QUICK            ; (the QUICK page for the window, and only for it: PAGE_BACK)
-        call qs_page
+.load:  mov al, QS_PAGE_QUICK           ; (the QUICK page for the window, and only for it: PAGE_BACK)
+        mov [QS_LETTER], al
+        mov [QS_NAME_SAVE], al
         mov ax, QS_LOAD_SEG
         mov bx, QS_LOAD_ENTRY
-        call qs_far
-        call far [cs:qs_call]           ; (it returns with the window up: the main loop runs it, and
-        inc word [cs:quick_loads]       ;   SAVE_TICK puts E back once it is shut and the map is the screen)
+        call .entry
+        call far [gs:qs_call]           ; (it returns with the window up: the main loop runs it, and
+        inc word [gs:quick_loads]       ;   SAVE_TICK puts E back once it is shut and the map is the screen)
         mov ax, 3
-.set:   mov [cs:save_req], ax
+.set:   mov [gs:save_req], ax
         ret
+.script:                                ; run(script, place, 1), as the patch "fire_ring" has it
+        push gs
+        push word 1
+        push word 0
+        push ax
+        mov ax, QS_SCRIPT_SEG
+        mov bx, QS_SCRIPT_ENTRY
+        call .entry
+        call far [gs:qs_call]
+        add sp, 6
+        pop gs
+        mov ax, 3
+        jmp .set
+.entry: mov [gs:qs_call], bx            ; (QS_FAR's, from here)
+        mov bx, ds
+        add ax, bx
+        sub ax, QS_DGROUP
+        mov [gs:qs_call + 2], ax
+        ret
+section image
 
 ; QS_PAGE: AL the page's letter put in the game's two save file names (QS_LETTER, QS_NAME_SAVE; DS the
 ; game's). PAGE_BACK: the QUICK page (Q) is F9's LOAD window's (SAVE_WORK puts it there as it opens it) and

@@ -29,6 +29,7 @@ RAVAGER = {
 }
 ISLES = ("Merchants' Isle", "Ssurran Isle", "Druid's Isle", "Giants' Isle", "Black Ruins")
 START = {False: "Draj", True: "Tyr"}
+START_AREA = {False: 40, True: 50}  # (the games keep no chunk for the one a party starts in)
 # Areas with no place of their own on the map: what the bar says there
 ELSEWHERE = {False: {45: "Underground", 49: "Sea of Silt"}, True: {60: "Hall of the Mosaic"}}
 
@@ -56,7 +57,7 @@ def travels(areas, area, sequel):
     visited = {place_of(n, sequel) for n in (*areas, area)} - {None} | {START[sequel]}
     here = place_of(area, sequel)
     words = here or ELSEWHERE[sequel].get(area) or areaquests.place(area, quests.WOTR if sequel else quests.SL)
-    return Travels(frozenset(visited), here, words, frozenset({*areas, area} - {None}), area)
+    return Travels(frozenset(visited), here, words, frozenset({*areas, area, START_AREA[sequel]} - {None}), area)
 
 
 def of_game(game_dir, area, sequel, overlay):
