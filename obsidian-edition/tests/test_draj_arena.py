@@ -144,16 +144,21 @@ class Story(unittest.TestCase):
         for hook in LAYOUT["hooks"]:
             self.assertEqual((hook["if"], hook["instead"]), (WAR_WON, True))
         self.assertEqual((LAYOUT["encounter"]["if"], LAYOUT["encounter"]["group"]), (WAR_WON, "Papan"))
-        # (what the one box does waits for her talk, and she for the war)
-        box, = LAYOUT["triggers"]
-        first = box["actions"][0]["when"]
+        # (what the sand does waits for her talk, and she for the war)
+        sand, gate = LAYOUT["triggers"]
+        first = sand["actions"][0]["when"]
         self.assertEqual((first["if"], first["unless"]), (ON, OUT))
-        for branch in first["else"]:
+        for branch in first["else"] + gate["actions"]:
             self.assertIn(OUT, branch["when"]["if"])
 
-    def test_one_box_and_clear_of_the_games_own(self):
-        """The game runs the first box that holds a square (PLAYTESTING.md): the west door's and the corridor's stay free."""
-        (left, top, width, height), = [t["rect"] for t in LAYOUT["triggers"]]
+    def test_clear_of_the_games_own_boxes(self):
+        """The game runs the first box that holds a square (PLAYTESTING.md): the west door's and the corridor's stay free.
+        The braxat stand between the gate and the sand, so the ground there asks after them too."""
+        sand, gate = LAYOUT["triggers"]
+        self.assertEqual(gate["actions"], sand["actions"][0]["when"]["else"])
+        (left, top, width, height), (gate_left, _, gate_width, north) = gate["rect"], sand["rect"]
+        self.assertEqual((left, width, top + height), (gate_left, gate_width, sand["rect"][1]))
+        height += north
         for x, y in ((59, 15), (53, 21), (6, 18), (11, 23), (6, 31), (7, 30), (5, 32), *((x, 11) for x in range(28, 33)), (30, 12)):
             self.assertFalse(left <= x < left + width and top <= y < top + height, (x, y))
 

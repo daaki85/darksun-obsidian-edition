@@ -125,6 +125,31 @@
           }
         }
       ]
+    },
+    {
+      "rect": [12, 21, 40, 4],
+      "missable": true,
+      "actions": [
+        {
+          "when": {
+            "if": "Braxat out",
+            "unless": ["Braxat gone", {"gone": "Braxat"}],
+            "actions": [{"fight": "Braxat"}]
+          }
+        },
+        {
+          "when": {
+            "if": ["Braxat out", {"gone": "Braxat"}],
+            "unless": ["Braxat gone", "Braxat beaten"],
+            "actions": [
+              {"set": "Braxat beaten"},
+              {
+                "voice": {"face": "papan", "text": "They did it! Citizens of Draj, you missed it! Every one of you!"}
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "actors": [
