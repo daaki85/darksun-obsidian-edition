@@ -87,7 +87,8 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
 - **Letting them go**: boos, Papan furious, stones. Hit points 1 to 1, 3 to 3, 4 to 2 and 93 to 90. No experience points, and the stands empty.
 - **Running in the middle of the fight** (the party put near the box, Finster walked into the corridor): the question, the boos, Papan's "Come back
   here!", 2 or 3 hit points from each, and the pens. The game's fight box stays up there until that member's turn ends, then the fight is over.
-- **Back in the arena** (`startat.py 0x2A 30 12`): Papan's two shouts, "The stands fill again", and the crowd in.
+- **Back in the arena** (`startat.py 0x2A 30 12`): Papan's two shouts, "The stands fill again", the crowd in, and the fight on again at the gate.
+- **An old save in the arena** (`arena-celgor-user`, the game's own autosave of an arrival): the crowd and the old Announcer are there once it has loaded.
 **Learned**
 
 - **Two maps' hooks before the same command**: the later map's runs first, and an `instead` there shuts the other out. The market's own question at the
