@@ -16,7 +16,7 @@ Branch `claude/world-map-travel`, on DOSBox and on Dark Sun Recompiled (wide). S
 | F5 and F9 beside a trip, with the final helpers | save and load as before, the LOAD window on the QUICK page |
 | The film's trips on Dark Sun Recompiled, wide: some fourteen between the White Sands and the Wagon Train | one stopped by foes in the Red Sands, the others through |
 
-Not played: travel with **Travel time** off (tests only).
+Travel with **Travel time** off was played in the review of #1642: the party arrives, no hours, no line in the log.
 
 Learned:
 
