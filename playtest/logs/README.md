@@ -809,6 +809,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-isles-encounters.md) | Dune reapers, sand howlers and wyverns among the Grey Isles' random foes, and pictures lost to a wall's number |
 | [2026-12-25](2026-12-25-draj-braxat.md) | The two braxat in Draj's arena: won, lost, let go and run from, Papan's talk, the shield worn, the arena before the war |
 | [2026-12-25](2026-12-25-ravager-shots-and-slips.md) | Wake of the Ravager: arrows drawn across their path, a new druid and preserver, SPLIT and buying with a full pack |
+| [2026-12-25](2026-12-25-fast-talk.md) | A caught thief talks the way out of the fight, both games; the Trustee talked round in his own talk |
 
 ## files/
 

@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A caught thief can talk the way out** (both games, branch `claude/thief-fast-talk`)
+
+- **New**: a thief caught picking a pocket comes up with an excuse and rolls *The Complete Thief's Handbook*'s fast-talking (p. 17): a d20
+  at or under CHA, harder with a clever or wise listener. Believed, there is no fight, and the person keeps a hand on the purse as before.
+  The Trustee can be talked round too, in his own talk ([fast-talking](obsidian-edition/PLAYER-GUIDE.md#fast-talking), `fasttalk.py`).
+- **New**: Swashbucklers and Shadowblades are better at it. Ghetto Fighters are worse with those who keep the law, Wayfinders with
+  other dwarves, Poisoners with all but halflings.
+
 **Seven area editor fixes, and the skimmer's hours after a load** (branch `claude/editor-clicks-and-ride`, found by Codex)
 
 - **Fixed: the area editor** (both games): Escape while a doorway's box is dragged drops the box, and letting go of the button no longer sets the

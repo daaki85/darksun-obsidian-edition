@@ -9,15 +9,15 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import (areacasts, arealights, areanumbers, areas, carried, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
-               journal, kalzith, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+               journal, kalzith, pensasks, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
-# haysneak's four skill checks and rolls). Reserve them from their owners.
+# haysneak's four skill checks and rolls, the Trustee's two). Reserve them from their owners.
 LOADER_WORDS = {
     "sl": {scriptfixes.MIRLON_SENT, celgor.RESULT, celgor.WAITED, festivals.NUMBER[False],
            *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
-           haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
+           haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, pensasks.TALK_NEED, pensasks.TALK_ROLL, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
     "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
              ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, *carried.WORDS, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
 }
