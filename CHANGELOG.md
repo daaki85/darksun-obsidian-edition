@@ -62,10 +62,10 @@ Releases, newest first (2.20.0 and older in the archive):
 **A world map** (both games, branch `claude/world-map`; opened from the new game menu)
 
 - **New**: the land seen from above, with every place the party has been to, its name, the roads and a blue arrow for the
-  party. Land it hasn't seen is grey stone. Shattered Lands has two pages, Draj and the Tablelands; Wake of the Ravager
+  party. Land it hasn't seen is dark burgundy. Shattered Lands has two pages, Draj and the Tablelands; Wake of the Ravager
   has the second. Older saves show the places they have been to, since the games keep that themselves (`worldmap.py`,
   `worldmapart.py`, `worldmapscreen.py`, `art/world-map/`). The idea of one map of the land is ElWardoLoco's; the title
-  and place bars, the marker, the bolder roads and the grey stone come from Codex's drawings (#1600).
+  and place bars, the marker and the bolder roads come from Codex's drawings (#1600).
 - **Dev**: `pagescreen.py`, taken out of the calendar, opens any page of ours over the paused game, in DOSBox and in Dark
   Sun Recompiled (its new `PAG1` packet; an older one still gets the calendar).
 

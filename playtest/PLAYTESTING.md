@@ -1854,6 +1854,14 @@ tools, and where each is described:
   ([log](logs/2026-12-23-faces-sounds-festivals.md)).
 - In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
   few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **Any page over the paused game, with no click: `pagedice.py`** (2026-12-25, logs/2026-12-25-world-map.md). In place of
+  the kit's dice log (stop that one: only one may follow a game from this folder), run `/usr/bin/python3.12 -u
+  pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`
+  for the calendar. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path; FILE holds `?`) and give FILE
+  as the second argument. Left, Right and Escape work by `xdotool key` once the game's window has the focus.
+- **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
+  as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
+  short with one long `timeout`.
 - **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
   the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
   `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.

@@ -100,10 +100,10 @@ class Drawing(unittest.TestCase):
 
     def test_nothing_shown_of_places_not_seen(self):
         rows = art.picture("draj", False, {"Draj"}, "Draj", SMALL)
-        self.assertLessEqual({c for row in rows[:90] for c in row}, set(art.STONE))
+        self.assertLessEqual({c for row in rows[:90] for c in row}, set(art.DUST))
         rows = art.picture("wake", False, {"Tyr"}, "Tyr", SMALL)
         volcano = next(p for p in art.places()["wake-small"]["places"] if p["name"] == "Volcano")["box"]
-        self.assertLessEqual({c for row in rows[volcano[1]:volcano[3]] for c in row[volcano[0]:volcano[2]]}, set(art.STONE))
+        self.assertLessEqual({c for row in rows[volcano[1]:volcano[3]] for c in row[volcano[0]:volcano[2]]}, set(art.UNSEEN))
 
     def test_the_marker_and_its_name(self):
         for name, table in SHEETS.items():

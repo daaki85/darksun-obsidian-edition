@@ -10,7 +10,7 @@ their type, never a picture. Each sheet and size has four pictures and its part 
     items   which place (from 1), place's shadow (from 51) or road (from 101) a point of marks belongs to, 0 none
     owner   which place's land a point is, 0 nobody's
 
-and each size two of the stone where the party has not been: how ragged its edge is, and its light and shade.
+and each size two of the dark dust where the party has not been: how ragged its edge is, and its light and shade.
 """
 import math
 import random
@@ -195,8 +195,8 @@ class Look:
             town = {k: (v[0], v[1]) for k, v in REGION.items()} | {"SS": at(595, 355)}
             for road in ([("Tyr"), at(430, 385), at(480, 380), "SS"], ["SS", at(610, 260), at(640, 215), "Urik"], ["SS", at(690, 280), "Raam"],
                          ["Urik", at(660, 145), at(760, 165), "Raam"], ["Raam", at(960, 190), at(1020, 160), "Draj"],
-                         ["Draj", at(1160, 143), at(1220, 100), at(1290, 20)], ["SS", at(560, 440), at(515, 500)],
-                         ["Raam", at(760, 228), at(780, 330), "Nibenay"]):
+                         ["Draj", at(1160, 143), at(1220, 100), at(1290, 20)], ["Raam", at(760, 228), at(780, 330), "Nibenay"],
+                         *([["SS", at(560, 440), at(515, 500)]] if self.game == "sl" else [])):  # (the jann's oasis lies over it in the sequel)
                 self.roads.append([self.t(*(town[p] if isinstance(p, str) else p)) for p in road])
 
     # colours
@@ -353,7 +353,8 @@ class Look:
                     "salt": (((174, 141, 141), (198, 153, 145), (214, 178, 178), (226, 194, 161), (234, 202, 182), (255, 214, 178)), 3.2),
                     "ash": (((129, 97, 97), (161, 121, 133), (174, 141, 141), (198, 153, 145)), 1.4),
                     "rock": (((113, 85, 93), (133, 80, 89), (165, 113, 113), (174, 141, 141), (198, 153, 145)), 1.9),
-                    "lava": (((40, 12, 24), (56, 16, 28), (72, 28, 32), (96, 40, 40), (120, 56, 48)), 1.8),
+                    "lava": (((36, 36, 48), (52, 52, 64), (72, 72, 84), (92, 92, 104)), 1.5),  # (cold rock, apart from the unseen land's burgundy)
+                    "fire": (((214, 64, 40), (255, 145, 80), (255, 198, 97)), 1.),
                     "brown": (((89, 52, 60), (97, 64, 32), (109, 85, 89), (129, 97, 97), (145, 109, 121)), 2.2),
                     "cliff": (((89, 40, 4), (113, 44, 0), (145, 68, 0), (182, 97, 4), (206, 97, 48)), 2.1),
                     "sand": (((222, 113, 56), (238, 129, 68), (242, 153, 133), (246, 190, 129), (255, 198, 153), (255, 214, 178)), 3.),
@@ -878,6 +879,7 @@ class Look:
         for kind, other in (("red", "orange"), ("salt", "ash"), ("cliff", "ash"), ("city", "sand")):
             kinds[spots & (ground == kind)] = other
         kinds[self.ragged(np.abs(n3 - .5) < .035, 1.6, 5) & (ground == "salt") & land] = "pan"
+        kinds[(np.abs(noise(shape, 13, 41) - .5) < .022) & (ground == "lava") & land] = "fire"  # streams between the rock
         tone = np.where(land, (noise(shape, 30, 64) - .5) * 1.6 + self.dunes(71) * np.isin(ground, ("white", "red", "city")) * .9, 0)
         # the high ground
         high = np.where(land, 2., 0)
@@ -997,20 +999,14 @@ class Look:
                 "spots": {} if self.sheet == "lands" else {k: [round(v) for v in self.t(*p)] for k, p in SPOTS.items()}}
         return land, marks, self.items, owner, info
 
-    def stone(self):
-        """The bare stone of land not yet seen: how ragged its edge is, and its light and shade (0 to 5)."""
+    def dust(self):
+        """The storm of dark dust over land not yet seen: how ragged its front is, and its light and shade (0 to 5)."""
         shape = self.h, self.w
-        puff, big, fine = noise(shape, 11, 27), noise(shape, 34, 28), noise(shape, 4, 29)
-        ragged = (big - .5) * .3 + (puff - .5) * .42 + (fine - .5) * .22
-        slab = self.blur(puff * .5 + big * .5, 1.2)
-        light = np.gradient(slab, axis=0) * -9 + np.gradient(slab, axis=1) * -7
-        tone = 2.2 + (big - .5) * 1.3 + light + (fine - .5) * 1.2 + (np.random.default_rng(3).random(shape) - .5) * .5
-        for seed, size in ((31, 40), (33, 30)):  # cracks: where a slow field crosses its middle
-            field = noise(shape, size, seed) + (noise(shape, 7, seed + 1) - .5) * .12
-            crack = (np.abs(field - .5) < .006) & (noise(shape, 26, seed + 9) > .5)
-            tone[crack] = 0
-            tone[1:, 1:][crack[:-1, :-1] & ~crack[1:, 1:]] += 1.1
-        return ragged, tone
+        threads, puff, big = self.wind(7), noise(shape, 15, 27), noise(shape, 34, 28)
+        ragged = (big - .5) * .3 + (puff - .5) * .3 + (threads - .5) * .32
+        swell = self.blur(puff * .6 + big * .4, 1.5)
+        light = np.gradient(swell, axis=0) * -7 + np.gradient(swell, axis=1) * -5
+        return ragged, .1 + swell * 2.2 + (threads - .5) * 1.5 + light
 
     def water(self, tone, high):
         """Silt: paler along the shore, slow swells farther out."""
@@ -1249,9 +1245,9 @@ def main():
             save(f"{name}-{size}-items", items)
             save(f"{name}-{size}-owner", owner)
             if sheet == "lands":
-                ragged, tone = look.stone()
-                save(f"stone-{size}-edge", np.clip(np.rint(ragged * 200 + 128), 0, 255))
-                save(f"stone-{size}-tone", np.clip(np.rint(tone * 40), 0, 255))
+                ragged, tone = look.dust()
+                save(f"dust-{size}-edge", np.clip(np.rint(ragged * 200 + 128), 0, 255))
+                save(f"dust-{size}-tone", np.clip(np.rint(tone * 40), 0, 255))
             sheets_[f"{name}-{size}"] = info
     lines = ",\n".join(json.dumps(k) + ": " + json.dumps(v) for k, v in sheets_.items())
     (OUT / "places.json").write_text("{\n" + lines + "\n}\n", "utf-8")
