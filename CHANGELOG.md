@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Told when Dark Sun Recompiled is too old for the mod** (Loader, both games, branch `claude/old-recompiled-warning`)
+
+- **New**: before a start on a Dark Sun Recompiled older than 0.3.0 the Loader says that this version needs a newer one, and
+  asks whether to start anyway; No opens the download page (`oldrecompiled.py`). With 0.2.7, Shattered Lands ended with
+  "Stack overflow!" after a load and Wake of the Ravager's build never ended, and nothing said why. DOSBox players never see it.
+
 **Check area finds the sixth question in any order** (area editor, both games, branch `claude/talk-check-order`, issue #1596)
 
 - With two answers that never show together, one a way out and one a question, the warning about more than five replies

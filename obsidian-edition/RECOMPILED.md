@@ -54,6 +54,10 @@ into, is used before the one that came with it. That `obsidian-edition` folder i
 one ([Updating](README.md#updating), step 3). This copy comes without DOSBox-X. RecompLauncher, a launcher for programs like this one, can
 install it as well, and shows each game twice: with the mod and without.
 
+**Update both together.** From 2.22.0 the mod needs Dark Sun Recompiled 0.3.0 or newer. With an older one the Loader
+says so before the game starts, and asks whether to start it anyway: **No** opens the download page. On the older
+program a game can stop after a save loads, or its first build may never end.
+
 **The first start builds the game.** Its release carries none of the game: the first time it starts
 a game (Shattered Lands or Wake of the Ravager, with or without the mod) it asks to build it from
 your own copy, a few minutes in a window of its own. It asks again after a mod update that brings
