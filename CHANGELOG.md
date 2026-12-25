@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Check area finds the sixth question in any order** (area editor, both games, branch `claude/talk-check-order`, issue #1596)
+
+- With two answers that never show together, one a way out and one a question, the warning about more than five replies
+  could be missed when the way out was written first. The order no longer matters.
+
 **Try a talk in the editor, and boxes for what had to be written by hand** (area editor, both games, branch `claude/editor-try-a-talk`)
 
 - **New**: **Try the talk** clicks through a conversation without starting the game, with its flags, counters and items to
