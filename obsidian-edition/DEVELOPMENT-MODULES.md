@@ -217,6 +217,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `menuwindow.py` | the bigger game menu: its window, frame and buttons in the copies of RESOURCE.GFF | [SCREENS: the game menu](DEVELOPMENT-SCREENS.md#the-game-menu) |
 | `keysscreen.py` | the game menu's Keys page: the keys and what they do | [SCREENS: the game menu](DEVELOPMENT-SCREENS.md#the-keys-page) |
 | `savepages.py` | PAGE 1 to PAGE 4 and QUICK in the save window | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
+| `addlist.py` | the ADD list's window and pictures, with room for the chosen character's card | [SCREENS: the ADD list's card](DEVELOPMENT-SCREENS.md#the-add-lists-card) |
 | `quicksave.py` | quick save, quick load and autosave: the QUICK page that fills itself | [SCREENS: quick save](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave) |
 | `viewer.py` | the Loader's window | [INTERNALS: practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) |
 | `partyview.py` | the Characters tab's cards | [LOADER: the Characters tab](LOADER.md#the-characters-tab) |

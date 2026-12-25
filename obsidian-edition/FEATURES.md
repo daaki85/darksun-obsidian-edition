@@ -754,6 +754,13 @@ saves](LOADER.md#named-saves). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves)
 (saves under their names). **Both games.**
 
+### The ADD list shows the character
+
+VIEW CHARACTER's ADD lists the saved characters by name alone. With the mod, a card beside the list
+shows the one you have chosen: the inventory painting, sex and race, classes and levels, scores, HP
+and PSI. **Always on.** More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-add-lists-card). **Both games.**
+
 ### More characters
 
 The roster keeps 29 characters, where the game refuses a 20th. **Always on.** More: [saving and

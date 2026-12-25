@@ -305,6 +305,7 @@ FL_THING_SITE = NS_IMAGE + 153  # (the view centred on a thing: held while the p
 FL_STEP_SITE = NS_IMAGE + 154  # (the view stepped toward a spot: the same)
 FL_VIEW_SITE = NS_IMAGE + 155  # (the game's test of a thing in the view: "in it" while held)
 TRIP_SITE = NS_IMAGE + 160  # (the party's way to another area: its hours, DSCLOG's TRIP_FAR)
+LIST_CARD_SITE = NS_IMAGE + 161  # (the ADD list's card of the chosen character, addlist.py: DSCLOG's LIST_CARD)
 DEAD_LEAVE_SITE, ATTACK_OVER_SITE, DEAD_LISTED_SITE = NS_IMAGE + 157, NS_IMAGE + 158, NS_IMAGE + 159  # (a weapon's spell takes no body off the map before its script has run: DSCLOG's DEAD_HELD)
 ATTACK_OVER_SITES = (0x57CD6, 0x1E069, 0x20175, 0x2099E)  # (after each call of the attack routine, 58019h)
 CAST_LIST_SITE = NS_IMAGE + 156  # (the computer's casting: the area editor's creatures with spells of their own, DSCLOG's OWN SPELLS)
@@ -1601,6 +1602,12 @@ PATCHES = (
     # on: its two "not a psionic power" jumps (to the ending) go to the handler's way out instead.
     Patch("effects_click_low", 0x7F226, bytes.fromhex("7c51"), bytes.fromhex("7c73")),
     Patch("effects_click_high", 0x7F236, bytes.fromhex("7d41"), bytes.fromhex("7d63")),
+    # The ADD list with a card of the chosen character (addlist.py): the window's background drawn (its drawing
+    # jumped over, DSCLOG's instead), the window made, a character read into the list, a row chosen
+    Patch("list_card_draw", 0x53BA3, bytes.fromhex("6a00c45e06"), _site(LIST_CARD_SITE, 3) + bytes.fromhex("eb14")),
+    Patch("list_card_open", 0x53D33, bytes.fromhex("2689160600"), _site(LIST_CARD_SITE, 5)),
+    Patch("list_card_read", 0x53EBC, bytes.fromhex("268b4706"), _site(LIST_CARD_SITE, 4)),
+    Patch("list_card_row", 0x545D7, bytes.fromhex("8b7606"), _site(LIST_CARD_SITE, 3)),
     # The saved characters: CHARSAVE.GFF holds each under a number, 1 to 19, and the game's
     # loops over them stop at 20 (each "cmp ...,14h" or "push 14h" a byte); its roster list is
     # made 20 long and its "too many characters" check is for 19 found. The file's own writing
