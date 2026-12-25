@@ -24,7 +24,7 @@ from tkinter import filedialog, messagebox, simpledialog, ttk
 from tkinter import font as tkfont
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import __version__, art, combatlog, dicelog, dosboxx, enemyspells, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, ownsaves, partyview, quests, rings, speakers, theme, values
+from . import __version__, art, combatlog, dicelog, dosboxx, enemyspells, journal, ledger, freeze, game, kits, launch, manual, midiout, namedsaves, oldrecompiled, ownsaves, partyview, quests, rings, speakers, theme, values
 from .dicelog import DiceLog, DiceLogError
 from .guestmem import GuestMemory, text_bytes
 from .layout import Layout
@@ -1374,7 +1374,9 @@ class Viewer:
 
     def _start(self, game_dir: str, title: str) -> None:
         """Start the game in GAME_DIR (Shattered Lands, or the sequel: launch._launch tells them apart);
-        a failure in a message box headed TITLE."""
+        a failure in a message box headed TITLE. Too old a Dark Sun Recompiled is told first (oldrecompiled)."""
+        if not oldrecompiled.go_on(game_dir, self.root):
+            return
         try:
             self._game_dir, self._started = game_dir, time.time()
             self.dosbox, problem = launch.launch(game_dir, "the Loader's window")
@@ -2159,12 +2161,7 @@ class Viewer:
             messagebox.showerror("The journal", f"Its folder could not be opened:\n{e}", parent=self.root)
 
     def _journal_speaker(self, entry) -> str:
-        """Who said an entry: the portrait's name as known now, else as it was when said."""
-        if entry.portrait and self.dice is not None:
-            name = self.dice.speaker(entry.portrait, entry.region)
-            if not name.startswith("Portrait "):
-                return name
-        return entry.speaker
+        return journal.speaker_of(entry, self.dice)
 
     def _journal_tick(self, keep_place: bool = False) -> None:
         """The Journal tab kept up: new entries added at its end; drawn again when the game's

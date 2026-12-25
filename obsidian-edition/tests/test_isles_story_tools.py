@@ -40,6 +40,10 @@ class Editing(unittest.TestCase):
             self.assertEqual(areaeditstory.parse("\n".join(areaeditstory.instructions(node2)), False), node2)
         talk = [{"text": "Take it.", **node}]
         self.assertEqual(areaeditstory.parse(areaeditstory.conversation(talk), True), talk)
+        # The creature's own talk, and somebody else's after a search.
+        for node in ({"actions": [{"talk": True}]}, {"actions": [{"message": "It wakes."}, {"talk": "Judge"}]},
+                     {"actions": [{"when": {"ask": "Take it?", "actions": [{"talk": "Old Judge"}]}}]}):
+            self.assertEqual(areaeditstory.parse("\n".join(areaeditstory.instructions(node)), False), node)
 
 
 class Stars(unittest.TestCase):
@@ -141,6 +145,85 @@ class Building(unittest.TestCase):
         self.assertEqual(len(said), 2)  # before it can be taken, and after
         region, _ = self.stock.build(layout)
         self.assertFalse([f.text for f in areacheck.check(self.stock, layout, region) if "Taken" in f.text])
+
+    def test_a_later_search_does_what_again_says(self):
+        """Once the find is made, "again" runs at every search in place of the closed line, never in a fight. Before it, and
+        for whoever may not have the find yet, the closed line stays."""
+        chest = 1063
+        flags = {name: {"number": 175, "bit": bit} for bit, name in enumerate(("Taken", "Asked", "Seen"))}
+        def said(**more):
+            use = {"flag": "Taken", "if": "Asked", "closed": "Nothing here.",
+                   "actions": [{"message": "You take it."}, {"give": 1184}], **more}
+            _, _, scripts, ops = self.compile([[200, 304, 0, 0, chest]], [{"at": [200, 304, chest], "use": use}],
+                                              flags=flags, external=["Asked"])
+            self.code = self.script(scripts, ops, 0x6d, 1)
+            words = [t for op in self.code for t in map(str, op.args)]
+            return {text: sum(text in t for t in words) for text in ("You take it.", "Nothing here.", "It is still here.", "Take it?")}
+        self.assertEqual(said(), {"You take it.": 1, "Nothing here.": 2, "It is still here.": 0, "Take it?": 0})
+        again = {"actions": [{"set": "Seen"}, {"message": "It is still here."},
+                             {"when": {"ask": "Take it?", "actions": [{"message": "It is still here."}]}}]}
+        self.assertEqual(said(again=again), {"You take it.": 1, "Nothing here.": 1, "It is still here.": 2, "Take it?": 1})
+        at = next(i for i, op in enumerate(self.code) if "It is still here." in str(op.args))
+        fight = ("var", 0x89, areastory.IN_FIGHT)
+        self.assertIn(str(fight), str([op.args for op in self.code[:at] if op.code == 0x18][-1]))
+        self.assertIn(("n", 1 << 2), next(op.args[0][1] for op in self.code[:at][::-1] if op.code == 0x16))  # (Seen's bit)
+        # The checks read its flags too.
+        self.assertIn({"set": "Seen"}, [a for part in areastory.branches({"actions": [], "again": again}) for a in part["actions"]])
+
+    def test_what_a_later_search_cannot_do(self):
+        chest = 1063
+        find = {"flag": "Taken", "actions": [{"message": "Dust."}]}
+        for more, words in (({"again": {"actions": []}}, "repeatable actions without loot"),
+                            ({"again": {}}, "repeatable actions without loot"),
+                            ({"again": {"actions": [{"give": 1184}]}}, "repeatable actions without loot"),
+                            ({"again": {"actions": [{"when": {"if": "Taken", "actions": [{"give": 1184}]}}]}},
+                             "repeatable actions without loot"),
+                            ({"again": {"actions": [{"message": "Dust."}]}, "empty": "Nothing."}, "in place of an empty line"),
+                            ({"again": {"if": "Taken", "actions": [{"message": "Dust."}]}}, "Expected only actions$")):
+            with self.subTest(more), self.assertRaisesRegex(ValueError, words):
+                self.compile([[200, 304, 0, 0, chest]], [{"at": [200, 304, chest], "use": {**find, **more}}],
+                             flags={"Taken": {"number": 175, "bit": 0}})
+        with self.assertRaisesRegex(ValueError, "Expected only if unless actions$"):  # (a switch is the same each time)
+            self.compile([[200, 304, 0, 0, chest]], [{"at": [200, 304, chest], "switch": {
+                "actions": [{"message": "Click."}], "again": {"actions": [{"message": "Clack."}]}}}])
+
+    def test_a_search_opens_the_talk_of_somebody_it_brings(self):
+        """"talk Judge" calls that creature's own talk, wherever the layout lists the two, first find or later search."""
+        chest, row = 1063, person("matriarch", 118, 20, 20)
+        talk = [{"text": "That is mine.", "answers": [{"text": "  Keep it."}, {"text": "  No!", "actions": [{"fight": "self"}]}]}]
+        judge = {"at": [320, 320, row[4]], "mood": "talk", "group": "Judge", "talk": talk}
+        wake = [{"spawn": {"group": "Judge", "at": [[21, 20]], "side": "ally"}}, {"talk": "Judge"}]
+        for use in ({"flag": "Taken", "actions": wake},
+                    {"flag": "Taken", "actions": [{"message": "Dust."}],
+                     "again": {"actions": [{"when": {"ask": "Pull?", "actions": wake, "else": [{"message": "You leave it."}]}}]}}):
+            thing = {"at": [200, 304, chest], "use": use}
+            for actors in ([thing, judge], [judge, thing]):
+                _, _, scripts, ops = self.compile([[200, 304, 0, 0, chest], row], actors, flags={"Taken": {"number": 175, "bit": 0}})
+                hook = [op for op in ops if op.code == 0x6e][-1]
+                code = self.script(scripts, ops, 0x6d, 1)
+                calls = [op.args for op in code if op.code == 0x14]
+                self.assertEqual([list(args) for args in calls], [[("n", 1), hook.args[1]]])
+                came = next(i for i, op in enumerate(code) if op.code == 0x25)
+                self.assertLess(came, next(i for i, op in enumerate(code) if op.code == 0x14))
+
+    def test_whose_talk_a_search_cannot_open(self):
+        chest, rows = 1063, [person("matriarch", 118, 20, 20), person("patriarch", 78, 24, 20)]
+        talk = [{"text": "Yes?", "answers": [{"text": "  Nothing."}, {"text": "  Who are you?"}]}]
+        speaker = {"at": [320, 320, rows[0][4]], "mood": "talk", "group": "Judge", "talk": talk}
+        other = {"at": [384, 320, rows[1][4]], "mood": "talk", "group": "Judge", "talk": talk}
+        silent = {"at": [320, 320, rows[0][4]], "mood": "peaceful", "group": "Judge"}
+        def built(actors, actions, **more):
+            use = {"flag": "Taken", "actions": actions}
+            return self.compile([[200, 304, 0, 0, chest], *rows], [{"at": [200, 304, chest], "use": use}, *actors],
+                                flags={"Taken": {"number": 175, "bit": 0}}, **more)
+        built([speaker], [{"talk": "Judge"}])
+        for actors, name in (([speaker, other], "Judge"), ([silent], "Judge"), ([speaker], "Nobody"), ([], "Judge")):
+            with self.subTest(name=name, actors=len(actors)), self.assertRaisesRegex(ValueError, "misplaced action talk"):
+                built(actors, [{"talk": name}])
+        with self.assertRaisesRegex(ValueError, "Put talk last"):  # (nothing after it would run)
+            built([speaker], [{"talk": "Judge"}, {"message": "Too late."}])
+        with self.assertRaisesRegex(ValueError, "misplaced action talk"):  # (a walk-in trigger has no search behind it)
+            built([speaker], [{"message": "Dust."}], triggers=[{"rect": [30, 30, 2, 1], "actions": [{"talk": "Judge"}]}])
 
     def test_a_gift_in_talk_leaves_its_owner_once(self):
         shield = {"gift": "Ironbulwark"}

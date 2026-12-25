@@ -5702,7 +5702,14 @@
       "chance": 100,
       "group": "Boy"
     },
-    {"visit": "Shore roll", "every": true, "if": "Night", "chance": 35, "group": "Shore floaters"},
+    {
+      "visit": "Shore roll",
+      "every": true,
+      "if": "Night",
+      "chance": 35,
+      "group": "Shore floaters",
+      "pack": [[21, 63], [27, 83], [17, 85], [104, 66], [104, 79], [109, 34]]
+    },
     {"visit": "Pilot roll", "every": true, "unless": "Pilot dead", "chance": 100, "group": "Pilot"}
   ],
   "actors": [
@@ -7862,29 +7869,69 @@
           "text": "My father puts leaves in the soup. It's not bad, once you stop looking at it.",
           "if": "Heir home",
           "answers": [
-            {"text": "  How's your arm?", "next": 5},
-            {"text": "  Do you miss home?", "next": 6, "unless": "Daughter dead"},
-            {"text": "  Do you miss home?", "next": 7, "if": "Daughter dead"},
+            {"text": "  How's your arm?", "next": "arm"},
+            {"text": "  Do you miss home?", "next": "home", "unless": "Daughter dead"},
+            {"text": "  Do you miss home?", "next": "home-dead", "if": "Daughter dead"},
+            {"text": "  Will you go back one day?", "next": "back"},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Is that my father? He's shorter than I thought.",
-          "answers": [{"text": "  Go and say hello.", "next": 4}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Go and say hello.", "next": "hello"},
+            {"text": "  Are you scared of him?", "next": "scared"},
+            {"text": "Goodbye."}
+          ]
         },
-        {"text": "I will. Just give me a moment.", "answers": [{"text": "Goodbye."}]},
         {
+          "id": "hello",
+          "text": "I will. Just give me a moment.",
+          "answers": [{"text": "  Are you scared of him?", "next": "scared"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "scared",
+          "text": "No! A bit. What do I call him?",
+          "answers": [{"text": "  Start with 'Father'.", "next": "hello"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "arm",
           "text": "It itches. But it hasn't moved by itself since I got here.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Do you miss home?", "next": "home", "unless": "Daughter dead"},
+            {"text": "  Do you miss home?", "next": "home-dead", "if": "Daughter dead"},
+            {"text": "  Will you go back one day?", "next": "back"},
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "home",
           "text": "I miss my sister. If you see her, tell her I'm all right.",
           "actions": [{"set": "Boy's word"}],
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  How's your arm?", "next": "arm"},
+            {"text": "  Will you go back one day?", "next": "back"},
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "home-dead",
           "text": "I miss my sister. Nobody's said a word about her. I think she's angry with me.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  How's your arm?", "next": "arm"},
+            {"text": "  Will you go back one day?", "next": "back"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "back",
+          "text": "Not to that room. It had one window, and it was barred. Here there's a spring, and I can run to it any time I like.",
+          "answers": [
+            {"text": "  How's your arm?", "next": "arm"},
+            {"text": "  Do you miss home?", "next": "home", "unless": "Daughter dead"},
+            {"text": "  Do you miss home?", "next": "home-dead", "if": "Daughter dead"},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "caught": {"actions": [{"say": "Father! They're going through my pockets!"}]},

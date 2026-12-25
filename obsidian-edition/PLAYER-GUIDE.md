@@ -83,7 +83,8 @@ AC and defences. Resting at a fire ring fills PSP and spell slots; the party's p
 psionicists first cure the party with the spells and powers they have left, and each member
 heals 3 hit points plus CON's bonus a night, not all of them ([resting](MAGIC.md#resting)).
 The party always moves together: **1** to **4** pick its leader, **5** shows everyone and **6** the
-leader alone ([the keys](HOW-THE-GAME-WORKS.md#the-games-keys)). The hour is on the combat log's top line.
+leader alone. **Tab** opens the [game menu](PLAYING-WITH-THE-MOD.md#the-game-menu-tab), and its **Keys**
+button lists the keys ([every key](HOW-THE-GAME-WORKS.md#the-games-keys)). The hour is on the combat log's top line.
 What the mod adds to the game's screens and controls is in [Playing with the
 mod](PLAYING-WITH-THE-MOD.md).
 
@@ -929,6 +930,7 @@ gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken
 | Lotulis | Wake of the Ravager's: stone, metal or obsidian (the obsidian one a fire cleric's too), 1d10 (1d12 against a large target), two-handed, two-headed ([above](#lotulis-double-spear-and-trikal)) |
 | Double spear, trikal | Wake of the Ravager's, for gladiators only: wood, 1d8 and 1d10, two-handed ([above](#lotulis-double-spear-and-trikal)) |
 | Javelin, darts | Wake of the Ravager's, thrown from the missile slot: javelins (obsidian or metal) 1d6, one a round; darts 1d3, two a round; a specialist throws either faster ([rates of fire](WEAPON-SPECS.md)) |
+| Judge's Collar | a broad gold collar, worn on the neck: no magic, but worth 18,000 ceramic pieces |
 
 New characters with weapon specialization start with a plain weapon of their
 chosen type, often one of these.
@@ -940,6 +942,7 @@ chosen type, often one of these.
 | Moonlight | obsidian long sword, +2 by day and +4 with a second damage die at night (18:00 to 06:00); in its owner's hand it shines as an Eternal Light Coin does |
 | Stoneheart | obsidian mace +4 |
 | Smoking Mirror | obsidian dagger +3 whose hit can frighten: it casts Cause Fear |
+| Last Word | quarterstaff +3 whose hit can curse: it casts Bestow Curse |
 | Maca | club +2, edged with obsidian blades |
 | Greenbright | metal short sword +2 |
 | Searing Blade | obsidian short sword +2 whose blade burns what it hits: 2d6 fire damage, a save for half; in a hand it gives a torch's light |

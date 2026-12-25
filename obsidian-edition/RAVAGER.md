@@ -81,7 +81,7 @@ turns the mod's into money bags.
   with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic
   items (worn as the sequel's own armour, shields, rings, necklaces and boots are), and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
   The Grey Isles' new items come across under their own names: Grey's Scale's chest and helm as the sequel's
-  metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, and the
+  metal armour of their AC, the silt runners' Javelin and Short Sword as a javelin and a bone short sword, Last Word with its curse, the Judge's Collar as a necklace, and the
   Isles' quest items as keepsakes. Draj's come across too, with their powers: Moonlight (stronger at night in the sequel as well, and
   as good a light), Stoneheart, the Smoking Mirror, the Maca, Moonscale's three pieces, the Jaguar Helm, the Cloak of Arachnida, the
   Cloak of Protection +2 and Kalkin's Necklace; the Golem's Heart is a keepsake there. A name keeps up to about 18 letters, what the sequel's item box has room for.
@@ -375,6 +375,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | Wide view, Smooth scrolling, Map zoom at the start, the map edge and Full log | the MT-32 ROMs and GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
 | [Shattered Lands' screens and icons in the sequel](FEATURES.md#shattered-lands-screens-and-icons-in-the-sequel) | the sequel's alone | [Shattered Lands' look](#shattered-lands-look-in-the-sequel) |
 | [More saves](FEATURES.md#more-saves), [quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave), [saves under their names](FEATURES.md#saves-under-their-names) | yes | in the sequel's own save window, the named saves in a folder of their own ([saves in the sequel](#saves-in-the-sequel)) |
+| [The ADD list shows the character](FEATURES.md#the-add-list-shows-the-character) | yes | — |
 | [More characters](FEATURES.md#more-characters) | not needed | the sequel's own roster holds 40 |
 | [The leader's CHA at shops](FEATURES.md#the-leaders-cha-at-shops) | yes | a shopkeeper's own discount (Tasarla's for the Veiled Alliance) comes on top |
 | [Buying back magical items](FEATURES.md#buying-back-magical-items) | yes | — |
@@ -388,7 +389,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [The people's weapons](FEATURES.md#the-peoples-weapons) | yes | on the sequel's figures as the mod redraws them ([the sequel's figures redrawn](#the-sequels-figures-redrawn)) |
 | [Shadows](FEATURES.md#shadows), [dust](FEATURES.md#dust), [see-through figures](FEATURES.md#see-through-figures) | yes | — |
 | [The sequel redrawn](FEATURES.md#the-sequel-redrawn) | the sequel's own | [the sequel's figures redrawn](#the-sequels-figures-redrawn) |
-| [Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) | yes | without the Loader, Tab opens the sequel's own menu |
+| [Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) | yes | without the Loader, Tab opens the game menu in a fight too |
 | [Scrolling the map](FEATURES.md#scrolling-the-map) | yes, started from the Loader | the sequel by itself scrolls only at the screen's edge |
 | [The view in fights](FEATURES.md#the-view-in-fights) | yes | — |
 | [Looking round in the enemies' turns](FEATURES.md#looking-round-in-the-enemies-turns) | yes | — |
@@ -404,6 +405,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [No manual check](FEATURES.md#no-manual-check) | yes | the sequel's own check is gone too |
 | [Preservers' first spells](FEATURES.md#preservers-first-spells), [psionic powers at creation](FEATURES.md#psionic-powers-at-creation) | yes | in place of the sequel's own grants ([above](#the-mod-in-the-sequel)) |
 | [Psionic defence modes](FEATURES.md#psionic-defence-modes) | yes | — |
+| [The game menu](FEATURES.md#the-game-menu) | yes | — |
 | [Looting a body: T and Shift+T](FEATURES.md#looting-a-body-t-and-shiftt) | yes | a body's window opens with the eye (right-click twice); without the Loader T is the game's key and leaves the window open |
 | [Selling plain gear: S](FEATURES.md#selling-plain-gear-s) | yes | with the sequel's own sell box (TAKE IT, LEAVE IT), the shop kept open; without the Loader S is the game's key |
 | [M, U and I](FEATURES.md#m-u-and-i-open-a-screen-close-it-again) | yes | M is the sequel's own overhead map; O does nothing on the map there too |

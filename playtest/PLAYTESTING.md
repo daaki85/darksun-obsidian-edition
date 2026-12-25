@@ -554,6 +554,12 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   `xdotool mousedown/up` clicks where the pointer already is (fine for dismissing a message).
   **A slow press** (point with `click.py X Y none`, wait, `xdotool mousedown 1`, 0.15 s, `mouseup
   1`) where a quick click gets lost (a scroll's spell icon, a body, the USE screen's buttons).
+  **In a fight in the recompiled program's wide view** `click.py` can miss: the view scrolls while it moves
+  the pointer, and the map's menu button then looks dead. Press at a place in the window instead
+  (`xdotool mousemove --window $N X Y`, then the slow press). In a 970x573 window the map's button is at
+  145,95, USE's shield at 676,476 and the game menu's middle column at X 420 (Journal Y 174, Calendar 221,
+  Log 269, Area map 316, World map 363, Keys 411), in both games. Escape with no page up brings EXIT, and
+  the next click may hit QUIT.
 - **The pointer**: a right-click on the map cycles it: the plain arrow (Walk, and use/talk on a
   thing), the sword (attack), the **eye (look: opens doors)**, back to the arrow.
   **`pointer.py walk|look|attack`** reads the mode from memory (DS:11B8h: 1 the arrow, 4 the sword,
@@ -831,6 +837,9 @@ who stands there, the ground and the doors.
   Between SL's wilderness maps add `--clear`: the jump skips the map's own exit, which clears the wandering foes, and
   while they are there the next arrival rolls none (logs/2026-12-22-hunters-after-dark.md). Their rolls show with
   `dicelog --all` (by the low byte: a roll of 0-999 reads "0-231"). `gameclock.py 23` first makes it night.
+  **A creature in memory (`whereis.py`) that the screen doesn't show**: look for its picture's number in `cachelist.py all`.
+  A length that isn't its own means a wall has the number (logs/2026-12-25-isles-encounters.md). So look at a picture of
+  every new creature, not only at the dice log.
   **To attack someone friendly**, `pointer.py attack X Y` and then `click.py` on the figure's chest starts the fight
   (logs/2026-12-22-arant-night-guards.md). Walk up and stand beside them with none of the party between: from four squares off
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the
@@ -890,7 +899,8 @@ who stands there, the ground and the doors.
   each look (logs/2026-12-21-isles-act-2-pens.md): the builder now plays it once more at the start of the switch's
   script, and only a `toggle` changes the picture. **`startat.py`'s walk triggers stay** on the squares round the
   leader in an area it leaves within the same area: walking over one later runs the newest jump again (the party
-  landed back in the hall from the pens). Jump again rather than walk back across an old start. **Creatures in
+  landed back in the hall from the pens). Jump again rather than walk back across an old start. So do `--run`'s: a
+  script that places somebody places him again, friendly, at each step on one (logs/2026-12-25-judges-court.md): run it far from the test, then jump there. **Creatures in
   straw** (the pens' young): the eye opens their Look box only on a few points; try a grid of points and compare
   each shot with one taken before (the box changes thousands of pixels). A creature with no talk opens INFO from the
   first button. A small switch (the tunnel's lamps) may open
@@ -1594,9 +1604,10 @@ to check the clear approach to the seat.
   of it, at the slot + (46,5) and + (46,14) (the second slot's, 120,52: NEW/EDIT 165,57, ADD/DROP
   165,66; the fourth's, 120,110: 166,117 and 166,125); DROP asks YES (the first row); the last
   member can't be dropped ("LAST ONE: CAN'T DROP", OKAY). ADD (112,66 from the first slot) lists
-  the roster (rows y 45 + 11n, scroll with the arrow at 219,146; the game's five first, Garn,
+  the roster (rows y 45 + 11n, x under 130, scroll with the arrows at 104,163 and 123,163; the game's five first, Garn,
   Aticus, Seneca, Deestan, Shandra, then the made ones, not always newest last: read the shot), a
-  name, then ADD (252,46); EXIT (252,66). A dropped character's record stays in memory
+  name (its card beside the list), then ADD (70,165); EXIT (155,163); DELETE (250,163) asks first.
+  The same places in the sequel, its creation menu's VIEW CHARACTER 160,92 (logs/2026-12-25-add-list-card.md). A dropped character's record stays in memory
   (`sheetinfo.py` still lists it).
 - **The Loader's gear and the roster** (logs/2026-11-15-kit-rebalance-checks.md part 7,
   logs/2026-11-16-roster-gear.md): the roster keeps the character as the game wrote it at DONE, and
@@ -1854,6 +1865,17 @@ tools, and where each is described:
   ([log](logs/2026-12-23-faces-sounds-festivals.md)).
 - In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
   few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **Any page over the paused game, with no click: `pagedice.py`** (2026-12-25, logs/2026-12-25-world-map.md). In place of
+  the kit's dice log (stop that one: only one may follow a game from this folder), run `/usr/bin/python3.12 -u
+  pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`
+  for the calendar. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path; FILE holds `?`) and give FILE
+  as the second argument. Left, Right and Escape work by `xdotool key` once the game's window has the focus.
+- **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
+  as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
+  short with one long `timeout`.
+- **The game menu's buttons** (2026-12-25, [log](logs/2026-12-25-game-menu.md)): Tab, then `click.py` (`ravclick.py`) at x 100, 165 or 240 for the
+  three columns and y 48, 67, 86, 105, 124, 143 for the rows, 164 for Return. In a fight Tab chooses an enemy: click 20, 15 (USE
+  opens), then the shield at 236, 171. A page's window hides from `import -window $W`: take `-window root`.
 - **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
   the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
   `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.
@@ -1862,9 +1884,9 @@ tools, and where each is described:
   the expanded panel is game (160, 127) in both games (`click.py`, `ravclick.py`); a click on the header's `-` folds the
   panel to one line at y 191 (`+` at 312, 191). DONE on the full-screen Tk window is root (852, 636), NEXT (630, 636).
   **Recompiled's own calendar** needs the Loader's mailbox in the dice log's process: start_recomp.sh with
-  `DS_CALENDAR=FILE` (FILE holding `?`; the program writes `W`), then the dice log run in a script that sets
-  `calendarscreen._session` (an object whose `name` is FILE's folder) and `_pid` before `__main__.main(['dicelog', ...])`.
-  FILE reads `TYR1` while the calendar is up and `W` again after Done. The window made 960x540, the date is window
+  `DS_CALENDAR=FILE` (FILE holding `?`; the program writes `WP`), then the dice log run in a script that sets
+  `pagescreen._session` (an object whose `name` is FILE's folder) and `_pid` before `__main__.main(['dicelog', ...])`.
+  FILE begins with `PAG1` while the calendar is up and reads `WP` again after Done. The window made 960x540, the date is window
   (560, 361); NEXT (588, 495), DONE (805, 495).
 - **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
   with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves

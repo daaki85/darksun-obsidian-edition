@@ -3468,9 +3468,22 @@
         },
         {
           "text": "Templars only! Get away from the gate!",
-          "answers": [{"text": "  What's inside?", "next": "in"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What's inside?", "next": "in"},
+            {"text": "  Tectuktitlay sent for us.", "next": "sent"},
+            {"text": "Goodbye."}
+          ]
         },
-        {"id": "in", "text": "Tectuktitlay. Do you want to meet him? The last ones didn't come out again."}
+        {
+          "id": "in",
+          "text": "Tectuktitlay. Do you want to meet him? The last ones didn't come out again.",
+          "answers": [{"text": "  Tectuktitlay sent for us.", "next": "sent"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "sent",
+          "text": "He sends for people in chains. Where are yours?",
+          "answers": [{"text": "  What's inside?", "next": "in"}, {"text": "Goodbye."}]
+        }
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90,
@@ -3584,11 +3597,29 @@
           "answers": [
             {"text": "  What is the templar angry about?", "next": "mood", "unless": "Grain opened"},
             {"text": "  What is the templar angry about?", "next": "empty", "if": "Grain opened"},
+            {"text": "  How should we talk to the templar?", "next": "how"},
             {"text": "Goodbye."}
           ]
         },
-        {"id": "empty", "text": "Balint's stores are empty, and she wasn't the one who did it!"},
-        {"id": "mood", "text": "Her bread, same as me! We get half of what we got last month."}
+        {
+          "id": "empty",
+          "text": "Balint's stores are empty, and she wasn't the one who did it!",
+          "answers": [{"text": "  How should we talk to the templar?", "next": "how"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "mood",
+          "text": "Her bread, same as me! We get half of what we got last month.",
+          "answers": [{"text": "  How should we talk to the templar?", "next": "how"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "how",
+          "text": "Quickly. And don't lean on her table! The last man who did is scrubbing the steps.",
+          "answers": [
+            {"text": "  What is the templar angry about?", "next": "mood", "unless": "Grain opened"},
+            {"text": "  What is the templar angry about?", "next": "empty", "if": "Grain opened"},
+            {"text": "Goodbye."}
+          ]
+        }
       ],
       "sight": {"range": 6, "if": "Alarm", "actions": [{"talk": true}]},
       "face": 90,
@@ -4093,7 +4124,18 @@
         {
           "id": "plague",
           "text": "I thought so, too. But I've sat with them since it started, and I'm not sick.",
-          "answers": [{"text": "  Who falls sick?", "next": "near"}, {"text": "We must go. Goodbye.", "next": "bye"}]
+          "answers": [
+            {"text": "  Who falls sick?", "next": "near"},
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
         },
         {
           "id": "near",
@@ -4155,6 +4197,7 @@
           "id": "getin",
           "text": "The gate is for templars. But there's a man who takes meat to the jaguars at night. I don't know him.",
           "answers": [
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known", "unless": "Basin done"},
             {
               "text": "  Tell me about your father.",
               "next": "father",
@@ -4170,6 +4213,7 @@
           "id": "getin-dead",
           "text": "The gate is for templars. But the guards go home at dusk, and then there's nobody to stop you.",
           "answers": [
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known", "unless": "Basin done"},
             {
               "text": "  Tell me about your father.",
               "next": "father",
@@ -4187,6 +4231,25 @@
           "answers": [
             {"text": "  How do you know he has more?", "next": "know"},
             {"text": "  Where does he keep it?", "next": "where"},
+            {"text": "  He's your father. Why tell us?", "next": "tell"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Sickness known", "Basin done"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known", "unless": "Basin done"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": ["Basin done", "Xicotencatl dead"],
+              "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -4195,6 +4258,52 @@
           "text": "I grew up in his house! There was always twice as much as he told the other templars.",
           "answers": [
             {"text": "  Where does he keep it?", "next": "where"},
+            {"text": "  He's your father. Why tell us?", "next": "tell"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Sickness known", "Basin done"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known", "unless": "Basin done"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": ["Basin done", "Xicotencatl dead"],
+              "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
+            },
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "tell",
+          "text": "Because half the people in the bread line go home with nothing. I ate his bread for years, and I never said a word.",
+          "answers": [
+            {"text": "  How do you know he has more?", "next": "know"},
+            {"text": "  Where does he keep it?", "next": "where"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Sickness known", "Basin done"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known", "unless": "Basin done"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": ["Basin done", "Xicotencatl dead"],
+              "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -4214,6 +4323,24 @@
               "unless": "Spare asked",
               "if": "Cuetzal told"
             },
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Sickness known", "Basin done"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known", "unless": "Basin done"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": ["Basin done", "Xicotencatl dead"],
+              "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -4223,6 +4350,24 @@
           "actions": [{"set": "Brother known"}],
           "answers": [
             {"text": "  Where is your brother?", "next": "brother"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Sickness known", "Basin done"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known", "unless": "Basin done"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": ["Basin done", "Xicotencatl dead"],
+              "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -4231,6 +4376,24 @@
           "text": "At the Headless Giant, every night. He'll say more once he's had a few.",
           "answers": [
             {"text": "  We'll open your father's stores.", "next": "open", "unless": "Spare asked"},
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Sickness known", "Basin done"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known", "unless": "Basin done"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": ["Basin done", "Xicotencatl dead"],
+              "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
+            },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
         },
@@ -4243,12 +4406,54 @@
         {
           "id": "spare",
           "text": "And don't kill my father, if you can help it. I'm angry with him, that's all.",
-          "actions": [{"set": "Spare asked"}]
+          "actions": [{"set": "Spare asked"}],
+          "answers": [
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Sickness known", "Basin done"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known", "unless": "Basin done"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": ["Basin done", "Xicotencatl dead"],
+              "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
+            },
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
         },
         {
           "id": "open",
           "text": "You will? My father won't just hand them over. But don't kill him, if you can help it.",
-          "actions": [{"set": "Grain asked"}, {"set": "Spare asked"}]
+          "actions": [{"set": "Grain asked"}, {"set": "Spare asked"}],
+          "answers": [
+            {
+              "text": "  What's wrong in the city?",
+              "next": "sick",
+              "unless": ["Sickness known", "Basin done"]
+            },
+            {"text": "  Who falls sick?", "next": "near", "if": "Sickness known", "unless": "Basin done"},
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin",
+              "unless": ["Basin done", "Xicotencatl dead"],
+              "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
+            },
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
         },
         {"id": "bye", "text": "Be careful! The guards are jumpy."},
         {
@@ -5689,8 +5894,27 @@
           "text": "That's obsidian humming in there, isn't it? Let me see!",
           "if": {"has": {"item": "golem-heart"}},
           "answers": [
-            {"text": "  It came out of a golem.", "next": "golem"},
+            {"text": "  It came out of a golem.", "next": "golem", "if": {"has": {"item": "golem-heart"}}},
             {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Why don't you work in metal?", "next": "metal"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Have you broken that mace yet? No? I tried, too, before I gave it to you.",
+          "if": "Heart forged",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Why don't you work in metal?", "next": "metal"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Watch your feet. There are chips all over this floor. What do you need?",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Why don't you work in metal?", "next": "metal"},
+            {"text": "  What's the best thing you've made?", "next": "best", "unless": "Heart forged"},
             {"text": "Goodbye."}
           ]
         },
@@ -5710,6 +5934,7 @@
           "answers": [
             {"text": "  Make it.", "next": "made", "actions": [{"give": {"item": "stoneheart"}}]},
             {"text": "  What will it cost?", "next": "cost"},
+            {"text": "  Show me your goods.", "next": "goods"},
             {"text": "I need to think about it. Goodbye."}
           ]
         },
@@ -5718,6 +5943,7 @@
           "text": "Nothing! I keep the chips. People will pay for those.",
           "answers": [
             {"text": "  Make it.", "next": "made", "actions": [{"give": {"item": "stoneheart"}}]},
+            {"text": "  Show me your goods.", "next": "goods"},
             {"text": "I need to think about it. Goodbye."}
           ]
         },
@@ -5730,6 +5956,29 @@
             {"set": "Heart forged"},
             {"message": "The smith goes to work. He breaks eleven chisels, and he swears at every one."},
             {"say": "There's your mace! It's the best thing I ever made, and I can't even sell it."}
+          ]
+        },
+        {
+          "id": "metal",
+          "text": "With what? One iron nail costs more than this whole shop. Before the war, obsidian came from Urik by the cartload.",
+          "answers": [
+            {
+              "text": "  We have a stone here from a golem.",
+              "next": "golem",
+              "if": {"has": {"item": "golem-heart"}}
+            },
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  What's the best thing you've made?", "next": "best", "unless": "Heart forged"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "best",
+          "text": "A razor. The man shaved with it for twenty years! Then he sneezed.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Why don't you work in metal?", "next": "metal"},
+            {"text": "Goodbye."}
           ]
         }
       ],
@@ -5775,7 +6024,48 @@
         "actions": [{"say": "Fruit! The last fruit in Draj! Don't ask me the price if you're poor."}]
       },
       "face": "fruit-seller",
-      "caught": {"actions": [{"say": "Keep your hands on the fruit, not on me! Thief!"}]}
+      "caught": {"actions": [{"say": "Keep your hands on the fruit, not on me! Thief!"}]},
+      "talk": [
+        {
+          "text": "Look at the fruit, but don't squeeze it! If you bruise it, you've bought it.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
+            {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "goods", "actions": [{"shop": true}]},
+        {
+          "id": "buyers",
+          "text": "The templars. They send a slave, and I can hear his stomach growl while he pays.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "buyers2",
+          "text": "Anybody with ceramic! They've had their bread, and now they want something sweet.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "price",
+          "text": "The fields are dead! When this basket's empty, I'm a beggar. You'll pay what I ask.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
+            {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
+            {"text": "Goodbye."}
+          ]
+        }
+      ]
     },
     {
       "at": [1024, 752, 106],
@@ -5803,7 +6093,37 @@
         "actions": [{"say": "These cloaks came in before the war. When they're gone, they're gone!"}]
       },
       "face": "cloak-seller",
-      "caught": {"actions": [{"say": "The belts are for sale. My purse isn't! Thief!"}]}
+      "caught": {"actions": [{"say": "The belts are for sale. My purse isn't! Thief!"}]},
+      "talk": [
+        {
+          "text": "Feel that cloth! Go on. You won't find a better cloak this side of Raam.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "  When will more cloaks come in?", "next": "more"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "goods", "actions": [{"shop": true}]},
+        {
+          "id": "who",
+          "text": "Sleep one night in the desert, and ask me that again! Some people only want a black one. I don't ask why.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  When will more cloaks come in?", "next": "more"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "more",
+          "text": "Who knows? The last caravan smelled the dead fields and turned around. I could see it from the gate!",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "Goodbye."}
+          ]
+        }
+      ]
     },
     {
       "at": [1664, 432, 321],
@@ -6747,6 +7067,20 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
+          "text": "Balint opened one of his grain stores! It was only for a day, but I got a whole sack!",
+          "if": "Balint paid",
+          "answers": [
+            {
+              "text": "  Take 10 ceramic for when it runs out.",
+              "next": "thanks",
+              "if": {"purse": 10},
+              "unless": "Fed the hungry"
+            },
+            {"text": "  Who hands out the bread on other days?", "next": "who"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "You're the kind ones! I got here late again today.",
           "if": "Fed the hungry",
           "answers": [{"text": "  Who hands out the bread?", "next": "who"}, {"text": "Goodbye."}]
@@ -7090,9 +7424,40 @@
         },
         {
           "text": "You're not from here. We'd be killed for carrying swords!",
-          "answers": [{"text": "  Where is everybody?", "next": "gone"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Where is everybody?", "next": "gone"},
+            {"text": "  How do we get to the temple?", "next": "way"},
+            {"text": "  Why aren't you working?", "next": "work"},
+            {"text": "Goodbye."}
+          ]
         },
-        {"id": "gone", "text": "Hauling stone at the temple. They come back after dark. Not all of them...."}
+        {
+          "id": "gone",
+          "text": "Hauling stone at the temple. They come back after dark. Not all of them....",
+          "answers": [
+            {"text": "  How do we get to the temple?", "next": "way"},
+            {"text": "  Why aren't you working?", "next": "work"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "way",
+          "text": "Straight up the avenue, past the big blue stone. You can't miss it. I've tried.",
+          "answers": [
+            {"text": "  Where is everybody?", "next": "gone"},
+            {"text": "  Why aren't you working?", "next": "work"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "work",
+          "text": "I hurt my back. It gets better when the overseer's not looking.",
+          "answers": [
+            {"text": "  Where is everybody?", "next": "gone"},
+            {"text": "  How do we get to the temple?", "next": "way"},
+            {"text": "Goodbye."}
+          ]
+        }
       ],
       "gear": {},
       "caught": {"actions": [{"say": "I'm a slave! What would I have in there? Let go!"}]}
@@ -7127,11 +7492,35 @@
       "talk": [
         {
           "text": "I ran. Everybody ran! You'd have run, too.",
-          "answers": [{"text": "  From what?", "next": "what"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  From what?", "next": "what"},
+            {"text": "  We didn't run.", "next": "us"},
+            {"text": "  Where are the others?", "next": "others"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "what",
-          "text": "Slaves! They just kept coming! I threw away my sword, and now I'm alive. Drink with me!"
+          "text": "Slaves! They just kept coming! I threw away my sword, and now I'm alive. Drink with me!",
+          "answers": [
+            {"text": "  We didn't run.", "next": "us"},
+            {"text": "  Where are the others?", "next": "others"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "us",
+          "text": "No? I didn't see you in the line. Then you were on the other -- Don't tell me! Sit down. I'm paying.",
+          "answers": [{"text": "  Where are the others?", "next": "others"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "others",
+          "text": "Some went home. Some ran straight out into the desert, without any water. I ran in here, and I haven't been thirsty since.",
+          "answers": [
+            {"text": "  What did you all run from?", "next": "what"},
+            {"text": "  We didn't run.", "next": "us"},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "gear": {},
@@ -7512,6 +7901,7 @@
           "text": "Don't stand there! They'll put you in here with us.",
           "answers": [
             {"text": "  Why are you in here?", "next": "why"},
+            {"text": "  What do they want you for?", "next": "want"},
             {
               "text": "  A man at the temple has a friend in here.",
               "next": "friend",
@@ -7525,17 +7915,57 @@
         {
           "id": "why",
           "text": "They came down our street and counted to twenty. I was number nineteen.",
-          "answers": [{"text": "  How does the gate open?", "next": "gate"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What do they want you for?", "next": "want"},
+            {
+              "text": "  A man at the temple has a friend in here.",
+              "next": "friend",
+              "if": "Met Xicotencatl",
+              "unless": "Xicotencatl dead"
+            },
+            {"text": "  How does the gate open?", "next": "gate"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "want",
+          "text": "For the temple. The guards are waiting for a priest to come and fetch us. I hope he gets lost.",
+          "answers": [
+            {"text": "  Why are you in here?", "next": "why"},
+            {
+              "text": "  A man at the temple has a friend in here.",
+              "next": "friend",
+              "if": "Met Xicotencatl",
+              "unless": "Xicotencatl dead"
+            },
+            {"text": "  How does the gate open?", "next": "gate"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "friend",
           "text": "That fool! He'll get himself killed. Tell him I'm all right. Tell him to stay home!",
-          "answers": [{"text": "  How does the gate open?", "next": "gate"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Why are you in here?", "next": "why"},
+            {"text": "  What do they want you for?", "next": "want"},
+            {"text": "  How does the gate open?", "next": "gate"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "gate",
           "text": "It's only wooden pegs, but we can't reach them. And there's always somebody watching.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Why are you in here?", "next": "why"},
+            {"text": "  What do they want you for?", "next": "want"},
+            {
+              "text": "  A man at the temple has a friend in here.",
+              "next": "friend",
+              "if": "Met Xicotencatl",
+              "unless": "Xicotencatl dead"
+            },
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "gear": {},
@@ -7824,8 +8254,59 @@
           "id": "sister",
           "text": "Is she all right? Don't tell my father you've seen her!",
           "answers": [
+            {"text": "  She told us about you.", "next": "told"},
             {"text": "  She says he hides grain.", "next": "grain"},
             {"text": "  Here's 2 ceramic. Have a jar on us.", "next": "jar", "if": {"purse": 2}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "told",
+          "text": "She talks about me? That's nice of her. No, I'm not crying. It's the pulque.",
+          "answers": [
+            {"text": "  She says your father hides grain.", "next": "grain"},
+            {"text": "  Here's 2 ceramic. Have a jar on us.", "next": "jar", "if": {"purse": 2}},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sister2",
+          "text": "Is she all right? Don't tell my father you've seen her!",
+          "answers": [
+            {"text": "  She told us about you.", "next": "told2"},
+            {"text": "  How much grain does your father have?", "next": "much", "unless": "Cuetzal told"},
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes",
+              "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
+              "unless": ["Robes", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "told2",
+          "text": "She talks about me? That's nice of her. No, I'm not crying. It's the pulque.",
+          "answers": [
+            {"text": "  How much grain does your father have?", "next": "much", "unless": "Cuetzal told"},
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes",
+              "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
+              "unless": ["Robes", "Basin done"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -7833,6 +8314,7 @@
           "id": "grain",
           "text": "I can't talk about that. I'm not drunk enough.",
           "answers": [
+            {"text": "  What do you do here?", "next": "work"},
             {"text": "  Here's 2 ceramic. Have a jar on us.", "next": "jar", "if": {"purse": 2}},
             {"text": "Goodbye."}
           ]
@@ -7845,7 +8327,7 @@
             {"text": "  How much grain does your father have?", "next": "much"},
             {
               "text": "  You're Ylakez's brother.",
-              "next": "sister",
+              "next": "sister2",
               "if": "Brother known",
               "unless": "Ylakez dead"
             },
@@ -7873,7 +8355,7 @@
             {"text": "  What do you do here?", "next": "sacks"},
             {
               "text": "  You're Ylakez's brother.",
-              "next": "sister",
+              "next": "sister2",
               "if": "Brother known",
               "unless": "Ylakez dead"
             },
@@ -7899,9 +8381,21 @@
             {"text": "  How much grain does your father have?", "next": "much"},
             {
               "text": "  You're Ylakez's brother.",
-              "next": "sister",
+              "next": "sister2",
               "if": "Brother known",
               "unless": "Ylakez dead"
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes",
+              "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
+              "unless": ["Robes", "Basin done"]
             },
             {"text": "Goodbye."}
           ]
@@ -7909,13 +8403,54 @@
         {
           "id": "much",
           "text": "Enough for a year, and people line up in the street for a loaf! I write it all down, and he locks it away.",
-          "answers": [{"text": "  Where is it written down?", "next": "where"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Where is it written down?", "next": "where"},
+            {
+              "text": "  You're Ylakez's brother.",
+              "next": "sister2",
+              "if": "Brother known",
+              "unless": "Ylakez dead"
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes",
+              "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
+              "unless": ["Robes", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "where",
           "text": "In the tally. It's in the yellow chest in his office. By day it's just me in there, and I might look the other way.",
           "actions": [{"set": "Cuetzal told"}, {"set": "Grain asked"}],
-          "answers": [{"text": "Thanks, Cuetzal. Goodbye."}]
+          "answers": [
+            {
+              "text": "  You're Ylakez's brother.",
+              "next": "sister2",
+              "if": "Brother known",
+              "unless": "Ylakez dead"
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes",
+              "if": "Sickness known",
+              "unless": ["Robes", "Basin done", "Izel dead"]
+            },
+            {
+              "text": "  Can you get us past the gate guards?",
+              "next": "robes-dead",
+              "if": ["Sickness known", "Izel dead"],
+              "unless": ["Robes", "Basin done"]
+            },
+            {"text": "Thanks, Cuetzal. Goodbye."}
+          ]
         },
         {
           "id": "robes",
@@ -8078,7 +8613,12 @@
         {
           "text": "Did you find the pen? It's by the south gate.",
           "if": "Met Xicotencatl",
-          "answers": [{"text": "  Tell me about the pen.", "next": "ask"}, {"text": "Not yet. Goodbye."}]
+          "answers": [
+            {"text": "  Tell me about the pen.", "next": "ask"},
+            {"text": "  How will we know your friend?", "next": "know"},
+            {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "Not yet. Goodbye."}
+          ]
         },
         {
           "text": "Everybody's awake! The jaguars, too. They've been roaring since the scream.",
@@ -8125,6 +8665,7 @@
           "answers": [
             {"text": "  We'll get them out.", "next": "ask"},
             {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "  How will we know your friend?", "next": "know"},
             {"text": "Goodbye."}
           ]
         },
@@ -8135,18 +8676,36 @@
           "answers": [
             {"text": "  We'll get them out.", "next": "ask"},
             {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "  How will we know your friend?", "next": "know"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "why",
           "text": "I walk in and out of the temple every night. If they catch me, other people die, too.",
-          "answers": [{"text": "  We'll get them out.", "next": "ask"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  We'll get them out.", "next": "ask"},
+            {"text": "  How will we know your friend?", "next": "know"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "ask",
           "text": "After dark there are only two guards. They're waiting for a priest, and they never ask his name.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  How will we know your friend?", "next": "know"},
+            {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "know",
+          "text": "Tell them a man at the temple sent you. My friend will be the one who calls me a fool.",
+          "answers": [
+            {"text": "  We'll get them out.", "next": "ask"},
+            {"text": "  Why don't you do it?", "next": "why"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "in",

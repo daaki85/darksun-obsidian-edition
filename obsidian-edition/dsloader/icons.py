@@ -105,9 +105,13 @@ def _pack(pixels) -> bytes:
     return bytes(out)
 
 
+RUN_MOST = 241
+
+
 def encode(rows: Rows) -> bytes:
     """A one-frame picture chunk, as the game's own: for each row with pixels its y, then its runs
-    (x, a last-run flag, the count, the data's length, the data packed: _pack), then FFh."""
+    (x, its flags, the count, the data's length, the data packed: _pack), then FFh. A run is RUN_MOST
+    pixels at most, as the game's; the flags: 80h the row's last run, 1 a run from x 256 on."""
     height, width = len(rows), max((len(r) for r in rows), default=0)
     body = bytearray(struct.pack("<HH", width, height))
     for y, row in enumerate(rows):
@@ -119,12 +123,12 @@ def encode(rows: Rows) -> bytes:
             start = x
             while x < len(row) and row[x] is not None:
                 x += 1
-            runs.append((start, row[start:x]))
+            runs += [(at, row[at:min(at + RUN_MOST, x)]) for at in range(start, x, RUN_MOST)]
         if runs:
             body.append(y)
         for k, (start, pixels) in enumerate(runs):
             data = _pack(pixels)
-            body += bytes([start, 0x80 if k == len(runs) - 1 else 0, len(pixels), len(data)]) + data
+            body += bytes([start & 0xFF, (0x80 if k == len(runs) - 1 else 0) | start >> 8, len(pixels), len(data)]) + data
     body += b"\xff"
     head_size = 4 + 2 + 4
     return struct.pack("<IHI", head_size + len(body), 1, head_size) + bytes(body)
@@ -1396,8 +1400,8 @@ def sequel_chunks(folder: str, chunks: gff.Chunks, added: gff.Chunks) -> gff.Chu
 def write_resources(source: str, dest: str) -> bool:
     """The game's RESOURCE.GFF (SOURCE, only read) with the new spells' icons, the Pick Pockets
     button's, the descriptions of both and of the spell arrows (spelltexts.py), the save/load
-    window's PAGE 1 to PAGE 4 and QUICK buttons, the pick pointer (pick_pointer) (savepages.py), the mod's sounds (sounds.py) and the creation
-    screen's STORE and RECALL (rollstore.py), to DEST; the descriptions of the spells the manual's way
+    window's PAGE 1 to PAGE 4 and QUICK buttons, the pick pointer (pick_pointer) (savepages.py), the mod's sounds (sounds.py), the creation
+    screen's STORE and RECALL (rollstore.py) and the ADD list's card (addlist.py), to DEST; the descriptions of the spells the manual's way
     (spelltexts.MANUAL_TEXTS), and Hold and Charm Person's saying they don't take on a large target
     (spelltexts.SIZE_TEXTS): their switches went after 2.18, always on. Return whether the written
     inventory contains the lantern square and its empty frame."""
@@ -1458,6 +1462,16 @@ def write_resources(source: str, dest: str) -> bool:
         added.update(rollstore.chunks(chunks))
     except (KeyError, ValueError, IndexError, struct.error):
         pass  # (no STORE and RECALL: the creation screen as the game has it)
+    from . import menuwindow
+    try:
+        added.update(menuwindow.chunks(chunks))
+    except (KeyError, ValueError, IndexError, struct.error):
+        pass  # (the game menu as the game has it)
+    from . import addlist
+    try:
+        added.update(addlist.chunks(chunks))
+    except (KeyError, ValueError, IndexError, struct.error):
+        pass  # (no card: DSCLOG shows the ADD list as the game has it)
     out = with_chunks(data, added)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
     return bool(slot_chunks)

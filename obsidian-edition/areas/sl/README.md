@@ -48,6 +48,9 @@ From the mod directory, check a disposable build of the Isles with
   javelin, and the leader a bone short sword and a wooden shield; both
   bite as well (1d6). Two
   runners and the leader carry a fruit.
+  On one day in five two or three dune reapers hunt there in the
+  runners' place (*Terrors Beyond Tyr*, PDF p. 33). At night there
+  is a 35% chance of eight sand howlers (PDF p. 91). Their gaze paralyzes.
 * On the Cliff climb past the ruins or skirt the wreck to the south.
   Inspect the towrope at (53,54). Use the locker at (56,53) with
   the key or a thief to find Arrowbane, a silver circlet once worn by a
@@ -214,6 +217,7 @@ layout let Check area inspect each locked room.
 | 12 | Silt yards | The silt spawn stand scattered: west (39,56), (36,58), (41,58), (37,60), (42,61), (39,62), east (87,56), (84,58), (89,58), (85,60), (89,60), (86,62). The floaters in the street are at (56,59), (58,62), (69,57) and (70,61). In from the street only by the gaps in the walls: (45,56,3,7), strip (44,55,1,12), and (79,56,3,7), strip (82,55,1,12). |
 | 12 | Square | Court (51,28,26,18), open except for the obelisk at (63,36). Its base straddles two columns. Approach (63,37). |
 | 12 | Tomb | Fork (45,41), doorway (36,39,2,2). Tomb (37,35), approach (37,36). |
+| 12 | The judge's court | The tomb's first search gives the plain helm. Every later one runs its `again`: the judge under the small man, the warning on the lid, and the question about the staff. Yes brings the judge in at (36,37), below the talk box and opens his talk. Eight Court Guards come up when he fights: (35,33), (38,32), (41,34), (33,34), (33,37), (41,37), (34,42), (39,42). He carries Last Word and the Judge's Collar, the guards nothing. No other scene needs him. |
 | 12 | Ember cleft | Vent (93,33), approach (93,34). |
 | 12 | Hall of columns | (90,52,16,16), through the east yard. |
 | 12 | Burial court | Beside the tomb, (15,30,14,15). The skeleton at (21,39) holds Greenbright. |
@@ -279,6 +283,7 @@ Each of these has a 35% chance on every visit:
 | --- | --- | --- |
 | 12 | By day | Four silt spawn in the street: (58,60), (66,60), (60,64), (65,64). |
 | 12 | By night, once the street's own floaters have been met | Three floaters: (59,58), (67,58), (61,62). |
+| 12 | At dusk (17 to 20) and dawn (5 to 8) | A wyvern at (61,71), and half the time a second at (66,71) (*Valley of Dust and Fire*, PDF pp. 12 and 91; *Monstrous Manual*, PDF p. 369). |
 | 16 | By day | The silt runners at the landing. |
 | 25 | By night | Four floaters on the south shore: (46,73), (49,71), (78,73), (81,74). |
 | 36 | By night | Four floaters on the east shore: (104,52), (107,56), (104,58), (101,54). |
@@ -289,6 +294,11 @@ For the lamp hooks use the existing two actor anchors and the new
 (912,334), (1424,1093) and (1520,949). The numbers distinguish fittings.
 The order is the one in [Act 1's path](#the-grey-isles-for-shattered-lands). Keep the JSON additions at the end.
 The game scans the built drawing table in increasing y order.
+
+The judge's scene keeps five flags in the bits of number 220: 0 seen, 1 spared (the staff given back for ten blows each),
+2 dead, 3 fought, 4 awake. A judge who was spared lies down again, and the tomb can be searched once more. The party
+can flee from the fight: he is still there when it comes back, and speaks when somebody comes within six squares.
+The sheets are in the [creature ledger](../../../reports/grey-isles-stats/README.md#the-judges-court-in-the-ruins).
 
 The building references are *Dune Trader*, pp. 17 and 25–27, for
 the living quarters and the house's black banner with yellow eyes.

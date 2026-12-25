@@ -1,0 +1,72 @@
+"""The pages shown over the paused game: the packet Recompiled reads, the calendar's buttons and the asks."""
+from pathlib import Path
+import struct
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import Mock
+
+from dsloader import calendarscreen, pagescreen
+
+
+class Book(pagescreen.Pages):
+    """Two pages; a click on the first asks for number 7."""
+    count = 2
+
+    def __init__(self, colour):
+        self.colour = colour
+
+    def page(self, index):
+        return bytes([self.colour + index])
+
+    def buttons(self, index):
+        return [pagescreen.Button(1, 2, 3, 400, pagescreen.ASK + 7, "Down")] if index == 0 else []
+
+    def ask(self, number):
+        return Book(number)
+
+
+class PagesTests(unittest.TestCase):
+    def test_packet(self):
+        data = pagescreen.packet(Book(40))
+        self.assertEqual(data, b"PAG1" + bytes([0, 0, 0, 2]) + b"\1" + struct.pack("<5HB", 1, 2, 3, 400, 0x8007, 5)
+                         + b"\0" + bytes([40, 41]))
+        self.assertEqual(pagescreen.packet(Book(40), True)[5], 1)
+
+    def test_packet_limits(self):
+        for name, value in (("count", 65), ("first", 2), ("count", 0)):
+            book = Book(1)
+            setattr(book, name, value)
+            with self.assertRaises(ValueError):
+                pagescreen.packet(book)
+        book = Book(1)
+        book.buttons = lambda i: [pagescreen.Button(0, 0, 0, 0, 0)] * 65
+        with self.assertRaises(ValueError):
+            pagescreen.packet(book)
+
+    def test_calendar_buttons(self):
+        for wide in (False, True):
+            year = calendarscreen.Calendar(Mock(wide=wide, today=3))
+            for page, prev, following in ((0, 11, 1), (11, 10, 0)):
+                self.assertEqual([(b.target, b.key) for b in year.buttons(page)],
+                                 [(prev, "Left"), (3, "Home"), (following, "Right"), (pagescreen.CLOSE, None)])
+
+    def test_asks_are_answered_until_the_pages_close(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "calendar"
+            path.write_bytes(pagescreen.packet(Book(40)))
+            thread = threading.Thread(target=pagescreen._answer, args=(path, Book(40), Mock(), .001))
+            thread.start()
+            path.write_bytes(b"R\7\0")
+            until = time.monotonic() + 5
+            while path.read_bytes() == b"R\7\0" and time.monotonic() < until:
+                time.sleep(.005)
+            self.assertEqual(path.read_bytes(), pagescreen.packet(Book(7), True))
+            path.write_bytes(b"WP")
+            thread.join(5)
+            self.assertFalse(thread.is_alive())
+
+
+if __name__ == "__main__":
+    unittest.main()

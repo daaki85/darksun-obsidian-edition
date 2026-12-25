@@ -59,6 +59,43 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**An optional fight in the cursed ruins' tomb** (Shattered Lands, branch `claude/ruins-meorty`)
+
+- **New**: the tomb that holds the helm for the Druid's quest can be searched again. There is a warning on the lid, a question before anything is
+  touched and a talk before the fight, and there is a way out without one. No quest needs it. The foes are from
+  *Terrors Beyond Tyr*, with figures of their own ([the judge in the tomb](obsidian-edition/PEOPLE.md#the-judge-in-the-tomb), spoilers).
+- **New**: a magic staff, **Last Word**, a gold collar worth a fortune, and a Journal quest that starts there.
+- **Dev**: for layouts, a `use` takes `again`, what every later search does once its find is made, and `talk Group` opens the talk of
+  somebody a search has just brought in.
+- **Fixed**: Tab finds the foes while the party's first member is under Domination and stands on their side (Shattered Lands).
+
+**A bigger game menu, with a name beside every button** (both games, branch `claude/big-game-menu`)
+
+- **New**: Tab's menu has three columns, PARTY, WORLD and GAME, and the names can be clicked too. New buttons: Journal,
+  Calendar (in a fight as well), Log, World map and Keys, a page of the keys (`menuwindow.py`, `keysscreen.py`,
+  `gamepatch.big_menu`).
+- **New**: the Journal opens in the game, its quests and talks as a list beside a page (`journalscreen.py`).
+- **Dev**: the click search keeps the compiler's shape, which released versions of Dark Sun Recompiled read; the helpers are
+  unchanged, so no new entry lists.
+- **Docs**: Q opens the END MOVE menu in both games and the arrow keys walk the leader; the page of the game's keys had
+  the turn ended and the view moved.
+
+**A world map** (both games, branch `claude/world-map`; opened from the new game menu)
+
+- **New**: the land seen from above, with every place the party has been to, its name, the roads and a blue arrow for the
+  party. Land it hasn't seen lies under dark burgundy dust. Shattered Lands has two pages, Draj and the Tablelands; Wake of the Ravager
+  has the second. Older saves show the places they have been to, since the games keep that themselves (`worldmap.py`,
+  `worldmapart.py`, `worldmapscreen.py`, `art/world-map/`). The idea of one map of the land is ElWardoLoco's; the title
+  and place bars, the marker and the bolder roads come from Codex's drawings (#1600).
+- **Dev**: `pagescreen.py`, taken out of the calendar, opens any page of ours over the paused game, in DOSBox and in Dark
+  Sun Recompiled (its new `PAG1` packet; an older one still gets the calendar).
+
+**The ADD list shows who you are adding** (both games, branch `claude/add-list-card`)
+
+- **New**: VIEW CHARACTER's ADD listed names alone, so two characters of one name looked the same. A card beside the
+  list now shows the chosen one: painting, sex, race, classes and levels, scores, HP and PSI (`addlist.py`, LIST_CARD).
+- **Changed**: the list's buttons are in a row under it, and a name too long for its row is cut.
+
 **Check area finds the sixth question in any order** (area editor, both games, branch `claude/talk-check-order`, issue #1596)
 
 - With two answers that never show together, one a way out and one a question, the warning about more than five replies
@@ -72,6 +109,33 @@ Releases, newest first (2.20.0 and older in the archive):
   **Nightfall** page for people who come or go while the party is on the map (`dusk`). The lanes show on the map.
 - **New**: Check area warns when a merchant's talk never opens the shop, and when a night lane is in sight of the people
   it moves or lies over a trigger.
+
+**Told when Dark Sun Recompiled is too old for the mod** (Loader, both games, branch `claude/old-recompiled-warning`)
+
+- **New**: before a start on a Dark Sun Recompiled older than 0.3.0 the Loader says that this version needs a newer one, and
+  asks whether to start anyway; No opens the download page (`oldrecompiled.py`). With 0.2.7, Shattered Lands ended with
+  "Stack overflow!" after a load and Wake of the Ravager's build never ended, and nothing said why. DOSBox players never see it.
+
+**Dune reapers, sand howlers and wyverns among the Grey Isles' random foes** (Shattered Lands, branch `claude/isles-encounters`)
+
+- **New**: on the Far Sands two or three dune reapers can hunt by day in place of the silt runners, and eight sand
+  howlers by night. In the Curse Ruins one or two wyverns can come at dusk and dawn. They are the game's own creatures.
+- **Fixed**: the Cliff's columns show again: those at the tunnel's door and the broken ones on the open ground. They had
+  the numbers of the map's wall pictures, so bits of cliff stood in their place, or nothing.
+- **Changed**: wandering foes on the Isles appear as the original's do. Each pack stands close together at one of six to
+  eight places, picked anew on every visit, sees the party from 18 squares away and runs at it. Before, they stood spread
+  out on the same squares every time and waited. This covers the Far Sands' reapers, howlers and silt runners, the Curse Ruins'
+  wyverns, silt spawn and floaters, the tribe's silt runners, and the floaters of the druids' and merchants' isles.
+- **Dev**: `"pack"` and `"more"` on an encounter that comes on every visit, and **A pack: its places** on the editor's
+  Visits page. Check area warns of a place without room for the pack.
+- **Dev**: a wall `[n, 0, 0]` leaves a number empty, and Check area counts pictures that share a number with a wall.
+- **Dev**: a map with a doorway can keep an encounter's visit in one bit of a saved word, as the other maps do
+  (`areastory.flag_write`).
+
+**Quest items dropped in Draj's market look right** (Shattered Lands, branch `claude/draj-dropped-items`)
+
+- **Fixed**: ten of the Grey Isles' quest items, such as the Halfling Cure, looked like bits of wall when dropped in Draj's
+  market. Their pictures had the numbers of the market's walls. They now have numbers no map's walls reach, in old saves too.
 
 **A changed item keeps its spell into Wake after a hundred others** (Wake of the Ravager, branch `claude/full-item-book`, issue #1591)
 
@@ -109,6 +173,16 @@ Kurzak in chains in Draj, are lists of questions now: ask one, hear the answer, 
 come back. Story, quests and rewards are as they were. Hadra's, the patriarch's, the matriarch's, the Druid's and the bartender's menus never show more
 than six replies. **Dev**: the long talks of every map share one pair of saved numbers (`areanumbers.py`; a pair for each map had used them up);
 `test_talk_lists.py` walks every road of the eleven.
+
+**More of Draj's people answer more questions** (Shattered Lands, branch `claude/weaker-talks`, issue #1580). **Changed: City of Draj**: the market's
+sellers, guards and poor, the gardens' priests, prisoners and singer, Kalkin's household and the slave pens' old gladiator can be asked about their work,
+their neighbours and the city, and the questions stay on the list until the party leaves. Some answer according to what the party has done or carries.
+**Dev**: `test_talk_side_people.py` walks every road of them.
+
+**Seven of the Isles' people answer more questions, too** (Shattered Lands, branch `claude/isles-side-talks`, issue #1580). **Changed: Grey Isles**: the guard the
+matriarch sends after her daughter's death, the relic trader, the daughter, two of the ssurrans, the Druid's son and the old gardener keep their questions
+on the list, and have more to say. The gardener's flower can be taken with a thank you and no more questions. **Dev**: every new line of these and
+of Draj's was played ([the log](playtest/logs/2026-12-25-side-talks.md)).
 
 **Another choice puts the tool down** (area editor, both games, branch `claude/editor-tool-in-hand`, issue #1578)
 

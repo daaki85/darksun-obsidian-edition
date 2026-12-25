@@ -537,6 +537,11 @@ In **Scripts**:
   a name in **Quest flags** and press **Add visit flag**. A group that comes
   once must be **Isles art** figures set to **Attack on sight**. It needs a
   second flag in **Once: flag set when seen**, and takes no tests.
+  Fill in **A pack: its places** for wandering foes, such as `87 37, 60 30`: each square's column
+  and row. The game picks one of them on each visit and the whole group stands there close together. They
+  see the party from far off and run at it, like the game's own random encounters. Choose six to eight
+  squares of open ground, most of them more than 18 squares from where the party arrives. This works in Shattered
+  Lands, for a group set to **Attack on sight** that comes on every visit.
 - **Nightfall** is for a party that is still on the map when night falls or day
   breaks. The people of **Visits** come and go only as the party arrives, so
   nobody moves by itself. Draw lanes across the paths, each as its column, row,

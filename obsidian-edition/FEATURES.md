@@ -555,7 +555,7 @@ How it works:
 
 ### New items
 
-Weapons in more materials, forty magic weapons, armour, rings, cloaks, bracers, robes and boots,
+Weapons in more materials, forty-one magic weapons, armour, rings, cloaks, bracers, robes and boots,
 six of Wake of the Ravager's weapons, torches, lanterns and a glowing coin to [light the
 way](ITEMS.md#carried-lights), and the [Chitinward](ITEMS.md#the-chitinward), armour only a thri-kreen can
 wear, on the game's people, in its shops and chests. **Switch:**
@@ -610,8 +610,9 @@ SSI's dropped expansion, in four acts. A road runs east from the Elven Slavers' 
 and a cliff over the silt to an old halfling tunnel (Act 1). Past its lamps lie the merchants' isle, House
 Tsalaxa's outpost and a ssurran village at odds with each other (Act 2), then the Druid's isle, the giants'
 isle and the ruins of an old curse (Act 3), and a maze below them where shapechangers keep their ruler (Act
-4). It brings new people, foes, Journal quests, the chest and helm of Grey's Scale, nineteen of the mod's
-magic items, small finds in chests, crates and jars, and a war band from the Isles at the game's last battle if the tribe and the house make peace.
+4). It brings new people, foes, Journal quests, the chest and helm of Grey's Scale, twenty of the mod's
+magic items, small finds in chests, crates and jars, a hard fight in the ruins that the party can leave alone
+([the judge in the tomb](PEOPLE.md#the-judge-in-the-tomb), spoilers), and a war band from the Isles at the game's last battle if the tribe and the house make peace.
 **Always on** (with *New items* off its finds are plainer). More: [the Grey
 Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); its people, [People](PEOPLE.md#the-grey-isles-road), and its
 items, [Items](ITEMS.md) (spoilers). How it works:
@@ -680,7 +681,8 @@ waiting](PLAYING-WITH-THE-MOD.md#travel-and-waiting), [resting](MAGIC.md#resting
 
 The game's days are dated on Athas's calendar: a year of 375 days (twelve months and three festivals),
 years named rather than numbered, and a birthday for each character. The date shows in the combat log's
-header, the save names and the Journal; click the date in the combat log to pause and see the whole year. Always on. More: [the Merchants'
+header, the save names and the Journal; choose **Calendar** in the [game menu](#the-game-menu), or click the date in the combat log out of a
+fight, to pause and see the whole year. Always on. More: [the Merchants'
 Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), [ages](CHARACTERS.md#ages), [festivals](#festivals). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#natural-aging). **Both games.**
 
@@ -752,6 +754,13 @@ the name you typed. **Buttons:** *Open the folder*, *Put a save in a slot...* Mo
 saves](LOADER.md#named-saves). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves)
 (saves under their names). **Both games.**
+
+### The ADD list shows the character
+
+VIEW CHARACTER's ADD lists the saved characters by name alone. With the mod, a card beside the list
+shows the one you have chosen: the inventory painting, sex and race, classes and levels, scores, HP
+and PSI. **Always on.** More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-add-lists-card). **Both games.**
 
 ### More characters
 
@@ -988,6 +997,13 @@ psionicist](CHARACTERS.md#psionicist), [psionics](PLAYER-GUIDE.md#psionics). How
 Against a psionic attack a party member defends with its best defence mode, at the manual's score;
 the game's modes were too weak to help. **Always on.** Rules: [psionics](PLAYER-GUIDE.md#psionics).
 How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#psionic-defence-modes). **Both games.**
+
+### The game menu
+
+**Tab**'s menu in three columns, PARTY, WORLD and GAME, with a name beside every button, and five new buttons:
+**Journal**, **Calendar**, **Log**, **World map** and **Keys**. More: [the game
+menu](PLAYING-WITH-THE-MOD.md#the-game-menu-tab). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-game-menu). **Both games.**
 
 ### Looting a body: T and Shift+T
 

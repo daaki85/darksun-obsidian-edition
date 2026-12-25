@@ -131,6 +131,7 @@ GLOVES_TYPE, GLOVES_CLIMB = 42, 10
 BONE_HELM_TYPE = 104  # (mod_type(117): GAME_TYPES + 117 - 115)
 # the XP table's reads (its "imul eax,eax,64h": XP_NEED's sites, 3 bytes on)
 XP_READS = (0x6C3E4, 0x6C48A, 0x6C4CC, 0x6FB8B, 0x958E3, 0x95931, 0x9597A, 0x95C84)
+MENU_WORD = 0x1F7E  # (DS: gamepatch.MENU_FATAL's place)
 DS_FILE = 0x47E0 * 16 + 0x5200  # the data segment's start in DSUN.EXE (its DGROUP, past the header)
 # The level cap by XP (game.RULE_LEVEL_10; DSCLOG2's LEVEL_ROOM): a class goes up while its next level
 # needs no more than its share of RAV_XP_CAP (the owner's, 2026-11-25: most characters of three classes
@@ -501,7 +502,7 @@ RESTART_PATCHES: Tuple[Patch, ...] = (
                         "1e68110f"     # LOAD
                         "6a01"
                         "1e52")),      # push ds / push dx: the title
-    Patch("restart_answer", 0x6807A, bytes.fromhex("3d010074073d0200740feb1a"), bytes.fromhex("48740948741348751de95fff")),
+    Patch("restart_answer", 0x6807A, bytes.fromhex("3d010074073d0200740feb1a"), bytes.fromhex("487409487413487581e95fff")),  # (81h: to question_left)
     Patch("restart_exit_menu", 0x67FCE,
           bytes.fromhex("3d010074073d0200740feb1a900ee8e304c6067c6201e9b100900ee8d604c606621400e9fe02"),
           bytes.fromhex("48740548740aeb1e"  # dec ax / jz EXIT: SAVE / dec ax / jz QUIT / jmp the rest (67FF4h)
@@ -1469,6 +1470,11 @@ PATCHES: Tuple[Patch, ...] = (
     # + 1; DSCLOG2's site 84 (SITE_GREQ_LOAD) adds GREQ_QUICK on the quick saves' page, whose saves DSCLOG2
     # numbers so (GREQ_WRITE).
     Patch("greq_load", 0x7DA30, bytes.fromhex("26a10200"), _site(84, 4)),
+    # The ADD list's card of the chosen character (addlist.py; SL's list_card_*: DSCLOG2's LIST_CARD, site 133)
+    Patch("list_card_draw", 0x58213, bytes.fromhex("6a00c45e06"), _site(133, 3) + bytes.fromhex("eb14")),
+    Patch("list_card_open", 0x583B1, bytes.fromhex("2689160600"), _site(133, 5)),
+    Patch("list_card_read", 0x58539, bytes.fromhex("268b4706"), _site(133, 4)),
+    Patch("list_card_row", 0x58C5A, bytes.fromhex("8b7606"), _site(133, 3)),
     # More saves (SL's save_page, save_enter and save_click; savepages.py's pages and their buttons, in the copy of
     # RESOURCE.GFF: savepages.rav_chunks): the save and load window's jump for a key it has no use for (7DABCh,
     # "jmp 7E00Fh") and for a click on a button it doesn't know (7DD51h, "jmp 7E008h"), where DSCLOG2's PAGE_KEY
@@ -1480,6 +1486,10 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("save_page", 0x7DABC, bytes.fromhex("e95005"), _site(238, 3)),
     Patch("save_click", 0x7DD51, bytes.fromhex("e9b402"), _site(238, 3)),
     Patch("save_enter", 0x7E04A, bytes.fromhex("0d1c"), bytes.fromhex("ffff")),
+    # The bigger game menu (SL's menu_corner and menu_click; menuwindow.py's buttons).
+    *gamepatch.big_menu(0x6835C, 0x68382, 0x5F0, 0x9D, 0x67F23, 0x448, 0x682E4, 0x68290, 0x682F8, MENU_WORD),
+    gamepatch.menu_map_button(0x68340, bytes.fromhex("6668010001009a3403"), bytes.fromhex("6668010000009a9107")),
+    *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
     # The save window left by EXIT or Esc clears "quit after the save" (SL's save_exit_*; here the byte DS:627Ch, set by
     # EXIT: SAVE GAME?'s SAVE at 67FE1h and 79D65h, read after a save or a load at 7DF0Fh).
     *gamepatch.save_exit_mark(0x7DAA0, 0x7DF1B, 0x7DFF9, bytes.fromhex("9a20001006"), 0x7DDCE,
@@ -1820,6 +1830,12 @@ PATCHES: Tuple[Patch, ...] = (
     # loaded game's in the roster)
     Patch("sfx_volume_full", SFX_VOLUME_AT, bytes.fromhex("643f"), bytes.fromhex("ff7f")),
     *RESTART_PATCHES,
+    # Exit's or Saves' question left for the game menu (SL's menu_map_exit and menu_map_saves, the other way round:
+    # RESTART_PATCHES took the bytes Exit's longer jump would need). Exit's copy of the ending is the call that takes
+    # the map's button off and a jump to Saves' copy; restart_answer's last jump comes to it by the short jump at 68004h,
+    # so it stays in with the game's own menu too (not one of MENU_PATCHES).
+    Patch("question_left", 0x67FF4, bytes.fromhex("66ff3631149a0d06400183c4046a05660fb7"),
+          bytes.fromhex("666a006a019a9107b80083c406" "e99c00" "ebee")),
 )
 
 # The spell records' fixes: gamepatch's patch name -> (the sequel's DATA chunk, the field's offset).
@@ -2243,7 +2259,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import art, icons, inventoryart, kitpages, lightslot, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import addlist, art, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -2311,7 +2327,11 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (the save and load window's PAGE 1 to PAGE 4 and QUICK, after ravui: made from the EXIT the copy shows;
         # DSCLOG2's PAGE_KEY, site 238, takes their clicks; none: PgUp and PgDn alone turn the pages)
         (savepages.SKIP, savepages.rav_chunks, plain),
+        # (the game menu with a name beside every button, after ravui: its stone from the buttons the copy shows)
+        (menuwindow.SKIP, menuwindow.rav_chunks, plain),
         ("light_slot", lightslot.chunks, plain),
+        # (the ADD list with a card of the chosen character: DSCLOG2's LIST_CARD, site 133; none: the game's own list)
+        (addlist.SKIP, addlist.rav_chunks, plain),
 
         # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
         # site 127, shows it; none: prepare leaves that site out, the face as before)
@@ -3319,7 +3339,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     items in OBJEX.GFF's with Shattered Lands' folder SL_DIR, their pictures'). The three GFF copies, the slow
     ones, are kept from the last start when nothing they are made from has changed (prepcache). Returns why
     the game can't be patched, or None."""
-    from . import elvenevenings, prepcache, ravitems, ravlog, tyrfeyrs
+    from . import elvenevenings, menuwindow, prepcache, ravitems, ravlog, tyrfeyrs
     # (Shattered Lands' layout back first, as launch.prepare_patched_game does: the writers work out the sequel's
     # offsets from Shattered Lands', and a game of the sequel played from this Loader leaves game.py's names the
     # sequel's own. Its next start then stopped at the objects' copy, and the Play button did nothing, 2026-12-22)
@@ -3333,6 +3353,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         resources = cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
         if "light_slot" not in resources:
             skip |= gamepatch.LANTERN_PATCHES | {"light_slot"}
+        if menuwindow.SKIP not in resources:  # (no bigger menu in the copy: the game's own)
+            skip |= gamepatch.MENU_PATCHES
         if ravportraits.SKIP not in resources:  # (no small talk window: the program's and the scripts' faces the game's too)
             skip |= {ravportraits.SKIP}
         if PICK_POINTER not in resources:  # (no pick pointer in the copy: the program's pointer over someone the game's face)
