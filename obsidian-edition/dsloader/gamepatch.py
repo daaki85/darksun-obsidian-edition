@@ -1581,6 +1581,13 @@ PATCHES = (
     Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
     *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
     menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
+    # Exit's or Saves' question left for the menu: closing it had drawn the map's button under the menu's corner again.
+    # Both end in the same code, written twice (61794h, 61867h): the menu's window drawn, then its buttons. The second is now
+    # the call that takes the button off (menu_map_button's; where the window's call stood, so the word the overlay
+    # manager fixes up keeps its place) and a jump to the first; Exit goes there too, by a jump one byte (a nop) longer.
+    Patch("menu_map_saves", 0x61867, bytes.fromhex("66ff36a4119a1806180183c4046a0566"),
+          bytes.fromhex("666a006a019add07900083c406" "e91dff")),
+    Patch("menu_map_exit", 0x6176F, bytes.fromhex("74073d02007410eb1c90"), bytes.fromhex("74083d02007410e9ee00")),
     *menu_map(0x618FD, bytes.fromhex("e88203"), 0x61AE3, 0x2B0),
     # a bug of the game's own (DSUN.EXE 7C593h, in the routine adding the effects' part to an AC, 434B:00F2
     # in a fight): its AC limit of an effect (5, a point better for every 3 of its levels past 5) is set

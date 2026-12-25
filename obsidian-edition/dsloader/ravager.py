@@ -502,7 +502,7 @@ RESTART_PATCHES: Tuple[Patch, ...] = (
                         "1e68110f"     # LOAD
                         "6a01"
                         "1e52")),      # push ds / push dx: the title
-    Patch("restart_answer", 0x6807A, bytes.fromhex("3d010074073d0200740feb1a"), bytes.fromhex("48740948741348751de95fff")),
+    Patch("restart_answer", 0x6807A, bytes.fromhex("3d010074073d0200740feb1a"), bytes.fromhex("487409487413487581e95fff")),  # (81h: to question_left)
     Patch("restart_exit_menu", 0x67FCE,
           bytes.fromhex("3d010074073d0200740feb1a900ee8e304c6067c6201e9b100900ee8d604c606621400e9fe02"),
           bytes.fromhex("48740548740aeb1e"  # dec ax / jz EXIT: SAVE / dec ax / jz QUIT / jmp the rest (67FF4h)
@@ -1830,6 +1830,12 @@ PATCHES: Tuple[Patch, ...] = (
     # loaded game's in the roster)
     Patch("sfx_volume_full", SFX_VOLUME_AT, bytes.fromhex("643f"), bytes.fromhex("ff7f")),
     *RESTART_PATCHES,
+    # Exit's or Saves' question left for the game menu (SL's menu_map_exit and menu_map_saves, the other way round:
+    # RESTART_PATCHES took the bytes Exit's longer jump would need). Exit's copy of the ending is the call that takes
+    # the map's button off and a jump to Saves' copy; restart_answer's last jump comes to it by the short jump at 68004h,
+    # so it stays in with the game's own menu too (not one of MENU_PATCHES).
+    Patch("question_left", 0x67FF4, bytes.fromhex("66ff3631149a0d06400183c4046a05660fb7"),
+          bytes.fromhex("666a006a019a9107b80083c406" "e99c00" "ebee")),
 )
 
 # The spell records' fixes: gamepatch's patch name -> (the sequel's DATA chunk, the field's offset).

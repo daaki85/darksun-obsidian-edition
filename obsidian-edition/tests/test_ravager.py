@@ -66,7 +66,7 @@ class TableTests(unittest.TestCase):
                                "ammo_cap", "least_scores", "ammo_turn", "aoo_test", "aoo_post", "aoo_kept", "aoo_round", "aoo_guard_mark", "aoo_shot", "ammo_okay_1", "ammo_okay_2", "ammo_okay_3",
                                *(f"new_okay_{at:x}" for at, _ in ravager.NEW_AS_OKAY), "power_end_live", "power_end_handle",
                                "power_end_owner", "power_end_count",  # (Share Strength's: the sequel's fields)
-                               "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "menu_places", "menu_frame", "menu_click", "menu_map_button", "menu_map_test", "menu_map_answer", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
+                               "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "menu_places", "menu_frame", "menu_click", "menu_map_button", "menu_map_test", "question_left", "menu_map_answer", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
                                *(f"night_pass_{n}" for n in range(6)),  # (DSCLOG2's own site number)
                                "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_exit_answer", "save_exit_left", "save_exit_clear", "save_page_open", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
                                "two_handed_other", "held_step_drawn", "two_handed_new", "cahulaks_two", "cahulaks_swing",
@@ -404,7 +404,9 @@ class RestartTests(unittest.TestCase):
         self.assertEqual([target(exit_menu, a) for a in (0x67FCF, 0x67FD2, 0x67FD4, 0x67FDB, 0x67FE3, 0x67FEA, 0x67FF2)],
                          [0x67FD6, 0x67FDE, 0x67FF4, 0x68093, 0x67FEA, 0x682ED, 0x68062])
         self.assertEqual([target(answer, a) for a in (0x6807B, 0x6807E, 0x68081, 0x68083)],
-                         [0x68086, 0x68093, 0x680A0, 0x67FE5])
+                         [0x68086, 0x68093, 0x68004, 0x67FE5])
+        left = next(x for x in ravager.PATCHES if x.name == "question_left")  # (the question left: the map's button off,
+        self.assertEqual([target(left, a) for a in (0x68004, 0x68001)], [0x67FF4, 0x680A0])  # then the menu drawn)
         self.assertEqual([target(pushes, a) for a in (0x6805E, 0x68060)], [0x68062, 0x67FED])
         self.assertEqual(exit_menu.replacement[0x67FE5 - exit_menu.offset:][:5], bytes.fromhex("c606fb1301"))
         text = p["restart_text"]
@@ -786,7 +788,8 @@ class PrepareTests(unittest.TestCase):
         program's table of buttons, its frame and its corner stay the game's (Codex's review of #1604)."""
         made = self.skips([part for part in self.PARTS if part != menuwindow.SKIP])
         self.assertEqual(made["program"], gamepatch.MENU_PATCHES)
-        self.assertLessEqual(gamepatch.MENU_PATCHES, {p.name for p in ravager.PATCHES})
+        self.assertEqual(gamepatch.MENU_PATCHES - {p.name for p in ravager.PATCHES}, {"menu_map_saves", "menu_map_exit"})
+        # (the sequel's: question_left, which goes with RESTART's own jumps, so it stays)
 
     def test_no_sunstroke_record_no_sunstroke_patches(self):
         """A RESOURCE.GFF copy without Sunstroke's record of 2 rounds a level (its record not as the GOG release's)
