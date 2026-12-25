@@ -78,7 +78,15 @@ PARKED = {"skimmer-parked-deck-1": (40, 21), "skimmer-parked-deck-2": (40, 16), 
 # black (254) and its dark red (80, which only area 42's palette has). Nothing can be set down in the box itself (25h
 # takes the nearest open square), so she is anchored in the middle of the way in under it, square (30, 10).
 BOX = {"papan-box": (11, 103)}
-ANCHORS = {**PARKED, **BOX}  # pieces with an anchor of their own, that block no square
+# The people of Draj in the arena's seats: strips of three tiers above the box, the gallery beside it, the west and east
+# seats, the backs of those in the south, and those who come down to the bone fence, where the view is during a talk with
+# Papan and a fight (the seats are off the screen then). Each goes round four steps (crowd_script). A script brings them in and sends
+# them home (`show` and `hide`), and the game sets a thing down in the middle of a square, so every anchor is one's.
+CROWD = {**{f"crowd-{i}": (64, 40) for i in range(1, 5)}, "crowd-rail-1": (56, 29), "crowd-rail-2": (50, 29),
+         "crowd-west": (26, 104), "crowd-east": (36, 104), "crowd-south-1": (64, 56), "crowd-south-2": (64, 56),
+         "crowd-fence-1": (64, 26), "crowd-fence-2": (62, 26)}
+CROWD_WAIT = 9  # how long each of the crowd's steps stands
+ANCHORS = {**PARKED, **BOX, **CROWD}  # pieces with an anchor of their own, that block no square
 # The game draws what is anchored up to this far beside its view, and an anchor's rows go in a signed byte (cut).
 REACH, ANCHOR = 64, 127
 PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER + CROSSING + tuple(ANCHORS))
@@ -135,6 +143,12 @@ def toggle_script(dx, dy):
     slots[34] = 1
     hold = 2  # (byte 2: stay on this step)
     return struct.pack("<36H", *slots) + bytes([0, 0, hold, 0, 0, dx, dy, 0]) + bytes([1, 0, hold, 0, 0, dx, dy, 0])
+
+
+def crowd_script(name, frames):
+    """SCMD for a strip of the crowd, played round and round from slot 0."""
+    steps = [*((frame, CROWD_WAIT, 0, 0, 0, *CROWD[name], 0) for frame in range(frames)), (0, 0, 1, 0, 0, *CROWD[name], 0)]
+    return struct.pack("<36H", *[0] * 36) + b"".join(struct.pack("<BBBbbbbB", *step) for step in steps)
 
 
 def silt_step(name, height, step=0):
@@ -295,6 +309,9 @@ def place(chunks, game, name, obj, pic, source=None):
         if game == "sl":
             script = obj  # (the stretches of silt share one picture)
             chunks["SCMD", script] = crossing_script(piece, height, struct.unpack_from("<H", data, 4)[0])
+    if piece in CROWD:
+        script = pic
+        chunks["SCMD", script] = crowd_script(piece, struct.unpack_from("<H", data, 4)[0])
     dx, dy = ANCHORS.get(piece, (dx, dy))
     chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, dx, dy, pic, script)
 

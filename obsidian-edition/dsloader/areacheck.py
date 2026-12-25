@@ -287,6 +287,8 @@ def check(stock, layout, region):
     # Stock scenery includes hundreds of deliberately inaccessible walls.
     # Check new/moved creatures and containers, plus stock placements the
     # author gave a script, once per square.
+    # A picture that is only shown and hidden (a crowd) stands where it likes.
+    pictures = {(*a["at"][:2],) for a in layout.get("actors", []) if areastory.pictured(a)}
     placements = {(a["at"][0], a["at"][1]) for a in layout.get("actors", [])}
     # Scenery a party uses (a carved stone, a lamp, a seal, a cupboard with something in it) is used from the next square.
     # So is a figure lying in a bed (the heir), which never walks.
@@ -319,7 +321,7 @@ def check(stock, layout, region):
         except (ValueError, OSError, TypeError, IndexError, KeyError):
             pass
     if reached is not None:
-        for x, y in sorted(placements):
+        for x, y in sorted(placements - pictures):
             pos = (x//16, y//16)
             # The object itself can occupy blocked ground. Look and Use
             # work from the next square. Check the approach in that case.

@@ -5689,7 +5689,7 @@
         },
         {
           "id": "arena",
-          "text": "There's a new announcer! She shouts at empty seats all day, and something under the stands shouts back.",
+          "text": "There's a new announcer! She shouts all day for a fight, and something under the stands shouts back.",
           "answers": [
             {"text": "  How do we get in there?", "next": "arena-way", "unless": "Met Papan"},
             {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
@@ -5732,9 +5732,30 @@
         },
         {
           "id": "arena-won",
-          "text": "It's gone quiet over there! They say somebody killed two braxat on the sand, and never even sold seats!",
+          "text": "I've never sold so many drinks! The whole market ran over to see somebody kill two braxat, and came back thirsty!",
           "answers": [
-            {"text": "  That was us.", "next": "secret"},
+            {"text": "  That was us.", "next": "arena-us"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "arena-us",
+          "text": "I know it was! Half my customers want to shake your hand. The other half lost money on you.",
+          "answers": [
             {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
             {
               "text": "  Tell me about the rich.",

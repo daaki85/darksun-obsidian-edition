@@ -8,7 +8,35 @@
   "objects": [
     [null,[488,168,0,14,{"art":"grey-isles/papan-box"}]],
     [null,[632,424,0,14,{"art":"grey-isles/braxat","base":151}]],
-    [null,[648,472,0,14,{"art":"grey-isles/braxat","base":151}]]
+    [null,[648,472,0,14,{"art":"grey-isles/braxat","base":151}]],
+    [null,[56,40,0,14,{"art":"grey-isles/crowd-1"}]], [null,[168,40,0,14,{"art":"grey-isles/crowd-2"}]],
+    [null,[280,40,0,14,{"art":"grey-isles/crowd-3"}]], [null,[392,40,0,14,{"art":"grey-isles/crowd-4"}]],
+    [null,[504,40,0,14,{"art":"grey-isles/crowd-2"}]], [null,[616,40,0,14,{"art":"grey-isles/crowd-1"}]],
+    [null,[728,40,0,14,{"art":"grey-isles/crowd-4"}]], [null,[840,40,0,14,{"art":"grey-isles/crowd-3"}]],
+    [null,[952,40,0,14,{"art":"grey-isles/crowd-2"}]], [null,[1064,40,0,14,{"art":"grey-isles/crowd-4"}]],
+    [null,[408,88,0,14,{"art":"grey-isles/crowd-rail-1"}]],
+    [null,[568,88,0,14,{"art":"grey-isles/crowd-rail-2"}]],
+    [null,[24,232,0,14,{"art":"grey-isles/crowd-west"}]],
+    [null,[24,344,0,14,{"art":"grey-isles/crowd-west"}]],
+    [null,[24,456,0,14,{"art":"grey-isles/crowd-west"}]],
+    [null,[24,568,0,14,{"art":"grey-isles/crowd-west"}]],
+    [null,[24,680,0,14,{"art":"grey-isles/crowd-west"}]],
+    [null,[1016,232,0,14,{"art":"grey-isles/crowd-east"}]],
+    [null,[1016,344,0,14,{"art":"grey-isles/crowd-east"}]],
+    [null,[1016,456,0,14,{"art":"grey-isles/crowd-east"}]],
+    [null,[1016,568,0,14,{"art":"grey-isles/crowd-east"}]],
+    [null,[1016,680,0,14,{"art":"grey-isles/crowd-east"}]],
+    [null,[296,744,0,14,{"art":"grey-isles/crowd-south-1"}]],
+    [null,[408,744,0,14,{"art":"grey-isles/crowd-south-2"}]],
+    [null,[520,744,0,14,{"art":"grey-isles/crowd-south-1"}]],
+    [null,[632,744,0,14,{"art":"grey-isles/crowd-south-2"}]],
+    [null,[744,744,0,14,{"art":"grey-isles/crowd-south-1"}]],
+    [null,[408,312,0,14,{"art":"grey-isles/crowd-fence-1"}]],
+    [null,[600,312,0,14,{"art":"grey-isles/crowd-fence-2"}]], [null,[354,212,0,14,304]],
+    [null,[388,221,0,14,258]], [null,[364,241,0,14,3150]], [null,[402,253,0,14,305]],
+    [null,[353,270,0,14,301]], [null,[384,288,0,14,312]], [null,[627,210,0,14,3150]],
+    [null,[596,223,0,14,305]], [null,[620,243,0,14,301]], [null,[582,259,0,14,20]], [null,[630,270,0,14,312]],
+    [null,[603,290,0,14,304]]
   ],
   "flags": {
     "Met Papan": {"number": 194, "bit": 0},
@@ -21,7 +49,9 @@
     "Winners met": {"number": 194, "bit": 7},
     "Papan roll": {"number": 194, "bit": 8},
     "West door tried": {"number": 194, "bit": 9},
-    "Papan worried": {"number": 194, "bit": 10}
+    "Papan worried": {"number": 194, "bit": 10},
+    "Crowd in": {"number": 194, "bit": 11},
+    "Walked off": {"number": 194, "bit": 12}
   },
   "shared": {"Arena quiet": "draj-market.json"},
   "items": {
@@ -43,6 +73,21 @@
       "if": {"fact": 138},
       "instead": true,
       "actions": [
+        {
+          "when": {
+            "if": "Crowd in",
+            "unless": ["Braxat out"],
+            "actions": [{"hide": "Crowd"}, {"clear": "Crowd in"}, {"clear": "Games on"}, {"set": "Walked off"}],
+            "else": [
+              {
+                "when": {
+                  "if": ["Crowd in", {"gone": "Braxat"}],
+                  "actions": [{"hide": "Crowd"}, {"clear": "Crowd in"}]
+                }
+              }
+            ]
+          }
+        },
         {
           "when": {
             "unless": "Arena quiet",
@@ -67,6 +112,7 @@
             "unless": "Papan worried",
             "actions": [
               {"set": "Papan worried"},
+              {"sound": 36},
               {
                 "voice": {
                   "face": "papan",
@@ -115,6 +161,7 @@
             "unless": "Braxat out",
             "actions": [
               {"set": "Braxat out"},
+              {"sound": 37},
               {
                 "message": "The east door grinds up, and two braxat stoop to get under it. They cross the sand without hurrying."
               },
@@ -135,10 +182,11 @@
                   "unless": ["Braxat gone", "Braxat beaten"],
                   "actions": [
                     {"set": "Braxat beaten"},
+                    {"sound": 37},
                     {
                       "voice": {
                         "face": "papan",
-                        "text": "They did it! Citizens of Draj, you missed it! Every one of you!"
+                        "text": "They did it! Shout for them, Draj! Louder! You shout more than that over the price of an egg!"
                       }
                     }
                   ]
@@ -166,8 +214,12 @@
             "unless": ["Braxat gone", "Braxat beaten"],
             "actions": [
               {"set": "Braxat beaten"},
+              {"sound": 37},
               {
-                "voice": {"face": "papan", "text": "They did it! Citizens of Draj, you missed it! Every one of you!"}
+                "voice": {
+                  "face": "papan",
+                  "text": "They did it! Shout for them, Draj! Louder! You shout more than that over the price of an egg!"
+                }
               }
             ]
           }
@@ -187,7 +239,7 @@
       "talk": [
         {"text": "You are still talking?", "if": "Braxat angry", "actions": [{"fight": "Braxat"}]},
         {
-          "text": "Is this all? The woman up there promised us a crowd.",
+          "text": "The woman up there promised us a crowd. She did not say it would sit out of reach.",
           "answers": [
             {"text": "  Where do you come from?", "next": "from"},
             {"text": "  What do you want?", "next": "want"},
@@ -254,12 +306,9 @@
               "message": "The announcer leans on her winch. The west door grinds up, and the two braxat stoop under it and are gone."
             },
             {"leave": "Braxat"},
-            {
-              "voice": {
-                "face": "papan",
-                "text": "That's all? I had an ending ready! At least somebody else can feed them now."
-              }
-            },
+            {"voice": {"face": "papan", "text": "Don't boo me, Draj! I wanted a fight as much as you did!"}},
+            {"when": {"if": "Crowd in", "actions": [{"clear": "Crowd in"}, {"hide": "Crowd"}]}},
+            {"message": "The stands empty faster than they filled."},
             {"message": "The party gains 3,000 experience points!"},
             {"xp": 3000}
           ]
@@ -304,7 +353,7 @@
           ]
         },
         {
-          "text": "Two braxat are dead, and nobody booed! That's the best day I've had in this box!",
+          "text": "Did you hear that crowd? The whole box was shaking! I shouted as loud as I could, and I couldn't hear myself!",
           "if": "Braxat out",
           "unless": "Winners met",
           "actions": [{"set": "Winners met"}, {"set": "Braxat beaten"}],
@@ -315,7 +364,16 @@
           ]
         },
         {
-          "text": "It's quiet without the braxat. I announced a fight between two rats today. The small one won!",
+          "text": "Wave to the crowd! They won't go home till you do.",
+          "if": ["Braxat out", "Crowd in"],
+          "answers": [
+            {"text": "  What will you do now?", "next": "now"},
+            {"text": "  Where's the old Announcer?", "next": "old-after"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "It's quiet without the braxat. I announced two rats today, and eleven people came! The small rat won.",
           "if": "Braxat out",
           "answers": [
             {"text": "  What will you do now?", "next": "now"},
@@ -324,11 +382,29 @@
           ]
         },
         {
-          "text": "The gate's open! Walk out on the sand, and I'll let the braxat up.",
+          "text": "The gate's open, and they're all looking at you! Walk out on the sand, and I'll let the braxat up.",
           "if": "Games on",
           "answers": [
             {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
             {"text": "  What do they fight with?", "next": "clubs", "if": "Heard of braxat"},
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Where's the old Announcer?", "next": "old"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You walked off! I had a full arena and nobody on the sand. They threw eggs at me. I used to sell those eggs!",
+          "if": ["Met Papan", "Walked off"],
+          "answers": [
+            {
+              "text": "  We'll fight your braxat.",
+              "next": "ready",
+              "if": "Heard of braxat",
+              "unless": "Games on"
+            },
+            {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
+            {"text": "  Why are the stands empty?", "next": "empty", "unless": "Heard of braxat"},
+            {"text": "  We're looking for a fight.", "next": "beasts", "unless": "Heard of braxat"},
             {"text": "  Who are you?", "next": "who"},
             {"text": "  Where's the old Announcer?", "next": "old"},
             {"text": "Goodbye."}
@@ -353,7 +429,7 @@
           ]
         },
         {
-          "text": "People! In the arena! Up here, in the box! I'd call your names, but there's nobody to hear them.",
+          "text": "People! In the arena! Up here, in the box! Did you come to fight? Please say you came to fight!",
           "actions": [{"set": "Met Papan"}],
           "answers": [
             {"text": "  Who are you?", "next": "who"},
@@ -372,7 +448,7 @@
         },
         {
           "id": "who",
-          "text": "Papan, the new announcer! I used to call the price of erdlu eggs in the market. The eggs drew a bigger crowd!",
+          "text": "Papan, the new announcer! I used to call the price of erdlu eggs in the market. They could hear me at the pyramid!",
           "answers": [
             {
               "text": "  We'll fight your braxat.",
@@ -443,7 +519,25 @@
         },
         {
           "id": "empty",
-          "text": "There were going to be games when the army won. The army lost! Nobody's told the beasts.",
+          "text": "There were going to be games when the army won. The army lost! The king hasn't called any since, and nobody's told the beasts.",
+          "answers": [
+            {"text": "  What beasts?", "next": "beasts", "unless": "Heard of braxat"},
+            {"text": "  Would anyone come to watch?", "next": "fill"},
+            {
+              "text": "  We'll fight your braxat.",
+              "next": "ready",
+              "if": "Heard of braxat",
+              "unless": "Games on"
+            },
+            {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
+            {"text": "  Who are you?", "next": "who"},
+            {"text": "  Where's the old Announcer?", "next": "old"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "fill",
+          "text": "The market's right behind this wall, and I can shout over all of it. Give me a fight, and I'll fill every seat!",
           "answers": [
             {"text": "  What beasts?", "next": "beasts", "unless": "Heard of braxat"},
             {
@@ -460,7 +554,7 @@
         },
         {
           "id": "beasts",
-          "text": "Two braxat! They're under the stands, bought for the victory games. They each eat an erdlu a day! I sold my egg cart to pay for it.",
+          "text": "Two braxat! They're under the stands, bought for the victory games. They each eat an erdlu a day! I sold my cart to pay for it.",
           "actions": [{"set": "Heard of braxat"}],
           "answers": [
             {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},
@@ -597,15 +691,22 @@
           "text": "Now? Wait, wait. I've been practicing this for weeks!",
           "actions": [
             {"set": "Games on"},
+            {"clear": "Walked off"},
             {
-              "say": "Citizens of Draj! And you, the rat in the third row! Two braxat will fight on the sand today!"
+              "say": "Citizens of Draj! Leave your stalls! Leave your soup! Two braxat will fight on the sand today!"
             },
-            {"message": "Her voice comes back from the empty stands."},
+            {"when": {"unless": "Crowd in", "actions": [{"set": "Crowd in"}, {"show": "Crowd"}]}},
+            {"sound": 36},
+            {
+              "message": "People pour in from the market. They fill the stands and press up against the bone fence."
+            },
             {"anew": 2059},
             {"unblock": [30, 21]},
             {"unblock": [31, 21]},
             {"block": [32, 21]},
-            {"say": "I never asked your names, did I? Go on, walk out on the sand! The gate's open!"}
+            {
+              "say": "Would you look at that! And I never asked your names. Go on, walk out on the sand! The gate's open!"
+            }
           ]
         },
         {
@@ -665,7 +766,48 @@
           ]
         }
       ]
-    }
+    },
+    {"at": [56, 40, {"art": "grey-isles/crowd-1"}], "group": "Crowd"},
+    {"at": [168, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"},
+    {"at": [280, 40, {"art": "grey-isles/crowd-3"}], "group": "Crowd"},
+    {"at": [392, 40, {"art": "grey-isles/crowd-4"}], "group": "Crowd"},
+    {"at": [504, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"},
+    {"at": [616, 40, {"art": "grey-isles/crowd-1"}], "group": "Crowd"},
+    {"at": [728, 40, {"art": "grey-isles/crowd-4"}], "group": "Crowd"},
+    {"at": [840, 40, {"art": "grey-isles/crowd-3"}], "group": "Crowd"},
+    {"at": [952, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"},
+    {"at": [1064, 40, {"art": "grey-isles/crowd-4"}], "group": "Crowd"},
+    {"at": [408, 88, {"art": "grey-isles/crowd-rail-1"}], "group": "Crowd"},
+    {"at": [568, 88, {"art": "grey-isles/crowd-rail-2"}], "group": "Crowd"},
+    {"at": [24, 232, {"art": "grey-isles/crowd-west"}], "group": "Crowd"},
+    {"at": [24, 344, {"art": "grey-isles/crowd-west"}], "group": "Crowd"},
+    {"at": [24, 456, {"art": "grey-isles/crowd-west"}], "group": "Crowd"},
+    {"at": [24, 568, {"art": "grey-isles/crowd-west"}], "group": "Crowd"},
+    {"at": [24, 680, {"art": "grey-isles/crowd-west"}], "group": "Crowd"},
+    {"at": [1016, 232, {"art": "grey-isles/crowd-east"}], "group": "Crowd"},
+    {"at": [1016, 344, {"art": "grey-isles/crowd-east"}], "group": "Crowd"},
+    {"at": [1016, 456, {"art": "grey-isles/crowd-east"}], "group": "Crowd"},
+    {"at": [1016, 568, {"art": "grey-isles/crowd-east"}], "group": "Crowd"},
+    {"at": [1016, 680, {"art": "grey-isles/crowd-east"}], "group": "Crowd"},
+    {"at": [296, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"},
+    {"at": [408, 744, {"art": "grey-isles/crowd-south-2"}], "group": "Crowd"},
+    {"at": [520, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"},
+    {"at": [632, 744, {"art": "grey-isles/crowd-south-2"}], "group": "Crowd"},
+    {"at": [744, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"},
+    {"at": [408, 312, {"art": "grey-isles/crowd-fence-1"}], "group": "Crowd"},
+    {"at": [600, 312, {"art": "grey-isles/crowd-fence-2"}], "group": "Crowd"},
+    {"at": [354, 212, 304], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}},
+    {"at": [388, 221, 258], "group": "Crowd", "onlooker": {"facing": "east"}},
+    {"at": [364, 241, 3150], "group": "Crowd", "onlooker": {"facing": "east"}},
+    {"at": [402, 253, 305], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}},
+    {"at": [353, 270, 301], "group": "Crowd", "onlooker": {"facing": "south"}},
+    {"at": [384, 288, 312], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}},
+    {"at": [627, 210, 3150], "group": "Crowd", "onlooker": {"facing": "west"}},
+    {"at": [596, 223, 305], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}},
+    {"at": [620, 243, 301], "group": "Crowd", "onlooker": {"facing": "west"}},
+    {"at": [582, 259, 20], "group": "Crowd", "onlooker": {"facing": "west"}},
+    {"at": [630, 270, 312], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}},
+    {"at": [603, 290, 304], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}}
   ],
   "encounter": {"visit": "Papan roll", "every": true, "if": {"fact": 138}, "chance": 100, "group": "Papan"},
   "requires": [

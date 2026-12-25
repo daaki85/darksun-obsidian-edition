@@ -574,7 +574,8 @@ How it works:
 - **The Veiled Alliance** hides under the pyramid's jaguar cages, behind its kitchen: **Chimali**, a wizard who
   holds back her spells; **Cocoton**, a mul who carries the sick; and **Nauhyotl**, who has a gold coin he is
   ashamed of.
-- **Papan** has the Announcer's box in the arena. She sold erdlu eggs in the market, and she wants a good show.
+- **Papan** has the Announcer's box in the arena. She called the price of erdlu eggs in the market, and she
+  wants a good show. When the party agrees to one, she calls half the market in to watch.
 - **Queen Tionaca** has a room off the long passage on the pyramid's east side. She wants her husband weak.
 - **Maxtlixoco**, the high templar, eats and sleeps in the Crystal Garden and never leaves it.
 - **Tectuktitlay** himself is only heard. The bars on his stair can't be opened.

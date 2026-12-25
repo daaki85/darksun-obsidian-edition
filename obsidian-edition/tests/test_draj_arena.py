@@ -6,20 +6,21 @@ import struct
 import unittest
 from pathlib import Path
 
-from dsloader import (alagorn, areaart, areacheck, areaeditstory, areaitems, areas, areastory, dataitems, islesrules, spritegear,
-                      spriteparts, spriteshields, widesheet)
+from dsloader import (alagorn, areaart, areacheck, areaeditstory, areaitems, areas, areastory, art, dataitems, islesrules, onlookers,
+                      spritegear, spriteparts, spriteshields, widesheet)
 from tests.test_areahooks import GAMES, ops, ops_of
 from tests.test_talk_lists import Party
 
 LAYOUT = json.loads((Path(__file__).resolve().parents[1] / "areas/sl/draj-arena.json").read_text(encoding="utf-8"))
 WAR_WON = {"fact": 138}
 OLD = 409  # (the old Announcer beaten at the oasis: he runs)
-BEARER, OTHER, PAPAN = LAYOUT["actors"]
+BEARER, OTHER, PAPAN, *CROWD = LAYOUT["actors"]
 MET, HEARD, ON, OUT, GONE, BEATEN = "Met Papan", "Heard of braxat", "Games on", "Braxat out", "Braxat gone", "Braxat beaten"
+CROWDED, WALKED = "Crowd in", "Walked off"
 # Every state she can be met in: (flags, whether the two are gone from the map).
-STATES = [((), True), ((MET,), True), ((MET, HEARD), True), ((MET, HEARD, ON), True), ((MET, HEARD, ON, OUT), False),
-          ((MET, HEARD, ON, OUT, GONE), True), ((MET, HEARD, ON, OUT, BEATEN), True),
-          ((MET, HEARD, ON, OUT, BEATEN, "Winners met"), True)]
+STATES = [((), True), ((MET,), True), ((MET, HEARD), True), ((MET, HEARD, WALKED), True), ((MET, HEARD, ON, CROWDED), True),
+          ((MET, HEARD, ON, OUT, CROWDED), False), ((MET, HEARD, ON, OUT, GONE), True), ((MET, HEARD, ON, OUT, BEATEN, CROWDED), True),
+          ((MET, HEARD, ON, OUT, BEATEN, "Winners met", CROWDED), True), ((MET, HEARD, ON, OUT, BEATEN, "Winners met"), True)]
 
 
 class Visit(Party):
@@ -65,6 +66,21 @@ def words(node):
     elif isinstance(node, list):
         for value in node:
             yield from words(value)
+
+
+def done(visit, actions, hidden):
+    """ACTIONS as the game runs them for VISIT, each group sent home added to HIDDEN."""
+    for action in actions:
+        if "when" in action:
+            node = action["when"]
+            tests = [node.get(key, []) for key in ("if", "unless")]
+            wanted, barred = (value if isinstance(value, list) else [value] for value in tests)
+            true = all(map(visit.holds, wanted)) and not any(map(visit.holds, barred))
+            done(visit, node.get("actions" if true else "else", []), hidden)
+        elif "hide" in action:
+            hidden.append(action["hide"])
+        else:
+            visit.run([action])
 
 
 class Talk(unittest.TestCase):
@@ -116,7 +132,7 @@ class Talk(unittest.TestCase):
                 self.assertTrue(all(answer.get("next") for answer in line["answers"]))
             else:
                 ends[line["text"].split()[0]] = [next(iter(action)) for action in line["actions"]]
-        self.assertEqual(ends, {"Good.": ["set", "fight"], "We": ["set", "message", "leave", "voice", "message", "xp"]})
+        self.assertEqual(ends, {"Good.": ["set", "fight"], "We": ["set", "message", "leave", "voice", "when", "message", "message", "xp"]})
         (visit, line, replies), = screens(BEARER, (MET, HEARD, ON, OUT, "Braxat angry"))
         self.assertEqual((replies or [], line["actions"]), ([], [{"fight": "Braxat"}]))
 
@@ -153,12 +169,41 @@ class Story(unittest.TestCase):
             self.assertIn(OUT, branch["when"]["if"])
 
     def test_nobody_jeers_at_a_hurt_party_after_the_war(self):
-        """GPL 3 at 1098: the crowd's sound, then the old Announcer's face. Papan calls down in their place, and once."""
+        """GPL 3 at 1098: the crowd's sound, then the old Announcer's face. Papan calls down in his place, and once."""
         hook, = [hook for hook in LAYOUT["hooks"] if (hook["script"], hook["before"]) == (3, 1098)]
         once, = [action["when"] for action in hook["actions"]]
         self.assertEqual(once["unless"], "Papan worried")
         self.assertEqual(once["actions"][0], {"set": "Papan worried"})
-        self.assertEqual(once["actions"][1]["voice"]["face"], "papan")
+        self.assertEqual(once["actions"][1], {"sound": 36})
+        self.assertEqual(once["actions"][2]["voice"]["face"], "papan")
+
+    def test_the_crowd_comes_once_and_goes_home(self):
+        """In with her call. Out as the braxat leave, and on the next way in: by a party that left them waiting, whom she
+        answers for it, or once the two are dead. They stay through a fight that was only left."""
+        yes, = [line for line in PAPAN["talk"] if line.get("id") == "yes"]
+        self.assertIn({"when": {"unless": CROWDED, "actions": [{"set": CROWDED}, {"show": "Crowd"}]}}, yes["actions"])
+        self.assertIn({"clear": WALKED}, yes["actions"])
+        go, = [line for line in BEARER["talk"] if line.get("id") == "go"]
+        self.assertIn({"when": {"if": CROWDED, "actions": [{"clear": CROWDED}, {"hide": "Crowd"}]}}, go["actions"])
+        arrival, = [hook for hook in LAYOUT["hooks"] if hook["script"] == 2]
+        for flags, gone, left in (((ON, CROWDED), True, {WALKED}), ((ON, OUT, CROWDED), False, {ON, OUT, CROWDED}),
+                                  ((ON, OUT, BEATEN, CROWDED), True, {ON, OUT, BEATEN}), ((ON, OUT, BEATEN), True, {ON, OUT, BEATEN})):
+            visit, hidden = Visit({*flags, MET, "Arena quiet"}, (), ("Braxat",) if gone else ()), []
+            done(visit, arrival["actions"], hidden)
+            with self.subTest(flags=flags):
+                self.assertEqual(set(visit.flags) - {MET, "Arena quiet"}, left)
+                self.assertEqual(hidden, ["Crowd"] if CROWDED in flags and CROWDED not in left else [])
+
+    def test_everybody_is_in_the_crowd(self):
+        """Nobody else stands about there, and the way from the box to the gate is clear."""
+        self.assertTrue(CROWD)
+        for actor in CROWD:
+            self.assertTrue(areastory.pictured(actor), actor)
+            self.assertEqual(actor["group"], "Crowd")
+        people = [actor["at"][:2] for actor in CROWD if "onlooker" in actor]
+        self.assertGreaterEqual(min(sum(x < 496 for x, _ in people), sum(x > 496 for x, _ in people)), 5)
+        for x, y in people:
+            self.assertFalse(26 <= x // 16 <= 35, (x, y))
 
     def test_clear_of_the_games_own_boxes(self):
         """The game runs the first box that holds a square (PLAYTESTING.md): the west door's and the corridor's stay free.
@@ -209,12 +254,36 @@ class Story(unittest.TestCase):
         self.assertLessEqual({c for row in rows for c in row} - {None}, {*spriteshields.RAMPS[spritegear.SHELL], 217})
 
 
+class Onlookers(unittest.TestCase):
+    def test_a_raised_arm_leaves_the_feet_where_they_are(self):
+        stand = {(x, y): 1 for x in range(-3, 4) for y in range(-20, 6)}
+        pose = {(x + 9, y + 8): 2 for x in range(-3, 4) for y in range(-24, 6)}
+        self.assertEqual(onlookers.planted(pose, stand).keys(), {(x, y) for x in range(-3, 4) for y in range(-24, 6)})
+
+    def test_the_shade_falls_southeast_and_not_on_a_fence(self):
+        pixels = {(0, y): 1 for y in range(-7, 1)}
+        self.assertEqual(onlookers.shade(pixels, (100, 100), lambda x, y: 9 if x < 106 else None),
+                         {(0, 0): 9, (2, 1): 9, (4, 2): 9})
+
+    def test_a_script_is_read_to_the_step_that_ends_it(self):
+        step = struct.Struct("<BBBbbbbB")
+        script = struct.pack("<36H", *[0] * 35, 1) + step.pack(4, 5, 2, 0, 0, 6, 7, 0) + step.pack(8, 0, 32, 0, 0, 9, 10, 0) + \
+            step.pack(1, 0, 2, 0, 0, 3, 4, 0)
+        self.assertEqual(onlookers.steps(script, 0), [(4, 2, 6, 7)])
+        self.assertEqual(onlookers.steps(script, 35), [(8, 32, 9, 10), (1, 2, 3, 4)])
+
+
 class Editor(unittest.TestCase):
     def test_somebody_elses_talk_and_a_thing_set_up_anew_in_the_text_form(self):
         node = {"actions": [{"anew": 2059}, {"talk": "Papan"}]}
         text = "\n".join(areaeditstory.instructions(node))
         self.assertEqual((text, areaeditstory.parse(text, False)), ("anew 2059\ntalk Papan", node))
         self.assertEqual(areaeditstory.parse("talk", False), {"actions": [{"talk": True}]})
+
+    def test_show_and_hide_in_the_text_form(self):
+        node = {"actions": [{"show": "Crowd"}, {"hide": "Crowd"}]}
+        text = "\n".join(areaeditstory.instructions(node))
+        self.assertEqual((text, areaeditstory.parse(text, False)), ("show Crowd\nhide Crowd", node))
 
     def test_a_picture_that_talks_is_a_talker(self):
         self.assertEqual(areaeditstory.role(PAPAN), "talk")
@@ -274,6 +343,70 @@ class Game(unittest.TestCase):
             layout["actors"][2].update(extra)
             with self.assertRaises(ValueError):
                 arena(layout)
+
+    def moves(self):
+        """The two scripts that only set things down and take them away: (the crowd's coming, its going home)."""
+        found = [ops(self.scripts, key[1]) for key in self.scripts if key[0] == "GPL " and key not in self.stock.scripts]
+        found = [code for code in found if {op.code for op in code} <= {0x5E, 0x25, 0x22, 0x19, 0x31}]
+        return next(code for code in found if any(op.code == 0x25 for op in code)), next(
+            code for code in found if all(op.code != 0x25 for op in code))
+
+    def crowd(self):
+        """{object: its actor} for everybody in the crowd, by the squares they are set down on."""
+        put = {(op.args[2][1], op.args[3][1]): -op.args[0][1] for op in self.moves()[0] if op.code == 0x25}
+        self.assertEqual(set(put), {(actor["at"][0] // 16, actor["at"][1] // 16) for actor in CROWD})
+        return {put[actor["at"][0] // 16, actor["at"][1] // 16]: actor for actor in CROWD}
+
+    def test_the_crowd_is_shown_and_hidden_whole(self):
+        crowd, (show, hide) = self.crowd(), self.moves()
+        self.assertEqual(len(crowd), len(CROWD))
+        for code in (show, hide):
+            self.assertEqual({-op.args[0][1] for op in code if op.code == 0x5E}, set(crowd))
+        grid, shut = self.region["GMAP", 42], 0
+        for i, op in enumerate(show):  # (a seat on a shut square is opened for as long as it takes, and shut again)
+            if op.code == 0x25 and grid[areas.square(op.args[2][1], op.args[3][1])] & 0x40:
+                shut += 1
+                self.assertEqual([[a[1] for a in show[j].args[:2]] for j in (i - 1, i + 1)], [[11, 42], [10, 42]])
+        self.assertEqual(sum(op.code == 0x22 for op in show), 2 * shut)
+
+    def test_the_games_own_people_look_on(self):
+        """An onlooker is the player's own picture of one of the townsfolk with a shade under it: no creature, and
+        nothing of it in the mod's files."""
+        for obj, actor in self.crowd().items():
+            if "onlooker" not in actor:
+                continue
+            original, left, top = actor["at"][2], *struct.unpack_from("<hh", self.made["OJFF", obj], 2)
+            picture, script = struct.unpack_from("<HH", self.made["OJFF", obj], 12)
+            with self.subTest(actor=actor):
+                self.assertNotEqual(dataitems.records(self.made["RDFF", obj])[0][0].kind, 2)
+                frames = self.imports.chunks["BMP ", picture]
+                self.assertEqual(struct.unpack_from("<H", frames, 4)[0], 2 if actor["onlooker"].get("cheers") else 1)
+                steps = onlookers.steps(self.imports.chunks["SCMD", script], 0)
+                self.assertEqual({(x, y) for _, _, x, y in steps}, {(left, top)})
+                objects, own, _ = onlookers.empty_handed(self.stock.objects, original)
+                self.assertLess(own, 7000)  # (the game's own figure, not one the Loader armed: npcgear.py)
+                own = objects["BMP ", own]
+                facing = actor["onlooker"]["facing"]
+                stood = art.decode_frame(own, 0 if facing == "south" else 2)[2]
+                width, height, rows = art.decode_frame(frames, 0)
+                across = left + actor["at"][0] % 16 - 8 - (10 if facing == "south" else 6 if facing == "east" else len(stood[0]) - 6)
+                down = top + actor["at"][1] % 16 - 8 - 20
+                for y, row in enumerate(stood):
+                    for x, colour in enumerate(row[::-1] if facing == "west" else row):
+                        if colour is not None:
+                            self.assertEqual(rows[down + y][across + x], colour)
+                self.assertGreater(height, down + len(stood))  # (its shade, below its feet)
+
+    def test_an_onlooker_is_one_of_the_people(self):
+        for change in ({"onlooker": {"facing": "up"}}, {"onlooker": {"facing": "east", "waves": True}}, {"mood": "peaceful"}):
+            layout = copy.deepcopy(LAYOUT)
+            next(actor for actor in layout["actors"] if "onlooker" in actor).update(change)
+            with self.assertRaises(ValueError):
+                arena(layout)
+        layout = copy.deepcopy(LAYOUT)
+        next(actor for actor in layout["actors"] if actor.get("group") == "Crowd")["onlooker"] = {"facing": "east"}
+        with self.assertRaisesRegex(ValueError, "onlooker"):
+            arena(layout)
 
     def test_a_talk_needs_a_talker_placed_before(self):
         layout = copy.deepcopy(LAYOUT)

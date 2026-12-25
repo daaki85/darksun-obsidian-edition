@@ -1285,6 +1285,7 @@ a way out when all answers are conditional.
 | `if quantity 1011 >= 3` | True when the party carries that many of the item. `count` is for the layout's own counters. |
 | `move 2 61 60` | Move the party to area 2, column 61, row 60. Make sure the destination exists. |
 | `toggle 108 23` | Show the other frame of the usable scenery at that square: the closed and open pictures of a seal, a glyph door or barred hold. A second toggle shows the first again. The game keeps the frame shown, and squares unblocked, across other maps and through a save and load, so toggle once when the thing opens, never again on arrival (four doors on the Isles shut themselves on every second visit until the bug hunt of 2026-12-24). |
+| `show Crowd`, `hide Crowd` | Bring in a [group of pictures](#a-crowd), or take it off the map. Nobody is there until the first `show`. The save keeps which it was. |
 | `unblock 96 66`, `block 96 66` | Open or shut a square of this map for walking and sight. |
 | `when if Promised` ... `else` ... `end` | Run the rows inside only when the tests hold, and the rows after `else` when they don't. Indent the rows inside. Stack `if` and `unless` rows right under `when` for more tests. Blocks can nest. Give and take items outside a block. |
 | `offer 1500, 1500` ... `else` ... `end` | Only in a talk. Give all these items (up to 4) and run the rows inside, or, if the speaker's pack can't hold them all, give none and run the rows after `else`. The `else` must be there. |
@@ -1434,6 +1435,32 @@ that way, as the game's own old Announcer does (`areastory.speaking`):
 - It has a `talk` and no `mood`. Only `group`, `face` and `attacked` go with it: it has no sheet, no hit points and no pack.
 - An `encounter` can bring it in, on every visit (`"every": true`).
 - Write the placement in the file. The editor then shows its talk like any other's.
+
+#### A crowd
+
+People who only watch are pictures as well, in Shattered Lands: Draj's market in the arena's seats. As creatures each kind would take one of
+a map's dozen sheets, and they would join the fight. A placement with a `group` and nothing else is such a picture. It is off
+the map until a script says `show` with the group's name, and `hide` sends the whole group home (`areastory.Story.showing`: 25h sets
+each down on its own square and 5Eh takes it off).
+
+```json
+{"at": [168, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"},
+{"at": [402, 253, 305], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}}
+```
+
+- The first is a strip of our own people ([the crowd's pictures](art/grey-isles/README.md#the-crowd-in-drajs-arena)).
+- The second is an `onlooker` (`onlookers.py`): one of the game's own creatures, here a townswoman, as a picture. The Loader makes it as it
+  builds the map, from the player's files: the frame she stands in by her own animation script, facing `north`, `east`, `south` or `west`,
+  with the shade her outline throws on the floor at that spot, as the Loader's figure shadows fall. Nothing of hers is in the mod.
+  With `cheers` she throws an arm up now and then, the first step of her blow. She is drawn as the game has her, without
+  what the Loader's [gear pictures](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) put in her hands. Choose somebody whose own pictures
+  hold no weapon either.
+- The game sets a thing down in the middle of a square. An onlooker keeps the place the layout gives, to the pixel, through its picture's
+  anchor. A strip of ours goes on a middle (8 past a multiple of 16).
+- They block no square and nobody can speak to them. A shut square, as a seat is, is opened for as long as it takes to set one down.
+  Keep them off the ways people walk. **Check area** asks for no path to them.
+- Keep whether they are in with a flag of your own beside each `show` and `hide`, and send them home on a later visit: a map
+  that was left with them in still has them.
 
 ### Game commands and saves
 

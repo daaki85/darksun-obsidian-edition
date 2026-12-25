@@ -208,7 +208,8 @@ def parse(text, talk):
             elif key == "voice":
                 face, _, said = value.partition(" ")
                 value = {"face": face if face in isles.FACES else int(face), "text": said}
-            elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave", "talk"):
+            elif key not in ("set", "clear", "message", "say", "fight", "ambush", *areastory.REVEALS, "leave", "talk",
+                             "show", "hide"):
                 raise ValueError(f"Unknown instruction {row}")
             (blocks[-1][1] if blocks else node.setdefault("actions", [])).append({key: value})
     if blocks:
@@ -986,6 +987,9 @@ class StoryDialog:
                 self.button(bar, label, lambda v=value: change(v))
         self.button(bar, "Restore stock", lambda: change(None))
         if not actor:
+            return
+        if areastory.pictured(actor):
+            self.menu.label(self.body, f"Only a picture: show {actor['group']} and hide {actor['group']} bring it in and send it away.").pack()
             return
         if "rest" in actor:
             self.menu.label(self.body, "Use the camp to rest. Choose the encounter chance on the Rest page.").pack()
