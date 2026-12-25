@@ -259,7 +259,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaeditplace.py` | doors and triggers drawn on the map | [AREAS: the editor and its files](DEVELOPMENT-AREAS.md#the-editor-and-its-files) |
 | `areaeditstory.py` | the editor's script pages and their line-by-line editing format | [AREAS: area scripts](DEVELOPMENT-AREAS.md#area-scripts) |
 | `areaeditstock.py` | the story window's pages on the game's own scripts: Read scripts and Original scenes | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
-| `areaeditpages.py` | the story window's pages for a whole map: its sky, neighbours and shared flags, its visits, and people's hours | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
+| `areaeditpages.py` | the story window's pages for a whole map: its sky, neighbours and shared flags, its visits, nightfall and people's hours, and a merchant's talk | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `layoutfile.py` | the one format a layout's JSON is saved in; `python -m dsloader.layoutfile FILE...` rewrites files in it | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |
 | `areaeditview.py` | the editor's What's here switch: the marks over the game's own maps, and the panel | [AREAS: What's here](DEVELOPMENT-AREAS.md#whats-here) |
 | `areaview.py` | what is on one of the game's own maps: its triggers, exits, people, chests and things, and their events | [AREAS: What's here](DEVELOPMENT-AREAS.md#whats-here) |
@@ -271,6 +271,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaweather.py` | a Shattered Lands layout's `sky` (open or roofed) and its `night flag`, read by the clock pass | [AREAS: linked maps and the clock](DEVELOPMENT-AREAS.md#linked-maps-and-the-clock) |
 | `areamap.py` | the overhead map's picture (M) for a layout in a free Shattered Lands slot | [AREAS: the overhead map](DEVELOPMENT-AREAS.md#the-overhead-map) |
 | `areacheck.py` | Check area's advisory checks on a layout | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
+| `areatry.py` | Try the talk: a conversation run as the compiled script would run it, with the story and the party as ticks and numbers | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
+| `areaedittry.py` | its window: the words, five replies and MORE, and what the talk asks about | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `areatalk.py` | Check area's look at a talk's shape: crowded lists, single replies, questions that close the others | [AREAS: talks and checks](DEVELOPMENT-AREAS.md#talks-and-checks) |
 | `arealook.py` | a map's empty borders, symmetry, repeated shapes and spread of scenery, held against the games' own maps | [AREAS: does it look like the game?](DEVELOPMENT-AREAS.md#does-it-look-like-the-game) |
 | `areaways.py` | the ways round a scene the party should walk into, and gates that open only from inside | [AREAS: Check area](DEVELOPMENT-AREAS.md#check-area-and-dos-limits) |

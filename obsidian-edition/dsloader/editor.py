@@ -12,7 +12,7 @@ from tkinter import colorchooser, filedialog, messagebox, ttk
 
 from PIL import Image, ImageTk
 
-from . import areaart, areacheck, areaeditmaps, areaeditrecovery, arealimits, areapiece, arearenumber, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
+from . import areaart, areacheck, areaeditmaps, areaeditpages, areaeditrecovery, arealimits, areapiece, arearenumber, areas, areaset, areastory, areatest, gff, isles, islesart, launch, layoutfile, ssiart, terrain, regionmap as art
 from .areaeditstory import StoryDialog
 from .areaeditcliff import Cliffs
 from .areaeditcompare import Compare
@@ -698,6 +698,8 @@ class Editor:
             if issue.trigger is not None:
                 page.switch(lambda: page.triggers(issue.trigger))
             elif issue.line:
+                if layout["actors"][issue.actor].get("mood") == "merchant":
+                    page.switch(lambda: areaeditpages.counter_talk(page, layout["actors"][issue.actor]["at"]))
                 page.jump(issue.line)
 
     def scripts(self, page="Placement", drawn=None):
@@ -855,6 +857,8 @@ class Editor:
         if not self.neighbour:
             for i, trigger in enumerate(self.layout.get("triggers", []), 1):
                 markers.append((i, f"Trigger {i}", "#ffaf68", trigger["rect"]))
+            for i, lane in enumerate(self.layout.get("dusk", {}).get("lanes", []), 1):
+                markers.append((("lane", i), f"Night lane {i}", "#a9b8ff", lane))
         self.marks = {key: coords for key, _, _, coords in markers}
         size = SQ*self.zoom
         for key, text, colour, coords in markers:
@@ -890,7 +894,8 @@ class Editor:
         w, h = mark[2:] or (1, 1)
         mark[:2] = [max(0, min(COLS-w, col-dx)), max(0, min(ROWS-h, row-dy))]
         self.mark_door()
-        label = "door" if key in ("inside", "outside") else "arrival" if isinstance(key, str) else "trigger"
+        label = "door" if key in ("inside", "outside") else "arrival" if isinstance(key, str) else \
+            "night lane" if isinstance(key, tuple) else "trigger"
         self.status.set(f"Moving {label} to square {mark[0]}, {mark[1]}")
 
     def drop_door(self):

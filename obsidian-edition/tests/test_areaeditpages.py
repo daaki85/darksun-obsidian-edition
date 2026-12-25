@@ -180,6 +180,22 @@ class Pages(unittest.TestCase):
         self.assertEqual(page.data["shifts"], [{"object": 267, "area": 4, "hours": [6, 18], "flag": "Roll",
                                                 "left": "Alive", "away": [[91, 28]]}])
 
+    def test_nightfall_takes_lanes_and_gives_them_up(self):
+        page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test",
+                          "flags": {"Rolled": {"number": 178, "bit": 0}}})
+        page.switch(lambda: areaeditpages.nightfall_page(page))
+        text = self.widgets(page, "Text")[0]
+        text.insert("1.0", "36 37 72 1\n38 38 1 43")
+        with patch.object(areaeditstory.messagebox, "showerror") as refused:
+            page.switch(page.rest)
+        self.assertIn("Choose a flag", refused.call_args.args[1])
+        self.widgets(page, "Combobox")[0].set("Rolled")
+        page.switch(lambda: areaeditpages.nightfall_page(page))
+        self.assertEqual(page.data["dusk"], {"flag": "Rolled", "night": {"hour": [18, 6]}, "lanes": [[36, 37, 72, 1], [38, 38, 1, 43]]})
+        self.widgets(page, "Text")[0].delete("1.0", "end")
+        page.switch(page.rest)
+        self.assertNotIn("dusk", page.data)
+
     def test_new_keeps_the_record_before(self):
         page = self.open({"version": 1, "game": "sl", "source": 2, "area": 12, "name": "Test",
                           "flags": {"Roll": 197, "Again": 196, "Away": {"number": 178, "bit": 0},

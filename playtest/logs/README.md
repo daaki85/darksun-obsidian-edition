@@ -795,6 +795,8 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-magic-gear-lights.md) | Magic gear that gives light: fire weapons, the Fire Ruby, the Light of Dawn, the Crystal Sword, both games and Recompiled |
 | [2026-12-24](2026-12-24-isles-draj-songs.md) | Thirteen maps' new songs, their fight music, and the music calm again after a fight |
 | [2026-12-24](2026-12-24-eleven-talks.md) | The eleven rebuilt talks of the Isles and Draj, played line by line against the layouts; three faults of order found and mended (issue #1580) |
+| [2026-12-25](2026-12-25-merchant-talks-wake.md) | A merchant who talks before the shop and a watchman who comes at night, made in the area editor and played in both games |
+| [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
 
 ## files/
 
@@ -981,7 +983,6 @@ schedules and diffs a log made or used.
 | [2026-12-20-helper-room-equiv-rav.py](files/2026-12-20-helper-room-equiv-rav.py) | [The same](2026-12-20-helper-segment-room.md): DSCLOG2's WC_ARCHER, PSI_ASK, TOME_READ and EF_KIND_TEXT, old against new |
 | [2026-12-20-helper-room-setspec.py](files/2026-12-20-helper-room-setspec.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's members' weapon specs written in the packed form (memory only) |
 | [2026-12-20-helper-room-ravrules.py](files/2026-12-20-helper-room-ravrules.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's DSCLOG2 rules word read, or bits set (memory only) |
-| [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
 | [2026-12-24-eleven-talks-play.py](files/2026-12-24-eleven-talks-play.py) | [The eleven talks](2026-12-24-eleven-talks.md): plays scenes from a list and checks every line and menu of the dice log against the layout |
 | [2026-12-24-eleven-talks-plan.py](files/2026-12-24-eleven-talks-plan.py) | [The same](2026-12-24-eleven-talks.md): the fewest scenes that show the lines not seen yet |
 | [2026-12-24-eleven-talks-nox.py](files/2026-12-24-eleven-talks-nox.py) | [The same](2026-12-24-eleven-talks.md): the party's experience set to 1, so no level-up window covers a talk (memory only) |
