@@ -8239,42 +8239,50 @@
     {
       "at": [528, 592, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
-      "group": "Court guards"
+      "group": "Court guards",
+      "loot": [1013]
     },
     {
       "at": [608, 512, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
-      "group": "Court guards"
+      "group": "Court guards",
+      "loot": [1013]
     },
     {
       "at": [656, 544, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
-      "group": "Court guards"
+      "group": "Court guards",
+      "loot": [1013]
     },
     {
       "at": [560, 528, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
-      "group": "Court guards"
+      "group": "Court guards",
+      "loot": [1013]
     },
     {
       "at": [656, 592, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
-      "group": "Court guards"
+      "group": "Court guards",
+      "loot": [1013]
     },
     {
       "at": [528, 544, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
-      "group": "Court guards"
+      "group": "Court guards",
+      "loot": [1013]
     },
     {
       "at": [544, 672, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
-      "group": "Court guards"
+      "group": "Court guards",
+      "loot": [1013]
     },
     {
       "at": [624, 672, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
-      "group": "Court guards"
+      "group": "Court guards",
+      "loot": [1013]
     }
   ],
   "triggers": [
