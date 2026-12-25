@@ -799,6 +799,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
 | [2026-12-25](2026-12-25-talks-recompiled.md) | The eleven rebuilt talks and the writing review's lines on Dark Sun Recompiled |
 | [2026-12-25](2026-12-25-exit-save-mark.md) | The program that ended after a load: the exit's mark, both games |
+| [2026-12-25](2026-12-25-world-map.md) | The world map, opened in both games, in DOSBox and Recompiled |
 | [2026-12-25](2026-12-25-add-list-card.md) | The ADD list's card of the chosen character, in both games |
 | [2026-12-25](2026-12-25-isles-encounters.md) | Dune reapers, sand howlers and wyverns among the Grey Isles' random foes, and pictures lost to a wall's number |
 

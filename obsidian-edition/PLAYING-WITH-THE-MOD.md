@@ -21,7 +21,7 @@ DOSBox](ENGINES.md).
   [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
   screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
-- [The Merchants' Calendar](#the-merchants-calendar), [day and night](#day-and-night), [travel and waiting](#travel-and-waiting), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
+- [The Merchants' Calendar](#the-merchants-calendar), [the world map](#the-world-map), [day and night](#day-and-night), [travel and waiting](#travel-and-waiting), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
   [the Grey Isles](#the-grey-isles), [the City of Draj](#the-city-of-draj), [no manual check](#no-manual-check)
 
 ## The combat log on the map
@@ -471,6 +471,26 @@ The prizes:
 King Tectuktitlay's gifts for the arena's thousandth fight (El's Drinker +2 and the Bone Gythka +3)
 come on its first visit on a festival day from the thousandth on. The festivals and their shop prices are in both games, always on; the arena,
 Chahl and the prizes are Shattered Lands' alone.
+
+## The world map
+
+**World map** in the game menu shows the land as your party knows it, in both games. It is there to look at; you
+travel as before. Game time stops until you choose **Done** or press **Esc**.
+
+- A place appears, with its name and the roads you know, once you have been there. Older saves show the places
+  they have been to as well.
+- The blue arrow is your party. Its place has a blue name on the map and in the bar below.
+- Shattered Lands has two pages, **Draj** and **Tablelands** (also the left and right arrows). Land you haven't seen round
+  Draj lies under dark red dust. Wake of the Ravager has the Tablelands alone.
+- On the Tablelands the great cities are named from the start, and the mountains and coast show faintly through the dust.
+
+Partway through each game, first Shattered Lands' two pages:
+
+![The world map in Shattered Lands, titled The Lands of Draj. Dark red dust covers most of it. Clear of the dust are Draj with its pyramid, the Fields, White Sands, Red Sands, the Wagon Train, Teaquetzl and the Elven Pens, joined by dotted roads, with a road to Raam at the left edge. A blue arrow points at White Sands, whose name is blue on the map and in the bar below. The buttons Draj, Tablelands and Done run along the bottom.](docs/world-map-sl-draj.png)
+
+![The same map's other page, The Tablelands. Tyr, Urik, Raam, Nibenay, Gulg and Draj stand on dark red dust, with mountains and roads showing faintly. Only the land round Draj is clear, and the blue arrow stands over the city.](docs/world-map-sl-tablelands.png)
+
+![The world map in Wake of the Ravager: the Tablelands alone. The land is clear round Tyr, El's Temple, Humbleton and the Volcano, where the blue arrow is. The other cities stand on the dust, and Done is the one button.](docs/world-map-ravager.png)
 
 ## Day and night
 
