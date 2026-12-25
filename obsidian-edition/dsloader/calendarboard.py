@@ -8,7 +8,7 @@ import random
 from functools import lru_cache
 from pathlib import Path
 
-from . import art, game, pagescreen, tyrcalendar as cal, wotrart
+from . import art, game, pagescreen, seamless, tyrcalendar as cal, wotrart
 
 INK, DARK, GOLD, PAPER = (166, 60, 28), (105, 34, 15), (255, 218, 128), (255, 203, 166)
 WAX, SHADE, LIGHT = (223, 0, 0), (182, 4, 0), (255, 32, 12)
@@ -32,51 +32,81 @@ def month_of(day):
     return max(i for i, (_, start, _) in enumerate(MONTHS) if start <= day)
 
 
-def _extend(n, m, rng):
-    # Keep the burnt corners. Vary the lengths of the intervening strips
-    # so the same notches don't repeat at regular intervals.
-    indices = list(range(15))
-    while len(indices) < n - 15:
-        size = min(rng.randint(17, 36), n - 15 - len(indices))
-        start = rng.randint(12, m - 12 - size)
-        strip = range(start, start + size)
-        indices.extend(strip if rng.randrange(2) else reversed(strip))
-    return indices + list(range(m - 15, m))
+def _drawn_out(picture, height):
+    """The stone made HEIGHT high: its light falls from top to bottom, so it is drawn out, not repeated, its grain
+    mixed a little to hide the doubled rows. The rough edges top and bottom keep their size."""
+    have, edge, rng = len(picture), 24, random.Random(height)
+    if height == have:
+        return picture
+    rows, inner = [], range(edge, len(picture[0]) - edge)
+    for y in range(height):
+        if y < edge or y >= height - edge:
+            rows.append(picture[y if y < edge else y - height + have][:])
+            continue
+        at = edge + (y - edge) * (have - 2*edge) // (height - 2*edge)
+        row = picture[at][:]
+        for x in inner:
+            row[x] = picture[min(have - edge, max(edge, at + rng.randint(-2, 2)))][x + rng.randint(-4, 4)]
+        rows.append(row)
+    return rows
 
 
-def _stretch(n, m, rng):
-    """Every point drawn out evenly: for stone with no notches to keep."""
-    return [i * m // n for i in range(n)]
+def _paper(picture):
+    """The parchment without the bits of stone round its burnt edge: those are of another shade than the stone it is
+    laid on, and would show its corners as a straight cut. (Stone is blue, burnt parchment is red.)"""
+    return [[p if p and p[2] <= p[0] else None for p in row] for row in picture]
 
 
-def _tiled(folder, wide, tiles, fit=_extend):
-    """A board of the game's own pictures, each tile (its BMP, its places) made to size by FIT; and the font."""
+def _burn(sheet):
+    """The sheet with its burnt edge all round: where plain parchment runs up to the picture's border, which would be a
+    straight cut, the border wanders a little and its last pixels are burnt."""
+    height, width, rng, done = len(sheet), len(sheet[0]), random.Random(len(sheet)), set()
+    burnt = [p for row in sheet for p in row if p and 60 < sum(p) < 260]
+    sheet = [row[:] for row in sheet]
+    for length, place in ((width, lambda i, d: (i, d)), (width, lambda i, d: (i, height - 1 - d)),
+                          (height, lambda i, d: (d, i)), (height, lambda i, d: (width - 1 - d, i))):
+        depth, left = 0, 0
+        for i in range(length):
+            if not left:
+                depth, left = min(2, max(0, depth + rng.choice((-1, 1)))), rng.randint(2, 5)
+            left -= 1
+            for d in range(depth):
+                x, y = place(i, d)
+                sheet[y][x] = None
+    singed = [p for row in sheet for p in row if p and 260 <= sum(p) < 420]
+    for shades, least, share in ((burnt, 260, 1), (singed, 420, 0.6)):  # (the rim itself, then the pixels behind it)
+        rim = {(x, y) for y in range(height) for x in range(width) if sheet[y][x] and
+               any(not (0 <= u < width and 0 <= v < height) or sheet[v][u] is None or (u, v) in done
+                   for u, v in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))} - done
+        for x, y in sorted(rim):
+            if shades and sum(sheet[y][x]) >= least and rng.random() < share:
+                sheet[y][x] = rng.choice(shades)
+        done |= rim
+    return sheet
+
+
+def _resource(folder):
+    """A reader of the game's pictures as rows of colours (None: nothing there), and the font."""
     resource = art.find_file(folder, "RESOURCE.GFF")
     if not resource:
         raise FileNotFoundError("The board needs RESOURCE.GFF")
     chunks = art.read_gff(Path(resource).read_bytes())
     palette = art.palette_colours(chunks["PAL ", 1000])
-    font = art.Font(chunks["FONT", art.FONT_ID])
-    width, height = SIZES[wide]
-    rows = [[DARK] * width for _ in range(height)]
-    for number, positions in tiles:
+
+    def picture(number):
         chunk = chunks["BMP ", number]
-        picture = wotrart.decode_plnr(chunk) if chunk.startswith(b"\xffPLNR", int.from_bytes(chunk[6:10], "little") + 4) else art.decode_frame(chunk)[2]
-        for left, top, w, h in positions:
-            rng = random.Random(w * 31 + h)
-            xs = fit(w, len(picture[0]), rng)
-            for y, sy in enumerate(fit(h, len(picture), rng)):
-                src, dst = picture[sy], rows[top + y]
-                for x, sx in enumerate(xs):
-                    if src[sx]:
-                        dst[left + x] = palette[src[sx]]
-    return rows, font
+        planar = chunk.startswith(b"\xffPLNR", int.from_bytes(chunk[6:10], "little") + 4)
+        rows = wotrart.decode_plnr(chunk) if planar else art.decode_frame(chunk)[2]
+        return [[palette[p] if p else None for p in row] for row in rows]
+    return picture, art.Font(chunks["FONT", art.FONT_ID])
 
 
 @lru_cache(maxsize=2)
 def stone(folder, wide):
-    """The stone board with nothing on it, and the font."""
-    return _tiled(folder, wide, [(13001, [(0, 0, *SIZES[wide])])], _stretch)
+    """The stone board with nothing on it, one surface from edge to edge, and the font."""
+    picture, font = _resource(folder)
+    width, height = SIZES[wide]
+    return [[p or DARK for p in row] for row in seamless.widen(_drawn_out(picture(13001), height), width)], font
 
 
 @lru_cache(maxsize=4)
@@ -84,7 +114,14 @@ def background(folder, wide, sheets=None):
     """The stone board with its parchment SHEETS ((left, top, width, height) each; None: the calendar's), and the
     game's font. Read once: draw on a copy of the rows."""
     sheets = sheets or ([(8, 8, 308, 224), (321, 8, 151, 224)] if wide else [(5, 3, 310, 167)])
-    return _tiled(folder, wide, [(13001, [(0, 0, *SIZES[wide])]), (13005, sheets)])
+    board, font = stone(folder, wide)
+    rows, paper = [row[:] for row in board], _paper(_resource(folder)[0](13005))
+    for left, top, width, height in sheets:
+        for y, row in enumerate(_burn(seamless.deepen(seamless.widen(paper, width), height))):
+            for x, pixel in enumerate(row):
+                if pixel:
+                    rows[top + y][left + x] = pixel
+    return rows, font
 
 
 class Sheet:

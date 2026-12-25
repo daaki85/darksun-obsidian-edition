@@ -718,6 +718,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pic_place", 0x2A6FD, bytes.fromhex("c45efc"), gamepatch._interrupt(VEC_PIC_PLACE, 3)),
     Patch("pic_count", 0x2A75C, bytes.fromhex("8b365d26ff065d26"), gamepatch._interrupt(VEC_PIC_COUNT, 8)),
     Patch("pic_fail", 0x2A58E, bytes.fromhex("b8ffff"), gamepatch._interrupt(VEC_PIC_FAIL, 3)),
+    _sl("pic_window", 0x1788F),     # the map's drawer given an empty clip window: its own code written over
     # Spell slots on the USE screen (SL's use and window probes, the same code at the sequel's offsets):
     # DSCLOG2's PROBE_USE after the LEVEL button is labelled (79543h, SL's 70FBBh: "add sp,0Ch"), and
     # PROBE_WIN at the end of the routine bringing a window to the front (303BEh, SL's 2BBA9h: "xor
@@ -1488,6 +1489,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("save_enter", 0x7E04A, bytes.fromhex("0d1c"), bytes.fromhex("ffff")),
     # The bigger game menu (SL's menu_corner and menu_click; menuwindow.py's buttons).
     *gamepatch.big_menu(0x6835C, 0x68382, 0x5F0, 0x9D, 0x67F23, 0x448, 0x682E4, 0x68290, 0x682F8, MENU_WORD),
+    *gamepatch.menu_key(0x79C93, 0x79D0A, 0x798ED, 0x7A2D2, 0x15A3, 0x1EC9),
     gamepatch.menu_map_button(0x68340, bytes.fromhex("6668010001009a3403"), bytes.fromhex("6668010000009a9107")),
     *gamepatch.menu_map(0x68136, bytes.fromhex("e88403"), 0x6831C, 0x289),
     # The save window left by EXIT or Esc clears "quit after the save" (SL's save_exit_*; here the byte DS:627Ch, set by
@@ -1532,6 +1534,22 @@ PATCHES: Tuple[Patch, ...] = (
     # effects of that spell) with "cmp dx,-1 / jbe" (77D0Fh), an unsigned compare every spell passes
     # (the C's "spell > -1" on an unsigned): jbe made jle (logs/2026-11-23-ravager-worn.md)
     Patch("worn_spell_off", 0x77D12, bytes.fromhex("7610"), bytes.fromhex("7e10")),
+    # A missile in flight drawn across its path: the routine that picks its picture of eight (8FD43h) divides dx by
+    # dy and reads the answer as dy by dx, so a shot nearly up the screen showed the arrow lying left to right and
+    # one nearly along it an arrow standing up (straight lines and slants near the diagonal were right): dy * 2000h
+    # divided by dx, the three operands' bytes (logs/2026-12-25-ravager-shots-and-slips.md)
+    Patch("shot_facing", 0x8FD92, bytes.fromhex("668b46fc6669c000200000668946fc669966f77ef8"),
+          bytes.fromhex("668b46f86669c000200000668946f8669966f77efc")),
+    # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller
+    # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
+    # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)
+    Patch("split_no_room", 0x753A7, bytes.fromhex("b400"), bytes.fromhex("9890")),
+    # A new member of two classes keeps the level its experience pays for: the pass that adds it (6C44Bh) read the
+    # classes' bits from the other end, so the first of two was never asked and the empty third was. A druid with a
+    # gladiator, preserver or ranger started at 6th level with a 7th's experience: the first pass's 4 >> n
+    # (ElWardoLoco's finding)
+    Patch("two_class_level_bit", 0x6C44F, bytes.fromhex("ba0100"), bytes.fromhex("ba0400")),
+    Patch("two_class_level_shift", 0x6C455, bytes.fromhex("d3e2"), bytes.fromhex("d3fa")),
     # Resist Fire, Resist Cold, Protection from Fire and from Lightning and Fire Shield never halved a spell
     # (the walkthrough's bugs, 2026-11-28): the damage routine's halving (85178h, SL's 7B56Fh) halves when every
     # kind the spell does (its record's +1Ah, magic aside) is one the target's effects guard it from, but its

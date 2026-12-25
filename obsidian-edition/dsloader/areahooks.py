@@ -190,6 +190,17 @@ def way_out(ops, goodbye):
     return next(op.at for op in ops if op.at >= goodbye and op.code != 0x4F)
 
 
+def named(ops, op):
+    """What a hook before OP is given as, for `place`: the words it says, which tell a reader more than its offset, or
+    the offset where another line says the same or the words are a number."""
+    if op.code == 0x4F and op.args[1][0] == "str":
+        said = op.args[1][1].strip()
+        same = [o for o in ops if o.code == 0x4F and o.args[1][0] == "str" and o.args[1][1].strip() == said]
+        if said and not said.isdigit() and len(same) == 1:
+            return said
+    return op.at
+
+
 def place(ops, before, n):
     """The index in OPS of the command a hook goes before: its offset, or the words it says."""
     if isinstance(before, str):

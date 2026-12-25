@@ -148,6 +148,8 @@ class DrawDoor(Placing):
             super().drag(x, y)
 
     def back(self, errors):
+        self.points = []  # (a box still being dragged: letting go of the button lays nothing)
+        self.editor.map.delete("cliff")
         if not self.found:
             return self.stop()
         self.found.popitem()

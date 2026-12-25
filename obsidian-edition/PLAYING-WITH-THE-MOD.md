@@ -15,7 +15,7 @@ DOSBox](ENGINES.md).
 
 ## Contents
 
-- [The game menu: Tab](#the-game-menu-tab), [the combat log on the map](#the-combat-log-on-the-map), [looking at a
+- [The game menu: Esc](#the-game-menu-esc), [the combat log on the map](#the-combat-log-on-the-map), [looking at a
   monster](#looking-at-a-monster), [names over figures](#names-over-figures)
 - [Choosing an enemy: Tab and Enter](#choosing-an-enemy-tab-and-enter), [Alt](#showing-what-can-be-used-alt),
   [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
@@ -24,9 +24,9 @@ DOSBox](ENGINES.md).
 - [The Merchants' Calendar](#the-merchants-calendar), [the world map](#the-world-map), [day and night](#day-and-night), [travel and waiting](#travel-and-waiting), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
   [the Grey Isles](#the-grey-isles), [the City of Draj](#the-city-of-draj), [no manual check](#no-manual-check)
 
-## The game menu: Tab
+## The game menu: Esc
 
-**Tab** opens the game menu, bigger than the game's own, with a name beside every button. Click the
+With nothing else open, **Esc** opens the game menu, bigger than the game's own, with a name beside every button. Click the
 button or its name. The buttons stand in three columns:
 
 | PARTY | WORLD | GAME |
@@ -42,7 +42,8 @@ button or its name. The buttons stand in three columns:
 
 ![The same menu in Wake of the Ravager, in that game's colors, over a room of the Harbinger's Roost.](docs/game-menu-ravager.png)
 
-**Return**, under GAME, closes the menu. Five buttons are new, and the game stands still while their pages
+**Esc** again closes the menu, and so does **Return**, under GAME. With a screen or a window open, **Esc** closes
+that first, as it always did. To leave the game, choose **Exit**: Esc no longer asks EXIT: SAVE GAME?. Five buttons are new, and the game stands still while their pages
 are open. **Done** or **Esc** closes a page.
 
 - **Journal** opens the party's [quests and talks](#the-journal-in-the-game).
@@ -54,8 +55,8 @@ are open. **Done** or **Esc** closes a page.
 
 ![The Keys page on two sheets of torn parchment: the keys of the screens and of saving on the left, those of the party and of a fight on the right, each with what it does, and a Done button below.](docs/game-keys.png)
 
-**In a fight** Tab [chooses an enemy](#choosing-an-enemy-tab-and-enter) instead. To open the menu there,
-click the button at the map's top left, which opens the USE screen, then the shield beside the arch at that
+**In a fight** Esc opens the menu too, and **Tab** [chooses an enemy](#choosing-an-enemy-tab-and-enter). The mouse
+opens it as well: click the button at the map's top left, which opens the USE screen, then the shield beside the arch at that
 screen's lower right.
 
 ### The Journal in the game
@@ -64,11 +65,25 @@ screen's lower right.
 each with what the party was told. **TALKS** has whom the party talked to under the day and the place, the
 newest shown first, with the portrait, what was said and what you answered. Click a line of the list to read it. **Prev** and
 **Next** (or the left and right arrows) turn the pages, on into the next quest or talk; the up and down
-arrows move through the list.
+arrows and the mouse wheel move through the list. A red line such as **(7 more)** at the end of the list, or at its
+start, shows the ones past it when clicked.
+
+![A film of the Journal in Shattered Lands, a caption under each step: Esc and Journal open it, quests are clicked and read, (10 more) shows the rest of the list and the line at its top goes back up, the mouse wheel goes through the list, then Talks, a long talk's pages turned with Next, and Done](docs/journal-tour.gif)
+
+The film (a little over a minute, then it starts again) shows, in this order:
+
+1. **Esc** opens the game menu, and **Journal** the Journal, on **Quests**.
+2. A click on a quest shows it on the page.
+3. A click on **(10 more)** at the end of the list moves it down to the next quests. A line at the top, **(6 more)**,
+   now stands for the ones above. A click on it moves the list back up.
+4. The mouse wheel goes from quest to quest, and the list follows.
+5. **Talks** lists everyone the party talked to. A click on a name shows that talk, with your answers in green.
+6. **Next** turns to the talk's second and third page, then goes on to the next talk.
+7. **Done**, or Esc, goes back to the game.
 
 ![The Journal's quests in Shattered Lands: one open and eleven finished in a list on the left parchment, and on the right The guards' crate, in the slave pens, with what Semyon saw.](docs/game-journal-quests.png)
 
-![The Journal's talks in Wake of the Ravager: Arslan in the list under 15 Octavus and Tyr, and on the right his portrait, his question about the Veiled Alliance, the party's answer in green and what he wants done.](docs/game-journal-talks.png)
+![The Journal's talks in Wake of the Ravager: the Beggar in the list under 15 Octavus and Tyr, and on the right his portrait, his plea for money, the party's questions in green and the gossip he has heard.](docs/game-journal-talks.png)
 
 It is the same journal as the Loader's [Journal tab](LOADER.md#the-journal-tab), which also has the rewards
 and messages, a search and the journals of your other games. With **Keep a journal** switched off there, the
@@ -80,7 +95,7 @@ talks stay empty.
 
 The [dice log](DICE-LOG.md)'s lines are shown in the game itself, in a panel over the map's lower
 right, from the first start. **L** on the map hides it, and **L** again shows it, in a fight or out
-of one, whenever you want to read back, and so does **Log** in the [game menu](#the-game-menu-tab). It never waits for a click, and stays shown or hidden as you
+of one, whenever you want to read back, and so does **Log** in the [game menu](#the-game-menu-esc). It never waits for a click, and stays shown or hidden as you
 left it.
 
 - **While the map scrolls at the screen's edge** (DOSBox and DOSBox-X) the panel steps aside, and comes back
@@ -103,7 +118,7 @@ left it.
   numbers in their months and appear on the band on the day itself. Recompiled's wide view lists
   all five festivals beside the month. If the log is folded down to a message, click **+** to see
   the date again. If the log asks you to click the game window after **Done**, click once to give
-  DOSBox the mouse again. **Calendar** in the [game menu](#the-game-menu-tab) opens it as well, and
+  DOSBox the mouse again. **Calendar** in the [game menu](#the-game-menu-esc) opens it as well, and
   works in a fight, when the round takes the date's place here.
 - **Out of fights** the lines with a roll go in too: a thief's skills, a scroll learnt, a new
   level's hit points.
@@ -279,7 +294,7 @@ switching windows can't leave them up.
   lists the sale (`Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...`).
 - **M** on the map opens the overhead map, and **M** again closes it. The game's own **O**, which
   opened it and couldn't close it, does nothing on the map now: **M** is the one map key.
-- **Every key on one page:** **Keys** in the [game menu](#the-game-menu-tab).
+- **Every key on one page:** **Keys** in the [game menu](#the-game-menu-esc).
 - **U** and **I** open the USE and inventory screens, and close them when pressed a second time.
   **U** on the inventory, or **I** on USE, switches to the other, as in the game.
 - **F10** in a fight takes a move back: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight).
@@ -468,7 +483,7 @@ The mod dates the game's days on Athas's calendar. Both games, always on.
   (the year Kalak died). Wake of the Ravager begins on 15 Octavus the following year, Wind's Reverence.
 - **Where you see it:** the combat log's header and the quick saves' and autosaves' names (`16 Fortuary,
   14:20`), and the Journal's headings, which add the year (`16 Fortuary, Priest's Defiance`).
-- **See the whole year in game:** choose **Calendar** in the [game menu](#the-game-menu-tab), or, out of a
+- **See the whole year in game:** choose **Calendar** in the [game menu](#the-game-menu-esc), or, out of a
   fight, click the date in the combat log's header ([its buttons](#the-combat-log-on-the-map)).
 - **Birthdays:** each character has one and is a year older on it
   ([ages](CHARACTERS.md#ages)).
@@ -537,6 +552,20 @@ travel as before. Game time stops until you choose **Done** or press **Esc**.
 - Shattered Lands has two pages, **Draj** and **Tablelands** (also the left and right arrows). Land you haven't seen round
   Draj lies under dark red dust. Wake of the Ravager has the Tablelands alone.
 - On the Tablelands the great cities are named from the start, and the mountains and coast show faintly through the dust.
+
+![A film of the world map in Shattered Lands, a caption under each step: Esc and World map open it on the lands of Draj, the pointer shows the blue arrow, the places visited and the dark red dust, Tablelands and Draj turn between the two pages, Done goes back, and after the party comes to Teaquetzl the map shows that place too](docs/world-map-tour.gif)
+
+The film (a minute, then it starts again) shows, in this order:
+
+1. **Esc** opens the game menu, and **World map** the map, on the page round Draj.
+2. The blue arrow stands over White Sands, where the party is. The bar below names the place too.
+3. The Fields, Red Sands, the Wagon Train and the city, all visited, are drawn with their roads. Dark red dust covers
+   the rest.
+4. **Tablelands** shows the wider land and its cities, and **Draj** goes back to the first page.
+5. **Done**, or Esc, goes back to the game.
+6. Later the party comes to Teaquetzl. On the map again, the dust is gone from it, and the arrow stands there.
+
+In Wake of the Ravager the map opens and closes the same way. It has one page, so **Done** is its only button.
 
 Partway through each game, first Shattered Lands' two pages:
 
