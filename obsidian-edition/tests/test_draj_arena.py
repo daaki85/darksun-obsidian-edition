@@ -259,6 +259,7 @@ class Story(unittest.TestCase):
         self.assertEqual(places.count((3, 1854)), 1)
         self.assertNotIn('"xp"', json.dumps(LAYOUT))
 
+    @unittest.skipUnless(GAMES["sl"], "needs Shattered Lands")
     def test_narration_after_a_shout_is_nobodys_line(self):
         """Papan calls the city in again as the party arrives, and what the crowd does then stood under her face (played)."""
         code = ops(arena()[1], 2)
