@@ -43,8 +43,9 @@ JOURNAL, CALENDAR, LOG, WORLD_MAP, KEYS = range(10320, 10325)  # the new buttons
 NEW = {JOURNAL: "journal", CALENDAR: "calendar", LOG: "log", WORLD_MAP: "world", KEYS: "keys"}
 CLICKED = {0x8001 + k: cid for k, cid in enumerate(NEW)}  # the number each one's click is told by (gamepatch.big_menu)
 # Other screens (the inventory, the character) show some of the same buttons, so the menu has copies of its own of
-# those, as wide as their names: its table of buttons names the copies (gamepatch.big_menu).
-COPIES = {10300: 10330, 11304: 10331, 11305: 10332, 11306: 10333, 10308: 10334}
+# those, as wide as their names: its table of buttons names the copies (gamepatch.big_menu). 11306's is above the
+# bar's own number, BAR: the search takes any number above that last one for a new button's.
+COPIES = {10300: 10330, 11304: 10331, 11305: 10332, 11306: 11333, 10308: 10334}
 
 
 class Entry(NamedTuple):

@@ -426,9 +426,11 @@ def big_menu(corner: int, frame: int, drawer: int, draws: int, search: int, tabl
     (menuwindow.OUR_FRAME). SEARCH: the click's
     search of the menu's 14 button numbers (TABLE, in the routine's own segment; NUMBERS in the file, where
     menuwindow.COPIES take some of the game's places), whose last instruction jumps to
-    IGNORED for any other. The same search takes fewer bytes now, and a number of 8000h or more (menuwindow.CLICKED:
-    the new buttons') goes in the word DS:WORD and on to LEAVE, where Return closes the menu. The Loader sees the
-    word and opens the screen (DiceLog._menu_click). The word is MENU_FATAL's."""
+    IGNORED for any other. The same search takes fewer bytes now, and a number above the table's last
+    (menuwindow.CLICKED: the new buttons', 8001h and on) goes in the word DS:WORD and on to LEAVE, where Return
+    closes the menu; the last is menuwindow.COPIES' for 11306, above every other number the menu tells. The Loader
+    sees the word and opens the screen (DiceLog._menu_click). The word is MENU_FATAL's. The search keeps the shape
+    the game's compiler gives one ("mov cx,14 / mov bx,TABLE" together), by which Recompiled finds its 14 answers."""
     from .menuwindow import COPIES, CORNER as opens
     find = b"\xbb" + struct.pack("<H", table)  # mov bx,TABLE
     return (
@@ -438,11 +440,11 @@ def big_menu(corner: int, frame: int, drawer: int, draws: int, search: int, tabl
         Patch("menu_click", search,
               bytes.fromhex("8b46088946feb90e00") + find + bytes.fromhex("2e8b073b46fe740883c302e2f3")
               + b"\xe9" + struct.pack("<h", ignored - search - 28),
-              bytes.fromhex("8b4608b90e00bb") + struct.pack("<H", table - 2)  # mov ax,[bp+8] / mov cx,14 / mov bx,TABLE-2
-              + bytes.fromhex("43432e3b07740ce2f7")  # next: inc bx (twice) / cmp ax,cs:[bx] / je past this / loop next
-              + bytes.fromhex("0bc079bc")            # or ax,ax / jns the routine's own jump to IGNORED, 46 bytes back
+              bytes.fromhex("8b4608b90e00") + find     # mov ax,[bp+8] / mov cx,14 / mov bx,TABLE
+              + bytes.fromhex("2e3b07740e4343e2f7")  # next: cmp ax,cs:[bx] / je past this / inc bx (twice) / loop next
+              + bytes.fromhex("72be")                # jb the routine's own jump to IGNORED, 46 bytes back
               + b"\xa3" + struct.pack("<H", word)    # mov [WORD],ax
-              + b"\xe9" + struct.pack("<h", leave - search - 28)),
+              + b"\xe9" + struct.pack("<h", leave - search - 26) + bytes.fromhex("9090")),
         *(Patch(f"menu_button_{button}", numbers + 2 * MENU_BUTTONS.index(button), struct.pack("<H", button),
                 struct.pack("<H", copy)) for button, copy in COPIES.items()),
     )

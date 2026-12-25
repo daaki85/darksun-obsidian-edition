@@ -1816,15 +1816,20 @@ class DiceLog:
         self._panel.log.add([notice])
         return [notice]
 
+    def _menu_word(self) -> int:
+        """Where the word of the menu's clicks is in memory."""
+        from . import gamepatch
+        return self.game.ds * 16 + gamepatch.MENU_WORD
+
     def _menu_click(self) -> List[str]:
         """The game menu's new buttons (menuwindow.py): the one clicked is in the word gamepatch.big_menu keeps,
         the menu closing. Its screen opens once the map is up."""
-        from . import gamepatch, menuwindow, ravager
-        word = ravager.MENU_WORD if getattr(self.game, "sequel", False) else gamepatch.MENU_WORD
-        button = menuwindow.CLICKED.get(self.game._word(word) & 0xFFFF)
+        from . import gamepatch, menuwindow
+        word = self._menu_word()
+        button = menuwindow.CLICKED.get(struct.unpack("<H", self.guest.read(word, 2))[0])
         if button is None or not self._map_up():
             return []
-        self.guest.write(self.game.ds * 16 + word, gamepatch.MENU_FATAL)
+        self.guest.write(word, gamepatch.MENU_FATAL)
         if button == menuwindow.LOG:
             self._panel.open = not self._panel.open
         elif button == menuwindow.CALENDAR:  # (in a fight too: the game stands still meanwhile)

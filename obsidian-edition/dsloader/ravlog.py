@@ -1862,6 +1862,12 @@ class RavDiceLog(dicelog.DiceLog):
         super().set_rules(told)
         self.rules = asked
 
+    def _menu_word(self) -> int:
+        """SL's, the sequel's own word, made writable: the click is taken once, the word put back."""
+        at = self.game.ds * 16 + ravager.MENU_WORD
+        self.guest.allow([(at, 2)])
+        return at
+
     def _set_stealth(self, hidden: bool, member: int = 0) -> None:
         """SL's: DSCLOG2's STEALTH (its header's +204) made writable and set, this party member's next
         attack one from behind (MISSILE_REAR), the member drawn see-through while it is set (DSCLOG2's
