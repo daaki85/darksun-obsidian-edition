@@ -532,6 +532,14 @@ travel as before. Game time stops until you choose **Done** or press **Esc**.
   Draj lies under dark red dust. Wake of the Ravager has the Tablelands alone.
 - On the Tablelands the great cities are named from the start, and the mountains and coast show faintly through the dust.
 
+Partway through each game, first Shattered Lands' two pages:
+
+![The world map in Shattered Lands, titled The Lands of Draj. Dark red dust covers most of it. Clear of the dust are Draj with its pyramid, the Fields, White Sands, Red Sands, the Wagon Train, Teaquetzl and the Elven Pens, joined by dotted roads, with a road to Raam at the left edge. A blue arrow points at White Sands, whose name is blue on the map and in the bar below. The buttons Draj, Tablelands and Done run along the bottom.](docs/world-map-sl-draj.png)
+
+![The same map's other page, The Tablelands. Tyr, Urik, Raam, Nibenay, Gulg and Draj stand on dark red dust, with mountains and roads showing faintly. Only the land round Draj is clear, and the blue arrow stands over the city.](docs/world-map-sl-tablelands.png)
+
+![The world map in Wake of the Ravager: the Tablelands alone. The land is clear round Tyr, El's Temple, Humbleton and the Volcano, where the blue arrow is. The other cities stand on the dust, and Done is the one button.](docs/world-map-ravager.png)
+
 ## Day and night
 
 The game's clock starts a new game at **08:00** on its first day of [the Merchants'
