@@ -7,7 +7,7 @@ What the party has seen is worldmap.py's, the drawing worldmapart.py's; the ston
 import copy
 from typing import NamedTuple, Optional
 
-from . import calendarboard, camp, game, pagescreen, travel, worldmap, worldmapart
+from . import buttonlook, calendarboard, camp, game, pagescreen, travel, worldmap, worldmapart
 
 TITLE = "The World Map"
 GOLD, BLACK, WELL, LIT, SHADE = calendarboard.GOLD, (19, 18, 34), (24, 24, 41), (166, 166, 190), (36, 36, 57)
@@ -25,6 +25,7 @@ class Choice(NamedTuple):
     """The place clicked: the areas on the way there (None: no way), and what the bar says of it."""
     areas: Optional[list]
     words: str
+    place: str = ""
 
 
 class WorldMap(pagescreen.Pages):
@@ -40,11 +41,10 @@ class WorldMap(pagescreen.Pages):
         width, height = pagescreen.SIZES[self.wide]
         y = height - 20
         places, left = {}, LEFT + 2
-        if self.choice:
-            if self.choice.areas:
-                places[TRAVEL] = (left, y, left + 55, y + 15)
-                left += 62
-        elif self.count > 1:
+        if self.choice and self.choice.areas:
+            places[TRAVEL] = (left, y, left + 55, y + 15)
+            left += 62
+        if self.count > 1 and (self.wide or not self.choice):  # (no room beside a choice's words in 4:3)
             for name, size in ((DRAJ, 48), (TABLELANDS, 78)):
                 places[name] = (left, y, left + size - 1, y + 15)
                 left += size + 6
@@ -61,6 +61,11 @@ class WorldMap(pagescreen.Pages):
                 out.append(pagescreen.Button(l + LEFT, t + top, r + LEFT, b + top, pagescreen.ASK + self._names().index(name), None))
         return out
 
+    def looks(self, button, pixels):
+        """A place's name lights up as a button's letters do."""
+        names = pixels.replace(bytes(worldmapart.INK), bytes(buttonlook.YELLOW))
+        return (names, names) if button.target >= pagescreen.ASK and names != pixels else super().looks(button, pixels)
+
     def _names(self):
         return list(worldmap.RAVAGER if self.sequel else worldmap.SL)
 
@@ -69,7 +74,9 @@ class WorldMap(pagescreen.Pages):
             self.go(self.choice.areas)
             return None
         after = copy.copy(self)
-        after.choice = self._way(self._names()[number])
+        place = self._names()[number]
+        choice = None if self.choice and place == self.choice.place else self._way(place)  # (a second click puts it away)
+        after.choice = choice and choice._replace(place=place)
         return after
 
     def _way(self, place):
@@ -97,7 +104,7 @@ class WorldMap(pagescreen.Pages):
         if name == "tablelands":  # (the party's own lands lie round Draj there, the Grey Isles off the shore)
             here = "isles" if here in worldmap.ISLES else here and "Draj"
             visited = {"Draj"} | ({"isles"} if visited & set(worldmap.ISLES) else set())
-        picture = worldmapart.picture(name, self.wide, visited, here, font)
+        picture = worldmapart.picture(name, self.wide, visited, here, font, self.choice and self.choice.place)
         width, height, top = len(picture[0]), len(picture), TOP[self.wide]
         for y, row in enumerate(picture):
             sheet.rows[top + y][LEFT:LEFT + width] = row
@@ -108,7 +115,7 @@ class WorldMap(pagescreen.Pages):
         sheet.text(middle, (top - 8) // 2, head, GOLD, BLACK)
         places, (left, right) = self._button_places()
         for label, rect in places.items():
-            sheet.button(*rect, label, *([GOLD] if label != DONE and list(places).index(label) == index else []))
+            sheet.button(*rect, label, *([GOLD] if label in (TRAVEL, (DRAJ, TABLELANDS)[index]) else []))
         y = places[DONE][1]
         self._well(sheet, left, y, right, y + 15)
         if self.choice:

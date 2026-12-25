@@ -18,6 +18,7 @@ SIZES = ((304, 162), (464, 228))  # the picture's, on the 320 x 200 board and th
 SHADOW, ROAD = 50, 101  # in an items picture: what a place's shadow adds to its number, and the first road's number
 
 INK, HALO, HERE = (255, 246, 214), (20, 10, 16), (85, 255, 255)  # names, their edge, the party's own place
+CHOSEN = (255, 218, 128)  # ... and the one clicked
 MARKER = {"k": (20, 10, 16), "w": (255, 255, 255), "c": HERE, "d": (0, 162, 182)}
 MARKER_ROWS = ("...kkkkk...", "...kwcdk...", "...kwcdk...", "...kwcdk...", "kkkkwcdkkkk", "kwccwccccdk", ".kwcccccdk.", "..kwcccdk..",
                "...kwcdk...", "....kdk....", ".....k.....")  # pointing down, its tip the middle of the last row
@@ -224,9 +225,9 @@ def grips(name, wide, visited, big_type):
                 yield place["name"], (x - 2, y - 2, x + w + 1, y + h + 1)
 
 
-def picture(name, wide, visited, here, big_type):
+def picture(name, wide, visited, here, big_type, chosen=None):
     """The rows of one sheet ("draj", "tablelands" or "wake"): VISITED the names of the places the party has been to,
-    HERE the one it is at (or one of the sheet's spots, or None). The great cities are named on the Tablelands
+    HERE the one it is at (or one of the sheet's spots, or None), CHOSEN one clicked. The great cities are named on the Tablelands
     before the party has seen them, on land still under the dust."""
     size = "wide" if wide else "small"
     sheet = places()[f"{name}-{size}"]
@@ -259,7 +260,7 @@ def picture(name, wide, visited, here, big_type):
         if place["name"] in seen and place["text"]:
             points, pw, ph = name_block(place["text"], wide, big_type, small)
             x, y = place["text_at"]
-            canvas.words(points, x, y, HERE if place["name"] == here else INK)
+            canvas.words(points, x, y, {here: HERE, chosen: CHOSEN}.get(place["name"], INK))
             names[place["name"]] = x - 1, y - 1, x + pw + 1, y + ph + 1
     for x, y, c in _marker(sheet, here, seen, names, w, h):
         canvas.dots([(0, 0)], x, y, MARKER[c])
