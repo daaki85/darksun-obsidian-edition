@@ -263,10 +263,15 @@ class QuickSave:
             gd.guest.write(self._hdr + self.layout.req, struct.pack("<H", REQ_LOAD))
         return None
 
+    @property
+    def log_going(self) -> bool:
+        """F9 pressed, and DSCLOG not told yet to take the combat log off."""
+        return self._load_due and self._load_from is None
+
     def log_hidden(self, gd) -> None:
         """The dice log has told DSCLOG to take the combat log off for LOAD_UP: the window is asked for
         LOG_PASSES passes of the map's main loop from here."""
-        if self._load_due and self._load_from is None:
+        if self.log_going:
             self._load_from = self._word(gd, self.layout.main_ticks)
 
     def _look_at_load(self, gd) -> None:
