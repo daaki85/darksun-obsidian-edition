@@ -867,7 +867,7 @@ who stands there, the ground and the doors.
 - **Never rewrite the whole GPLDATA.GFF while the game runs** (2026-12-21): a file opened for writing is emptied
   first, and the game reads scripts from it at any time: "BAD GPL EXIT" or "Memory is running low: 0 KB" and a
   crash follow, even with an unchanged script. Write a script's bytes in place (`startat.py`'s `write_jump`).
-- **"Memory is running low: 0 KB spare" can mean the game has stopped** (2026-12-25, logs/2026-12-25-draj-braxat.md): the watch reads a dead game's
+- **"Memory is running low: 0 KB spare" can mean the game has stopped** (2026-12-25, logs/2026-12-25-empty-view-window.md): the watch reads a dead game's
   memory. Look at the screen and at `obsidian-edition/dos/GAMEMSG.BIN` (its time, and the game's last words) before looking for a leak. Marks that
   never change again are the same sign.
 - **A jump with kalprobe.py, step by step** (2026-12-21): after `loadsave.sh`, wait a few seconds, then `xdotool

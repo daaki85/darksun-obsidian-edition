@@ -3,6 +3,9 @@
   python3 figfilm.py --rav record DIR [SECONDS]    the same in Wake of the Ravager ($WORK/rav.pid)
   python3 figfilm.py [--rav] --fallen record DIR   the hit and the fallen picture (24, 25) of each foe, asked for by hand:
                                                    neither game shows them by itself. The party guards throughout
+  python3 figfilm.py --every record DIR 28         every walk, strike and fall of an Isles figure in Shattered Lands, asked
+                                                   for by hand: start it in the party's turn, as nobody acts. The first
+                                                   foe of each name plays; all 26 pictures are on film in 27 seconds
   python3 figfilm.py [--rav] check DIR FOE=ART ... each foe's frames against art/grey-isles' ART: which of the 26
                                                    (0-14 the walking bank, 15-25 the combat bank) were on screen,
                                                    and the share of exact pixels at the best grab
@@ -27,6 +30,8 @@ Kind = collections.namedtuple('Kind', 'pid things size camera frame turn control
 SL = Kind('dsun.pid', 0x6694, 0x20, 0x1178, 0x11, 0x4979, 0x21, game.CREATURE_SIZE, 1)
 RAV = Kind('rav.pid', 0x67BB, 0x25, 0x1408, 0x12, 0x426D, 0x18, ravager.CREATURE_SIZE, 2)
 HIT, FALLEN = 28, 68  # (the figures' own animation steps, in grey-isles' SCMD)
+# (the first step of each stance, walk and swing, by facing: isles.motion's slots; west is the east turned round)
+EVERY = (34, 35, 41, 0, 1, 7, 17, 18, 24, 51, 52, 58, 45, 11, HIT, 34, FALLEN)
 FPS, W, H, BASE, AFTER, NEAR = 60, 320, 200, 15, range(23), 12  # (NEAR: day and night move a shade by up to 12)
 
 
@@ -46,16 +51,22 @@ def attach(kind):
     return g, ds * 16, log.game
 
 
-def ask(g, kind, things, at, name, now, done):
-    """Six seconds a round: the hit picture for a moment, then the fallen one, written once each."""
-    step = HIT if 1 < now % 6 < 2 else FALLEN if 3 < now % 6 < 5.5 else None
-    if step and things[0] != 0xFF and done.get(name) != (step, now // 6):
-        done[name] = (step, now // 6)
+def ask(g, kind, things, at, name, now, done, every):
+    """Six seconds a round: the hit picture for a moment, then the fallen one, written once each. EVERY: a second and
+    a half for each of its steps, and the game plays on from there."""
+    if every:
+        turn = int(now / 1.5) - 1
+        step = EVERY[turn] if 0 <= turn < len(EVERY) else None
+    else:
+        turn = now // 6
+        step = HIT if 1 < now % 6 < 2 else FALLEN if 3 < now % 6 < 5.5 else None
+    if step is not None and things[0] != 0xFF and done.get(name) != (step, turn):
+        done[name] = (step, turn)
         g.write(at + kind.frame + 6, bytes([step]))
         g.write(at, bytes([things[0] & ~0x08 | 0x01]))
 
 
-def record(kind, out, seconds, fallen=False):
+def record(kind, out, seconds, fallen=False, every=False):
     g, ds, gd = attach(kind)
     off, seg = struct.unpack('<HH', g.read(ds + (ravager.CREATURES_PTR if kind is RAV else game.CREATURES_PTR), 4))
     os.makedirs(out, exist_ok=True)
@@ -70,7 +81,7 @@ def record(kind, out, seconds, fallen=False):
             camera = struct.unpack('<hh', g.read(ds + kind.camera, 4))
             things = g.read(ds + kind.things, 64 * kind.size)
             video.write(np.frombuffer(grab, np.uint8).reshape(high, wide, 3)[rows][:, ::kind.zoom].tobytes())
-            now, late = time.time(), time.time() - start > seconds / 3 and not fallen
+            now, late = time.time(), time.time() - start > seconds / 3 and not (fallen or every)
             if now - last > .25:
                 last = now
                 turn = struct.unpack('<H', g.read(ds + kind.turn, 2))[0]
@@ -84,13 +95,13 @@ def record(kind, out, seconds, fallen=False):
                         names[c] = gd.creature_name(creature)
                         if struct.unpack('<h', g.read(at, 2))[0] > 0:
                             g.write(at, struct.pack('<HH', 1 if late else 90, 0))  # (HP, PSP)
-                if (turn == 0 or turn < 4 and not late) and now - pressed > 1:
+                if (turn == 0 or turn < 4 and not late) and now - pressed > 1 and not every:
                     pressed = now
                     subprocess.Popen(['xdotool', 'key', 'g'])
-            if fallen:
+            if fallen or every:
                 for c, name in names.items():
                     at = c * kind.size
-                    ask(g, kind, things[at:at + kind.size], ds + kind.things + at, name, now - start, done)
+                    ask(g, kind, things[at:at + kind.size], ds + kind.things + at, name, now - start, done, every)
             log.write(json.dumps([n, *camera, [(name, things[c * kind.size:][:kind.size].hex())
                                                for c, name in names.items()]]) + '\n')
             n += 1
@@ -162,12 +173,13 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--rav', action='store_true')
     parser.add_argument('--fallen', action='store_true')
+    parser.add_argument('--every', action='store_true')
     parser.add_argument('command', choices=('record', 'check'))
     parser.add_argument('folder')
     parser.add_argument('rest', nargs='*')
     args = parser.parse_args()
     which = RAV if args.rav else SL
     if args.command == 'record':
-        record(which, args.folder, float(args.rest[0]) if args.rest else 66, args.fallen)
+        record(which, args.folder, float(args.rest[0]) if args.rest else 66, args.fallen, args.every)
     else:
         check(which, args.folder, [pair.split('=') for pair in args.rest])

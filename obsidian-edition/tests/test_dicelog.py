@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, names, prismatic, wild
+from dsloader import combatlog, dance, dicelog, game, gamepatch, itemgate, monsters, names, prismatic, wild
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -423,7 +423,6 @@ class AttackTests(unittest.TestCase):
     def test_look_box_describes_the_monster(self):
         log = make_game()
         m = log.guest.mem
-        from dsloader import monsters
         stalker = CREATURES + STALKER * game.CREATURE_SIZE
         struct.pack_into("<hH", m, stalker, 38, STALKER)  # 38 HP now
         struct.pack_into("<H", m, stalker + monsters.CREATURE_KIND, 3)
@@ -2555,33 +2554,52 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(log.describe(second), ["Dag's 4th Fighter level: hit points d10 = 2 and 7, the better 7, "
                                                 "doubled for a half-giant = 14"])
 
-    def test_special_effect_roll(self):
+    SLAAD_KIND = 17  # (the game's Blue Slaad: its kind has bit 25, disease)
+
+    def hit_effect_log(self, kind):
+        """A log where Dag is a creature of KIND, in a kinds' table with disease for the slaad's and the Tari's."""
         log = make_game()
-        e = entry(raw_for(1, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0),
-                  parent_code=dicelog.SPECIAL_EFFECT_RETURN)
-        self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 1, works on a 1 "
-                                           "-> it works"])
+        m = log.guest.mem
+        struct.pack_into("<H", m, CREATURES + dicelog.CREATURE_KIND, kind)
+        for sick in (self.SLAAD_KIND, dicelog.TARI_KIND):
+            struct.pack_into("<I", m, (LOAD_SEG + monsters.MONSTER_KINDS_SEG) * 16 + sick * 4, 1 << monsters.DISEASE_BIT)
+        return log
+
+    @staticmethod
+    def hit_effect_roll(face, code=dicelog.SPECIAL_EFFECT_RETURN):
+        return entry(raw_for(face, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0), parent_code=code)
+
+    def test_special_effect_roll(self):
+        log = self.hit_effect_log(self.SLAAD_KIND)
+        self.assertEqual(log.describe(self.hit_effect_roll(1)),
+                         ["    Dag's special effect on Mountain Stalker: d10 = 1, works on a 1 -> it works"])
 
     def test_special_effect_roll_patched_game(self):
         # (the Loader's copy has DSCLOG's TARI_BITE in place of the "cmp ax,1": the roll is still the
         # special effect's, not "Dice: 1d10" put down to the next spell's save, "Acid: 1d10", 2.20.3)
-        log = make_game()
-        e = entry(raw_for(9, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0),
-                  parent_code=dicelog.SPECIAL_EFFECT_RETURNS[1] + bytes(4))
-        self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 9, works on a 1 "
-                                           "-> no effect"])
+        log = self.hit_effect_log(self.SLAAD_KIND)
+        e = self.hit_effect_roll(9, dicelog.SPECIAL_EFFECT_RETURNS[1] + bytes(4))
+        self.assertEqual(log.describe(e),
+                         ["    Dag's special effect on Mountain Stalker: d10 = 9, works on a 1 -> no effect"])
+
+    def test_special_effect_of_a_kind_without_one(self):
+        # (the game rolls the d10 for creatures of every kind: the undead's kind 19 has no disease, so its 1 does
+        # nothing, and up to 2.21.7 the log said "it works")
+        for kind in (0, 19, 0xFFFF):  # (people, the undead's, no kind of the table's)
+            for code in dicelog.SPECIAL_EFFECT_RETURNS:
+                for face in (1, 9):
+                    with self.subTest(kind=kind, face=face, patched=code != dicelog.SPECIAL_EFFECT_RETURN):
+                        log = self.hit_effect_log(kind)
+                        self.assertEqual(log.describe(self.hit_effect_roll(face, code + bytes(4))), [])
+                        self.assertEqual(log.flush(1e9, force=True), [])  # (nor kept for the next spell's line)
 
     def test_special_effect_tari_waits_for_its_d2(self):
         # (a Tari's 1 on the d10 in the patched game: TARI_BITE's d2 decides, its own line after; issue #558)
-        log = make_game()
-        struct.pack_into("<H", log.guest.mem, CREATURES + 0 * game.CREATURE_SIZE + dicelog.CREATURE_KIND, dicelog.TARI_KIND)
-        tail = dicelog.SPECIAL_EFFECT_RETURNS[1] + bytes(4)
-        e = entry(raw_for(1, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0), parent_code=tail)
+        log = self.hit_effect_log(dicelog.TARI_KIND)
+        e = self.hit_effect_roll(1, dicelog.SPECIAL_EFFECT_RETURNS[1] + bytes(4))
         self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 1, works on a 1 "
                                            "-> a d2 next decides (TARI_BITE: the manual's 1 in 20)"])
-        e = entry(raw_for(1, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0),
-                  parent_code=dicelog.SPECIAL_EFFECT_RETURN)  # (the game's own: no d2)
-        self.assertEqual(log.describe(e)[0][-8:], "it works")
+        self.assertEqual(log.describe(self.hit_effect_roll(1))[0][-8:], "it works")  # (the game's own: no d2)
 
     def test_special_effect_return_is_the_patch(self):
         # (the patched form follows gamepatch's own tari_bite patch)

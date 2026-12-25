@@ -799,6 +799,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
 | [2026-12-25](2026-12-25-talks-recompiled.md) | The eleven rebuilt talks and the writing review's lines on Dark Sun Recompiled |
 | [2026-12-25](2026-12-25-exit-save-mark.md) | The program that ended after a load: the exit's mark, both games |
+| [2026-12-25](2026-12-25-empty-view-window.md) | The crash as the view moved over a wide picture: an empty clip window, found by the arena's crowd, fixed in both games |
 | [2026-12-25](2026-12-25-side-talks.md) | The 29 side people's new talk in Draj and on the Isles, every new line and road; a menu with two ways out found and mended (issue #1580) |
 | [2026-12-25](2026-12-25-judges-court.md) | The judge's court in the Curse Ruins: the fight at levels 5 to 10, lost, fled, avoided, the ten blows, struck first, an old save, and on Dark Sun Recompiled |
 | [2026-12-25](2026-12-25-world-map.md) | The world map, opened in both games, in DOSBox and Recompiled |
