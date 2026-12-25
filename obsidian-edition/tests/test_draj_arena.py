@@ -230,13 +230,13 @@ class Story(unittest.TestCase):
         self.assertEqual((box["if"], box["unless"], box["actions"]), (OUT, [GONE, {"gone": "Braxat"}], [{"fight": "Braxat"}]))
 
     def test_the_braxat(self):
-        """The book's numbers (Dark Sun Campaign Setting p. 88): AC 0 and THAC0 11, with the +4 of a STR of 22, whose +10
-        is the blow's. The DEX is ours (the page has none), as the Court Guards' is. Its two blows and 150 hit points follow the game's own set piece, the Animated Statue."""
+        """The book's creature (Dark Sun Campaign Setting p. 88) with 14 hit dice for its 10 and a CON of 22: the dice and
+        the CON's 6 on each make its hit points. The +4 of a STR of 22 is in its THAC0, 7 as 14 dice have."""
         rules = islesrules.BRAXAT
-        self.assertEqual((rules.level, rules.ac, rules.thac0 - 4, rules.xp, rules.abilities[:2]), (10, 0, 11, 5000, (22, 16)))
+        self.assertEqual((rules.level, rules.ac, rules.thac0 - 4, rules.xp, rules.abilities[:3]), (14, 0, 7, 9000, (22, 16, 22)))
         self.assertEqual(rules.strikes, ((2, 2, 4, 0),))
         # (the shield is the one's gain over the page's armor class)
-        self.assertEqual((BEARER["sheet"], rules.hp), (OTHER["sheet"], 150))
+        self.assertEqual((BEARER["sheet"], rules.hp), (OTHER["sheet"], 14 * 9 // 2 + 14 * 6))
         self.assertEqual(rules.abilities[4] - 4, 15)  # (the page's score for its powers: Psychic Crush is WIS less 4)
         club, shield = {"item": "spiked-club"}, {"item": "braxat-shield"}
         self.assertEqual([thing in actor["loot"] for actor in (BEARER, OTHER) for thing in (club, shield)], [True, True, True, False])

@@ -125,15 +125,16 @@ are the game's own, untouched.
 - **Badly hurt** in the arena, a party used to hear the old Announcer jeer or the crowd laugh (GPL 3 at 1098, whoever is struck below half of
   their hit points). After the war there is a shout and Papan calls down once instead: "Are you all right down there?"
 
-**The numbers** are those of the *Dark Sun Campaign Setting* (1991), PDF page 188: AC 0, 10 Hit Dice, THAC0 11, a spiked club that does 10 more
-than its dice (STR 22), 5,000 experience points each. The page gives no DEX. They have 16, as the judge's guards do (2026-12-25), so the
-AC is -2, and -5 for the one with the shield. Only weapons of +1 or better hurt them, plain steel among those that don't: the book lets
-any steel cut them, but in the game plain steel can be had by the armful. They use the mind first (80 PSP, a score of 15): Psionic Blast,
-Psychic Crush and Ego Whip, the last in place of the page's inflict pain and mind thrust, which the game doesn't have. One turn in four,
-next to a foe, they breathe acid for 2d10, a save for half ([how](../../DEVELOPMENT-RULES.md#the-braxats-acid-breath)).
+**The numbers** start from the *Dark Sun Campaign Setting* (1991), PDF page 188, and are the champions' of its kind: 14 hit dice for the page's
+10, and a CON of 22, whose +6 a die makes 147 hit points of the dice's 63 (Daaki's rule, 2026-12-25: more hit points come from hit dice
+and CON). The dice bring the rest with them: THAC0 7 for the page's 11, better saves, and 9,000 experience points each for 5,000. From the page itself: AC 0,
+a spiked club that does 10 more than its dice (STR 22), and only magic to hurt them: weapons of +1 or better. The page lets any steel cut them too, but in the
+game plain steel can be had by the armful. It gives no DEX. They have 16, as the judge's guards do, so the AC is -2, and -5 for the one with the shield. They use the
+mind first (80 PSP, a score of 15): Psionic Blast, Psychic Crush and Ego Whip, the last in place of the page's inflict pain and mind thrust,
+which the game doesn't have. One turn in four, next to a foe, they breathe acid for 2d10, a save for
+half ([how](../../DEVELOPMENT-RULES.md#the-braxats-acid-breath)).
 
-**Two things are more than the book's:** 150 hit points each (10 dice give at most 80) and two blows a round (the page has one). They follow the
-game's own set piece, the Animated Statue, which has 10 dice, 150 hit points and four blows. By the page alone the pair
+**Two blows a round** for the page's one follow the game's own set piece, the Animated Statue, which has four. With the page's numbers the pair
 cost a party of levels 8 to 12 a tenth of its hit points.
 
 **The Braxat Shield** is on one of them, the shell of his brother (the page says that the shells make excellent shields): its AC counts for him
