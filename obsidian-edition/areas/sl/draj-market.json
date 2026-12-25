@@ -8567,7 +8567,7 @@
           ]
         },
         {
-          "text": "You killed my father! I know he was a thief. I counted his sacks! Leave me alone.",
+          "text": "My father's dead! I know he was a thief. I counted his sacks! Leave me alone.",
           "if": "Balint dead",
           "answers": [{"text": "Goodbye."}]
         },
@@ -9052,7 +9052,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "You're asking who falls asleep. Why do you care?",
+          "text": "Don't stand under that wall. People fall asleep up here, and they don't wake up.",
           "if": "Sickness known",
           "answers": [
             {"text": "  We're going to stop it.", "next": "stop"},

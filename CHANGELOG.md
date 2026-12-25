@@ -92,6 +92,13 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 - **Fixed: Papan's talk** (Shattered Lands): once she had opened the arena's gate, asking what hurts a braxat left no way back to who she is and where
   the old Announcer went. Her line on the clubs offers "Who are you?" then. Check area found it with #1614's change.
 
+**Lines where the speaker knew too much** (#1643, branch `claude/gardener-opening`)
+
+- **Changed: the Isles' and Draj's talk** (Shattered Lands): the old gardener no longer opens with his twin, as if he knew that the party had met
+  the Watcher. The party brings the ghost up, he takes in that his brother is dead, and he tells of himself. Every talk, message box and Journal note
+  of ours was read for the same fault: ten more places in the tunnel, the Far Sands, the ruins, Draj and the Journal no longer count on something
+  the party may not have met, heard or done. The writing guide's check 13 asks for it.
+
 **The next page opens after a quick Escape in the Journal** (both games on Dark Sun Recompiled, #1633, branch
 `claude/journal-escape-race`, issue #1621). **Fixed**: a Journal answer still being drawn as Escape closed the pages could
 take the place of the page opened next, which then didn't open (`pagescreen._answer`).

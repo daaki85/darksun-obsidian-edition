@@ -3143,7 +3143,7 @@
         },
         {"text": "Go on in. Don't touch anything.", "if": "Met Ydris", "answers": [{"text": "Goodbye."}]},
         {
-          "text": "Yes? Oh, it's you. From the sewers. He's waiting for you.",
+          "text": "You're the ones from the sewers! One of our men saw you climb out. Somebody's waiting for you.",
           "answers": [{"text": "  Who is waiting for us?", "next": "who"}, {"text": "Goodbye."}]
         },
         {
@@ -5010,7 +5010,12 @@
           "answers": [{"text": "  Will he blame you?", "next": "blame"}, {"text": "Goodbye."}]
         },
         {
-          "text": "My father's dead. I know it was you. Please, just go!",
+          "text": "My father's dead! Did you do it? Please, just go!",
+          "if": ["Balint dead", "Cuetzal told"],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "My father's dead! You can't be in here. Please, just go!",
           "if": "Balint dead",
           "answers": [{"text": "Goodbye."}]
         },
