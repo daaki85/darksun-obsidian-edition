@@ -296,7 +296,7 @@ class PickTests(unittest.TestCase):
 class CaughtTests(unittest.TestCase):
     """DSCLOG's CAUGHT_FAR in an emulated CPU: a caught thief's victim on the foes' side, a fight to start and the
     game's routine for someone attacked called with the thief and the victim, as a hostile spell does."""
-    TSR, SS, GAME_DS, THING, CREATURE = 0x2000, 0x1000, 0x7356, 43, 5
+    TSR, SS, GAME_DS, THING, CREATURE = 0x1000, 0x0800, 0x7356, 43, 5  # (the helper and its tail end below the game, at 3000h)
 
     @classmethod
     def setUpClass(cls):

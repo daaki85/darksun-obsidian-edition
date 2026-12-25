@@ -63,6 +63,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**The ADD list shows who you are adding** (both games, #1601, branch `claude/add-list-card`)
+
+- **New**: VIEW CHARACTER's ADD listed names alone, so two characters of one name looked the same. A card beside the
+  list now shows the chosen one: painting, sex, race, classes and levels, scores, HP and PSI (`addlist.py`, LIST_CARD).
+- **Changed**: the list's buttons are in a row under it, and a name too long for its row is cut.
+
 **Check area finds the sixth question in any order** (area editor, both games, #1598, branch `claude/talk-check-order`, issue #1596)
 
 - With two answers that never show together, one a way out and one a question, the warning about more than five replies
@@ -79,6 +85,27 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
 **A changed item keeps its spell into Wake after a hundred others** (Wake of the Ravager, #1594, branch `claude/full-item-book`, issue #1591)
 
+
+**Dune reapers, sand howlers and wyverns among the Grey Isles' random foes** (Shattered Lands, #1599, branch `claude/isles-encounters`)
+
+- **New**: on the Far Sands two or three dune reapers can hunt by day in place of the silt runners, and eight sand
+  howlers by night. In the Curse Ruins one or two wyverns can come at dusk and dawn. They are the game's own creatures.
+- **Fixed**: the Cliff's columns show again: those at the tunnel's door and the broken ones on the open ground. They had
+  the numbers of the map's wall pictures, so bits of cliff stood in their place, or nothing.
+- **Changed**: wandering foes on the Isles appear as the original's do. Each pack stands close together at one of six to
+  eight places, picked anew on every visit, sees the party from 18 squares away and runs at it. Before, they stood spread
+  out on the same squares every time and waited. This covers the Far Sands' reapers, howlers and silt runners, the Curse Ruins'
+  wyverns, silt spawn and floaters, the tribe's silt runners, and the floaters of the druids' and merchants' isles.
+- **Dev**: `"pack"` and `"more"` on an encounter that comes on every visit, and **A pack: its places** on the editor's
+  Visits page. Check area warns of a place without room for the pack.
+- **Dev**: a wall `[n, 0, 0]` leaves a number empty, and Check area counts pictures that share a number with a wall.
+- **Dev**: a map with a doorway can keep an encounter's visit in one bit of a saved word, as the other maps do
+  (`areastory.flag_write`).
+
+**Quest items dropped in Draj's market look right** (Shattered Lands, #1603, branch `claude/draj-dropped-items`)
+
+- **Fixed**: ten of the Grey Isles' quest items, such as the Halfling Cure, looked like bits of wall when dropped in Draj's
+  market. Their pictures had the numbers of the market's walls. They now have numbers no map's walls reach, in old saves too.
 - An item that another mod renamed or gave another spell has a number of its own in Wake. There were 100 for all of a
   player's transfers, and the next one crossed as the plain item without a word. There are now 400, and past that the
   transfer's report says which item crossed as the plain one.

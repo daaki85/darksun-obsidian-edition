@@ -134,6 +134,11 @@ def measure(borrowed, region, chunks, edits):
         Usage("Store bytes (estimated)", size + sum(pictures.values()), STORE[game],
               sum(required.values()) > STORE[game]),
     ]
+    # The store keeps both kinds by number alone, walls first, so the second of two alike is never drawn
+    # (the cursed ruins' wyverns, picture 1204, against area 12's fifth wall: played, 2026-12-25).
+    clash = {n for kind, n in pictures if kind == "WALL"} & {n for kind, n in pictures if kind == "BMP "}
+    if clash:
+        usage.append(Usage("Creatures and things with a wall's picture number", len(clash), 0, False))
     if creates:
         usage.append(Usage("Draw list with possible script additions",
                            len(rows) + PARTY + len(creates), DRAW[game], False))
