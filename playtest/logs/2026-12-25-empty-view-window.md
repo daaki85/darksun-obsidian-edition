@@ -20,3 +20,35 @@ with a crowd in its stands, whose pictures are up to 128 pixels wide (not in thi
   empty windows. Without it the game was dead at the twelfth.
 - **The log's "Memory is running low: 0 KB spare" was that dead game**, read by the Loader's watch, not memory. The marks after it never changed
   again, which is the sign to look for.
+
+## Nothing else is drawn differently
+
+One game with the fix and one without it (`obsidian-edition` at 318b6822), the same save, the same middle-button drags and, in Shattered Lands,
+jumps of the view with the eye pointer up. The screen was taken each time the view had come to rest, and screens with the same camera were
+compared pixel by pixel.
+
+| Game and area | Each game's drags and jumps | Views compared | Pixels that stay put | Different |
+|---|---|---|---|---|
+| Shattered Lands 0x0B (Teaquetzl) | 24 and 12 | 18 | 1,318,915 | 2, glow of the party's magic weapons |
+| Shattered Lands 0x19 | 24 and 12 | 18 | 1,005,307 | none |
+| Shattered Lands 0x0A | 24 and 12 | 18 | 1,098,097 | 64, glints in the moving sand |
+| Wake of the Ravager 0x32 | 24 | 21 | 244,507 on the map | none |
+| Wake of the Ravager 0x3C | 24 | 13 | 138,150 on the map | 1, a twinkling star |
+
+- **The few that differ are the games' own moving colours**: two screens of one game, taken at the same camera, differ there by as much
+  (348 pixels in area 0x0A without the fix; 345 and 350 between the games).
+- Wake's Roost had the same 24 drags in both games too, all done, but its screens can't be compared: the pointer near the edge had
+  scrolled the view between the reading of the camera and the picture.
+
+## Dark Sun Recompiled stops there too
+
+The same mod with the crowd in the stands, built twice with [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) (d184bd3), one
+program without `pic_window` and one with it. The two differ in one lifted function. Both had the same drags about the arena's gate (`DS_WIDE=0`).
+
+| Program | Drags |
+|---|---|
+| Without `pic_window` | stopped by the fifth: the picture stood still, and the timer's interrupt vector was full of the picture's colour (`vector 08 -> 1E1E:1E1F is not code` in its log) |
+| With `pic_window` | all 37 done, no error in its log, the view still moved by hand afterwards |
+
+- **No new entry list is needed**: the helper is unchanged, so its list (`entries/ds1o-675060cf`) was found for both builds, no function failed to
+  lift, and neither log has "no function". Wake's program wasn't built with the fix.
