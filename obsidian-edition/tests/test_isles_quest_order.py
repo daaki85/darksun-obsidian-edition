@@ -89,8 +89,8 @@ class Order(unittest.TestCase):
             with self.subTest(flower_first=flower_first):
                 world = World({"Promised", "Stone stirred"} | ({"Flower cut"} if flower_first else set()), gone={"Stone"})
                 start = world.greeting(gardener)
-                self.assertIn("His lamp never went out.", world.replies(gardener, start))
-                node = world.answer(gardener, start, "His lamp never went out.")
+                self.assertIn("Your brother says his lamp is still lit.", world.replies(gardener, start))
+                node = world.answer(gardener, start, "Your brother says his lamp is still lit.")
                 self.assertIn("Met the brother", world.flags)
                 # The Watcher wants the brother's own words, not only a meeting.
                 self.assertNotEqual(world.greeting(watcher), 0)
@@ -101,6 +101,18 @@ class Order(unittest.TestCase):
         for flags in ({"Met the brother"}, {"Met the brother", "Flower cut"}):
             world = World(flags)
             self.assertIn("Any word for your brother?", world.replies(gardener, world.greeting(gardener)))
+
+    def test_the_gardener_never_names_his_twin_unasked(self):
+        """He can't know that the party has met the Watcher (Daaki, 2026-12-25): the party speaks of him first."""
+        gardener = person(layout("giants-isle.json"), "Old Gardener")["talk"]
+        for flags in (set(), {"Promised"}, {"Watcher dead"}, {"Flower cut"}, {"Giants fought"}):
+            with self.subTest(flags=flags):
+                world = World(flags)
+                start = world.greeting(gardener)
+                self.assertNotRegex(gardener[start]["text"], r"twin|brother|lamp")
+                node = world.answer(gardener, start, "We met a ghost with your face.")
+                self.assertIn("twin", gardener[node]["text"])
+                self.assertIn("Maybe you're a shapechanger.", world.replies(gardener, node))
 
     def test_1459_toma_cured_before_the_cord_still_sends_it(self):
         cliff, sands = layout("cliff.json"), layout("far-sands.json")
@@ -424,7 +436,7 @@ class GardenerAfterTheGiants(unittest.TestCase):
         talk = person(layout("giants-isle.json"), "Old Gardener")["talk"]
         for flags, chief in ((set(), True), ({"Giants fought"}, False)):
             world = World(flags)
-            at = world.greeting(talk)
+            at = world.answer(talk, world.greeting(talk), "We met a ghost with your face.")
             self.assertEqual(world.replies(talk, at).count("Maybe you're a shapechanger."), 1)
             answer = world.answer(talk, at, "Maybe you're a shapechanger.")
             self.assertEqual("Ask the chief" in talk[answer]["text"], chief)

@@ -6904,8 +6904,9 @@
           "text": "You again? Mind your feet! That stem has to grow back.",
           "if": "Flower cut",
           "answers": [
+            {"text": "  We met a ghost with your face.", "next": "twin", "unless": "Met the brother"},
             {
-              "text": "  His lamp never went out.",
+              "text": "  Your brother says his lamp is still lit.",
               "next": "lamp",
               "if": "Promised",
               "unless": ["Met the brother", "Watcher dead"]
@@ -6946,10 +6947,31 @@
           ]
         },
         {
-          "text": "Stop staring. The lamp keeper's my twin, you big fools! Did he send you?",
+          "text": "Get off my flower bed, you big fools! What do you want?",
           "answers": [
+            {"text": "  We met a ghost with your face.", "next": "twin"},
             {
-              "text": "  His lamp never went out.",
+              "text": "  Your brother says his lamp is still lit.",
+              "next": "lamp",
+              "if": "Promised",
+              "unless": ["Met the brother", "Watcher dead"]
+            },
+            {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {
+              "text": "  Why do you live with giants?",
+              "next": "giants",
+              "unless": ["Giants fought", "Camp roused"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "twin",
+          "text": "That's my twin! I'm the handsome one. So he's dead, too? I told him that tunnel would kill him!",
+          "answers": [
+            {"text": "  You're a ghost, too?", "next": "ghost"},
+            {
+              "text": "  Your brother says his lamp is still lit.",
               "next": "lamp",
               "if": "Promised",
               "unless": ["Met the brother", "Watcher dead"]
@@ -6957,6 +6979,27 @@
             {"text": "  Maybe you're a shapechanger.", "next": "weeds", "unless": "Giants fought"},
             {"text": "  Maybe you're a shapechanger.", "next": "weeds-fought", "if": "Giants fought"},
             {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {"text": "  How do we stop the shapechangers?", "next": "shape", "if": "Flower cut"},
+            {
+              "text": "  Why do you live with giants?",
+              "next": "giants",
+              "unless": ["Giants fought", "Camp roused"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "ghost",
+          "text": "I dropped dead in this flower bed! Then I got up again. Somebody had to do the weeding.",
+          "answers": [
+            {
+              "text": "  Your brother says his lamp is still lit.",
+              "next": "lamp",
+              "if": "Promised",
+              "unless": ["Met the brother", "Watcher dead"]
+            },
+            {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {"text": "  How do we stop the shapechangers?", "next": "shape", "if": "Flower cut"},
             {
               "text": "  Why do you live with giants?",
               "next": "giants",
@@ -7050,7 +7093,7 @@
           "text": "They're good neighbors. They carry my water, and not one of them has ever picked a flower. They can't bend that far.",
           "answers": [
             {
-              "text": "  His lamp never went out.",
+              "text": "  Your brother says his lamp is still lit.",
               "next": "lamp",
               "if": "Promised",
               "unless": ["Met the brother", "Watcher dead"]
@@ -7117,7 +7160,7 @@
           "answers": [
             {"text": "  Where is it?", "next": "where"},
             {
-              "text": "  His lamp never went out.",
+              "text": "  Your brother says his lamp is still lit.",
               "next": "lamp",
               "if": "Promised",
               "unless": ["Met the brother", "Watcher dead"]
@@ -7137,7 +7180,7 @@
           "answers": [
             {"text": "  What did the healer say?", "next": "healer"},
             {
-              "text": "  His lamp never went out.",
+              "text": "  Your brother says his lamp is still lit.",
               "next": "lamp",
               "if": "Promised",
               "unless": ["Met the brother", "Watcher dead"]
@@ -7156,7 +7199,7 @@
           "text": "It's at the bottom of their maze, on a stand. They keep it where they can watch it. It scares them!",
           "answers": [
             {
-              "text": "  His lamp never went out.",
+              "text": "  Your brother says his lamp is still lit.",
               "next": "lamp",
               "if": "Promised",
               "unless": ["Met the brother", "Watcher dead"]

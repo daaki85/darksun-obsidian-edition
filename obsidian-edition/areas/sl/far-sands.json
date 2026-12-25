@@ -3486,7 +3486,7 @@
       "unless": "At the stones",
       "actions": [
         {"set": "At the stones"},
-        {"message": "You see two more stones in the moonlight. You can smell the salt now."}
+        {"message": "You see two standing stones in the moonlight. You can smell the salt now."}
       ]
     },
     {"rect": [126, 50, 1, 12], "actions": [{"move": [1, 3, 56]}]},
