@@ -71,7 +71,8 @@ class World:
         self.run(reply.get("actions"))
         if "next" not in reply:
             return None
-        target = reply["next"] - 1
+        to = reply["next"]
+        target = to - 1 if isinstance(to, int) else next(i for i, node in enumerate(talk) if node.get("id") == to)
         if not self.shows(talk[target]):  # a node whose tests fail ends the talk (a full pack's cord)
             return None
         self.run(talk[target].get("actions"))

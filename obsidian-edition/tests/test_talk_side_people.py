@@ -62,6 +62,18 @@ TALKS = {
                                   ("Basin done",), ("Met Ylakez", "Basin done"), ("Met Ylakez", "Basin done", "Father known"), ("fact 165",), ("fact 165", "News"), ("News",))
           for more in ((), ("Balint gone",), ("Balint gone", "Balint dead"), ("Balint gone", "Balint dead", "Spare asked"),
                        ("Balint gone", "Izel has tally"), ("Cuetzal told",), ("Xicotencatl dead",)))),
+    ("merchants-isle.json", "House Guard", "Sent guard"): states(()),
+    ("merchants-isle.json", "Relic Trader", None): states(()),
+    ("tsalaxa-outpost.json", "Daughter", None): states(
+        (), ("Heir dead",), ("Matriarch dead",), ("Heir cured",), ("Heir cured", "Matriarch dead"),
+        *(("Heir cured", "Heir home", *more, *end) for more in ((), ("Matriarch dead",)) for end in ((), ("Boy's word",), ("Boy dead",))),
+        *((("Daughter called", "Plea heard", *more)) for more in ((), ("Matriarch dead",))), items=((), ("cure",))),
+    ("tribe-village.json", "Ssurran warrior", 4): states((), ("Village roused",), ("Pens freed",)),
+    ("tribe-village.json", "Ssurran tanner", 6): states((), ("Village roused",), ("Dirssa unmasked",)),
+    ("druids-isle.json", "Heir", "Boy"): states((), ("Druid dead",), ("Heir home",), ("Heir home", "Daughter dead")),
+    ("giants-isle.json", "Old Gardener", None): states(
+        *((*lamp, *fight, *cut) for lamp in ((), ("Promised",), ("Promised", "Met the brother"), ("Promised", "Watcher dead"), ("Promised", "Met the brother", "Watcher dead"))
+          for fight in ((), ("Giants fought",), ("Camp roused",)) for cut in ((), ("Flower cut",)))),
 }
 
 
@@ -77,6 +89,14 @@ class SidePeople(unittest.TestCase):
                         self.assertLessEqual(len(replies), 6, replies)
                         self.assertEqual(len(replies), len(set(replies)), replies)
                         self.assertTrue(replies and replies[-1].endswith("Goodbye."), replies)
+
+    def test_a_reply_that_always_shows(self):
+        """Where every reply has a condition, the game's menu gets a Goodbye of the Loader's own under the talk's."""
+        for key, talk in self.talks.items():
+            for line in talk:
+                if "answers" in line:
+                    with self.subTest(key=key, line=line["text"]):
+                        self.assertTrue([a for a in line["answers"] if not a.keys() & {"if", "unless"}], line["answers"])
 
     def test_every_line_is_said_somewhere(self):
         for key, talk in self.talks.items():

@@ -554,6 +554,12 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   `xdotool mousedown/up` clicks where the pointer already is (fine for dismissing a message).
   **A slow press** (point with `click.py X Y none`, wait, `xdotool mousedown 1`, 0.15 s, `mouseup
   1`) where a quick click gets lost (a scroll's spell icon, a body, the USE screen's buttons).
+  **In a fight in the recompiled program's wide view** `click.py` can miss: the view scrolls while it moves
+  the pointer, and the map's menu button then looks dead. Press at a place in the window instead
+  (`xdotool mousemove --window $N X Y`, then the slow press). In a 970x573 window the map's button is at
+  145,95, USE's shield at 676,476 and the game menu's middle column at X 420 (Journal Y 174, Calendar 221,
+  Log 269, Area map 316, World map 363, Keys 411), in both games. Escape with no page up brings EXIT, and
+  the next click may hit QUIT.
 - **The pointer**: a right-click on the map cycles it: the plain arrow (Walk, and use/talk on a
   thing), the sword (attack), the **eye (look: opens doors)**, back to the arrow.
   **`pointer.py walk|look|attack`** reads the mode from memory (DS:11B8h: 1 the arrow, 4 the sword,
