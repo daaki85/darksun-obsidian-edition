@@ -291,14 +291,18 @@ rows hold only the fingers of her two hands) and comes out in front of the balco
 color only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
 
 Both were drawn again on 2026-12-25. In the box she has the old Announcer's measures: a small head, the body cut by the rim, light
-from the upper left and cloth in narrow folds from light to nearly black. She leans on the rail with both hands, calling. Each arm is
-two straight pieces with the elbow out at the waist's height, 13 or 14 pixels from shoulder to hand; the one for the viewer's left is bare with a bracelet, the
-other is under the wrap. (A hand raised to the mouth came out as a tube, then as a curve with no elbow; one arm stretched along the rail
-looked like a raised knee in a tub, since the box has that shape.) Her open mouth is four dark pixels under the nose, with no teeth. He never
-moves, so she has one frame too. The portrait was modeled in three dimensions, lit from the upper left, brought down to 32 by 32 in the
-game's portrait colors and finished by hand. Its smile has the measure of the game's own (portraits 56, 52 and 49): narrower than the eyes, one row of teeth that
-follows the lip, corners turned up. In both she has the same things:
-a turquoise headcloth with a yellow edge that falls behind her left cheek, gold hoops, one bare shoulder and a wrap with a yellow edge.
+from the upper left and cloth in narrow folds from light to nearly black. She leans on the rail with both hands. Each arm is two
+straight pieces with the elbow out at the waist's height, 13 or 14 pixels from shoulder to hand, in a sleeve that ends in a yellow
+hem at the elbow. (A hand raised to the mouth came out as a tube, then as a curve with no elbow; one arm stretched along the rail
+looked like a raised knee in a tub, since the box has that shape, and a bare shoulder made it more of a tub.) Her eyes are the game's:
+no dots, but a line of brown shade across the face, lighter over the nose, and lit cheeks right below it. Her mouth is three warm
+pixels. He never moves, so she has one frame too.
+
+The portrait was modeled in three dimensions, lit from the upper left, brought down to 32 by 32 in the game's portrait colors, and
+its eyes, nose, mouth and hair finished by hand. Both pupils look the same way with a white of the same shade on each side, and the
+smile has the measure of the game's own (portraits 56, 52 and 49): narrower than the eyes, one row of teeth between two red lips,
+the corners turned up. In both she has the same things: a turquoise headcloth with a yellow edge that falls behind her left cheek,
+gold hoops and a wrap with a yellow edge.
 
 ## The crowd in Draj's arena
 
