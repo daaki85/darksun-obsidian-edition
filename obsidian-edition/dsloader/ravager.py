@@ -131,6 +131,7 @@ GLOVES_TYPE, GLOVES_CLIMB = 42, 10
 BONE_HELM_TYPE = 104  # (mod_type(117): GAME_TYPES + 117 - 115)
 # the XP table's reads (its "imul eax,eax,64h": XP_NEED's sites, 3 bytes on)
 XP_READS = (0x6C3E4, 0x6C48A, 0x6C4CC, 0x6FB8B, 0x958E3, 0x95931, 0x9597A, 0x95C84)
+MENU_WORD = 0x1F7E  # (DS: gamepatch.MENU_FATAL's place)
 DS_FILE = 0x47E0 * 16 + 0x5200  # the data segment's start in DSUN.EXE (its DGROUP, past the header)
 # The level cap by XP (game.RULE_LEVEL_10; DSCLOG2's LEVEL_ROOM): a class goes up while its next level
 # needs no more than its share of RAV_XP_CAP (the owner's, 2026-11-25: most characters of three classes
@@ -1480,6 +1481,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("save_page", 0x7DABC, bytes.fromhex("e95005"), _site(238, 3)),
     Patch("save_click", 0x7DD51, bytes.fromhex("e9b402"), _site(238, 3)),
     Patch("save_enter", 0x7E04A, bytes.fromhex("0d1c"), bytes.fromhex("ffff")),
+    # The bigger game menu (SL's menu_corner and menu_click; menuwindow.py's buttons).
+    *gamepatch.big_menu(0x6835C, 0x68382, 0x5F0, 0x9D, 0x67F23, 0x448, 0x682E4, 0x68290, 0x682F8, MENU_WORD),
     # The save window left by EXIT or Esc clears "quit after the save" (SL's save_exit_*; here the byte DS:627Ch, set by
     # EXIT: SAVE GAME?'s SAVE at 67FE1h and 79D65h, read after a save or a load at 7DF0Fh).
     *gamepatch.save_exit_mark(0x7DAA0, 0x7DF1B, 0x7DFF9, bytes.fromhex("9a20001006"), 0x7DDCE,
@@ -2243,7 +2246,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import art, icons, inventoryart, kitpages, lightslot, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import art, icons, inventoryart, kitpages, lightslot, menuwindow, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -2311,6 +2314,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (the save and load window's PAGE 1 to PAGE 4 and QUICK, after ravui: made from the EXIT the copy shows;
         # DSCLOG2's PAGE_KEY, site 238, takes their clicks; none: PgUp and PgDn alone turn the pages)
         (savepages.SKIP, savepages.rav_chunks, plain),
+        # (the game menu with a name beside every button, after ravui: its stone from the buttons the copy shows)
+        (menuwindow.SKIP, menuwindow.rav_chunks, plain),
         ("light_slot", lightslot.chunks, plain),
 
         # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,

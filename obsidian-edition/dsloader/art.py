@@ -78,6 +78,7 @@ def decode_frame(chunk: bytes, index: int = 0) -> Tuple[int, int, List[List[Opti
         while True:
             x, flags, _, length = struct.unpack_from("<BBBB", chunk, pos)
             pos += 4
+            x |= (flags & 1) << 8  # (a run right of x 255)
             end, row = pos + length, []
             while pos < end:
                 c = chunk[pos]

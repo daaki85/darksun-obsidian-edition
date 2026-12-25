@@ -1796,17 +1796,40 @@ class DiceLog:
         if self._panel.calendar_requested:
             self._panel.calendar_requested = False
             if self._map_up() and not self.game.in_combat():
-                from . import calendarscreen
-                try:
-                    notice = calendarscreen.show(self)
-                    if notice:
-                        # Outside combat the rolls filter would hide this.
-                        self._panel.first = None
-                        self._panel.log.add([notice])
-                        lines.append(notice)
-                except Exception as e:
-                    lines += self._error_once(e)
+                lines += self._open_calendar()
+        try:
+            lines += self._menu_click()
+        except (OSError, struct.error, IndexError, ValueError) as e:
+            lines += self._error_once(e)
         return lines
+
+    def _open_calendar(self) -> List[str]:
+        from . import calendarscreen
+        try:
+            notice = calendarscreen.show(self)
+        except Exception as e:
+            return self._error_once(e)
+        if not notice:
+            return []
+        # Outside combat the rolls filter would hide this.
+        self._panel.first = None
+        self._panel.log.add([notice])
+        return [notice]
+
+    def _menu_click(self) -> List[str]:
+        """The game menu's new buttons (menuwindow.py): the one clicked is in the word gamepatch.big_menu keeps,
+        the menu closing. Its screen opens once the map is up."""
+        from . import gamepatch, menuwindow, ravager
+        word = ravager.MENU_WORD if getattr(self.game, "sequel", False) else gamepatch.MENU_WORD
+        button = menuwindow.CLICKED.get(self.game._word(word) & 0xFFFF)
+        if button is None or not self._map_up():
+            return []
+        self.guest.write(self.game.ds * 16 + word, gamepatch.MENU_FATAL)
+        if button == menuwindow.LOG:
+            self._panel.open = not self._panel.open
+        elif button == menuwindow.CALENDAR:  # (in a fight too: the game stands still meanwhile)
+            return self._open_calendar()
+        return []
 
     def _lines(self, show_all: bool, now: Optional[float]) -> List[str]:
         now = time.monotonic() if now is None else now
