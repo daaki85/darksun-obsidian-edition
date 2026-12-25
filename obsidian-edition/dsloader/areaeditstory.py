@@ -196,6 +196,8 @@ def parse(text, talk):
                 value = list(map(int, value.split()))
             elif key in ("spawn", "send"):
                 value = parse_group(key, value)
+            elif key == "scatter":
+                value = [parse_item(thing.strip()) for thing in value.split(",") if thing.strip()]
             elif key in areastory.REVEALS and not value:
                 value = "self"
             elif key in ("fight", *areastory.REVEALS) and "," in value:
@@ -203,7 +205,7 @@ def parse(text, talk):
                 value = [name.strip() for name in value.split(",") if name.strip()]
             elif key in ("rest", "leave", "talk", "shop") and not value:
                 value = True
-            elif key in ("rest", "hurt"):
+            elif key in ("rest", "hurt", "graze"):
                 value = int(value)  # the hours, when not the usual eight, or the most points
             elif key == "voice":
                 face, _, said = value.partition(" ")
@@ -257,6 +259,8 @@ def steps(actions, indent=""):
             value = group_text(key, value)
         elif key == "voice":
             value = f"{value['face']} {value['text']}"
+        elif key == "scatter":
+            value = ", ".join(str(item_id(thing)) for thing in value)
         elif key in ("fight", *areastory.REVEALS) and isinstance(value, list):
             value = ", ".join(value) + "," * (len(value) == 1)  # (a list still: only its first is the ruler)
         yield indent + (key if value is True else f"{key} {value}")

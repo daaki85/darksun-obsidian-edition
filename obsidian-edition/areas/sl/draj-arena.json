@@ -30,13 +30,7 @@
     [null,[408,744,0,14,{"art":"grey-isles/crowd-south-2"}]],
     [null,[520,744,0,14,{"art":"grey-isles/crowd-south-1"}]],
     [null,[632,744,0,14,{"art":"grey-isles/crowd-south-2"}]],
-    [null,[744,744,0,14,{"art":"grey-isles/crowd-south-1"}]],
-    [null,[408,312,0,14,{"art":"grey-isles/crowd-fence-1"}]],
-    [null,[600,312,0,14,{"art":"grey-isles/crowd-fence-2"}]], [null,[354,212,0,14,304]],
-    [null,[388,221,0,14,258]], [null,[364,241,0,14,118]], [null,[402,250,0,14,302]],
-    [null,[353,266,0,14,301]], [null,[384,274,0,14,312]], [null,[627,212,0,14,3150]],
-    [null,[596,223,0,14,305]], [null,[622,245,0,14,24]], [null,[582,254,0,14,20]], [null,[630,272,0,14,308]],
-    [null,[589,277,0,14,95]]
+    [null,[744,744,0,14,{"art":"grey-isles/crowd-south-1"}]]
   ],
   "flags": {
     "Met Papan": {"number": 194, "bit": 0},
@@ -51,9 +45,15 @@
     "West door tried": {"number": 194, "bit": 9},
     "Papan worried": {"number": 194, "bit": 10},
     "Crowd in": {"number": 194, "bit": 11},
-    "Walked off": {"number": 194, "bit": 12}
+    "Walked off": {"number": 194, "bit": 12},
+    "Walked out": {"number": 194, "bit": 13}
   },
-  "shared": {"Arena quiet": "draj-market.json"},
+  "shared": {
+    "Arena quiet": "draj-market.json",
+    "Road beaten": "draj-fields.json",
+    "Izel has letter": "draj-villa.json",
+    "Izel settled": "draj-villa.json"
+  },
   "items": {
     "braxat-shield": {
       "base": 30015,
@@ -73,17 +73,12 @@
       "if": {"fact": 138},
       "instead": true,
       "actions": [
+        {"when": {"unless": "Crowd in", "actions": [{"hide": "Crowd"}]}},
         {
           "when": {
             "if": "Crowd in",
             "unless": ["Braxat out"],
-            "actions": [
-              {"hide": "Crowd"},
-              {"hide": "On the sand"},
-              {"clear": "Crowd in"},
-              {"clear": "Games on"},
-              {"set": "Walked off"}
-            ],
+            "actions": [{"hide": "Crowd"}, {"clear": "Crowd in"}, {"clear": "Games on"}, {"set": "Walked off"}],
             "else": [
               {
                 "when": {
@@ -103,9 +98,34 @@
             ]
           }
         },
+        {
+          "when": {
+            "if": "Walked out",
+            "unless": ["Crowd in", "Braxat gone", {"gone": "Braxat"}],
+            "actions": [
+              {"set": "Crowd in"},
+              {
+                "voice": {
+                  "face": "papan",
+                  "text": "You're back! The braxat won't leave the sand, and the whole market's laughing at me!"
+                }
+              },
+              {
+                "voice": {
+                  "face": "papan",
+                  "text": "Citizens of Draj! They came back! Leave your stalls, and leave the stones at home!"
+                }
+              },
+              {"show": "Crowd"},
+              {"sound": 36},
+              {"message": "The stands fill again. Not everybody left the stones at home."}
+            ]
+          }
+        },
         {"when": {"unless": "Met Papan", "actions": [{"talk": "Papan"}]}}
       ]
     },
+    {"script": 2, "before": 1, "unless": {"fact": 138}, "actions": [{"show": "Crowd"}]},
     {"script": 4, "before": 1, "if": {"fact": 138}, "instead": true, "actions": [{"talk": "Papan"}]},
     {
       "script": 3,
@@ -145,6 +165,54 @@
       ]
     },
     {
+      "script": 3,
+      "before": 1854,
+      "if": {"fact": 138},
+      "instead": true,
+      "actions": [
+        {
+          "when": {
+            "if": "Braxat out",
+            "unless": ["Braxat gone", {"gone": "Braxat"}],
+            "actions": [
+              {
+                "when": {
+                  "ask": "This corridor leads down to the pens. Do you run from the fight?",
+                  "actions": [
+                    {"set": "Walked out"},
+                    {"sound": 36},
+                    {"message": "The crowd boos, and stones follow you into the corridor."},
+                    {"graze": 3},
+                    {
+                      "voice": {
+                        "face": "papan",
+                        "text": "Come back here! Two braxat are on my sand, and I can't put them back!"
+                      }
+                    },
+                    {"clear": "Crowd in"},
+                    {"hide": "Crowd"},
+                    {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                    {"move": [41, 113, 27]}
+                  ]
+                }
+              }
+            ],
+            "else": [
+              {
+                "when": {
+                  "ask": "This corridor leads down to the slave pens. Do you go on?",
+                  "actions": [
+                    {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
+                    {"move": [41, 113, 27]}
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
       "script": 137,
       "before": 3013,
       "if": {"fact": 138},
@@ -169,9 +237,8 @@
               {"set": "Braxat out"},
               {"sound": 37},
               {
-                "message": "The east door grinds up, and two braxat stoop to get under it. The people on the sand run for the stands."
+                "message": "The east door grinds up, and two braxat stoop to get under it. They cross the sand without hurrying."
               },
-              {"hide": "On the sand"},
               {"spawn": {"group": "Braxat", "at": [[35, 22], [37, 23]], "side": "foe"}},
               {"talk": "Braxat"}
             ],
@@ -189,13 +256,16 @@
                   "unless": ["Braxat gone", "Braxat beaten"],
                   "actions": [
                     {"set": "Braxat beaten"},
+                    {"clear": "Walked out"},
                     {"sound": 37},
                     {
                       "voice": {
                         "face": "papan",
                         "text": "They did it! Shout for them, Draj! Louder! You shout more than that over the price of an egg!"
                       }
-                    }
+                    },
+                    {"message": "The crowd throws money down to you."},
+                    {"scatter": [1385, 1386, 1387, 1385, 1386, 1386, 1385, 1387, 1386, 1385]}
                   ]
                 }
               }
@@ -221,13 +291,16 @@
             "unless": ["Braxat gone", "Braxat beaten"],
             "actions": [
               {"set": "Braxat beaten"},
+              {"clear": "Walked out"},
               {"sound": 37},
               {
                 "voice": {
                   "face": "papan",
                   "text": "They did it! Shout for them, Draj! Louder! You shout more than that over the price of an egg!"
                 }
-              }
+              },
+              {"message": "The crowd throws money down to you."},
+              {"scatter": [1385, 1386, 1387, 1385, 1386, 1386, 1385, 1387, 1386, 1385]}
             ]
           }
         }
@@ -313,11 +386,17 @@
               "message": "The announcer leans on her winch. The west door grinds up, and the two braxat stoop under it and are gone."
             },
             {"leave": "Braxat"},
-            {"voice": {"face": "papan", "text": "Don't boo me, Draj! I wanted a fight as much as you did!"}},
-            {"when": {"if": "Crowd in", "actions": [{"clear": "Crowd in"}, {"hide": "Crowd"}]}},
-            {"message": "The stands empty faster than they filled."},
-            {"message": "The party gains 3,000 experience points!"},
-            {"xp": 3000}
+            {"set": "Walked out"},
+            {"sound": 36},
+            {"message": "The crowd boos. Stones rattle off the announcer's box."},
+            {
+              "voice": {"face": "papan", "text": "Not me, Draj! I wanted a fight! Throw them at the ones who didn't!"}
+            },
+            {"graze": 3},
+            {
+              "message": "They do, until they run out of stones. Then the stands empty faster than they filled."
+            },
+            {"when": {"if": "Crowd in", "actions": [{"clear": "Crowd in"}, {"hide": "Crowd"}]}}
           ]
         },
         {
@@ -350,7 +429,16 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Those braxat never even looked back! I fed them for weeks, and I gave them clubs!",
+          "text": "They say you killed my braxat out on the road. I could have filled every seat for that!",
+          "if": ["Braxat gone", "Road beaten"],
+          "answers": [
+            {"text": "  What will you do now?", "next": "now-gone"},
+            {"text": "  Where's the old Announcer?", "next": "old-after"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I filled every seat for you, and you let the braxat walk! Now I shout, and nobody comes.",
           "if": "Braxat gone",
           "answers": [
             {"text": "  Where did they go?", "next": "where"},
@@ -363,7 +451,20 @@
           "text": "Did you hear that crowd? The whole box was shaking! I shouted as loud as I could, and I couldn't hear myself!",
           "if": "Braxat out",
           "unless": "Winners met",
-          "actions": [{"set": "Winners met"}, {"set": "Braxat beaten"}],
+          "actions": [
+            {"set": "Winners met"},
+            {
+              "when": {
+                "unless": "Braxat beaten",
+                "actions": [
+                  {"set": "Braxat beaten"},
+                  {"clear": "Walked out"},
+                  {"message": "The crowd throws money down to you."},
+                  {"scatter": [1385, 1386, 1387, 1385, 1386, 1386, 1385, 1387, 1386, 1385]}
+                ]
+              }
+            }
+          ],
           "answers": [
             {"text": "  What will you do now?", "next": "now"},
             {"text": "  Where's the old Announcer?", "next": "old-after"},
@@ -702,16 +803,9 @@
             {
               "say": "Citizens of Draj! Leave your stalls! Leave your soup! Two braxat will fight on the sand today!"
             },
-            {
-              "when": {
-                "unless": "Crowd in",
-                "actions": [{"set": "Crowd in"}, {"show": "Crowd"}, {"show": "On the sand"}]
-              }
-            },
+            {"when": {"unless": "Crowd in", "actions": [{"set": "Crowd in"}, {"show": "Crowd"}]}},
             {"sound": 36},
-            {
-              "message": "People pour in from the market. They fill the stands and press up against the bone fence."
-            },
+            {"message": "People pour in from the market. They fill the stands and lean over the rails."},
             {"anew": 2059},
             {"unblock": [30, 21]},
             {"unblock": [31, 21]},
@@ -734,7 +828,7 @@
           "id": "now-gone",
           "text": "Keep calling fights! I've got two rats down there who hate each other.",
           "answers": [
-            {"text": "  Where did they go?", "next": "where"},
+            {"text": "  Where did they go?", "next": "where", "unless": "Road beaten"},
             {"text": "  Where's the old Announcer?", "next": "old-after"},
             {"text": "Goodbye."}
           ]
@@ -750,7 +844,12 @@
           "answers": [
             {"text": "  We met him there. He ran away.", "next": "ran-after", "if": {"fact": 409}},
             {"text": "  What if he comes back?", "next": "back-after"},
-            {"text": "  Where did the braxat go?", "next": "where", "if": "Braxat gone"},
+            {
+              "text": "  Where did the braxat go?",
+              "next": "where",
+              "if": "Braxat gone",
+              "unless": "Road beaten"
+            },
             {"text": "  What will you do now?", "next": "now-gone", "if": "Braxat gone"},
             {"text": "  What will you do now?", "next": "now", "unless": "Braxat gone"},
             {"text": "Goodbye."}
@@ -761,7 +860,12 @@
           "text": "Then he's halfway to Raam by now! He only liked a fight from up here.",
           "answers": [
             {"text": "  What if he comes back?", "next": "back-after"},
-            {"text": "  Where did the braxat go?", "next": "where", "if": "Braxat gone"},
+            {
+              "text": "  Where did the braxat go?",
+              "next": "where",
+              "if": "Braxat gone",
+              "unless": "Road beaten"
+            },
             {"text": "  What will you do now?", "next": "now-gone", "if": "Braxat gone"},
             {"text": "  What will you do now?", "next": "now", "unless": "Braxat gone"},
             {"text": "Goodbye."}
@@ -771,7 +875,12 @@
           "id": "back-after",
           "text": "There's nothing left for him to announce but two rats. I'd pay to hear that!",
           "answers": [
-            {"text": "  Where did the braxat go?", "next": "where", "if": "Braxat gone"},
+            {
+              "text": "  Where did the braxat go?",
+              "next": "where",
+              "if": "Braxat gone",
+              "unless": "Road beaten"
+            },
             {"text": "  What will you do now?", "next": "now-gone", "if": "Braxat gone"},
             {"text": "  What will you do now?", "next": "now", "unless": "Braxat gone"},
             {"text": "Goodbye."}
@@ -805,21 +914,7 @@
     {"at": [408, 744, {"art": "grey-isles/crowd-south-2"}], "group": "Crowd"},
     {"at": [520, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"},
     {"at": [632, 744, {"art": "grey-isles/crowd-south-2"}], "group": "Crowd"},
-    {"at": [744, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"},
-    {"at": [408, 312, {"art": "grey-isles/crowd-fence-1"}], "group": "Crowd"},
-    {"at": [600, 312, {"art": "grey-isles/crowd-fence-2"}], "group": "Crowd"},
-    {"at": [354, 212, 304], "group": "On the sand", "onlooker": {"facing": "east", "cheers": true}},
-    {"at": [388, 221, 258], "group": "On the sand", "onlooker": {"facing": "east"}},
-    {"at": [364, 241, 118], "group": "On the sand", "onlooker": {"facing": "east"}},
-    {"at": [402, 250, 302], "group": "On the sand", "onlooker": {"facing": "east", "cheers": true}},
-    {"at": [353, 266, 301], "group": "On the sand", "onlooker": {"facing": "south"}},
-    {"at": [384, 274, 312], "group": "On the sand", "onlooker": {"facing": "east", "cheers": true}},
-    {"at": [627, 212, 3150], "group": "On the sand", "onlooker": {"facing": "west"}},
-    {"at": [596, 223, 305], "group": "On the sand", "onlooker": {"facing": "west", "cheers": true}},
-    {"at": [622, 245, 24], "group": "On the sand", "onlooker": {"facing": "west"}},
-    {"at": [582, 254, 20], "group": "On the sand", "onlooker": {"facing": "west"}},
-    {"at": [630, 272, 308], "group": "On the sand", "onlooker": {"facing": "west", "cheers": true}},
-    {"at": [589, 277, 95], "group": "On the sand", "onlooker": {"facing": "west", "cheers": true}}
+    {"at": [744, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"}
   ],
   "encounter": {"visit": "Papan roll", "every": true, "if": {"fact": 138}, "chance": 100, "group": "Papan"},
   "requires": [

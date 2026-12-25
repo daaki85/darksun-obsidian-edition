@@ -52,7 +52,7 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
 **The crowd** (GOG's DOSBox, a raised party after the war, by day)
 
 - **The call**: "Yes. Open the gate!", her call to the market, and with the narration the seats, the gallery, the bone fence and the sand by the side fences are
-  full. Every line fits its box. The dozen on the sand are the game's own townsfolk, with the shade the party has.
+  full. Every line fits its box. (The people at the fence and on the sand are gone since: "Nobody at the bone gate", below.)
 - **Out through the gate**: the braxat come with the fence crowd in view, and the talk's boxes leave it in view.
 - **The fight**, by Computer Control: 4 rounds, the crowd behind the fence throughout. Then Papan's win line as the party walks on.
 - **The sounds**, heard in DOSBox's recording by the game's own clips: 36 (the crowd) once with her call, 37 (the cheer) once as the east door goes up and
@@ -76,16 +76,31 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
   by itself there) and came back. The crowd was still in, the second braxat waited at the bone fence, the fight went on when the party stepped
   on the sand, and the win line came as after an unbroken fight.
 
+**Nobody at the bone gate, the first fights, the coins, and walking out** (the same day, GOG's DOSBox)
+
+- **The first fights** (`pens-after-arena`, an old save from the pens): the crowd in the stands and the gallery as the party comes up, the old
+  Announcer whole in his box. A bout (Renegades and Silt Runners) played to its end by Computer Control: his lines, the jeers and "Yell
+  something back?" as ever. Down to the pens and up again: the crowd is still there. No money was thrown in that bout.
+- **After the war**: the stands empty, Papan's call, the crowd in the stands and the gallery, nobody at the bone gate or on the sand.
+- **The win**: 4 rounds. Her shout, "The crowd throws money down to you.", and ten heaps of coins on the sand. One picked up with the look pointer
+  goes into the pack as an item, like the game's own.
+- **Letting them go**: boos, Papan furious, stones. Hit points 1 to 1, 3 to 3, 4 to 2 and 93 to 90. No experience points, and the stands empty.
+- **Running in the middle of the fight** (the party put near the box, Finster walked into the corridor): the question, the boos, Papan's "Come back
+  here!", 2 or 3 hit points from each, and the pens. The game's fight box stays up there until that member's turn ends, then the fight is over.
+- **Back in the arena** (`startat.py 0x2A 30 12`): Papan's two shouts, "The stands fill again", the crowd in, and the fight on again at the gate.
+- **An old save in the arena** (`arena-celgor-user`, the game's own autosave of an arrival): the crowd and the old Announcer are there once it has loaded.
 **Learned**
 
+- **Two maps' hooks before the same command**: the later map's runs first, and an `instead` there shuts the other out. The market's own question at the
+  corridor (GPL 3 at 1854) hid the arena's. Both are in the arena's layout now, and a test counts them.
+- Narration after a `voice` in a hook came under the speaker's portrait ("The stands fill again" with Papan's face). `voice` gives the emblem back now.
+- `walkto.py` finds no path through the bone gate to the first bout. `teleport.py 504 376 344 280` and a click on (144, 145) start it.
 - `whereis.py` doesn't list Papan: she is a picture that speaks. Look with `pointer.py look` and `camera.py 330 0`; with the walk pointer up
   the view doesn't follow the camera.
 - The kits decide who may use an item, so test one with a party that has plain classes: `canuse.py` says who.
 - `DS_WIDE=0` for these scripts on Recompiled. Without it the talk's box took no click and the game looked frozen.
 - Raising war-won-C does nothing: it stands at the experience limit.
 - A dead body's items open with the look pointer from a few squares away.
-- The Loader builds the arena from the working copy, whose people already carry the Loader's gear pictures: a townsman made into an onlooker held a sword
-  until the picture was taken from the game's own figure (`npcgear.stock_figure`). A look with the plain files alone doesn't show it.
 - A picture drawn after a strip covers it: the box's picture has the two dragon's heads beside it and cut the gallery's first person to a barrel.
 - An animation's first strike step is an arm up. The second already swings.
 - A view moved with `camera.py` leaves parts of the screen as they were. For a picture with every edge whole, move it on with `scroll.py`

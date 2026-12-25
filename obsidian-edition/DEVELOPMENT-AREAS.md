@@ -388,6 +388,7 @@ part has its own number in `sl-numbers.json` ("scenery chief-hut from 98 90": th
   A part called from another script that ends with 15h leaves its caller unfinished, silently. When the stock
   script has no room for such a scene (11,376 bytes is the engine's limit, and the Loader's own patches fill the arena's
   GPL 2 to 11,302), it goes in a script of its own.
+  Two hooks before the same command run newest map first, and an `instead` in that one shuts the other out: put both in one hook.
 * `{"spawn":{"group":"War band","at":[[87,20],[88,21]],"side":"ally"}}` creates
   a group's custom figures on the map the party is on, with 25h, one square
   each, and sets their side (22h 18). `{"send":{"group":"War band","to":[10,85,22]}}`
@@ -1277,6 +1278,8 @@ a way out when all answers are conditional.
 | `say Who goes there?` | The creature's own words outside its talk, under its portrait. Only in a creature's scripts. |
 | `voice tectuktitlay Visitors! Come in.` | Someone who isn't on the map speaks, under a face of ours (`isles.FACES`) or the game's, by its number: `voice 32`. In JSON `{"voice":{"face":"tectuktitlay","text":"..."}}`. |
 | `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
+| `graze 3` | `hurt` that nobody falls to: whoever has no more than 3 hit points left is missed (the stones in Draj's arena). |
+| `scatter 1385, 1386` | Set each of these items down within five squares of the party's leader, for anyone to pick up, as the arena's crowd throws its money (SL GPL 2 at 1EDh). Up to 20. Name one as often as there are of it. Use it in the open, away from the map's edge. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
 | `talk Judge` | Open the talk of somebody else: the first of that group who has one. In a search (right after a `spawn` has brought them in), in a walked-on trigger, or in a `hooks` entry in place of one of the game's own talks. The last instruction too. |
 | `anew 2059` | One of the game's own things on this map, by its object, stands as the map first had it, whatever was done to it since: the arena's gate, open again. Played in Shattered Lands only so far. |
@@ -1444,19 +1447,11 @@ the map until a script says `show` with the group's name, and `hide` sends the w
 each down on its own square and 5Eh takes it off).
 
 ```json
-{"at": [168, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"},
-{"at": [402, 253, 305], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}}
+{"at": [168, 40, {"art": "grey-isles/crowd-2"}], "group": "Crowd"}
 ```
 
-- The first is a strip of our own people ([the crowd's pictures](art/grey-isles/README.md#the-crowd-in-drajs-arena)).
-- The second is an `onlooker` (`onlookers.py`): one of the game's own creatures, here a townswoman, as a picture. The Loader makes it as it
-  builds the map, from the player's files: the frame she stands in by her own animation script, facing `north`, `east`, `south` or `west`,
-  with the shade her outline throws on the floor at that spot, as the Loader's figure shadows fall. Nothing of hers is in the mod.
-  With `cheers` she throws an arm up now and then, the first step of her blow. She is drawn as the game has her, without
-  what the Loader's [gear pictures](DEVELOPMENT-CONTENT.md#the-games-peoples-gear) put in her hands. Choose somebody whose own pictures
-  hold no weapon either.
-- The game sets a thing down in the middle of a square. An onlooker keeps the place the layout gives, to the pixel, through its picture's
-  anchor. A strip of ours goes on a middle (8 past a multiple of 16).
+- It is a strip of our own people ([the crowd's pictures](art/grey-isles/README.md#the-crowd-in-drajs-arena)). The game sets a thing down in
+  the middle of a square, so put it on one (8 past a multiple of 16).
 - They block no square and nobody can speak to them. A shut square, as a seat is, is opened for as long as it takes to set one down.
   Keep them off the ways people walk. **Check area** asks for no path to them.
 - Keep whether they are in with a flag of your own beside each `show` and `hide`, and send them home on a later visit: a map
