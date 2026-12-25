@@ -129,6 +129,11 @@ class Road(unittest.TestCase):
         self.assertEqual(walk["actions"][-1], {"when": {"if": ["Bearer dead", "Mate dead"], "actions": done}})
         self.assertEqual([w["when"]["if"] for w in walk["actions"][:2]], [{"gone": "Bearer"}, {"gone": "Mate"}])
 
+    def test_nobody_names_the_caravan_first(self):
+        """The party may not have heard of it: what it sees by the well is a wagon spoke."""
+        for _, line, replies in screens(BEARER, (GONE, OUT)):
+            self.assertNotIn("caravan", json.dumps(replies), line["text"])
+
     def test_the_talk(self):
         """Every road ends in the fight, or in leaving them there for another day."""
         ends = {}
