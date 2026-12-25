@@ -6024,7 +6024,7 @@
           ]
         },
         {
-          "text": "You're the ones who ran! Come and stand by the yellow vat. You'll match.",
+          "text": "Look, the runners! Come and stand by the yellow vat. You'll match.",
           "if": ["Walked out"],
           "unless": "Dyer mocked",
           "actions": [{"set": "Dyer mocked"}],
@@ -6228,7 +6228,7 @@
           ]
         },
         {
-          "text": "Those two are dead? Then it's the old price again. And my best work's back out of the chest. Look!",
+          "text": "The braxat are dead? Then it's the old price again. And my best work's back out of the chest. Look!",
           "if": "Dear told",
           "actions": [{"clear": "Dear told"}],
           "answers": [
@@ -6446,7 +6446,7 @@
       "caught": {"actions": [{"say": "The belts are for sale. My purse isn't! Thief!"}]},
       "talk": [
         {
-          "text": "You killed those two! You get the old price again, and you can feel the best cloth, too.",
+          "text": "You killed those braxat! You get the old price again, and you can feel the best cloth, too.",
           "if": "Dear told",
           "actions": [{"clear": "Dear told"}],
           "answers": [
@@ -6489,7 +6489,7 @@
         },
         {
           "id": "eaten",
-          "text": "They found it by the stone well in the fields. They left the kanks. They ate the drivers, and four good cloaks with them!",
+          "text": "The braxat found it by the stone well in the fields. They left the kanks. They ate the drivers, and four good cloaks with them!",
           "actions": [{"set": "Caravan told"}],
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
@@ -7511,7 +7511,7 @@
       "face": "potter",
       "talk": [
         {
-          "text": "Papan sold her egg cart to feed those two, and you gave them away! I can't even give away a pot.",
+          "text": "Papan sold her egg cart to feed those braxat, and you gave them away! I can't even give away a pot.",
           "if": ["Walked out", "Braxat gone"],
           "unless": "Potter mocked",
           "actions": [{"set": "Potter mocked"}],
@@ -9739,7 +9739,7 @@
           ]
         },
         {
-          "text": "Two braxat came past my door, and all I had was a chisel! You let them out, so you pay a fifth more. My best work stays in the chest.",
+          "text": "Two braxat came past my door, and all I had was a chisel! You let them out, so you pay more. My best work stays in the chest.",
           "if": "Braxat gone",
           "actions": [{"set": "Dear told"}],
           "answers": [
@@ -9750,7 +9750,7 @@
           ]
         },
         {
-          "text": "I've seen obsidian last longer than you did in the arena! You pay a fifth more, and my best work stays in the chest.",
+          "text": "I've seen obsidian last longer than you did in the arena! My prices are up for you, and my best work stays in the chest.",
           "actions": [{"set": "Dear told"}],
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
@@ -9877,7 +9877,7 @@
       "caught": {"actions": [{"say": "Keep your hands on the fruit, not on me! Thief!"}]},
       "talk": [
         {
-          "text": "One of your braxat leaned over my stall and sniffed me, not the fruit! It's all a fifth dearer for you.",
+          "text": "One of your braxat leaned over my stall and sniffed me, not the fruit! You pay extra for that.",
           "if": "Braxat gone",
           "actions": [{"set": "Dear told"}],
           "answers": [
@@ -9889,7 +9889,7 @@
           ]
         },
         {
-          "text": "It's a fifth more for you. Go on, run away from that, too!",
+          "text": "The price just went up. Go on, run away from that, too!",
           "actions": [{"set": "Dear told"}],
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
@@ -10004,7 +10004,7 @@
         },
         {
           "id": "eaten",
-          "text": "They found it by the stone well in the fields. They left the kanks. They ate the drivers, and four good cloaks with them!",
+          "text": "The braxat found it by the stone well in the fields. They left the kanks. They ate the drivers, and four good cloaks with them!",
           "actions": [{"set": "Caravan told"}],
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},

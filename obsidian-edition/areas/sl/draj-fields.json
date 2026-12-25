@@ -43,12 +43,12 @@
     "draj-arena.json"
   ],
   "flags": {
-    "Road met": {"number": 222, "bit": 0},
-    "Road beaten": {"number": 222, "bit": 1},
-    "Bearer roll": {"number": 222, "bit": 2},
-    "Mate roll": {"number": 222, "bit": 3},
-    "Bearer dead": {"number": 222, "bit": 4},
-    "Mate dead": {"number": 222, "bit": 5}
+    "Road met": {"number": 222, "bit": 2},
+    "Road beaten": {"number": 222, "bit": 3},
+    "Bearer roll": {"number": 222, "bit": 4},
+    "Mate roll": {"number": 222, "bit": 5},
+    "Bearer dead": {"number": 222, "bit": 6},
+    "Mate dead": {"number": 222, "bit": 7}
   },
   "items": {
     "braxat-shield": {
@@ -148,7 +148,12 @@
         ]
       },
       "attacked": {"actions": [{"fight": ["self", "Mate"]}]},
-      "caught": {"actions": [{"say": "There is a driver's hand in there already. Do you want yours beside it?"}]},
+      "caught": {
+        "actions": [
+          {"say": "There is a driver's hand in there already. Do you want yours beside it?"},
+          {"fight": ["self", "Mate"]}
+        ]
+      },
       "killed": {
         "actions": [
           {"set": "Bearer dead"},
@@ -165,7 +170,9 @@
       "loot": [{"item": "spiked-club"}, 1500, 1503],
       "sight": {"range": 5, "if": "Bearer dead", "actions": [{"fight": "self"}]},
       "attacked": {"actions": [{"fight": ["self", "Bearer"]}]},
-      "caught": {"actions": [{"say": "You want my stones? I will take that arm for them."}]},
+      "caught": {
+        "actions": [{"say": "You want my stones? I will take that arm for them."}, {"fight": ["self", "Bearer"]}]
+      },
       "killed": {
         "actions": [
           {"set": "Mate dead"},

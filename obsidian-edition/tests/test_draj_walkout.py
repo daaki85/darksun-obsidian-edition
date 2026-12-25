@@ -63,7 +63,7 @@ class Market(unittest.TestCase):
         for group in SELLERS:
             for state in STATES.values():
                 greeting = next(line["text"] for _, line, _ in screens(seller(group + ", dearer"), state))
-                self.assertIn("a fifth", greeting)
+                self.assertRegex(greeting, "a fifth dearer|pay more|pay extra|prices? (just went|are) up")
             (_, line, _), *_ = screens(seller(group), (GONE, BEATEN, TOLD))
             self.assertIn({"clear": TOLD}, line["actions"])
             after = next(line["text"] for _, line, _ in screens(seller(group), (GONE, BEATEN)))

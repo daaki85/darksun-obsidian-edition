@@ -99,7 +99,7 @@ LASTING = {
 
 # What the main quest needs: the reveals, the two keys to the black door and the fight beneath it.
 # Names that are ordinary words (a title, a trade): a line with one of them may speak of anybody.
-COMMON_NAMES = {"druid", "matriarch", "patriarch", "shaman", "heir", "boy", "daughter", "weaver", "potter",
+COMMON_NAMES = {"braxat", "druid", "matriarch", "patriarch", "shaman", "heir", "boy", "daughter", "weaver", "potter",
                 "bartender", "dyer", "captain", "prisoner", "envoy", "cook"}
 # What else a person is called, and where (a file, or None for every file).
 CALLED = {

@@ -115,6 +115,10 @@ Releases, newest first (2.20.0 and older in the archive):
   stopped ("Null pointer assignment"; scenery of ours a hundred pixels wide is enough). `pic_window`, a patch of the game's code; the helpers are unchanged.
 - **New**: the braxat's acid breath, the first of its kind in the game (`acidbreath.py`: a free monster kind and a free power of the
   game's own tables; the helpers are unchanged, so no new entry lists).
+- **New**: walking out of that fight has a price (`areas/sl/draj-market.json`, `draj-fields.json`). The market mocks the party, and its three
+  merchants ask a fifth more and keep their magic wares back until both braxat are dead. Let go, the two eat the drivers of a
+  caravan and wait by the stone well in the fields: the same fight, experience and shield, with a quest of its own in the Journal.
+- **New**: a layout's item can be another map's (`"of": 42`: `areaitems.py`), one object whichever map gives it.
 - **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan.
 - **Balance**: 150 hit points each and two blows a round, more than the book's braxat, as the game's Animated Statue has.
 

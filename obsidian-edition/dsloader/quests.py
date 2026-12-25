@@ -338,7 +338,7 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("draj-well", "The braxat by the well", DRAJ,
           "The two braxat by the stone well are dead.",
           "The two braxat ate the drivers of a caravan by the stone well in the fields of Draj.",
-          given=(B(221, 6), B(222, 0)), done=(B(222, 1),), ours=True),
+          given=(B(221, 6), B(222, 2)), done=(B(222, 3),), ours=True),
     # ---- the Grey Isles (areas/sl: tests/test_quests.py names the bits) ----
     Quest("isles-raiders", "Raiders at the docks", ISLES,
           "The raiders were driven off House Tsalaxa's docks.",

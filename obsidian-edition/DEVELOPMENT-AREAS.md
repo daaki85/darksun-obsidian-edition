@@ -575,6 +575,9 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   `if has @skimmer-key` in the other. A search with just this condition
   can set `pick` to the failure message. The alternate Open Locks
   route calls the same once-only reward routine as the key.
+* A plain item of another map's can be in this one's `loot` too: define it with the same key and
+  words and `"of":42`, the other map's number. Both maps then give the one object, whichever is
+  built first. Draj's braxat carry their shield so in the arena or out in the fields. Name the other map in `requires`.
 * `"flag":"Tomb opened"` on a search marks the find with that flag, which can be
   a bit, instead of a whole saved number of its own. `"closed":"The stand is
   empty."` shows when its tests fail and after the find; `"empty":"..."` gives the time after the
@@ -1335,7 +1338,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | A `use` | `if` and `unless`, `actions`, `flag`, `closed`, `empty`, `trap`, `pick`, `skill_xp`, `key_xp`, and `again` (`{"actions":[...]}`): what every later search does once the find is made, in place of the closed line. It can't stand beside `empty` or in a `switch` or `door`. It gives no items and does nothing during a fight. JSON only: the editor keeps it when the search is edited. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
-| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for [one of the Loader's own Shattered Lands types](#the-loaders-own-item-types): `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword`, `bone helm`, `cloak of protection` or `moonlight`. |
+| An entry in `items` | `base`, `name` (15 characters in Wake, 24 in Shattered Lands), `edit`, `icon`, `worn`, `quest`, `shared`, `of`, `weight`, `material`, `slot`, `dice`, `sides`, `damage`, `classes`, `ac`, `value`, `charges`, `bonus`, `power` (the spell's number plus one), and `type` for [one of the Loader's own Shattered Lands types](#the-loaders-own-item-types): `javelin`, `bone short sword`, `obsidian short sword`, `metal short sword`, `bone helm`, `cloak of protection` or `moonlight`. |
 
 ### Creatures that see, are attacked, catch a thief or are killed
 
