@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
+
+- **New**: click a place the party has been to on the world map, then Travel, and the party goes there by the roads it knows. The
+  hours of every stretch pass, each area's random foes may come and stop the trip when they are close enough to see the party, and one line in
+  the combat log gives the whole time. The bar says why when a place can't be reached (`travel.py`; Codex's own list of the story's
+  holds, #1631, added five).
+- **Fixed** (Shattered Lands): the walk from the Messenger Route to the ssurran camp no longer marks Hototo's band as met, so Dagger still
+  comes for the drugged slave.
+- **Dev**: `SAVE_REQ` in both helpers also runs a script of the Loader's by its number (6 and up; DSCLOG.EXE, DSCLOG2.EXE).
+
 **A caught thief can talk the way out** (both games, branch `claude/thief-fast-talk`)
 
 - **New**: a thief caught picking a pocket comes up with an excuse and rolls *The Complete Thief's Handbook*'s fast-talking (p. 17): a d20
@@ -66,6 +76,11 @@ Releases, newest first (2.20.0 and older in the archive):
   The Trustee can be talked round too, in his own talk ([fast-talking](obsidian-edition/PLAYER-GUIDE.md#fast-talking), `fasttalk.py`).
 - **New**: Swashbucklers and Shadowblades are better at it. Ghetto Fighters are worse with those who keep the law, Wayfinders with
   other dwarves, Poisoners with all but halflings.
+
+**The Journal keeps a speaker's name with the words** (both games, branch `claude/journal-speaker-names`, issue #1641)
+
+- **Fixed**: in a talk of several people, a name could stand at the foot of a page and its words at the top of the next, under the first
+  speaker's name. A name now goes over with its words, and stands again over words that go on from the page before.
 
 **Buttons that light up on the mod's own pages** (branch `claude/page-button-looks`, Daaki's ask; with Recompiled's half, same branch name)
 

@@ -41,7 +41,7 @@ can't be turned off, even by an older settings file that has it unticked.
   [the City of Draj](#the-city-of-draj)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
-- [Day and night](#day-and-night), [travel time and waiting](#travel-time-and-waiting), [the Merchants' Calendar](#the-merchants-calendar)
+- [Day and night](#day-and-night), [travel time and waiting](#travel-time-and-waiting), [travel by the world map](#travel-by-the-world-map), [the Merchants' Calendar](#the-merchants-calendar)
 - [Picture and music](#picture-and-music)
 - [Dark Sun Recompiled](#dark-sun-recompiled)
 - [Wake of the Ravager](#wake-of-the-ravager)
@@ -676,6 +676,14 @@ A fire ring asks whether to **rest for eight hours** or to **wait**: one, two or
 dawn. A wait of eight hours or more counts as a rest; a shorter one heals nobody and brings no spell back. Always on. More: [travel and
 waiting](PLAYING-WITH-THE-MOD.md#travel-and-waiting), [resting](MAGIC.md#resting). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#travel-time-and-waiting). **Both games.**
+
+## Travel by the world map
+
+On the game menu's **World map**, click a place the party has been to and choose **Travel**: the party goes there by the roads
+it knows, the clock moves by the hours of the walk, and random foes close enough to see it stop it on the way. From open
+ground only, and not in a fight or while the story holds the party. **Always on.** More: [travel by the world
+map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#travel-by-the-world-map). **Both games.**
 
 ## The Merchants' Calendar
 
