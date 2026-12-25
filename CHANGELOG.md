@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**An optional fight in the cursed ruins' tomb** (Shattered Lands, branch `claude/ruins-meorty`)
+
+- **New**: the tomb that holds the helm for the Druid's quest can be searched again. There is a warning on the lid, a question before anything is
+  touched and a talk before the fight, and there is a way out without one. No quest needs it. The foes are from
+  *Terrors Beyond Tyr*, with figures of their own ([the judge in the tomb](obsidian-edition/PEOPLE.md#the-judge-in-the-tomb), spoilers).
+- **New**: a magic staff, **Last Word**, a gold collar worth a fortune, and a Journal quest that starts there.
+- **Dev**: for layouts, a `use` takes `again`, what every later search does once its find is made, and `talk Group` opens the talk of
+  somebody a search has just brought in.
+
 **The ADD list shows who you are adding** (both games, branch `claude/add-list-card`)
 
 - **New**: VIEW CHARACTER's ADD listed names alone, so two characters of one name looked the same. A card beside the

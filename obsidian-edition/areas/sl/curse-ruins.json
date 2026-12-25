@@ -5682,12 +5682,12 @@
     [null,[608,512,0,0,{"art":"grey-isles/meorty","base":114,"stats":{"name":"Meorty"}}]],
     [null,[528,592,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
     [null,[656,592,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
-    [null,[576,656,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
-    [null,[592,656,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
     [null,[656,544,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
     [null,[560,528,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
-    [null,[576,672,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
-    [null,[592,672,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]]
+    [null,[560,608,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[624,608,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[544,672,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[624,672,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]]
   ],
   "grid": [
     [0,0,64], [1,0,64], [2,0,64], [3,0,64], [4,0,64], [5,0,64], [6,0,64], [7,0,64], [8,0,64], [9,0,64],
@@ -7325,7 +7325,7 @@
         "closed": "The tomb is empty now, except for the small man.",
         "actions": [
           {
-            "message": "The lid grinds aside. A small man lies curled around a metal helm, on top of somebody else's body."
+            "message": "The lid grinds aside. A small man lies curled around a metal helm. There's another body under him."
           },
           {"give": {"item": "plain-helm"}},
           {"toggle": [37, 35]},
@@ -7360,18 +7360,15 @@
                           "when": {
                             "if": "Judge spared",
                             "actions": [
-                              {"message": "The judge lies still, with both hands closed on the staff."},
+                              {"message": "The judge lies still, holding the staff."},
                               {
                                 "when": {
                                   "ask": "Take the staff, after what you were told?",
                                   "actions": [
-                                    {"message": "You pull on the staff. The dead hands pull back!"},
+                                    {"message": "You pull on the staff, and the green eyes open at once!"},
                                     {"set": "Judge woken"},
                                     {"sound": 92},
                                     {"spawn": {"group": "Judge", "at": [[38, 32]], "side": "ally"}},
-                                    {
-                                      "message": "Two green lights open in the wrapped face. The mouth stays shut, but a voice fills your heads."
-                                    },
                                     {"talk": "Judge"}
                                   ],
                                   "else": [{"message": "You leave the staff where it is."}]
@@ -7381,7 +7378,7 @@
                             "else": [
                               {"set": "Judge seen"},
                               {
-                                "message": "Under the small man lies someone tall, wrapped in rotten cloth. There's gold around the neck. Both hands are closed on a wooden staff."
+                                "message": "Under the small man lies someone tall, wrapped in rotten cloth. Both hands are closed on a wooden staff."
                               },
                               {
                                 "message": "A picture is cut into the lid. A judge with this same staff stands over a thief who has no hands. The small man has none either."
@@ -7395,7 +7392,7 @@
                                     {"sound": 92},
                                     {"spawn": {"group": "Judge", "at": [[38, 32]], "side": "ally"}},
                                     {
-                                      "message": "Two green lights open in the wrapped face. The mouth stays shut, but a voice fills your heads."
+                                      "message": "The body climbs out of the tomb, staff and all. Green eyes light up above a gold collar, and a voice fills your heads."
                                     },
                                     {"talk": "Judge"}
                                   ],
@@ -7979,25 +7976,26 @@
       "loot": [{"item": "last-word"}, {"item": "judges-collar"}],
       "talk": [
         {
-          "text": "You ran, and I still have my staff. Now we finish.",
+          "text": "You ran out of my court. That is a crime, too.",
           "if": "Judge fought",
           "actions": [{"fight": ["self", "Court guards"]}]
         },
         {
-          "text": "I told you not to touch my staff again. Up, all of you! The court needs its guards!",
+          "text": "I told you not to touch my staff again. Guards, get up and take their hands.",
           "if": "Judge spared",
           "unless": "Judge fought",
           "actions": [
             {"set": "Judge fought"},
+            {"clear": "Judge spared"},
             {
               "spawn": {
                 "group": "Court guards",
-                "at": [[33, 37], [41, 37], [36, 41], [37, 41], [41, 34], [35, 33], [36, 42], [37, 42]],
+                "at": [[33, 37], [41, 37], [41, 34], [35, 33], [35, 38], [39, 38], [34, 42], [39, 42]],
                 "side": "foe"
               }
             },
             {"sound": 103},
-            {"message": "Dead hands push up through the paving!"},
+            {"message": "The paving cracks, and the dead guards climb out!"},
             {"fight": ["self", "Court guards"]}
           ]
         },
@@ -8007,8 +8005,8 @@
           "answers": [
             {"text": "  Who are you?", "next": "who"},
             {"text": "  We thought you were dead!", "next": "dead"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
@@ -8016,10 +8014,10 @@
           "text": "I am the judge of this city. They buried me with my staff, so that I could go on working.",
           "answers": [
             {"text": "  There's no city left.", "next": "city"},
-            {"text": "  What do you want from us?", "next": "crime"},
-            {"text": "  Who's the small man in there with you?", "next": "man"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  What did we do wrong?", "next": "crime"},
+            {"text": "  Who's the small man in your tomb?", "next": "man"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
@@ -8027,9 +8025,9 @@
           "text": "I am. That does not end my work.",
           "answers": [
             {"text": "  What work?", "next": "who"},
-            {"text": "  Who's the small man in there with you?", "next": "man"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  Who's the small man in your tomb?", "next": "man"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
@@ -8038,9 +8036,9 @@
           "answers": [
             {"text": "  We're telling you. You can stop now.", "next": "stop"},
             {"text": "  What was it like here?", "next": "was"},
-            {"text": "  What do you want from us?", "next": "crime"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  What did we do wrong?", "next": "crime"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
@@ -8048,36 +8046,36 @@
           "text": "You say that with your hand on my staff.",
           "answers": [
             {"text": "  What was it like here?", "next": "was"},
-            {"text": "  What do you want from us?", "next": "crime"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  What did we do wrong?", "next": "crime"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
           "id": "was",
           "text": "A river ran at the end of this street. Pear trees stood along it, and I fined people for picking the pears.",
           "answers": [
-            {"text": "  What do you want from us?", "next": "crime"},
-            {"text": "  Who's the small man in there with you?", "next": "man"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  What did we do wrong?", "next": "crime"},
+            {"text": "  Who's the small man in your tomb?", "next": "man"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
           "id": "crime",
-          "text": "First, I want my staff back. Nobody in this city takes from the dead.",
+          "text": "You tried to rob the dead. The law forbids it.",
           "answers": [
             {"text": "  We didn't know about your law.", "next": "unknown"},
-            {"text": "  Have we broken any others?", "next": "sword", "if": "Old grave"},
+            {"text": "  Have we broken any other laws?", "next": "sword", "if": "Old grave"},
             {
-              "text": "  Have we broken any others?",
+              "text": "  Have we broken any other laws?",
               "next": "coal",
               "if": "Fire taken",
               "unless": "Old grave"
             },
-            {"text": "  What happens to thieves here?", "next": "sentence"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  What's the punishment?", "next": "sentence"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
@@ -8085,38 +8083,46 @@
           "text": "The small man said the same.",
           "answers": [
             {"text": "  What did you do to him?", "next": "hands"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  Have we broken any other laws?", "next": "sword", "if": "Old grave"},
+            {
+              "text": "  Have we broken any other laws?",
+              "next": "coal",
+              "if": "Fire taken",
+              "unless": "Old grave"
+            },
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
           "id": "man",
-          "text": "He climbed in here to hide, and he had that helm with him. I let him stay. Then he reached for my staff.",
+          "text": "A thief. He climbed in here to hide with that helm, and I let him stay. Then he reached for my staff.",
           "answers": [
             {"text": "  What did you do to him?", "next": "hands"},
-            {"text": "  We took his helm.", "next": "helm"},
-            {"text": "  What do you want from us?", "next": "crime"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  Can we keep his helm?", "next": "helm"},
+            {"text": "  What did we do wrong?", "next": "crime"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
           "id": "hands",
           "text": "I took his hands. That is the law for thieves.",
           "answers": [
-            {"text": "  We took his helm.", "next": "helm"},
-            {"text": "  What do you want from us?", "next": "crime"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  Can we keep his helm?", "next": "helm"},
+            {"text": "  Will you take our hands, too?", "next": "sentence"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
           "id": "helm",
-          "text": "It was his, not mine. You may keep the helm.",
+          "text": "It was never his. Take it to its owner.",
           "answers": [
-            {"text": "  What do you want from us?", "next": "crime"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  What did we do wrong?", "next": "crime"},
+            {"text": "  Will you take our hands, too?", "next": "sentence"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
@@ -8125,9 +8131,9 @@
           "answers": [
             {"text": "  The wind dug him up, not us.", "next": "wind"},
             {"text": "  Is that all?", "next": "coal", "if": "Fire taken"},
-            {"text": "  What happens to thieves here?", "next": "sentence"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  What's the punishment?", "next": "sentence"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
@@ -8135,45 +8141,45 @@
           "text": "Then you could have covered him again.",
           "answers": [
             {"text": "  Is that all?", "next": "coal", "if": "Fire taken"},
-            {"text": "  What happens to thieves here?", "next": "sentence"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  What's the punishment?", "next": "sentence"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
           "id": "coal",
-          "text": "You carried a live coal through the streets. The roofs are wood, so fire stays at home.",
+          "text": "You also carried a live coal through the streets. One spark, and all the roofs burn.",
           "answers": [
             {"text": "  There aren't any roofs!", "next": "roofs"},
-            {"text": "  What happens to thieves here?", "next": "sentence"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  What's the punishment?", "next": "sentence"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
           "id": "roofs",
           "text": "There were when we made the law.",
           "answers": [
-            {"text": "  What happens to thieves here?", "next": "sentence"},
-            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
-            {"text": "  It's ours now!", "next": "fight"}
+            {"text": "  What's the punishment?", "next": "sentence"},
+            {"text": "  The staff is ours now!", "next": "fight"},
+            {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
           ]
         },
         {
           "id": "sentence",
-          "text": "A thief loses both hands. If you give the staff back, it is ten blows each. Then you leave my court.",
+          "text": "A thief loses both hands. If he gives back what he took, it is ten blows. Then he may leave.",
           "answers": [
-            {"text": "  We'll take the ten blows.", "next": "blows"},
             {"text": "  Did the small man get a choice?", "next": "choice"},
-            {"text": "  You're not touching us!", "next": "fight"}
+            {"text": "  You're not touching us!", "next": "fight"},
+            {"text": "  We'll take ten blows each.", "next": "blows"}
           ]
         },
         {
           "id": "choice",
           "text": "He did. He would not let go of the staff.",
           "answers": [
-            {"text": "  We'll take the ten blows.", "next": "blows"},
-            {"text": "  You're not touching us!", "next": "fight"}
+            {"text": "  You're not touching us!", "next": "fight"},
+            {"text": "  We'll take ten blows each.", "next": "blows"}
           ]
         },
         {
@@ -8181,38 +8187,53 @@
           "text": "Stand still.",
           "actions": [
             {
-              "message": "The staff comes down on each of you, ten times. It feels like being hit with a wall."
+              "message": "The staff comes down ten times on each of you. The voice in your heads counts every blow."
             },
             {"hurt": 10},
             {"hurt": 10},
             {"hurt": 10},
-            {"say": "Now go. If you touch my staff again, I will not ask you anything."},
+            {"say": "Now go. If you touch my staff again, I will take your hands."},
             {"set": "Judge spared"},
             {"clear": "Judge woken"},
             {"leave": true},
-            {"message": "The judge lies down in the tomb and closes both hands on the staff."}
+            {"message": "The judge lies down in the tomb again, and the green eyes go dark."}
           ]
         },
         {
           "id": "fight",
-          "text": "Then you are thieves. Up, all of you! The court needs its guards!",
+          "text": "Then you will lose your hands. Guards, get up! The court needs you!",
           "actions": [
             {"set": "Judge fought"},
             {
               "spawn": {
                 "group": "Court guards",
-                "at": [[33, 37], [41, 37], [36, 41], [37, 41], [41, 34], [35, 33], [36, 42], [37, 42]],
+                "at": [[33, 37], [41, 37], [41, 34], [35, 33], [35, 38], [39, 38], [34, 42], [39, 42]],
                 "side": "foe"
               }
             },
             {"sound": 103},
-            {"message": "Dead hands push up through the paving!"},
+            {"message": "The paving cracks, and the dead guards climb out!"},
             {"fight": ["self", "Court guards"]}
           ]
         }
       ],
       "sight": {"range": 6, "if": "Judge fought", "actions": [{"talk": true}]},
-      "attacked": {"unless": "Judge fought", "actions": [{"set": "Judge fought"}, {"fight": ["self", "Court guards"]}]},
+      "attacked": {
+        "unless": "Judge fought",
+        "actions": [
+          {"set": "Judge fought"},
+          {
+            "spawn": {
+              "group": "Court guards",
+              "at": [[33, 37], [41, 37], [41, 34], [35, 33], [35, 38], [39, 38], [34, 42], [39, 42]],
+              "side": "foe"
+            }
+          },
+          {"sound": 103},
+          {"message": "The paving cracks, and the dead guards climb out!"},
+          {"fight": ["self", "Court guards"]}
+        ]
+      },
       "killed": {"actions": [{"set": "Judge dead"}]}
     },
     {
@@ -8222,16 +8243,6 @@
     },
     {
       "at": [656, 592, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
-      "mood": "peaceful",
-      "group": "Court guards"
-    },
-    {
-      "at": [576, 656, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
-      "mood": "peaceful",
-      "group": "Court guards"
-    },
-    {
-      "at": [592, 656, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
       "group": "Court guards"
     },
@@ -8246,12 +8257,22 @@
       "group": "Court guards"
     },
     {
-      "at": [576, 672, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "at": [560, 608, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
       "group": "Court guards"
     },
     {
-      "at": [592, 672, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "at": [624, 608, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "mood": "peaceful",
+      "group": "Court guards"
+    },
+    {
+      "at": [544, 672, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "mood": "peaceful",
+      "group": "Court guards"
+    },
+    {
+      "at": [624, 672, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
       "group": "Court guards"
     }

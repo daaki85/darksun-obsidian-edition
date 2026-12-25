@@ -31,11 +31,12 @@ GOLD = (255, 214, 64)  # the tint of the rings under what can be used (usable.py
 GOLD_TOWARD = 0.55
 GOLD_NEARER = 24  # how much nearer GOLD a colour's tinted one must be (clearly golder)
 STATUS_DEAD = 5
+SIDE_PARTY, SIDE_FOES = 1, 2
 SIDE_NEUTRAL = 4  # (the arena's Tied-up Prisoner: on no one's side)
 # Wake of the Ravager's sides are bits: the party's foes are those whose bit (1 << side) is in this mask,
 # as the game itself colours the figure under the pointer (21112h: "test ax,0F80h", sides 7-11, the
 # Draxans' 7) and picks targets; the street's other people (sides 1-6) aren't. None: Shattered Lands'
-# rule (another side than the leader's, not the neutral one). ravlog sets it.
+# rule (another side than the party's, not the neutral one). ravlog sets it.
 HOSTILE_SIDES: Optional[int] = None
 CHOSEN = 2  # (DSCLOG's ring kind: three pixels thick, reddened three times)
 OFF, ONLY_CHOSEN = "off", "chosen"  # the Options tab's choice of rings
@@ -91,14 +92,21 @@ def gold_table(dac: bytes, first: int = FIRST, last: int = LAST) -> bytes:
     return bytes(out)
 
 
+def party_side(gd) -> int:
+    """The side of the first member who isn't on the foes': one under Domination stands on theirs, the leader too."""
+    for index in range(game.PARTY_SIZE):
+        rec = gd.creature(index)
+        if len(rec) == game.CREATURE_SIZE and rec[game.CREATURE_NAME] and rec[game.CREATURE_SIDE] != SIDE_FOES:
+            return rec[game.CREATURE_SIDE]
+    return SIDE_PARTY
+
+
 def enemies(gd) -> list:
-    """The things (combatants) standing on another side than the party's leader (not a neutral
+    """The things (combatants) standing on another side than the party (not a neutral
     one's), in a fight; in the sequel those on a side in HOSTILE_SIDES."""
-    if not gd.in_combat():
+    if not gd.in_combat() or len(gd.creature(0)) < game.CREATURE_SIZE:
         return []
-    leader = gd.creature(0)
-    if len(leader) < game.CREATURE_SIZE:
-        return []
+    ours = party_side(gd)
     out = []
     for combatant, index in sorted(gd.combatants().items()):
         if combatant >= THINGS or index < game.PARTY_SIZE:
@@ -111,7 +119,7 @@ def enemies(gd) -> list:
         if HOSTILE_SIDES is not None:
             foe = side < 16 and bool(HOSTILE_SIDES >> side & 1)
         else:
-            foe = side not in (leader[game.CREATURE_SIDE], SIDE_NEUTRAL)
+            foe = side not in (ours, SIDE_NEUTRAL)
         if hp > 0 and rec[game.CREATURE_STATUS] != STATUS_DEAD and foe:
             out.append(combatant)
     return out

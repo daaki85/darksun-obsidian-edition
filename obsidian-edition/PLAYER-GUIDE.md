@@ -929,6 +929,7 @@ gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken
 | Lotulis | Wake of the Ravager's: stone, metal or obsidian (the obsidian one a fire cleric's too), 1d10 (1d12 against a large target), two-handed, two-headed ([above](#lotulis-double-spear-and-trikal)) |
 | Double spear, trikal | Wake of the Ravager's, for gladiators only: wood, 1d8 and 1d10, two-handed ([above](#lotulis-double-spear-and-trikal)) |
 | Javelin, darts | Wake of the Ravager's, thrown from the missile slot: javelins (obsidian or metal) 1d6, one a round; darts 1d3, two a round; a specialist throws either faster ([rates of fire](WEAPON-SPECS.md)) |
+| Judge's Collar | a broad gold collar, worn on the neck: no magic, but worth 18,000 ceramic pieces |
 
 New characters with weapon specialization start with a plain weapon of their
 chosen type, often one of these.
@@ -940,6 +941,7 @@ chosen type, often one of these.
 | Moonlight | obsidian long sword, +2 by day and +4 with a second damage die at night (18:00 to 06:00); in its owner's hand it shines as an Eternal Light Coin does |
 | Stoneheart | obsidian mace +4 |
 | Smoking Mirror | obsidian dagger +3 whose hit can frighten: it casts Cause Fear |
+| Last Word | quarterstaff +3 whose hit can curse: it casts Bestow Curse |
 | Maca | club +2, edged with obsidian blades |
 | Greenbright | metal short sword +2 |
 | Searing Blade | obsidian short sword +2 whose blade burns what it hits: 2d6 fire damage, a save for half; in a hand it gives a torch's light |

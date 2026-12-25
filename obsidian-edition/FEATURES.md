@@ -555,7 +555,7 @@ How it works:
 
 ### New items
 
-Weapons in more materials, forty magic weapons, armour, rings, cloaks, bracers, robes and boots,
+Weapons in more materials, forty-one magic weapons, armour, rings, cloaks, bracers, robes and boots,
 six of Wake of the Ravager's weapons, torches, lanterns and a glowing coin to [light the
 way](ITEMS.md#carried-lights), and the [Chitinward](ITEMS.md#the-chitinward), armour only a thri-kreen can
 wear, on the game's people, in its shops and chests. **Switch:**
@@ -610,8 +610,9 @@ SSI's dropped expansion, in four acts. A road runs east from the Elven Slavers' 
 and a cliff over the silt to an old halfling tunnel (Act 1). Past its lamps lie the merchants' isle, House
 Tsalaxa's outpost and a ssurran village at odds with each other (Act 2), then the Druid's isle, the giants'
 isle and the ruins of an old curse (Act 3), and a maze below them where shapechangers keep their ruler (Act
-4). It brings new people, foes, Journal quests, the chest and helm of Grey's Scale, nineteen of the mod's
-magic items, small finds in chests, crates and jars, and a war band from the Isles at the game's last battle if the tribe and the house make peace.
+4). It brings new people, foes, Journal quests, the chest and helm of Grey's Scale, twenty of the mod's
+magic items, small finds in chests, crates and jars, a hard fight in the ruins that the party can leave alone
+([the judge in the tomb](PEOPLE.md#the-judge-in-the-tomb), spoilers), and a war band from the Isles at the game's last battle if the tribe and the house make peace.
 **Always on** (with *New items* off its finds are plainer). More: [the Grey
 Isles](PLAYING-WITH-THE-MOD.md#the-grey-isles); its people, [People](PEOPLE.md#the-grey-isles-road), and its
 items, [Items](ITEMS.md) (spoilers). How it works:

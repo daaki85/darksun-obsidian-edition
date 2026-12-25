@@ -492,6 +492,8 @@ OWN_BLURBS = {
     "El's Ring": "The ring of the wizard El, who had a clubfoot. He was quick on his feet when he wore it.",
     "Kalkin's Necklace": "A silver chain that shuts other minds out. Templars hate to see one on a man they're "
                          "questioning.",
+    "Last Word": "A judge's staff from the Green Age. The foot is worn flat from banging for silence.",
+    "Judge's Collar": "A broad gold collar with a city's laws cut into it. The last few had to go on the inside.",
     "Messenger's Scroll": "A letter, rolled up tight. The messenger carried it inside his jerkin, and it smells like "
                           "him.",
     "Unsent Letter": "A letter to Tectuktitlay in a careful hand. It stops in the middle of a sentence.",
