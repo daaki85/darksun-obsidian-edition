@@ -193,7 +193,10 @@ club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Gian
 game's own men in new colors, pixel for pixel, so the folds, the stride and the blows are the game's. The judge is the robed man in
 moldy green that goes to brown rot at the hem, with a wrapped head, a thin gold circlet with a red stone, a dried face and a gold
 collar. His staff lies where `npcgear` lays the quarterstaff (980's), in old wood with a gold head and a green stone, but his hand is drawn
-for it in every frame: the shaft stands before the sleeve and the palm, and the thumb and fingers cross it, or it looks held behind the hand.
+for it in every frame. From the front the shaft stands before the sleeve and the palm, and the thumb and fingers cross it. **From behind he
+is the other way round**: the staff stays in his left hand, at the picture's left, the sleeve comes down from the shoulder to the elbow, and
+the back of the hand lies over the shaft with only the first finger joints in sight. The game's men change hands when they turn their backs,
+so his three blows to the north are theirs turned round, with the light put back to the upper left. West is always the east turned round.
 The guard is the man in mail with his mail gone to bronze and verdigris, a bronze cap over a skull, and gray arms and legs. He has no
 weapon, as he fights with his fists. The eyes are a dim green (189, 190) in the brow's shadow, not bright dots. Colors 30, 31, 52, 216 and 217 are left
 out, as midnight turns them bright blue. The portrait takes its bones and its light from the game's two skulls (portraits 72 and 73).
