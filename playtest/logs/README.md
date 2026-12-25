@@ -800,6 +800,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-talks-recompiled.md) | The eleven rebuilt talks and the writing review's lines on Dark Sun Recompiled |
 | [2026-12-25](2026-12-25-exit-save-mark.md) | The program that ended after a load: the exit's mark, both games |
 | [2026-12-25](2026-12-25-world-map.md) | The world map, opened in both games, in DOSBox and Recompiled |
+| [2026-12-25](2026-12-25-game-menu.md) | The bigger game menu, its buttons and pages, in both games |
 
 ## files/
 
