@@ -32,9 +32,11 @@
     [null,[632,744,0,14,{"art":"grey-isles/crowd-south-2"}]],
     [null,[744,744,0,14,{"art":"grey-isles/crowd-south-1"}]],
     [null,[408,312,0,14,{"art":"grey-isles/crowd-fence-1"}]],
-    [null,[600,312,0,14,{"art":"grey-isles/crowd-fence-2"}]],
-    [null,[360,280,0,14,{"art":"grey-isles/crowd-side-1"}]],
-    [null,[632,280,0,14,{"art":"grey-isles/crowd-side-2"}]]
+    [null,[600,312,0,14,{"art":"grey-isles/crowd-fence-2"}]], [null,[354,212,0,14,304]],
+    [null,[388,221,0,14,258]], [null,[364,241,0,14,3150]], [null,[402,253,0,14,305]],
+    [null,[353,270,0,14,301]], [null,[384,288,0,14,312]], [null,[627,210,0,14,3150]],
+    [null,[596,223,0,14,305]], [null,[620,243,0,14,301]], [null,[582,259,0,14,20]], [null,[630,270,0,14,312]],
+    [null,[603,290,0,14,304]]
   ],
   "flags": {
     "Met Papan": {"number": 194, "bit": 0},
@@ -304,7 +306,7 @@
               "message": "The announcer leans on her winch. The west door grinds up, and the two braxat stoop under it and are gone."
             },
             {"leave": "Braxat"},
-            {"voice": {"face": "papan", "text": "Don't boo me! I wanted a fight as much as you did!"}},
+            {"voice": {"face": "papan", "text": "Don't boo me, Draj! I wanted a fight as much as you did!"}},
             {"when": {"if": "Crowd in", "actions": [{"clear": "Crowd in"}, {"hide": "Crowd"}]}},
             {"message": "The stands empty faster than they filled."},
             {"message": "The party gains 3,000 experience points!"},
@@ -351,7 +353,7 @@
           ]
         },
         {
-          "text": "Did you hear them? I've sold eggs to half of those people, and they never shouted for me like that!",
+          "text": "Did you hear that crowd? The whole box was shaking! I shouted as loud as I could, and I couldn't hear myself!",
           "if": "Braxat out",
           "unless": "Winners met",
           "actions": [{"set": "Winners met"}, {"set": "Braxat beaten"}],
@@ -362,7 +364,7 @@
           ]
         },
         {
-          "text": "Go on, wave to them! They won't go home till you do.",
+          "text": "Wave to the crowd! They won't go home till you do.",
           "if": ["Braxat out", "Crowd in"],
           "answers": [
             {"text": "  What will you do now?", "next": "now"},
@@ -371,7 +373,7 @@
           ]
         },
         {
-          "text": "It's quiet without the braxat. I announced two rats today, and eleven people came! The small one won.",
+          "text": "It's quiet without the braxat. I announced two rats today, and eleven people came! The small rat won.",
           "if": "Braxat out",
           "answers": [
             {"text": "  What will you do now?", "next": "now"},
@@ -552,7 +554,7 @@
         },
         {
           "id": "beasts",
-          "text": "Two braxat! They're under the stands, bought for the victory games. They each eat an erdlu a day! I sold my egg cart to pay for it.",
+          "text": "Two braxat! They're under the stands, bought for the victory games. They each eat an erdlu a day! I sold my cart to pay for it.",
           "actions": [{"set": "Heard of braxat"}],
           "answers": [
             {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},
@@ -794,8 +796,18 @@
     {"at": [744, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"},
     {"at": [408, 312, {"art": "grey-isles/crowd-fence-1"}], "group": "Crowd"},
     {"at": [600, 312, {"art": "grey-isles/crowd-fence-2"}], "group": "Crowd"},
-    {"at": [360, 280, {"art": "grey-isles/crowd-side-1"}], "group": "Crowd"},
-    {"at": [632, 280, {"art": "grey-isles/crowd-side-2"}], "group": "Crowd"}
+    {"at": [354, 212, 304], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}},
+    {"at": [388, 221, 258], "group": "Crowd", "onlooker": {"facing": "east"}},
+    {"at": [364, 241, 3150], "group": "Crowd", "onlooker": {"facing": "east"}},
+    {"at": [402, 253, 305], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}},
+    {"at": [353, 270, 301], "group": "Crowd", "onlooker": {"facing": "south"}},
+    {"at": [384, 288, 312], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}},
+    {"at": [627, 210, 3150], "group": "Crowd", "onlooker": {"facing": "west"}},
+    {"at": [596, 223, 305], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}},
+    {"at": [620, 243, 301], "group": "Crowd", "onlooker": {"facing": "west"}},
+    {"at": [582, 259, 20], "group": "Crowd", "onlooker": {"facing": "west"}},
+    {"at": [630, 270, 312], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}},
+    {"at": [603, 290, 304], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}}
   ],
   "encounter": {"visit": "Papan roll", "every": true, "if": {"fact": 138}, "chance": 100, "group": "Papan"},
   "requires": [

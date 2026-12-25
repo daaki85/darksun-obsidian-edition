@@ -988,6 +988,9 @@ class StoryDialog:
         self.button(bar, "Restore stock", lambda: change(None))
         if not actor:
             return
+        if areastory.pictured(actor):
+            self.menu.label(self.body, f"Only a picture: show {actor['group']} and hide {actor['group']} bring it in and send it away.").pack()
+            return
         if "rest" in actor:
             self.menu.label(self.body, "Use the camp to rest. Choose the encounter chance on the Rest page.").pack()
             return

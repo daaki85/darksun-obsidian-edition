@@ -100,24 +100,30 @@ What Izel does with the pens is [below](#count-kalkin-and-his-letter).
 
 ## The arena and its two braxat
 
-An optional fight, once a game (Daaki, 2026-12-25). The army lost, so the king's victory games were never held, and nobody has told
-the two beasts bought for them. All of it waits for the war to be won (138); before that the arena, its Announcer and its bouts
+An optional fight, once a game (Daaki, 2026-12-25). The king's victory games were called for when the army came home. It never did, so
+the stands stayed empty, and nobody has told the two beasts bought for them. All of it waits for the war to be won (138); before that the arena, its Announcer and its bouts
 are the game's own, untouched.
 
 - **The old Announcer** is never put back. Killed in the box or at the oasis he is dead, as the game has it (GPL 62). Spared,
   he has run, and a party that let him go can say so (fact 409). A party that did neither only hears that he never came back.
 - **Papan** has his box (30, 10): a woman who sold erdlu eggs, and sold her cart to feed the braxat. She talks when the party
   comes up from the pens and whenever it speaks to her, tells what will hurt a braxat, what one spits and what the two carry, and opens
-  the gate when the party asks. She can't be struck (`attacked`: "Your attack is blocked by a magical ward.", the game's own words for the
+  the gate when the party asks. The market lies right behind the arena's front, and she used to be heard over all of it. She can't be struck (`attacked`: "Your attack is blocked by a magical ward.", the game's own words for the
   king's box).
 - **The tip.** Xicotencatl fed the two until the templars stopped paying, and says so at the temple gate or by the cages. The
   bartender knows that something down there still eats. Without either of them Papan tells it all herself.
 - **The braxat** come out by the east door once the party walks out onto the sand (12-51, 25-44), and talk first (the book gives
   them a human voice and a high intelligence). They can be let go: Papan opens the west door, the party gains 3,000 experience points and
   nobody sees them again. Else they fight together. Leave in the middle of it and they are still there, and still angry.
-- **Won**, Papan calls it to the empty stands, and has plans for the roofs on their backs.
+- **Won**, Papan has the stands shout for the party, and has plans for the roofs on their backs.
+- **The crowd** ("It makes no sense to have an arena fight if there is no crowd", Daaki, 2026-12-25). The stands are empty as the party walks in.
+  Once it agrees to fight, Papan turns to the market and calls Draj in (`Crowd in`): people in the seats, in the gallery beside
+  her box, along the bone fence, where the view is during the talk and the fight, and a dozen on the sand by the side fences. They shout as they come,
+  as the braxat come out and at the win (the game's own sounds 36 and 37). They stay through the fight, also when the party leaves in the
+  middle of it, and are gone on the first visit after the win. They go home at once when the braxat are let go. A party that agrees and then
+  leaves before the gate finds them gone, the gate's offer open again and Papan cross about it (`Walked off`).
 - **Badly hurt** in the arena, a party used to hear the old Announcer jeer or the crowd laugh (GPL 3 at 1098, whoever is struck below half of
-  their hit points). After the war Papan calls down once instead: "Are you all right down there?"
+  their hit points). After the war there is a shout and Papan calls down once instead: "Are you all right down there?"
 
 **The numbers** are those of the *Dark Sun Campaign Setting* (1991), PDF page 188: AC 0, 10 Hit Dice, THAC0 11, a spiked club that does 10 more
 than its dice (STR 22), 5,000 experience points each. Only weapons of +1 or better hurt them, plain steel among those that don't: the book lets

@@ -318,6 +318,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `areaart.py` | art references resolved against the two installations | [AREAS: borrow pictures from the other game](DEVELOPMENT-AREAS.md#borrow-pictures-from-the-other-game) |
 | `ssiart.py` | SSI's pictures with no stock placement, and the talk faces the editor offers | [AREAS: unused SSI art](DEVELOPMENT-AREAS.md#unused-ssi-art) |
 | `isles.py` | the Grey Isles' figures and their own creature records | [AREAS: Grey Isles creatures](DEVELOPMENT-AREAS.md#grey-isles-creatures) |
+| `onlookers.py` | the game's own townsfolk as pictures that only watch, with their shade, made from the player's files | [AREAS: a crowd](DEVELOPMENT-AREAS.md#a-crowd) |
 | `islesart.py` | the Grey Isles' scenery and tile banks that ship in `art/grey-isles/` | [the tiles' README](art/grey-isles/tiles/README.md) |
 | `islesrules.py` | the Grey Isles' creature defaults, AD&D second edition | [AREAS: Grey Isles creatures](DEVELOPMENT-AREAS.md#grey-isles-creatures) |
 | `regionmap.py` | a region's ground, walls and objects drawn from the game's files, ported from John Glassmyer's region-tool (the editor's renderer) | [AREAS: what the layout records](DEVELOPMENT-AREAS.md#what-the-layout-records) |

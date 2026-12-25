@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import (areacasts, arealights, areanumbers, areas, carried, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
-               journal, kalzith, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+               journal, kalzith, onlookers, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -355,8 +355,9 @@ def speaking(actor):
 
 
 def pictured(actor):
-    """Whether ACTOR is only a picture in a group, for `show` and `hide`: a strip of the arena's crowd."""
-    return actor.keys() == {"at", "group"}
+    """Whether ACTOR is only a picture in a group, for `show` and `hide`: a strip of the arena's crowd, or one of the
+    game's own people as an onlooker (onlookers.py)."""
+    return actor.keys() - {"onlooker"} == {"at", "group"}
 
 
 def clone(stock, objects, actor, original, number, custom=False, foe=False, look=None):
@@ -371,8 +372,9 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
         return {("OJFF", number): struct.pack("<H", struct.unpack_from("<H", look_at)[0] | 0x10) + look_at[2:],
                 ("RDFF", number): dataitems.renumbered(objects["RDFF", ANNOUNCER], number)}
     if pictured(actor):
-        if rav or ("RDFF", original) in objects:
-            raise ValueError("Only a plain picture in Shattered Lands can be grouped without a mood")
+        living = ("RDFF", original) in objects and dataitems.records(objects["RDFF", original])[0][0].kind == 2
+        if rav or living != ("onlooker" in actor) or ("RDFF", original) in objects and not living:
+            raise ValueError("Only a plain picture or an onlooker in Shattered Lands can be grouped without a mood")
         # (without 10h in its picture's first word the eye passes over it)
         return {("OJFF", number): objects["OJFF", original], ("RDFF", number): dataitems.renumbered(objects["RDFF", 2029], number)}
     mode = next((k for k in ("use", "switch", "water", "door", "rest") if k in actor), None)
@@ -1020,6 +1022,18 @@ class Story:
         self.chunks[kalzith.ENTRIES] = kalzith.with_entry(self.chunks[kalzith.ENTRIES], index, number=entry_number(
             self.numbers, self.chunks, part))
         return index
+
+    def onlooker(self, made, objects, actor, obj, original, entry, region, part):
+        """Give OBJ the picture of the creature ORIGINAL standing where ENTRY has it. Returns the entry in the middle of
+        its square, where the game sets it down: the picture's anchor holds the rest."""
+        facing, cheers = onlookers.check(actor)
+        ground = onlookers.floor(region, self.stock, self.layout["area"], self.layout["source"], self.imports.palette)
+        picture, script, (left, top) = onlookers.build(objects, original, facing, cheers, entry[:2], ground)
+        target = self.imports.allocate(f"onlooker {part}")
+        self.imports.chunks["BMP ", target], self.imports.chunks["SCMD", target] = picture, script
+        made["OJFF", obj] = struct.pack("<Hhh6xHH", 16, left, top, target, target)
+        middle = (n // areas.SQ * areas.SQ + areas.SQ // 2 for n in entry[:2])
+        return (*middle, *entry[2:])
 
     def showing(self, key, group):
         """The routine that sets each of GROUP's pictures down at its own square, or takes them off the map: the arena's
@@ -2498,7 +2512,7 @@ class Story:
         fights = fought_groups(self.layout)
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked caught killed light spells arrive")
+                        "sight attacked caught killed light spells arrive onlooker")
             light = arealights.check(actor)
             spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) - ({"attacked"} if speaking(actor) else set()) and "mood" not in actor:
@@ -2601,6 +2615,8 @@ class Story:
                               fought(self.layout, actor, fights), look))
             if self.imports and not rav and "mood" in actor and actor.get("gear") == {} and actor["mood"] != "hostile":
                 self.empty_hands(made, objects, source, obj)
+            if "onlooker" in actor and self.imports:
+                entry = self.onlooker(made, objects, actor, obj, source, entry, region, part)
             if spells and self.imports:
                 self.own_spells(made, obj, spells, sets[part])
                 if "unmasked" in actor:
