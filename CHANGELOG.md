@@ -63,6 +63,36 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Seven area editor fixes, and the skimmer's hours after a load** (#1632, branch `claude/editor-clicks-and-ride`, found by Codex)
+
+- **Fixed: the area editor** (both games): Escape while a doorway's box is dragged drops the box, and letting go of the button no longer sets the
+  arrival (#1612). Check area no longer warns of lost questions that a reply on the way back opens again (#1614). **Add before this
+  step** works on a line that another repeats but for spaces, and on one that is only a number (#1615, #1616). **Read it** shows the script the
+  field names now (#1617). In **Try the talk** a number counts as it is typed, and a click on a reply no longer loses it (#1623).
+  What is changed there while a yes or no waits stays after the answer (#1634).
+- **Fixed: the skimmer's hours** (Shattered Lands): if the Loader's first look at the helper was cut short, it never looked again, and a
+  ride loaded during another could cost no time. It looks again now, and follows the ride meanwhile (`camp.Ride`, #1619).
+- **Fixed: Papan's talk** (Shattered Lands): once she had opened the arena's gate, asking what hurts a braxat left no way back to who she is and where
+  the old Announcer went. Her line on the clubs offers "Who are you?" then. Check area found it with #1614's change.
+
+**The next page opens after a quick Escape in the Journal** (both games on Dark Sun Recompiled, #1633, branch
+`claude/journal-escape-race`, issue #1621). **Fixed**: a Journal answer still being drawn as Escape closed the pages could
+take the place of the page opened next, which then didn't open (`pagescreen._answer`).
+
+**Films of the Journal and the world map in the manual** (#1628, branch `claude/journal-film-manual`). **Docs**: `docs/journal-tour.gif`
+and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in words; how they were filmed is in
+`playtest/RESEARCH-PICTURES.md`.
+
+**Esc opens the game menu, and its pages' stone is one surface** (both games, #1627, branch `claude/journal-page-tour`)
+
+- **Changed**: with nothing open Esc opens the game menu, in a fight too, where it used to ask EXIT: SAVE GAME?. It still closes
+  what is open first. Tab no longer opens the menu; in a fight it chooses an enemy as before. The menu's Exit, F3, Alt+X and
+  Ctrl+C ask the question (`gamepatch.menu_key`; no helper change, no new entry lists).
+- **New**: the mouse wheel moves through the Journal's list (`pagescreen.interact`; Dark Sun Recompiled 0.3.0 in its own window).
+- **Fixed**: the stone behind the Journal, the Keys page and the calendar was cut in strips that showed as lines and hard
+  edges, and the menu's and the wide world map's were stretched. Pieces of the games' own stone are now joined where they match best
+  (`seamless.py`), and the parchment has a burnt edge all round.
+
 **No special effect in the dice log for creatures without one** (Shattered Lands, #1622, branch `claude/dice-log-special-effect`)
 
 - **Fixed: the dice log**: the game rolls a d10 for a disease at the hits of creatures of every kind, and only after a 1 does it look whether
@@ -93,6 +123,8 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 - **New**: once the last battle is won, a new announcer, Papan, has the arena's box and two braxat under the stands: an optional
   fight, once a game, with a talk first and a way to let them go. Xicotencatl and the bartender tell of it, and the Journal has it
   (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war nothing there changes).
+- **Fixed: the game** (both games, #1626): asked to draw a piece of the view with nothing left in it, the game wrote a wide picture over its own code and
+  stopped ("Null pointer assignment"; scenery of ours a hundred pixels wide is enough). `pic_window`, a patch of the game's code; the helpers are unchanged.
 - **New**: the braxat's acid breath, the first of its kind in the game (`acidbreath.py`: a free monster kind and a free power of the
   game's own tables; the helpers are unchanged, so no new entry lists).
 - **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan.

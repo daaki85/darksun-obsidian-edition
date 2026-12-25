@@ -92,8 +92,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   made undead for a test: its sheet's race 9 (`ravfoeset.py N race=9`; SL's `setmem`). See
   [logs/2026-12-20-body-weaponry.md](logs/2026-12-20-body-weaponry.md).
 - **Cancelling an aim**: a right-click while aiming cancels, and passes the turn. **Escape
-  while aiming** cancels the aim but opens EXIT GAME? (CANCEL 125,116), and that CANCEL leaves the
-  aim up (the next map click casts at it). Escape on the USE screen is safer. Hold Person's pointer
+  while aiming** opens the game menu, and closing that leaves the aim up (the next map click casts at it). Escape on the USE screen is safer. Hold Person's pointer
   stays up for its next target after a cast.
 - **A spell outside the caster's spheres is cast at level 0** (logs/2026-11-08-touch-level-and-hd.md):
   the USE screen lets it be cast, but its time and damage count only classes sharing a sphere with
@@ -187,7 +186,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
 - **Spell arrows** (a Spellarcher): the USE screen on it shows, under its spells, a button for each
   touch spell it knows (Chill light blue, Shocking blue: 157,147 and 176,147 with those two; no
   Burning Hands button); a slow press makes one arrow ("makes one of the shocking arrows in the
-  pack (1 of 24 now)") and **closes the screen** (an Escape after it opens EXIT: SAVE GAME?). With
+  pack (1 of 24 now)") and **closes the screen** (an Escape after it opens the game menu). With
   wooden arrows in the quiver the new stack goes to the pack: swap them in the inventory (quiver
   66,26, a backpack cell). **In the sequel** the same buttons and places ([spell arrows made in
   the sequel](RESEARCH-RAVAGER-RECORDS.md): the party to ADD again at every start, the way out to a fight, the quiver).
@@ -240,7 +239,7 @@ file, one spell a turn, and Computer Control does the rest.
 - **A fight can end and begin again at round 1** while clouds hide the sides from each other: the game's own way, nothing is lost by it.
 - **"No slot gone yet"** isn't a miss: Hold Person takes its slot when the last target is chosen. The dice log has the saves.
 - **A Lightning Bolt runs on past its target**: it hit the party's own gladiator twice, and Cermak too. Aim along a line with no friend on it.
-- **Escape** on the bare map asks EXIT: SAVE GAME?. Leave the USE screen by RETURN TO GAME (266,171), an aim by a right-click. The
+- **Escape** on the bare map opens the game menu. Leave the USE screen by RETURN TO GAME (266,171), an aim by a right-click. The
   right-click also passes the turn.
 - **Computer Control does nothing while an item or an aim is on the pointer** (DS:11B8h 3 or 5): put it back, and it goes on. The eye and
   the sword stopped it too until 2026-12-24; the helpers put the walk arrow back now.

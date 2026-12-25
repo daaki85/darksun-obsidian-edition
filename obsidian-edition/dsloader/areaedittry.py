@@ -91,7 +91,7 @@ class TryTalk:
         tk.Label(right, text="Change anything here to see how the talk answers it.", bg=NIGHT, fg=INK,
                  font=("Helvetica", -13)).pack()
         self.list, self.inside = self.scroller(right, SIDE, HIGH + 190, True)
-        self.fields = {}
+        self.fields, self.typed = {}, []
         for control in self.controls():
             self.field(control)
         self.draw()
@@ -145,6 +145,8 @@ class TryTalk:
                      font=("Helvetica", -14)).pack(side="left")
             for event in "<Return>", "<FocusOut>":
                 entry.bind(event, lambda e: self.number(control, value))
+            entry.bind("<KeyRelease>", lambda e: value.get().isdigit() and self.number(control, value))  # (at once)
+            self.typed.append((control, value))
         self.fields[control.kind, control.key] = value
 
     def number(self, control, value):
@@ -157,15 +159,30 @@ class TryTalk:
             value.set(str(now))
             return
         if wanted != now:
-            self.set(control, wanted)
+            self.more = False
+            self.trial.change(control, wanted)
+            self.draw()
+
+    def take_typed(self):
+        """Take a number that still stands in its box: a click elsewhere doesn't always leave the box first (#1623)."""
+        for control, value in self.typed:
+            self.number(control, value)
 
     def set(self, control, value):
+        self.take_typed()
         self.more = False
         self.trial.change(control, value)
         self.draw()
 
     # ---- the talk ----
+    def pick(self, reply):
+        """Give REPLY, unless a number just typed took it away."""
+        self.take_typed()
+        if reply in self.trial.replies:
+            self.do(self.trial.choose, reply)
+
     def do(self, command, *args):
+        self.take_typed()
         self.more = False
         command(*args)
         self.draw()
@@ -188,7 +205,7 @@ class TryTalk:
         for widget in self.answers.winfo_children():
             widget.destroy()
         for reply in shown(trial.replies, self.more):
-            self.answer(reply.words, lambda r=reply: self.do(trial.choose, r))
+            self.answer(reply.words, lambda r=reply: self.pick(r))
         if len(trial.replies) > areatalk.SHOWN:
             self.answer(MORE, self.turn, GOLD)
 
@@ -203,6 +220,7 @@ class TryTalk:
         label.bind("<Button-1>", lambda e: command())
 
     def turn(self):
+        self.take_typed()
         self.more = not self.more
         self.draw()
 

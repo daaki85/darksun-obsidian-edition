@@ -6,6 +6,7 @@ A question joins one of the game's conversations and a hook runs before one of i
 import tkinter as tk
 from tkinter import ttk
 
+from . import areahooks
 from .editormenu import GOLD, INK, NIGHT, WELL
 
 
@@ -56,11 +57,8 @@ def read(dialog, at=None):
 
     def add_hook():
         _, n, op, _ = picked()
-        said = op.args[1][1].strip() if op.code == 0x4F and op.args[1][0] == "str" else None
-        lines = [o for o in decoded["GPL ", n] if o.code == 0x4F and o.args[1] == op.args[1]] if said else []
         hooks = dialog.data.setdefault("hooks", [])
-        # (the words say more than the offset to whoever reads the layout later)
-        hooks.append({"script": n, "before": said if len(lines) == 1 else op.at,
+        hooks.append({"script": n, "before": areahooks.named(decoded["GPL ", n], op),
                       "actions": [{"message": "Something new happens."}]})
         last = len(dialog.data.get("questions", [])) + len(hooks) - 1
         dialog.switch(lambda: page(dialog, last))
@@ -146,7 +144,16 @@ def page(dialog, index=0):
         tk.Checkbutton(bar, text=label, variable=ticks[key], bg=NIGHT, fg=GOLD, selectcolor=WELL).pack(side="left")
 
     if kind == "hooks" and isinstance(node["before"], int):
-        dialog.button(bar, "Read it", lambda: dialog.switch(lambda: dialog.read((node["script"], node["before"]))))
+        def read_it():
+            store()  # (what the fields say now, not what the page opened with)
+            n, at = (dialog.data[kind][i][key] for key in ("script", "before"))
+            ops = story.stock_steps(dialog.stock)[0].get(("GPL ", n))
+            if ops is None:
+                raise ValueError(f"No script {n}")
+            if isinstance(at, str):
+                at = ops[areahooks.place(ops, at, n)].at
+            dialog.switch(lambda: dialog.read((n, at)))
+        dialog.button(bar, "Read it", lambda: dialog.attempt(read_it))
     dialog.menu.label(dialog.body, "Bring a group in: spawn Name at X Y, X Y   "
                       "Move it on: send Name to AREA X Y").pack()
     text = dialog.writer("\n".join(story.instructions(node)), False, acting=kind == "questions")
@@ -155,7 +162,7 @@ def page(dialog, index=0):
         values = {key: field.get().strip() for key, field in fields.items()}
         number = "menu" if kind == "questions" else "script"
         values[number] = int(values[number])
-        if kind == "hooks" and values["before"].isdigit():
+        if kind == "hooks" and values["before"].isdigit() and values["before"] != node["before"]:
             values["before"] = int(values["before"])
         kept = {key: node[key] for key in node.keys() - labels.keys() - switches.keys() - {"if", "unless", "actions"}}
         dialog.data[kind][i] = {**values, **kept, **story.parse(text.get("1.0", "end"), False),
