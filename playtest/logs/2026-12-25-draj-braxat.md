@@ -145,3 +145,19 @@ Daaki: the braxat's corpses look human. They were the game's Dead Body. Played f
 - Out to the pens and back in: both bodies are gone, and the thri-kreen's body from the arena's own bouts with them. The crowd's money stays.
 - The fountain ambush in the pens (`fountain-user`): the templar and the five guards still leave the game's human body.
 - With Alt held `shot.sh` makes no picture (its Ctrl+F5 isn't Ctrl+F5 then). `ffmpeg -f x11grab -video_size 320x240 -i $DISPLAY+0,0 -frames:v 1 FILE` does.
+
+## Papan's third drawing, and the whole of it on the wide screen (18:31 to 19:05 UTC)
+
+Daaki: her arm bends as no arm does, her mouth is odd, the eyes and the portrait need another pass; and wide screen first for every picture.
+
+- Her box figure and portrait are new (art/grey-isles/README.md, "Papan in the arena's box"). Two readers who had not seen the work looked at
+  the drawings at game size and enlarged, beside the game's own: the first one's remarks (a grayish mouth like stubble, eyes in one band, hands
+  the color of the rail, dashes on the cheeks, pupils toward the nose) are built in, the second found nothing that must change.
+- Played on Dark Sun Recompiled (main at 9014ba0, built from this branch with the new DSCLOG) at 1920x1080: "The stands are empty", Papan's
+  call with her new face, the gate opened, the crowd in, the braxat's coming and talk, the fight by Computer Control (won), Papan's worried
+  shout, both dead braxat lying as braxat over their blood, her call of the win, the money on the sand. No function missing.
+- **How the wide film was made**: the program's window 1930x1113 at 0,0 on an Xvfb of 1940x1200, `ffmpeg -f x11grab -video_size 1920x1080 -i
+  :88+5,28`. Places by window pixels: the game's boxes at x 165 + 5 * X, y 68 + 5 * Y; the map at x 485 + 3 * X, y 268 + 3 * Y.
+  `teleport.py`, `startat.py`, `gameclock.py`, `autoplay.py`, `qsave.py` and `state.py` work there as in DOSBox; `click.py` and `camera.py` don't.
+- **E in a fight that has just ended opens the EFFECTS screen**: press it for a stuck turn only while `state.py` says `fight_on 1`.
+- A script stopped by its pid goes on until its running child ends: stop the child too, or two scripts load the same game.
