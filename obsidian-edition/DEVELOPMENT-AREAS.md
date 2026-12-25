@@ -529,11 +529,23 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   the day's people don't stand among the night's. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
   sends the silt runners at the salt traders' camp half the days.
+  `"if":{"gone":"Reapers"}` beside it keeps them away while the dune reapers of an earlier roll are there: the rolls run
+  in the list's order. Two `hour` tests
+  in `unless` leave the hours between them: `[{"hour":[8,17]},{"hour":[20,5]}]` is dusk and dawn.
   An `"every"` group may be friendly too, with `"chance":100`: the
   Cliff's `{"visit":"Sister roll","every":true,"if":"Told Hadra","unless":"Toma dead",...}`
   puts Hadra by Toma on every visit once she knows where he is. The group
   can be the game's own creatures as well as the new figures. `"group":["Traders","Folk"]` brings
   several groups in by one flag and one roll.
+* **Wandering foes.** `"pack":[[70,22],[45,33],...]` on an `"every"` encounter makes the group hunt as the game's own
+  wandering foes do (Shattered Lands' GPL 98). One of the places is picked at random on each visit, and everyone is
+  put on that one square: the game stands each on the nearest free one, so they are in a tight knot. They see the party from
+  18 squares away, run at it by the game's own script 74, and the fight starts when one is 5 squares away. Those
+  left from the last visit go first. `"more":{"Third reaper":25}` is a group that comes with the pack that often in a hundred.
+  Give six to eight places over the whole map, each on open ground (two squares about it, which **Check area** looks for)
+  and mostly more than 18 squares from every arrival: a nearer pack runs in as soon as the party lands, as the game's own
+  can. Without `pack`, each stands where the layout put it and waits until the party
+  is 5 squares away, which suits a guard, or a foe that belongs to one place.
 * The game places people only when the party walks onto a map, so night falling or day breaking with the party
   still there changes nobody by itself. `"dusk":{"flag":"Night rolled","night":"Night","lanes":[[36,37,72,1],...]}`
   rolls every such encounter that has an `if` or `unless` again at the party's next step on one of the lanes
@@ -1047,6 +1059,11 @@ squares the same (`test_areadungeon.py` checks it):
   two rows, and `faults()` lists where that happens.
 - A wall that ends beside an opening slopes there, and its end shuts one column more.
 - Shade falls two squares to the south-east, from the foot of a face and from walls that run down the map.
+
+Shattered Lands keeps walls and creatures in one store of pictures, by number alone, and loads the walls first. Wall
+`n` of area 12 is picture 1200 + `n` - 1, so walls 5 and 6 took the numbers of the wyvern's two pictures (1204 and
+1205), and the wyverns fought unseen (played, 2026-12-25). `[5, 0, 0]` in `walls` leaves a number empty; lay the
+wall under a free one. **Check area** counts such clashes.
 
 The kit `houses` borrows area 11's cut-away houses, with the sand, trodden earth and paving they stand on, for the
 key `"11"`:

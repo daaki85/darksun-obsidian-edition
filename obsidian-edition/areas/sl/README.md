@@ -48,6 +48,9 @@ From the mod directory, check a disposable build of the Isles with
   javelin, and the leader a bone short sword and a wooden shield; both
   bite as well (1d6). Two
   runners and the leader carry a fruit.
+  On one day in five two or three dune reapers hunt there in the
+  runners' place (*Terrors Beyond Tyr*, PDF p. 33). At night there
+  is a 35% chance of eight sand howlers (PDF p. 91). Their gaze paralyzes.
 * On the Cliff climb past the ruins or skirt the wreck to the south.
   Inspect the towrope at (53,54). Use the locker at (56,53) with
   the key or a thief to find Arrowbane, a silver circlet once worn by a
@@ -279,6 +282,7 @@ Each of these has a 35% chance on every visit:
 | --- | --- | --- |
 | 12 | By day | Four silt spawn in the street: (58,60), (66,60), (60,64), (65,64). |
 | 12 | By night, once the street's own floaters have been met | Three floaters: (59,58), (67,58), (61,62). |
+| 12 | At dusk (17 to 20) and dawn (5 to 8) | A wyvern at (61,71), and half the time a second at (66,71) (*Valley of Dust and Fire*, PDF pp. 12 and 91; *Monstrous Manual*, PDF p. 369). |
 | 16 | By day | The silt runners at the landing. |
 | 25 | By night | Four floaters on the south shore: (46,73), (49,71), (78,73), (81,74). |
 | 36 | By night | Four floaters on the east shore: (104,52), (107,56), (104,58), (101,54). |
