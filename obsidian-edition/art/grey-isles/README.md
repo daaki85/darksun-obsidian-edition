@@ -108,13 +108,14 @@ head. The number before the slash is the body's walking picture, the one after i
 | Body | Figures |
 | --- | --- |
 | 280 / 281, ssurran | `warrior`, `female`, `dirssa`, `chief`, `shaman`, `young`, `kivssan`, `silt-runner`, `silt-spearman`, `silt-leader` |
-| 1563 / 1564, robed man | `patriarch`, `tlotipec` |
-| 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali`, `meorty` |
+| 1563 / 1564, robed man | `patriarch`, `tlotipec`, `meorty` |
+| 1124 / 1125, robed woman | `matriarch`, `salt-trader`, `chimali` |
 | 384 / 385, slim woman | `daughter`, `heir-well` |
 | 1669 / 1670, man in a tunic | `guard`, `cell-guard`, `agent`, `survivor-well`, `jaguar-warrior`, `maxtlixoco` |
 | 2123 / 2124, old man in a cape | `captain`, `relic-trader`, `druid`, `kalkin`, `kalkin-unarmed` |
 | 154 / 155, robed woman | `watcher`, `tionaca` |
-| 2329 / 2330, bare man | `doppelganger`, `cocoton`, `court-guard` |
+| 2329 / 2330, bare man | `doppelganger`, `cocoton` |
+| 1484 / 1485, man in mail | `court-guard` |
 | 48 / 49, Blind One | `ruler` |
 | Gilad, Wake of the Ravager 2469 | `giant`, `chief-giant` |
 | 563 / 564, bald man with an axe | `salt-guard` |
@@ -187,13 +188,15 @@ The spiked club is one shape, turned whole, with the fingers closed round the gr
 club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
 
-`meorty` and `court-guard` are the dead of the ruins' court, drawn by Claude (2026-12-25), with the judge's portrait
-(`meorty/talk.png`). The judge wears a long robe of moldy green that goes to brown rot in the folds and at the hem, a wrapped head, a
-gold collar and a wooden staff. The guard has an old bronze cap, what is left of a breastplate and shoulder piece, and a tunic in
-the same green. His hands are empty, as he fights with his fists. The folds of the robe are the robed woman's and the feet are
-those of the slim woman (384 / 385), who walks on the same skeleton. The guard's arms and legs take their light from the bare man
-and the man in a tunic (1669 / 1670). Their eyes are color 219, which stays bright green at night. Colors 30, 31, 52, 216 and 217 are left
-out, as midnight turns them bright blue. The records are Shattered Lands' 114 and 266 and Wake's 432, and neither has pictures in `wr`: Wake
+`meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn twice on
+2026-12-25: the first judge stood stiff in every blow, and the first guard's hands were lost in his armor. Now each is one of the
+game's own men in new colors, pixel for pixel, so the folds, the stride and the blows are the game's. The judge is the robed man in
+moldy green that goes to brown rot at the hem, with a wrapped head, a thin gold circlet with a red stone, a dried face and a gold
+collar. His staff is laid in the hand as `npcgear` lays the quarterstaff (980's), in old wood with a gold head and a green stone.
+The guard is the man in mail with his mail gone to bronze and verdigris, a bronze cap over a skull, and gray arms and hands without
+a weapon, as he fights with his fists. The eyes are a dim green (189, 190) in the brow's shadow, not bright dots. Colors 30, 31, 52, 216 and 217 are left
+out, as midnight turns them bright blue. The portrait takes its bones and its light from the game's two skulls (portraits 72 and 73).
+The records are Shattered Lands' 114 and 266 and Wake's 432, and neither has pictures in `wr`: Wake
 takes these.
 
 Where a body of the game's own lies under a figure, each pixel takes its light from the same pixel of that body
