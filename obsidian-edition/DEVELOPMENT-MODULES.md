@@ -216,6 +216,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `wheel.py` | the mouse wheel, for the combat log's panel | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
 | `loot.py` | T and Shift+T: looting a body in one go | [SCREENS: looting](DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt) |
 | `sell.py` | S: selling plain gear in one go | [SCREENS: selling](DEVELOPMENT-SCREENS.md#selling-plain-gear-s) |
+| `seamless.py` | one of the games' stone or parchment pictures made bigger out of its own pieces, with no line where they meet | [SCREENS: the board](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
 | `menuwindow.py` | the bigger game menu: its window, frame and buttons in the copies of RESOURCE.GFF | [SCREENS: the game menu](DEVELOPMENT-SCREENS.md#the-game-menu) |
 | `keysscreen.py` | the game menu's Keys page: the keys and what they do | [SCREENS: the game menu](DEVELOPMENT-SCREENS.md#the-keys-page) |
 | `savepages.py` | PAGE 1 to PAGE 4 and QUICK in the save window | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |

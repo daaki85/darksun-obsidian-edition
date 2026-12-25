@@ -308,5 +308,9 @@ def interact(window, view, scale, pages):
     view.bind("<ButtonRelease-1>", click)
     for key in KEYS[1:]:
         window.bind(f"<{key}>", lambda event, key=key: press(key))
+    # The mouse wheel is Up and Down: Windows' event, and X11's two buttons.
+    window.bind("<MouseWheel>", lambda event: press("Up" if event.delta > 0 else "Down"))
+    for number, key in ((4, "Up"), (5, "Down")):
+        window.bind(f"<Button-{number}>", lambda event, key=key: press(key))
     window.bind("<Escape>", lambda event: turn(CLOSE))
     window.wait_window()

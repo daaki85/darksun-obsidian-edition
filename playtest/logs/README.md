@@ -803,6 +803,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-judges-court.md) | The judge's court in the Curse Ruins: the fight at levels 5 to 10, lost, fled, avoided, the ten blows, struck first, an old save, and on Dark Sun Recompiled |
 | [2026-12-25](2026-12-25-world-map.md) | The world map, opened in both games, in DOSBox and Recompiled |
 | [2026-12-25](2026-12-25-game-menu.md) | The bigger game menu, its buttons and pages, in both games |
+| [2026-12-25](2026-12-25-esc-menu-and-stone.md) | Escape for the game menu, the pages' stone in one piece, the Journal's wheel, in both games |
 | [2026-12-25](2026-12-25-add-list-card.md) | The ADD list's card of the chosen character, in both games |
 | [2026-12-25](2026-12-25-isles-encounters.md) | Dune reapers, sand howlers and wyverns among the Grey Isles' random foes, and pictures lost to a wall's number |
 | [2026-12-25](2026-12-25-draj-braxat.md) | The two braxat in Draj's arena: won, lost, let go and run from, Papan's talk, the shield worn, the arena before the war |
