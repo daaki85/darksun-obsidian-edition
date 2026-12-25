@@ -35,7 +35,7 @@ xdotool mousemove --window "$W" 400 200; sleep 0.3; xdotool click --window "$W" 
 cd "$PT"
 python3 ravclick.py 160 45 >/dev/null; sleep 8       # the party up the street: the Draxans' fight starts
 python3 ravfight.py until 0                           # every other member's turn ended (Q, E) until Ar'anda's
-xdotool key --window "$W" Escape; sleep 1.5           # (a stray E may have opened Effects)
+python3 closescreen.py rav                            # (a stray E may have opened Effects)
 python3 ravcreatures.py "$WORK/scare-c0.txt"
 # USE (C; the first C after a fight's keys is often lost: pressed until the title's orange is there)
 for t in 1 2 3; do
