@@ -54,10 +54,15 @@ CHIEF = Profile(8, average(8), 4, 13, 12, "M", 975, SSURRAN.strikes, alignment=2
 RAAIG = Profile(8, average(8), 0, 13, 9, "M", 3000, ((1, 1, 8, 0),), alignment=2, race=9,
                 resistance=50, sl_kind=8, wake_resist=9)
 
-# Terrors Beyond Tyr pp.70-71 (PDF 71-72): the meorty, with the scores of the printed Law-Keeper of Bodach, a judge of
-# 15 HD. The book's 18/00 STR (+3 to hit, +6 damage) is 19 in the game: +3 and +7. The staff in its pack deals the blows.
+# Terrors Beyond Tyr pp.70-71 (PDF 71-72): the meorty, with the hit points, THAC0 and HD of the printed Law-Keeper of
+# Bodach, a judge of 15 HD. The book's 18/00 STR (+3 to hit, +6 damage) is 19 in the game: +3 and +7. Its one power score,
+# 15, is CON 18 and WIS 19 here: the game takes 3 or 4 off them for its powers. The staff in its pack deals the blows.
 MEORTY = Profile(15, 94, 0, 6, 12, "M", 30000, ((2, 1, 6, 0),), alignment=3, race=9,
-                 abilities=(19, 12, 12, 17, 15, 12), psp=80, psionics=5, resistance=25, sl_kind=8, wake_resist=9)
+                 abilities=(19, 12, 18, 17, 19, 12), psp=80, psionics=5, resistance=25, sl_kind=8, wake_resist=9)
+# Terrors Beyond Tyr p.127 (PDF 128): the thinking zombie, still at its task, at the least the book gives one: 5+6 HD,
+# THAC0 15, AC 6, two fists. Its 18/76 STR (+2 to hit, +4 damage) is the game's plain 18. The judge's dead guards.
+COURT_GUARD = Profile(5, average(5) + 6, 6, 15, 12, "M", 420, ((2, 1, 6, 0),), alignment=6, race=9,
+                      abilities=(18, 12, 12, 9, 12, 12))
 
 # City-State of Tyr pp.26, 67 and Dune Trader p.95. Use printed NPC
 # THAC0 and abilities. XP where omitted follows DMG p.47, tables 31-32.
@@ -125,4 +130,5 @@ PROFILES = {
     "silt-leader": SILT_LEADER, "captain": CAPTAIN, "wood-golem": WOOD_GOLEM, "chief-giant": GIANT,
     "obsidian-golem": OBSIDIAN_GOLEM, "jaguar": JAGUAR, "salt-trader": SALT_TRADER, "survivor": SURVIVOR,
     "heir": SURVIVOR, "heir-well": SURVIVOR, "survivor-well": HAULER, "salt-guard": SALT_GUARD, "meorty": MEORTY,
+    "court-guard": COURT_GUARD,
 }

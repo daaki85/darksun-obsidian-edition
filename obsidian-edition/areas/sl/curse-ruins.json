@@ -5679,8 +5679,15 @@
     [null,[850,1556,0,8,{"art":"grey-isles/skimmer-parked-wheel"}]],
     [null,[990,1556,0,8,{"art":"grey-isles/skimmer-parked-wheel"}]], [null,[1718,1567,0,8,-9370]],
     [null,[976,1136,0,0,-160]], [null,[1056,1136,0,0,-160]],
-    [null,[608,544,0,0,{"art":"grey-isles/meorty","base":114,"stats":{"name":"Meorty"}}]],
-    [null,[528,592,0,0,-266]], [null,[656,592,0,0,-266]], [null,[576,656,0,0,-266]], [null,[592,656,0,0,-266]]
+    [null,[608,512,0,0,{"art":"grey-isles/meorty","base":114,"stats":{"name":"Meorty"}}]],
+    [null,[528,592,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[656,592,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[576,656,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[592,656,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[656,544,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[560,528,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[576,672,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[592,672,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]]
   ],
   "grid": [
     [0,0,64], [1,0,64], [2,0,64], [3,0,64], [4,0,64], [5,0,64], [6,0,64], [7,0,64], [8,0,64], [9,0,64],
@@ -7318,7 +7325,7 @@
         "closed": "The tomb is empty now, except for the small man.",
         "actions": [
           {
-            "message": "The lid grinds aside. A small man lies curled up on somebody else's body. He died holding a metal helm."
+            "message": "The lid grinds aside. A small man lies curled around a metal helm, on top of somebody else's body."
           },
           {"give": {"item": "plain-helm"}},
           {"toggle": [37, 35]},
@@ -7361,7 +7368,7 @@
                                     {"message": "You pull on the staff. The dead hands pull back!"},
                                     {"set": "Judge woken"},
                                     {"sound": 92},
-                                    {"spawn": {"group": "Judge", "at": [[38, 34]], "side": "ally"}},
+                                    {"spawn": {"group": "Judge", "at": [[38, 32]], "side": "ally"}},
                                     {
                                       "message": "Two green lights open in the wrapped face. The mouth stays shut, but a voice fills your heads."
                                     },
@@ -7377,7 +7384,7 @@
                                 "message": "Under the small man lies someone tall, wrapped in rotten cloth. There's gold around the neck. Both hands are closed on a wooden staff."
                               },
                               {
-                                "message": "A picture is cut into the lid. A judge with this same staff stands over a thief who has no hands."
+                                "message": "A picture is cut into the lid. A judge with this same staff stands over a thief who has no hands. The small man has none either."
                               },
                               {
                                 "when": {
@@ -7386,7 +7393,7 @@
                                     {"message": "You pull on the staff. The dead hands pull back!"},
                                     {"set": "Judge woken"},
                                     {"sound": 92},
-                                    {"spawn": {"group": "Judge", "at": [[38, 34]], "side": "ally"}},
+                                    {"spawn": {"group": "Judge", "at": [[38, 32]], "side": "ally"}},
                                     {
                                       "message": "Two green lights open in the wrapped face. The mouth stays shut, but a voice fills your heads."
                                     },
@@ -7966,7 +7973,7 @@
     {"at": [976, 1136, 160], "mood": "hostile", "group": "Wyvern"},
     {"at": [1056, 1136, 160], "mood": "hostile", "group": "Mate"},
     {
-      "at": [608, 544, {"art": "grey-isles/meorty", "base": 114, "stats": {"name": "Meorty"}}],
+      "at": [608, 512, {"art": "grey-isles/meorty", "base": 114, "stats": {"name": "Meorty"}}],
       "mood": "talk",
       "group": "Judge",
       "loot": [{"item": "last-word"}, {"item": "judges-collar"}],
@@ -7977,13 +7984,17 @@
           "actions": [{"fight": ["self", "Court guards"]}]
         },
         {
-          "text": "I told you not to touch it again. Up, all of you! The court needs its guards!",
+          "text": "I told you not to touch my staff again. Up, all of you! The court needs its guards!",
           "if": "Judge spared",
           "unless": "Judge fought",
           "actions": [
             {"set": "Judge fought"},
             {
-              "spawn": {"group": "Court guards", "at": [[33, 37], [41, 37], [36, 41], [37, 41]], "side": "foe"}
+              "spawn": {
+                "group": "Court guards",
+                "at": [[33, 37], [41, 37], [36, 41], [37, 41], [41, 34], [35, 33], [36, 42], [37, 42]],
+                "side": "foe"
+              }
             },
             {"sound": 103},
             {"message": "Dead hands push up through the paving!"},
@@ -8054,7 +8065,7 @@
         },
         {
           "id": "crime",
-          "text": "An answer. In this city nobody takes from the dead, and you are taking my staff.",
+          "text": "First, I want my staff back. Nobody in this city takes from the dead.",
           "answers": [
             {"text": "  We didn't know about your law.", "next": "unknown"},
             {"text": "  Have we broken any others?", "next": "sword", "if": "Old grave"},
@@ -8073,7 +8084,7 @@
           "id": "unknown",
           "text": "The small man said the same.",
           "answers": [
-            {"text": "  What did you do to him?", "next": "man"},
+            {"text": "  What did you do to him?", "next": "hands"},
             {"text": "  You can keep it. We're leaving.", "next": "sentence"},
             {"text": "  It's ours now!", "next": "fight"}
           ]
@@ -8081,6 +8092,17 @@
         {
           "id": "man",
           "text": "He climbed in here to hide, and he had that helm with him. I let him stay. Then he reached for my staff.",
+          "answers": [
+            {"text": "  What did you do to him?", "next": "hands"},
+            {"text": "  We took his helm.", "next": "helm"},
+            {"text": "  What do you want from us?", "next": "crime"},
+            {"text": "  You can keep it. We're leaving.", "next": "sentence"},
+            {"text": "  It's ours now!", "next": "fight"}
+          ]
+        },
+        {
+          "id": "hands",
+          "text": "I took his hands. That is the law for thieves.",
           "answers": [
             {"text": "  We took his helm.", "next": "helm"},
             {"text": "  What do you want from us?", "next": "crime"},
@@ -8148,7 +8170,7 @@
         },
         {
           "id": "choice",
-          "text": "He did. He held on to the staff.",
+          "text": "He did. He would not let go of the staff.",
           "answers": [
             {"text": "  We'll take the ten blows.", "next": "blows"},
             {"text": "  You're not touching us!", "next": "fight"}
@@ -8161,8 +8183,10 @@
             {
               "message": "The staff comes down on each of you, ten times. It feels like being hit with a wall."
             },
-            {"hurt": 20},
-            {"say": "Now go. If you touch it again, I will not ask you anything."},
+            {"hurt": 10},
+            {"hurt": 10},
+            {"hurt": 10},
+            {"say": "Now go. If you touch my staff again, I will not ask you anything."},
             {"set": "Judge spared"},
             {"clear": "Judge woken"},
             {"leave": true},
@@ -8175,7 +8199,11 @@
           "actions": [
             {"set": "Judge fought"},
             {
-              "spawn": {"group": "Court guards", "at": [[33, 37], [41, 37], [36, 41], [37, 41]], "side": "foe"}
+              "spawn": {
+                "group": "Court guards",
+                "at": [[33, 37], [41, 37], [36, 41], [37, 41], [41, 34], [35, 33], [36, 42], [37, 42]],
+                "side": "foe"
+              }
             },
             {"sound": 103},
             {"message": "Dead hands push up through the paving!"},
@@ -8187,10 +8215,46 @@
       "attacked": {"unless": "Judge fought", "actions": [{"set": "Judge fought"}, {"fight": ["self", "Court guards"]}]},
       "killed": {"actions": [{"set": "Judge dead"}]}
     },
-    {"at": [528, 592, 266], "mood": "peaceful", "group": "Court guards"},
-    {"at": [656, 592, 266], "mood": "peaceful", "group": "Court guards"},
-    {"at": [576, 656, 266], "mood": "peaceful", "group": "Court guards"},
-    {"at": [592, 656, 266], "mood": "peaceful", "group": "Court guards"}
+    {
+      "at": [528, 592, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "mood": "peaceful",
+      "group": "Court guards"
+    },
+    {
+      "at": [656, 592, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "mood": "peaceful",
+      "group": "Court guards"
+    },
+    {
+      "at": [576, 656, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "mood": "peaceful",
+      "group": "Court guards"
+    },
+    {
+      "at": [592, 656, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "mood": "peaceful",
+      "group": "Court guards"
+    },
+    {
+      "at": [656, 544, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "mood": "peaceful",
+      "group": "Court guards"
+    },
+    {
+      "at": [560, 528, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "mood": "peaceful",
+      "group": "Court guards"
+    },
+    {
+      "at": [576, 672, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "mood": "peaceful",
+      "group": "Court guards"
+    },
+    {
+      "at": [592, 672, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "mood": "peaceful",
+      "group": "Court guards"
+    }
   ],
   "triggers": [
     {

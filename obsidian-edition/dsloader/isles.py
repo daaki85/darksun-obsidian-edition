@@ -30,7 +30,8 @@ MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-gian
                 "maxtlixoco": (37, 131), "jaguar-warrior": (272, 131), "tionaca": (24, 131), "tlotipec": (257, 131),
                 "cocoton": (181, 131), "chimali": (118, 131),
                 "jaguar": (166, 521),  # (Draj's, on the records of SL's Sand Howler and Wake's Aurumvorax)
-                "meorty": (114, 432),  # (the judge in the cursed ruins' tomb)
+                # The judge in the cursed ruins' tomb and the guards of its court, on SL's own zombie.
+                "meorty": (114, 432), "court-guard": (266, 432),
                 "cell-guard": (105, 54)}  # (the house guard with empty hands: the maze's prisoner)
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
