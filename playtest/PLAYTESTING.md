@@ -1847,7 +1847,9 @@ The spell and rest recipes have a page of their own: [casting spells for a test]
 ## Memory edits for a test
 
 The game's records and how to write them for a test are in [the research recipes' memory
-edits](RESEARCH-MEMORY.md#memory-edits-for-a-test), by subject. Never save after any of them (rule 8). The
+edits](RESEARCH-MEMORY.md#memory-edits-for-a-test), by subject. Never save after any of them (rule 8). A new item goes
+through the game's free list (as `giveobj.py` does), never into a record that only looks free: the game hands that one out
+again (logs/2026-12-25-ravager-shots-and-slips.md). The
 tools, and where each is described:
 
 | Subject | Tools |
