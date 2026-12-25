@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Buttons that light up on the mod's own pages** (branch `claude/page-button-looks`, Daaki's ask; with Recompiled's half, same branch name)
+
+- **Changed** (both games): in the Journal, the world map, the Keys page and the calendar a button lights up under the pointer, as the games' own
+  do, and sinks while the mouse is held on it; so do the Journal's lines. A button acts when the mouse is let go on it, so a press can be taken back.
+- **Docs**: the Journal's film in the manual made again on the wide screen, with the buttons lighting up.
+- **Dev**: `buttonlook.py`; each button's two looks go to Recompiled after the pages (`pagescreen.packet`), and `Pages.ask` may answer None, which closes the pages.
+
 **Seven area editor fixes, and the skimmer's hours after a load** (branch `claude/editor-clicks-and-ride`, found by Codex)
 
 - **Fixed: the area editor** (both games): Escape while a doorway's box is dragged drops the box, and letting go of the button no longer sets the
