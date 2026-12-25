@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**F9's LOAD window is no longer under the combat log** (Shattered Lands, branch `claude/load-window-over-log`)
+
+- **Fixed**: with the combat log shown, the window F9 opens had the log over PAGE 3, PAGE 4 and QUICK. The log now goes before the
+  window opens and is back once it is shut (`QuickSave.load_up`). Wake of the Ravager was right already, and F5 opens no window.
+
 **An optional fight in the cursed ruins' tomb** (Shattered Lands, branch `claude/ruins-meorty`)
 
 - **New**: the tomb that holds the helm for the Druid's quest can be searched again. There is a warning on the lid, a question before anything is

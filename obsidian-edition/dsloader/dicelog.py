@@ -2127,6 +2127,9 @@ class DiceLog:
             # start is set to, else another install's slots chose F5's slot, #955)
             self._quick_dir = launch.find_game_dir(self.game_dir, recompiled) or ""
         out = self.quicksave.tick(self.game, self.tsr_hdr, self._quick_dir, loading, now)
+        if self.quicksave.load_up:  # (F9's window waits for the combat log to be off: quicksave.LOG_PASSES)
+            self._update_panel(now)
+            self.quicksave.log_hidden(self.game)
         word, self.quicksave.label = self.quicksave.label, None
         if word:
             leader = self.game.whose_turn()
@@ -2528,7 +2531,9 @@ class DiceLog:
 
     def _map_up(self) -> bool:
         """The map is the screen, with no window, screen, menu or talk over it (the game's
-        DS:0BC9h is 1)."""
+        DS:0BC9h is 1; it stays 1 under the LOAD window F9 opens, which the game never opens from the map)."""
+        if self.quicksave.load_up:
+            return False
         try:
             return self.game._word(quicksave.SCREEN_IS) == quicksave.ON_MAP
         except (struct.error, IndexError, ValueError):
