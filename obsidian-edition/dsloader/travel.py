@@ -94,7 +94,7 @@ def shut_roads(chunks, gd=None, area=None) -> frozenset:
     grid, segment = struct.unpack("<HH", gd.guest.read(gd.ds * 16 + GRID, 4))
     if gd.guest.read(segment * 16 + grid + row * 128 + col, 1)[0] not in (0, 96):  # (96: somebody stands there)
         x, y = (at // 16 for at in gd.party_position())
-        inside = x >= col - 1 and row - 3 <= y <= row + 3
+        inside = x >= col and row - 3 <= y <= row + 3
         return frozenset({(FENCE.area, before if inside else beyond)})
     return frozenset()
 
@@ -172,12 +172,12 @@ _HELD = {
     8: _all(_is(720), _is(721, 0), _near(-314, HERE_AT_ALL)),  # (the warriors on their way back to the train)
     15: _all(_is(490, 0), _any(_all(_is(487), _near(-77, 25)),  # (the ssurran leader on his way to the ruins,
                                _all(_is(488), _near(-77, HERE_AT_ALL)))),  # (or waiting for the party to come out)
-    20: _any(_all(_is(384), _is(138, 0)),  # (a captive without gear)
+    20: _any(_all(_is(384), _is(380, 0), _is(138, 0)),  # (a captive without gear, and no fight with the elves yet)
              _all([_number(31), "==", ("n", 2)], _is(622, 0), _is(618, 0), _near(-213, 20))),
-    35: _all(_is(486), _is(485, 0), _is(5, 0), _near(-98, HERE_AT_ALL)),  # (at work for the slavers: GPL 153's alarm)
+    35: _all(_is(486), _is(485, 0), _is(5, 0), _near(-98, 24)),  # (at work for the slavers: GPL 153's alarm)
 }
 # ... or by the ground itself: the area, the test and what is said
-LEDGE = _all(_is(575), [ROW, "<", ("n", 22)])  # (up the cliff at the ssurran camp)
+LEDGE = _all(_is(575), [ROW, "<", ("n", 22)], [COL, ">", ("n", 46)], [COL, "<", ("n", 66)])  # (up the cliff at the ssurran camp)
 _GROUND = {(5, 2): (LEDGE, OPEN_GROUND), (5, 3): (LEDGE, OPEN_GROUND), (5, 9): (LEDGE, OPEN_GROUND)}
 
 
@@ -424,14 +424,32 @@ class Trip:
         self.asked: Optional[float] = None  # (when the road under way was asked for)
         self.since: Optional[float] = None  # (when the map came up)
         self.over: Optional[float] = None  # (when it ended)
+        self.up = False  # (the map has been up: a window after that is the player's or somebody's)
+        self.settling: Optional[bool] = None  # (chosen in the seconds after a load, which it waits out)
         self.last = False  # (the road under way ends the trip: someone comes along who has something to say there)
+
+    def loads(self, loading) -> bool:
+        """Whether a load ends the trip: any but the one it was chosen just after."""
+        self.settling = loading and self.settling is not False
+        return loading and not self.settling
+
+    def take_back(self, log) -> None:
+        """The road asked for and not yet taken, asked for no more."""
+        if self.asked is not None and len(self.areas) > 1:
+            at = log.tsr_hdr + log.quicksave.layout.req
+            if log.game.guest.read(at, 2) == struct.pack("<H", self.road):
+                log.game.guest.write(at, struct.pack("<H", 0))
+
+    @property
+    def road(self) -> int:
+        return number((self.areas[0], self.areas[1]), self.sequel)
 
     def tick(self, log, now) -> bool:
         """One look; False once the trip is over."""
         gd = log.game
         area = gd.region()
         screen = gd._word(log.quicksave.layout.screen_is)
-        if gd.fight_on() or screen == quicksave.WINDOW_UP and (self.asked is not None or area != self.start):
+        if gd.fight_on() or screen == quicksave.WINDOW_UP and self.up:
             return False  # (a foe, or someone with something to say; or the road's script did, and kept the party there)
         ready = log._map_up() and log.quicksave._running
         if self.asked is not None:
@@ -447,6 +465,7 @@ class Trip:
         if not ready:
             self.since = None
             return True
+        self.up = True
         if self.since is None:
             self.since = now
         if now - self.since < SETTLE:
@@ -456,9 +475,9 @@ class Trip:
         hdr = log.tsr_hdr
         at = hdr + log.quicksave.layout.req
         busy, = struct.unpack("<H", gd.guest.read(at, 2))
-        if busy and busy < quicksave.DONE:
+        if busy and busy < quicksave.DONE or log.quicksave._asked is not None:  # (a save, or its answer not read yet)
             return True
         self.last = not self.sequel and self.areas[1] == SERF_STOPS and gd.flag(SERF)
-        gd.guest.write(at, struct.pack("<H", number((self.areas[0], self.areas[1]), self.sequel)))
+        gd.guest.write(at, struct.pack("<H", self.road))
         self.asked = now
         return True

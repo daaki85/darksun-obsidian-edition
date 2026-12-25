@@ -93,8 +93,8 @@ class Fence(unittest.TestCase):
                 self.assertEqual((at, n), (grid + self.ROW * 128 + self.COL, 1))
                 return bytes([square])
             return SimpleNamespace(guest=SimpleNamespace(read=read), ds=ds, party_position=lambda: (col * 16 + 8, row * 16 + 8))
-        for square, col, row, shut in ((64, 118, 86, {(38, 8)}), (64, 125, 83, {(38, 10)}), (64, 125, 60, {(38, 8)}),
-                                       (0, 118, 86, set()), (96, 123, 83, set())):
+        for square, col, row, shut in ((64, 118, 86, {(38, 8)}), (64, 125, 83, {(38, 10)}), (64, 122, 83, {(38, 8)}),
+                                       (64, 125, 60, {(38, 8)}), (0, 118, 86, set()), (96, 123, 83, set())):
             self.assertEqual(travel.shut_roads(self.left(True), game_at(square, col, row), 38), shut, (square, col, row))
 
 
@@ -139,7 +139,7 @@ class Log:
         guest = SimpleNamespace(read=lambda at, n: struct.pack("<H", self.request), write=self._write)
         self.game = SimpleNamespace(region=lambda: self.area_now, fight_on=lambda: self.fight, _word=lambda at: self.screen,
                                     guest=guest, flag=lambda n: n in self.flags)
-        self.quicksave, self.tsr_hdr = SimpleNamespace(layout=SimpleNamespace(screen_is=0, req=2), _running=True), 0x100
+        self.quicksave, self.tsr_hdr = SimpleNamespace(layout=SimpleNamespace(screen_is=0, req=2), _running=True, _asked=None), 0x100
 
     def _write(self, at, data):
         self.request, = struct.unpack("<H", data)
@@ -217,17 +217,39 @@ class Steps(unittest.TestCase):
         log.request = quicksave.REQ_SAVE
         self.tick(), self.tick(travel.SETTLE)
         self.assertEqual(log.request, quicksave.REQ_SAVE)
+        log.request, log.quicksave._asked = quicksave.DONE, (quicksave.REQ_SAVE, self.now, "Quick", 1, "")
+        self.assertTrue(self.tick(1))  # (its answer not read yet)
+        self.assertEqual(log.request, quicksave.DONE)
+        log.quicksave._asked = None
+        self.assertTrue(self.tick(1))
+        self.assertEqual(log.request, travel.number((8, 7)))
+
+    def test_a_window_before_the_first_road(self, _):
+        log = self.start(8, 7)
+        log.screen, log.up = quicksave.WINDOW_UP, False  # (the game menu the map was opened from, on its way down)
+        self.assertTrue(self.tick())
+        log.screen, log.up = quicksave.ON_MAP, True
+        self.assertTrue(self.tick(1))
+        log.screen = quicksave.WINDOW_UP
+        self.assertFalse(self.tick(.5))
+
+    def test_a_road_not_taken_is_asked_for_no_more(self, _):
+        log = self.start(8, 7)
+        self.tick(), self.tick(travel.SETTLE)
+        self.trip.take_back(log)
+        self.assertEqual(log.request, 0)
 
 
 class Passes(unittest.TestCase):
-    def test_a_load_just_before_and_one_on_the_way(self):
-        log = dicelog.DiceLog.__new__(dicelog.DiceLog)
-        log._trip = trip = travel.Trip([10, 7, 8])
-        self.assertEqual(log._trip_pass(True, 0.0), [])
-        self.assertIs(log._trip, trip)
-        trip.asked = 1.0
-        self.assertEqual(log._trip_pass(True, 2.0), [])
-        self.assertIsNone(log._trip)
+    def test_a_load_just_before_and_one_after(self):
+        for passes, kept in (((True, True, False), True), ((False, True), False), ((True, False, True), False)):
+            with self.subTest(passes):
+                log = dicelog.DiceLog.__new__(dicelog.DiceLog)
+                log._trip = trip = travel.Trip([10, 7, 8])
+                with patch.object(trip, "tick", return_value=True), patch.object(trip, "take_back"):
+                    for at, loading in enumerate(passes):
+                        self.assertEqual(log._trip_pass(loading, float(at)), [])
+                self.assertEqual(log._trip is trip, kept)
 
 
 class Foes(unittest.TestCase):
