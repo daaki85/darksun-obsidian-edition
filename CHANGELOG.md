@@ -59,6 +59,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A save window left without saving no longer ends a later game** (both games, branch `claude/exit-save-mark`, found on the playthrough)
+
+- **Fixed: the game.** SAVE in EXIT: SAVE GAME? marks "quit after the save". Leaving the save window by EXIT or Escape kept
+  the mark, and the next save or load, however much later, ended the program. Leaving it clears the mark now (`save_exit_mark`).
+  SAVE there followed by a real save still quits.
+
+**Wake's maps take the cliff kit's end crowns** (own maps, Wake of the Ravager, branch `claude/wake-cliff-crowns`, issue #1587)
+
+- A layout with picture 101 or 102 in its `rims` stopped the build with a KeyError. They are our own pictures, and only
+  Shattered Lands' own were looked up. A picture that doesn't exist is now refused by name.
+
 **Breach and Doorway reach the foot of a wall** (area editor, both games, branch `claude/breach-wall-foot`, issue #1582)
 
 - A box over the two solid rows at the foot of a wall down the map said "No brick wall there". At the foot of a house

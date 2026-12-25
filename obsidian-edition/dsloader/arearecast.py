@@ -211,7 +211,7 @@ def rims(stock, layout, recasts, imports):
     listed = layout.get("rims", [])
     if not listed:
         return []
-    from .areas import square
+    from .areas import number, square
     rows, cliffs = [], kit("cliffs")["area"]
     for x, y, picture, *owner in listed:
         square(x, y)
@@ -219,7 +219,7 @@ def rims(stock, layout, recasts, imports):
         if stock.game != "wotr" or area not in recasts:
             raise ValueError('Rims are for a Wake of the Ravager map with their kit under "recast"')
         name = area, picture
-        chunk = stock.other.scripts["WALL", -area*100 + picture - 1]
+        chunk = wall_picture(stock.other, -area, number(picture, 1, 255))
         height = art.decode_frame(chunk)[1]
         if name not in imports.rims:
             obj = imports.rims[name] = imports.allocate(f"rim {area} {picture}")

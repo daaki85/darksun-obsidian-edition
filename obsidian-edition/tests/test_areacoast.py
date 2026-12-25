@@ -221,6 +221,26 @@ class Maps(unittest.TestCase):
                      zip(chunks, (11124, imports.rims[-5, 5])))
         self.assertEqual(own.crop(own.getbbox()).tobytes(), ours.crop(ours.getbbox()).tobytes())
 
+    def test_wake_takes_our_own_end_crowns_too(self):
+        """The cliff kit's pictures 101 and 102, and a wrong number refused in words (#1587)."""
+        from dsloader import areaart, arearecast, art
+        stock = self.stocks[1]
+        layout, use = silt(stock)
+        rule = dict(use._asdict(), kit="cliffs")
+        layout.update(recast={"-5": rule}, rims=[[40, 42, 101], [41, 42, 102]])
+        imports = areaart.Imports(stock)
+        region, _ = stock.build(layout, borrowed=imports)
+        rows = list(areas.OBJECT.iter_unpack(region["ETAB", layout["area"]]))
+        self.assertEqual([row[4] for row in rows[-2:]], [imports.rims[-5, 101], imports.rims[-5, 102]])
+        for picture in (101, 102):
+            ours = art.decode_frame(imports.chunks["BMP ", imports.rims[-5, picture]])[2]
+            drawn = art.decode_frame(arearecast.edge(5, picture))[2]
+            self.assertEqual([[c is None for c in row] for row in ours], [[c is None for c in row] for row in drawn])
+            self.assertLessEqual({c for row in ours for c in row} - {None}, set(rule["ramp"]))
+        for picture in (0, 32, 103):
+            with self.assertRaises(ValueError):
+                stock.build(dict(layout, rims=[[40, 42, picture]]))
+
     def test_a_piece_set_on_a_rim_replaces_it(self):
         from dsloader import areapiece
         for stock in self.stocks:
