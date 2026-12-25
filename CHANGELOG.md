@@ -67,6 +67,8 @@ Releases, newest first (2.20.0 and older in the archive):
   field names now (#1617). In **Try the talk** a number counts as it is typed, and a click on a reply no longer loses it (#1623).
 - **Fixed: the skimmer's hours** (Shattered Lands): if the Loader's first look at the helper was cut short, it never looked again, and a
   ride loaded during another could cost no time. It looks again now, and follows the ride meanwhile (`camp.Ride`, #1619).
+- **Fixed: Papan's talk** (Shattered Lands): once she had opened the arena's gate, asking what hurts a braxat left no way back to who she is and where
+  the old Announcer went. Her line on the clubs offers "Who are you?" then. Check area found it with #1614's change.
 
 **No special effect in the dice log for creatures without one** (Shattered Lands, branch `claude/dice-log-special-effect`)
 
