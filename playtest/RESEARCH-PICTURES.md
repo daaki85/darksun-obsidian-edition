@@ -819,6 +819,9 @@ The recipes above still hold; what differed, by picture ([log](logs/2026-12-24-d
   `scroll.py 0 36`, click his chest (225,86), then the lips (133,117).
 - `creation-weapons.png`: the recipe of 2026-12-15 as it stands, from `kitbegin.sh` and NEW in slot 2 (a right-click at
   (112,52), then (158,57)).
+- **The area editor's `talk.png`, `lights.png` and `nightfall.png`**: [a script](logs/files/2026-12-25-docs-review-editor-pictures.py)
+  opens the editor in its own process, presses its buttons by their names and crops the windows. It takes ten seconds and gives the
+  same pictures to the pixel each time. The bar's counts move whenever a map of ours takes or frees a saved number.
 
 ## Research with pictures, not for the docs
 

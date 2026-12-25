@@ -810,7 +810,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-draj-braxat.md) | The two braxat in Draj's arena: won, lost, let go and run from, Papan's talk, the shield worn, the arena before the war |
 | [2026-12-25](2026-12-25-ravager-shots-and-slips.md) | Wake of the Ravager: arrows drawn across their path, a new druid and preserver, SPLIT and buying with a full pack |
 | [2026-12-25](2026-12-25-fast-talk.md) | A caught thief talks the way out of the fight, both games; the Trustee talked round in his own talk |
-| [2026-12-25](2026-12-25-docs-review-pictures.md) | Two of the docs' pictures taken again: Degula's Tear in Cedrilte's well, the weapon window |
+| [2026-12-25](2026-12-25-docs-review-pictures.md) | Five of the docs' pictures taken again: Degula's Tear in Cedrilte's well, the weapon window, three of the area editor's pages |
 | [2026-12-25](2026-12-25-speakers-who-knew-too-much.md) | The old gardener, Cuetzal, Xicotencatl, the villa's guard and the temple hall: lines that no longer count on what the party may not have met |
 
 ## files/
@@ -1004,3 +1004,4 @@ schedules and diffs a log made or used.
 | [2026-12-24-eleven-talks-killname.py](files/2026-12-24-eleven-talks-killname.py) | [The same](2026-12-24-eleven-talks.md): someone on the map killed by name (memory only) |
 | [2026-12-25-side-talks-plan.py](files/2026-12-25-side-talks-plan.py) | [The side people's talk](2026-12-25-side-talks.md): the fewest walks that bring up every line and road that changed |
 | [2026-12-25-side-talks-play.py](files/2026-12-25-side-talks-play.py) | [The same](2026-12-25-side-talks.md): plays the walks and checks every line and menu; merchants, facts, money and calls in passing handled |
+| [2026-12-25-docs-review-editor-pictures.py](files/2026-12-25-docs-review-editor-pictures.py) | [The docs' pictures taken again](2026-12-25-docs-review-pictures.md): opens the area editor, fills in its pages and takes `talk.png`, `lights.png` and `nightfall.png` |
