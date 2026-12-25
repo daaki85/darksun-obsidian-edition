@@ -123,6 +123,8 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: VIEW CHARACTER's ADD listed names alone, so two characters of one name looked the same. A card beside the
   list now shows the chosen one: painting, sex, race, classes and levels, scores, HP and PSI (`addlist.py`, LIST_CARD).
 - **Changed**: the list's buttons are in a row under it, and a name too long for its row is cut.
+- **Changed**: the painting stands on the inventory's parchment, not on bare stone (branch `claude/add-list-paper`). Most of Wake
+  of the Ravager's own paintings have a box of it painted in, cut out now so the torn edges show, in the inventory too.
 
 **Check area finds the sixth question in any order** (area editor, both games, branch `claude/talk-check-order`, issue #1596)
 
