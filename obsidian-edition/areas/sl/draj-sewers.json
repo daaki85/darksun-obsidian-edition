@@ -31,7 +31,7 @@
                         ],
                         "else": [
                           {
-                            "message": "You climb out into a dark alley. The air stinks of dye. Nobody saw you."
+                            "message": "You climb out into a dark alley. The air stinks of dye. The street looks empty."
                           }
                         ]
                       }

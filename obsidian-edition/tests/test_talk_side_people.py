@@ -28,7 +28,8 @@ TALKS = {
           for news in ((), ("Raam news",))), gone=((), ("High templar", "Golem", "Golem behind"))),
     ("draj-villa.json", "Cuetzal", "Office"): states(
         (), ("Brother known",), ("Brother known", "Ylakez dead"), ("Cuetzal told",), ("Cuetzal told", "Tally"), ("Tally found",), ("Balint paid",),
-        ("Balint gone",), ("Balint gone", "Izel has tally"), ("Balint gone", "Balint dead")),
+        ("Balint gone",), ("Balint gone", "Izel has tally"), ("Balint gone", "Balint dead"),
+        ("Balint gone", "Balint dead", "Cuetzal told")),
     ("draj-villa.json", "Slave", None): states((), ("Tlotipec dead",)),
     ("draj-villa.json", "Tlotipec", None): states(
         *((*met, *more) for met in ((), ("Met Ydris",), ("Met Ydris", "Ydris dead"))

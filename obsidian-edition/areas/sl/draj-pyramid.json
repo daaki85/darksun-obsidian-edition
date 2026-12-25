@@ -3221,7 +3221,7 @@
         {
           "text": "Slaves! Who let you into this hall?",
           "answers": [
-            {"text": "  We bring meat for the jaguars.", "next": "meat"},
+            {"text": "  We've brought the meat.", "next": "meat"},
             {"text": "  Is this where Tectuktitlay lives?", "next": "king"},
             {"text": "  We let ourselves in. Get out of our way.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
@@ -3231,7 +3231,7 @@
         {
           "id": "king",
           "text": "He's upstairs, and he's hungry. Get back to work before I send you to him!",
-          "answers": [{"text": "  We bring meat for the jaguars.", "next": "meat"}, {"text": "We're going. Goodbye."}]
+          "answers": [{"text": "  We've brought the meat.", "next": "meat"}, {"text": "We're going. Goodbye."}]
         },
         {"id": "fight", "text": "You'll bleed for that, slave!", "actions": [{"fight": "Hall priests"}]},
         {"id": "izel", "text": "Her again! One day she'll ask me first. Go on, then. Stay off the big stair."},
@@ -3394,7 +3394,7 @@
         {
           "text": "Who's there? The temple is shut!",
           "answers": [
-            {"text": "  We feed the jaguars.", "next": "feed"},
+            {"text": "  We've brought the meat.", "next": "feed"},
             {"text": "  Get out of our way.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
           ]
@@ -5152,7 +5152,7 @@
                   }
                 ],
                 "else": [
-                  {"message": "The bowl swings around. Light pours out of Maxtlixoco, and out of you, too!"},
+                  {"message": "The bowl swings around. Light pours out of the high templar, and out of you, too!"},
                   {"hurt": 12},
                   {"spawn": {"group": "Drained templar", "at": [[66, 50]], "side": "foe"}},
                   {"leave": true},
@@ -5322,7 +5322,7 @@
                         }
                       }
                     ],
-                    "else": [{"message": "Maxtlixoco stands between you and the bowl."}]
+                    "else": [{"message": "The high templar stands between you and the bowl."}]
                   }
                 }
               ]
@@ -5419,7 +5419,7 @@
                         }
                       }
                     ],
-                    "else": [{"message": "Maxtlixoco stands between you and the bowl."}]
+                    "else": [{"message": "The high templar stands between you and the bowl."}]
                   }
                 }
               ]

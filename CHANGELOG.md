@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Lines where the speaker knew too much** (branch `claude/gardener-opening`)
+
+- **Changed: the Isles' and Draj's talk** (Shattered Lands): the old gardener no longer opens with his twin, as if he knew that the party had met
+  the Watcher. The party brings the ghost up, he takes in that his brother is dead, and he tells of himself. Every talk, message box and Journal note
+  of ours was read for the same fault: ten more places in the tunnel, the Far Sands, the ruins, Draj and the Journal no longer count on something
+  the party may not have met, heard or done. The writing guide's check 13 asks for it.
+
 **Seven area editor fixes, and the skimmer's hours after a load** (branch `claude/editor-clicks-and-ride`, found by Codex)
 
 - **Fixed: the area editor** (both games): Escape while a doorway's box is dragged drops the box, and letting go of the button no longer sets the

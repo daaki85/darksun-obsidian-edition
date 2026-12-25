@@ -137,7 +137,7 @@ class Told(unittest.TestCase):
         self.check({"Captive": one("Captive", "Pen captives")}, ["Xicotencatl dead"],
                    ["A man at the temple has a friend in here."], worlds=(("Met Xicotencatl",),))
         self.check({"Xicotencatl": one("Xicotencatl", "Keeper")}, ["Tlotipec dead"], ["Tlotipec told me about you."],
-                   ["You're asking who falls asleep."], worlds=(("Sickness known", "Tlotipec vouches"),))
+                   ["Don't stand under that wall."], worlds=(("Sickness known", "Tlotipec vouches"),))
         self.check({"Chimali": one("Chimali", "Alliance")}, ["Xicotencatl dead"], ["So Xicotencatl trusts you."],
                    ["Somebody trusts you, or you wouldn't have found us."])
 

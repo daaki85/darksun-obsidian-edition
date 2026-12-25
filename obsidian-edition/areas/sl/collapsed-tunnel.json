@@ -4674,7 +4674,7 @@
             "actions": [
               {"set": "Crossed"},
               {"message": "You crawl a long way in the dark. Then you climb a stair cut for small feet!"},
-              {"message": "There's no keeper at the top, and no bell."}
+              {"message": "You come out on an isle in the middle of the silt. Nobody's here to meet you."}
             ]
           }
         },
