@@ -1115,6 +1115,15 @@ action, or else its `attacked`. A layout tells the two apart by the game's saved
 both games): the Loader writes 1 there as it answers a failed pick, and 0 at any other pick and once the fight's first
 initiative is rolled; the `caught` script clears it too. A person with neither fights alone. In the same frame as the message window, as a script may load overlays.
 
+**Talking the way out** (the user's rule, 2026-12-25, both games; `fasttalk.py`). A caught thief first rolls *The Complete Thief's
+Handbook*'s fast-talking (p. 17): a d20 at or under CHA, a natural 20 failing, less Table 3's modifiers for the listener's INT and
+WIS (`INTELLIGENCE`, `WISDOM`; the book adds them to the die), more or less the kit's (`fasttalk.kit`: the dwarves' two are *The Complete Book of
+Dwarves*' reaction modifiers, the rest ours). INT 3 or less, INT 20 or WIS 19 on: no roll. Both games give beasts plain 12s, so those
+the books have at INT 4 or less are named in `NO_TALK`. Talked round, `Attempt.caught` is False: the helpers show the words (`USE_TAKEN`
+1) and start nothing, and number 196 stays 0, so a layout's `caught` doesn't run. The thief is remembered as caught either way
+(`caught_key`). The Trustee has [his own](DEVELOPMENT-CONTENT.md#the-games-script-bugs). Tests: test_fasttalk.py,
+test_pickpocket.py. Played: [log](../playtest/logs/2026-12-25-fast-talk.md).
+
 **Hiding first** (the user's rule, 2026-12-23): at night (`stealth.night`), a thief with no light on them rolls hide in
 shadows (`stealth.hide_chance`, as in a fight) before the pick: hidden, `pickpocket.HIDDEN` (20: the +4 at someone's
 back, on d100) more, at most `THIEF_MOST`. The light is `NightTint.lit`, the things standing in a light that the night's

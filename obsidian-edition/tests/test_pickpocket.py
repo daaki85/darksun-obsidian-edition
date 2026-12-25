@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import game, pickpocket, restrict, ring, tools
+from dsloader import fasttalk, game, pickpocket, restrict, ring, tools
 from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, SHEETS
 from test_now import ThiefTests
 from test_ring import free_objects
@@ -37,6 +37,7 @@ class PickTests(unittest.TestCase):
         guard = CREATURES + GUARD * game.CREATURE_SIZE
         m[guard + game.CREATURE_NAME:guard + game.CREATURE_NAME + 6] = b"Guard\0"
         struct.pack_into("<h", m, guard, 30)
+        m[guard + game.CREATURE_ABILITIES:guard + game.CREATURE_ABILITIES + 6] = bytes((12,) * 6)
         struct.pack_into("<hhh", m, guard + 8, 450, game.NO_ITEM, game.NO_ITEM)
         struct.pack_into("<Bh", m, THINGS + GUARD_COMBATANT * 3, 2, GUARD)
         struct.pack_into("<Bh", m, THINGS + 450 * 3, game.THING_ITEM, CLUB)
@@ -59,10 +60,14 @@ class PickTests(unittest.TestCase):
         struct.pack_into("<H", m, DS * 16 + ring.FREE_THINGS, 505)
         free_objects(m)
         self.tried = set()
+        self.d20 = 20  # (a caught thief's fast talk: not believed)
+
+    def talk(self, gd, member, who):
+        return fasttalk.talk(gd, member, who, lambda: self.d20, lambda excuses: excuses[2])
 
     def attempt(self, *rolls):
         rolls = list(rolls)
-        return pickpocket.attempt(self.log.game, self.tried, lambda: rolls.pop(0), lambda: 3)
+        return pickpocket.attempt(self.log.game, self.tried, lambda: rolls.pop(0), lambda: 3, talk=self.talk)
 
     def guard_items(self):
         return [i for i, _ in ring.Items(self.log.game).chain(450, inside=False)]
@@ -210,14 +215,14 @@ class PickTests(unittest.TestCase):
         self.assertEqual(result.text, "From the shadows, Dag lifts Bag from Guard unnoticed.")
         self.assertEqual(self.attempt(1, 1).text, "From the shadows, Dag lifts 12 ceramic pieces, all there was in Guard's purse.")
         result = self.attempt(1, 71)
-        self.assertEqual(result.text, "Dag reaches out from the shadows, but Guard grabs the hand!")
+        self.assertEqual(result.text, "Guard catches Dag's hand in the dark! 'Sorry! I tripped.' Guard doesn't believe a word of it!")
         self.assertTrue(result.caught)
 
     def test_no_hiding_in_a_light(self):
         """By day, in a light or carrying one, there is no hiding: one roll, the pick's."""
         from unittest import mock
         from test_dicelog import set_clock
-        self.assertEqual(len(self.attempt(100).log), 3)  # (12:00 or so: the pick, caught, attacks)
+        self.assertEqual(len(self.attempt(100).log), 4)  # (12:00 or so: the pick, the fast talk, caught, attacks)
         set_clock(self.log, 16 * 3600)
         rolls = [41]
         result = pickpocket.attempt(self.log.game, set(), lambda: rolls.pop(0), lambda: 3, bright={0})
@@ -255,7 +260,7 @@ class PickTests(unittest.TestCase):
         result = self.attempt(41)  # pick pockets 40
         self.assertFalse(result.lifted)
         self.assertTrue(result.caught)  # (every failed pick: the user's rule, 2026-12-23)
-        self.assertEqual(result.text, "Guard catches Dag's hand!")
+        self.assertEqual(result.text, "Guard catches Dag's hand! 'Sorry! I tripped.' Guard doesn't believe a word of it!")
         self.assertEqual(self.guard_items(), [CLUB, SWORD, KEY, BOOTS])
         self.assertIn("Guard attacks the party", result.log[-1])
         self.assertTrue(result.key.endswith("|caught|Dag|L4"))
@@ -268,6 +273,33 @@ class PickTests(unittest.TestCase):
         self.assertIn("another try once a level is gained", barred.log[0])
         self.m[SHEETS + game.SHEET_LEVELS + 1] = 5  # (a thief level gained)
         self.assertEqual(self.attempt(5).text, "Dag lifts Bag from Guard unnoticed.")
+
+    def test_talks_the_way_out(self):
+        """Believed, no fight; the thief is remembered all the same (the user's rule, 2026-12-25)."""
+        abilities = CREATURES + game.CREATURE_ABILITIES
+        self.m[abilities + fasttalk.CHA] = 13
+        guard = abilities + GUARD * game.CREATURE_SIZE
+        self.m[guard + fasttalk.INT], self.m[guard + fasttalk.WIS] = 12, 17
+        self.d20 = 10
+        result = self.attempt(41)
+        self.assertFalse(result.caught)
+        self.assertEqual(result.text, "Guard catches Dag's hand! 'Sorry! I tripped.' Guard lets go, but keeps a close hand on the purse.")
+        self.assertEqual(result.log[1], "  Dag fast-talks Guard: d20 = 10, needs 10 or less (CHA 13, Guard's WIS 17 -3) -> talks the way out")
+        self.assertIn("Guard starts no fight", result.log[-1])
+        self.tried.add(result.key)
+        self.assertEqual(self.attempt(5).text, "Guard remembers Dag, and keeps a close hand on their purse.")
+        self.tried.clear()
+        self.d20 = 11
+        self.assertTrue(self.attempt(41).caught)
+        self.m[guard + fasttalk.WIS] = 19  # (too wise for any story)
+        self.d20 = 1
+        result = self.attempt(41)
+        self.assertTrue(result.caught)
+        self.assertTrue(result.text.endswith("Guard sees through the lie at once!"))
+        self.m[guard + fasttalk.WIS], self.m[guard + fasttalk.INT] = 12, 3  # (too dull to follow it)
+        result = self.attempt(41)
+        self.assertTrue(result.caught)
+        self.assertEqual(result.text, "Guard catches Dag's hand!")
 
     def test_not_a_thief(self):
         from test_dicelog import SHEETS

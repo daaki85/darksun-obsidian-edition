@@ -12,7 +12,8 @@ user's rule, 2026-12-16: at night it is lit, and its owner would see the light g
 the thief is caught and the person attacks the party (the user's rule, 2026-12-23): Attempt.caught
 has the helper (DSCLOG's CAUGHT_FAR, DSCLOG2's CAUGHT_T) turn them on the party once the words are
 read, as a sword's blow does, so what their own script does when they are attacked happens too:
-their friends join in, and the story remembers. With nothing else on them, the thief takes coins
+their friends join in, and the story remembers. First the thief may talk the way out of it (fasttalk.py: the
+user's rule, 2026-12-25): believed, there is no fight, and the person only keeps a hand on the purse. With nothing else on them, the thief takes coins
 (party money: 2 to 5 for each thief level), and that is the last try on them. A thief caught keeps
 from that person's pockets (if they live) until the thief gains a thief level (caught_key: the
 level is in what is remembered); another thief of the party may try them meanwhile.
@@ -36,7 +37,7 @@ import struct
 from dataclasses import dataclass
 from typing import Callable, Container, List, Optional, Tuple
 
-from . import game, guestmem, restrict, ring
+from . import fasttalk, game, guestmem, restrict, ring
 from .game import GameData
 
 BACKPACK = range(14, 26)  # the backpack's 12 cells, as the inventory screen shows them (0-13: the body's)
@@ -450,10 +451,12 @@ def mark_caught(gd: GameData, caught: bool) -> None:
 def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.randint(1, 100),
             coin_roll: Callable[[], int] = lambda: random.randint(*COINS),
             who: Optional[int] = None, thief: Optional[int] = None,
-            bright: Container[int] = ()) -> Optional[Attempt]:
+            bright: Container[int] = (),
+            talk: Callable[[GameData, int, int], "fasttalk.Talk"] = fasttalk.talk) -> Optional[Attempt]:
     """Party member THIEF (the one whose Pick Pockets button was pressed; not given, the leader)
     tries the pocket of creature WHO (clicked on), or of whoever is talked to (WHO not given). BRIGHT:
-    the map's things with a light on them, or in a continual darkness lantern's dark: no hiding there. None
+    the map's things with a light on them, or in a continual darkness lantern's dark: no hiding there. TALK: a
+    caught thief's fast talk (fasttalk.talk). None
     when there's no one to rob (a narration, someone in the party, a dead body)."""
     from . import stealth
     if who is None:
@@ -540,6 +543,12 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
                 return Attempt(f"{seen} {reward}", lines, xp_to=leader, xp=SWORD_XP, lifted=True, paid=paid)
         lines.append("  " + text)
         return Attempt(text, lines, lifted=True)  # free to try again
-    text = f"{thief} reaches out from the shadows, but {npc} grabs the hand!" if hidden else f"{npc} catches {thief}'s hand!"
-    lines += ["  " + text, f"  {npc} attacks the party ({thief} may try {npc} again once a thief level is gained)"]
-    return Attempt(text, lines, caught, caught=True)
+    said = talk(gd, leader, who)
+    lines.append("  " + said.log)
+    if said.words:  # (short in the shadows too: with the excuse and its answer, one box)
+        text = f"{npc} catches {thief}'s hand{' in the dark' if hidden else ''}! {said.words}"
+    else:
+        text = f"{thief} reaches out from the shadows, but {npc} grabs the hand!" if hidden else f"{npc} catches {thief}'s hand!"
+    lines += ["  " + text, f"  {npc} {'starts no fight' if said.out else 'attacks the party'} "
+                           f"({thief} may try {npc} again once a thief level is gained)"]
+    return Attempt(text, lines, caught, caught=not said.out)

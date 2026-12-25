@@ -3452,6 +3452,7 @@ PASS_LEFT_OUT = {
     "drawn": "Shattered Lands' story only",
     "kalzith_sold_out": "Shattered Lands' story only",
     "hay_sneak": "Shattered Lands' story only (Merzol's hay in the slave pens: haysneak.py)",
+    "trustee_talk": "Shattered Lands' story only (the Trustee's pocket in the slave pens: pensasks.py)",
     "forge": "Shattered Lands' story only (Elliam's work on Shadowseeker: leftovers.py; a transfer brings the sword as it is)",
     "ride": "Shattered Lands' silt skimmer only (camp.Ride)",
     "scroll": "DSCLOG2 has the map's drag on from the start (its scroll_on): the Loader writes nothing",
