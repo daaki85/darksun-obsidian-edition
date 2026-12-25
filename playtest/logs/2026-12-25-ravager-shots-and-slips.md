@@ -13,6 +13,11 @@ and hit point edits in memory, nothing saved.
 
 ## Learned
 
+- **On Dark Sun Recompiled no arrow is seen in flight at all** (Wake, this branch's build, the wide view on and with `DS_WIDE=0`; a 60 a
+  second grab shows the bow drawn, then nothing between him and his target). Read, not measured: the flight's loop (8EC58h) has no
+  timer, so it is over between two pictures. The turned picture could therefore not be seen there. Shattered Lands not looked at.
+- **To shoot on Recompiled, or in any window**: a right-click brings the bow pointer; with the walk arrow the same click walks the
+  archer up to the foe and he strikes.
 - **A pack filled in memory must go through the game's free lists** (`ring.FREE_ITEMS`, `pickpocket.give`): records written into
   items that only look free (their number 0) were handed out again by the game, and the pack's list ran in a circle.
 - **The flight of an arrow** lasts three or four frames of a 60 a second grab: `ffmpeg -f x11grab`, the press in the middle.
