@@ -68,6 +68,19 @@ newest shown first, with the portrait, what was said and what you answered. Clic
 arrows and the mouse wheel move through the list. A red line such as **(7 more)** at the end of the list, or at its
 start, shows the ones past it when clicked.
 
+![A film of the Journal in Shattered Lands, a caption under each step: Esc and Journal open it, quests are clicked and read, (10 more) shows the rest of the list and the line at its top goes back up, the mouse wheel goes through the list, then Talks, a long talk's pages turned with Next, and Done](docs/journal-tour.gif)
+
+The film (a little over a minute, then it starts again) shows, in this order:
+
+1. **Esc** opens the game menu, and **Journal** the Journal, on **Quests**.
+2. A click on a quest shows it on the page.
+3. A click on **(10 more)** at the end of the list moves it down to the next quests. A line at the top, **(6 more)**,
+   now stands for the ones above. A click on it moves the list back up.
+4. The mouse wheel goes from quest to quest, and the list follows.
+5. **Talks** lists everyone the party talked to. A click on a name shows that talk, with your answers in green.
+6. **Next** turns to the talk's second and third page, then goes on to the next talk.
+7. **Done**, or Esc, goes back to the game.
+
 ![The Journal's quests in Shattered Lands: one open and eleven finished in a list on the left parchment, and on the right The guards' crate, in the slave pens, with what Semyon saw.](docs/game-journal-quests.png)
 
 ![The Journal's talks in Wake of the Ravager: the Beggar in the list under 15 Octavus and Tyr, and on the right his portrait, his plea for money, the party's questions in green and the gossip he has heard.](docs/game-journal-talks.png)
@@ -539,6 +552,20 @@ travel as before. Game time stops until you choose **Done** or press **Esc**.
 - Shattered Lands has two pages, **Draj** and **Tablelands** (also the left and right arrows). Land you haven't seen round
   Draj lies under dark red dust. Wake of the Ravager has the Tablelands alone.
 - On the Tablelands the great cities are named from the start, and the mountains and coast show faintly through the dust.
+
+![A film of the world map in Shattered Lands, a caption under each step: Esc and World map open it on the lands of Draj, the pointer shows the blue arrow, the places visited and the dark red dust, Tablelands and Draj turn between the two pages, Done goes back, and after the party comes to Teaquetzl the map shows that place too](docs/world-map-tour.gif)
+
+The film (a minute, then it starts again) shows, in this order:
+
+1. **Esc** opens the game menu, and **World map** the map, on the page round Draj.
+2. The blue arrow stands over White Sands, where the party is. The bar below names the place too.
+3. The Fields, Red Sands, the Wagon Train and the city, all visited, are drawn with their roads. Dark red dust covers
+   the rest.
+4. **Tablelands** shows the wider land and its cities, and **Draj** goes back to the first page.
+5. **Done**, or Esc, goes back to the game.
+6. Later the party comes to Teaquetzl. On the map again, the dust is gone from it, and the arrow stands there.
+
+In Wake of the Ravager the map opens and closes the same way. It has one page, so **Done** is its only button.
 
 Partway through each game, first Shattered Lands' two pages:
 
