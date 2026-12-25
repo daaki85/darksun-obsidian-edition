@@ -30,6 +30,7 @@ MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-gian
                 "maxtlixoco": (37, 131), "jaguar-warrior": (272, 131), "tionaca": (24, 131), "tlotipec": (257, 131),
                 "cocoton": (181, 131), "chimali": (118, 131),
                 "jaguar": (166, 521),  # (Draj's, on the records of SL's Sand Howler and Wake's Aurumvorax)
+                "meorty": (114, 432),  # (the judge in the cursed ruins' tomb)
                 "cell-guard": (105, 54)}  # (the house guard with empty hands: the maze's prisoner)
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
@@ -52,8 +53,9 @@ DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay",  # (
 # The people of the Isles who had none: a figure among them speaks under its own, the rest are named in the layouts.
 KIND_FACES = ("gardener", "maze-trader", "guard", "skimmer-pilot", "old-pilot", "salt-hauler", "giant", "giant-herder",
               "warrior", "female", "young")
+LATE_FACES = ("meorty",)
 FACES = (*EXTRA_FACES, "dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan", *MORE_FACES, *DRAJ_FACES,
-         *KIND_FACES)
+         *KIND_FACES, *LATE_FACES)
 FIRST_FACE = 180  # the number the first of FACES has in both games, past all of their own: add new faces at the end
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
           "attacks": (1, 12), "dice": (1, 20), "sides": (1, 100), "bonus": (-99, 99),
@@ -164,7 +166,7 @@ def apply_profile(c, s, a, b, rules, values):
     # These are selectors, independent of PSP and class. In particular,
     # do not let a merchant cast from the donor Sage's spell list.
     s[b(0x3e)] = 0
-    s[b(0x46)] = 9 if rules == islesrules.FLOATER and a is int else 0
+    s[b(0x46)] = rules.psionics if a is int else 0
     if rules == islesrules.WALL_WALKER:
         s[b(0x3d)] = 0  # One square, even on SL's larger Dark Spider sheet.
     s[b(game.SHEET_RACE)] = rules.race

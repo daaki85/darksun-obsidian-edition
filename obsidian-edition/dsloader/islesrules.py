@@ -25,6 +25,7 @@ class Profile:
     # Fights with a weapon from its pack for the first set: the sheet's weapon rate is that set's alone.
     armed: bool = False
     psp: int = 0
+    psionics: int = 0  # Shattered Lands' list of powers, 1 to 9 (areapowers.py)
     resistance: int = 0
     sl_kind: int = 0
     wake_resist: int = 0
@@ -53,6 +54,11 @@ CHIEF = Profile(8, average(8), 4, 13, 12, "M", 975, SSURRAN.strikes, alignment=2
 RAAIG = Profile(8, average(8), 0, 13, 9, "M", 3000, ((1, 1, 8, 0),), alignment=2, race=9,
                 resistance=50, sl_kind=8, wake_resist=9)
 
+# Terrors Beyond Tyr pp.70-71 (PDF 71-72): the meorty, with the scores of the printed Law-Keeper of Bodach, a judge of
+# 15 HD. The book's 18/00 STR (+3 to hit, +6 damage) is 19 in the game: +3 and +7. The staff in its pack deals the blows.
+MEORTY = Profile(15, 94, 0, 6, 12, "M", 30000, ((2, 1, 6, 0),), alignment=3, race=9,
+                 abilities=(19, 12, 12, 17, 15, 12), psp=80, psionics=5, resistance=25, sl_kind=8, wake_resist=9)
+
 # City-State of Tyr pp.26, 67 and Dune Trader p.95. Use printed NPC
 # THAC0 and abilities. XP where omitted follows DMG p.47, tables 31-32.
 IBL = Profile(3, 15, 10, 18, 12, "M", 65, ((1, 1, 6, 0),), race=1, abilities=(14, 10, 14, 10, 14, 13))
@@ -68,7 +74,7 @@ DRUID = Profile(9, 47, 6, 16, 12, "M", 2000, ((1, 1, 6, 0),), race=1, profession
 
 # Terrors of the Desert, Floater sheet (PDF 45). Revised Wanderer's
 # Chronicle pp.127-128 and 123. Dune Trader p.84 (pack kank).
-FLOATER = Profile(3, average(3), 8, 17, 12, "S", 420, ((6, 1, 4, 0),), psp=90)
+FLOATER = Profile(3, average(3), 8, 17, 12, "S", 420, ((6, 1, 4, 0),), psp=90, psionics=9)
 GIANT = Profile(14, average(14), 4, 7, 15, "H", 6000, ((1, 2, 8, 8),), alignment=6)
 KANK = Profile(2, 10, 5, 19, 15, "L", 35, ((1, 1, 6, 0),))
 ERDLU = Profile(3, average(3), 7, 17, 18, "M", 65, ((1, 1, 6, 0), (1, 1, 4, 0)))
@@ -118,5 +124,5 @@ PROFILES = {
     "silt-spawn": SILT_SPAWN, "silt-runner": SILT_RUNNER, "silt-spearman": SILT_SPEARMAN,
     "silt-leader": SILT_LEADER, "captain": CAPTAIN, "wood-golem": WOOD_GOLEM, "chief-giant": GIANT,
     "obsidian-golem": OBSIDIAN_GOLEM, "jaguar": JAGUAR, "salt-trader": SALT_TRADER, "survivor": SURVIVOR,
-    "heir": SURVIVOR, "heir-well": SURVIVOR, "survivor-well": HAULER, "salt-guard": SALT_GUARD,
+    "heir": SURVIVOR, "heir-well": SURVIVOR, "survivor-well": HAULER, "salt-guard": SALT_GUARD, "meorty": MEORTY,
 }

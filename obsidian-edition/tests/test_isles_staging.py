@@ -838,7 +838,7 @@ class Crossing(unittest.TestCase):
             "curse-ruins": ["Street spawn", "Night floaters", "Wyvern"], "fear-maze": []})
         first = {n: sum("sight" in a for a in layout["actors"]) for n, layout in layouts.items()}
         self.assertEqual(first, {"merchants-isle": 4, "tribe-village": 1, "tsalaxa-outpost": 2, "druids-isle": 0,
-                                 "giants-isle": 1, "curse-ruins": 1, "fear-maze": 1})
+                                 "giants-isle": 1, "curse-ruins": 2, "fear-maze": 1})
         isle = layouts["merchants-isle"]
         trader = next(a for a in isle["actors"] if a.get("group") == "Trader")
         self.assertEqual(trader["shop"][:2], [{"item": "fire-ring"}, 1447])  # (his ring and manual)
