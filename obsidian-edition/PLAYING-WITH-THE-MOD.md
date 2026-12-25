@@ -21,7 +21,7 @@ DOSBox](ENGINES.md).
   [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
   screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
 - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
-- [The Merchants' Calendar](#the-merchants-calendar), [day and night](#day-and-night), [travel and waiting](#travel-and-waiting), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
+- [The Merchants' Calendar](#the-merchants-calendar), [the world map](#the-world-map), [day and night](#day-and-night), [travel and waiting](#travel-and-waiting), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
   [the Grey Isles](#the-grey-isles), [the City of Draj](#the-city-of-draj), [no manual check](#no-manual-check)
 
 ## The combat log on the map
@@ -465,6 +465,18 @@ The prizes:
 King Tectuktitlay's gifts for the arena's thousandth fight (El's Drinker +2 and the Bone Gythka +3)
 come on its first visit on a festival day from the thousandth on. The festivals and their shop prices are in both games, always on; the arena,
 Chahl and the prizes are Shattered Lands' alone.
+
+## The world map
+
+**World map** in the game menu shows the land as your party knows it, in both games. It is there to look at; you
+travel as before. Game time stops until you choose **Done** or press **Esc**.
+
+- A place appears, with its name and the roads you know, once you have been there. Older saves show the places
+  they have been to as well.
+- The blue arrow is your party. Its place has a blue name on the map and in the bar below.
+- Shattered Lands has two pages, **Draj** and **Tablelands** (also the left and right arrows). Land you haven't seen round
+  Draj is bare grey stone. Wake of the Ravager has the Tablelands alone.
+- On the Tablelands the great cities are named from the start, and the land you haven't been to is grey.
 
 ## Day and night
 

@@ -1862,9 +1862,9 @@ tools, and where each is described:
   the expanded panel is game (160, 127) in both games (`click.py`, `ravclick.py`); a click on the header's `-` folds the
   panel to one line at y 191 (`+` at 312, 191). DONE on the full-screen Tk window is root (852, 636), NEXT (630, 636).
   **Recompiled's own calendar** needs the Loader's mailbox in the dice log's process: start_recomp.sh with
-  `DS_CALENDAR=FILE` (FILE holding `?`; the program writes `W`), then the dice log run in a script that sets
-  `calendarscreen._session` (an object whose `name` is FILE's folder) and `_pid` before `__main__.main(['dicelog', ...])`.
-  FILE reads `TYR1` while the calendar is up and `W` again after Done. The window made 960x540, the date is window
+  `DS_CALENDAR=FILE` (FILE holding `?`; the program writes `WP`), then the dice log run in a script that sets
+  `pagescreen._session` (an object whose `name` is FILE's folder) and `_pid` before `__main__.main(['dicelog', ...])`.
+  FILE begins with `PAG1` while the calendar is up and reads `WP` again after Done. The window made 960x540, the date is window
   (560, 361); NEXT (588, 495), DONE (805, 495).
 - **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
   with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves

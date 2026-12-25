@@ -7,7 +7,7 @@ from unittest.mock import Mock, patch
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import calendarboard as b, calendarscreen as screen, tyrcalendar as cal
+from dsloader import calendarboard as b, calendarscreen, pagescreen, tyrcalendar as cal
 
 
 class CalendarTests(unittest.TestCase):
@@ -23,14 +23,14 @@ class CalendarTests(unittest.TestCase):
     def test_resume_on_display_error(self):
         proc = Mock()
         with self.assertRaises(RuntimeError):
-            with screen.paused(proc):
+            with pagescreen.paused(proc):
                 proc.suspend.assert_called_once()
                 proc.resume.assert_not_called()
                 raise RuntimeError()
         proc.resume.assert_called_once()
         proc.suspend.return_value = False
         with self.assertRaises(OSError):
-            with screen.paused(proc):
+            with pagescreen.paused(proc):
                 self.fail("calendar shown while the game is running")
         proc.resume.assert_called_once()
 
@@ -38,7 +38,7 @@ class CalendarTests(unittest.TestCase):
         for wide in (False, True):
             pages = Mock(wide=wide, today=11)
             pages.page.side_effect = lambda i: bytes([i])
-            data = screen.packet(pages)
+            data = calendarscreen.older_packet(calendarscreen.Calendar(pages))
             self.assertEqual(data[:6], b"TYR1" + bytes([wide, 11]))
             self.assertEqual(list(struct.iter_unpack("<4H", data[6:38])), list(b.buttons(wide)))
             self.assertEqual(data[38:], bytes(range(12)))
@@ -104,10 +104,10 @@ class CalendarTests(unittest.TestCase):
         log.game.in_combat.return_value = False
         log._lines.return_value = []
         log._panel.calendar_requested = True
-        with patch.dict(sys.modules, {"tkinter": None}), patch.object(screen.freeze, "is_recompiled", return_value=False), \
+        with patch.dict(sys.modules, {"tkinter": None}), patch.object(pagescreen.freeze, "is_recompiled", return_value=False), \
                 patch.object(launch, "find_game_dir", return_value="game"):
-            self.assertEqual(dicelog.DiceLog.lines(log), ["The calendar needs Tk"])
-        log._panel.log.add.assert_called_once_with(["The calendar needs Tk"])
+            self.assertEqual(dicelog.DiceLog.lines(log), ["The Merchants' Calendar needs Tk"])
+        log._panel.log.add.assert_called_once_with(["The Merchants' Calendar needs Tk"])
         log.guest.guest.proc.suspend.assert_not_called()
 
     def test_return_focus_or_give_a_hint(self):
@@ -118,25 +118,25 @@ class CalendarTests(unittest.TestCase):
         proc = log.guest.guest.proc
         for captured in (True, False):
             restore = Mock(return_value=captured)
-            with patch.dict(sys.modules, {"tkinter": Mock()}), patch.object(screen.freeze, "is_recompiled", return_value=False), \
+            with patch.dict(sys.modules, {"tkinter": Mock()}), patch.object(pagescreen.freeze, "is_recompiled", return_value=False), \
                     patch.object(launch, "find_game_dir", return_value="game"), patch.object(b, "background"), \
-                    patch.object(b, "Board"), patch.object(screen, "display"), patch.object(screen, "_game_window", return_value=restore):
-                notice = screen.show(log)
+                    patch.object(b, "Board"), patch.object(pagescreen, "display"), patch.object(pagescreen, "_game_window", return_value=restore):
+                notice = calendarscreen.show(log)
             restore.assert_called_once()
             self.assertEqual(notice, None if captured else "Click the game to recapture the mouse.")
         self.assertEqual(proc.resume.call_count, 2)
 
     def test_mouse_restore_checks_window_and_grab(self):
-        with patch.object(screen.sys, "platform", "linux"), patch.object(screen, "_xdo") as xdo, \
-                patch.object(screen, "_grabbed", side_effect=[True, False, True]):
+        with patch.object(pagescreen.sys, "platform", "linux"), patch.object(pagescreen, "_xdo") as xdo, \
+                patch.object(pagescreen, "_grabbed", side_effect=[True, False, True]):
             xdo.side_effect = ["42", "123", "X=3\nY=4", "123", "", "", "42", ""]
-            restore = screen._game_window(123, True)
+            restore = pagescreen._game_window(123, True)
             self.assertTrue(restore())
             xdo.assert_any_call("windowfocus", "42")
             xdo.assert_any_call("mousemove", "--", "3", "4")
             xdo.assert_called_with("key", "--window", "42", "ctrl+F10")
             xdo.side_effect = ["42", "321"]
-            self.assertIsNone(screen._game_window(123, True))
+            self.assertIsNone(pagescreen._game_window(123, True))
 
     def test_installed_boards(self):
         for sequel, var in enumerate(("DSUN_SL", "DSUN_WOTR")):
@@ -145,4 +145,4 @@ class CalendarTests(unittest.TestCase):
             for wide, (w, h) in enumerate(b.SIZES):
                 pages = b.Board(os.environ[var], bool(wide), 0, bool(sequel))
                 self.assertEqual(pages.day, cal.date_of(0, bool(sequel))[1])
-                self.assertEqual(len(screen.packet(pages)), 38 + 12*w*h*3)
+                self.assertEqual(len(calendarscreen.older_packet(calendarscreen.Calendar(pages))), 38 + 12*w*h*3)

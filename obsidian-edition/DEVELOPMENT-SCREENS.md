@@ -561,17 +561,52 @@ calendar (`calendarscreen.show`) with the map up and no fight, after the item ga
 must never overlap it). `calendarboard.Board` draws the twelve months' pages from the player's copy
 (the character board, parchment, palette and type: no shipped pictures), today's month first.
 
-- **DOSBox, DOSBox-X and an older Recompiled:** the art is made first, then a full-screen Tk window
-  takes the focus (so SDL lets go of the mouse) and the game is paused (`process.suspend`) until
-  **Done**, Escape or the window closes; Prev, Today and Next are also the arrow keys and Home. The
+The pages open as every page of ours does ([below](#pages-over-the-paused-game)). A Recompiled from before `PAG1` gets
+the calendar as a `TYR1` packet (`calendarscreen.older_packet`: wide, today's month, the four buttons' rectangles,
+the twelve RGB pages).
+
+Tests: `test_calendarboard.py`, `test_calendar_mailbox.py`.
+
+### Pages over the paused game
+
+`pagescreen.show(log, title, make)` shows what `make(folder, wide)` gives: a `Pages` with its pages (RGB24 bytes) and
+each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a number) and a key. Escape always closes.
+`Pages.ask(number)` gives the next pages for a click on an `ASK`, for a screen with too many to send at once.
+
+- **DOSBox, DOSBox-X and an older Recompiled:** the first page is made, then a full-screen Tk window
+  takes the focus (so SDL lets go of the mouse) and the game is paused (`process.suspend`) until a button
+  closes it, Escape or the window closes. The
   game's window gets the focus and the pointer back after (`_game_window`: Windows, and Linux with
   `xdotool`; DOSBox's own Ctrl+F10 if its mouse was captured); when that fails the combat log says
   "Click the game to recapture the mouse."
 - **Dark Sun Recompiled:** the Loader starts it with `DS_CALENDAR`, a private file
-  (`calendarscreen.environment`). Recompiled writes `W` or `C` there (wide or 4:3) when it can show
-  the calendar itself; the Loader answers with a `TYR1` packet (`calendarscreen.packet`: wide, today's
-  month, the four buttons' rectangles, the twelve RGB pages), and `T` means one is waiting.
-- Tests: `test_calendarboard.py`, `test_codex_calendar.py`.
+  (`pagescreen.environment`). Recompiled writes `W` or `C` there (wide or 4:3), then `P` when it takes `PAG1`
+  packets; the Loader answers with one (`pagescreen.packet`; the format is in Recompiled's `runtime/calendar.c`).
+  A click on an `ASK` puts `R` and the number there, and a thread of the Loader's (`_answer`) writes the next packet,
+  marked as an answer: one that comes after the player closed the screen is dropped.
+
+Tests: `test_pagescreen.py`; Recompiled's `tests/calendar.c`.
+
+### The world map
+
+([In the player's page](PLAYING-WITH-THE-MOD.md#the-world-map).) Both games, opened from the game menu
+(`worldmapscreen.show`), to look at only. Shattered Lands has two sheets, the lands of Draj and the Tablelands; Wake of
+the Ravager has the Tablelands.
+
+- **Where the party has been** (`worldmap.py`) is the game's own memory: its running file `DARKRUN.GFF`, and each save,
+  has a chunk type `RGxx` (the area's number in hex) for every area the party has come to by a road or a door, so old
+  saves show their places too and nothing is added to a save. The area a new party starts in has none: the starting
+  place and the area the party is in now are added. `SL` and `RAVAGER` give each place its areas; an area with no place
+  only has its name in the bar (`ELSEWHERE`, or the name an added map gives itself).
+- **The drawing** (`worldmapart.py`) is our own, in `art/world-map/`: for each sheet and size the bare land, the land
+  with every place and road, which place each point belongs to and whose land it is, and `places.json` with the names'
+  spots, worked out so that none touches another with every place seen. `picture` puts them together for a party in
+  plain Python: bare stone round Draj where it hasn't been, the land's shape in grey stone on the Tablelands (the
+  cities are named there from the start). `prototypes/world-map/draw.py` makes the pictures (Pillow and numpy; about
+  20 seconds). Another drawing needs only new pictures and `worldmapart.py`.
+- The board's stone and the type come from the player's own files (`calendarboard.stone`).
+
+Tests: `test_worldmap.py`.
 
 ## Names over figures
 
