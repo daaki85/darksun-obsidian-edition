@@ -7452,7 +7452,14 @@
       "chance": 100,
       "group": "Trader"
     },
-    {"visit": "Shore roll", "every": true, "if": "Night", "chance": 35, "group": "Shore floaters"},
+    {
+      "visit": "Shore roll",
+      "every": true,
+      "if": "Night",
+      "chance": 35,
+      "group": "Shore floaters",
+      "pack": [[104, 54], [14, 56], [22, 71], [105, 64], [104, 39], [104, 26]]
+    },
     {"visit": "Pilot roll", "every": true, "unless": "Pilot dead", "chance": 100, "group": "Pilot"}
   ],
   "shared": {

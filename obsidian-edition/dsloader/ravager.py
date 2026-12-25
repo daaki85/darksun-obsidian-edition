@@ -1469,6 +1469,11 @@ PATCHES: Tuple[Patch, ...] = (
     # + 1; DSCLOG2's site 84 (SITE_GREQ_LOAD) adds GREQ_QUICK on the quick saves' page, whose saves DSCLOG2
     # numbers so (GREQ_WRITE).
     Patch("greq_load", 0x7DA30, bytes.fromhex("26a10200"), _site(84, 4)),
+    # The ADD list's card of the chosen character (addlist.py; SL's list_card_*: DSCLOG2's LIST_CARD, site 133)
+    Patch("list_card_draw", 0x58213, bytes.fromhex("6a00c45e06"), _site(133, 3) + bytes.fromhex("eb14")),
+    Patch("list_card_open", 0x583B1, bytes.fromhex("2689160600"), _site(133, 5)),
+    Patch("list_card_read", 0x58539, bytes.fromhex("268b4706"), _site(133, 4)),
+    Patch("list_card_row", 0x58C5A, bytes.fromhex("8b7606"), _site(133, 3)),
     # More saves (SL's save_page, save_enter and save_click; savepages.py's pages and their buttons, in the copy of
     # RESOURCE.GFF: savepages.rav_chunks): the save and load window's jump for a key it has no use for (7DABCh,
     # "jmp 7E00Fh") and for a click on a button it doesn't know (7DD51h, "jmp 7E008h"), where DSCLOG2's PAGE_KEY
@@ -2243,7 +2248,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import art, icons, inventoryart, kitpages, lightslot, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
+    from . import addlist, art, icons, inventoryart, kitpages, lightslot, ravtexts, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -2312,6 +2317,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # DSCLOG2's PAGE_KEY, site 238, takes their clicks; none: PgUp and PgDn alone turn the pages)
         (savepages.SKIP, savepages.rav_chunks, plain),
         ("light_slot", lightslot.chunks, plain),
+        # (the ADD list with a card of the chosen character: DSCLOG2's LIST_CARD, site 133; none: the game's own list)
+        (addlist.SKIP, addlist.rav_chunks, plain),
 
         # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
         # site 127, shows it; none: prepare leaves that site out, the face as before)

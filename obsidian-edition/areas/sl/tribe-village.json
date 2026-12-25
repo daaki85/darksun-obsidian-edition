@@ -7599,7 +7599,14 @@
       "chance": 100,
       "group": "Spirit"
     },
-    {"visit": "Raiders roll", "every": true, "unless": "Night", "chance": 35, "group": "Lane runners"}
+    {
+      "visit": "Raiders roll",
+      "every": true,
+      "unless": "Night",
+      "chance": 35,
+      "group": "Lane runners",
+      "pack": [[50, 66], [61, 69], [51, 75], [25, 81], [84, 69], [88, 66]]
+    }
   ],
   "dusk": {"flag": "Night rolled", "night": "Night", "lanes": [[36, 37, 72, 1], [38, 38, 1, 43]]},
   "items": {
