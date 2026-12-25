@@ -319,6 +319,18 @@ class Scripts(unittest.TestCase):
                 self.assertEqual(self.moves(made[key], fields), [] if road[0] == 50 else [[road[1], *square]])  # (Tyr's own routine)
                 self.calls_land(made[key], {**original, **made}, fields)
 
+    def test_no_way_over_a_wall(self):
+        """Wake's places the party can't walk out of by the edges: a trip can't start there (El's Temple by 251's landing,
+        the way out of the Skull tunnels and the surrender's, GPL 246)."""
+        def held(area, col, row):
+            words = {travel.COL: str(col), travel.ROW: str(row)}
+            return eval(" ".join(words.get(part) or (part if isinstance(part, str) else str(part[1])) for part in travel.INSIDE[area]))
+        for area, col, row, inside in ((55, 104, 73, True), (55, 66, 20, True), (55, 25, 48, True), (55, 18, 80, True),
+                                       (55, 51, 96, False), (55, 14, 76, False), (55, 105, 90, False),
+                                       (1, 56, 40, True), (1, 60, 45, False), (59, 27, 8, True), (59, 60, 60, False)):
+            with self.subTest(area=area, col=col, row=row):
+                self.assertEqual(held(area, col, row), inside)
+
     def test_the_drugged_slave(self):
         """The edge to the ssurran camp keeps the flag that Dagger's band has been: before Hototo's comes it must stay clear."""
         original, fields, _ = self.chunks("DSUN_SL", False)

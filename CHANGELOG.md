@@ -63,11 +63,17 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
-**Three small Loader fixes** (both games, #1648, branch `claude/bracket-folders-freeze-report`, issues #1646 and #1647)
+**Four small Loader fixes** (both games, #1648, branch `claude/bracket-folders-freeze-report`, issues #1646, #1647 and #1649)
 
 - **Fixed**: Dark Sun Recompiled is found beside the mod in a folder with brackets in its name, such as `Dark Sun [GOG]`.
 - **Fixed**: a freeze report names the helper's second block of code as `DSCLOG's tail` (`DSCLOG2's tail` in Wake), not as the game's.
 - **Fixed**: a thief's fast talk is colored in the dice log as other rolls are, good or bad.
+- **Fixed**: the area editor, saving the other game's folder, can no longer put back an older setting over one the Loader has just saved.
+
+**No travel over the wall of El's Temple** (Wake of the Ravager, #1650, branch `claude/temple-grounds-travel`, from issue #1631)
+
+- **Fixed**: from inside the temple's walled grounds, travel by the world map took the party straight to Humbleton, past the
+  tunnel and the paths through the jungle. It asks for open ground first now, as in Humbleton's tree houses.
 
 **Travel by the world map** (both games, #1642, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
 
