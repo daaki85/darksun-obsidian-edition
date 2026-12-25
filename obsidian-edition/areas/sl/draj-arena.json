@@ -36,7 +36,7 @@
     [null,[388,221,0,14,258]], [null,[364,241,0,14,118]], [null,[402,250,0,14,302]],
     [null,[353,266,0,14,301]], [null,[384,274,0,14,312]], [null,[627,212,0,14,3150]],
     [null,[596,223,0,14,305]], [null,[622,245,0,14,24]], [null,[582,254,0,14,20]], [null,[630,272,0,14,308]],
-    [null,[601,277,0,14,264]]
+    [null,[589,277,0,14,95]]
   ],
   "flags": {
     "Met Papan": {"number": 194, "bit": 0},
@@ -807,7 +807,7 @@
     {"at": [622, 245, 24], "group": "Crowd", "onlooker": {"facing": "west"}},
     {"at": [582, 254, 20], "group": "Crowd", "onlooker": {"facing": "west"}},
     {"at": [630, 272, 308], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}},
-    {"at": [601, 277, 264], "group": "Crowd", "onlooker": {"facing": "west"}}
+    {"at": [589, 277, 95], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}}
   ],
   "encounter": {"visit": "Papan roll", "every": true, "if": {"fact": 138}, "chance": 100, "group": "Papan"},
   "requires": [
