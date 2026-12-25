@@ -3120,14 +3120,18 @@ class DiceLog:
             out.append(f"  {self.game.creature_name(index)} takes none of the {rolled} damage: {reason}")
         return out
 
+    def _kind_tables(self) -> monsters.MonsterTables:
+        """The monster kinds' table, read once."""
+        if self._tables is None:
+            self._tables = monsters.MonsterTables(self.guest.read, self.game.load_seg)
+        return self._tables
+
     def _weapon_reason(self, index: int) -> Optional[str]:
         """What the creature's defences say about weapons, if anything."""
         if index < game.PARTY_SIZE:
             return None
         try:
-            if self._tables is None:
-                self._tables = monsters.MonsterTables(self.guest.read, self.game.load_seg)
-            d = monsters.creature_defences(self.game, self._tables, index)
+            d = monsters.creature_defences(self.game, self._kind_tables(), index)
         except (struct.error, IndexError, ValueError):
             return None
         return monsters.weapon_reason(d) if d is not None else None
@@ -4507,12 +4511,19 @@ class DiceLog:
             parts.append((EFFECT_NAMES[game.STINK_EFFECT], game.STINK_TO_HIT_MOD))
         return parts
 
-    def _is_tari(self, combatant: Optional[int]) -> bool:
-        """A Tari (creature kind TARI_KIND, its record's +16h), whose 1 on the special effect's d10 DSCLOG's
-        TARI_BITE follows with a d2 (the disease only on a 1 of that too)."""
+    def _creature_kind(self, combatant: Optional[int]) -> int:
+        """A combatant's creature kind (its record's +16h; 0: people, or unreadable)."""
         creature = self.game.combatant_creature(combatant) if combatant is not None else None
         rec = self.game.creature(creature) if creature is not None else b""
-        return len(rec) >= CREATURE_KIND + 2 and struct.unpack_from("<H", rec, CREATURE_KIND)[0] == TARI_KIND
+        return struct.unpack_from("<H", rec, CREATURE_KIND)[0] if len(rec) >= CREATURE_KIND + 2 else 0
+
+    def _brings_disease(self, kind: int) -> bool:
+        """KIND's hits bring disease on the special effect's 1 in 10. The game rolls that d10 for creatures
+        of every kind and looks at the kind only after a 1 (7A9A7h), so for the others it does nothing."""
+        try:
+            return bool(self._kind_tables().properties[kind] >> monsters.DISEASE_BIT & 1)
+        except (struct.error, IndexError, ValueError):
+            return False
 
     def _dice_roll(self, e: Entry, show_all: bool, now: float) -> List[str]:
         weapon = e.parent_code.startswith(WEAPON_DAMAGE_RETURN)
@@ -4532,8 +4543,12 @@ class DiceLog:
                 return self._save_roll(e, now)
             if count == 1 and sides == 10 and e.parent_code.startswith(SPECIAL_EFFECT_RETURNS):
                 target, attacker = e.parent_arg(6), e.parent_arg(8)
+                kind = self._creature_kind(attacker)
+                if not self._brings_disease(kind):
+                    return []
                 outcome = "it works" if faces[0] == 1 else "no effect"
-                if faces[0] == 1 and self._is_tari(attacker) and e.parent_code.startswith(SPECIAL_EFFECT_RETURNS[1]):
+                # (a Tari's 1: DSCLOG's TARI_BITE rolls a d2 too, the disease only on a 1 of that)
+                if faces[0] == 1 and kind == TARI_KIND and e.parent_code.startswith(SPECIAL_EFFECT_RETURNS[1]):
                     outcome = "a d2 next decides (TARI_BITE: the manual's 1 in 20)"  # (its line follows)
                 return [f"    {self._name(attacker)}'s special effect on {self._name(target)}: d10 = {faces[0]}, "
                         f"works on a 1 -> {outcome}"]
