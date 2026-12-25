@@ -395,7 +395,7 @@ class View(pagescreen.Pages):
                     first, key = min(self.end, book.ending(tab, len(book.items[tab]))), None if down else DOWN
                 out.append(Button(*rect, self._to(spot._replace(first=first)), key))
             elif row.item >= 0 and row.item != spot.item:
-                key = {spot.item - 1: UP, spot.item + 1: DOWN}.get(row.item, 0)
+                key = {spot.item - 1: UP, spot.item + 1: DOWN}.get(row.item)
                 out.append(Button(*rect, self._to(book.spot(tab, row.item, 0, spot.first)), key))
         return out
 

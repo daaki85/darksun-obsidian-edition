@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import calendarboard, dicelog, journal, journalboard as board, journalscreen, pagescreen as screen, quests, speakers
+from dsloader import calendarboard, dicelog, journal, journalboard as board, journalscreen as screen, pagescreen, quests, speakers
 from dsloader.journal import CHOSEN, REWARD, TALK
 
 DAY = 86400
