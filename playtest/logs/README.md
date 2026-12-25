@@ -809,6 +809,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-isles-encounters.md) | Dune reapers, sand howlers and wyverns among the Grey Isles' random foes, and pictures lost to a wall's number |
 | [2026-12-25](2026-12-25-draj-braxat.md) | The two braxat in Draj's arena: won, lost, let go and run from, Papan's talk, the shield worn, the arena before the war |
 | [2026-12-25](2026-12-25-ravager-shots-and-slips.md) | Wake of the Ravager: arrows drawn across their path, a new druid and preserver, SPLIT and buying with a full pack |
+| [2026-12-25](2026-12-25-speakers-who-knew-too-much.md) | The old gardener, Cuetzal, Xicotencatl, the villa's guard and the temple hall: lines that no longer count on what the party may not have met |
 
 ## files/
 

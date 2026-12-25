@@ -122,8 +122,6 @@ CALLED = {
 }
 # Lines that name somebody who may be dead and stay true.
 STILL_TRUE = {
-    "Stop staring. The lamp keeper's my twin, you big fools! Did he send you?":
-        "the gardener on his twin: still his twin, and a dead Watcher may have sent the party before he died",
     "Kivssan. I was chief of this tribe, until Dirssa gutted me.": "Kivssan's ghost tells the past",
     "Every hatchling knows them.": "Kivssan's ghost tells the past",
     "Good. She always said that Dirssa": "Kivssan's ghost tells the past",
