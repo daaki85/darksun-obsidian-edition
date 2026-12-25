@@ -601,7 +601,7 @@ the Ravager has the Tablelands.
 - **The drawing** (`worldmapart.py`) is our own, in `art/world-map/`: for each sheet and size the bare land, the land
   with every place and road, which place each point belongs to and whose land it is, and `places.json` with the names'
   spots, worked out so that none touches another with every place seen. `picture` puts them together for a party in
-  plain Python: burgundy dust round Draj where it hasn't been, the land's shape in burgundy on the Tablelands (the
+  plain Python: burgundy dust round Draj where it hasn't been, the same dust on the Tablelands with the land's shape faintly through it (the
   cities are named there from the start). `prototypes/world-map/draw.py` makes the pictures (Pillow and numpy; about
   20 seconds). Another drawing needs only new pictures and `worldmapart.py`.
 - The board's stone and the type come from the player's own files (`calendarboard.stone`).

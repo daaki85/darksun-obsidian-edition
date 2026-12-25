@@ -102,8 +102,9 @@ class Drawing(unittest.TestCase):
         rows = art.picture("draj", False, {"Draj"}, "Draj", SMALL)
         self.assertLessEqual({c for row in rows[:90] for c in row}, set(art.DUST))
         rows = art.picture("wake", False, {"Tyr"}, "Tyr", SMALL)
+        dust = {shade for colour in art._layer("wake-small-land")[1] for shade in art._relief(tuple(colour))}
         volcano = next(p for p in art.places()["wake-small"]["places"] if p["name"] == "Volcano")["box"]
-        self.assertLessEqual({c for row in rows[volcano[1]:volcano[3]] for c in row[volcano[0]:volcano[2]]}, set(art.UNSEEN))
+        self.assertLessEqual({c for row in rows[volcano[1]:volcano[3]] for c in row[volcano[0]:volcano[2]]}, dust)
 
     def test_the_marker_and_its_name(self):
         for name, table in SHEETS.items():

@@ -476,7 +476,7 @@ travel as before. Game time stops until you choose **Done** or press **Esc**.
 - The blue arrow is your party. Its place has a blue name on the map and in the bar below.
 - Shattered Lands has two pages, **Draj** and **Tablelands** (also the left and right arrows). Land you haven't seen round
   Draj lies under dark red dust. Wake of the Ravager has the Tablelands alone.
-- On the Tablelands the great cities are named from the start, and the land you haven't been to is dark red.
+- On the Tablelands the great cities are named from the start, and the mountains and coast show faintly through the dust.
 
 ## Day and night
 

@@ -22,9 +22,8 @@ MARKER = {"k": (20, 10, 16), "w": (255, 255, 255), "c": HERE, "d": (0, 162, 182)
 MARKER_ROWS = ("...kkkkk...", "...kwcdk...", "...kwcdk...", "...kwcdk...", "kkkkwcdkkkk", "kwccwccccdk", ".kwcccccdk.", "..kwcccdk..",
                "...kwcdk...", "....kdk....", ".....k.....")  # pointing down, its tip the middle of the last row
 CITIES = "Draj", "Gulg", "Nibenay", "Raam", "Tyr", "Urik"
-# Land not yet seen: the storm of dust over the lands round Draj, and the Tablelands' shape in the same burgundy
+# The storm of dust over land not yet seen, dark to light
 DUST = ((40, 8, 20), (60, 12, 28), (64, 16, 32), (76, 32, 44), (105, 40, 32), (125, 56, 48))
-UNSEEN = ((26, 5, 13), (46, 9, 22), (60, 12, 28), (74, 24, 39), (90, 36, 50), (112, 54, 66))
 COARSE = 4  # the dust's edge is worked out on every fourth point
 
 
@@ -150,10 +149,18 @@ def _clear(sheet, w, h, owner, seen):
     return field
 
 
-def _storm(rows, field, edge, tone):
-    """The rows under a storm of dark dust for all that has not been seen, its front torn and thin."""
+def _relief(colour):
+    """The dust's colours over a point of the land, darker over its mountains, coasts and seas."""
+    light = (colour[0] * 3 + colour[1] * 5 + colour[2] * 2) / 10
+    share = max(.45, min(1.1, 1 + (light - 185) / 170))
+    return tuple(tuple(min(255, round(c * share)) for c in dust) for dust in DUST)
+
+
+def _storm(rows, field, edge, tone, faint):
+    """The rows under a storm of dark dust for all that has not been seen, its front torn and thin. FAINT: the
+    land's shape shows through."""
     cw, ch = len(field[0]), len(field)
-    thin = {}
+    thin, shape = {}, {}
     for y, row in enumerate(rows):
         v, fy = y // COARSE, y % COARSE / COARSE
         above, below = field[v], field[min(ch - 1, v + 1)]
@@ -171,23 +178,10 @@ def _storm(rows, field, edge, tone):
                     new = thin[colour] = tuple((c * 62 + d * 38) // 100 for c, d in zip(colour, DUST[4]))
                 row[x] = new
             else:
-                row[x] = DUST[max(0, min(5, round(shade[x] / 40 + max(0., seen + .05) * 4.2)))]
-
-
-def _unseen(colour):
-    light = (colour[0] * 3 + colour[1] * 5 + colour[2] * 2) / 10
-    return UNSEEN[max(0, min(5, round((light - 40) / 32)))]
-
-
-def _veiled(rows, field, edge):
-    """The rows with the shape of the land in burgundy for all that has not been seen."""
-    cw, ch, veil = len(field[0]), len(field), {}
-    for y, row in enumerate(rows):
-        v, fy = y // COARSE, y % COARSE / COARSE
-        line = [a + (b - a) * fy for a, b in zip(field[v], field[min(ch - 1, v + 1)])]
-        for x, colour in enumerate(row):
-            if line[min(cw - 1, x // COARSE)] + (edge[y][x] - 128) / 200 <= .56:
-                row[x] = veil.get(colour) or veil.setdefault(colour, _unseen(colour))
+                dust = DUST
+                if faint:
+                    dust = shape.get(colour) or shape.setdefault(colour, _relief(colour))
+                row[x] = dust[max(0, min(5, round(shade[x] / 40 + max(0., seen + .05) * 4.2)))]
 
 
 def _marker(sheet, here, shown, names, w, h):
@@ -220,7 +214,7 @@ def _marker(sheet, here, shown, names, w, h):
 def picture(name, wide, visited, here, big_type):
     """The rows of one sheet ("draj", "tablelands" or "wake"): VISITED the names of the places the party has been to,
     HERE the one it is at (or one of the sheet's spots, or None). The great cities are named on the Tablelands
-    before the party has seen them, on land all in burgundy."""
+    before the party has seen them, on land still under the dust."""
     size = "wide" if wide else "small"
     sheet = places()[f"{name}-{size}"]
     w, h = SIZES[wide]
@@ -237,17 +231,12 @@ def picture(name, wide, visited, here, big_type):
             for x, item in enumerate(line):
                 if item >= ROAD and item in shown:
                     rows[y][x] = colours[marks[y][x]]
-        _storm(rows, field, edge, tone)
-    else:
-        _veiled(rows, field, edge)
+    _storm(rows, field, edge, tone, not sheet["roads"])
     been = {i + 1 for i, p in enumerate(sheet["places"]) if p["name"] in visited}
-    shown |= {n + SHADOW for n in known}
-    dark = set() if sheet["roads"] else {n + SHADOW for n in known - been}  # (a shadow on land not seen)
+    shown |= {n + SHADOW for n in been}  # (none on the dust)
     for y, line in enumerate(items):
         for x, item in enumerate(line):
-            if item in dark:
-                rows[y][x] = _unseen(colours[marks[y][x]])
-            elif item in shown and not ROAD <= item < ROAD + len(sheet["roads"]):
+            if item in shown and not ROAD <= item < ROAD + len(sheet["roads"]):
                 rows[y][x] = colours[marks[y][x]]
     canvas, small, names = _Canvas(rows), small_type(), {}
     for word in sheet["words"]:
