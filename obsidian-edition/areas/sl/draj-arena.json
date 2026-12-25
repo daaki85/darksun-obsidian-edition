@@ -77,7 +77,13 @@
           "when": {
             "if": "Crowd in",
             "unless": ["Braxat out"],
-            "actions": [{"hide": "Crowd"}, {"clear": "Crowd in"}, {"clear": "Games on"}, {"set": "Walked off"}],
+            "actions": [
+              {"hide": "Crowd"},
+              {"hide": "On the sand"},
+              {"clear": "Crowd in"},
+              {"clear": "Games on"},
+              {"set": "Walked off"}
+            ],
             "else": [
               {
                 "when": {
@@ -163,8 +169,9 @@
               {"set": "Braxat out"},
               {"sound": 37},
               {
-                "message": "The east door grinds up, and two braxat stoop to get under it. They cross the sand without hurrying."
+                "message": "The east door grinds up, and two braxat stoop to get under it. The people on the sand run for the stands."
               },
+              {"hide": "On the sand"},
               {"spawn": {"group": "Braxat", "at": [[35, 22], [37, 23]], "side": "foe"}},
               {"talk": "Braxat"}
             ],
@@ -695,7 +702,12 @@
             {
               "say": "Citizens of Draj! Leave your stalls! Leave your soup! Two braxat will fight on the sand today!"
             },
-            {"when": {"unless": "Crowd in", "actions": [{"set": "Crowd in"}, {"show": "Crowd"}]}},
+            {
+              "when": {
+                "unless": "Crowd in",
+                "actions": [{"set": "Crowd in"}, {"show": "Crowd"}, {"show": "On the sand"}]
+              }
+            },
             {"sound": 36},
             {
               "message": "People pour in from the market. They fill the stands and press up against the bone fence."
@@ -796,18 +808,18 @@
     {"at": [744, 744, {"art": "grey-isles/crowd-south-1"}], "group": "Crowd"},
     {"at": [408, 312, {"art": "grey-isles/crowd-fence-1"}], "group": "Crowd"},
     {"at": [600, 312, {"art": "grey-isles/crowd-fence-2"}], "group": "Crowd"},
-    {"at": [354, 212, 304], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}},
-    {"at": [388, 221, 258], "group": "Crowd", "onlooker": {"facing": "east"}},
-    {"at": [364, 241, 118], "group": "Crowd", "onlooker": {"facing": "east"}},
-    {"at": [402, 250, 302], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}},
-    {"at": [353, 266, 301], "group": "Crowd", "onlooker": {"facing": "south"}},
-    {"at": [384, 274, 312], "group": "Crowd", "onlooker": {"facing": "east", "cheers": true}},
-    {"at": [627, 212, 3150], "group": "Crowd", "onlooker": {"facing": "west"}},
-    {"at": [596, 223, 305], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}},
-    {"at": [622, 245, 24], "group": "Crowd", "onlooker": {"facing": "west"}},
-    {"at": [582, 254, 20], "group": "Crowd", "onlooker": {"facing": "west"}},
-    {"at": [630, 272, 308], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}},
-    {"at": [589, 277, 95], "group": "Crowd", "onlooker": {"facing": "west", "cheers": true}}
+    {"at": [354, 212, 304], "group": "On the sand", "onlooker": {"facing": "east", "cheers": true}},
+    {"at": [388, 221, 258], "group": "On the sand", "onlooker": {"facing": "east"}},
+    {"at": [364, 241, 118], "group": "On the sand", "onlooker": {"facing": "east"}},
+    {"at": [402, 250, 302], "group": "On the sand", "onlooker": {"facing": "east", "cheers": true}},
+    {"at": [353, 266, 301], "group": "On the sand", "onlooker": {"facing": "south"}},
+    {"at": [384, 274, 312], "group": "On the sand", "onlooker": {"facing": "east", "cheers": true}},
+    {"at": [627, 212, 3150], "group": "On the sand", "onlooker": {"facing": "west"}},
+    {"at": [596, 223, 305], "group": "On the sand", "onlooker": {"facing": "west", "cheers": true}},
+    {"at": [622, 245, 24], "group": "On the sand", "onlooker": {"facing": "west"}},
+    {"at": [582, 254, 20], "group": "On the sand", "onlooker": {"facing": "west"}},
+    {"at": [630, 272, 308], "group": "On the sand", "onlooker": {"facing": "west", "cheers": true}},
+    {"at": [589, 277, 95], "group": "On the sand", "onlooker": {"facing": "west", "cheers": true}}
   ],
   "encounter": {"visit": "Papan roll", "every": true, "if": {"fact": 138}, "chance": 100, "group": "Papan"},
   "requires": [

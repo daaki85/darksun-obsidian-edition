@@ -16,7 +16,7 @@ WAR_WON = {"fact": 138}
 OLD = 409  # (the old Announcer beaten at the oasis: he runs)
 BEARER, OTHER, PAPAN, *CROWD = LAYOUT["actors"]
 MET, HEARD, ON, OUT, GONE, BEATEN = "Met Papan", "Heard of braxat", "Games on", "Braxat out", "Braxat gone", "Braxat beaten"
-CROWDED, WALKED = "Crowd in", "Walked off"
+CROWDED, WALKED, SAND = "Crowd in", "Walked off", "On the sand"
 # Every state she can be met in: (flags, whether the two are gone from the map).
 STATES = [((), True), ((MET,), True), ((MET, HEARD), True), ((MET, HEARD, WALKED), True), ((MET, HEARD, ON, CROWDED), True),
           ((MET, HEARD, ON, OUT, CROWDED), False), ((MET, HEARD, ON, OUT, GONE), True), ((MET, HEARD, ON, OUT, BEATEN, CROWDED), True),
@@ -181,7 +181,7 @@ class Story(unittest.TestCase):
         """In with her call. Out as the braxat leave, and on the next way in: by a party that left them waiting, whom she
         answers for it, or once the two are dead. They stay through a fight that was only left."""
         yes, = [line for line in PAPAN["talk"] if line.get("id") == "yes"]
-        self.assertIn({"when": {"unless": CROWDED, "actions": [{"set": CROWDED}, {"show": "Crowd"}]}}, yes["actions"])
+        self.assertIn({"when": {"unless": CROWDED, "actions": [{"set": CROWDED}, {"show": "Crowd"}, {"show": SAND}]}}, yes["actions"])
         self.assertIn({"clear": WALKED}, yes["actions"])
         go, = [line for line in BEARER["talk"] if line.get("id") == "go"]
         self.assertIn({"when": {"if": CROWDED, "actions": [{"clear": CROWDED}, {"hide": "Crowd"}]}}, go["actions"])
@@ -192,14 +192,23 @@ class Story(unittest.TestCase):
             done(visit, arrival["actions"], hidden)
             with self.subTest(flags=flags):
                 self.assertEqual(set(visit.flags) - {MET, "Arena quiet"}, left)
-                self.assertEqual(hidden, ["Crowd"] if CROWDED in flags and CROWDED not in left else [])
+                home = ["Crowd"] if BEATEN in flags else ["Crowd", SAND]
+                self.assertEqual(hidden, home if CROWDED in flags and CROWDED not in left else [])
+
+    def test_nobody_is_on_the_sand_with_the_braxat(self):
+        """The people on the sand run as the door goes up, before the two are set down: none in reach, in the way or in a spell."""
+        out = LAYOUT["triggers"][0]["actions"][0]["when"]["actions"]
+        told, run, put = (next(i for i, action in enumerate(out) if key in action) for key in ("message", "hide", "spawn"))
+        self.assertEqual((out[run], run, put), ({"hide": SAND}, told + 1, told + 2))
+        self.assertIn("run for the stands", out[told]["message"])
+        self.assertEqual({actor["group"] for actor in CROWD if "onlooker" in actor}, {SAND})
 
     def test_everybody_is_in_the_crowd(self):
         """Nobody else stands about there, and the way from the box to the gate is clear."""
         self.assertTrue(CROWD)
         for actor in CROWD:
             self.assertTrue(areastory.pictured(actor), actor)
-            self.assertEqual(actor["group"], "Crowd")
+            self.assertEqual(actor["group"], SAND if "onlooker" in actor else "Crowd")
         people = [actor["at"][:2] for actor in CROWD if "onlooker" in actor]
         self.assertGreaterEqual(min(sum(x < 496 for x, _ in people), sum(x > 496 for x, _ in people)), 5)
         for x, y in people:
@@ -347,11 +356,14 @@ class Game(unittest.TestCase):
                 arena(layout)
 
     def moves(self):
-        """The two scripts that only set things down and take them away: (the crowd's coming, its going home)."""
+        """What the scripts that only set things down and take them away do: (the coming of the crowd and of those on the
+        sand, their going)."""
         found = [ops(self.scripts, key[1]) for key in self.scripts if key[0] == "GPL " and key not in self.stock.scripts]
         found = [code for code in found if {op.code for op in code} <= {0x5E, 0x25, 0x22, 0x19, 0x31}]
-        return next(code for code in found if any(op.code == 0x25 for op in code)), next(
-            code for code in found if all(op.code != 0x25 for op in code))
+        coming, going = [], []
+        for code in found:
+            (coming if any(op.code == 0x25 for op in code) else going).extend(code)
+        return coming, going
 
     def crowd(self):
         """{object: its actor} for everybody in the crowd, by the squares they are set down on."""
