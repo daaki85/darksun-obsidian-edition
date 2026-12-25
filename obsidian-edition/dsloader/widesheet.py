@@ -438,7 +438,7 @@ OWN_BLURBS = {
                 "work.",
     "Chitinward": "A chest plate cut from a cilops' shell. It took a whole thri-kreen pack to bring the beast "
                   "down.",
-    "Chitinward Arms": "Arm plates cut from a cilops' shell. There are thri-kreen tooth marks in them.",
+    "Chitinward Arms": "The thri-kreen tooth marks in these arm plates go right through the cilops' shell.",
     "Chitinward Legs": "Leg plates cut from a cilops' shell. An elf stole them once, and thri-kreen hunters took "
                        "them back.",
     "Grey's Scale": "Metal scales the Druid of the Grey Isles made for his newborn son. The boy was "
@@ -467,9 +467,9 @@ OWN_BLURBS = {
                        "the last page is half empty.",
     "Warden's Helm": "The helm of Haldren, the last Warden. He wore it when he held a mountain pass alone.",
     "Warden's Chest": "The breastplate of Haldren, the last Warden. He once walked out of a burning fort in it.",
-    "Warden's Arms": "The arm plates of Haldren, the last Warden. The caravan that was taking them to his "
-                     "tomb never got there.",
-    "Warden's Legs": "The leg plates of Haldren, the last Warden. His squire died trying to save them.",
+    "Warden's Arms": "Bandits robbed the caravan that was taking these arm plates to Haldren's tomb. He was "
+                     "buried without them.",
+    "Warden's Legs": "Haldren's squire ran off to hide these leg plates, and he died for it.",
     # (the sequel's)
     "Agafari Sage": "A sword carved from agafari wood. The words cut into the blade could get a slave killed "
                     "for reading them.",
@@ -492,6 +492,8 @@ OWN_BLURBS = {
     "El's Ring": "The ring of the wizard El, who had a clubfoot. He was quick on his feet when he wore it.",
     "Kalkin's Necklace": "A silver chain that shuts other minds out. Templars hate to see one on a man they're "
                          "questioning.",
+    "Messenger's Scroll": "A letter, rolled up tight. The messenger carried it inside his jerkin, and it smells like "
+                          "him.",
     "Unsent Letter": "A letter to Tectuktitlay in a careful hand. It stops in the middle of a sentence.",
     "Belt of Might": "A broad belt with a heavy buckle. The man who wore it once lifted a kank over his head.",
     "Helm of Might": "An old leather helm from the arena. When its last owner died, it took four guards to "

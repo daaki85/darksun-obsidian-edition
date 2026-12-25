@@ -122,7 +122,7 @@ HP_MANUAL = re.compile(r"(?:Cell Adjustment: .+ healed \d+ HP|.+ drains \d+ STR 
 
 # The dice log's lines, as they are
 ATTACK = re.compile(r"(?P<who>.+?) attacks (?P<target>.+?)(?: with .+?)?: d20 = (?P<d20>\d+)(?: \(natural \d+\))?, "
-                    r"(?:needs (?P<need>-?\d+)\+|only a 20 hits|(?P<any>hits on anything but a 1))(?: \([^)]*\))?.*-> (?P<result>HIT|miss)$")
+                    r"(?:needs (?P<need>-?\d+)\+|only a 20 hits|(?P<any>hits on anything but a 1))(?: \([^)]*\))?.*-> (?P<result>HIT|miss)(?: \((?P<why>Cloak of Displacement)\))?$")
 # (the working opens with a bracket when the whole is multiplied: a backstab's, a helpless target's x2)
 HIT_FOR = re.compile(r"(?P<who>.+?) hits (?P<target>.+?) for (?P<n>\d+): (?P<dice>\(*[0-9d+\-]+)")
 SAVE = re.compile(r"(?P<who>.+?)'s saving throw vs (?P<what>.+?): d20 = (?P<d20>\d+)"
@@ -176,6 +176,8 @@ def shorten(line: str, level: str) -> Optional[str]:
                 target, how = target[:-len(mark)], f", {said}"
         if level == MINIMAL:
             return f"{m.group('who')} {verb} {target}"
+        if m.group("why"):  # (a miss whatever the roll: a natural 20's too)
+            return f"{m.group('who')} {verb} {target} ({m.group('why')})"
         return f"{m.group('who')} {verb} {target} ({m.group('d20')} vs {need}+{how})"
     m = SPELL_ATTACK.match(text)
     if m:

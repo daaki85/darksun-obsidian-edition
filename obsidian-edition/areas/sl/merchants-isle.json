@@ -6066,6 +6066,11 @@
       "attacked": {"actions": [{"fight": "self"}]},
       "talk": [
         {
+          "text": "No work today. The lady's dead, and I don't even know who pays me now.",
+          "if": ["Patriarch unmasked", "Matriarch dead"],
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
           "if": "Patriarch unmasked",
           "text": "No work today. The lady runs the house now, and she's counting every ceramic.",
           "answers": [{"text": "Goodbye."}]
@@ -6078,18 +6083,18 @@
         {
           "text": "Looking for work? House Tsalaxa pays in good ceramic. Ask for the patriarch in the hall!",
           "answers": [
-            {"text": "  Where's the hall?", "next": 4},
-            {"text": "  What's House Tsalaxa?", "next": 5},
+            {"text": "  Where's the hall?", "next": 5},
+            {"text": "  What's House Tsalaxa?", "next": 6},
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Up the road, through the big gate. Go by day. The gate's barred after dark.",
-          "answers": [{"text": "  What's House Tsalaxa?", "next": 5}, {"text": "Goodbye."}]
+          "answers": [{"text": "  What's House Tsalaxa?", "next": 6}, {"text": "Goodbye."}]
         },
         {
           "text": "A Draj house. Salt, silk, spice -- whatever crosses the silt, we carry it.",
-          "answers": [{"text": "  Where's the hall?", "next": 4}, {"text": "Goodbye."}]
+          "answers": [{"text": "  Where's the hall?", "next": 5}, {"text": "Goodbye."}]
         }
       ],
       "face": 111,
@@ -6144,32 +6149,276 @@
       "group": "Messenger",
       "talk": [
         {
-          "text": "Wait! Mother sent me. If the guards see you, they'll kill you.",
-          "answers": [{"text": "  What does she want?", "next": 2}, {"text": "Goodbye."}]
-        },
-        {
-          "text": "It's my brother. There are gray scales growing on his arm. He's burning up every night!",
-          "actions": [{"set": "Heard he is sick"}],
-          "answers": [{"text": "  Go on.", "next": 3}]
-        },
-        {
-          "text": "Mother told me a secret. He's not Father's son. His real father is the Druid of the isles.",
-          "answers": [{"text": "  Why tell us?", "next": 4}]
-        },
-        {
-          "text": "You let the young ones go. Mother says you're the only ones who'd care. Please find the Druid, and a cure!",
+          "text": "You're back! My brother was screaming again last night. Will you help him?",
+          "if": "Girl began",
           "answers": [
             {
-              "text": "  We'll find him.",
+              "text": "  We'll find the Druid.",
+              "if": "Heard the secret",
               "actions": [
                 {"set": "Plea heard"},
                 {"set": "Let in"},
                 {
-                  "message": "She nods. 'Come by day, and the gate guards will let you in. Mother saw to it.' She runs off toward the house."
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
                 },
                 {"leave": true}
               ]
             },
+            {
+              "text": "  We'll find the Druid.",
+              "next": 9,
+              "if": "Asked by the girl",
+              "unless": "Heard the secret"
+            },
+            {"text": "  What do you want us to do?", "next": 7, "unless": "Asked by the girl"},
+            {"text": "  Why the Druid?", "next": 8, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Can't a healer help him?", "next": 10},
+            {
+              "text": "  Does your father know about the Druid?",
+              "next": 11,
+              "if": "Heard the secret",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  What will your mother pay?", "next": 12, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 13, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Wait! Mother sent me. If the guards see you, they'll kill you.",
+          "answers": [
+            {"text": "  What does she want?", "next": 6},
+            {"text": "  Why would they kill us?", "next": 4, "unless": "Patriarch unmasked"},
+            {"text": "  Why would they kill us?", "next": 3, "if": "Patriarch unmasked"},
+            {"text": "  Is this a trap?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You opened the cages! The guards don't care that Father was a monster. They say you robbed the house.",
+          "answers": [
+            {"text": "  What does your mother want?", "next": 6},
+            {"text": "  Is this a trap?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You opened Father's cages! He's told every guard on the isle to look for you.",
+          "answers": [
+            {"text": "  What does your mother want?", "next": 6},
+            {"text": "  Is this a trap?", "next": 5},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "With just me in it? I've been hiding behind that rock half the day, and there's silt in my shoes!",
+          "answers": [
+            {"text": "  What does your mother want?", "next": 6},
+            {"text": "  Why would the guards kill us?", "next": 4, "unless": "Patriarch unmasked"},
+            {"text": "  Why would the guards kill us?", "next": 3, "if": "Patriarch unmasked"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "It's my brother. There are gray scales growing on his arm. He's burning up every night!",
+          "actions": [{"set": "Heard he is sick"}, {"set": "Girl began"}],
+          "answers": [
+            {"text": "  What do you want us to do?", "next": 7, "unless": "Asked by the girl"},
+            {"text": "  Can't a healer help him?", "next": 10},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "You let the young ones go. Mother says you're the only ones who'd care. Please find the Druid, and a cure!",
+          "actions": [{"set": "Asked by the girl"}],
+          "answers": [
+            {
+              "text": "  We'll find the Druid.",
+              "next": 9,
+              "if": "Asked by the girl",
+              "unless": "Heard the secret"
+            },
+            {"text": "  Why the Druid?", "next": 8, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Can't a healer help him?", "next": 10},
+            {"text": "  What will your mother pay?", "next": 12, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 13, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Mother told me a secret. He's not Father's son. His real father is the Druid of the isles.",
+          "actions": [{"set": "Heard the secret"}],
+          "answers": [
+            {
+              "text": "  We'll find the Druid.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  Can't a healer help him?", "next": 10},
+            {
+              "text": "  Does your father know about the Druid?",
+              "next": 11,
+              "if": "Heard the secret",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  What will your mother pay?", "next": 12, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 13, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Then you have to know this first. My brother isn't Father's son. His real father is the Druid!",
+          "actions": [{"set": "Heard the secret"}],
+          "answers": [
+            {
+              "text": "  We'll still find him.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  Can't a healer help him?", "next": 10},
+            {
+              "text": "  Does your father know about the Druid?",
+              "next": 11,
+              "if": "Heard the secret",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  What will your mother pay?", "next": 12, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 13, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Mother's had three. The last one saw the scales and wouldn't go near him.",
+          "answers": [
+            {
+              "text": "  We'll find the Druid.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {
+              "text": "  We'll find the Druid.",
+              "next": 9,
+              "if": "Asked by the girl",
+              "unless": "Heard the secret"
+            },
+            {"text": "  What do you want us to do?", "next": 7, "unless": "Asked by the girl"},
+            {"text": "  Why the Druid?", "next": 8, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {
+              "text": "  Does your father know about the Druid?",
+              "next": 11,
+              "if": "Heard the secret",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  What will your mother pay?", "next": 12, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 13, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "No! And you can't tell him. He'd put my brother out on the silt!",
+          "answers": [
+            {
+              "text": "  We'll find the Druid.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {"text": "  Can't a healer help him?", "next": 10},
+            {"text": "  What will your mother pay?", "next": 12, "if": "Asked by the girl"},
+            {"text": "  Find somebody else.", "next": 13, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Anything! She'd sell the roof if it made him better.",
+          "answers": [
+            {
+              "text": "  We'll find the Druid.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {
+              "text": "  We'll find the Druid.",
+              "next": 9,
+              "if": "Asked by the girl",
+              "unless": "Heard the secret"
+            },
+            {"text": "  Why the Druid?", "next": 8, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Can't a healer help him?", "next": 10},
+            {
+              "text": "  Does your father know about the Druid?",
+              "next": 11,
+              "if": "Heard the secret",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  Find somebody else.", "next": 13, "if": "Asked by the girl"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "There isn't anybody else! The guards won't go near the Druid, and Mother won't leave my brother's bed.",
+          "answers": [
+            {
+              "text": "  We'll find the Druid.",
+              "if": "Heard the secret",
+              "actions": [
+                {"set": "Plea heard"},
+                {"set": "Let in"},
+                {
+                  "message": "She nods. 'Mother wants to see you. Come by day, when the guards on the gate are hers.' She runs off toward the house."
+                },
+                {"leave": true}
+              ]
+            },
+            {
+              "text": "  We'll find the Druid.",
+              "next": 9,
+              "if": "Asked by the girl",
+              "unless": "Heard the secret"
+            },
+            {"text": "  Why the Druid?", "next": 8, "if": "Asked by the girl", "unless": "Heard the secret"},
+            {"text": "  Can't a healer help him?", "next": 10},
+            {
+              "text": "  Does your father know about the Druid?",
+              "next": 11,
+              "if": "Heard the secret",
+              "unless": "Patriarch unmasked"
+            },
+            {"text": "  What will your mother pay?", "next": 12, "if": "Asked by the girl"},
             {"text": "Goodbye."}
           ]
         }
@@ -6369,7 +6618,7 @@
           "answers": [
             {"text": "  We're ready to sail.", "next": 15},
             {
-              "text": "  What happened to her husband, a year ago?",
+              "text": "  What happened to the lady's husband?",
               "if": "Signet given",
               "unless": "Told of the ruler",
               "next": 17
@@ -6384,7 +6633,7 @@
           "answers": [
             {"text": "  We're ready to sail.", "next": 15},
             {
-              "text": "  What happened to her husband, a year ago?",
+              "text": "  What happened to the lady's husband?",
               "if": "Signet given",
               "unless": "Told of the ruler",
               "next": 17
@@ -6410,7 +6659,7 @@
               "actions": [{"set": "Skimmer to the ruins"}, {"move": [49, 66, 49]}]
             },
             {
-              "text": "  What happened to her husband, a year ago?",
+              "text": "  What happened to the lady's husband?",
               "if": "Signet given",
               "unless": "Told of the ruler",
               "next": 17
@@ -7020,7 +7269,10 @@
     "Caught him out": {"number": 162, "bit": 9},
     "Dared": {"number": 162, "bit": 10},
     "Mourned her son": {"number": 162, "bit": 11},
-    "Told her he is dead": {"number": 162, "bit": 12}
+    "Told her he is dead": {"number": 162, "bit": 12},
+    "Girl began": {"number": 162, "bit": 13},
+    "Heard the secret": {"number": 162, "bit": 14},
+    "Asked by the girl": {"number": 162, "bit": 15}
   },
   "external": [
     "Night",
@@ -7049,7 +7301,7 @@
       "visit": "Messenger roll",
       "every": true,
       "if": "Pens freed",
-      "unless": ["Plea heard", "Daughter dead", "Heir dead", "Matriarch dead"],
+      "unless": ["Plea heard", "Daughter dead", "Heir dead", "Matriarch dead", "Pact"],
       "chance": 100,
       "group": "Messenger"
     },

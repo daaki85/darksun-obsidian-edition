@@ -105,6 +105,7 @@ PRIEST_SCROLL_SHIFT = 97
 SPELL_MADE = (28, 29, 30)  # (SL's Shillelagh, Flame Blade, Spiritual Hammer: left behind the Loader's way,
 # their spell over; itemwatch.SPELL_MADE)
 LEFT = 0  # (what a left item became, in Moved.items)
+NO_NUMBER = "no number left for one more changed item"  # (carried.changed: why it crossed as the plain one)
 
 # Ages (the mod's age rule, aging.py), the Loader's way: SL keeps an age at the sheet's +17h when the
 # sheet is packed (game.SHEET_AGE, game.spec_packed), the sequel at +41h (ravlog's SHEET_AGE), which
@@ -876,8 +877,9 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     #   the items of every earlier transfer)
     sl_names = next(v for k, v in sorted(gpl.items()) if k[0] == "NAME")
     book = [n for n in kept.get(ravitems.CHANGED_CHUNK, b"").split(b"\n") if n]
+    lost: List[int] = []
     save[("SAVE", ITEMS)] = carried.changed(_chunk(save, ITEMS), carried_places(save, sequel), sl_objects,
-                                            ravitems.Names(sl_names, b"", area=area_names), book)
+                                            ravitems.Names(sl_names, b"", area=area_names), book, lost)
     need = lacking(save, sequel)
     if any(("OJFF", obj) not in sl_objects for obj in need):
         sl_objects = {**made_objects(sl_dir, dos_dir), **sl_objects}
@@ -915,6 +917,7 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
         write_atomic(os.path.join(dos_dir, ravitems.ADDED_FILE), _gff_file(out))
     objects = dict(sequel.objects)
     objects.update(added)
+    failed += [(obj, NO_NUMBER) for obj in dict.fromkeys(lost)]
     return sequel._replace(counterparts={**sequel.counterparts, **pairs}, objects=objects), failed
 
 
@@ -1052,6 +1055,7 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
                     else f"a money bag ({why.get(old, 'no object for it')})" if new == MONEY_BAG
                     else f"made for the sequel by the Loader, under a plain name ({why[old]})" if is_own(new) and old in why
                     else "made for the sequel by the Loader" if is_own(new)
+                    else f"the sequel's own, a changed one as the plain one ({why[old]})" if old in why
                     else "the sequel's own")
             kinds.setdefault(kind, []).append(name)
         for kind, names in kinds.items():

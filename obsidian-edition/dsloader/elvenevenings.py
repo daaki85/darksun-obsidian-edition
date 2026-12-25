@@ -78,7 +78,7 @@ LINES = {
     "flee": "The drum stops. The elves grab what they own and scatter into the dark!",
 }
 HELLO = "Sit, sit! I have two bones for you and two for me. What will you bet?"
-POOR = "No ceramic? Then watch the dancers. That's free."
+POOR = "You need five ceramic to play. Watch the dancers! That's free."
 RULES = "We throw two bones each. High throw wins. If we tie, I win."
 HONEST = "Honest? They're elven dice! Throw and find out."
 WON, LOST, TIED = "Ha! The bones like you. Again?", "Mine! Your luck will turn. Again?", "A tie! That's mine. Again?"
@@ -105,7 +105,7 @@ READINGS = (
     (34, "I see the bones of a great Wyrm, to the west. The defiler Balkazar sits deep inside. He is proud. Use his pride against him."),
     (138, "I see Draj, and an army under its walls. One village cannot stand against it. All of them might."),
 )
-MOONS_QUIET = "The moons are quiet tonight. Nothing waits for you that you have not already met. Keep your money."
+MOONS_QUIET = "The moons show me nothing more tonight. Keep your money."
 
 _n = areastory.number
 _op = areastory.command
