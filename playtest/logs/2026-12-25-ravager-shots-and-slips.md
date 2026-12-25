@@ -24,3 +24,31 @@ and hit point edits in memory, nothing saved.
 - **The arrow keys' walk** to Notaku's stall (Up y 1224, Left x 296, Up y 936) takes about a minute.
 
 Water: none new.
+
+## Shots seen in flight on Dark Sun Recompiled (its pull request 374), the same evening
+
+The builds are the mod's (this branch) with and without the fix; films of 60 frames a second, looked at frame by frame.
+
+| Shot | Before | With the fix |
+| --- | --- | --- |
+| Gerakis's arrow, Wake's Tyr ambush, wide view | Bow drawn, then the hit, nothing between | Seen the whole way, pointing where it flies |
+| The same in 4:3 (`DS_WIDE=0`) | Nothing between | Seen |
+| Gerakis's chatkcha (`ravsetitem.py 14 733:15:2`), wide view | Not filmed | Seen, turning, 43 damage |
+| Magic Missile, Shattered Lands' fountain ambush, wide view | The ball at Lex's hands, then 25 damage | The bolt crosses |
+| The guards' arrows there, wide view | Not filmed | Seen |
+
+SPLIT with a full pack in Wake on Recompiled: 20 split into 10 and 10, the next three presses refused, nothing lost.
+
+- **Why none was seen**: the flight (Wake 8EC58h, Shattered Lands 81ED5h) steps 4 pixels with no timer, so it ran between two
+  pictures; the wide view also looks at the game's screen again only after 60 ms of quiet. The fix gives a step 2 ms.
+- **A thrown weapon reaches 9 squares**: the pointer stays barred on a foe 10 off. Aim the pointer's TIP at the figure; the
+  picture beside it hides what it points at.
+- **The pointer near the window's top or side scrolls the map**: take a new grab before each aim.
+- **A spell's target that stays solid black during the cast is the game's own drawing**, in DOSBox as on Recompiled (Shattered
+  Lands, Magic Missile at the Templar beside the party). While you aim, the game blinks the figure under the pointer
+  (1E126h, its state DS:0BCDh). At the cast it flips that mark three times more, so the figure ends in the opposite state:
+  clicked black it is in color (five DOSBox casts), clicked in color it stays black till something redraws it (one), a scrap
+  on the head longest. A comparison of a blinking thing needs a click in both halves of the blink.
+- **Seen once in about eight shots, not looked into**: a dark square of 16 pixels at the name box's corner after a hit.
+
+Water: none new.
