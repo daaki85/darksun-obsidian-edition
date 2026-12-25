@@ -138,6 +138,30 @@ class HelperTests(unittest.TestCase):
         looks(4)  # (landing: the new map read in, the ride's number there for a moment)
         self.assertEqual(t.read(t.at("boarded_at")), 36)
 
+    def test_a_ride_loaded_while_the_helper_is_read_in_part(self):
+        """A first read cut short is made again, and a load seen before that still counts (#1619)."""
+        from types import SimpleNamespace
+        for short in (0, 1, 2, 3):
+            with self.subTest(short=short):
+                t, cut = Trips(False), [short]
+
+                def read(at, n):
+                    if n == camp.TAIL_READ and cut[0]:
+                        cut[0] -= 1
+                        n = 16
+                    return bytes(t.cpu.mem_read(at, n))
+                guest = SimpleNamespace(read=read, write=lambda at, b: t.cpu.mem_write(at, bytes(b)))
+                gd = SimpleNamespace(game_time=t.clock, region=lambda: t.read(t.ds * 16 + t.region_at), _word=lambda at: 1)
+                ride, hdr = camp.Ride(), IMAGE + t.sym["hdr"]
+                self.assertEqual(t.trip(36, 49, 66, 49), 0)
+                t.clock(10000)
+                ride.look(guest, hdr, gd)
+                t.clock(5000)  # (another ride's save loaded, bound for 36)
+                for _ in range(3):
+                    ride.look(guest, hdr, gd)
+                    t.clock(t.clock() + 1)
+                self.assertEqual(t.trip(49, 36, 69, 82), 4)
+
     def test_magic_takes_no_time(self):
         trips = Trips(False)
         self.assertEqual((trips.trip(20, 26, 73, 80), trips.trip(20, 26, 73, 81)), (0, 4))

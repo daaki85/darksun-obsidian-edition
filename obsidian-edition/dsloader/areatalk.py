@@ -133,7 +133,6 @@ class Shape:
 
     def __init__(self, talk):
         self.lines = areastory.numbered(talk)
-        self.known = {}  # {a line that can be reached: the facts every road to it has settled}
         todo, before = [], frozenset()
         for i in areastory.greetings(self.lines):
             todo.append((i, before))
@@ -141,31 +140,31 @@ class Shape:
             if len(own) == 1 == len(list(areastory.conditions(self.lines[i-1]))):  # (its one test failed, or it had spoken)
                 (negate, fact), = own
                 before |= {(not negate, fact)}
+        self.known = self.reached(todo)
+
+    def reached(self, todo):
+        """{a line that can be reached: the facts every road to it has settled}, from TODO's (line, facts)."""
+        known, todo = {}, list(todo)
         while todo:
             i, facts = todo.pop()
             if not 1 <= i <= len(self.lines) or not possible(facts | tests(self.lines[i-1])):
                 continue
             facts = after(facts | tests(self.lines[i-1]), self.lines[i-1])
-            if i in self.known:
-                facts &= self.known[i]
-                if facts == self.known[i]:
+            if i in known:
+                facts &= known[i]
+                if facts == known[i]:
                     continue
-            self.known[i] = facts
-            todo.extend((answer["next"], after(facts | tests(answer), answer)) for answer in self.answers(i) if "next" in answer)
+            known[i] = facts
+            todo.extend((answer["next"], after(facts | tests(answer), answer)) for answer in self.shows(i, facts) if "next" in answer)
+        return known
+
+    def shows(self, i, facts):
+        """Line I's answers that can show with FACTS so."""
+        return [answer for answer in self.lines[i-1].get("answers", []) if possible(facts | tests(answer))]
 
     def answers(self, i):
         """Line I's answers that can show at all."""
-        return [answer for answer in self.lines[i-1].get("answers", []) if possible(self.known[i] | tests(answer))]
-
-    def ahead(self, i):
-        """Every line that can follow line I, itself among them."""
-        found, todo = set(), [i]
-        while todo:
-            i = todo.pop()
-            if i in self.known and i not in found:
-                found.add(i)
-                todo.extend(answer["next"] for answer in self.answers(i) if "next" in answer)
-        return found
+        return self.shows(i, self.known[i])
 
     def crowded(self):
         """{line: the most replies it can show}, where something other than the way out is left under MORE."""
@@ -192,14 +191,15 @@ class Shape:
         for i, facts in self.known.items():
             questions = [answer for answer in self.answers(i) if is_question(answer)]
             for asked in questions if len(questions) > CLOSED else ():
-                later = [answer for line in self.ahead(asked["next"]) for answer in self.answers(line)]
-                so = after(facts | tests(asked), asked)
+                # (with what the lines on the way back do, too: a reply may clear what the question set, #1614)
+                roads = self.reached([(asked["next"], after(facts | tests(asked), asked))])
+                later = [answer for line, so in roads.items() for answer in self.shows(line, so)]
                 lost = {}
                 for other in questions:
                     if other["text"].strip() == asked["text"].strip() or not possible(facts | tests(asked) | tests(other)):
                         continue
                     if not any(other["text"].strip() == answer["text"].strip() or other["next"] == answer.get("next")
-                               for answer in later if possible(so | tests(answer))):
+                               for answer in later):
                         lost[other["text"].strip()] = True
                 if len(lost) >= CLOSED and len(lost) > len(found.get(i, ("", ()))[1]):
                     found[i] = asked["text"].strip(), list(lost)
