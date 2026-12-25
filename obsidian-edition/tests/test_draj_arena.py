@@ -2,6 +2,7 @@
 bargain, the shield, and nothing of it before the last battle."""
 import copy
 import json
+import struct
 import unittest
 from pathlib import Path
 
@@ -85,7 +86,7 @@ class Talk(unittest.TestCase):
         self.assertEqual([line["text"] for line in PAPAN["talk"] if line["text"] not in said], [])
 
     def test_the_fight_is_offered_once_heard_of_and_only_once(self):
-        fight, yes = "  We'll fight your braxat.", "  Yes. Open the gate!"
+        fight, yes = "We'll fight your braxat.", "Yes. Open the gate!"
         for flags, gone in self.visits():
             seen = list(screens(PAPAN, flags, gone))
             offered = {reply for _, _, replies in seen for reply in replies or ()}
@@ -97,10 +98,10 @@ class Talk(unittest.TestCase):
 
     def test_she_says_what_became_of_the_old_one(self):
         """Killed, run away or never met: she can only say that he went after the runaways, and the party the rest."""
-        ran = "  We met him there. He ran away."
+        ran = "We met him there. He ran away."
         for flags, gone in self.visits():
             offered = {reply for _, _, replies in screens(PAPAN, flags, gone) for reply in replies or ()}
-            asked = "  Where's the old Announcer?" in offered
+            asked = "Where's the old Announcer?" in offered
             self.assertEqual(ran in offered, asked and f"fact {OLD}" in flags, sorted(flags))
             self.assertEqual(asked, not (OUT in flags and not gone), sorted(flags))  # (not with two braxat on the sand)
 
@@ -113,8 +114,8 @@ class Talk(unittest.TestCase):
                 self.assertTrue(any("Fight!" in reply for reply in replies), replies)
                 self.assertTrue(all(answer.get("next") for answer in line["answers"]))
             else:
-                ends[line.get("id")] = [next(iter(action)) for action in line["actions"]]
-        self.assertEqual(ends, {"fight": ["set", "fight"], "go": ["set", "message", "leave", "voice", "message", "xp"]})
+                ends[line["text"].split()[0]] = [next(iter(action)) for action in line["actions"]]
+        self.assertEqual(ends, {"Good.": ["set", "fight"], "We": ["set", "message", "leave", "voice", "message", "xp"]})
         (visit, line, replies), = screens(BEARER, (MET, HEARD, ON, OUT, "Braxat angry"))
         self.assertEqual((replies or [], line["actions"]), ([], [{"fight": "Braxat"}]))
 
@@ -198,7 +199,7 @@ def arena(layout=LAYOUT):
     region, art = stock.build(layout, borrowed=imports)
     scripts = dict(stock.scripts)
     areas.apply_art(scripts, layout, art)
-    areastory.compile_story(imports, region, scripts)
+    arena.made = areastory.compile_story(imports, region, scripts)
     arena.region, arena.imports = region, imports
     return stock, scripts
 
@@ -208,7 +209,7 @@ class Game(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.stock, cls.scripts = arena()
-        cls.region, cls.imports = arena.region, arena.imports
+        cls.region, cls.imports, cls.made = arena.region, arena.imports, arena.made
 
     def test_check_area_finds_nothing(self):
         self.assertEqual(areacheck.check(self.stock, copy.deepcopy(LAYOUT), self.region), [])
@@ -226,10 +227,10 @@ class Game(unittest.TestCase):
         self.assertTrue(all(any(op == other for other in found) for op in kept))
 
     def test_papan_talks_from_a_picture(self):
-        chunks = {**self.imports.objects, **self.imports.chunks}
         talked = [abs(op.args[-1][1]) for op in ops_of(self.scripts, ("MAS ", 42)) if op.code == 0x6E]
-        papan = next(n for n in talked if ("OJFF", n) in self.imports.chunks and self.imports.chunks["OJFF", n][0] & 0x10)
-        record, = [r for r in dataitems.records(chunks["RDFF", papan])[0]][:1]
+        papan = next(n for n in talked if struct.unpack_from("<3H", self.made.get(("OJFF", n), bytes(6)))[1:] == (11, 103))
+        self.assertTrue(self.made["OJFF", papan][0] & 0x10)
+        record = dataitems.records(self.made["RDFF", papan])[0][0]
         old, = dataitems.records(self.stock.objects["RDFF", areastory.ANNOUNCER])[0][:1]
         self.assertEqual(record.data, old.data)
 
