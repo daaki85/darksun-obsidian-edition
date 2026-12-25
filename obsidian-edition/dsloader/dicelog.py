@@ -1814,8 +1814,8 @@ class DiceLog:
 
     def _trip_pass(self, loading: bool, now: float) -> List[str]:
         trip = self._trip
-        if trip is None:
-            return []
+        if trip is None or loading and trip.asked is None and len(trip.areas) > 1 and trip.areas[0] == trip.start:
+            return []  # (the seconds after a load: the trip chosen in them sets out when they are over)
         if loading or not trip.over and not trip.tick(self, now):
             trip.over = trip.over or now
         if not trip.over or now - trip.over < 1.0 and not loading:  # (the last road's hours may still be on their way)

@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from dsloader import game, gpl, npclights, quicksave, scriptfixes, travel, worldmap, worldmapscreen
+from dsloader import dicelog, game, gpl, npclights, quicksave, scriptfixes, travel, worldmap, worldmapscreen
 
 DOS = Path(__file__).parents[1] / "dos"
 
@@ -217,6 +217,17 @@ class Steps(unittest.TestCase):
         log.request = quicksave.REQ_SAVE
         self.tick(), self.tick(travel.SETTLE)
         self.assertEqual(log.request, quicksave.REQ_SAVE)
+
+
+class Passes(unittest.TestCase):
+    def test_a_load_just_before_and_one_on_the_way(self):
+        log = dicelog.DiceLog.__new__(dicelog.DiceLog)
+        log._trip = trip = travel.Trip([10, 7, 8])
+        self.assertEqual(log._trip_pass(True, 0.0), [])
+        self.assertIs(log._trip, trip)
+        trip.asked = 1.0
+        self.assertEqual(log._trip_pass(True, 2.0), [])
+        self.assertIsNone(log._trip)
 
 
 class Foes(unittest.TestCase):
