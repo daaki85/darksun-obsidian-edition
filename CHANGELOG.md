@@ -803,7 +803,7 @@ Loader now reads a map's own palette from its file while the map loads (`areapal
 drawn. DSCLOG and DSCLOG2 are unchanged. **Dev**: `playtest/arrivalfilm.py` films an arrival
 ([played](playtest/logs/2026-12-23-draj-pink-flash.md)).
 
-**No yellow paint from bone, ring and studded armor** (both games, #1417, branch `claude/armor-yellow-flecks`). **Fixed**: the armour's
+**No yellow paint from bone, ring and studded armour** (both games, #1417, branch `claude/armor-yellow-flecks`). **Fixed**: the armour's
 shades were ordered by brightness alone, with the game's golds among them, so a light fold of a Cleric's robe or an elf woman's bare shin
 turned yellow, bright yellow in Wake of the Ravager. Bone and grey of the same brightness stand there now, and a brown for the one
 gold in leather. **Dev**: `BONE_SHADES`, `LEATHER_SHADES` (`spritegear.py`), `test_no_gold_in_bone_or_leather`.

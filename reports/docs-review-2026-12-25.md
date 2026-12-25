@@ -23,10 +23,10 @@ quarter of [PLAYTESTING](../playtest/PLAYTESTING.md) ([suggestions](#suggestions
 | PLAYING-WITH-THE-MOD.md:594 | travel by the world map starts outside cities, caves and houses, and goes by roads already walked | Tyr's streets will do, any road between two places visited counts, and six places of Shattered Lands' map take no trip (`travel.py`, `GOALS`) |
 | PEOPLE.md:611 | the two braxat have AC 0 | AC −2, and −5 for the one with the shield (`islesrules.py:119`) |
 | GAME-BUGS.md:243 | the messengers' letters don't go to the sequel | they do, and can be read there (`ravitems.PAPERS`) |
-| README.md:409 (the mod's) | when updating, move the old Dark Sun Recompiled into the new folder | the old one can't play 2.22.0: unzip 0.3.0 there and bring `dsun.ini` over, without its `mod=` line |
+| obsidian-edition/README.md:409 | when updating, move the old Dark Sun Recompiled into the new folder | the old one can't play 2.22.0: unzip 0.3.0 there and bring `dsun.ini` over, without its `mod=` line |
 | AREA-EDITOR.md:1072 | room for 1,120 flags in a map of your own | 14 numbers are left, 224 flags: the Isles and Draj are always installed and use the rest |
 | PEOPLE.md:11 | all but five of the mod's people and scenes have a switch | only four have one |
-| root README.md:68 | 2.21.7 "let the Trustee's key be picked" | it mended that he kept a key already picked |
+| README.md:68 (the front page) | 2.21.7 "let the Trustee's key be picked" | it mended that he kept a key already picked |
 | PATCH-NOTES.md:243 | the Loader's Dialogue tab | the Journal tab took it in |
 | PATCH-NOTES.md:233, RAVAGER.md:422 | what the sequel lacks is on a list | the list says that nothing is waiting |
 | DEVELOPMENT-INTERNALS.md:1427 | saved numbers 147-189, 194, 195 and 197 are free | the Isles' and Draj's maps use 42 of the 46. A change in the making took 194 and 195 on 25 December, and Draj's maps were left out of the game without a word |
@@ -34,7 +34,7 @@ quarter of [PLAYTESTING](../playtest/PLAYTESTING.md) ([suggestions](#suggestions
 | DEVELOPMENT-CONTENT.md:1392, 1790, 2033 | three script sizes, one with 41 bytes left | 10,974, 11,355 and 11,364 bytes, the last with 12 left |
 | areas/sl/README.md:280 | the Isles' random foes stand on fixed squares | since #1599 each pack comes at one of six to eight places |
 | areas/sl/DRAJ.md:11, 317, 409 | the braxat's fights, the free bits, what the villa needs | those fights were with 10 hit dice, not today's 14; 194 has bits 14 and 15 left; `fear-maze.json` is needed too |
-| Recompiled README.md:76, PLAYING.md:9, STATUS.md:26, START-HERE.txt:3; the mod's README.md:19 and RECOMPILED.md:25 | nothing past the opening areas has been played on it | parts have, on 24 and 25 December: maps, talks and fights of the Isles and Draj, travel, a shop, some thirty spells |
+| Recompiled README.md:76, PLAYING.md:9, STATUS.md:26, START-HERE.txt:3; the mod's obsidian-edition/README.md:19 and RECOMPILED.md:25 | nothing past the opening areas has been played on it | parts have, on 24 and 25 December: maps, talks and fights of the Isles and Draj, travel, a shop, some thirty spells |
 | Recompiled CHANGELOG.md:374 | the helpers of 2.22.0 are 675060cf and 3bda9151 | e3e96303 and 184a9cd1 |
 
 ## 1. Redundancy
