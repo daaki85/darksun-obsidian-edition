@@ -1887,7 +1887,8 @@ tools, and where each is described:
 - **The calendar overlay and the game menu's Journal need Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none
   (the log says "The Journal needs Tk"): restart
   the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
-  `$WORK/dice.pid`, and again after every `loadsave.sh`, which starts it with plain python3 (2026-12-25,
+  `$WORK/dice.pid` (not by hand: a hand-started log that is still running when the next `loadsave.sh` comes makes start.sh stop
+  silently after "GPL 4000-4063 put in GPLDATA.GFF"), and again after every `loadsave.sh`, which starts it with plain python3 (2026-12-25,
   [log](logs/2026-12-25-rehearsal-2-22-0-fights.md)). The Journal's quest list shows a few names at a time: click
   "(N more)" to scroll it (`import -window root`, `xdotool mousemove X Y click 1`, at the 1024x768 screen's scale). Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.
 - **A late party for the optional fights** (2026-12-25, [log](logs/2026-12-25-rehearsal-2-22-0-fights.md)): the Draj save

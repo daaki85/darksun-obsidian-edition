@@ -56,3 +56,21 @@ Not played here: the flight from the judge's court, the judge struck first, the 
 - The Journal's quest list shows a few names at a time: click "(N more)" to scroll it.
 - With the party on the square below the coffin, a look at (165,70) hits a member and opens the USE screen; look at the coffin's far end (182,52) instead. Its look box's Use button is (257,82).
 - Talk replies in this build: the first reply row is y=157, then 8 apart (y=149 is the "WHAT DO YOU SAY?" line).
+
+## The final files: a short second play (2026-12-25, about 12:00Z)
+
+The release zip built from the final draft 44060aea (with #1611 and #1613), unzipped and played from there with the kit beside it.
+Shots in project files `release/rehearsal-2026-12-25/final/`.
+
+1. `loadsave.sh pens-after-arena`, the combat log docked; F5, then F9: the LOAD window shows PAGE 3, PAGE 4 and QUICK uncovered
+   (01-f9-load-window.png); Escape, and the log is back (02-after-escape.png). **Pass** (the #1613 fix).
+2. Tab: the menu (03); World map opened THE LANDS OF DRAJ (04), DONE closed it; Journal opened (05: "No quests yet.", a fresh
+   unzip has no journal history), DONE closed it (06). **Pass**.
+3. Autosave and quick saves off. war-won-A (assembled as below from `/mnt/project-files/draj/saves/war-won-A.SAV` with
+   temple-saved's CHARSAVE.GFF and DARKSAVE.GFF), Goodbye to the Teaquetzl talk, one step, `startat.py 42 30 12`: the arena's
+   narration (07), then Papan's talk with her portrait (08). **Pass**. Then `startat.py 12 37 37`, look at the coffin's far
+   end (182,52), Use: "The lid grinds aside. A small man lies curled around a metal helm. There's another body under him." (09).
+   **Pass**. Nothing saved after.
+
+Lesson: a dice log restarted by hand under python3.12 for the pages must be stopped before the next `loadsave.sh`, or
+start.sh stops silently after "GPL 4000-4063 put in GPLDATA.GFF" (the old log's pid is still in dice.pid and alive).
