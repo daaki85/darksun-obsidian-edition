@@ -287,13 +287,11 @@ color only that palette has; all her own are the same on every map. It blocks no
 
 ## The crowd in Draj's arena
 
-Shattered Lands only, on a map made from area 42. Twelve strips of people of all sizes, some turned to a neighbor, drawn from nothing in
+Shattered Lands only, on a map made from area 42. Ten strips of people of all sizes, some turned to a neighbor, drawn from nothing in
 that map's colors and lit as the game's townsfolk are, from above and a little left, the back rows duskier: `crowd-1` to `crowd-4` for three tiers of the seats above the box, `crowd-rail-1` and `-2` for the gallery on both sides of it,
-`crowd-west`, `crowd-east` and `crowd-south-1` and `-2` (seen from behind) for the other stands, and `crowd-fence-1` and `-2` for those
-who stand at the bone fence, in two rows, seen over and between its bones, never two alike side by side. Each has four frames, played round and round (`islesart.crowd_script`), and an anchor
+`crowd-west`, `crowd-east` and `crowd-south-1` and `-2` (seen from behind) for the other stands, never two alike side by side. Each has four frames, played round and round (`islesart.crowd_script`), and an anchor
 of its own (`islesart.CROWD`): place it on the middle of a square. They block no square. A layout brings them in and sends them home with
-[`show` and `hide`](../../DEVELOPMENT-AREAS.md#a-crowd). The people on the sand beside the fence are the game's own townsfolk, made from the player's
-files, and none of them is here.
+[`show` and `hide`](../../DEVELOPMENT-AREAS.md#a-crowd).
 
 ## Landscape additions
 

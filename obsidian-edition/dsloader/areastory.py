@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from . import (areacasts, arealights, areanumbers, areas, carried, game, celgor, dataitems, festivals, gpl, haysneak, isles, islesart,
-               journal, kalzith, onlookers, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
+               journal, kalzith, pickpocket, quests, ravgear, ravlog, ravscripts, scriptfixes, tyrfeyrs)
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
@@ -355,9 +355,8 @@ def speaking(actor):
 
 
 def pictured(actor):
-    """Whether ACTOR is only a picture in a group, for `show` and `hide`: a strip of the arena's crowd, or one of the
-    game's own people as an onlooker (onlookers.py)."""
-    return actor.keys() - {"onlooker"} == {"at", "group"}
+    """Whether ACTOR is only a picture in a group, for `show` and `hide`: a strip of the arena's crowd."""
+    return actor.keys() == {"at", "group"}
 
 
 def clone(stock, objects, actor, original, number, custom=False, foe=False, look=None):
@@ -372,9 +371,8 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
         return {("OJFF", number): struct.pack("<H", struct.unpack_from("<H", look_at)[0] | 0x10) + look_at[2:],
                 ("RDFF", number): dataitems.renumbered(objects["RDFF", ANNOUNCER], number)}
     if pictured(actor):
-        living = ("RDFF", original) in objects and dataitems.records(objects["RDFF", original])[0][0].kind == 2
-        if rav or living != ("onlooker" in actor) or ("RDFF", original) in objects and not living:
-            raise ValueError("Only a plain picture or an onlooker in Shattered Lands can be grouped without a mood")
+        if rav or ("RDFF", original) in objects:
+            raise ValueError("Only a plain picture in Shattered Lands can be grouped without a mood")
         # (without 10h in its picture's first word the eye passes over it)
         return {("OJFF", number): objects["OJFF", original], ("RDFF", number): dataitems.renumbered(objects["RDFF", 2029], number)}
     mode = next((k for k in ("use", "switch", "water", "door", "rest") if k in actor), None)
@@ -708,6 +706,8 @@ def fought(layout, actor, groups=None):
 # Script locals for a search's item counts (talks use locals 2 and 3).
 SEARCH_COUNTS = (4, 5, 6, 7)
 ANSWER = 12  # the local a yes-or-no question's answer waits in
+LEADER = ("var", 0x89, 37)
+SCATTERED = 5  # squares each way that scattered things may land from the leader
 HURT_LOCAL = ANSWER  # (the member a script is hurting: a question's answer is read before its actions run)
 MEMBER_LOCALS = (8, 10)  # (each with the next: the member walked to)
 FULL_PACK = "You can't carry any more! You put everything back."
@@ -1022,18 +1022,6 @@ class Story:
         self.chunks[kalzith.ENTRIES] = kalzith.with_entry(self.chunks[kalzith.ENTRIES], index, number=entry_number(
             self.numbers, self.chunks, part))
         return index
-
-    def onlooker(self, made, objects, actor, obj, original, entry, region, part):
-        """Give OBJ the picture of the creature ORIGINAL standing where ENTRY has it. Returns the entry in the middle of
-        its square, where the game sets it down: the picture's anchor holds the rest."""
-        facing, cheers = onlookers.check(actor)
-        ground = onlookers.floor(region, self.stock, self.layout["area"], self.layout["source"], self.imports.palette)
-        picture, script, (left, top) = onlookers.build(objects, original, facing, cheers, entry[:2], ground)
-        target = self.imports.allocate(f"onlooker {part}")
-        self.imports.chunks["BMP ", target], self.imports.chunks["SCMD", target] = picture, script
-        made["OJFF", obj] = struct.pack("<Hhh6xHH", 16, left, top, target, target)
-        middle = (n // areas.SQ * areas.SQ + areas.SQ // 2 for n in entry[:2])
-        return (*middle, *entry[2:])
 
     def showing(self, key, group):
         """The routine that sets each of GROUP's pictures down at its own square, or takes them off the map: the arena's
@@ -1627,8 +1615,10 @@ class Story:
                 script.page()
                 if "rect" not in node and self.talk_face is not None:
                     command(script, 0x54, self.talk_face)
-            elif key == "hurt":
-                self.hurt(script, areas.number(value, 1, 100))
+            elif key in ("hurt", "graze"):
+                self.hurt(script, areas.number(value, 1, 100), spare=key == "graze")
+            elif key == "scatter":
+                self.scatter(script, value)
             elif key == "message":
                 face = self.talk_face if "rect" not in node else None
                 if "rect" in node or face is not None or actor is not None:
@@ -1643,9 +1633,10 @@ class Story:
             else:
                 raise ValueError(f"Unknown or misplaced action {key}")
 
-    def hurt(self, script, most):
+    def hurt(self, script, most, spare=False):
         """1 to MOST points of damage to each member of the party, a roll each: 34h gives the members in
-        turn, as walk_party does, and 2Dh hurts one (the flames of SL GPL 47 at 0B2Ch)."""
+        turn, as walk_party does, and 2Dh hurts one (the flames of SL GPL 47 at 0B2Ch). SPARE: whoever has
+        no more than MOST left is missed, so nobody falls (field 67 of 8028h, the member 34h gave, as SL GPL 74 at 5ABh)."""
         if self.stock.game != "sl":
             raise ValueError("Only Shattered Lands can hurt the party by script")
         member = ("var", 0x82, HURT_LOCAL)
@@ -1656,9 +1647,29 @@ class Story:
         command(script, 0x16, ("op", gpl.Op(0, 0x34, [member])), ("var", 2, HURT_LOCAL))
         command(script, 0x18, ("expr", [member, "!=", number(9999)]))
         command(script, 0x63, ("label", end))
-        command(script, 0x2d, member, ("expr", ["(", ("op", gpl.Op(0, 0x52, [("n", most - 1)])), ")", "+", number(1)]))
+
+        def struck():
+            command(script, 0x2d, member, ("expr", ["(", ("op", gpl.Op(0, 0x52, [("n", most - 1)])), ")", "+", number(1)]))
+        if spare:
+            script.when(("expr", [("field", 0x8028, [67]), ">", number(most)]), struck)
+        else:
+            struck()
         command(script, 0x64, ("label", top))
         script.label(end)
+
+    def scatter(self, script, things):
+        """Set each of THINGS down within five squares of the party's leader, for anyone to pick up, as the arena's crowd
+        throws its money (SL GPL 2 at 1EDh): 9 finds the leader's square, 25h the nearest open one to the roll."""
+        if self.stock.game != "sl":
+            raise ValueError("Only Shattered Lands can scatter things about the party")
+        if not isinstance(things, list) or not 1 <= len(things) <= 20:
+            raise ValueError("Scatter a list of 1 to 20 items")
+        command(script, 0x09, LEADER)
+        for thing in things:
+            item(self.objects, thing)
+            across, down = (("expr", [("var", 0x89, n), "+", ("op", gpl.Op(0, 0x52, [("n", 2 * SCATTERED)])), "-", number(SCATTERED)])
+                            for n in (33, 34))
+            command(script, 0x25, -thing, 1, across, down, 6, 0)
 
     def fanfare(self, script):
         """The game's own sound with an award (SL GPL 74, 53; most of Wake's awards, 221)."""
@@ -2512,7 +2523,7 @@ class Story:
         fights = fought_groups(self.layout)
         for actor, part in zip(actors, parts):
             keys(actor, "at mood group loot talk face sheet gear shop prices use switch door water rest lock trap unmasked bound "
-                        "sight attacked caught killed light spells arrive onlooker")
+                        "sight attacked caught killed light spells arrive")
             light = arealights.check(actor)
             spells = areacasts.check(actor)
             if actor.keys() & set(EVENTS) - ({"attacked"} if speaking(actor) else set()) and "mood" not in actor:
@@ -2615,8 +2626,6 @@ class Story:
                               fought(self.layout, actor, fights), look))
             if self.imports and not rav and "mood" in actor and actor.get("gear") == {} and actor["mood"] != "hostile":
                 self.empty_hands(made, objects, source, obj)
-            if "onlooker" in actor and self.imports:
-                entry = self.onlooker(made, objects, actor, obj, source, entry, region, part)
             if spells and self.imports:
                 self.own_spells(made, obj, spells, sets[part])
                 if "unmasked" in actor:

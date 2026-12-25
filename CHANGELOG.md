@@ -108,9 +108,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 - **New**: once the last battle is won, a new announcer, Papan, has the arena's box and two braxat under the stands: an optional
   fight, once a game, with a talk first and a way to let them go. Xicotencatl and the bartender tell of it, and the Journal has it
-  (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war nothing there changes).
-- **New**: the arena's stands fill when Papan calls the fight, and empty again afterward: twelve strips of our own people and a dozen of the
-  game's own townsfolk (a layout's `show`, `hide` and `onlooker`: `areastory.py`, `onlookers.py`).
+  (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war only the crowd is new there).
+- **New**: a crowd in the arena's stands and gallery: ten strips of our own people (a layout's `show` and `hide`: `areastory.py`). They watch the slaves'
+  bouts from the first visit on, a save made before this update from its next way in. After the war the stands are empty until Papan calls the fight.
+- **New**: the crowd throws money down after the braxat are killed, as it does at the slaves' bouts: 500 ceramic pieces in ten handfuls (`scatter`).
+- **New**: letting the braxat go or running from them brings boos and stones, 1 to 3 hit points from each of the party but never the last ones
+  (`graze`), and no experience points. After running, Papan calls the crowd in again for the next try.
 - **Fixed: the game** (both games): asked to draw a piece of the view with nothing left in it, the game wrote a wide picture over its own code and
   stopped ("Null pointer assignment"; scenery of ours a hundred pixels wide is enough). `pic_window`, a patch of the game's code; the helpers are unchanged.
 - **New**: the braxat's acid breath, the first of its kind in the game (`acidbreath.py`: a free monster kind and a free power of the

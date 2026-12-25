@@ -102,7 +102,7 @@ What Izel does with the pens is [below](#count-kalkin-and-his-letter).
 
 An optional fight, once a game (Daaki, 2026-12-25). The king's victory games were called for when the army came home. It never did, so
 the stands stayed empty, and nobody has told the two beasts bought for them. All of it waits for the war to be won (138); before that the arena, its Announcer and its bouts
-are the game's own, untouched.
+are the game's own, and only the crowd in the stands is ours.
 
 - **The old Announcer** is never put back. Killed in the box or at the oasis he is dead, as the game has it (GPL 62). Spared,
   he has run, and a party that let him go can say so (fact 409). A party that did neither only hears that he never came back.
@@ -113,17 +113,31 @@ are the game's own, untouched.
 - **The tip.** Xicotencatl fed the two until the templars stopped paying, and says so at the temple gate or by the cages. The
   bartender knows that something down there still eats. Without either of them Papan tells it all herself.
 - **The braxat** come out by the east door once the party walks out onto the sand (12-51, 25-44), and talk first (the book gives
-  them a human voice and a high intelligence). They can be let go: Papan opens the west door, the party gains 3,000 experience points and
-  nobody sees them again. Else they fight together. Leave in the middle of it and they are still there, and still angry.
+  them a human voice and a high intelligence). They can be let go: Papan opens the west door, and the party pays for it ([walking out](#walking-out-of-the-arena)). Else they fight together. Leave in the middle of it and they are still there, and still angry.
 - **Won**, Papan has the stands shout for the party, and has plans for the roofs on their backs.
-- **The crowd** ("It makes no sense to have an arena fight if there is no crowd", Daaki, 2026-12-25). The stands are empty as the party walks in.
-  Once it agrees to fight, Papan turns to the market and calls Draj in (`Crowd in`): people in the seats, in the gallery beside
-  her box, along the bone fence, where the view is during the talk and the fight, and a dozen on the sand by the side fences. They shout as they come,
-  as the braxat come out and at the win (the game's own sounds 36 and 37). They stay through the fight, also when the party leaves in the
-  middle of it, and are gone on the first visit after the win. They go home at once when the braxat are let go. A party that agrees and then
-  leaves before the gate finds them gone, the gate's offer open again and Papan cross about it (`Walked off`).
+- **The money.** The crowd throws coins at the win as it does after a slaves' bout ("The crowd throws money down to you.", the game's own
+  words, GPL 2 at 1BCh). There it is one to six handfuls of 5 or 10 ceramic pieces about the party's leader; here ten, of 25 to 100, 500
+  in all, once (`Braxat beaten`). They lie on the sand until somebody picks them up. A bargain brings none.
+- **The crowd** ("It makes no sense to have an arena fight if there is no crowd", Daaki, 2026-12-25) sits in the stands all round and in the gallery
+  beside the box. Nobody is at the bone gate or on the sand.
+  - *The slaves' bouts.* It is there on every way in while the war isn't won (`show` before GPL 2's own arrival, which runs on as it was).
+    The game holds its bouts on each of those visits, also when a party comes back after the escape.
+  - *After the war* the stands are empty until the party agrees to fight and Papan calls Draj in from the market (`Crowd in`). People shout as they
+    come, as the braxat come out and at the win (the game's own sounds 36 and 37), and are gone on the first visit after it.
+  - A party that agrees and then leaves before the gate finds them gone, the gate's offer open again and Papan cross about it (`Walked off`).
 - **Badly hurt** in the arena, a party used to hear the old Announcer jeer or the crowd laugh (GPL 3 at 1098, whoever is struck below half of
   their hit points). After the war there is a shout and Papan calls down once instead: "Are you all right down there?"
+
+### Walking out of the arena
+
+There is a price for leaving the fight once the crowd is in ("There should be repercussions for walking out of the arena fight.", Daaki,
+2026-12-25). Both ways set `Walked out`, which the market and the road read, and the win clears it.
+
+- **The braxat let go**: the crowd boos, Papan turns its stones from her box to the party, and the stands empty. No experience points and no money.
+- **The party runs** by the corridor to the pens with a braxat alive (the game bars that way while blows are traded): the same boos and stones, and
+  the crowd goes home. The two stay behind the gate. On the next way in Papan calls the city back, the stands fill again and the fight goes
+  on at the gate.
+- **The stones** take 1 to 3 hit points from each member, and miss whoever has 3 or fewer (`graze`): nobody falls to them.
 
 **The numbers** start from the *Dark Sun Campaign Setting* (1991), PDF page 188, and are the champions' of its kind: 14 hit dice for the page's
 10, and a CON of 22, whose +6 a die makes 147 hit points of the dice's 63 (Daaki's rule, 2026-12-25: more hit points come from hit dice
@@ -361,7 +375,7 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | 169 | pyramid | 0 the serf's visit, 1 Passage shown, 2 Captives freed, 3 Met Chimali, 4 Raam news, 5 Nauhyotl shamed, 6 Met queen, 7 Queen trusted, 8 Queen betrayed, 9 Tectuktitlay spoke (`King spoke`), 10 Basin done, 11 Basin broken, 12 Basin carried, 13 Golem up, 14 and 15 who is in the hall this visit |
 | 195 | villa | 0 Cuetzal told, 1 Tally, 2 Balint gone, 3 Balint paid, 4 Grain opened, 5 Met Ydris, 6 Tunnel, 7 House hostile, 8 Ydris dead, 9 Met Tlotipec, 10 Tlotipec vouches, 11 Brother told, 12 Balint dead, 13 Knives done, 14 Izel has tally, 15 Golem broken |
 | 197 | villa | 0 to 6 who is in this visit, 7 Watch paid, 8 Tally found, 9 Sword taken, 10 to 13 the freed people's visits (pen, cell, garden, Alliance), 14 Ydris refused, 15 the old pens' guards' visit |
-| 194 | arena | 0 Met Papan, 1 Heard of braxat, 2 Games on, 3 Braxat out, 4 Braxat angry, 5 Braxat gone, 6 Braxat beaten, 7 Winners met, 8 Papan's visit, 9 West door tried, 10 Papan worried |
+| 194 | arena | 0 Met Papan, 1 Heard of braxat, 2 Games on, 3 Braxat out, 4 Braxat angry, 5 Braxat gone, 6 Braxat beaten, 7 Winners met, 8 Papan's visit, 9 West door tried, 10 Papan worried, 11 Crowd in, 12 Walked off, 13 Walked out |
 | 214 | villa | 0 to 3 who is in the old pens this visit (Kurzak in chains, Kurzak with his keys, Pehtucl's cell, Kalkin's), 4 Father known, 5 Brother known, 6 Spare asked, 7 Price known, 8 Garden known, 9 Queen's wish, 10 Bowl known, 11 Jaguars heard, 12 Jar bought, 13 Jars threatened, 14 Count named (Kurzak has told the party of Kalkin), 15 Count denied (the party told him that it didn't take his letter) |
 | 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
 | 218 | market | Killed: 0 Ylakez, 1 Cuetzal, 2 Izel, 3 Xicotencatl, 4 Tlotipec, 6 the serf, 7 the queen, 8 the smith, 9 the fruit seller, 10 the cloak seller. 5 Alliance gone, 11 Death told (the serf knows about Ylakez), 12 Pen hurt and 14 Cell hurt (one of the captives by the south gate, or in the old pens, killed), 13 Cell seen (the four have met the party), 15 Four got out |
