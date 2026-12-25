@@ -169,6 +169,11 @@ sellers, guards and poor, the gardens' priests, prisoners and singer, Kalkin's h
 their neighbours and the city, and the questions stay on the list until the party leaves. Some answer according to what the party has done or carries.
 **Dev**: `test_talk_side_people.py` walks every road of them.
 
+**Seven of the Isles' people answer more questions, too** (Shattered Lands, branch `claude/isles-side-talks`, issue #1580). **Changed: Grey Isles**: the guard the
+matriarch sends after her daughter's death, the relic trader, the daughter, two of the ssurrans, the Druid's son and the old gardener keep their questions
+on the list, and have more to say. The gardener's flower can be taken with a thank you and no more questions. **Dev**: every new line of these and
+of Draj's was played ([the log](playtest/logs/2026-12-25-side-talks.md)).
+
 **Another choice puts the tool down** (area editor, both games, branch `claude/editor-tool-in-hand`, issue #1578)
 
 - With a copied piece in hand, a click with **What's here** on set the piece down on the map. **Cliffs**, **Walls**,

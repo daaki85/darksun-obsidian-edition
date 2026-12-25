@@ -159,7 +159,7 @@ class Druid(unittest.TestCase):
     def test_whoever_tells_of_the_sickness_gives_the_party_the_news(self):
         for name, start in (("tsalaxa-outpost.json", "My son is sick. Gray scales"), ("merchants-isle.json", "It's my brother. There are gray scales"),
                             ("merchants-isle.json", "She wants you to find the Druid of the isles. Her boy's sick")):
-            told, = [line for actor in layout(name)["actors"] for line in actor.get("talk", ()) if line["text"].startswith(start)]
+            told, = [line for actor in layout(name)["actors"] for line in actor.get("talk", ()) if line.get("text", "").startswith(start)]
             self.assertIn({"set": "Heard he is sick"}, told["actions"])
 
     def test_a_dead_mother_pays_nobody(self):

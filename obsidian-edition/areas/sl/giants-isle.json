@@ -6906,16 +6906,21 @@
           "answers": [
             {
               "text": "  His lamp never went out.",
+              "next": "lamp",
               "if": "Promised",
-              "unless": ["Met the brother", "Watcher dead"],
-              "next": 5
+              "unless": ["Met the brother", "Watcher dead"]
             },
-            {"text": "  How do we stop the shapechangers?", "next": 9},
+            {"text": "  How do we stop the shapechangers?", "next": "shape"},
             {
               "text": "  Any word for your brother?",
+              "next": "word",
               "if": "Met the brother",
-              "next": 7,
               "unless": "Watcher dead"
+            },
+            {
+              "text": "  Why do you live with giants?",
+              "next": "giants",
+              "unless": ["Giants fought", "Camp roused"]
             },
             {"text": "Goodbye."}
           ]
@@ -6924,62 +6929,169 @@
           "text": "Well? You didn't climb all this way to look at my weeds.",
           "if": "Met the brother",
           "answers": [
-            {"text": "  Someone's been bitten. We need the flower.", "next": 8},
-            {"text": "  What happened to your bell?", "next": 6},
-            {"text": "  Any word for your brother?", "next": 7, "unless": "Watcher dead"},
+            {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {"text": "  What happened to your bell?", "next": "bell", "if": "Met the brother"},
+            {
+              "text": "  Any word for your brother?",
+              "next": "word",
+              "if": "Met the brother",
+              "unless": "Watcher dead"
+            },
+            {
+              "text": "  Why do you live with giants?",
+              "next": "giants",
+              "unless": ["Giants fought", "Camp roused"]
+            },
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "Stop staring. The lamp keeper's my twin, you big fools! Did he send you?",
           "answers": [
-            {"text": "  His lamp never went out.", "if": "Promised", "unless": "Watcher dead", "next": 5},
-            {"text": "  Maybe you're a shapechanger.", "next": 4, "unless": "Giants fought"},
-            {"text": "  Maybe you're a shapechanger.", "next": 12, "if": "Giants fought"},
-            {"text": "  Someone's been bitten. We need the flower.", "next": 8},
+            {
+              "text": "  His lamp never went out.",
+              "next": "lamp",
+              "if": "Promised",
+              "unless": ["Met the brother", "Watcher dead"]
+            },
+            {"text": "  Maybe you're a shapechanger.", "next": "weeds", "unless": "Giants fought"},
+            {"text": "  Maybe you're a shapechanger.", "next": "weeds-fought", "if": "Giants fought"},
+            {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {
+              "text": "  Why do you live with giants?",
+              "next": "giants",
+              "unless": ["Giants fought", "Camp roused"]
+            },
             {"text": "Goodbye."}
           ]
         },
         {
+          "id": "weeds",
           "text": "Do they pull weeds all day? Ask the chief who I am. He's known me since he was only as big as a hut.",
           "answers": [
             {
               "text": "  Your brother says his lamp is still lit.",
+              "next": "lamp",
               "if": "Promised",
-              "unless": "Watcher dead",
-              "next": 5
+              "unless": ["Met the brother", "Watcher dead"]
             },
-            {"text": "  Someone's been bitten. We need the flower.", "next": 8},
+            {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {
+              "text": "  Why do you live with giants?",
+              "next": "giants",
+              "unless": ["Giants fought", "Camp roused"]
+            },
             {"text": "Goodbye."}
           ]
         },
         {
+          "id": "weeds-fought",
+          "text": "Do they pull weeds all day? I had this face before your grandfathers were born!",
+          "answers": [
+            {
+              "text": "  Your brother says his lamp is still lit.",
+              "next": "lamp",
+              "if": "Promised",
+              "unless": ["Met the brother", "Watcher dead"]
+            },
+            {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "lamp",
           "text": "Still lit? That stubborn old.... I had to leave my bell when the house came. He never left.",
           "actions": [{"set": "Met the brother"}],
           "answers": [
-            {"text": "  Someone's been bitten. We need the flower.", "unless": "Flower cut", "next": 8},
-            {"text": "  Any word for him?", "next": 7, "unless": "Watcher dead"},
+            {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {"text": "  Any word for him?", "next": "word", "unless": "Watcher dead"},
+            {"text": "  What happened to your bell?", "next": "bell", "if": "Met the brother"},
             {"text": "Goodbye."}
           ]
         },
         {
+          "id": "bell",
           "text": "The house took it. I got the healers out, and they got the flower out.",
           "answers": [
-            {"text": "  Someone's been bitten. We need the flower.", "unless": "Flower cut", "next": 8},
+            {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {"text": "  How do we stop the shapechangers?", "next": "shape", "if": "Flower cut"},
+            {
+              "text": "  Any word for your brother?",
+              "next": "word",
+              "if": "Met the brother",
+              "unless": "Watcher dead"
+            },
+            {
+              "text": "  Why do you live with giants?",
+              "next": "giants",
+              "unless": ["Giants fought", "Camp roused"]
+            },
             {"text": "Goodbye."}
           ]
         },
         {
+          "id": "word",
           "text": "Tell him I'm growing flowers. He'll laugh at me. He hasn't had much to laugh at.",
           "actions": [{"set": "Brother's word"}],
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {"text": "  What happened to your bell?", "next": "bell", "if": "Met the brother"},
+            {"text": "  How do we stop the shapechangers?", "next": "shape", "if": "Flower cut"},
+            {
+              "text": "  Why do you live with giants?",
+              "next": "giants",
+              "unless": ["Giants fought", "Camp roused"]
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "giants",
+          "text": "They're good neighbors. They carry my water, and not one of them has ever picked a flower. They can't bend that far.",
+          "answers": [
+            {
+              "text": "  His lamp never went out.",
+              "next": "lamp",
+              "if": "Promised",
+              "unless": ["Met the brother", "Watcher dead"]
+            },
+            {"text": "  Someone's been bitten. We need the flower.", "next": "flower", "unless": "Flower cut"},
+            {"text": "  How do we stop the shapechangers?", "next": "shape", "if": "Flower cut"},
+            {
+              "text": "  Any word for your brother?",
+              "next": "word",
+              "if": "Met the brother",
+              "unless": "Watcher dead"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "flower",
           "text": "This is the last one. I'll cut it so it grows back. If you'd done it, you'd have pulled up the roots!",
           "answers": [
             {
               "text": "  Thanks. How do we stop the shapechangers?",
-              "next": 9,
+              "next": "shape",
+              "actions": [
+                {"give": {"item": "bloom"}},
+                {
+                  "when": {
+                    "if": {"has": {"item": "bloom"}},
+                    "unless": "Flower cut",
+                    "actions": [
+                      {"set": "Flower cut"},
+                      {"toggle": [50, 22]},
+                      {"message": "He cuts the stem above the second leaf and wraps the flower in wet moss."},
+                      {"message": "The party gains 2,000 experience points!"},
+                      {"xp": 2000}
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "text": "Thank you. Goodbye.",
               "actions": [
                 {"give": {"item": "bloom"}},
                 {
@@ -7000,27 +7112,66 @@
           ]
         },
         {
+          "id": "shape",
           "text": "The healers made something for that. Point it at a shapechanger, and his face comes off and stays off.",
-          "answers": [{"text": "  Where is it?", "next": 10}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Where is it?", "next": "where"},
+            {
+              "text": "  His lamp never went out.",
+              "next": "lamp",
+              "if": "Promised",
+              "unless": ["Met the brother", "Watcher dead"]
+            },
+            {
+              "text": "  Any word for your brother?",
+              "next": "word",
+              "if": "Met the brother",
+              "unless": "Watcher dead"
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "where",
           "text": "The shapechangers stole it. Six healers went down under the black ruins to get it back. One came home.",
-          "answers": [{"text": "  What did the healer say?", "next": 11}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What did the healer say?", "next": "healer"},
+            {
+              "text": "  His lamp never went out.",
+              "next": "lamp",
+              "if": "Promised",
+              "unless": ["Met the brother", "Watcher dead"]
+            },
+            {
+              "text": "  Any word for your brother?",
+              "next": "word",
+              "if": "Met the brother",
+              "unless": "Watcher dead"
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
+          "id": "healer",
           "text": "It's at the bottom of their maze, on a stand. They keep it where they can watch it. It scares them!",
-          "answers": [{"text": "Goodbye."}]
-        },
-        {
-          "text": "Do they pull weeds all day? I had this face before your grandfathers were born!",
           "answers": [
             {
-              "text": "  Your brother says his lamp is still lit.",
+              "text": "  His lamp never went out.",
+              "next": "lamp",
               "if": "Promised",
-              "unless": "Watcher dead",
-              "next": 5
+              "unless": ["Met the brother", "Watcher dead"]
             },
-            {"text": "  Someone's been bitten. We need the flower.", "next": 8},
+            {
+              "text": "  Any word for your brother?",
+              "next": "word",
+              "if": "Met the brother",
+              "unless": "Watcher dead"
+            },
+            {
+              "text": "  Why do you live with giants?",
+              "next": "giants",
+              "unless": ["Giants fought", "Camp roused"]
+            },
             {"text": "Goodbye."}
           ]
         }

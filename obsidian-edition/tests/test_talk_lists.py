@@ -73,6 +73,9 @@ class Party(World):
 
 
 def talk_of(file, name, group):
+    """The talk of the first NAME in FILE's GROUP (None: any; a number: the place in the file's list of actors)."""
+    if isinstance(group, int):
+        return layout(file)["actors"][group]["talk"]
     named = ((a, {**a.get("sheet", {}), **(a["at"][2].get("stats", {}) if isinstance(a["at"][-1], dict) else {})}) for a in layout(file)["actors"])
     return next(a["talk"] for a, sheet in named if "talk" in a and sheet.get("name") == name and group in (None, a.get("group")))
 
