@@ -16996,6 +16996,7 @@ FL_VIEW_SITE equ NS_IMAGE + 155  ; 1AC7Dh: the game's test of a thing in the vie
 DEAD_LEAVE_SITE equ NS_IMAGE + 157 ; 587A1h: the dead taken off the map (DEAD_HELD)
 ATTACK_OVER_SITE equ NS_IMAGE + 158 ; 57CD6h and 3 more: an attack command over (DEAD_HELD)
 TRIP_SITE    equ NS_IMAGE + 160  ; 69588h: the party's way to another area, the region set (TRIP_FAR)
+LIST_CARD_SITE equ NS_IMAGE + 161 ; 53BA3h, 53D33h, 53EBCh, 545D7h: the ADD list, its card (LIST_CARD)
 DEAD_LISTED_SITE equ NS_IMAGE + 159 ; 586E4h: a creature hurt, put out of the fight or not (DEAD_HELD)
 CAST_LIST_SITE equ NS_IMAGE + 156 ; six places of the computer's casting, told apart by a byte after the site's (OWN SPELLS)
 CT_ROWS      equ 32             ; (... OWN_CASTS' rows, each its number, CT_MOST spells, their weights and kinds)
@@ -21082,11 +21083,16 @@ site_tab:
         site ATTACK_OVER_SITE, attack_over
         site DEAD_LISTED_SITE, dead_listed
         site TRIP_SITE, trip_site
+        site LIST_CARD_SITE, list_card
 SITE_COUNT equ ($ - site_tab) / 2
 
 own_spells:                     ; (OWN SPELLS, the tail's)
         call tail_go
         dw own_spells_far
+        iret
+list_card:                      ; (LIST_CARD, the tail's)
+        call tail_go
+        dw list_card_far
         iret
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -22593,12 +22599,9 @@ ed_keep:
 ; of the middle), they are in its white (CR_INK); at the inventory's, in the colour it set.
 CR_LABELS_X equ 160             ; (the creation screen's at x 10, the inventory's at 235)
 cr_labels:
-        mov bx, si
-        shl bx, 2
-        cmp word [bp + 0xA], CR_LABELS_X
-        jae .out
-        mov word [TEXT_INK], CR_INK
-.out:   iret
+        call tail_go
+        dw cr_labels_far
+        iret
 
 ; TU_INFO: the description box (8C5F6h) asked for by PP_INFO: the game gives Turn Undead's
 ; numbers 196 on (its element's icon less 0BE4h, + 0C4h; the purse's 200) its icon and SPIN 1000,
@@ -29131,6 +29134,49 @@ inventory_figure_far:
         retf
 .stock: add ax, 0x12
         retf
+
+cr_labels_far:                  ; (CR_LABELS, through TAIL_GO)
+        mov bx, si
+        shl bx, 2
+        cmp word [bp + 0xA], CR_LABELS_X
+        jae .out
+        mov word [TEXT_INK], CR_INK
+.out:   retf
+
+LC_WAY      equ 10              ; (TAIL_GO's words and the stub's, under the INT's frame)
+LC_AT_DRAW  equ 0x53BA3 + 3 - 0x53BA0   ; (the overlay's offsets, from DSUN.EXE's)
+LC_AT_OPEN  equ 0x53D33 + 3 - 0x53BA0
+LC_AT_READ  equ 0x53EBC + 3 - 0x53BA0
+LC_AT_ROW   equ 0x545D7 + 3 - 0x53BA0
+LC_FIRST_ROW equ 0x80B
+LC_DGROUP   equ 0x4356
+LC_DATA_SEG equ 0x37BA          ; (selector 2D0h: the chosen row, how far the list is scrolled, the window)
+LC_MOUSE_SEG equ 0x1587         ; (88h: the pointer hidden, 2CCBh, and back)
+LC_MOUSE_OFF equ 0x2CCB
+LC_MOUSE_ON equ 0x2C8D
+LC_PICTURE_SEG equ 0x4272       ; (580h: a picture by its middle, by its corner)
+LC_PICTURE_OFF equ 0x93
+LC_PICTURE_AT equ 0xAC
+LC_TEXT_SEG equ 0x2B7A
+LC_TEXT_OFF equ 0x16D
+LC_FORMAT   equ 0xE11
+LC_SHADOW   equ 0x3270
+LC_YELLOW   equ 0x2F
+LC_WHITE    equ 0x34
+LC_BLUE     equ 0x27
+LC_BACK_HIGH equ 180            ; (addlist.HEIGHT)
+LC_STOCK    equ 0x12            ; (the first figure's picture of the game's own)
+LC_CREATURE_FIGURE equ 0x18
+LC_CREATURE_SCORES equ 0x22
+LC_CREATURE_NAME equ 0x28
+LC_SHEETS   equ 0x1661
+LC_SHEET_SIZE equ 0x47
+LC_SHEET_MOST_HP equ 0x08
+LC_SHEET_MOST_PSP equ 0x0C
+LC_SHEET_RACE equ 0x18
+LC_SHEET_CLASS equ 0x21
+LC_SHEET_LEVEL equ 0x24
+        SHARED_list_card
 
 ; CREATION_PORTRAIT_FAR: (TAIL_CALL: DS the game's) AX the picture for the creation screen's figure
 ; (ES:BX its creature): the inventory's key (INVENTORY_FIGURE_FAR's) for the classes of the sheet being

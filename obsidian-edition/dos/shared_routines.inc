@@ -3058,3 +3058,555 @@ time_frame times 6 dw 0
 wait_to    dd 0
 boarded_at dw SKIMMER_RIDE
 %endmacro
+
+; LIST_CARD: the ADD list's card of the chosen character (addlist.py: the window's layout and pictures).
+; One site at four places, told apart by the way back's offset in the list's overlay (LC_AT_*); each does
+; the game's code it stands for:
+; - LC_AT_OPEN "mov es:[6],dx" (5 bytes), the window just made (DX:AX): its ten rows, buttons of the
+;   Loader's (LC_ROWS on), given the game's numbers back, which its code asks for. LC_ON says there were
+;   ten: a window without them is the game's own, and gets no card.
+; - LC_AT_READ "mov ax,es:[bx+6]" (4 bytes), a character read from the roster into the list's place DI
+;   (ES:BX its creature): what the card says of it kept in LC_TABLE. The game reads each only to take its name.
+; - LC_AT_DRAW, the window's own drawing of its background: ours with the card on it (the site jumps past the
+;   game's), or the game's own picture.
+; - LC_AT_ROW "mov si,[bp+6]" (3 bytes), row SI chosen: the card drawn again.
+; Run from the tail with DS the game's, LC_WAY over the SP it is entered with the INT's frame. The game's
+; pictures and text are drawn in a frame the overlay manager can fix up (OVR_FRAME's reason): the painting's
+; routine is another overlay's.
+LC_ROWS     equ 0x5A00          ; (addlist.ROWS)
+LC_WINDOW   equ 0x60FF          ; (addlist.WINDOW_PICTURE, CARD_PICTURE)
+LC_CARD     equ 0x60FE
+LC_KEYS     equ 0x6000          ; (inventoryart.FIRST: a painting's number, + figure * 256 + a bit a class)
+LC_FIGURES  equ 14
+LC_ENTRY    equ 22
+LC_MOST     equ 40              ; (the list's places: SL's 30, the sequel's 40)
+LC_WHO_X    equ 252             ; (the middle of the panel saying who it is)
+LC_WHO_WIDE equ 61
+LC_ROW_WIDE equ 80              ; (a row's name at most: addlist.ROW_WIDTH less its edges)
+LC_TOP      equ 10              ; (the window's y on the screen: the text's is counted from it)
+LC_RACE  equ 0                  ; (an entry: race, sex, three classes, their levels, six scores, the most hit
+LC_SEX   equ 1                  ;   points and PSP and what is left of them, the painting's number)
+LC_CLASS equ 2
+LC_LEVEL equ 5
+LC_SCORE equ 8
+LC_HP    equ 14
+LC_PSI   equ 18
+%macro LC_AIM 2                 ; LC_TO the game's routine at segment %1, offset %2
+        push word ((%1) - LC_DGROUP) & 0xFFFF
+        push word %2
+        call lc_aim
+%endmacro
+%macro SHARED_list_card 0
+lc_to       dw 0, 0
+lc_on       db 0
+lc_line     times 24 db 0
+lc_y        dw 0
+lc_step     dw 0
+lc_edge     dw 0
+lc_ink      dw 0
+lc_group    db 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8   ; (a sheet's class, 1-17, to its name)
+lc_sexes    db 'Male', 0, 'Female', 0
+lc_races    db 'Human', 0, 'Dwarf', 0, 'Elf', 0, 'Half-elf', 0, 'Half-giant', 0, 'Halfling', 0, 'Mul', 0, 'Thri-kreen', 0
+lc_classes  db 'Cleric', 0, 'Druid', 0, 'Fighter', 0, 'Gladiator', 0, 'Preserver', 0, 'Psionic', 0, 'Ranger', 0, 'Thief', 0
+lc_scores   db 'STR', 0, 'DEX', 0, 'CON', 0, 'INT', 0, 'WIS', 0, 'CHR', 0
+lc_hp       db 'HP', 0
+lc_psi      db 'PSI', 0
+; the width of each letter of the game's font (FONT 100) from the space to "z"
+lc_widths   db 4, 4, 6, 6, 7, 6, 6, 6, 6, 6, 4, 4, 4, 6, 4, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 4, 4, 6, 6, 6, 5
+            db 6, 6, 6, 6, 6, 6, 6, 6, 6, 4, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 6
+            db 6, 6, 6, 6, 6, 6, 5, 6, 5, 2, 4, 5, 2, 6, 5, 6, 6, 6, 5, 5, 5, 5, 6, 6, 6, 6, 6
+lc_keys     times LC_MOST dw 0
+lc_table    times LC_MOST * LC_ENTRY db 0
+
+list_card_far:
+        push bp
+        mov bp, sp
+        cmp word [bp + 2 + LC_WAY], LC_AT_READ
+        je lc_read
+        cmp word [bp + 2 + LC_WAY], LC_AT_OPEN
+        je lc_open
+        cmp word [bp + 2 + LC_WAY], LC_AT_ROW
+        jne .go
+        mov si, [bp]                    ; (the game's BP)
+        mov si, [ss:si + 6]
+        test byte [cs:lc_on], 2         ; (chosen before the window is first drawn: that draws it)
+        jz .out
+.go:    sti
+        pushad
+        push es
+        push word [bp + 4 + LC_WAY]     ; (the way back, as a far call's, then BP)
+        push word [bp + 2 + LC_WAY]
+        push word [bp]
+        mov di, bp
+        mov bp, sp
+        push di
+        cmp word [bp + 2], LC_AT_ROW
+        je .row
+        call lc_back
+        jmp .drawn
+.row:   LC_AIM LC_MOUSE_SEG, LC_MOUSE_OFF
+        call far [cs:lc_to]
+        mov ax, LC_CARD
+        mov bx, 136 + 148 / 2
+        mov dx, 40 + 110 / 2
+        call lc_picture
+        call lc_draw
+        push word 0
+        LC_AIM LC_MOUSE_SEG, LC_MOUSE_ON
+        call far [cs:lc_to]
+        add sp, 2
+.drawn: pop di
+        add sp, 2
+        pop word [ss:di + 2 + LC_WAY]   ; (the way back, as the overlay manager has left it)
+        pop word [ss:di + 4 + LC_WAY]
+        pop es
+        popad
+.out:   pop bp
+        retf
+
+lc_open:
+        mov [es:6], dx
+        pusha
+        push es
+        mov es, dx
+        mov bx, ax
+        mov byte [cs:lc_on], 0
+        mov cx, [es:bx + 243]           ; (its items, 30 bytes each)
+        xor si, si
+        movzx ax, byte [es:bx + 0xF2]
+        add bx, ax
+        add bx, 0x105
+.item:  mov eax, [es:bx + 8]
+        sub eax, LC_ROWS
+        cmp eax, 10
+        jae .next
+        add ax, LC_FIRST_ROW
+        mov [es:bx + 8], ax
+        push es
+        les di, [es:bx]
+        mov [es:di + 8], ax
+        pop es
+        inc si
+.next:  add bx, 30
+        loop .item
+        cmp si, 10
+        jne .out
+        mov byte [cs:lc_on], 1
+.out:   pop es
+        popa
+        pop bp
+        retf
+
+lc_read:
+        pushad
+        push es
+        cmp di, LC_MOST
+        jae .out
+        push di
+        imul di, di, LC_ENTRY
+        add di, lc_table
+        xor si, si
+.score: mov al, [es:bx + si + LC_CREATURE_SCORES]
+        mov [cs:di + LC_SCORE], al
+        inc di
+        inc si
+        cmp si, 6
+        jb .score
+        sub di, 6
+        mov eax, [es:bx]                ; (hit points and PSP left)
+        mov [cs:di + LC_HP], ax
+        shr eax, 16
+        mov [cs:di + LC_PSI], ax
+        mov dx, [es:bx + LC_CREATURE_FIGURE]
+        imul ax, [es:bx + 4], LC_SHEET_SIZE
+        les bx, [LC_SHEETS]
+        add bx, ax
+        mov ax, [es:bx + LC_SHEET_MOST_HP]
+        mov [cs:di + LC_HP + 2], ax
+        mov ax, [es:bx + LC_SHEET_MOST_PSP]
+        mov [cs:di + LC_PSI + 2], ax
+        mov ax, [es:bx + LC_SHEET_RACE] ; (and the sex)
+        mov [cs:di + LC_RACE], ax
+        mov eax, [es:bx + LC_SHEET_CLASS]
+        mov [cs:di + LC_CLASS], ax
+        shr eax, 16
+        mov [cs:di + LC_CLASS + 2], al
+        mov eax, [es:bx + LC_SHEET_LEVEL]
+        mov [cs:di + LC_LEVEL], ax
+        shr eax, 16
+        mov [cs:di + LC_LEVEL + 2], al
+        push dx                         ; its name, cut to what a row has room for (this copy of it
+        mov es, [bp - 34]               ;   is for the list alone): ES:BX as they came
+        mov bx, [bp - 16]
+        add bx, LC_CREATURE_NAME
+        xor dx, dx
+.name:  movzx si, byte [es:bx]
+        sub si, ' '
+        jb .named
+        cmp si, 'z' - ' '
+        ja .other
+        add dl, [cs:si + lc_widths]
+        jmp .wide
+.other: add dl, 6
+.wide:  inc bx
+        cmp dl, LC_ROW_WIDE
+        jbe .name
+        mov byte [es:bx - 1], 0
+.named: pop dx
+        mov ax, dx                      ; the painting: the figure's in its classes' clothes
+        add ax, LC_STOCK
+        cmp dx, LC_FIGURES
+        jae .key
+        shl dx, 8
+        add dx, LC_KEYS
+        mov cx, 3
+        cmp byte [cs:di + LC_RACE], 1
+        jne .class
+        mov cx, 1                       ; (a human's, the class it is now)
+.class: movzx si, byte [cs:di + LC_CLASS]
+        inc di
+        dec si
+        cmp si, 17
+        jae .none
+        movzx si, byte [cs:si + lc_group]
+        dec si
+        bts dx, si
+.none:  loop .class
+        mov ax, dx
+.key:   pop di
+        add di, di
+        mov [cs:di + lc_keys], ax
+.out:   pop es
+        popad
+        mov ax, [es:bx + 6]
+        pop bp
+        retf
+
+; LC_BACK: the window's background; with the card, ours and the card on it.
+lc_back:
+        cmp byte [cs:lc_on], 0
+        jne .ours
+        push word 0
+        push word LC_TOP
+        push word 0
+        push word 0x11
+        LC_AIM LC_PICTURE_SEG, LC_PICTURE_AT
+        call far [cs:lc_to]
+        add sp, 8
+        ret
+.ours:  or byte [cs:lc_on], 2
+        mov ax, LC_WINDOW
+        mov bx, 160
+        mov dx, LC_TOP + LC_BACK_HIGH / 2
+        call lc_picture
+        ; fall through
+
+; LC_DRAW: the chosen character on the card.
+lc_draw:
+        mov ax, ds
+        add ax, LC_DATA_SEG - LC_DGROUP
+        mov es, ax
+        mov si, [es:0]
+        or si, si
+        js lc_ret                       ; (none left to choose)
+        add si, [es:2]
+        cmp si, LC_MOST
+        jae lc_ret
+        mov bx, si
+        add bx, bx
+        mov ax, [cs:bx + lc_keys]
+        mov bx, 136 + 82 / 2
+        mov dx, 40 + 110 / 2
+        call lc_picture
+        imul si, si, LC_ENTRY
+        add si, lc_table
+        call lc_who
+        mov word [cs:lc_ink], LC_YELLOW
+        mov word [cs:lc_y], 81
+        mov di, lc_scores
+        xor bx, bx
+.score: mov cx, 226
+        call lc_put
+        push bx
+        mov al, [cs:si + bx + LC_SCORE]
+        mov ah, 0
+        mov bx, lc_line
+        call lc_number
+        pop bx
+        push di
+        mov di, lc_line
+        mov cx, 278
+        call lc_put_right
+        pop di
+        add di, 4
+        add word [cs:lc_y], 8
+        inc bx
+        cmp bx, 6
+        jb .score
+        mov word [cs:lc_edge], 278      ; (the two lines' ends, nearer the edges with a hundred or more in either)
+        cmp word [cs:si + LC_HP + 2], 100
+        jge .wide
+        cmp word [cs:si + LC_PSI + 2], 100
+        jl .lines
+.wide:  mov word [cs:lc_edge], 282
+.lines: mov word [cs:lc_ink], LC_WHITE
+        inc word [cs:lc_y]
+        mov di, lc_hp
+        lea bx, [si + LC_HP]
+        call lc_left
+        mov word [cs:lc_ink], LC_BLUE
+        add word [cs:lc_y], 9
+        mov di, lc_psi
+        lea bx, [si + LC_PSI]
+        ; fall through
+
+; LC_LEFT: DI's label, then "left/most" of the two words at CS:BX, as near the panel's edges as LC_EDGE says.
+lc_left:
+        push di
+        push bx
+        mov ax, [cs:bx]
+        mov bx, lc_line
+        call lc_number
+        mov byte [cs:bx], '/'
+        inc bx
+        pop di
+        mov ax, [cs:di + 2]
+        call lc_number
+        mov di, lc_line
+        mov cx, [cs:lc_edge]
+        call lc_put_right
+        pop di
+        mov cx, 504
+        sub cx, [cs:lc_edge]
+        jmp lc_put
+lc_ret: ret
+
+; LC_WHO: the sex and race on a line, or two if they don't fit, then a line a class: entry SI. The
+; lines in the middle of the panel.
+lc_who:
+        mov word [cs:lc_ink], LC_YELLOW
+        mov di, lc_sexes
+        mov al, [cs:si + LC_SEX]
+        call lc_name
+        mov bx, lc_line
+        call lc_copy
+        mov byte [cs:bx], ' '
+        inc bx
+        mov di, lc_races
+        mov al, [cs:si + LC_RACE]
+        call lc_name
+        push di                         ; (the race)
+        call lc_copy
+        mov di, lc_line
+        call lc_wide
+        xor cx, cx
+        cmp ax, LC_WHO_WIDE
+        seta cl
+        push cx
+        inc cx
+        xor bx, bx
+.count: cmp byte [cs:si + bx + LC_CLASS], 1     ; (CF set: none there)
+        cmc
+        adc cx, 0
+        inc bx
+        cmp bx, 3
+        jb .count
+        mov ax, 8                       ; (8 rows a line, 7 for five lines)
+        cmp cx, 5
+        jb .step
+        dec ax
+.step:  mov [cs:lc_step], ax
+        imul cx, ax
+        shr cx, 1
+        neg cx
+        add cx, 58
+        mov [cs:lc_y], cx
+        pop cx
+        jcxz .one
+        mov di, lc_sexes
+        mov al, [cs:si + LC_SEX]
+        call lc_name
+        call lc_middle
+        pop di
+        push di
+.one:   call lc_middle
+        pop di
+        xor bx, bx
+.class: movzx di, byte [cs:si + bx + LC_CLASS]
+        dec di
+        cmp di, 17
+        jae .next
+        mov al, [cs:di + lc_group]
+        mov di, lc_classes
+        call lc_name
+        push bx
+        push word [cs:si + bx + LC_LEVEL]
+        mov bx, lc_line
+        call lc_copy
+        mov byte [cs:bx], ' '
+        inc bx
+        pop ax
+        mov ah, 0
+        call lc_number
+        mov di, lc_line
+        call lc_wide
+        cmp ax, LC_WHO_WIDE
+        jbe .fits
+        call lc_close                   ; ("Preserver 15")
+        jmp .put
+.fits:  call lc_middle
+.put:   pop bx
+.next:  inc bx
+        cmp bx, 3
+        jb .class
+        ret
+
+; LC_CLOSE: LC_LINE, a class and a level too wide for the panel, with the two nearer each other.
+lc_close:
+        mov bx, lc_line
+.space: inc bx
+        cmp byte [cs:bx], ' '
+        jne .space
+        mov byte [cs:bx], 0
+        push word [cs:lc_y]
+        mov cx, LC_WHO_X - LC_WHO_WIDE / 2 - 1
+        call lc_put
+        lea di, [bx + 1]
+        mov cx, LC_WHO_X + LC_WHO_WIDE / 2 + 2
+        call lc_put_right
+        pop word [cs:lc_y]
+        jmp lc_next
+
+; LC_MIDDLE: CS:DI put in the middle of the panel saying who it is, and on to the next line.
+lc_middle:
+        call lc_wide
+        shr ax, 1
+        mov cx, LC_WHO_X
+        sub cx, ax
+        call lc_put
+lc_next:
+        mov ax, [cs:lc_step]
+        add [cs:lc_y], ax
+        ret
+
+; LC_NAME: DI on from the names there to the AL-th (from 1). LC_COPY: CS:DI copied to CS:BX, BX its end.
+lc_name:
+        dec al
+        jle .ret
+.next:  inc di
+        cmp byte [cs:di - 1], 0
+        jne .next
+        jmp lc_name
+.ret:   ret
+lc_copy:
+        mov al, [cs:di]
+        mov [cs:bx], al
+        inc di
+        inc bx
+        or al, al
+        jnz lc_copy
+        dec bx
+        ret
+
+; LC_NUMBER: AX in figures at CS:BX, a 0 after them, BX there.
+lc_number:
+        push cx
+        push dx
+        or ax, ax
+        jns .sign
+        xor ax, ax
+.sign:  xor cx, cx
+.digit: xor dx, dx
+        push cx
+        mov cx, 10
+        div cx
+        pop cx
+        push dx
+        inc cx
+        or ax, ax
+        jnz .digit
+.out:   pop dx
+        add dl, '0'
+        mov [cs:bx], dl
+        inc bx
+        loop .out
+        mov byte [cs:bx], 0
+        pop dx
+        pop cx
+        ret
+
+; LC_WIDE: AX how wide CS:DI is.
+lc_wide:
+        push bx
+        push di
+        xor ax, ax
+.next:  movzx bx, byte [cs:di]
+        inc di
+        sub bx, ' '
+        jb .out
+        add al, [cs:bx + lc_widths]
+        jmp .next
+.out:   pop di
+        pop bx
+        ret
+
+; LC_PUT: CS:DI at x CX, row LC_Y, in LC_INK, by the game's text routine; LC_PUT_RIGHT: ending at x CX.
+lc_put_right:
+        call lc_wide
+        sub cx, ax
+lc_put:
+        push es
+        pusha
+        push cs
+        push di
+        push word [LC_SHADOW]           ; (the colours, as the game's own lines have them)
+        push word 0x14
+        push word [cs:lc_ink]
+        push dword 0x00FE00FF
+        push word 0
+        push ds
+        push word LC_FORMAT
+        mov ax, [cs:lc_y]
+        sub ax, LC_TOP
+        push ax
+        push cx
+        mov ax, ds
+        add ax, LC_DATA_SEG - LC_DGROUP
+        mov es, ax
+        push dword [es:4]
+        LC_AIM LC_TEXT_SEG, LC_TEXT_OFF
+        call far [cs:lc_to]
+        add sp, 0x1C
+        popa
+        pop es
+        ret
+
+; LC_PICTURE: picture AX in the middle of BX, DX, by the game's routine for its full-length ones.
+lc_picture:
+        push es
+        pusha
+        push word 0
+        push dx
+        push bx
+        push ax
+        LC_AIM LC_PICTURE_SEG, LC_PICTURE_OFF
+        call far [cs:lc_to]
+        add sp, 8
+        popa
+        pop es
+        ret
+
+; LC_AIM: LC_TO the routine whose segment (less the game's DS) and offset are the two words on the stack.
+lc_aim:
+        push bp
+        mov bp, sp
+        push ax
+        mov ax, ds
+        add ax, [bp + 6]
+        mov [cs:lc_to + 2], ax
+        mov ax, [bp + 4]
+        mov [cs:lc_to], ax
+        pop ax
+        pop bp
+        ret 4
+%endmacro
