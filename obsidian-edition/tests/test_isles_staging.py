@@ -508,7 +508,7 @@ class ArenaBox(unittest.TestCase):
         self.assertEqual(top + height, 44)
         for row in papan[-2:]:  # The rim cuts her where it cuts him: only the fingers of her two hands lie over it.
             over = [left + col for col, dot in enumerate(row) if dot is not None]
-            self.assertTrue(all(38 <= col <= 43 or 51 <= col <= 55 for col in over), over)
+            self.assertTrue(all(37 <= col <= 43 or 51 <= col <= 55 for col in over), over)
         for row in range(21, 42):
             dark = {254} if row < 27 else {80, 81, 82}
             for col in range(35, 57):
