@@ -59,6 +59,9 @@ tools, but a shell you type in doesn't have it, so type `$PLAYTEST_WORK` there.
    the watchdog's Monitor, not by sleeping.
 7. **Escape with nothing open brings the game menu** (since 2026-12-25; before, and in a game without the mod,
    EXIT: SAVE GAME?). A click after that can open one of its screens: Escape again closes it ([keys](#controls)).
+   **A script never presses a bare Escape**: `closescreen.py` (`closescreen.py rav` for the sequel) presses it only while
+   a screen, window or menu is up, so it can follow any key that may have opened one. fightout.sh stood still in the menu
+   until it did (2026-12-25).
 8. **Never save after a memory edit made for a test** (levels, HP, Move, spells taught, items or
    classes written): restore anything raised in memory before saving or stopping. **The game now
    saves by itself** (an autosave 4 seconds after an area change or a fight's end, F5 a quick
@@ -1848,7 +1851,9 @@ The spell and rest recipes have a page of their own: [casting spells for a test]
 ## Memory edits for a test
 
 The game's records and how to write them for a test are in [the research recipes' memory
-edits](RESEARCH-MEMORY.md#memory-edits-for-a-test), by subject. Never save after any of them (rule 8). The
+edits](RESEARCH-MEMORY.md#memory-edits-for-a-test), by subject. Never save after any of them (rule 8). A new item goes
+through the game's free list (as `giveobj.py` does), never into a record that only looks free: the game hands that one out
+again (logs/2026-12-25-ravager-shots-and-slips.md). The
 tools, and where each is described:
 
 | Subject | Tools |

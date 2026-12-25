@@ -327,8 +327,7 @@ there). They ran in DOSBox 0.74-3 on Xvfb :77, with no game.
   `PT_AFTER_PREPARE="python3 outfitgame.py '300=worn:Bone scale,308=worn:Robe'"`
   (logs/2026-11-21-worn-looks-in-game.md).
 - **A fight with no Loader attached**: Tab's nearest-enemy pick is the Loader's, so Tab + Return
-  opens the game's menu instead of attacking (and fightout.sh's E then the Effects screen; Escape
-  closes either, a screen being up). Attack by clicking the foe. `fountain-user` starts Pehtucl's
+  doesn't attack (and fightout.sh's E opens the Effects screen, which its closescreen.py closes). Attack by clicking the foe. `fountain-user` starts Pehtucl's
   ambush on loading; its party is Lex (half-elf woman, object 307), Jenna (human woman, 301), Ester
   (elf woman, 305) and Seneca (halfling woman, 311), not pens-after-arena's: `python3 -m dsloader
   save SAVE01.SAV` (in obsidian-edition/) lists a save's party, race and sex, before guessing who is

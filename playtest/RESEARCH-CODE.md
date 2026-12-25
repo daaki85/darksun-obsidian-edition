@@ -229,7 +229,7 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   file reads and by a mapping), whether DOSBox-X can be held still, and whether a write to code
   is acted on. It is the check for Windows and macOS (its header has the owner's instructions);
   on Linux it passes.
-- **Ending it**: the game's own QUIT (Escape with nothing up, then QUIT at 130, 104) closes
+- **Ending it**: the game's own QUIT (F3, then QUIT at 130, 104) closes
   DOSBox-X about 4 seconds later, with `dos/GAMEOK.TXT` written; the Loader then removes the
   memory file and its `game.lock`. To watch an end, poll the process (`/proc/PID/stat`), `ls
   /dev/shm`, the lock file and `obsidian-edition/Journal/quests.json` every tenth of a second
