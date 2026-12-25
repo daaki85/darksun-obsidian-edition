@@ -831,6 +831,9 @@ who stands there, the ground and the doors.
   Between SL's wilderness maps add `--clear`: the jump skips the map's own exit, which clears the wandering foes, and
   while they are there the next arrival rolls none (logs/2026-12-22-hunters-after-dark.md). Their rolls show with
   `dicelog --all` (by the low byte: a roll of 0-999 reads "0-231"). `gameclock.py 23` first makes it night.
+  **A creature in memory (`whereis.py`) that the screen doesn't show**: look for its picture's number in `cachelist.py all`.
+  A length that isn't its own means a wall has the number (logs/2026-12-25-isles-encounters.md). So look at a picture of
+  every new creature, not only at the dice log.
   **To attack someone friendly**, `pointer.py attack X Y` and then `click.py` on the figure's chest starts the fight
   (logs/2026-12-22-arant-night-guards.md). Walk up and stand beside them with none of the party between: from four squares off
   every click gives the red sign, and a party member in the way is struck instead. A giant's trunk is 25 to 30 pixels above the

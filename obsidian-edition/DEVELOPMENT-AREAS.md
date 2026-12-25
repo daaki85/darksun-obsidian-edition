@@ -529,11 +529,18 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   the day's people don't stand among the night's. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
   sends the silt runners at the salt traders' camp half the days.
+  `"if":{"gone":"Reapers"}` beside it keeps them away while the dune reapers of an earlier roll are there: the rolls run
+  in the list's order. A second roll with `"unless":{"gone":"Wyvern"}` brings a mate only with the first. Two `hour` tests
+  in `unless` leave the hours between them: `[{"hour":[8,17]},{"hour":[20,5]}]` is dusk and dawn.
   An `"every"` group may be friendly too, with `"chance":100`: the
   Cliff's `{"visit":"Sister roll","every":true,"if":"Told Hadra","unless":"Toma dead",...}`
   puts Hadra by Toma on every visit once she knows where he is. The group
   can be the game's own creatures as well as the new figures. `"group":["Traders","Folk"]` brings
   several groups in by one flag and one roll.
+* A creature that attacks on sight calls its own group alone, so two groups with a roll each fight one after the
+  other, however near they stand. `"with":"Mate"` beside `"group":"Wyvern"` calls the other group too, if it is on
+  the map: the cursed ruins' wyverns and the Far Sands' third reaper. Give both groups the key, since either may see the
+  party first.
 * The game places people only when the party walks onto a map, so night falling or day breaking with the party
   still there changes nobody by itself. `"dusk":{"flag":"Night rolled","night":"Night","lanes":[[36,37,72,1],...]}`
   rolls every such encounter that has an `if` or `unless` again at the party's next step on one of the lanes
@@ -1048,6 +1055,11 @@ squares the same (`test_areadungeon.py` checks it):
 - A wall that ends beside an opening slopes there, and its end shuts one column more.
 - Shade falls two squares to the south-east, from the foot of a face and from walls that run down the map.
 
+Shattered Lands keeps walls and creatures in one store of pictures, by number alone, and loads the walls first. Wall
+`n` of area 12 is picture 1200 + `n` - 1, so walls 5 and 6 took the numbers of the wyvern's two pictures (1204 and
+1205), and the wyverns fought unseen (played, 2026-12-25). `[5, 0, 0]` in `walls` leaves a number empty; lay the
+wall under a free one. **Check area** counts such clashes.
+
 The kit `houses` borrows area 11's cut-away houses, with the sand, trodden earth and paving they stand on, for the
 key `"11"`:
 
@@ -1310,7 +1322,7 @@ The Loader refuses a key it doesn't know in most of these places.
 | A test | A flag's name, `has`, `quantity` (`[item, ">=", 3]`), `count`, `dead`, `gone`, `here`, `purse`, `fact`, `letter`, `check`, `skill`, `chance`, `hour`, `festival`, `class`, `race`, `member` (up to two in one condition). |
 | A `when` | `if` and `unless`, or `ask`; then `actions` and `else`. |
 | An `offer` | `give` (a list of 1 to 4 items), `actions` and `else`. |
-| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `arrive`, `spells`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
+| A creature in `actors` | `at`, `mood`, `face`, `talk`, `group`, `with`, `sheet`, `gear` (slot to item), `loot`, `shop`, `prices`, `sight`, `attacked`, `caught`, `killed`, `arrive`, `spells`, `light`, `unmasked`, `bound`. A `loot` or `shop` list holds up to 40 items. |
 | A thing in `actors` | `at` with `loot`, `lock` (a test) and `trap` (true) for a chest; `use` for a Search, or `switch` (a lever), `door`, `water` or `rest`. |
 | A creature's `stats` | `level`, `hp`, `ac`, `thac0`, `attacks`, `dice`, `sides`, `bonus`, `xp`, `side` (`isles.LIMITS` has their ranges) and `abilities`. |
 | `sheet` | `name` and the fields of `areasheet.FIELDS`, which has their ranges. |
