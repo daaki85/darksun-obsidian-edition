@@ -64,7 +64,13 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `aging.py` | ages and magical aging | [RULES: ages](DEVELOPMENT-RULES.md#ages-and-magical-aging) |
 | `tyrcalendar.py` | the Merchants' Calendar: year names, months, each character's birthday and birth year | [RULES: natural aging](DEVELOPMENT-RULES.md#natural-aging) |
 | `calendarboard.py` | the Merchants' Calendar's pages (each month, today marked), drawn from the player's copy of the game, for the paused game and Dark Sun Recompiled's own window | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
-| `calendarscreen.py` | the calendar opened from a click on the combat log's date: the game paused under it, or the pages handed to Dark Sun Recompiled | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
+| `calendarscreen.py` | the calendar opened from a click on the combat log's date: its pages and their buttons | [SCREENS: the Merchants' Calendar](DEVELOPMENT-SCREENS.md#the-merchants-calendar-from-the-date) |
+| `pagescreen.py` | pages of ours over the paused game (the calendar, the world map): a window over DOSBox, or a packet for Dark Sun Recompiled | [SCREENS: pages over the paused game](DEVELOPMENT-SCREENS.md#pages-over-the-paused-game) |
+| `worldmap.py` | the world map's places, their areas, and which of them the party has been to (the running file's `RGxx` chunks) | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
+| `worldmapart.py` | the world map's drawing for a party, from our own pictures in `art/world-map/` | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
+| `worldmapscreen.py` | the world map's pages: the stone board, its bars and buttons | [SCREENS: the world map](DEVELOPMENT-SCREENS.md#the-world-map) |
+| `journalscreen.py` | the game menu's Journal: the quests and the talks as a list beside a page, and its buttons | [SCREENS: the game menu's Journal](DEVELOPMENT-SCREENS.md#the-game-menus-journal) |
+| `journalboard.py` | the drawing of it: its sheets, tabs, faces and text, in the player's own copy's art | [SCREENS: the game menu's Journal](DEVELOPMENT-SCREENS.md#the-game-menus-journal) |
 | `festivals.py` | the Merchants' Calendar's festivals: the day's festival in a game number, Shattered Lands' arena on a festival day (its words in the Loader's script 225, twice the purses, the first year's prizes, the king's gifts) | [CONTENT: festivals](DEVELOPMENT-CONTENT.md#festivals) |
 | `greyhair.py` | grey hair on the map figures as they age | [RULES: grey hair](DEVELOPMENT-RULES.md#grey-hair-on-the-map) |
 | `cahulaks.py` | the cahulaks' tangle, and who is too big for it | [RULES: cahulaks](DEVELOPMENT-RULES.md#cahulaks) |
@@ -208,6 +214,8 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `wheel.py` | the mouse wheel, for the combat log's panel | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
 | `loot.py` | T and Shift+T: looting a body in one go | [SCREENS: looting](DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt) |
 | `sell.py` | S: selling plain gear in one go | [SCREENS: selling](DEVELOPMENT-SCREENS.md#selling-plain-gear-s) |
+| `menuwindow.py` | the bigger game menu: its window, frame and buttons in the copies of RESOURCE.GFF | [SCREENS: the game menu](DEVELOPMENT-SCREENS.md#the-game-menu) |
+| `keysscreen.py` | the game menu's Keys page: the keys and what they do | [SCREENS: the game menu](DEVELOPMENT-SCREENS.md#the-keys-page) |
 | `savepages.py` | PAGE 1 to PAGE 4 and QUICK in the save window | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
 | `addlist.py` | the ADD list's window and pictures, with room for the chosen character's card | [SCREENS: the ADD list's card](DEVELOPMENT-SCREENS.md#the-add-lists-card) |
 | `quicksave.py` | quick save, quick load and autosave: the QUICK page that fills itself | [SCREENS: quick save](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave) |

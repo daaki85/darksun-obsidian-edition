@@ -67,6 +67,28 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: a magic staff, **Last Word**, a gold collar worth a fortune, and a Journal quest that starts there.
 - **Dev**: for layouts, a `use` takes `again`, what every later search does once its find is made, and `talk Group` opens the talk of
   somebody a search has just brought in.
+- **Fixed**: Tab finds the foes while the party's first member is under Domination and stands on their side (Shattered Lands).
+
+**A bigger game menu, with a name beside every button** (both games, branch `claude/big-game-menu`)
+
+- **New**: Tab's menu has three columns, PARTY, WORLD and GAME, and the names can be clicked too. New buttons: Journal,
+  Calendar (in a fight as well), Log, World map and Keys, a page of the keys (`menuwindow.py`, `keysscreen.py`,
+  `gamepatch.big_menu`).
+- **New**: the Journal opens in the game, its quests and talks as a list beside a page (`journalscreen.py`).
+- **Dev**: the click search keeps the compiler's shape, which released versions of Dark Sun Recompiled read; the helpers are
+  unchanged, so no new entry lists.
+- **Docs**: Q opens the END MOVE menu in both games and the arrow keys walk the leader; the page of the game's keys had
+  the turn ended and the view moved.
+
+**A world map** (both games, branch `claude/world-map`; opened from the new game menu)
+
+- **New**: the land seen from above, with every place the party has been to, its name, the roads and a blue arrow for the
+  party. Land it hasn't seen lies under dark burgundy dust. Shattered Lands has two pages, Draj and the Tablelands; Wake of the Ravager
+  has the second. Older saves show the places they have been to, since the games keep that themselves (`worldmap.py`,
+  `worldmapart.py`, `worldmapscreen.py`, `art/world-map/`). The idea of one map of the land is ElWardoLoco's; the title
+  and place bars, the marker and the bolder roads come from Codex's drawings (#1600).
+- **Dev**: `pagescreen.py`, taken out of the calendar, opens any page of ours over the paused game, in DOSBox and in Dark
+  Sun Recompiled (its new `PAG1` packet; an older one still gets the calendar).
 
 **The ADD list shows who you are adding** (both games, branch `claude/add-list-card`)
 

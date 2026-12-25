@@ -1796,17 +1796,50 @@ class DiceLog:
         if self._panel.calendar_requested:
             self._panel.calendar_requested = False
             if self._map_up() and not self.game.in_combat():
-                from . import calendarscreen
-                try:
-                    notice = calendarscreen.show(self)
-                    if notice:
-                        # Outside combat the rolls filter would hide this.
-                        self._panel.first = None
-                        self._panel.log.add([notice])
-                        lines.append(notice)
-                except Exception as e:
-                    lines += self._error_once(e)
+                lines += self._open_calendar()
+        try:
+            lines += self._menu_click()
+        except (OSError, struct.error, IndexError, ValueError) as e:
+            lines += self._error_once(e)
         return lines
+
+    def _open_calendar(self) -> List[str]:
+        from . import calendarscreen
+        return self._open_page(calendarscreen)
+
+    def _open_page(self, screen) -> List[str]:
+        """SCREEN's pages opened over the game, and what there is to say of it."""
+        try:
+            notice = screen.show(self)
+        except Exception as e:
+            return self._error_once(e)
+        if not notice:
+            return []
+        # Outside combat the rolls filter would hide this.
+        self._panel.first = None
+        self._panel.log.add([notice])
+        return [notice]
+
+    def _menu_word(self) -> int:
+        """Where the word of the menu's clicks is in memory."""
+        from . import gamepatch
+        return self.game.ds * 16 + gamepatch.MENU_WORD
+
+    def _menu_click(self) -> List[str]:
+        """The game menu's new buttons (menuwindow.py): the one clicked is in the word gamepatch.big_menu keeps,
+        the menu closing. Its screen opens once the map is up."""
+        from . import gamepatch, menuwindow
+        word = self._menu_word()
+        button = menuwindow.CLICKED.get(struct.unpack("<H", self.guest.read(word, 2))[0])
+        if button is None or not self._map_up():
+            return []
+        self.guest.write(word, gamepatch.MENU_FATAL)
+        if button == menuwindow.LOG:
+            self._panel.open = not self._panel.open
+            return []
+        from . import calendarscreen, journalscreen, keysscreen, worldmapscreen
+        return self._open_page({menuwindow.JOURNAL: journalscreen, menuwindow.CALENDAR: calendarscreen,
+                                menuwindow.WORLD_MAP: worldmapscreen, menuwindow.KEYS: keysscreen}[button])
 
     def _lines(self, show_all: bool, now: Optional[float]) -> List[str]:
         now = time.monotonic() if now is None else now

@@ -1858,6 +1858,17 @@ tools, and where each is described:
   ([log](logs/2026-12-23-faces-sounds-festivals.md)).
 - In the pens a jump into the call's time brings Kurzak's arena call: go at once (`toarena.sh`, Y). A wait of a
   few minutes lets it run out, and the guards attack ("Help! Somebody sound the alarm!").
+- **Any page over the paused game, with no click: `pagedice.py`** (2026-12-25, logs/2026-12-25-world-map.md). In place of
+  the kit's dice log (stop that one: only one may follow a game from this folder), run `/usr/bin/python3.12 -u
+  pagedice.py $WORK/dsun.pid` with `DISPLAY` exported, then `echo map > $WORK/page` for the world map or `echo calendar`
+  for the calendar. For Recompiled start the program with `DS_CALENDAR=FILE` (a full path; FILE holds `?`) and give FILE
+  as the second argument. Left, Right and Escape work by `xdotool key` once the game's window has the focus.
+- **A party that has been to many places** for the map: run `startat.py` from area to area; each arrival is remembered
+  as a walked one is (`RGxx` in DARKRUN.GFF). Allow 15 to 20 seconds an area on Recompiled, and don't cut the list
+  short with one long `timeout`.
+- **The game menu's buttons** (2026-12-25, [log](logs/2026-12-25-game-menu.md)): Tab, then `click.py` (`ravclick.py`) at x 100, 165 or 240 for the
+  three columns and y 48, 67, 86, 105, 124, 143 for the rows, 164 for Return. In a fight Tab chooses an enemy: click 20, 15 (USE
+  opens), then the shield at 236, 171. A page's window hides from `import -window $W`: take `-window root`.
 - **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
   the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
   `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.
@@ -1866,9 +1877,9 @@ tools, and where each is described:
   the expanded panel is game (160, 127) in both games (`click.py`, `ravclick.py`); a click on the header's `-` folds the
   panel to one line at y 191 (`+` at 312, 191). DONE on the full-screen Tk window is root (852, 636), NEXT (630, 636).
   **Recompiled's own calendar** needs the Loader's mailbox in the dice log's process: start_recomp.sh with
-  `DS_CALENDAR=FILE` (FILE holding `?`; the program writes `W`), then the dice log run in a script that sets
-  `calendarscreen._session` (an object whose `name` is FILE's folder) and `_pid` before `__main__.main(['dicelog', ...])`.
-  FILE reads `TYR1` while the calendar is up and `W` again after Done. The window made 960x540, the date is window
+  `DS_CALENDAR=FILE` (FILE holding `?`; the program writes `WP`), then the dice log run in a script that sets
+  `pagescreen._session` (an object whose `name` is FILE's folder) and `_pid` before `__main__.main(['dicelog', ...])`.
+  FILE begins with `PAG1` while the calendar is up and reads `WP` again after Done. The window made 960x540, the date is window
   (560, 361); NEXT (588, 495), DONE (805, 495).
 - **The arena's crowd money** comes two ways: script 2's 0x192 purses ("The crowd throws money down to you.") and,
   with flag 13 set (a quick win), the 0x130C "The crowd is awed..." purses. `gameflags.py 13=1` during the waves
