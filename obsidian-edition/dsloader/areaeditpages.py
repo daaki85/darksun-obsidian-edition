@@ -197,6 +197,19 @@ def record_page(dialog, title, rows, index, page, caption, new):
     return rows()[index]
 
 
+def pack_places(text):
+    """`87 37, 60 30`: the squares where a hunting pack may be, one picked on each visit."""
+    try:
+        places = [list(map(int, part.split())) for part in text.split(",") if part.strip()]
+    except ValueError:
+        places = [[]]
+    if any(len(place) != 2 for place in places):
+        raise ValueError("Write a pack's places as column row, with commas between them")
+    for x, y in places:
+        areas.square(x, y)
+    return places
+
+
 def visits_page(dialog, index=0):
     """People who turn up as the party arrives: the layout's `encounter`, one or a list of them."""
     data = dialog.data
@@ -218,7 +231,7 @@ def visits_page(dialog, index=0):
             raise ValueError("Add a visit flag on the Quest flags page first. Each visit needs its own.")
         return {"visit": free, "every": True, "chance": 100, "group": groups[0]}
     node = record_page(dialog, "People who may be there when the party arrives", rows, index, visits_page,
-                       lambda row: f"{', '.join(areastory.group_names(row['group']))}, {row['chance']}%", new)
+                       lambda row: f"{', '.join(areastory.brought(row))}, {row['chance']}%", new)
     if not data["encounter"]:
         del data["encounter"]
     if node is None:
@@ -235,7 +248,8 @@ def visits_page(dialog, index=0):
         *([] if "repeat_after" in node else [
             ("How often", lambda p: choice(p, ["on every visit", "once in the game"],
                                            "once in the game" if once else "on every visit")),
-            ("Once: flag set when seen", lambda p: choice(p, ["", *data.get("flags", {})], node.get("appeared", "")))])])
+            ("Once: flag set when seen", lambda p: choice(p, ["", *data.get("flags", {})], node.get("appeared", ""))),
+            ("A pack: its places", entry(dialog, ", ".join(f"{x} {y}" for x, y in node.get("pack", [])), 24))])])
     read_tests = tests_box(dialog, node) if not once and "repeat_after" not in node else dict
 
     def store():
@@ -247,10 +261,15 @@ def visits_page(dialog, index=0):
         if not more:
             return
         tests = read_tests()
-        for key in ("every", "appeared", "if", "unless"):
+        packed = pack_places(more[2])
+        for key in ("every", "appeared", "if", "unless", "pack"):
             node.pop(key, None)
         if more[0] == "on every visit":
-            node.update(every=True, **tests)
+            node.update(every=True, **tests, **({"pack": packed} if packed else {}))
+            if not packed:
+                node.pop("more", None)  # (only a pack brings more with it)
+        elif packed:
+            raise ValueError("A pack hunts on every visit. Take its places out, or choose on every visit")
         elif not more[1]:
             raise ValueError("Choose the flag that remembers they were seen")
         elif tests:
@@ -274,7 +293,7 @@ def nightfall_page(dialog):
     data, menu = dialog.data, dialog.menu
     dusk = data.get("dusk", {})
     menu.label(dialog.body, "When night falls or day breaks with the party here", GOLD).pack()
-    turning = [", ".join(areastory.group_names(row["group"])) for row in areastory.encounters(data)
+    turning = [", ".join(areastory.brought(row)) for row in areastory.encounters(data)
                if row.get("every") and ("if" in row or "unless" in row)]
     menu.label(dialog.body, "Who comes and goes: " + ("; ".join(turning) if turning else
                                                       "nobody yet. Add them on Visits, on every visit and with a test")).pack()

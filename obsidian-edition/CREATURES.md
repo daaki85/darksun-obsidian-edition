@@ -277,6 +277,7 @@ and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darks
 | ![](docs/creatures/isles/champion-monster.png) | Champion | M | yes | nothing |
 | ![](docs/creatures/isles/dirssa-monster.png) | Dirssa | M | yes | nothing |
 | ![](docs/creatures/isles/doppelganger-monster.png) | Doppelganger (the lantern is the false patriarch's, the ring the false Dirssa's) | L | no: too big | some: Ring of Protection +1, Lantern of Continual Darkness |
+| ![](docs/creatures/isles/dune-reaper-monster.png) | Dune Reaper | L | no: too big | nothing |
 | ![](docs/creatures/isles/earth-elemental-monster.png) | Earth Elemental | L | no: nothing to tangle | Amulet of Magic Resistance |
 | ![](docs/creatures/isles/erdlu-monster.png) | Erdlu | M | yes | nothing |
 | ![](docs/creatures/isles/floater-monster.png) | Floater | S | yes | nothing |
@@ -290,6 +291,7 @@ and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darks
 | ![](docs/creatures/isles/old-watcher-undead.png) | Old Watcher | M | yes | nothing |
 | ![](docs/creatures/isles/ruler-monster.png) | Ruler | L | no: too big | Cloak of Displacement |
 | ![](docs/creatures/isles/runner-leader-monster.png) | Runner Leader | S | yes | Bone Short Sword, Wooden Shield; some also: Grapes |
+| ![](docs/creatures/isles/sand-howler-monster.png) | Sand Howler | M ? | no: can't be tangled | nothing |
 | ![](docs/creatures/isles/shaman-monster.png) | Shaman | M | yes | nothing; gives: Black Relic |
 | ![](docs/creatures/isles/silt-runner-monster.png) | Silt Runner | S | yes | some: Bone Polearm, Javelin, Guava |
 | ![](docs/creatures/isles/silt-spawn-monster.png) | Silt Spawn | M | yes | nothing |
@@ -299,6 +301,7 @@ and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darks
 | ![](docs/creatures/isles/ssurran-young-monster.png) | Ssurran Young | M | yes | nothing |
 | ![](docs/creatures/isles/wall-walker-monster.png) | Wall-Walker | M | yes | nothing |
 | ![](docs/creatures/isles/wood-golem-monster.png) | Wood Golem | L | no: too big | nothing |
+| ![](docs/creatures/isles/wyvern-monster.png) | Wyvern | L ? | no: too big | nothing |
 
 ## The City of Draj
 

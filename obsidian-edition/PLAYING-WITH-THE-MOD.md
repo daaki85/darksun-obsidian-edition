@@ -382,6 +382,10 @@ are the same.
   second, with no restart (the dice log on its own prints a line saying so). With quick save off,
   F5 and F9 are the game's own: F5 draws the view again, and F9 breaks the party's camp at a rest
   (where the Loader leaves both to the game anyway).
+- **Who you are adding.** On VIEW CHARACTER, right-click a free place and choose ADD. Click a name in
+  the list, and the card beside it shows that character: the inventory painting, sex and race,
+  classes and levels, scores, HP and PSI. ADD, the arrows, EXIT and DELETE are in a row under the
+  list. A name too long for its row is cut at the edge. *Without the mod:* names alone.
 - **29 characters.** The roster keeps up to 29 characters made with CREATE CHARACTERS (and those
   dropped back to it), and the ADD window scrolls through them all. They are in the game's own
   `CHARSAVE.GFF`, numbers 1 to 29. The game started without the Loader reads only 1 to 19; the
@@ -392,6 +396,8 @@ are the same.
   40.
 
 ![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
+
+![The ADD list in Shattered Lands (left), one of three characters named Aric chosen: the card shows a male mul, Gladiator 12, with his painting, scores, HP and PSI; and in Wake of the Ravager (right), a female halfling, Ranger 6 and Thief 6](docs/add-list.png)
 
 ## The Merchants' Calendar
 

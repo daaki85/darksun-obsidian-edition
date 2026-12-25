@@ -835,7 +835,7 @@ class Crossing(unittest.TestCase):
         self.assertEqual(rolls, {
             "merchants-isle": ["Shore floaters"], "tribe-village": ["Lane runners"], "tsalaxa-outpost": [],
             "druids-isle": ["Shore floaters"], "giants-isle": ["Shoal spawn"],
-            "curse-ruins": ["Street spawn", "Night floaters"], "fear-maze": []})
+            "curse-ruins": ["Street spawn", "Night floaters", "Wyvern"], "fear-maze": []})
         first = {n: sum("sight" in a for a in layout["actors"]) for n, layout in layouts.items()}
         self.assertEqual(first, {"merchants-isle": 4, "tribe-village": 1, "tsalaxa-outpost": 2, "druids-isle": 0,
                                  "giants-isle": 1, "curse-ruins": 1, "fear-maze": 1})

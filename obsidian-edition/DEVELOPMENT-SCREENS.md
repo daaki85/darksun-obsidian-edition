@@ -41,6 +41,7 @@
 - [CHOOSE A SPELL's grid](#choose-a-spells-grid)
 - [More saves](#more-saves)
   - [Quick save, quick load and autosave](#quick-save-quick-load-and-autosave)
+- [The ADD list's card](#the-add-lists-card)
 - [More characters](#more-characters)
 - [Game speed](#game-speed)
 - [Picture and music](#picture-and-music)
@@ -1919,6 +1920,31 @@ Tests: `tests/test_quicksave.py` (the slots' rotation with the two kinds kept ap
 when an autosave is due: a new area, a fight over; not while a game loads, a window is up or the
 disk is nearly full; what is asked of DSCLOG and said; and DSCLOG's `QS_KEY` and `SAVE_TICK` in the
 emulator).
+
+## The ADD list's card
+
+([In the features page](FEATURES.md#the-add-list-shows-the-character).)
+
+How (`dsloader/addlist.py`, LIST_CARD in both helpers, `SHARED_list_card`): the ADD window (WIND 3024, the
+sequel's 18501) is ten row buttons, a strip that repeats the chosen name and a column of buttons. The Loader's
+copy of `RESOURCE.GFF` has it with narrower rows (buttons of their own, 5A00h on: the game's row buttons are the
+save window's too), the other buttons in one row under them, no strip, and two pictures of its background: whole,
+with three empty panels (60FFh), and the panels alone (60FEh), put back before another character is drawn.
+
+The game reads each saved character whole into a party slot only to take its name for the list. The helper keeps
+what the card needs from it then: race, sex, classes, levels, scores, hit points and PSP. One site at four places,
+told apart by the way back:
+
+- **the window made**: its rows are given the game's own numbers, so the game's code finds them. A window without
+  the Loader's rows is the game's own, and gets no card.
+- **a character read**: the copy above, and the name cut to 80 pixels, a row's width (in the list only).
+- **the window's background drawn**: ours with the card on it.
+- **a row chosen**: the card drawn again.
+
+The painting is the inventory's ([class figures](DEVELOPMENT-GRAPHICS.md), `inventoryart.py`: the helper works out its number
+from the figure and the classes, and takes the game's own picture when the file has none). "Male" and the race share a line when the
+panel has room for it; with three classes the lines are 7 pixels apart, not 8. The 40 places kept cost 960 bytes in
+the helper's tail, and nothing in the 64 KB segment but its stub.
 
 ## More characters
 

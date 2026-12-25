@@ -1,4 +1,6 @@
 """Capacity checks use the final ETAB, including shared scenery and private art."""
+import json
+import os
 import struct
 import sys
 import unittest
@@ -6,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areaart, arealimits, areas, dataitems
+from dsloader import areaart, areaitems, arealimits, areas, dataitems
 
 
 class AreaLimits(unittest.TestCase):
@@ -93,3 +95,18 @@ class AreaLimits(unittest.TestCase):
                 self.assertEqual(usage[3].used, arealimits.BASE_CACHE[game][0] + (2 if game == "sl" else 1))
                 with self.assertRaisesRegex(ValueError, "Store bytes"):
                     arealimits.require_room(usage)
+
+
+@unittest.skipUnless(os.environ.get("DSUN_SL"), "Set DSUN_SL to the player's Shattered Lands")
+class WallNumberTests(unittest.TestCase):
+    """Nothing on a map has a wall's picture number: the game would draw the wall for it, or nothing (the cursed ruins'
+    wyverns, the Cliff's columns, a quest item dropped in Draj's market; 2026-12-25)."""
+    def test_every_shipped_map(self):
+        stock = areas.Stock(os.environ["DSUN_SL"], "sl")
+        self.assertGreater(areaitems.SL_PICTURE_FIRST, 100 * max(areas.SLOTS["sl"]) + 30)
+        maps = sorted(Path(areas.__file__).parents[1].glob("areas/sl/*.json"))
+        self.assertGreater(len(maps), 15)
+        for path in maps:
+            with self.subTest(map=path.name):
+                usage = arealimits.preview(stock, json.loads(path.read_text(encoding="utf-8")))
+                self.assertFalse([u for u in usage if "wall's picture number" in u.name])
