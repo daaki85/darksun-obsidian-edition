@@ -3067,7 +3067,9 @@
     "Garden folk": {"number": 197, "bit": 12},
     "Alliance folk": {"number": 197, "bit": 13},
     "Jar bought": {"number": 214, "bit": 12},
-    "Jars threatened": {"number": 214, "bit": 13}
+    "Jars threatened": {"number": 214, "bit": 13},
+    "Count named": {"number": 214, "bit": 14},
+    "Count denied": {"number": 214, "bit": 15}
   },
   "without gifts": {
     "Great Sword +3": {
@@ -3913,7 +3915,8 @@
             {"text": "  It wasn't us.", "next": "not-us"},
             {"text": "  Yes, and we're keeping it.", "next": "keep"},
             {"text": "Goodbye."}
-          ]
+          ],
+          "unless": "Count denied"
         },
         {
           "text": "My letter is gone, and now Pehtucl is dead. Keep away from me!",
@@ -3930,21 +3933,36 @@
           "if": {"has": {"item": "kalkin-necklace"}},
           "actions": [{"set": "Necklace missed"}],
           "answers": [
-            {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  We have a letter of yours.", "next": "give3", "if": ["Met Kalkin", {"has": 30061}]},
             {
-              "text": "  We have a letter of yours.",
-              "next": "give2",
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
               "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
-            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": ["Met Kalkin", {"has": 30058}]},
             {
-              "text": "  Pehtucl wrote to you after the war.",
-              "next": "give4",
-              "if": ["Met Kalkin", {"has": 30062}]
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30058}],
+              "unless": [{"has": 30061}, {"has": 30060}]
             },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30062}],
+              "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
+            },
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
+            {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
         },
@@ -3960,14 +3978,26 @@
               "if": {"letter": 3},
               "unless": {"letter": 2}
             },
-            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {"text": "  We have something for you to read.", "next": "papers", "if": {"has": 30061}},
             {
-              "text": "  We have a letter of yours.",
-              "next": "give2",
+              "text": "  We have something for you to read.",
+              "next": "papers",
               "if": {"has": 30060},
               "unless": {"has": 30061}
             },
-            {"text": "  Give us the letter you're writing.", "next": "rob"},
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": {"has": 30058},
+              "unless": [{"has": 30061}, {"has": 30060}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": {"has": 30062},
+              "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
+            },
+            {"text": "  Give us the letter you're writing.", "next": "rob", "unless": {"has": 30063}},
             {"text": "Goodbye."}
           ]
         },
@@ -3976,14 +4006,33 @@
           "if": "Count paid",
           "answers": [
             {"text": "  Why don't you go home?", "next": "home"},
-            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
             {
-              "text": "  We have a letter of yours.",
-              "next": "give2",
+              "text": "  You wanted the villages crushed.",
+              "next": "village",
+              "if": {"letter": 3},
+              "unless": {"letter": 2}
+            },
+            {"text": "  We have something for you to read.", "next": "papers", "if": {"has": 30061}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
               "if": {"has": 30060},
               "unless": {"has": 30061}
             },
-            {"text": "  Give us the letter you're writing.", "next": "rob"},
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": {"has": 30058},
+              "unless": [{"has": 30061}, {"has": 30060}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": {"has": 30062},
+              "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
+            },
+            {"text": "  Give us the letter you're writing.", "next": "rob", "unless": {"has": 30063}},
             {"text": "Goodbye."}
           ]
         },
@@ -3991,17 +4040,36 @@
           "text": "I heard Tectuktitlay scream, and I have not slept since. What do you want now?",
           "if": ["Met Kalkin", "Basin done"],
           "answers": [
-            {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
-              "text": "  We have a letter of yours.",
-              "next": "give2",
-              "if": {"has": 30060},
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
-            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
-            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30058}],
+              "unless": [{"has": 30061}, {"has": 30060}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30062}],
+              "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
+            },
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
+            {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
         },
@@ -4009,17 +4077,36 @@
           "text": "You again? The servants have started to ask me who you are.",
           "if": "Met Kalkin",
           "answers": [
-            {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
-              "text": "  We have a letter of yours.",
-              "next": "give2",
-              "if": {"has": 30060},
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
-            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
-            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30058}],
+              "unless": [{"has": 30061}, {"has": 30060}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30062}],
+              "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
+            },
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
+            {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
         },
@@ -4028,17 +4115,36 @@
           "unless": {"letter": 1},
           "actions": [{"set": "Met Kalkin"}],
           "answers": [
-            {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
-              "text": "  We have a letter of yours.",
-              "next": "give2",
-              "if": {"has": 30060},
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
-            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
-            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30058}],
+              "unless": [{"has": 30061}, {"has": 30060}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30062}],
+              "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
+            },
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
+            {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
         },
@@ -4047,11 +4153,20 @@
           "answers": [
             {"text": "  No. We got out of the slave pens.", "next": "pens"},
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
             {"text": "Goodbye."}
-          ]
+          ],
+          "actions": [{"set": "Met Kalkin"}]
         },
-        {"id": "not-us", "text": "Then one of the servants has it, and I am a dead man."},
+        {
+          "id": "not-us",
+          "text": "Then one of the servants has it, and I am a dead man.",
+          "actions": [{"set": "Count denied"}, {"set": "Met Kalkin"}]
+        },
         {
           "id": "keep",
           "text": "Then you will die here with me!",
@@ -4063,42 +4178,110 @@
           "text": "Out of the pens? Pehtucl told me about you! Do not come any closer!",
           "actions": [{"set": "Met Kalkin"}],
           "answers": [
-            {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
-            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
-              "text": "  We have a letter of yours.",
-              "next": "give2",
-              "if": {"has": 30060},
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
-            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
-            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30058}],
+              "unless": [{"has": 30061}, {"has": 30060}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30062}],
+              "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
+            },
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
+            {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "who",
           "text": "I am Count Kalkin. My lands lie on the northern trade route, a long way from here.",
-          "actions": [{"set": "Met Kalkin"}],
+          "actions": [{"set": "Met Kalkin"}, {"set": "Count named"}],
           "answers": [
-            {"text": "  Why are you in Draj?", "next": "why"},
-            {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
             {
-              "text": "  You wanted the villages crushed.",
-              "next": "village",
-              "if": {"letter": 3},
-              "unless": {"letter": 2}
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
             },
-            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
-              "text": "  We have a letter of yours.",
-              "next": "give2",
-              "if": {"has": 30060},
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30060}],
               "unless": {"has": 30061}
             },
-            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
-            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30058}],
+              "unless": [{"has": 30061}, {"has": 30060}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30062}],
+              "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
+            },
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
+            {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "other",
+          "text": "Then keep your voice down. This is not my house.",
+          "answers": [
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30061}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30060}],
+              "unless": {"has": 30061}
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30058}],
+              "unless": [{"has": 30061}, {"has": 30060}]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "papers",
+              "if": ["Met Kalkin", {"has": 30062}],
+              "unless": [{"has": 30061}, {"has": 30060}, {"has": 30058}]
+            },
+            {
+              "text": "  What are you writing?",
+              "next": "letter",
+              "unless": ["Count helped", "Count paid", {"has": 30063}]
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Count named", "Count helped", "Count paid"]},
+            {"text": "  Why are you in Draj?", "next": "why", "if": "Met Kalkin"},
             {"text": "Goodbye."}
           ]
         },
@@ -4108,14 +4291,33 @@
           "answers": [
             {"text": "  Did you fight in the war?", "next": "war-sent", "unless": {"letter": 3}},
             {"text": "  Did you fight in the war?", "next": "war-lost", "if": {"letter": 3}},
+            {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
+            {
+              "text": "  You wanted the villages crushed.",
+              "next": "village",
+              "if": {"letter": 3},
+              "unless": {"letter": 2}
+            },
             {"text": "  Why don't you go home?", "next": "home"},
+            {"text": "  Let's talk about something else.", "next": "other"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "war-sent",
           "text": "My men did. Pehtucl put them in front, and eleven of them came back.",
-          "answers": [{"text": "  Why don't you go home?", "next": "home"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
+            {
+              "text": "  You wanted the villages crushed.",
+              "next": "village",
+              "if": {"letter": 3},
+              "unless": {"letter": 2}
+            },
+            {"text": "  Why don't you go home?", "next": "home"},
+            {"text": "  Let's talk about something else.", "next": "other"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "war-lost",
@@ -4126,14 +4328,33 @@
               "next": "you",
               "unless": [{"has": 30061}, "Count called brave"]
             },
-            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
+            {
+              "text": "  You wanted the villages crushed.",
+              "next": "village",
+              "if": {"letter": 3},
+              "unless": {"letter": 2}
+            },
+            {"text": "  Why don't you go home?", "next": "home"},
+            {"text": "  Let's talk about something else.", "next": "other"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "you",
           "text": "That was you? Pehtucl told the whole court that I never sent a single man!",
-          "answers": [{"text": "  Why don't you go home?", "next": "home"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
+            {
+              "text": "  You wanted the villages crushed.",
+              "next": "village",
+              "if": {"letter": 3},
+              "unless": {"letter": 2}
+            },
+            {"text": "  Why don't you go home?", "next": "home"},
+            {"text": "  Let's talk about something else.", "next": "other"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "home",
@@ -4144,14 +4365,35 @@
               "next": "mind",
               "unless": [{"has": {"item": "kalkin-necklace"}}, "Necklace missed"]
             },
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
+            {"text": "  Did you fight in the war?", "next": "war-sent", "unless": {"letter": 3}},
+            {"text": "  Did you fight in the war?", "next": "war-lost", "if": {"letter": 3}},
+            {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
+            {
+              "text": "  You wanted the villages crushed.",
+              "next": "village",
+              "if": {"letter": 3},
+              "unless": {"letter": 2}
+            },
+            {"text": "  Let's talk about something else.", "next": "other"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "mind",
           "text": "Not while I wear this necklace. I paid a whole harvest for it. Stop looking at it!",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Did you fight in the war?", "next": "war-sent", "unless": {"letter": 3}},
+            {"text": "  Did you fight in the war?", "next": "war-lost", "if": {"letter": 3}},
+            {"text": "  You wanted the villages crushed.", "next": "village", "if": {"letter": 2}},
+            {
+              "text": "  You wanted the villages crushed.",
+              "next": "village",
+              "if": {"letter": 3},
+              "unless": {"letter": 2}
+            },
+            {"text": "  Let's talk about something else.", "next": "other"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "village",
@@ -4160,6 +4402,8 @@
             {"text": "  We'll kill you for that.", "next": "kill"},
             {"text": "  Did you fight in the war?", "next": "war-sent", "unless": {"letter": 3}},
             {"text": "  Did you fight in the war?", "next": "war-lost", "if": {"letter": 3}},
+            {"text": "  Why don't you go home?", "next": "home"},
+            {"text": "  Let's talk about something else.", "next": "other"},
             {"text": "Goodbye."}
           ]
         },
@@ -4178,7 +4422,8 @@
               "if": "Met Kalkin",
               "unless": ["Count paid", "Old master dead"]
             },
-            {"text": "  Give us the letter you're writing.", "next": "rob"},
+            {"text": "  Give us the letter you're writing.", "next": "rob", "unless": {"has": 30063}},
+            {"text": "  Let's talk about something else.", "next": "other"},
             {"text": "Goodbye."}
           ]
         },
@@ -4211,6 +4456,23 @@
           "actions": [{"set": "Count hostile"}, {"fight": "Count"}]
         },
         {
+          "id": "papers",
+          "text": "Is it a letter? Whose? Give it here!",
+          "answers": [
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "  Let's talk about something else.", "next": "other"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "id": "give3",
           "text": "My letter to Pehtucl! It says that my men were coming. Now the court will see that I am no coward! Take these two gems.",
           "actions": [
@@ -4226,7 +4488,13 @@
               }
             }
           ],
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  We have a letter of yours.", "next": "give2", "if": {"has": 30060}},
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "  Let's talk about something else.", "next": "other"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "give2",
@@ -4244,15 +4512,19 @@
               }
             }
           ],
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "  Let's talk about something else.", "next": "other"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "give1",
           "text": "He did write, then! He was furious that I never answered him. How could I?",
           "actions": [{"take": 30058}],
           "answers": [
-            {"text": "  Who are you?", "next": "who"},
-            {"text": "  What are you writing?", "next": "letter", "unless": ["Count helped", "Count paid"]},
             {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
             {
               "text": "  We have a letter of yours.",
@@ -4260,6 +4532,8 @@
               "if": {"has": 30060},
               "unless": {"has": 30061}
             },
+            {"text": "  Pehtucl wrote to you after the war.", "next": "give4", "if": {"has": 30062}},
+            {"text": "  Let's talk about something else.", "next": "other"},
             {"text": "Goodbye."}
           ]
         },
@@ -4267,12 +4541,36 @@
           "id": "give4",
           "text": "So Tectuktitlay remembers his friends? Is that supposed to be good news?",
           "actions": [{"take": 30062}],
-          "answers": [{"text": "  Aren't you his friend?", "next": "late"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Aren't you his friend?", "next": "late"},
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Let's talk about something else.", "next": "other"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "late",
           "text": "I was late with the grain, and more than once. He remembers that, too.",
-          "answers": [{"text": "  Why don't you go home?", "next": "home"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Why don't you go home?", "next": "home"},
+            {"text": "  We have a letter of yours.", "next": "give3", "if": {"has": 30061}},
+            {
+              "text": "  We have a letter of yours.",
+              "next": "give2",
+              "if": {"has": 30060},
+              "unless": {"has": 30061}
+            },
+            {"text": "  Pehtucl wrote to you.", "next": "give1", "if": {"has": 30058}},
+            {"text": "  Let's talk about something else.", "next": "other"},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "caught": {
@@ -5256,6 +5554,7 @@
     "Cell roll",
     "Count called brave",
     "Count cell roll",
+    "Count named",
     "Cuetzal told",
     "Father known",
     "Garden folk",

@@ -33,7 +33,7 @@ STORY = {"a stranger": (set(), MAPS[:1]), "the lady asked for help": ({"Saw the 
          "the Druid is dead": (ASKED | {"Druid dead"}, MAPS[:3])}
 KILLED = ("Matriarch dead", "Heir dead", "Boy dead", "Daughter dead")
 # What the party must have been told, or seen, before it says so.
-KNOWS = {"What happened to her husband, a year ago?": "Signet given", "That baby was the Druid's son.": "Flower wanted", "You helped her steal the boy!": "Flower wanted", "Did you know about the cages?": "Saw the pens",
+KNOWS = {"What happened to the lady's husband?": "Signet given", "That baby was the Druid's son.": "Flower wanted", "You helped her steal the boy!": "Flower wanted", "Did you know about the cages?": "Saw the pens",
          "Did you know about her husband?": "Patriarch unmasked", "It's dead.": "Ruler fallen", "He's doing well.": "Heir home", SORRY: INSULTED}
 STALE = {"What's on the Druid's isle?": "Met the Druid", "What's her husband like?": "Patriarch unmasked", "How do we get to the Druid?": "Reached the grove",
          "How do we get past the giants?": "Welcomed", "Are you coming with us?": "Ruler fallen", "You helped her steal the boy!": "Heir home"}

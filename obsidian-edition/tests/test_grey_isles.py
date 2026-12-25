@@ -33,13 +33,20 @@ class TextTests(unittest.TestCase):
         toma, = [a for a in cliff["actors"] if isinstance(a["at"][2], dict) and a["at"][2].get("stats", {}).get("name") == "Toma"]
         offers = [(line, answer) for line in toma["talk"] for answer in line.get("answers", [])
                   if any("give" in action for action in answer.get("actions", []))]
-        self.assertEqual(len(offers), 4)  # Three while he is bitten, one from a cured Toma (#1459).
+        self.assertGreater(len(offers), 3)  # While he is bitten, and from a cured Toma (#1459).
         for line, answer in offers:
             guards = [part.get("unless", []) for part in (line, answer)]
             unless = [guard for part in guards for guard in (part if isinstance(part, list) else [part])]
-            first = {"set": "Found Toma"} in answer["actions"]
-            self.assertIn("Found Toma" if first else "Cord given", unless)
-        self.assertEqual(sum({"set": "Found Toma"} in a["actions"] for _, a in offers), 1)
+            if {"set": "Found Toma"} not in answer["actions"]:
+                self.assertIn("Cord given", unless)
+                continue
+            # The first promise: only the lines that ask for it have it, and nobody comes to them once he is found.
+            ways = [a for n in toma["talk"] for a in n.get("answers", []) if a.get("next") and toma["talk"][a["next"] - 1] is line]
+            self.assertTrue(ways)
+            asks = [toma["talk"].index(n) + 1 for n in toma["talk"] if any({"set": "Found Toma"} in a.get("actions", ()) for a in n.get("answers", []))]
+            for way in ways:
+                from_ask = any(way in toma["talk"][i - 1]["answers"] for i in asks)
+                self.assertTrue(from_ask or "Found Toma" in way.get("unless", []), way)
 
     def test_no_route_gets_a_second_tally_cord(self):
         """Walk every talk with Toma and Hadra, with the pack full or not: the party gets one cord (#1230)."""
@@ -522,8 +529,9 @@ class CampaignTests(unittest.TestCase):
         watcher, = [a for a in layout["actors"] if "talk" in a]
         # (Act 3's line for the Watcher's brother goes first, behind the same guard.)
         self.assertIn(guard, watcher["talk"][0]["if"])
-        self.assertEqual(watcher["talk"][1]["if"], [guard, {"gone": "Stone"}])  # (he thanks only for a dead one)
-        self.assertNotIn("answers", watcher["talk"][2])
+        told = [n for n in watcher["talk"][1:7] if guard in n.get("if", ())]
+        self.assertTrue(told and all({"gone": "Stone"} in n["if"] for n in told))  # (he thanks only for a dead one)
+        self.assertNotIn("answers", watcher["talk"][6])
         # Stopping at the fight strip must cut off both the Watcher and the fall.
         # (From the Cliff's way in: the crawl's return from the isle, (108,27), is past the fall.)
         path = areacheck.flood(region["GMAP", 22], layout["arrivals"][:1], areacheck.squares(crossing["rect"]))

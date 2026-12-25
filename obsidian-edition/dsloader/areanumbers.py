@@ -24,7 +24,7 @@ SHIPPED_ENTRIES, OWN_ENTRIES = range(20000, 26000), range(26000, 32000)
 
 
 OWN_ITEMS = 40
-SHARED, OWN_SHARED = 0, -1  # The "areas" of items that several maps share.
+SHARED, OWN_SHARED = 0, -1  # The "areas" of the items and saved words that several maps share.
 
 
 def shipped_file(game):
@@ -56,11 +56,11 @@ def shipped_layouts(game):
 
 
 def shipped_words(game):
-    """{saved number: "FILE (part)"} of what the maps that ship took for themselves: their layouts don't name it."""
+    """{saved number: (file, part)} of what the maps that ship took for themselves: their layouts don't name it.
+    What they share has no file ("")."""
     try:
         data = json.loads(shipped_file(game).read_text(encoding="utf-8"))
-        return {n: (kinds["file"], part) for kinds in data.values() if "file" in kinds
-                for part, n in kinds.get(WORD, {}).items()}
+        return {n: (kinds.get("file", ""), part) for kinds in data.values() for part, n in kinds.get(WORD, {}).items()}
     except (OSError, ValueError, AttributeError, TypeError):
         return {}
 
@@ -97,7 +97,7 @@ class Numbers:
         kinds = self.book.maps.get(area, {})
         self.parts = {kind: dict(kinds.get(kind, {})) for kind in KINDS}
         self.used = {kind: set() for kind in KINDS}
-        self.shared = {}  # {SHARED or OWN_SHARED: {item: slot}} of what it gave out for several maps, until keep()
+        self.shared = {}  # {(SHARED or OWN_SHARED, kind): {part: number}} it gave out for several maps, until keep()
         self.others = {kind: {n for other, theirs in self.book.maps.items() if other != area
                               for n in theirs.get(kind, {}).values()} if kind != FIND else set() for kind in KINDS}
         # (a find is a bit in its own map's words)
@@ -126,23 +126,35 @@ class Numbers:
         """The numbers that other maps have, and this one's other parts than BUT."""
         return self.others[kind] | {n for part, n in self.parts[kind].items() if part not in but}
 
+    def apart(self, kind):
+        """The numbers that several maps share, the shipped maps' and the player's, this build's own among them."""
+        both = self.book.of(SHARED), self.book.of(OWN_SHARED)
+        for numbers in both:
+            numbers.parts[kind].update(self.shared.get((numbers.area, kind), {}))
+        return both
+
+    def common(self, kind, name):
+        """The shared numbers that NAME belongs to: the shipped maps' when this map ships or they have it already."""
+        shipped, own = self.apart(kind)
+        return shipped if self.ships or name in shipped.parts[kind] else own
+
+    def share(self, common, kind, name, number):
+        """NUMBER is NAME's in COMMON, for every map, once this one is kept."""
+        self.shared.setdefault((common.area, kind), {})[name] = number
+
     def item(self, name, shared=False):
         """The slot of a map's new item, 0 to 299. A SHARED one has one slot for every map: the shipped maps' is
         kept under area 0, the player's under -1. In a game with shipped maps the player's own start after OWN_ITEMS,
         so that a later version's items don't meet them (a slot is also a name's and a type's number, so they
         can't start far up)."""
-        apart = [self.book.of(SHARED), self.book.of(OWN_SHARED)]
-        for numbers in apart:
-            numbers.parts[ITEM].update(self.shared.get(numbers.area, {}))
-        mine = self
-        if shared:
-            mine = apart[0] if self.ships or name in apart[0].parts[ITEM] else apart[1]
-        given = {n for numbers in (self, *apart) if numbers is not mine for n in numbers.parts[ITEM].values()}
+        mine = self.common(ITEM, name) if shared else self
+        given = {n for numbers in (self, *self.apart(ITEM)) if numbers.area != mine.area
+                 for n in numbers.parts[ITEM].values()}
         first = 0 if self.ships or not self.book.shipped else OWN_ITEMS
         order = [*range(first, 300), *range(first)]
         slot = mine.take(ITEM, name, order, lambda n: n not in given)
         if shared and slot is not None:
-            self.shared.setdefault(mine.area, {})[name] = slot
+            self.share(mine, ITEM, name, slot)
         return slot
 
     def moved(self, kind, places):
@@ -167,8 +179,8 @@ class Numbers:
 
     def keep(self):
         self.book.maps[self.area] = self.parts
-        for area, items in self.shared.items():
-            self.book.maps.setdefault(area, {}).setdefault(ITEM, {}).update(items)
+        for (area, kind), parts in self.shared.items():
+            self.book.maps.setdefault(area, {}).setdefault(kind, {}).update(parts)
 
 
 def load(dos, game):

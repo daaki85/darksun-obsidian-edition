@@ -39,7 +39,9 @@
     "Kurzak roll": "draj-villa.json",
     "Keys roll": "draj-villa.json",
     "Cell roll": "draj-villa.json",
-    "Count cell roll": "draj-villa.json"
+    "Count cell roll": "draj-villa.json",
+    "Count named": "draj-villa.json",
+    "Count hostile": "draj-villa.json"
   },
   "shifts": [
     {
@@ -186,7 +188,7 @@
         },
         {
           "id": "others",
-          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
+          "text": "We're the last four. There were fifty of us when we came. The others went up to the pyramid.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -321,7 +323,7 @@
         },
         {
           "id": "key",
-          "text": "The templar. He's in the guard room, on the other side of this wall.",
+          "text": "The templar next door, in the guard room. Keep your voice down, or he'll hear you!",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -330,7 +332,7 @@
         },
         {
           "id": "new-key",
-          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
+          "text": "The new templar. She locked up Pehtucl right next door, and he used to run this place!",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -339,7 +341,7 @@
         },
         {
           "id": "new-key-dead",
-          "text": "The new templar has it. You'll find her at her post, up by the temple.",
+          "text": "The new templar, up at her post by the temple. Don't tell her we talked to you!",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -348,7 +350,7 @@
         },
         {
           "id": "others",
-          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
+          "text": "Just us four. Every day they come and pick people for the pyramid. I always look at the floor.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -367,7 +369,7 @@
         },
         {
           "id": "since",
-          "text": "We're the last four. A dozen went up to the pyramid every day, until we all heard that scream.",
+          "text": "Just us four. Whenever the guards walk past, I think they've come for me.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -479,7 +481,7 @@
         },
         {
           "id": "key",
-          "text": "The templar. He's in the guard room, on the other side of this wall.",
+          "text": "The templar in the guard room. I hear the keys jingle when he walks past.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -488,7 +490,7 @@
         },
         {
           "id": "new-key",
-          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
+          "text": "The new templar. She put Pehtucl in the next cell, and he shouts all day. I can't sleep.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -497,7 +499,7 @@
         },
         {
           "id": "new-key-dead",
-          "text": "The new templar has it. You'll find her at her post, up by the temple.",
+          "text": "The new templar. Her post is up by the temple, and that's a long walk. I'll wait here.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -506,7 +508,7 @@
         },
         {
           "id": "others",
-          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
+          "text": "There's four of us left. When they pick people for the pyramid, they want the ones who can walk.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -525,7 +527,7 @@
         },
         {
           "id": "since",
-          "text": "We're the last four. A dozen went up to the pyramid every day, until we all heard that scream.",
+          "text": "Four of us. Nobody's been taken since that scream. I thought I'd only dreamed it.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -619,7 +621,7 @@
         },
         {
           "id": "key",
-          "text": "The templar. He's in the guard room, on the other side of this wall.",
+          "text": "The templar in the guard room. He never stands close enough for me to grab it.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -628,7 +630,7 @@
         },
         {
           "id": "new-key",
-          "text": "The new templar has it. She put Pehtucl in the next cell, and he keeps calling for his guards!",
+          "text": "The new templar. Pehtucl's got a lock of his own now, in the next cell. He hasn't tried his teeth yet.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -637,7 +639,7 @@
         },
         {
           "id": "new-key-dead",
-          "text": "The new templar has it. You'll find her at her post, up by the temple.",
+          "text": "The new templar, up by the temple. If she won't give it to you, bring me a better spoon.",
           "answers": [
             {"text": "  Are you the only ones here?", "next": "others", "unless": "Basin done"},
             {"text": "  Are you the only ones here?", "next": "since", "if": "Basin done"},
@@ -646,7 +648,7 @@
         },
         {
           "id": "others",
-          "text": "We're the last four. Slavers brought in fifty of us, and every day a dozen went to the pyramid.",
+          "text": "Four of us. I said I'd open my lock first and then do the others. That was three days ago.",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -665,7 +667,7 @@
         },
         {
           "id": "since",
-          "text": "We're the last four. A dozen went up to the pyramid every day, until we all heard that scream.",
+          "text": "Four of us. I nearly had my lock open when that scream came. I dropped the spoon!",
           "answers": [
             {"text": "  Who has the key?", "next": "key", "unless": "Izel has letter"},
             {
@@ -1356,16 +1358,60 @@
       "gear": {},
       "talk": [
         {
+          "text": "Look who came back to stare! They're good chains, worms. I picked them out myself.",
+          "if": "Met Kurzak",
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "You got out, and I got the chains! You're looking well, worms.",
           "actions": [{"set": "Met Kurzak"}],
           "answers": [
             {"text": "  What did you do?", "next": "money"},
             {
-              "text": "  Pehtucl's in the next cell.",
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
               "next": "next",
               "if": "Izel has letter",
               "unless": "Old master dead"
             },
+            {"text": "  You belong in those chains.", "next": "rude"},
             {"text": "Goodbye."}
           ]
         },
@@ -1374,38 +1420,275 @@
           "text": "Pehtucl said I took money to open the grate. I took money for everything BUT the grate!",
           "answers": [
             {"text": "  Did he tell Tectuktitlay about us?", "next": "tell"},
-            {"text": "  Do you want to get out of here?", "next": "job", "if": "Pens key"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "tell",
           "text": "Not 'til the war was lost. Then it was all my fault! He never said that he'd known about you from the start.",
-          "answers": [{"text": "  Who else knew?", "next": "count"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who else knew?", "next": "count"},
+            {"text": "  Why should we believe you?", "next": "lie"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "lie",
+          "text": "I'm chained to a wall! Who's going to pay me to lie?",
+          "answers": [
+            {"text": "  Who else knew about us?", "next": "count"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "count",
           "text": "Some count called Kalkin. I handed Pehtucl's letters to the messenger myself.",
+          "actions": [{"set": "Count named"}],
           "answers": [
             {
               "text": "  Where is Kalkin now?",
               "next": "where",
-              "unless": ["Izel has letter", "Count dead", "Met Kalkin"]
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
             },
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "where",
           "text": "The guards say he's at House Tsalaxa, and he won't come out of his room.",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "job",
           "text": "And live in a sewer? No! I want my job back!",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {
+              "text": "  Who could give it back to you?",
+              "next": "izel",
+              "if": "Izel has letter",
+              "unless": "Izel dead"
+            },
+            {
+              "text": "  Who could give it back to you?",
+              "next": "boss",
+              "unless": ["Izel has letter", "Old master dead", "Izel dead", "Pehtucl has letter"]
+            },
+            {
+              "text": "  Who could give it back to you?",
+              "next": "stuck",
+              "if": "Izel dead",
+              "unless": ["Izel has letter", "Old master dead"]
+            },
+            {
+              "text": "  Who could give it back to you?",
+              "next": "stuck",
+              "if": "Pehtucl has letter",
+              "unless": ["Izel dead", "Old master dead", "Izel has letter"]
+            },
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
         },
-        {"id": "next", "text": "I know! He asked me for my blanket. Me!", "answers": [{"text": "Goodbye."}]}
+        {
+          "id": "izel",
+          "text": "Izel's got the pens now. Tell her I never touched that grate!",
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "boss",
+          "text": "Not Pehtucl! He put me here. Find me a new master, worms, and I'll forget I ever knew you.",
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "stuck",
+          "text": "Not Pehtucl! He put me here, and he never changes his mind.",
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "rude",
+          "text": "Ha! The last man who wore them told me the same thing.",
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {
+              "text": "  Where is Kalkin now?",
+              "next": "where",
+              "if": "Count named",
+              "unless": [
+                "Izel has letter",
+                "Count dead",
+                "Met Kalkin",
+                "Count hostile",
+                "Pehtucl has letter",
+                {"has": 30063}
+              ]
+            },
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {
+              "text": "  Is Pehtucl a good neighbor?",
+              "next": "next",
+              "if": "Izel has letter",
+              "unless": "Old master dead"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "next",
+          "text": "He asked me for my blanket. Me!",
+          "answers": [
+            {"text": "  What did you do?", "next": "money"},
+            {"text": "  Do you want to get out of here?", "next": "job"},
+            {"text": "  You belong in those chains.", "next": "rude"},
+            {"text": "Goodbye."}
+          ]
+        }
       ],
       "face": 5,
       "killed": {"actions": [{"clear": "Kurzak spared"}, {"clear": "Kurzak has keys"}, {"clear": "Met Kurzak"}]},

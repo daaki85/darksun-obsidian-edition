@@ -3645,7 +3645,7 @@
       "sight": {"range": 7, "unless": "Met Chimali", "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "We leave tonight. Tectuktitlay will turn the city over to get that thing back!",
+          "text": "We leave tonight. Tectuktitlay will turn the city over to get his bowl back!",
           "if": "Basin carried",
           "answers": [{"text": "Goodbye."}]
         },
@@ -3655,17 +3655,17 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "Whatever you did up there, it stopped! Two of them are sitting up already, and they want soup.",
+          "text": "The sickness stopped! Two of our people are sitting up already, and they want soup.",
           "if": "Basin done",
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "You're back. Have you been up there yet?",
+          "text": "You're back. Have you been up to the Crystal Garden yet?",
           "if": ["Met Chimali", "Garden known"],
           "answers": [
-            {"text": "  What made them sick?", "next": "ill"},
+            {"text": "  What's making your people sick?", "next": "ill"},
             {"text": "  How do we get up there?", "next": "up", "if": "Garden known"},
-            {"text": "  Could you hide it, if we took it?", "next": "hide", "if": "Garden known"},
+            {"text": "  Can you hide what we steal from up there?", "next": "hide", "if": "Garden known"},
             {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
             {"text": "Not yet. Goodbye."}
           ]
@@ -3674,8 +3674,8 @@
           "text": "Did anybody see you come in?",
           "if": "Met Chimali",
           "answers": [
-            {"text": "  What made them sick?", "next": "ill"},
-            {"text": "  You're a wizard. Can't you stop it?", "next": "burn"},
+            {"text": "  What's making your people sick?", "next": "ill"},
+            {"text": "  Can't your magic stop the sickness?", "next": "burn"},
             {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
             {"text": "Goodbye."}
           ]
@@ -3685,8 +3685,8 @@
           "actions": [{"set": "Met Chimali"}],
           "if": "Xicotencatl dead",
           "answers": [
-            {"text": "  What made them sick?", "next": "ill"},
-            {"text": "  You're a wizard. Can't you stop it?", "next": "burn"},
+            {"text": "  What's making your people sick?", "next": "ill"},
+            {"text": "  Can't your magic stop the sickness?", "next": "burn"},
             {"text": "Goodbye."}
           ]
         },
@@ -3694,8 +3694,8 @@
           "text": "So Xicotencatl trusts you. Then I will, too. I'm Chimali.",
           "actions": [{"set": "Met Chimali"}],
           "answers": [
-            {"text": "  What made them sick?", "next": "ill"},
-            {"text": "  You're a wizard. Can't you stop it?", "next": "burn"},
+            {"text": "  What's making your people sick?", "next": "ill"},
+            {"text": "  Can't your magic stop the sickness?", "next": "burn"},
             {"text": "Goodbye."}
           ]
         },
@@ -3704,7 +3704,7 @@
           "text": "Something above us is drinking us like water. It started the night the sorcerer-king came home.",
           "answers": [
             {"text": "  What's above us?", "next": "above"},
-            {"text": "  You're a wizard. Can't you stop it?", "next": "burn"},
+            {"text": "  Can't your magic stop the sickness?", "next": "burn"},
             {"text": "Goodbye."}
           ]
         },
@@ -3714,7 +3714,7 @@
           "actions": [{"set": "Garden known"}],
           "answers": [
             {"text": "  How do we get up there?", "next": "up", "if": "Garden known"},
-            {"text": "  Could you hide it, if we took it?", "next": "hide", "if": "Garden known"},
+            {"text": "  Can you hide what we steal from up there?", "next": "hide", "if": "Garden known"},
             {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
             {"text": "Goodbye."}
           ]
@@ -3730,9 +3730,9 @@
         },
         {
           "id": "up",
-          "text": "Push the shelf aside, go through the kitchen, and take the big stair. There will be warriors on it.",
+          "text": "Push the shelf aside, go through the kitchen, and take the big stair. There are usually warriors on it.",
           "answers": [
-            {"text": "  Could you hide it, if we took it?", "next": "hide", "if": "Garden known"},
+            {"text": "  Can you hide what we steal from up there?", "next": "hide", "if": "Garden known"},
             {"text": "  What do you know about the queen?", "next": "queen", "unless": "Raam news"},
             {"text": "Goodbye."}
           ]
@@ -3752,7 +3752,7 @@
           "actions": [{"set": "Raam news"}],
           "answers": [
             {"text": "  How do we get up there?", "next": "up", "if": "Garden known"},
-            {"text": "  Could you hide it, if we took it?", "next": "hide", "if": "Garden known"},
+            {"text": "  Can you hide what we steal from up there?", "next": "hide", "if": "Garden known"},
             {"text": "Goodbye."}
           ]
         }
@@ -4391,12 +4391,12 @@
       "sight": {"range": 8, "unless": "Met queen", "actions": [{"talk": true}]},
       "talk": [
         {
-          "text": "You sold me to Maxtlixoco, and then you stopped his basin? I do not understand you. Go!",
+          "text": "You gave away my secret, and then you stopped the basin? I do not understand you. Go!",
           "if": ["Queen betrayed", "Basin done"],
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "You broke his golem, too? I begin to like you. Go, before he finds another one.",
+          "text": "You broke my husband's golem, too? I begin to like you. Go, before he finds another one.",
           "if": ["Golem up", {"gone": "Golem"}, {"gone": "Golem behind"}],
           "answers": [{"text": "Goodbye."}]
         },
@@ -4406,7 +4406,7 @@
           "answers": [{"text": "Goodbye."}]
         },
         {
-          "text": "The warriors are laughing about me. You sold me to Maxtlixoco! Get out of my sight.",
+          "text": "The warriors are laughing about me. You gave away my secret! Get out of my sight.",
           "if": "Queen betrayed",
           "answers": [{"text": "Goodbye."}]
         },

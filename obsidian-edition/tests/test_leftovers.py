@@ -189,28 +189,41 @@ class WatcherTests(unittest.TestCase):
         """The nodes (numbered as the layout does, from 1) that a reply of these words leads to."""
         return {a["next"] for node in self.talk for a in node.get("answers", ()) if a["text"] == text}
 
+    def line(self, start):
+        """The number of the line that starts with these words."""
+        found, = [i for i, node in enumerate(self.talk, 1) if node["text"].startswith(start)]
+        return found
+
     def test_only_once_promised_and_with_the_eye(self):
-        asks = [(i, a) for i, node in enumerate(self.talk) for a in node.get("answers", ())
-                if a["text"] == "  Would you look into the Dreaming Eye?"]
-        self.assertEqual([i + 1 for i, _ in asks], [2, 10, 17])
-        for i, ask in asks:
-            wants = ask["if"] if isinstance(ask["if"], list) else [ask["if"]]
-            self.assertIn({"has": 1601}, wants)
-            self.assertTrue(i == 16 or "Promised" in wants)  # (node 17 is where the promise is made)
-        self.assertEqual({a["next"] for _, a in asks}, {23})
+        asks = [a for node in self.talk for a in node.get("answers", ()) if a["text"] == "  Would you look into the Dreaming Eye?"]
+        promise = self.talk[self.line("Then listen. We keepers had a way around") - 1]
+        for ask in asks:
+            self.assertIn({"has": 1601}, ask["if"])
+            self.assertIn("Promised", ask["if"])
+        for node in self.talk:
+            for a in node.get("answers", ()):
+                if a.get("next") == self.line(promise["text"]):
+                    self.assertIn({"set": "Promised"}, a["actions"])
+        self.assertTrue(any(ask in promise["answers"] for ask in asks))  # (it can be shown as soon as the promise is made)
+        self.assertEqual({a["next"] for a in asks}, {self.line("What, that? Hold it up to my lamp.")})
 
     def test_what_he_sees(self):
         """The sledge while the crawlway is shut, else his brother; each keeps the Eye and pays once."""
-        self.assertEqual(self.nodes("  You can have it. What do you see?"), {24, 27, 28})
-        for ask in self.talk[22]["answers"][:3]:
-            self.assertEqual(ask["actions"][0], {"take": 1601})
-            self.assertEqual(ask["actions"][-1], {"xp": 1500})
+        shows = [a for node in self.talk for a in node.get("answers", ()) if a["text"] == "  You can have it. What do you see?"]
+        self.assertEqual({a["next"] for a in shows}, {self.line("The last sledge, with its lamp still lit!"), self.line("My brother! He's got dirt"),
+                                                      self.line("There's my brother, shouting")})
+        for show in shows:
+            self.assertEqual(show["actions"][0], {"take": 1601})
+            self.assertEqual(show["actions"][-1], {"xp": 1500})
 
     def test_the_order_can_be_asked_for_again(self):
-        """The way on is a reply after the first look, and after "Which lamp comes first?" from then on."""
-        self.assertIn({"set": "Saw the sledge"}, self.talk[22]["answers"][0]["actions"])
-        self.assertTrue(any(a["next"] == 26 and a.get("if") == "Saw the sledge" for a in self.talk[9]["answers"] if "next" in a))
-        self.assertEqual(self.nodes("  Where does it go next?"), {25})
+        """The way on is a reply after the first look, and on every later visit until the crawlway is open."""
+        look = self.talk[self.line("What, that? Hold it up to my lamp.") - 1]
+        self.assertIn({"set": "Saw the sledge"}, look["answers"][0]["actions"])
+        first = self.line("The west one in the north hall!")
+        back = self.talk[self.line("I still haven't heard those stones open.") - 1]
+        self.assertTrue(any(a.get("next") == first and "Saw the sledge" in a.get("if", ()) for a in back["answers"]))
+        self.assertEqual(self.nodes("  Where does it go next?"), {self.line("Down the road to the lamp before the bend.")})
 
 
 if __name__ == "__main__":
