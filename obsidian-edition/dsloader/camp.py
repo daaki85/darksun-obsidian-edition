@@ -128,21 +128,28 @@ class Ride:
         self._at: Optional[int] = None  # (BOARDED_AT's linear address)
         self._clock: Optional[int] = None  # (the last look's, on the ride)
         self._up = self._again = False  # (the ride's map seen up; and read in after that)
+        self._sought = False  # (the helper's tail was read whole, so BOARDED_AT is known, or isn't there)
+        self._loaded = False  # (a load seen on this ride, with its note still to be forgotten)
 
-    def _find(self, guest, hdr: int) -> Optional[int]:
-        """BOARDED_AT: the word before TRIP_MAGIC in the helper's tail."""
+    def _find(self, guest, hdr: int) -> None:
+        """BOARDED_AT: the word before TRIP_MAGIC in the helper's tail. A read cut short is made again at the next look."""
         base = struct.unpack("<H", guest.read(hdr + TSR_TAIL_SEG, 2))[0] * 16
-        at = guest.read(base, TAIL_READ).find(TRIP_MAGIC)
-        return base + at - 2 if at >= 2 else None
+        tail = guest.read(base, TAIL_READ)
+        at = tail.find(TRIP_MAGIC)
+        self._at = base + at - 2 if at >= 2 else None
+        self._sought = self._at is not None or len(tail) == TAIL_READ
 
     def look(self, guest, hdr: int, gd) -> None:
         if hdr != self._hdr:
-            self._at, self._clock = self._find(guest, hdr), None
-            self._up = self._again = False
+            self._at = self._clock = None
+            self._up = self._again = self._sought = self._loaded = False
             self._hdr = hdr
-        if self._at is None:
+        if not self._sought:
+            self._find(guest, hdr)
+        if self._sought and self._at is None:
             return
-        boarded, = struct.unpack("<H", guest.read(self._at, 2))
+        # (with BOARDED_AT not found yet the ride is followed all the same: a load may come first, #1619)
+        boarded = struct.unpack("<H", guest.read(self._at, 2))[0] if self._at is not None else None
         clock, last = gd.game_time(), self._clock
         riding = gd.region() == RIDE  # (after BOARDED_AT: boarding between the two reads is no stale note)
         self._clock = clock if riding else None
@@ -154,8 +161,12 @@ class Ride:
         else:
             loaded = loaded or self._again
             self._up, self._again = True, False
-        if boarded != RIDE and (loaded or not riding):
+        self._loaded = riding and (loaded or self._loaded)
+        if boarded is None:
+            return
+        if boarded != RIDE and (self._loaded or not riding):
             guest.write(self._at, struct.pack("<H", RIDE))
+        self._loaded = False
 
 
 def script_chunks(game: str) -> Dict[Tuple[str, int], bytes]:

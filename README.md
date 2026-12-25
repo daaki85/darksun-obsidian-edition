@@ -60,7 +60,7 @@ the mod, and your party can go on into it ([Wake of the Ravager](obsidian-editio
 
 **Obsidian Edition 2.22.0** is out. The Grey Isles open in Shattered Lands: all four acts of the expansion SSI
 planned and dropped, from the Elven Slavers' ridge to the shapechangers' maze, and after the last battle a new chapter
-opens in the City of Draj. Tab's game menu is bigger, with the Journal, the calendar, a world map and a page of the
+opens in the City of Draj. Esc opens a bigger game menu, with the Journal, the calendar, a world map and a page of the
 keys; the ADD list shows a card of each saved character; trips between maps take time; and many of the people of
 Draj and the Isles have more to say ([release notes](release-notes/v2.22.0.md)). Playing on Dark Sun Recompiled?
 Update it to 0.3.0 alpha with this release: 0.2.7 and older can't play 2.22.0.

@@ -412,8 +412,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   The opening talk's "Lead on!" takes a click at (100,171) once a click has taken the mouse (at (100,124), where it
   shows, nothing happens).
   **Loading**: the title menu's LOAD SAVED GAME (159,110), the slot, LOAD (252,47): `ravload.sh NAME`
-  (`saves/ravager-after-ambush`, the opening won). Escape with nothing up brings EXIT GAME? (QUIT /
-  CANCEL at 145,116): a second Escape after closing a screen does it.
+  (`saves/ravager-after-ambush`, the opening won). Escape with nothing up opens the game menu (until
+  2026-12-25 EXIT GAME?, F3's now: QUIT / CANCEL at 145,116).
   **Each save slot keeps its own view limits** (CHARSAVE.GFF's `GREQ` N, 9 bytes: x0, y0, x1, y1 in pixels;
   DS:14D7h in play, set by the scripts' request 33), so a save copied into another slot can load with another
   view (`ravload.sh` copies into SAVE01 with the save's own CHARSAVE). A slot whose LOAD button stays grey loads
@@ -571,7 +571,7 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   object, +0Bh the next).
 - **Keys** (gibberishh's walkthrough, in the private repository's guide/): I inventory, O overhead map, V
   character, C cast, 1-4 leader, 5 the whole party shown, 6 the leader only, F1 save (straight to the save
-  screen), F2 load, Tab the game menu (played 2026-12-14: its sliders, 158,100, open the preferences, whose bars are MESSAGE DELAY, SOUND EFFECT VOLUME and
+  screen), F2 load, Escape (Tab before 2026-12-25) the game menu (played 2026-12-14: its sliders, 158,100, open the preferences, whose bars are MESSAGE DELAY, SOUND EFFECT VOLUME and
   GAME DIFFICULTY: [RESEARCH-PICTURES.md](RESEARCH-PICTURES.md#sounds)), A animations, H the view back to the party; in a fight
   W wait, G guard, Q end turn (with the mod Q opens a GUARD / WAIT / END TURN menu beside the member: click END TURN, its place found on a grab, 2026-11-30); in a talk the number keys, Space to go on. The save screen's name field:
   End, then Backspace, before typing (the cursor starts at its start).
@@ -880,8 +880,7 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
 - **A thrown weapon's power in the sequel** (logs/2026-11-29-ravager-net.md): the item made in memory
   before the fight, in the bow's place (slot 2), the hand weapon put in the pack; aim the sword pointer at a
   foe in reach but not beside the thrower (beside, it is barred), and read the power's saving throw in the
-  dice log. Two Escapes in a row bring EXIT GAME: one closes the inventory, the second opens the menu
-  (CANCEL at game 145,117). Never save after.
+  dice log. Two Escapes in a row bring the game menu: one closes the inventory, the second opens it. Never save after.
 - **A Computer Control archer in Wake of the Ravager shoots only when the bow outclasses its melee**
   (logs/2026-11-26-ravager-poison-arrows.md): with a short sword in hand, or with it put in the pack in
   memory (its readied list is the fight's start's), it closes in and strikes; with its bow +15 (`ravitems.py N
@@ -1001,8 +1000,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   608h:25h into a frame and tested with `test byte [bp-N]`, or one effect is asked for by 608h:20h. Paralyzed (69) is asked for at
   66DFDh and 8DF47h (saves), 84EAFh, 85035h, 85211h, 8526Bh and 858AEh (acting, the turn, the speed); Petrified (70) at none of them
   before the mod. So a new effect's play goes on until the creature's next turn has been seen to pass.
-- **EXIT GAME? is one key from quitting**: with it up, Q is QUIT, and `ravfight.py end` presses Q. An Escape with nothing open brings
-  it, so look at the window before the next `ravfight.py` (two starts were lost to this on 2026-12-23); CANCEL is at game 145,117.
+- **EXIT GAME? is one key from quitting**: with it up, Q is QUIT, and `ravfight.py end` presses Q. F3 brings it
+  (Escape did until 2026-12-25; two starts were lost to that on 2026-12-23); CANCEL is at game 145,117.
 - **A power aimed at a party member, in Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md):
   the game refuses a member as a power's target; make the target's side byte (creature +15h) 7, a
   Draxan's, for the click, and both members' if two stand on the spot; put it back after. A failed
@@ -1020,8 +1019,8 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   stand behind the members (one at game 164,86 there). After the cast the pointer stays up on the
   caster's turn: a right-click on bare floor drops it. In a fight USE serves only the member whose turn
   it is: another's portrait says ONLY ACTIVE CHAR CAN CAST. So close USE with **one** Escape and wait
-  for that member's turn. A second Escape, with nothing open, brought EXIT, and the next keys
-  (ravfight.py's Q and E) quit the game.
+  for that member's turn. A second Escape, with nothing open, brings the game menu, over which
+  ravfight.py's keys do nothing useful.
 - **Hit points raised for a test, then a level-up** (logs/2026-11-27-ravager-shinobi-spells.md): the level's hit points
   are worked from the edited ones and can come out negative. Raise them after a level-up, not before.
 

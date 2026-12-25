@@ -11,7 +11,7 @@ from .smallfont import SmallFont
 TITLE = "The Keys"
 QUICK = (("F5", "quick save"), ("F9", "quick load"))
 COLUMNS = (
-    (("SCREENS", (("Tab", "the game menu"), ("I", "inventory"), ("V", "view character"), ("U", "spells and psionics"),
+    (("SCREENS", (("Esc", "the game menu"), ("I", "inventory"), ("V", "view character"), ("U", "spells and psionics"),
                   ("E", "effects"), ("M", "area map"), ("L", "combat log on or off"), ("T", "loot a body or chest"),
                   ("S", "sell plain gear"))),
      ("SAVING", (*QUICK, ("F1, F2", "save, load")))),

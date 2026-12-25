@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import areaart, areacheck, areahooks, areas, areastory, gpl  # noqa: E402
+from dsloader import areaart, areacheck, areaeditstock, areahooks, areas, areastory, gpl  # noqa: E402
 
 GAMES = {"sl": os.environ.get("DSUN_SL"), "wotr": os.environ.get("DSUN_WOTR")}
 FLAGS = {"Pact": {"number": 189, "bit": 0}, "Told": {"number": 189, "bit": 1}}
@@ -413,6 +413,37 @@ class ShatteredLands(unittest.TestCase):
         self.assertEqual(layout["hooks"], [{
             "script": 78, "before": "What do you wish of me, unscaled one?",
             "actions": [{"message": "Something new happens."}]}])
+
+        # Read it shows the script the fields name now, not the one the page opened with (#1617).
+        first, second = [n for kind, n in sorted(self.stock.scripts) if kind == "GPL "][:2]
+        page = areaeditstory.StoryDialog(window, (ValueError,))
+        page.data["hooks"] = [{"script": first, "before": 1, "actions": [{"message": "Hello."}]}]
+        page.data.pop("questions")
+        page.switch(lambda: areaeditstock.page(page))
+        script = next(e for e in widgets(tk.Entry, page.body) if type(e) is tk.Entry and e.get() == str(first))
+        script.delete(0, "end")
+        script.insert(0, str(second))
+        next(b for b in widgets(tk.Button, page.body) if b["text"] == "Read it").invoke()
+        box, = widgets(tk.Listbox, page.body)
+        self.assertEqual(box.get(box.curselection()[0]), f"Script {second} at 1")
+        self.assertEqual(page.data["hooks"][0]["script"], second)
+
+    def test_a_step_is_named_so_that_it_is_found_again(self):
+        """Two lines apart only by spaces, and a line that is a number, go by their offsets (#1615, #1616)."""
+        for game, alike, number in (("sl", (46, 23), (159, 3382)), ("wotr", (30, 182), (300, 723))):
+            scripts = areas.Stock(GAMES[game], game).scripts
+            for n, at in (alike, number):
+                with self.subTest(game=game, script=n):
+                    code = ops(scripts, n)
+                    self.assertEqual(areahooks.named(code, code[areahooks.place(code, at, n)]), at)
+            said = 0
+            for n in (alike[0], number[0]):
+                code = ops(scripts, n)
+                for i, op in enumerate(code):
+                    name = areahooks.named(code, op)
+                    said += isinstance(name, str)
+                    self.assertEqual(areahooks.place(code, name, n), i)
+            self.assertTrue(said)
 
     def test_the_window_text_keeps_the_figures_squares(self):
         from dsloader import areaeditstory

@@ -23,6 +23,8 @@ MOST_PAGES = MOST_BUTTONS = 64  # (what Recompiled's calendar.c takes)
 
 _session = None
 _pid = None
+_mail = threading.Lock()  # held to look in Recompiled's mailbox and write there
+_opening = 0  # the last opening's number: an older one's answers are never written
 
 
 class Button(NamedTuple):
@@ -100,19 +102,22 @@ def show(log, title, make, older=None):
         raise FileNotFoundError(f"Cannot find the game folder for {title}")
     if native and _session and proc.pid == _pid:
         path = Path(_session.name) / "calendar"
-        if path.exists():
-            with path.open("rb") as f:
-                mode = f.read(2)
-            if mode[:1] in (b"T", b"P", b"R"):
-                return None  # an opening is already pending
-            write = packet if mode[1:] == b"P" else older
-            if mode[:1] in (b"W", b"C") and write:
-                pages = make(folder, mode[:1] == b"W")
-                if pages:
-                    gff.write_atomic(str(path), write(pages))
-                    if type(pages).ask is not Pages.ask:
-                        threading.Thread(target=_answer, args=(path, pages, proc), daemon=True).start()
-                return None
+        with _mail:
+            if path.exists():
+                with path.open("rb") as f:
+                    mode = f.read(2)
+                if mode[:1] in (b"T", b"P", b"R"):
+                    return None  # an opening is already pending
+                write = packet if mode[1:] == b"P" else older
+                if mode[:1] in (b"W", b"C") and write:
+                    pages = make(folder, mode[:1] == b"W")
+                    if pages:
+                        global _opening
+                        _opening += 1
+                        gff.write_atomic(str(path), write(pages))
+                        if type(pages).ask is not Pages.ask:
+                            threading.Thread(target=_answer, args=(path, pages, proc, _opening), daemon=True).start()
+                    return None
     # DOSBox, or an older Recompiled. Make the pages before suspending. Always release, including on
     # window errors.
     try:
@@ -144,21 +149,33 @@ def show(log, title, make, older=None):
     return None
 
 
-def _answer(path, pages, proc, wait=.02):
-    """Recompiled's asks ("R" and a number) answered until it closes the pages, or is gone."""
-    while proc.is_alive():
-        try:
-            with path.open("rb") as f:
-                asked = f.read(4)
-        except FileNotFoundError:
-            return  # the Loader's session has ended
-        except OSError:
-            asked = b"PAG1"  # (Windows: held for a moment by the program)
-        if asked[:1] in (b"W", b"C"):
+def _asked(path):
+    """The mailbox's first four bytes (none for a moment as the program writes), None when it is gone."""
+    try:
+        with path.open("rb") as f:
+            return f.read(4)
+    except FileNotFoundError:
+        return None  # the Loader's session has ended
+    except OSError:
+        return b"PAG1"  # (Windows: held for a moment by the program)
+
+
+def _answer(path, pages, proc, opening, wait=.02):
+    """Recompiled's asks ("R" and a number) answered until it closes the pages, opens others or is gone.
+
+    Drawing an answer takes a moment, in which Escape may close the pages and a click open the next ones: the ask
+    must still stand when its answer is written, or the answer would take the new opening's place."""
+    while proc.is_alive() and opening == _opening:
+        asked = _asked(path)
+        if asked is None or asked[:1] in (b"W", b"C"):
             return
         if len(asked) == 3 and asked[:1] == b"R":
-            pages = pages.ask(int.from_bytes(asked[1:], "little"))
-            gff.write_atomic(str(path), packet(pages, True))
+            answer = pages.ask(int.from_bytes(asked[1:], "little"))
+            data = packet(answer, True)
+            with _mail:
+                if opening == _opening and _asked(path) == asked:
+                    gff.write_atomic(str(path), data)
+                    pages = answer
         time.sleep(wait)
 
 
@@ -308,5 +325,9 @@ def interact(window, view, scale, pages):
     view.bind("<ButtonRelease-1>", click)
     for key in KEYS[1:]:
         window.bind(f"<{key}>", lambda event, key=key: press(key))
+    # The mouse wheel is Up and Down: Windows' event, and X11's two buttons.
+    window.bind("<MouseWheel>", lambda event: press("Up" if event.delta > 0 else "Down"))
+    for number, key in ((4, "Up"), (5, "Down")):
+        window.bind(f"<Button-{number}>", lambda event, key=key: press(key))
     window.bind("<Escape>", lambda event: turn(CLOSE))
     window.wait_window()
