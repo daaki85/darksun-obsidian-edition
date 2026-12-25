@@ -63,7 +63,8 @@ screen's lower right.
 
 **Journal** in the menu shows a list beside a page. **QUESTS** has the open quests first, then the finished ones,
 each with what the party was told. **TALKS** has whom the party talked to under the day and the place, the
-newest shown first, with the portrait, what was said and what you answered. Click a line of the list to read it. **Prev** and
+newest shown first, with the portrait, what was said and what you answered. Click a line of the list to read it: the line under the pointer
+lights up, as every button does. **Prev** and
 **Next** (or the left and right arrows) turn the pages, on into the next quest or talk; the up and down
 arrows and the mouse wheel move through the list. A red line such as **(7 more)** at the end of the list, or at its
 start, shows the ones past it when clicked.

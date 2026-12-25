@@ -125,7 +125,8 @@ class Pages(unittest.TestCase):
                     pages = worldmapscreen.WorldMap("", bool(wide), sequel, worldmap.travels((area,), area, sequel))
                     self.assertEqual(pages.count, count)
                     data = pagescreen.packet(pages)
-                    self.assertEqual(data[-count * w * h * 3:], b"".join(pages.page(i) for i in range(count)))
+                    start = 8 + sum(1 + 11 * len(pages.buttons(i)) for i in range(count))
+                    self.assertEqual(data[start:start + count * w * h * 3], b"".join(pages.page(i) for i in range(count)))
                     self.assertEqual([b.target for b in pages.buttons(0)], [0, 1, pagescreen.CLOSE] if count == 2 else [pagescreen.CLOSE])
 
     def test_no_marker_where_the_party_is_at_no_place(self):

@@ -7,7 +7,9 @@ import time
 import unittest
 from unittest.mock import Mock, patch
 
-from dsloader import calendarscreen, pagescreen
+from dsloader import buttonlook, calendarscreen, pagescreen
+
+PAGE = 320 * 200 * 3
 
 
 class Book(pagescreen.Pages):
@@ -18,10 +20,13 @@ class Book(pagescreen.Pages):
         self.colour = colour
 
     def page(self, index):
-        return bytes([self.colour + index])
+        return bytes([self.colour + index]) * PAGE
 
     def buttons(self, index):
-        return [pagescreen.Button(1, 2, 3, 400, pagescreen.ASK + 7, "Down")] if index == 0 else []
+        return [pagescreen.Button(1, 2, 3, 40, pagescreen.ASK + 7, "Down")] if index == 0 else []
+
+    def looks(self, button, pixels):
+        return bytes([pixels[0] + 100]) * len(pixels), bytes([pixels[0] + 200]) * len(pixels)
 
     def ask(self, number):
         return Book(number)
@@ -30,8 +35,9 @@ class Book(pagescreen.Pages):
 class PagesTests(unittest.TestCase):
     def test_packet(self):
         data = pagescreen.packet(Book(40))
-        self.assertEqual(data, b"PAG1" + bytes([0, 0, 0, 2]) + b"\1" + struct.pack("<5HB", 1, 2, 3, 400, 0x8007, 5)
-                         + b"\0" + bytes([40, 41]))
+        self.assertEqual(data, b"PAG1" + bytes([0, 0, 0, 2]) + b"\1" + struct.pack("<5HB", 1, 2, 3, 40, 0x8007, 5)
+                         + b"\0" + bytes([40]) * PAGE + bytes([41]) * PAGE
+                         + bytes([140]) * (3 * 39 * 3) + bytes([240]) * (3 * 39 * 3))
         self.assertEqual(pagescreen.packet(Book(40), True)[5], 1)
 
     def test_packet_limits(self):
@@ -96,6 +102,73 @@ class PagesTests(unittest.TestCase):
                 return there is not None
             pagescreen._answer(path, Book(40), Mock(is_alive=alive), pagescreen._opening, 0)
             self.assertEqual(path.read_bytes(), pagescreen.packet(Book(7), True))
+
+    def test_no_pages_close_them(self):
+        """An ask may end in the pages closing (a journey begun on the map)."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "calendar"
+            path.write_bytes(b"R\0\0")
+            book = Book(40)
+            book.ask = lambda number: None
+            pagescreen._answer(path, book, Mock(), pagescreen._opening, 0)
+            self.assertEqual(path.read_bytes(), b"PAG1\0\1\0\0")
+
+    def mouse(self, *events):
+        """What each of EVENTS (its name, x, y) lays on the page at twice its size ("rest", "lit" or "pressed", and the
+        button's x), and what the clicks ask for."""
+        bound, asked, laid, shown = {}, [], [], []
+        book = Book(40)
+        book.buttons = lambda i: [pagescreen.Button(10, 10, 19, 19, pagescreen.ASK + 7), pagescreen.Button(30, 10, 39, 19, 1)]
+        book.ask = lambda number: asked.append(number) or book
+        tkinter, view = Mock(), Mock(bind=bound.__setitem__)
+        tkinter.PhotoImage.side_effect = lambda **k: Mock(colour=k["data"][-1], zoom=lambda scale: Mock(tk=Mock(call=lay)))
+
+        def lay(picture, copy, part, zoom, scale, to, x, y):
+            laid.append((("rest", "lit", "pressed")[(part.colour - 40) // 100], x // 2))
+        window = Mock()
+
+        def moves():
+            for name, x, y in events:
+                before = len(laid)
+                bound[name](Mock(x=x * 2, y=y * 2))
+                shown.append(laid[before:])
+        window.wait_window = moves
+        with patch.dict("sys.modules", tkinter=tkinter):
+            pagescreen.interact(window, view, 2, book)
+        return shown, asked
+
+    def test_buttons_light_up_and_sink(self):
+        move, press, release = "<Motion>", "<ButtonPress-1>", "<ButtonRelease-1>"
+        shown, asked = self.mouse((move, 5, 5), (move, 12, 12), (move, 13, 12), (move, 30, 12), ("<Leave>", 0, 0))
+        self.assertEqual(shown, [[], [("lit", 10)], [], [("rest", 10), ("lit", 30)], [("rest", 30)]])
+        shown, asked = self.mouse((move, 12, 12), (press, 12, 12), (release, 12, 12))
+        self.assertEqual((shown, asked), ([[("lit", 10)], [("pressed", 10)], [("lit", 10)]], [7]))
+
+    def test_a_press_moved_off_does_nothing(self):
+        """As in the games: the mouse is let go on the button it was pressed on, or nothing happens."""
+        move, press, release = "<Motion>", "<ButtonPress-1>", "<ButtonRelease-1>"
+        shown, asked = self.mouse((move, 12, 12), (press, 12, 12), (move, 32, 12), (move, 12, 12), (move, 32, 12), (release, 32, 12))
+        self.assertEqual(shown, [[("lit", 10)], [("pressed", 10)], [("rest", 10)], [("pressed", 10)], [("rest", 10)], [("lit", 30)]])
+        self.assertEqual(asked, [])
+
+    def test_looks(self):
+        face, edge, dark, letter = (82, 82, 107), buttonlook.EDGE, (16, 16, 32), buttonlook.LETTERS
+        rows = [[edge] * 7] + [[edge] + [face] * 5 + [dark] for _ in range(5)] + [[dark] * 7]
+        rows[3][3] = letter
+
+        def of(rows):
+            return bytes(c for row in rows for pixel in row for c in pixel)
+
+        def at(look, x, y):
+            return tuple(look[(y * 7 + x) * 3:][:3])
+        lit, pressed = buttonlook.looks(of(rows), 7)
+        self.assertEqual((at(lit, 3, 3), at(lit, 2, 2), at(lit, 6, 6)), (buttonlook.YELLOW, (113, 113, 138), dark))
+        self.assertEqual((at(pressed, 4, 4), at(pressed, 0, 0), at(pressed, 6, 6)), (buttonlook.YELLOW, dark, at(lit, 0, 0)))
+        parchment, ink = (255, 190, 140), (120, 40, 20)
+        lit, pressed = buttonlook.looks(of([[parchment, ink]]), 2)
+        self.assertEqual((at(lit, 1, 0), at(pressed, 1, 0)), (ink, ink))
+        self.assertGreater(lit[2], 140)
+        self.assertLess(pressed[2], 140)
 
     def late(self, meanwhile):
         """An ask whose pages are closed and followed by others (MEANWHILE) as its answer is drawn; the mailbox after."""
