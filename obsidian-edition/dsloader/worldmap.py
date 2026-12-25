@@ -38,6 +38,8 @@ class Travels(NamedTuple):
     visited: frozenset
     here: Optional[str]
     words: str
+    areas: frozenset = frozenset()  # the areas entered, and the one the party is in
+    area: Optional[int] = None
 
 
 def place_of(area, sequel):
@@ -54,7 +56,7 @@ def travels(areas, area, sequel):
     visited = {place_of(n, sequel) for n in (*areas, area)} - {None} | {START[sequel]}
     here = place_of(area, sequel)
     words = here or ELSEWHERE[sequel].get(area) or areaquests.place(area, quests.WOTR if sequel else quests.SL)
-    return Travels(frozenset(visited), here, words)
+    return Travels(frozenset(visited), here, words, frozenset({*areas, area} - {None}), area)
 
 
 def of_game(game_dir, area, sequel, overlay):

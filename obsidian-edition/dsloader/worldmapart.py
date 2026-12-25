@@ -211,6 +211,19 @@ def _marker(sheet, here, shown, names, w, h):
     return best[1]
 
 
+def grips(name, wide, visited, big_type):
+    """Where a click on the picture means a place: the name of each of VISITED, and its drawing's and its name's edges."""
+    small = small_type()
+    for place in places()[f"{name}-{'wide' if wide else 'small'}"]["places"]:
+        if place["name"] in visited:
+            if place["box"]:
+                yield place["name"], tuple(place["box"])
+            if place["text"]:
+                _, w, h = name_block(place["text"], wide, big_type, small)
+                x, y = place["text_at"]
+                yield place["name"], (x - 2, y - 2, x + w + 1, y + h + 1)
+
+
 def picture(name, wide, visited, here, big_type):
     """The rows of one sheet ("draj", "tablelands" or "wake"): VISITED the names of the places the party has been to,
     HERE the one it is at (or one of the sheet's spots, or None). The great cities are named on the Tablelands

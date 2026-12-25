@@ -1,21 +1,35 @@
-"""The world map, opened from the game menu: a page over the paused game, to look at only.
+"""The world map, opened from the game menu: a page over the paused game. A click on a place the party has been to
+shows how far it is, and TRAVEL goes there (travel.py).
 
 Shattered Lands has two sheets, the lands round Draj and the Tablelands; Wake of the Ravager has the second.
 What the party has seen is worldmap.py's, the drawing worldmapart.py's; the stone board round it is drawn here.
 """
-from . import calendarboard, pagescreen, worldmap, worldmapart
+import copy
+from typing import NamedTuple, Optional
+
+from . import calendarboard, pagescreen, travel, worldmap, worldmapart
 
 TITLE = "The World Map"
 GOLD, BLACK, WELL, LIT, SHADE = calendarboard.GOLD, (19, 18, 34), (24, 24, 41), (166, 166, 190), (36, 36, 57)
 LEFT, TOP = 8, (16, 18)  # the picture's corner on the board, 4:3 and wide
-DRAJ, TABLELANDS, DONE = "DRAJ", "TABLELANDS", "DONE"
+DRAJ, TABLELANDS, DONE, TRAVEL = "DRAJ", "TABLELANDS", "DONE", "TRAVEL"
+GO = 0x1000  # (the number TRAVEL asks; a place asks its own, in PLACES)
 HEADS = {"draj": "THE LANDS OF DRAJ", "tablelands": "THE TABLELANDS", "wake": "THE TABLELANDS"}
 SHEETS = {False: ("draj", "tablelands"), True: ("wake",)}
+OPEN_GROUND, FIGHT, NO_ROAD = "Travel starts on open ground.", "Finish the fight first.", "No road you know leads there."
+
+
+class Choice(NamedTuple):
+    """The place clicked: the areas on the way there (None: no way), and what the bar says of it."""
+    areas: Optional[list]
+    words: str
 
 
 class WorldMap(pagescreen.Pages):
-    def __init__(self, folder, wide, sequel, travels):
-        self.folder, self.wide, self.travels = folder, wide, travels
+    def __init__(self, folder, wide, sequel, travels, go=None, fighting=False):
+        """GO(areas): start a trip; None for a map to look at only."""
+        self.folder, self.wide, self.sequel, self.travels, self.go = folder, wide, sequel, travels, go
+        self.fighting, self.choice = fighting, None
         self.sheets = SHEETS[sequel]
         self.count = len(self.sheets)
 
@@ -24,7 +38,11 @@ class WorldMap(pagescreen.Pages):
         width, height = pagescreen.SIZES[self.wide]
         y = height - 20
         places, left = {}, LEFT + 2
-        if self.count > 1:
+        if self.choice:
+            if self.choice.areas:
+                places[TRAVEL] = (left, y, left + 55, y + 15)
+                left += 62
+        elif self.count > 1:
             for name, size in ((DRAJ, 48), (TABLELANDS, 78)):
                 places[name] = (left, y, left + size - 1, y + 15)
                 left += size + 6
@@ -33,8 +51,36 @@ class WorldMap(pagescreen.Pages):
 
     def buttons(self, index):
         places, _ = self._button_places()
-        targets = {DRAJ: (0, "Left"), TABLELANDS: (1, "Right"), DONE: (pagescreen.CLOSE, None)}
-        return [pagescreen.Button(*rect, *targets[name]) for name, rect in places.items()]
+        targets = {DRAJ: (0, "Left"), TABLELANDS: (1, "Right"), DONE: (pagescreen.CLOSE, None), TRAVEL: (pagescreen.ASK + GO, None)}
+        out = [pagescreen.Button(*rect, *targets[name]) for name, rect in places.items()]
+        if self.go and self.sheets[index] != "tablelands":
+            font, top = calendarboard.stone(self.folder, self.wide)[1], TOP[self.wide]
+            for name, (l, t, r, b) in worldmapart.grips(self.sheets[index], self.wide, self.travels.visited, font):
+                out.append(pagescreen.Button(l + LEFT, t + top, r + LEFT, b + top, pagescreen.ASK + self._names().index(name), None))
+        return out
+
+    def _names(self):
+        return list(worldmap.RAVAGER if self.sequel else worldmap.SL)
+
+    def ask(self, number):
+        if number == GO:
+            self.go(self.choice.areas)
+            return None
+        after = copy.copy(self)
+        after.choice = self._way(self._names()[number])
+        return after
+
+    def _way(self, place):
+        """What a click on PLACE brings: the way there, or why there is none; None for where the party is."""
+        trip = self.travels
+        if place == trip.here:
+            return None
+        if self.fighting:
+            return Choice(None, FIGHT)
+        if not any(start == trip.area for start, _ in travel.ROADS[self.sequel]):
+            return Choice(None, OPEN_GROUND)
+        way = travel.route(trip.area, travel.GOALS[self.sequel].get(place, ()), trip.areas, self.sequel)
+        return Choice(way[0], f"{place}: {way[1]} hours") if way else Choice(None, NO_ROAD)
 
     def page(self, index):
         name, trip = self.sheets[index], self.travels
@@ -58,7 +104,9 @@ class WorldMap(pagescreen.Pages):
             sheet.button(*rect, label, *([GOLD] if label != DONE and list(places).index(label) == index else []))
         y = places[DONE][1]
         self._well(sheet, left, y, right, y + 15)
-        if trip.words:
+        if self.choice:
+            sheet.text((left + right) // 2, y + 4, self.choice.words, GOLD if self.choice.areas else (206, 206, 231), BLACK)
+        elif trip.words:
             self._place(sheet, (left + right) // 2, y + 5, trip.words)
         return sheet.data()
 
@@ -94,5 +142,6 @@ class WorldMap(pagescreen.Pages):
 def show(log):
     def make(folder, wide):
         sequel = log.game.sequel
-        return WorldMap(folder, wide, sequel, worldmap.of_game(folder, log.area(), sequel, log.quicksave.overlay))
+        seen = worldmap.of_game(folder, log.area(), sequel, log.quicksave.overlay)
+        return WorldMap(folder, wide, sequel, seen, log.start_trip if sequel in travel.ROADS else None, log.game.fight_on())
     return pagescreen.show(log, TITLE, make)

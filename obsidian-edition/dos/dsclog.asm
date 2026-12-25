@@ -1925,6 +1925,8 @@ SAVE_SEG2  equ 0x4242           ; (DSUN.EXE segments, less the load segment) an 
 SAVE_ENTRY equ 0x0089           ;   save(far file, far name), 0 if it failed
 LOADW_SEG  equ 0x428A           ; the save window's overlay's entry that opens it to load a game
 LOADW_ENTRY equ 0x0020
+SCRIPT_SEG equ 0x043D           ; (resident) the routine that runs a script (selector 10h)
+SCRIPT_ENTRY equ 0x0001
 SAVE_FILE  equ 64               ; (SAVE_TEXT: the file's bytes, then the name's, SAVE_NAME)
 SAVE_NAME  equ 48               ; (the game writes 45 bytes of it)
 save_tick:
@@ -29052,6 +29054,8 @@ dex_table:
 save_far:
         mov ax, [gs:save_req]
         dec ax
+        cmp ax, 4
+        ja .script
         cmp ax, 1
         ja .ret                 ; (none, or an answer the Loader hasn't read yet)
         mov word [gs:save_req], 0
@@ -29084,6 +29088,19 @@ save_far:
         jnz .done
         mov al, 4
         jmp .set
+.script:                        ; any other number: that script, run from its first byte (travel.py's)
+        mov word [gs:save_req], 0
+        push gs
+        inc ax
+        push 1                  ; run(script, place, 1), as the patch "fire_ring" has it
+        push 0
+        push ax
+        mov bx, SCRIPT_ENTRY
+        mov ax, SCRIPT_SEG - DGROUP_SEG
+        call .entry
+        call far [gs:sp_call]
+        add sp, 6
+        jmp .done
 .entry: mov [gs:sp_call], bx    ; SP_CALL: the game's routine at AX (from its DS):BX
         mov bx, ds
         add ax, bx

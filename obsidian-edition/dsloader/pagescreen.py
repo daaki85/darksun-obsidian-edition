@@ -48,7 +48,7 @@ class Pages:
         raise NotImplementedError
 
     def ask(self, number):
-        """The pages after a click on a button whose target is ASK + number."""
+        """The pages after a click on a button whose target is ASK + number, or None: they close."""
         raise NotImplementedError
 
 
@@ -83,6 +83,11 @@ def packet(pages, answer=False):
         out.append(bytes((len(buttons),)))
         out += [struct.pack("<5HB", *b[:5], KEYS.index(b.key)) for b in buttons]
     return b"".join(out + [pages.page(i) for i in range(pages.count)])
+
+
+def closing(wide):
+    """The answer that closes the pages: one with none."""
+    return b"PAG1" + bytes((wide, True, 0, 0))
 
 
 def show(log, title, make, older=None):
@@ -157,8 +162,10 @@ def _answer(path, pages, proc, wait=.02):
         if asked[:1] in (b"W", b"C"):
             return
         if len(asked) == 3 and asked[:1] == b"R":
-            pages = pages.ask(int.from_bytes(asked[1:], "little"))
-            gff.write_atomic(str(path), packet(pages, True))
+            wide, pages = pages.wide, pages.ask(int.from_bytes(asked[1:], "little"))
+            gff.write_atomic(str(path), packet(pages, True) if pages else closing(wide))
+            if not pages:
+                return
         time.sleep(wait)
 
 
@@ -284,8 +291,11 @@ def interact(window, view, scale, pages):
             window.destroy()
             return
         if target >= ASK:
-            pages = pages.ask(target - ASK)
-            target = pages.first
+            after = pages.ask(target - ASK)
+            if after is None:
+                window.destroy()
+                return
+            pages, target = after, after.first
         index = target
         data = f"P6\n{w} {h}\n255\n".encode() + pages.page(index)
         view.picture = tk.PhotoImage(master=window, data=data, format="PPM").zoom(scale)
