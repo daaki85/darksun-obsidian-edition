@@ -248,8 +248,7 @@ MAGIC = {
               "A pack of thri-kreen hunted a cilops for nine days to get the Chitinward. For the first four, "
               "it was hunting them."),
              ("Chitinward Arms",
-              "The arms of the Chitinward! They're from the same cilops. You can still see where the kreen bit "
-              "through the shell."),
+              "The arms of the Chitinward! You can still see where the kreen bit through the cilops' shell."),
              ("Chitinward Legs",
               "An elf stole the legs of the Chitinward once. The pack ran for three days and nights to get "
               "them back."),),
@@ -336,8 +335,8 @@ ISLES = {
                "The Smoking Mirror is named for Draj's emblem. They say a coward who looks into one sees a dark "
                "shape. Then it climbs out and strangles him."),
               ("Maca",
-               "The Draji swing clubs like this Maca in their Flowery Wars. Most of them lose their obsidian "
-               "teeth in the first fight. This one hasn't lost any."),
+               "The Draji swing clubs like this Maca in their Flowery Wars. The obsidian teeth usually "
+               "break off in the first fight. This one still has them all!"),
               ("Stoneheart",
                "That's a golem's heart on a stick! It's still humming. Put it down slowly, and over there."),),
     ARMOUR: (("Grey Scale Chest",

@@ -3057,7 +3057,8 @@
     "Obelisk lit": {"number": 168, "bit": 15},
     "Robes": {"number": 170, "bit": 13},
     "Grate passed": {"number": 170, "bit": 14},
-    "Hideout roll": {"number": 170, "bit": 15}
+    "Hideout roll": {"number": 170, "bit": 15},
+    "Heard the proclamation": {"number": 219, "bit": 14}
   },
   "triggers": [
     {
@@ -3808,7 +3809,7 @@
           ]
         },
         {
-          "text": "They're waking up! All down the street, all at once! Was that you?",
+          "text": "The whole street's awake! I've been cooking since they woke up, and they're still hungry.",
           "if": ["Basin done", "Father known", "Balint gone"],
           "answers": [
             {"text": "  A basin drank their lives. We stopped it.", "next": "basin"},
@@ -3833,7 +3834,7 @@
           ]
         },
         {
-          "text": "They're waking up! All down the street, all at once! Was that you?",
+          "text": "The whole street's awake! I've been cooking since they woke up, and they're still hungry.",
           "if": "Basin done",
           "answers": [
             {"text": "  A basin drank their lives. We stopped it.", "next": "basin"},
@@ -3862,8 +3863,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3882,8 +3889,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3902,8 +3915,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3922,8 +3941,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -3944,8 +3969,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "Not yet. Goodbye."}
           ]
@@ -4005,8 +4036,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -4024,8 +4061,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {"text": "We must go. Goodbye.", "next": "bye"}
           ]
@@ -4061,8 +4104,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {
               "text": "  Tell me about your father.",
@@ -4082,8 +4131,14 @@
             {
               "text": "  How can we get into the pyramid?",
               "next": "getin",
-              "unless": "Basin done",
+              "unless": ["Basin done", "Xicotencatl dead"],
               "if": "Sickness known"
+            },
+            {
+              "text": "  How can we get into the pyramid?",
+              "next": "getin-dead",
+              "unless": "Basin done",
+              "if": ["Sickness known", "Xicotencatl dead"]
             },
             {
               "text": "  Tell me about your father.",
@@ -4099,6 +4154,21 @@
         {
           "id": "getin",
           "text": "The gate is for templars. But there's a man who takes meat to the jaguars at night. I don't know him.",
+          "answers": [
+            {
+              "text": "  Tell me about your father.",
+              "next": "father",
+              "unless": "Balint gone",
+              "if": "Father known"
+            },
+            {"text": "  Who are you?", "next": "who", "unless": ["Father known", "Balint gone"]},
+            {"text": "  Who are you?", "next": "who-was", "unless": "Father known", "if": "Balint gone"},
+            {"text": "We must go. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "getin-dead",
+          "text": "The gate is for templars. But the guards go home at dusk, and then there's nobody to stop you.",
           "answers": [
             {
               "text": "  Tell me about your father.",
@@ -4473,7 +4543,6 @@
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4492,7 +4561,7 @@
               "unless": ["Cuetzal told", "Balint gone"]
             },
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4510,7 +4579,7 @@
               "unless": ["Cuetzal told", "Balint gone"]
             },
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4523,7 +4592,7 @@
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4542,7 +4611,7 @@
               "unless": ["Cuetzal told", "Balint gone"]
             },
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4572,7 +4641,7 @@
               "unless": ["Cuetzal told", "Balint gone"]
             },
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4590,7 +4659,7 @@
               "unless": ["Cuetzal told", "Balint gone"]
             },
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4609,7 +4678,12 @@
               "if": "Brother known",
               "unless": ["Cuetzal told", "Balint gone"]
             },
-            {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
+            {
+              "text": "  Pehtucl sent us.",
+              "next": "money",
+              "if": {"fact": 551},
+              "unless": ["Old master dead", "Brother known"]
+            },
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4654,7 +4728,7 @@
               "if": "Brother known",
               "unless": ["Cuetzal told", "Balint gone"]
             },
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4672,7 +4746,7 @@
               "if": "Brother known",
               "unless": ["Cuetzal told", "Balint gone"]
             },
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4829,7 +4903,7 @@
           "answers": [
             {"text": "  What does he say about the sacks?", "next": "sacks"},
             {"text": "  Have you heard any rumors?", "next": "news"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4841,7 +4915,7 @@
           "answers": [
             {"text": "  What does he say about the sacks?", "next": "sacks"},
             {"text": "  Have you heard any rumors?", "next": "news"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4855,7 +4929,6 @@
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -4868,7 +4941,7 @@
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5046,8 +5119,6 @@
               "unless": "Count dead"
             },
             {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
-            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
-            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
           ]
         },
@@ -5286,7 +5357,7 @@
               "unless": ["Cuetzal told", "Balint gone"]
             },
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5305,7 +5376,7 @@
               "unless": ["Cuetzal told", "Balint gone"]
             },
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
             {"text": "Goodbye."}
@@ -5318,7 +5389,7 @@
             {"text": "  We woke him up.", "next": "month"},
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "  A jar of pulque. Here's 2 ceramic.", "next": "jar", "if": {"purse": 2}},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "Goodbye."}
           ]
         },
@@ -5335,7 +5406,7 @@
               "unless": ["Cuetzal told", "Balint gone"]
             },
             {"text": "  Pehtucl sent us.", "next": "money", "if": {"fact": 551}, "unless": "Old master dead"},
-            {"text": "  Where's the giant?", "next": "giant"},
+            {"text": "  Where's the giant?", "next": "giant", "unless": "Brother known"},
             {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
             {"text": "Goodbye."}
           ]
@@ -5768,7 +5839,7 @@
       "face": "izel",
       "talk": [
         {
-          "text": "Be quiet. I'm writing to Tectuktitlay, and I want every word right.",
+          "text": "Be quiet. The pens are mine, and I'm writing to tell the Mighty King why.",
           "if": "Izel has letter",
           "unless": "Izel settled",
           "answers": [
@@ -5784,6 +5855,14 @@
               "unless": ["Old pens freed", "Pens key"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
             {"text": "Goodbye."}
           ]
         },
@@ -5803,6 +5882,15 @@
               "unless": ["Old pens freed", "Pens key"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
             {"text": "Goodbye."}
           ]
         },
@@ -5822,6 +5910,15 @@
               "unless": ["Old pens freed", "Pens key"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
             {"text": "Goodbye."}
           ]
         },
@@ -5841,6 +5938,15 @@
               "unless": ["Old pens freed", "Pens key"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
             {"text": "Goodbye."}
           ]
         },
@@ -5860,6 +5966,15 @@
               "unless": ["Old pens freed", "Pens key"]
             },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
             {"text": "Goodbye."}
           ]
         },
@@ -5867,13 +5982,131 @@
           "text": "The stores are mine now. You'll get no thanks for it, so don't stand there waiting.",
           "if": "Izel has tally",
           "answers": [
-            {"text": "  Read this letter. Count Kalkin wrote it.", "next": "read-tally", "if": {"has": 30063}},
-            {"text": "  Is Tectuktitlay back?", "next": "king"},
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
             {"text": "Goodbye."}
           ]
         },
         {
           "text": "You're tracking sand on my floor. What do you want?",
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "other",
+          "text": "Make it short. These papers have to be finished before dark.",
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "doc",
+          "text": "Put it on the desk. Don't touch the other papers!",
           "answers": [
             {
               "text": "  Read this letter. Count Kalkin wrote it.",
@@ -5887,28 +6120,453 @@
               "if": [{"has": 30063}, "Old master dead"],
               "unless": "Izel has tally"
             },
-            {"text": "  Pehtucl wrote this letter.", "next": "first-letter", "if": {"has": 30058}},
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read-tally",
+              "if": [{"has": 30063}, "Izel has tally"]
+            },
             {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
-            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
-            {"text": "  Who hands out the grain?", "next": "nobody", "if": "Balint gone"},
-            {"text": "  Is Tectuktitlay back?", "next": "king"},
+            {
+              "text": "  Pehtucl wrote this letter.",
+              "next": "first-letter",
+              "if": {"has": 30058},
+              "unless": "Izel has letter"
+            },
+            {"text": "  What's it worth to you?", "next": "worth"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "worth",
+          "text": "A templar doesn't pay for papers. I find out who's been hiding them. Now show me!",
+          "answers": [
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read",
+              "if": {"has": 30063},
+              "unless": ["Izel has tally", "Old master dead"]
+            },
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read-dead",
+              "if": [{"has": 30063}, "Old master dead"],
+              "unless": "Izel has tally"
+            },
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read-tally",
+              "if": [{"has": 30063}, "Izel has tally"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {
+              "text": "  Pehtucl wrote this letter.",
+              "next": "first-letter",
+              "if": {"has": 30058},
+              "unless": "Izel has letter"
+            },
+            {"text": "  Let's talk about something else.", "next": "other"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "grain",
           "text": "Balint. He never lets the rest of us forget it.",
-          "answers": [{"text": "  You don't like him.", "next": "like"}, {"text": "Goodbye."}]
-        },
-        {
-          "id": "nobody",
-          "text": "There isn't any! Balint's stores are empty, and now I'm supposed to fill them. Get out!"
+          "answers": [
+            {"text": "  You don't like him.", "next": "like"},
+            {"text": "  Let's talk about something else.", "next": "mine", "if": "Izel has letter"},
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "like",
-          "text": "I wait in line for my own bread, like a slave! Now get out, before I ask who owns you."
+          "text": "I wait in line for my own bread, like a slave! He looks at me as if we'd never met.",
+          "answers": [
+            {"text": "  Let's talk about something else.", "next": "mine", "if": "Izel has letter"},
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
         },
-        {"id": "king", "text": "You will say his name with respect or not at all! Get out!"},
+        {
+          "id": "nobody",
+          "text": "There isn't any! Balint's stores are empty, and now I'm supposed to fill them. With what?!",
+          "answers": [
+            {"text": "  Let's talk about something else.", "next": "mine", "if": "Izel has letter"},
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "list",
+          "text": "Everybody on my list. It's a short list.",
+          "answers": [
+            {"text": "  Let's talk about something else.", "next": "mine", "if": "Izel has letter"},
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "mine",
+          "text": "Then be quick. I've got pens to run.",
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "pens",
+          "text": "Pehtucl. A whole pen of gladiators walked out on him, and he got his job back!",
+          "answers": [
+            {"text": "  Would you do it better?", "next": "better", "unless": "Izel has tally"},
+            {"text": "  Would you do it better?", "next": "better2", "if": "Izel has tally"},
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "pens-dead",
+          "text": "Nobody! Somebody killed Pehtucl, and now half the templars in Draj want his job. So do I.",
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "better",
+          "text": "I'd start by locking the doors. But the Mighty King likes Pehtucl, so I sit here and stamp bread papers.",
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "better2",
+          "text": "I'd start by locking the doors. But the Mighty King likes Pehtucl, so I get to count sacks instead.",
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "post",
+          "text": "I write down who eats, who pays and who gets whipped. Do you want to pick one?",
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {
+              "text": "  Is Tectuktitlay back?",
+              "next": "king",
+              "unless": ["Heard the proclamation", "Basin done"]
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "king",
+          "text": "You will say his name with respect or not at all! Do you want to try that again?",
+          "answers": [
+            {"text": "  Is the Mighty King Tectuktitlay back?", "next": "mighty"},
+            {"text": "  He's only a king.", "next": "out"},
+            {"text": "  No. Let's talk about something else.", "next": "other"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "mighty",
+          "text": "He never left us! I ought to know. I copied out that proclamation forty times.",
+          "actions": [{"set": "Heard the proclamation"}],
+          "answers": [
+            {"text": "  We have something for you to read.", "next": "doc", "if": {"has": 30063}},
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": {"has": 30058},
+              "unless": [{"has": 30063}, "Izel has letter"]
+            },
+            {
+              "text": "  We have something for you to read.",
+              "next": "doc",
+              "if": "Tally",
+              "unless": [{"has": 30063}, {"has": 30058}, "Balint gone"]
+            },
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens",
+              "unless": ["Old master dead", "Izel has letter"]
+            },
+            {
+              "text": "  Who runs the slave pens now?",
+              "next": "pens-dead",
+              "if": "Old master dead",
+              "unless": "Izel has letter"
+            },
+            {"text": "  What do you do here?", "next": "post", "unless": "Izel has letter"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "out", "text": "Get out! Get out, before I have to write down that I heard that!"},
         {
           "id": "tally",
           "text": "Give me that! Two thousand sacks?! He told us there were ninety!",
@@ -5959,7 +6617,28 @@
         {
           "id": "first-letter",
           "text": "Slaves get away every year. If he knew who was leading the villages, that would be different.",
-          "answers": [{"text": "We'll see what we can find. Goodbye."}]
+          "answers": [
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read",
+              "if": {"has": 30063},
+              "unless": ["Izel has tally", "Old master dead"]
+            },
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read-dead",
+              "if": [{"has": 30063}, "Old master dead"],
+              "unless": "Izel has tally"
+            },
+            {
+              "text": "  Read this letter. Count Kalkin wrote it.",
+              "next": "read-tally",
+              "if": [{"has": 30063}, "Izel has tally"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "  Let's talk about something else.", "next": "other"},
+            {"text": "We'll see what we can find. Goodbye."}
+          ]
         },
         {
           "id": "keys",
@@ -5971,6 +6650,16 @@
               "next": "cell",
               "unless": ["Old pens freed", "Pens key"]
             },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
             {"text": "Goodbye."}
           ]
         },
@@ -5985,6 +6674,43 @@
               "if": "Met Kurzak",
               "unless": "Kurzak has keys"
             },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "  Are you happy now?", "next": "happy", "if": "Izel settled"},
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "happy",
+          "text": "Yes! All those years of bread papers, and now people stand up when I walk in.",
+          "answers": [
+            {
+              "text": "  Kurzak didn't let anybody out.",
+              "next": "keys",
+              "if": "Met Kurzak",
+              "unless": "Kurzak has keys"
+            },
+            {
+              "text": "  What about the slaves in the pens?",
+              "next": "cell",
+              "unless": ["Old pens freed", "Pens key"]
+            },
+            {"text": "  Look at Balint's tally.", "next": "tally", "if": "Tally", "unless": "Balint gone"},
+            {"text": "  Who hands out the grain?", "next": "grain", "unless": "Balint gone"},
+            {
+              "text": "  Who hands out the grain?",
+              "next": "nobody",
+              "if": "Balint gone",
+              "unless": "Izel has tally"
+            },
+            {"text": "  Is everybody getting bread now?", "next": "list", "if": "Izel has tally"},
             {"text": "Goodbye."}
           ]
         }
@@ -6787,7 +7513,7 @@
           "answers": [
             {"text": "  Why are you in here?", "next": "why"},
             {
-              "text": "  Your friend sent us to get you out.",
+              "text": "  A man at the temple has a friend in here.",
               "next": "friend",
               "if": "Met Xicotencatl",
               "unless": "Xicotencatl dead"
@@ -6985,7 +7711,7 @@
           ]
         },
         {
-          "text": "You killed him! He was a thief, and he was my father. Leave me alone.",
+          "text": "You killed my father! I know he was a thief. I counted his sacks! Leave me alone.",
           "if": "Balint dead",
           "answers": [{"text": "Goodbye."}]
         },

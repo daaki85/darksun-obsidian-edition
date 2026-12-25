@@ -14,6 +14,10 @@
    "skimmer-key": 0,
    "toma-tally": 1,
    "water": 9
+  },
+  "word": {
+   "Talk: current line": 186,
+   "Talk: next line": 185
   }
  },
  "1": {
@@ -30,6 +34,14 @@
    "6d -20012": 20004,
    "arrival": 20005,
    "talk 20013": 20006,
+   "talk 20013 from 0": 20738,
+   "talk 20013 from 10": 20750,
+   "talk 20013 from 11": 20739,
+   "talk 20013 from 18": 20761,
+   "talk 20013 from 19": 20751,
+   "talk 20013 from 21": 20740,
+   "talk 20013 from 28": 20762,
+   "talk 20013 from 9": 20760,
    "talk 20014": 20007
   },
   "file": "cliff.json",
@@ -298,9 +310,13 @@
    "dusk": 20693,
    "dusk arrival": 20692,
    "revealed 5224": 20221,
+   "revealed 5224 #2": 20758,
    "revealed 5228": 20223,
    "talk 20173": 20222,
    "talk 20175": 20224,
+   "talk 20175 from 0": 20748,
+   "talk 20175 from 15": 20759,
+   "talk 20175 from 19": 20749,
    "talk 20176": 20225,
    "talk 20177": 20226,
    "talk 20179": 20227,
@@ -426,6 +442,7 @@
    "talk 20036": 20047,
    "talk 20036 from 0": 20662,
    "talk 20036 from 16": 20663,
+   "talk 20036 from 17": 20747,
    "talk 20037": 20048
   },
   "file": "far-sands.json",
@@ -488,11 +505,7 @@
    "shaded 9238": 16102
   },
   "word": {
-   "Finds 0": 159,
-   "Talk: current line": 228,
-   "Talk: current line (upper half)": 229,
-   "Talk: next line": 230,
-   "Talk: next line (upper half)": 231
+   "Finds 0": 159
   }
  },
  "20": {
@@ -683,7 +696,12 @@
    "6d -20048": 20063,
    "6d -20049": 20064,
    "arrival": 20019,
-   "talk 20015": 20020
+   "talk 20015": 20020,
+   "talk 20015 from 0": 20741,
+   "talk 20015 from 16": 20752,
+   "talk 20015 from 18": 20742,
+   "talk 20015 from 36": 20753,
+   "talk 20015 from 37": 20763
   },
   "file": "collapsed-tunnel.json",
   "find": {
@@ -879,12 +897,6 @@
    "scenery water-trough": 12250,
    "shaded 10158": 16024,
    "shaded 10159": 16152
-  },
-  "word": {
-   "Talk: current line": 224,
-   "Talk: current line (upper half)": 225,
-   "Talk: next line": 226,
-   "Talk: next line (upper half)": 227
   }
  },
  "25": {
@@ -1000,10 +1012,6 @@
    "shaded 9100": 16088,
    "shaded 9238": 16086,
    "shaded 9778": 16094
-  },
-  "word": {
-   "Talk: current line": 186,
-   "Talk: next line": 185
   }
  },
  "36": {
@@ -1437,6 +1445,7 @@
    "talk 20232": 20286,
    "talk 20234": 20287,
    "talk 20234 from 0": 20648,
+   "talk 20234 from 17": 20765,
    "talk 20234 from 21": 20646,
    "talk 20235": 20288,
    "talk 20236": 20289,
@@ -1447,6 +1456,12 @@
    "talk 20237": 20290,
    "talk 20238": 20291,
    "talk 20241": 20294,
+   "talk 20241 from 0": 20743,
+   "talk 20241 from 11": 20754,
+   "talk 20241 from 12": 20744,
+   "talk 20241 from 25": 20764,
+   "talk 20241 from 27": 20755,
+   "talk 20241 from 29": 20745,
    "talk 20242": 20295,
    "talk 20243": 20296,
    "talk 20244": 20297,
@@ -1592,11 +1607,7 @@
    "shaded 9532": 16056
   },
   "word": {
-   "Finds 0": 216,
-   "Talk: current line": 232,
-   "Talk: current line (upper half)": 233,
-   "Talk: next line": 234,
-   "Talk: next line (upper half)": 235
+   "Finds 0": 216
   }
  },
  "47": {
@@ -1668,7 +1679,10 @@
    "talk 20382": 20430,
    "talk 20430": 20609,
    "talk 20430 from 0": 20607,
+   "talk 20430 from 16": 20756,
+   "talk 20430 from 17": 20746,
    "talk 20430 from 27": 20608,
+   "talk 20430 from 35": 20757,
    "talk 20433": 20610,
    "talk 20434": 20611,
    "talk 20435": 20612
@@ -1760,11 +1774,6 @@
    "shaded 9468": 16326,
    "shaded 9471": 16322,
    "shaded 9658": 16296
-  },
-  "word": {
-   "Talk: current line": 236,
-   "Talk: current line (upper half)": 237,
-   "Talk: next line": 194
   }
  },
  "48": {

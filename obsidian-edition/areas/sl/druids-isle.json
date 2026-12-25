@@ -5959,7 +5959,7 @@
           ]
         },
         {
-          "text": "Good. The lady's started asking me about the wind. I think she wants to come and see him.",
+          "text": "Good. Tell him I'll take him out on the silt any time he asks.",
           "answers": [{"text": "  We're ready to sail.", "next": 11}, {"text": "Goodbye."}]
         },
         {
@@ -6243,7 +6243,11 @@
             {"text": "  They were in our way.", "next": 49},
             {"text": "  They threw a rock at us first.", "next": 52, "if": "Warned"},
             {"text": "  What's a shapechanger?", "next": 32},
-            {"text": "  What does the bite do?", "next": 34, "unless": ["Told the boy died", "Cure brewed"]},
+            {
+              "text": "  What does the bite do?",
+              "next": 34,
+              "unless": ["Told the boy died", "Cure brewed", "Heir dead"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -6262,7 +6266,11 @@
             {"text": "  What if they don't call us?", "next": 44, "if": "Flower wanted", "unless": "Welcomed"},
             {"text": "  Why haven't you gone yourself?", "next": 37},
             {"text": "  What's a shapechanger?", "next": 32},
-            {"text": "  What does the bite do?", "next": 34, "unless": ["Told the boy died", "Cure brewed"]},
+            {
+              "text": "  What does the bite do?",
+              "next": 34,
+              "unless": ["Told the boy died", "Cure brewed", "Heir dead"]
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -6305,7 +6313,11 @@
               "unless": ["Flower wanted", "Told the boy died"]
             },
             {"text": "  What's a shapechanger?", "next": 32},
-            {"text": "  What does the bite do?", "next": 34, "unless": ["Told the boy died", "Cure brewed"]},
+            {
+              "text": "  What does the bite do?",
+              "next": 34,
+              "unless": ["Told the boy died", "Cure brewed", "Heir dead"]
+            },
             {"text": "  Why didn't you go after him?", "next": 31, "unless": "Flower wanted"},
             {"text": "  Why did you grow a maze?", "next": 22},
             {"text": "Goodbye."}

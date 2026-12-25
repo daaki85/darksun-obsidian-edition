@@ -89,6 +89,13 @@ Releases, newest first (2.20.0 and older in the archive):
   corner or on a wall across, it opened one wall and left the other in the way. Now a breach opens every square it covers.
 - **Doorway** missed the foot and the sides of a house wall down the map in the same way.
 
+**Eleven more talks in the shape of the games' own** (Shattered Lands, branch `claude/eleven-talks`, issue #1580). **Changed**: Toma, the Old Watcher, the
+shaman, Kivssan's spirit, Dirssa, the merchant's daughter at the pier, the captain of the barracks and the Giant Chief in the Isles, and Izel, Count Kalkin and
+Kurzak in chains in Draj, are lists of questions now: ask one, hear the answer, and the rest are still there. The party can doubt or refuse them and
+come back. Story, quests and rewards are as they were. Hadra's, the patriarch's, the matriarch's, the Druid's and the bartender's menus never show more
+than six replies. **Dev**: the long talks of every map share one pair of saved numbers (`areanumbers.py`; a pair for each map had used them up);
+`test_talk_lists.py` walks every road of the eleven.
+
 **Another choice puts the tool down** (area editor, both games, branch `claude/editor-tool-in-hand`, issue #1578)
 
 - With a copied piece in hand, a click with **What's here** on set the piece down on the map. **Cliffs**, **Walls**,
@@ -107,6 +114,11 @@ Blade, the Chatkcha +1 and the blades of Flame Blade and the sequel's Magma Blad
 lantern's; the Light of Dawn a lantern's reach and the sequel's Crystal Sword a torch's, both in the coin's blue-white. Packed they are dark, and a
 lit one halves its bearer's hiding, as any light. **Dev**: `gearlight.py`; two light kinds, 7 and 8, blue-white at a torch's and a lantern's size
 (the mark `COOL` in `light_sizes.inc`). Both helpers changed, so Dark Sun Recompiled needs new entry lists.
+
+**Codex's second writing review** (both games, branch `claude/codex-writing-lines`; issues #1585, #1586 and #1589). **Changed**: 50 lines of talk
+on the Isles, in Draj and in Alagorn's stories, and four item notes, now say what they mean to a player who has only heard what came before.
+Ylakez's replies about the jaguar keeper know when he is dead. **Fixed: the combat log**: a miss that the Cloak of Displacement
+caused says so (it read "misses (20 vs 2+)"), and Prismatic Spray no longer says it blinds a creature that blindness has no hold on (a skeleton).
 
 **A renamed item does what it did in Wake too** (branch `claude/edited-items-in-wake`; Codex's #1574 and #1575). **Fixed: the Loader**: some of the
 game's items work by their number, and one that an own map had changed with **Edit stock** crossed into Wake under another: a renamed fruit was no longer
