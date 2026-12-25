@@ -6,8 +6,8 @@ import struct
 import unittest
 from pathlib import Path
 
-from dsloader import (alagorn, areaart, areacheck, areaeditstory, areaitems, areas, areastory, art, dataitems, gpl, islesrules,
-                      spritegear, spriteparts, spriteshields, widesheet)
+from dsloader import (alagorn, areaart, areacheck, areaeditstory, areaitems, areas, areastory, art, dataitems, gpl, islesart,
+                      islesrules, spritegear, spriteparts, spriteshields, widesheet)
 from tests.test_areahooks import GAMES, ops, ops_of
 from tests.test_talk_lists import Party
 
@@ -377,7 +377,7 @@ class Game(unittest.TestCase):
 
     def test_papan_talks_from_a_picture(self):
         talked = [abs(op.args[-1][1]) for op in ops_of(self.scripts, ("MAS ", 42)) if op.code == 0x6E]
-        papan = next(n for n in talked if struct.unpack_from("<3H", self.made.get(("OJFF", n), bytes(6)))[1:] == (11, 103))
+        papan = next(n for n in talked if struct.unpack_from("<3H", self.made.get(("OJFF", n), bytes(6)))[1:] == islesart.BOX["papan-box"])
         self.assertTrue(self.made["OJFF", papan][0] & 0x10)
         record = dataitems.records(self.made["RDFF", papan])[0][0]
         old, = dataitems.records(self.stock.objects["RDFF", areastory.ANNOUNCER])[0][:1]
