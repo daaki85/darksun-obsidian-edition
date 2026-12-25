@@ -64,6 +64,12 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: with the combat log shown, the window F9 opens had the log over PAGE 3, PAGE 4 and QUICK. The log now goes before the
   window opens and is back once it is shut (`QuickSave.load_up`). Wake of the Ravager was right already, and F5 opens no window.
 
+**Stronger guards for the judge in the tomb** (Shattered Lands, branch `claude/stronger-court-guards`)
+
+- **Changed**: the eight Court Guards are level 7 with 37 hit points, THAC0 13 and DEX 16 (AC 4), for 550 XP each. They were level 5 with 28,
+  THAC0 15 and AC 6, for 420. The judge has DEX 17 (AC -3). All of it is still what *Terrors Beyond Tyr* allows (`reports/grey-isles-stats`).
+- **Changed**: each guard fights with an old obsidian long sword (1d8+4 a blow; it was fists, 1d6+4), drops it, and is drawn with it in his hand.
+
 **The judge and the court's guards drawn again** (Shattered Lands, branch `claude/judge-art-second-pass`)
 
 - **Changed**: the judge walks and strikes as the game's own robed man does, and his staff swings with him, in front of his hand with the
