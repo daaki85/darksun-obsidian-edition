@@ -68,7 +68,8 @@ RETURNS.update({
 
 # Facts that stay true after the person whose talk set them dies, and why.
 LASTING = {
-    "Braxat gone": "the two did walk out of the arena, and are never met again",
+    "Braxat gone": "the two did walk out of the arena; what became of them by the well is Road beaten",
+    "Walked out": "the party did leave the crowd without its fight; the death of both braxat clears it",
     "Told Hadra": "she did set out: Toma speaks of her death first, and Garr hasn't heard of it",
     "Found Toma": "the party saw a bite, his or the boy's, and the Watcher is asked about bites",
     "Toma cured": "one of the three drinks is drunk: the Druid and the matriarch count what is left",
