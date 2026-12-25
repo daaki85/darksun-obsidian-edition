@@ -28558,6 +28558,8 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         pop gs
         ret
 .run:   mov ax, [gs:save_req]
+        or ax, ax
+        jz .none                        ; (the Loader took it back meanwhile)
         mov word [gs:save_req], 0
         cmp ax, 2
         je .load
@@ -28597,7 +28599,7 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         inc word [gs:quick_loads]       ;   SAVE_TICK puts E back once it is shut and the map is the screen)
         mov ax, 3
 .set:   mov [gs:save_req], ax
-        ret
+.none:  ret
 .script:                                ; run(script, place, 1), as the patch "fire_ring" has it
         push gs
         push word 1

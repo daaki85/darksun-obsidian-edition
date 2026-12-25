@@ -385,6 +385,15 @@ class HelperTests(HelperRig):
             self.ask(value)
             self.assertEqual((self.calls, self.word("save_req")), ([], value))
 
+    def test_taken_back_at_the_last_moment(self):
+        """The Loader puts the request back to 0 between SAVE_TICK's look at it and the work: nothing is saved."""
+        hook = self.mu.hook_add(UC_HOOK_CODE, lambda *_: self.word("save_req", 0),
+                                begin=self.TSR * 16 + self.sym["save_work"], end=self.TSR * 16 + self.sym["save_work"])
+        self.addCleanup(self.mu.hook_del, hook)
+        for request in (1, 2, 3917):
+            self.ask(request)
+            self.assertEqual((self.calls, self.word("save_req")), ([], 0), request)
+
     def test_a_script(self):
         """Any number past the answers is a script's, run from its first byte (travel.py)."""
         self.ask(3917)
