@@ -77,7 +77,7 @@ PARKED = {"skimmer-parked-deck-1": (40, 21), "skimmer-parked-deck-2": (40, 16), 
 # it, so hers lies over him, covers him to the pixel and comes out in front. What he covered and she doesn't is the box's
 # black (254) and its dark red (80, which only area 42's palette has). Nothing can be set down in the box itself (25h
 # takes the nearest open square), so she is anchored in the middle of the way in under it, square (30, 10).
-BOX = {"papan-box": (11, 103)}
+BOX = {"papan-box": (10, 95)}
 # The people of Draj in the arena's seats: strips of three tiers above the box, the gallery beside it, the west and east
 # seats and the backs of those in the south. Each goes round four steps (crowd_script). A script brings them in and sends
 # them home (`show` and `hide`), and the game sets a thing down in the middle of a square, so every anchor is one's.

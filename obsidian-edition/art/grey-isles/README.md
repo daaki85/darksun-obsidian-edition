@@ -285,16 +285,19 @@ At rest it is the `skimmer-parked-` pieces, in colours every map has, with `skim
 ## Papan in the arena's box
 
 Shattered Lands only. The game's picture of the box (object 1203 of area 42, picture 1860, 64 by 63, one frame) is the balcony, a
-dragon's head and the old Announcer in one. `papan-box` is Draj's new announcer alone, 24 by 32, laid over him: place it 15 pixels
+dragon's head and the old Announcer in one. `papan-box` is Draj's new announcer alone, 24 by 24, laid over him: place it 15 pixels
 east and one south of 1203, on a map made from area 42. She covers him to the pixel, is cut by the rim where he is (the last two
-rows hold only the fingers she lays over it) and comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
+rows hold only the fingers of her two hands) and comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
 color only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
 
-Both were drawn again on 2026-12-25. In the box she has the old Announcer's measures: a small head low between the
-shoulders, the body cut by the rim, light from the upper left and cloth in narrow folds from light to nearly black. (The first figure's
-raised arm was a tube and its body one patch.) Her left side is for the viewer's right: that arm is under the wrap with the hand on the rim, the
-other is bare, bent at the elbow, with the hand at her mouth to call. He never moves, so she has one frame too. The portrait was modeled in three dimensions,
-lit from the upper left, brought down to 32 by 32 in the game's portrait colors and finished by hand. In both she has the same things:
+Both were drawn again on 2026-12-25. In the box she has the old Announcer's measures: a small head, the body cut by the rim, light
+from the upper left and cloth in narrow folds from light to nearly black. She leans on the rail with both hands, calling. Each arm is
+two straight pieces with the elbow out at the waist's height, 13 or 14 pixels from shoulder to hand; the one for the viewer's left is bare with a bracelet, the
+other is under the wrap. (A hand raised to the mouth came out as a tube, then as a curve with no elbow; one arm stretched along the rail
+looked like a raised knee in a tub, since the box has that shape.) Her open mouth is four dark pixels under the nose, with no teeth. He never
+moves, so she has one frame too. The portrait was modeled in three dimensions, lit from the upper left, brought down to 32 by 32 in the
+game's portrait colors and finished by hand. Its smile has the measure of the game's own (portraits 56, 52 and 49): narrower than the eyes, one row of teeth that
+follows the lip, corners turned up. In both she has the same things:
 a turquoise headcloth with a yellow edge that falls behind her left cheek, gold hoops, one bare shoulder and a wrap with a yellow edge.
 
 ## The crowd in Draj's arena
