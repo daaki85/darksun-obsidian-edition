@@ -11,7 +11,8 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(MOD))
-from dsloader import islesrules, areaart, areacheck, arealimits, areas, areastory, art, isles, islesart, dataitems, game
+from dsloader import (areaart, areacheck, arealimits, areapowers, areas, areasheet, areastory, art, dataitems, game, isles, islesart,
+                      islesrules, monsters, sizes)
 
 SL = os.environ.get("DSUN_SL")
 LIVE = MOD / "areas/sl"
@@ -229,6 +230,60 @@ class Staging(unittest.TestCase):
                 data = isles.creature(self.stock, self.stock.objects, ref, 30000)
                 sheet = dataitems.records(data)[0][1].data
                 self.assertEqual((sheet[game.SHEET_RACE], sheet[game.SHEET_CLASSES], sheet[0x3e]), (race, 9, 0))
+
+    def test_the_judges_court_by_the_book(self):
+        """Terrors Beyond Tyr's meorty (pp. 70-71) with the numbers of its printed judge, a 15th-level Law-Keeper of Bodach,
+        and its thinking zombie (p. 127) at the least the book gives one. The build puts each number on the sheet."""
+        judge, guard = islesrules.MEORTY, islesrules.COURT_GUARD
+        # The Law-Keeper's 94 hp and THAC0 6, two blows, AC 0, MV 12, 25% magic resistance and 80 PSP.
+        self.assertEqual((judge.level, judge.hp, judge.ac, judge.thac0, judge.move, judge.size), (15, 94, 0, 6, 12, "M"))
+        self.assertEqual((judge.resistance, judge.psp), (25, 80))
+        self.assertEqual(judge.xp, 20000 + 2000 * (judge.level - 10))
+        self.assertEqual(judge.strikes, ((2, 1, 6, 0),))
+        # "As in life" with a minimum of 5+6 HD and THAC0 15, two fists, 18/76 STR, 420 XP.
+        self.assertEqual((guard.level, guard.hp, guard.ac, guard.thac0, guard.move, guard.size, guard.xp),
+                         (5, 5 * 9 // 2 + 6, 6, 15, 12, "M", 420))
+        self.assertEqual(guard.strikes, ((2, 1, 6, 0),))
+        # The game's STR adds the book's damage, or one more: +6 for the judge's fists (18/00), +4 for the guards'.
+        self.assertEqual([game.STR_DAMAGE[p.abilities[0]] for p in (judge, guard)], [7, 4])
+        self.assertEqual([monsters.ALIGNMENTS[p.alignment][0] for p in (judge, guard)], ["LE", "NE"])
+        kinds = areapowers.protections(self.stock)
+        self.assertEqual((kinds[judge.sl_kind], kinds[guard.sl_kind]), (["Only +1 or better weapons hurt it."], ["Half damage from fire."]))
+        self.assertTrue({"Domination", "Mass Domination", "Life Draining"} <= set(areapowers.choices(self.stock, True)[judge.psionics]))
+        layout = json.loads((LIVE / "curse-ruins.json").read_bytes())
+        court = [a for a in layout["actors"] if a.get("group") in ("Judge", "Court guards")]
+        self.assertEqual(sorted({isles.key(a["at"][2]) for a in court}), ["court-guard", "meorty"])
+        for actor in court:
+            ref = actor["at"][2]
+            rules = isles.profile(ref)
+            with self.subTest(isles.key(ref)):
+                self.assertEqual(set(ref["stats"]), {"name"})  # (the layout changes none of the numbers)
+                rows, _ = dataitems.records(isles.creature(self.stock, self.stock.objects, ref, 30000))
+                sheet = areasheet.read(rows, False)
+                self.assertEqual([sheet[k] for k in ("level 1", "max hp", "hp", "base ac", "thac0", "base move", "award", "alignment",
+                                                     "monster kind", "psionic set", "max psp", "resistance", "spell set")],
+                                 [rules.level, rules.hp, rules.hp, rules.ac, rules.thac0, rules.move, rules.xp, rules.alignment,
+                                  rules.sl_kind, rules.psionics, rules.psp, rules.resistance, 0])
+                self.assertEqual([sheet[k + " 1"] for k in ("halves", "dice", "sides", "bonus")], [4, 1, 6, 0])
+                self.assertEqual((sheet["race"], sheet["attacks x2"]), (monsters.UNDEAD_RACE, 4))
+                self.assertEqual(tuple(sheet["base " + k] for k in game.ABILITY_NAMES), rules.abilities)
+                self.assertEqual(tuple(sheet[k] for k in sheet if k.startswith("save ")), rules.saves(rules.level))
+                self.assertEqual(sizes.size(sheet["name"], sheet["race"]), rules.size)
+
+    def test_the_judges_staff_and_collar(self):
+        """Last Word is the game's quarterstaff made +3, casting Bestow Curse on whoever it hits, at the price rule's 20,800 a
+        plus and 1,200 for the spell. The collar is gold with no magic, worth the book's treasure as it was rolled."""
+        layout = json.loads((LIVE / "curse-ruins.json").read_bytes())
+        imports = areaart.Imports(self.stock)
+        self.stock.build(layout, borrowed=imports)
+        made = {key: areastory.item(imports.chunks, imports.item_ids[key]) for key in ("last-word", "judges-collar")}
+        value = {key: struct.unpack_from("<H", record, 6)[0] for key, record in made.items()}
+        staff, collar = made["last-word"], made["judges-collar"]
+        self.assertEqual(staff[10:12], areastory.item(self.stock.objects, 1019)[10:12])  # (the quarterstaff's type)
+        self.assertEqual((staff[20], staff[15], struct.unpack_from("<H", staff, 2)[0]), (3, 105, 105))
+        self.assertEqual(areapowers.spell_name(self.stock, 105 - 1), "Bestow Curse")
+        self.assertEqual(value, {"last-word": 3 * 20800 + 1200, "judges-collar": 18000})
+        self.assertEqual((collar[20], struct.unpack_from("<H", collar, 2)[0]), (0, 0))
 
     def test_crawlway_approaches(self):
         # Travel is staged. Test the approach to each proposed crossing
@@ -838,7 +893,7 @@ class Crossing(unittest.TestCase):
             "curse-ruins": ["Street spawn", "Night floaters", "Wyvern"], "fear-maze": []})
         first = {n: sum("sight" in a for a in layout["actors"]) for n, layout in layouts.items()}
         self.assertEqual(first, {"merchants-isle": 4, "tribe-village": 1, "tsalaxa-outpost": 2, "druids-isle": 0,
-                                 "giants-isle": 1, "curse-ruins": 1, "fear-maze": 1})
+                                 "giants-isle": 1, "curse-ruins": 2, "fear-maze": 1})
         isle = layouts["merchants-isle"]
         trader = next(a for a in isle["actors"] if a.get("group") == "Trader")
         self.assertEqual(trader["shop"][:2], [{"item": "fire-ring"}, 1447])  # (his ring and manual)

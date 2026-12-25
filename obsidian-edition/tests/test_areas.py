@@ -643,11 +643,12 @@ class AreaChecks:
         identities = {}
         # (a figure built on a Shattered Lands creature takes a profile only to lose that creature's
         # defences: the silt spawn on the Dagolar slime, the silt runners on creatures of the game's; the people
-        # drawn on game bodies, only to lose that body's class, race and spells)
+        # drawn on game bodies, only to lose that body's class, race and spells; the meorty stands on one map, Shattered
+        # Lands' own)
         self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) -
                          {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader", "wood-golem", "chief-giant",
                           "captain", "obsidian-golem", "jaguar", "salt-trader", "survivor", "heir", "heir-well",
-                          "survivor-well", "salt-guard", "cell-guard"})
+                          "survivor-well", "salt-guard", "cell-guard", "meorty", "court-guard"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
             rules = isles.profile(ref)
@@ -660,7 +661,7 @@ class AreaChecks:
             self.assertEqual(values["move"], rules.move)
             self.assertEqual(values["psp"], rules.psp)
             self.assertEqual((values["spell set"], values["psionic set"]),
-                             (0, 9 if rules == islesrules.FLOATER and not rav else 0))
+                             (0, 0 if rav else rules.psionics))
             self.assertEqual(values["resistance"], rules.resistance)
             self.assertEqual(sizes.size(values["name"], values["race"]), rules.size)
             self.assertEqual(tuple(values[k] for k in values if k.startswith("save ")), rules.saves(rules.level))

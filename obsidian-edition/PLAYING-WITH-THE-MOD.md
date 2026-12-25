@@ -841,6 +841,8 @@ about the old tunnel there.
   that bars the tunnel.
 - **What is there**: new people, foes, treasure, and a set of armour to finish. Chests, crates, jars, heaps of junk
   and skeletons can be searched. Deeds earn experience as well as fights. Some foes come back on a later visit, even after a win.
+- **One fight to leave alone**: the tomb in the ruins of the curse has a warning on its lid. What it warns of is one of the
+  hardest fights on the isles, and no quest needs it ([the judge in the tomb](PEOPLE.md#the-judge-in-the-tomb), spoilers).
 - **Day and night** matter there. The outpost's gate and the market keep to the day; other people and foes come
   only after dark (18:00 to 06:00).
 - **Resting**: there are safe fires at the camp in the Far Sands, by the lamp keeper in the tunnel (with jars

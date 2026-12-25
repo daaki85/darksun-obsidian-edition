@@ -63,6 +63,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**An optional fight in the cursed ruins' tomb** (Shattered Lands, #1608, branch `claude/ruins-meorty`)
+
+- **New**: the tomb that holds the helm for the Druid's quest can be searched again. There is a warning on the lid, a question before anything is
+  touched and a talk before the fight, and there is a way out without one. No quest needs it. The foes are from
+  *Terrors Beyond Tyr*, with figures of their own ([the judge in the tomb](obsidian-edition/PEOPLE.md#the-judge-in-the-tomb), spoilers).
+- **New**: a magic staff, **Last Word**, a gold collar worth a fortune, and a Journal quest that starts there.
+- **Dev**: for layouts, a `use` takes `again`, what every later search does once its find is made, and `talk Group` opens the talk of
+  somebody a search has just brought in.
+- **Fixed**: Tab finds the foes while the party's first member is under Domination and stands on their side (Shattered Lands).
+
 **Seven of the Isles' people answer more questions, too** (Shattered Lands, #1609, branch `claude/isles-side-talks`, issue #1580). **Changed: Grey Isles**: the guard the
 matriarch sends after her daughter's death, the relic trader, the daughter, two of the ssurrans, the Druid's son and the old gardener keep their questions
 on the list, and have more to say. The gardener's flower can be taken with a thank you and no more questions. **Dev**: every new line of these and
