@@ -48,7 +48,7 @@
     "Walked off": {"number": 194, "bit": 12},
     "Walked out": {"number": 194, "bit": 13}
   },
-  "shared": {"Arena quiet": "draj-market.json"},
+  "shared": {"Arena quiet": "draj-market.json", "Road beaten": "draj-fields.json"},
   "items": {
     "braxat-shield": {
       "base": 30015,
@@ -391,6 +391,15 @@
           "if": "Braxat out",
           "unless": ["Braxat gone", {"gone": "Braxat"}],
           "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "text": "They say you killed my braxat out on the road. I could have filled every seat for that!",
+          "if": ["Braxat gone", "Road beaten"],
+          "answers": [
+            {"text": "  What will you do now?", "next": "now-gone"},
+            {"text": "  Where's the old Announcer?", "next": "old-after"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "I filled every seat for you, and you let the braxat walk! Now I shout, and nobody comes.",
@@ -783,7 +792,7 @@
           "id": "now-gone",
           "text": "Keep calling fights! I've got two rats down there who hate each other.",
           "answers": [
-            {"text": "  Where did they go?", "next": "where"},
+            {"text": "  Where did they go?", "next": "where", "unless": "Road beaten"},
             {"text": "  Where's the old Announcer?", "next": "old-after"},
             {"text": "Goodbye."}
           ]
@@ -799,7 +808,12 @@
           "answers": [
             {"text": "  We met him there. He ran away.", "next": "ran-after", "if": {"fact": 409}},
             {"text": "  What if he comes back?", "next": "back-after"},
-            {"text": "  Where did the braxat go?", "next": "where", "if": "Braxat gone"},
+            {
+              "text": "  Where did the braxat go?",
+              "next": "where",
+              "if": "Braxat gone",
+              "unless": "Road beaten"
+            },
             {"text": "  What will you do now?", "next": "now-gone", "if": "Braxat gone"},
             {"text": "  What will you do now?", "next": "now", "unless": "Braxat gone"},
             {"text": "Goodbye."}
@@ -810,7 +824,12 @@
           "text": "Then he's halfway to Raam by now! He only liked a fight from up here.",
           "answers": [
             {"text": "  What if he comes back?", "next": "back-after"},
-            {"text": "  Where did the braxat go?", "next": "where", "if": "Braxat gone"},
+            {
+              "text": "  Where did the braxat go?",
+              "next": "where",
+              "if": "Braxat gone",
+              "unless": "Road beaten"
+            },
             {"text": "  What will you do now?", "next": "now-gone", "if": "Braxat gone"},
             {"text": "  What will you do now?", "next": "now", "unless": "Braxat gone"},
             {"text": "Goodbye."}
@@ -820,7 +839,12 @@
           "id": "back-after",
           "text": "There's nothing left for him to announce but two rats. I'd pay to hear that!",
           "answers": [
-            {"text": "  Where did the braxat go?", "next": "where", "if": "Braxat gone"},
+            {
+              "text": "  Where did the braxat go?",
+              "next": "where",
+              "if": "Braxat gone",
+              "unless": "Road beaten"
+            },
             {"text": "  What will you do now?", "next": "now-gone", "if": "Braxat gone"},
             {"text": "  What will you do now?", "next": "now", "unless": "Braxat gone"},
             {"text": "Goodbye."}

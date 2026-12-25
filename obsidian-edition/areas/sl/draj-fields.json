@@ -6,6 +6,7 @@
   "name": "Fields of Draj",
   "arrivals": [[87, 67]],
   "shared": {"Tunnel": "draj-villa.json"},
+  "flags": {"Road beaten": {"number": 222, "bit": 1}},
   "triggers": [
     {
       "rect": [83, 67, 2, 2],

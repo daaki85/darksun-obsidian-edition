@@ -17,10 +17,12 @@ OLD = 409  # (the old Announcer beaten at the oasis: he runs)
 BEARER, OTHER, PAPAN, *CROWD = LAYOUT["actors"]
 MET, HEARD, ON, OUT, GONE, BEATEN = "Met Papan", "Heard of braxat", "Games on", "Braxat out", "Braxat gone", "Braxat beaten"
 CROWDED, WALKED, DESERTED = "Crowd in", "Walked off", "Walked out"
+ROAD = "Road beaten"  # (draj-fields.json's: the two let go here were killed out there)
 COINS = {1385: 25, 1386: 50, 1387: 100}  # the game's own handfuls of coins, by what each is worth
 # Every state she can be met in: (flags, whether the two are gone from the map).
 STATES = [((), True), ((MET,), True), ((MET, HEARD), True), ((MET, HEARD, WALKED), True), ((MET, HEARD, ON, CROWDED), True),
-          ((MET, HEARD, ON, OUT, CROWDED), False), ((MET, HEARD, ON, OUT, GONE, DESERTED), True), ((MET, HEARD, ON, OUT, BEATEN, CROWDED), True),
+          ((MET, HEARD, ON, OUT, CROWDED), False), ((MET, HEARD, ON, OUT, GONE, DESERTED), True), ((MET, HEARD, ON, OUT, GONE, ROAD), True),
+          ((MET, HEARD, ON, OUT, BEATEN, CROWDED), True),
           ((MET, HEARD, ON, OUT, BEATEN, "Winners met", CROWDED), True), ((MET, HEARD, ON, OUT, BEATEN, "Winners met"), True)]
 
 
@@ -122,6 +124,11 @@ class Talk(unittest.TestCase):
             asked = "Where's the old Announcer?" in offered
             self.assertEqual(ran in offered, asked and f"fact {OLD}" in flags, sorted(flags))
             self.assertEqual(asked, not (OUT in flags and not gone), sorted(flags))  # (not with two braxat on the sand)
+
+    def test_nobody_asks_where_two_dead_braxat_went(self):
+        for flags, asked in (((MET, OUT, GONE, DESERTED), True), ((MET, OUT, GONE, ROAD), False)):
+            offered = {reply for _, _, replies in screens(PAPAN, flags, ("Braxat",)) for reply in replies or ()}
+            self.assertEqual(bool(offered & {"Where did they go?", "Where did the braxat go?"}), asked, flags)
 
     def test_the_braxats_ends(self):
         """Each road out of their talk ends in the fight or at the west door, and every menu offers the fight."""
