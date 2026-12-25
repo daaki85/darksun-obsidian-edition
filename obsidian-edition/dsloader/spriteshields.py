@@ -51,24 +51,20 @@ def _matte_shield(mat, shade, x, boss):
 
 
 def _shell(rows, before, hand, facing, scale):
-    """The braxat's shell over a shield's outline: its rim light at the upper left, the plates lapped across its width with a
-    dark seam under each, and the stump of a spike. From behind only the hollow side shows."""
+    """The braxat's shell over a shield's outline: a dark rim, light from the upper left falling off to the lower right, and one
+    lit ridge. From behind only the hollow side shows, with its seams."""
     for y, row in enumerate(rows):
         for x, c in enumerate(row):
             if c == before[y][x]:
                 continue
             u, v = (x - hand[0]) / scale, (y - hand[1]) / scale + 2
-            if c in (215, 217) and u + v < 0:
-                row[x] = 169 if facing != sp.BACK else 64
-            elif c in (18, 207):
-                row[x] = 129 if u + v < 3 else 207
+            if c in (18, 207):
+                row[x] = 207
             elif facing == sp.BACK:
                 row[x] = 128 if round(v) % 3 else 207
-            elif round(v) % 3 == 1:
-                row[x] = 128 if u < 1.5 else 129
             else:
-                row[x] = 168 if u + v < -1 else 64 if u + v < 1 else 203 if u + v < 2.5 else 205
-            if facing in (sp.FRONT, sg.SIDE_FAR) and (x, y) == (hand[0], round(hand[1] - 2 * scale)):
+                row[x] = 168 if u + v < -2 else 64 if u + v < 0 else 203 if u + v < 2 else 205 if u + v < 4 else 128
+            if facing in (sp.FRONT, sg.SIDE_FAR) and (x, y) == (hand[0] - 1, round(hand[1] - 3 * scale)):
                 row[x] = 171
 
 
