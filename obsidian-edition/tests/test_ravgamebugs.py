@@ -384,5 +384,53 @@ class FileTests(unittest.TestCase):
         self.assertEqual(gff.read_gff(out)[("SPIN", 205)], ravager.SLAY_TEXT_OLD)
 
 
+@unittest.skipIf(Uc is None or not WOTR, "needs unicorn and the sequel's files")
+class ShotFacingTests(unittest.TestCase):
+    """The picture of eight a missile in flight is drawn with (file 8FD43h: 0 up the screen, 2 right, 4 down, 6 left,
+    the odd ones between), the game's own routine and the Loader's (shot_facing)."""
+    START, END = 0x8FD43, 0x8FE6E
+
+    def facing(self, dx: int, dy: int, patched: bool) -> int:
+        with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
+            f.seek(self.START)
+            code = bytearray(f.read(self.END - self.START))
+        if patched:
+            patch = next(p for p in ravager.PATCHES if p.name == "shot_facing")
+            at = patch.offset - self.START
+            self.assertEqual(bytes(code[at:at + len(patch.original)]), patch.original)
+            code[at:at + len(patch.original)] = patch.replacement
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.mem_write(TSR * 16, bytes(code))
+        mu.reg_write(r.UC_X86_REG_SS, SS)
+        mu.reg_write(r.UC_X86_REG_SP, 0x800)
+        mu.mem_write(SS * 16 + 0x800, struct.pack("<HHhhhh", HLT, TSR, 100, 100, 100 + dx, 100 + dy))
+        mu.reg_write(r.UC_X86_REG_CS, TSR)
+        mu.emu_start(TSR * 16, TSR * 16 + HLT)
+        return mu.reg_read(r.UC_X86_REG_AX)
+
+    def test_a_missile_lies_along_its_path(self):
+        for dx, dy, way in ((0, -80, 0), (80, -80, 1), (80, 0, 2), (80, 80, 3), (0, 80, 4), (-80, 80, 5), (-80, 0, 6),
+                            (-80, -80, 7), (10, -80, 0), (80, -10, 2), (80, 10, 2), (10, 80, 4), (-10, 80, 4),
+                            (-80, 10, 6), (-80, -10, 6), (-10, -80, 0), (60, -50, 1), (-50, 60, 5)):
+            with self.subTest(dx=dx, dy=dy):
+                self.assertEqual(self.facing(dx, dy, True), way)
+
+    def test_the_game_s_own_lies_across_it(self):
+        self.assertEqual([self.facing(*way, False) for way in ((10, -80), (80, -10), (10, 80), (-80, 10))], [2, 0, 2, 4])
+
+
+class SlipBytesTests(unittest.TestCase):
+    def test_a_two_class_member_s_second_pass_asks_the_first_s_bits(self):
+        """The game's first pass over the classes asks 4 >> n (6C387h); the second asked 1 << n."""
+        patches = {p.name: p for p in ravager.PATCHES}
+        self.assertEqual(patches["two_class_level_bit"].replacement, bytes.fromhex("ba0400"))  # mov dx,4
+        self.assertEqual(patches["two_class_level_shift"].replacement, bytes.fromhex("d3fa"))  # sar dx,cl
+
+    def test_split_widens_no_room_with_its_sign(self):
+        patches = {p.name: p for p in ravager.PATCHES}
+        self.assertEqual(patches["split_no_room"].replacement, bytes.fromhex("9890"))  # cbw / nop
+
+
 if __name__ == "__main__":
     unittest.main()

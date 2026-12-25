@@ -63,6 +63,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Three bugs of Wake of the Ravager's own** (Wake of the Ravager, #1630, branch `claude/wake-shots-and-slips`, ElWardoLoco's finds)
+
+- **Fixed: the game**: an arrow or bolt in flight lies along its path. The routine that picks its picture divided the wrong way round, so a
+  shot nearly straight up the screen showed the arrow lying left to right (`shot_facing`).
+- **Fixed: the game**: a new half-elf druid and preserver starts at 7/6, not as a 6th-level druid with a 7th's experience and a 1st level
+  in no class (`two_class_level_bit`, `two_class_level_shift`).
+- **Fixed: the game**: SPLIT with a full backpack is refused; it drew a cell from outside its table (`split_no_room`). Loader patches only:
+  the helpers and Recompiled's entry lists are unchanged. **Dev**: `test_ravgamebugs.py`.
+
 **Seven area editor fixes, and the skimmer's hours after a load** (#1632, branch `claude/editor-clicks-and-ride`, found by Codex)
 
 - **Fixed: the area editor** (both games): Escape while a doorway's box is dragged drops the box, and letting go of the button no longer sets the
