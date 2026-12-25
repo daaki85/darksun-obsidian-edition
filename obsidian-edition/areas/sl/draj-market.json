@@ -6025,7 +6025,7 @@
         },
         {
           "text": "Look, the runners! Come and stand by the yellow vat. You'll match.",
-          "if": ["Walked out"],
+          "if": "Walked out",
           "unless": "Dyer mocked",
           "actions": [{"set": "Dyer mocked"}],
           "answers": [
@@ -7536,7 +7536,7 @@
         },
         {
           "text": "I bought eggs from Papan for years. None of them ever ran like you did!",
-          "if": ["Walked out"],
+          "if": "Walked out",
           "unless": "Potter mocked",
           "actions": [{"set": "Potter mocked"}],
           "answers": [
