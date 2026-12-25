@@ -64,8 +64,12 @@ class WorldMap(pagescreen.Pages):
 
     def looks(self, button, pixels):
         """A place's name lights up as a button's letters do."""
-        names = pixels.replace(bytes(worldmapart.INK), bytes(buttonlook.YELLOW))
-        return (names, names) if button.target >= pagescreen.ASK and names != pixels else super().looks(button, pixels)
+        number = button.target - pagescreen.ASK
+        if not 0 <= number < GO:
+            return super().looks(button, pixels)
+        chosen = self.choice and self._names()[number] == self.choice.place
+        names = pixels.replace(bytes(worldmapart.CHOSEN if chosen else worldmapart.INK), bytes(buttonlook.YELLOW))
+        return names, names
 
     def _names(self):
         return list(worldmap.RAVAGER if self.sequel else worldmap.SL)

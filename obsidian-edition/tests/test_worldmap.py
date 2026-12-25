@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from dsloader import art as gameart, calendarboard, pagescreen, smallfont, worldmap, worldmapart as art, worldmapscreen
+from dsloader import art as gameart, buttonlook, calendarboard, pagescreen, smallfont, worldmap, worldmapart as art, worldmapscreen
 
 SHEETS = {"draj": worldmap.SL, "tablelands": {}, "wake": worldmap.RAVAGER}
 
@@ -145,6 +145,15 @@ class Pages(unittest.TestCase):
             self.assertEqual(show.call_args.args[:2], (log, "The World Map"))
             self.assertEqual(show.call_args.args[2]("folder", True).travels, of_game.return_value)
             of_game.assert_called_once_with("folder", 10, False, True, log.game)
+
+    def test_a_place_lights_up(self):
+        seen = worldmap.travels({7, 8, 10}, 10, False)
+        pages = worldmapscreen.WorldMap("", True, False, seen, print)
+        train = pages._names().index("Wagon Train")
+        button = pagescreen.Button(0, 0, 1, 1, pagescreen.ASK + train, None)
+        ink, chosen, lit = (bytes(c) for c in (art.INK, art.CHOSEN, buttonlook.YELLOW))
+        self.assertEqual(pages.looks(button, ink + chosen), (lit + chosen,) * 2)
+        self.assertEqual(pages.ask(train).looks(button, ink + chosen), (ink + lit,) * 2)
 
     def test_installed_boards(self):
         for sequel, var in enumerate(("DSUN_SL", "DSUN_WOTR")):
