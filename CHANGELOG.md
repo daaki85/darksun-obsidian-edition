@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**A bigger game menu, with a name beside every button** (both games, branch `claude/big-game-menu`)
+
+- **New**: Tab's menu has three columns, PARTY, WORLD and GAME, and the names can be clicked too. New buttons: Journal,
+  Calendar (in a fight as well), Log, World map and Keys, a page of the keys (`menuwindow.py`, `keysscreen.py`,
+  `gamepatch.big_menu`).
+- **Docs**: Q opens the END MOVE menu in both games and the arrow keys walk the leader; the page of the game's keys had
+  the turn ended and the view moved.
+
 **A world map** (both games, branch `claude/world-map`; opened from the new game menu)
 
 - **New**: the land seen from above, with every place the party has been to, its name, the roads and a blue arrow for the

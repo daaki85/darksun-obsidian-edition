@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import calendarboard, dicelog, journal, journalboard as board, journalscreen as screen, quests, speakers
+from dsloader import calendarboard, dicelog, journal, journalboard as board, journalscreen, pagescreen as screen, quests, speakers
 from dsloader.journal import CHOSEN, REWARD, TALK
 
 DAY = 86400
@@ -113,7 +113,7 @@ class PageTests(unittest.TestCase):
         for i, (left, top, right, bottom, target, key) in enumerate(buttons):
             self.assertTrue(0 <= left <= right < w and 0 <= top <= bottom < h)
             self.assertTrue(target == screen.CLOSE or target >= screen.ASK)
-            self.assertIn(key, range(6))
+            self.assertIn(key, pagescreen.KEYS)
             for l, t, r, b, *_ in buttons[:i]:
                 self.assertTrue(right < l or r < left or bottom < t or b < top, "two buttons on one spot")
         self.assertEqual(sum(b[4] == screen.CLOSE for b in buttons), 1)
@@ -142,14 +142,14 @@ class PageTests(unittest.TestCase):
         for view in self.views(Log([entry(LONG, 0, 1), entry("Go.", 9000, 2)]), screen.TALKS):
             self.assertIn("Go.", self.texts(view))
             view = self.press(view, screen.LEFT)
-            self.assertEqual(view.page_shown, view.count - 1)  # (back to the end of the talk before)
-            self.assertGreater(view.count, 1)
+            self.assertEqual(view.page_shown, view.length - 1)  # (back to the end of the talk before)
+            self.assertGreater(view.length, 1)
             while view.page_shown:
                 view = self.press(view, screen.LEFT)
             self.assertIsNone(self.press(view, screen.LEFT))
             words = []
-            for n in range(view.count):
-                self.assertIn(f"Page {n + 1}/{view.count}", self.texts(view))
+            for n in range(view.length):
+                self.assertIn(f"Page {n + 1}/{view.length}", self.texts(view))
                 words += self.body(view).split()
                 view = self.press(view, screen.RIGHT)
             self.assertIn("Go.", self.texts(view))
@@ -215,7 +215,7 @@ class PageTests(unittest.TestCase):
                 for view in self.views(log, tab):
                     self.check(view)
                     self.assertEqual(self.body(view), words[tab])
-                    self.assertEqual(sorted(b[5] for b in view.buttons()), [0, 0, screen.HOME])
+                    self.assertEqual([b[5] for b in view.buttons() if b[5]], [screen.HOME])
 
     def test_faces(self):
         for view in self.views(Log([entry("Hey.", 0, 1003), entry("You wake.", 9000, 0)]), screen.TALKS):
@@ -229,7 +229,7 @@ class PageTests(unittest.TestCase):
         for view in self.views(Log(held(9), state=MANY), screen.TALKS):
             w, h = calendarboard.SIZES[view.wide]
             self.assertEqual(len(view.page(0)), w * h * 3)
-            self.assertEqual(view.pages, 1)
+            self.assertEqual(view.count, 1)
             self.assertEqual(view.page(0), view.page(0))
 
     def test_thousands_of_entries(self):

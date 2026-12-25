@@ -15,12 +15,13 @@ import struct
 from functools import lru_cache
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import art, journal, journalboard as board, quests, speakers, tyrcalendar
+from . import art, journal, journalboard as board, pagescreen, quests, speakers, tyrcalendar
 from .files import find_file
 from .journalboard import DARK, GOLD, INK, SHADE, SHADOW, SMALL
+from .pagescreen import ASK, CLOSE, Button
 
-CLOSE, ASK = 0xFFFF, 0x8000  # a button's target: the screen closed, or ASK + n (else a page's number)
-LEFT, RIGHT, HOME, UP, DOWN = 1, 2, 3, 4, 5  # a button's key (0: none)
+TITLE = "The Journal"
+LEFT, RIGHT, HOME, UP, DOWN = pagescreen.KEYS[1:]
 QUESTS, TALKS = 0, 1
 TABS = ("QUESTS", "TALKS")
 LAST = -1  # (Spot.page: the last page, for PREV into the item before)
@@ -340,17 +341,15 @@ class Book:
 
 # ---- what is shown ------------------------------------------------------------------
 
-class View:
+class View(pagescreen.Pages):
     """One picture of the Journal and its buttons: TAB's list and page at its of SPOTS, one Spot a tab."""
-
-    pages = 1
 
     def __init__(self, book: Book, tab: int, spots: Tuple[Spot, Spot]):
         self.book, self.tab, self.spots = book, tab, spots
         items = book.items[tab]
         spot = spots[tab]
-        self.count = len(book.pages(tab, spot.item)) if items else 1
-        self.page_shown = self.count - 1 if spot.page == LAST else min(spot.page, self.count - 1)
+        self.length = len(book.pages(tab, spot.item)) if items else 1
+        self.page_shown = self.length - 1 if spot.page == LAST else min(spot.page, self.length - 1)
         self.rows, self.end = book.window(tab, spot.first) if items else ([], 0)
         self._asks: List[Tuple[int, Tuple[Spot, Spot]]] = []
         self._buttons = self._made()
@@ -369,38 +368,38 @@ class View:
     def _turned(self, step: int) -> Optional[Spot]:
         """The page before or after this one, on into the next item; None past the last."""
         spot, count = self.spots[self.tab], len(self.book.items[self.tab])
-        if 0 <= self.page_shown + step < self.count:
+        if 0 <= self.page_shown + step < self.length:
             return self.book.spot(self.tab, spot.item, self.page_shown + step, spot.first)
         if not 0 <= spot.item + step < count:
             return None
         return self.book.spot(self.tab, spot.item + step, LAST if step < 0 else 0, spot.first)
 
-    def _made(self) -> List[Tuple[int, int, int, int, int, int]]:
+    def _made(self) -> List[Button]:
         book, tab, spot, layout = self.book, self.tab, self.spots[self.tab], self.book.layout
         out = []
         for i, rect in enumerate(layout.tabs):  # (the one shown: back to how it opens)
-            out.append((*rect, self._to(book.start(i), i) if i == tab else self._to(self.spots[i], i), HOME if i == tab else 0))
+            out.append(Button(*rect, self._to(book.start(i), i) if i == tab else self._to(self.spots[i], i), HOME if i == tab else None))
         self.turns = tuple(self._turned(step) for step in (-1, 1))
         for rect, turned, key in zip(layout.foot, self.turns, (LEFT, RIGHT)):
             if turned:
-                out.append((*rect, self._to(turned), key))
-        out.append((*layout.foot[2], CLOSE, 0))
+                out.append(Button(*rect, self._to(turned), key))
+        out.append(Button(*layout.foot[2], CLOSE))
         up, down = (spot.first <= spot.item + step < self.end for step in (-1, 1))
         for n, row in enumerate(self.rows):
             left, right = layout.list.x - 3, layout.list.x + layout.list.width + 2
             rect = left, row.y - 1, right, row.y + LINE * len(row.lines) + 1
             if row.item == MORE:
                 if n == 0:
-                    first, key = book.ending(tab, spot.first), 0 if up else UP
+                    first, key = book.ending(tab, spot.first), None if up else UP
                 else:
-                    first, key = min(self.end, book.ending(tab, len(book.items[tab]))), 0 if down else DOWN
-                out.append((*rect, self._to(spot._replace(first=first)), key))
+                    first, key = min(self.end, book.ending(tab, len(book.items[tab]))), None if down else DOWN
+                out.append(Button(*rect, self._to(spot._replace(first=first)), key))
             elif row.item >= 0 and row.item != spot.item:
                 key = {spot.item - 1: UP, spot.item + 1: DOWN}.get(row.item, 0)
-                out.append((*rect, self._to(book.spot(tab, row.item, 0, spot.first)), key))
+                out.append(Button(*rect, self._to(book.spot(tab, row.item, 0, spot.first)), key))
         return out
 
-    def buttons(self, i: int = 0) -> List[Tuple[int, int, int, int, int, int]]:
+    def buttons(self, i: int = 0) -> List[Button]:
         return list(self._buttons)
 
     def ask(self, n: int) -> "View":
@@ -412,7 +411,7 @@ class View:
         book, tab, spot, layout = self.book, self.tab, self.spots[self.tab], self.book.layout
         items = book.items[tab]
         out: list = [("tab", rect, label, i == tab) for i, (rect, label) in enumerate(zip(layout.tabs, TABS))]
-        label = f"Page {self.page_shown + 1}/{self.count}"
+        label = f"Page {self.page_shown + 1}/{self.length}"
         right, top = layout.counter
         out.append(("left", right - board.width_of(label, book.font), top, label, GOLD, None, board.STONE_SHADOW))
         out += [("stone", rect, label, on) for rect, label, on in
@@ -442,7 +441,7 @@ class View:
         """The picture: RGB, 3 bytes a pixel, 320 by 200 or 480 by 270."""
         drawn = board.Board(self.book.folder, self.wide)
         drawn.draw(self.marks())
-        return drawn.rgb()
+        return drawn.data()
 
 
 def make(log, folder: str, wide: bool) -> View:
@@ -450,3 +449,7 @@ def make(log, folder: str, wide: bool) -> View:
     that game's own, for the board, the font and the faces. WIDE: 480 by 270, else 320 by 200."""
     book = Book(log, folder, wide)
     return View(book, QUESTS, (book.start(QUESTS), book.start(TALKS)))
+
+
+def show(log):
+    return pagescreen.show(log, TITLE, lambda folder, wide: make(log, folder, wide))

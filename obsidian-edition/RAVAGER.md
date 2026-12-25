@@ -404,6 +404,7 @@ has it, and what differs there. "—" means it is as in Shattered Lands.
 | [No manual check](FEATURES.md#no-manual-check) | yes | the sequel's own check is gone too |
 | [Preservers' first spells](FEATURES.md#preservers-first-spells), [psionic powers at creation](FEATURES.md#psionic-powers-at-creation) | yes | in place of the sequel's own grants ([above](#the-mod-in-the-sequel)) |
 | [Psionic defence modes](FEATURES.md#psionic-defence-modes) | yes | — |
+| [The game menu](FEATURES.md#the-game-menu) | yes | — |
 | [Looting a body: T and Shift+T](FEATURES.md#looting-a-body-t-and-shiftt) | yes | a body's window opens with the eye (right-click twice); without the Loader T is the game's key and leaves the window open |
 | [Selling plain gear: S](FEATURES.md#selling-plain-gear-s) | yes | with the sequel's own sell box (TAKE IT, LEAVE IT), the shop kept open; without the Loader S is the game's key |
 | [M, U and I](FEATURES.md#m-u-and-i-open-a-screen-close-it-again) | yes | M is the sequel's own overhead map; O does nothing on the map there too |

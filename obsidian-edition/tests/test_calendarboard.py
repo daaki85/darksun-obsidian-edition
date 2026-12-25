@@ -104,6 +104,7 @@ class CalendarTests(unittest.TestCase):
         log.game.in_combat.return_value = False
         log._lines.return_value = []
         log._panel.calendar_requested = True
+        log._open_page = lambda pages: dicelog.DiceLog._open_page(log, pages)
         log._open_calendar = lambda: dicelog.DiceLog._open_calendar(log)
         log._menu_click.return_value = []
         with patch.dict(sys.modules, {"tkinter": None}), patch.object(pagescreen.freeze, "is_recompiled", return_value=False), \

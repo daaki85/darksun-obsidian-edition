@@ -1805,8 +1805,12 @@ class DiceLog:
 
     def _open_calendar(self) -> List[str]:
         from . import calendarscreen
+        return self._open_page(calendarscreen)
+
+    def _open_page(self, screen) -> List[str]:
+        """SCREEN's pages opened over the game, and what there is to say of it."""
         try:
-            notice = calendarscreen.show(self)
+            notice = screen.show(self)
         except Exception as e:
             return self._error_once(e)
         if not notice:
@@ -1832,9 +1836,10 @@ class DiceLog:
         self.guest.write(word, gamepatch.MENU_FATAL)
         if button == menuwindow.LOG:
             self._panel.open = not self._panel.open
-        elif button == menuwindow.CALENDAR:  # (in a fight too: the game stands still meanwhile)
-            return self._open_calendar()
-        return []
+            return []
+        from . import calendarscreen, journalscreen, keysscreen, worldmapscreen
+        return self._open_page({menuwindow.JOURNAL: journalscreen, menuwindow.CALENDAR: calendarscreen,
+                                menuwindow.WORLD_MAP: worldmapscreen, menuwindow.KEYS: keysscreen}[button])
 
     def _lines(self, show_all: bool, now: Optional[float]) -> List[str]:
         now = time.monotonic() if now is None else now

@@ -106,13 +106,11 @@ def halved(pixels: art.Pixels) -> art.Pixels:
     return out
 
 
-class Board(calendar.Board):
+class Board(calendar.Sheet):
     """A page of the Journal. Its marks: left, rule, strip, tick, spot, face, tab, stone (draw)."""
 
     def __init__(self, folder, wide):
-        rows, self.font = calendar.background(folder, wide, LAYOUTS[wide].sheets)
-        self.rows = [row[:] for row in rows]
-        self.wide = wide
+        super().__init__(*calendar.background(folder, wide, LAYOUTS[wide].sheets))
 
     def draw(self, marks) -> None:
         for name, *what in marks:
@@ -165,6 +163,3 @@ class Board(calendar.Board):
         else:
             self.button(*rect, "")
             self.text((rect[0] + rect[2]) // 2, rect[1] + 4, label, DIM, STONE_SHADOW)
-
-    def rgb(self) -> bytes:
-        return bytes(channel for row in self.rows for pixel in row for channel in pixel)
