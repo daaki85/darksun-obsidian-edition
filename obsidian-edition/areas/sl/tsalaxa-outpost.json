@@ -5652,10 +5652,7 @@
         {
           "id": "talks",
           "text": "Through the wall, when Mother's asleep. He asks if you're back yet. I always say you'll be here tomorrow.",
-          "answers": [
-            {"text": "We have it here. Goodbye.", "if": {"has": {"item": "cure"}}},
-            {"text": "Not yet. Goodbye.", "unless": {"has": {"item": "cure"}}}
-          ]
+          "answers": [{"text": "We have it here. Goodbye.", "if": {"has": {"item": "cure"}}}, {"text": "Goodbye."}]
         },
         {
           "id": "word",

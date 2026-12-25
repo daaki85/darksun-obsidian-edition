@@ -90,6 +90,14 @@ class SidePeople(unittest.TestCase):
                         self.assertEqual(len(replies), len(set(replies)), replies)
                         self.assertTrue(replies and replies[-1].endswith("Goodbye."), replies)
 
+    def test_a_reply_that_always_shows(self):
+        """Where every reply has a condition, the game's menu gets a Goodbye of the Loader's own under the talk's."""
+        for key, talk in self.talks.items():
+            for line in talk:
+                if "answers" in line:
+                    with self.subTest(key=key, line=line["text"]):
+                        self.assertTrue([a for a in line["answers"] if not a.keys() & {"if", "unless"}], line["answers"])
+
     def test_every_line_is_said_somewhere(self):
         for key, talk in self.talks.items():
             said = {id(line) for _, line, _ in screens(talk, TALKS[key])}
