@@ -95,6 +95,9 @@ the man in mail (1484 / 1485), with a new portrait and a new picture for Last Wo
   He holds the staff in his left hand now, front and back, with the arm behind the robe, and the back of his head is plain cloth (its gold band
   and dark dots looked like a face). All 26 pictures again on the screen (`figfilm.py check` stops at the first grab
   past 98.5 percent, so 99 there is no fault).
+- **After a last lookover**, by three readers who had not seen the drawing: the guards' arms and leggings shared one gray and melted together in the blows
+  (gray arms, dark breeches and brown boots now), the eyes of both hardly showed (they glow now), and both had weak pictures for hit and fallen (drawn new).
+  All 26 pictures of both on the screen again, and one more fight won: 4 rounds, 9 kills, 128 damage taken, nobody dead.
 - **By eye**, enlarged: no stray pixel, no jump between two pictures, the staff in the hand in each one, and the portrait right in the talk's box.
   A guard was solid black for an instant as his turn began, as the game's own foes are.
 - **Not played**: the new pictures in Wake of the Ravager, which has no judge. Its colors were only looked at on sheets (the staff and the collar can cross).

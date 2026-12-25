@@ -195,11 +195,15 @@ moldy green that goes to brown rot at the hem, with a wrapped head, a thin gold 
 collar. His staff lies where `npcgear` lays the quarterstaff (980's), in old wood with a gold head and a green stone, but his hand is drawn
 for it in every frame. From the front the shaft stands before the sleeve and the palm, and the thumb and fingers cross it. **From behind he
 is the other way round**: the staff stays in his left hand, at the picture's left. The forearm goes away from us, so the robe hides the arm, and
-only the back of a small hand in the shade lies over the shaft. The head is linen wound at a slant with a loose end at the nape, with no gold
+only the back of a small hand in the shade lies over the shaft. The head is the same pale linen as in front, wound at a slant with a loose end at the nape, with no gold
 band and no dark dots, or the back of it looks like a face. The game's men change hands when they turn their backs,
 so his three blows to the north are theirs turned round, with the light put back to the upper left. West is always the east turned round.
-The guard is the man in mail with his mail gone to bronze and verdigris, a bronze cap over a skull, and gray arms and legs. He has no
-weapon, as he fights with his fists. The eyes are a dim green (189, 190) in the brow's shadow, not bright dots. Colors 30, 31, 52, 216 and 217 are left
+The guard is the man in mail with his mail gone to bronze and verdigris, a bronze cap over a skull (the same dome and rim from behind, over a
+neck guard), gray arms, the game's dark teal breeches and brown boots. Arms and legs must not share a color, or they melt together where
+they cross in the blows. The green is always on his right shoulder, so it changes the picture's side when he turns. He has no
+weapon, as he fights with his fists. Hit and fallen (combat pictures 9 and 10) are the game's man in a blue shirt (2062, pictures 12 and 13) for the
+guard, and for the judge his own standing picture, thrown back with the staff out of his hand, and turned round on the floor with the staff beside him.
+The eyes of both glow (193). Colors 30, 31, 52, 216 and 217 are left
 out, as midnight turns them bright blue. The portrait takes its bones and its light from the game's two skulls (portraits 72 and 73).
 The records are Shattered Lands' 114 and 266 and Wake's 432, and neither has pictures in `wr`: Wake
 takes these.
