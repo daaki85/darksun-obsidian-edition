@@ -64,6 +64,13 @@ Releases, newest first (2.20.0 and older in the archive):
 - **Fixed**: with the combat log shown, the window F9 opens had the log over PAGE 3, PAGE 4 and QUICK. The log now goes before the
   window opens and is back once it is shut (`QuickSave.load_up`). Wake of the Ravager was right already, and F5 opens no window.
 
+**The judge and the court's guards drawn again** (Shattered Lands, branch `claude/judge-art-second-pass`)
+
+- **Changed**: the judge walks and strikes as the game's own robed man does, and his staff swings with him, in front of his hand with the
+  fingers closed around it. From behind he holds it in the same hand as from the front. The guards have gray arms, dark breeches and boots
+  that stand out from their bronze, and a skull's face. The eyes of all nine glow green, and being hit and falling dead are drawn new.
+  The judge's portrait and Last Word's picture are new too (`art/grey-isles/README.md`).
+
 **An optional fight in the cursed ruins' tomb** (Shattered Lands, branch `claude/ruins-meorty`)
 
 - **New**: the tomb that holds the helm for the Druid's quest can be searched again. There is a warning on the lid, a question before anything is

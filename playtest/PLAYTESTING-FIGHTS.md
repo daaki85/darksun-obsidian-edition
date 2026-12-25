@@ -328,6 +328,9 @@ straight below (the attacks to the front and the back). [What a map thing's reco
 hurt or fallen](logs/2026-12-22-figures-on-film.md) In Wake, end the last DOSBox by its pid before `ravload.sh`
 starts another: its window stays on top at the same place, and the film shows the old game.
 The hit and the fallen picture (24, 25) never come up by themselves: `figfilm.py --fallen record DIR 20` asks for them.
+In Shattered Lands one copy is enough: in the party's turn `figfilm.py --every record DIR 28` asks the first foe of each name for
+every stance, walk and swing, the hit and the fall, and all 26 come up. Click the last box of a talk away first (`click.py 160 30`):
+a fight that a talk starts waits for that click, and the film shows nothing but the box.
 
 Place them in the layout, never by writing their places in memory: Wake goes on drawing a foe moved so at its old square
 until it acts, and in the film it seems to vanish. A walk toward and away wants a passage three squares wide: Draj's pyramid has one at
