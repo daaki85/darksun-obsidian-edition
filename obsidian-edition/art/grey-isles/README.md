@@ -177,6 +177,16 @@ the shade, and the heads are drawn by hand. From the front the head is low and t
 quieter than the face, so its length shows as the game's own long beasts' does (30 pixels high, 58 long). In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
 Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36; `islesrules.JAGUAR`).
 
+`braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88): a hunched beast that walks upright
+under a shell of lumpy, overlapping plates (olive and brown, with grey ones among them, worn to bone at the lower edge), its
+hide red-brown and folded like leather, paler on throat and belly. The body is made of rounded parts, posed for each frame,
+lit from the upper left and brought down to short lists of the game's own colours, set once from the three standing views and
+the same in every frame. The heads are drawn by hand, with five horn knobs and eyes kept as two dull ambers in black sockets.
+The spiked club is one shape, turned whole, with the fingers closed round the grip on the side you see. Standing it is 52 or
+53 pixels high and 49 to 52 wide with the club; no frame passes 62 by 63. Fallen, it lies face down with the shell up and the
+club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
+(`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
+
 `meorty` and `court-guard` are the dead of the ruins' court, drawn by Claude (2026-12-25), with the judge's portrait
 (`meorty/talk.png`). The judge wears a long robe of moldy green that goes to brown rot in the folds and at the hem, a wrapped head, a
 gold collar and a wooden staff. The guard has an old bronze cap, what is left of a breastplate and shoulder piece, and a tunic in
@@ -247,6 +257,14 @@ The silt is `silt`, `silt-edge` and `silt-plain`, placed by the names in `islesa
 north of the craft).
 
 At rest it is the `skimmer-parked-` pieces, in colours every map has, with `skimmer-plank` for a board to the shore.
+
+## Papan in the arena's box
+
+Shattered Lands only. The game's picture of the box (object 1203 of area 42, picture 1860, 64 by 63, one frame) is the balcony, a
+dragon's head and the old Announcer in one. `papan-box` is Draj's new announcer alone, 24 by 30, laid over him: place it 15 pixels
+east and one south of 1203, on a map made from area 42. She covers him to the pixel, is cut by the rim where he is and
+comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
+color only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
 
 ## Landscape additions
 

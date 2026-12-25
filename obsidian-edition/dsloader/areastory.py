@@ -349,11 +349,22 @@ def container(stock, objects, n, look, ref):
     return chest, look if look is not None and not rav else None if name == 9999 else name
 
 
+def speaking(actor):
+    """Whether ACTOR is a picture that talks: somebody painted in a place nobody walks (Papan in the arena's box)."""
+    return "talk" in actor and "mood" not in actor
+
+
 def clone(stock, objects, actor, original, number, custom=False, foe=False, look=None):
     """A private object for this placement, even if the same picture occurs elsewhere. LOOK: the
     name number SL's Look box shows for searched or switched scenery (islesart.LOOKS), or either
     game's for a container (container)."""
     rav = stock.game == "wotr"
+    if speaking(actor):
+        if rav or actor.keys() - {"at", "group", "face", "talk", "attacked"} or ("RDFF", original) in objects:
+            raise ValueError("Only a plain picture in Shattered Lands can talk without a mood")
+        look_at = objects["OJFF", original]
+        return {("OJFF", number): struct.pack("<H", struct.unpack_from("<H", look_at)[0] | 0x10) + look_at[2:],
+                ("RDFF", number): dataitems.renumbered(objects["RDFF", ANNOUNCER], number)}
     mode = next((k for k in ("use", "switch", "water", "door", "rest") if k in actor), None)
     if mode:
         if actor.keys() - {"at", mode}:
@@ -479,6 +490,8 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
     return {("OJFF", number): objects["OJFF", original], ("RDFF", number): result}
 
 
+# SL's old Announcer in his box over the arena (area 42): the one talker of the game's that is a picture, not a creature.
+ANNOUNCER = 1203
 # A message of an award, which sounds the fanfare: "The party gains 3,000 experience points!"
 AWARD = re.compile(r"\bgains? [\d,]+ experience")
 
@@ -907,6 +920,7 @@ class Story:
         self.taken = taken or {}
         self.editing = not getattr(imports, "installing", False)
         self.figures = {}
+        self.things = set()  # (the pictures that talk)
         self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
         self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
@@ -1249,11 +1263,6 @@ class Story:
             raise ValueError(f"Unknown group {name}")
         return self.groups[name]
 
-    def talker(self, name):
-        """The one creature of the group NAME, once its talk is built, or None."""
-        group = self.groups.get(name, [])
-        return group[0] if len(group) == 1 and group[0] in self.talks else None
-
     def offer(self, script, value, actor, node):
         """A bargain in a talk: everything it gives, and then its actions (what the party hands over, the flags),
         or, when the speaker's pack can't hold it all, none of it, and its else. Kalkin took his letter from a full pack
@@ -1546,9 +1555,19 @@ class Story:
                 script.page()
             elif key == "talk" and value is True and actor in self.talks:
                 command(script, 0x14, 1, self.talks[actor])
-            elif key == "talk" and isinstance(value, str) and "rect" not in node and self.talker(value):
-                # Somebody a search has just brought here speaks first (the judge in the ruins' tomb).
-                command(script, 0x14, 1, self.talks[self.talker(value)])
+            elif key == "talk" and isinstance(value, str):
+                # Somebody else's talk (a search, a trigger or a stock line that ends in it): the first of the group who has one.
+                speaker = next((obj for obj in self.members_of(value) if obj in self.talks), None)
+                if speaker is None:
+                    raise ValueError(f"Nobody in {value} has a talk yet. Place them before whoever begins it.")
+                command(script, 0x14, 1, self.talks[speaker])
+            elif key == "anew":
+                # One of the game's own things on this map stands as the map first had it, whatever was done to it
+                # since: the save keeps the frame 22h 5 left it in, and nothing tells which that is.
+                from . import areahooks
+                (x, y, *_), = areahooks.standing(self, self.layout["area"], areas.number(value, 1, 32767))
+                command(script, 0x5E, -value, OFF_MAP, 99, 99, 0)
+                command(script, 0x25, -value, 1, x//areas.SQ, y//areas.SQ, 6, 0)
             elif key == "shop" and value is True and actor in self.shops:
                 command(script, 0x24, kalzith.SPEAKER)
             elif key == "voice":
@@ -2039,6 +2058,8 @@ class Story:
         self.talk_face = self.speaker_face(actor, obj)
         if killed:
             script.when(self.fallen(), killed, attacked)
+        elif attacked and speaking(actor):  # (a picture has no health)
+            attacked()
         elif attacked:
             script.when(self.fallen("<="), attacked)
         self.talk_face = None
@@ -2092,7 +2113,7 @@ class Story:
 
             def say():
                 command(part, 0x16, 0, ("var", 2, 3))
-                if node.get("text") or actor["mood"] != "merchant":  # (a merchant's line may only open the shop)
+                if node.get("text") or actor.get("mood") != "merchant":  # (a merchant's line may only open the shop)
                     part.say(words(node.get("text", "")))
                 if node.get("text") and not node.get("answers"):
                     # Last words wait for a click before anything is done: a fight, someone going,
@@ -2221,6 +2242,7 @@ class Story:
                        if a.get("group") in names and not every)):
             raise ValueError("Use a separate visit flag and a hostile group of new figures")
         self.ambushes.update(group)
+        things = self.things.intersection(group)
         pack, more = encounter.get("pack"), encounter.get("more", {})
         if more and not pack:
             raise ValueError("Only a pack brings more with it")
@@ -2265,7 +2287,11 @@ class Story:
             if not repeat and not every:
                 self.actions(script, {"actions": [{"set": state}]})
             for obj in group:
-                if every:
+                if obj in things:
+                    # The distance test sees creatures alone, so a thing is taken off and set down again each visit.
+                    command(script, 0x5e, -obj, OFF_MAP, 99, 99, 0)
+                    place(script, obj, orders)
+                elif every:
                     # One left alive on the last visit still stands here (played, 2026-12-22: a
                     # second trader each visit), so only those gone are placed again.
                     script.when(("expr", absent([obj])), lambda obj=obj: place(script, obj, orders))
@@ -2439,7 +2465,7 @@ class Story:
                         "sight attacked caught killed light spells arrive")
             light = arealights.check(actor)
             spells = areacasts.check(actor)
-            if actor.keys() & set(EVENTS) and "mood" not in actor:
+            if actor.keys() & set(EVENTS) - ({"attacked"} if speaking(actor) else set()) and "mood" not in actor:
                 raise ValueError("Only a creature sees the party or is attacked")
             if "arrive" in actor and (rav or actor.get("mood") in (None, "hostile")):
                 raise ValueError("Only a peaceful creature in Shattered Lands walks as the party arrives")
@@ -2474,8 +2500,10 @@ class Story:
                 self.toggles.add(obj)
             if isinstance(ref, dict) and ref.get("art", "").split("/")[-1] in isles.FIGURES:
                 self.figures[obj] = (ref, x//areas.SQ, y//areas.SQ)
-            if "mood" in actor:
+            if "mood" in actor or speaking(actor):
                 self.squares[obj] = x//areas.SQ, y//areas.SQ
+            if speaking(actor):
+                self.things.add(obj)
             if light and self.imports:
                 self.imports.lights[obj] = light
             if "unmasked" in actor:
@@ -2588,7 +2616,7 @@ class Story:
                 flags |= draw
             entries[i] = (*entry[:3], flags, signed)
             if "group" in actor:
-                if "mood" not in actor or actor["group"] == "self":
+                if "mood" not in actor and not speaking(actor) or actor["group"] == "self":
                     raise ValueError("Use a group name for creatures only")
                 self.groups.setdefault(words(actor["group"], 40), []).append(obj)
             for mode in ("use", "door", "switch", "water"):
@@ -2596,7 +2624,7 @@ class Story:
                     target = obj-1 if mode == "door" and not obj % 2 else obj
                     self.scenery.setdefault((x//areas.SQ, y//areas.SQ), []).append((target, mode))
                     uses.append((actor[mode], obj, x, y, mode, stock_id))
-            if actor.get("mood") in ("talk", "hostile", "merchant"):
+            if actor.get("mood") in ("talk", "hostile", "merchant") or speaking(actor):
                 routines.append((actor, obj))
             if actor.keys() & set(EVENTS):
                 events.append((actor, obj))
@@ -2615,23 +2643,23 @@ class Story:
             self.use(node, obj, x, y, mode, stock_id if anchors[x, y] > 1 else None)
 
         # A search that opens somebody's talk is built after the talks.
-        speaking = [use for use in uses if opens_talk(use[0])]
+        openers = [use for use in uses if opens_talk(use[0])]
         for use in uses:
-            if use not in speaking:
+            if use not in openers:
                 search(*use)
         for encounter in encounters(self.layout):
             self.encounter(encounter, actors)
         for actor, obj in routines:
             if "shop" in actor:
                 self.shops.add(obj)
-            if actor["mood"] == "merchant" and "talk" not in actor:
+            if actor.get("mood") == "merchant" and "talk" not in actor:
                 script = kalzith._Script()
                 face = self.speaker_face(actor, obj)
                 if face is not None:
                     command(script, 0x54, face)  # (the shop shows the last face that spoke, whoever's it was)
                 command(script, 0x24, kalzith.SPEAKER)
                 self.register(script, 0x6e, -obj)
-            elif actor["mood"] in ("talk", "merchant"):
+            elif "talk" in actor:
                 self.talk(actor, obj)
                 self.talk_face = None
             elif obj in self.packs:
@@ -2643,7 +2671,7 @@ class Story:
                 script = kalzith._Script()
                 self.actions(script, {"actions": [{"fight": actor.get("group", "self")}]}, obj)
                 self.register(script, 0x1b, -obj, 5)
-        for use in speaking:
+        for use in openers:
             search(*use)
         for trigger in self.layout.get("triggers", []):
             keys(trigger, "rect if unless actions missable")  # (missable: for Check area alone)

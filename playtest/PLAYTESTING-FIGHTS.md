@@ -166,6 +166,13 @@ Part of the [playtest guide](PLAYTESTING.md)'s [recipes](PLAYTESTING.md#recipes)
   shot). Between waves click the messages and walk about in the arena (staying brings more fights).
   It can lose the whole party ("YOUR PARTY HAS BEEN DEFEATED"; a level-1 party loses to the
   champions): have a save to go back to.
+- **The two braxat in Draj's arena after the war** (logs/2026-12-25-draj-braxat.md): a raised save after the war, day (`gameclock.py 10`),
+  `startat.py 0x2A 30 12`. At Papan's menus answer "We're looking for a fight.", "We'll fight your braxat.", "Yes. Open the gate!", click her
+  words on, then `camera.py 330 330` and a click at (158,110) with the walk arrow: the party walks out, and the braxat come and talk. A visit
+  before the war needs `pens-after-arena` (a bout) or `temple-saved` (nothing but the old Announcer in his box: `pointer.py look`, then
+  `camera.py 330 0`; with the walk arrow up the view stays where it is). `whereis.py` doesn't list who speaks from the box.
+- **An item nobody may use**: ask `canuse.py` about the party before suspecting the item. The kits forbid too, and a party of a Spellarcher, a Battle
+  Dancer, a Poisoner and a druid can use no shield at all.
 - **The ambush defeats the party when turns are only passed** (from `fountain-user`: a Templar's
   Hold Person, the archers): paralyze every foe first (`foeset.py C eff=34` on each, 17 to 47
   there, more coming as the guards are sent), free one with `addeffect.py del C 34` to watch its

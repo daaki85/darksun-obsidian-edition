@@ -216,14 +216,15 @@ class Building(unittest.TestCase):
             use = {"flag": "Taken", "actions": actions}
             return self.compile([[200, 304, 0, 0, chest], *rows], [{"at": [200, 304, chest], "use": use}, *actors],
                                 flags={"Taken": {"number": 175, "bit": 0}}, **more)
-        built([speaker], [{"talk": "Judge"}])
-        for actors, name in (([speaker, other], "Judge"), ([silent], "Judge"), ([speaker], "Nobody"), ([], "Judge")):
-            with self.subTest(name=name, actors=len(actors)), self.assertRaisesRegex(ValueError, "misplaced action talk"):
+        for actors in ([speaker], [speaker, other]):  # (of two who talk, the first speaks for both)
+            built(actors, [{"talk": "Judge"}])
+        for actors, name, words in (([silent], "Judge", "Nobody in Judge has a talk yet"), ([speaker], "Nobody", "Unknown group Nobody"),
+                                    ([], "Judge", "Unknown group Judge")):
+            with self.subTest(name=name, actors=len(actors)), self.assertRaisesRegex(ValueError, words):
                 built(actors, [{"talk": name}])
         with self.assertRaisesRegex(ValueError, "Put talk last"):  # (nothing after it would run)
             built([speaker], [{"talk": "Judge"}, {"message": "Too late."}])
-        with self.assertRaisesRegex(ValueError, "misplaced action talk"):  # (a walk-in trigger has no search behind it)
-            built([speaker], [{"message": "Dust."}], triggers=[{"rect": [30, 30, 2, 1], "actions": [{"talk": "Judge"}]}])
+        built([speaker], [{"message": "Dust."}], triggers=[{"rect": [30, 30, 2, 1], "actions": [{"talk": "Judge"}]}])
 
     def test_a_gift_in_talk_leaves_its_owner_once(self):
         shield = {"gift": "Ironbulwark"}

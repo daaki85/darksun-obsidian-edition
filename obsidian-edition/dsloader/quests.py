@@ -330,6 +330,11 @@ QUESTS: Tuple[Quest, ...] = (
           "Count Kalkin won't be writing any more letters.",
           "Count Kalkin, a guest in House Tsalaxa's villa, is writing something. He looks frightened.",
           given=(B(215, 1),), done=(B(215, 7), B(215, 8), B(215, 4)), ours=True),
+    Quest("draj-braxat", "The braxat under the arena", DRAJ,
+          "The two braxat in Draj's arena are dead.",
+          "Two braxat are shut up under the stands of Draj's arena. The new announcer there feeds them.",
+          given=(B(194, 1),), done=(B(194, 6), B(194, 5)), ours=True,
+          turns=((B(194, 5), "The west door was opened for the two braxat, and they walked out of Draj's arena."),)),
     # ---- the Grey Isles (areas/sl: tests/test_quests.py names the bits) ----
     Quest("isles-raiders", "Raiders at the docks", ISLES,
           "The raiders were driven off House Tsalaxa's docks.",

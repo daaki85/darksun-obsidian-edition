@@ -25,7 +25,7 @@ Blue Slaad carry a deadly poison, and the Styr, the Djinn and the Tari get kinds
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
-from . import game
+from . import acidbreath, game
 
 CREATURE_KIND = 0x16  # word: the monster's kind (0 for people)
 MONSTER_KINDS_SEG = 0x3E45  # from the load segment, where the game has it ...
@@ -60,6 +60,7 @@ PROPERTY_TEXT = {
 }
 # its turns: one in four, its power at a foe (5A90Fh's table, for the bits shown)
 PROPERTY_TEXT[31] = "breathes fire for 3d6 one turn in four (a save halves)"
+PROPERTY_TEXT[acidbreath.SPECIAL_BIT] = "breathes acid for 2d10 one turn in four (a save halves)"  # (the braxat's)
 # its hits cast one of the monsters' powers on the target as well
 SPECIAL_ATTACKS = {
     2: "2d6 cold", 3: "paralysis", 4: "2d6 acid", 13: "poison (10 damage)", 14: "poison (30 damage)",
