@@ -577,6 +577,7 @@ class HelperTests(unittest.TestCase):
 
     SAVE = ((GAME_DS - 0x4356 + 0x4242) & 0xFFFF, 0x0089)
     LOADW = ((GAME_DS - 0x4356 + 0x428A) & 0xFFFF, 0x0020)
+    SCRIPT = ((GAME_DS - 0x4356 + 0x043D) & 0xFFFF, 0x0001)
     FIGHT = ((GAME_DS - (0x4356 - 0x377E)) & 0xFFFF) * 16 + 0x19
 
     def setUp(self):
@@ -585,7 +586,7 @@ class HelperTests(unittest.TestCase):
         self.calls = []
         self.result = 1
         mu = scene.mu
-        for name, (seg, off) in (("save", self.SAVE), ("load", self.LOADW)):
+        for name, (seg, off) in (("save", self.SAVE), ("load", self.LOADW), ("script", self.SCRIPT)):
             mu.mem_write(seg * 16 + off, b"\xcb")  # RETF
             mu.hook_add(UC_HOOK_CODE, lambda uc, *_, n=name: self.called(uc, n), begin=seg * 16 + off, end=seg * 16 + off)
 
@@ -593,7 +594,7 @@ class HelperTests(unittest.TestCase):
         sp = uc.reg_read(r.UC_X86_REG_SS) * 16 + uc.reg_read(r.UC_X86_REG_SP)
         args = struct.unpack("<HHHH", uc.mem_read(sp + 4, 8))
         text = lambda off, seg: bytes(uc.mem_read(seg * 16 + off, 64)).split(b"\0")[0]
-        self.calls.append((name, text(*args[:2]), text(*args[2:])) if name == "save" else (name,))
+        self.calls.append((name, text(*args[:2]), text(*args[2:])) if name == "save" else (name, *args[:3]) if name == "script" else (name,))
         self.during = self.req()  # (SAVE_REQ while the game's routine runs)
         uc.reg_write(r.UC_X86_REG_AX, self.result)
         uc.reg_write(r.UC_X86_REG_BX, 0xDEAD)  # (the game's routines keep neither BX nor ES)
@@ -650,10 +651,19 @@ class HelperTests(unittest.TestCase):
         self.assertLessEqual(off + q.SAVE_FILE + q.SAVE_NAME, len(tail))
 
     def test_nothing_asked(self):
-        for value in (0, q.DONE, q.FAILED, q.IN_FIGHT, 77):  # (none, or an answer the Loader hasn't read)
+        for value in (0, q.DONE, q.FAILED, q.IN_FIGHT):  # (none, or an answer the Loader hasn't read)
             self.req(value)
             self.tick()
             self.assertEqual((self.req(), self.calls), (value, []))
+
+    def test_a_script(self):
+        """Any number past the answers is a script's, run from its first byte (travel.py), in the tail as the saves."""
+        for number in (300, 345):
+            self.req(number)
+            self.tick()
+            self.assertEqual((self.calls.pop(), self.during, self.req()), (("script", number, 0, 1), 0, q.DONE))
+            self.tick()
+            self.assertEqual(self.calls, [])  # (once)
 
     def test_save(self):
         self.write_text(b"C:\\DS\\SAVQ03.SAV", b"Quick - 26 Fifthover, 14:20")

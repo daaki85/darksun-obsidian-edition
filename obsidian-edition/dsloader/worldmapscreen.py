@@ -13,12 +13,13 @@ TITLE = "The World Map"
 GOLD, BLACK, WELL, LIT, SHADE = calendarboard.GOLD, (19, 18, 34), (24, 24, 41), (166, 166, 190), (36, 36, 57)
 LEFT, TOP = 8, (16, 18)  # the picture's corner on the board, 4:3 and wide
 DRAJ, TABLELANDS, DONE, TRAVEL = "DRAJ", "TABLELANDS", "DONE", "TRAVEL"
+TUNNEL = ("Far Sands", "Cliff")  # (open ground too, with only a tunnel to it)
 GO = 0x1000  # (the number TRAVEL asks; a place asks its own, in PLACES)
 HEADS = {"draj": "THE LANDS OF DRAJ", "tablelands": "THE TABLELANDS", "wake": "THE TABLELANDS"}
 SHEETS = {False: ("draj", "tablelands"), True: ("wake",)}
 OPEN_GROUND, FIGHT, NO_ROAD = travel.OPEN_GROUND, "Finish the fight first.", "No road you know leads there."
 NO_TIME = "less than an hour"
-TAPESTRY = "Only the Alliance's tapestries lead there."
+TAPESTRY, SILT = "Only the Alliance's tapestries lead there.", "No road crosses the silt."
 
 
 class Choice(NamedTuple):
@@ -86,10 +87,12 @@ class WorldMap(pagescreen.Pages):
             return None
         if self.fighting:
             return Choice(None, FIGHT)
-        if place in travel.TAPESTRY[self.sequel]:
+        if {place, trip.here} & set(travel.TAPESTRY[self.sequel]):
             return Choice(None, TAPESTRY)
+        if not self.sequel and {place, trip.here} & set(worldmap.ISLES):
+            return Choice(None, SILT)
         if not any(start == trip.area for start, _ in travel.ROADS[self.sequel]):
-            return Choice(None, OPEN_GROUND)
+            return Choice(None, NO_ROAD if trip.here in TUNNEL else OPEN_GROUND)
         way = travel.route(trip.area, travel.GOALS[self.sequel].get(place, ()), trip.areas, self.sequel, trip.shut)
         if not way:
             return Choice(None, NO_ROAD)

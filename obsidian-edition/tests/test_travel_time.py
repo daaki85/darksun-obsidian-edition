@@ -236,7 +236,7 @@ class LineTests(unittest.TestCase):
 
     def test_the_log_tells_them_once(self):
         log = object.__new__(dicelog.DiceLog)
-        log.game, log._hp, log._name = Mock(sequel=False), {}, lambda member: "Cilla"
+        log.game, log._hp, log._name, log._trip = Mock(sequel=False), {}, lambda member: "Cilla", None
 
         def passes(clock, *entries, loading=False):
             log.game.game_time.return_value = clock

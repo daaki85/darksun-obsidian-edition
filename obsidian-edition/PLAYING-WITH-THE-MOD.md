@@ -544,8 +544,8 @@ Chahl and the prizes are Shattered Lands' alone.
 
 ## The world map
 
-**World map** in the game menu shows the land as your party knows it, in both games. It is there to look at; you
-travel as before. Game time stops until you choose **Done** or press **Esc**.
+**World map** in the game menu shows the land as your party knows it, in both games, and takes the party to a place it
+has been to ([below](#travel-by-the-world-map)). Game time stops until you choose **Done** or press **Esc**.
 
 - A place appears, with its name and the roads you know, once you have been there. Older saves show the places
   they have been to as well.
@@ -575,6 +575,29 @@ Partway through each game, first Shattered Lands' two pages:
 ![The same map's other page, The Tablelands. Tyr, Urik, Raam, Nibenay, Gulg and Draj stand on dark red dust, with mountains and roads showing faintly. Only the land round Draj is clear, and the blue arrow stands over the city.](docs/world-map-sl-tablelands.png)
 
 ![The world map in Wake of the Ravager: the Tablelands alone. The land is clear round Tyr, El's Temple, Humbleton and the Volcano, where the blue arrow is. The other cities stand on the dust, and Done is the one button.](docs/world-map-ravager.png)
+
+### Travel by the world map
+
+1. Rest the pointer on a place you have been to: its name lights up.
+2. Click it. The name turns gold, and the bar below says how long the way there takes.
+3. Choose **Travel**. The map closes and the party sets out. A click on the same place again takes the choice back.
+
+The trip is the walk you would have made, area by area, by roads you have already walked:
+
+- **Time passes** as on foot, the [hours of each stretch](#travel-and-waiting) added up. The combat log gives them in one line
+  at the end. With **Travel time** off the trip takes none, and the bar gives no hours.
+- **Foes can stop you.** Each area on the way has its usual chance of random foes. When they are close enough to see the
+  party, the trip ends there and you deal with them. Someone on the road who has something to say, or a scene of the
+  story, ends it too. Open the map again to go on.
+
+The bar says why when a place can't be reached. Travel starts on open ground only, so leave a city, a cave or a house
+first. It has to wait for a fight to end, and while the story holds the party somewhere: in the slave pens and the arena, or with
+someone in tow who must be led out. There is none in the last war of Shattered Lands. These places keep their own ways in:
+
+- **the Grey Isles**, on foot over the silt or with the skimmer;
+- **the volcano and the giants' isles** in Wake of the Ravager, by the Veiled Alliance's tapestries;
+- **the Jann's oasis**, two days with the caravan once the caravan master at Tyr's main gate has one ready. From the oasis the
+  same caravan takes you back.
 
 ## Day and night
 
@@ -667,6 +690,8 @@ takes hours of the game's day. They pass while the next map loads, and the comba
 | the skimmer: between the other isles, and to the ruins | 4, and 6 |
 | Wake of the Ravager: Tyr and the forest | 2 |
 | the caravan between Tyr and the Jann | 2 days |
+
+[Travel by the world map](#travel-by-the-world-map) takes the hours of every way it goes by.
 
 Doors, stairs, caves, cities and roads of magic (Llod's Rod, the tapestry) take none. What is timed runs on during a trip, as it
 does during a rest: **a spell with minutes left ends on the way, and anyone Poisoned dies of it**, so cure poison

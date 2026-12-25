@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Travel by the world map** (both games, branch `claude/world-map-travel`, Daaki's ask; with Recompiled's half, same branch name)
+
+- **New**: click a place the party has been to on the world map, then Travel, and the party goes there by the roads it knows. The
+  hours of every stretch pass, each area's random foes may come and stop the trip when they are close enough to see the party, and one line in
+  the combat log gives the whole time. The bar says why when a place can't be reached (`travel.py`; Codex's own list of the story's
+  holds, #1631, added five).
+- **Fixed** (Shattered Lands): the walk from the Messenger Route to the ssurran camp no longer marks Hototo's band as met, so Dagger still
+  comes for the drugged slave.
+- **Dev**: `SAVE_REQ` in both helpers also runs a script of the Loader's by its number (6 and up; DSCLOG.EXE, DSCLOG2.EXE).
+
 **Buttons that light up on the mod's own pages** (branch `claude/page-button-looks`, Daaki's ask; with Recompiled's half, same branch name)
 
 - **Changed** (both games): in the Journal, the world map, the Keys page and the calendar a button lights up under the pointer, as the games' own

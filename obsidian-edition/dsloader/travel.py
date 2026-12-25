@@ -18,7 +18,8 @@ MINUTES = ("var", 0x89, 41)
 MOVE, CALL, HERE, END, SET, RETURN, TITLE = 0x5E, 0x14, 0x13, 0x31, 0x16, 0x19, 0x54
 DISTANCE = 128  # (the operator: how far one creature is from another, 999 when it isn't there)
 EDGES = 80  # Shattered Lands' script of most areas' edges
-NOT_NOW, OPEN_GROUND = "This is no time to travel.", "Travel starts on open ground."
+NOT_NOW, STAY = "This is no time to travel.", "You can't leave yet. You still have business here."
+OPEN_GROUND = "Find your way to open ground first."
 WHERE, COL, ROW = 0x09, ("var", 0x89, 33), ("var", 0x89, 34)  # (the order that puts someone's square in the two)
 
 
@@ -234,23 +235,22 @@ FOES_HERE = 189  # (random foes were put in the area as the party came in)
 OWN_EDGE = {7: 2112, 18: 1543}  # (the places in EDGES run as they are: no other script has them)
 
 
-def _refusal(s, words=NOT_NOW):
+def _refusal(s, words):
     s.op(TITLE, ("n", 0))
     s.say(words, NARRATOR)
     s.page()
     s.op(END)
 
 
-def _begun(held, ground=None):
-    """A road's script begun: nothing in a fight, and the party stays while HELD (a test, or None) or where GROUND
-    (a test of its square, and what is said) keeps it."""
+def _begun(*refusals, ground=None):
+    """A road's script begun: nothing in a fight, and the party stays while one of REFUSALS holds (a test, and what is
+    said), or where GROUND, one that asks where it stands, does."""
     s = kalzith._Script()  # (no kalzith.BEGIN: run from its first byte, as camp.script)
     s.when(("expr", [IN_FIGHT, "!=", ("n", 0)]), lambda: s.op(END))
     if ground:
         s.op(WHERE, LEADER)
-        s.when(("expr", ground[0]), lambda: _refusal(s, ground[1]))
-    if held:
-        s.when(("expr", held), lambda: _refusal(s))
+    for test, words in ((ground,) if ground else ()) + refusals:
+        s.when(("expr", test), lambda: _refusal(s, words))
     return s
 
 
@@ -261,8 +261,8 @@ def _move(s, goal, square):
 def script(road, own=None) -> bytes:
     """The script of ROAD in Shattered Lands; OWN: where in EDGES the area's own part is called (edge_calls)."""
     start, goal = road
-    held = _HELD.get(start)
-    s = _begun(_any(_WAR, held) if held else _WAR, _GROUND.get(road))
+    held = ((_HELD[start], STAY),) if start in _HELD else ()
+    s = _begun((_WAR, NOT_NOW), *held, ground=_GROUND.get(road))
     BEFORE.get(start, lambda s: None)(s)
     s.flag(93, 0)  # (come by magic)
 
@@ -282,7 +282,7 @@ def script(road, own=None) -> bytes:
 
 # ---- Wake of the Ravager's ----
 
-NO_CARAVAN = "No caravan is ready to leave Tyr."
+NO_CARAVAN = "No caravan is ready to leave Tyr. The caravan master at the main gate arranges them."
 CARAVANS, WAY_IN, CARAVAN_MASTER = 84, 22, -52  # (numbers: the caravan's bits, where the party comes from)
 SCREEN = (0x22, ("n", 37), ("var", 0x89, 39), ("n", 0), ("n", 0))  # (the map put away, as the game's roads do first)
 # An area's own clean-up as the party leaves it, routines inside the game's scripts (13h), each called from a stub of ours
@@ -342,7 +342,7 @@ def _leave_jann(s):  # (GPL 74, 2374)
 def wake_script(road, stub=None) -> bytes:
     """The script of ROAD in Wake of the Ravager; STUB: its area's clean-up (_stubs)."""
     start, goal = road
-    s = _begun(None, (INSIDE[start], OPEN_GROUND) if start in INSIDE else None)
+    s = _begun(ground=(INSIDE[start], OPEN_GROUND) if start in INSIDE else None)
     if road == (50, 59):
         _caravan(s)
     if stub:

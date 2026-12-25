@@ -604,7 +604,7 @@ Tests: `test_pagescreen.py`; Recompiled's `tests/calendar.c`.
 ### The world map
 
 ([In the player's page](PLAYING-WITH-THE-MOD.md#the-world-map).) Both games, opened from the game menu
-(`worldmapscreen.show`), to look at only. Shattered Lands has two sheets, the lands of Draj and the Tablelands; Wake of
+(`worldmapscreen.show`). Shattered Lands has two sheets, the lands of Draj and the Tablelands; Wake of
 the Ravager has the Tablelands.
 
 - **Where the party has been** (`worldmap.py`) is the game's own memory: its running file `DARKRUN.GFF`, and each save,
@@ -621,6 +621,28 @@ the Ravager has the Tablelands.
 - The board's stone and the type come from the player's own files (`calendarboard.stone`).
 
 Tests: `test_worldmap.py`.
+
+### Travel by the world map
+
+([In the player's page](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map).) `travel.py`. A trip is the walk: the party goes through every
+area on the way by the game's own roads, so an area's hours, master script, foes and scenes come as they do on foot.
+
+- **The roads** (`SL_ROADS`, `WAKE_ROADS`): each pair of areas the game joins in the open, the square it comes in at and
+  its hours, which are the helper's (`test_travel` holds the two tables together, and the squares to the games' scripts). `route` finds the
+  shortest way in hours through areas the party has been to. `shut_roads` leaves out the two behind the bones at the fields' east
+  end until the party has broken through: the live grid with the party there, else the area's saved squares (`SAVE` 2289).
+- **A script a road** (`script`, `wake_script`; Shattered Lands' 300 on, the sequel's 3900 on, in the tables' order): the story's
+  tests first, with what they say, then what the game's own edge does on the way out, then the move. It asks nothing. `_WAR`, `_HELD` and
+  `_GROUND` are the refusals: a new scene that must keep the party in an area gets its test there. The two areas whose
+  edges have scripts of their own (`OWN_EDGE`) run them.
+- **Starting one.** The Loader writes the script's number in the helper's `SAVE_REQ` ([quick save](#quick-save-quick-load-and-autosave) has the rest of
+  its values), and `SAVE_TICK` runs it from the map's loop, where the player could have opened a menu.
+- **The trip** (`Trip.tick`): the next road is asked for once the area is up for `SETTLE` seconds. It ends at a fight, a
+  talk or a box, an area it didn't ask for, a road that did nothing for `STUCK` seconds, and random foes within `SEEN`
+  (18) squares, the distance from which the game's own packs hunt the party (`foes_near`). The combat log holds the hours back and gives them in one line.
+- **The screen**: `Choice` in `worldmapscreen.py` is what a click on a place gives, the areas or why not.
+
+Tests: `test_travel.py`. To make a trip with no clicks: `echo "trip White Sands" > $WORK/page` with `playtest/pagedice.py`.
 
 ### The game menu's Journal
 
