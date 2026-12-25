@@ -1068,7 +1068,7 @@ and the trodden earth. A map made from area 11 leaves `ramp` and `floor` out and
 Wake's own cliffs are the same pictures, but it has no wall pictures. A Wake layout names the
 kit `"-5"`, its rock tiles `{"game": "sl", "area": 5, "tile": 19}`, and its rims by square:
 `"rims": [[40, 22, 5], ...]`. The build makes them scenery with the flag 20h, as Wake's own
-rims have, and the editor leaves them out of **Objects**.
+rims have, and the editor leaves them out of **Objects**. The crowns 101 and 102 work there too.
 
 `areacoast.py` draws on a layout, and the editor's **Cliffs** (`areaeditcliff.py`) is its window:
 

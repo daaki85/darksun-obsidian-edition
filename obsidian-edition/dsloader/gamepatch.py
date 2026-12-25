@@ -386,6 +386,30 @@ def menu_places(offset: int, segment: bytes) -> "Patch":
                                  "2689877d02"))  # mov es:[bx+27Dh],ax
 
 
+def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
+                   store: bytes) -> Tuple["Patch", ...]:
+    """The save and load window's EXIT (and Esc, which goes the same way) clearing the mark that EXIT: SAVE GAME?'s
+    SAVE leaves for it: quit after the save. The games never cleared it, so a window left without saving kept it,
+    and the next save or load, however much later, ended the program.
+
+    EVENTS: the jump of the window's event routine to its answer -1, sent to the one at SAVED ("mov ax,-1 / jmp the
+    end", after such a save), which frees the answer's own bytes at the routine's end. LEFT: the end of the EXIT
+    button's path, CALL its call (with 0, taken off the stack as AX's 0) and BACK where it jumped after that;
+    STORE: the mark = AX or AL."""
+    def jump(at: int, to: int) -> bytes:
+        return b"\xe9" + struct.pack("<h", to - at - 3)
+    return (
+        Patch("save_exit_answer", events, jump(events, left + 0x13), jump(events, saved)),
+        Patch("save_exit_left", left, bytes.fromhex("3d0100740a6a00") + call + jump(left + 0xC, back),
+              bytes.fromhex("48740e"         # dec ax / jz the store below (AX 0)
+                            "90906a00") + call
+              + bytes.fromhex("58eb02")),    # pop ax (the 0 pushed) / jmp the store
+        Patch("save_exit_clear", left + 0xF, bytes.fromhex("33f6eb03beffff"),
+              bytes.fromhex("eb03") + store  # (every other answer 0: past the store)
+              + bytes.fromhex("33f6")),      # xor si,si, then the routine's "mov ax,si"
+    )
+
+
 def new_as_okay(offset: int, jump: int, test: bytes = OKAY_TEST) -> "Patch":
     """A test for Okay (TEST then the jump JUMP at OFFSET) that takes New as Okay too: its jump made jbe or ja."""
     return Patch(f"new_okay_{offset:x}", offset, test + bytes((jump,)), test + bytes((OKAY_JUMPS[jump],)))
@@ -1461,6 +1485,9 @@ PATCHES = (
     # ... and where a click on a button it doesn't know goes to its end: jmp (DSCLOG: PAGE 1 to
     # PAGE 4 and QUICK, savepages.py)
     Patch("save_click", 0x74B9F, bytes.fromhex("e94302"), _interrupt(VEC_SAVE_CLICK, 3)),
+    # EXIT: SAVE GAME?'s SAVE marks "quit after the save" in the word DS:54FEh (7173Ah, 6177Dh; read after a save or
+    # a load at 74D33h); leaving the save window by EXIT or Esc clears it
+    *save_exit_mark(0x748E5, 0x74D40, 0x74DD6, bytes.fromhex("9a2000a005"), 0x74C1C, bytes.fromhex("a3fe54")),
     # the game's thief skill check (803B8h): its chance, "mov [bp-2],ax" at 803D3h: a lock the thief
     # failed at the thief level it has now is out of reach (DSCLOG's LOCK_SITE; the Loader's locks.py)
     Patch("lock_retry", 0x803D3, bytes.fromhex("8946fe"), _site(LOCK_SITE, 3)),

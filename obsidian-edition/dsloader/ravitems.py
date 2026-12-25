@@ -54,8 +54,9 @@ FRUIT = {sl: 31982 + i if i < 8 else 31991 + i - 8 for i, sl in enumerate(range(
 # thing's, which the box has a small copy of. Any other tall one is drawn 16 high at most.
 PICTURE_OF = {30003: 686, 30004: 687, 30044: 632}
 # Shattered Lands' numbers (none of its items has one) for the items a map or another mod changed (carried.changed), and
-# the sequel's for them: no picture of its own or the Loader's is there
-CHANGED, OWN_CHANGED = range(9900, 10000), 19100
+# the sequel's for them, from OWN_CHANGED on: no picture of its own or the Loader's is there. A saved game holds them, so
+# a number is never used again for another item: only add at the end
+CHANGED, OWN_CHANGED = (*range(9900, 10000), *range(9500, 9800)), 19100
 # The game's own items that Wake or the mod knows by their number: the fruit, the Messenger's Scroll and the Light of Dawn
 # (gearlight). One that a map or another mod changed has its second number here, not OWN_CHANGED's or its map slot's:
 # among the fruit's or the papers', or one that plain() knows. EDITED: their numbers as if in Shattered Lands. All free
@@ -84,7 +85,7 @@ def own_object(sl_object: int) -> Optional[int]:
     if sl_object in _EDITED_OWN:
         return _EDITED_OWN[sl_object]
     if sl_object in CHANGED:
-        return OWN_CHANGED + sl_object - CHANGED[0]
+        return OWN_CHANGED + CHANGED.index(sl_object)
     if 0 < sl_object < 10000:
         return OWN_FIRST + sl_object
     if SL_HIGH <= sl_object < SL_HIGH + (OWN_FIRST - OWN_HIGH):

@@ -301,6 +301,45 @@ class MapItemTests(unittest.TestCase):
         self.assertEqual(carried.edited(30008), ["60/dawn"])  # (past the new items' numbers, #1576)
         self.assertEqual((carried.edited(1012), carried.edited(new)), ([], []))
 
+    def test_the_hundred_and_first_changed_item(self):
+        """A Long Sword with another spell keeps it whatever has crossed before, until every number is used. The report
+        then says that it crossed as the plain one (#1591)."""
+        self.start({})
+        objects = gff.read_gff((self.dos / icons.OBJECTS_FILE).read_bytes())
+        sword = bytearray(dataitems.records(objects["RDFF", 1013])[0][0].data)
+        sword[ravitems.SL_ITEM_POWER] = 11
+        path = Path(self.folder, "PARTY.SAV")
+        path.write_bytes(rt._gff_file(party([bytes(sword)])))
+        for used, number in ((99, 19199), (100, 19200), (len(carried.CHANGED), 614)):
+            book = b"".join(b"1013 %d Other sword\n" % i for i in range(used))
+            (self.dos / ravitems.ADDED_FILE).write_bytes(rt._gff_file({ravitems.CHANGED_CHUNK: book}))
+            (self.wake / rt.ROSTER).write_bytes(rt._gff_file({("CHAR", 40): b"other"}))
+            with self.subTest(used=used):
+                moved, failed = rt.take_party(str(path), str(self.wake), SL, str(self.dos))
+                roster = gff.read_gff((self.wake / rt.ROSTER).read_bytes())
+                record = next(r.data for m in moved for r in dataitems.records(roster["CHAR", m.place])[0]
+                              if r.kind == dataitems.ITEM)
+                self.assertEqual(-struct.unpack_from("<h", record)[0], number)
+                report = rt.player_report(moved, None, failed, lambda e: "Long Sword")
+                if number == 614:
+                    self.assertEqual(failed, [(1013, rt.NO_NUMBER)])
+                    self.assertIn(f"plain one ({rt.NO_NUMBER}): Long Sword", report)
+                else:
+                    self.assertEqual(failed, [])
+                    self.assertGreater(struct.unpack_from("<H", record, ravitems.ITEM_POWER)[0], 0)
+                    self.assertNotIn(rt.NO_NUMBER, report)
+
+    def test_changed_items_numbers(self):
+        """A saved game holds them: the first hundred stay. None is an item's in either game, a map's or KNOWN's."""
+        own = [ravitems.own_object(n) for n in carried.CHANGED]
+        self.assertEqual(own, list(range(19100, 19500)))
+        self.assertEqual((carried.CHANGED[0], carried.CHANGED[99]), (9900, 9999))
+        self.assertTrue(set(carried.CHANGED).isdisjoint(ravitems.EDITED.values()))
+        sl, wake = (gff.read_gff(Path(folder, name).read_bytes()) for folder, name in ((SL, "SEGOBJEX.GFF"), (WOTR, "OBJEX.GFF")))
+        self.assertFalse([n for n in carried.CHANGED if ("RDFF", n) in sl])
+        pictures = gff.read_gff(Path(WOTR, "RESOURCE.GFF").read_bytes())
+        self.assertFalse([(kind, n) for n in own for kind in ravitems.OBJECT_KINDS if (kind, n) in wake or (kind, n) in pictures])
+
     def shown(self, record):
         name, = struct.unpack_from("<H", record, ravitems.ITEM_NAME)
         table = ravager.item_names(ravager.read_added(str(self.dos))[ravitems.NAMES_CHUNK].splitlines())

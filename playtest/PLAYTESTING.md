@@ -262,7 +262,9 @@ something is. A number in the text ("the door at 1") is a mark on that chapter's
   SAVE (253, 46). "GAME SAVED", and then **the game quits to DOS** (it's the exit menu): restart
   with loadsave.sh. The slot is `SAVE01.SAV` in the game folder (50 to 160 KB, by how far the game is), with
   `CHARSAVE.GFF` and `DARKSAVE.GFF` written at the same time; keep all three (`saves/README.md`).
-  QUIT on the EXIT menu ends DOSBox.
+  QUIT on the EXIT menu ends DOSBox. The original games kept "quit after the save" when that SAVE screen was left
+  unsaved, so a program that ends by itself (code 0, no error) seconds after a load may only be a build from before
+  2.22.0 ([exit mark](logs/2026-12-25-exit-save-mark.md): the mark is DS:54FEh, the sequel's DS:627Ch).
 - **F1 opens the SAVE window and the game goes on after it** (the game's own key, on the map with
   nothing else up, not while a message box is; [the other F-keys](#controls)). No quit to DOS, so it is the way to save in the middle of a test: F1, a row (the first at
   120, 46), the name, SAVE (253, 46), then a click for GAME SAVED. A key pressed with a message box

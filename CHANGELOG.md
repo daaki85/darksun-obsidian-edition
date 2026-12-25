@@ -68,6 +68,23 @@ Releases, newest first (2.20.0 and older in the archive):
 - **New**: Check area warns when a merchant's talk never opens the shop, and when a night lane is in sight of the people
   it moves or lies over a trigger.
 
+**A changed item keeps its spell into Wake after a hundred others** (Wake of the Ravager, branch `claude/full-item-book`, issue #1591)
+
+- An item that another mod renamed or gave another spell has a number of its own in Wake. There were 100 for all of a
+  player's transfers, and the next one crossed as the plain item without a word. There are now 400, and past that the
+  transfer's report says which item crossed as the plain one.
+
+**A save window left without saving no longer ends a later game** (both games, branch `claude/exit-save-mark`, found on the playthrough)
+
+- **Fixed: the game.** SAVE in EXIT: SAVE GAME? marks "quit after the save". Leaving the save window by EXIT or Escape kept
+  the mark, and the next save or load, however much later, ended the program. Leaving it clears the mark now (`save_exit_mark`).
+  SAVE there followed by a real save still quits.
+
+**Wake's maps take the cliff kit's end crowns** (own maps, Wake of the Ravager, branch `claude/wake-cliff-crowns`, issue #1587)
+
+- A layout with picture 101 or 102 in its `rims` stopped the build with a KeyError. They are our own pictures, and only
+  Shattered Lands' own were looked up. A picture that doesn't exist is now refused by name.
+
 **Check area looks at how a talk runs** (area editor, both games, branch `claude/editor-talk-tools`)
 
 - **New**: it warns when more than five replies can show at once, when a line has a single reply, and when one question
