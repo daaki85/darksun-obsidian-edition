@@ -451,6 +451,26 @@ def big_menu(corner: int, frame: int, drawer: int, draws: int, search: int, tabl
     )
 
 
+def menu_key(at: int, ask: int, menu: int, table: int, tab: int, end: int) -> Tuple["Patch", ...]:
+    """Escape opens the game menu, and Tab no longer does (Daaki's ask, 2026-12-25): with nothing open Escape asked
+    EXIT: SAVE GAME?, so one press too many was a step from leaving the game.
+
+    AT: the routine Escape, F3, Alt+X and Ctrl+C share on the map and its screens. With a screen up ([bp+1Eh], what
+    closes it) Escape closed it and still does; with none it now goes to MENU, the call that opens the menu (Tab's own).
+    The other three go to the question (ASK) as before. TABLE: where the keys' table holds Tab's routine, TAB; it is
+    END now, the routine's end."""
+    near = lambda to, after: struct.pack("<h", to - after)
+    return (
+        Patch("menu_key_esc", at,
+              bytes.fromhex("66837e1e0074") + bytes((ask - at - 7,))    # cmp dword [bp+1Eh],0 / jz ASK
+              + bytes.fromhex("817e121b0175") + bytes((ask - at - 14,)) + bytes.fromhex("ff5e1e"),  # Escape? jnz ASK / close
+              bytes.fromhex("807e121b75") + bytes((ask - at - 6,))      # cmp byte [bp+12h],1Bh / jnz ASK
+              + bytes.fromhex("837e20000f84") + near(menu, at + 14)     # cmp word [bp+20h],0 / jz MENU
+              + bytes.fromhex("ff5e1e")),
+        Patch("menu_key_tab", table, struct.pack("<H", tab), struct.pack("<H", end)),
+    )
+
+
 def menu_map_button(at: int, call: bytes, off: bytes) -> "Patch":
     """The map's own menu button (28 by 16 at 10, 10) taken off the picture as the bigger menu opens: a part of it showed
     between the points of the menu's corner. The menu's opening drew it lit by the CALL at AT, its words the picture (1),
@@ -1603,6 +1623,7 @@ PATCHES = (
     Patch("page_free_second", 0x248CD, bytes.fromhex("7421"), bytes.fromhex("740c")),
     Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
     *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
+    *menu_key(0x71669, 0x716DF, 0x712D5, 0x71C69, 0x14FB, 0x1DD0),
     menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
     # Exit's or Saves' question left for the menu: closing it had drawn the map's button under the menu's corner again.
     # Both end in the same code, written twice (61794h, 61867h): the menu's window drawn, then its buttons. The second is now

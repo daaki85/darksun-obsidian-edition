@@ -105,13 +105,15 @@ the man in mail (1484 / 1485), with a new portrait and a new picture for Last Wo
 ## The guards made stronger, and more DEX for both
 
 **Under test**: `claude/stronger-court-guards`. The user asked for the guards "a little stronger" and a higher DEX for both. Guards: level 7,
-37 hit points, THAC0 13, DEX 16 (AC 4). They were level 5 with 28, 15 and AC 6. The judge: DEX 17 (AC -3; it was 0). The same level 7
-party and quick save as above, Computer Control, one film and one dice log a fight.
+37 hit points, THAC0 13, DEX 16 (AC 4). They were level 5 with 28, 15 and AC 6. The judge: DEX 17 (AC -3; it was 0). The level 7 party
+of the quick save above and one of level 9, Computer Control, one film and one dice log a fight. (These tables first counted the level 9
+fights as level 7's. Set right the same day.)
 
-| Guards | Fights | Rounds | Damage taken in the fights won | Members down |
+| Guards and party | Fights | Rounds | Damage taken in the fights won | Members down |
 |---|---|---|---|---|
-| level 5 (the ten above, and seven more filmed for the new drawing) | 17, all won | 3 to 8 | 98 to 330, 175 on average | 0 to 3 |
-| level 7, with fists | 9: 8 won, 1 lost | 3 to 6 | 96, 147, 160, 174, 191, 197, 213, 290: 184 on average | 0 to 2, and all four in the one lost |
+| level 5 (the ten above, and seven more filmed for the new drawing), party of level 7 | 17, all won | 3 to 8 | 98 to 330, 175 on average | 0 to 3 |
+| level 7, with fists, party of level 7 | 6: 5 won, 1 lost | 4 to 6 | 160, 174, 197, 213, 290: 207 on average | 0 to 2, and all four in the one lost |
+| the same, party of level 9 | 3, all won | 3 or 4 | 96, 147, 191: 145 on average | |
 
 - **The fight lost**: Domination took Cenna (5 on the die and 4 for WIS 22, 13 needed) for five rounds. Cromwell and Balthbeorn fell, she struck Finster down, and
   the domination ended with two guards and the judge left. The game began a new fight at once with everybody at 1 hit point, and it was over in its third round.
@@ -120,9 +122,10 @@ party and quick save as above, Computer Control, one film and one dice log a fig
 **The swords.** The user picked an old obsidian long sword for each guard (item 1013): two blows of 5 to 11 a round for 5 to 10, and eight swords that
 a shop buys. The same party and quick save again:
 
-| Guards | Fights | Rounds | Damage taken in the fights won | Members down |
+| Guards and party | Fights | Rounds | Damage taken in the fights won | Members down |
 |---|---|---|---|---|
-| level 7, with swords | 15: 14 won, 1 lost | 3 to 8 | 74, 142, 168, 182, 186, 200, 213, 217, 250, 253, 256, 264, 267, 280: 211 on average | 0 to 2, and all four in the one lost |
+| level 7, with swords, party of level 7 | 12: 11 won, 1 lost | 4 to 8 | 142, 186, 200, 213, 217, 250, 253, 256, 264, 267, 280: 230 on average | 0 to 2, and all four in the one lost |
+| the same, party of level 9 | 3, all won | 3 to 5 | 74, 168, 182: 141 on average | |
 
 - The dice log names the weapon ("attacks Cenna with Obsidian Long Sword (1d8)", "1d8 = [2] -1 obsidian +4 STR 18"). Obsidian takes its usual 2 off the hit and
   1 off the damage (1 at least before STR), so a guard strikes less hard with the sword than with fists. Counted over all the fights above:
@@ -138,3 +141,28 @@ a shop buys. The same party and quick save again:
   dark glass at every hour.
 - A dice log oddity, there before this: "Court Guard's special effect on Cromwell: d10 = 1, works on a 1 -> it works". The game rolls this d10 at every hit by a creature
   with a kind and then checks the kind (bit 25, disease). The guards' kind (19) hasn't the bit, so nothing happens, whatever the line says. Fixed the same day (pull request #1622).
+
+## STR 19, a shield, and DEX 18 for the judge
+
+**Under test**: `claude/court-guard-numbers` (pull request [#1624](https://github.com/daaki85/darksun-obsidian-edition/pull/1624)). The user asked for STR 19 for the guards with a shield or a second
+sword (DEX 16 or 17), and DEX 18 for the judge. Both ways were played on the same two quick saves, Computer Control, then a smaller court:
+
+| Guards | Party | Fights | Rounds | Damage taken in the fights won |
+|---|---|---|---|---|
+| eight, sword and shield, DEX 16 (AC 3) | level 7 | 10: 6 won, 4 lost | 5 to 8 | 213, 246, 246, 273, 299, 303: 263 on average |
+| the same | level 9 | 3 won, one of them in a second fight | 4, 5 | 202, 234 |
+| eight, two swords, DEX 17 (AC 3) | level 7 | 3: 1 won, 2 lost | 5 | 240 |
+| the same | level 9 | 4 won, one of them in a second fight | 3 to 5 | 161, 217, 267 |
+| six, sword and shield | level 7 | 10: 9 won, 1 lost | 4 to 10 | 173, 188, 224, 243, 245, 245, 290, 329, 334: 252 on average |
+| the same | level 9 | 2, both won | 3 | 125, 183 |
+
+- **The user picked eight with the shield**, with these numbers in view.
+- **A second fight**: when everybody is down or dominated at once, the game ends the fight and starts another in the same breath, the fallen back
+  at 1 hit point and the dominated free. The judge keeps his wounds. A level 9 party won both of these.
+- Counted over the fights above, a guard's blow hits half the time for 11 to 12. Eight guards with shields strike 34 times a fight, with two swords 39.
+- The game's armour class: the judge's -4 and the guards' 3 are in the dice log ("target AC -4", "target AC 3"). Struck from behind a guard has 6.
+- A guard's sword can break. One then struck with "Wooden Broken Weapon (1d1)" for 8.
+- **The pictures in the game**: `figfilm.py --every` had a guard with sword and shield take all 26 poses. Each was the drawn one, pixel for pixel.
+- **Six guards** were tried on the quick save of the eight: two were killed from outside as the first round began. A changed map can't be tried on a save
+  made inside it (the game stops with an error on loading). It needs a save made before the Isles, and `startat.py curse-ruins 38 38` from there.
+- `startat.py` says "did not step" while a talk is open. `temple-saved` stands beside the prisoner in his chains, who may start one: end it first.

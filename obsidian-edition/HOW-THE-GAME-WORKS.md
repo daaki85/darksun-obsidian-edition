@@ -169,8 +169,8 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 | **H** | the view centred on the leader |
 | **1** to **4** | out of a fight: that character leads; **5** every party member shown while walking, **6** the leader alone |
 | **Space** | in a fight: computer control off |
-| **Tab** | the game menu |
-| **Esc** | closes what is open; with nothing open, EXIT: SAVE GAME? |
+| **Tab** | the game menu (with the Loader, **Esc** opens it, and **Tab** chooses an enemy in a fight) |
+| **Esc** | closes what is open; with nothing open, EXIT: SAVE GAME? (with the Loader, the game menu) |
 | **Y**, **N** | answer a yes or no question |
 | **F1**, **F2**, **F3**, **F4**, **F5** | save, load, quit, music on and off; F5 draws the view again (in the manual: sound effects) |
 | **F9** | breaks the camp of a rest |
@@ -183,14 +183,15 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 The other letters (**B**, **D**, **F**, **J**, **K**, **L**, **R**, **X**, **Z**) do nothing in the
 game. The mod uses **L** (the combat log) and **R** (the squares in reach) on the map; **T** and
 **S** only with a body's window or a shop's screen open and **M**, **U** and **I** (**M** in place of **O**) as [the
-features page](FEATURES.md#always-on) tells; **Tab**, **Shift+Tab** and **Enter** in a fight in
-place of the game's menu key; and **F5** and **F9** for quick saves where the game's own do
+features page](FEATURES.md#always-on) tells; **Tab**, **Shift+Tab** and **Enter** in a fight, with
+**Esc** for the menu in Tab's place; and **F5** and **F9** for quick saves where the game's own do
 nothing to see.
 
 The keys a player needs are on one page in the game: **Keys** in the [game
-menu](PLAYING-WITH-THE-MOD.md#the-game-menu-tab).
+menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc).
 
-*In Wake of the Ravager:* **Tab** opens the menu and **O** the overhead map, as here. **F5** is the
+*In Wake of the Ravager:* **Tab** opens the menu, **Esc** with nothing open asks EXIT GAME?
+and **O** opens the overhead map, as here; with the Loader **Esc** opens the menu there too. **F5** is the
 sound effects' key, and **T** and **S** are the sequel's own in a body's window and a shop. With the
 Loader they do what the mod's keys do in Shattered Lands
 ([the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel)).

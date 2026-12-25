@@ -26,7 +26,7 @@ def resource():
     for row in frame[:24]:
         row[:30] = row[-30:] = [None] * 30
     small = [[k % 5 + 20] * 16 for k in range(16)]
-    out = {("FONT", 100): fake_font(), ("WIND", menu.WINDOW): bytes(window), ("BMP ", menu.FRAME): icons.encode(frame)}
+    out = {("PAL ", 1000): bytes(768), ("FONT", 100): fake_font(), ("WIND", menu.WINDOW): bytes(window), ("BMP ", menu.FRAME): icons.encode(frame)}
     out.update({("ICON", i): savepages.encode_frames([small] * 4) for i in menu.STONE_FROM})
     out.update({("BUTN", i): button(i) for i in gamepatch.MENU_BUTTONS})
     return out
@@ -82,6 +82,18 @@ class PatchTests(unittest.TestCase):
             for p in named.values():
                 self.assertEqual(len(p.original), len(p.replacement), p.name)
             self.assertIn(b"\xa3" + struct.pack("<H", word), named["menu_click"].replacement)
+
+    def test_escape_opens_the_menu_and_tab_does_not(self):
+        """Escape alone goes to the menu, and with nothing open; the other three keys of its routine go to the question."""
+        for patches, menu_at, ask, end in ((gamepatch.PATCHES, 0x712D5, 0x716DF, 0x1DD0), (ravager.PATCHES, 0x798ED, 0x79D0A, 0x1EC9)):
+            named = self.named(patches)
+            esc = named["menu_key_esc"]
+            self.assertEqual(esc.replacement[:5], bytes.fromhex("807e121b75"))  # cmp byte [bp+12h],1Bh / jnz
+            self.assertEqual(esc.offset + 6 + esc.replacement[5], ask)
+            self.assertEqual(esc.replacement[6:12], bytes.fromhex("837e20000f84"))  # cmp word [bp+20h],0 / jz
+            self.assertEqual(esc.offset + 14 + struct.unpack_from("<h", esc.replacement, 12)[0], menu_at)
+            self.assertEqual(esc.replacement[14:], bytes.fromhex("ff5e1e"))  # the screen that is up, closed
+            self.assertEqual(struct.unpack("<H", named["menu_key_tab"].replacement)[0], end)
 
     def test_the_area_map_goes_by_the_redraw(self):
         for patches, _ in GAMES.values():
