@@ -425,6 +425,8 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   display of its own (Xvfb 1960x1140, the window 1930x1113), `pagedice.py` with its mailbox, `gameclock.py 6` so the trip ends
   by daylight, a few seconds' wait, then two takes: the map and a trip to the Wagon Train, and the way back, repeated until foes stop it in the Red Sands.
   The gray moments while a map loads are cut to under half a second.
+  The GIF comes from lossless half-size frames (from the MP4 it lost the arrow's blue and was 10 MB), at 10 pictures a second, 2.5
+  while a map loads and brightens, 160 colors.
 - **To put places on the map**: `pens-after-scar`, `startat.py` through
   `38 87 67`, `7 60 50`, `8 64 60` and `10 64 12` (`teleport.py` a few squares off when the leader can't step), L to hide the
   log. `startat.py 0x0B 53 92` adds Teaquetzl: its guards stop the party there, so their talk is ended first.

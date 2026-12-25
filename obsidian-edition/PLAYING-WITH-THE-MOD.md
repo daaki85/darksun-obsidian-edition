@@ -555,7 +555,7 @@ has been to ([below](#travel-by-the-world-map)). Game time stops until you choos
   Draj lies under dark red dust. Wake of the Ravager has the Tablelands alone.
 - On the Tablelands the great cities are named from the start, and the mountains and coast show faintly through the dust.
 
-![A film of the world map in Shattered Lands on Dark Sun Recompiled's wide screen, a caption under each step: Esc and World map open it on the lands of Draj, Tablelands and Draj turn between the two pages, a place's name lights up under the pointer, a click on the Wagon Train shows 12 hours in the bar, Travel takes the party there through the Red Sands, and on the way back a pack of foes stops the trip](docs/world-map-tour.gif)
+![A film of the world map in Shattered Lands on Dark Sun Recompiled's wide screen, a caption under each step: Esc and World map open it on the lands of Draj, Tablelands and Draj turn between the two pages, a place's name lights up under the pointer, a click on the Wagon Train shows 12 hours in the bar, Travel takes the party there through the Red Sands, and on another trip foes in the Red Sands stop it](docs/world-map-tour.gif)
 
 The film (about a minute, then it starts again) shows, in this order:
 
@@ -565,7 +565,7 @@ The film (about a minute, then it starts again) shows, in this order:
 3. The Red Sands and the Wagon Train light up under the pointer. A click on the Wagon Train turns its name gold, and the bar
    says 12 hours.
 4. **Travel** closes the map. The party goes through the Red Sands to the Wagon Train, and the combat log gives the 12 hours.
-5. On the way back foes in the Red Sands see the party. The trip stops there and the fight begins.
+5. On another trip foes in the Red Sands see the party. The trip stops there and the fight begins.
 
 In Wake of the Ravager the map opens, closes and travels the same way. It has one page, so there is no **Draj** or **Tablelands** button.
 
