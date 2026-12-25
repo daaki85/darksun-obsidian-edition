@@ -335,6 +335,55 @@ class Window(unittest.TestCase):
                     self.press(page.body, "Try the talk")
                 told.assert_called_once()
 
+    def test_a_number_typed_counts_before_the_next_click(self):
+        """A click on a reply doesn't leave the number's box first (#1623)."""
+        from dsloader import areaedittry
+        for game in GAMES:
+            with self.subTest(game):
+                window = self.open(game, counters={"Hides": 200})
+                self.person(window)
+                page = self.scripts(window)
+                self.press(page.body, "Talk")
+                tried = areaedittry.TryTalk(page, page.data["actors"][0], "Line Hides?\nAnswer 2 Continue.\nif count Hides < 9\n"
+                                            "Answer end Three.\nif count Hides >= 3\n\nLine Ta.")
+                typed = tried.fields["count", "Hides"]
+                typed.set("3")
+                tried.window.update()
+                tried.answers.winfo_children()[0].event_generate("<Button-1>")
+                self.assertEqual((tried.trial.line, tried.trial.world.value("count", "Hides"), typed.get()), (2, 3, "3"))
+                tried.do(tried.trial.back)
+                self.assertEqual([reply.words for reply in tried.trial.replies], ["Continue.", "Three.", "Goodbye."])
+                typed.set("9")  # (and the reply it takes away isn't given)
+                tried.window.update()
+                tried.answers.winfo_children()[0].event_generate("<Button-1>")
+                self.assertEqual((tried.trial.line, [reply.words for reply in tried.trial.replies]), (1, ["Three.", "Goodbye."]))
+                entry = next(w for w in self.widgets(tried.inside) if type(w).__name__ == "Entry")
+                typed.set("2")
+                entry.focus_force()
+                entry.event_generate("<KeyRelease>", keysym="2")
+                self.assertEqual([reply.words for reply in tried.trial.replies], ["Continue.", "Goodbye."])
+
+    def test_escape_drops_a_doorway_box_still_being_dragged(self):
+        """Letting go of the button after Escape once set the arrival, on the other map (#1612)."""
+        for game, door in (("sl", 3), ("wotr", 50)):
+            with self.subTest(game):
+                window = self.open(game)
+                window.doors.other, window.doors.found, window.doors.active = door, {}, True
+                window.doors.turn()
+                with patch.object(window.doors, "open_ground", return_value=True):
+                    at = lambda col, row: SimpleNamespace(x=col*16+8, y=row*16+8, state=0)
+                    for step, (first, last) in enumerate((((40, 32), (44, 32)), ((40, 30), (40, 30)), ((35, 30), (37, 30)))):
+                        window.map.xview_moveto(0)
+                        window.map.yview_moveto(0)
+                        window.press(at(*first))
+                        window.drag(at(*last))
+                        if step == 2:
+                            self.assertTrue(window.neighbour)
+                            window.escape()
+                        window.release(at(*last))
+                self.assertEqual(window.doors.found, {"inside": [40, 32, 5, 1]})
+                self.assertFalse(window.neighbour)
+
     def click(self, window, col, row):
         window.map.xview_moveto(0)
         window.map.yview_moveto(0)

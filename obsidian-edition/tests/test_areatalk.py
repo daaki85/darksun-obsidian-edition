@@ -98,6 +98,10 @@ class Closing(unittest.TestCase):
         # (the same words are offered again, but never to a party that asked this)
         self.assertFalse(said(LIST + back))
         self.assertIn("the well", said(talk + back)[0][1])
+        # (but for a reply that calms them again before the way back, issue #1614)
+        self.assertFalse(said(talk + back.replace("Line It is dry.", "Line It is dry.\nclear Angry")))
+        self.assertFalse(said(talk + back.replace("Answer 1 Back.", "Answer 1 Back.\nclear Angry", 1)))
+        self.assertIn("the well", said(talk + back.replace("Line It is shut.", "Line It is shut.\nclear Angry"))[0][1])
 
     def test_a_question_and_the_next_one_on(self):
         """With one question left behind, the talk has moved on."""

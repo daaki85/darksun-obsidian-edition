@@ -59,6 +59,18 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Seven area editor fixes, and the skimmer's hours after a load** (branch `claude/editor-clicks-and-ride`, found by Codex)
+
+- **Fixed: the area editor** (both games): Escape while a doorway's box is dragged drops the box, and letting go of the button no longer sets the
+  arrival (#1612). Check area no longer warns of lost questions that a reply on the way back opens again (#1614). **Add before this
+  step** works on a line that another repeats but for spaces, and on one that is only a number (#1615, #1616). **Read it** shows the script the
+  field names now (#1617). In **Try the talk** a number counts as it is typed, and a click on a reply no longer loses it (#1623).
+  What is changed there while a yes or no waits stays after the answer (#1634).
+- **Fixed: the skimmer's hours** (Shattered Lands): if the Loader's first look at the helper was cut short, it never looked again, and a
+  ride loaded during another could cost no time. It looks again now, and follows the ride meanwhile (`camp.Ride`, #1619).
+- **Fixed: Papan's talk** (Shattered Lands): once she had opened the arena's gate, asking what hurts a braxat left no way back to who she is and where
+  the old Announcer went. Her line on the clubs offers "Who are you?" then. Check area found it with #1614's change.
+
 **No special effect in the dice log for creatures without one** (Shattered Lands, branch `claude/dice-log-special-effect`)
 
 - **Fixed: the dice log**: the game rolls a d10 for a disease at the hits of creatures of every kind, and only after a 1 does it look whether

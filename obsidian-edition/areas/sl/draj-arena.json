@@ -731,6 +731,7 @@
             {"text": "  You armed them?", "next": "armed"},
             {"text": "  What will hurt a braxat?", "next": "hurt", "if": "Heard of braxat"},
             {"text": "  What's a braxat?", "next": "what", "if": "Heard of braxat"},
+            {"text": "  Who are you?", "next": "who", "if": "Games on"},
             {
               "text": "  We'll fight your braxat.",
               "next": "ready",
