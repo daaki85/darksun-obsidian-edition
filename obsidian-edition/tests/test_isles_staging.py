@@ -240,7 +240,7 @@ class Staging(unittest.TestCase):
         self.assertEqual((judge.resistance, judge.psp), (25, 80))
         self.assertEqual(judge.xp, 20000 + 2000 * (judge.level - 10))
         self.assertEqual(judge.strikes, ((2, 1, 6, 0),))
-        # "As in life" with a minimum of 5+6 HD and THAC0 15, two fists, 18/76 STR, 420 XP and 65 for each HD over 5.
+        # "As in life" with a minimum of 5+6 HD and THAC0 15, two blows, 18/76 STR, 420 XP and 65 for each HD over 5.
         self.assertEqual((guard.level, guard.hp, guard.ac, guard.thac0, guard.move, guard.size, guard.xp),
                          (7, 7 * 9 // 2 + 6, 6, 13, 12, "M", 420 + 65 * 2))
         # DEX, "as in life": the printed judges have 15 and 17, the printed zombies 13 to 17.

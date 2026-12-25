@@ -426,8 +426,8 @@ spearmen carry an obsidian javelin (1d6, thrown) and a bone polearm. Their leade
 a wooden shield. The outpost's house guards and the pens' guard carry bone polearms and wear leather on chest, arms and
 legs, which is all their AC; the house's captain wears a second Inixhide with leather arms and legs and swings Headsman, a great axe +2. The
 house's agent in the market has an obsidian short sword, a bow with 24 arrows and a leather chest. Some runners, guards and ssurran
-raiders carry a guava or grapes, as the slave pens' templar does. The people the party only talks to carry nothing
-worth taking.
+raiders carry a guava or grapes, as the slave pens' templar does. The judge's eight Court Guards each have an old obsidian long
+sword. The people the party only talks to carry nothing worth taking.
 
 **What Draj's foes carry.** The Drajian Guards of the market and of Balint's stores, and the Temple Guards, carry a
 lotulis, a bow and 24 arrows, and wear leather on chest, arms and legs. The Jaguar Warriors have an obsidian long
