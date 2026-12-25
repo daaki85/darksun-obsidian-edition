@@ -1278,7 +1278,8 @@ a way out when all answers are conditional.
 | `voice tectuktitlay Visitors! Come in.` | Someone who isn't on the map speaks, under a face of ours (`isles.FACES`) or the game's, by its number: `voice 32`. In JSON `{"voice":{"face":"tectuktitlay","text":"..."}}`. |
 | `hurt 12` | Each member of the party loses 1 to 12 hit points, a roll each, with the sound of a blow. Shattered Lands only. |
 | `talk` | Open the creature's talk. Only in the scripts of a creature that has one, as the last instruction (inside a `when` too): nothing after it would run. |
-| `talk Judge` | In a search: open the talk of the one creature of that group, right after a `spawn` has brought it in. The last instruction too. The group must hold just one creature, and one with a talk. A walked-on trigger can't do it. |
+| `talk Judge` | Open the talk of somebody else: the first of that group who has one. In a search (right after a `spawn` has brought them in), in a walked-on trigger, or in a `hooks` entry in place of one of the game's own talks. The last instruction too. |
+| `anew 2059` | One of the game's own things on this map, by its object, stands as the map first had it, whatever was done to it since: the arena's gate, open again. Played in Shattered Lands only so far. |
 | `heal 25` | In a talk: take a healer's fee and heal the party. Without the money it takes nothing and says so. |
 | `walk 61 60` | The creature walks to that square. Only in its own talk or scripts. |
 | `if quantity 1011 >= 3` | True when the party carries that many of the item. `count` is for the layout's own counters. |
@@ -1420,6 +1421,19 @@ and offers his goods as another answer (his talk is cut short here):
   a first sight the game puts whoever was seen in that place.
 - The editor's **Merchant** page has the goods, the prices and the `face`. **Talk before the shop** there opens a page for
   the `talk` (`areaeditpages.counter_talk`).
+
+A picture can talk too, in Shattered Lands: somebody painted into a place nobody walks. Papan stands in the arena's box
+that way, as the game's own old Announcer does (`areastory.speaking`):
+
+```json
+{"at": [488, 168, {"art": "grey-isles/papan-box"}], "group": "Papan", "face": "papan",
+ "attacked": {"actions": [{"message": "Your attack is blocked by a magical ward."}]},
+ "talk": [{"text": "Don't look at me! Look at them!", "answers": [{"text": "Goodbye."}]}]}
+```
+
+- It has a `talk` and no `mood`. Only `group`, `face` and `attacked` go with it: it has no sheet, no hit points and no pack.
+- An `encounter` can bring it in, on every visit (`"every": true`).
+- Write the placement in the file. The editor then shows its talk like any other's.
 
 ### Game commands and saves
 

@@ -14,6 +14,7 @@
 | A, for the film again (58 of it a Psionic Blast's imagined wounds) | 5 | 146 | 40% |
 | A, the finished build | 4 | 79 | 22% |
 | A, the finished build, for the film (58 of it imagined wounds again) | 5 | 137 | 37% |
+| A, joined with the judge's fight (PR 1608) | 3 | 50 | 14% |
 | A, on Recompiled | 4 | 60 | 17% |
 | B, four | 3 | 56 | 18% |
 | C, four | 6 | 80 | 19% |
@@ -21,7 +22,7 @@
 | C, for the film | 5 | 30 | 7% |
 | Two of party A | 10 | 155 | 83% |
 
-One of party A was knocked out in the worst of the eleven fights of four; the others kept everybody on their feet. With one blow a round, as the book's page has it, the same parties lost 4% to 25%, mostly around 12%, so the braxat now strike
+One of party A was knocked out in the worst of the twelve fights of four; the others kept everybody on their feet. With one blow a round, as the book's page has it, the same parties lost 4% to 25%, mostly around 12%, so the braxat now strike
 twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego Whip and the acid breath were all seen, won and saved against.
 
 ## The rest of it
