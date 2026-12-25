@@ -85,13 +85,15 @@ Added 2026-12-25. Both sheets are in `dsloader/islesrules.py`.
 | Placement | Source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
 |---|---|---|---|---|
 | The judge (`MEORTY`) at (36,37), one | *Terrors Beyond Tyr*, Meorty, pp. 70–71 (PDF 71–72) | 15 / 94 / 0 / 6 · 2×1d6 · 30,000 | 12 / M / 25% / 80 | 4/6/5/4/7 |
-| Court Guard (`COURT_GUARD`), eight | *Terrors Beyond Tyr*, Zombie, Thinking, p. 127 (PDF 128) | 5 / 28 / 6 / 15 · 2×1d6 · 420 each | 12 / M / 0 / 0 | 11/13/12/13/14 |
+| Court Guard (`COURT_GUARD`), eight | *Terrors Beyond Tyr*, Zombie, Thinking, p. 127 (PDF 128) | 7 / 37 / 6 / 13 · 2×1d6 · 550 each | 12 / M / 0 / 0 | 10/12/11/12/13 |
 
 **The judge.** The entry gives a meorty its levels from life, 10 HD at least. His 15 HD, 94 HP and THAC0 6 are those of the
 entry's own example, a law-keeper who was a 15th-level fighter. Her AC 2 and MR 15% come from her gear and herself. He takes the
 entry's AC 0 and 25%. XP is the entry's line: 20,000 and 2,000 for each HD over 10, so 30,000. Warrior saves at level 15.
 
 * STR. The entry's fists do 1d6+6, which is STR 18/00 (+3 to hit, +6 damage). The game has no 18/00. He has 19, which is +3 and +7 there.
+* DEX 17, that of the entry's other printed judge (Proctor Drelto). The Law-Keeper has 15. The game takes 3 off the AC for it, so -3 in
+  play. The entry says "0 or better".
 * His blows are the staff's: 1d6, +3 for the staff and +7 for STR, two a round. THAC0 6 is before both bonuses.
 * Psionics. The entry has one power score, 15, and 80 PSP. The game works a score out for each power from CON or WIS. CON 18
   and WIS 19 give 15 for Domination, Life Draining and Detonate, 16 for Project Force and 13 for Mass Domination.
@@ -105,10 +107,14 @@ entry's AC 0 and 25%. XP is the entry's line: 20,000 and 2,000 for each HD over 
   turning or commanding of his own in the fight.
 * The game's rules for the staff are in [Items](../../obsidian-edition/ITEMS.md#weapons). It is ours. The entry says only that a meorty keeps the weapon it had in life.
 
-**The guards.** Eight dead soldiers with the least the entry allows: 5+6 HD (22 for five average d8s, and 6), THAC0 15, AC 6. XP is 420, with
-nothing added for HD over 5. Warrior saves at level 5. The entry has such a zombie
+**The guards.** Eight dead soldiers. The entry gives them their levels from life, 5+6 HD at least. They have 7+6 (31 for seven average d8s,
+and 6) and the THAC0 of 7 HD, 13. XP is 420 and 65 for each HD over 5, so 550. Warrior saves at level 7. The entry has such a zombie
 alone, but a meorty's tomb is full of lesser undead. The number is ours.
 
+* Stronger since the first build, which had the entry's least: 5+6 HD, 28 HP, THAC0 15 (the user's pick, 2026-12-25). A level 7 party hit
+  them on a 2 or better, and two hits killed one.
+* DEX 16, "as in life". The entry's printed zombies have 13 to 17. The game takes 2 off the AC of 6 for it, so 4 in play, and they act
+  a little earlier in the round.
 * STR 18/76 (+2 to hit, +4 damage) is the game's plain 18 for damage. Two fists of 1d6+4 match the entry's 5 to 10.
 * Race 9 gives the immunity to poison, charms, holds and spells on the mind. Any weapon hurts them, as in the entry.
 * Defences. Kind 19 halves fire, as in the entry.

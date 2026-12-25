@@ -81,3 +81,18 @@ all came as in DOSBox, and its log names no missing function.
 
 **Not played**: a flight by the real tiller (the leader was moved by `startat.py`, which uses the same kind of trigger), the whole helm quest with its four jars,
 and a party made only of low levels at full strength from the start. Who hits first with a real blow, not an empty bow, was not tried either.
+
+## The guards made stronger, and more DEX for both
+
+**Under test**: `claude/stronger-court-guards`. The user asked for the guards "a little stronger" and a higher DEX for both. Guards: level 7,
+37 hit points, THAC0 13, DEX 16 (AC 4). They were level 5 with 28, 15 and AC 6. The judge: DEX 17 (AC -3; it was 0). The same level 7
+party and quick save as above, Computer Control, one film and one dice log a fight.
+
+| Guards | Fights | Rounds | Damage taken in the fights won | Members down |
+|---|---|---|---|---|
+| level 5 (the ten above, and seven more filmed for the new drawing) | 17, all won | 3 to 8 | 98 to 330, 175 on average | 0 to 3 |
+| level 7 | 9: 8 won, 1 lost | 3 to 6 | 96, 147, 160, 174, 191, 197, 213, 290: 184 on average | 0 to 2, and all four in the one lost |
+
+- **The fight lost**: Domination took Cenna (5 on the die and 4 for WIS 22, 13 needed) for five rounds. Cromwell and Balthbeorn fell, she struck Finster down, and
+  the domination ended with two guards and the judge left. The game began a new fight at once with everybody at 1 hit point, and it was over in its third round.
+- The party still hits a guard on a 2 or 3 with its best weapons, and the judge on an 8 or worse. Two good hits no longer always kill a guard.

@@ -450,8 +450,8 @@ once more after that, and he fights at once.
 
 | Who | Level | Hit points | AC | THAC0 | Attacks a round | XP |
 |---|---|---|---|---|---|---|
-| The judge | 15 | 94 | 0 | 6 | two, with the staff, 1d6+10 each | 30,000 |
-| Court Guard | 5 | 28 | 6 | 15 | two, 1d6+4 each | 420 |
+| The judge | 15 | 94 | -3 | 6 | two, with the staff, 1d6+10 each | 30,000 |
+| Court Guard | 7 | 37 | 4 | 13 | two, 1d6+4 each | 550 |
 
 - The judge shrugs off a quarter of the spells cast at him (25% magic resistance), and only a weapon of +1 or better hurts him.
   Any weapon hurts the guards, but fire does them half damage.
