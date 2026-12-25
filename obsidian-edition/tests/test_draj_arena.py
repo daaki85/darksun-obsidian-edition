@@ -232,7 +232,7 @@ class Game(unittest.TestCase):
         self.assertTrue(self.made["OJFF", papan][0] & 0x10)
         record = dataitems.records(self.made["RDFF", papan])[0][0]
         old, = dataitems.records(self.stock.objects["RDFF", areastory.ANNOUNCER])[0][:1]
-        self.assertEqual(record.data, old.data)
+        self.assertEqual(record.data[2:], old.data[2:])  # (all but its own number)
 
     def test_the_shield_and_the_club(self):
         made = {name: self.imports.chunks["RDFF", obj] for name, obj in self.imports.item_ids.items()}
