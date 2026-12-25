@@ -21,7 +21,7 @@ _lines = dicelog.DiceLog.lines
 
 
 def trip(log, place):
-    seen = worldmap.of_game(str(log.game_dir), log.area(), log.game.sequel, log.quicksave.overlay)
+    seen = worldmap.of_game(str(log.game_dir), log.area(), log.game.sequel, log.quicksave.overlay, log.game)
     way = worldmapscreen.WorldMap("", False, log.game.sequel, seen, log.start_trip, log.game.fight_on())._way(place)
     if way and way.areas:
         log.start_trip(way.areas)

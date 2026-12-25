@@ -9,7 +9,7 @@ import struct
 from pathlib import Path
 from typing import NamedTuple, Optional
 
-from . import areaquests, gff, namedsaves, quests
+from . import areaquests, gff, namedsaves, quests, travel
 
 RUNNING = "DARKRUN.GFF"
 _AREA = re.compile(r"RG([0-9A-F]{2})\Z", re.I)
@@ -41,31 +41,33 @@ class Travels(NamedTuple):
     words: str
     areas: frozenset = frozenset()  # the areas entered, and the one the party is in
     area: Optional[int] = None
+    shut: frozenset = frozenset()  # the roads closed to it (travel.shut_roads)
 
 
 def place_of(area, sequel):
     return next((name for name, areas in (RAVAGER if sequel else SL).items() if area in areas), None)
 
 
-def visited_areas(data):
-    """The numbers of the areas entered, from the bytes of a running file or a save."""
-    return {int(found[1], 16) for kind, _ in gff.read_gff(data) if (found := _AREA.match(kind))}
+def visited_areas(chunks):
+    """The numbers of the areas entered, from the chunks of a running file or a save."""
+    return {int(found[1], 16) for kind, _ in chunks if (found := _AREA.match(kind))}
 
 
-def travels(areas, area, sequel):
+def travels(areas, area, sequel, shut=frozenset()):
     """AREAS the numbers entered, AREA the one the party is in now (None: not known)."""
     visited = {place_of(n, sequel) for n in (*areas, area)} - {None} | {START[sequel]}
     here = place_of(area, sequel)
     words = here or ELSEWHERE[sequel].get(area) or areaquests.place(area, quests.WOTR if sequel else quests.SL)
-    return Travels(frozenset(visited), here, words, frozenset({*areas, area, START_AREA[sequel]} - {None}), area)
+    return Travels(frozenset(visited), here, words, frozenset({*areas, area, START_AREA[sequel]} - {None}), area, shut)
 
 
-def of_game(game_dir, area, sequel, overlay):
-    """The running game's, from its running file where the engine writes it (OVERLAY as namedsaves.saves_dir has it).
+def of_game(game_dir, area, sequel, overlay, gd):
+    """The running game's, from its running file where the engine writes it (OVERLAY as namedsaves.saves_dir has it); GD its memory.
     A file that can't be read (the game may be writing it) leaves the starting place and the one the party is at."""
     path = namedsaves.visible_save(game_dir, RUNNING, sequel, overlay)
     try:
-        areas = visited_areas(Path(path).read_bytes()) if path else set()
+        chunks = gff.read_gff(Path(path).read_bytes()) if path else {}
     except (OSError, gff.GffError, struct.error):
-        areas = set()
-    return travels(areas, area, sequel)
+        chunks = {}
+    shut = frozenset() if sequel else travel.shut_roads(chunks, gd, area)
+    return travels(visited_areas(chunks), area, sequel, shut)

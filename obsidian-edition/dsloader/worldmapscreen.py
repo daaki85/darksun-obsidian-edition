@@ -7,7 +7,7 @@ What the party has seen is worldmap.py's, the drawing worldmapart.py's; the ston
 import copy
 from typing import NamedTuple, Optional
 
-from . import calendarboard, camp, pagescreen, travel, worldmap, worldmapart
+from . import calendarboard, camp, game, pagescreen, travel, worldmap, worldmapart
 
 TITLE = "The World Map"
 GOLD, BLACK, WELL, LIT, SHADE = calendarboard.GOLD, (19, 18, 34), (24, 24, 41), (166, 166, 190), (36, 36, 57)
@@ -16,7 +16,7 @@ DRAJ, TABLELANDS, DONE, TRAVEL = "DRAJ", "TABLELANDS", "DONE", "TRAVEL"
 GO = 0x1000  # (the number TRAVEL asks; a place asks its own, in PLACES)
 HEADS = {"draj": "THE LANDS OF DRAJ", "tablelands": "THE TABLELANDS", "wake": "THE TABLELANDS"}
 SHEETS = {False: ("draj", "tablelands"), True: ("wake",)}
-OPEN_GROUND, FIGHT, NO_ROAD = "Travel starts on open ground.", "Finish the fight first.", "No road you know leads there."
+OPEN_GROUND, FIGHT, NO_ROAD = travel.OPEN_GROUND, "Finish the fight first.", "No road you know leads there."
 NO_TIME = "less than an hour"
 TAPESTRY = "Only the Alliance's tapestries lead there."
 
@@ -28,10 +28,10 @@ class Choice(NamedTuple):
 
 
 class WorldMap(pagescreen.Pages):
-    def __init__(self, folder, wide, sequel, travels, go=None, fighting=False):
-        """GO(areas): start a trip; None for a map to look at only."""
+    def __init__(self, folder, wide, sequel, travels, go=None, fighting=False, timed=True):
+        """GO(areas): start a trip; None for a map to look at only. TIMED: trips take time (the travel_time rule)."""
         self.folder, self.wide, self.sequel, self.travels, self.go = folder, wide, sequel, travels, go
-        self.fighting, self.choice = fighting, None
+        self.fighting, self.timed, self.choice = fighting, timed, None
         self.sheets = SHEETS[sequel]
         self.count = len(self.sheets)
 
@@ -83,8 +83,11 @@ class WorldMap(pagescreen.Pages):
             return Choice(None, TAPESTRY)
         if not any(start == trip.area for start, _ in travel.ROADS[self.sequel]):
             return Choice(None, OPEN_GROUND)
-        way = travel.route(trip.area, travel.GOALS[self.sequel].get(place, ()), trip.areas, self.sequel)
-        return Choice(way[0], f"{place}: {camp.span(way[1] * camp.HOUR) if way[1] else NO_TIME}") if way else Choice(None, NO_ROAD)
+        way = travel.route(trip.area, travel.GOALS[self.sequel].get(place, ()), trip.areas, self.sequel, trip.shut)
+        if not way:
+            return Choice(None, NO_ROAD)
+        areas, hours = way
+        return Choice(areas, f"{place}: {camp.span(hours * camp.HOUR) if hours else NO_TIME}" if self.timed else place)
 
     def page(self, index):
         name, trip = self.sheets[index], self.travels
@@ -146,6 +149,7 @@ class WorldMap(pagescreen.Pages):
 def show(log):
     def make(folder, wide):
         sequel = log.game.sequel
-        seen = worldmap.of_game(folder, log.area(), sequel, log.quicksave.overlay)
-        return WorldMap(folder, wide, sequel, seen, log.start_trip if sequel in travel.ROADS else None, log.game.fight_on())
+        seen = worldmap.of_game(folder, log.area(), sequel, log.quicksave.overlay, log.game)
+        return WorldMap(folder, wide, sequel, seen, log.start_trip, log.game.fight_on(),
+                        bool(log.game.rules & game.RULE_TRAVEL))
     return pagescreen.show(log, TITLE, make)

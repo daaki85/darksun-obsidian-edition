@@ -18,7 +18,8 @@ MINUTES = ("var", 0x89, 41)
 MOVE, CALL, HERE, END, SET, RETURN, TITLE = 0x5E, 0x14, 0x13, 0x31, 0x16, 0x19, 0x54
 DISTANCE = 128  # (the operator: how far one creature is from another, 999 when it isn't there)
 EDGES = 80  # Shattered Lands' script of most areas' edges
-NOT_NOW = "This is no time to travel."
+NOT_NOW, OPEN_GROUND = "This is no time to travel.", "Travel starts on open ground."
+WHERE, COL, ROW = 0x09, ("var", 0x89, 33), ("var", 0x89, 34)  # (the order that puts someone's square in the two)
 
 
 class Road(NamedTuple):
@@ -26,6 +27,15 @@ class Road(NamedTuple):
     hours: int  # (the helper's ROADS, which puts them on the clock)
 
 
+class Fence(NamedTuple):
+    """The bones across the east end of the fields, till the party breaks through at SQUARE."""
+    area: int
+    square: Tuple[int, int]
+    beyond: int  # the area the road behind it goes to ...
+    before: int  # ... and the one on the party's own side, come from Draj
+
+
+GRID = 0x556  # (Shattered Lands' DS: a far pointer to the squares, a byte each, 0 open)
 SL_ROADS = {
     (2, 4): Road((122, 96), 4), (2, 5): Road((92, 4), 4),
     (3, 4): Road((109, 93), 4), (3, 5): Road((7, 56), 4), (3, 35): Road((61, 2), 4),
@@ -69,12 +79,32 @@ def number(road, sequel=False) -> int:
     return FIRST[sequel] + list(ROADS[sequel]).index(road)
 
 
-def route(start: int, goals, visited, sequel=False) -> Optional[Tuple[List[int], int]]:
-    """The areas from START to the first of GOALS there is a way to, through VISITED ones, and the hours; None without."""
-    return next((way for goal in goals if (way := _way(start, goal, visited, sequel))), None)
+FENCE = Fence(38, (123, 83), 8, 10)
+SQUARES = 60 * FENCE.area + 9  # (SAVE, that number: a bit for each square of an area left, column by column, 0 where a way was opened)
 
 
-def _way(start, goal, visited, sequel):
+def shut_roads(chunks, gd=None, area=None) -> frozenset:
+    """The roads the fence at the fields closes, from the running file's CHUNKS, or with the party there from the game (GD)."""
+    (col, row), beyond, before = FENCE.square, FENCE.beyond, FENCE.before
+    if area != FENCE.area:
+        bit, squares = col * 98 + row, chunks.get(("SAVE", SQUARES), b"")
+        shut = len(squares) <= bit // 8 or squares[bit // 8] >> bit % 8 & 1
+        return frozenset({(FENCE.area, beyond), (FENCE.area, before)} if shut else ())
+    grid, segment = struct.unpack("<HH", gd.guest.read(gd.ds * 16 + GRID, 4))
+    if gd.guest.read(segment * 16 + grid + row * 128 + col, 1)[0] not in (0, 96):  # (96: somebody stands there)
+        x, y = (at // 16 for at in gd.party_position())
+        inside = x >= col - 1 and row - 3 <= y <= row + 3
+        return frozenset({(FENCE.area, before if inside else beyond)})
+    return frozenset()
+
+
+def route(start: int, goals, visited, sequel=False, shut=frozenset()) -> Optional[Tuple[List[int], int]]:
+    """The areas from START to the first of GOALS there is a way to, through VISITED ones and by no road in SHUT, and
+    the hours; None without."""
+    return next((way for goal in goals if (way := _way(start, goal, visited, sequel, shut))), None)
+
+
+def _way(start, goal, visited, sequel, shut):
     queue, done = [(0, [start])], set()
     while queue:
         hours, areas = heapq.heappop(queue)
@@ -85,7 +115,7 @@ def _way(start, goal, visited, sequel):
             continue
         done.add(here)
         for (a, b), road in ROADS[sequel].items():
-            if a == here and b in visited and b not in done:
+            if a == here and b in visited and b not in done and (a, b) not in shut:
                 heapq.heappush(queue, (hours + road.hours, areas + [b]))
     return None
 
@@ -126,6 +156,7 @@ def _near(kind, squares):
     return ["(", ("op", gpl.Op(0, DISTANCE, [LEADER, ("n", kind)])), ")", "<", ("n", squares)]
 
 
+HERE_AT_ALL = 900  # (_near: anywhere in the area; the operator gives 999 for one who isn't)
 # The end of the game: the village lost or the council held, the ruins' battle on or to come (GPL 82's magic refuses
 # there too), and Teaquetzl's battle (177:1434: troops block the gate)
 _WAR = _any(_is(264), _all(_any(_is(278), _is(269), _is(265), _is(270)), _is(138, 0)),
@@ -137,10 +168,16 @@ _HELD = {
             _all(_bits(51, 64), _near(-22, 25))),  # (a guard on his way to Arant)
     9: _any(_all(_is(337), _is(339, 0), _any(_near(-199, 20), _near(-200, 20))),  # (Hototo's band walking up)
             _all(_is(9), _is(318, 0), _is(494, 0), _near(-198, 20))),  # (the freed slave has something to say)
-    15: _all(_is(487), _is(490, 0), _near(-77, 25)),  # (the ssurran leader on his way to the ruins)
+    8: _all(_is(720), _is(721, 0), _near(-314, HERE_AT_ALL)),  # (the warriors on their way back to the train)
+    15: _all(_is(490, 0), _any(_all(_is(487), _near(-77, 25)),  # (the ssurran leader on his way to the ruins,
+                               _all(_is(488), _near(-77, HERE_AT_ALL)))),  # (or waiting for the party to come out)
     20: _any(_all(_is(384), _is(138, 0)),  # (a captive without gear)
              _all([_number(31), "==", ("n", 2)], _is(622, 0), _is(618, 0), _near(-213, 20))),
+    35: _all(_is(486), _is(485, 0), _is(5, 0), _near(-98, HERE_AT_ALL)),  # (at work for the slavers: GPL 153's alarm)
 }
+# ... or by the ground itself: the area, the test and what is said
+LEDGE = _all(_is(575), [ROW, "<", ("n", 22)])  # (up the cliff at the ssurran camp)
+_GROUND = {(5, 2): (LEDGE, OPEN_GROUND), (5, 3): (LEDGE, OPEN_GROUND), (5, 9): (LEDGE, OPEN_GROUND)}
 
 
 def _away(s, *kinds):
@@ -204,10 +241,14 @@ def _refusal(s, words=NOT_NOW):
     s.op(END)
 
 
-def _begun(held):
-    """A road's script begun: nothing in a fight, and the party stays while HELD (a test, or None)."""
+def _begun(held, ground=None):
+    """A road's script begun: nothing in a fight, and the party stays while HELD (a test, or None) or where GROUND
+    (a test of its square, and what is said) keeps it."""
     s = kalzith._Script()  # (no kalzith.BEGIN: run from its first byte, as camp.script)
     s.when(("expr", [IN_FIGHT, "!=", ("n", 0)]), lambda: s.op(END))
+    if ground:
+        s.op(WHERE, LEADER)
+        s.when(("expr", ground[0]), lambda: _refusal(s, ground[1]))
     if held:
         s.when(("expr", held), lambda: _refusal(s))
     return s
@@ -221,7 +262,7 @@ def script(road, own=None) -> bytes:
     """The script of ROAD in Shattered Lands; OWN: where in EDGES the area's own part is called (edge_calls)."""
     start, goal = road
     held = _HELD.get(start)
-    s = _begun(_any(_WAR, held) if held else _WAR)
+    s = _begun(_any(_WAR, held) if held else _WAR, _GROUND.get(road))
     BEFORE.get(start, lambda s: None)(s)
     s.flag(93, 0)  # (come by magic)
 
@@ -244,7 +285,6 @@ def script(road, own=None) -> bytes:
 NO_CARAVAN = "No caravan is ready to leave Tyr."
 CARAVANS, WAY_IN, CARAVAN_MASTER = 84, 22, -52  # (numbers: the caravan's bits, where the party comes from)
 SCREEN = (0x22, ("n", 37), ("var", 0x89, 39), ("n", 0), ("n", 0))  # (the map put away, as the game's roads do first)
-WHERE, COL, ROW = 0x09, ("var", 0x89, 33), ("var", 0x89, 34)
 # An area's own clean-up as the party leaves it, routines inside the game's scripts (13h), each called from a stub of ours
 # at that script's end: the script, and the routine's place
 WAKE_LEAVE = {1: (30, 4309), 50: (137, 3526), 55: (245, 567)}
@@ -278,10 +318,10 @@ def _stubs(chunks):
     return code, places
 
 
-def _up_the_tree(s):  # (Humbleton's lookout: the climb down is the only way off it)
-    s.op(WHERE, LEADER)
-    s.when(("expr", _all([COL, ">", ("n", 54)], [COL, "<", ("n", 57)], [ROW, ">", ("n", 38)], [ROW, "<", ("n", 42)])),
-           lambda: _refusal(s))
+# Where the party isn't outside: Humbleton's tree houses and tunnels, with the lookout over the road; the tents of the Jann
+INSIDE = {1: _any([COL, "<", ("n", 26)], [ROW, "<", ("n", 16)],
+                  _all([COL, ">", ("n", 54)], [COL, "<", ("n", 57)], [ROW, ">", ("n", 38)], [ROW, "<", ("n", 42)])),
+          59: [COL, "<", ("n", 41)]}
 
 
 def _caravan(s):
@@ -302,9 +342,7 @@ def _leave_jann(s):  # (GPL 74, 2374)
 def wake_script(road, stub=None) -> bytes:
     """The script of ROAD in Wake of the Ravager; STUB: its area's clean-up (_stubs)."""
     start, goal = road
-    s = _begun([_number(24), "!=", ("n", 0)] if start == 59 else None)  # (in a tent of the Jann)
-    if start == 1:
-        _up_the_tree(s)
+    s = _begun(None, (INSIDE[start], OPEN_GROUND) if start in INSIDE else None)
     if road == (50, 59):
         _caravan(s)
     if stub:
