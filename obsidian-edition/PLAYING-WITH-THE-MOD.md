@@ -63,18 +63,20 @@ screen's lower right.
 
 **Journal** in the menu shows a list beside a page. **QUESTS** has the open quests first, then the finished ones,
 each with what the party was told. **TALKS** has whom the party talked to under the day and the place, the
-newest shown first, with the portrait, what was said and what you answered. Click a line of the list to read it. **Prev** and
+newest shown first, with the portrait, what was said and what you answered. Click a line of the list to read it: the line under the pointer
+lights up, as every button does. **Prev** and
 **Next** (or the left and right arrows) turn the pages, on into the next quest or talk; the up and down
 arrows and the mouse wheel move through the list. A red line such as **(7 more)** at the end of the list, or at its
 start, shows the ones past it when clicked.
 
-![A film of the Journal in Shattered Lands, a caption under each step: Esc and Journal open it, quests are clicked and read, (10 more) shows the rest of the list and the line at its top goes back up, the mouse wheel goes through the list, then Talks, a long talk's pages turned with Next, and Done](docs/journal-tour.gif)
+![A film of the Journal in Shattered Lands on the wide screen, a caption under each step: Esc and Journal open it, the line under the pointer lights up, quests are clicked and read, (5 more) shows the rest of the list and the line at its top goes back up, the mouse wheel goes through the list, then Talks, a long talk's pages turned with Next, and Done](docs/journal-tour.gif)
 
-The film (a little over a minute, then it starts again) shows, in this order:
+The film (a little over a minute, then it starts again) was made on [Dark Sun Recompiled's wide screen](RECOMPILED.md#the-wide-view); in DOSBox the
+Journal has the same parts, on a narrower page. It shows, in this order:
 
 1. **Esc** opens the game menu, and **Journal** the Journal, on **Quests**.
-2. A click on a quest shows it on the page.
-3. A click on **(10 more)** at the end of the list moves it down to the next quests. A line at the top, **(6 more)**,
+2. What is under the pointer lights up. A click on a quest shows it on the page.
+3. A click on **(5 more)** at the end of the list moves it down to the next quests. A line at the top, **(4 more)**,
    now stands for the ones above. A click on it moves the list back up.
 4. The mouse wheel goes from quest to quest, and the list follows.
 5. **Talks** lists everyone the party talked to. A click on a name shows that talk, with your answers in green.

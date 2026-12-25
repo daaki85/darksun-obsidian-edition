@@ -59,12 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Lines where the speaker knew too much** (branch `claude/gardener-opening`)
+**Buttons that light up on the mod's own pages** (branch `claude/page-button-looks`, Daaki's ask; with Recompiled's half, same branch name)
 
-- **Changed: the Isles' and Draj's talk** (Shattered Lands): the old gardener no longer opens with his twin, as if he knew that the party had met
-  the Watcher. The party brings the ghost up, he takes in that his brother is dead, and he tells of himself. Every talk, message box and Journal note
-  of ours was read for the same fault: ten more places in the tunnel, the Far Sands, the ruins, Draj and the Journal no longer count on something
-  the party may not have met, heard or done. The writing guide's check 13 asks for it.
+- **Changed** (both games): in the Journal, the world map, the Keys page and the calendar a button lights up under the pointer, as the games' own
+  do, and sinks while the mouse is held on it; so do the Journal's lines. A button acts when the mouse is let go on it, so a press can be taken back.
+- **Docs**: the Journal's film in the manual made again on the wide screen, with the buttons lighting up.
+- **Dev**: `buttonlook.py`; each button's two looks go to Recompiled after the pages (`pagescreen.packet`), and `Pages.ask` may answer None, which closes the pages.
 
 **Seven area editor fixes, and the skimmer's hours after a load** (branch `claude/editor-clicks-and-ride`, found by Codex)
 
@@ -78,6 +78,13 @@ Releases, newest first (2.20.0 and older in the archive):
   ride loaded during another could cost no time. It looks again now, and follows the ride meanwhile (`camp.Ride`, #1619).
 - **Fixed: Papan's talk** (Shattered Lands): once she had opened the arena's gate, asking what hurts a braxat left no way back to who she is and where
   the old Announcer went. Her line on the clubs offers "Who are you?" then. Check area found it with #1614's change.
+
+**Lines where the speaker knew too much** (branch `claude/gardener-opening`)
+
+- **Changed: the Isles' and Draj's talk** (Shattered Lands): the old gardener no longer opens with his twin, as if he knew that the party had met
+  the Watcher. The party brings the ghost up, he takes in that his brother is dead, and he tells of himself. Every talk, message box and Journal note
+  of ours was read for the same fault: ten more places in the tunnel, the Far Sands, the ruins, Draj and the Journal no longer count on something
+  the party may not have met, heard or done. The writing guide's check 13 asks for it.
 
 **No special effect in the dice log for creatures without one** (Shattered Lands, branch `claude/dice-log-special-effect`)
 
