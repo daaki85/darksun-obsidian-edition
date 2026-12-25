@@ -1375,8 +1375,14 @@ to check the clear approach to the seat.
 - **The Look box is as wide as its longest line**, so its lips move: 177 for a short name, 188 for a long one with a weapon,
   at height 133. `click.py 183 132` hits both. A talk still open swallows the next look: end it first.
   [Draj](logs/2026-12-22-draj-pens-villa-pyramid.md)
-- **On Dark Sun Recompiled `click.py`'s pointer doesn't move in a talk box**: use `xdotool` on the window itself, with the picture's
-  corner at about (5, 58) in the wide view. Its start scripts want `DSUN` exported. [Draj](logs/2026-12-23-draj-opens.md)
+- **On Dark Sun Recompiled the pointer stood still and no click landed, as if the game had stopped**: the display's own pointer had run
+  into a corner, outside the game's window. `click.py` brings it back onto the window now; by hand, `xdotool mousemove 160 120`.
+  Its start scripts want `DSUN` exported. [Draj](logs/2026-12-23-draj-opens.md), [the talks](logs/2026-12-25-talks-recompiled.md)
+- **A whole talk, in every state it can be in** ([the talks](logs/2026-12-25-talks-recompiled.md)): list the flags its entries ask about.
+  For each set of them, jump to a far area, set and clear the flags, give the items, set the hour, and jump back beside the person.
+  The jump away matters, because the people of a map are rolled on arrival. Then compare each line in `dice.txt` with the layout.
+  Who is there depends on the hour and the story: read the actor's `group` and `if` first. In the pens (area 41) land on square
+  (57, 45). Run no more than three games on four cores: with four, the looks came too late and people seemed to be missing.
 - **Who is he in the talk log?** Pehtucl is "Templar" at (136, 1416) in the stock pens, and fact 218 (he is dead) is set only
   as the party leaves by the grate. [Draj](logs/2026-12-23-draj-opens.md)
 - **A pick that must succeed or fail**: the roll forced in the log (`pickpocket.attempt`'s ROLL: 1 or 100). For a fight after it, look for
