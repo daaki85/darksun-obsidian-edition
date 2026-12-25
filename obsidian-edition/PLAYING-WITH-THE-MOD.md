@@ -836,6 +836,10 @@ about the old tunnel there.
 
 ![The silt skimmer on its way between the isles: the party and the Old Pilot on the deck under the sail, the tall wheels half sunk in the silt](docs/skimmer.png)
 
+A whole trip, from the push off to the far shore:
+
+![The silt skimmer's trip: PLEASE WAIT over the dock, the skimmer under sail with the party on deck, its wheels churning the silt, then the party stepping onto the far isle's shore](docs/skimmer-ride.gif)
+
 - **When to go**: the way in is open as soon as the party can reach the Elven Slavers' area, but the fights are
   set for a party of about levels 7 to 10. Bring a good weapon of +2 or better: lesser ones can't hurt the foe
   that bars the tunnel.
