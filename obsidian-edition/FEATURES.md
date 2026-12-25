@@ -1000,9 +1000,9 @@ How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obs
 
 ### The game menu
 
-**Tab**'s menu in three columns, PARTY, WORLD and GAME, with a name beside every button, and five new buttons:
+The menu, opened with **Esc**, in three columns, PARTY, WORLD and GAME, with a name beside every button, and five new buttons:
 **Journal**, **Calendar**, **Log**, **World map** and **Keys**. More: [the game
-menu](PLAYING-WITH-THE-MOD.md#the-game-menu-tab). How it works:
+menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-game-menu). **Both games.**
 
 ### Looting a body: T and Shift+T

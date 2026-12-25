@@ -94,6 +94,16 @@ Releases, newest first (2.20.0 and older in the archive):
   somebody a search has just brought in.
 - **Fixed**: Tab finds the foes while the party's first member is under Domination and stands on their side (Shattered Lands).
 
+**Esc opens the game menu, and its pages' stone is one surface** (both games, branch `claude/journal-page-tour`)
+
+- **Changed**: with nothing open Esc opens the game menu, in a fight too, where it used to ask EXIT: SAVE GAME?. It still closes
+  what is open first. Tab no longer opens the menu; in a fight it chooses an enemy as before. The menu's Exit, F3, Alt+X and
+  Ctrl+C ask the question (`gamepatch.menu_key`; no helper change, no new entry lists).
+- **New**: the mouse wheel moves through the Journal's list (`pagescreen.interact`; Dark Sun Recompiled 0.3.0 in its own window).
+- **Fixed**: the stone behind the Journal, the Keys page and the calendar was cut in strips that showed as lines and hard
+  edges, and the menu's and the wide world map's were stretched. Pieces of the games' own stone are now joined where they match best
+  (`seamless.py`), and the parchment has a burnt edge all round.
+
 **A bigger game menu, with a name beside every button** (both games, branch `claude/big-game-menu`)
 
 - **New**: Tab's menu has three columns, PARTY, WORLD and GAME, and the names can be clicked too. New buttons: Journal,
