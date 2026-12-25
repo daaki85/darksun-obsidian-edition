@@ -116,7 +116,8 @@ alone, but a meorty's tomb is full of lesser undead. The number is ours.
 * DEX 16, "as in life". The entry's printed zombies have 13 to 17. The game takes 2 off the AC of 6 for it, so 4 in play, and they act
   a little earlier in the round.
 * STR 18/76 (+2 to hit, +4 damage) is the game's plain 18 for damage.
-* Each has an obsidian long sword (item 1013), so his two blows do 1d8+4. The entry's zombies "carry the same weapons" as in life, and use
+* Each has an obsidian long sword (item 1013), so his two blows do 5 to 11: 1d8, less 1
+  for obsidian (1 at least), and 4 for STR. Obsidian takes 2 off his rolls to hit too. The entry's zombies "carry the same weapons" as in life, and use
   their fists, 5 to 10 a blow (1d6+4 on the sheet), without one.
 * Race 9 gives the immunity to poison, charms, holds and spells on the mind. Any weapon hurts them, as in the entry.
 * Defences. Kind 19 halves fire, as in the entry.
