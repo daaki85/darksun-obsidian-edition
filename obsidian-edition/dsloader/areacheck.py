@@ -171,8 +171,21 @@ FAR_ACROSS, FAR_DOWN = 12, 9
 def turning(layout):
     """Each person whom nightfall or daybreak brings or sends away, in an every encounter with a test: (group, column, row)."""
     names = {name for e in areastory.encounters(layout) if e.get("every") and ("if" in e or "unless" in e)
-             for name in areastory.group_names(e["group"])}
-    return [(a["group"], a["at"][0] // areas.SQ, a["at"][1] // areas.SQ) for a in layout.get("actors", []) if a.get("group") in names]
+             for name in areastory.brought(e)}
+    packs = {name: e["pack"] for e in areastory.encounters(layout) if "pack" in e for name in areastory.brought(e)}
+    return [(a["group"], x, y) for a in layout.get("actors", []) if a.get("group") in names
+            for x, y in packs.get(a["group"], [(a["at"][0] // areas.SQ, a["at"][1] // areas.SQ)])]
+
+
+def pack_faults(layout, grid):
+    """Each place of a hunting pack without open ground for all of it within two squares: (words, the square)."""
+    for encounter in areastory.encounters(layout):
+        names = areastory.brought(encounter)
+        size = sum(a.get("group") in names for a in layout.get("actors", []))
+        for x, y in encounter.get("pack", []):
+            room = sum(walkable(grid, x + i, y + j) for i in range(-2, 3) for j in range(-2, 3))
+            if room < size + 4 or not walkable(grid, x, y):
+                yield f"Warning: no room for the pack of {', '.join(names)} here", (x, y)
 
 
 def lane_faults(layout):
@@ -382,7 +395,7 @@ def check(stock, layout, region):
             warn(text, (f"{label}  Line {j}", dict(where, line=j)))
         if lines and actor.get("mood") == "merchant" and not shops(lines):
             warn("Warning: this talk never opens the shop. Put shop on a line or an answer", (f"{label}  Line 1", dict(where, line=1)))
-    for text, square in lane_faults(layout):
+    for text, square in (*lane_faults(layout), *pack_faults(layout, grid)):
         warn(text, (f"{square[0]}, {square[1]}", dict(square=tuple(square))))
 
     from . import areaways
@@ -395,7 +408,7 @@ def check(stock, layout, region):
     for encounter in areastory.encounters(layout):
         tests = {k: encounter[k] for k in ("if", "unless") if k in encounter}
         if tests:
-            nodes.append((tests, (f"Encounter {', '.join(areastory.group_names(encounter['group']))}", {})))
+            nodes.append((tests, (f"Encounter {', '.join(areastory.brought(encounter))}", {})))
     for node, place in nodes:
         for text in mistakes(node):
             warn(text, place)

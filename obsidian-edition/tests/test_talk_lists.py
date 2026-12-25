@@ -56,7 +56,10 @@ class Party(World):
     """A letter stopped is a flag here, and the offers are all taken."""
 
     def holds(self, test):
-        return f"letter {test['letter']}" in self.flags if isinstance(test, dict) and "letter" in test else super().holds(test)
+        for kind in ("letter", "fact"):
+            if isinstance(test, dict) and kind in test:
+                return f"{kind} {test[kind]}" in self.flags
+        return True if isinstance(test, dict) and "purse" in test else super().holds(test)  # (the party can pay)
 
     def run(self, actions):
         for action in actions or ():
@@ -74,32 +77,36 @@ def talk_of(file, name, group):
     return next(a["talk"] for a, sheet in named if "talk" in a and sheet.get("name") == name and group in (None, a.get("group")))
 
 
+def screens(talk, states):
+    """Every (party, line, replies) of any number of visits that start in one of the STATES, (flags, items, groups gone) each."""
+    todo, seen = [((frozenset(f), frozenset(i)), None, g) for f, i, g in states], set()
+    while todo:
+        at = todo.pop()
+        if at in seen:
+            continue
+        seen.add(at)
+        (flags, items), line, gone = at
+        party = Party(flags, items, gone)
+        if line is None:
+            line = party.greeting(talk)
+            party.run(talk[line].get("actions"))
+            todo.append(((frozenset(party.flags), frozenset(party.items)), line, gone))
+            continue
+        replies = party.replies(talk, line)
+        yield party, talk[line], replies
+        for reply in replies or [None]:
+            after = Party(flags, items, gone)
+            to = after.answer(talk, line, reply) if reply else None
+            todo.append(((frozenset(after.flags), frozenset(after.items)), to, gone))
+
+
 class Lists(unittest.TestCase):
     def setUp(self):
         self.talks = {key: areastory.numbered(talk_of(*key)) for key in TALKS}
 
     def screens(self, key, state=None):
-        """Every (party, line, replies) of any number of visits that start in STATE, or in each of the talk's."""
-        talk = self.talks[key]
-        todo, seen = [((frozenset(f), frozenset(i)), None, g) for f, i, g in ([state] if state else TALKS[key])], set()
-        while todo:
-            at = todo.pop()
-            if at in seen:
-                continue
-            seen.add(at)
-            (flags, items), line, gone = at
-            party = Party(flags, items, gone)
-            if line is None:
-                line = party.greeting(talk)
-                party.run(talk[line].get("actions"))
-                todo.append(((frozenset(party.flags), frozenset(party.items)), line, gone))
-                continue
-            replies = party.replies(talk, line)
-            yield party, talk[line], replies
-            for reply in replies or [None]:
-                after = Party(flags, items, gone)
-                to = after.answer(talk, line, reply) if reply else None
-                todo.append(((frozenset(after.flags), frozenset(after.items)), to, gone))
+        """Every screen of KEY's talk, from STATE or from each of the talk's."""
+        return screens(self.talks[key], [state] if state else TALKS[key])
 
     def key(self, name):
         return next(key for key in TALKS if key[1] == name)

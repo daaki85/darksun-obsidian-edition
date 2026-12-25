@@ -39,6 +39,14 @@ class Lanes(unittest.TestCase):
         self.assertTrue(any("night lane 1 is in sight" in text for text in found))
         self.assertTrue(any("night lane 2 lies over trigger 1" in text for text in found))
 
+    def test_check_area_warns_of_a_pack_without_room(self):
+        data = layout("tribe-village.json")
+        with mock.patch.object(areacheck, "walkable", lambda grid, x, y: True):
+            self.assertEqual(list(areacheck.pack_faults(data, None)), [])
+        with mock.patch.object(areacheck, "walkable", lambda grid, x, y: x % 5 == 0):
+            faults = list(areacheck.pack_faults(data, None))
+        self.assertEqual([square for _, square in faults], [tuple(p) for e in data["encounter"] for p in e.get("pack", [])])
+
     def test_the_village_cannot_be_crossed_without_a_lane(self):
         """The west lanes, Kivssan's hollow and the fire are each walled off from the others by a lane."""
         data = layout("tribe-village.json")
@@ -95,6 +103,35 @@ class Builder(unittest.TestCase):
             for bad in ({"flag": "Shown", "night": "Told", "lanes": []}, {"flag": "Shown", "lanes": [[1, 1, 1, 1]]}):
                 with self.subTest(bad=bad), self.assertRaises(ValueError):
                     build("sl", objects=rows, actors=actors, encounter=places, dusk=bad)
+
+    def test_a_pack_arrives_as_the_games_own_do(self):
+        # One of its places picked at random, everyone placed on that one square (the game spreads them to the
+        # nearest free ones), and sight from 18 squares by the game's own script (SL's GPL 98 and 74).
+        actors = [{"at": [x * 16, 160, 213], "mood": "hostile", "group": g} for x, g in ((10, "Pack"), (12, "Pack"), (14, "Mate"))]
+        rows = [[*a["at"][:2], 0, 14, -a["at"][2]] for a in actors]
+        pack = {"visit": "Rolled", "every": True, "chance": 100, "group": "Pack", "pack": [[20, 20], [30, 5], [40, 9]],
+                "more": {"Mate": 50}}
+        with mock.patch.dict(test_areahooks.FLAGS, {"Rolled": {"number": 189, "bit": 2}}):
+            stock, scripts = build("sl", objects=rows, actors=actors, encounter=pack)
+            code, = [part for kind, n in scripts if kind == "GPL " and (kind, n) not in stock.scripts
+                     for part in [ops(scripts, n)] if any(op.code == 0x25 for op in part)]
+            placed = [op.args for op in code if op.code == 0x25]
+            self.assertEqual(len(placed), 3)
+            self.assertEqual({tuple(args[2:4]) for args in placed}, {(("var", 130, 13), ("var", 130, 14))})
+            # (those of the last visit leave before anyone is placed)
+            self.assertLess(max(i for i, op in enumerate(code) if op.code == 0x5E),
+                            min(i for i, op in enumerate(code) if op.code == 0x25))
+            orders = [op.args for kind, n in scripts if kind == "MAS " for op in test_areahooks.ops_of(scripts, (kind, n))
+                      if op.code == 0x1B and op.args[1] == ("n", 74) and op.args[2] in [args[0] for args in placed]]
+            self.assertEqual(sorted(orders, key=repr),
+                             sorted(([("n", 22), ("n", 74), args[0], ("n", 18)] for args in placed), key=repr))
+            for bad in ({**pack, "pack": []}, {**pack, "pack": [[200, 5]]}, {k: v for k, v in pack.items() if k != "pack"},
+                        {**pack, "more": {"Nobody": 50}}, {**pack, "more": {"Pack": 50}}):
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    build("sl", objects=rows, actors=actors, encounter=bad)
+            peaceful = [dict(a, mood="peaceful") for a in actors]
+            with self.assertRaisesRegex(ValueError, "A pack is a hostile group"):
+                build("sl", objects=rows, actors=peaceful, encounter=pack)
 
 
 if __name__ == "__main__":

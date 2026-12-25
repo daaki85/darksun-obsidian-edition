@@ -25,6 +25,10 @@ INSTANCE = {"value": (6, 65535), "charges": (14, 255), "bonus": (20, 127), "powe
 # tables). In Shattered Lands an item whose type the layout changes takes type TYPE_FIRST + its slot, and every new
 # item the name SL_NAME_FIRST + its slot (finish). The party transfer reads them back (sl_made).
 OBJECT_FIRST, TYPE_FIRST, SL_NAME_FIRST = 4600, 170, 400
+# In Shattered Lands an item's picture on the ground has a number of its own, past every map's walls. The game keeps
+# both in one store by number, and Draj's market, area 46, has walls 4600 to 4609: a Halfling Cure dropped
+# there was drawn as a bit of wall (played, 2026-12-25). Items in a save name their object, so they take the new picture by themselves.
+SL_PICTURE_FIRST = 28100
 
 # "type": one of the Loader's own Shattered Lands types in place of the base's, so the item is that weapon, helm or
 # cloak (a Cloak of Protection: its plus on AC and saves) everywhere (its dice, its kind for specialization, its look in a hand, its type in Wake after a
@@ -202,6 +206,7 @@ def prepare(imports, layout):
         if slot is None:
             raise ValueError("No item numbers left")
         number = OBJECT_FIRST + slot
+        picture = number if rav else SL_PICTURE_FIRST + slot
         obj = base if spec.get("edit") else number
         if shared and str(obj) in imports.inventory:
             if imports.inventory[str(obj)].get("shared") != spec:
@@ -210,7 +215,7 @@ def prepare(imports, layout):
             continue
         if obj in imports.item_ids.values() or str(obj) in imports.inventory:
             raise ValueError(f"Item {obj} is already edited")
-        if any((tag, number) in source for source in (imports.objects, stock.resources)
+        if any((tag, n) in source for source in (imports.objects, stock.resources) for n in {number, picture}
                for tag in ("BMP ", "CBMP", "SCMD", "OJFF", "RDFF")):
             raise ValueError(f"Item picture number {number} is occupied")
         imports.item_ids[key] = obj
@@ -237,9 +242,9 @@ def prepare(imports, layout):
             put(record, 10, kind)
             imports.inventory[str(obj)] = dict(name=name, worn=None, base=kind, slot=slot)
             oj = bytearray(imports.objects["OJFF", base])
-            put(oj, 12, number)
+            put(oj, 12, picture)
             imports.chunks["OJFF", obj] = bytes(oj)
-            imports.chunks["BMP ", number] = icon(imports, spec.get("icon"), base, obj)
+            imports.chunks["BMP ", picture] = icon(imports, spec.get("icon"), base, obj)
             rows, end = dataitems.records(imports.objects["RDFF", base])
             rows[0] = rows[0]._replace(data=bytes(record))
             rows[1] = rows[1]._replace(number=kind)
@@ -262,9 +267,9 @@ def prepare(imports, layout):
         if typ != table[size*kind:size*(kind+1)]:
             imports.types[obj] = bytes(typ)
         oj = bytearray(imports.objects["OJFF", base])
-        put(oj, 12, number)
+        put(oj, 12, picture)
         imports.chunks["OJFF", obj] = bytes(oj)
-        imports.chunks["BMP ", number] = icon(imports, spec.get("icon"), base, obj)
+        imports.chunks["BMP ", picture] = icon(imports, spec.get("icon"), base, obj)
         rows, end = dataitems.records(imports.objects["RDFF", base])
         rows[0] = rows[0]._replace(data=bytes(record))
         imports.chunks["RDFF", obj] = dataitems.chunk(rows, end)

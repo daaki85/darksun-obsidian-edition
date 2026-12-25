@@ -319,6 +319,9 @@ class Stock:
                     art["WALL", dst * 100 + w - 1] = chunk
             for w, donor, picture in layout.get("walls", []):
                 key = ("WALL", dst * 100 + number(w, 1, 31) - 1)
+                if not donor:  # (left empty: the game keeps walls and creatures in one store, by number)
+                    art.pop(key, None)
+                    continue
                 chunk = arearecast.wall_picture(self, number(donor, 1, 45), number(picture, 1, 255))
                 art[key] = (recasts[donor].wall(picture, chunk) if donor in recasts else
                             self.recolour(chunk, donor, self.palette(src))
@@ -561,8 +564,7 @@ def doorway(chunks, layout, numbers=None):
         if side == "inside":
             from . import areastory  # (it imports this module)
             for encounter in areastory.encounters(layout):
-                word = number(layout["flags"][encounter["visit"]], 1, 32767)
-                travel += gpl.encode_op((0x16, [("n", 0), areastory.variable(word, False)]))
+                travel += gpl.encode_op((0x16, areastory.flag_write(layout["flags"][encounter["visit"]], False)))
         chunks["GPL ", script] = body + travel + _command(0x5E, 0x7FFE, target, tx, ty, 0) + b"\x31"
 
 
