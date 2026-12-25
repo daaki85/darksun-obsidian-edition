@@ -12,7 +12,7 @@ STORY = ([(), (SENT,)], [(), (SLAIN,)], [(), ("Sickness known",), ("Basin done",
          [(), ("Brother known",), ("Brother known", "Cuetzal told"), ("Cuetzal dead", "Cuetzal told"), ("Balint gone",)], [(), ("Pen freed",)],
          [(), ("Old master dead",), ("Izel settled",), ("Izel settled", "Old master dead")], [(), ("Count dead",)],
          [(), ("Kurzak spared",), ("Kurzak spared", "Met Kurzak")],
-         [(), ("Met Papan",), ("Met Papan", "Braxat beaten"), ("Met Papan", "Braxat gone")])
+         [(), ("Met Papan",), ("Met Papan", "Braxat beaten"), ("Met Papan", "Braxat gone"), ("Met Papan", "Braxat gone", "Road beaten")])
 OWN = ("Jar bought", "Jars threatened")
 # A reply, and the lines of which the party has to have heard one first.
 TOLD = {"Is somebody hiding grain?": {"hungry", "charge"}, "Here's 2 ceramic. Who is it?": {"gate"}, "What does he say about the sacks?": {"name", "name-sold", "here"},
@@ -113,10 +113,10 @@ class Bartender(unittest.TestCase):
                  "money": {"Old master dead"}, "old": {"Old master dead", "Izel settled"}, "old-again": {"Old master dead", "Izel settled"},
                  "old-izel": {"Old master dead"},
                  "cook": {"Basin done"}, "others": {"Basin done"}, "kurzak": {"Met Kurzak"},
-                 "arena": {"Braxat beaten", "Braxat gone"}, "arena-way": {"Met Papan"}}
+                 "arena": {"Braxat beaten", "Braxat gone"}, "arena-way": {"Met Papan"}, "caravan": {"Road beaten"}}
         only = {"fed": "Balint gone", "freed": "Pen freed", "rich-dead": "Count dead", "rich-pens": "Izel settled", "old-dead": "Old master dead",
                 "old-izel": "Izel settled", "up": "Basin done", "month": "Basin done", "bill": "Old master dead", "close": "Sickness known", "kurzak": "Kurzak spared",
-                "arena-won": "Braxat beaten", "arena-gone": "Braxat gone"}
+                "arena-won": "Braxat beaten", "arena-gone": "Braxat gone", "caravan": "Braxat gone", "road-won": "Road beaten"}
         met = set()
         for story in self.worlds(3):
             so = facts(story)
@@ -154,11 +154,11 @@ class Bartender(unittest.TestCase):
                     self.assertIn({"purse": costs[a["text"].strip()]}, listed(a))
 
     def test_he_gives_away_nothing_of_the_story(self):
-        """His talk is hearsay: it sets nothing but his own two facts, and names nothing that others keep."""
+        """His talk is hearsay: it sets nothing but his own two facts and that the party has heard of the caravan, and names nothing that others keep."""
         text = json.dumps(self.talk)
         done = {value for line in self.talk for node in (line, *line.get("answers", [])) for action in node.get("actions", [])
                 for key, value in action.items() if key in ("set", "clear")}
-        self.assertEqual(done, set(OWN))
+        self.assertEqual(done, {*OWN, "Caravan told"})  # (the caravan is the Journal's)
         for word in ("Ylakez", "Kalkin", "letter", "tally", "Alliance", "Tionaca", "queen", "tunnel", "Tlotipec", "jaguar", "drain", "Ydris"):
             self.assertNotIn(word.casefold(), text.casefold())
         flags = MAPS["draj-villa.json"]["flags"]

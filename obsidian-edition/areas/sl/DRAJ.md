@@ -21,7 +21,7 @@ one of those still loads. Logs from before that day use the old numbers.
 | 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
 | 41 | `draj-pens.json` | The game's own slave pens, half empty after the war | As the game has it |
 | 42 | `draj-arena.json` | The game's own arena, empty after the war but for a new announcer and what she feeds | As the game has it |
-| 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel | As the game has it |
+| 38 | `draj-fields.json` | The game's own fields, with the far end of the villa's tunnel, and the two braxat if they were let go | As the game has it |
 | 11 | `draj-teaquetzl.json` | The game's own Teaquetzl, with the serf and those who got out of Draj added | As the game has it |
 
 ## The way in
@@ -157,6 +157,28 @@ until he is dead, and so does its Protection from Normal Missiles. Each has a Sp
 
 **In the layout.** They stand beside the leader, north-east of where the trigger fires, because the game keeps the view on the leader
 and its reply box over the lower part of the picture: anywhere else they would talk out of sight.
+
+### Walking out
+
+"There should be repercussions for walking out of the arena fight." (Daaki, 2026-12-25). `Walked out` (194, bit 13) is set when the
+party lets the two go or runs in the middle of the fight, and cleared when both are dead, in the arena or in the fields.
+
+- **The market** makes fun of the party: the dyer and the potter once each, the fruit seller as it comes by. Each has words for
+  a party that ran and others for one that let the two go.
+- **A fifth dearer.** The smith, the fruit seller and the cloak seller each say why (the cloak seller says how much), ask a fifth more, and keep the smith's Smoking Mirror and Maca
+  and the two magic cloaks back. The same three stand there twice in the layout, once at each price (`Smith, dearer` and so on); an arrival
+  brings one or the other. No magic ware is in both packs, so none can be bought twice. The party's CHA still counts. Plain cloaks, belts
+  and boots cost 24 in play whatever a layout says (`stealth.reprice`), and 29, a fifth more, is left alone (`stealth.DEARER`).
+- **Over**, on the next visit after both are dead, the first of the three the party talks to says so.
+- **The caravan** (only if they were let go; a party that ran finds them behind Papan's gate still). The cloak seller lost cloaks with
+  it, and the bartender saw the kanks come in alone: they ate the drivers and left the kanks (the *Dark Sun Campaign Setting*, p. 88: they hunt by night,
+  like intelligent prey best and won't touch a kank). Both name the place, the stone well in the fields.
+- **The well** (the fields, 38; the two at 22-25, 85-87, five squares short of the way from the big drain to the north, so a party can pass them).
+  They wait there at any hour until they are dead, and speak to the party when it comes near. It can fight, or leave and come
+  back, and the second time there is no more talk. They are the arena's two, with the same numbers, gear and experience. No crowd is there, and nobody throws coins.
+  One killed stays dead, so there is one shield, and it is the arena's own (an item's `of`).
+- **Nothing of the game's meets them.** Area 38 has no wandering foes (its script never calls 98), and the trigger that sees them dead
+  keeps clear of the drains and the edges.
 
 ## The villa and Balint's grain
 
@@ -325,9 +347,9 @@ golem, and Balint's grain opened, so that the market's people stand in the patro
   points.
 - **Those who got out** live in Teaquetzl from then on (or once the serf is dead): the pen's captives, the old pens', the pyramid's, and Chimali and
   Cocoton if they have the bowl. Behind the pyramid's kitchen the Alliance's rooms are then empty.
-- **The Journal** has eleven quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
+- **The Journal** has twelve quests, under "The city of Draj" (`quests.py`; `tests/test_quests.py` names their bits): Ylakez's
   messenger, The sleepers of Draj, The golem's heart, Home to Teaquetzl, Balint's grain, The pen by the south gate, The
-  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, and The braxat under the arena.
+  last four in the pens, The captives in the pyramid, A bargain with House Tsalaxa, The count's letter, The braxat under the arena, and The braxat by the well.
 
 ### Who has been told what
 
@@ -361,7 +383,7 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | Tionaca | No help at the bowl, and the guards don't believe that she is plotting. |
 | The serf | The freed people still come to Teaquetzl. The Journal's last quest ends. |
 | The smith | Nobody can work the golem's heart, and that quest ends. |
-| The braxat | Both dead, Papan calls the win and the quest is done. |
+| The braxat | Both dead, Papan calls the win and the quest is done. By the well the Journal's own quest of the well is done, and the market's prices go back. |
 | A captive | The others in the same pen want nothing more from the party, and that quest ends. In the pyramid they still run. |
 
 **The four in the old pens never saw the party's escape.** "They killed everybody except for myself.", says the Trustee on the rack
@@ -381,6 +403,8 @@ is listed there with the reason), and `tests/test_draj_deaths.py` checks the tal
 | 215 | villa | 0 Old master scared, 1 Met Kalkin, 2 Count paid, 3 Count helped, 4 Count dead, 5 Count hostile, 6 the count's visit, 7 Izel has letter, 8 Pehtucl has letter, 9 Kurzak asked, 10 Kurzak spared, 11 Kurzak has keys, 12 Met Kurzak, 13 Necklace missed, 14 Count called brave (letter 3 given back), 15 Izel settled (the party has left the market since she read the letter) |
 | 218 | market | Killed: 0 Ylakez, 1 Cuetzal, 2 Izel, 3 Xicotencatl, 4 Tlotipec, 6 the serf, 7 the queen, 8 the smith, 9 the fruit seller, 10 the cloak seller. 5 Alliance gone, 11 Death told (the serf knows about Ylakez), 12 Pen hurt and 14 Cell hurt (one of the captives by the south gate, or in the old pens, killed), 13 Cell seen (the four have met the party), 15 Four got out |
 | 219 | market | 0 to 4 who is out this visit (Izel, the smith, the fruit and cloak sellers, Cuetzal), 5 Captives hurt (the pyramid's), 6 to 8 the freed people hurt (pen, cell, garden), 9 Folk come (they are in Teaquetzl from now on), 10 Night rolled (the `dusk` lanes: which half of the day the market was last rolled for), 11 to 13 the Jaguar Warriors have stopped the party (the big stair, its foot, the garden's door: their line comes once), 14 Heard the proclamation (Izel has said that the king never left) |
+| 221 | market | 0 to 2 the dearer smith, fruit seller and cloak seller are out this visit, 3 and 4 the dyer and the potter have mocked the party, 5 Dear told (one of the three has said why it is dearer), 6 Caravan told |
+| 222 | fields | 2 Road met, 3 Road beaten, 4 and 5 the two's visits, 6 Bearer dead, 7 Mate dead |
 
 218 and 219 are one long number (the area's ninth). Free: 219 bit 15 and 194 bits 11 to 15. The files need each other (`requires`), and the villa the Isles' `merchants-isle.json` and
 `fear-maze.json`, so the Loader takes all or none.

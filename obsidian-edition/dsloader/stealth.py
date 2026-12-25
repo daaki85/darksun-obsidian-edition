@@ -214,6 +214,7 @@ ELVEN_HIDE_OUT, ELVEN_HIDE_IN, ELVEN_QUIET = 95, 90, 95  # the Cloak and Boots o
 # priced plain ones at (100)
 WORN_CLOAK, WORN_FEET, WORN_BELT, TYPE_WORN = 8, 4, 2, 0x09
 GEAR_VALUE, PLAIN_MOST, ITEM_VALUE = 24, 100, 0x06
+DEARER = 29  # a fifth more, left as it is: Draj's cloak seller to a party that walked out of the arena (draj-market.json)
 
 
 def reprice(gd: GameData) -> int:
@@ -229,7 +230,7 @@ def reprice(gd: GameData) -> int:
                 continue  # (past the game's types and the Loader's: no type record)
             value, = struct.unpack_from("<H", rec, ITEM_VALUE)
             if gd.item_type_record(rec)[TYPE_WORN] in (WORN_CLOAK, WORN_FEET, WORN_BELT) \
-                    and rec[game.ITEM_PLUS] == 0 and value <= PLAIN_MOST and value != GEAR_VALUE:
+                    and rec[game.ITEM_PLUS] == 0 and value <= PLAIN_MOST and value not in (GEAR_VALUE, DEARER):
                 gd.guest.write(it.items + index * game.ITEM_SIZE + ITEM_VALUE, struct.pack("<H", GEAR_VALUE))
                 done.add(index)
     return len(done)

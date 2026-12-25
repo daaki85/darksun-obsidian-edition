@@ -612,6 +612,11 @@ with spiked clubs, attack the mind (Psionic Blast, Psychic Crush, Ego Whip), and
 before them, 2d10, with a save for half. One of them carries the **Braxat Shield**: +2, and Protection from Normal Missiles on its bearer. It works
 for him too, so arrows can't hurt him.
 
+**Walking out** costs the party. Let the two go, or run in the middle of the fight, and the market laughs at it. The Obsidian Smith, the Fruit Seller
+and the Cloak Seller ask a fifth more and keep their magic wares back until both braxat are dead. A party that ran finds them
+where it left them. Let go, they eat the drivers of a caravan and wait by the stone well in the fields, just north-west of the big
+drain. They have something to say there too, and it's the same fight, with the same XP and the same shield.
+
 ### The way through Draj
 
 **Spoilers:** the whole chapter in order, for a party that is stuck. The XP is what each deed gives, beside the
