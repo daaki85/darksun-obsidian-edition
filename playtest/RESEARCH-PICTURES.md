@@ -418,9 +418,9 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   `id` in `Journal/journal.jsonl`), `n151=4 n164=2048` three open quests of the Isles; then the dice log, and never a save.
   A page's pixels are 4 screen pixels, a menu's 5 (from 165, 68). `ffmpeg -f x11grab -draw_mouse 0 -framerate 15 -video_size
   1920x1080 -i :66+5,28` (lossless: `libx264rgb -preset ultrafast -qp 0`) while a script moves the pointer (`xdotool
-  mousemove`, a press held for .3 s so the button is seen going in) and writes down when and where; the pointer over a page, the
-  wheel's arrow and a caption strip under the picture are drawn on afterwards. The GIF is exactly half the size, 960 wide, with
-  10 frames a second and 160 colours: 2.2 MB for 69 seconds.
+  mousemove`, a press held for .3 s so the button is seen going in) and writes down when and where; the pointer over a page
+  and a caption strip under the picture are drawn on afterwards, and no other marks: they look out of place in the game (Daaki). The GIF is exactly half the size, 960 wide, with
+  10 frames a second and 160 colours: 2.3 MB for 72 seconds.
 - **The world map's film** (`docs/world-map-tour.gif`, 2026-12-25), made in DOSBox: `pens-after-scar`, `startat.py` through
   `38 87 67`, `7 60 50`, `8 64 60` and `10 64 12` (`teleport.py` a few squares off when the leader can't step), L to hide the
   log, then `startat.py 0x0B 53 92` between two takes: Teaquetzl's guards stop the party there, so their talk is ended first.
