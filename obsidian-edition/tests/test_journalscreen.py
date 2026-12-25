@@ -156,6 +156,30 @@ class PageTests(unittest.TestCase):
             self.assertIsNone(self.press(view, screen.RIGHT))
             self.assertEqual(words.count("water."), 12)  # (nothing lost between the pages)
 
+    def test_every_page_has_the_speaker_s_name_over_the_words(self):
+        """A name goes to the next page with its words, and stands again over words that go on there (#1641)."""
+        names = {117: "Ada", 118: "Ben", 119: "Cor the " + "Very " * 30 + "Old"}
+        said = {117: "aaa ", 118: "bbb ", 119: "ccc "}
+        for before in range(24):
+            for length in (1, 8, 400):
+                who = [117] * before + [118, 118, 119, None, 119, "me", 118, 117]
+                log = Log([entry("nnn" if n is None else "rrr" if n == "me" else said[n] * (length if n != 117 else 1),
+                                 0, n if n in said else None, CHOSEN if n == "me" else TALK) for n in who], names=names)
+                for view in self.views(log, screen.TALKS):
+                    with self.subTest(before=before, length=length, wide=view.wide):
+                        item = view.book.items[screen.TALKS][0]
+                        for number, page in enumerate(view.book.pages(screen.TALKS, 0)):
+                            over, under = item.name, True
+                            for mark in page[next(i for i, m in enumerate(page) if m[0] in ("face", "rule")) + 1:]:
+                                if mark[0] != "left" or mark[3][:3] not in ("aaa", "bbb", "ccc", "Ada", "Ben", "Cor"):
+                                    continue
+                                if mark[3][0].isupper():
+                                    over, under = mark[3], False
+                                else:
+                                    self.assertEqual(mark[3][0], over[0].lower(), (number, page))
+                                    under = True
+                            self.assertTrue(under, "a name at the foot of a page")
+
     def test_a_long_list_scrolls_both_ways(self):
         for view in self.views(Log(held(60)), screen.TALKS):
             seen, first = set(), view
