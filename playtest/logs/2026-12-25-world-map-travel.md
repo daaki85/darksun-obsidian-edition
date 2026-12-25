@@ -13,7 +13,8 @@ Branch `claude/world-map-travel`, on DOSBox and on Dark Sun Recompiled (wide). S
 | Wake: Tyr to Humbleton, the caravan to the Jann, the Temple, the Mines | the same; no caravan ready: refused |
 | Wake: Humbleton's tree houses, the Jann's tents | refused: open ground first |
 | Wake: robbers at Tyr's gate, on the way from Humbleton to the Jann | the trip ends in Tyr after 2 hours |
-| F5 and F9 beside a trip | save and load as before |
+| F5 and F9 beside a trip, with the final helpers | save and load as before, the LOAD window on the QUICK page |
+| The film's trips on Dark Sun Recompiled, wide: some fourteen between the White Sands and the Wagon Train | one stopped by foes in the Red Sands, the others through |
 
 Not played: travel with **Travel time** off (tests only).
 
