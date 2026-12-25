@@ -175,7 +175,9 @@ class Shape:
             shown = most_together(answers, facts)
             if shown and all(list(areastory.conditions(answer)) for answer in answers):
                 shown = [*shown, {"text": "Goodbye."}]  # (the game's own, where every answer has a test)
-            if len(shown) > SHOWN + 1 or len(shown) == SHOWN + 1 and "next" in shown[-1]:
+            if len(shown) > SHOWN + 1 or len(shown) == SHOWN + 1 and any(
+                    "next" in last and len(most_together(answers[:n], facts | tests(last))) == SHOWN
+                    for n, last in enumerate(answers)):  # (some list as long ends with more than the way out)
                 found[i] = len(shown)
         return found
 
