@@ -163,11 +163,11 @@ class Story(unittest.TestCase):
 
     def test_the_braxat(self):
         """The book's numbers (Dark Sun Campaign Setting p. 88): AC 0 and THAC0 11, with the +4 of a STR of 22, whose +10
-        is the blow's."""
+        is the blow's. Its two blows and 150 hit points follow the game's own set piece, the Animated Statue."""
         rules = islesrules.BRAXAT
         self.assertEqual((rules.level, rules.ac, rules.thac0 - 4, rules.xp, rules.abilities[0]), (10, 0, 11, 5000, 22))
-        self.assertEqual(rules.strikes, ((1, 2, 4, 0),))
-        # (the shield is the one's gain over the page's armor class, and the hit points are the game's own set piece's)
+        self.assertEqual(rules.strikes, ((2, 2, 4, 0),))
+        # (the shield is the one's gain over the page's armor class)
         self.assertEqual((BEARER["sheet"], rules.hp), (OTHER["sheet"], 150))
         self.assertEqual(rules.abilities[4] - 4, 15)  # (the page's score for its powers: Psychic Crush is WIS less 4)
         club, shield = {"item": "spiked-club"}, {"item": "braxat-shield"}

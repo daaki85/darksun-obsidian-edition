@@ -537,6 +537,7 @@ How it works:
 - **The Veiled Alliance** hides under the pyramid's jaguar cages, behind its kitchen: **Chimali**, a wizard who
   holds back her spells; **Cocoton**, a mul who carries the sick; and **Nauhyotl**, who has a gold coin he is
   ashamed of.
+- **Papan** has the Announcer's box in the arena. She sold erdlu eggs in the market, and she wants a good show.
 - **Queen Tionaca** has a room off the long passage on the pyramid's east side. She wants her husband weak.
 - **Maxtlixoco**, the high templar, eats and sleeps in the Crystal Garden and never leaves it.
 - **Tectuktitlay** himself is only heard. The bars on his stair can't be opened.
@@ -559,6 +560,18 @@ or a preserver in the party.
 When the basin is dealt with and Maxtlixoco and his priests are dead, Tectuktitlay sends an **obsidian golem**
 down his stair with two Elite Guards: 96 hit points, AC 4, one blow of 4d10 a round, **9,000 XP**. Only weapons
 of +1 or better hurt it. Poison, charms and spells that hold do nothing to it.
+
+### The two braxat in the arena
+
+After the last battle the arena is open again, by the corridor up from the old slave pens. The games for the victory were never held, and
+two **braxat** bought for them sit under the stands. The old Announcer is gone, whatever the party did about him. Papan, who feeds the two, opens
+the gate when the party asks her. Xicotencatl and the bartender can send you to her.
+
+Once the party walks out on the sand they come up and talk. Offer them the way out and they take it (**3,000 XP**), or fight
+both: AC 0, 150 hit points and **5,000 XP** each. Only weapons of +1 or better hurt them, plain steel doesn't. They strike twice a round
+with spiked clubs, attack the mind (Psionic Blast, Psychic Crush, Ego Whip), and now and then breathe acid on whoever stands
+before them, 2d10, with a save for half. One of them carries the **Braxat Shield**: +2, and Protection from Normal Missiles on its bearer. It works
+for him too, so arrows can't hurt him.
 
 ### The way through Draj
 
@@ -623,6 +636,9 @@ fights. Most of it can be done in any order, and only the basin has to be.
 
 **The obelisk.** The gem of the one by the market's west wall is in a chest at the templars' post. Izel watches
 it by day, so take it at night. Set it in the obelisk, and Llod's Rod can take the party to the market.
+
+**The arena.** Take the corridor from the old slave pens up to the arena and speak to Papan in the box: "We're looking for a fight.", then
+"We'll fight your braxat." and "Yes. Open the gate!". Walk out through the gap in the bones, onto the sand.
 
 **The count's letter.** Count Kalkin's room is off the villa's north corridor, near its east end. The letter he won't
 show says that Pehtucl knew of the escape all along, and that the count knew it too. A thief can take it out of his

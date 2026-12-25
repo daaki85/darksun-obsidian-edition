@@ -12,7 +12,7 @@ files, `draj-*.json`, with [its own page](DRAJ.md).
 Keep the maps, stock doorway and the conversation additions together
 in this folder. The Loader builds the Isles and Draj in every Shattered
 Lands game. The release zip ships
-the Isles' twelve JSON files and Draj's seven (this page, `DRAJ.md` and
+the Isles' twelve JSON files and Draj's eight (this page, `DRAJ.md` and
 `trial.py` stay out). A later map can be staged in `grey-isles/areas/sl/` until it
 is ready for play.
 

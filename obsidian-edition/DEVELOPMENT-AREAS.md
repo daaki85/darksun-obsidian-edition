@@ -681,7 +681,7 @@ fire damage). Changing a shared mask would affect stock creatures too.
 
 ## The City of Draj
 
-A last chapter, open once the last battle is won. Its seven layouts are `draj-*.json` in `obsidian-edition/areas/sl/` and ship
+A last chapter, open once the last battle is won. Its eight layouts are `draj-*.json` in `obsidian-edition/areas/sl/` and ship
 in the release zip. [Their page](areas/sl/DRAJ.md) stays out of it: who stands where, the endings, the saved numbers, and how
 hard the fights are.
 
@@ -690,18 +690,18 @@ hard the fights are.
 | `draj-market.json` | 46 | New: the market, by day and by night |
 | `draj-villa.json` | 47 | New: House Tsalaxa's villa and Balint's grain stores |
 | `draj-pyramid.json` | 48 | New: Tectuktitlay's pyramid |
-| `draj-sewers.json`, `draj-pens.json`, `draj-fields.json`, `draj-teaquetzl.json` | 40, 41, 38, 11 | The game's own maps, edited in place |
+| `draj-sewers.json`, `draj-pens.json`, `draj-arena.json`, `draj-fields.json`, `draj-teaquetzl.json` | 40, 41, 42, 38, 11 | The game's own maps, edited in place |
 
-- **All seven or none.** Each `requires` the other six, so if one can't be built all seven are left out and named under
-  **Started without**. None borrows from Wake of the Ravager: the jaguar and the golem are ours (`grey-isles/jaguar`,
-  `grey-isles/obsidian-golem`), so the chapter is in a game without the sequel's files too.
+- **All eight or none.** Each `requires` the other seven, so if one can't be built all eight are left out and named under
+  **Started without**. None borrows from Wake of the Ravager: the jaguar, the golem and the braxat are ours (`grey-isles/jaguar`,
+  `grey-isles/obsidian-golem`, `grey-isles/braxat`), so the chapter is in a game without the sequel's files too.
   `draj-villa.json` requires the Isles' `merchants-isle.json` as well, whose patriarch is Ydris's brother, and `fear-maze.json`, where his
   bones lie.
 - **After the war.** Saved number 138 opens it: `if` on the sewers' trigger, `shifts` for the old pens' people, and `hooks` on GPL 2
-  and 3 (the arena) and 137 (the pens).
+  and 3 (the arena) and 137 (the pens). The arena's own map keeps its bouts until then: every one of its hooks asks for 138.
 - **By the hour.** `encounter` groups with `every` and an `hour` put the day's and the night's people out on each arrival,
   and `dusk` lanes change them over when the hour turns with the party in the market.
-- **Its items**: seven from the pyramid and the smith, and four that the market sells
+- **Its items**: seven from the pyramid and the smith, four that the market sells, and the arena's Braxat Shield
   ([the list](areas/sl/DRAJ.md#the-new-things)). Moonlight is an item type of its own (`moonlight.py`): the Loader keeps the
   hour's plus in its item records and the hour's dice in its type's record, so the game's own item box, rolls and log have them,
   in both games.
@@ -753,7 +753,7 @@ The free areas (`areas.FREE`) are 1, 12, 16, 17, 19, 21, 22, 23, 24, 25, 32, 36,
 Shattered Lands, and 53, 64, 70 to 73 and 75 to 91 in Wake of the Ravager. [Numbers past the games'
 own](#numbers-past-the-games-own) says where those ends come from. The Grey Isles take eleven of the
 Shattered Lands' numbers (1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49) and edit area 20 in place
-(`elven-pass.json`). The City of Draj takes three (46, 47 and 48) and edits areas 11, 38, 40 and 41 in place. That
+(`elven-pass.json`). The City of Draj takes three (46, 47 and 48) and edits areas 11, 38, 40, 41 and 42 in place. That
 leaves 17, 23, 32 and 50 to 98.
 
 Remove a layout from the active folder and restart to stop building it. The game stores trigger
@@ -807,7 +807,7 @@ for one game into its active folder. **In Shattered Lands, `desert.json` (and it
 `isles/` and `stories/` versions) use area 1, which the Grey Isles' `cliff.json` takes.** The Loader builds
 `cliff.json` first and leaves the example out ("it repeats area 1"). While trying an example, move
 all twelve Grey Isles layouts out of `areas/sl/` together (each requires another, and the seven later ones
-need Act 1's four), and put them back together once the example is gone. Draj's seven are then left out too: its
+need Act 1's four), and put them back together once the example is gone. Draj's eight are then left out too: its
 villa needs the merchants' isle.
 
 | Layout | Walk in from | Door in both maps | Arrival in both maps |

@@ -226,6 +226,7 @@ Worn in a hand, in this game.
 | ![](docs/items/els-shield.png) | Leather | El's Shield | +2 | Notaku's payment in the Red Sands Plateau for a mastyrial's stinger; Zenalia's festival prize ([festivals](PLAYING-WITH-THE-MOD.md#festivals), first year) |
 | ![](docs/items/drake-shield.png) | Leather | Drake Shield | +1 (AC 3 better in a hand), Resist Fire on its wearer while worn | the Hot Springs' Templar |
 | ![](docs/items/gutterward.png) | Wooden | ***Gutterward*** | the game's wooden shield +1: AC 2 better in a hand | on a **skeleton** in the Tari's warrens (the sewers): one of the three there |
+| ![](docs/items/braxat-shield.png) | Bone | ***Braxat Shield*** | a braxat's shell, +2: AC 3 better in a hand; Protection from Normal Missiles on its bearer while worn (normal arrows, sling stones and chatkchas can't hurt them) | carried by one of the two **braxat** in the arena of Draj, once the last battle is won |
 | ![](docs/items/ironbulwark.png) | Metal | ***Ironbulwark*** | a metal shield +3, the game's first: AC 4 better in a hand | House Tsalaxa's reward from the **matriarch** in the Grey Isles' outpost, once the house and the tribe make peace |
 | ![](docs/items/chameleon-gloves.png) | Leather | Chameleon Gloves | blind whoever they touch | Mikquetzl |
 | ![](docs/items/quicksilver-gauntlets.png) | Leather | Quicksilver Glove | a weapon (1d6+2): every hit casts Detonate on the target, 1d10 with no save, and may destroy its most fragile worn item | the Palace Ruins: the Genie's gift, if Cragg lives and you wish for help against Draj |
@@ -435,7 +436,7 @@ shield and a set of bone scale, and Count Kalkin's two guards the same with a le
 knives have bone long swords and leather, the villa's half-giants two obsidian long swords each and brigandine, and Ydris an
 obsidian dagger and leather. Some of them have a piece of fruit. The best is
 on Maxtlixoco: Moonlight, the Jaguar Helm, Moonscale's three pieces and a wooden shield. The golem leaves only
-its heart. The chests of the villa and the pyramid hold gems, rings, clothes and plain gear, and one in the
+its heart. Of the arena's two braxat one has the Braxat Shield and the other two gems, and each has a spiked club. The chests of the villa and the pyramid hold gems, rings, clothes and plain gear, and one in the
 pyramid's archive has two scrolls.
 
 **Small finds.** On the Grey Isles' maps and Draj's, 97 chests, crates, cabinets, jars, bags, heaps of junk and skeletons
@@ -554,6 +555,7 @@ dearest, the Wand of Missiles, is 65,000):
 | Amulet of Magic Resistance | 35,000 |
 | Gutterward | 25,000 (the game's Drake Shield +1 is 25,400) |
 | Ironbulwark | 65,000 (the game's El's Shield +2 is 50,200) |
+| Braxat Shield | 60,000 (as El's Shield +2, and its spell) |
 | Tome of Understanding | 43,500 (AD&D's) |
 | Manual of Quickness in Action | 50,000 |
 | Ring of Fire Resistance | 15,000 |
