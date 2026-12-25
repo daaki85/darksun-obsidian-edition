@@ -658,6 +658,10 @@ class Editor:
         body = tk.Frame(panel, bg=NIGHT)
         body.pack()
         listing = StoryDialog.listing(body, [issue.text for issue in issues], 88, 10)
+        if issues:  # (the list cuts a long one short)
+            whole = tk.Label(panel, bg=NIGHT, fg=INK, font=("Helvetica", -15), wraplength=700, height=3, justify="left")
+            whole.pack(fill="x", padx=12)
+            listing.bind("<Motion>", lambda e: whole.configure(text=issues[listing.nearest(e.y)].text))
 
         def clicked(event):
             if issues:

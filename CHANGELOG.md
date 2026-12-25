@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Check area looks at how a talk runs** (area editor, both games, branch `claude/editor-talk-tools`)
+
+- **New**: it warns when more than five replies can show at once, when a line has a single reply, and when one question
+  closes two or more others. Each is told once for a talk (`areatalk.py`). Rest the pointer on a long finding to read
+  all of it.
+- **Docs**: the area editor's page opens with **Your first map in ten minutes**.
+
 **Breach and Doorway reach the foot of a wall** (area editor, both games, branch `claude/breach-wall-foot`, issue #1582)
 
 - A box over the two solid rows at the foot of a wall down the map said "No brick wall there". At the foot of a house

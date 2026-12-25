@@ -1567,6 +1567,13 @@ check at an unambiguous script offset. The Ravager log lacks that probe.
 A menu can test an answer more than once, so put a roll on the line the
 answer leads to if you want one throw per attempt.
 
+`areatalk.py` looks at a talk's shape: more replies than the box's five, lines with one reply, and questions that close
+two or more others. `Shape` keeps, for each line, the facts that every road to it has settled (`known`), so two replies
+whose tests can't both hold are never counted together. It knows nothing of other maps or of what a story can't bring
+about, so its counts are the most that can show, never fewer. Each kind is told once for a talk. Of the 106 talks the
+mod shipped on 2026-12-25, 17 have one, among them the Old Watcher, the shaman and the giants' chief, which
+[the comparison with the games' own](https://github.com/daaki85/darksun-obsidian-edition/issues/1580) put well behind.
+
 **Check area** starts at the entry square, stops at exit squares and
 checks placements, triggers and both arrivals. Two triggers on the same
 rectangle can hide one another. Combine their conditions and actions or

@@ -19,9 +19,10 @@ STAGE = MOD / "areas/sl"  # Acts 2 to 4 ship (Daaki, 2026-12-22)
 
 
 def checked(stock, layout, region):
-    """What Check area finds, but for where people stand and which scenes they walk past: the maps' owners weigh those."""
+    """What Check area finds, but for where people stand, which scenes they walk past and how a talk runs: the maps'
+    owners weigh those."""
     return [f for f in areacheck.check(stock, layout, region)
-            if not re.search("past the end|way round|even rows", f.text)]
+            if not re.search("past the end|way round|even rows|replies show at once|only one reply|other questions", f.text)]
 
 
 class Pictures(unittest.TestCase):

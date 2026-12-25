@@ -980,3 +980,4 @@ schedules and diffs a log made or used.
 | [2026-12-20-helper-room-equiv-rav.py](files/2026-12-20-helper-room-equiv-rav.py) | [The same](2026-12-20-helper-segment-room.md): DSCLOG2's WC_ARCHER, PSI_ASK, TOME_READ and EF_KIND_TEXT, old against new |
 | [2026-12-20-helper-room-setspec.py](files/2026-12-20-helper-room-setspec.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's members' weapon specs written in the packed form (memory only) |
 | [2026-12-20-helper-room-ravrules.py](files/2026-12-20-helper-room-ravrules.py) | [The same](2026-12-20-helper-segment-room.md): the running sequel's DSCLOG2 rules word read, or bits set (memory only) |
+| [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
