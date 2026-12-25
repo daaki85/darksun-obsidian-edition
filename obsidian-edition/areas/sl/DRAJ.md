@@ -126,7 +126,8 @@ are the game's own, untouched.
   their hit points). After the war there is a shout and Papan calls down once instead: "Are you all right down there?"
 
 **The numbers** are those of the *Dark Sun Campaign Setting* (1991), PDF page 188: AC 0, 10 Hit Dice, THAC0 11, a spiked club that does 10 more
-than its dice (STR 22), 5,000 experience points each. Only weapons of +1 or better hurt them, plain steel among those that don't: the book lets
+than its dice (STR 22), 5,000 experience points each. The page gives no DEX. They have 16, as the judge's guards do (2026-12-25), so the
+AC is -2, and -5 for the one with the shield. Only weapons of +1 or better hurt them, plain steel among those that don't: the book lets
 any steel cut them, but in the game plain steel can be had by the armful. They use the mind first (80 PSP, a score of 15): Psionic Blast,
 Psychic Crush and Ego Whip, the last in place of the page's inflict pain and mind thrust, which the game doesn't have. One turn in four,
 next to a foe, they breathe acid for 2d10, a save for half ([how](../../DEVELOPMENT-RULES.md#the-braxats-acid-breath)).
