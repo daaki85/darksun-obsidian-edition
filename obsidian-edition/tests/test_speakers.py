@@ -121,7 +121,7 @@ class OurFacesTests(unittest.TestCase):
         self.assertEqual(numbers, sorted(set(numbers)))
         self.assertTrue(isles.FIRST_FACE <= numbers[0] and numbers[-1] < 256)
         self.assertEqual((isles.face_number("heir"), isles.face_number("kank")), (isles.face_number("son"), 0))
-        for name in isles.DRAJ_FACES + isles.KIND_FACES:
+        for name in isles.DRAJ_FACES + isles.KIND_FACES + isles.LATE_FACES:
             face = isles.chunk(f"sl/{name}/talk.chunk", False)
             self.assertEqual(art.decode_frame(face)[:2], (32, 32), name)
             self.assertTrue(all(p is not None for row in isles.mapped_face(face) for p in row), name)

@@ -1527,6 +1527,8 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None,
         added.update(bolt_chunks(chunks))
     except (KeyError, ValueError, IndexError, struct.error):
         pass  # (a game without Magic Missile's bolt: none to copy)
+    from . import acidbreath  # (the braxat's, green)
+    added.update(acidbreath.chunks(chunks))
     from . import wotrart  # (Blade Barrier's and Wall of Thorns' walls: Wake of the Ravager's, else tinted)
     folder = os.path.dirname(os.path.abspath(source))
     gpldata = find_file(folder, "GPLDATA.GFF")

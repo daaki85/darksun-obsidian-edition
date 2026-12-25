@@ -76,9 +76,9 @@ has every tool, and you can read it as you need it.
 
 The Grey Isles come with the Loader and have twelve layouts. In Shattered
 Lands eleven of them use areas 1, 12, 16, 19, 21, 22, 24, 25, 36, 37 and 49, and
-the last changes the game's own area 20. The City of Draj has seven more. Three
-of them use areas 46, 47 and 48, and four change the game's own areas 11, 38, 40
-and 41. That leaves you **17, 23, 32 and 50 to 98**.
+the last changes the game's own area 20. The City of Draj has eight more. Three
+of them use areas 46, 47 and 48, and five change the game's own areas 11, 38, 40,
+41 and 42. That leaves you **17, 23, 32 and 50 to 98**.
 
 ![Map numbers in Shattered Lands: eleven used by the Grey Isles' maps and three by the City of Draj's, each with Open, and 17, 23, 32 and 50 to 98 free](docs/area-editor/modal-sl-free.png)
 

@@ -268,13 +268,65 @@ class PolicyTests(unittest.TestCase):
         self.gd.guest.write(DS * 16 + 0x1DCF, b"SAVE??.SAV\0SAVE%.2d.SAV\0")
         self.press(1)
         self.assertEqual(self.tick(), [])
-        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
+        self.window_asked()
         self.assertEqual(self.gd.guest.read(DS * 16 + 0x1DCF, 24), b"SAVQ??.SAV\0SAVQ%.2d.SAV\0")  # (the page)
         row = struct.unpack("<H", self.gd.guest.read((DS - q.WINDOW_FROM_DS) * 16 + q.CHOSEN, 2))[0]
         self.assertEqual(row, 6)  # (slot 7: the newest)
         self.answer(q.DONE)
         self.assertEqual(self.tick(), [])
         self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+
+    def window_asked(self):
+        """The combat log hidden after F9 (the dice log's part) and the next pass: the LOAD window asked for."""
+        self.qs.log_hidden(self.gd)
+        self.tick()
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
+
+    def f9(self):
+        with open(os.path.join(self.dir, q.slot_file(1)), "wb") as f:
+            f.write(b"x")
+        self.tick()
+        self.press(1)
+        self.tick()
+
+    def test_the_combat_log_goes_before_the_load_window(self):
+        """Off while the map's loop still runs: taken off under the window, the map was drawn over it."""
+        self.answer(q.DONE)  # (an old answer, never taken for this one's)
+        self.f9()
+        self.assertTrue(self.qs.load_up)
+        self.tick()
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (the log not off yet)
+        self.qs.log_hidden(self.gd)
+        self.tick(running=False)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)  # (nor taken off by a pass of the loop)
+        self.tick()
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
+        self.answer(0)  # (the window open, however long)
+        for _ in range(3):
+            self.tick(q.ANSWER_WAIT, running=False)
+            self.assertTrue(self.qs.load_up)
+        self.answer(q.DONE)
+        self.tick()
+        self.assertFalse(self.qs.load_up)
+
+    def test_a_load_window_never_opened_brings_the_log_back(self):
+        for hidden in (False, True):  # (the loop never ran again; the request never taken)
+            with self.subTest(hidden=hidden):
+                self.f9()
+                if hidden:
+                    self.window_asked()
+                self.tick(q.ANSWER_WAIT + 1, running=False)
+                self.assertFalse(self.qs.load_up)
+                self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+                self.tick()
+                self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), 0)
+
+    def test_the_sequels_window_is_asked_for_at_once(self):
+        """(Its word for the screen changes under the window: the log goes by it.)"""
+        self.qs = q.QuickSave(q.SL_LAYOUT._replace(hide_log=False))
+        self.f9()
+        self.assertFalse(self.qs.load_up)
+        self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
 
     def page(self, letter=None):
         if letter is not None:
@@ -310,6 +362,7 @@ class PolicyTests(unittest.TestCase):
             f.write(b"x")
         self.press(1)
         self.tick()
+        self.window_asked()
         self.assertEqual((self.gd.hdr(q.TSR_SAVE_REQ), self.page()), (q.REQ_LOAD, b"QQ"))
         self.tick()
         self.assertEqual(self.page(), b"QQ")
@@ -398,7 +451,7 @@ class PolicyTests(unittest.TestCase):
                     save.write(b"x")
                 self.press(1)
                 self.tick(q.AREA_WAIT)
-                self.assertEqual(self.gd.hdr(q.TSR_SAVE_REQ), q.REQ_LOAD)
+                self.window_asked()
 
                 self.tick(running=False)
                 self.answer(q.DONE)

@@ -383,7 +383,8 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
 1. Close the game and the Loader. [Back up your saves](#files-backups-and-recovery). If you have
    taken a party to Wake of the Ravager, keep `dos/RAVITEMS.GFF` too (step 3): the party's mod
    items depend on it.
-2. Unzip the new release into a folder of its own.
+2. Unzip the new release into a folder of its own. If you play on [Dark Sun Recompiled](#dark-sun-recompiled), update
+   it as well: 2.22.0 needs Dark Sun Recompiled 0.3.0 or newer, and 0.2.7 and older can't play it.
 3. Copy these files and folders from the old Loader folder into the new one, those that are there:
    - `settings.json` keeps your options.
    - **Named saves** keeps the named copies of manual saves and the `Replaced -` copies from
@@ -399,9 +400,9 @@ only from the Loader ([where your saves are](#where-your-saves-are)).
      (`cliff.json`, `collapsed-tunnel.json`, `curse-ruins.json`, `druids-isle.json`, `elven-pass.json`,
      `far-sands.json`, `fear-maze.json`, `giants-isle.json`, `merchants-isle.json`, `skimmer-crossing.json`,
      `tribe-village.json` and `tsalaxa-outpost.json`). The Isles use Shattered Lands' areas 1, 12, 16, 19, 20,
-     21, 22, 24, 25, 36, 37 and 49, so a layout of yours for one of them is left out. The City of Draj has seven
-     (`draj-fields.json`, `draj-market.json`, `draj-pens.json`, `draj-pyramid.json`, `draj-sewers.json`,
-     `draj-teaquetzl.json` and `draj-villa.json`), for areas 11, 38, 40, 41, 46, 47 and 48. The Loader's
+     21, 22, 24, 25, 36, 37 and 49, so a layout of yours for one of them is left out. The City of Draj has eight
+     (`draj-arena.json`, `draj-fields.json`, `draj-market.json`, `draj-pens.json`, `draj-pyramid.json`, `draj-sewers.json`,
+     `draj-teaquetzl.json` and `draj-villa.json`), for areas 11, 38, 40, 41, 42, 46, 47 and 48. The Loader's
      line "Started without ..." names what it left out. Open yours in the new area editor: it offers to give the map free numbers.
    - `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
      Loader couldn't read. Keep them until you have mended them or no longer want them.

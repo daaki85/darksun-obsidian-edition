@@ -63,6 +63,21 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**F9's LOAD window is no longer under the combat log** (Shattered Lands, #1613, branch `claude/load-window-over-log`)
+
+- **Fixed**: with the combat log shown, the window F9 opens had the log over PAGE 3, PAGE 4 and QUICK. The log now goes before the
+  window opens and is back once it is shut (`QuickSave.load_up`). Wake of the Ravager was right already, and F5 opens no window.
+
+**Two braxat in Draj's arena** (Shattered Lands, #1611, branch `claude/draj-braxat`)
+
+- **New**: once the last battle is won, a new announcer, Papan, has the arena's box and two braxat under the stands: an optional
+  fight, once a game, with a talk first and a way to let them go. Xicotencatl and the bartender tell of it, and the Journal has it
+  (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war nothing there changes).
+- **New**: the braxat's acid breath, the first of its kind in the game (`acidbreath.py`: a free monster kind and a free power of the
+  game's own tables; the helpers are unchanged, so no new entry lists).
+- **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan.
+- **Balance**: 150 hit points each and two blows a round, more than the book's braxat, as the game's Animated Statue has.
+
 **An optional fight in the cursed ruins' tomb** (Shattered Lands, #1608, branch `claude/ruins-meorty`)
 
 - **New**: the tomb that holds the helm for the Druid's quest can be searched again. There is a warning on the lid, a question before anything is

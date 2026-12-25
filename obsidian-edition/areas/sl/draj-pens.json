@@ -1839,6 +1839,7 @@
     "draj-pyramid.json",
     "draj-sewers.json",
     "draj-teaquetzl.json",
-    "draj-fields.json"
+    "draj-fields.json",
+    "draj-arena.json"
   ]
 }

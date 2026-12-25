@@ -32,6 +32,7 @@ MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-gian
                 "jaguar": (166, 521),  # (Draj's, on the records of SL's Sand Howler and Wake's Aurumvorax)
                 # The judge in the cursed ruins' tomb and the guards of its court, on SL's own zombie.
                 "meorty": (114, 432), "court-guard": (266, 432),
+                "braxat": (151, 198),  # (the arena's, on those of SL's Mountain Stalker and Wake's Beasthead Giant)
                 "cell-guard": (105, 54)}  # (the house guard with empty hands: the maze's prisoner)
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
@@ -54,7 +55,8 @@ DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay",  # (
 # The people of the Isles who had none: a figure among them speaks under its own, the rest are named in the layouts.
 KIND_FACES = ("gardener", "maze-trader", "guard", "skimmer-pilot", "old-pilot", "salt-hauler", "giant", "giant-herder",
               "warrior", "female", "young")
-LATE_FACES = ("meorty",)
+LATE_FACES = ("meorty",
+              "papan", "braxat")  # (Draj's arena: its new announcer, and what she feeds)
 FACES = (*EXTRA_FACES, "dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan", *MORE_FACES, *DRAJ_FACES,
          *KIND_FACES, *LATE_FACES)
 FIRST_FACE = 180  # the number the first of FACES has in both games, past all of their own: add new faces at the end

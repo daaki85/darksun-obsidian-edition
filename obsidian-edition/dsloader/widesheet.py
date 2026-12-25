@@ -231,6 +231,7 @@ BLURBS = {
     "moonlight": "Tectuktitlay calls himself Master of the Two Moons. He held this blade up to both of them, and it "
                  "kept their light.",
     "jaguar helm": "The skull and hide of a white jaguar. It killed four of Tectuktitlay's hunters first.",
+    "braxat shield": "The back shell of a braxat. His brother ate the rest of him, and wore this in Draj's arena.",
     "moonscale": "The Moon Priests scrubbed these bones with sand until they were white. It took them a whole year.",
     "fire ring": "A gold ring with a red stone, always warm. Flames bend away from the hand that wears it.",
     "finger ring": "A ring for the finger. Most magic rings look alike: only wearing one shows what it does.",
@@ -508,7 +509,8 @@ NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritu
          ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"),
          ("Cloak/Displacmt", "displacement cloak"), ("Tome/Understand", "tome"), ("Smoking Mirror", "smoking mirror"),
          ("Maca", "maca"), ("Ring/FireResist", "fire ring"), ("Cloak/Arachnida", "arachnida cloak"),
-         ("Stoneheart", "stoneheart"), ("Moonlight", "moonlight"), ("Jaguar Helm", "jaguar helm"), ("Moonscale", "moonscale"))
+         ("Stoneheart", "stoneheart"), ("Moonlight", "moonlight"), ("Jaguar Helm", "jaguar helm"), ("Moonscale", "moonscale"),
+         ("Braxat Shield", "braxat shield"))
 ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
                 ("Chain", "chain"), ("Promere", "chain"), ("Silk", "silk"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
                 ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))

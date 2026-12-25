@@ -2996,6 +2996,7 @@
     }
   ],
   "requires": [
+    "draj-arena.json",
     "draj-fields.json",
     "draj-market.json",
     "draj-pens.json",

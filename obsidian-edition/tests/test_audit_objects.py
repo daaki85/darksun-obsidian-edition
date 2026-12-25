@@ -2,10 +2,10 @@
 merges them with dict.update: the last one wins, without a word) are each made by one module.
 
 DeclaredTests (no game files): the numbers each module declares (icons.ICONS, the box copies
-BOX_SMALL on, SHINE's own pictures, the bolt; the party's sprites; Kalzith's object, scrolls and
-moved icons; Wake of the Ravager's walls; Whirlwind's funnel; worldgear's clones and its RDFFs for
-the icons' cloak and Hayneedle; the champions; Pehtucl's needle; the tome), as chunk keys, overlap
-nowhere.
+BOX_SMALL on, SHINE's own pictures, the bolt; the acid breath's burst; the party's sprites; Kalzith's
+object, scrolls and moved icons; Wake of the Ravager's walls; Whirlwind's funnel; worldgear's clones
+and its RDFFs for the icons' cloak and Hayneedle; the champions; Pehtucl's needle; the tome), as
+chunk keys, overlap nowhere.
 
 BuiltTests (with the game's SEGOBJEX.GFF, DSUN_OBJECTS): icons.write_objects with every part's
 function watched. No new chunk (one the game hasn't) comes from two parts, an existing one is
@@ -23,8 +23,8 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 HERE = os.path.dirname(TESTS)
 sys.path.insert(0, HERE)
 
-from dsloader import (champions, defaultparty, festivals, gff, icons, kalzith, kurzakweapons, monsters,  # noqa: E402
-                      pehtuclchest, sprites, tome, whirlart, worldgear, wotrart, arms)
+from dsloader import (acidbreath, champions, defaultparty, festivals, gff, icons, kalzith, kurzakweapons,  # noqa: E402
+                      monsters, pehtuclchest, sprites, tome, whirlart, worldgear, wotrart, arms)
 
 OBJECTS = os.environ.get("DSUN_OBJECTS")
 
@@ -49,6 +49,7 @@ def declared():
         | _pictures(*range(icons.BOX_SMALL, icons.BOX_SMALL + len(icons.BOX_TALL)))
         | _pictures(*(own for _, _, _, own in icons.SHINE if own)),
         "icons.bolt_chunks": {("OJFF", icons.FOG_BOLT_OBJECT)} | _pictures(icons.FOG_BOLT_PICTURE),
+        "acidbreath.chunks": {("OJFF", acidbreath.OBJECT)} | _pictures(acidbreath.PICTURE),
         "sprites.new_chunks": _pictures(*range(sprites.SPRITE_BASE, sprites.SPRITE_BASE + 2 * party)),
         "kalzith.object_chunks": _object(kalzith.OBJECT)
         | {("OJFF", n) for k in scrolls for n in (kalzith.OLD_SCROLL_OBJECT + k, kalzith.SCROLL_OBJECT + k)}
@@ -74,7 +75,7 @@ def declared():
 # the parts write_objects merges, as (module, function); and those given the parts' output before
 # them to build on (an existing chunk they change again is theirs to change)
 PARTS = ((icons, "new_chunks"), (sprites, "new_chunks"), (kalzith, "object_chunks"), (icons, "bolt_chunks"),
-         (wotrart, "area_chunks"), (whirlart, "chunks"), (worldgear, "object_chunks"),
+         (acidbreath, "chunks"), (wotrart, "area_chunks"), (whirlart, "chunks"), (worldgear, "object_chunks"),
          (pehtuclchest, "object_chunks"), (champions, "object_chunks"), (arms, "kreenfang_chunks"),
          (worldgear, "cahulaks_chunks"), (worldgear, "gythka_chunks"), (tome, "object_chunks"),
          (kurzakweapons, "object_chunks"),

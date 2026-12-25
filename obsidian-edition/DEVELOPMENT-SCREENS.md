@@ -1960,7 +1960,13 @@ bout came.
 **Quick load.** The Loader pokes Q into the two file names (as DSCLOG's page buttons do), sets
 the window's chosen row (3BA7h:04E4h) to the newest save of the page, and sets `SAVE_REQ` to 2:
 `SAVE_TICK` calls the overlay entry that opens the LOAD window (428Ah:0020h, what F2 and the
-menus call). The load itself is the window's (Enter or LOAD). The window never opens on
+menus call). The load itself is the window's (Enter or LOAD). In Shattered Lands DS:0BC9h
+stays 1 under this window (the menu's own LOAD makes it 2), so the combat log stayed over PAGE 3,
+PAGE 4 and QUICK; and the log taken off with the window up has the map drawn over the window with
+the wrong tiles. So the Loader has DSCLOG take the log off first (`QuickSave.load_up`,
+`DiceLog._map_up`), sets `SAVE_REQ` to 2 two passes of the map's loop later (`LOG_PASSES`), and
+puts the log back once DSCLOG has answered. The sequel's word changes under its window, so
+nothing waits there (`Layout.hide_log`). The window never opens on
 the QUICK page by itself: whenever it is shut (the map's loop running, DS:0BC9h 1) and the page's
 letter is Q, the Loader writes back the letter of pages 1 to 4 it saw last (`_page_back`), so a
 save made by hand doesn't land in a slot that is written over in turn. Seen in the game: an F1

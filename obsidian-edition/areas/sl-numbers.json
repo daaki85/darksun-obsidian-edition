@@ -1403,6 +1403,33 @@
    "grey-isles/kalkin-unarmed @832,736": 20408
   }
  },
+ "42": {
+  "entry": {
+   "65 -20560": 20799,
+   "65 -20561": 20805,
+   "65 -20562": 20806,
+   "6a 12 21 40 4": 20797,
+   "6a 12 25 40 20": 20796,
+   "arrival": 20791,
+   "scene 2 1": 20798,
+   "talk 20560": 20792,
+   "talk 20562": 20795,
+   "talk 20562 from 0": 20793,
+   "talk 20562 from 21": 20794
+  },
+  "file": "draj-arena.json",
+  "item": {
+   "braxat-shield": 38,
+   "spiked-club": 39
+  },
+  "object": {
+   "figure braxat base": 5312,
+   "grey-isles/braxat @632,424": 20560,
+   "grey-isles/braxat @648,472": 20561,
+   "grey-isles/papan-box @488,168": 20562,
+   "scenery papan-box": 12438
+  }
+ },
  "46": {
   "entry": {
    "1b -20226 6": 20309,
@@ -1502,9 +1529,13 @@
    "talk 20235": 20288,
    "talk 20236": 20289,
    "talk 20236 from 0": 20697,
+   "talk 20236 from 15": 20787,
    "talk 20236 from 16": 20698,
+   "talk 20236 from 26": 20788,
    "talk 20236 from 30": 20699,
+   "talk 20236 from 35": 20789,
    "talk 20236 from 41": 20700,
+   "talk 20236 from 45": 20790,
    "talk 20237": 20290,
    "talk 20238": 20291,
    "talk 20239": 20800,

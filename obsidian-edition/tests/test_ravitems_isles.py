@@ -205,8 +205,13 @@ class GameTests(unittest.TestCase):
         for loader_type, want in ((game.JAVELIN_TYPE, "javelin"), (game.BONE_SHORT_SWORD_TYPE, "short sword")):
             self.assertEqual(specialize.KINDS[ravager.rav_kinds()[ravitems.sequel_type(loader_type, types)]], want)
         self.assertNotIn(ravitems.KEEPSAKE_TYPE, area.values())
+        # (Wake has no shield of bone and no club of 2d4: its own shield of the same AC, worn in the same hand, and its club)
+        near = {by_key["42/braxat-shield"]: 91, by_key["42/spiked-club"]: 29}
         for t, (_, rec) in made.items():
-            self.assertTrue(ravitems.fits(rec, area[t], self.table), t)
+            self.assertEqual(ravitems.fits(rec, area[t], self.table), t not in near, t)
+        self.assertEqual({t: area[t] for t in near}, near)
+        self.assertEqual((row["braxat-shield"][5], row["braxat-shield"][14]), (5, 1))
+        self.assertEqual(specialize.KINDS[ravager.rav_kinds()[29]], "club")
         layout_names = {areaitems.SL_NAME_FIRST + slot for slot in self.reserved.values()}
         self.assertEqual(set(area_names), layout_names)
         self.assertTrue(all(area_names.values()))
