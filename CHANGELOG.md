@@ -94,6 +94,10 @@ Releases, newest first (2.20.0 and older in the archive):
   somebody a search has just brought in.
 - **Fixed**: Tab finds the foes while the party's first member is under Domination and stands on their side (Shattered Lands).
 
+**The next page opens after a quick Escape in the Journal** (both games on Dark Sun Recompiled, branch
+`claude/journal-escape-race`, issue #1621). **Fixed**: a Journal answer still being drawn as Escape closed the pages could
+take the place of the page opened next, which then didn't open (`pagescreen._answer`).
+
 **Films of the Journal and the world map in the manual** (branch `claude/journal-film-manual`). **Docs**: `docs/journal-tour.gif`
 and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in words; how they were filmed is in
 `playtest/RESEARCH-PICTURES.md`.

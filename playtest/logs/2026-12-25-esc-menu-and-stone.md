@@ -29,3 +29,17 @@ Learned:
   `Keys.rows`): with the code of the day before it gave the committed pictures to the pixel.
 
 No water seen: no new area was played.
+
+## A page opened as a Journal answer lands (issue #1621), 17:30 UTC
+
+Dark Sun Recompiled, wide, both games (`pens-after-arena`, `ravager-roost`). The timing was made certain from the
+Loader's side only: the dice log ran under a small wrapper whose `journalscreen.View.ask` waits until the mailbox holds a
+new opening, and whose `gff.write_atomic` stops the game's process for a second at each opening, so the answer is always
+written before the game reads it. Then by hand: Esc, Journal, TALKS, Escape at once, Esc, Calendar.
+
+- Before the fix (Shattered Lands): the answer was written over the opening and the calendar never came up.
+- After it (both games): the answer was drawn and dropped, and the calendar opened.
+- With nothing slowed (Wake of the Ravager), TALKS was answered as before.
+
+For the next one: the program writes its ready mark (`WP`, `CP`) into the mailbox only as it starts and as it closes a
+page, so restarting the dice log must leave the mailbox's file alone. Reset to `?`, the pages fall back to the Tk window.
