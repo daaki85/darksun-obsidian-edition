@@ -411,6 +411,72 @@ def save_exit_mark(events: int, saved: int, left: int, call: bytes, back: int,
     )
 
 
+# The start of a text the programs show only as the game quits, a picture of the fight's info bar unread ("FATAL:
+# Error loading BMP_CmbtInfoBar"): the bigger menu's click is kept over its first word.
+MENU_FATAL = b"FA"
+MENU_BUTTONS = (10300, 10301, 10302, 10303, 10305, 10306, 10308, 10310, 10311, 10312, 10313, 11304, 11305, 11306)
+MENU_WORD = 0x1CF3  # (DS: MENU_FATAL's place; the sequel's ravager.MENU_WORD)
+
+
+def big_menu(corner: int, frame: int, drawer: int, draws: int, search: int, table: int, ignored: int, leave: int, numbers: int,
+             word: int) -> Tuple["Patch", ...]:
+    """The bigger game menu (menuwindow.py).
+
+    CORNER: "push dword 2A0037h", where the window opens (55, 42), now menuwindow.CORNER. FRAME: where the window
+    is given the routine that draws the game's own frame (DRAWER:DRAWS), now none: the window names its own
+    (menuwindow.OUR_FRAME). SEARCH: the click's
+    search of the menu's 14 button numbers (TABLE, in the routine's own segment; NUMBERS in the file, where
+    menuwindow.COPIES take some of the game's places), whose last instruction jumps to
+    IGNORED for any other. The same search takes fewer bytes now, and a number above the table's last
+    (menuwindow.CLICKED: the new buttons', 8001h and on) goes in the word DS:WORD and on to LEAVE, where Return
+    closes the menu; the last is menuwindow.COPIES' for 11306, above every other number the menu tells. The Loader
+    sees the word and opens the screen (DiceLog._menu_click). The word is MENU_FATAL's. The search keeps the shape
+    the game's compiler gives one ("mov cx,14 / mov bx,TABLE" together), by which Recompiled finds its 14 answers."""
+    from .menuwindow import COPIES, CORNER as opens
+    find = b"\xbb" + struct.pack("<H", table)  # mov bx,TABLE
+    return (
+        Patch("menu_corner", corner, bytes.fromhex("666837002a00"), b"\x66\x68" + struct.pack("<HH", *opens)),
+        Patch("menu_frame", frame, b"\x68" + struct.pack("<H", drawer) + b"\x68" + struct.pack("<H", draws),
+              b"\xb9" + struct.pack("<H", drawer) + bytes.fromhex("666a00")),  # mov cx,DRAWER / push dword 0
+        Patch("menu_click", search,
+              bytes.fromhex("8b46088946feb90e00") + find + bytes.fromhex("2e8b073b46fe740883c302e2f3")
+              + b"\xe9" + struct.pack("<h", ignored - search - 28),
+              bytes.fromhex("8b4608b90e00") + find     # mov ax,[bp+8] / mov cx,14 / mov bx,TABLE
+              + bytes.fromhex("2e3b07740e4343e2f7")  # next: cmp ax,cs:[bx] / je past this / inc bx (twice) / loop next
+              + bytes.fromhex("72be")                # jb the routine's own jump to IGNORED, 46 bytes back
+              + b"\xa3" + struct.pack("<H", word)    # mov [WORD],ax
+              + b"\xe9" + struct.pack("<h", leave - search - 26) + bytes.fromhex("9090")),
+        *(Patch(f"menu_button_{button}", numbers + 2 * MENU_BUTTONS.index(button), struct.pack("<H", button),
+                struct.pack("<H", copy)) for button, copy in COPIES.items()),
+    )
+
+
+def menu_map_button(at: int, call: bytes, off: bytes) -> "Patch":
+    """The map's own menu button (28 by 16 at 10, 10) taken off the picture as the bigger menu opens: a part of it showed
+    between the points of the menu's corner. The menu's opening drew it lit by the CALL at AT, its words the picture (1),
+    lit (1) and 0; OFF makes that the same segment's routine that puts the map back where the button was, its words the
+    picture (1) and how far the map has moved (0, 0). The map's next drawing brings the button back."""
+    return Patch("menu_map_button", at, call, off)
+
+
+def menu_map(at: int, close: bytes, target: int, answer: int) -> Tuple["Patch", ...]:
+    """The bigger menu gone from the picture before the area map opens: the map's frame is smaller, and the menu's
+    title and lower edge showed under it.
+
+    The map's click closed the menu and called the map with nothing drawn between. It now goes where Walk's, Look's
+    and Attack's end, which closes the menu and draws the view again; that part's jump out comes to a test for the
+    map's button (10305), which goes on to the call. AT: the options' jump out, just before the map's part, whose near call
+    CLOSE closes the menu. TARGET: the map's word in the click's table of answers, ANSWER what it holds."""
+    word = lambda v: struct.pack("<H", v)
+    return (
+        Patch("menu_map_test", at, bytes.fromhex("e9ab01900e") + close,
+              bytes.fromhex("eb0b"           # (the options') jmp the map's part's own jump out
+                            "807e08417505")),  # cmp byte [bp+8],41h (10305's) / jne that jump out; else the call
+        Patch("menu_map_answer", target, word(answer), word(answer + 0x1D)),
+        Patch("menu_map_drawn", at + 0x37, bytes.fromhex("e97401"), bytes.fromhex("e9c8ff")),  # jmp the test
+    )
+
+
 def new_as_okay(offset: int, jump: int, test: bytes = OKAY_TEST) -> "Patch":
     """A test for Okay (TEST then the jump JUMP at OFFSET) that takes New as Okay too: its jump made jbe or ja."""
     return Patch(f"new_okay_{offset:x}", offset, test + bytes((jump,)), test + bytes((OKAY_JUMPS[jump],)))
@@ -1513,6 +1579,16 @@ PATCHES = (
     Patch("page_free", 0x248B3, bytes.fromhex("743b"), bytes.fromhex("7426")),
     Patch("page_free_second", 0x248CD, bytes.fromhex("7421"), bytes.fromhex("740c")),
     Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
+    *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
+    menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
+    # Exit's or Saves' question left for the menu: closing it had drawn the map's button under the menu's corner again.
+    # Both end in the same code, written twice (61794h, 61867h): the menu's window drawn, then its buttons. The second is now
+    # the call that takes the button off (menu_map_button's; where the window's call stood, so the word the overlay
+    # manager fixes up keeps its place) and a jump to the first; Exit goes there too, by a jump one byte (a nop) longer.
+    Patch("menu_map_saves", 0x61867, bytes.fromhex("66ff36a4119a1806180183c4046a0566"),
+          bytes.fromhex("666a006a019add07900083c406" "e91dff")),
+    Patch("menu_map_exit", 0x6176F, bytes.fromhex("74073d02007410eb1c90"), bytes.fromhex("74083d02007410e9ee00")),
+    *menu_map(0x618FD, bytes.fromhex("e88203"), 0x61AE3, 0x2B0),
     # a bug of the game's own (DSUN.EXE 7C593h, in the routine adding the effects' part to an AC, 434B:00F2
     # in a fight): its AC limit of an effect (5, a point better for every 3 of its levels past 5) is set
     # in [BP-4] and [BP-2] only while the creature has that effect, but read on every call. Without it,
@@ -1957,6 +2033,9 @@ PATCHES = (
 
 
 LANTERN_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith("light_"))
+# (the bigger game menu's, for a copy of RESOURCE.GFF without its window: the game's own menu then, both games)
+MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
+    ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
 class PatchError(Exception):

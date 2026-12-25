@@ -11,6 +11,7 @@
   - [What the game allows](#what-the-game-allows)
   - [The panel](#the-panel)
   - [The Merchants' Calendar from the date](#the-merchants-calendar-from-the-date)
+  - [The game menu's Journal](#the-game-menus-journal)
 - [Names over figures](#names-over-figures)
 - [THAC0, saves and thief skills](#thac0-saves-and-thief-skills)
 - [The creation screen](#the-creation-screen)
@@ -22,6 +23,8 @@
 - [No manual check](#no-manual-check)
 - [Scripts' requests and refused casts in the dice log](#scripts-requests-and-refused-casts-in-the-dice-log)
 - [Spell immunities in the dice log](#spell-immunities-in-the-dice-log)
+- [The game menu](#the-game-menu)
+  - [The Keys page](#the-keys-page)
 - [Looting a body: T and Shift+T](#looting-a-body-t-and-shiftt)
 - [Selling plain gear: S](#selling-plain-gear-s)
 - [Choosing an enemy: Tab, Enter and the rings](#choosing-an-enemy-tab-enter-and-the-rings)
@@ -558,21 +561,75 @@ dice log running:
 ([In the player's page](PLAYING-WITH-THE-MOD.md#the-merchants-calendar).) Both games. A press on the
 header's date (from `HEADER_X` to `Panel.date_end`) sets `Panel.calendar_requested` when the button
 is let go, so DSCLOG sees the release before Tk takes the focus; the dice log's pass then opens the
-calendar (`calendarscreen.show`) with the map up and no fight, after the item gate has let go (a pause
+calendar (`DiceLog._open_calendar`, `calendarscreen.show`; the [game menu](#the-game-menu)'s Calendar opens it too,
+in a fight as well) with the map up and no fight, after the item gate has let go (a pause
 must never overlap it). `calendarboard.Board` draws the twelve months' pages from the player's copy
 (the character board, parchment, palette and type: no shipped pictures), today's month first.
 
-- **DOSBox, DOSBox-X and an older Recompiled:** the art is made first, then a full-screen Tk window
-  takes the focus (so SDL lets go of the mouse) and the game is paused (`process.suspend`) until
-  **Done**, Escape or the window closes; Prev, Today and Next are also the arrow keys and Home. The
+The pages open as every page of ours does ([below](#pages-over-the-paused-game)). A Recompiled from before `PAG1` gets
+the calendar as a `TYR1` packet (`calendarscreen.older_packet`: wide, today's month, the four buttons' rectangles,
+the twelve RGB pages).
+
+Tests: `test_calendarboard.py`, `test_calendar_mailbox.py`.
+
+### Pages over the paused game
+
+`pagescreen.show(log, title, make)` shows what `make(folder, wide)` gives: a `Pages` with its pages (RGB24 bytes) and
+each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a number) and a key. Escape always closes.
+`Pages.ask(number)` gives the next pages for a click on an `ASK`, for a screen with too many to send at once.
+
+- **DOSBox, DOSBox-X and an older Recompiled:** the first page is made, then a full-screen Tk window
+  takes the focus (so SDL lets go of the mouse) and the game is paused (`process.suspend`) until a button
+  closes it, Escape or the window closes. The
   game's window gets the focus and the pointer back after (`_game_window`: Windows, and Linux with
   `xdotool`; DOSBox's own Ctrl+F10 if its mouse was captured); when that fails the combat log says
   "Click the game to recapture the mouse."
 - **Dark Sun Recompiled:** the Loader starts it with `DS_CALENDAR`, a private file
-  (`calendarscreen.environment`). Recompiled writes `W` or `C` there (wide or 4:3) when it can show
-  the calendar itself; the Loader answers with a `TYR1` packet (`calendarscreen.packet`: wide, today's
-  month, the four buttons' rectangles, the twelve RGB pages), and `T` means one is waiting.
-- Tests: `test_calendarboard.py`, `test_codex_calendar.py`.
+  (`pagescreen.environment`). Recompiled writes `W` or `C` there (wide or 4:3), then `P` when it takes `PAG1`
+  packets; the Loader answers with one (`pagescreen.packet`; the format is in Recompiled's `runtime/calendar.c`).
+  A click on an `ASK` puts `R` and the number there, and a thread of the Loader's (`_answer`) writes the next packet,
+  marked as an answer: one that comes after the player closed the screen is dropped.
+
+Tests: `test_pagescreen.py`; Recompiled's `tests/calendar.c`.
+
+### The world map
+
+([In the player's page](PLAYING-WITH-THE-MOD.md#the-world-map).) Both games, opened from the game menu
+(`worldmapscreen.show`), to look at only. Shattered Lands has two sheets, the lands of Draj and the Tablelands; Wake of
+the Ravager has the Tablelands.
+
+- **Where the party has been** (`worldmap.py`) is the game's own memory: its running file `DARKRUN.GFF`, and each save,
+  has a chunk type `RGxx` (the area's number in hex) for every area the party has come to by a road or a door, so old
+  saves show their places too and nothing is added to a save. The area a new party starts in has none: the starting
+  place and the area the party is in now are added. `SL` and `RAVAGER` give each place its areas; an area with no place
+  only has its name in the bar (`ELSEWHERE`, or the name an added map gives itself).
+- **The drawing** (`worldmapart.py`) is our own, in `art/world-map/`: for each sheet and size the bare land, the land
+  with every place and road, which place each point belongs to and whose land it is, and `places.json` with the names'
+  spots, worked out so that none touches another with every place seen. `picture` puts them together for a party in
+  plain Python: burgundy dust round Draj where it hasn't been, the same dust on the Tablelands with the land's shape faintly through it (the
+  cities are named there from the start). `prototypes/world-map/draw.py` makes the pictures (Pillow and numpy; about
+  20 seconds). Another drawing needs only new pictures and `worldmapart.py`.
+- The board's stone and the type come from the player's own files (`calendarboard.stone`).
+
+Tests: `test_worldmap.py`.
+
+### The game menu's Journal
+
+`journalscreen.make(log, folder, wide)` reads the running game once and gives a `View`, which never
+changes: `page(0)` is its picture (RGB, 320 by 200 or 480 by 270), `buttons(0)` its buttons (left, top,
+right, bottom, target, key), and a target of 8000h + n asks for the view `ask(n)` gives; FFFFh closes.
+`journalboard.py` draws it on the calendar's board (`calendarboard.background`, with its own sheets).
+
+- **Quests**: `quests.listing` from the flags read as it opens (`DiceLog.quest_state` when they have no
+  place in memory) and the journal's rewards.
+- **Talks** (`journalscreen.talks`): the journal doesn't say where a talk ends, so one is what a person
+  says and is told, with the narration round it, in one place, no more than `TALK_GAP` (120) game
+  seconds from line to line. Someone who speaks again within `SCENE_GAP` (5) of another makes the
+  scene one talk, each speaker named in it. Rewards and message boxes stay in the Loader's Journal tab.
+- The entries are `Journal.own`: until the game's id is known no other game's chain is shown.
+- A face with no name is "Someone"; one with no picture says "No portrait."
+- Only the rows and the page shown are laid out, so 8,000 entries open in about a tenth of a second.
+- Tests: `test_journalscreen.py` (every picture it can reach is measured against its sheets).
 
 ## Names over figures
 
@@ -935,6 +992,53 @@ Spells and Spell Invulnerability, and its spells marked 4 on the undead. Not the
 sequel's per-monster spell tables. Each game's numbers are `immunity.SL` and `immunity.RAV`; the
 routines' addresses are in the module's docstring. Tests: `tests/test_immunity.py`; played in both games
 ([log](../playtest/logs/2026-12-08-spell-immunity-lines.md)).
+
+## The game menu
+
+([In the player's page](PLAYING-WITH-THE-MOD.md#the-game-menu-tab).) Both games. The menu is WIND 10500 in
+RESOURCE.GFF, alike in the two: a frame (BMP 10000, 210 by 116), 14 buttons (BUTN, their pictures ICON) and an
+area over each (APFM) that names it in the bar below. `menuwindow.chunks` writes the Loader's copy of it
+(`icons.write_resources`; the sequel's `menuwindow.rav_chunks`, from `ravager.resources_fixed` after ravui):
+
+- **The frame** (BMP 10020, 304 by 184) is the game's own with plain strips of it repeated, the headings and
+  the names written on it in the game's font. 10000 stays as it was: the options window uses it too.
+- **The buttons** are as wide as their names reach, so a click on a name is a click on its button. Five of the
+  game's (`COPIES`) are on other screens too, so the menu has copies of those, with numbers of their own.
+- **The new buttons** (`NEW`) have stone made from what six of the game's buttons share, and a drawing from
+  `ART` in colours no region changes (`SHATTERED`, `RAVAGER`). Their numbers in the window are 8001h to 8005h
+  (`CLICKED`), which no button of the game's has.
+- **The areas** are left out, and the bar holds GAME MENU.
+
+The patches to the program (`gamepatch.big_menu`; Shattered Lands' addresses first, then the sequel's):
+
+- **The window's place and frame** (`menu_corner` 61B20h, 6835Ch; `menu_frame` 61B46h, 68382h): it opens at
+  `menuwindow.CORNER`, not 55, 42, and without the routine that drew the game's frame, so the window's own
+  frame shows.
+- **The click** (`menu_click` 616C3h, 67F23h): the search of the menu's 14 button numbers is written shorter.
+  In the room saved, a number above the table's last is kept in a word of the data segment and the menu closes as
+  Return closes it. The table's numbers for the copied buttons change with it (`menu_button_*`); its last, 11306's
+  copy, must stay above every other number the menu tells (the bar's is 11270). The search keeps the compiler's
+  shape, by which Dark Sun Recompiled finds the 14 answers, its released versions too.
+- **The map's own menu button** (`menu_map_button` 61B05h, 68340h) is taken off the picture as the menu opens. The
+  game drew it lit there (90h:37Eh), and a part of it showed between the points of the frame's corner. The call now
+  goes to the routine that puts back the map kept from under it (90h:7DDh, B8h:791h).
+- **The area map** (`gamepatch.menu_map`): its frame is smaller than the menu, which showed round it. The map's
+  answer goes where Walk's, Look's and Attack's end (6191Dh, 68156h), which closes the menu and draws the view, and
+  that part's jump out comes to a test for the map's button in the bytes freed (618FFh, 68138h).
+
+The word (DS:1CF3h, `gamepatch.MENU_WORD`; the sequel's DS:1F7Eh, `ravager.MENU_WORD`) is the first of an
+error text shown only as the game quits. `DiceLog._menu_click` reads it on each pass: once the map is up it
+puts the text's letters back and opens the button's screen, in a fight too.
+
+### The Keys page
+
+`keysscreen.make(log, folder, wide)` gives the page as RGB rows, 320 by 200 or 480 by 270, on the calendar's
+stone with two parchments (`calendarboard.background`), and its one button. `COLUMNS` holds the lines. A line goes in only
+if it is true in both games: check the key in the program's tables ([the game's
+keys](HOW-THE-GAME-WORKS.md#the-games-keys), `playtest/gamekeys.py`) and in DSCLOG's and DSCLOG2's `OUR_KEY` and
+`MAP_KEY`, not in the manual alone, which is wrong about Q. The page has room for 12 lines a side at 320 by 200, each
+meaning 20 letters at most. F5 and F9 show only while quick save is on (`log.quicksave.keys`). Test:
+`test_keysscreen.py`, on the games' own files too with `DSUN_SL` and `DSUN_WOTR` set.
 
 ## Looting a body: T and Shift+T
 
