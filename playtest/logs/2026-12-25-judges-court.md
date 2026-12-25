@@ -105,13 +105,15 @@ the man in mail (1484 / 1485), with a new portrait and a new picture for Last Wo
 ## The guards made stronger, and more DEX for both
 
 **Under test**: `claude/stronger-court-guards`. The user asked for the guards "a little stronger" and a higher DEX for both. Guards: level 7,
-37 hit points, THAC0 13, DEX 16 (AC 4). They were level 5 with 28, 15 and AC 6. The judge: DEX 17 (AC -3; it was 0). The same level 7
-party and quick save as above, Computer Control, one film and one dice log a fight.
+37 hit points, THAC0 13, DEX 16 (AC 4). They were level 5 with 28, 15 and AC 6. The judge: DEX 17 (AC -3; it was 0). The level 7 party
+of the quick save above and one of level 9, Computer Control, one film and one dice log a fight. (These tables first counted the level 9
+fights as level 7's. Set right the same day.)
 
-| Guards | Fights | Rounds | Damage taken in the fights won | Members down |
+| Guards and party | Fights | Rounds | Damage taken in the fights won | Members down |
 |---|---|---|---|---|
-| level 5 (the ten above, and seven more filmed for the new drawing) | 17, all won | 3 to 8 | 98 to 330, 175 on average | 0 to 3 |
-| level 7, with fists | 9: 8 won, 1 lost | 3 to 6 | 96, 147, 160, 174, 191, 197, 213, 290: 184 on average | 0 to 2, and all four in the one lost |
+| level 5 (the ten above, and seven more filmed for the new drawing), party of level 7 | 17, all won | 3 to 8 | 98 to 330, 175 on average | 0 to 3 |
+| level 7, with fists, party of level 7 | 6: 5 won, 1 lost | 4 to 6 | 160, 174, 197, 213, 290: 207 on average | 0 to 2, and all four in the one lost |
+| the same, party of level 9 | 3, all won | 3 or 4 | 96, 147, 191: 145 on average | |
 
 - **The fight lost**: Domination took Cenna (5 on the die and 4 for WIS 22, 13 needed) for five rounds. Cromwell and Balthbeorn fell, she struck Finster down, and
   the domination ended with two guards and the judge left. The game began a new fight at once with everybody at 1 hit point, and it was over in its third round.
@@ -120,9 +122,10 @@ party and quick save as above, Computer Control, one film and one dice log a fig
 **The swords.** The user picked an old obsidian long sword for each guard (item 1013): two blows of 5 to 11 a round for 5 to 10, and eight swords that
 a shop buys. The same party and quick save again:
 
-| Guards | Fights | Rounds | Damage taken in the fights won | Members down |
+| Guards and party | Fights | Rounds | Damage taken in the fights won | Members down |
 |---|---|---|---|---|
-| level 7, with swords | 15: 14 won, 1 lost | 3 to 8 | 74, 142, 168, 182, 186, 200, 213, 217, 250, 253, 256, 264, 267, 280: 211 on average | 0 to 2, and all four in the one lost |
+| level 7, with swords, party of level 7 | 12: 11 won, 1 lost | 4 to 8 | 142, 186, 200, 213, 217, 250, 253, 256, 264, 267, 280: 230 on average | 0 to 2, and all four in the one lost |
+| the same, party of level 9 | 3, all won | 3 to 5 | 74, 168, 182: 141 on average | |
 
 - The dice log names the weapon ("attacks Cenna with Obsidian Long Sword (1d8)", "1d8 = [2] -1 obsidian +4 STR 18"). Obsidian takes its usual 2 off the hit and
   1 off the damage (1 at least before STR), so a guard strikes less hard with the sword than with fists. Counted over all the fights above:
