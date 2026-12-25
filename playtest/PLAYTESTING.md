@@ -914,6 +914,8 @@ who stands there, the ground and the doors.
 - **Test from here in Wake on Linux**: the stand-in `DOSBox.exe` must also swap `game.ins` for a one-track `data.cue`
   (as `ravstart.sh` writes it) in the configs it is given. Shift skips the intro.
   [Drawn doors](logs/2026-12-23-drawn-doors.md)
+- **A window of 960x720** shows the game's 320x200 at 3 across and 3.6 down: divide a picture's x and y by those for
+  `ravclick.py`. [A merchant who talks](logs/2026-12-25-merchant-talks-wake.md)
 - **Only the leader sets off a walk trigger** whose byte +0Ah is 0, and the leader can be any member: the word at the load
   segment + 3781h (the sequel's 3C13h), +369h. Member 0's place is not the leader's in `ravager-fayina` (member 2 leads).
   Keys 1 to 4 choose one. [First step](logs/2026-12-23-test-from-here-first-step.md)

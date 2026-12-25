@@ -794,6 +794,7 @@ schedules and diffs a log made or used.
 | [2026-12-24](2026-12-24-docs-pass-faults.md) | Weapon names piling up, a kit click wiping THAC0 and age, an hourglass left on the ground by a map's right edge, a bone sword's glint |
 | [2026-12-24](2026-12-24-magic-gear-lights.md) | Magic gear that gives light: fire weapons, the Fire Ruby, the Light of Dawn, the Crystal Sword, both games and Recompiled |
 | [2026-12-24](2026-12-24-isles-draj-songs.md) | Thirteen maps' new songs, their fight music, and the music calm again after a fight |
+| [2026-12-25](2026-12-25-merchant-talks-wake.md) | A merchant who talks before the shop, made in the area editor and played in Wake |
 | [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
 
 ## files/
