@@ -41,6 +41,7 @@ _NOTICES = re.compile(r"^(saving game|game saved|loading game|can't save during 
 SL_REGIONS = {0x29: "The slave pens", 0x2A: "The arena"}
 REGIONS = SL_REGIONS  # (the game the Loader has the layout of: ravlog swaps in the sequel's)
 STEADY = 2  # looks in a row that must read the same id before it is believed (a game being loaded)
+UNNAMED = "Portrait "  # (how DiceLog.speaker's word for a face without a name begins)
 UNSYNCED_MOST = 500  # entries kept in memory while the game's numbers can't be read
 
 
@@ -290,6 +291,11 @@ class Journal:
         """The chain to show: the game's, or until it is known the one last added to."""
         return self.chain(max(self.entries, default=0) if self.head is None else self.head)
 
+    def own(self) -> List[Entry]:
+        """The running game's entries, oldest first, those that wait for its id (add) last. Until the id is known no
+        other game's chain stands in for it, as in shown."""
+        return self.chain() + self._unsynced
+
     def take_added(self) -> List[Entry]:
         out, self._added = self._added, []
         return out
@@ -361,6 +367,16 @@ class Journal:
             for entry in waiting:
                 self._append(entry)
         self._write()
+
+
+def speaker_of(entry: Entry, dice) -> str:
+    """Who said ENTRY: the portrait's name as the dice log DICE knows it now (None: no dice log), else as it was
+    when said."""
+    if entry.portrait and dice is not None:
+        name = dice.speaker(entry.portrait, entry.region)
+        if not name.startswith(UNNAMED):
+            return name
+    return entry.speaker
 
 
 def text_of(entries: Iterable[Entry], speaker: Callable[[Entry], str] = lambda e: e.speaker) -> str:

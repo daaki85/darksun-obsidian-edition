@@ -2159,12 +2159,7 @@ class Viewer:
             messagebox.showerror("The journal", f"Its folder could not be opened:\n{e}", parent=self.root)
 
     def _journal_speaker(self, entry) -> str:
-        """Who said an entry: the portrait's name as known now, else as it was when said."""
-        if entry.portrait and self.dice is not None:
-            name = self.dice.speaker(entry.portrait, entry.region)
-            if not name.startswith("Portrait "):
-                return name
-        return entry.speaker
+        return journal.speaker_of(entry, self.dice)
 
     def _journal_tick(self, keep_place: bool = False) -> None:
         """The Journal tab kept up: new entries added at its end; drawn again when the game's

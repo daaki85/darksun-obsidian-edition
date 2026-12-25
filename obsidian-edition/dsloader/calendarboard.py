@@ -79,11 +79,12 @@ def stone(folder, wide):
     return _tiled(folder, wide, [(13001, [(0, 0, *SIZES[wide])])], _stretch)
 
 
-@lru_cache(maxsize=2)
-def background(folder, wide):
-    """The stone board with the calendar's parchment, and the font."""
-    return _tiled(folder, wide, [(13001, [(0, 0, *SIZES[wide])]),
-                                 (13005, [(8, 8, 308, 224), (321, 8, 151, 224)] if wide else [(5, 3, 310, 167)])])
+@lru_cache(maxsize=4)
+def background(folder, wide, sheets=None):
+    """The stone board with its parchment SHEETS ((left, top, width, height) each; None: the calendar's), and the
+    game's font. Read once: draw on a copy of the rows."""
+    sheets = sheets or ([(8, 8, 308, 224), (321, 8, 151, 224)] if wide else [(5, 3, 310, 167)])
+    return _tiled(folder, wide, [(13001, [(0, 0, *SIZES[wide])]), (13005, sheets)])
 
 
 class Sheet:
