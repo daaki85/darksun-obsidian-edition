@@ -275,7 +275,7 @@ and attacks are in the [Isles' creature ledger](https://github.com/daaki85/darks
 | Figure | Creature | Size | Cahulaks can tangle it | Carries |
 |---|---|---|---|---|
 | ![](docs/creatures/isles/champion-monster.png) | Champion | M | yes | nothing |
-| ![](docs/creatures/isles/court-guard-undead.png) | Court Guard | M | yes | Obsidian Long Sword |
+| ![](docs/creatures/isles/court-guard-undead.png) | Court Guard | M | yes | Obsidian Long Sword, Wooden Shield |
 | ![](docs/creatures/isles/dirssa-monster.png) | Dirssa | M | yes | nothing |
 | ![](docs/creatures/isles/doppelganger-monster.png) | Doppelganger (the lantern is the false patriarch's, the ring the false Dirssa's) | L | no: too big | some: Ring of Protection +1, Lantern of Continual Darkness |
 | ![](docs/creatures/isles/dune-reaper-monster.png) | Dune Reaper | L | no: too big | nothing |

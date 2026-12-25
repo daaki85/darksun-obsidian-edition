@@ -15,15 +15,17 @@ and sex, classes and levels, scores, hit points and PSP. The helpers draw what i
   before another character is drawn (BMP WINDOW_PICTURE and CARD_PICTURE: numbers no painting has, as no
   character has seven classes).
 
-The panels are the VIEW CHARACTER window's own stone.
+The painting's panel is the inventory's parchment, which the paintings are drawn to stand on (they are clear
+round the figure), and the other two are the VIEW CHARACTER window's own stone.
 """
 
 import struct
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from . import gff
-from .art import decode_frame, decode_packed, palette_colours
+from .art import FIGURE_FIRST, decode_frame, decode_packed, palette_colours
 from .icons import _pack
+from .inventoryart import FIGURES
 
 SKIP = "add_list_card"
 ROWS = 0x5A00  # the rows' buttons, ten; their picture too
@@ -64,6 +66,8 @@ SHATTERED = Look(3024, 3009, 0x80B, 4004, _moved(2057, 2058, 2097))
 RAVAGER = Look(18501, 10005, 0x4780, 18401, _moved(18301, 18302, 18303))
 ROW_PICTURE = 18100
 VIEW_PICTURE = 11000
+PARCHMENT = 13005  # the inventory's, under its painting: one in each game, in its own colours
+PAPER = {192, 193, 194, 204}  # the plain of the sequel's, in the box its own paintings have round the figure
 PALETTE = 1000
 
 
@@ -126,6 +130,19 @@ def _slab(out: Rows, stone: Rows, box, at: Tuple[int, int], dark: int, light: in
             out[y0 - WINDOW_Y + j][x0 + i] = c
 
 
+def _parchment(out: Rows, sheet: Rows, box) -> None:
+    """The inventory's parchment at BOX (on the screen), its torn edges whole: what is too much of it is left out
+    of its plain middle."""
+    x0, y0, w, h = box
+    spare_x, spare_y = len(sheet[0]) - w, len(sheet) - h
+    for j in range(h):
+        row = sheet[j if j < h // 2 else j + spare_y]
+        for i in range(w):
+            c = row[i if i < w // 2 else i + spare_x]
+            if c is not None:
+                out[y0 - WINDOW_Y + j][x0 + i] = c
+
+
 def background(resource: gff.Chunks, look: Look) -> Rows:
     """The window's background with the card's empty panels."""
     out = [list(r) for r in _decode(resource[("BMP ", look.background)])]
@@ -139,7 +156,7 @@ def background(resource: gff.Chunks, look: Look) -> Rows:
             out[y0 - WINDOW_Y + j][x0 + i] = plain[min(b, 2 * ph - 1 - b)][min(a, 2 * pw - 1 - a)]
     colours = palette_colours(resource[("PAL ", PALETTE)])
     dark, light = _nearest(colours, (24, 24, 41)), _nearest(colours, (125, 125, 150))
-    _slab(out, stone, PAINTING, (52, 31), dark, light)
+    _parchment(out, _decode(resource[("BMP ", PARCHMENT)]), PAINTING)
     _slab(out, stone, WHO, (205, 44), dark, light)
     _slab(out, stone, SCORES, (66, 62), dark, light)
     return out[:HEIGHT]
@@ -196,6 +213,30 @@ def chunks(resource: gff.Chunks, look: Look = SHATTERED) -> Dict[Tuple[str, int]
     return out
 
 
+def cut_out(rows: Rows) -> Rows:
+    """ROWS without the paper round the figure: PAPER's colours joined to the picture's edges made clear."""
+    rows = [list(r) for r in rows]
+    w, h = len(rows[0]), len(rows)
+    todo = [(x, y) for y in range(h) for x in range(w) if x in (0, w - 1) or y in (0, h - 1)]
+    seen = set(todo)
+    while todo:
+        x, y = todo.pop()
+        if rows[y][x] is not None and rows[y][x] not in PAPER:
+            continue
+        rows[y][x] = None
+        for at in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            if 0 <= at[0] < w and 0 <= at[1] < h and at not in seen:
+                seen.add(at)
+                todo.append(at)
+    return rows
+
+
 def rav_chunks(resource: gff.Chunks) -> Dict[Tuple[str, int], bytes]:
-    """chunks for Wake of the Ravager's RESOURCE.GFF (its copy: ravager.resources_fixed)."""
-    return chunks(resource, RAVAGER)
+    """chunks for Wake of the Ravager's RESOURCE.GFF (its copy: ravager.resources_fixed), and the game's own
+    paintings cut out. Most have a box of the parchment painted in, which would cover the smaller card's torn edges;
+    on the inventory's sheet they look the same without it."""
+    out = chunks(resource, RAVAGER)
+    for number in range(FIGURE_FIRST, FIGURE_FIRST + len(FIGURES)):
+        if ("BMP ", number) in resource:
+            out[("BMP ", number)] = _picture([cut_out(_decode(resource[("BMP ", number)]))])
+    return out
