@@ -184,12 +184,14 @@ each rising from under the one above, with spiked keels and a pale shoulder plat
 drawn once for each view and moved by whole pixels from step to step, so its seams don't crawl; only the blows facing east and
 north, where the shell turns and drops with the arm, and the fallen one have drawings of their own. Arms, legs and club are
 posed for each frame under and over it; the heads from the front, the side and behind are drawn by hand, and so are the fist and
-the open hand. Each material has one ramp of the game's own colours with a dark start, set once from the three standing views,
-the light falls from the upper left and off the lower rows of the shell, and two steps of a ramp are woven where they meet, as
-the game's own figures do. The club is always in its right hand, upright and clear of the arm from the front and behind. In the
+the open hand. Each material has a ramp of the game's own colours with a dark start, set once from the three standing views, and
+the light falls from the upper left and off the lower rows of the shell. The surface was measured against the Mountain Stalker's
+(2026-12-25) and has as much in it: the skin has muscles, folds at the joints, scales and warts, with a cooler red on the side
+away from the light; the plates have lit lips, rust-brown ridges of growth, chips and cracks; the horns have rings, and the club
+has grain and a bound neck. Each mark is set by its place on the limb or the plate, so it goes where the limb goes. The club is always in its right hand, upright and clear of the arm from the front and behind. In the
 walk the arms swing against the legs and the heel lifts; in the blow the body sinks over the front knee. Standing it is 53 to 58
-pixels high and 51 to 64 wide with the club; no frame passes 64 by 64. Fallen, it lies face down with one arm slack on the sand
-and the club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
+pixels high and 51 to 64 wide with the club; no frame passes 64 by 64. Fallen, it lies face down with one arm slack on the sand,
+both legs folded behind it and the club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
 
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
