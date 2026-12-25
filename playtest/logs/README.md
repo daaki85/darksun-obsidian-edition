@@ -799,6 +799,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-first-map.md) | The area editor guide's first map, done step by step, and its druid talked to in the game |
 | [2026-12-25](2026-12-25-talks-recompiled.md) | The eleven rebuilt talks and the writing review's lines on Dark Sun Recompiled |
 | [2026-12-25](2026-12-25-exit-save-mark.md) | The program that ended after a load: the exit's mark, both games |
+| [2026-12-25](2026-12-25-side-talks.md) | The 29 side people's new talk in Draj and on the Isles, every new line and road; a menu with two ways out found and mended (issue #1580) |
 | [2026-12-25](2026-12-25-world-map.md) | The world map, opened in both games, in DOSBox and Recompiled |
 | [2026-12-25](2026-12-25-game-menu.md) | The bigger game menu, its buttons and pages, in both games |
 | [2026-12-25](2026-12-25-add-list-card.md) | The ADD list's card of the chosen character, in both games |
@@ -993,3 +994,5 @@ schedules and diffs a log made or used.
 | [2026-12-24-eleven-talks-plan.py](files/2026-12-24-eleven-talks-plan.py) | [The same](2026-12-24-eleven-talks.md): the fewest scenes that show the lines not seen yet |
 | [2026-12-24-eleven-talks-nox.py](files/2026-12-24-eleven-talks-nox.py) | [The same](2026-12-24-eleven-talks.md): the party's experience set to 1, so no level-up window covers a talk (memory only) |
 | [2026-12-24-eleven-talks-killname.py](files/2026-12-24-eleven-talks-killname.py) | [The same](2026-12-24-eleven-talks.md): someone on the map killed by name (memory only) |
+| [2026-12-25-side-talks-plan.py](files/2026-12-25-side-talks-plan.py) | [The side people's talk](2026-12-25-side-talks.md): the fewest walks that bring up every line and road that changed |
+| [2026-12-25-side-talks-play.py](files/2026-12-25-side-talks-play.py) | [The same](2026-12-25-side-talks.md): plays the walks and checks every line and menu; merchants, facts, money and calls in passing handled |

@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**Seven of the Isles' people answer more questions, too** (Shattered Lands, #1609, branch `claude/isles-side-talks`, issue #1580). **Changed: Grey Isles**: the guard the
+matriarch sends after her daughter's death, the relic trader, the daughter, two of the ssurrans, the Druid's son and the old gardener keep their questions
+on the list, and have more to say. The gardener's flower can be taken with a thank you and no more questions. **Dev**: every new line of these and
+of Draj's was played ([the log](playtest/logs/2026-12-25-side-talks.md)).
+
 **Told when Dark Sun Recompiled is too old for the mod** (Loader, both games, #1606, branch `claude/old-recompiled-warning`)
 
 - **New**: before a start on a Dark Sun Recompiled older than 0.3.0 the Loader says that this version needs a newer one, and
