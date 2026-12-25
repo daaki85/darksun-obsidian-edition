@@ -5152,7 +5152,9 @@
                   }
                 ],
                 "else": [
-                  {"message": "The bowl swings around. Light pours out of the high templar, and out of you, too!"},
+                  {
+                    "message": "The bowl swings around. Light pours out of the high templar, and out of you, too!"
+                  },
                   {"hurt": 12},
                   {"spawn": {"group": "Drained templar", "at": [[66, 50]], "side": "foe"}},
                   {"leave": true},
