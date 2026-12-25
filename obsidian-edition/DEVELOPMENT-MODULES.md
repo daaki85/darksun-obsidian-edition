@@ -48,6 +48,7 @@ Part of the [developer's guide](DEVELOPMENT.md). Find the Python file in the **M
 | `values.py` | the value types layouts and searches use (u8 to s32, str) | [INTERNALS: mapping memory](DEVELOPMENT-INTERNALS.md#mapping-memory) |
 | `search.py` | the Memory tools' value search | [INTERNALS: command-line mapping tools](DEVELOPMENT-INTERNALS.md#command-line-mapping-tools) |
 | `monsters.py` | what the game knows of a monster but never shows (what hurts it) | [SCREENS: the Look box](DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box) |
+| `acidbreath.py` | the braxat's acid breath: its power's numbers, the fire breath's burst in green | [RULES: the braxat's acid breath](DEVELOPMENT-RULES.md#the-braxats-acid-breath) |
 | `sizes.py` | AD&D's size for each creature | [RULES: creature size](DEVELOPMENT-RULES.md#creature-size) |
 | `tracker.py` | kills, XP and level-ups noted | [DICE-LOG](DICE-LOG.md) |
 | `searches.py` | searching junk, hay and wardrobes: the rolls' lines | [INTERNALS: searching](DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes) |

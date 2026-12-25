@@ -29,7 +29,7 @@ original DSUN.EXE is only read.
 import struct
 from typing import NamedTuple, Tuple
 
-from . import gff
+from . import acidbreath, gff
 
 GOG_SIZE = 611408  # DSUN.EXE of the GOG release (1.1)
 
@@ -1070,6 +1070,20 @@ PATCHES = (
     # ... and their STR drain for the shadow's 2d6 cold and the greater shadow's paralysis (DSCLOG's
     # SHADOW_DRAIN), in the routine giving a hit's power (7A9A7h): "mov si,[bp+8] / mov al,[bp+0Ah]"
     Patch("shadow_drain", 0x7A9AB, bytes.fromhex("8b76088a460a"), _site(DRAIN_SITE, 6)),
+    # The braxat's acid breath (acidbreath.py; none of the game's creatures has kind 18, bit 26 is its alone, and
+    # nothing names power 193 or picture 2Bh): the kind keeps its class (11, +1 weapons) and the breath's bit; the
+    # special actions' table (48F30h: 11 bits, then 11 powers) gives that bit power 193, not Fireball; the record is
+    # the Styr's breath (185: the same cone, target choice and save for half) with a green flash (8010), acid's splash
+    # (8200) and sound (50h), picture 2Bh, acid (40h) and 2d10; the picture's entry is the fire breath's (28h), keyed
+    # to 193, its object the green one.
+    Patch("braxat_kind", _kind(acidbreath.KIND), struct.pack("<I", 0x3C000400), struct.pack("<I", 0x04000400)),
+    Patch("special_action_acid", 0x48F30 + 11, bytes((27,)), bytes((acidbreath.POWER,))),
+    Patch("acid_breath", 0x41F70 + acidbreath.POWER * 32,
+          bytes.fromhex("061c000010000001000c000001ffff4dff00404cffff622bff000200001104a1"),
+          bytes.fromhex("061400001000000100280000064a1f50ff0040490820622bff00400000110a81")),
+    Patch("acid_breath_picture", 0x5400 + 0x3C81 * 16 + acidbreath.PICTURE_ENTRY * 18,
+          bytes.fromhex("c10001d620c50001015504010200a000b0ff"),
+          struct.pack("<HBH", acidbreath.POWER, 1, acidbreath.OBJECT) + bytes.fromhex("4900050355040102002800d8ff")),
     # Chill Touch (3): the game takes 1 STR off a creature that fails its save (Weakened, its handler's
     # tail, 79855h), but its record gave the effect no time (0 rounds), so it ended at once: an hour
     # (60 rounds; AD&D's lost Strength comes back a point an hour): +4..+8 "10 00 00 3C 00" made 1 x 3600

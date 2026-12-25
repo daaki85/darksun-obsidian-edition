@@ -14,6 +14,7 @@ import string
 import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
+from . import acidbreath
 from .guestmem import GuestMemory
 
 CONVENTIONAL_AND_UPPER = 0x110000  # real-mode programs live below this
@@ -1890,6 +1891,8 @@ class GameData:
             return "Turn Undead"
         if spell == DETONATE_BLAST:
             return f"Detonate's blast{self._power_dice(spell)}"
+        if spell == acidbreath.POWER:  # (the braxat's)
+            return f"Acid Breath{self._power_dice(spell)}"
         if spell > SPELL_COUNT:  # monsters' powers, such as a paralysing touch: the game names none
             return self._power_name(spell)
         if SPELL_FIRST <= spell <= SPELL_COUNT:
