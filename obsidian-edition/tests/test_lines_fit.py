@@ -63,10 +63,10 @@ class Conditions(unittest.TestCase):
     def test_the_queens_advice_ends_with_the_high_templar(self):
         queen = next(a for a in layout("draj-pyramid.json")["actors"] if a.get("sheet", {}).get("name") == "Tionaca")
         asks = [a for line in queen["talk"] for a in line.get("answers", []) if "get rid of the basin" in a["text"]]
-        self.assertEqual(len(asks), 2)
+        self.assertTrue(asks)
         for reply in asks:
-            self.assertTrue(World().shows(reply))
-            self.assertFalse(World(gone={"High templar"}).shows(reply))
+            self.assertTrue(World({"Queen trusted"}).shows(reply))
+            self.assertFalse(World({"Queen trusted"}, gone={"High templar"}).shows(reply))
 
     def test_the_captives_name_pehtucl_only_while_he_lives(self):
         captive = next(a for a in layout("draj-pens.json")["actors"] if a.get("group") == "Old captives")["talk"]

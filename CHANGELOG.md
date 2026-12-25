@@ -143,6 +143,11 @@ come back. Story, quests and rewards are as they were. Hadra's, the patriarch's,
 than six replies. **Dev**: the long talks of every map share one pair of saved numbers (`areanumbers.py`; a pair for each map had used them up);
 `test_talk_lists.py` walks every road of the eleven.
 
+**More of Draj's people answer more questions** (Shattered Lands, branch `claude/weaker-talks`, issue #1580). **Changed: City of Draj**: the market's
+sellers, guards and poor, the gardens' priests, prisoners and singer, Kalkin's household and the slave pens' old gladiator can be asked about their work,
+their neighbours and the city, and the questions stay on the list until the party leaves. Some answer according to what the party has done or carries.
+**Dev**: `test_talk_side_people.py` walks every road of them.
+
 **Another choice puts the tool down** (area editor, both games, branch `claude/editor-tool-in-hand`, issue #1578)
 
 - With a copied piece in hand, a click with **What's here** on set the piece down on the map. **Cliffs**, **Walls**,
