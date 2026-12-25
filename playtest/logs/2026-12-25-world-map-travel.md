@@ -27,4 +27,4 @@ Learned:
 - `teleport.py` wants map points (column x 16 + 8), not squares.
 - **A new script of the Loader's needs a number nobody else has.** Wake's road scripts first took 3900 to 3907, where the letters
   a party brings from Shattered Lands keep their words (`carried.py`), and those letters wouldn't have opened. The roads are 3910
-  to 3917 now; `test_scriptnumbers.py` checks both games. Tyr to Humbleton, and the refusal in Humbleton's bushes, played again with the new numbers.
+  to 3917 now; `test_scriptnumbers.py` checks both games. Tyr to Humbleton, and the refusal in Humbleton's bushes, played again with the new numbers on DOSBox; both ways on Dark Sun Recompiled.
