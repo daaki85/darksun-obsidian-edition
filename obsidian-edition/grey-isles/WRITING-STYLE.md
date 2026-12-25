@@ -593,6 +593,9 @@ Goodbye.
     house can't know what happened where none of its people were), passes on words nobody said to
     them, or states as fact what they only heard: hearsay comes as hearsay ("Traders say...").
     Point the party to the person who would know instead.
+    The same goes for the party: nobody, and no box or Journal note, takes it that the party has met,
+    seen or heard of something it could have missed (Daaki, 2026-12-25, of the gardener's "He's my twin!").
+    The party brings it up in a reply, or the line has a condition.
     And would they say it yet, or only once asked (Daaki, 2026-12-22)? A secret, a tip or a second
     topic waits behind a question of the party's. The speaker answers what was asked and stops, and
     the reply menu offers the next question.

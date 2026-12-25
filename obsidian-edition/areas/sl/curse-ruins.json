@@ -8346,7 +8346,7 @@
       "unless": "Obelisk fight",
       "actions": [
         {"set": "Obelisk fight"},
-        {"message": "'Leaving so soon?' the daughter calls. Then all six faces run like wax."},
+        {"message": "'Leaving so soon?' a girl calls. Then all six faces run like wax."},
         {"reveal": ["Daughter", "Masks"]}
       ]
     },
@@ -8355,7 +8355,7 @@
       "unless": "Obelisk fight",
       "actions": [
         {"set": "Obelisk fight"},
-        {"message": "'Leaving so soon?' the daughter calls. Then all six faces run like wax."},
+        {"message": "'Leaving so soon?' a girl calls. Then all six faces run like wax."},
         {"reveal": ["Daughter", "Masks"]}
       ]
     },
