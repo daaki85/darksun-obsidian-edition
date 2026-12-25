@@ -28576,6 +28576,7 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         push cs
         push word save_text
         call far [gs:qs_call]
+        call seg_gs                     ; (GS is the game's to change)
         add sp, 8
         or al, al
         mov ax, 4
@@ -28592,6 +28593,7 @@ save_work_t:                            ; (SAVE_WORK, the tail's: TAIL_CALL, GS 
         mov bx, QS_LOAD_ENTRY
         call .entry
         call far [gs:qs_call]           ; (it returns with the window up: the main loop runs it, and
+        call seg_gs
         inc word [gs:quick_loads]       ;   SAVE_TICK puts E back once it is shut and the map is the screen)
         mov ax, 3
 .set:   mov [gs:save_req], ax

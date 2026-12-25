@@ -157,6 +157,10 @@ class Numbers:
             self.share(mine, ITEM, name, slot)
         return slot
 
+    def item_of(self, area, name):
+        """The slot of map AREA's own item NAME, which another map holds too. None: it has none."""
+        return self.book.maps.get(str(area), {}).get(ITEM, {}).get(name)
+
     def moved(self, kind, places):
         """The part names for PLACES, a list of (what it is, where it stands). One moved since keeps its number: a
         place not in the book takes over a name of the same thing whose own place is empty now."""

@@ -5,7 +5,7 @@
   "area": 38,
   "name": "Fields of Draj",
   "arrivals": [[87, 67]],
-  "shared": {"Tunnel": "draj-villa.json"},
+  "shared": {"Tunnel": "draj-villa.json", "Walked out": "draj-arena.json", "Braxat gone": "draj-arena.json"},
   "triggers": [
     {
       "rect": [83, 67, 2, 2],
@@ -18,6 +18,19 @@
           }
         }
       ]
+    },
+    {
+      "rect": [13, 74, 19, 17],
+      "if": "Braxat gone",
+      "unless": "Road beaten",
+      "missable": true,
+      "actions": [
+        {"when": {"if": {"gone": "Bearer"}, "unless": "Bearer dead", "actions": [{"set": "Bearer dead"}]}},
+        {"when": {"if": {"gone": "Mate"}, "unless": "Mate dead", "actions": [{"set": "Mate dead"}]}},
+        {
+          "when": {"if": ["Bearer dead", "Mate dead"], "actions": [{"set": "Road beaten"}, {"clear": "Walked out"}]}
+        }
+      ]
     }
   ],
   "requires": [
@@ -28,5 +41,166 @@
     "draj-teaquetzl.json",
     "draj-pens.json",
     "draj-arena.json"
+  ],
+  "flags": {
+    "Road met": {"number": 222, "bit": 2},
+    "Road beaten": {"number": 222, "bit": 3},
+    "Bearer roll": {"number": 222, "bit": 4},
+    "Mate roll": {"number": 222, "bit": 5},
+    "Bearer dead": {"number": 222, "bit": 6},
+    "Mate dead": {"number": 222, "bit": 7}
+  },
+  "items": {
+    "braxat-shield": {
+      "base": 30015,
+      "name": "Braxat Shield",
+      "icon": "braxat-shield",
+      "material": 1,
+      "bonus": 2,
+      "power": 37,
+      "value": 60000,
+      "of": 42
+    },
+    "spiked-club": {"base": 1185, "name": "Spiked Club", "dice": 2, "sides": 4, "value": 5, "of": 42}
+  },
+  "actors": [
+    {
+      "at": [360, 1368, {"art": "grey-isles/braxat", "base": 151}],
+      "mood": "talk",
+      "group": "Bearer",
+      "face": "braxat",
+      "sheet": {"name": "Braxat", "psionic set": 4},
+      "gear": {},
+      "loot": [{"item": "braxat-shield"}, {"item": "spiked-club"}],
+      "talk": [
+        {
+          "text": "You came back. Good. Now there is nobody to share you with.",
+          "if": "Mate dead",
+          "actions": [{"fight": "self"}]
+        },
+        {
+          "text": "You came back. We are hungry again.",
+          "if": "Road met",
+          "actions": [{"fight": ["self", "Mate"]}]
+        },
+        {
+          "text": "There you are. We said that we would remember you.",
+          "actions": [{"set": "Road met"}],
+          "answers": [
+            {"text": "  You ate a caravan.", "next": "ate"},
+            {"text": "  Why did you stay so close to Draj?", "next": "well"},
+            {"text": "  We let you go. Now let us pass.", "next": "pass"},
+            {"text": "  You won't walk away this time. Fight!", "next": "fight"},
+            {"text": "We'll be back. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "ate",
+          "text": "We ate the drivers. The kanks are well. We only eat what can talk.",
+          "answers": [
+            {"text": "  Why did you stay so close to Draj?", "next": "well"},
+            {"text": "  We let you go. Now let us pass.", "next": "pass"},
+            {"text": "  You won't walk away this time. Fight!", "next": "fight"},
+            {"text": "We'll be back. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "well",
+          "text": "Everybody comes to a well. We only have to lie down and wait.",
+          "answers": [
+            {"text": "  You ate a caravan.", "next": "ate"},
+            {"text": "  We let you go. Now let us pass.", "next": "pass"},
+            {"text": "  You won't walk away this time. Fight!", "next": "fight"},
+            {"text": "We'll be back. Goodbye.", "next": "bye"}
+          ]
+        },
+        {
+          "id": "pass",
+          "text": "You did let us go. That is why we are talking first.",
+          "answers": [
+            {"text": "  You ate a caravan.", "next": "ate"},
+            {"text": "  Why did you stay so close to Draj?", "next": "well"},
+            {"text": "  You won't walk away this time. Fight!", "next": "fight"},
+            {"text": "We'll be back. Goodbye.", "next": "bye"}
+          ]
+        },
+        {"id": "bye", "text": "Go, then. We ate last night."},
+        {
+          "id": "fight",
+          "text": "At last. The drivers were very thin.",
+          "actions": [{"fight": ["self", "Mate"]}]
+        }
+      ],
+      "sight": {
+        "range": 5,
+        "actions": [
+          {
+            "when": {
+              "unless": "Road met",
+              "actions": [
+                {
+                  "message": "Two braxat are waiting by the well. One of them is picking his teeth with a wagon spoke."
+                }
+              ]
+            }
+          },
+          {"talk": true}
+        ]
+      },
+      "attacked": {"actions": [{"fight": ["self", "Mate"]}]},
+      "caught": {
+        "actions": [
+          {"say": "There is a driver's hand in there already. Do you want yours beside it?"},
+          {"fight": ["self", "Mate"]}
+        ]
+      },
+      "killed": {
+        "actions": [
+          {"set": "Bearer dead"},
+          {"when": {"if": "Mate dead", "actions": [{"set": "Road beaten"}, {"clear": "Walked out"}]}}
+        ]
+      }
+    },
+    {
+      "at": [408, 1392, {"art": "grey-isles/braxat", "base": 151}],
+      "mood": "peaceful",
+      "group": "Mate",
+      "sheet": {"name": "Braxat", "psionic set": 4},
+      "gear": {},
+      "loot": [{"item": "spiked-club"}, 1500, 1503],
+      "sight": {"range": 5, "if": "Bearer dead", "actions": [{"fight": "self"}]},
+      "attacked": {"actions": [{"fight": ["self", "Bearer"]}]},
+      "caught": {
+        "actions": [{"say": "You want my stones? I will take that arm for them."}, {"fight": ["self", "Bearer"]}]
+      },
+      "killed": {
+        "actions": [
+          {"set": "Mate dead"},
+          {"when": {"if": "Bearer dead", "actions": [{"set": "Road beaten"}, {"clear": "Walked out"}]}}
+        ]
+      }
+    }
+  ],
+  "objects": [
+    [null,[360,1368,0,14,{"art":"grey-isles/braxat","base":151}]],
+    [null,[408,1392,0,14,{"art":"grey-isles/braxat","base":151}]]
+  ],
+  "encounter": [
+    {
+      "visit": "Bearer roll",
+      "every": true,
+      "if": "Braxat gone",
+      "chance": 100,
+      "group": "Bearer",
+      "unless": ["Bearer dead", "Road beaten"]
+    },
+    {
+      "visit": "Mate roll",
+      "every": true,
+      "if": "Braxat gone",
+      "chance": 100,
+      "group": "Mate",
+      "unless": ["Mate dead", "Road beaten"]
+    }
   ]
 }

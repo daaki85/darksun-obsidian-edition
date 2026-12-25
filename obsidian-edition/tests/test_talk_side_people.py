@@ -45,9 +45,9 @@ TALKS = {
     ("draj-market.json", "Deserter", None): states(()),
     ("draj-market.json", "Captive", "Pen captives"): states((), ("Met Xicotencatl",), ("Pen hurt",), gone=((), ("Pen guards", "Pen watch"))),
     ("draj-market.json", "Hungry Woman", None): states((), ("Fed the hungry",), ("Balint paid",), ("Balint paid", "Fed the hungry"), ("Grain opened",)),
-    ("draj-market.json", "Obsidian Smith", None): states((), ("Heart forged",), items=((), ("golem-heart",), ("stoneheart",))),
-    ("draj-market.json", "Fruit Seller", None): states((), ("Grain opened",)),
-    ("draj-market.json", "Cloak Seller", None): states(()),
+    ("draj-market.json", "Obsidian Smith", None): states((), ("Heart forged",), ("Dear told",), items=((), ("golem-heart",), ("stoneheart",))),
+    ("draj-market.json", "Fruit Seller", None): states((), ("Grain opened",), ("Dear told",)),
+    ("draj-market.json", "Cloak Seller", None): states((), ("Dear told",), ("Braxat gone",)),
     ("draj-market.json", "Cuetzal", "Tavern"): states(
         *((*at, *more) for at in ((), ("Brother known",), ("Brother known", "Ylakez dead"), ("Cuetzal told", "Brother known"),
                                   ("Cuetzal told", "Tally", "Tally found"), ("Cuetzal told", "Tally found"), ("Balint gone",),
