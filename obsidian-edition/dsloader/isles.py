@@ -30,6 +30,7 @@ MORE_FIGURES = {"heir-well": (78, 131), "survivor-well": (114, 131), "chief-gian
                 "maxtlixoco": (37, 131), "jaguar-warrior": (272, 131), "tionaca": (24, 131), "tlotipec": (257, 131),
                 "cocoton": (181, 131), "chimali": (118, 131),
                 "jaguar": (166, 521),  # (Draj's, on the records of SL's Sand Howler and Wake's Aurumvorax)
+                "braxat": (151, 198),  # (the arena's, on those of SL's Mountain Stalker and Wake's Beasthead Giant)
                 "cell-guard": (105, 54)}  # (the house guard with empty hands: the maze's prisoner)
 ART_BASES.update(OUTER_FIGURES)
 ART_BASES.update(MORE_FIGURES)
@@ -54,7 +55,7 @@ KIND_FACES = ("gardener", "maze-trader", "guard", "skimmer-pilot", "old-pilot", 
               "warrior", "female", "young",
               "papan")  # (Draj's arena: its new announcer)
 FACES = (*EXTRA_FACES, "dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan", *MORE_FACES, *DRAJ_FACES,
-         *KIND_FACES)
+         *KIND_FACES, "braxat")
 FIRST_FACE = 180  # the number the first of FACES has in both games, past all of their own: add new faces at the end
 LIMITS = {"level": (1, 30), "hp": (1, 32767), "ac": (-20, 10), "thac0": (-20, 20),
           "attacks": (1, 12), "dice": (1, 20), "sides": (1, 100), "bonus": (-99, 99),

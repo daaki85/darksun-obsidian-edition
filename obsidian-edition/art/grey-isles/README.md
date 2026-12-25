@@ -177,6 +177,16 @@ the shade, and the heads are drawn by hand. From the front the head is low and t
 quieter than the face, so its length shows as the game's own long beasts' does (30 pixels high, 58 long). In the walk a foot on the ground goes back four pixels a frame, as the map goes by. Its records are the Sand
 Howler's (Wake: the Aurumvorax's), its scores the Monstrous Manual's (p. 36; `islesrules.JAGUAR`).
 
+`braxat` is the arena's, drawn from nothing after the Dark Sun Campaign Setting (p. 88): a hunched beast that walks upright
+under a shell of lumpy, overlapping plates (olive and brown, with grey ones among them, worn to bone at the lower edge), its
+hide red-brown and folded like leather, paler on throat and belly. The body is made of rounded parts, posed for each frame,
+lit from the upper left and brought down to short lists of the game's own colours, set once from the three standing views and
+the same in every frame. The heads are drawn by hand, with five horn knobs and eyes kept as two dull ambers in black sockets.
+The spiked club is one shape, turned whole, with the fingers closed round the grip on the side you see. Standing it is 52 or
+53 pixels high and 49 to 52 wide with the club; no frame passes 62 by 63. Fallen, it lies face down with the shell up and the
+club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Giant's), its scores the Campaign Setting's
+(`islesrules.BRAXAT`), and `talk.png` is its own face, last in `isles.FACES`.
+
 Where a body of the game's own lies under a figure, each pixel takes its light from the same pixel of that body
 and its colour from the figure's own cloth, skin or scale. That brings back the game's near-black folds and
 hatched scales. The giants swing on Gilad's own redrawn body in every frame, because his original attack

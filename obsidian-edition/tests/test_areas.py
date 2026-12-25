@@ -646,8 +646,8 @@ class AreaChecks:
         # drawn on game bodies, only to lose that body's class, race and spells)
         self.assertEqual(set(isles.BASES), set(islesrules.PROFILES) -
                          {"silt-spawn", "silt-runner", "silt-spearman", "silt-leader", "wood-golem", "chief-giant",
-                          "captain", "obsidian-golem", "jaguar", "salt-trader", "survivor", "heir", "heir-well",
-                          "survivor-well", "salt-guard", "cell-guard"})
+                          "captain", "obsidian-golem", "jaguar", "braxat", "salt-trader", "survivor", "heir",
+                          "heir-well", "survivor-well", "salt-guard", "cell-guard"})
         for n, ref in imports.refs.items():
             name = isles.key(ref)
             rules = isles.profile(ref)
