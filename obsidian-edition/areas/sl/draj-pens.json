@@ -1049,6 +1049,7 @@
           "id": "kurzak-cell",
           "text": "In a cell. Somebody had to be blamed for you, and it wasn't going to be me.",
           "answers": [
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
             {
               "text": "  We want the slaves you have chained up.",
               "next": "want",
@@ -1071,6 +1072,9 @@
               "next": "dear-left",
               "if": [{"fact": 218}, "Basin done"]
             },
+            {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  We came to kill you.", "next": "fight", "unless": {"fact": 218}},
+            {"text": "  We'll kill you again.", "next": "not-again", "if": {"fact": 218}},
             {"text": "Goodbye."}
           ]
         },
@@ -1078,8 +1082,11 @@
           "id": "kurzak-dead",
           "text": "You killed him. Now I can't find anybody who wants the job.",
           "answers": [
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
             {"text": "  We want the people in that cell.", "next": "want", "unless": "Basin done"},
             {"text": "  We want the people in that cell.", "next": "left", "if": "Basin done"},
+            {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  We came to kill you.", "next": "fight"},
             {"text": "Goodbye."}
           ]
         },
@@ -1087,17 +1094,11 @@
           "id": "kurzak-again",
           "text": "For a guard? Don't make me laugh. It hurts, since you killed me.",
           "answers": [
-            {
-              "text": "  We want the people in that cell.",
-              "next": "dear",
-              "if": {"fact": 218},
-              "unless": "Basin done"
-            },
-            {
-              "text": "  We want the people in that cell.",
-              "next": "dear-left",
-              "if": [{"fact": 218}, "Basin done"]
-            },
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
+            {"text": "  We want the people in that cell.", "next": "dear", "unless": "Basin done"},
+            {"text": "  We want the people in that cell.", "next": "dear-left", "if": "Basin done"},
+            {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
+            {"text": "  We'll kill you again.", "next": "not-again"},
             {"text": "Goodbye."}
           ]
         },
@@ -1105,6 +1106,7 @@
           "id": "alive",
           "text": "Tectuktitlay raised me himself. He told me I could die when he was done with me.",
           "answers": [
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
             {
               "text": "  Did he raise Kurzak, too?",
               "next": "kurzak-again",
@@ -1128,6 +1130,7 @@
               "next": "dear-left",
               "if": [{"fact": 218}, "Basin done"]
             },
+            {"text": "  You said the Headless Giant had money.", "next": "tavern", "if": {"fact": 551}},
             {"text": "  We'll kill you again.", "next": "not-again"},
             {"text": "Goodbye."}
           ]
@@ -1137,6 +1140,8 @@
           "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. The key is 1,000 ceramic, and you didn't get it from me.",
           "answers": [
             {"text": "  Here's 1,000 ceramic.", "next": "deal", "if": {"purse": 1000}},
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
+            {"text": "  Won't Tectuktitlay miss them?", "next": "miss"},
             {"text": "  Give us the key, or die.", "next": "fight"},
             {"text": "We'll think about it. Goodbye."}
           ]
@@ -1146,6 +1151,7 @@
           "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. The key is 1,000 ceramic, and you didn't get it from me.",
           "answers": [
             {"text": "  Here's 1,000 ceramic.", "next": "deal", "if": {"purse": 1000}},
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
             {"text": "  Give us the key, or die.", "next": "fight"},
             {"text": "We'll think about it. Goodbye."}
           ]
@@ -1155,6 +1161,8 @@
           "text": "Them? They're for Tectuktitlay. He wants a dozen every day now. The key is 2,000 ceramic. For anybody else it would be 1,000.",
           "answers": [
             {"text": "  Here's 2,000 ceramic.", "next": "even", "if": {"purse": 2000}},
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
+            {"text": "  Won't Tectuktitlay miss them?", "next": "miss-dear"},
             {"text": "  Don't make us kill you again.", "next": "threat"},
             {"text": "We'll think about it. Goodbye."}
           ]
@@ -1164,6 +1172,27 @@
           "text": "Them? Tectuktitlay used to want a dozen every day. Now he only screams. The key is 2,000 ceramic. For anybody else it would be 1,000.",
           "answers": [
             {"text": "  Here's 2,000 ceramic.", "next": "even", "if": {"purse": 2000}},
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
+            {"text": "  Don't make us kill you again.", "next": "threat"},
+            {"text": "We'll think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "miss",
+          "text": "Four slaves out of a dozen? I'll send him four guards instead. He never looks at their faces.",
+          "answers": [
+            {"text": "  Here's 1,000 ceramic.", "next": "deal", "if": {"purse": 1000}},
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
+            {"text": "  Give us the key, or die.", "next": "fight"},
+            {"text": "We'll think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "miss-dear",
+          "text": "Four slaves out of a dozen? I'll send him four guards instead. He never looks at their faces.",
+          "answers": [
+            {"text": "  Here's 2,000 ceramic.", "next": "even", "if": {"purse": 2000}},
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
             {"text": "  Don't make us kill you again.", "next": "threat"},
             {"text": "We'll think about it. Goodbye."}
           ]
@@ -1172,6 +1201,7 @@
           "id": "tavern",
           "text": "You believed that? I still owe them for nine jars! Ha ha ha!",
           "answers": [
+            {"text": "  Read this letter.", "next": "letter", "if": {"has": 30063}},
             {
               "text": "  We want the people in that cell.",
               "next": "want",
@@ -1193,6 +1223,18 @@
               "text": "  We want the people in that cell.",
               "next": "dear-left",
               "if": [{"fact": 218}, "Basin done"]
+            },
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak-cell",
+              "if": "Kurzak spared",
+              "unless": "Met Kurzak"
+            },
+            {
+              "text": "  Where's Kurzak?",
+              "next": "kurzak-dead",
+              "if": "Kurzak asked",
+              "unless": ["Kurzak spared", {"fact": 218}]
             },
             {"text": "  We came to kill you.", "next": "fight", "unless": {"fact": 218}},
             {"text": "  We'll kill you again.", "next": "not-again", "if": {"fact": 218}},

@@ -3314,16 +3314,32 @@
           "answers": [
             {"text": "  What's up the big stair?", "next": "stair"},
             {"text": "  You look tired.", "next": "sick"},
+            {"text": "  You missed a spot.", "next": "spot"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "stair",
-          "text": "The garden. I've never seen it. The warriors on the stair don't let anybody up."
+          "text": "The garden. I've never seen it. The warriors on the stair don't let anybody up.",
+          "answers": [
+            {"text": "  You look tired.", "next": "sick"},
+            {"text": "  You missed a spot.", "next": "spot"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "sick",
-          "text": "We're all tired. People just fall down in here. I carried two of them out this morning."
+          "text": "We're all tired. People just fall down in here. I carried two of them out this morning.",
+          "answers": [{"text": "  What's up the big stair?", "next": "stair"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "spot",
+          "text": "Where?! Show me, quick! The priests get down on their knees and look!",
+          "answers": [
+            {"text": "  What's up the big stair?", "next": "stair"},
+            {"text": "  You look tired.", "next": "sick"},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "gear": {},
@@ -3462,6 +3478,16 @@
         {
           "text": "Are you here to help? The cook fell over yesterday, and I can't lift that pot by myself.",
           "answers": [
+            {"text": "  We'll lift the pot for you.", "next": "pot"},
+            {"text": "  What happened to the cook?", "next": "cook"},
+            {"text": "  What's that noise behind the shelf?", "next": "shelf"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "pot",
+          "text": "Not by the handle! It's hot! Put it back! You'd make terrible cooks.",
+          "answers": [
             {"text": "  What happened to the cook?", "next": "cook"},
             {"text": "  What's that noise behind the shelf?", "next": "shelf"},
             {"text": "Goodbye."}
@@ -3469,9 +3495,23 @@
         },
         {
           "id": "cook",
-          "text": "He fell asleep with the spoon in his hand. Nobody can wake him. They took him away this morning."
+          "text": "He fell asleep with the spoon in his hand. Nobody can wake him. They took him away this morning.",
+          "answers": [{"text": "  What's that noise behind the shelf?", "next": "shelf"}, {"text": "Goodbye."}]
         },
-        {"id": "shelf", "text": "Rats! Big ones. One of them sneezed last night."}
+        {
+          "id": "shelf",
+          "text": "Rats! Big ones. One of them sneezed last night.",
+          "answers": [
+            {"text": "  Rats don't sneeze.", "next": "sneeze"},
+            {"text": "  What happened to the cook?", "next": "cook"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sneeze",
+          "text": "This one did. I told it to drink something hot, and it said thank you!",
+          "answers": [{"text": "  What happened to the cook?", "next": "cook"}, {"text": "Goodbye."}]
+        }
       ],
       "gear": {},
       "caught": {"actions": [{"say": "Help! I'm being robbed, and I've only got a spoon!"}]}
@@ -3580,12 +3620,16 @@
         {
           "text": "The trapdoor is under the straw, in the broken cage. Go quickly, and shut it after you.",
           "if": "Passage shown",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What happened to that cage?", "next": "cage"},
+            {"text": "  Why do you help the Alliance?", "next": "why"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Keep your voices down. The jaguars haven't been fed.",
           "answers": [
-            {"text": "  Who are the people you told us about?", "next": "people"},
+            {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},
             {"text": "  What happened to that cage?", "next": "cage"},
             {"text": "Goodbye."}
           ]
@@ -3593,17 +3637,40 @@
         {
           "id": "cage",
           "text": "It was broken when I came in. One of them is loose. I'm not going out there, are you?",
-          "answers": [{"text": "  Who are the people you told us about?", "next": "people"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who are the people you told us about?", "next": "people", "unless": "Passage shown"},
+            {"text": "  Why do you help the Alliance?", "next": "why", "if": "Passage shown"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "people",
           "text": "They're right under your feet. The Veiled Alliance. They're sick, and I don't know why.",
-          "answers": [{"text": "  Take us to them.", "next": "show"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Take us to them.", "next": "show", "unless": "Passage shown"},
+            {"text": "  Why do you help the Alliance?", "next": "why"},
+            {"text": "  What happened to that cage?", "next": "cage"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "why",
+          "text": "No guard wants to lift the meat on my cart. So I started to bring other things in under it.",
+          "answers": [
+            {"text": "  Take us to them.", "next": "show", "unless": "Passage shown"},
+            {"text": "  What happened to that cage?", "next": "cage"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "show",
           "text": "There's a trapdoor under the straw, in the broken cage. If they ask, say you've fed the jaguars their erdlu wings.",
-          "actions": [{"set": "Passage shown"}]
+          "actions": [{"set": "Passage shown"}],
+          "answers": [
+            {"text": "  What happened to that cage?", "next": "cage"},
+            {"text": "  Why do you help the Alliance?", "next": "why"},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "gear": {},
@@ -3817,11 +3884,37 @@
           "answers": [
             {"text": "  We haven't seen her cast a spell.", "next": "spell"},
             {"text": "  What do you do here?", "next": "do"},
+            {"text": "  Can you fight?", "next": "fight"},
             {"text": "Goodbye."}
           ]
         },
-        {"id": "spell", "text": "She's saving her strength. You should save yours."},
-        {"id": "do", "text": "I carry the ones who can't walk. There are more every day."}
+        {
+          "id": "spell",
+          "text": "She's saving her strength. You should save yours.",
+          "answers": [
+            {"text": "  What do you do here?", "next": "do"},
+            {"text": "  Can you fight?", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "do",
+          "text": "I carry the ones who can't walk. There are more every day.",
+          "answers": [
+            {"text": "  We haven't seen her cast a spell.", "next": "spell"},
+            {"text": "  Can you fight?", "next": "fight"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "fight",
+          "text": "Yes. But then who carries the sick?",
+          "answers": [
+            {"text": "  We haven't seen her cast a spell.", "next": "spell"},
+            {"text": "  What do you do here?", "next": "do"},
+            {"text": "Goodbye."}
+          ]
+        }
       ],
       "gear": {},
       "group": "Alliance",
@@ -4047,6 +4140,8 @@
               "unless": "Queen dead"
             },
             {"text": "  Who's in there?", "next": "in"},
+            {"text": "  Who do you let in?", "next": "admit"},
+            {"text": "  Can't you see our robes?", "next": "robes", "if": "Robes"},
             {"text": "  Get out of our way.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
           ]
@@ -4054,7 +4149,50 @@
         {
           "id": "in",
           "text": "The high templar. He eats and sleeps in there. We haven't seen him come out in days.",
-          "answers": [{"text": "  Get out of our way.", "next": "fight"}, {"text": "We're leaving. Goodbye."}]
+          "answers": [
+            {
+              "text": "  The queen is plotting against Tectuktitlay.",
+              "next": "queen",
+              "if": "Queen's wish",
+              "unless": "Queen dead"
+            },
+            {"text": "  Who do you let in?", "next": "admit"},
+            {"text": "  Can't you see our robes?", "next": "robes", "if": "Robes"},
+            {"text": "  Get out of our way.", "next": "fight"},
+            {"text": "We're leaving. Goodbye."}
+          ]
+        },
+        {
+          "id": "admit",
+          "text": "Priests, and the slaves they bring along. The priests come back down.",
+          "answers": [
+            {
+              "text": "  The queen is plotting against Tectuktitlay.",
+              "next": "queen",
+              "if": "Queen's wish",
+              "unless": "Queen dead"
+            },
+            {"text": "  Who's in there?", "next": "in"},
+            {"text": "  Can't you see our robes?", "next": "robes", "if": "Robes"},
+            {"text": "  Get out of our way.", "next": "fight"},
+            {"text": "We're leaving. Goodbye."}
+          ]
+        },
+        {
+          "id": "robes",
+          "text": "I see them. I know everybody who comes up this stair, and I don't know you.",
+          "answers": [
+            {
+              "text": "  The queen is plotting against Tectuktitlay.",
+              "next": "queen",
+              "if": "Queen's wish",
+              "unless": "Queen dead"
+            },
+            {"text": "  Who's in there?", "next": "in"},
+            {"text": "  Who do you let in?", "next": "admit"},
+            {"text": "  Get out of our way.", "next": "fight"},
+            {"text": "We're leaving. Goodbye."}
+          ]
         },
         {
           "id": "queen",
@@ -4234,6 +4372,7 @@
               "unless": "Queen dead"
             },
             {"text": "  Who's in there?", "next": "in"},
+            {"text": "  What's it like in there?", "next": "garden"},
             {"text": "  Get out of our way.", "next": "fight"},
             {"text": "We're leaving. Goodbye."}
           ]
@@ -4241,7 +4380,32 @@
         {
           "id": "in",
           "text": "The high templar. I bring him his food, and he doesn't even look up.",
-          "answers": [{"text": "  Get out of our way.", "next": "fight"}, {"text": "We're leaving. Goodbye."}]
+          "answers": [
+            {
+              "text": "  The queen is plotting against Tectuktitlay.",
+              "next": "queen",
+              "if": "Queen's wish",
+              "unless": "Queen dead"
+            },
+            {"text": "  What's it like in there?", "next": "garden"},
+            {"text": "  Get out of our way.", "next": "fight"},
+            {"text": "We're leaving. Goodbye."}
+          ]
+        },
+        {
+          "id": "garden",
+          "text": "Ferns and flowers, all cut out of crystal. A new man broke one last month. The high templar fed him to the jaguars.",
+          "answers": [
+            {
+              "text": "  The queen is plotting against Tectuktitlay.",
+              "next": "queen",
+              "if": "Queen's wish",
+              "unless": "Queen dead"
+            },
+            {"text": "  Who's in there?", "next": "in"},
+            {"text": "  Get out of our way.", "next": "fight"},
+            {"text": "We're leaving. Goodbye."}
+          ]
         },
         {
           "id": "queen",
@@ -4414,7 +4578,12 @@
           "text": "The stair is clear. Why are you still here?",
           "if": "Queen trusted",
           "answers": [
-            {"text": "  How do we get rid of the basin?", "next": "turn", "unless": {"gone": "High templar"}},
+            {
+              "text": "  How do we get rid of the basin?",
+              "next": "turn",
+              "if": "Queen trusted",
+              "unless": {"gone": "High templar"}
+            },
             {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
             {"text": "Goodbye."}
           ]
@@ -4423,8 +4592,19 @@
           "text": "You again. The basin still drinks, and I still want it gone.",
           "if": "Queen's wish",
           "answers": [
-            {"text": "  We'll do it. Send the guards away.", "next": "deal"},
-            {"text": "  Why do you want it gone?", "next": "why"},
+            {
+              "text": "  We'll do it. Send the guards away.",
+              "next": "deal",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  Why do you want it gone?",
+              "next": "why",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {"text": "  Why are you hiding in here?", "next": "hide"},
             {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
             {"text": "Not yet. Goodbye."}
           ]
@@ -4434,7 +4614,8 @@
           "if": "Met queen",
           "answers": [
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What do you want?", "next": "want"},
+            {"text": "  What do you want?", "next": "want", "unless": ["Queen's wish", "Queen trusted"]},
+            {"text": "  Why are you hiding in here?", "next": "hide"},
             {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
             {"text": "Goodbye."}
           ]
@@ -4444,23 +4625,69 @@
           "actions": [{"set": "Met queen"}],
           "answers": [
             {"text": "  Who are you?", "next": "who"},
-            {"text": "  What do you want?", "next": "want"},
+            {"text": "  What do you want?", "next": "want", "unless": ["Queen's wish", "Queen trusted"]},
+            {"text": "  Why are you hiding in here?", "next": "hide"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "who",
           "text": "Tionaca. I am the queen of Draj. You may stop staring.",
-          "answers": [{"text": "  What do you want?", "next": "want"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What do you want?", "next": "want", "unless": ["Queen's wish", "Queen trusted"]},
+            {"text": "  Why are you hiding in here?", "next": "hide"},
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "hide",
+          "text": "This is the only room in the pyramid that my husband has forgotten. Do not remind him.",
+          "answers": [
+            {"text": "  Who are you?", "next": "who", "unless": "Queen's wish"},
+            {"text": "  What do you want?", "next": "want", "unless": ["Queen's wish", "Queen trusted"]},
+            {
+              "text": "  We'll do it. Send the guards away.",
+              "next": "deal",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  Why do you want it gone?",
+              "next": "why",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  How do we get rid of the basin?",
+              "next": "turn",
+              "if": "Queen trusted",
+              "unless": {"gone": "High templar"}
+            },
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "want",
           "text": "There is a basin in the garden. It drinks the life out of my city and feeds it to my husband. I want it gone.",
           "actions": [{"set": "Queen's wish"}],
           "answers": [
-            {"text": "  We'll do it. Send the guards away.", "next": "deal"},
-            {"text": "  Why do you want it gone?", "next": "why"},
-            {"text": "  We don't trust you.", "next": "no"},
+            {
+              "text": "  We'll do it. Send the guards away.",
+              "next": "deal",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  Why do you want it gone?",
+              "next": "why",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {"text": "  We don't trust you.", "next": "no", "if": "Queen's wish", "unless": "Queen trusted"},
+            {"text": "  Why are you hiding in here?", "next": "hide"},
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
             {"text": "Goodbye."}
           ]
         },
@@ -4469,8 +4696,14 @@
           "text": "It makes him strong. I like him better weak.",
           "answers": [
             {"text": "  You want his throne.", "next": "throne"},
-            {"text": "  We'll do it. Send the guards away.", "next": "deal"},
-            {"text": "  We don't trust you.", "next": "no"},
+            {
+              "text": "  We'll do it. Send the guards away.",
+              "next": "deal",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {"text": "  We don't trust you.", "next": "no", "if": "Queen's wish", "unless": "Queen trusted"},
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
             {"text": "Goodbye."}
           ]
         },
@@ -4478,18 +4711,49 @@
           "id": "throne",
           "text": "Say that any louder, and we both die here.",
           "answers": [
-            {"text": "  We'll do it. Send the guards away.", "next": "deal"},
-            {"text": "  We don't trust you.", "next": "no"},
+            {
+              "text": "  We'll do it. Send the guards away.",
+              "next": "deal",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {"text": "  We don't trust you.", "next": "no", "if": "Queen's wish", "unless": "Queen trusted"},
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
             {"text": "Goodbye."}
           ]
         },
-        {"id": "no", "text": "Then do not. The warriors on the stair will not trust you, either."},
+        {
+          "id": "no",
+          "text": "Then do not. The warriors on the stair will not trust you, either.",
+          "answers": [
+            {
+              "text": "  We'll do it. Send the guards away.",
+              "next": "deal",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  Why do you want it gone?",
+              "next": "why",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
+            {"text": "Goodbye."}
+          ]
+        },
         {
           "id": "deal",
           "text": "Good. I will send the warriors to look for thieves in the archive. They are not clever men.",
           "actions": [{"set": "Queen trusted"}],
           "answers": [
-            {"text": "  How do we get rid of the basin?", "next": "turn", "unless": {"gone": "High templar"}},
+            {
+              "text": "  How do we get rid of the basin?",
+              "next": "turn",
+              "if": "Queen trusted",
+              "unless": {"gone": "High templar"}
+            },
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
             {"text": "Goodbye."}
           ]
         },
@@ -4498,11 +4762,74 @@
           "text": "The bowl turns on its foot. It drinks from the one who stands under the lip. Let that be the high templar.",
           "actions": [{"set": "Bowl known"}],
           "answers": [
+            {"text": "  Why don't you turn it yourself?", "next": "self"},
             {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
             {"text": "Goodbye."}
           ]
         },
-        {"id": "niobe", "text": "I do not know that name. Do not say it here again."}
+        {
+          "id": "self",
+          "text": "And be seen there by every priest in the garden? You will be gone tomorrow. I will still have to live here.",
+          "answers": [
+            {"text": "  Does the name Niobe mean anything to you?", "next": "niobe", "if": "Raam news"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "niobe",
+          "text": "I do not know that name. Do not say it here again.",
+          "answers": [
+            {"text": "  Two people in Raam say you're their child.", "next": "raam"},
+            {"text": "  What do you want?", "next": "want", "unless": ["Queen's wish", "Queen trusted"]},
+            {
+              "text": "  We'll do it. Send the guards away.",
+              "next": "deal",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  Why do you want it gone?",
+              "next": "why",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  How do we get rid of the basin?",
+              "next": "turn",
+              "if": "Queen trusted",
+              "unless": {"gone": "High templar"}
+            },
+            {"text": "  Why are you hiding in here?", "next": "hide"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "raam",
+          "text": "Then tell them that their daughter is dead. It will be kinder.",
+          "answers": [
+            {"text": "  What do you want?", "next": "want", "unless": ["Queen's wish", "Queen trusted"]},
+            {
+              "text": "  We'll do it. Send the guards away.",
+              "next": "deal",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  Why do you want it gone?",
+              "next": "why",
+              "if": "Queen's wish",
+              "unless": "Queen trusted"
+            },
+            {
+              "text": "  How do we get rid of the basin?",
+              "next": "turn",
+              "if": "Queen trusted",
+              "unless": {"gone": "High templar"}
+            },
+            {"text": "  Why are you hiding in here?", "next": "hide"},
+            {"text": "Goodbye."}
+          ]
+        }
       ],
       "gear": {},
       "caught": {"actions": [{"say": "You may keep your hand, thief. I will take everything else."}]}

@@ -153,7 +153,7 @@ class Told(unittest.TestCase):
                                     for a in line.get("answers", [])})
         given = [line for line in one("Cuetzal", "Tavern")["talk"]
                  if "robes" in replies(line, "Sickness known").values()]
-        self.assertEqual(len(given), 7)  # (after a jar, bought first or later, and to all but his father's killers)
+        self.assertEqual(len(given), 12)  # (after a jar, bought first or later, and to all but his father's killers)
 
     def test_the_word_for_the_hall(self):
         """Whoever comes in by the gate hears the jaguars before anybody asks."""
