@@ -191,11 +191,12 @@ club beside it. Its records are the Mountain Stalker's (Wake: the Beasthead Gian
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
 2026-12-25: the first judge stood stiff in every blow, and the first guard's hands were lost in his armor. Now each is one of the
 game's own men in new colors, pixel for pixel, so the folds, the stride and the blows are the game's. The judge is the robed man in
-moldy green that goes to brown rot at the hem, with a wrapped head, a thin gold circlet with a red stone, a dried face and a gold
+moldy green that goes to brown rot at the hem, with a wrapped head, a thin gold circlet with a red stone (from the front and the side), a dried face and a gold
 collar. His staff lies where `npcgear` lays the quarterstaff (980's), in old wood with a gold head and a green stone, but his hand is drawn
 for it in every frame. From the front the shaft stands before the sleeve and the palm, and the thumb and fingers cross it. **From behind he
-is the other way round**: the staff stays in his left hand, at the picture's left, the sleeve comes down from the shoulder to the elbow, and
-the back of the hand lies over the shaft with only the first finger joints in sight. The game's men change hands when they turn their backs,
+is the other way round**: the staff stays in his left hand, at the picture's left. The forearm goes away from us, so the robe hides the arm, and
+only the back of a small hand in the shade lies over the shaft. The head is linen wound at a slant with a loose end at the nape, with no gold
+band and no dark dots, or the back of it looks like a face. The game's men change hands when they turn their backs,
 so his three blows to the north are theirs turned round, with the light put back to the upper left. West is always the east turned round.
 The guard is the man in mail with his mail gone to bronze and verdigris, a bronze cap over a skull, and gray arms and legs. He has no
 weapon, as he fights with his fists. The eyes are a dim green (189, 190) in the brow's shadow, not bright dots. Colors 30, 31, 52, 216 and 217 are left

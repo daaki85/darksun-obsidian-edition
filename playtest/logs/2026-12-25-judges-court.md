@@ -92,7 +92,8 @@ the man in mail (1484 / 1485), with a new portrait and a new picture for Last Wo
 - **After Daaki's look** the hand on the staff was drawn again (the shaft had looked held behind it), with a lighter face, clean folds on the fallen judge
   and gray legs on the guards. All 26 pictures of both again on the screen, 99 to 100 percent, and one more fight won: 3 rounds, 126 damage taken, nobody dead.
 - **His arm from behind** was drawn once more, as he changed hands when he turned his back and the hand lay on his robe the wrong way round.
-  He holds the staff in his left hand now, front and back. All 26 pictures again on the screen (`figfilm.py check` stops at the first grab
+  He holds the staff in his left hand now, front and back, with the arm behind the robe, and the back of his head is plain cloth (its gold band
+  and dark dots looked like a face). All 26 pictures again on the screen (`figfilm.py check` stops at the first grab
   past 98.5 percent, so 99 there is no fault).
 - **By eye**, enlarged: no stray pixel, no jump between two pictures, the staff in the hand in each one, and the portrait right in the talk's box.
   A guard was solid black for an instant as his turn began, as the game's own foes are.
