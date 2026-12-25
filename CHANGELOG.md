@@ -63,6 +63,25 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**No special effect in the dice log for creatures without one** (Shattered Lands, #1622, branch `claude/dice-log-special-effect`)
+
+- **Fixed: the dice log**: the game rolls a d10 for a disease at the hits of creatures of every kind, and only after a 1 does it look whether
+  the creature brings one. The log told each roll, so an undead's 1 read "it works" though nothing happened. The line now comes only
+  for the kinds with the disease (`DiceLog._brings_disease`). Wake of the Ravager's program has no such roll.
+
+**Stronger guards for the judge in the tomb** (Shattered Lands, #1620, branch `claude/stronger-court-guards`)
+
+- **Changed**: the eight Court Guards are level 7 with 37 hit points, THAC0 13 and DEX 16 (AC 4), for 550 XP each. They were level 5 with 28,
+  THAC0 15 and AC 6, for 420. The judge has DEX 17 (AC -3). All of it is still what *Terrors Beyond Tyr* allows (`reports/grey-isles-stats`).
+- **Changed**: each guard fights with an old obsidian long sword (1d8+4 a blow; it was fists, 1d6+4), drops it, and is drawn with it in his hand.
+
+**The judge and the court's guards drawn again** (Shattered Lands, #1618, branch `claude/judge-art-second-pass`)
+
+- **Changed**: the judge walks and strikes as the game's own robed man does, and his staff swings with him, in front of his hand with the
+  fingers closed around it. From behind he holds it in the same hand as from the front. The guards have gray arms, dark breeches and boots
+  that stand out from their bronze, and a skull's face. The eyes of all nine glow green, and being hit and falling dead are drawn new.
+  The judge's portrait and Last Word's picture are new too (`art/grey-isles/README.md`).
+
 **F9's LOAD window is no longer under the combat log** (Shattered Lands, #1613, branch `claude/load-window-over-log`)
 
 - **Fixed**: with the combat log shown, the window F9 opens had the log over PAGE 3, PAGE 4 and QUICK. The log now goes before the

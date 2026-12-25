@@ -233,16 +233,18 @@ class Staging(unittest.TestCase):
 
     def test_the_judges_court_by_the_book(self):
         """Terrors Beyond Tyr's meorty (pp. 70-71) with the numbers of its printed judge, a 15th-level Law-Keeper of Bodach,
-        and its thinking zombie (p. 127) at the least the book gives one. The build puts each number on the sheet."""
+        and its thinking zombie (p. 127) two HD over the least the book gives one. The build puts each number on the sheet."""
         judge, guard = islesrules.MEORTY, islesrules.COURT_GUARD
         # The Law-Keeper's 94 hp and THAC0 6, two blows, AC 0, MV 12, 25% magic resistance and 80 PSP.
         self.assertEqual((judge.level, judge.hp, judge.ac, judge.thac0, judge.move, judge.size), (15, 94, 0, 6, 12, "M"))
         self.assertEqual((judge.resistance, judge.psp), (25, 80))
         self.assertEqual(judge.xp, 20000 + 2000 * (judge.level - 10))
         self.assertEqual(judge.strikes, ((2, 1, 6, 0),))
-        # "As in life" with a minimum of 5+6 HD and THAC0 15, two fists, 18/76 STR, 420 XP.
+        # "As in life" with a minimum of 5+6 HD and THAC0 15, two blows, 18/76 STR, 420 XP and 65 for each HD over 5.
         self.assertEqual((guard.level, guard.hp, guard.ac, guard.thac0, guard.move, guard.size, guard.xp),
-                         (5, 5 * 9 // 2 + 6, 6, 15, 12, "M", 420))
+                         (7, 7 * 9 // 2 + 6, 6, 13, 12, "M", 420 + 65 * 2))
+        # DEX, "as in life": the printed judges have 15 and 17, the printed zombies 13 to 17.
+        self.assertEqual([p.abilities[1] for p in (judge, guard)], [17, 16])
         self.assertEqual(guard.strikes, ((2, 1, 6, 0),))
         # The game's STR adds the book's damage, or one more: +6 for the judge's fists (18/00), +4 for the guards'.
         self.assertEqual([game.STR_DAMAGE[p.abilities[0]] for p in (judge, guard)], [7, 4])

@@ -62,9 +62,10 @@ PROPERTY_TEXT = {
 PROPERTY_TEXT[31] = "breathes fire for 3d6 one turn in four (a save halves)"
 PROPERTY_TEXT[acidbreath.SPECIAL_BIT] = "breathes acid for 2d10 one turn in four (a save halves)"  # (the braxat's)
 # its hits cast one of the monsters' powers on the target as well
+DISEASE_BIT = 25
 SPECIAL_ATTACKS = {
     2: "2d6 cold", 3: "paralysis", 4: "2d6 acid", 13: "poison (10 damage)", 14: "poison (30 damage)",
-    15: "deadly poison", 16: "20 acid, which can eat a worn piece of armour", 25: "disease (1 hit in 10)",
+    15: "deadly poison", 16: "20 acid, which can eat a worn piece of armour", DISEASE_BIT: "disease (1 hit in 10)",
     24: "a corroding touch, which can eat a worn piece of armour and the weapon held",
 }
 # ... and as the monsters as the manual describes them have it, for a kind's bit (DSCLOG's SHADOW_DRAIN,
@@ -72,7 +73,7 @@ SPECIAL_ATTACKS = {
 SHADOW_KIND, GREATER_SHADOW_KIND, STYR_KIND, DJINN_KIND, TARI_KIND = 15, 13, 38, 39, 40
 DRAIN_TEXT = "1 STR drained (Weakened, 2d4 turns; no save)"
 MANUAL_SPECIAL = {(SHADOW_KIND, 2): DRAIN_TEXT, (GREATER_SHADOW_KIND, 3): DRAIN_TEXT,
-                  (TARI_KIND, 25): "disease (1 bite in 20)"}
+                  (TARI_KIND, DISEASE_BIT): "disease (1 bite in 20)"}
 DJINN_NOTE = "turns invisible and makes 4 to 7 mirror images of itself at its first turn of a fight"
 DRAIN_TURNS = (2, 4)  # (2d4 turns: DSCLOG's)
 TURN_SECONDS = 600
