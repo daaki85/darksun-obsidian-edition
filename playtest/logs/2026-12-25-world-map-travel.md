@@ -12,6 +12,7 @@ Branch `claude/world-map-travel`, on DOSBox and on Dark Sun Recompiled (wide). S
 | On foot from the Messenger Route to the ssurran camp, Hototo's band not met | Dagger's flag stays clear: the band and Dagger still come |
 | Wake: Tyr to Humbleton, the caravan to the Jann, the Temple, the Mines | the same; no caravan ready: refused |
 | Wake: Humbleton's tree houses, the Jann's tents | refused: open ground first |
+| Wake: inside the walls of El's Temple, by the tunnel's hole (issue #1631) | before the fix the trip ended in Humbleton; refused now, and from the south side of the wall it still goes |
 | Wake: robbers at Tyr's gate, on the way from Humbleton to the Jann | the trip ends in Tyr after 2 hours |
 | F5 and F9 beside a trip, with the final helpers | save and load as before, the LOAD window on the QUICK page |
 | The film's trips on Dark Sun Recompiled, wide: some fourteen between the White Sands and the Wagon Train | one stopped by foes in the Red Sands, the others through |
