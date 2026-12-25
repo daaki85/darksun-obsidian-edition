@@ -239,6 +239,14 @@ north of the craft).
 
 At rest it is the `skimmer-parked-` pieces, in colours every map has, with `skimmer-plank` for a board to the shore.
 
+## Papan in the arena's box
+
+Shattered Lands only. The game's picture of the box (object 1203 of area 42, picture 1860, 64 by 63, one frame) is the balcony, a
+dragon's head and the old Announcer in one. `papan-box` is Draj's new announcer alone, 24 by 30, laid over him: place it 15 pixels
+east and one south of 1203, on a map made from area 42. She covers him to the pixel, is cut by the rim where he is and
+comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
+color only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
+
 ## Landscape additions
 
 The earlier numbers 1–20 keep their original pictures. In the druid,

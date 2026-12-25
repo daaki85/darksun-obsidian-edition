@@ -73,9 +73,14 @@ PARKED = {"skimmer-parked-deck-1": (40, 21), "skimmer-parked-deck-2": (40, 16), 
           "skimmer-parked-fore-1": (4, 63), "skimmer-parked-fore-2": (42, 12), "skimmer-parked-fore-3": (42, 63),
           "skimmer-parked-mast-1": (29, 63), "skimmer-parked-mast-2": (54, 63), "skimmer-parked-wheel": (43, 44),
           "skimmer-plank": (11, 45)}
+# Papan in the arena's box. The game's own picture there (object 1203 of area 42) is the balcony with the old Announcer in
+# it, so hers lies over him: placed 15 pixels east and one south of that object, she covers him to the pixel and comes out in
+# front. What he covered and she doesn't is the box's black (254) and its dark red (80, which only area 42's palette has).
+BOX = {"papan-box": (12, 51)}
+ANCHORS = {**PARKED, **BOX}  # pieces with an anchor of their own, that block no square
 # The game draws what is anchored up to this far beside its view, and an anchor's rows go in a signed byte (cut).
 REACH, ANCHOR = 64, 127
-PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER + CROSSING + tuple(PARKED))
+PIECES = frozenset(SCENERY + ACT_TWO + OUTER + LANDSCAPE + LATER + CROSSING + tuple(ANCHORS))
 LIGHTS = {"lit-brazier": 8100, "lit-fire-pit": 8101, "lit-orb": 8102,
           "signal-pyre": 8180, "lit-signal-pyre": 8181, "ember-vent": 8182}
 # Two-frame scenery a script switches with `toggle` (22h 5): closed or full first, then open or shut.
@@ -289,7 +294,7 @@ def place(chunks, game, name, obj, pic, source=None):
         if game == "sl":
             script = obj  # (the stretches of silt share one picture)
             chunks["SCMD", script] = crossing_script(piece, height, struct.unpack_from("<H", data, 4)[0])
-    dx, dy = PARKED.get(piece, (dx, dy))
+    dx, dy = ANCHORS.get(piece, (dx, dy))
     chunks["OJFF", obj] = struct.pack("<Hhh6xHH", 16, dx, dy, pic, script)
 
 
@@ -311,7 +316,7 @@ def cuts(imports, obj, mirrored=False):
     """[(object, across, down)] for a piece laid as several pictures, each one's place from the piece's; else [].
     The game turns a MIRRORED picture about in its own place, so the parts change sides."""
     name = scenery(imports.refs.get(obj))
-    if not name or name in CROSSING or name in PARKED:
+    if not name or name in CROSSING or name in ANCHORS:
         return []
     record = imports.chunks["OJFF", obj]
     flags, half, foot, pic, script = struct.unpack("<Hhh6xHH", record)

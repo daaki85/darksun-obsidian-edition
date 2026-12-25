@@ -11,7 +11,7 @@ ICONS = ("grey-scale", "floater-hide", "harpoon", "staff", "signet", "relic", "d
          "grey-scale-helm", "halfling-bloom", "reagent-earth", "reagent-air", "reagent-fire", "reagent-water", "javelin",
          "displacement-cloak", "tally-cord", "mysk", "smoking-mirror", "maca", "fire-ring", "arachnida-cloak",
          "protection-cloak-2", "skimmer-key", "golem-heart", "stoneheart", "moonlight", "jaguar-helm",
-         "moonscale-chest", "moonscale-arms", "moonscale-legs")
+         "moonscale-chest", "moonscale-arms", "moonscale-legs", "braxat-shield")
 WORN = ICONS[:4]
 PLAIN_CLOAK = 65
 # SL type offsets. Wake omits four bytes before material and uses a byte for weight.

@@ -433,6 +433,27 @@ class Staging(unittest.TestCase):
             self.assertFalse(squares - route, slug)
 
 
+@unittest.skipUnless(SL, "DSUN_SL not set")
+class ArenaBox(unittest.TestCase):
+    def test_papan_covers_the_old_announcer(self):
+        # The game's picture of the balcony has him in it: what she leaves uncovered of him would stand beside her.
+        stock = areas.Stock(SL, "sl")
+        (x, y, *_), = (row for row in areas.OBJECT.iter_unpack(stock.region(42)["ETAB", 42]) if row[-1] == -1203)
+        dx, dy, picture = struct.unpack_from("<hh6xH", stock.objects["OJFF", 1203], 2)
+        balcony = art.decode_frame(stock.objects["BMP ", picture])[2]
+        chunks = {}
+        islesart.place(chunks, "sl", "papan-box", 1, 1, 42)
+        ours, down = struct.unpack_from("<hh", chunks["OJFF", 1], 2)
+        width, height, papan = art.decode_frame(chunks["BMP ", 1])
+        left, top = (x + 15 - ours) - (x - dx), (y + 1 - down) - (y - dy)  # her corner in his picture
+        self.assertEqual(top + height, 42)  # The rim's first row is hers no more than his.
+        for row in range(21, 42):
+            dark = {254} if row < 27 else {80, 81, 82}
+            for col in range(35, 57):
+                if balcony[row][col] not in dark:
+                    self.assertIsNotNone(papan[row - top][col - left], (col, row))
+
+
 class SkimmerRide(unittest.TestCase):
     """The ride's moving pictures: what the game needs of them so the silt never shows a gap or stands still."""
 

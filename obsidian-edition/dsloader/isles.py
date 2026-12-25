@@ -51,7 +51,8 @@ DRAJ_FACES = ("kalkin", "maxtlixoco", "tionaca", "chimali", "tectuktitlay",  # (
               "garden-captive", "hired-knife")
 # The people of the Isles who had none: a figure among them speaks under its own, the rest are named in the layouts.
 KIND_FACES = ("gardener", "maze-trader", "guard", "skimmer-pilot", "old-pilot", "salt-hauler", "giant", "giant-herder",
-              "warrior", "female", "young")
+              "warrior", "female", "young",
+              "papan")  # (Draj's arena: its new announcer)
 FACES = (*EXTRA_FACES, "dirssa", "patriarch", "matriarch", "daughter", "druid", "kivssan", *MORE_FACES, *DRAJ_FACES,
          *KIND_FACES)
 FIRST_FACE = 180  # the number the first of FACES has in both games, past all of their own: add new faces at the end
