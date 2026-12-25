@@ -5754,7 +5754,7 @@
         },
         {
           "id": "arena-us",
-          "text": "I know it was! Half my customers want to shake your hand, and the other half lost money on you.",
+          "text": "I know it was! Half my customers want to shake your hand. The other half lost money on you.",
           "answers": [
             {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
             {

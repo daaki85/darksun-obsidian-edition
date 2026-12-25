@@ -13,6 +13,7 @@ from . import areas, areashadows, art, npcgear, sprites
 SLOTS = {"north": 0, "east": 8, "south": 16, "west": 24}  # a creature's script (SCMD): eight slots a facing
 STAND, STRIKE = 0, 4  # ... the first stands, the fifth strikes, which starts with an arm up
 LAST, MIRROR, FIGHTING = 1 | 2, 4, 32  # a step's flags: the last (over again, or held), turned about, the combat picture
+FEET = 6  # the rows of a figure that are its feet
 LEAN, ROWS = 1.05, 64  # a shade as DSCLOG's SHADOW_OF lays it: every other row, and this far right for each row up
 WAITS = (31, 38, 45, 52)  # how long one stands before an arm goes up: people side by side don't keep time
 UP, DOWN = 9, 4  # how long it stays up, twice, and is down between
@@ -46,6 +47,17 @@ def figure(objects, picture, step):
     if flags & MIRROR:  # (the game turns the anchor about with the picture)
         rows, x = [row[::-1] for row in rows], width - x
     return {(i - x, j - y): colour for j, row in enumerate(rows) for i, colour in enumerate(row) if colour is not None}
+
+
+def planted(pixels, stand):
+    """A pose's PIXELS moved to have their feet where those of STAND are. The townsfolk share one script, and its places
+    for a blow don't fit every picture."""
+    def feet(figure):
+        low = max(y for _, y in figure)
+        across = [x for x, y in figure if y > low - FEET]
+        return (min(across) + max(across)) // 2, low
+    dx, dy = (a - b for a, b in zip(feet(stand), feet(pixels)))
+    return {(x + dx, y + dy): colour for (x, y), colour in pixels.items()}
 
 
 def shade(pixels, at, ground):
@@ -97,6 +109,7 @@ def build(objects, original, facing, cheers, at, ground):
     if cheers:
         poses += [step for step in steps(script, slot + STRIKE) if step[1] & FIGHTING][:1]
     figures = [figure(objects, picture, step) for step in poses]
+    figures = figures[:1] + [planted(pixels, figures[0]) for pixels in figures[1:]]
     figures = [{**shade(pixels, at, ground), **pixels} for pixels in figures]
     left, top = (min(p[i] for pixels in figures for p in pixels) for i in (0, 1))
     right, bottom = (max(p[i] for pixels in figures for p in pixels) for i in (0, 1))

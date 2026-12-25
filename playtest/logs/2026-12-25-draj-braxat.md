@@ -49,6 +49,22 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
   Poisoner and a Wild Fury druid, whose kits and classes allow no shield.
 - **On Recompiled** the same from Papan's call to her call of the win, with no function missing.
 
+**The crowd** (GOG's DOSBox, a raised party after the war, by day)
+
+- **The call**: "Yes. Open the gate!", her call to the market, and with the narration the seats, the gallery, the bone fence and the sand by the side fences are
+  full. Every line fits its box. The dozen on the sand are the game's own townsfolk, with the shade the party has.
+- **Out through the gate**: the braxat come with the fence crowd in view, and the talk's boxes leave it in view.
+- **The fight**, by Computer Control: 4 rounds, the crowd behind the fence throughout. Then Papan's win line as the party walks on.
+- **The sounds**, heard in DOSBox's recording by the game's own clips: 36 (the crowd) once with her call, 37 (the cheer) once as the east door goes up and
+  once with the win line.
+- **After the win**: her two lines about the crowd, with everybody still in.
+- **Out to the pens and back**: the stands are empty, and she says "It's quiet without the braxat."
+- **Letting them go**: her "Open a door!", the west door, "Don't boo me, Draj!", then the crowd leaves within a second and the narration
+  says so. No crowd sound. Her talk afterwards is under empty stands.
+- **Agreeing and leaving without the fight**: back from the pens the stands are empty, and she says "You walked off!" Asked again, she calls the
+  crowd in again.
+- **Save and load** with the crowd in: everybody in their place.
+
 **Learned**
 
 - `whereis.py` doesn't list Papan: she is a picture that speaks. Look with `pointer.py look` and `camera.py 330 0`; with the walk pointer up
@@ -57,3 +73,11 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
 - `DS_WIDE=0` for these scripts on Recompiled. Without it the talk's box took no click and the game looked frozen.
 - Raising war-won-C does nothing: it stands at the experience limit.
 - A dead body's items open with the look pointer from a few squares away.
+- The Loader builds the arena from the working copy, whose people already carry the Loader's gear pictures: a townsman made into an onlooker held a sword
+  until the picture was taken from the game's own figure (`npcgear.stock_figure`). A look with the plain files alone doesn't show it.
+- A picture drawn after a strip covers it: the box's picture has the two dragon's heads beside it and cut the gallery's first person to a barrel.
+- An animation's first strike step is an arm up. The second already swings.
+- A view moved with `camera.py` leaves the screen's left 24 pixels as they were: cut them off a picture.
+- The game stood still once, spinning in the overlay manager at 37F5:0773, after `playsound.py` twice, `teleport.py` and `pointer.py look`
+  in the talk after the win. The same steps without `playsound.py` ran on. The cause isn't known.
+- This save has the sound effects off. The game menu's Options has the switch (`playsound.py` then plays and `PT_AUDIO` hears it).

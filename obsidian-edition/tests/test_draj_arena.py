@@ -238,6 +238,25 @@ class Story(unittest.TestCase):
         self.assertEqual(alagorn.AREA_ITEMS["Braxat Shield"], "42/braxat-shield")
 
 
+class Onlookers(unittest.TestCase):
+    def test_a_raised_arm_leaves_the_feet_where_they_are(self):
+        stand = {(x, y): 1 for x in range(-3, 4) for y in range(-20, 6)}
+        pose = {(x + 9, y + 8): 2 for x in range(-3, 4) for y in range(-24, 6)}
+        self.assertEqual(onlookers.planted(pose, stand).keys(), {(x, y) for x in range(-3, 4) for y in range(-24, 6)})
+
+    def test_the_shade_falls_southeast_and_not_on_a_fence(self):
+        pixels = {(0, y): 1 for y in range(-7, 1)}
+        self.assertEqual(onlookers.shade(pixels, (100, 100), lambda x, y: 9 if x < 106 else None),
+                         {(0, 0): 9, (2, 1): 9, (4, 2): 9})
+
+    def test_a_script_is_read_to_the_step_that_ends_it(self):
+        step = struct.Struct("<BBBbbbbB")
+        script = struct.pack("<36H", *[0] * 35, 1) + step.pack(4, 5, 2, 0, 0, 6, 7, 0) + step.pack(8, 0, 32, 0, 0, 9, 10, 0) + \
+            step.pack(1, 0, 2, 0, 0, 3, 4, 0)
+        self.assertEqual(onlookers.steps(script, 0), [(4, 2, 6, 7)])
+        self.assertEqual(onlookers.steps(script, 35), [(8, 32, 9, 10), (1, 2, 3, 4)])
+
+
 class Editor(unittest.TestCase):
     def test_somebody_elses_talk_and_a_thing_set_up_anew_in_the_text_form(self):
         node = {"actions": [{"anew": 2059}, {"talk": "Papan"}]}
