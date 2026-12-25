@@ -705,10 +705,10 @@ click, turns him on the party (22h 18 and 08h, as his own attacked part), starts
 play: [log](../playtest/logs/2026-12-23-caught-thief.md). Tests: `PickCaughtTests`.
 
 First the thief may talk the way out ([fast-talking](DEVELOPMENT-CHARACTERS.md#picking-pockets)). The Loader (`TrusteeTalk`, each pass
-in the pens) keeps what the leader's d20 needs in number 194 (`TALK_NEED`); the script rolls 0-19 into 195 (`TALK_ROLL`), which the
-Loader tells in the dice log and clears to -1. Under the need, the excuse and his answer are said and his menu goes on. The
-Loader then remembers the thief and writes -1 (`WARY`) in 194: the command that offers the pick (local 13, at 8ABh) jumps to a test of it, so he isn't
-tried again at that thief level. With no Loader running, 194 is a new game's 0 and every failure is a fight. Tests: `TrusteeTalkTests`.
+in the pens) keeps what the leader's d20 needs in long number 18 (`TALK`); the script leaves its roll there (100 to 119), which the
+Loader tells in the dice log and puts the need back. Under the need, the excuse and his answer are said and his menu goes on. The
+Loader then remembers the thief and writes 50 (`WARY`): the command that offers the pick (local 13, at 8ABh) jumps to a test of it, so he isn't
+tried again at that thief level. With no Loader running, it is a new game's 0 and every failure is a fight. Tests: `TrusteeTalkTests`.
 
 ### Restored people and answers
 

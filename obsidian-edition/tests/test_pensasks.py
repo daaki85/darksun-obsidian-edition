@@ -450,13 +450,13 @@ class PickCaughtTests(unittest.TestCase):
         done = {o.at: o for o in gpl.decode(out, b"")}
         added = [o for o in done.values() if o.at >= len(script)]
         self.assertEqual((done[failed.at].code, done[failed.at].args), (0x64, [("n", added[0].at)]))
-        self.assertEqual([o.code for o in added], [0x4F, 0x16, 0x18, 0x63] + [0x4F] * 6 + [0x64]  # (believed: his menu again)
-                         + [0x4F] * 3 + [0x22, 0x08, 0x35, 0x31] + [0x18, 0x3E, 0x16, 0x67, 0x64])
-        self.assertEqual(added[10].args, [("n", after.at)])
-        self.assertEqual(added[3].args, [("n", added[11].at)])  # (not believed: the fight)
-        self.assertEqual(added[14].args, [("n", 18), ("n", -89), ("n", 2), ("n", 0)])
+        self.assertEqual([o.code for o in added], [0x4F, 0x16, 0x18, 0x63, 0x16, 0x16] + [0x4F] * 6 + [0x64]  # (believed: his menu again)
+                         + [0x16] + [0x4F] * 3 + [0x22, 0x08, 0x35, 0x31] + [0x18, 0x3E, 0x16, 0x67, 0x64])
+        self.assertEqual(added[12].args, [("n", after.at)])
+        self.assertEqual(added[3].args, [("n", added[13].at)])  # (not believed: the fight)
+        self.assertEqual(added[17].args, [("n", 18), ("n", -89), ("n", 2), ("n", 0)])
         # the pick offered only while he isn't wary of the thief
-        self.assertEqual((done[ops[0].at].code, done[ops[0].at].args), (0x64, [("n", added[18].at)]))
+        self.assertEqual((done[ops[0].at].code, done[ops[0].at].args), (0x64, [("n", added[21].at)]))
         self.assertEqual(added[-1].args, [("n", find.at)])
         self.assertEqual(pensasks.pick_caught(out, b"", script), out)  # (once)
         self.assertEqual(pensasks.pick_caught(script[:ops[2].at], b""), script[:ops[2].at])
@@ -476,32 +476,36 @@ class TrusteeTalkTests(unittest.TestCase):
         for at, score in ((CREATURES, 14), (him, 12)):
             for n in (fasttalk.INT, fasttalk.WIS, fasttalk.CHA):
                 m[at + game.CREATURE_ABILITIES + n] = score
-        self.numbers = {}
         self.tried = set()
         patches = [mock.patch.object(game.GameData, "region", lambda gd: 0x29),
                    mock.patch.object(game.GameData, "combatants", lambda gd: {43: GUARD}),
-                   mock.patch.object(game.GameData, "number", lambda gd, n: self.numbers.get(n, 0)),
-                   mock.patch.object(pensasks.game, "numbers_pointer", lambda gd: 0x1000)]
+                   mock.patch.object(pensasks.game, "longs_pointer", lambda gd: 0x90000)]
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)
-        self.gd.guest.write = lambda at, data: self.numbers.__setitem__((at - 0x1000) // 2, int.from_bytes(data, "little", signed=True))
+        self.m = m
         self.talk = pensasks.TrusteeTalk()
 
     def watch(self):
         return self.talk.watch(self.gd, self.tried, self.tried.add)
 
+    def number(self, value=None):
+        at = 0x90000 + 4 * pensasks.TALK
+        if value is not None:
+            self.m[at:at + 4] = value.to_bytes(4, "little")
+        return int.from_bytes(self.m[at:at + 4], "little")
+
     def test_needs_and_rolls(self):
         self.assertEqual(self.watch(), [])  # (a new game's 0 is no roll)
-        self.assertEqual(self.numbers, {pensasks.TALK_NEED: 14, pensasks.TALK_ROLL: -1})
-        self.numbers[pensasks.TALK_ROLL] = 14  # (a 15)
+        self.assertEqual(self.number(), 14)
+        self.number(pensasks.ROLLED + 14)  # (a 15)
         lines = self.watch()
         self.assertEqual(lines, ["Dag fast-talks Trustee: d20 = 15, needs 14 or less (CHA 14) -> not believed",
                                  "  Trustee attacks the party"])
-        self.assertEqual(self.numbers, {pensasks.TALK_NEED: 14, pensasks.TALK_ROLL: -1})
-        self.numbers[pensasks.TALK_ROLL] = 13
+        self.assertEqual(self.number(), 14)
+        self.number(pensasks.ROLLED + 13)
         self.assertIn("-> talks the way out", self.watch()[0])
-        self.assertEqual(self.numbers[pensasks.TALK_NEED], pensasks.WARY)  # (not offered again at this level)
+        self.assertEqual(self.number(), pensasks.WARY)  # (not offered again at this level)
         self.assertEqual(self.watch(), [])
 
 

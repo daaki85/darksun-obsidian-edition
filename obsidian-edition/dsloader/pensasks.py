@@ -426,18 +426,18 @@ def key_kept(script: bytes, field_types: bytes, original: Optional[bytes] = None
 # His own pickpocket (script 146's roll at 0B37h) only said "You fail to pick the trustee's pocket." and went back
 # to his menu, to be tried again at once. The user's rules: a thief who fails is attacked, him too (2026-12-23),
 # unless the thief talks the way out of it (2026-12-25: fasttalk.py). The Loader (TrusteeTalk) keeps what the d20
-# needs in the game's number TALK_NEED (0, as in a new game: a fight; WARY: not tried again at this thief level, so not
-# offered), and the script leaves its roll in TALK_ROLL (0-19).
+# needs in one of the scripts' long numbers, TALK (0, as in a new game: a fight; WARY: not tried again at this thief
+# level, so not offered), and the script leaves its roll there (ROLLED + 0 to 19).
 FAILED = "You fail to pick the trustee's pocket. "
 GRABBED = "He grabs your hand!"
 EXCUSE = "He grabs your hand! You tell him a beetle was crawling into his pocket."
 BELIEVED = "A beetle? Did you get it? Tell me you got it!"
 HAND_KEPT = "He keeps a hand on his pocket."
 TRUSTEE, SIDE, FOE, HUNT, FIGHT = -89, 18, 2, 0x08, 0x35  # (22h/18: a side given, 2 the foes'; as his own script at 1 when attacked)
-NUMBER, SET_NUMBER, RANDOM = 0x87, 7, 0x52
-TALK_NEED, TALK_ROLL = 194, 195
-WARY = NO_ROLL = -1
-OFFERED = 13  # (the script's local: the reply to pick his pocket is shown)
+LONG, SET_LONG, RANDOM = 0x8A, 0x0A, 0x52
+TALK = 18  # (areastory.LOADER_LONGS)
+WARY, ROLLED = 50, 100
+OFFERED = 13  # (the script's local: the reply to pick his pocket is shown; 0 as it is picked, so the roll waits there)
 
 
 def pick_caught(script: bytes, field_types: bytes, original: Optional[bytes] = None) -> bytes:
@@ -453,15 +453,18 @@ def pick_caught(script: bytes, field_types: bytes, original: Optional[bytes] = N
     s = _Script()
     s.label("caught")
     s.say(FAILED, NARRATES)
-    s.op(SET, ("op", gpl.Op(0, RANDOM, [("n", fasttalk.DIE - 1)])), ("var", SET_NUMBER, TALK_ROLL))
-    s.op(TEST, ("expr", [("var", NUMBER, TALK_ROLL), "<", ("var", NUMBER, TALK_NEED)]))
+    s.op(SET, ("op", gpl.Op(0, RANDOM, [("n", fasttalk.DIE - 1)])), ("var", SET_LOCAL, OFFERED))
+    s.op(TEST, ("expr", [("var", LOCAL, OFFERED), "<", ("var", LONG, TALK)]))
     s.op(SKIP_UNLESS, ("label", "fight"))
+    s.op(SET, ("expr", [("var", LOCAL, OFFERED), "+", ("n", ROLLED)]), ("var", SET_LONG, TALK))
+    s.set(OFFERED, 0)
     s.say(EXCUSE, NARRATES)
     s.page()
     s.say(BELIEVED)
     s.say(HAND_KEPT, NARRATES)
     s.op(GOTO, ("n", ops[i + 1].at))
     s.label("fight")
+    s.op(SET, ("expr", [("var", LOCAL, OFFERED), "+", ("n", ROLLED)]), ("var", SET_LONG, TALK))
     s.say(GRABBED, NARRATES)
     s.page()  # (without the click the fight waits for good behind his open menu: played, 2026-12-23)
     s.op(0x22, ("n", SIDE), ("n", TRUSTEE), ("n", FOE), ("n", 0))
@@ -469,7 +472,7 @@ def pick_caught(script: bytes, field_types: bytes, original: Optional[bytes] = N
     s.op(FIGHT)
     s.op(END)
     s.label("offered")
-    s.when(("expr", [("var", NUMBER, TALK_NEED), "!=", ("n", WARY)]), lambda: s.set(OFFERED, 1))
+    s.when(("expr", [("var", LONG, TALK), "!=", ("n", WARY)]), lambda: s.set(OFFERED, 1))
     s.op(GOTO, ("n", ops[j + 1].at))
     out = bytearray(script) + s.bytes(base=len(script), end=False)
     if len(out) > LONGEST:
@@ -484,7 +487,7 @@ class TrusteeTalk:
     REGION, NAME = 0x29, "Trustee"  # (the slave pens)
 
     def __init__(self):
-        self.told = None  # (what the need was last written for: the thief, their name, the chance, their key)
+        self.told = None  # (what the need was last written for: the thief's name, the chance, their key)
 
     def _now(self, gd):
         """The thief who would pick his pocket (the leader), or None."""
@@ -502,25 +505,23 @@ class TrusteeTalk:
         """Each pass: TRIED the picks remembered, REMEMBER(key) one more."""
         if gd.region() != self.REGION:
             return []
-        numbers = game.numbers_pointer(gd)
-        if not numbers:
+        longs = game.longs_pointer(gd)
+        if not longs:
             return []
-
-        def write(n, value):
-            if gd.number(n) != value:
-                gd.guest.write(numbers + 2 * n, struct.pack("<h", value))
-        out, roll, need = [], gd.number(TALK_ROLL), gd.number(TALK_NEED)
-        if self.told is not None and need > 0 and 0 <= roll < fasttalk.DIE:  # (a new game's 0s are no roll)
+        now, out = struct.unpack("<i", gd.guest.read(longs + 4 * TALK, 4))[0], []
+        if self.told is not None and self.told[1].need is not None and ROLLED <= now < ROLLED + fasttalk.DIE:
             name, found, key = self.told
-            out.append(fasttalk.told(name, self.NAME, found, roll + 1))
-            if roll < need:
+            d20 = now - ROLLED + 1
+            out.append(fasttalk.told(name, self.NAME, found, d20))
+            if d20 <= found.need:
                 out.append(f"  {self.NAME} starts no fight ({name} may try {self.NAME} again once a thief level is gained)")
                 remember(key)
             else:
                 out.append(f"  {self.NAME} attacks the party")
-        write(TALK_ROLL, NO_ROLL)
         self.told = self._now(gd)
-        write(TALK_NEED, 0 if self.told is None else WARY if self.told[2] in tried else self.told[1].need or 0)
+        need = 0 if self.told is None else WARY if self.told[2] in tried else self.told[1].need or 0
+        if need != now:
+            gd.guest.write(longs + 4 * TALK, struct.pack("<i", need))
         return out
 
 

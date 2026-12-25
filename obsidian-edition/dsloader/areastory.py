@@ -13,11 +13,11 @@ from . import (areacasts, arealights, areanumbers, areas, carried, game, celgor,
 
 # All SL bit flags are in use. Keep quest booleans in saved global words.
 # Stock GPLDATA cannot tell us about words used by the Loader (including
-# haysneak's four skill checks and rolls, the Trustee's two). Reserve them from their owners.
+# haysneak's four skill checks and rolls). Reserve them from their owners.
 LOADER_WORDS = {
     "sl": {scriptfixes.MIRLON_SENT, celgor.RESULT, celgor.WAITED, festivals.NUMBER[False],
            *festivals.GIVEN.values(), festivals.GIVEN_KING, haysneak.HIDE_NEED, haysneak.QUIET_NEED,
-           haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, pensasks.TALK_NEED, pensasks.TALK_ROLL, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
+           haysneak.HIDE_ROLL, haysneak.QUIET_ROLL, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
     "wotr": {ravscripts.POTION_CLOCK_NUMBER, *(n for n, _ in ravscripts.CRAFT_CLOCKS.values()),
              ravscripts.SHELF_READ, ravlog.CERAMICS_PAID, *carried.WORDS, festivals.NUMBER[True], tyrfeyrs.NUMBER, pickpocket.CAUGHT_NUMBER, *journal.NUMBERS},
 }
@@ -25,7 +25,7 @@ POOLS = {game: set(range(first, journal.NUMBER_COUNT)) - LOADER_WORDS[game]
          for game, first in (("sl", 137), ("wotr", 151))}
 # The scripts' long numbers past the game's own and the Loader's (`place`)
 MESSENGERS_LONG = 19  # (messengers.py)
-LOADER_LONGS = {"sl": {MESSENGERS_LONG}, "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR}}
+LOADER_LONGS = {"sl": {MESSENGERS_LONG, pensasks.TALK}, "wotr": {ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR}}
 LONGS = {game: set(range(first, quests.LONG_COUNT)) - LOADER_LONGS[game] for game, first in (("sl", 7), ("wotr", 16))}
 
 
