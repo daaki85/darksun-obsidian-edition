@@ -5,11 +5,13 @@ are, where they are and what happens with them. [Features and rules](FEATURES.md
 each one's switch, without the story.*
 
 The people and scenes the mod adds to the slave pens and the arena of Draj: Celgor, Semyon, what Dinos and
-the Trustee say of them, the champions' bout, the cooked vulture, Legcrusher at the fountain and the weapons
-Kurzak sells. On the road to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma and the
-Old Watcher; past them, [the people of the Isles](#on-the-grey-isles). After the last battle come [the people of
-Draj](#the-city-of-draj). All but Legcrusher's scene, Kurzak's weapons, the leftover items' uses, the Grey Isles and Draj have a switch in
-the Options tab's **New content** section, on by default. People and
+the Trustee say of them, the champions' bout, the arena's new creatures, the cooked vulture, Legcrusher at the
+fountain and the weapons Kurzak sells. Four [leftover items](#uses-for-leftover-items) have a use now. On the road
+to the Grey Isles are the salt traders Hadra and Garr, Hadra's brother Toma and the Old Watcher; past them, [the people
+of the Isles](#on-the-grey-isles). After the last battle come [the people of Draj](#the-city-of-draj).
+
+Celgor, Semyon, the champions' bout and the cooked vulture each have a switch in the Options tab's **New content**
+section, on by default. The rest is always there. People and
 the bout count from the next start, in places not yet visited; a saved game keeps what it already has.
 
 *In Wake of the Ravager* (the sequel): these people and scenes are Shattered Lands' story, so it has none of
@@ -37,6 +39,7 @@ sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
   - [The way through the Isles](#the-way-through-the-isles)
 - [The City of Draj](#the-city-of-draj)
   - [Maxtlixoco and what he fights with](#maxtlixoco-and-what-he-fights-with)
+  - [The two braxat in the arena](#the-two-braxat-in-the-arena)
   - [The way through Draj](#the-way-through-draj)
 
 ## Celgor
@@ -450,7 +453,7 @@ once more after that, and he fights at once.
 
 | Who | Level | Hit points | AC | THAC0 | Attacks a round | XP |
 |---|---|---|---|---|---|---|
-| The judge | 15 | 94 | -4 | 6 | two, with the staff, 1d6+10 each | 30,000 |
+| The judge | 15 | 94 | −4 | 6 | two, with the staff, 1d6+10 each | 30,000 |
 | Court Guard | 7 | 37 | 3 | 13 | two, with an obsidian long sword, 8 to 14 each | 550 |
 
 - The judge shrugs off a quarter of the spells cast at him (25% magic resistance), and only a weapon of +1 or better hurts him.
@@ -608,10 +611,10 @@ the gate when the party asks her. Xicotencatl and the bartender can send you to 
 
 Once the party walks out on the sand they come up and talk. Offer them the way out and they take it, but the crowd came for a fight: it boos and throws stones, and there is no
 XP for it. Run off by the corridor and the same happens, with the two still waiting on your return. Or fight
-both: AC 0, 147 hit points and **9,000 XP** each. Only weapons of +1 or better hurt them, plain steel doesn't. They strike twice a round
+both: AC −2 (−5 with the shield), 147 hit points and **9,000 XP** each. Only weapons of +1 or better hurt them, plain steel doesn't. They strike twice a round
 with spiked clubs, attack the mind (Psionic Blast, Psychic Crush, Ego Whip), and now and then breathe acid on whoever stands
 before them, 2d10, with a save for half. One of them carries the **Braxat Shield**: +2, and Protection from Normal Missiles on its bearer. It works
-for him too, so arrows can't hurt him.
+for him too, so arrows can't hurt him. Win, and the crowd throws its coins down, once: ten heaps on the sand, **500 ceramic** in all.
 
 **Walking out** costs the party. Let the two go, or run in the middle of the fight, and the market laughs at it. The Obsidian Smith, the Fruit Seller
 and the Cloak Seller ask a fifth more and keep their magic wares back until both braxat are dead. A party that ran finds them
@@ -635,7 +638,7 @@ fights. Most of it can be done in any order, and only the basin has to be.
    killed him can threaten to do it again: if a d20 rolls the speaker's Charisma or less, he hands over the key
    for nothing, and otherwise he calls the guards. Send the captives down the grate (**5,000 XP**).
 5. **Balint's tally.** Buy Cuetzal a jar at the Headless Giant at night and ask about his father's grain. A party that doesn't know
-   Cuetzal can buy his name from the bartender: ask for rumors, then about the hungry. By day
+   Cuetzal can buy his name from the bartender: ask for rumours, then about the hungry. By day
    he looks the other way while the party opens the yellow chest in Balint's office, in the villa. The tally
    goes to one person only:
    - *Ydris* burns it and gives the party his tunnel (**5,000 XP**);

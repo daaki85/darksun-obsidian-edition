@@ -529,7 +529,7 @@ these fields, except `ready` and `repeat_after`, which it keeps. Test with a sav
   away anyone of the group who is still there from an earlier one, so
   the day's people don't stand among the night's. The Far Sands has both:
   `{"visit":"Raid roll","every":true,"unless":"Night","chance":50,"group":"Runners"}`
-  sends the silt runners at the salt traders' camp half the days.
+  sends the silt runners out on half the days.
   `"if":{"gone":"Reapers"}` beside it keeps them away while the dune reapers of an earlier roll are there: the rolls run
   in the list's order. Two `hour` tests
   in `unless` leave the hours between them: `[{"hour":[8,17]},{"hour":[20,5]}]` is dusk and dawn.
@@ -902,7 +902,7 @@ weapon, the second set (the bite) beside it.
 
 The two columns of `isles.BASES` are the native object numbers in SL and
 Ravager, for 19 figures with a book profile. `isles.ART_BASES` holds the other figures (listed in the
-[art README](art/grey-isles/README.md#act-1-additions)). Sixteen of them, such as the silt runner, the captain
+[art README](art/grey-isles/README.md#act-1-additions)). Nineteen of them, such as the silt runner, the captain
 and the jaguar, have a profile too (`islesrules.PROFILES`). The rest, such as the shaman and the relic trader,
 are art alone. They take the stock record's rules, so give them `stats`. The SL ssurran wears picture 280 on object 84. Ravager uses its
 yuan-ti (432) for that build. The people use local people and the giant

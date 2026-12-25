@@ -62,6 +62,7 @@ ICONS: Dict[str, int] = {
 # installation builds them.
 AREA_ICONS: Dict[str, str] = {
     "cloak-of-displacement": "displacement-cloak", "ring-of-fire-resistance": "fire-ring", "last-word": "last-word",
+    "greys-scale-chest": "grey-scale", "greys-scale-helm": "grey-scale-helm",
     # Draj's
     "smoking-mirror": "smoking-mirror", "maca": "maca", "cloak-of-the-arachnida": "arachnida-cloak",
     "cloak-of-protection-plus2": "protection-cloak-2", "golems-heart": "golem-heart", "stoneheart": "stoneheart",

@@ -54,6 +54,7 @@ pages have their numbers.
   - [Difficulty](#difficulty)
   - [Monsters](#monsters)
 - [Thieves' skills and picking pockets](#thieves-skills-and-picking-pockets)
+  - [Fast-talking](#fast-talking)
 - [Psionics](#psionics)
 - [Equipment](#equipment)
   - [Size](#size), [Cahulaks](#cahulaks), [Stinkpots](#stinkpots), [Polearm reach](#polearm-reach)
@@ -599,7 +600,7 @@ and the same race and DEX adjustments.
     nothing else on them the thief comes away empty-handed and may try again
     by day;
   - **failure:** the thief is caught, and tries to talk the way out
-    ([fast-talking](#fast-talking), below). If nobody believes it, **that person
+    ([fast-talking](#fast-talking), below). If it isn't believed, **that person
     attacks the party**, as
     if you had struck them: their friends join in, and the story remembers it.
     Fight or no fight, they keep a hand on their pockets until that thief
@@ -631,20 +632,11 @@ and the same race and DEX adjustments.
   tried again. The game's message window and the dice log say what happened:
   `Daaki picks Celgor's pocket: d100 = 71, needs 63 or less -> failed`, then
   `Celgor catches Daaki's hand!`.
-- **Read languages** is rolled when a Shinobi reads a scroll, and when a thief
-  reads old writing the story puts in the party's way that not everyone can read: the character who
-  reads it, if a thief, rolls, and on a success reads it as the story's own readers do.
-  - Shattered Lands: Dagolar's slime-covered book, which only a cleric, druid, preserver or
-    psionicist could read before (they still read it as before).
-  - Wake of the Ravager: the Pay Schedule, which INT 17 or more read at once. Now a thief rolls read
-    languages first, and anyone it fails, or who isn't a thief, rolls INT at each look: a d20 no
-    higher than INT less 16 (5% at INT 17, 10% at 18, 20% at 20, 30% at 22; none below 17). Reading
-    it shows its pages and sets nothing the story checks.
-  - Wake of the Ravager: Zydeko's scroll shelf, where a thief who reads the old records, once a
-    game, earns 500 XP and finds a Stone Skin scroll among them.
-
-  Nothing the story checks later is set earlier than it would be. The Effects screen shows every
-  thief's chance, `READ LANG. 35%` (in Dark Sun Recompiled's wide view, the inventory's Skills, as READ).
+- **Read languages** is rolled when a Shinobi reads a scroll, and when a thief looks at old writing
+  that not everyone can read: on a success the thief reads it as the story's own readers do. There
+  is a little of it in each game ([where](FEATURES.md#reading-old-writing), spoilers). The Effects
+  screen shows every thief's chance, `READ LANG. 35%` (in Dark Sun Recompiled's wide view, the
+  inventory's Skills, as READ).
 
 *Without the mod:* the game's own chances, which run much higher (a base of its
 own plus 4 a level), and a penalty when a thief holds anything in either hand,
@@ -655,7 +647,8 @@ or has anything in the quiver or on the legs.
 A thief caught at a purse talks fast, as in *The Complete Thief's Handbook*
 (p. 17): out comes an excuse, and a
 d20 is rolled, which must be at or under the thief's **CHA**. A natural 20 always fails.
-Believed, there is no fight. The listener counts too, INT and WIS together:
+Believed, there is no fight. The listener counts too: their INT and their WIS each add to that number, or
+take from it:
 
 | Their score | INT | WIS |
 |---|---|---|
@@ -1100,6 +1093,8 @@ The game's own Grey's Scale arm and leg armour is +2 with the mod, AC 3 each
 | Do the dead share the XP? | No, and their share is lost ([experience and levels](CHARACTERS.md#experience-and-levels)). |
 | Can the party split up? | No, it walks together. In a fight each moves alone. |
 | How do I find things lying about? | Hold **Alt** ([showing what can be used](PLAYING-WITH-THE-MOD.md#showing-what-can-be-used-alt)). |
+| Must I walk everywhere? | No: click a place your party has been to on the [world map](PLAYING-WITH-THE-MOD.md#travel-by-the-world-map). |
+| Where are the game's menu and its keys? | **Esc** opens the menu, in a fight too, and its Keys button lists them ([the game menu](PLAYING-WITH-THE-MOD.md#the-game-menu-esc)). |
 | What time of day is it? | It is on the combat log's top line ([the combat log](PLAYING-WITH-THE-MOD.md#the-combat-log-on-the-map)). |
 | Which spells are on me? | The Effects screen lists them ([what the screens show](PLAYING-WITH-THE-MOD.md#what-the-screens-show)). |
 | How do I quick save? | **F5** saves, **F9** loads ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)). |

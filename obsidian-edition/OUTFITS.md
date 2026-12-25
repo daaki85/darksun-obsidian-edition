@@ -116,7 +116,7 @@ are below in three pictures: single classes, two classes and three.
 
 ### Cilla
 
-Cilla is the ready-made party’s elf Preserver, earth Druid and Thief. A plum mantle covers one
+Cilla is the ready-made party's elf Preserver, earth Druid and Thief. A plum mantle covers one
 shoulder of her moss-green wrap. A gold sash crosses her chest, and she carries her tools on a
 leather belt. The inventory painting shows her with a staff. On the map she wears the same outfit
 and carries her equipped weapon through her walking and combat animations.

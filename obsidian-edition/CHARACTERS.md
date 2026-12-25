@@ -812,7 +812,7 @@ psionicist, ranger or thief. A human who becomes a preserver chooses its first t
 
 *d8 · WIS · any race · XP for 2nd level 1,500, for 10th 450,000*
 
-**How it plays.** A priest following an elemental sphere (air, earth, fire or water), and is able to
+**How it plays.** A priest who follows an elemental sphere (air, earth, fire or water) and is able to
 wear any armour. They have greater access to their elemental sphere and minor access to the Sphere
 of the Cosmos. They receive bonus spell slots based on their WIS score. Each elemental sphere has
 its own limitation for the weapons the priest is able to use.
