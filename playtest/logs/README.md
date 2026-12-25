@@ -801,6 +801,7 @@ schedules and diffs a log made or used.
 | [2026-12-25](2026-12-25-exit-save-mark.md) | The program that ended after a load: the exit's mark, both games |
 | [2026-12-25](2026-12-25-side-talks.md) | The 29 side people's new talk in Draj and on the Isles, every new line and road; a menu with two ways out found and mended (issue #1580) |
 | [2026-12-25](2026-12-25-rehearsal-2-22-0-dosbox.md) | The 2.22.0 rehearsal in DOSBox from the release zip: the new game menu's every button, the ADD card, saves, a 2.21.x save, the Far Sands' new packs by day and night, a fight in each game with the menu; F9's LOAD window under the docked log, already in 2.21.7 |
+| [2026-12-25](2026-12-25-rehearsal-2-22-0-fights.md) | The 2.22.0 rehearsal's two optional fights: the braxat in Draj's arena (fought, and let go) and the judge in the Curse Ruins' tomb (fought, and the ten blows), with their loot and Journal lines |
 | [2026-12-25](2026-12-25-judges-court.md) | The judge's court in the Curse Ruins: the fight at levels 5 to 10, lost, fled, avoided, the ten blows, struck first, an old save, and on Dark Sun Recompiled |
 | [2026-12-25](2026-12-25-world-map.md) | The world map, opened in both games, in DOSBox and Recompiled |
 | [2026-12-25](2026-12-25-game-menu.md) | The bigger game menu, its buttons and pages, in both games |

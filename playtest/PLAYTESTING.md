@@ -1884,9 +1884,17 @@ tools, and where each is described:
 - **The game menu's buttons** (2026-12-25, [log](logs/2026-12-25-game-menu.md)): Tab, then `click.py` (`ravclick.py`) at x 100, 165 or 240 for the
   three columns and y 48, 67, 86, 105, 124, 143 for the rows, 164 for Return. In a fight Tab chooses an enemy: click 20, 15 (USE
   opens), then the shield at 236, 171. A page's window hides from `import -window $W`: take `-window root`.
-- **The calendar overlay needs Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none: restart
+- **The calendar overlay and the game menu's Journal need Tk** in the dice log's Python. `/usr/local/bin/python3` (start.sh's) has none
+  (the log says "The Journal needs Tk"): restart
   the dice log under `/usr/bin/python3.12` (with `apt-get install python3-tk`) by `session.py stop/start` on
-  `$WORK/dice.pid`. Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.
+  `$WORK/dice.pid`, and again after every `loadsave.sh`, which starts it with plain python3 (2026-12-25,
+  [log](logs/2026-12-25-rehearsal-2-22-0-fights.md)). The Journal's quest list shows a few names at a time: click
+  "(N more)" to scroll it (`import -window root`, `xdotool mousemove X Y click 1`, at the 1024x768 screen's scale). Before #977's fix, clicking DONE left DOSBox without the mouse: click the window to take it back.
+- **A late party for the optional fights** (2026-12-25, [log](logs/2026-12-25-rehearsal-2-22-0-fights.md)): the Draj save
+  `war-won-A` (in the project files, as SAVE01.SAV with `temple-saved`'s CHARSAVE.GFF and DARKSAVE.GFF; levels 9 and 10)
+  and `startat.py` reach both: Draj's arena (`42 30 12`) and the judge's court in the Curse Ruins (`12 37 37`). On load a
+  Teaquetzl talk is up: Goodbye, one step, then startat. At the court a member stands below the coffin: a look at
+  (165,70) opens that member's USE screen, so look at the coffin's far end (182,52); its Use button is (257,82).
 - **The calendar from the date, played** (2026-12-19, logs/2026-12-19-calendar-click.md): restart the dice log with
   `DISPLAY` exported, or Tk fails and the log says "The calendar needs Tk" under python3.12 too. A click on the date in
   the expanded panel is game (160, 127) in both games (`click.py`, `ravclick.py`); a click on the header's `-` folds the
