@@ -118,6 +118,27 @@ class Talk(unittest.TestCase):
         run.over()  # (and a new talk has none of it)
         self.assertEqual(stands()[0], 1)
 
+    def test_an_answer_is_for_its_own_question(self):
+        """Another greeting comes up and asks for itself (#1635)."""
+        for first in ("Yes", "No"):
+            with self.subTest(first):
+                run = trial("Line Shop.\nif Shop\nwhen ask Pay 50?\npay 50\nend\nAnswer end Bye.\n\n"
+                            "Line Welcome.\nadd Visits 1\nwhen ask Look around?\nsay Here.\nend\nwhen ask More?\nsay There.\nend\nAnswer end Bye.")
+                tick(run, "Visits", 7)
+                pick(run, first)
+                self.assertEqual(run.heard[-1], ("asked", "More?"))
+                tick(run, "Shop")
+                self.assertEqual((run.heard, run.world.money, run.world.value("count", "Visits")),
+                                 ([("said", "Shop."), ("asked", "Pay 50?")], 100, 0))
+                self.assertEqual([reply.words for reply in run.replies], ["Yes", "No"])
+                tick(run, "Shop", False)  # (and the first greeting starts anew)
+                self.assertEqual((run.heard[-1], run.world.value("count", "Visits")), (("asked", "Look around?"), 1))
+                tick(run, "Shop")
+                pick(run, "Yes")
+                self.assertEqual((run.world.money, [reply.words for reply in run.replies]), (50, ["Bye."]))
+                run.back()
+                self.assertEqual((run.world.money, [reply.words for reply in run.replies]), (100, ["Yes", "No"]))
+
     def test_too_poor_and_too_full(self):
         run = trial("Line Here.\npay 30\ngive 5\nAnswer end Bye.", money=0)
         self.assertIn(("told", areatry.POOR), run.heard)
