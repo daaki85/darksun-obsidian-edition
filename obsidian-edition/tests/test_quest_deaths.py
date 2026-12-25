@@ -68,7 +68,8 @@ RETURNS.update({
 
 # Facts that stay true after the person whose talk set them dies, and why.
 LASTING = {
-    "Braxat gone": "the two did walk out of the arena, and are never met again",
+    "Braxat gone": "the two did walk out of the arena; what became of them by the well is Road beaten",
+    "Walked out": "the party did leave the crowd without its fight; the death of both braxat clears it",
     "Told Hadra": "she did set out: Toma speaks of her death first, and Garr hasn't heard of it",
     "Found Toma": "the party saw a bite, his or the boy's, and the Watcher is asked about bites",
     "Toma cured": "one of the three drinks is drunk: the Druid and the matriarch count what is left",
@@ -99,7 +100,7 @@ LASTING = {
 
 # What the main quest needs: the reveals, the two keys to the black door and the fight beneath it.
 # Names that are ordinary words (a title, a trade): a line with one of them may speak of anybody.
-COMMON_NAMES = {"druid", "matriarch", "patriarch", "shaman", "heir", "boy", "daughter", "weaver", "potter",
+COMMON_NAMES = {"braxat", "druid", "matriarch", "patriarch", "shaman", "heir", "boy", "daughter", "weaver", "potter",
                 "bartender", "dyer", "captain", "prisoner", "envoy", "cook"}
 # What else a person is called, and where (a file, or None for every file).
 CALLED = {

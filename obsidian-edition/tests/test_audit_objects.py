@@ -62,8 +62,8 @@ def declared():
                                  ("RDFF", 2750), ("RDFF", 2752), ("RDFF", 2754), ("RDFF", 2758), ("RDFF", 2760)},
         "kurzakweapons.object_chunks": {("RDFF", w.object) for _, kind in kurzakweapons.KINDS + kurzakweapons.OTHER_KINDS
                                         for w in kurzakweapons.weapons(kind)},
-        "champions.object_chunks": _object(*champions.OBJECTS, champions.BODY, champions.RUBBLE)
-        | _pictures(champions.BODY, champions.RUBBLE),
+        "champions.object_chunks": _object(*champions.OBJECTS, champions.BODY, champions.RUBBLE, champions.BRAXAT_BODY)
+        | _pictures(champions.BODY, champions.RUBBLE, champions.BRAXAT_BODY),
         "pehtuclchest.object_chunks": _object(pehtuclchest.TRAP_OBJECT),
         "tome.object_chunks": _object(tome.TOME_OBJECT, tome.MANUAL_OBJECT)
         | _pictures(tome.MOVED, tome.ICON, tome.MANUAL.moved, tome.MANUAL.icon),

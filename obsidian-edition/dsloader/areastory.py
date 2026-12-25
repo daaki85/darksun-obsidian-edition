@@ -354,6 +354,11 @@ def speaking(actor):
     return "talk" in actor and "mood" not in actor
 
 
+def pictured(actor):
+    """Whether ACTOR is only a picture in a group, for `show` and `hide`: a strip of the arena's crowd."""
+    return actor.keys() == {"at", "group"}
+
+
 def clone(stock, objects, actor, original, number, custom=False, foe=False, look=None):
     """A private object for this placement, even if the same picture occurs elsewhere. LOOK: the
     name number SL's Look box shows for searched or switched scenery (islesart.LOOKS), or either
@@ -365,6 +370,11 @@ def clone(stock, objects, actor, original, number, custom=False, foe=False, look
         look_at = objects["OJFF", original]
         return {("OJFF", number): struct.pack("<H", struct.unpack_from("<H", look_at)[0] | 0x10) + look_at[2:],
                 ("RDFF", number): dataitems.renumbered(objects["RDFF", ANNOUNCER], number)}
+    if pictured(actor):
+        if rav or ("RDFF", original) in objects:
+            raise ValueError("Only a plain picture in Shattered Lands can be grouped without a mood")
+        # (without 10h in its picture's first word the eye passes over it)
+        return {("OJFF", number): objects["OJFF", original], ("RDFF", number): dataitems.renumbered(objects["RDFF", 2029], number)}
     mode = next((k for k in ("use", "switch", "water", "door", "rest") if k in actor), None)
     if mode:
         if actor.keys() - {"at", mode}:
@@ -696,6 +706,8 @@ def fought(layout, actor, groups=None):
 # Script locals for a search's item counts (talks use locals 2 and 3).
 SEARCH_COUNTS = (4, 5, 6, 7)
 ANSWER = 12  # the local a yes-or-no question's answer waits in
+LEADER = ("var", 0x89, 37)
+SCATTERED = 5  # squares each way that scattered things may land from the leader
 HURT_LOCAL = ANSWER  # (the member a script is hurting: a question's answer is read before its actions run)
 MEMBER_LOCALS = (8, 10)  # (each with the next: the member walked to)
 FULL_PACK = "You can't carry any more! You put everything back."
@@ -924,6 +936,8 @@ class Story:
         self.squares = {}  # where each creature stands, the game's own kinds as well as the figures
         self.sheets = {}  # {a finished sheet, its own word 0: the placement whose character sheet the rest share}
         self.toggles = set()  # objects with a picture script (islesart.TOGGLES)
+        self.pictures = set()  # the ones a script shows and hides (pictured)
+        self.shown = {}  # {(show or hide, a group of them): its routine} (showing)
         self.packs = set()  # creatures of an encounter that hunts as a pack
         self.ambushes = set()
         self.sights = {}  # {figure: its sight orders, 1Bh}, for "dusk"
@@ -1008,6 +1022,27 @@ class Story:
         self.chunks[kalzith.ENTRIES] = kalzith.with_entry(self.chunks[kalzith.ENTRIES], index, number=entry_number(
             self.numbers, self.chunks, part))
         return index
+
+    def showing(self, key, group):
+        """The routine that sets each of GROUP's pictures down at its own square, or takes them off the map: the arena's
+        crowd. 25h takes the nearest open square, so a shut one is opened for as long as that takes."""
+        if (key, group) not in self.shown:
+            script = kalzith._Script()
+            for obj in self.members_of(group):
+                if obj not in self.pictures:
+                    raise ValueError(f"Only a group of pictures can be shown and hidden: {group}")
+                command(script, 0x5E, -obj, OFF_MAP, 99, 99, 0)
+                if key == "show":
+                    x, y = self.squares[obj]
+                    shut = self.grid[areas.square(x, y)] & 0x40
+                    if shut:
+                        command(script, 0x22, 11, self.layout["area"], x, y)
+                    command(script, 0x25, -obj, 1, x, y, 6, 0)
+                    if shut:
+                        command(script, 0x22, 10, self.layout["area"], x, y)
+            script.op(0x19)
+            self.shown[key, group] = self.routine(script, f"{key} {group}", end=False)
+        return self.shown[key, group]
 
     def register(self, script, kind, *args):
         index = self.routine(script, " ".join(f"{n:x}" if n is kind else str(n) for n in (kind, *args)))
@@ -1439,6 +1474,8 @@ class Story:
                     raise ValueError(f"Unknown group {value}")
                 for member in self.groups[value]:
                     command(script, 0x5e, -member, OFF_MAP, 99, 99, 0)
+            elif key in ("show", "hide"):
+                command(script, 0x14, 1, self.showing(key, value))
             elif key == "spawn":
                 self.spawn(script, value)
             elif key == "send":
@@ -1576,10 +1613,13 @@ class Story:
                 command(script, 0x54, self.speaker_face({"face": value["face"]}, None))
                 script.say(words(value["text"]))
                 script.page()
-                if "rect" not in node and self.talk_face is not None:
-                    command(script, 0x54, self.talk_face)
-            elif key == "hurt":
-                self.hurt(script, areas.number(value, 1, 100))
+                if "rect" not in node:
+                    # (With no talk on, narration comes next, or a stock scene. "The stands fill again" came under Papan's face.)
+                    command(script, 0x54, self.talk_face or 0)
+            elif key in ("hurt", "graze"):
+                self.hurt(script, areas.number(value, 1, 100), spare=key == "graze")
+            elif key == "scatter":
+                self.scatter(script, value)
             elif key == "message":
                 face = self.talk_face if "rect" not in node else None
                 if "rect" in node or face is not None or actor is not None:
@@ -1594,9 +1634,10 @@ class Story:
             else:
                 raise ValueError(f"Unknown or misplaced action {key}")
 
-    def hurt(self, script, most):
+    def hurt(self, script, most, spare=False):
         """1 to MOST points of damage to each member of the party, a roll each: 34h gives the members in
-        turn, as walk_party does, and 2Dh hurts one (the flames of SL GPL 47 at 0B2Ch)."""
+        turn, as walk_party does, and 2Dh hurts one (the flames of SL GPL 47 at 0B2Ch). SPARE: whoever has
+        no more than MOST left is missed, so nobody falls (field 67 of 8028h, the member 34h gave, as SL GPL 74 at 5ABh)."""
         if self.stock.game != "sl":
             raise ValueError("Only Shattered Lands can hurt the party by script")
         member = ("var", 0x82, HURT_LOCAL)
@@ -1607,9 +1648,29 @@ class Story:
         command(script, 0x16, ("op", gpl.Op(0, 0x34, [member])), ("var", 2, HURT_LOCAL))
         command(script, 0x18, ("expr", [member, "!=", number(9999)]))
         command(script, 0x63, ("label", end))
-        command(script, 0x2d, member, ("expr", ["(", ("op", gpl.Op(0, 0x52, [("n", most - 1)])), ")", "+", number(1)]))
+
+        def struck():
+            command(script, 0x2d, member, ("expr", ["(", ("op", gpl.Op(0, 0x52, [("n", most - 1)])), ")", "+", number(1)]))
+        if spare:
+            script.when(("expr", [("field", 0x8028, [67]), ">", number(most)]), struck)
+        else:
+            struck()
         command(script, 0x64, ("label", top))
         script.label(end)
+
+    def scatter(self, script, things):
+        """Set each of THINGS down within five squares of the party's leader, for anyone to pick up, as the arena's crowd
+        throws its money (SL GPL 2 at 1EDh): 9 finds the leader's square, 25h the nearest open one to the roll."""
+        if self.stock.game != "sl":
+            raise ValueError("Only Shattered Lands can scatter things about the party")
+        if not isinstance(things, list) or not 1 <= len(things) <= 20:
+            raise ValueError("Scatter a list of 1 to 20 items")
+        command(script, 0x09, LEADER)
+        for thing in things:
+            item(self.objects, thing)
+            across, down = (("expr", [("var", 0x89, n), "+", ("op", gpl.Op(0, 0x52, [("n", 2 * SCATTERED)])), "-", number(SCATTERED)])
+                            for n in (33, 34))
+            command(script, 0x25, -thing, 1, across, down, 6, 0)
 
     def fanfare(self, script):
         """The game's own sound with an award (SL GPL 74, 53; most of Wake's awards, 221)."""
@@ -2427,6 +2488,7 @@ class Story:
         self.layout = self.found_words()
         placements = ("ETAB", self.layout["area"])
         entries = list(areas.OBJECT.iter_unpack(region[placements]))
+        self.grid = region["GMAP", self.layout["area"]]  # (showing)
         made, routines, uses, events, arrivals = {}, [], [], [], []
         self.scenery = {}
         policy = self.layout.get("rest", {})
@@ -2504,6 +2566,10 @@ class Story:
                 self.squares[obj] = x//areas.SQ, y//areas.SQ
             if speaking(actor):
                 self.things.add(obj)
+            if pictured(actor):
+                self.squares[obj] = x//areas.SQ, y//areas.SQ
+                self.pictures.add(obj)
+                self.ambushes.add(obj)
             if light and self.imports:
                 self.imports.lights[obj] = light
             if "unmasked" in actor:
@@ -2616,7 +2682,7 @@ class Story:
                 flags |= draw
             entries[i] = (*entry[:3], flags, signed)
             if "group" in actor:
-                if "mood" not in actor and not speaking(actor) or actor["group"] == "self":
+                if "mood" not in actor and not speaking(actor) and not pictured(actor) or actor["group"] == "self":
                     raise ValueError("Use a group name for creatures only")
                 self.groups.setdefault(words(actor["group"], 40), []).append(obj)
             for mode in ("use", "door", "switch", "water"):

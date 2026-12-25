@@ -2945,7 +2945,8 @@
     [null,[416,912,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]],
     [null,[448,928,0,14,{"art":"grey-isles/jaguar-warrior","base":272}]], [null,[384,928,0,14,-272]],
     [null,[384,976,0,14,-321]], [null,[336,896,0,14,-190]], [null,[368,912,0,14,-111]],
-    [null,[400,912,0,14,-102]], [null,[432,896,0,14,-205]], [null,[464,912,0,14,-190]]
+    [null,[400,912,0,14,-102]], [null,[432,896,0,14,-205]], [null,[464,912,0,14,-190]],
+    [null,[608,1152,0,14,-284]], [null,[992,624,0,14,-107]], [null,[1008,752,0,14,-106]]
   ],
   "recast": {
     "11": {
@@ -3058,7 +3059,14 @@
     "Robes": {"number": 170, "bit": 13},
     "Grate passed": {"number": 170, "bit": 14},
     "Hideout roll": {"number": 170, "bit": 15},
-    "Heard the proclamation": {"number": 219, "bit": 14}
+    "Heard the proclamation": {"number": 219, "bit": 14},
+    "Smith dear roll": {"number": 221, "bit": 0},
+    "Fruit dear roll": {"number": 221, "bit": 1},
+    "Cloak dear roll": {"number": 221, "bit": 2},
+    "Dyer mocked": {"number": 221, "bit": 3},
+    "Potter mocked": {"number": 221, "bit": 4},
+    "Dear told": {"number": 221, "bit": 5},
+    "Caravan told": {"number": 221, "bit": 6}
   },
   "triggers": [
     {
@@ -3230,25 +3238,6 @@
       "actions": [
         {
           "message": "Guards stand in the road outside the Golden Moon Gate. You step back before they see you."
-        }
-      ]
-    }
-  ],
-  "hooks": [
-    {
-      "script": 3,
-      "before": 1854,
-      "if": {"fact": 138},
-      "instead": true,
-      "actions": [
-        {
-          "when": {
-            "ask": "This corridor leads down to the slave pens. Do you go on?",
-            "actions": [
-              {"when": {"if": "Izel has letter", "actions": [{"set": "Izel settled"}]}},
-              {"move": [41, 113, 27]}
-            ]
-          }
         }
       ]
     }
@@ -5689,7 +5678,7 @@
         },
         {
           "id": "arena",
-          "text": "There's a new announcer! She shouts at empty seats all day, and something under the stands shouts back.",
+          "text": "There's a new announcer! She shouts all day for a fight, and something under the stands shouts back.",
           "answers": [
             {"text": "  How do we get in there?", "next": "arena-way", "unless": "Met Papan"},
             {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
@@ -5732,9 +5721,30 @@
         },
         {
           "id": "arena-won",
-          "text": "It's gone quiet over there! They say somebody killed two braxat on the sand, and never even sold seats!",
+          "text": "I've never sold so many drinks! The whole market ran over to see somebody kill two braxat, and came back thirsty!",
           "answers": [
-            {"text": "  That was us.", "next": "secret"},
+            {"text": "  That was us.", "next": "arena-us"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "arena-us",
+          "text": "I know it was! Half my customers want to shake your hand. The other half lost money on you.",
+          "answers": [
             {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
             {
               "text": "  Tell me about the rich.",
@@ -5756,7 +5766,32 @@
           "id": "arena-gone",
           "text": "Two braxat walked right past my door! One of them put his head in and asked me the price of a customer!",
           "answers": [
-            {"text": "  We let them out.", "next": "secret"},
+            {"text": "  We let them out.", "next": "arena-let"},
+            {"text": "  Where did they go?", "next": "caravan", "unless": "Road beaten"},
+            {"text": "  Where did they go?", "next": "road-won", "if": "Road beaten"},
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "arena-let",
+          "text": "I know! I had forty jars ready for after the fight, and you sent everybody home thirsty!",
+          "answers": [
+            {"text": "  Where did the braxat go?", "next": "caravan", "unless": "Road beaten"},
+            {"text": "  Where did the braxat go?", "next": "road-won", "if": "Road beaten"},
             {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
             {
               "text": "  Tell me about the rich.",
@@ -5910,6 +5945,49 @@
             {"text": "  Have you heard any rumors?", "next": "news"},
             {"text": "Goodbye."}
           ]
+        },
+        {
+          "id": "caravan",
+          "text": "To the stone well in the fields, and they met a caravan there. The kanks came in without their drivers, and kanks don't buy pulque!",
+          "actions": [{"set": "Caravan told"}],
+          "answers": [
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "road-won",
+          "text": "To the stone well in the fields. Somebody killed them both out there, and I've had four jars to celebrate!",
+          "answers": [
+            {"text": "  Tell me about the rich.", "next": "rich", "unless": ["Count dead", "Izel settled"]},
+            {
+              "text": "  Tell me about the rich.",
+              "next": "rich-pens",
+              "if": "Izel settled",
+              "unless": "Count dead"
+            },
+            {"text": "  Tell me about the rich.", "next": "rich-dead", "if": "Count dead"},
+            {"text": "  Tell me about the hungry.", "next": "hungry", "unless": "Balint gone"},
+            {"text": "  Tell me about the hungry.", "next": "fed", "if": "Balint gone"},
+            {"text": "  Tell me about the pens.", "next": "pen", "unless": "Pen freed"},
+            {"text": "  Tell me about the pens.", "next": "freed", "if": "Pen freed"},
+            {"text": "  Is anyone here sick?", "next": "cook", "unless": "Basin done"},
+            {"text": "  Is anyone here still sick?", "next": "up", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "gear": {},
@@ -5935,6 +6013,34 @@
       },
       "face": "dyer",
       "talk": [
+        {
+          "text": "One of your braxat stuck a finger in my green and licked it! He said it was better than the guards.",
+          "if": ["Walked out", "Braxat gone"],
+          "unless": "Dyer mocked",
+          "actions": [{"set": "Dyer mocked"}],
+          "answers": [
+            {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Look, the runners! Come and stand by the yellow vat. You'll match.",
+          "if": "Walked out",
+          "unless": "Dyer mocked",
+          "actions": [{"set": "Dyer mocked"}],
+          "answers": [
+            {"text": "  Do you work here alone?", "next": "sick", "unless": "Basin done"},
+            {"text": "  Your dye runs into the sewers.", "next": "sewer"},
+            {"text": "  Who buys all this green?", "next": "army"},
+            {"text": "  It stinks in here.", "next": "stink", "unless": "Basin done"},
+            {"text": "  It stinks in here.", "next": "yellow", "if": "Basin done"},
+            {"text": "Goodbye."}
+          ]
+        },
         {
           "text": "My sister's awake, and talking! I ran all the way back and stepped right in the yellow vat.",
           "if": "Basin done",
@@ -6126,6 +6232,17 @@
           ]
         },
         {
+          "text": "The braxat are dead? Then it's the old price again. And my best work's back out of the chest. Look!",
+          "if": "Dear told",
+          "actions": [{"clear": "Dear told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Why don't you work in metal?", "next": "metal"},
+            {"text": "  What's the best thing you've made?", "next": "best", "unless": "Heart forged"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "Have you broken that mace yet? No? I tried, too, before I gave it to you.",
           "if": "Heart forged",
           "answers": [
@@ -6252,6 +6369,18 @@
       "caught": {"actions": [{"say": "Keep your hands on the fruit, not on me! Thief!"}]},
       "talk": [
         {
+          "text": "So the braxat are dead! Fine. You can pay what everybody pays. It's still too much.",
+          "if": "Dear told",
+          "actions": [{"clear": "Dear told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
+            {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "Look at the fruit, but don't squeeze it! If you bruise it, you've bought it.",
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
@@ -6321,11 +6450,24 @@
       "caught": {"actions": [{"say": "The belts are for sale. My purse isn't! Thief!"}]},
       "talk": [
         {
+          "text": "You killed those braxat! You get the old price again, and you can feel the best cloth, too.",
+          "if": "Dear told",
+          "actions": [{"clear": "Dear told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "  When will more cloaks come in?", "next": "more", "unless": "Braxat gone"},
+            {"text": "  What happened to the caravan?", "next": "eaten", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
           "text": "Feel that cloth! Go on. You won't find a better cloak this side of Raam.",
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
             {"text": "  Isn't it too hot for cloaks?", "next": "who"},
-            {"text": "  When will more cloaks come in?", "next": "more"},
+            {"text": "  When will more cloaks come in?", "next": "more", "unless": "Braxat gone"},
+            {"text": "  What happened to the caravan?", "next": "eaten", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
@@ -6335,13 +6477,24 @@
           "text": "Sleep one night in the desert, and ask me that again! Some people only want a black one. I don't ask why.",
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
-            {"text": "  When will more cloaks come in?", "next": "more"},
+            {"text": "  When will more cloaks come in?", "next": "more", "unless": "Braxat gone"},
+            {"text": "  What happened to the caravan?", "next": "eaten", "if": "Braxat gone"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "more",
           "text": "Who knows? The last caravan smelled the dead fields and turned around. I could see it from the gate!",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "eaten",
+          "text": "The braxat found it by the stone well in the fields. They left the kanks. They ate the drivers, and four good cloaks with them!",
+          "actions": [{"set": "Caravan told"}],
           "answers": [
             {"text": "  Show me your goods.", "next": "goods"},
             {"text": "  Isn't it too hot for cloaks?", "next": "who"},
@@ -7361,6 +7514,54 @@
       },
       "face": "potter",
       "talk": [
+        {
+          "text": "Papan sold her egg cart to feed those braxat, and you gave them away! I can't even give away a pot.",
+          "if": ["Walked out", "Braxat gone"],
+          "unless": "Potter mocked",
+          "actions": [{"set": "Potter mocked"}],
+          "answers": [
+            {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I bought eggs from Papan for years. None of them ever ran like you did!",
+          "if": "Walked out",
+          "unless": "Potter mocked",
+          "actions": [{"set": "Potter mocked"}],
+          "answers": [
+            {"text": "  What's happening in the city?", "next": "city", "unless": "Basin done"},
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "want",
+              "unless": ["Basin done", "Grain opened"]
+            },
+            {
+              "text": "  Why doesn't anybody want pots?",
+              "next": "sacks",
+              "if": "Grain opened",
+              "unless": "Basin done"
+            },
+            {"text": "  What's that stone by the west wall?", "next": "stone", "unless": "Obelisk lit"},
+            {"text": "  That stone by the west wall is humming.", "next": "hums", "if": "Obelisk lit"},
+            {"text": "  Your pots look cheap.", "next": "cheap"},
+            {"text": "Goodbye."}
+          ]
+        },
         {
           "text": "The man next door and his wife woke up! Now he wants his pot back, and I've already sold it.",
           "if": "Basin done",
@@ -9506,7 +9707,318 @@
     {"at": [546, 1269, 9539], "loot": [1190]},
     {"at": [655, 1269, 9541], "loot": [1380]},
     {"at": [261, 1420, 9541], "loot": [1382]},
-    {"at": [976, 837, 9552], "loot": [1388]}
+    {"at": [976, 837, 9552], "loot": [1388]},
+    {
+      "at": [608, 1152, 284],
+      "mood": "merchant",
+      "group": "Smith, dearer",
+      "sheet": {
+        "name": "Obsidian Smith",
+        "class 1": 9,
+        "level 1": 3,
+        "hp": 15,
+        "max hp": 15,
+        "rolled hp": 15,
+        "thac0": 18,
+        "save death": 13,
+        "save wand": 15,
+        "save petrify": 14,
+        "save breath": 16,
+        "save spell": 16,
+        "STR": 16,
+        "base STR": 16,
+        "CON": 14,
+        "base CON": 14
+      },
+      "killed": {"actions": [{"set": "Smith dead"}]},
+      "talk": [
+        {
+          "text": "That's obsidian humming in there, isn't it? Let me see!",
+          "if": {"has": {"item": "golem-heart"}},
+          "answers": [
+            {"text": "  It came out of a golem.", "next": "golem", "if": {"has": {"item": "golem-heart"}}},
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Why don't you work in metal?", "next": "metal"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "Two braxat came past my door, and all I had was a chisel! You let them out, so you pay more. My best work stays in the chest.",
+          "if": "Braxat gone",
+          "actions": [{"set": "Dear told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Why don't you work in metal?", "next": "metal"},
+            {"text": "  What's the best thing you've made?", "next": "best", "unless": "Heart forged"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I've seen obsidian last longer than you did in the arena! My prices are up for you, and my best work stays in the chest.",
+          "actions": [{"set": "Dear told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Why don't you work in metal?", "next": "metal"},
+            {"text": "  What's the best thing you've made?", "next": "best", "unless": "Heart forged"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "goods", "actions": [{"shop": true}]},
+        {
+          "id": "golem",
+          "text": "A golem? I've cut obsidian for thirty years, and I never held a piece like this!",
+          "answers": [
+            {"text": "  Can you make a weapon out of it?", "next": "mace"},
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "mace",
+          "text": "Only a mace. It's too thick for a blade. But this one won't break!",
+          "answers": [
+            {"text": "  Make it.", "next": "made", "actions": [{"give": {"item": "stoneheart"}}]},
+            {"text": "  What will it cost?", "next": "cost"},
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "I need to think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "cost",
+          "text": "Nothing! I keep the chips. People will pay for those.",
+          "answers": [
+            {"text": "  Make it.", "next": "made", "actions": [{"give": {"item": "stoneheart"}}]},
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "I need to think about it. Goodbye."}
+          ]
+        },
+        {
+          "id": "made",
+          "text": "Then stand back. This gets loud.",
+          "if": {"has": {"item": "stoneheart"}},
+          "actions": [
+            {"take": {"item": "golem-heart"}},
+            {"set": "Heart forged"},
+            {"message": "The smith goes to work. He breaks eleven chisels, and he swears at every one."},
+            {"say": "There's your mace! It's the best thing I ever made, and I can't even sell it."}
+          ]
+        },
+        {
+          "id": "metal",
+          "text": "With what? One iron nail costs more than this whole shop. Before the war, obsidian came from Urik by the cartload.",
+          "answers": [
+            {
+              "text": "  We have a stone here from a golem.",
+              "next": "golem",
+              "if": {"has": {"item": "golem-heart"}}
+            },
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  What's the best thing you've made?", "next": "best", "unless": "Heart forged"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "best",
+          "text": "A razor. The man shaved with it for twenty years! Then he sneezed.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Why don't you work in metal?", "next": "metal"},
+            {"text": "Goodbye."}
+          ]
+        }
+      ],
+      "shop": [1013, 1184, 1184, 1022, 1023, 1026, 1189, 1070, 1017],
+      "sight": {
+        "range": 4,
+        "actions": [
+          {
+            "when": {
+              "if": {"has": {"item": "golem-heart"}},
+              "actions": [{"say": "Wait! What's in your pack? I can hear it from here!"}],
+              "else": [{"say": "Obsidian! It breaks, I know. That's why you buy two."}]
+            }
+          }
+        ]
+      },
+      "face": "obsidian-smith",
+      "caught": {"actions": [{"say": "That pocket's full of sharp chips, thief! I hope they cut you!"}]},
+      "prices": [90, 12, 12, 12, 24, 24, 120, 1, 36]
+    },
+    {
+      "at": [992, 624, 107],
+      "mood": "merchant",
+      "group": "Fruit seller, dearer",
+      "sheet": {
+        "name": "Fruit Seller",
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17
+      },
+      "killed": {"actions": [{"set": "Fruit seller dead"}]},
+      "shop": [31030, 31030, 31018, 31020, 31022, 31017],
+      "sight": {
+        "range": 4,
+        "actions": [
+          {
+            "when": {
+              "if": "Braxat gone",
+              "actions": [{"say": "Hide the children! Here come the people who let the braxat out! Fruit, anybody?"}],
+              "else": [{"say": "Make way for the fastest feet in Draj! Fruit, anybody?"}]
+            }
+          }
+        ]
+      },
+      "face": "fruit-seller",
+      "caught": {"actions": [{"say": "Keep your hands on the fruit, not on me! Thief!"}]},
+      "talk": [
+        {
+          "text": "One of your braxat leaned over my stall and sniffed me, not the fruit! You pay extra for that.",
+          "if": "Braxat gone",
+          "actions": [{"set": "Dear told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
+            {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "The price just went up. Go on, run away from that, too!",
+          "actions": [{"set": "Dear told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
+            {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "goods", "actions": [{"shop": true}]},
+        {
+          "id": "buyers",
+          "text": "The templars. They send a slave, and I can hear his stomach growl while he pays.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "buyers2",
+          "text": "Anybody with ceramic! They've had their bread, and now they want something sweet.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Can you lower the price?", "next": "price"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "price",
+          "text": "The fields are dead! When this basket's empty, I'm a beggar. You'll pay what I ask.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Who buys all this fruit?", "next": "buyers", "unless": "Grain opened"},
+            {"text": "  Who buys all this fruit?", "next": "buyers2", "if": "Grain opened"},
+            {"text": "Goodbye."}
+          ]
+        }
+      ],
+      "prices": [480, 480, 210, 360, 360, 300]
+    },
+    {
+      "at": [1008, 752, 106],
+      "mood": "merchant",
+      "group": "Cloak seller, dearer",
+      "sheet": {
+        "name": "Cloak Seller",
+        "like": 190,
+        "class 1": 9,
+        "level 1": 1,
+        "hp": 5,
+        "max hp": 5,
+        "rolled hp": 5,
+        "thac0": 20,
+        "save death": 14,
+        "save wand": 16,
+        "save petrify": 15,
+        "save breath": 17,
+        "save spell": 17
+      },
+      "killed": {"actions": [{"set": "Cloak seller dead"}]},
+      "shop": [1053, 1053, 1051, 1051, 1050, 1050],
+      "sight": {
+        "range": 4,
+        "actions": [{"say": "These cloaks came in before the war. When they're gone, they're gone!"}]
+      },
+      "face": "cloak-seller",
+      "caught": {"actions": [{"say": "The belts are for sale. My purse isn't! Thief!"}]},
+      "talk": [
+        {
+          "text": "You let those braxat out, and they ate my caravan! Every cloak's a fifth dearer for you till they're dead. The best ones stay folded.",
+          "if": "Braxat gone",
+          "actions": [{"set": "Dear told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "  When will more cloaks come in?", "next": "more", "unless": "Braxat gone"},
+            {"text": "  What happened to the caravan?", "next": "eaten", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "text": "I bet a good cloak on you, and you ran! Every cloak's a fifth dearer for you till you win it back. The best ones stay folded.",
+          "actions": [{"set": "Dear told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "  When will more cloaks come in?", "next": "more", "unless": "Braxat gone"},
+            {"text": "  What happened to the caravan?", "next": "eaten", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {"id": "goods", "actions": [{"shop": true}]},
+        {
+          "id": "who",
+          "text": "Sleep one night in the desert, and ask me that again! Some people only want a black one. I don't ask why.",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  When will more cloaks come in?", "next": "more", "unless": "Braxat gone"},
+            {"text": "  What happened to the caravan?", "next": "eaten", "if": "Braxat gone"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "more",
+          "text": "Who knows? The last caravan smelled the dead fields and turned around. I could see it from the gate!",
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "eaten",
+          "text": "The braxat found it by the stone well in the fields. They left the kanks. They ate the drivers, and four good cloaks with them!",
+          "actions": [{"set": "Caravan told"}],
+          "answers": [
+            {"text": "  Show me your goods.", "next": "goods"},
+            {"text": "  Isn't it too hot for cloaks?", "next": "who"},
+            {"text": "Goodbye."}
+          ]
+        }
+      ],
+      "prices": [29, 29, 29, 29, 29, 29]
+    }
   ],
   "encounter": [
     {
@@ -9530,7 +10042,7 @@
       "if": {"hour": [6, 18]},
       "chance": 100,
       "group": "Smith",
-      "unless": "Smith dead"
+      "unless": ["Smith dead", "Walked out"]
     },
     {
       "visit": "Fruit roll",
@@ -9538,7 +10050,7 @@
       "if": {"hour": [6, 18]},
       "chance": 100,
       "group": "Fruit seller",
-      "unless": "Fruit seller dead"
+      "unless": ["Fruit seller dead", "Walked out"]
     },
     {
       "visit": "Cloak roll",
@@ -9546,7 +10058,7 @@
       "if": {"hour": [6, 18]},
       "chance": 100,
       "group": "Cloak seller",
-      "unless": "Cloak seller dead"
+      "unless": ["Cloak seller dead", "Walked out"]
     },
     {
       "visit": "Night roll",
@@ -9578,6 +10090,30 @@
       "chance": 100,
       "group": "Tavern",
       "unless": "Cuetzal dead"
+    },
+    {
+      "visit": "Smith dear roll",
+      "every": true,
+      "if": ["Walked out", {"hour": [6, 18]}],
+      "chance": 100,
+      "group": "Smith, dearer",
+      "unless": "Smith dead"
+    },
+    {
+      "visit": "Fruit dear roll",
+      "every": true,
+      "if": ["Walked out", {"hour": [6, 18]}],
+      "chance": 100,
+      "group": "Fruit seller, dearer",
+      "unless": "Fruit seller dead"
+    },
+    {
+      "visit": "Cloak dear roll",
+      "every": true,
+      "if": ["Walked out", {"hour": [6, 18]}],
+      "chance": 100,
+      "group": "Cloak seller, dearer",
+      "unless": "Cloak seller dead"
     }
   ],
   "dusk": {
@@ -9654,7 +10190,9 @@
     "Braxat beaten": "draj-arena.json",
     "Braxat gone": "draj-arena.json",
     "Heard of braxat": "draj-arena.json",
-    "Met Papan": "draj-arena.json"
+    "Met Papan": "draj-arena.json",
+    "Walked out": "draj-arena.json",
+    "Road beaten": "draj-fields.json"
   },
   "items": {
     "smoking-mirror": {

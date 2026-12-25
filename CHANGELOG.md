@@ -154,13 +154,27 @@ and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in wo
 
 - **New**: once the last battle is won, a new announcer, Papan, has the arena's box and two braxat under the stands: an optional
   fight, once a game, with a talk first and a way to let them go. Xicotencatl and the bartender tell of it, and the Journal has it
-  (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war nothing there changes).
+  (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war only the crowd is new there).
+- **New**: a crowd in the arena's stands and gallery: ten strips of our own people (a layout's `show` and `hide`: `areastory.py`). They watch the slaves'
+  bouts from the first visit on, a save made before this update from its next way in. After the war the stands are empty until Papan calls the fight.
+- **New**: the crowd throws money down after the braxat are killed, as it does at the slaves' bouts: 500 ceramic pieces in ten handfuls (`scatter`).
+- **New**: letting the braxat go or running from them brings boos and stones, 1 to 3 hit points from each of the party but never the last ones
+  (`graze`), and no experience points. After running, Papan calls the crowd in again for the next try.
 - **Fixed: the game** (both games): asked to draw a piece of the view with nothing left in it, the game wrote a wide picture over its own code and
   stopped ("Null pointer assignment"; scenery of ours a hundred pixels wide is enough). `pic_window`, a patch of the game's code; the helpers are unchanged.
 - **New**: the braxat's acid breath, the first of its kind in the game (`acidbreath.py`: a free monster kind and a free power of the
   game's own tables; the helpers are unchanged, so no new entry lists).
-- **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan.
-- **Balance**: 150 hit points each and two blows a round, more than the book's braxat, as the game's Animated Statue has.
+- **New**: walking out of that fight has a price (`areas/sl/draj-market.json`, `draj-fields.json`). The market mocks the party, and its three
+  merchants ask a fifth more and keep their magic wares back until both braxat are dead. Let go, the two eat the drivers of a
+  caravan and wait by the stone well in the fields: the same fight, experience and shield, with a quest of its own in the Journal.
+- **New**: a layout's item can be another map's (`"of": 42`: `areaitems.py`), one object whichever map gives it.
+- **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan,
+  drawn a second time: one shell from every side, more shades in skin, shell and club, and a new Papan in her box and in her talk.
+- **New**: a dead braxat leaves a braxat's body, not the game's human one (object 5796, `champions.BRAXAT_BODY`, our own fallen figure over its
+  blood: `bodyart.py`). DSCLOG names it and it goes with the other bodies as the party leaves (`bodies_cleared`). DSCLOG.EXE is new, 89,360 bytes
+  (16 more), so Dark Sun Recompiled needs its entry list; DSCLOG2 is unchanged.
+- **Balance**: 14 hit dice, CON 22 and DEX 16: 147 hit points, AC -2 and 9,000 experience points each. Two blows a round for the book's one,
+  as the game's Animated Statue strikes more than once.
 
 **A world map** (both games, branch `claude/world-map`; opened from the new game menu)
 

@@ -58,7 +58,7 @@ The game's scripts and code, the unchanged game, a game in DOSBox-X and the engi
   (DSUN.EXE 69487h) first runs 69DA2h, which deletes every thing of object -1101 (the Dead Body) among
   the first 320 whose +0 & 7 is below 6 (the finder A0:0922h: the next thing of an object from an index,
   140h when none is left; the delete B8:0909h, the thing's +1 word); the mod's patch takes -2666 (the
-  thri-kreen's body) too. Nothing clears bodies between an arena visit's bouts. An area's kept things are
+  thri-kreen's body), -4231 (a golem's rubble) and -5796 (a braxat's body) too. Nothing clears bodies between an arena visit's bouts. An area's kept things are
   in `DARKRUN.GFF`'s SAVE chunks (the arena's own SAVE 2527, 8400 bytes: count the object words there).
 - **Calls into an overlay**: a far call's segment word is a selector, an offset into the table at
   segment 4137h (file 46770h), whose word is the stub's segment; the stub's entries (`CD 3F off16 00`)
