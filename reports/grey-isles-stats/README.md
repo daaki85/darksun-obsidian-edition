@@ -92,8 +92,8 @@ entry's own example, a law-keeper who was a 15th-level fighter. Her AC 2 and MR 
 entry's AC 0 and 25%. XP is the entry's line: 20,000 and 2,000 for each HD over 10, so 30,000. Warrior saves at level 15.
 
 * STR. The entry's fists do 1d6+6, which is STR 18/00 (+3 to hit, +6 damage). The game has no 18/00. He has 19, which is +3 and +7 there.
-* DEX 17, that of the entry's other printed judge (Proctor Drelto). The Law-Keeper has 15. The game takes 3 off the AC for it, so -3 in
-  play. The entry says "0 or better".
+* DEX 18 is ours (the user's pick, 2026-12-25). The entry's two printed judges have 15 (the Law-Keeper) and 17 (Proctor Drelto). The game
+  takes 4 off the AC for it, so -4 in play. The entry says "0 or better".
 * His blows are the staff's: 1d6, +3 for the staff and +7 for STR, two a round. THAC0 6 is before both bonuses.
 * Psionics. The entry has one power score, 15, and 80 PSP. The game works a score out for each power from CON or WIS. CON 18
   and WIS 19 give 15 for Domination, Life Draining and Detonate, 16 for Project Force and 13 for Mass Domination.
@@ -113,12 +113,12 @@ alone, but a meorty's tomb is full of lesser undead. The number is ours.
 
 * Stronger since the first build, which had the entry's least: 5+6 HD, 28 HP, THAC0 15 (the user's pick, 2026-12-25). A level 7 party hit
   them on a 2 or better, and two hits killed one.
-* DEX 16, "as in life". The entry's printed zombies have 13 to 17. The game takes 2 off the AC of 6 for it, so 4 in play, and they act
-  a little earlier in the round.
-* STR 18/76 (+2 to hit, +4 damage) is the game's plain 18 for damage.
-* Each has an obsidian long sword (item 1013), so his two blows do 5 to 11: 1d8, less 1
-  for obsidian (1 at least), and 4 for STR. Obsidian takes 2 off his rolls to hit too. The entry's zombies "carry the same weapons" as in life, and use
-  their fists, 5 to 10 a blow (1d6+4 on the sheet), without one.
+* DEX 16, "as in life". The entry's printed zombies have 13 to 17. The game takes 2 off the AC of 6 for it and 1 for the
+  shield, so 3 in play, and they act a little earlier in the round.
+* STR 19 (+3 to hit, +7 damage) is ours (the user's pick, 2026-12-25). The entry's 18/76 (+2, +4) is the game's plain 18.
+* Each has an obsidian long sword (item 1013) and a wooden shield (item 1189). His two blows do 8 to 14: 1d8, less 1 for obsidian (1 at
+  least), and 7 for STR. Obsidian takes 2 off his rolls to hit too. The entry's zombies "carry the same weapons" as in life, and use
+  their fists, 8 to 13 a blow here, without one.
 * Race 9 gives the immunity to poison, charms, holds and spells on the mind. Any weapon hurts them, as in the entry.
 * Defences. Kind 19 halves fire, as in the entry.
 * Open: the disease from a bite, half damage from electricity and magic missiles, immunity to cold and death magic, and the
@@ -135,7 +135,8 @@ alone, but a meorty's tomb is full of lesser undead. The number is ours.
 | Together | | 18,058 |
 
 The scene has no hoard to search. The Judge's Collar stands for all of it, a piece of old jewelry worth 18,000 ceramic. Last Word comes on
-top, as the weapon he kept. Its price of 63,600 is the mod's rule: 20,800 for each plus and 1,200 for the spell. The guards have nothing.
+top, as the weapon he kept. Its price of 63,600 is the mod's rule: 20,800 for each plus and 1,200 for the spell. Each guard's sword
+and shield are the stock ones.
 
 ## Act 1 on the SL shore
 
