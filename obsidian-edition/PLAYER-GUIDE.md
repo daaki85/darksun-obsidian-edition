@@ -57,7 +57,8 @@ pages have their numbers.
   - [Fast-talking](#fast-talking)
 - [Psionics](#psionics)
 - [Equipment](#equipment)
-  - [Size](#size), [Cahulaks](#cahulaks), [Stinkpots](#stinkpots), [Polearm reach](#polearm-reach)
+  - [Size](#size), [Cahulaks](#cahulaks), [Gythka](#gythka), [Lotulis, double spear and trikal](#lotulis-double-spear-and-trikal),
+    [Stinkpots](#stinkpots), [Polearm reach](#polearm-reach)
   - [Magic weapons by class](#magic-weapons-by-class)
   - [Armour](#armour), [Protection](#protection), [Acid](#acid)
   - [New items](#new-items)

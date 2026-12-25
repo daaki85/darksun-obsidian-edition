@@ -329,7 +329,7 @@ Things to search in the furniture and bones, as few and as plain as the games' o
 | Cliff | skeleton (30, 83): knife, 5 ceramic; bag (107, 39): 10 ceramic; crate (51, 56): arrows, 5 ceramic |
 | Collapsed Tunnel | skeleton (25, 25): pick, 10 ceramic; skeleton (107, 78): helm, gem; bag (78, 32): sling; jars (45, 78): 10 ceramic |
 | Merchants' Isle | jars (34, 48): 5 ceramic; jars (44, 65): 10 ceramic; jars (80, 56): knife; crate (82, 42): cloak; crate (48, 85): belt, boots; crate (55, 78): empty; crate (71, 85): arrows; crate (66, 80): torch |
-| Tsalaxa Outpost | chest (68, 42): ring, cloak; strongbox (67, 42): 50 ceramic; strongbox (70, 43): gem; chest (29, 45): club, belt; chest (37, 45): empty; chest (80, 46): cloak, 20 ceramic; chest (38, 63): boots; cabinet (56, 43): 10 ceramic; cabinet (43, 60): torch; crate (82, 58): empty; crate (94, 58): arrows, arrows; crate (83, 72): chest armor; crate (79, 74): 5 ceramic |
+| Tsalaxa Outpost | chest (68, 42): ring, cloak; strongbox (67, 42): 50 ceramic; strongbox (70, 43): gem; chest (29, 45): club, belt; chest (37, 45): empty; chest (80, 46): cloak, 20 ceramic; chest (38, 63): boots; cabinet (56, 43): 10 ceramic; cabinet (43, 60): torch; crate (82, 58): empty; crate (94, 58): arrows, arrows; crate (83, 72): chest armour; crate (79, 74): 5 ceramic |
 | The Tribe's Village | jars (38, 31): 5 ceramic; jars (29, 54): 10 ceramic; jars (93, 55): knife; jars (42, 58): empty; jars (77, 60): 20 ceramic; jars (64, 74): gem; skeleton (20, 81): polearm, 10 ceramic |
 | Druid's Isle | bag (16, 43): grapes; bag (105, 17): gem, 5 ceramic |
 | Giants' Isle | skeleton (101, 18): shield, 10 ceramic; pile of bones (73, 31): mace, gem; skeleton (38, 48): boots, 5 ceramic |

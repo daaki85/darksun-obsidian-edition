@@ -154,7 +154,7 @@ them (`launch --ravager`).
 | `dsloader/sound-data/` | the samples of the sounds for hiding and picking pockets (`hide.wav`, `pick.wav`), and `make.py`, which made them (`sounds.py`) |
 | `dsloader/pagestyle.css` | the web pages' look, the manual's and the patch notes' |
 | `dos/` | DSCLOG (`dsclog.asm`, built to `DSCLOG.EXE`), DSCLOG2 (`dsclog2.asm`, `DSCLOG2.EXE`), the `.inc` files they include (`shared_routines.inc` the routines both have), `umbplus.asm` (`UMBPLUS.COM`), `gameend.asm` (`GAMEEND.COM`), `least_scores.asm`, the sequel's `rav_least_scores.asm` and their table (assembled into a patch of each game); the Loader writes DSUNLOG.EXE and its copies of the game's files here |
-| `art/` | pictures that ship with the mod, made for it: `art/celgor/` (`celgorart.py`) and `art/grey-isles/`, the area editor's Grey Isles figures, tiles, scenery and worn layers (`isles.py`, `islesart.py`; [its README](art/grey-isles/README.md)) |
+| `art/` | pictures that ship with the mod, made for it: `art/celgor/` (`celgorart.py`), `art/item-icons/` (`itemart.py`), `art/world-map/` (`worldmapart.py`) and `art/grey-isles/`, the area editor's Grey Isles figures, tiles, scenery and worn layers (`isles.py`, `islesart.py`; [its README](art/grey-isles/README.md)) |
 | `grey-isles/`, `areas/` | the Grey Isles' writing style guide and a place to stage a map until it is ready (not in the release zip), and the layouts the Loader builds (`areas/sl/`, `areas/wotr/`): the Grey Isles' twelve and the City of Draj's eight in `areas/sl/`, which ship ([The Grey Isles](DEVELOPMENT-AREAS.md#the-grey-isles), [The City of Draj](DEVELOPMENT-AREAS.md#the-city-of-draj)) |
 | `layouts/` | the game's memory layout (`shattered_lands.json`), for the Loader's window and Memory tools |
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
@@ -303,9 +303,9 @@ to trust when a test file is added):
   `test_viewer_options` (the Engine section among them), `test_journal`'s and `test_quests`' tab, and `test_compiles`' window part; `test_viewer_settings` also needs a
   display, so run it under `xvfb-run` on a machine without one). Linux's Python often lacks it.
 - **Pillow** (`test_celgor_figure`, `test_ravportraits`, `test_codex_967`; with its `ImageTk`, `test_areaeditpages`,
-  `test_areahours` and `test_areaways`) and **numpy** with it (`test_regionmap`). `test_areaeditpages`,
-  `test_areahours`, `test_areaways` and `test_party_zoom_reset` end in an import error, not a skip, on a Python
-  without tkinter.
+  `test_areahours` and `test_areaways`) and **numpy** with it (`test_regionmap`). `test_party_zoom_reset` and the tests
+  that import the area editor (`test_areaeditpages`, `test_areatalk`, most of `test_draj_*` and some twenty more) end in
+  an import error, not a skip, on a Python without tkinter.
 - **The game's files**, named by environment variables: `DSUN_GPLDATA` (its `GPLDATA.GFF`:
   `test_scriptnumbers`, `test_scriptfixes`, `test_pehtuclchest`, `test_champions`,
   `test_audit_flags`, `test_journal` (no script uses the journal's numbers), `test_quests` (the quest table held to
@@ -570,7 +570,7 @@ the pages link the log where one was kept ("Verified: log").
 ## Unverified
 
 Read from the game's code and held by unit tests, but not yet seen in play (checked against the
-playtest logs and HISTORY, 2026-11-17):
+playtest logs and HISTORY, 2026-12-25):
 
 - The script repairs past the slave pens taken from OpenDS's darkfix: Darkhold's triggers, the Lava
   Rifts ranger, Linara ([script bugs](DEVELOPMENT-CONTENT.md#the-games-script-bugs)).
@@ -583,7 +583,6 @@ playtest logs and HISTORY, 2026-11-17):
   pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets)): a known race, not seen.
 - An item deleted at 67401h (675B4h) when a new class can't use a piece and the pack is full ([the
   item watch](DEVELOPMENT-INTERNALS.md#the-item-watch)).
-- A weapon breaking in a fight: the check's rolls are logged, but none has broken in testing.
 - The arena's 1000th trip ([the champions' bout](DEVELOPMENT-CONTENT.md#the-champions-bout)): as
   its script reads; the 5000th was played with the count set in memory.
 

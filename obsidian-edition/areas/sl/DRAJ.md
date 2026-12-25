@@ -15,7 +15,7 @@ one of those still loads. Logs from before that day use the old numbers.
 
 | Slot | Layout | Built from | Sky |
 | --- | --- | --- | --- |
-| 46 | `draj-market.json` | Area 11's houses in the arena's colors, under the arena's own front | Open |
+| 46 | `draj-market.json` | Area 11's houses in the arena's colours, under the arena's own front | Open |
 | 47 | `draj-villa.json` | Area 11's houses again, as the house's front court in the market; the pool is area 41's | Indoors |
 | 48 | `draj-pyramid.json` | Area 28's walls in the arena's red | Indoors |
 | 40 | `draj-sewers.json` | The game's own sewers, with one trigger added | As the game has it |
@@ -34,7 +34,7 @@ Everything waits for the game's own yes/no number 138, set when the last battle 
 - **In.** The green pool in the sewers (122-125, 36-37) asks, then leads up the pens' old grate into the market (25, 55).
 - **Out.** The grate leads back down. The market's north gate leads to the pyramid, the alley on its east side to the
   villa, and each leads back. The Golden Moon Gate only turns the party around.
-- **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honor and GPL 3 lets the party out by the pens' corridor.
+- **The arena.** GPL 2 no longer starts bouts in the sorcerer-king's honour and GPL 3 lets the party out by the pens' corridor.
   Who is there now: [the arena](#the-arena-and-its-two-braxat).
 
 ## The market's people
@@ -47,15 +47,15 @@ can be passed only by night, or by day in robes.
 
 - **The guards** ask once who the party belongs to. A good lie, 20 ceramic or going away lets them by. "We don't have
   a master." starts a fight.
-- **The bartender** has rumors of the rich, the hungry, the pens and the arena, true as the story stands, and is a way into two quests without
+- **The bartender** has rumours of the rich, the hungry, the pens and the arena, true as the story stands, and is a way into two quests without
   Ylakez: Balint's grain and the pen by the south gate. Cuetzal's name costs a jar (2 ceramic) or a threat. After a threat a jar costs 5,
   till it is paid or the party washes his jars. He doesn't know where Ylakez hides, what the basin does, or of the tally.
 - **The alarm.** That answer, or a dead guard, sets it, and every guard then attacks on sight. It dies down once night
   falls or morning comes, seen to on the way up the pipe.
 - **Gear and stats.** The guards are 4th-level warriors (Veiled Alliance, PDF page 44) with the abilities of the pens'
-  Arena Guards, their armor class from the leather they wear and drop. They carry what the fields' guards do, and some
+  Arena Guards, their armour class from the leather they wear and drop. They carry what the fields' guards do, and some
   have a fruit. Only they and the hired knives can be looted. The townsfolk are 1st level and unarmed.
-- **What they carry is what is drawn**, on every map of the chapter, and an armor class comes from what is worn. Somebody with
+- **What they carry is what is drawn**, on every map of the chapter, and an armour class comes from what is worn. Somebody with
   empty hands is drawn with empty hands (the prisoners, the dyer): [the figures](../../DEVELOPMENT-CONTENT.md#the-games-peoples-gear). Everybody
   was checked by role, class and wealth on 2026-12-23
   ([the list, with pictures](https://github.com/daaki85/darksun-obsidian-edition/pull/1440)). Friends whom nobody fights carry nothing, even where the
@@ -293,7 +293,7 @@ and 25,500 for the Cloak of Protection, as played on 2026-12-23.
 Played by three parties with the game's Computer Control and weapons alone, their hit points full before nearly every fight
 ([the log](../../../playtest/logs/2026-12-23-draj-side-by-side.md)).
 
-**Maxtlixoco has changed since.** In these plays he had 72 hit points, plainer scores, a sword +2, unenchanted scale armor and
+**Maxtlixoco has changed since.** In these plays he had 72 hit points, plainer scores, a sword +2, unenchanted scale armour and
 the priests' spell list, and two Elite Guards and six Jaguar Warriors stood by him. His rows below are for that fight.
 
 **So have the gear and numbers of the Elite Guards, Jaguar Warriors and Moon Priests.** Played again with them by the second party (levels 8 to
@@ -441,7 +441,7 @@ wheel by (45, 42) the third; with it saved, the wheel in the guard room opens bo
 one opens it when asked. The old pens' ring goes at the escape (GPL 137).
 
 Tectuktitlay's three rooms past the bars can't be entered, so Check area finds no path to their chests. Every other chest, and
-both coffins, in the villa and the pyramid has its own `loot`: a copy left as it is would hold the game's own armor and
+both coffins, in the villa and the pyramid has its own `loot`: a copy left as it is would hold the game's own armour and
 arrows again. The two weapon racks keep theirs.
 
 To try them on a save from before the last battle, start the game and set the war as won once the save has loaded:

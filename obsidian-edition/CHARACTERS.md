@@ -26,6 +26,8 @@ the mod. The
   - [Multiclass kits](#multiclass-kits)
 - [Weapon specialization and attacks](#weapon-specialization-and-attacks)
 - [Experience and levels](#experience-and-levels)
+  - [XP stops at the cap](#xp-stops-at-the-cap)
+  - [In Wake of the Ravager](#in-wake-of-the-ravager)
   - [Hit points](#hit-points)
   - [THAC0 by level](#thac0-by-level)
 

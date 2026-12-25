@@ -100,7 +100,7 @@ game short of room for new items, his shop stays empty until there is room for a
 remembers a friend ("Back again? Keep your voice down."), and, as with the game's own people, a
 question goes from his list once asked, until the next talk; the shop stays.
 
-![Celgor's talk with "Show us what you have", and his shop: his face over the scrolls (two at 9,000 ceramic, two at 6,000) and what he wears and the party sold him, MORE for the rest](docs/celgor-shop.png)
+![Celgor's talk with "Show us what you have", and his shop: his face over his Cloak, Ashen Robe (6,000 ceramic) and Quarterstaff and the first three of his scrolls (9,000, 9,000 and 6,000), MORE for the rest](docs/celgor-shop.png)
 
 Call him a defiler and he answers back; take it back and he is friendly again, but **threaten to
 tell the templars** and he won't speak to the party until they make amends: **50 ceramic**

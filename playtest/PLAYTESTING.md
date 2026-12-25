@@ -767,9 +767,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   one after the other: two started at once can fight over one display. [The map shadows](logs/2026-12-23-map-shadows.md)
 - **Bars in the ground of a map of ours** (grey-blue or black, the lower half of a square): more than 240 ground
   pictures. `tilesheet.py` lists the page; which squares show them changes with the way walked. (Same log.)
-- **Ground that brightens and dims all at once** (Shattered Lands): still ground with one of the moving colors, 224 to 239.
+- **Ground that brightens and dims all at once** (Shattered Lands): still ground with one of the moving colours, 224 to 239.
   `python3 groundfilm.py OUT [X Y]` films the view and says how many pixels change and whether they go up and down together. Look
-  at 8 in the morning as well as at noon (`gameclock.py 8`): the light of the hour gives the ground other colors.
+  at 8 in the morning as well as at noon (`gameclock.py 8`): the light of the hour gives the ground other colours.
   [Still ground](logs/2026-12-23-still-ground.md)
 - **Region maps with no game running**: `python3 regionmap.py [--rav] [--grid] [--walls] REGION OUT.png`
   draws a whole region from the game's files in seconds (`all OUTDIR` for every region: 32 in
@@ -881,8 +881,8 @@ who stands there, the ground and the doors.
   The Look box moves with the camera: read its buttons from a shot (Talk was at 181,143 with Celgor at 160,112;
   a press at the box's old place opens nothing, and one on the party opens USE). Talk works from next to him.
 - **Furniture carried to a map with another palette** (logs/2026-12-22-draj-maps.md): its shadows use the old map's
-  own colors (80-104 in area 11), which can be bright red in the new one. The editor shows it too, but small. List
-  every borrowed piece with such colors under the layout's `recolour`, not only the ones that look wrong.
+  own colours (80-104 in area 11), which can be bright red in the new one. The editor shows it too, but small. List
+  every borrowed piece with such colours under the layout's `recolour`, not only the ones that look wrong.
 - **A door or gate borrowed for another map** (logs/2026-12-22-draj-maps.md) can stand open in the game though the editor's
   picture shows it shut: the arena's bone gate (2059) did. Look at it in play, or bar the way with a plain fence piece.
 - **Allies in a test fight** ([Acts 2 to 4 shipped](logs/2026-12-22-isles-ship-acts-2-4.md)): `fightout.sh`
@@ -1076,7 +1076,7 @@ who stands there, the ground and the doors.
   [Another order](logs/2026-12-23-draj-story-order.md)
 - **Does somebody carry what he is drawn with?** Read the figure, the pack, the sheet and the talk side by side from the built files
   (`arealimits.preview` gives the made objects), not from the layout: a person without `gear` keeps the borrowed body's own pack, class mark,
-  spells and armor class. In a fight the game works the armor class out again from what is worn, so a number written on the body shows only in
+  spells and armour class. In a fight the game works the armour class out again from what is worn, so a number written on the body shows only in
   the Look box. [The count](logs/2026-12-23-draj-kalkin.md)
 - **Is a fight harder than before?** One play says little: the same fight cost the same party 30% once and 48% the next time. Copy one quick save
   into two games, one with the old layouts and one with the new, and play it three times in each.
@@ -1138,7 +1138,7 @@ sickroom at (102,46).
 
 Check the foot of the stair on 36 from (30,39) and (22,39).
 Walk south through the market and look back at the two ends of
-the harbor cliffs from (51,70) and (70,70). The light silt at
+the harbour cliffs from (51,70) and (70,70). The light silt at
 the shore should block the party. Use the pier at (63,75) to
 reach both skimmers. Check the open wade lane at (104,57).
 
@@ -1185,7 +1185,7 @@ to check the clear approach to the seat.
   Record before stepping east twice and south twice from (36,43).
   Compare the feet against the paving during the approach. Check the
   rear legs stay planted when the claws reach, then check the return
-  to stance. Inspect the Watcher over the gray paving before talking.
+  to stance. Inspect the Watcher over the grey paving before talking.
 - **[Wash and locker route](logs/2026-12-20-isles-rewards.md)**.
   Use a fresh save. In 19 check word 153 for the entry attempt (1 once
   rolled, hit or miss). The soldiers have no flag of their own: each visit rolls

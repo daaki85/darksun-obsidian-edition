@@ -18,9 +18,9 @@ anchors in `anchors.json`.
 * `anchors.json` gives the foot point of each cropped frame, in pixels from
   the top left. Keep the frame order and anchor order together.
 * Wake takes the `sl` picture of any figure, piece of scenery or ground that `wr` lacks. `wr/colours.json` gives
-  Wake's color number for each of Shattered Lands', by the source area whose palette the art was drawn in: 35 for
+  Wake's colour number for each of Shattered Lands', by the source area whose palette the art was drawn in: 35 for
   the thickets, 6 for the giants' huts and the maze's marks. The rest looks the same with either. Each is the nearest
-  color that no Wake map changes, except the greens. Those are set by hand, as the nearest ones are teal.
+  colour that no Wake map changes, except the greens. Those are set by hand, as the nearest ones are teal.
   `tests/test_isles_wake.py` works the table out again from the two games.
 * The original six 32 by 32 talk faces in `sl` and those of `isles.DRAJ_FACES` and `isles.KIND_FACES` (by Codex) serve both
   games. A folder with only `talk.png` and `talk.chunk` is a face without a figure: a layout names it (`"face": "weaver"`). `wr/talk-map.json` maps the colour numbers of those portraits to Ravager colour numbers. It has every number a
@@ -128,9 +128,9 @@ warrior may wear (*Veiled Alliance*, p. 40), and a silver necklace with one blue
 a fight, where the game's own swordsman of this body (980 / 981) holds his blade, cut to a dagger's length: a psionicist can't use
 a sword. `kalkin-unarmed` is the same man in his cell, with nothing in his hand. His head with its headcloth is 7 pixels wide and 7
 high, as the captain's is, and centred over the neck: a bigger one looks set on the wrong body.
-Wake has fewer steady teals, so his two light tones have Wake's own (`wr/kalkin`): the nearest color would be a gray.
+Wake has fewer steady teals, so his two light tones have Wake's own (`wr/kalkin`): the nearest colour would be a grey.
 
-**Cloth.** Each pixel of his cloak starts from the color the game's body has there, not from a light worked out by rule. The browns of the
+**Cloth.** Each pixel of his cloak starts from the colour the game's body has there, not from a light worked out by rule. The browns of the
 old cape go to turquoise, its olives and maroons to dark blue, each to the nearest lightness. So the folds and the second hue stay
 where the game's artists put them; five even tones in stripes look painted on. Where the body under a figure is bare (`cocoton`,
 `maxtlixoco` below the belt), the cloth comes from the robed man (1563) in the same step.
@@ -138,19 +138,19 @@ where the game's artists put them; five even tones in stripes look painted on. W
 Six more of Draj's people have figures of their own. `maxtlixoco`, the high templar, wears the bone Jaguar Helm and a shirt of
 bone scales over a long blue robe, with a round shield and Moonlight. `jaguar-warrior` looks out from under a jaguar's head and
 pelt, over brown leather. `tionaca`, the queen, has red hair, a green gown and a gold headdress. `tlotipec`, the merchant, wears a
-cream turban and a plum robe. `cocoton` is a bald mul with blue tattoos, in a quilted vest. `chimali`, the old wizard, has a gray
+cream turban and a plum robe. `cocoton` is a bald mul with blue tattoos, in a quilted vest. `chimali`, the old wizard, has a grey
 topknot in a copper band and a striped poncho over a red smock. All have pictures of their
-own in `wr`, as `kalkin` has: Wake's nearest colors would turn plum to pink, dark blue to purple, tan fur to peach, red hair to
-scarlet, gold to olive and cream cloth to the color of skin.
+own in `wr`, as `kalkin` has: Wake's nearest colours would turn plum to pink, dark blue to purple, tan fur to peach, red hair to
+scarlet, gold to olive and cream cloth to the colour of skin.
 
 **What moves.** A belt, a hem, long hair, a poncho or a shield laid over one of the game's bodies has to move with that body, or it reads as a
 strip pasted on. The waist's line is a different one in every frame: it is read off the game's bare man (2329 / 2330, the edge of
 his loincloth) and slim woman (384 / 385), who walk and strike on the same skeletons. Along that line the belt tilts with the hips,
 bends round the waist, takes the light of the body under it, passes behind the hand and the hair, and its loose end swings with the
 step. A hem follows the robed man's (1563), and a poncho's edge ripples over the folds below it. A garment covers the same part of
-the body in every frame, so nothing flickers from cloth to skin. The game's swordsman trails a gray streak beside his blade: only
-the blade is copied, or its tip looks forked. Look at all 26 frames beside the body they are drawn on, in both games' colors.
-The hit and the fallen picture keep the same hair, hat, colors and folds as the rest: Draj's robed people are laid along the
+the body in every frame, so nothing flickers from cloth to skin. The game's swordsman trails a grey streak beside his blade: only
+the blade is copied, or its tip looks forked. Look at all 26 frames beside the body they are drawn on, in both games' colours.
+The hit and the fallen picture keep the same hair, hat, colours and folds as the rest: Draj's robed people are laid along the
 thrown-back body from their own standing picture, with their own side head tipped back a quarter turn.
 
 **Faces.** The game draws no eyes on its people, only the shade of the brow. From the front that is one row right under the hair or
@@ -195,8 +195,8 @@ both legs trailing behind it and the club under its chin. Its records are the Mo
 (`islesrules.BRAXAT`), and `talk.png` is its own face, in `isles.LATE_FACES`.
 
 `meorty` and `court-guard` are the dead of the ruins' court, with the judge's portrait (`meorty/talk.png`). Both were drawn again on
-2026-12-25: the first judge stood stiff in every blow, and the first guard's hands were lost in his armor. Now each is one of the
-game's own men in new colors, pixel for pixel, so the folds, the stride and the blows are the game's. The judge is the robed man in
+2026-12-25: the first judge stood stiff in every blow, and the first guard's hands were lost in his armour. Now each is one of the
+game's own men in new colours, pixel for pixel, so the folds, the stride and the blows are the game's. The judge is the robed man in
 moldy green that goes to brown rot at the hem, with a wrapped head, a thin gold circlet with a red stone (from the front and the side), a dried face and a gold
 collar. His staff lies where `npcgear` lays the quarterstaff (980's), in old wood with a gold head and a green stone, but his hand is drawn
 for it in every frame. From the front the shaft stands before the sleeve and the palm, and the thumb and fingers cross it. **From behind he
@@ -205,15 +205,15 @@ only the back of a small hand in the shade lies over the shaft. The head is the 
 band and no dark dots, or the back of it looks like a face. The game's men change hands when they turn their backs,
 so his three blows to the north are theirs turned round, with the light put back to the upper left. West is always the east turned round.
 The guard is the man in mail with his mail gone to bronze and verdigris, a bronze cap over a skull (the same dome and rim from behind, over a
-neck guard), gray arms, the game's dark teal breeches and brown boots. Arms and legs must not share a color, or they melt together where
+neck guard), grey arms, the game's dark teal breeches and brown boots. Arms and legs must not share a colour, or they melt together where
 they cross in the blows. The green is always on his right shoulder, so it changes the picture's side when he turns. His
 sword lies where `npcgear` has the blade of the game's own swordsman of this body, in the dark glass of the obsidian swords the party
-carries (`partyweapons.BLADES`): one light line (27; their 28 turns steel gray in the light of noon) with a dark one (17) beside it, 8 to 11 pixels long.
-The game's mottled white and gray, made this dark, falls apart into dots. It stays in his left hand as the judge's staff does: at the picture's left from behind, in the far hand in every step to the side, with his
+carries (`partyweapons.BLADES`): one light line (27; their 28 turns steel grey in the light of noon) with a dark one (17) beside it, 8 to 11 pixels long.
+The game's mottled white and grey, made this dark, falls apart into dots. It stays in his left hand as the judge's staff does: at the picture's left from behind, in the far hand in every step to the side, with his
 three blows to the north and the first one to the east turned round, and on the floor by that hand when he has fallen.
 On his right arm he has the game's round wooden shield, as its own swordsman of this body (394) carries it: its face from the front and the side, its
 inner side with the two straps from behind, drawn behind him with his forearm laid to the grip. The bright rim is his own bronze (168), and its
-brightest colors are the nearest ones that noon leaves alone. Hit and fallen (combat pictures 9 and 10) are the game's man in a blue shirt (2062, pictures 12 and 13) for the
+brightest colours are the nearest ones that noon leaves alone. Hit and fallen (combat pictures 9 and 10) are the game's man in a blue shirt (2062, pictures 12 and 13) for the
 guard, and for the judge his own standing picture, thrown back with the staff out of his hand, and turned round on the floor with the staff beside him.
 The eyes of both glow (193). Colors 30, 31, 52, 216 and 217 are left
 out, as midnight turns them bright blue. The portrait takes its bones and its light from the game's two skulls (portraits 72 and 73).
@@ -247,7 +247,7 @@ square. The [handoff](../../areas/sl/README.md#handoff-squares) lists them.
 
 `tent`, `lodge`, `reed-hut`, `shaman-hut` and the stalls carry the shade
 they throw south-east in their pictures, so skip them under **Shadows**.
-The shade takes the map's own colors on 36 and 16 and stays off maps
+The shade takes the map's own colours on 36 and 16 and stays off maps
 built from any other source. The Druid's hut and the giants' huts have no drawn
 shade. On 25 and 37 theirs is painted on the ground, so paint it again
 under **Shadows** if you move them.
@@ -288,7 +288,7 @@ Shattered Lands only. The game's picture of the box (object 1203 of area 42, pic
 dragon's head and the old Announcer in one. `papan-box` is Draj's new announcer alone, 24 by 24, laid over him: place it 15 pixels
 east and one south of 1203, on a map made from area 42. She covers him to the pixel, is cut by the rim where he is (the last two
 rows hold only the fingers of her two hands) and comes out in front of the balcony. Where he stood and she doesn't, the picture holds the box's own black and its dark red (80), a
-color only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
+colour only that palette has; all her own are the same on every map. It blocks no square and has no Wake version. Her talk face is `papan`.
 
 Both were drawn again on 2026-12-25. In the box she has the old Announcer's measures: a small head, the body cut by the rim, light
 from the upper left and cloth in narrow folds from light to nearly black. She leans on the rail with both hands. Each arm is two
@@ -298,7 +298,7 @@ looked like a raised knee in a tub, since the box has that shape, and a bare sho
 no dots, but a line of brown shade across the face, lighter over the nose, and lit cheeks right below it. Her mouth is three warm
 pixels. He never moves, so she has one frame too.
 
-The portrait was modeled in three dimensions, lit from the upper left, brought down to 32 by 32 in the game's portrait colors, and
+The portrait was modeled in three dimensions, lit from the upper left, brought down to 32 by 32 in the game's portrait colours, and
 its eyes, nose, mouth and hair finished by hand. Both pupils look the same way with a white of the same shade on each side, and the
 smile has the measure of the game's own (portraits 56, 52 and 49): narrower than the eyes, one row of teeth between two red lips,
 the corners turned up. In both she has the same things: a turquoise headcloth with a yellow edge that falls behind her left cheek,
@@ -307,7 +307,7 @@ gold hoops and a wrap with a yellow edge.
 ## The crowd in Draj's arena
 
 Shattered Lands only, on a map made from area 42. Ten strips of people of all sizes, some turned to a neighbor, drawn from nothing in
-that map's colors and lit as the game's townsfolk are, from above and a little left, the back rows duskier: `crowd-1` to `crowd-4` for three tiers of the seats above the box, `crowd-rail-1` and `-2` for the gallery on both sides of it,
+that map's colours and lit as the game's townsfolk are, from above and a little left, the back rows duskier: `crowd-1` to `crowd-4` for three tiers of the seats above the box, `crowd-rail-1` and `-2` for the gallery on both sides of it,
 `crowd-west`, `crowd-east` and `crowd-south-1` and `-2` (seen from behind) for the other stands, never two alike side by side. Each has four frames, played round and round (`islesart.crowd_script`), and an anchor
 of its own (`islesart.CROWD`): place it on the middle of a square. They block no square. A layout brings them in and sends them home with
 [`show` and `hide`](../../DEVELOPMENT-AREAS.md#a-crowd).

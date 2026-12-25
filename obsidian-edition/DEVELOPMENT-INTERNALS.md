@@ -45,14 +45,13 @@ glossary](DEVELOPMENT.md#glossary).*
 Every roll in the game goes through one function, Borland C++'s `rand()`.
 
 1. When you start the game with the dice log, the Loader writes
-   `dos\DSUNLOG.EXE`: a copy of the game's `DSUN.EXE` with a few hundred
+   `dos\DSUNLOG.EXE`: a copy of the game's `DSUN.EXE` with some six hundred
    small changes, listed in `PATCHES` in `dsloader/gamepatch.py`. Most replace a few
-   bytes of the game's code with an `INT` (60h to 65h, and 80h to FFh; they ran
-   out once, so later sites share one, a site number after the `INT`: E9h and
-   ECh have been free since the seventh memory pass, and no patch uses 93h to
-   96h or F7h), as
-   in [Scores and hit points as rolled](DEVELOPMENT-RULES.md#scores-and-hit-points-as-rolled)) that
-   DSCLOG answers: `rand()`, the saving throw, AC, the dialogue window and
+   bytes of the game's code with an `INT` (60h to 65h, and 80h to FFh) that DSCLOG answers. The
+   numbers ran out once, so later sites share one, with a site number after the `INT`, as in
+   [Scores and hit points as rolled](DEVELOPMENT-RULES.md#scores-and-hit-points-as-rolled). E9h and
+   ECh have been free since the seventh memory pass, and no patch uses 93h to 96h or F7h. What the
+   INTs are for: `rand()`, the saving throw, AC, the dialogue window and
    message boxes for the dice log; the inventory, View Character, USE and
    Effects screens and the Look box for what the Loader adds to them; and the
    places each rule change, new item and screen addition needs. The sections
@@ -506,7 +505,7 @@ DSCLOG's `UMB_PLAIN`).
 
 The tail holds the item names past 256 (`ITEM_NAMES`, +196), the USE screen's lines (`SLOTS_TEXT`,
 +148, and `U_LINE`), the Look box's whole description (`LOOK_FULL`, +158; `SHOW_TAIL` tells
-`SHOW_WINDOW` its segment), the labels' slots (`LBL_SLOTS`, +1838), `LARGE_BITS` and `LARGE_DICE`, the kit slot rows (`SEEKER_SLOTS`, `JUSTIFIER_SLOTS`), `VIEW_MATERIAL_FAR`,
+`SHOW_WINDOW` its segment), the labels' slots (`LBL_SLOTS`, +1838), `LARGE_BITS` and `LARGE_DICE`, `VIEW_MATERIAL_FAR`,
 `SAVE_TEXT` (+1914), the sites' table (`SITE_TABLE`), the new spells' compares (`NS_CMP_TABLE`; the
 entry found is copied to `NS_ENTRY`), the AD&D slots and XP (`RAV_SLOTS`, `RAV_XP`), the creation
 screen's spell list (`CR_DEFS`), the kits' names (`KIT_NAMES`, `KIT_SHORT`: `kit_names_table.inc`, as
@@ -535,10 +534,43 @@ ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DR
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
 `IMAGE_END` 63,376, so 2,160 bytes of the segment free, 112 past `MARGIN`; `UMB_NEED` 7,592 and
-`UMB_KEPT` 7,875 paragraphs of the 8,182 (2026-12-16: `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` moved to the
-tail as `TAIL_GO`-style stubs, 1,040 bytes of the segment freed; 2026-12-17: `RIFT_CUT` and the priests'
-Rift bar, 80, and the 10th spell level in `RAV_SLOTS`, 90 in the tail; SUMMONS FIXED, 192 bytes with its guard and the Fist's own object; DISJUNCTION, 16; MC_FRIEND, in the tail but for its 10-byte stub; Symbol of Pain's In Pain, 48, Wall of Ash animation adds 96 bytes to the tail; Reverse Winds' RW_SWING, 32, its tables in the tail; Disruption's sides in MC_FRIEND's tail; thieves' illusions past 20th (`SH_ROGUE_IS`, `SH_HIGH_TOP`, `KIT_TABLE`'s rows), 320, their tables in the tail; an Elementalist's least slot at the 8th to 10th, 16; free look in foes' turns; 2026-12-20: Body Weaponry's arm a broadsword, 80, and Animal Affinity's claws cutting, 16, and SPELL_BLADES (the Flameblade on undead, the Spiritual Hammer's plus), 144; with the combat log's edge hold beside them, `WC_ARCHER`'s and `EDGE_TEST`'s work moved to the tail behind TAIL_CALL stubs, as DSCLOG's EDGE_TEST_FAR, 336 back; the memory pass of that evening: `EF_KINDS` and `XP_FIXES` to the tail, `PSI_ASK` and `TOME_READ`'s reading behind TAIL_CALL stubs, 720 back; 2026-12-22: `DARK_TICK` and the area `DARK` is for, 112, and the Cloak of Displacement, 176; 2026-12-23: `FX_TABLE`, the effects' names and icons with the mod's own, 3,808 bytes of the tail with its code; OWN SPELLS, 32 of the segment and about 2,450 of the tail, 2,048 of them the table; `SIZE_DICE` reads its large dice through `SZ_CHANGE`, 144 back, Moonlight's type, 16, and PRISMATIC SPRAY, 32 of the segment and 662 of the tail; the walls' shade from a table, `wall_shade.inc`, 96 of the segment and about 6,100 of the tail; a human's own level in SPELL_BLADES, 16; 2026-12-24: `ROLL_MAX_HP` to the tail behind a stub, 80 back; TIME PASSES (trips and waits), 16 of the segment and about 440 of the tail; the pick windows' keys and clicks, `PICK_MOUSE`, 48 of the segment and about 430 of the tail; 2026-12-25: the ADD list's card, `SHARED_list_card`, about 2,500 of the tail; `SAVE_TICK`'s work to the tail as DSCLOG's is, with the script asked for by its number, 96 back). A port that needs more of the segment moves a table or a
-routine to the tail first.
+`UMB_KEPT` 7,875 paragraphs of the 8,182 (`UMB_PLAIN`, above). A port that needs more of the segment
+moves a table or a routine to the tail first.
+
+What the changes since 2026-12-16 took, in bytes (a dash: nothing, or not noted):
+
+| When | What | Of the segment | Of the tail |
+|---|---|---|---|
+| 12-16 | `PROT_SCAN`, `CON_SHARE` and `WS_BUILD` moved to the tail as `TAIL_GO`-style stubs | 1,040 back | - |
+| 12-17 | `RIFT_CUT` and the priests' Rift bar | 80 | - |
+| | the 10th spell level in `RAV_SLOTS` | - | 90 |
+| | SUMMONS FIXED, with its guard and the Fist's own object | 192 | - |
+| | DISJUNCTION | 16 | - |
+| | `MC_FRIEND`, with Disruption's sides, in the tail but for its stub | 10 | - |
+| | Symbol of Pain's In Pain | 48 | - |
+| | Wall of Ash's animation | - | 96 |
+| | Reverse Winds' `RW_SWING`, its tables in the tail | 32 | - |
+| | thieves' illusions past 20th (`SH_ROGUE_IS`, `SH_HIGH_TOP`, `KIT_TABLE`'s rows), their tables in the tail | 320 | - |
+| | an Elementalist's least slot at the 8th to 10th | 16 | - |
+| 12-20 | Body Weaponry's arm a broadsword | 80 | - |
+| | Animal Affinity's claws cutting | 16 | - |
+| | `SPELL_BLADES` (the Flameblade on undead, the Spiritual Hammer's plus) and the combat log's edge hold | 144 | - |
+| | `WC_ARCHER`'s and `EDGE_TEST`'s work moved to the tail behind `TAIL_CALL` stubs, as DSCLOG's `EDGE_TEST_FAR` | 336 back | - |
+| | that evening's memory pass: `EF_KINDS` and `XP_FIXES` to the tail, `PSI_ASK` and `TOME_READ`'s reading behind `TAIL_CALL` stubs | 720 back | - |
+| 12-22 | `DARK_TICK` and the area `DARK` is for | 112 | - |
+| | the Cloak of Displacement | 176 | - |
+| 12-23 | `FX_TABLE`, the effects' names and icons with the mod's own, and its code | - | 3,808 |
+| | OWN SPELLS (2,048 of the tail's are its table) | 32 | about 2,450 |
+| | `SIZE_DICE` reads its large dice through `SZ_CHANGE` | 144 back | - |
+| | Moonlight's type | 16 | - |
+| | PRISMATIC SPRAY | 32 | 662 |
+| | the walls' shade from a table, `wall_shade.inc` | 96 | about 6,100 |
+| | a human's own level in `SPELL_BLADES` | 16 | - |
+| 12-24 | `ROLL_MAX_HP` to the tail behind a stub | 80 back | - |
+| | TIME PASSES (trips and waits) | 16 | about 440 |
+| | the pick windows' keys and clicks, `PICK_MOUSE` | 48 | about 430 |
+| 12-25 | the ADD list's card, `SHARED_list_card` | - | about 2,500 |
+| | `SAVE_TICK`'s work to the tail, as DSCLOG's is, with the script asked for by its number | 96 back | - |
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and
@@ -1424,12 +1456,15 @@ after it, 0 on an everyday day), **141-145** are 1 once a festival's arena prize
 (`haysneak.HIDE_NEED` to `QUIET_ROLL`: [Merzol's hay, unseen](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab)).
 **196** is 1 while a caught thief's fight begins
 (`pickpocket.CAUGHT_NUMBER`, both games: [caught, and attacked](DEVELOPMENT-CHARACTERS.md#picking-pockets)).
-147-189, 194, 195 and 197 are free: the area editor's quest words take them ([sharing saved
-numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which leaves out every number above). In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
+147-189, 194, 195 and 197 are the area editor's, for its quest words ([sharing saved
+numbers](DEVELOPMENT-AREAS.md#sharing-saved-numbers), `areastory.POOLS`, which leaves out every number above). The
+Isles' and Draj's own maps already use most of them (the `flags` of each `areas/sl` layout, and `areas/sl-numbers.json`),
+so none of them is free without a look there. In Wake of the Ravager (`SAVE` chunk 31) the scripts use 0-150; the Loader uses
 160 (the potions' clock, `ravscripts.POTION_CLOCK_NUMBER`), 161 and 162 (`ravscripts.CRAFT_CLOCKS`), 163
 (`ravscripts.SHELF_READ`), 164 (the roster places whose ceramic pieces were paid, `ravlog.CERAMICS_PAID`), 165
-(the day's festival, `festivals.NUMBER`), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
-journal's place). 151-159 and 166-195 are the area editor's, and 196 the caught thief's, as in Shattered Lands. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
+(the day's festival, `festivals.NUMBER`), 188-195 (the deeds a party brings, `carried.WORDS`), 196 (the caught
+thief's, as in Shattered Lands), 197 (the night of the last feyr pack, `tyrfeyrs.NUMBER`) and 198-199 (the
+journal's place). 151-159 and 166-187 are the area editor's. The scripts' 20 long numbers (0Ah and 8Ah, 32 bits, `SAVE` 31 and the
 sequel's 32) have free ones for it too: 7-17 (18 is a thief's fast talk with the Trustee, `pensasks.TALK`; 19 is the messengers' and the leftover items', `areastory.MESSENGERS_LONG`), and the
 sequel's 16 and 17 (18 and 19 are the volcano's and the temple's clocks, `ravscripts.VOLCANO_LAST` and `TEMPLE_HOUR`).
 
