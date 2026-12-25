@@ -403,6 +403,9 @@ def cmd_launch(args) -> None:
     from . import launch
     ravager_dir = _ravager_dir(args)
     game_dir = ravager_dir or _game_dir(args)
+    from . import oldrecompiled
+    if not oldrecompiled.go_on(game_dir):
+        return
     dosbox, problem = launch.launch(game_dir, "the Loader's window")
     print(launch.started_line(game_dir))
     for line in launch.RECOVERED:
@@ -458,6 +461,10 @@ def cmd_play(args) -> Optional[int]:
         if ravager_dir:
             title = "Wake of the Ravager (no Loader window)"
         game_dir = ravager_dir or _game_dir(args)
+        from . import oldrecompiled
+        if not oldrecompiled.go_on(game_dir):
+            note("Not started: Dark Sun Recompiled is too old for this version of the mod.")
+            return
         test = areatest.begin(args.area_test) if getattr(args, "area_test", None) else None
         started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
         dosbox, problem = launch.launch(game_dir, "Play " + title)
