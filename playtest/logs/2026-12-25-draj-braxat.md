@@ -90,6 +90,13 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
 - An animation's first strike step is an arm up. The second already swings.
 - A view moved with `camera.py` leaves parts of the screen as they were. For a picture with every edge whole, move it on with `scroll.py`
   (the game's own drag): `camera.py 328 176`, then `scroll.py 0 60`, `0 130` and `0 60` for the stands, `0 -130` and `0 -90` back to the fence.
-- The game stood still once, spinning in the overlay manager at 37F5:0773, after `playsound.py` twice, `teleport.py` and `pointer.py look`
-  in the talk after the win. The same steps without `playsound.py` ran on. The cause isn't known.
+- **"Memory is running low: 0 KB spare" in the film's log was a game that had stopped**, not memory: "The game stopped with an error" stood
+  on the screen, "Null pointer assignment" in `dos/GAMEMSG.BIN`, and the Loader's watch read what was left of the heap. The spare memory with the map open is
+  78 KB with the crowd (at the gate, in the fight and after) and 80 KB without it. With a talk open it is 124 to 125 KB, the same after
+  dozens of talks.
+- **The crash**: the game's picture drawer, given a clip window with nothing in it, wrote a wide picture's row over its own code (`pic_window` in
+  `gamepatch.py`, fixed in both games). `teleport.py` and `camera.py` with the eye pointer over the crowd's 108-pixel rail brought it: dead within
+  12 jumps of the view.
+- The game stood still once before that, spinning in the overlay manager at 37F5:0773, after `playsound.py` twice, `teleport.py` and `pointer.py look`
+  in the talk after the win. Likely the same crash, but not shown.
 - This save has the sound effects off. The game menu's Options has the switch (`playsound.py` then plays and `PT_AUDIO` hears it).

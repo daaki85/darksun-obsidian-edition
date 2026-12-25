@@ -400,6 +400,16 @@ class GamePatchTests(unittest.TestCase):
             self.assertEqual((word.offset, word.original, word.replacement),
                              (at + 0x10, bytes.fromhex("83c40a"), bytes.fromhex("83c40c")))
 
+    def test_an_empty_clip_window_draws_nothing(self):
+        """The map's picture drawer given a window whose right edge is left of its left one: past the test, to the
+        drawer's own way out, in both games the same way on (its "pop di / pop si / pop ds / pop bp / retf")."""
+        for module, at, out in ((gamepatch, 0x1535F, 0x15829), (ravager, 0x1788F, 0x17D59)):
+            p = next(p for p in module.PATCHES if p.name == "pic_window")
+            self.assertEqual((p.offset, len(p.original)), (at, len(p.replacement)))
+            self.assertEqual(p.replacement[:6], bytes.fromhex("3b06080e0f8c"))  # (cmp ax,[0E08h] / jl)
+            self.assertEqual(at + 8 + int.from_bytes(p.replacement[6:8], "little"), out)
+            self.assertEqual(p.replacement[8:], b"\x90\x90")
+
     def test_ac_limit_set_in_both_cases(self):
         """The effects' AC limit (7C593h; the sequel's 85BE6h): the effect's own limit as the game works it
         out, else 7000h, so the "cmp" at 3A87h never takes the stack's leftovers (Merzol's AC -21724 under

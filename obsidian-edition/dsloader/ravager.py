@@ -718,6 +718,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pic_place", 0x2A6FD, bytes.fromhex("c45efc"), gamepatch._interrupt(VEC_PIC_PLACE, 3)),
     Patch("pic_count", 0x2A75C, bytes.fromhex("8b365d26ff065d26"), gamepatch._interrupt(VEC_PIC_COUNT, 8)),
     Patch("pic_fail", 0x2A58E, bytes.fromhex("b8ffff"), gamepatch._interrupt(VEC_PIC_FAIL, 3)),
+    _sl("pic_window", 0x1788F),     # the map's drawer given an empty clip window: its own code written over
     # Spell slots on the USE screen (SL's use and window probes, the same code at the sequel's offsets):
     # DSCLOG2's PROBE_USE after the LEVEL button is labelled (79543h, SL's 70FBBh: "add sp,0Ch"), and
     # PROBE_WIN at the end of the routine bringing a window to the front (303BEh, SL's 2BBA9h: "xor

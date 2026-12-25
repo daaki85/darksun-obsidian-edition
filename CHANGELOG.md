@@ -92,6 +92,8 @@ Releases, newest first (2.20.0 and older in the archive):
   (`areas/sl/draj-arena.json`, the game's own arena edited in place; before the war nothing there changes).
 - **New**: the arena's stands fill when Papan calls the fight, and empty again afterward: twelve strips of our own people and a dozen of the
   game's own townsfolk (a layout's `show`, `hide` and `onlooker`: `areastory.py`, `onlookers.py`).
+- **Fixed: the game** (both games): asked to draw a piece of the view with nothing left in it, the game wrote a wide picture over its own code and
+  stopped ("Null pointer assignment"; the crowd's strips are wide enough). `pic_window`, a patch of the game's code; the helpers are unchanged.
 - **New**: the braxat's acid breath, the first of its kind in the game (`acidbreath.py`: a free monster kind and a free power of the
   game's own tables; the helpers are unchanged, so no new entry lists).
 - **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan.

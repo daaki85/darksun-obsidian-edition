@@ -1086,6 +1086,15 @@ PATCHES = (
     Patch("pic_place", 0x260CC, bytes.fromhex("c45efc"), _site(PIC_PLACE_SITE, 3)),
     Patch("pic_count", 0x2612B, bytes.fromhex("8b36841fff06841f"), _site(PIC_COUNT_SITE, 8)),
     Patch("pic_fail", 0x25FD0, bytes.fromhex("b8ffff"), _site(PIC_FAIL_SITE, 3)),
+    # The map's picture drawer (0980:672Ah, 1532Ah) given a clip window with nothing in it, its right edge
+    # left of its left one (the piece of view to draw again outside the view, as the view jumps with the
+    # eye pointer up). A row wholly left or right of the window is skipped, but one wide enough to
+    # reach past both edges was cut at both: a length below 0 (15BA0h), so tens of KB of the picture copied
+    # over the row's buffer and the drawer's own code ("Null pointer assignment" or a hang, 2026-12-25: the
+    # arena crowd's 108-pixel rail, a window of 188 to 135). Now such a window draws nothing: "cmp ax,[0E08h]
+    # / jl" to the drawer's own way out (15829h), in place of a sum of the window's width nothing reads
+    # (0E12h; the drawer's CS is its DS here, AX the right edge). Rows above or below are skipped already.
+    Patch("pic_window", 0x1535F, bytes.fromhex("d1e8d1e82bc140a3120e"), bytes.fromhex("3b06080e0f8cc2049090")),
     # Cahulaks as Dark Sun's rules have them (the Loader's rule "cahulaks", RULE_CAHULAKS; each site the
     # game's with it off): the two-weapon adjustment's "two weapons ready?" (595ECh: "cmp word [bp+6],1 /
     # jle") on for them too; the attack's swing (589B6h, "mov word [bp-4],0": the off head's, the round's
