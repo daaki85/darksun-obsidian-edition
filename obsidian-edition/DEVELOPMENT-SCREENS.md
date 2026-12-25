@@ -579,7 +579,13 @@ Tests: `test_calendarboard.py`, `test_calendar_mailbox.py`.
 
 `pagescreen.show(log, title, make)` shows what `make(folder, wide)` gives: a `Pages` with its pages (RGB24 bytes) and
 each page's buttons, a rectangle with a target (a page, `CLOSE`, or `ASK` + a number) and a key. Escape always closes. The mouse wheel is Up and Down.
-`Pages.ask(number)` gives the next pages for a click on an `ASK`, for a screen with too many to send at once.
+`Pages.ask(number)` gives the next pages for a click on an `ASK`, for a screen with too many to send at once,
+or None to close them.
+
+A button lights up under the pointer and shows that it is pressed; it acts when the mouse is let go on it. `Pages.looks` gives both
+pictures from the button's own pixels (`buttonlook.py`): the stone buttons take the colors the games' own have under the
+pointer (their USE screens' MAGE and LEVEL: the face 24 steps lighter, yellow letters) and sink while pressed, which the games' own don't;
+a list's lines get lighter parchment, darker while pressed. A screen whose places need another look overrides `looks`.
 
 - **DOSBox, DOSBox-X and an older Recompiled:** the first page is made, then a full-screen Tk window
   takes the focus (so SDL lets go of the mouse) and the game is paused (`process.suspend`) until a button

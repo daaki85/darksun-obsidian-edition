@@ -412,10 +412,16 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   that the old code gives the committed picture exactly.
 - **The Journal's film** (`docs/journal-tour.gif`, 2026-12-25): `temple-saved`, a dice log with Tk, then a few talks to fill
   Talks (`talkface.sh`'s steps without its last loop, `talkpick.py` for the replies: the weaver 46 784 416, Hadra 19 464
-  528, Garr 19 544 528, the gardener 37 816 384). `ffmpeg -f x11grab -draw_mouse 0` of the whole screen at 15 frames a
-  second while a script moves the pointer (`xdotool mousemove`) and writes down when and where; the pointer, the click
-  marks and the captions are drawn on afterwards. 8 frames a second, 96 colours, 720 wide: 2.2 MB for 73 seconds.
-- **The world map's film** (`docs/world-map-tour.gif`, 2026-12-25), made the same way: `pens-after-scar`, `startat.py` through
+  528, Garr 19 544 528, the gardener 37 816 384). Films for the player are wide first (Daaki, 2026-12-25), so
+  the film itself is Dark Sun Recompiled's: a window of 1930x1113 on an Xvfb of 1940x1130 holds a picture of 1920x1080 from 5, 28.
+  With `temple-saved` loaded there, `gameflags.py n198=ID n199=0` gives the game the Journal those talks made (ID: the last line's
+  `id` in `Journal/journal.jsonl`), `n151=4 n164=2048` three open quests of the Isles; then the dice log, and never a save.
+  A page's pixels are 4 screen pixels, a menu's 5 (from 165, 68). `ffmpeg -f x11grab -draw_mouse 0 -framerate 15 -video_size
+  1920x1080 -i :66+5,28` (lossless: `libx264rgb -preset ultrafast -qp 0`) while a script moves the pointer (`xdotool
+  mousemove`, a press held for .3 s so the button is seen going in) and writes down when and where; the pointer over a page
+  and a caption strip under the picture are drawn on afterwards, and no other marks: they look out of place in the game (Daaki). The GIF is exactly half the size, 960 wide, with
+  10 frames a second and 160 colours: 2.3 MB for 72 seconds.
+- **The world map's film** (`docs/world-map-tour.gif`, 2026-12-25), made in DOSBox: `pens-after-scar`, `startat.py` through
   `38 87 67`, `7 60 50`, `8 64 60` and `10 64 12` (`teleport.py` a few squares off when the leader can't step), L to hide the
   log, then `startat.py 0x0B 53 92` between two takes: Teaquetzl's guards stop the party there, so their talk is ended first.
 - **A page open over the game suspends DOSBox** while it shows: close it before stopping the dice log, or the game stays

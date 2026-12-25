@@ -6,6 +6,8 @@ from unittest.mock import Mock, patch
 
 from dsloader import calendarscreen, launch, pagescreen as screen, ravlog
 
+PAGE = tuple(w * h * 3 for w, h in screen.SIZES)
+
 
 class CalendarMailbox(unittest.TestCase):
     def test_pending_packet_survives_another_click(self):
@@ -25,7 +27,7 @@ class CalendarMailbox(unittest.TestCase):
                         log = SimpleNamespace(guest=guest, game=game, game_dir=folder)
                         months = board.return_value
                         months.today, months.wide = 3, wide
-                        months.page.side_effect = lambda i: bytes([i])
+                        months.page.side_effect = lambda i, wide=wide: bytes([i]) * (PAGE[wide] if len(mode) > 1 else 1)
                         path.write_bytes(mode)
                         calendarscreen.show(log)
                         pending = path.read_bytes()
@@ -34,7 +36,8 @@ class CalendarMailbox(unittest.TestCase):
                             self.assertEqual(pending[38:], bytes(range(12)))
                         else:
                             self.assertEqual(pending[:8], b"PAG1" + bytes([wide, 0, 3, 12]))
-                            self.assertEqual(pending[-12:], bytes(range(12)))
+                            pages = pending[8 + 12 * (1 + 4 * 11):]
+                            self.assertEqual(pages[:12 * PAGE[wide]:PAGE[wide]], bytes(range(12)))
                         calendarscreen.show(log)
                         self.assertEqual(path.read_bytes(), pending)
                         board.assert_called_once_with(folder, wide, 0, sequel)
