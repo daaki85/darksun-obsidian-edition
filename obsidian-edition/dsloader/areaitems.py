@@ -408,7 +408,7 @@ def dressed(items, inventory, slot_at):
             item = bytearray(item)
             put(item, 10, spec["base"])
             item = bytes(item)
-            if spec.get("shell"):  # (Shattered Lands' alone: the sequel's drawing takes no type record)
+            if spec.get("shell"):  # (the sequel's drawing takes no type record: ravdress.worn reads it)
                 at = RULES["material"][0]
                 typ = typ[:at] + bytes((spritegear.SHELL,)) + typ[at+1:]
         native.append((index, item, typ))

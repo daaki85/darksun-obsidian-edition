@@ -248,10 +248,12 @@ class Story(unittest.TestCase):
             ((_, _, drawn),), layers = areaitems.dressed([(1, bytes(item), bytes(typ))], {"4600": {**spec, "shell": shell}}, 9)
             self.assertEqual((drawn[8], layers), (material, {}))
         self.assertIn(LAYOUT["items"]["braxat-shield"]["icon"], areaitems.SHELLS)
-        rows = [[None] * 24 for _ in range(24)]
-        spriteshields.shield(spritegear.SHELL, rows, [r[:] for r in rows], (12, 12), spriteparts.FRONT,
-                             spritegear.MATERIAL_COLOURS[spritegear.SHELL], False)
-        self.assertLessEqual({c for row in rows for c in row} - {None}, {*spriteshields.RAMPS[spritegear.SHELL], 217})
+        for facing in (spriteparts.FRONT, spriteparts.SIDE, spriteparts.BACK):  # (browns alone: no glints of a magic shield)
+            rows = [[None] * 24 for _ in range(24)]
+            spriteshields.shield(spritegear.SHELL, rows, [r[:] for r in rows], (12, 12), facing,
+                                 spritegear.MATERIAL_COLOURS[spritegear.SHELL], False, glint=True, shine=spritegear.GLOWS[3])
+            drawn = {c for row in rows for c in row} - {None}
+            self.assertTrue(drawn and drawn <= {64, 128, 129, 168, 169, 171, 203, 205, 207}, (facing, drawn))
 
 
 class Onlookers(unittest.TestCase):

@@ -65,6 +65,17 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
   crowd in again.
 - **Save and load** with the crowd in: everybody in their place.
 
+**The crowd drawn again** (the same game, 14:00 to 14:30, after two reviews of the first one)
+
+- The stands, the gallery and the bone fence with the new people, and twelve different townsfolk on the sand, none on a fence head: the call,
+  the braxat's coming, the talk, the fight (5 rounds), the win and Papan's talk after it.
+- **Papan's worried shout**, with two of the party put near half their hit points first: "There's blood on the sand! Is that yours? Are you all
+  right down there?", once, in the middle of the fight.
+- **The Headless Giant after the win** (map 46): the arena rumor, "I've never sold so many drinks!", and "That was us." with his answer. Both fit.
+- **Leaving in the middle of the fight**: after three rounds, one braxat dead, the party was put down in the pens (`startat.py`: the fight's mode ended
+  by itself there) and came back. The crowd was still in, the second braxat waited at the bone fence, the fight went on when the party stepped
+  on the sand, and the win line came as after an unbroken fight.
+
 **Learned**
 
 - `whereis.py` doesn't list Papan: she is a picture that speaks. Look with `pointer.py look` and `camera.py 330 0`; with the walk pointer up
@@ -77,7 +88,8 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
   until the picture was taken from the game's own figure (`npcgear.stock_figure`). A look with the plain files alone doesn't show it.
 - A picture drawn after a strip covers it: the box's picture has the two dragon's heads beside it and cut the gallery's first person to a barrel.
 - An animation's first strike step is an arm up. The second already swings.
-- A view moved with `camera.py` leaves the screen's left 24 pixels as they were: cut them off a picture.
+- A view moved with `camera.py` leaves parts of the screen as they were. For a picture with every edge whole, move it on with `scroll.py`
+  (the game's own drag): `camera.py 328 176`, then `scroll.py 0 60`, `0 130` and `0 60` for the stands, `0 -130` and `0 -90` back to the fence.
 - The game stood still once, spinning in the overlay manager at 37F5:0773, after `playsound.py` twice, `teleport.py` and `pointer.py look`
   in the talk after the win. The same steps without `playsound.py` ran on. The cause isn't known.
 - This save has the sound effects off. The game menu's Options has the switch (`playsound.py` then plays and `PT_AUDIO` hears it).
