@@ -3326,7 +3326,7 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     items in OBJEX.GFF's with Shattered Lands' folder SL_DIR, their pictures'). The three GFF copies, the slow
     ones, are kept from the last start when nothing they are made from has changed (prepcache). Returns why
     the game can't be patched, or None."""
-    from . import elvenevenings, prepcache, ravitems, ravlog, tyrfeyrs
+    from . import elvenevenings, menuwindow, prepcache, ravitems, ravlog, tyrfeyrs
     # (Shattered Lands' layout back first, as launch.prepare_patched_game does: the writers work out the sequel's
     # offsets from Shattered Lands', and a game of the sequel played from this Loader leaves game.py's names the
     # sequel's own. Its next start then stopped at the objects' copy, and the Play button did nothing, 2026-12-22)
@@ -3340,6 +3340,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
         resources = cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
         if "light_slot" not in resources:
             skip |= gamepatch.LANTERN_PATCHES | {"light_slot"}
+        if menuwindow.SKIP not in resources:  # (no bigger menu in the copy: the game's own)
+            skip |= gamepatch.MENU_PATCHES
         if ravportraits.SKIP not in resources:  # (no small talk window: the program's and the scripts' faces the game's too)
             skip |= {ravportraits.SKIP}
         if PICK_POINTER not in resources:  # (no pick pointer in the copy: the program's pointer over someone the game's face)

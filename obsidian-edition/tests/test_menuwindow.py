@@ -4,7 +4,7 @@ import os
 import struct
 import sys
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -135,6 +135,21 @@ class ClickTests(unittest.TestCase):
         at = ravlog.RavDiceLog._menu_word(log)
         self.assertEqual(at, 0x1000 + ravager.MENU_WORD)
         log.guest.allow.assert_called_once_with([(at, 2)])
+
+    def test_a_copy_without_the_window_keeps_the_games_own_menu(self):
+        """Every one of the menu's patches goes with its window: alone they would open a menu with no frame."""
+        import tempfile
+        from pathlib import Path
+        from dsloader import gff, launch
+        ours = {p.name for p in gamepatch.big_menu(0, 0, 0, 0, 0, 0, 0, 0, 0, 0)}
+        self.assertLess(ours, gamepatch.MENU_PATCHES)
+        with tempfile.TemporaryDirectory() as folder, patch.object(launch, "DOS_DIR", folder):
+            for held, left in (((), gamepatch.MENU_PATCHES), ((("BMP ", menu.OUR_FRAME),), frozenset())):
+                (Path(folder) / "RESOURCE.GFF").write_bytes(b"x")
+                with patch.object(gff, "read_gff", return_value=dict.fromkeys(held, b"")):
+                    self.assertEqual(launch._skip_unmade(frozenset(), True), left)
+            (Path(folder) / "RESOURCE.GFF").unlink()
+            self.assertEqual(launch._skip_unmade(frozenset(), True), gamepatch.MENU_PATCHES)
 
 
 if __name__ == "__main__":

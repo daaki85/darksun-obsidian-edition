@@ -273,6 +273,15 @@ def chunks(resource: gff.Chunks, colours: Colours = SHATTERED) -> Dict[Tuple[str
     return added
 
 
+def made(copy: str) -> bool:
+    """Whether COPY, the Loader's RESOURCE.GFF, holds the bigger menu's frame."""
+    try:
+        with open(copy, "rb") as f:
+            return ("BMP ", OUR_FRAME) in gff.read_gff(f.read())
+    except (OSError, gff.GffError, struct.error):
+        return False
+
+
 def rav_chunks(resource: gff.Chunks) -> Dict[Tuple[str, int], bytes]:
     """chunks for Wake of the Ravager's RESOURCE.GFF (its copy: ravager.resources_fixed, after ravui)."""
     return chunks(resource, RAVAGER)

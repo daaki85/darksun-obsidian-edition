@@ -2019,6 +2019,9 @@ PATCHES = (
 
 
 LANTERN_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith("light_"))
+# (the bigger game menu's, for a copy of RESOURCE.GFF without its window: the game's own menu then, both games)
+MENU_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith(
+    ("menu_corner", "menu_frame", "menu_click", "menu_button_", "menu_map_")))
 
 
 class PatchError(Exception):
