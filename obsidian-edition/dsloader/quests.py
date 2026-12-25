@@ -382,7 +382,7 @@ QUESTS: Tuple[Quest, ...] = (
           "The judge of the dead city won't get up again.",
           "The judge in the ruins' tomb was buried with a staff. The lid shows a thief with no hands.",
           given=(B(220, 0),), done=(B(220, 2),), ours=True,
-          ends=((B(220, 1), "You gave the judge's staff back and took ten blows each for it."),)),
+          ends=((B(220, 1), "You gave the judge's staff back and took ten blows each."),)),
     Quest("isles-toma-cure", "Toma's arm", ISLES,
           "Toma drank the cure. The gray on his arm cracked, and there's pink skin under it.",
           done=(B(189, 7),), ours=True),

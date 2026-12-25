@@ -84,7 +84,7 @@ Added 2026-12-25. Both sheets are in `dsloader/islesrules.py`.
 
 | Placement | Source | HD / HP / AC / THAC0 · attacks · XP | MV / size / MR / PSP | Saves |
 |---|---|---|---|---|
-| The judge (`MEORTY`) at (38,32), one | *Terrors Beyond Tyr*, Meorty, pp. 70–71 (PDF 71–72) | 15 / 94 / 0 / 6 · 2×1d6 · 30,000 | 12 / M / 25% / 80 | 4/6/5/4/7 |
+| The judge (`MEORTY`) at (36,37), one | *Terrors Beyond Tyr*, Meorty, pp. 70–71 (PDF 71–72) | 15 / 94 / 0 / 6 · 2×1d6 · 30,000 | 12 / M / 25% / 80 | 4/6/5/4/7 |
 | Court Guard (`COURT_GUARD`), eight | *Terrors Beyond Tyr*, Zombie, Thinking, p. 127 (PDF 128) | 5 / 28 / 6 / 15 · 2×1d6 · 420 each | 12 / M / 0 / 0 | 11/13/12/13/14 |
 
 **The judge.** The entry gives a meorty its levels from life, 10 HD at least. His 15 HD, 94 HP and THAC0 6 are those of the

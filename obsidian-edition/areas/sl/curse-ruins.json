@@ -5679,13 +5679,13 @@
     [null,[850,1556,0,8,{"art":"grey-isles/skimmer-parked-wheel"}]],
     [null,[990,1556,0,8,{"art":"grey-isles/skimmer-parked-wheel"}]], [null,[1718,1567,0,8,-9370]],
     [null,[976,1136,0,0,-160]], [null,[1056,1136,0,0,-160]],
-    [null,[608,512,0,0,{"art":"grey-isles/meorty","base":114,"stats":{"name":"Meorty"}}]],
+    [null,[576,592,0,0,{"art":"grey-isles/meorty","base":114,"stats":{"name":"Meorty"}}]],
     [null,[528,592,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
-    [null,[656,592,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[608,512,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
     [null,[656,544,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
     [null,[560,528,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
-    [null,[560,608,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
-    [null,[624,608,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[656,592,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
+    [null,[528,544,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
     [null,[544,672,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]],
     [null,[624,672,0,0,{"art":"grey-isles/court-guard","base":266,"stats":{"name":"Court Guard"}}]]
   ],
@@ -7332,7 +7332,7 @@
           {
             "when": {
               "if": {"class": "Cleric"},
-              "actions": [{"message": "You ask the dead to forgive the thief. The air in the tomb grows still."}],
+              "actions": [{"message": "You ask the dead to forgive you. The air in the tomb grows still."}],
               "else": [
                 {"sound": 92},
                 {"message": "As you pull the helm free, something cold runs its fingers down your back."}
@@ -7363,12 +7363,12 @@
                               {"message": "The judge lies still, holding the staff."},
                               {
                                 "when": {
-                                  "ask": "Take the staff, after what you were told?",
+                                  "ask": "Take the staff, and risk your hands?",
                                   "actions": [
                                     {"message": "You pull on the staff, and the green eyes open at once!"},
                                     {"set": "Judge woken"},
                                     {"sound": 92},
-                                    {"spawn": {"group": "Judge", "at": [[38, 32]], "side": "ally"}},
+                                    {"spawn": {"group": "Judge", "at": [[36, 37]], "side": "ally"}},
                                     {"talk": "Judge"}
                                   ],
                                   "else": [{"message": "You leave the staff where it is."}]
@@ -7390,9 +7390,9 @@
                                     {"message": "You pull on the staff. The dead hands pull back!"},
                                     {"set": "Judge woken"},
                                     {"sound": 92},
-                                    {"spawn": {"group": "Judge", "at": [[38, 32]], "side": "ally"}},
+                                    {"spawn": {"group": "Judge", "at": [[36, 37]], "side": "ally"}},
                                     {
-                                      "message": "The body climbs out of the tomb, staff and all. Green eyes light up above a gold collar, and a voice fills your heads."
+                                      "message": "The body climbs out, gripping the other end of the staff. Green eyes light up above a gold collar, and a voice fills your heads."
                                     },
                                     {"talk": "Judge"}
                                   ],
@@ -7970,7 +7970,7 @@
     {"at": [976, 1136, 160], "mood": "hostile", "group": "Wyvern"},
     {"at": [1056, 1136, 160], "mood": "hostile", "group": "Mate"},
     {
-      "at": [608, 512, {"art": "grey-isles/meorty", "base": 114, "stats": {"name": "Meorty"}}],
+      "at": [576, 592, {"art": "grey-isles/meorty", "base": 114, "stats": {"name": "Meorty"}}],
       "mood": "talk",
       "group": "Judge",
       "loot": [{"item": "last-word"}, {"item": "judges-collar"}],
@@ -7990,7 +7990,7 @@
             {
               "spawn": {
                 "group": "Court guards",
-                "at": [[33, 37], [41, 37], [41, 34], [35, 33], [35, 38], [39, 38], [34, 42], [39, 42]],
+                "at": [[33, 37], [38, 32], [41, 34], [35, 33], [41, 37], [33, 34], [34, 42], [39, 42]],
                 "side": "foe"
               }
             },
@@ -8053,7 +8053,7 @@
         },
         {
           "id": "was",
-          "text": "A river ran at the end of this street. Pear trees stood along it, and I fined people for picking the pears.",
+          "text": "A river ran at the end of this street. Pear trees stood along it, and I fined people for climbing them.",
           "answers": [
             {"text": "  What did we do wrong?", "next": "crime"},
             {"text": "  Who's the small man in your tomb?", "next": "man"},
@@ -8096,10 +8096,10 @@
         },
         {
           "id": "man",
-          "text": "A thief. He climbed in here to hide with that helm, and I let him stay. Then he reached for my staff.",
+          "text": "A thief. He climbed into my tomb to hide with that helm, and I let him stay. Then he reached for my staff.",
           "answers": [
             {"text": "  What did you do to him?", "next": "hands"},
-            {"text": "  Can we keep his helm?", "next": "helm"},
+            {"text": "  Can we keep his helm?", "next": "helm", "if": {"has": {"item": "plain-helm"}}},
             {"text": "  What did we do wrong?", "next": "crime"},
             {"text": "  The staff is ours now!", "next": "fight"},
             {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
@@ -8109,7 +8109,7 @@
           "id": "hands",
           "text": "I took his hands. That is the law for thieves.",
           "answers": [
-            {"text": "  Can we keep his helm?", "next": "helm"},
+            {"text": "  Can we keep his helm?", "next": "helm", "if": {"has": {"item": "plain-helm"}}},
             {"text": "  Will you take our hands, too?", "next": "sentence"},
             {"text": "  The staff is ours now!", "next": "fight"},
             {"text": "  Keep your staff. We're leaving.", "next": "sentence"}
@@ -8127,7 +8127,7 @@
         },
         {
           "id": "sword",
-          "text": "You took a sword from the open grave beside this court. One of my guards was buried with it.",
+          "text": "You left an open grave beside this court. One of my guards lies in it.",
           "answers": [
             {"text": "  The wind dug him up, not us.", "next": "wind"},
             {"text": "  Is that all?", "next": "coal", "if": "Fire taken"},
@@ -8148,7 +8148,7 @@
         },
         {
           "id": "coal",
-          "text": "You also carried a live coal through the streets. One spark, and all the roofs burn.",
+          "text": "You also carried a live coal through the streets. A spark could set the roofs on fire.",
           "answers": [
             {"text": "  There aren't any roofs!", "next": "roofs"},
             {"text": "  What's the punishment?", "next": "sentence"},
@@ -8167,7 +8167,7 @@
         },
         {
           "id": "sentence",
-          "text": "A thief loses both hands. If he gives back what he took, it is ten blows. Then he may leave.",
+          "text": "A thief loses both hands. If you give back my staff, it is ten blows each. Then you may leave.",
           "answers": [
             {"text": "  Did the small man get a choice?", "next": "choice"},
             {"text": "  You're not touching us!", "next": "fight"},
@@ -8201,13 +8201,13 @@
         },
         {
           "id": "fight",
-          "text": "Then you will lose your hands. Guards, get up! The court needs you!",
+          "text": "Then you will lose your hands. Guards, get up. The court needs you.",
           "actions": [
             {"set": "Judge fought"},
             {
               "spawn": {
                 "group": "Court guards",
-                "at": [[33, 37], [41, 37], [41, 34], [35, 33], [35, 38], [39, 38], [34, 42], [39, 42]],
+                "at": [[33, 37], [38, 32], [41, 34], [35, 33], [41, 37], [33, 34], [34, 42], [39, 42]],
                 "side": "foe"
               }
             },
@@ -8225,7 +8225,7 @@
           {
             "spawn": {
               "group": "Court guards",
-              "at": [[33, 37], [41, 37], [41, 34], [35, 33], [35, 38], [39, 38], [34, 42], [39, 42]],
+              "at": [[33, 37], [38, 32], [41, 34], [35, 33], [41, 37], [33, 34], [34, 42], [39, 42]],
               "side": "foe"
             }
           },
@@ -8242,7 +8242,7 @@
       "group": "Court guards"
     },
     {
-      "at": [656, 592, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "at": [608, 512, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
       "group": "Court guards"
     },
@@ -8257,12 +8257,12 @@
       "group": "Court guards"
     },
     {
-      "at": [560, 608, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "at": [656, 592, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
       "group": "Court guards"
     },
     {
-      "at": [624, 608, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
+      "at": [528, 544, {"art": "grey-isles/court-guard", "base": 266, "stats": {"name": "Court Guard"}}],
       "mood": "peaceful",
       "group": "Court guards"
     },

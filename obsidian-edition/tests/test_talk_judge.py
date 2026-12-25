@@ -17,7 +17,7 @@ HELM = {"item": "plain-helm"}
 WOKEN = ("Tomb opened", "Judge seen", "Judge woken")
 CRIMES = ((), ("Old grave",), ("Fire taken",), ("Old grave", "Fire taken"))
 # The states the judge can speak in: (flags, items, groups gone).
-FIRST = [((*WOKEN, *crimes), (), ()) for crimes in CRIMES]
+FIRST = [((*WOKEN, *crimes), items, ()) for crimes in CRIMES for items in ((), ("plain-helm",))]
 SPARED = [((*flags, "Judge spared"), items, gone) for flags, items, gone in FIRST]
 FOUGHT = [((*flags, "Judge fought"), items, gone) for flags, items, gone in FIRST + SPARED]
 
@@ -139,12 +139,14 @@ class Talk(unittest.TestCase):
                 self.assertLessEqual(steps, 2, line["text"])
 
     def test_the_other_crimes_are_the_partys_own(self):
-        """The sword only to a party that robbed the old grave, the coal only to one that carried it."""
+        """The grave only to a party that robbed it, the coal only to one that carried it. The helm is asked about only while
+        the party has it (the Druid may have it by then)."""
         for state in FIRST:
             said = " ".join(line["text"] for _, line, _ in screens(TALK, [state]))
             with self.subTest(state[0]):
-                self.assertEqual("sword" in said, "Old grave" in state[0])
+                self.assertEqual("open grave" in said, "Old grave" in state[0])
                 self.assertEqual("coal" in said, "Fire taken" in state[0])
+                self.assertEqual("It was never his" in said, bool(state[1]))
 
     def test_ten_blows_cost_three_rolls_of_ten(self):
         """3 to 30 points for each member."""
