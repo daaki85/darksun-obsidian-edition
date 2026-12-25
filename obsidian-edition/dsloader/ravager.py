@@ -1532,6 +1532,22 @@ PATCHES: Tuple[Patch, ...] = (
     # effects of that spell) with "cmp dx,-1 / jbe" (77D0Fh), an unsigned compare every spell passes
     # (the C's "spell > -1" on an unsigned): jbe made jle (logs/2026-11-23-ravager-worn.md)
     Patch("worn_spell_off", 0x77D12, bytes.fromhex("7610"), bytes.fromhex("7e10")),
+    # A missile in flight drawn across its path: the routine that picks its picture of eight (8FD43h) divides dx by
+    # dy and reads the answer as dy by dx, so a shot nearly up the screen showed the arrow lying left to right and
+    # one nearly along it an arrow standing up (straight lines and slants near the diagonal were right): dy * 2000h
+    # divided by dx, the three operands' bytes (logs/2026-12-25-ravager-shots-and-slips.md)
+    Patch("shot_facing", 0x8FD92, bytes.fromhex("668b46fc6669c000200000668946fc669966f77ef8"),
+          bytes.fromhex("668b46f86669c000200000668946f8669966f77efc")),
+    # SPLIT with a full backpack: the routine for the half (77AE9h) answers -1 for no room, as a byte, and its caller
+    # widened it with "mov ah,0", so 255 was taken for a cell and drawn from outside the table: "cbw / nop"
+    # (ElWardoLoco's finding; Shattered Lands' keeps the word: 6CB90h)
+    Patch("split_no_room", 0x753A7, bytes.fromhex("b400"), bytes.fromhex("9890")),
+    # A new member of two classes keeps the level its experience pays for: the pass that adds it (6C44Bh) read the
+    # classes' bits from the other end, so the first of two was never asked and the empty third was. A druid with a
+    # gladiator, preserver or ranger started at 6th level with a 7th's experience: the first pass's 4 >> n
+    # (ElWardoLoco's finding)
+    Patch("two_class_level_bit", 0x6C44F, bytes.fromhex("ba0100"), bytes.fromhex("ba0400")),
+    Patch("two_class_level_shift", 0x6C455, bytes.fromhex("d3e2"), bytes.fromhex("d3fa")),
     # Resist Fire, Resist Cold, Protection from Fire and from Lightning and Fire Shield never halved a spell
     # (the walkthrough's bugs, 2026-11-28): the damage routine's halving (85178h, SL's 7B56Fh) halves when every
     # kind the spell does (its record's +1Ah, magic aside) is one the target's effects guard it from, but its
