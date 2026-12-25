@@ -5006,7 +5006,7 @@
           "text": "You've got the tally. Now go, before my father comes back!",
           "if": "Tally",
           "unless": ["Balint dead", "Balint gone"],
-          "answers": [{"text": "Goodbye."}]
+          "answers": [{"text": "  Will he blame you?", "next": "blame"}, {"text": "Goodbye."}]
         },
         {
           "text": "My father's dead. I know it was you. Please, just go!",
@@ -5016,12 +5016,12 @@
         {
           "text": "They came for my father. I'm still counting sacks. Somebody has to.",
           "if": "Izel has tally",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [{"text": "  What happens to you now?", "next": "now"}, {"text": "Goodbye."}]
         },
         {
           "text": "My father ran away in the night. I'm still counting sacks. So far there are none.",
           "if": "Balint gone",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [{"text": "  What happens to you now?", "next": "now"}, {"text": "Goodbye."}]
         },
         {
           "text": "My father's been shouting all day, and he won't say why. Please, just go!",
@@ -5031,18 +5031,67 @@
         {
           "text": "The chest's empty, and my father hasn't looked yet. Please, just go!",
           "if": "Tally found",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [{"text": "  Will he blame you?", "next": "blame"}, {"text": "Goodbye."}]
         },
         {
           "text": "You came? I thought I dreamed that! The tally's in the chest. I'm not looking.",
           "if": "Cuetzal told",
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  When does your father come back?", "next": "when"},
+            {"text": "  What if he asks you about it?", "next": "asks"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "You can't be in here! This is my father's office.",
-          "answers": [{"text": "  Who is your father?", "next": "who"}, {"text": "Goodbye."}]
+          "answers": [
+            {"text": "  Who is your father?", "next": "who"},
+            {
+              "text": "  We know your sister Ylakez.",
+              "next": "sent",
+              "if": "Brother known",
+              "unless": "Ylakez dead"
+            },
+            {"text": "Goodbye."}
+          ]
         },
-        {"id": "who", "text": "Balint! He runs the stores, and he has people whipped for less. Go!"}
+        {
+          "id": "who",
+          "text": "Balint! He runs the stores, and he has people whipped for less. Go!",
+          "answers": [
+            {
+              "text": "  We know your sister Ylakez.",
+              "next": "sent",
+              "if": "Brother known",
+              "unless": "Ylakez dead"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "sent",
+          "text": "Shh! Don't say her name in here! Come to the Headless Giant tonight. I'm easier to talk to there."
+        },
+        {
+          "id": "when",
+          "text": "When he gets hungry. He'd never pay for a meal in the market.",
+          "answers": [{"text": "  What if he asks you about it?", "next": "asks"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "asks",
+          "text": "I'll say I was asleep. He'll believe that.",
+          "answers": [{"text": "  When does your father come back?", "next": "when"}, {"text": "Goodbye."}]
+        },
+        {
+          "id": "blame",
+          "text": "He blames me for the mice! What's one more thing?",
+          "answers": [{"text": "Goodbye."}]
+        },
+        {
+          "id": "now",
+          "text": "Nobody's told me. I just keep counting, and I hope they don't ask whose son I am.",
+          "answers": [{"text": "Goodbye."}]
+        }
       ],
       "caught": {"actions": [{"say": "I counted that this morning! Put it back!"}]}
     },
@@ -5228,16 +5277,48 @@
           "answers": [
             {"text": "  Who taught you that?", "next": "who", "unless": "Tlotipec dead"},
             {"text": "  Who taught you that?", "next": "who-was", "if": "Tlotipec dead"},
+            {"text": "  We didn't see that cup move.", "next": "lie"},
+            {"text": "  What if somebody catches you?", "next": "danger"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "lie",
+          "text": "That's what the cook said! Then a cup jumped into the soup.",
+          "answers": [
+            {"text": "  Who taught you that?", "next": "who", "unless": "Tlotipec dead"},
+            {"text": "  Who taught you that?", "next": "who-was", "if": "Tlotipec dead"},
+            {"text": "  What if somebody catches you?", "next": "danger"},
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "danger",
+          "text": "They'd sell me to the templars! So I only practice on cups. A cup can't tell on me.",
+          "answers": [
+            {"text": "  Who taught you that?", "next": "who", "unless": "Tlotipec dead"},
+            {"text": "  Who taught you that?", "next": "who-was", "if": "Tlotipec dead"},
+            {"text": "  We didn't see that cup move.", "next": "lie"},
             {"text": "Goodbye."}
           ]
         },
         {
           "id": "who",
-          "text": "An old man. He comes after dark, to the room past the guards' beds. Don't tell anyone!"
+          "text": "An old man. He comes after dark, to the room past the guards' beds. Don't tell anyone!",
+          "answers": [
+            {"text": "  We didn't see that cup move.", "next": "lie"},
+            {"text": "  What if somebody catches you?", "next": "danger"},
+            {"text": "Goodbye."}
+          ]
         },
         {
           "id": "who-was",
-          "text": "An old man. He used to come after dark, to the room past the guards' beds. I'm still waiting for him."
+          "text": "An old man. He used to come after dark, to the room past the guards' beds. I'm still waiting for him.",
+          "answers": [
+            {"text": "  We didn't see that cup move.", "next": "lie"},
+            {"text": "  What if somebody catches you?", "next": "danger"},
+            {"text": "Goodbye."}
+          ]
         }
       ],
       "gear": {},
@@ -5284,18 +5365,35 @@
           "text": "The man at the temple gate knows about you now. He comes after dark. Go quietly.",
           "if": "Tlotipec vouches",
           "unless": ["Keeper inside", "Basin done", "Xicotencatl dead"],
-          "answers": [{"text": "Goodbye."}]
+          "answers": [
+            {"text": "  What do you teach here?", "next": "school"},
+            {"text": "  Who are you?", "next": "who"},
+            {
+              "text": "  Does Ydris know you're here?",
+              "next": "own",
+              "if": "Met Ydris",
+              "unless": "Ydris dead"
+            },
+            {"text": "Goodbye."}
+          ]
         },
         {
           "text": "Sit, if you like. Mind the cups.",
           "if": "Met Tlotipec",
           "answers": [
             {"text": "  What do you teach here?", "next": "school"},
+            {"text": "  Who are you?", "next": "who"},
             {
               "text": "  People fall asleep and don't wake up.",
               "next": "sleep",
               "if": "Sickness known",
               "unless": "Basin done"
+            },
+            {
+              "text": "  Does Ydris know you're here?",
+              "next": "own",
+              "if": "Met Ydris",
+              "unless": "Ydris dead"
             },
             {"text": "Goodbye."}
           ]
@@ -5306,6 +5404,12 @@
           "answers": [
             {"text": "  Who are you?", "next": "who"},
             {"text": "  What is this place?", "next": "school"},
+            {
+              "text": "  People fall asleep and don't wake up.",
+              "next": "sleep",
+              "if": "Sickness known",
+              "unless": "Basin done"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -5320,6 +5424,12 @@
               "if": "Met Ydris",
               "unless": "Ydris dead"
             },
+            {
+              "text": "  People fall asleep and don't wake up.",
+              "next": "sleep",
+              "if": "Sickness known",
+              "unless": "Basin done"
+            },
             {"text": "Goodbye."}
           ]
         },
@@ -5327,6 +5437,28 @@
           "id": "school",
           "text": "The Way. Nobody can put a chain on your mind.",
           "answers": [
+            {"text": "  Can you teach us more?", "next": "learn"},
+            {"text": "  Who are you?", "next": "who"},
+            {
+              "text": "  Does Ydris know you're here?",
+              "next": "own",
+              "if": "Met Ydris",
+              "unless": "Ydris dead"
+            },
+            {
+              "text": "  People fall asleep and don't wake up.",
+              "next": "sleep",
+              "if": "Sickness known",
+              "unless": "Basin done"
+            },
+            {"text": "Goodbye."}
+          ]
+        },
+        {
+          "id": "learn",
+          "text": "In one night? Come back every night for ten years. After that you can try the big cups.",
+          "answers": [
+            {"text": "  Who are you?", "next": "who"},
             {
               "text": "  Does Ydris know you're here?",
               "next": "own",
@@ -5347,6 +5479,7 @@
           "text": "He thinks I left Draj. The men who guard this room are my students, too.",
           "answers": [
             {"text": "  What do you teach them?", "next": "school"},
+            {"text": "  Who are you?", "next": "who"},
             {
               "text": "  People fall asleep and don't wake up.",
               "next": "sleep",
@@ -5363,13 +5496,21 @@
             {
               "text": "  We'll stop it.",
               "next": "vouch",
-              "unless": ["Met Xicotencatl", "Keeper inside", "Xicotencatl dead"]
+              "unless": ["Met Xicotencatl", "Keeper inside", "Xicotencatl dead", "Tlotipec vouches"]
             },
             {
               "text": "  The man at the temple gate won't let us in.",
               "next": "known",
               "if": "Met Xicotencatl",
-              "unless": ["Keeper inside", "Pen freed", "Xicotencatl dead"]
+              "unless": ["Keeper inside", "Pen freed", "Xicotencatl dead", "Tlotipec vouches"]
+            },
+            {"text": "  What do you teach here?", "next": "school"},
+            {"text": "  Who are you?", "next": "who"},
+            {
+              "text": "  Does Ydris know you're here?",
+              "next": "own",
+              "if": "Met Ydris",
+              "unless": "Ydris dead"
             },
             {"text": "Goodbye."}
           ]

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 
-from dsloader import calendarscreen as screen, launch, ravlog
+from dsloader import calendarscreen, launch, pagescreen as screen, ravlog
 
 
 class CalendarMailbox(unittest.TestCase):
@@ -19,19 +19,23 @@ class CalendarMailbox(unittest.TestCase):
             screen.started(proc.pid)
             guest = SimpleNamespace(proc=proc, read=Mock())
             for sequel, folder in ((False, "sl"), (True, "wotr")):
-                for mode, wide in ((b"C", False), (b"W", True)):
-                    with self.subTest(sequel=sequel, wide=wide), patch.object(screen.board, "Board") as board:
+                for mode, wide in ((b"C", False), (b"W", True), (b"CP", False), (b"WP", True)):
+                    with self.subTest(sequel=sequel, mode=mode), patch.object(calendarscreen.board, "Board") as board:
                         game = SimpleNamespace(sequel=sequel, game_time=Mock(return_value=0))
                         log = SimpleNamespace(guest=guest, game=game, game_dir=folder)
-                        pages = board.return_value
-                        pages.today, pages.wide = 3, wide
-                        pages.page.side_effect = lambda i: bytes([i])
+                        months = board.return_value
+                        months.today, months.wide = 3, wide
+                        months.page.side_effect = lambda i: bytes([i])
                         path.write_bytes(mode)
-                        screen.show(log)
+                        calendarscreen.show(log)
                         pending = path.read_bytes()
-                        self.assertEqual(pending[:6], b"TYR1" + bytes([wide, 3]))
-                        self.assertEqual(pending[38:], bytes(range(12)))
-                        screen.show(log)
+                        if len(mode) == 1:  # (a Recompiled that has the calendar alone)
+                            self.assertEqual(pending[:6], b"TYR1" + bytes([wide, 3]))
+                            self.assertEqual(pending[38:], bytes(range(12)))
+                        else:
+                            self.assertEqual(pending[:8], b"PAG1" + bytes([wide, 0, 3, 12]))
+                            self.assertEqual(pending[-12:], bytes(range(12)))
+                        calendarscreen.show(log)
                         self.assertEqual(path.read_bytes(), pending)
                         board.assert_called_once_with(folder, wide, 0, sequel)
                         game.game_time.assert_called_once_with()

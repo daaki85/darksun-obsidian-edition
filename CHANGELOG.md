@@ -63,6 +63,27 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
 
+**A bigger game menu, with a name beside every button** (both games, #1604, branch `claude/big-game-menu`)
+
+- **New**: Tab's menu has three columns, PARTY, WORLD and GAME, and the names can be clicked too. New buttons: Journal,
+  Calendar (in a fight as well), Log, World map and Keys, a page of the keys (`menuwindow.py`, `keysscreen.py`,
+  `gamepatch.big_menu`).
+- **New**: the Journal opens in the game, its quests and talks as a list beside a page (`journalscreen.py`).
+- **Dev**: the click search keeps the compiler's shape, which released versions of Dark Sun Recompiled read; the helpers are
+  unchanged, so no new entry lists.
+- **Docs**: Q opens the END MOVE menu in both games and the arrow keys walk the leader; the page of the game's keys had
+  the turn ended and the view moved.
+
+**A world map** (both games, #1602, branch `claude/world-map`; opened from the new game menu)
+
+- **New**: the land seen from above, with every place the party has been to, its name, the roads and a blue arrow for the
+  party. Land it hasn't seen lies under dark burgundy dust. Shattered Lands has two pages, Draj and the Tablelands; Wake of the Ravager
+  has the second. Older saves show the places they have been to, since the games keep that themselves (`worldmap.py`,
+  `worldmapart.py`, `worldmapscreen.py`, `art/world-map/`). The idea of one map of the land is ElWardoLoco's; the title
+  and place bars, the marker and the bolder roads come from Codex's drawings (#1600).
+- **Dev**: `pagescreen.py`, taken out of the calendar, opens any page of ours over the paused game, in DOSBox and in Dark
+  Sun Recompiled (its new `PAG1` packet; an older one still gets the calendar).
+
 **The ADD list shows who you are adding** (both games, #1601, branch `claude/add-list-card`)
 
 - **New**: VIEW CHARACTER's ADD listed names alone, so two characters of one name looked the same. A card beside the
@@ -143,6 +164,11 @@ than six replies. **Dev**: the long talks of every map share one pair of saved n
 
 **Another choice puts the tool down** (area editor, both games, #1581, branch `claude/editor-tool-in-hand`, issue #1578)
 
+
+**More of Draj's people answer more questions** (Shattered Lands, #1607, branch `claude/weaker-talks`, issue #1580). **Changed: City of Draj**: the market's
+sellers, guards and poor, the gardens' priests, prisoners and singer, Kalkin's household and the slave pens' old gladiator can be asked about their work,
+their neighbours and the city, and the questions stay on the list until the party leaves. Some answer according to what the party has done or carries.
+**Dev**: `test_talk_side_people.py` walks every road of them.
 - With a copied piece in hand, a click with **What's here** on set the piece down on the map. **Cliffs**, **Walls**,
   **Scatter**, a trigger being drawn and **Test from here** kept the clicks the same way, also after a choice of another
   tab or tile. Now the last choice has the clicks.

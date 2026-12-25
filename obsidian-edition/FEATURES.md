@@ -680,7 +680,8 @@ waiting](PLAYING-WITH-THE-MOD.md#travel-and-waiting), [resting](MAGIC.md#resting
 
 The game's days are dated on Athas's calendar: a year of 375 days (twelve months and three festivals),
 years named rather than numbered, and a birthday for each character. The date shows in the combat log's
-header, the save names and the Journal; click the date in the combat log to pause and see the whole year. Always on. More: [the Merchants'
+header, the save names and the Journal; choose **Calendar** in the [game menu](#the-game-menu), or click the date in the combat log out of a
+fight, to pause and see the whole year. Always on. More: [the Merchants'
 Calendar](PLAYING-WITH-THE-MOD.md#the-merchants-calendar), [ages](CHARACTERS.md#ages), [festivals](#festivals). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#natural-aging). **Both games.**
 
@@ -995,6 +996,13 @@ psionicist](CHARACTERS.md#psionicist), [psionics](PLAYER-GUIDE.md#psionics). How
 Against a psionic attack a party member defends with its best defence mode, at the manual's score;
 the game's modes were too weak to help. **Always on.** Rules: [psionics](PLAYER-GUIDE.md#psionics).
 How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#psionic-defence-modes). **Both games.**
+
+### The game menu
+
+**Tab**'s menu in three columns, PARTY, WORLD and GAME, with a name beside every button, and five new buttons:
+**Journal**, **Calendar**, **Log**, **World map** and **Keys**. More: [the game
+menu](PLAYING-WITH-THE-MOD.md#the-game-menu-tab). How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-game-menu). **Both games.**
 
 ### Looting a body: T and Shift+T
 
