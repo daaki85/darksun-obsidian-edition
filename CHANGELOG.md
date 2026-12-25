@@ -69,11 +69,12 @@ Obsidian Edition 2.22.0 ([release notes](release-notes/v2.22.0.md)).
   the creature brings one. The log told each roll, so an undead's 1 read "it works" though nothing happened. The line now comes only
   for the kinds with the disease (`DiceLog._brings_disease`). Wake of the Ravager's program has no such roll.
 
-**Stronger guards for the judge in the tomb** (Shattered Lands, #1620, branch `claude/stronger-court-guards`)
+**Stronger guards for the judge in the tomb** (Shattered Lands, #1620 and #1624, branches `claude/stronger-court-guards` and `claude/court-guard-numbers`)
 
-- **Changed**: the eight Court Guards are level 7 with 37 hit points, THAC0 13 and DEX 16 (AC 4), for 550 XP each. They were level 5 with 28,
-  THAC0 15 and AC 6, for 420. The judge has DEX 17 (AC -3). All of it is still what *Terrors Beyond Tyr* allows (`reports/grey-isles-stats`).
-- **Changed**: each guard fights with an old obsidian long sword (1d8+4 a blow; it was fists, 1d6+4), drops it, and is drawn with it in his hand.
+- **Changed**: the eight Court Guards are level 7 with 37 hit points, THAC0 13, STR 19 and DEX 16, for 550 XP each. They were level 5 with 28,
+  THAC0 15, STR 18 and DEX 12, for 420. The judge has DEX 18 (AC -4). What is the book's and what is ours: `reports/grey-isles-stats`.
+- **Changed**: each guard fights with an old obsidian long sword (8 to 14 a blow; it was fists, 5 to 10) and a wooden shield (AC 3 with it; it was
+  6). He drops both, and is drawn with both on him.
 
 **The judge and the court's guards drawn again** (Shattered Lands, #1618, branch `claude/judge-art-second-pass`)
 

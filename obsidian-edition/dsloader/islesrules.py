@@ -56,16 +56,16 @@ RAAIG = Profile(8, average(8), 0, 13, 9, "M", 3000, ((1, 1, 8, 0),), alignment=2
 
 # Terrors Beyond Tyr pp.70-71 (PDF 71-72): the meorty, with the hit points, THAC0 and HD of the printed Law-Keeper of
 # Bodach, a judge of 15 HD. The book's 18/00 STR (+3 to hit, +6 damage) is 19 in the game: +3 and +7. Its one power score,
-# 15, is CON 18 and WIS 19 here: the game takes 2 to 6 off them, by the power. DEX 17 is its other printed judge's (Proctor
-# Drelto; the Law-Keeper has 15), and takes the AC from 0 to -3. The staff in its pack deals the blows.
+# 15, is CON 18 and WIS 19 here: the game takes 2 to 6 off them, by the power. DEX 18 (the user's pick; its two printed
+# judges have 15 and 17) takes the AC from 0 to -4. The staff in its pack deals the blows.
 MEORTY = Profile(15, 94, 0, 6, 12, "M", 30000, ((2, 1, 6, 0),), alignment=3, race=9,
-                 abilities=(19, 17, 18, 17, 19, 12), psp=80, psionics=5, resistance=25, sl_kind=8, wake_resist=9)
+                 abilities=(19, 18, 18, 17, 19, 12), psp=80, psionics=5, resistance=25, sl_kind=8, wake_resist=9)
 # Terrors Beyond Tyr p.127 (PDF 128): the thinking zombie, still at its task, two HD over the least the book gives one (the
-# user's pick, 2026-12-25: stronger guards, more DEX for both): 7+6 HD, so THAC0 13 and 65 XP more for each HD, AC 6 before
-# DEX, two fists. Its 18/76 STR (+2 to hit, +4 damage) is the game's plain 18. Kind 19 is its half damage from fire. The
-# judge's dead guards.
+# user's pick, 2026-12-25): 7+6 HD, so THAC0 13 and 65 XP more for each HD, AC 6 before DEX and the shield in its pack, two
+# blows. The book's STR is 18/76 (+2 to hit, +4 damage); the user picked 19 (+3 and +7). Kind 19 is its half damage from
+# fire. The judge's dead guards.
 COURT_GUARD = Profile(7, average(7) + 6, 6, 13, 12, "M", 550, ((2, 1, 6, 0),), alignment=6, race=9,
-                      abilities=(18, 16, 12, 9, 12, 12), sl_kind=19)
+                      abilities=(19, 16, 12, 9, 12, 12), sl_kind=19)
 
 # City-State of Tyr pp.26, 67 and Dune Trader p.95. Use printed NPC
 # THAC0 and abilities. XP where omitted follows DMG p.47, tables 31-32.
