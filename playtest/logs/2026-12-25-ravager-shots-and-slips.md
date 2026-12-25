@@ -6,8 +6,8 @@ and hit point edits in memory, nothing saved.
 | Fault (file offset in the 1.10 program) | Seen |
 |---|---|
 | A missile's picture (8FD43h) | Gerakis, a bow, a Draxan nearly straight above him: the arrow lay left to right. With `shot_facing` it points up ([picture](img/2026-12-25-ravager-arrow-before-after.png)) |
-| A new half-elf druid and preserver (6C303h) | The creation screen: classes 2, 5, 0, XP 40,000, levels 6, 6, 1 (the patches left out by `RAV_SKIP`); 7, 6, 0 with them |
-| SPLIT with a full backpack (753A7h) | Nothing seen, the 10 arrows on the pointer kept, three presses. The game reads the word 259 cells into a table of 26 |
+| A new half-elf druid and preserver (6C303h) | The creation screen: classes 2, 5, 0, XP 40,000, levels 6, 6, 1 (the patches left out by `RAV_SKIP`); 7, 6, 0 with them. Dark Sun Recompiled (preserver first): 6, 7, 0, XP 40,000 |
+| SPLIT with a full backpack (753A7h) | Without the fix nothing seen, the 10 arrows on the pointer kept, three presses; the game reads the word 259 cells into a table of 26. With `split_no_room` three presses are refused: 10 on the pointer, 10 in the pack |
 | Buying with every backpack full (909F5h) | Paid 300, the thing on the pointer; still there after the shop and the talk. No refusal found that a player can meet |
 | Losing a level (95D45h) | Not played: a spell can't be aimed at a member (INVALID TARGET), and no creature casts the two drains |
 
