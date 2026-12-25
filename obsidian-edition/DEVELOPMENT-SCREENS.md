@@ -1014,8 +1014,16 @@ The patches to the program (`gamepatch.big_menu`; Shattered Lands' addresses fir
   `menuwindow.CORNER`, not 55, 42, and without the routine that drew the game's frame, so the window's own
   frame shows.
 - **The click** (`menu_click` 616C3h, 67F23h): the search of the menu's 14 button numbers is written shorter.
-  In the room saved, a number of 8000h or more is kept in a word of the data segment and the menu closes as
-  Return closes it. The table's numbers for the copied buttons change with it (`menu_button_*`).
+  In the room saved, a number above the table's last is kept in a word of the data segment and the menu closes as
+  Return closes it. The table's numbers for the copied buttons change with it (`menu_button_*`); its last, 11306's
+  copy, must stay above every other number the menu tells (the bar's is 11270). The search keeps the compiler's
+  shape, by which Dark Sun Recompiled finds the 14 answers, its released versions too.
+- **The map's own menu button** (`menu_map_button` 61B05h, 68340h) is taken off the picture as the menu opens. The
+  game drew it lit there (90h:37Eh), and a part of it showed between the points of the frame's corner. The call now
+  goes to the routine that puts back the map kept from under it (90h:7DDh, B8h:791h).
+- **The area map** (`gamepatch.menu_map`): its frame is smaller than the menu, which showed round it. The map's
+  answer goes where Walk's, Look's and Attack's end (6191Dh, 68156h), which closes the menu and draws the view, and
+  that part's jump out comes to a test for the map's button in the bytes freed (618FFh, 68138h).
 
 The word (DS:1CF3h, `gamepatch.MENU_WORD`; the sequel's DS:1F7Eh, `ravager.MENU_WORD`) is the first of an
 error text shown only as the game quits. `DiceLog._menu_click` reads it on each pass: once the map is up it

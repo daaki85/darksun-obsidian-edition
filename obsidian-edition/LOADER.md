@@ -118,7 +118,9 @@ Everything the game shows in its dialogue window, with the replies offered numbe
 the list's title, such as "Answer Yes or No", above them) and then the one you picked (`You chose:
 No`), every reward ("Cilla receives 200 experience points!") and every other message the game
 showed, each under the game's day and the area it happened in. It is written to disk as you play
-(the `Journal` folder beside the Loader), so it is there the next time, for every game you play.
+(the `Journal` folder beside the Loader), so it is there the next time, for every game you play. The quests and
+talks of the game you are playing also open in the game itself: **Journal** in the [game
+menu](PLAYING-WITH-THE-MOD.md#the-journal-in-the-game).
 
 ![The Journal tab after the arena's opening show: the heading 15 Macro, Priest's Defiance - The arena, then the Announcer with his portrait introducing Celgor's battle with a rampager and telling Gerakis to stand back, the Announcer again as the rampager falls, Celgor with his portrait still breathing, and the Announcer calling the gladiators into the arena; the Characters tab beside it with the party's cards](docs/journal.png)
 

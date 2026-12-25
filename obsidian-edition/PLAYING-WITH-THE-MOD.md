@@ -27,8 +27,7 @@ DOSBox](ENGINES.md).
 ## The game menu: Tab
 
 **Tab** opens the game menu, bigger than the game's own, with a name beside every button. Click the
-button or its name. In a fight, on a party member's turn, Tab [chooses an
-enemy](#choosing-an-enemy-tab-and-enter) instead. The buttons stand in three columns:
+button or its name. The buttons stand in three columns:
 
 | PARTY | WORLD | GAME |
 |---|---|---|
@@ -39,16 +38,41 @@ enemy](#choosing-an-enemy-tab-and-enter) instead. The buttons stand in three col
 | Center | **World map** | Look |
 | Gather | **Keys** | Attack |
 
-**Return**, under GAME, closes the menu. Five buttons are new:
+![The game menu in Shattered Lands: a grey stone frame with three columns under gold headings, PARTY, WORLD and GAME. Every button has a small picture and its name beside it: Character, Inventory, Spells, Effects, Center and Gather; Journal, Calendar, Log, Area map, World map and Keys; Saves, Options, Exit, Walk, Look, Attack and Return. GAME MENU is written in the bar below.](docs/game-menu-sl.png)
 
-- **Journal** opens the party's quests and talks in the game. The Loader's [Journal
-  tab](LOADER.md#the-journal-tab) has the same journal in full.
+![The same menu in Wake of the Ravager, in that game's colors, over a room of the Harbinger's Roost.](docs/game-menu-ravager.png)
+
+**Return**, under GAME, closes the menu. Five buttons are new, and the game stands still while their pages
+are open. **Done** or **Esc** closes a page.
+
+- **Journal** opens the party's [quests and talks](#the-journal-in-the-game).
 - **Calendar** opens the [Merchants' Calendar](#the-merchants-calendar) on today, in a fight too.
 - **Log** shows or hides the [combat log](#the-combat-log-on-the-map), as **L** does.
-- **World map** opens the map of the land.
-- **Keys** lists the keys on one page: the screens, saving, the party and fights. The game stands still
-  until you click **Done** or press **Esc**. With [quick save](#saving-and-loading) switched off, F5 and
-  F9 are left out.
+- **World map** opens [the land seen from above](#the-world-map).
+- **Keys** lists the keys on one page: the screens, saving, the party and fights. With [quick
+  save](#saving-and-loading) switched off, F5 and F9 are left out.
+
+![The Keys page on two sheets of torn parchment: the keys of the screens and of saving on the left, those of the party and of a fight on the right, each with what it does, and a Done button below.](docs/game-keys.png)
+
+**In a fight** Tab [chooses an enemy](#choosing-an-enemy-tab-and-enter) instead. To open the menu there,
+click the button at the map's top left, which opens the USE screen, then the shield beside the arch at that
+screen's lower right.
+
+### The Journal in the game
+
+**Journal** in the menu shows a list beside a page. **QUESTS** has the open quests first, then the finished ones,
+each with what the party was told. **TALKS** has whom the party talked to under the day and the place, the
+newest shown first, with the portrait, what was said and what you answered. Click a line of the list to read it. **Prev** and
+**Next** (or the left and right arrows) turn the pages, on into the next quest or talk; the up and down
+arrows move through the list.
+
+![The Journal's quests in Shattered Lands: one open and eleven finished in a list on the left parchment, and on the right The guards' crate, in the slave pens, with what Semyon saw.](docs/game-journal-quests.png)
+
+![The Journal's talks in Wake of the Ravager: Arslan in the list under 15 Octavus and Tyr, and on the right his portrait, his question about the Veiled Alliance, the party's answer in green and what he wants done.](docs/game-journal-talks.png)
+
+It is the same journal as the Loader's [Journal tab](LOADER.md#the-journal-tab), which also has the rewards
+and messages, a search and the journals of your other games. With **Keep a journal** switched off there, the
+talks stay empty.
 
 *Without the mod:* a smaller menu of buttons with no names beside them, and none of these five.
 

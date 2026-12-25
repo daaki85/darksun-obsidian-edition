@@ -450,6 +450,14 @@ def big_menu(corner: int, frame: int, drawer: int, draws: int, search: int, tabl
     )
 
 
+def menu_map_button(at: int, call: bytes, off: bytes) -> "Patch":
+    """The map's own menu button (28 by 16 at 10, 10) taken off the picture as the bigger menu opens: a part of it showed
+    between the points of the menu's corner. The menu's opening drew it lit by the CALL at AT, its words the picture (1),
+    lit (1) and 0; OFF makes that the same segment's routine that puts the map back where the button was, its words the
+    picture (1) and how far the map has moved (0, 0). The map's next drawing brings the button back."""
+    return Patch("menu_map_button", at, call, off)
+
+
 def menu_map(at: int, close: bytes, target: int, answer: int) -> Tuple["Patch", ...]:
     """The bigger menu gone from the picture before the area map opens: the map's frame is smaller, and the menu's
     title and lower edge showed under it.
@@ -1571,6 +1579,7 @@ PATCHES = (
     Patch("page_free_second", 0x248CD, bytes.fromhex("7421"), bytes.fromhex("740c")),
     Patch("page_free_none", 0x248F4, bytes.fromhex("7409"), bytes.fromhex("7418")),
     *big_menu(0x61B20, 0x61B46, 0x580, 0x98, 0x616C3, 0x46F, 0x61AAB, 0x61A57, 0x61ABF, MENU_WORD),
+    menu_map_button(0x61B05, bytes.fromhex("666a016a019a7e03"), bytes.fromhex("666a006a019add07")),
     *menu_map(0x618FD, bytes.fromhex("e88203"), 0x61AE3, 0x2B0),
     # a bug of the game's own (DSUN.EXE 7C593h, in the routine adding the effects' part to an AC, 434B:00F2
     # in a fight): its AC limit of an effect (5, a point better for every 3 of its levels past 5) is set
