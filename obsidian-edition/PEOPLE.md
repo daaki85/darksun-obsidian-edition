@@ -439,7 +439,7 @@ laws. No quest needs him. A party that takes the helm and walks away never meets
 **Waking him.** Search the tomb again after the helm is out. Somebody tall lies under the small man, with a
 staff in both hands. A picture on the lid shows what the judge does to thieves. The party is asked
 whether to take the staff. Say no, and nothing happens. Say yes, and he gets up, but he talks before he fights.
-He answers questions about himself, his city and the small man, and he knows about a sword taken from the grave
+He answers questions about himself, his city and the small man, and he knows about a grave left open
 beside his court or a coal carried through his streets.
 
 **The way out.** Tell him he can keep the staff, and take ten blows each. That costs every member three rolls of 1 to 10
