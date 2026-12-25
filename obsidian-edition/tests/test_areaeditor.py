@@ -16,6 +16,30 @@ GAMES = {"sl": os.environ.get("DSUN_SL"), "wotr": os.environ.get("DSUN_WOTR")}
 COPY = {"sl": (2, 12), "wotr": (50, 53)}  # a map with people on it, and a free number
 
 
+class OtherGame(unittest.TestCase):
+    def test_its_folder_is_saved_under_the_lock(self):
+        """The Loader, another process, may save its settings meanwhile (#1649)."""
+        from dsloader import editor, launch
+        class Stock:
+            @property
+            def other(self):
+                raise ValueError("no folder yet")
+            @other.setter
+            def other(self, stock):
+                self.found = stock
+        for game, key in (("sl", "game_dir"), ("wotr", "wotr_dir")):
+            stock = Stock()
+            stock.other_game = game
+            with patch.object(editor.filedialog, "askdirectory", return_value="/games/other"), \
+                    patch.object(editor.areas, "Stock") as made, patch.object(launch, "save_settings") as unlocked, \
+                    patch.object(launch, "update_settings") as saved:
+                other = editor.Editor.other_game(SimpleNamespace(stock=stock, numbers=lambda _: [1]))
+            saved.assert_called_once_with({key: "/games/other"})
+            unlocked.assert_not_called()
+            self.assertIs(other, made.return_value)
+            self.assertIs(stock.found, other)
+
+
 @unittest.skipUnless(all(GAMES.values()), "Needs both games")
 class Window(unittest.TestCase):
     @classmethod
