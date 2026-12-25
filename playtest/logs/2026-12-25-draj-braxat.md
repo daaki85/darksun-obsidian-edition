@@ -96,7 +96,10 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
   dozens of talks.
 - **The crash**: the game's picture drawer, given a clip window with nothing in it, wrote a wide picture's row over its own code (`pic_window` in
   `gamepatch.py`, fixed in both games). `teleport.py` and `camera.py` with the eye pointer over the crowd's 108-pixel rail brought it: dead within
-  12 jumps of the view.
+  12 jumps of the view. **A player's own hand brings it too**: with the crowd in and nothing written to memory, the middle button's drag stopped
+  the game on the fourth drag (a slanted one, view at 600, 120 to 600, 24).
+  Three games given the same slanted and straight drags about the gate: with the crowd, stopped at the sixth; with the crowd and `pic_window`,
+  all 30 done; the arena without the crowd, all 29 done. With `pic_window`, 700 jumps of the view with the eye up went by too.
 - The game stood still once before that, spinning in the overlay manager at 37F5:0773, after `playsound.py` twice, `teleport.py` and `pointer.py look`
   in the talk after the win. Likely the same crash, but not shown.
 - This save has the sound effects off. The game menu's Options has the switch (`playsound.py` then plays and `PT_AUDIO` hears it).
