@@ -137,8 +137,10 @@ and `docs/world-map-tour.gif` in PLAYING-WITH-THE-MOD, each with its steps in wo
   merchants ask a fifth more and keep their magic wares back until both braxat are dead. Let go, the two eat the drivers of a
   caravan and wait by the stone well in the fields: the same fight, experience and shield, with a quest of its own in the Journal.
 - **New**: a layout's item can be another map's (`"of": 42`: `areaitems.py`), one object whichever map gives it.
-- **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan.
-- **Balance**: 150 hit points each and two blows a round, more than the book's braxat, as the game's Animated Statue has.
+- **New**: the Braxat Shield, +2 with Protection from Normal Missiles. Our own figures and faces for the braxat and Papan,
+  drawn a second time: one shell from every side, more shades in skin, shell and club, and a new Papan in her box and in her talk.
+- **Balance**: 14 hit dice, CON 22 and DEX 16: 147 hit points, AC -2 and 9,000 experience points each. Two blows a round for the book's one,
+  as the game's Animated Statue strikes more than once.
 
 **A world map** (both games, branch `claude/world-map`; opened from the new game menu)
 

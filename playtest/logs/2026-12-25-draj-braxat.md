@@ -83,12 +83,27 @@ twice, as the Animated Statue does four times. Psychic Crush, Psionic Blast, Ego
   something back?" as ever. Down to the pens and up again: the crowd is still there. No money was thrown in that bout.
 - **After the war**: the stands empty, Papan's call, the crowd in the stands and the gallery, nobody at the bone gate or on the sand.
 - **The win**: 4 rounds. Her shout, "The crowd throws money down to you.", and ten heaps of coins on the sand. One picked up with the look pointer
-  goes into the pack as an item, like the game's own.
+  goes to the purse ("YOU FIND 25$"; an earlier note here said the pack, which was wrong).
 - **Letting them go**: boos, Papan furious, stones. Hit points 1 to 1, 3 to 3, 4 to 2 and 93 to 90. No experience points, and the stands empty.
 - **Running in the middle of the fight** (the party put near the box, Finster walked into the corridor): the question, the boos, Papan's "Come back
   here!", 2 or 3 hit points from each, and the pens. The game's fight box stays up there until that member's turn ends, then the fight is over.
 - **Back in the arena** (`startat.py 0x2A 30 12`): Papan's two shouts, "The stands fill again", the crowd in, and the fight on again at the gate.
 - **An old save in the arena** (`arena-celgor-user`, the game's own autosave of an arrival): the crowd and the old Announcer are there once it has loaded.
+
+**Everything in one build** (the evening of the same day, GOG's DOSBox: the parts above, the walked-out market and the second drawings)
+
+- **The win**: 4 to 6 rounds in seven fights by Computer Control with 14 hit dice, parties of levels 8 to 12, 16 to 45% of the hit points lost, one
+  member at 0 once. Two heaps picked up took the purse from 986 to 1,036.
+- **Letting them go, then the market**: all five sellers mock, the caravan is told of. Asked with the two alive and after both are dead: the fruit
+  seller 408, 306, 178, 255, 306 and 340, 255, 148, 212, 255; the smith 102, 20, 10 and 85, 17, 8 (his 24 stays); the cloaks 24 and 20.
+- **The well**: the talk, the fight, the shield, 9,000 XP each. **Running, and back**: the crowd in, both still there, the fight goes on.
+- **A save made with the crowd in** loads with it. The first bout has the crowd and an empty bone gate, 78.5 KB of DOS memory free.
+- **What the screen shows**: the view stays on the party when Papan calls, so her box and the filling stands are a scroll up (the pointer at the top
+  edge). In the braxat's first talk the reply box covers most of the two and the party.
+- Not seen: the money throw of the game's own first bouts (each try gave "The crowd yawns").
+- **Learned**: `startat.py` skips the way out that clears a visit's rolls. Before going back to the market set number 219 to 0, 221 to 120 and 170 to 0,
+  or the dearer sellers stay. After `camera.py` open and close the inventory: the whole view is drawn anew.
+
 **Learned**
 
 - **Two maps' hooks before the same command**: the later map's runs first, and an `instead` there shuts the other out. The market's own question at the
